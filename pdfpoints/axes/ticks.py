@@ -1,0 +1,475 @@
+"""Axes from tick marks: groups of short parallel strokes of one length (or
+grid lines) touching an axis line, split by the lines they touch, at
+runs of even spacing and at panel borders.
+"""
+
+import math
+import sys
+
+from ..geometry import median, vertices
+from ..spatial import PointGrid, SortedIndex
+from .build import (
+    _BORDER_LONGEST_FRAC, _GRID_TOL_PT, _GROUP_TOL_PT, _GROUP_TOL_TICKS, _LINE_TOL_FRAC,
+    _PANEL_BORDER_TICKS, _RUN_MIN_TICKS, _TICK_COLOURS, _TICK_SAME_PT, _axes_on, _far_from_all,
+    axes_from_group)
+
+
+_TICK_GROUP_TOL_TICKS = 0.1  # ticks of a group share their extent within 0.1 tick length
+_GRID_SPAN_TICKS = 0.25      # ticks longer than a quarter of their spread are grid lines
+_GRID_GAP_TICKS = 3          # or longer than 3 gaps
+
+
+def tick_groups(segs):
+    """Groups of short parallel segments with identical extent."""
+    groups = []
+    # groups filed by their low end in buckets of 1 pt (the largest
+    # tolerance): a segment joins the first group made that matches
+    buckets = {}
+    for lo, hi, pos in sorted(segs):
+        L = hi - lo
+        # long grid lines of side-by-side plots differ only slightly in
+        # extent: keep their groups apart
+        tol = max(_TICK_SAME_PT, min(_TICK_GROUP_TOL_TICKS * L, 1.0))
+        b = math.floor(lo)
+        best = None
+        for bb in (b - 1, b, b + 1):
+            for k in buckets.get(bb, ()):
+                g = groups[k]
+                if (best is None or k < best) and abs(g["lo"] - lo) <= tol and \
+                        abs(g["hi"] - hi) <= tol:
+                    best = k
+        if best is not None:
+            groups[best]["pos"].append(pos)
+        else:
+            buckets.setdefault(b, []).append(len(groups))
+            groups.append({"lo": lo, "hi": hi, "pos": [pos]})
+    res = []
+    for g in groups:
+        pos = []
+        # (positions kept as drawn: rounding them to 4 decimals put the
+        # ticks of matplotlib's 6-decimal axes 5e-5 pt off, more than the
+        # program's own accuracy - mpl-errorbars)
+        for q in sorted(g["pos"]):
+            if not pos or q - pos[-1] > _TICK_SAME_PT:   # the same tick filled and outlined
+                pos.append(q)
+        if len(pos) < 2:
+            continue
+        L = g["hi"] - g["lo"]
+        for pos in _stacked_grids(pos, L):
+            span = pos[-1] - pos[0]
+            if span <= 0:
+                continue
+            # short segments are tick marks; long ones may be grid lines, which
+            # stand in for ticks on plots that have none (used only as fallback)
+            # (against the run of lines, or against their spacing: a row of grid
+            # lines may run through several side-by-side panels)
+            gap = median(b - a for a, b in zip(pos, pos[1:]))
+            res.append({"lo": g["lo"], "hi": g["hi"], "pos": pos, "len": L, "span": span,
+                        "grid": _GRID_SPAN_TICKS * span < L or _GRID_GAP_TICKS * gap < L})
+    res.sort(key=lambda g: g["grid"])          # real ticks first
+    return res
+
+
+_EVEN_RUN_FRAC = 0.03  # evenly spaced: steps within 3%
+_STACK_RUN_MIN = 3     # grids stacked apart: each run of 3 lines or more
+_STACK_GAP_STEPS = 2   # and a gap between them over twice the step of each
+
+
+def _stacked_grids(pos, L):
+    """Grid lines of identical extent split into the grids of charts
+    stacked one above the other (one beside the other): evenly spaced runs
+    of three lines or more, the gap between two runs wider than twice the
+    step of each.  Peruma_PhD-096 stacks two Google Sheets bar charts with
+    grid lines of the same width: taken as one grid, the tallest bar of
+    the upper chart took its lines as an axis and the lower chart's lines,
+    left with the upper chart's top line, made no axis.  Short ticks, and
+    grid lines not in such runs, stay one group."""
+    if len(pos) < 2 * _STACK_RUN_MIN or not (_GRID_SPAN_TICKS * (pos[-1] - pos[0]) < L):
+        return [pos]
+    runs, cur = [], [pos[0]]
+    for p in pos[1:]:
+        step = cur[1] - cur[0] if len(cur) >= 2 else None
+        if step is not None and abs((p - cur[-1]) - step) > _EVEN_RUN_FRAC * step:
+            runs.append(cur)
+            cur = [p]
+        else:
+            cur.append(p)
+    runs.append(cur)
+    # a run's first line may belong to the gap before it ([a, b] gap c d e:
+    # c starts its own run of c d e only if it is even with d e)
+    out = [runs[0]]
+    for r in runs[1:]:
+        prev = out[-1]
+        if len(prev) >= _STACK_RUN_MIN and len(r) >= _STACK_RUN_MIN:
+            s1, s2 = prev[1] - prev[0], r[1] - r[0]
+            if r[0] - prev[-1] > _STACK_GAP_STEPS * max(s1, s2):
+                out.append(r)
+                continue
+        return [pos]           # not cleanly stacked grids: one group
+    return out if len(out) > 1 else [pos]
+
+
+def _even_runs(pos):
+    """Split sorted tick positions into runs of even spacing (within 3%;
+    each run starts at the tick that breaks the last one's step); None
+    unless there are two or more runs, each of two or more ticks."""
+    runs, cur = [], [pos[0]]
+    for p in pos[1:]:
+        if len(cur) >= 2 and abs((p - cur[-1]) - (cur[1] - cur[0])) > _EVEN_RUN_FRAC * (cur[1] - cur[0]):
+            runs.append(cur)
+            cur = [p]
+        else:
+            cur.append(p)
+    runs.append(cur)
+    if len(runs) < 2 or any(len(r) < 2 for r in runs):
+        return None
+    return runs
+
+
+_SPLIT_MIN_TICKS = 6  # a tick group is split into even runs only with 6 ticks or more
+
+
+def _split_even_runs(g, orient, line, numeric, axes, debug, segs=(), *, page):
+    """Ticks of panels side by side (or one above another) with no axis
+    lines of their own (at most the edges of the panels' backgrounds, run
+    together) form one row: Seongmin-PhD-044's ggplot panels (no axis
+    lines) put the ticks of four Iteration axes, labelled 1 ... 6, 1 ... 6,
+    1 ... 5, 1 ... 5, in one row, which reads as no scale.  When the whole
+    row gives no numeric scale, it is split into runs of evenly spaced
+    ticks, kept when every run gives a numeric scale of its own (three or
+    more labels, or every tick of a run of two labelled: the replace panel's
+    time axis shows only 1000 and 2000) and together they read two or more labels more than the
+    whole row (whose scale may fit one panel's labels alone).  Returns True
+    if the split was used."""
+    if len(g["pos"]) < _SPLIT_MIN_TICKS:
+        return False
+    runs = _even_runs(g["pos"])
+    # (runs of two ticks only are no panels: Memory_systems_cacheDRAMdisk-051's
+    # category ticks 0.8, 1.6 ... 25.6 are spaced 24, 35, 41, 35, 24 pt)
+    if not runs or max(len(r) for r in runs) < _RUN_MIN_TICKS:
+        return False
+    whole = []
+    nb = len(page.bare_axes)
+    axes_from_group(dict(g), orient, line, numeric, whole, False, page=page)
+    del page.bare_axes[nb:]
+    n_whole = whole[-1]["map"].get("n", 0) if whole and whole[-1]["map"]["kind"] != "nominal" else 0
+    trial = []
+    for r in runs:
+        nb = len(page.bare_axes)
+        before = len(trial)
+        axes_from_group(dict(g, pos=r), orient, _clip_line(line, runs, r, segs), numeric, trial, False, page=page)
+        del page.bare_axes[nb:]
+        if len(trial) != before + 1 or trial[-1]["map"]["kind"] == "nominal" or \
+                trial[-1]["map"].get("n", 0) < min(_RUN_MIN_TICKS, len(r)):
+            return False
+    # (the whole row may fit the labels of one of its panels: the runs
+    # must explain more labels)
+    if sum(a["map"]["n"] for a in trial) < n_whole + 2:
+        return False
+    for r in runs:
+        axes_from_group(dict(g, pos=r), orient, _clip_line(line, runs, r, segs), numeric, axes, debug, page=page)
+    return True
+
+
+_CLIP_TOL_PT = 0.5  # ticks on a line's run: within 0.5 pt
+
+
+def _clip_line(line, runs, run, segs=()):
+    """The part of an axis line (lo, hi, pos) shared by runs of ticks that
+    belongs to `run`: the piece of the line (unmerged `segs`, such as the
+    edge of a panel's background) its ticks lie along; failing that, half a
+    tick spacing beyond its ticks (no further than
+    midway to the neighbouring run), and the line's own end beyond an outer
+    run (None stays None)."""
+    if line is None:
+        return None
+    lo, hi, pos = line
+    # the shortest unmerged piece of the line (the edge of a panel's
+    # background) that the run's ticks lie along
+    holding = [(b - a, a, b) for a, b, q in segs
+               if abs(q - pos) <= _CLIP_TOL_PT and a - _CLIP_TOL_PT <= run[0] and run[-1] <= b + _CLIP_TOL_PT]
+    if holding:
+        _, a, b = min(holding)
+        if b - a < hi - lo - 1.0:
+            return (max(lo, a), min(hi, b), pos)
+    k = runs.index(run)
+    h = 0.5 * (run[1] - run[0])
+    a = max((runs[k - 1][-1] + run[0]) / 2, run[0] - h) if k > 0 else lo
+    b = min((run[-1] + runs[k + 1][0]) / 2, run[-1] + h) if k + 1 < len(runs) else hi
+    return (max(lo, a), min(hi, b), pos)
+
+
+_KEY_BOX_MAX_PT = 20  # a legend key box is 1 to 20 pt each way
+
+
+def _box_medians(paths):
+    """Small filled boxes (bboxes of single four-sided subpaths no larger
+    than 20 pt): a stroke spanning one exactly, inside it, is the median
+    line of a box plot's legend key (see _key_medians)."""
+    out = []
+    for p in paths:
+        if not p["fill"]:
+            continue
+        for sp in p["subpaths"]:
+            if len(sp["segs"]) not in (3, 4):
+                continue
+            vs = vertices(sp)
+            xs, ys = [q[0] for q in vs], [q[1] for q in vs]
+            w, h = max(xs) - min(xs), max(ys) - min(ys)
+            if 1.0 <= w <= _KEY_BOX_MAX_PT and 1.0 <= h <= _KEY_BOX_MAX_PT:
+                out.append((min(xs), min(ys), max(xs), max(ys)))
+    return out
+
+
+_KEY_CELL_PT = 21.0  # key boxes filed in cells just over their largest size
+
+
+class _KeyBoxes:
+    """Small filled boxes (_box_medians: 1 to 20 pt each way) filed by their
+    low corner in a PointGrid of 21 pt cells, for the boxes that may hold a
+    tick: its position more than 0.8 pt inside across, the tick group's
+    span within them along (0.3 pt to spare).  Such a box's low corner lies
+    within one cell of (the group's low end, the tick)."""
+
+    def __init__(self, boxes):
+        self.grid = PointGrid(_KEY_CELL_PT)
+        for b in boxes:
+            self.grid.add(b, b[0], b[1])
+
+    def near(self, orient, t, lo, hi):
+        """Candidate boxes for a tick at `t` of a group spanning lo..hi."""
+        return self.grid.near(lo, t) if orient == "y" else self.grid.near(t, lo)
+
+
+_KEY_TICKS_FRAC = 0.6    # a key's median: 60% of a group's ticks in boxes, over 60% of the box
+_KEY_SPAN_PT = 0.3       # the tick group within the box, 0.3 pt to spare
+_KEY_MIN_DEPTH_PT = 2.5  # the box at least 2.5 pt across
+_KEY_INSIDE_PT = 0.8     # the tick more than 0.8 pt inside it
+
+
+def _key_medians(g0, orient, boxes):
+    """Do most of a tick group's strokes lie across a small filled box,
+    inside it, over 60% or more of its width?  Those are legend keys: the
+    median lines of box-plot keys (Seongmin-PhD-044: ggplot's keys
+    MOBS-UNI ... ORBS, their names to the right, read as a category y axis
+    that took the place of the panel's numeric one) or the line samples on
+    ggplot's grey key backgrounds (wp_21_1036-019: read as a second scale
+    on the right)."""
+    # (`boxes`: a _KeyBoxes, so that a tick looks only at the boxes across
+    # it - BehavioralNetworkScience-319's nine grids of thousands of
+    # coloured squares, every tick against every square, took 8 minutes)
+    hits, misses = 0, 0
+    need = _KEY_TICKS_FRAC * len(g0["pos"])
+    for t in g0["pos"]:
+        # (decided as soon as the count is reached or can no longer be)
+        if hits >= need:
+            return True
+        if len(g0["pos"]) - misses < need:
+            return False
+        for b in boxes.near(orient, t, g0["lo"], g0["hi"]):
+            if orient == "y":
+                lo, hi, a, c = b[0], b[2], b[1], b[3]
+            else:
+                lo, hi, a, c = b[1], b[3], b[0], b[2]
+            # (a box thick enough to hold a stroke well inside it: a tick
+            # drawn as a thin filled rectangle runs across its own outline,
+            # 2510.19281v2-013)
+            if lo - _KEY_SPAN_PT <= g0["lo"] and g0["hi"] <= hi + _KEY_SPAN_PT and \
+                    g0["hi"] - g0["lo"] >= _KEY_TICKS_FRAC * (hi - lo) and c - a >= _KEY_MIN_DEPTH_PT and \
+                    a + _KEY_INSIDE_PT < t < c - _KEY_INSIDE_PT:
+                hits += 1
+                break
+        else:
+            misses += 1
+    return hits >= need
+
+
+_SAMPLES_MIN = 3      # a legend's line samples: 3 or more
+_SAMPLE_COLOUR = 0.2  # each clearly coloured (channels differ by over 0.2)
+
+
+def _legend_samples(g0, k):
+    """Whether a group of 'ticks' is the line samples of a legend (the
+    densities of 2204.07073-010's inset, one line per year): each in a
+    colour, three or more colours, none of them grey or black (tick marks
+    are drawn in the axis colour; a coloured axis has one colour)."""
+    cols = set()
+    for t in g0["pos"]:
+        cols |= _TICK_COLOURS[k].get(round(t, 1), set())
+    if len(cols) < _SAMPLES_MIN or None in cols:
+        return False
+    return all(max(c) - min(c) > _SAMPLE_COLOUR for c in cols)
+
+
+_GRID_TOL_TICKS = 0.002     # a grid group's line: 0.002 tick lengths
+_GRID_LINE_MIN_TICKS = 0.3  # a grid group's line runs at least 0.3 tick lengths
+_AXIS_LINE_MIN_TICKS = 3     # an axis line runs at least 3 tick lengths
+_SUBLINE_MIN_FRAC = 0.5      # a line covers half its ticks' spread or more
+_STANDOFF_PT = 1.0  # ticks standing off their line by over 1 pt
+
+
+def _text_between(texts, orient, pos, g0, sub):
+    """Do the ticks of group g0 stand off the line at `pos` (by over 1 pt)
+    with text in the gap, among them?  Then they are no ticks of that line:
+    labels stand outside their ticks, never between the ticks and their
+    line (2411.16433v1-066: the left sides of twelve small bar charts,
+    26 pt long, standing 6.5 pt above the top edge of the scatter plots
+    below, read as their ticks, with the bar charts' category labels in
+    the gap)."""
+    if g0["lo"] - pos > _STANDOFF_PT:
+        a, b = pos, g0["lo"]
+    elif pos - g0["hi"] > _STANDOFF_PT:
+        a, b = g0["hi"], pos
+    else:
+        return False
+    k = 1 if orient == "x" else 0          # across the line
+    lo, hi = sub[0], sub[-1]
+    for t in texts:
+        c = t.get("center")
+        if c and a < c[k] < b and lo <= c[1 - k] <= hi and (t.get("text") or "").strip():
+            return True
+    return False
+
+
+def detect_tick_axes(s):
+    """Groups of tick marks (or grid lines) touching an axis line, split by
+    the lines they touch and at panel borders along a shared line."""
+    paths, texts, debug, page = s.paths, s.texts, s.debug, s.page
+    hs_open, vs_open, hs_all, vs_all = s.hs_open, s.vs_open, s.hs_all, s.vs_all
+    hs_lines, vs_lines, hs_dark, vs_dark = s.hs_lines, s.vs_lines, s.hs_dark, s.vs_dark
+    numeric = s.numeric
+    axes = s.axes
+    key_boxes = _KeyBoxes(_box_medians(paths))
+    # horizontal ticks -> y axis (lines are vertical), vertical ticks -> x axis
+    for orient, ticksegs, lines in (("y", hs_open, vs_lines), ("x", vs_open, hs_lines)):
+        # (lines sorted by position, so that each tick group visits only
+        # those within its reach: ArianeWuerbach-Phd-219's 19 trace plots,
+        # thousands of short strokes, gave 21 000 groups x thousands of
+        # lines - 57 s)
+        lines = SortedIndex(lines, key=lambda ln: ln[2])
+        perp_all = SortedIndex(hs_dark if orient == "y" else vs_dark, key=lambda ln: ln[2])
+        for g0 in tick_groups(ticksegs):
+            if _key_medians(g0, orient, key_boxes):
+                if debug:
+                    print("[debug] %s-axis candidate: ticks at %s are legend keys' medians"
+                          % (orient, ["%.2f" % t for t in g0["pos"]]), file=sys.stderr)
+                continue
+            if _legend_samples(g0, "h" if orient == "y" else "v"):
+                if debug:
+                    print("[debug] %s-axis candidate: ticks at %s are a legend's line samples (coloured)"
+                          % (orient, ["%.2f" % t for t in g0["pos"]]), file=sys.stderr)
+                continue
+            L = g0["len"]
+            tol = max(_GROUP_TOL_PT, _GROUP_TOL_TICKS * L)
+            # a group of identical ticks may belong to several axes (side by
+            # side panels): split it by the axis lines the ticks touch
+            subgroups = []
+            covered = set()
+            if g0["grid"]:
+                tol = max(_GRID_TOL_PT, _GRID_TOL_TICKS * L)
+            for lo, hi, pos in lines.between(g0["lo"] - tol, g0["hi"] + tol):
+                if hi - lo < (_GRID_LINE_MIN_TICKS * L if g0["grid"] else _AXIS_LINE_MIN_TICKS * L):
+                    continue
+                sub = [t for t in g0["pos"] if lo - tol <= t <= hi + tol]
+                if sub and _text_between(texts, orient, pos, g0, sub):
+                    continue
+                if len(sub) >= 2 and (hi - lo) >= _SUBLINE_MIN_FRAC * (sub[-1] - sub[0]):
+                    d = min(abs(pos - g0["lo"]), abs(pos - g0["hi"]))
+                    subgroups.append((d, sub, (lo, hi, pos)))
+            # keep the closest line for each set of ticks
+            # (grid lines run between two frame lines: the axis is normally
+            # the bottom / left one)
+            subgroups.sort(key=lambda s: (s[0] if s[0] > 1.0 else 0.0, -len(s[1]), s[2][2])
+                           if g0["grid"] else (s[0],))
+            chosen = []
+            for _d, sub, line in subgroups:
+                if covered.issuperset(sub):
+                    continue
+                covered.update(sub)
+                chosen.append((sub, line))
+            rest = [t for t in g0["pos"] if t not in covered]
+            if len(rest) >= 2:
+                chosen.append((rest, None))
+            # grid lines: a piece cut off by a line across them (no axis
+            # line: below) whose ticks all lie in another piece cut off by a
+            # line is no set of its own - the vertical edges of 3485513-020's
+            # bars cut its grid of 0 ... 1.5: the tallest bar's edge spans
+            # the whole grid, a lower one only 0, 0.5, which took the axis.
+            # (Side-by-side panels' pieces lie within the leftover set, which
+            # has no line, and stay.)
+            if g0["grid"]:
+                def crossing(line, glo=g0["lo"], ghi=g0["hi"]):
+                    if line is None:
+                        return True
+                    lo, hi, pos = line
+                    tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
+                    return not (abs(pos - glo) <= tol2 or abs(pos - ghi) <= tol2)
+                chosen = [(sub, line) for sub, line in chosen
+                          if not (crossing(line) and any(set(sub) < set(o) and ol is not None
+                                                         for o, ol in chosen))]
+            for sub, line in chosen:
+                if g0["grid"]:
+                    if line is not None:
+                        lo, hi, pos = line
+                        tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
+                        if not (abs(pos - g0["lo"]) <= tol2 or abs(pos - g0["hi"]) <= tol2):
+                            line = None    # a grid line across them, not an axis line
+                    if line is None:
+                        # no axis line at all (ggplot2's theme_minimal: only
+                        # grid lines, major and minor): the grid's own low
+                        # end is the edge of the panel the labels stand by
+                        line = (sub[0], sub[-1], g0["lo"])
+                        if any(a["orient"] == orient and abs(a["pos"] - line[2]) <= 1.0 and
+                               a["lo"] < line[1] and line[0] < a["hi"] for a in axes):
+                            continue
+                        axes_from_group(dict(g0, pos=sub, implicit=True), orient, line,
+                                        numeric, axes, debug, page=page)
+                        continue
+                    lo, hi, pos = line
+                    tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
+                    if any(a["has_line"] for a in _axes_on(axes, orient, line, tol2)):
+                        continue           # this axis already has real ticks
+                g = dict(g0, pos=sub)
+                if not g0["grid"] and _split_even_runs(g, orient, line, numeric, axes, debug,
+                                                       vs_all if orient == "y" else hs_all, page=page):
+                    continue
+                n0 = len(axes)
+                made = axes_from_group(g, orient, line, numeric, axes, debug, page=page)
+                if line is None:
+                    continue
+                # (an axis made nominal from numeric labels may be panels
+                # stacked on one line, each with its own scale - the labels
+                # stepping back at each border: 2355585.2355594-006's four
+                # log panels): try the split below as well
+                nominal_made = made and len(axes) > n0 and \
+                    all(a["map"]["kind"] == "nominal" for a in axes[n0:])
+                if made and not nominal_made:
+                    continue
+                # one long frame line shared by a column (row) of panels, as
+                # in lattice / facet plots: split it at the panel borders
+                # (perpendicular frame lines meeting it away from any tick)
+                lo, hi, pos = line
+                tol3 = max(_GRID_TOL_PT, _GROUP_TOL_TICKS * L)
+                perp = perp_all.between(lo + tol3, hi - tol3, lo_open=True, hi_open=True)
+                meet = [(plo, phi, pp) for plo, phi, pp in perp
+                        if lo + tol3 < pp < hi - tol3 and plo - tol3 <= pos <= phi + tol3
+                        and _far_from_all(pp, sub, _PANEL_BORDER_TICKS)]
+                longest = max((phi - plo for plo, phi, pp in meet), default=0)
+                # panel borders run across the whole grid; grid lines
+                # inside a panel are short
+                cuts = sorted({round(pp, 3) for plo, phi, pp in meet
+                                  if phi - plo >= _BORDER_LONGEST_FRAC * longest})
+                if not cuts:
+                    continue
+                edges = [lo, *cuts, hi]
+                trial = list(axes[:n0]) if nominal_made else axes
+                for a, b in zip(edges, edges[1:]):
+                    part = [t for t in sub if a - _PANEL_BORDER_TICKS <= t <= b + _PANEL_BORDER_TICKS]
+                    if len(part) >= 2 and b - a > _AXIS_LINE_MIN_TICKS * L:
+                        # (no line-end ticks: the pieces end at the cuts)
+                        axes_from_group(dict(g0, pos=part, extended=True), orient, (a, b, pos),
+                                        numeric, trial, debug, page=page)
+                if nominal_made:
+                    new = trial[n0:]
+                    if sum(1 for a in new if a["map"]["kind"] != "nominal") >= 2:
+                        axes[:] = trial

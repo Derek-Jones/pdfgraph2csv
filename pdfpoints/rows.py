@@ -111,7 +111,7 @@ def make_rows(pno, graphs, symbols, legend, namer, opts, bars=None, *, page):
         # --exclude-legend: the user asked for them to be reported.
         if s["shape"] == "rectangle" and si not in legend and not s.get("marker"):
             continue                      # oblong boxes count only as legend keys (or as a set
-                                          # of markers: strays.add_dash_markers)
+                                          # of markers: filters.placed.add_dash_markers)
         if si in legend and s["shape"] in BOX_SHAPES:
             continue                      # a box-plot legend key read as a little box plot
                                           # (Seongmin-PhD-044): its rectangle is the key
@@ -175,6 +175,9 @@ def make_rows(pno, graphs, symbols, legend, namer, opts, bars=None, *, page):
         if s.get("base_y") is not None and not g["rot"]:
             # a band of a stacked area chart: the value at its bottom
             rows[-1]["y_base"] = map_value(g["y"]["map"], s["base_y"])
+        if s.get("base_x") is not None and not g["rot"]:
+            # a segment of a floating stack of horizontal bars: its near end
+            rows[-1]["x_base"] = map_value(g["x"]["map"], s["base_x"])
         rows[-1].update(label_tick_ranges(g, xc, yc))
         if opts.errbars:
             rows[-1].update(error_bar_values(g, x, y, (bars or {}).get(si)))

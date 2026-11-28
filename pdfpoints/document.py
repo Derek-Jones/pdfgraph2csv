@@ -19,6 +19,7 @@ from pdfminer.pdfdocument import PDFDocument
 from pdfminer.pdfinterp import PDFResourceManager
 from pdfminer.pdfpage import PDFPage
 from pdfminer.pdfparser import PDFParser
+from pdfminer.pdftypes import PDFStream, resolve1
 
 from .tools import is_plotting_program, tool_name, xmp_creator_tool
 
@@ -164,3 +165,72 @@ class Document:
 
     def pages(self):
         return self._pages
+
+
+# a path painted: S s f F f* B B* b b* as an operator (a whole token, not
+# part of a name, number or hex string; a word inside a text string may
+# match too, which only costs the full reading of the page)
+_PAINT_RE = re.compile(rb"(?<![^\s\]\)>}])(?:S|s|f\*?|F|B\*?|b\*?)(?![^\s\[\(<{/%])")
+
+
+def has_vector_graphics(page):
+    """Does the page paint any path - in its content, in the Form XObjects
+    of its resources (and theirs) or in the glyphs of its Type 3 fonts?
+    A fast look at the decoded streams for a path-painting operator, before
+    the page is drawn: most pages of a document hold only text (and
+    images), and without a painted path there is no axis and no graph
+    (2407.03385v3: 14 of its 28 pages are skipped, 7.7 s to 5.2 s).  A page whose streams
+    cannot be read is drawn as usual."""
+    try:
+        streams = list(_streams(page.contents))
+        seen = set()
+        todo = [page.resources]
+        while todo:
+            res = resolve1(todo.pop())
+            if not isinstance(res, dict) or id(res) in seen:
+                continue
+            seen.add(id(res))
+            for xo in (resolve1(res.get("XObject")) or {}).values():
+                xo = resolve1(xo)
+                if isinstance(xo, PDFStream) and _name(xo.attrs.get("Subtype")) == "Form":
+                    streams.append(xo)
+                    todo.append(xo.attrs.get("Resources"))
+            for font in (resolve1(res.get("Font")) or {}).values():
+                font = resolve1(font)
+                if isinstance(font, dict) and _name(font.get("Subtype")) == "Type3":
+                    streams += [resolve1(cp) for cp in (resolve1(font.get("CharProcs")) or {}).values()]
+                    todo.append(font.get("Resources"))
+            for pat in (resolve1(res.get("Pattern")) or {}).values():
+                pat = resolve1(pat)
+                if isinstance(pat, PDFStream):
+                    streams.append(pat)
+                    todo.append(pat.attrs.get("Resources"))
+        for st in streams:
+            if isinstance(st, PDFStream):
+                # (decoding drops the raw bytes, by which the interpreter
+                # knows a form drawn again - 3832783.3834484-004: keep them)
+                raw = st.rawdata
+                data = st.get_data() or b""
+                if st.rawdata is None:
+                    st.rawdata = raw
+                if _PAINT_RE.search(data):
+                    return True
+        return False
+    except Exception:
+        return True
+
+
+def _streams(contents):
+    """The content streams of a page (pdfminer's page.contents)."""
+    for c in contents or ():
+        c = resolve1(c)
+        if isinstance(c, PDFStream):
+            yield c
+        elif isinstance(c, list):
+            yield from _streams(c)
+
+
+def _name(v):
+    """A PDF name as text."""
+    v = resolve1(v)
+    return getattr(v, "name", v)

@@ -173,4 +173,51 @@ def group_categories(g, bars):
             b["x_rank"] = k
 
 
-__all__ = ["bar_groups", "group_categories", "label_bar_groups"]
+_SKIP_STEP_FRAC = 0.2   # bars evenly spaced: steps within 20% of the mean
+_SKIP_WHOLE_FRAC = 0.15  # the labels' spacing a whole number (2 or more) of steps, within 0.15
+_SKIP_ON_FRAC = 0.25     # each label within a quarter step of a bar
+
+
+def unlabelled_categories(g, bars):
+    """A category axis that names only every k-th bar (k = 2, 3, ...):
+    bars of one colour, evenly spaced, the labels k steps apart with a bar
+    at each.  Google Sheets leaves out the names of the bars between when
+    there is no room for them all (Peruma_PhD-096: every second bar of
+    Fig. 6.2 named, every third of Fig. 6.1).  The bars between are
+    categories of their own whose names are not shown: their x is left
+    empty rather than given the nearest name.  Sets b["x_category"] (the
+    name, or "") and b["x_rank"] (the place along the axis) on every bar."""
+    m = g["x"]["map"]
+    if m.get("kind") != "nominal" or g["rot"] or not bars or \
+            any(b.get("x_category") is not None for b in bars):
+        return
+    ticks = sorted(m["ticks"])
+    if len(ticks) < 3 or len({b["rgb"] for b in bars}) != 1:
+        return
+    xs = sorted({round(b["cx"], 2) for b in bars})
+    if len(xs) < 2 * len(ticks):
+        return
+    steps = [q - p for p, q in zip(xs, xs[1:])]
+    # (the mean step: bars set on a grid of device pixels step unevenly,
+    # 2.2 to 2.7 pt in Fig. 6.1, where three steps make 7.58 pt exactly)
+    step = (xs[-1] - xs[0]) / (len(xs) - 1)
+    if step <= 0 or any(abs(d - step) > _SKIP_STEP_FRAC * step for d in steps):
+        return
+    pitch = median([q[0] - p[0] for p, q in zip(ticks, ticks[1:])])
+    k = round(pitch / step)
+    if k < 2 or abs(pitch / step - k) > _SKIP_WHOLE_FRAC:
+        return
+    named = {}
+    for c, name in ticks:
+        x = min(xs, key=lambda v: abs(v - c))
+        if abs(x - c) > _SKIP_ON_FRAC * step or x in named:
+            return
+        named[x] = name
+    rank = {x: i for i, x in enumerate(xs)}
+    for b in bars:
+        x = round(b["cx"], 2)
+        b["x_category"] = named.get(x, "")
+        b["x_rank"] = rank[x]
+
+
+__all__ = ["bar_groups", "group_categories", "label_bar_groups", "unlabelled_categories"]

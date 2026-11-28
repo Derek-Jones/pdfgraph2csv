@@ -1,0 +1,53 @@
+# charts — reading charts that have no markers
+
+Some graphs have no marker symbols: bar charts, histograms, line charts,
+box plots, violins, stem plots and stacked area charts. Their data points
+are read from the drawing itself. Each module reads one kind of chart and
+returns symbol dicts (`model.Symbol`) shaped like markers. Each such
+symbol has a shape (`bar`, `line`, `area`, `stem`, `box-median`, …), a
+centre that becomes the reported position, a size and a colour. Those
+symbols are then named, labelled and mapped like any marker.
+
+The readers are called from `pipeline.add_bars_and_lines`, graph by graph,
+in this order:
+
+```mermaid
+flowchart TD
+    G[a graph and the page's paths] --> AR{stacked areas?<br/>areas.py}
+    AR -->|yes| OUT[symbols of the graph]
+    AR -->|no| VI{violins?<br/>boxes.py}
+    VI -->|yes| OUT
+    VI -->|no| BX{box plots?<br/>boxes.py}
+    BX -->|yes| OUT
+    BX -->|no| MK{markers?}
+    MK -->|markers on stems| ST[stems.py]
+    MK -->|no markers| BA{bars?<br/>bars.py}
+    BA -->|yes| GL[group labels, unnamed bars<br/>grouplabels.py]
+    GL --> OUT
+    BA -->|no| SM{stems?<br/>stems.py}
+    SM -->|yes| OUT
+    SM -->|no| LN[line vertices<br/>lines.py]
+    LN --> OUT
+    ST --> OUT
+```
+
+(`pipeline.add_bars_and_lines` also handles graphs with two scales, where
+bars and markers may share one plot.)
+
+## The files
+
+| File | What it does |
+|---|---|
+| `__init__.py` | The interface: `find_bars`, `find_line_series`, `find_stems`, `find_boxes`, `find_violins`, `BOX_SHAPES` and `find_stacked_areas`. |
+| `bars.py` | Bars of bar charts and histograms, upright and horizontal. Covers filled, outlined, hanging (down from the lowest line), rounded and stacked bars, thick strokes drawn as bars, and floating stacks of horizontal bars that stand on nothing (diverging Likert charts). Each bar is a point at the middle of its far end; a floating stack's segments also record their near end (`base_x`), and their `x_coord` is written as the range `"min,max"`. Bands and inner frames are not bars. |
+| `lines.py` | The vertices of data lines: stroked polylines, lines drawn as filled outlines or as chains of dashes, joined across gaps and put on a common grid; arrowheads and smoothing. Each vertex is a point; series take their names from line legends. |
+| `boxes.py` | Box plots: boxes, medians and whiskers (each box gives five points: minimum, lower quartile, median, upper quartile and maximum), boxes of no length, and violins. Candidate boxes look up their strokes by sorted position. |
+| `stems.py` | Stem (lollipop) plots: upright strokes from the baseline to a marker. |
+| `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). |
+| `common.py` | Thresholds the chart readers share. |
+
+## Related modules outside this directory
+
+- `grouplabels.py`: a second row of labels naming groups of bars; categories standing for sets of groups; axes that name only every k-th bar, whose other bars get an empty x.
+- `colourbar.py`: heat maps (tiles or pictures) read against a colour bar.
+- `errbars.py`: error bars and capped bars drawn without a marker.

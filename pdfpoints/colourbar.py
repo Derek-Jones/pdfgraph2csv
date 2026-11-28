@@ -18,9 +18,9 @@ import math
 import re
 
 from .geometry import median
+from .parts import Parts
 from .spatial import PointGrid
-from .labels import LabelPairs
-from .scales import fit_axis, map_value
+from .scales import LabelPairs, fit_axis, map_value
 
 # a tile colour farther than this (RGB, 0..1) from the bar's colours has no value
 _FAR = 0.08
@@ -119,6 +119,7 @@ def colour_bars(strips, texts):
     (the scale of its labels), "title"}] for each colour strip with two or
     more numeric labels beside one long side."""
     bars = []
+    _READINGS.clear()               # (the last page's bars are gone)
     for st in strips:
         w, h, ctm, rgb = st["w"], st["h"], st["ctm"], st["rgb"]
         corners = [_apply(ctm, u, v) for u, v in ((0, 0), (1, 0), (0, 1), (1, 1))]
@@ -172,10 +173,46 @@ def colour_bars(strips, texts):
         m = fit_axis(pairs)
         if m is None or m["kind"] not in ("linear", "log"):
             continue
+        e, mult = _bar_multiplier(box, orient, texts, side)
+        if e:
+            m = dict(m, a=m["a"] * 10.0 ** e, b=m["b"] * 10.0 ** e) if m["kind"] == "linear" else \
+                dict(m, b=m["b"] + e)
+            if m["kind"] == "linear":
+                m["range"] = m.get("range", 1.0) * 10.0 ** e
         bars.append({"box": box, "orient": orient, "stops": stops, "map": m,
                      "title": _bar_title(box, texts, [t for _, t in side]), "labels": {id(t) for _, t in side},
                      "label_values": [t["value"] for _, t in side]})
     return bars
+
+
+_BAR_MULT_RE = re.compile(r"^(?:[x\u00d7*]\s*)?(?:10\^|1e)([+-]?\d+)$")
+_BAR_MULT_EMS = 3  # a colour bar's multiplier within 3 font sizes past its end
+
+
+def _bar_multiplier(box, orient, texts, side):
+    """The power of ten written once past the top (right) end of a colour
+    bar - matplotlib's offset text "1e7", or "x10^7" - not one of its
+    labels: (exponent, text) or (0, None) (Energy-Efficient_GPU_AllocFreqMan-
+    008's EDP bar, labelled 2 ... 6 under "1e7")."""
+    used = {id(t) for _, t in side}
+    best = None
+    for t in texts:
+        mm = _BAR_MULT_RE.match((t.get("text") or "").strip())
+        if not mm or id(t) in used or t.get("rotated"):
+            continue
+        sz = t["size"] or 1.0
+        b = t["bbox"]
+        if orient == "y":
+            ok = box[3] - 0.5 * sz <= b[1] <= box[3] + _BAR_MULT_EMS * sz and \
+                box[0] - _BAR_MULT_EMS * sz <= b[0] <= box[2] + _BAR_MULT_EMS * sz
+            d = abs(b[1] - box[3])
+        else:
+            ok = box[2] - 0.5 * sz <= b[0] <= box[2] + _BAR_MULT_EMS * sz and \
+                abs(t["center"][1] - (box[1] + box[3]) / 2) <= _BAR_MULT_EMS * sz
+            d = abs(b[0] - box[2])
+        if ok and (best is None or d < best[0]):
+            best = (d, int(mm.group(1)), t)
+    return (best[1], best[2]) if best else (0, None)
 
 
 _TITLE_REACH_PT = 40     # a turned bar title within 40 pt right of the bar
@@ -219,9 +256,33 @@ def _bar_title(box, texts, labels=()):
     return " ".join(t["text"].strip() for t in col)
 
 
+# readings of colours on colour bars, by bar (the stops' identity: the
+# stops kept with them) and colour: a heat map repeats its colours
+# (Energy-Efficient_GPU_AllocFreqMan-008: 24 400 tiles, 255 colours -
+# 96 s to under 1 s); cleared when a page's bars are made (colour_bars)
+_READINGS = {}
+
+
+def _memo(bar, kind):
+    """The readings of `kind` already made on `bar`: a dict colour -> value."""
+    key = (id(bar["stops"]), kind)
+    hit = _READINGS.get(key)
+    if hit is None or hit[0] is not bar["stops"]:
+        hit = _READINGS[key] = (bar["stops"], {})
+    return hit[1]
+
+
 def bar_value(bar, rgb):
     """The value colour `rgb` stands for on colour bar `bar` (None if it is
-    not among the bar's colours)."""
+    not among the bar's colours).  Each colour is read once per bar."""
+    memo = _memo(bar, "rgb")
+    rgb = tuple(rgb)
+    if rgb not in memo:
+        memo[rgb] = _bar_value(bar, rgb)
+    return memo[rgb]
+
+
+def _bar_value(bar, rgb):
     best = None
     stops = bar["stops"]
     for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
@@ -244,6 +305,16 @@ _LUMA_DROP = 0.01  # a bar's brightness rises steadily (drops of 0.01 allowed)
 
 
 def bar_value_luma(bar, rgb):
+    """bar_value by brightness alone, each colour read once per bar (see
+    _bar_value_luma)."""
+    memo = _memo(bar, "luma")
+    rgb = tuple(rgb)
+    if rgb not in memo:
+        memo[rgb] = _bar_value_luma(bar, rgb)
+    return memo[rgb]
+
+
+def _bar_value_luma(bar, rgb):
     """The value colour `rgb` stands for on colour bar `bar` by brightness
     alone, when the bar's brightness rises (or falls) all along it (no step
     back over 0.01: MATLAB's parula, 0.24 to 0.89), else None.  For heat
@@ -279,9 +350,16 @@ _ON_TILE = 0.25  # a mark on a tile: within a quarter of the tile
 
 
 def _on_tile(s, grid):
-    """Does mark s lie on a tile's place (within a quarter of its size)?"""
+    """Does mark s lie on a tile's place (within a quarter of its size),
+    fitting inside it?  (A marker bigger than the tile across it is a point
+    over the heat map: Energy-Efficient_GPU_AllocFreqMan-008's red and
+    yellow circles, 2.9 pt across tiles 0.36 pt high.)"""
     return any(abs(t["cx"] - s["cx"]) <= _ON_TILE * t["w"] and abs(t["cy"] - s["cy"]) <= _ON_TILE * t["h"]
+               and s.get("size", 0.0) <= _IN_TILE * min(t["w"], t["h"])
                for t in grid.near(s["cx"], s["cy"]))
+
+
+_IN_TILE = 1.1  # a mark in a tile: at most 1.1 times its smaller side
 
 
 _TILES_MIN = 50        # a heat map has 50 tiles or more
@@ -292,27 +370,28 @@ _TILE_GRID = 0.25      # tile places to a quarter of a tile
 _TILES_TOUCH = 0.5     # half the tiles touch a neighbour
 
 
-def heat_tiles(g, paths):
+_TILE_EDGE_FRAC = 0.05  # tiles past the plot box: within 5% of its size
+
+
+def heat_tiles(g, paths, parts=None):
     """The tiles of a heat map in graph g: fifty or more filled rectangles
     (no outline), upright, of one size (within 5%), centred inside the
     plot, in three or more colours, half of them or more beside another
-    one tile away.  Returns [tile symbol] or []."""
+    one tile away; tiles just past the box (within 5% of its size) that
+    join on to them count too.  Returns [tile symbol] or []."""
     x0, y0, x1, y1 = g["rect"]
-    cands = []
-    for p in paths:
-        if not p["fill"] or p["stroke"] or p.get("fill_rgb") is None:
+    cands, edge = [], []
+    mx, my = _TILE_EDGE_FRAC * (x1 - x0), _TILE_EDGE_FRAC * (y1 - y0)
+    # (the page's upright rectangles, read once: parts.py)
+    rects = parts.rects if parts is not None else Parts(paths).rects
+    for r in rects:
+        if not r["filled"] or r["stroked"]:
             continue
-        for sp in p["subpaths"]:
-            segs = sp["segs"]
-            if len(segs) not in (3, 4) or any(s[0] != "l" for s in segs):
-                continue
-            pts = [sp["start"]] + [s[-1] for s in segs]
-            xs, ys = sorted({round(q[0], 3) for q in pts}), sorted({round(q[1], 3) for q in pts})
-            if len(xs) != 2 or len(ys) != 2:
-                continue                       # not an upright rectangle
-            cx, cy = (xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2
-            if x0 < cx < x1 and y0 < cy < y1:
-                cands.append((xs[1] - xs[0], ys[1] - ys[0], cx, cy, p))
+        cx, cy, p = r["cx"], r["cy"], r["path"]
+        if x0 < cx < x1 and y0 < cy < y1:
+            cands.append((r["w"], r["h"], cx, cy, p))
+        elif x0 - mx < cx < x1 + mx and y0 - my < cy < y1 + my:
+            edge.append((r["w"], r["h"], cx, cy, p))
     if len(cands) < _TILES_MIN:
         return []
     tw = median(c[0] for c in cands)
@@ -332,6 +411,25 @@ def heat_tiles(g, paths):
                     (0, 3), (0, 5), (0, -3), (0, -5)))
     if sum(1 for c in tiles if touching(c)) < _TILES_TOUCH * len(tiles):
         return []
+    # rows and columns of the same tiles just past the plot box, joined on
+    # to the block (a box made by the outer labels ends at their centres:
+    # Energy-Efficient_GPU_AllocFreqMan-008's GPUs 0 and 396 ... 399, past
+    # the labels 0 ... 396)
+    # (not the cells cut off by the plot's clipping: gopinath2014mutations-
+    # 004's smoothScatter edge columns, hidden)
+    def shown(c):
+        cl = c[4].get("clip")
+        return not cl or (cl[0] <= c[2] <= cl[2] and cl[1] <= c[3] <= cl[3])
+    more = [c for c in edge if abs(c[0] - tw) <= _TILE_SAME * tw and abs(c[1] - th) <= _TILE_SAME * th and shown(c)]
+    while more:
+        joined = [c for c in more if touching(c)]
+        if not joined:
+            break
+        tiles += joined
+        for c in joined:
+            at.add((round(c[2] / (_TILE_GRID * tw)), round(c[3] / (_TILE_GRID * th))))
+        gone = {id(c) for c in joined}
+        more = [c for c in more if id(c) not in gone]
     return [{"shape": "tile", "cx": cx, "cy": cy, "size": w, "w": w, "h": h, "filled": True,
              "rgb": p["fill_rgb"], "idx": p["idx"], "res": p.get("res"), "tool": p.get("tool"),
              "clip": p.get("clip")}
@@ -554,7 +652,7 @@ def _level_bar(g, bars, tiles):
 _CELL_BAR_WIDTH = 1.05  # a cell's bar is at most 1.05 tile widths wide
 
 
-def add_heat_tiles(graphs, symbols, paths, strips, texts, pictures=(), heatmap=False):
+def add_heat_tiles(graphs, symbols, paths, strips, texts, pictures=(), heatmap=False, parts=None):
     """Heat maps: for each graph with heat tiles, its other marks on the
     tiles' places go and each tile becomes a point, with the value its
     colour stands for on the nearest colour bar outside the plot (within
@@ -564,7 +662,7 @@ def add_heat_tiles(graphs, symbols, paths, strips, texts, pictures=(), heatmap=F
     value name."""
     bars = colour_bars(strips, texts) if strips else []
     for g in graphs:
-        tiles = heat_tiles(g, paths)
+        tiles = heat_tiles(g, paths, parts)
         if not tiles and heatmap:
             tiles = image_tiles(g, pictures)
         if not tiles:

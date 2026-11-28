@@ -1,0 +1,273 @@
+"""Checks on the axes found: labels inside the plot, shadowed axes, labels
+nearer other lines or past the plot, duplicate and scattered axes.
+"""
+
+from ..geometry import median
+from .categories import _drop_part_category_axes
+from .build import _interior_side
+
+
+def finish_axes(s):
+    """The axes found, checked: each axis's inside side, axes whose labels
+    stand inside the plot (values printed in bars: kept as bare axes),
+    shadowed by others or nearer other lines, dropped; a long line's
+    labels shared out; a category axis that is part of a longer one
+    dropped."""
+    axes, page = s.axes, s.page
+    hs_lines, vs_lines = s.hs_lines, s.vs_lines
+    for a in axes:
+        a["inside"] = _interior_side(a, hs_lines if a["orient"] == "y" else vs_lines)
+    # category labels stand outside the plot: a row of them all on the
+    # plot's side of the axis line is the values printed in its bars
+    # (2204.07073-010: "87%" ... "77%" inside the stacked bars made a
+    # category axis of the bar chart's own ticks).  Its ticks stay a bare
+    # axis, to take the labels of a stacked graph's shared axis.
+    out = []
+    # (numbers following no scale made categories on a line: a scale fitted
+    # to two of them on that line - its first and last at the line's ends,
+    # the plot's sides taken for ticks - is no axis: VaskeBeaman2006-
+    # Lessonslearned-003's Figure 1f)
+    numcats = [a for a in axes if a.get("number_categories")]
+    for a in axes:
+        if any(c is not a and c["orient"] == a["orient"] and abs(c["pos"] - a["pos"]) <= 1.0 and
+               min(c["hi"], a["hi"]) - max(c["lo"], a["lo"]) > 0.5 * (a["hi"] - a["lo"]) and
+               a["map"]["kind"] != "nominal" and a["map"].get("n", 3) <= 2 for c in numcats):
+            continue
+        if _shadowed(a, axes):
+            continue
+        if _labels_nearer_other(a, axes):
+            continue
+        if _labels_past_plot(a, axes):
+            continue
+        if not _labels_inside(a):
+            out.append(a)
+        elif a["has_line"]:
+            page.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
+                                   "hi": a["hi"], "tick_pos": list(a["tick_pos"]),
+                                   "tick_len": a["tick_len"]})
+    _share_out_line(out)
+    return _drop_part_category_axes(out)
+
+
+def _share_out_line(axes):
+    """Panels side by side on one axis line, each with ticks and labels
+    of its own (2020.01.30.927558.full-023: 1 2 ... 8 under each of three
+    and four panels, the line drawn across the row, the y axis at the left
+    end only): numeric axes on one line (within 1 pt), spanning the same
+    stretch (within 2 pt), whose ticks do not overlap, share the line out
+    at the midpoints between their tick ranges (each a panel's axis; one
+    left on the whole line would be one plot found three times)."""
+    groups = []
+    for a in axes:
+        if not a["has_line"] or not a.get("tick_pos") or a["map"]["kind"] == "nominal":
+            continue
+        for gr in groups:
+            b = gr[0]
+            if b["orient"] == a["orient"] and abs(a["pos"] - b["pos"]) <= 1.0 and \
+                    abs(a["lo"] - b["lo"]) <= 2.0 and abs(a["hi"] - b["hi"]) <= 2.0:
+                gr.append(a)
+                break
+        else:
+            groups.append([a])
+    for gr in groups:
+        if len(gr) < 2:
+            continue
+        gr.sort(key=lambda a: min(a["tick_pos"]))
+        if any(max(a["tick_pos"]) >= min(b["tick_pos"]) for a, b in zip(gr, gr[1:])):
+            continue
+        for a, b in zip(gr, gr[1:]):
+            cut = 0.5 * (max(a["tick_pos"]) + min(b["tick_pos"]))
+            a["hi"], b["lo"] = cut, cut
+
+
+_PAST_PLOT_FRAC = 0.05  # an axis well inside the plot: 5% of its span from either end
+
+
+def _labels_past_plot(a, axes):
+    """A category x axis on a line that a y axis with a scale spans well
+    inside (beyond 5% of it from either end), whose labels all lie past
+    that y axis's ends: a zero line inside the plot, the panel titles
+    above the plot taken for its categories (2020.01.30.927558.full-023:
+    "IIAB", "Delta", "M-Avg" over bars hanging from 0)."""
+    if a["orient"] != "x" or a["map"]["kind"] != "nominal" or not a.get("labels") or \
+            a.get("low_labels"):
+        return False            # (labels set low on purpose: _low_category_labels)
+    for y in axes:
+        if y["orient"] != "y" or y["map"]["kind"] == "nominal" or not y["has_line"]:
+            continue
+        span = y["hi"] - y["lo"]
+        if not (y["lo"] + _PAST_PLOT_FRAC * span < a["pos"] < y["hi"] - _PAST_PLOT_FRAC * span) or \
+                not a["lo"] - 2 <= y["pos"] <= a["hi"] + 2:
+            continue
+        if all(not y["lo"] <= tx["center"][1] <= y["hi"] for _, tx in a["labels"]):
+            return True
+    return False
+
+
+_NEARER_EMS = 3         # labels nearer another axis: within 3 font sizes
+_NEARER_COL_FRAC = 0.5  # columns within half that distance
+
+
+def _labels_nearer_other(a, axes):
+    """Is axis a, placed by its labels (no ticks), labelled from a column
+    that stands nearer another parallel axis line, on whose side they are,
+    an axis with more labels of that column?  (VaskeBeaman2006-Lessons-
+    learned-003: the right frame side of Figure 1e took the top three
+    labels, 100 ... 140, of Figure 1f's y axis just right of it.)"""
+    if not a.get("from_labels") or not a.get("labels"):
+        return False
+    k = 0 if a["orient"] == "y" else 1
+    cs = [tx["center"][k] for _, tx in a["labels"]]
+    mine = median(abs(c - a["pos"]) for c in cs)
+    for b in axes:
+        if b is a or b["orient"] != a["orient"] or not b.get("labels") or \
+                len(b["labels"]) <= len(a["labels"]):
+            continue
+        if b["lo"] > a["hi"] or a["lo"] > b["hi"]:
+            continue
+        theirs = median(abs(c - b["pos"]) for c in cs)
+        col = [tx["center"][k] for _, tx in b["labels"]]
+        if theirs < mine and abs(median(col) - median(cs)) <= _NEARER_COL_FRAC * max(
+                (tx["size"] or 1.0) for _, tx in a["labels"]) * _NEARER_EMS:
+            return True
+    return False
+
+
+_TICKS_IN_LABELS_FRAC = 0.5  # half the labels with a tick in them
+
+
+def _ticks_in_labels(a):
+    """An axis without a line whose "ticks" run through its own labels:
+    the minus signs of labels -4 ... -1 drawn as separate dashes
+    (cheyette2024limited-011's panel (c)).  A real tick stands beside its
+    label, never inside it."""
+    if a["has_line"] or not a.get("labels"):
+        return False
+    k = 0 if a["orient"] == "y" else 1
+    inside = sum(1 for _, tx in a["labels"] if tx["bbox"][k] < a["pos"] < tx["bbox"][k + 2])
+    return inside >= max(2, _TICKS_IN_LABELS_FRAC * len(a["labels"]))
+
+
+_SHADOW_OVERLAP_FRAC = 0.8  # over 80% of its length
+
+
+def _shadowed(a, axes):
+    """An axis fitted to two labels whose line runs within 2 pt of an axis
+    fitted to three or more, along most (80%) of the same stretch, its
+    labels on the far side of that axis's line from that axis's own: a grid
+    line beside the axis that took a legend's numbers
+    (10.5445IR1000121285-038's panel (f): "0.2" and "1" read for an x axis
+    on its 10^-11 grid line, 1.2 pt above the real one)."""
+    m = a["map"]
+    if m["kind"] == "nominal" or m.get("n", 3) > 2:
+        return False
+    for b in axes:
+        mb = b["map"]
+        if b is a or b["orient"] != a["orient"] or mb["kind"] == "nominal" or mb.get("n", 0) < 3:
+            continue
+        over = min(a["hi"], b["hi"]) - max(a["lo"], b["lo"])
+        if abs(a["pos"] - b["pos"]) > 2.0 or over < _SHADOW_OVERLAP_FRAC * (a["hi"] - a["lo"]):
+            continue
+        # (its labels on the other side of the stronger axis's line from
+        # that axis's own labels: inside the plot)
+        k = 1 if a["orient"] == "x" else 0
+        side_b = [tx["center"][k] - b["pos"] for _, tx in b.get("labels", ())]
+        side_a = [tx["center"][k] - b["pos"] for _, tx in a.get("labels", ())]
+        if side_a and side_b and all(sa * median(side_b) < 0 for sa in side_a):
+            return True
+    return False
+
+
+def _labels_inside(a):
+    """A category x axis whose labels all lie on its plot's side.  (Not y:
+    ggplot panels side by side share one column of category names between
+    them, on the right panel's side of its axis line: 2610.20068v1-009.)
+    Nor an axis placed by its labels alone (no tick marks) whose labels all
+    lie inside its plot: those are a legend's numeric names beside the
+    frame (10.5445IR1000121285-038: V_DS 0.4, 0.6, 0.8, 1 in a column by
+    the plot's right side read as a right y axis)."""
+    if not a.get("inside") or not a.get("labels"):
+        return False
+    k = 1 if a["orient"] == "x" else 0
+    inside = all((tx["center"][k] - a["pos"]) * a["inside"] > 0 for _, tx in a["labels"])
+    if (a.get("from_labels") or a["map"].get("n", 3) <= 2) and a["map"]["kind"] != "nominal":
+        # (or fitted to two labels only: panel (f)'s grid line at 10^-11
+        # took the legend's "0.2" and "1" for an x axis)
+        return inside
+    if a["orient"] != "x" or a["map"]["kind"] != "nominal":
+        return False
+    return inside
+
+
+_DUP_TICKS = 0.5    # duplicate axes: within half a tick length
+_DUP_MAX_PT = 10.0  # but at most 10 pt
+
+
+def drop_duplicate_axes(axes):
+    """Major and minor ticks on one axis line can both end up matched to
+    labels (the same ones, or stray numbers nearby).  Keep one axis per
+    line: the one whose ticks match the most labels, then the one with the
+    longer ticks (the major ticks), then the better fit.  The tolerance is
+    half a tick; for two numeric axes that share no label it takes ticks
+    of at most 10 pt: grid lines standing in for ticks are long - 204 pt in
+    3485513-020, whose middle chart's y axis (labels 0 ... 3) was taken
+    for a duplicate of the left chart's (0.0 ... 1.5), 86 pt away.  (A
+    category axis of grid lines labelled with axis titles still gives way
+    to the real axis half a grid line away: 3276496-020.)"""
+    def shared(a, b):
+        return (a["map"]["kind"] == "nominal" or b["map"]["kind"] == "nominal" or
+                bool({id(t) for _, t in a.get("labels", ())} & {id(t) for _, t in b.get("labels", ())}))
+
+    keep = []
+    order = sorted(axes, key=lambda a: (a["map"]["kind"] == "nominal", -len(a["ticks"]),
+                                        -a["tick_len"], a["map"]["resid"]))
+    for a in order:
+        dup = False
+        for b in keep:
+            if (b["orient"] == a["orient"] and b["has_line"] == a["has_line"] and
+                    abs(b["pos"] - a["pos"]) <= max(_DUP_TICKS, _DUP_TICKS * (max(a["tick_len"], b["tick_len"]) if shared(a, b)
+                                                         else min(_DUP_MAX_PT, max(a["tick_len"], b["tick_len"])))) + 1e-9 and
+                    b["lo"] < a["hi"] and a["lo"] < b["hi"]):
+                dup = True
+                break
+        if not dup:
+            keep.append(a)
+    return [a for a in axes if any(a is k for k in keep)]
+
+
+_SCATTER_MIN = 4          # scattered ticks: judged with 4 ticks or more
+_SCATTER_TOL_PT = 0.1     # gaps alike within 0.1 pt
+_SCATTER_TOL_FRAC = 0.01  # or 1%
+_SCATTER_FRAC = 0.5       # under half the gaps alike: scattered
+_SAME_AXIS_PT = 0.5       # the same axis: ends and position within 0.5 pt
+
+
+def drop_scattered_tick_axes(axes):
+    """A linear axis whose tick marks are not evenly spaced is no axis, when
+    another, evenly spaced one covers the same stretch of the same line:
+    its "ticks" are strokes that happen to stand on the axis line at one
+    length.  The atoms of jordan-teh-026's stem plots stand on the x axis
+    like tick marks; stems of one length (0.126, 0.395 pt ...) made groups
+    of four to seven "ticks", two or three of them near labels, and these
+    axes took labels from the axis of the real ticks, which then fitted a
+    slightly wrong scale to the two labels it kept.  Evenly spaced: with
+    four ticks or more, at least half the gaps between neighbouring ticks
+    are one gap (within 1%, or 0.1 pt).  (The real axis keeps its gap
+    though stems of its tick length join it: 8 of its 13 gaps are 9.62 pt.)
+    Log and category axes are left alone."""
+    def scattered(a):
+        m = a.get("map") or {}
+        pos = sorted(a.get("tick_pos") or [])
+        if m.get("kind") != "linear" or len(pos) < _SCATTER_MIN:
+            return False
+        gaps = [b - c for c, b in zip(pos, pos[1:])]
+        best = max(sum(abs(h - g) <= max(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC * g) for h in gaps) for g in gaps)
+        return best < _SCATTER_FRAC * len(gaps)
+
+    def same_stretch(a, b):
+        return (a is not b and a["orient"] == b["orient"] and abs(a["pos"] - b["pos"]) <= _SAME_AXIS_PT and
+                abs(a["lo"] - b["lo"]) <= _SAME_AXIS_PT and abs(a["hi"] - b["hi"]) <= _SAME_AXIS_PT)
+
+    drop = {id(a) for a in axes if scattered(a) and
+            any(same_stretch(a, b) and b.get("labels") and not scattered(b) for b in axes)}
+    return [a for a in axes if id(a) not in drop]

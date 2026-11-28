@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,#Days,12,Survivability in days of performance bugs in Android and iOS apps. Green (red) depicts minimum (maximum) estimates at 95% confidence interval. Black shows the results of the random effect model.,OmniGraffle 6.2.3,,11,0,550,bugs (unrelated to perf.) iOS,performance bugs all
+1,2,,12,Survivability in days of performance bugs in Android and iOS apps. Green (red) depicts minimum (maximum) estimates at 95% confidence interval. Black shows the results of the random effect model.,OmniGraffle 6.2.3,,6,0,550,bad practices,resource leak
+1,3,,12,Survivability in days of performance bugs in Android and iOS apps. Green (red) depicts minimum (maximum) estimates at 95% confidence interval. Black shows the results of the random effect model.,OmniGraffle 6.2.3,,6,0,550,bad practices,resource leak

@@ -159,14 +159,25 @@ Package layout (in pipeline order)
 ----------------------------------
     document                                opening the file (pikepdf -> pdfminer.six)
     fonts, interpreter                      executing a page's drawing operators
+    parts                                   the catalogue of graph parts, built once per page:
+                                            rectangles, heat map tiles, light blocks, frames
     normalise                               the normalisation stage: the drawing rewritten into
                                             one form (text as seen, discs, outlined text, words)
     occlusion, text, outlined_text          the page's text, as it is seen
-    axes, labels, scales                    tick marks, tick labels, value mappings
-    graphs, titles, nongraphs               plot boxes, panels, insets, titles; tables
-                                            and text pages that are no graphs
-    symbols, fragments, image_marks,        markers, rebuilt markers, markers drawn as
-    strays, charts                          images, shapes that are no markers, boxes, bars, stems, lines
+    axes (package), labels, scales          tick marks, tick labels, labels into a map; axes/:
+                                            __init__ (the interface: find_axes, the ways run
+                                            in order), segments, ticks, labelled, categories,
+                                            panels, logs, checks, build (shared)
+    graphs (package), titles, nongraphs     plot boxes, panels, insets, titles; tables
+                                            and text pages that are no graphs; graphs/:
+                                            __init__ (the steps of building graphs, run in
+                                            order), pairing, sharing, twins, panels, lookup
+                                            (graphs once built), common
+    symbols, fragments, image_marks         markers, rebuilt markers, markers drawn as images
+    filters (package)                       shapes that are no markers: drawn (from the shapes
+                                            alone), placed (by where they sit)
+    charts (package)                        charts without markers: bars, lines, stems, boxes
+                                            and violins, stacked areas
     datalabels                              text printed beside points
     errbars, twin                           error bars, graphs with two scales
     legend                                  legend keys and series names
@@ -177,6 +188,8 @@ Package layout (in pipeline order)
                                             as `page`); the keys of each kind of record
     geometry, spatial, colours, context     shared helpers: geometry, spatial indexes
                                             (page.index), colour names, settings
+    thresholds                              the constants as data: catalogue, PDFPOINTS_SET,
+                                            docs/THRESHOLDS.md
 """
 
 from .pipeline import extract

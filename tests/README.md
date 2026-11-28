@@ -136,6 +136,7 @@ identical text columns, numeric columns within the case's tolerance.
 | 2020.01.30.927558.full-012.pdf | Preprint page (Fig. 2): four line panels in a lattice sharing axes and one legend, four scatter panels with error bars sharing a y axis, four low/high panels with error bars |
 | 2602.03839v2-029.pdf | Preprint page (Figs. 13, 14): six matplotlib line charts with shaded bands, two rows of three |
 | gopinath2014mutations-004.pdf | Paper page (Fig. 2): four R smoothScatter density plots in two rows of two |
+| gopinath2014mutations-004.pdf (with --debug) | the catalogue of graph parts: its four heat maps of tiles |
 | 2407.03385v3.pdf | A whole 28-page paper: matplotlib figures with Type 3 fonts renumbered from code 0, ten very large raster pictures, heat maps and bar charts |
 | no.ntnu_inspera_146721987_149459097-031.pdf | Thesis page: two LaTeX tables drawn cell by cell, no graph |
 | ESEUR-slowpages.pdf | A page of R plots with thousands of points each, lines drawn as many separate strokes |
@@ -146,7 +147,21 @@ identical text columns, numeric columns within the case's tolerance.
 | BehavioralNetworkScience-319.pdf | nine grids of coloured squares (spatial prisoner's dilemma), no tick labels, axis titles or legend: no graph |
 | BehavioralNetworkScience-305.pdf | Network diagram drawn as filled outlines (names and edges), no graph |
 | 2411.16433v1-066.pdf | Thesis page (Figs. 3.2, 3.3): 20 graphs - twelve small bar charts in a row sharing one y scale, six scatter plots side by side, two bar charts; category names with subscripts |
+| 2411.16433v1-066.pdf (with --debug) | the ways of finding axes, run in order, and the axes each adds |
+| 2411.16433v1-066.pdf (with --debug) | the steps of building graphs, run in order, and the graphs each makes |
+| 2411.16433v1-066.pdf (with PDFPOINTS_SET) | a threshold changed for one run; docs/THRESHOLDS.md current |
+| 2411.16433v1-066.pdf (with PDFPOINTS_WHY) | the record of why each graph exists names the step behind a change |
 | ArianeWuerbach-Phd-083.pdf | Thesis page (Fig. 3.1): one R plot of 19 estimates in three titled sections, True and Estimated circles drawn as Adobe Pi Std glyphs, confidence intervals as error bars |
+| Energy-Efficient_GPU_AllocFreqMan-008.pdf | Paper page (Figs. 7, 8): a heat map of 400 GPUs by 61 frequencies with two marked points, a row of 61 box plots, three bar charts |
+| ESEUR-102.pdf | Book page (Fig. 4.2): a network diagram of red dots and grey lines over an R scatter of 81 942 pluses (memory against date, log y) with fitted quantile lines; 100 s before, 22 s now |
+| emse-20-perf-bugs-033.pdf (--errbars) | Paper page (Fig. 12): three plots of survival times with 95% intervals, x axes above the plots, y categories marked by brackets with names of two or three lines beside them |
+| discrate-023.pdf | Paper page (Fig. 4): model inclusion in Bayesian model averaging, 22 variables by thousands of models, 400 647 red and blue cells each with an x range (point count, meta and record checked) |
+| 3368089.3417046-009.pdf | Paper page (Fig. 8): a diverging stacked bar chart of Likert answers to six questions, its stacks standing on nothing; each segment's x range written "min,max" in x_coord |
+| Peruma_PhD-096.pdf | Thesis page (Figs. 6.1, 6.2): two stacked Google Sheets bar charts, the upper drawn wholly as outlines (170 bars, names numbered), the lower with text names (96 bars); only every third or second bar named |
+| 2407.03385v3.pdf (--debug) | 14 of its 28 pages paint no path and are skipped before drawing; the points are unchanged |
+| 1953-02_#03-096.pdf | Scanned report page (JBIG2) with four graphs, invisible OCR text and strokes traced from the scan by Acrobat Paper Capture: no graph |
+| 2000_005_001_13754-051.pdf | Report documentation page (Standard Form 298), filled in: a ruled form of numbered cells, no graph |
+| 2000_005_001_13754-051.pdf (PDFPOINTS_SET) | with the two-names rule off, the cell taken for a plot is dropped as a box of a ruled form full of text |
 | damaged.pdf (beyond qpdf's repair), not-a-pdf.pdf, no-graph.pdf, many-shapes.pdf, zero-width-glyph.pdf, doubtful-axes.pdf | must fail cleanly or report that no graph was found (cases without `--expect` check only the exit status and the message) |
 
 `schumpeter-001.reference.csv` is the reference supplied with the PDF

@@ -22,6 +22,8 @@ class Page:
     def __init__(self, number):
         # page number in the document, from 1 (progress and debug messages)
         self.number = number
+        # --debug: steps that report what they found (parts.parts_of)
+        self.debug = False
 
         # -- set by pipeline.extract_page ------------------------------------
         # the interpreter that drew the page (paths, texts, glyph_symbols,
@@ -41,7 +43,7 @@ class Page:
         # outlined_text._glyph_parts); read by pipeline.find_page_symbols
         self.hiding_paths = set()
         # drawing steps of dashes that are the minus signs of labels
-        # (outlined_text); read by axes._page_segments (no tick marks)
+        # (outlined_text); read by axes.segments._page_segments (no tick marks)
         self.minus_paths = set()
         # outline parts of unread outlined "words" (outlined_text); read by
         # symbols.find_symbols (a filled stroke may still be a marker's arm)
@@ -77,7 +79,7 @@ class Page:
         self.chart_frames = {}
 
         # -- set by pipeline.find_page_symbols -------------------------------
-        # arrows pointing from labels at points (symbols.drop_arrowheads);
+        # arrows pointing from labels at points (filters.drawn.drop_arrowheads);
         # read by datalabels
         self.arrows = []
 

@@ -1,12 +1,32 @@
-"""Axis value mappings: fitting label values against tick positions
-(linear or logarithmic), category (nominal) axes, and broken axes that are
-mapped piecewise on either side of a wiggle line.
+"""Labels into a map: fitting label values against tick positions (linear
+or logarithmic), month/year and '95-style year axes, durations, category
+(nominal) axes, and broken axes that are mapped piecewise on either side
+of a wiggle line; reading values through a map (map_value).
 """
 
 import bisect
 import math
 
 from .geometry import bbox_of, control_points, median
+from .text import SHORT_YEAR_RE, duration_parts
+
+
+class LabelPairs(list):
+    """List of (tick position, label value) that also remembers the reading
+    direction (degrees) and the text items of the labels used: the reading
+    direction tells whether a graph is turned, and the items are needed to
+    find month/year rows and to give each label to one axis only."""
+    def __init__(self, pairs, angles, items=()):
+        list.__init__(self, pairs)
+        self.angles = angles
+        self.items = list(items)
+
+    @classmethod
+    def of(cls, labelled):
+        """From [((tick, value), text item)]."""
+        return cls([tv for tv, _ in labelled], [tx.get("angle", 0.0) for _, tx in labelled],
+                   [tx for _, tx in labelled])
+
 
 
 def fit_axis(pairs, rescue=False):
@@ -327,3 +347,116 @@ def piecewise_axis(pairs, orient, apos, *, page):
     return {"kind": "piecewise", "a": m1["a"], "b": m1["b"], "a2": m2["a"], "b2": m2["b"],
             "cut": cut, "n": n, "resid": max(m1["resid"], m2["resid"]),
             "range": max(vals) - min(vals)}
+
+
+def duration_axis(pairs):
+    """Labels that are all durations ('1 min', '1 hour', '1 day') are read
+    in the smallest unit among them (the user's rule: an axis labelled in
+    minutes, hours and days gives values in minutes; one labelled 1 s ...
+    64 h gives seconds).  Returns (the pairs in that unit, the same counted
+    in working time - a day of 8 hours, a week of 40 - or None when no label
+    is in days or longer); None if the labels are not all durations.
+
+    Charts of the length of tasks place '1 day' at 8 hours and '1 week' at
+    40 on a log axis; the caller keeps the reading that fits the ticks."""
+    items = getattr(pairs, "items", None)
+    if not items or len(items) != len(pairs):
+        return None
+    parts = [duration_parts(tx["text"]) for tx in items]
+    if any(p is None for p in parts):
+        return None
+    unit = min(u for _, u, _ in parts)
+    calendar = LabelPairs([(c, n * u / unit) for (c, _), (n, u, _) in zip(pairs, parts)],
+                          pairs.angles, items)
+    if all(u == w for _, u, w in parts):
+        return calendar, None
+    work = LabelPairs([(c, n * w / unit) for (c, _), (n, _, w) in zip(pairs, parts)],
+                      pairs.angles, items)
+    return calendar, work
+
+
+_YEAR_MIN = 1000        # a four-digit year: 1000 to 2999
+
+
+_YEAR_MAX = 2999        # (the latest year)
+
+
+_MONTH_ROW_FAR = 0.8    # a month row farther than 0.8 of the year row
+
+
+_MONTH_RUN_STEPS = 0.6  # a year's months span its run of ticks plus 0.6 of a step
+
+
+def compose_month_axis(pairs, numeric, orient, apos):
+    """Month names on an axis read as 0..11.  When year numbers are written
+    beyond the month labels (one per run of months), each tick becomes
+    year + month/12; months of runs without a year continue the count."""
+    items = getattr(pairs, "items", None)
+    if not items or not all(tx.get("month") is not None for tx in items):
+        return pairs
+    k = 0 if orient == "x" else 1
+    ticks = [t for t, _ in pairs]
+    months = [int(v) for _, v in pairs]
+    # runs: a new run starts where the month number goes down
+    runs, cur = [], [0]
+    for i in range(1, len(months)):
+        if months[i] <= months[i - 1]:
+            runs.append(cur)
+            cur = []
+        cur.append(i)
+    runs.append(cur)
+    if len(runs) == 1 and not any(_YEAR_MIN <= t["value"] <= _YEAR_MAX for t in numeric
+                                  if t.get("month") is None and t["value"] is not None):
+        return pairs                                  # plain months 0..11
+    far = max(abs((tx["bbox"][1 - k] + tx["bbox"][3 - k]) / 2 - apos) for tx in items)
+    years = [t for t in numeric if t.get("month") is None and t["value"] is not None
+             and float(t["value"]).is_integer() and _YEAR_MIN <= t["value"] <= _YEAR_MAX
+             and abs(t["center"][1 - k] - apos) > far * _MONTH_ROW_FAR]
+    # a year is written under its run of months (centred on it, or under
+    # its first month), a little beyond the month names
+    step = ticks[1] - ticks[0] if len(ticks) > 1 else 10
+    run_year = []
+    for run in runs:
+        lo = min(ticks[i] for i in run) - _MONTH_RUN_STEPS * step
+        hi = max(ticks[i] for i in run) + _MONTH_RUN_STEPS * step
+        ys = [t for t in years if lo <= t["center"][k] <= hi]
+        run_year.append(int(min(ys, key=lambda t: abs(t["center"][1 - k] - apos))["value"]) if ys else None)
+    if not any(y is not None for y in run_year):
+        out = []
+        for r, run in enumerate(runs):
+            for i in run:
+                out.append((ticks[i], float(months[i] + 12 * r)))
+        return LabelPairs(out, pairs.angles, items)
+    base = next((y - r for r, y in enumerate(run_year) if y is not None))
+    out = []
+    for r, run in enumerate(runs):
+        y = run_year[r] if run_year[r] is not None else base + r
+        for i in run:
+            out.append((ticks[i], y + months[i] / 12.0))
+    return LabelPairs(out, pairs.angles, items)
+
+
+def fix_short_year_centuries(pairs):
+    """Short years ('95) next to full years on one axis: give each the
+    century that keeps the labels in axis order."""
+    items = getattr(pairs, "items", None)
+    if not items:
+        return pairs
+    short = [k for k, tx in enumerate(items) if SHORT_YEAR_RE.fullmatch(tx["text"].strip())]
+    full = [k for k, tx in enumerate(items) if k not in short and _YEAR_MIN <= pairs[k][1] <= _YEAR_MAX]
+    if not short or not full:
+        return pairs
+    out = list(pairs)
+    for k in short:
+        c, v = out[k]
+        yy = int(v) % 100
+        best = None
+        for cent in (1800, 1900, 2000, 2100):
+            cand = cent + yy
+            # count full-year labels on the wrong side of this candidate
+            bad = sum(1 for f in full if (out[f][0] - c) * (out[f][1] - cand) < 0)
+            near = min(abs(out[f][1] - cand) for f in full)
+            if best is None or (bad, near) < best[0]:
+                best = ((bad, near), cand)
+        out[k] = (c, float(best[1]))
+    return LabelPairs(out, pairs.angles, items)

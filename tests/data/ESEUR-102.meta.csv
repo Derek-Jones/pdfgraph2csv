@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,4.2,"Amount of memory installed on systems running a SPEC benchmark on a given date; lines are fitted quantile regression models dividing systems into 50% above/below, and 95% above with 5% below.. Data from SPEC",R 3.6.3,R,81942,1990,2020,0.01,10000

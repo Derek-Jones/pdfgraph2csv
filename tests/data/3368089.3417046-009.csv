@@ -1,0 +1,36 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,Strongly disagree,1,-78.339590137,Question 1,firebrick,#c30d24
+1,1,bar,Strongly disagree,0,"-75.139961523,-58.14220413",Question 4,firebrick,#c30d24
+1,1,filled-square,Disagree,1,-47.14387549,Question 1,lightsalmon,#f3a583
+1,1,bar,Disagree,0,"-33.145547757,-33.145547757",Question 2,lightsalmon,#f3a583
+1,1,bar,Strongly disagree,0,"-49.14317316,-33.14503009",Question 2,firebrick,#c30d24
+1,1,filled-square,Neither agree nor disagree,1,-27.046330126,Question 1,lightgray,#cccccc
+1,1,bar,Disagree,0,"-58.141945296,-25.146044833",Question 4,lightsalmon,#f3a583
+1,1,bar,Strongly disagree,0,"-17.147059576,-17.147059576",Question 6,firebrick,#c30d24
+1,1,bar,Strongly disagree,0,"-0.149474738,-0.149474738",Question 1,firebrick,#c30d24
+1,1,bar,Disagree,0,"-0.149474738,-0.149474738",Question 1,lightsalmon,#f3a583
+1,1,bar,Strongly disagree,0,"-0.149474738,-0.149474738",Question 3,firebrick,#c30d24
+1,1,bar,Disagree,0,"-0.149474738,-0.149474738",Question 3,lightsalmon,#f3a583
+1,1,bar,Neither agree nor disagree,0,"-0.149474738,-0.149474738",Question 3,lightgray,#cccccc
+1,1,bar,Disagree,0,"-0.149474738,-0.149474738",Question 5,lightsalmon,#f3a583
+1,1,bar,Neither agree nor disagree,0,"-0.149474738,-0.149474738",Question 5,lightgray,#cccccc
+1,1,bar,Neither agree nor disagree,0,"-0.149474738,-0.149474738",Question 6,lightgray,#cccccc
+1,1,bar,Strongly disagree,0,"-17.1470596,-0.148957071",Question 5,firebrick,#c30d24
+1,1,bar,Disagree,0,"-17.1470596,-0.148957071",Question 6,lightsalmon,#f3a583
+1,1,bar,Neither agree nor disagree,0,"-8.148287439,7.84985563",Question 1,lightgray,#cccccc
+1,1,filled-square,Agree,1,16.448022793,Question 1,skyblue,#94c6da
+1,1,bar,Neither agree nor disagree,0,"-25.146735055,24.846836524",Question 4,lightgray,#cccccc
+1,1,bar,Agree,0,"24.846922802,24.846922802",Question 4,skyblue,#94c6da
+1,1,bar,Strongly agree,0,"24.846922802,24.846922802",Question 4,darkcyan,#1770ab
+1,1,filled-square,Strongly agree,1,32.346428752,Question 1,darkcyan,#1770ab
+1,1,bar,Agree,0,"32.845735503,32.845735503",Question 2,skyblue,#94c6da
+1,1,bar,Neither agree nor disagree,0,"-33.145547757,32.845821781",Question 2,lightgray,#cccccc
+1,1,bar,Strongly agree,0,"32.845735503,48.843878573",Question 2,darkcyan,#1770ab
+1,1,bar,Agree,0,"-0.14947473794,65.8418948",Question 6,skyblue,#94c6da
+1,1,bar,Strongly agree,0,"65.841808522,82.839911026",Question 6,darkcyan,#1770ab
+1,1,bar,Agree,0,"-0.14947473794,82.839997304",Question 3,skyblue,#94c6da
+1,1,bar,Agree,0,"-0.14947473794,82.839997304",Question 5,skyblue,#94c6da
+1,1,bar,Strongly agree,0,"82.840256138,82.840256138",Question 5,darkcyan,#1770ab
+1,1,bar,Agree,0,"7.8493379636,90.838810006",Question 1,skyblue,#94c6da
+1,1,bar,Strongly agree,0,"90.839068839,90.839068839",Question 1,darkcyan,#1770ab
+1,1,bar,Strongly agree,0,"82.840256138,99.838013531",Question 3,darkcyan,#1770ab

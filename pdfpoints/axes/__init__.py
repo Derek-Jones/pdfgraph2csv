@@ -1,0 +1,99 @@
+"""Finding axes.
+
+Tick marks are groups of short parallel segments of identical length
+(or, on plots without ticks, grid lines) touching an axis line.  Each
+group is labelled and fitted (see labels.py and scales.py) to give an axis:
+a dict with its orientation, extent, position and value mapping.
+"""
+
+import sys
+
+from ..geometry import merge_collinear
+from ..text import month_index
+from .segments import background_grid, page_segments
+from .logs import detect_log_axes
+from .panels import detect_panel_axes
+from .ticks import detect_tick_axes
+from .labelled import detect_tickless_axes
+from .brackets import detect_bracket_axes
+from .checks import finish_axes
+from .checks import drop_duplicate_axes, drop_scattered_tick_axes  # noqa: F401 (the interface)
+
+
+class AxisSearch:
+    """What the ways of finding axes share on one page: the strokes and
+    lines (open ones: tick candidates; all: axis lines; dark: panel
+    borders), the numbers among the texts, and the axes found so far
+    (`axes`, which each way adds to, or reworks)."""
+
+    def __init__(self, paths, texts, debug, page):
+        self.paths, self.texts, self.debug, self.page = paths, texts, debug, page
+        open_, all_, dark_ = page_segments(paths, page=page)
+        # (copies: background_grid adds the edges of background blocks)
+        self.hs_open, self.vs_open = list(open_["h"]), list(open_["v"])
+        self.hs_all, self.vs_all = list(all_["h"]), list(all_["v"])
+        background_grid(paths, self.hs_all, self.vs_all, self.hs_open, self.vs_open, page=page)
+        self.hs_lines = merge_collinear(self.hs_all)
+        self.vs_lines = merge_collinear(self.vs_all)
+        self.hs_dark, self.vs_dark = merge_collinear(dark_["h"]), merge_collinear(dark_["v"])
+        page.dark_lines = (self.hs_dark, self.vs_dark)
+        page.all_lines = (self.hs_lines, self.vs_lines)
+        page.bare_axes = []
+        # (a subscript is no tick number: the "2" of "N2")
+        self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.subscripts]
+        for t in texts:
+            mi = month_index(t["text"]) if t["value"] is None else None
+            if mi is not None:
+                self.numeric.append(dict(t, value=float(mi), month=mi))
+        self.axes = []
+
+
+class Detector:
+    """One way of finding axes: a name, a function that adds to (or
+    reworks) the search's axes, and why it exists."""
+
+    def __init__(self, name, run, why):
+        self.name, self.run, self.why = name, run, why
+
+
+# the ways of finding axes, in order (each sees what those before found)
+DETECTORS = [
+    Detector("ticks", detect_tick_axes, detect_tick_axes.__doc__),
+    Detector("panels", detect_panel_axes, detect_panel_axes.__doc__),
+    Detector("brackets", detect_bracket_axes, detect_bracket_axes.__doc__),
+    Detector("tickless", detect_tickless_axes, detect_tickless_axes.__doc__),
+    Detector("logs", detect_log_axes, detect_log_axes.__doc__),
+]
+
+
+def find_axes(paths, texts, debug=False, *, page):
+    """Return a list of axis dicts (orientation 'x' or 'y'): the ways of
+    finding axes (DETECTORS) run in order on one search (AxisSearch), then
+    the axes are checked (finish_axes).  `--debug` reports the number of
+    axes after each way."""
+    s = AxisSearch(paths, texts, debug, page)
+    for d in DETECTORS:
+        n = len(s.axes)
+        seen = {id(a) for a in s.axes}
+        d.run(s)
+        _made_by(s.axes, seen, d.name)
+        if debug:
+            print("[debug] page %d axes %s: %d -> %d" % (page.number, d.name, n, len(s.axes)), file=sys.stderr)
+    seen = {id(a) for a in s.axes}
+    out = finish_axes(s)
+    _made_by(out, seen, "checks")
+    return out
+
+
+def _made_by(axes, seen, name):
+    """Note on each axis new since `seen` (ids) the detector that made it:
+    "made_by", the detectors that made and reworked it, in order ("ticks >
+    panels"), for the record of why each graph exists (pipeline.why_lines)."""
+    for a in axes:
+        if id(a) in seen:
+            continue
+        old = a.get("made_by")
+        if not old:
+            a["made_by"] = name
+        elif not old.endswith(name):
+            a["made_by"] = old + " > " + name

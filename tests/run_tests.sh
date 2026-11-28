@@ -18,7 +18,13 @@
 #   * its exit status and the messages it must write to stderr;
 #   * with -o, that the output file is created only when there are points;
 #   * with --meta, the per-graph meta file (written with -meta) against an
-#     expected CSV, or that none is created.
+#     expected CSV, or that none is created;
+#   * for a case with an expected CSV or meta file, the record of why each
+#     graph exists (PDFPOINTS_WHY: per graph, the graph steps that made it
+#     and the axis detectors that made its axes) against tests/data/
+#     <expected file's stem>.why (<stem>.<pdf stem>.why when they differ):
+#     a change there, shown after any difference in the points, names the
+#     step behind it.  --update writes these records too.
 #
 # Usage
 #   tests/run_tests.sh               run all cases
@@ -261,7 +267,7 @@ point_counts() {
 run_program() {
     local out= status want text
     local cmd
-    rm -rf "$TMP/o" "$TMP/m" "$TMP/result" "$TMP/meta_result" "$TMP/why"
+    rm -rf "$TMP/o" "$TMP/m" "$TMP/result" "$TMP/meta_result" "$TMP/why" "$TMP/record"
     if [ -n "$PDFGRAPH2CSV" ]; then
         cmd=("$PDFGRAPH2CSV" "$DATA/$c_pdf" ${c_args[@]+"${c_args[@]}"})
     else
@@ -276,7 +282,7 @@ run_program() {
         mkdir "$TMP/m"
         cmd+=(-meta "$TMP/m/meta.csv")
     fi
-    $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
+    PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
     status=$?
     want=${c_exit:-0}
     if [ "$status" -ne "$want" ]; then
@@ -335,15 +341,41 @@ EOF
 # check: run the current case and compare (points, then meta file); prints
 # the differences to $TMP/why and returns 1 on failure
 check() {
+    local bad=0
     run_program || return 1
-    check_points || return 1
-    if [ -n "$c_meta" ] && [ "$c_meta" != "-" ]; then
-        if [ ! -f "$DATA/$c_meta" ]; then
-            echo "missing expected file $c_meta (run with --update)" >"$TMP/why"
-            return 1
+    if check_points; then
+        if [ -n "$c_meta" ] && [ "$c_meta" != "-" ]; then
+            if [ ! -f "$DATA/$c_meta" ]; then
+                echo "missing expected file $c_meta (run with --update)" >"$TMP/why"
+                bad=1
+            else
+                compare_csv "$TMP/meta_result" "$DATA/$c_meta" "$c_tol" "" | sed 's/^/meta: /' >"$TMP/why"
+                [ ! -s "$TMP/why" ] || bad=1
+            fi
         fi
-        compare_csv "$TMP/meta_result" "$DATA/$c_meta" "$c_tol" "" | sed 's/^/meta: /' >"$TMP/why"
-        [ ! -s "$TMP/why" ] || return 1
+    else
+        bad=1
+    fi
+    # (the record of why each graph exists, after the differences in the
+    # points: a change there names the step behind them)
+    check_record >"$TMP/why_record" || bad=1
+    cat "$TMP/why_record" >>"$TMP/why"
+    return $bad
+}
+
+# check_record: compare the record of why each graph exists (graph steps
+# and axis detectors, pipeline.why_lines) with tests/data/<case>.why
+check_record() {
+    [ -n "$c_record" ] || return 0
+    [ -f "$TMP/record" ] || : >"$TMP/record"
+    if [ ! -f "$DATA/$c_record" ]; then
+        echo "missing expected file $c_record (run with --update)"
+        return 1
+    fi
+    if ! cmp -s "$TMP/record" "$DATA/$c_record"; then
+        echo "why each graph exists changed, $c_record (< got, > expected):"
+        diff "$TMP/record" "$DATA/$c_record" | grep '^[<>]' | head -20
+        return 1
     fi
     return 0
 }
@@ -381,13 +413,17 @@ update_expected() {
     if [ -z "$c_expect" ] && { [ -z "$c_meta" ] || [ "$c_meta" = "-" ]; }; then
         return
     fi
-    if [ -n "$c_keep" ]; then
-        echo "kept      ${c_expect:-$c_meta} (hand-made reference)"
-        return
-    fi
     if ! run_program; then
         echo "FAILED    ${c_expect:-$c_meta}: $(head -1 "$TMP/why")"
         failed=$((failed + 1))
+        return
+    fi
+    if [ -n "$c_record" ]; then
+        [ -f "$TMP/record" ] || : >"$TMP/record"
+        write_expected "$TMP/record" "$c_record" lines
+    fi
+    if [ -n "$c_keep" ]; then
+        echo "kept      ${c_expect:-$c_meta} (hand-made reference)"
         return
     fi
     [ -n "$c_expect" ] && write_expected "$TMP/result" "$c_expect"
@@ -396,7 +432,8 @@ update_expected() {
     fi
 }
 
-# write_expected NEW NAME: replace tests/data/NAME, saying what changed
+# write_expected NEW NAME [lines]: replace tests/data/NAME, saying what
+# changed (its rows less the header; with "lines", its lines)
 write_expected() {
     local path=$DATA/$2 state rows
     if [ ! -e "$path" ]; then state="created  "
@@ -407,6 +444,10 @@ write_expected() {
     # updated at the same time)
     cp "$1" "$path.$$.tmp" && mv -f "$path.$$.tmp" "$path"
     rows=$(awk 'NF' "$path" | wc -l)
+    if [ "${3:-}" = lines ]; then
+        echo "$state $2 ($((rows)) lines)"
+        return
+    fi
     [ "$rows" -gt 0 ] && rows=$((rows - 1))
     echo "$state $2 ($rows rows)"
 }
@@ -450,6 +491,19 @@ t() {
         esac
         shift
     done
+    # the record of why each graph exists, kept next to the expected output
+    # (for cases with an expected CSV or meta file, and a normal exit)
+    c_record=
+    if [ -z "$c_exit" ] || [ "$c_exit" = 0 ]; then
+        local stem=${c_expect%.csv}
+        [ -z "$c_expect" ] && [ -n "$c_meta" ] && [ "$c_meta" != "-" ] && stem=${c_meta%.meta.csv}
+        stem=${stem%.reference}
+        if [ -n "$stem" ]; then
+            if [ "$stem" = "${c_pdf%.pdf}" ]; then c_record=$stem.why
+            else c_record=$stem.${c_pdf%.pdf}.why
+            fi
+        fi
+    fi
     take_case "$c_name" || return
     if [ "$update" -eq 1 ]; then
         update_expected
@@ -486,6 +540,105 @@ t_help() {
 "
         printf 'FAIL  %4ds  %s\n' 0 "$name"
         sed 's/^/      /' "$TMP/why"
+    fi
+}
+
+# t_thresholds: docs/THRESHOLDS.md is the catalogue of thresholds as the
+# program has it now, and PDFPOINTS_SET changes one for a run
+t_thresholds() {
+    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); PDFPOINTS_SET changes a threshold for one run (noted on stderr), and refuses an unknown or ambiguous name'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local root ok=1
+    root=$(dirname "$PROGRAM")
+    : >"$TMP/why"
+    "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import markdown; sys.stdout.write(markdown())' \
+        "$root" >"$TMP/thresholds_now" 2>&1
+    diff "$root/docs/THRESHOLDS.md" "$TMP/thresholds_now" >>"$TMP/why" || ok=0
+    PDFPOINTS_SET="text._SUB_MAX=0.4" "$PYTHON" -I "$PROGRAM" -o "$TMP/set.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err"
+    grep -qF 'note: pdfpoints.text._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
+        { echo "no note of the change:"; cat "$TMP/set_err"; } >>"$TMP/why"
+    grep -qF 'note: pdfpoints.text._SUB_MAX' "$TMP/set_err" || ok=0
+    PDFPOINTS_SET="_NO_SUCH_PT=1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set2.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err2"
+    grep -qF 'error: PDFPOINTS_SET: no threshold _NO_SUCH_PT' "$TMP/set_err2" ||
+        { ok=0; echo "unknown name not refused:"; cat "$TMP/set_err2"; } >>"$TMP/why"
+    PDFPOINTS_SET="_PAIR_GAP_FRAC=0.1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set3.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err3"
+    grep -qF 'give the module' "$TMP/set_err3" ||
+        { ok=0; echo "ambiguous name not refused:"; cat "$TMP/set_err3"; } >>"$TMP/why"
+    if [ "$ok" -eq 1 ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      /' "$TMP/why"
+    fi
+}
+
+# t_records: the record of why each graph exists names the step behind a
+# change: the small bar charts sharing one y scale gone, their lines (made
+# by row_scale_graphs) are what the record misses
+t_records() {
+    local name='the record of why each graph exists (PDFPOINTS_WHY): with the row of small bar charts no longer sharing a scale (graphs.sharing._ROW_STEP=0), the difference from 2411.16433v1-066.why names the step that made them, row_scale_graphs'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    PDFPOINTS_SET="graphs.sharing._ROW_STEP=0" PDFPOINTS_WHY="$TMP/record_set" "$PYTHON" -I "$PROGRAM" \
+        -o "$TMP/records.csv" "$DATA/2411.16433v1-066.pdf" 2>/dev/null
+    diff "$TMP/record_set" "$DATA/2411.16433v1-066.why" >"$TMP/record_diff"
+    if grep -qF '> page 1 graph 2: row_scale_graphs; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared' \
+            "$TMP/record_diff" && ! grep -q '^<.*row_scale_graphs' "$TMP/record_diff"; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      /' "$TMP/record_diff"
+    fi
+}
+
+# t_no_vectors: a page painting no path is not drawn; the fast look at its
+# streams finds no path-painting operator (2407.03385v3: 14 of 28 pages)
+t_no_vectors() {
+    local name='pages without vector graphics skipped before drawing (2407.03385v3): --debug names pages 1, 3, 4, 5, 9, 11, 15, 17, 18 and 24 to 28 as skipped, and no page holding a graph'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/novec.csv" "$DATA/2407.03385v3.pdf" 2>&1 >/dev/null |
+        sed -n 's/^\[debug\] page \([0-9]*\): no vector graphics, skipped$/\1/p' | tr '\n' ' ' >"$TMP/novec"
+    if [ "$(cat "$TMP/novec")" = '1 3 4 5 9 11 15 17 18 24 25 26 27 28 ' ] && cmp -s "$TMP/novec.csv" "$DATA/2407.03385v3.csv"; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      skipped: /' "$TMP/novec"
+    fi
+}
+
+# t_ruled_form: with the two-names rule switched off, the form is still no
+# graph: the frame of rules around the cell taken for a plot holds the
+# form's boxes, some of very many words
+t_ruled_form() {
+    local name='a box of a ruled form full of text is no graph (2000_005_001_13754-051): with labels._NOM_TWO_CENTRE=100 the cell of fields 17 and 18 still makes a graph, dropped as a box of a ruled form full of text'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    PDFPOINTS_SET="labels._NOM_TWO_CENTRE=100" "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/form.csv" \
+        "$DATA/2000_005_001_13754-051.pdf" >/dev/null 2>"$TMP/form_err"
+    if grep -q 'is a box of a ruled form full of text' "$TMP/form_err" && grep -q 'No vector graphics found' "$TMP/form_err" \
+            && [ ! -e "$TMP/form.csv" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        grep -v candidate "$TMP/form_err" | tail -5 | sed 's/^/      /'
     fi
 }
 
@@ -1122,6 +1275,11 @@ t 'no.ntnu_inspera_146721987_149459097-031: no graph, two LaTeX tables drawn cel
   --meta - \
   --stderr 'No vector graphics found'
 
+t 'ESEUR-102, with meta file: a network diagram over an R scatter of 81 942 pluses on a log y axis with fitted quantile lines; the box finder looks strokes up by sorted index and asterisk parts are filed by centre (100 s, now 22 s), every plus reported' \
+  --pdf ESEUR-102.pdf \
+  --expect ESEUR-102.csv \
+  --meta ESEUR-102.meta.csv
+
 t 'ESEUR-slowpages, with meta file: one page of R plots of thousands of points, lines drawn as thousands of separate strokes; the pieces join series through indexed end points, and lone capped bars, caps, legend neighbours and line sample rows are looked up by sorted index' \
   --pdf ESEUR-slowpages.pdf \
   --expect ESEUR-slowpages.csv \
@@ -1264,6 +1422,15 @@ t 'many-shapes: no graph with numbered axes' \
 
 t 'zero-width-glyph: no graph with numbered axes' \
   --pdf zero-width-glyph.pdf \
+  --stderr 'No vector graphics found'
+
+t '1953-02_#03-096 with --debug: a scanned page (one JBIG2 picture over the page, four graphs in it) with invisible OCR text and 177 strokes traced from its grid lines by Acrobat Paper Capture is no graph: the page is set aside as a scan' \
+  --pdf '1953-02_#03-096.pdf' \
+  --stderr 'a scanned page' \
+  -- --debug
+
+t '2000_005_001_13754-051: a filled-in report documentation form (Standard Form 298), ruled into numbered cells, is no graph: two cell headings off the ends of two rules (security, UNCLASSIFIED) make no category axis' \
+  --pdf 2000_005_001_13754-051.pdf \
   --stderr 'No vector graphics found'
 
 t 'doubtful-axes: no graph with numbered axes' \
@@ -1734,7 +1901,62 @@ t 'ArianeWuerbach-Phd-083 (--errbars), with meta file: one R plot in three secti
   --meta ArianeWuerbach-Phd-083.meta.csv \
   -- --errbars
 
+t 'Energy-Efficient_GPU_AllocFreqMan-008 (--heatmap), with meta file: a matplotlib heat map of 400 GPUs by 61 frequencies (24 400 tiles, those past the labelled range joined on, GPU labels only, read against the colour bar scaled by its 1e7), with a red and a yellow point over it named by its legend; a row of 61 box plots under labels slanted 74 degrees, each label put on its box (every fifth), boxes of no length drawn as strokes only; three Excel bar charts with outlined legend patches side by side, their bars standing on the axis line above the plot foot' \
+  --pdf Energy-Efficient_GPU_AllocFreqMan-008.pdf \
+  --expect Energy-Efficient_GPU_AllocFreqMan-008.csv \
+  --meta Energy-Efficient_GPU_AllocFreqMan-008.meta.csv \
+  -- --heatmap
+
+t 'emse-20-perf-bugs-033 (--errbars), with meta file: three plots of survival times, the x axis above each plot; the y categories marked by brackets (an upright stroke with a tick into the plot at each end, no axis line, no tick marks), named by the lines of text beside each, one bracket round two names giving two categories; one column of brackets parted into an axis per plot; each estimate a square with its 95% interval as x_low and x_high' \
+  --pdf emse-20-perf-bugs-033.pdf \
+  --expect emse-20-perf-bugs-033.csv \
+  --meta emse-20-perf-bugs-033.meta.csv \
+  -- --errbars
+
+t 'discrate-023, with meta file: a model inclusion chart of Bayesian model averaging (22 variables up a category axis, thousands of models along the cumulative posterior probability), 400 647 red and blue cells read as floating stacks of horizontal bars, each with its x range; segments looked up by left end and shares of 0 by row (263 s, now about 30 s)' \
+  --pdf discrate-023.pdf \
+  --counts '1 bar=400647' \
+  --meta discrate-023.meta.csv
+
+t '3368089.3417046-009, with meta file: a diverging stacked bar chart of Likert answers (six questions, five answers each named by the legend above it), the stacks standing on nothing, the neutral share centred on 0; every segment a point whose x_coord is its range min,max, shares of 0 drawn as lines of no width reported too (30 segments)' \
+  --pdf 3368089.3417046-009.pdf \
+  --expect 3368089.3417046-009.csv \
+  --meta 3368089.3417046-009.meta.csv
+
+t 'Peruma_PhD-096, with meta file: two Google Sheets bar charts stacked, their grid lines of one width (two grids, not one); Fig. 6.1 drawn wholly as outlines, each bar a form of its own, its category names unreadable (numbered #1 ... #57, joined along their turned lines, the lone N no marker, the bar tops above the axis no names); every third bar named in Fig. 6.1 and every second in Fig. 6.2, the bars between with an empty x' \
+  --pdf Peruma_PhD-096.pdf \
+  --expect Peruma_PhD-096.csv \
+  --meta Peruma_PhD-096.meta.csv
+
+t 'gopinath2014mutations-004 with --debug: the catalogue of graph parts, built once per page, names the heat maps tiles (four maps, the edge cells cut off by each plot left out), which are then no markers, no bars, no dash markers, no ticks and no lines (20 s, now 15 s)' \
+  --pdf gopinath2014mutations-004.pdf \
+  --counts '1 tile=15876|2 tile=15876|3 tile=15876|4 tile=15876' \
+  --stderr 'parts: 65544 rectangles, 63504 tiles in 4 heat map(s), 0 light blocks, 8 frames' \
+  -- --debug
+
+t '2411.16433v1-066 with --debug: the axes package runs its ways of finding axes in order behind one interface (tick groups, panels, lines without ticks, log axes) and reports the axes after each; the twelve small bar charts category axes and the scatter plots label-placed axes come from the lines without ticks' \
+  --pdf 2411.16433v1-066.pdf \
+  --expect 2411.16433v1-066.csv \
+  --stderr 'page 1 axes ticks: 0 -> 4' \
+  --stderr 'page 1 axes panels: 4 -> 4' \
+  --stderr 'page 1 axes tickless: 4 -> 31' \
+  --stderr 'page 1 axes logs: 31 -> 31' \
+  -- --debug
+
+t '2411.16433v1-066 with --debug: the graphs package builds graphs by named steps run in order and reports those that change the pairs or graphs; nine graphs from axes meeting at corners, then the eleven small bar charts sharing the first one y scale' \
+  --pdf 2411.16433v1-066.pdf \
+  --expect 2411.16433v1-066.csv \
+  --stderr 'page 1 graphs corner_pairs: axes 20+9 -> 20+9, pairs 0 -> 9, graphs 0 -> 0' \
+  --stderr 'page 1 graphs pair_graphs: axes 20+9 -> 20+9, pairs 9 -> 9, graphs 0 -> 9' \
+  --stderr 'page 1 graphs row_scale_graphs: axes 20+9 -> 20+9, pairs 9 -> 9, graphs 9 -> 20' \
+  --no-stderr 'graphs no_table_graphs:' \
+  -- --debug
+
 t_help
 t_progress
+t_thresholds
+t_records
+t_no_vectors
+t_ruled_form
 
 summary

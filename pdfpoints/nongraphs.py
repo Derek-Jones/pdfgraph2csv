@@ -279,6 +279,64 @@ def ruled_tables(paths, *, page):
 
 
 _TABLE_COVER = 0.7  # a graph across tables: 70% inside them
+_FORM_RULE_PT = 13      # the rules of a form: 13 pt long or more (longer than ticks)
+_FORM_TOUCH_PT = 1.0    # meeting within 1 pt
+_FORM_WORDS = 3         # its boxes holding 3 times --max-words of running text
+
+
+def ruled_form_words(rect, paths, texts, boxes=(), *, page):
+    """The words of running text within the frame of rules around a graph:
+    the box spanned by the rules (13 pt long or more) that meet the graph's
+    box, the rules meeting those, and so on.  A chart's frame and grid
+    lines span little more than the chart; the ruled boxes of a filled-in
+    form all meet, and some hold very many words (2000_005_001_13754-051,
+    Standard Form 298: its abstract box alone holds 150).  Only text
+    within a box of those rules counts.  Short pieces (ticks, the strokes
+    of markers) take no part."""
+    from .axes import page_segments
+    from .spatial import SortedIndex
+    _, segs, _ = page_segments(paths, page=page)
+    t = _FORM_TOUCH_PT
+    hs = [sg for sg in segs["h"] if sg[1] - sg[0] >= _FORM_RULE_PT]
+    vs = [sg for sg in segs["v"] if sg[1] - sg[0] >= _FORM_RULE_PT]
+    if not hs or not vs:
+        return 0
+    h_ix = SortedIndex(range(len(hs)), key=lambda i: hs[i][2])
+    v_ix = SortedIndex(range(len(vs)), key=lambda i: vs[i][2])
+    x0, y0, x1, y1 = rect
+    seen_h = {i for i in h_ix.between(y0 - t, y1 + t) if hs[i][0] <= x1 + t and hs[i][1] >= x0 - t}
+    seen_v = {i for i in v_ix.between(x0 - t, x1 + t) if vs[i][0] <= y1 + t and vs[i][1] >= y0 - t}
+    todo = [("h", i) for i in seen_h] + [("v", i) for i in seen_v]
+    while todo:
+        kind, i = todo.pop()
+        lo, hi, pos = (hs if kind == "h" else vs)[i]
+        other, ix, seen = (vs, v_ix, seen_v) if kind == "h" else (hs, h_ix, seen_h)
+        for j in ix.between(lo - t, hi + t):
+            if j not in seen and other[j][0] - t <= pos <= other[j][1] + t:
+                seen.add(j)
+                todo.append(("v" if kind == "h" else "h", j))
+    fx0 = min([hs[i][0] for i in seen_h] + [vs[i][2] for i in seen_v] + [x0])
+    fx1 = max([hs[i][1] for i in seen_h] + [vs[i][2] for i in seen_v] + [x1])
+    fy0 = min([vs[i][0] for i in seen_v] + [hs[i][2] for i in seen_h] + [y0])
+    fy1 = max([vs[i][1] for i in seen_v] + [hs[i][2] for i in seen_h] + [y1])
+    frame = (fx0, fy0, fx1, fy1)
+    if rect_area(frame) < 2 * rect_area(rect):
+        return 0                           # (no more than the chart's own frame)
+    # only text inside a box of those rules counts: a rule above and below
+    # it, one left and one right (the rules of 2305.15675v1-015's three
+    # histograms, chained by their bars, spanned the body text under them)
+    rh = [hs[i] for i in seen_h]
+    rv = [vs[i] for i in seen_v]
+
+    def boxed(tx):
+        bx0, by0, bx1, by1 = tx["bbox"]
+        cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
+        return (any(p >= by1 - t and lo - t <= cx <= hi + t for lo, hi, p in rh) and
+                any(p <= by0 + t and lo - t <= cx <= hi + t for lo, hi, p in rh) and
+                any(p <= bx0 + t and lo - t <= cy <= hi + t for lo, hi, p in rv) and
+                any(p >= bx1 - t and lo - t <= cy <= hi + t for lo, hi, p in rv))
+    inside = [tx for tx in texts if fx0 <= tx["center"][0] <= fx1 and fy0 <= tx["center"][1] <= fy1]
+    return prose_inside({"rect": frame, "x": {}, "y": {}}, [tx for tx in inside if boxed(tx)], boxes)
 
 
 def _across_tables(rect, tables):
@@ -377,6 +435,9 @@ def drop_tables(graphs, texts, debug=False, boxes=(), paths=(), *, page):
             why = "lies across ruled tables of numbers"
         elif prose_inside(g, texts, boxes) > SETTINGS.max_words:
             why = "holds running text: no graph"
+        elif paths and ruled_form_words(g["rect"], paths, texts, boxes, page=page) > \
+                _FORM_WORDS * SETTINGS.max_words:
+            why = "is a box of a ruled form full of text"
         elif numeric_grid(g, texts) and not _cell_numbers_boxed(g, texts, paths):
             why = "holds a grid of numbers: a table"
         elif mx and my and mx["kind"] == "nominal" and my["kind"] == "nominal":

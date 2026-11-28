@@ -35,15 +35,18 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
 1,5,bar,,0,41.6083333272351,281.0000239885,gray,#797979,
 1,5,bar,,0,44.9416666760069,182.0000331388,gray,#797979,
 1,5,bar,,0,48.2750000247787,10247.9999601997,gray,#797979,
-2,6,bar,,0,ROC AUC,0.5000000005941,steelblue,#597dbf,0.5
-2,6,bar,,0,ROC AUC,0.5000000005941,darksalmon,#da8b5f,0.5
-2,6,bar,,0,ROC AUC,0.85999999931085,darkseagreen,#75bf71,0.86
-2,6,bar,,0,F1 Score,0.3900000009862,steelblue,#597dbf,0.39
-2,6,bar,,0,F1 Score,0.38000000102185,darksalmon,#da8b5f,0.38
-2,6,bar,,0,F1 Score,0.7399999997386,darkseagreen,#75bf71,0.74
-2,6,bar,,0,Precision,0.3900000009862,steelblue,#597dbf,0.39
-2,6,bar,,0,Precision,0.28999999896627,darksalmon,#da8b5f,0.29
-2,6,bar,,0,Precision,0.74999999970295,darkseagreen,#75bf71,0.75
-2,6,bar,,0,Recall,0.3900000009862,steelblue,#597dbf,0.39
-2,6,bar,,0,Recall,0.54000000045151,darksalmon,#da8b5f,0.54
-2,6,bar,,0,Recall,0.75999999966731,darkseagreen,#75bf71,0.76
+2,6,bar,Stratified Baseline,0,ROC AUC,0.5000000005941,steelblue,#597dbf,0.5
+2,6,bar,Balanced Only,0,ROC AUC,0.5000000005941,darksalmon,#da8b5f,0.5
+2,6,bar,Pkg. Characteristics,0,ROC AUC,0.85999999931085,darkseagreen,#75bf71,0.86
+2,6,bar,Stratified Baseline,0,F1 Score,0.3900000009862,steelblue,#597dbf,0.39
+2,6,bar,Balanced Only,0,F1 Score,0.38000000102185,darksalmon,#da8b5f,0.38
+2,6,bar,Pkg. Characteristics,0,F1 Score,0.7399999997386,darkseagreen,#75bf71,0.74
+2,6,bar,Stratified Baseline,0,Precision,0.3900000009862,steelblue,#597dbf,0.39
+2,6,bar,Balanced Only,0,Precision,0.28999999896627,darksalmon,#da8b5f,0.29
+2,6,bar,Pkg. Characteristics,0,Precision,0.74999999970295,darkseagreen,#75bf71,0.75
+2,6,bar,Stratified Baseline,0,Recall,0.3900000009862,steelblue,#597dbf,0.39
+2,6,bar,Balanced Only,0,Recall,0.54000000045151,darksalmon,#da8b5f,0.54
+2,6,bar,Pkg. Characteristics,0,Recall,0.75999999966731,darkseagreen,#75bf71,0.76
+2,6,filled-square,Stratified Baseline,1,Recall,0.953926,steelblue,#597dbf,
+2,6,filled-square,Balanced Only,1,Recall,0.893357,darksalmon,#da8b5f,
+2,6,filled-square,Pkg. Characteristics,1,Recall,0.832307,darkseagreen,#75bf71,

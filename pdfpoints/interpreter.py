@@ -71,6 +71,7 @@ class Interpreter:
         self.colour_strips = []  # one-pixel images: colour bars (colourbar.py)
         self.pictures = []       # big images: heat maps drawn as pictures (colourbar.py)
         self.images = []
+        self.text_shown = [0, 0]  # strings shown visible, invisible (Tr 3: OCR text over a scan)
         self.op_errors = {}      # (operator, exception type) -> [count, first message]
         self.order = 0
         self.fonts = {}          # id(pdfminer font) -> FontInfo
@@ -505,6 +506,7 @@ class ContentInterpreter(PDFPageInterpreter):
         marker glyphs are recorded as marker symbols instead of text."""
         ts = self.textstate
         font = self.extra.font
+        self.page.text_shown[1 if ts.render == 3 else 0] += 1
         fs, tc, tw, rise = ts.fontsize, ts.charspace, ts.wordspace, ts.rise
         th = ts.scaling / 100.0               # horizontal scaling
         lx, ly = ts.linematrix

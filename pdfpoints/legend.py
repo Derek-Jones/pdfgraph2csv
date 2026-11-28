@@ -9,6 +9,7 @@ with the other keys of its legend.
 
 import re
 
+from .parts import Parts
 from .colours import color_name
 from .geometry import bbox_of, median, rect_distance, rect_of, thin_rect_line, vertices
 from .graphs import frame_symbols, frame_texts
@@ -221,7 +222,10 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
                     for j in grid.get((gx + dx, gy + dy), ()):
                         o = symbols[j]
                         ddx = abs(o["cx"] - s["cx"])
-                        if j != i and abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
+                        # (heat map tiles under a key are no curve: the
+                        # legend drawn over Energy-Efficient_GPU_AllocFreqMan-
+                        # 008's heat map)
+                        if j != i and o["shape"] != "tile" and abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
                                 _CURVE_MIN_GAP * s["size"] < ddx < reach:
                             keys.pop(i, None)
     # legend entries line up with each other (stacked or side by side); an
@@ -458,50 +462,95 @@ _SWATCH_LABEL_EMS = 1.5  # its label within 1.5 font sizes
 _SWATCH_LEVEL = 0.5      # level within half its size
 
 
-def patch_swatches(paths, texts, graphs):
+def patch_swatches(paths, texts, graphs, bars=(), parts=None):
     """Legend patches of a bar chart, too oblong to be markers
     (2401.16279-023's Figure 6: matplotlib's 7.4 x 2.6 pt patches before
     "t_RCD", "CAS latency", "t_RAS", "t_RC"): filled rectangles without
     outline, 4 to 15 pt wide, 1.5 to 5 pt tall and 1.8 times as wide as
-    tall or more, inside a graph, each with a text just to its right on
+    tall or more, inside a graph (or within 10% of its size past it), each
+    with a text just to its right on
     its line (within 1.5 of its size), two or more standing in a column
     (one left edge) in different colours.  Returned as square swatch
-    symbols (filled rectangles are swatches) for the legend to find."""
+    symbols (filled rectangles are swatches) for the legend to find.
+    Patches outlined in another colour count too, as do two or more in a
+    row (one baseline) in different colours, and a lone patch of the
+    colour of some bar (`bars`) in a legend's frame (a stroked rectangle
+    round it, at most 15 patches wide) (Energy-Efficient_GPU_AllocFreqMan-008:
+    Excel's outlined patches side by side over the bars, "default-WN",
+    "default-BN", "V-FORGE"; one "V-FORGE" patch beside a line sample)."""
     rects = [g["rect"] for g in graphs]
     cands = []
-    for p in paths:
-        if not p["fill"] or p["stroke"] or p.get("fill_rgb") is None or len(p["subpaths"]) != 1:
+    # (the page's upright rectangles and frames, read once: parts.py)
+    if parts is None:
+        parts = Parts(paths)
+    for r in parts.rects:
+        p = r["path"]
+        if not r["filled"] or len(p["subpaths"]) != 1:
             continue
-        sp = p["subpaths"][0]
-        if len(sp["segs"]) not in (3, 4) or any(s[0] != "l" for s in sp["segs"]):
-            continue
-        pts = [sp["start"]] + [s[-1] for s in sp["segs"]]
-        xs, ys = sorted({round(q[0], 3) for q in pts}), sorted({round(q[1], 3) for q in pts})
-        if len(xs) != 2 or len(ys) != 2:
-            continue
-        w, h = xs[1] - xs[0], ys[1] - ys[0]
+        xs, ys = (r["box"][0], r["box"][2]), (r["box"][1], r["box"][3])
+        w, h = r["w"], r["h"]
         if not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_MAX_H and w >= _SWATCH_ASPECT * h):
             continue
         cx, cy = (xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2
-        if not any(r[0] < cx < r[2] and r[1] < cy < r[3] for r in rects):
+        # (or just past its box: the top patch of 2305.15675v1's legend,
+        # its frame reaching above the plot)
+        if not any(r[0] - _SWATCH_PAST * (r[2] - r[0]) < cx < r[2] + _SWATCH_PAST * (r[2] - r[0]) and
+                   r[1] - _SWATCH_PAST * (r[3] - r[1]) < cy < r[3] + _SWATCH_PAST * (r[3] - r[1]) for r in rects):
             continue
+        inside = any(r[0] < cx < r[2] and r[1] < cy < r[3] for r in rects)
         label = any(0 <= t["bbox"][0] - xs[1] <= _SWATCH_LABEL_EMS * (t["size"] or 1.0) and
                     abs(t["center"][1] - cy) <= _SWATCH_LEVEL * max(t["size"] or 1.0, h)
                     and t["text"].strip() and not t["rotated"] for t in texts)
         if label:
-            cands.append((round(xs[0], 1), cx, cy, w, h, p))
+            cands.append((round(xs[0], 1), cx, cy, w, h, p, inside and not p["stroke"]))
     out = []
-    cols = {}
+    taken = set()
+    cols, rows = {}, {}
     for c in cands:
         cols.setdefault(c[0], []).append(c)
-    for col in cols.values():
-        if len(col) < 2 or len({c[5]["fill_rgb"] for c in col}) != len(col):
+        rows.setdefault(round(c[2] - c[4] / 2, 1), []).append(c)
+    bar_rgbs = [tuple(b["rgb"]) for b in bars if b.get("rgb")]
+    bar_idx = {b.get("idx") for b in bars}
+    # (a lone patch that is itself a bar is no key: 2020.01.30.927558.full-
+    # 023's short bars with a "*" beside them)
+    cands = [c for c in cands if c[5]["idx"] not in bar_idx]
+
+    def bar_colour(rgb):
+        return any(max(abs(u - v) for u, v in zip(rgb, q)) <= _SWATCH_BAR_RGB for q in bar_rgbs)
+    groups = list(cols.values()) + list(rows.values())
+    # (a lone patch: in a legend's frame, a stroked rectangle round it)
+    frames = [f["box"] for f in parts.frames]
+
+    def framed(c):
+        return any(f[0] < c[1] - c[3] / 2 and c[1] + c[3] / 2 < f[2] and f[1] < c[2] - c[4] / 2 and
+                   c[2] + c[4] / 2 < f[3] and (f[2] - f[0]) < _SWATCH_FRAME_MAX * c[3] for f in frames)
+    lone = [c for c in cands if bar_colour(tuple(c[5]["fill_rgb"])) and framed(c)]
+    groups += [[c] for c in lone]
+    lone_ids = {id(c) for c in lone}
+    col_ids = {id(c) for col in cols.values() for c in col if len(col) > 1}
+    for col in groups:
+        if len(col) == 1 and id(col[0]) not in lone_ids:
             continue
-        for _, cx, cy, w, h, p in col:
+        if len({c[5]["fill_rgb"] for c in col}) != len(col):
+            continue
+        # (outlined patches, patches past the plot and rows of them name
+        # bars of their colours: not the band line samples of 2020.01.30.
+        # 927558.full-012's legend)
+        if any(not (c[6] and id(c) in col_ids) and not bar_colour(tuple(c[5]["fill_rgb"])) for c in col):
+            continue
+        for _, cx, cy, w, h, p, _plain in col:
+            if id(p) in taken:
+                continue
+            taken.add(id(p))
             out.append({"shape": "square", "cx": cx, "cy": cy, "size": h, "w": w, "h": h,
                         "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"],
                         "clip": p.get("clip"), "patch": True})
     return out
+
+
+_SWATCH_BAR_RGB = 0.01  # a lone patch of a bar's colour: each channel within 0.01
+_SWATCH_PAST = 0.1      # patches inside a graph or within 10% of its size past it
+_SWATCH_FRAME_MAX = 15  # a lone patch's legend frame at most 15 patches wide
 
 
 _NUMERIC_LEVEL_EMS = 0.4   # a numeric key's label level within 0.4 of a font size

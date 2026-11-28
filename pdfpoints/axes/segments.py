@@ -1,0 +1,242 @@
+"""The page's strokes and lines: open strokes (tick candidates), all lines
+(axis lines), dark lines (panel borders); background blocks and tiled
+backgrounds giving grid and axis lines.
+"""
+
+from ..geometry import axis_aligned, straight_segments, thin_rect_line, vertices
+from ..parts import parts_of
+from .build import _LINE_TOL_FRAC, _TICK_COLOURS
+
+
+_OUTLINED_OVERLAP_FRAC = 0.8  # the two sides of an outlined stroke overlap by 80%
+_OUTLINED_SIDE_PT = 0.01      # and are more than 0.01 pt apart
+
+
+def outlined_stroke_lines(subpaths, min_len=20.0, max_width=2.0):
+    """The centre lines of long straight strokes converted to filled
+    outlines that are not thin bars on their own: a panel border drawn as
+    the band between an outer and an inner rectangle (two contours, or one
+    contour joining them).  Two parallel edges at most `max_width` apart,
+    each at least `min_len` long and overlapping along most of their
+    length, are the two sides of one stroke."""
+    edges = {"h": [], "v": []}
+    for a, b in straight_segments({"subpaths": subpaths}):
+        aa = axis_aligned(a, b)
+        if aa and aa[2] - aa[1] >= min_len:
+            edges[aa[0]].append(aa[1:])
+    out = []
+    for k, es in edges.items():
+        es.sort(key=lambda e: e[2])
+        used = set()
+        for i, (lo, hi, pos) in enumerate(es):
+            if i in used:
+                continue
+            for j in range(i + 1, len(es)):
+                lo2, hi2, pos2 = es[j]
+                if pos2 - pos > max_width:
+                    break
+                if j in used or pos2 - pos <= _OUTLINED_SIDE_PT:
+                    continue
+                ov = min(hi, hi2) - max(lo, lo2)
+                if ov >= _OUTLINED_OVERLAP_FRAC * min(hi - lo, hi2 - lo2):
+                    out.append((k, max(lo, lo2), min(hi, hi2), (pos + pos2) / 2))
+                    used.update((i, j))
+                    break
+    return out
+
+
+def page_segments(paths, *, page):
+    """The page's horizontal and vertical pieces (_page_segments), made once
+    for find_axes and nongraphs.ruled_tables (page.index).  Not to be
+    changed: take copies."""
+    return page.index.get("segments", paths, lambda: _page_segments(paths, page=page))
+
+
+_DARK_SUM = 1.5    # a dark line: its colour's channels sum under 1.5
+_TICK_MAX_PT = 12  # tick candidates are at most 12 pt long
+
+
+def _page_segments(paths, *, page):
+    """The page's horizontal and vertical straight pieces, as three
+    {"h": [(lo, hi, pos)], "v": [...]} collections:
+      open: pieces of open strokes (and strokes converted to thin filled
+            rectangles), the candidates for tick marks and grid lines;
+      all:  every straight piece, of which axis lines are made;
+      dark: the dark ones, frames and panel borders.
+    The minus signs of outlined labels (page.minus_paths) are no ticks, and
+    the tiles of heat maps (parts.py) are neither ticks nor lines: the box
+    of each map's tiles gives its frame's four sides instead."""
+    open_, all_, dark_ = {"h": [], "v": []}, {"h": [], "v": []}, {"h": [], "v": []}
+    # (heat map tiles are no ticks and no lines: parts.py)
+    tiles = parts_of(page).tile_paths if page.drawn is not None and page.drawn.paths is paths else set()
+    # the colours of the open strokes at each position, for telling the
+    # line samples of a legend (one colour each) from tick marks
+    _TICK_COLOURS["h"].clear()
+    _TICK_COLOURS["v"].clear()
+    for p in paths:
+        if p["idx"] in tiles:
+            continue
+        if not p["stroke"]:
+            if p["fill"] and p["idx"] not in page.minus_paths:
+                # strokes converted to thin filled rectangles
+                wide = []
+                for sp in p["subpaths"]:
+                    ln = thin_rect_line(sp)
+                    aa = axis_aligned(*ln) if ln else None
+                    if aa:
+                        all_[aa[0]].append(aa[1:])
+                        open_[aa[0]].append(aa[1:])
+                    else:
+                        wide.append(sp)
+                if wide:
+                    dark = sum(p["fill_rgb"] or (0, 0, 0)) < _DARK_SUM
+                    for k, lo, hi, pos in outlined_stroke_lines(wide):
+                        all_[k].append((lo, hi, pos))
+                        if dark:
+                            dark_[k].append((lo, hi, pos))
+            continue
+        dark = sum(p["stroke_rgb"] or (0, 0, 0)) < _DARK_SUM
+        for sp in p["subpaths"]:
+            if sp["closed"] and p["idx"] not in page.minus_paths:
+                # a tick drawn as a tiny outlined (and maybe filled)
+                # rectangle (InDesign): its centre line is the tick
+                ln = thin_rect_line(sp)
+                aa = axis_aligned(*ln) if ln else None
+                if aa and aa[2] - aa[1] <= _TICK_MAX_PT:
+                    open_[aa[0]].append(aa[1:])
+                    # its edges are no lines: the ends of a row of such
+                    # ticks would join into a false axis line at their tips
+                    all_[aa[0]].append(aa[1:])
+                    continue
+            for a, b in straight_segments({"subpaths": [sp]}):
+                aa = axis_aligned(a, b)
+                if not aa:
+                    continue
+                all_[aa[0]].append(aa[1:])
+                if dark:
+                    dark_[aa[0]].append(aa[1:])
+                if not sp["closed"]:
+                    open_[aa[0]].append(aa[1:])
+                    rgb = p["stroke_rgb"]
+                    _TICK_COLOURS[aa[0]].setdefault(round(aa[3], 1), set()).add(
+                        tuple(round(c, 2) for c in rgb) if rgb else None)
+    # (a heat map's tiles are no lines, but the box they fill is its frame)
+    for x0, y0, x1, y1 in (parts_of(page).tile_boxes if tiles else ()):
+        all_["h"] += [(x0, x1, y0), (x0, x1, y1)]
+        all_["v"] += [(y0, y1, x0), (y0, y1, x1)]
+    return open_, all_, dark_
+
+
+_LIGHT_MIN = 0.75   # a light background block: channels 0.75 to 0.995
+_LIGHT_MAX = 0.995  # (white is no block)
+
+
+def _light_rects(paths):
+    """Light blocks by colour, for paths other than the page's own (the
+    catalogue holds those)."""
+    rects = {}
+    for p in paths:
+        if p["stroke"]:
+            continue
+        for sp in p["subpaths"]:
+            r = _light_rect(p, sp)
+            if r is not None and r[2] - r[0] >= 2 and r[3] - r[1] >= 2:
+                rects.setdefault(tuple(round(c, 2) for c in p["fill_rgb"]), []).append(r)
+    return rects
+
+
+def _light_rect(p, sp):
+    """(x0, y0, x1, y1) of a filled axis-aligned rectangle in a light,
+    not white, colour (a plot background: seaborn, ggplot2), else None."""
+    rgb = p.get("fill_rgb")
+    if not p["fill"] or rgb is None or min(rgb) < _LIGHT_MIN or min(rgb) > _LIGHT_MAX:
+        return None
+    if any(s[0] != "l" for s in sp["segs"]) or not 3 <= len(sp["segs"]) <= 4:
+        return None
+    pts = vertices(sp)
+    xs = sorted({round(x, 2) for x, _ in pts})
+    ys = sorted({round(y, 2) for _, y in pts})
+    if len(xs) != 2 or len(ys) != 2:
+        return None
+    return xs[0], ys[0], xs[1], ys[1]
+
+
+_BLOCK_MIN_PT = 40     # background blocks are 40 pt or more each way
+_BLOCKS_MIN = 4        # a tiled background has 4 blocks or more
+_TILED_FRAC = 0.8      # covering 80% of their box
+_TILE_GAP_PT = 8.0     # the gaps between tiles at most 8 pt
+_TILE_GAP_FRAC = 0.15  # and 15% of the blocks beside them
+_CLIPPED_BLOCKS = 2  # blocks that are the clipping boxes of drawing: 2 or more
+_CLIP_SAME_PT = 0.5  # a block that is a clipping box: its sides within 0.5 pt
+
+
+def _clips_drawing(r, clips):
+    """Is box r (within 0.5 pt) the clipping box of some drawing?"""
+    return any(all(abs(a - b) <= _CLIP_SAME_PT for a, b in zip(r, c)) for c in clips)
+
+
+def background_grid(paths, hs_all, vs_all, hs_open, vs_open, *, page):
+    """Plots without tick marks or axis lines whose grid is drawn on a light
+    background (seaborn's darkgrid, ggplot2's theme_grey):
+      * one background rectangle with grid lines running across it: its
+        edges are the axis lines the grid lines start on;
+      * the background tiled with blocks of one colour separated by thin
+        gaps (the grid shows through): each gap is a grid line, and the
+        outline of the tiled area gives the axis lines - unless two or more
+        of the blocks are boxes that drawing is clipped to: those are plots
+        side by side, each with its own background (2411.16433v1-066's six
+        scatter plots, 5.5 pt apart, their y labels in the gaps).
+    Adds the lines (and the gap grid lines) to the segment lists."""
+    # (the light blocks of the page's catalogue: parts.py)
+    rects = parts_of(page).light_rects if page.drawn is not None and page.drawn.paths is paths else \
+        _light_rects(paths)
+    clips = {tuple(p["clip"]) for p in paths if p.get("clip")}
+
+    def edges(box):
+        x0, y0, x1, y1 = box
+        hs_all.extend([(x0, x1, y0), (x0, x1, y1)])
+        vs_all.extend([(y0, y1, x0), (y0, y1, x1)])
+
+    for rs in rects.values():
+        big = [r for r in rs if r[2] - r[0] >= _BLOCK_MIN_PT and r[3] - r[1] >= _BLOCK_MIN_PT]
+        for r in big:
+            x0, y0, x1, y1 = r
+            tol = max(1.0, _LINE_TOL_FRAC * max(x1 - x0, y1 - y0))
+            across = sum(1 for lo, hi, pos in vs_open
+                         if abs(lo - y0) <= tol and abs(hi - y1) <= tol and x0 < pos < x1) + \
+                sum(1 for lo, hi, pos in hs_open
+                    if abs(lo - x0) <= tol and abs(hi - x1) <= tol and y0 < pos < y1)
+            if across >= 2:
+                edges(r)
+        if len(rs) < _BLOCKS_MIN:
+            continue
+        # tiles: blocks whose sides face each other across a thin gap
+        ux0, uy0 = min(r[0] for r in rs), min(r[1] for r in rs)
+        ux1, uy1 = max(r[2] for r in rs), max(r[3] for r in rs)
+        if ux1 - ux0 < _BLOCK_MIN_PT or uy1 - uy0 < _BLOCK_MIN_PT:
+            continue
+        area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs)
+        if area < _TILED_FRAC * (ux1 - ux0) * (uy1 - uy0):
+            continue                          # not a tiled background
+        if sum(1 for r in rs if _clips_drawing(r, clips)) >= _CLIPPED_BLOCKS:
+            continue                          # plots side by side, each clipped to its own
+        xgaps, ygaps = set(), set()
+        # a gap is thin: at most 8 pt and 15% of the blocks beside it
+        for a in rs:
+            for b in rs:
+                gx, gy = b[0] - a[2], b[1] - a[3]
+                if 0 < gx <= min(_TILE_GAP_PT, _TILE_GAP_FRAC * min(a[2] - a[0], b[2] - b[0])) and \
+                        min(a[3], b[3]) - max(a[1], b[1]) > 1:
+                    xgaps.add(round((a[2] + b[0]) / 2, 2))
+                if 0 < gy <= min(_TILE_GAP_PT, _TILE_GAP_FRAC * min(a[3] - a[1], b[3] - b[1])) and \
+                        min(a[2], b[2]) - max(a[0], b[0]) > 1:
+                    ygaps.add(round((a[3] + b[1]) / 2, 2))
+        if len(xgaps) + len(ygaps) < 2:
+            continue
+        for x in xgaps:
+            vs_open.append((uy0, uy1, x))
+            vs_all.append((uy0, uy1, x))
+        for y in ygaps:
+            hs_open.append((ux0, ux1, y))
+            hs_all.append((ux0, ux1, y))
+        edges((ux0, uy0, ux1, uy1))

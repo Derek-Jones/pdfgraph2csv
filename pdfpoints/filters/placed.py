@@ -1,4 +1,5 @@
-"""Marks that look like data-point markers but are not.
+"""Filters judged by where marks sit on the page: marks that look like
+data-point markers but are not.
 
 symbols.find_symbols accepts any small closed shape, glyph or crossing of
 strokes that has the form of a marker.  On real pages many such shapes
@@ -15,9 +16,9 @@ told apart by where they sit:
 import collections
 import math
 
-from .geometry import bbox_of, box_of, encloses, inside_rect, median, rect_area, rect_distance, vertices
-from .spatial import DisjointSets, PointGrid
-from .text import WORD_RE
+from ..geometry import bbox_of, box_of, encloses, inside_rect, median, rect_area, rect_distance, vertices
+from ..spatial import DisjointSets, PointGrid
+from ..text import WORD_RE
 
 
 _PROSE_RUN_LOOKBACK = 50          # runs of markers looked back at for one to continue
@@ -288,7 +289,7 @@ _LEGEND_KEY_SIZES = 3      # symbols over 3 times the median size are legend key
 def _stippled_outside(symbols, graphs):
     """Ids of the symbols of crowds of mixed sizes outside a plot box (see
     drop_foreign_crowds)."""
-    from .graphs import clip_graph, graph_for_symbol
+    from ..graphs import clip_graph, graph_for_symbol
     outside = collections.defaultdict(list)
     inside = collections.Counter()
     for s in symbols:
@@ -317,7 +318,7 @@ def _foreign_crowds(symbols, graphs):
     box clipped otherwise, over twice as many as its own, are not its data
     (the stippled hare and lynx drawn across plot a of
     song2025rigorous-002, clipped to the whole figure)."""
-    from .graphs import clip_graph, graph_for_symbol
+    from ..graphs import clip_graph, graph_for_symbol
     own = collections.Counter()
     other = collections.defaultdict(list)
     for s in symbols:
@@ -602,7 +603,7 @@ def mark_legend_frames(symbols, paths, graphs):
     "frame", the box of the smallest closed path holding it (no larger
     than a third of the nearest graph, and holding no graph) that holds two
     or more such symbols."""
-    from .graphs import _graphs_at
+    from ..graphs import _graphs_at
     if not graphs:
         return symbols
     out = [s for s in symbols if not _graphs_at(graphs, s["cx"], s["cy"])]

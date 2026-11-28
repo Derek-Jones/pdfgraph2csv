@@ -191,9 +191,9 @@ Columns, in this order:
 ```
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 ```
-plus, after `y_coord`, `y_base` when a graph is a stacked area chart (the
-bottom of each point's band: its own share is `y_coord` - `y_base`;
-section 12), plus a colour-bar value column with `--heatmap` when a
+plus, after `y_coord`, `y_base` when a graph is a
+stacked area chart (the bottom of each point's band: its own share is
+`y_coord` - `y_base`; section 12), plus a colour-bar value column with `--heatmap` when a
 point (a heat map's tile or a coloured marker) has a value (named after
 the bar, else `value`; sections 12.2-12.3), plus `label` when some point has a data label, plus `axis` when a graph
 has two scales, plus
@@ -232,9 +232,14 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   for tick marks labelled twice): placed after `x_coord`, the name of the
   group of bars the point belongs to, from a second row of x labels
   (section 12, **Groups of bars**); empty for other points.
-* `x_coord`, `y_coord` — data values (section 16 for formatting). Category
+* `x_coord`, `y_coord` — data values (section 16 for formatting). A
+  segment of a floating stack of horizontal bars (section 12) has a range
+  of x, written `"min,max"` in `x_coord` (its left and right ends, each
+  with the digits of x; its share is max - min). Category
   axes give the category label (unreadable outlined labels: `#1`, `#2`,
-  ... in axis order). Month axes give year + month/12 (month 0..11).
+  ... in axis order; on an axis that names only every k-th bar of an
+  evenly spaced row, the bars between are left empty). Month axes give
+  year + month/12 (month 0..11).
 * `color` — nearest CSS colour name; `color_hex` — `#rrggbb`.
 * `label` — only when some point of the output has one (the user asked
   for it for all graphs with labelled data points): the text printed
@@ -361,16 +366,66 @@ Suggested modules (lower layers first; no import cycles):
 opening the file    document
 drawing             tokenizer  fonts  ->  interpreter
 text                occlusion  text  ->  outlined_text
-axes                scales  ->  labels  ->  axes
-graphs              titles  ->  graphs
-marks               symbols  fragments  charts
+axes                scales (labels into a map)  ->  labels  ->  axes/ (segments, ticks, labelled,
+                    categories, panels, logs, checks; build shared)
+graphs              titles  ->  graphs/ (pairing, sharing, twins, panels,
+                    lookup; common shared)
+marks               symbols  fragments  charts/ (bars, lines, stems, boxes, areas)
+                    filters/ (drawn: judged from the shapes; placed: by where
+                    they sit)
 naming              legend
 tools               tools  styles
 top                 pipeline  ->  cli  ->  pdfgraph2csv.py
 normalisation       normalise (between drawing and analysis)
 shared              geometry  spatial(indexes, union-find)  colours
                     page(page model)  model(record keys)  context(settings)
+                    thresholds(the constants as data)
 ```
+
+**Split by subject.** Modules hold one subject each, whatever their
+size: the chart readers are the `charts` package, one module per kind
+of chart (bars 398 lines, lines 649, stems 121, boxes and violins 381,
+stacked areas 92; `charts.find_bars` and the others as before); the
+filters of marks are the `filters` package - `filters/drawn.py`, the
+drop rules judged from the shapes alone, once in symbols.py, and
+`filters/placed.py`, those judged by where marks sit, once strays.py -
+so that symbols.py only finds marker shapes; and turning labels into a
+map is scales.py's alone (the month and year axes, '95-style years,
+durations and LabelPairs moved there from labels.py, which pairs ticks
+with labels). The splits changed no output.
+
+**A record of why each graph exists.** Each axis carries the detectors
+that made and reworked it (`made_by`: "ticks > panels"), each graph the
+graph steps that made and remade it ("corner_pairs > twin_graphs"; the
+step that chose the pair first). `pipeline.why_lines` writes one line a
+graph - "page 1 graph 3: corner_pairs; x: tickless, nominal, 5 labels;
+y: ticks, linear, 4 labels", graphs without points as "graph -" - to the
+file named by `PDFPOINTS_WHY`. The regression tests keep this record
+next to every expected output (`tests/data/<stem>.why`, 182 files;
+`<stem>.<pdf stem>.why` when the case's PDF has another name), check it
+in every case with an expected CSV or meta file, and show its
+differences after those in the points: a change in the output names the
+step behind it ("< page 1 graph 2: row_scale_graphs ..."). `--update`
+writes the records too.
+
+**Thresholds as data** (`thresholds.py`). Every tolerance, limit and
+ratio stays a named constant next to the code that uses it, its comment
+saying what it measures and its name's suffix its unit (_PT points, _EMS
+font sizes, _SIZES marker sizes, _FRAC fractions, _DEG degrees, ...).
+`thresholds.catalogue()` reads them all from the source as one table -
+module, name, value, kind (by the suffix), meaning (the comment), the
+test PDFs named where it is set or in the docstrings of the functions
+that use it, and whether it is fixed when its module loads (used to work
+out other constants or as a default argument). `docs/THRESHOLDS.md` is
+that table grouped by kind (1016 thresholds; `python3 -m
+pdfpoints.thresholds --markdown` writes it, and the regression tests
+check it is current). `PDFPOINTS_SET="name=value,module.name=value"`
+changes thresholds for one run without editing code (in their module and
+every module importing them; noted on stderr; an unknown, ambiguous or
+fixed name is refused). `tests/sensitivity.sh NAME` runs the regression
+tests with the threshold 10% lower and 10% higher (`-p` for another
+step, at least one for a count) and lists the cases failing each way:
+a threshold no test notices is free, one failing both ways is fragile.
 
 **The page model.** Facts about the page that several steps share (graph
 boxes, typical label size, category-label candidates, wiggle marks, boxes
@@ -406,6 +461,90 @@ possible error-bar segments with their cap lookup (for lone_capped_bars
 and find_error_bars), the paths sorted across (tools.PathsByX). New code
 uses these indexes rather than all-pairs loops or cell dictionaries of
 its own.
+
+**The ways of finding axes** (the `axes` package). Axes are found by
+several methods, each in its own module, behind one interface
+(`axes.find_axes`): an `AxisSearch` holds what they share on one page
+(the open strokes that may be ticks, all lines, the dark lines of panel
+borders, the numbers among the texts, the axes found so far), and the
+`Detector`s of `DETECTORS` run on it in order, each adding axes or
+reworking those found before:
+
+| detector | module | what it finds |
+|---|---|---|
+| ticks | `axes/ticks.py` | groups of tick marks (or grid lines) touching an axis line, split by the lines they touch, at runs of even spacing and at panel borders along a shared line |
+| panels | `axes/panels.py` | lines clipped at panel borders, axes between facing panels, frame sides; axes whose ticks fall in their labels go |
+| tickless | `axes/labelled.py`, `axes/categories.py` | axis lines without ticks: numbers (upright or slanted) beside the line, else category labels (words, unread outlines, numbers that fit no scale) |
+| logs | `axes/logs.py` | log axes labelled once or twice, scaled by their minor ticks |
+
+then `axes/checks.py` (`finish_axes`) checks them: each axis's inside
+side, labels standing inside the plot (kept as bare axes), shadowed
+axes, labels nearer other lines or past the plot, a long line's labels
+shared out, category axes that are part of longer ones; and drops
+duplicate and scattered axes (drop_duplicate_axes,
+drop_scattered_tick_axes). `axes/segments.py` reads the page's strokes
+and lines (and background blocks), `axes/build.py` makes an axis from a
+group of tick places and its labels (axes_from_group) and holds the
+helpers the methods share. A new way of drawing an axis is a new
+detector, or a change in one module. `--debug` reports the axes after
+each detector ("page 1 axes tickless: 4 -> 31"). (The split from one
+2 054-line module changed no output.)
+
+**The steps of building graphs** (the `graphs` package). Axes become
+graphs by named steps (`GRAPH_STEPS`) run in order on one search
+(`GraphSearch`: the axes, the x and y axes taken for pairing, the pairs
+chosen so far, the graphs made), behind one interface
+(`graphs.build_page_graphs`):
+
+| step | module | what it does |
+|---|---|---|
+| lined_axes | `graphs/pairing.py` | axes with lines preferred; lineless ones kept where no lined one covers them (a heat map's ticks hanging from its frame; a labels-only y axis at a lined x axis's corner) |
+| corner_pairs | `graphs/pairing.py` | each axis takes the one closest to forming a corner with it; a far axis only when it shares the scale (borrows_axis) |
+| stacked_panels | `graphs/sharing.py` | stacked panels on the bottom one's x axis |
+| row_panels | `graphs/sharing.py` | a row of panels on the first one's y axis (continuing x axes) |
+| crossing_pairs | `graphs/pairing.py` | axes crossing inside the plot |
+| pair_graphs | `graphs/pairing.py` | each pair a graph, with its plot box |
+| twin_graphs | `graphs/twins.py` | one plot with two scales joined; reading order |
+| panel_graphs | `graphs/panels.py` | panels of small multiples, framed or open |
+| same_plot_graphs | `graphs/panels.py` | one plot found twice: the graph with more labels stays |
+| row_scale_graphs | `graphs/sharing.py` | small multiples on one y scale, written beside the first only |
+| no_table_graphs | `nongraphs.py` | candidates that are tables or text go |
+
+`graphs/lookup.py` answers questions about the graphs once built (reading
+order, turned graphs, plot backgrounds, the graph a symbol belongs to,
+clipping). `--debug` reports each step that changes the axes, pairs or
+graphs ("page 1 graphs row_scale_graphs: axes 20+9 -> 20+9, pairs 9 -> 9,
+graphs 9 -> 20"), so the question why a panel is no graph has an answer
+in the output. A new way of sharing or pairing axes is a new step. (The
+split from one 845-line module changed no output.)
+
+**The catalogue of graph parts** (`parts.py`). Steps that each looked
+for the same things in the raw paths, with their own tolerances, ask one
+catalogue built once per page after the normalisation stage (on first
+use, through the page's index: `parts_of(page)`):
+
+| part | what it is | read by |
+|---|---|---|
+| rects | every filled or stroked upright rectangle (3 or 4 straight segments, two x and two y values to 0.001 pt) | heat map tiles, legend patches |
+| tiles | heat map tiles over the whole page: fifty or more filled rectangles without outline, of one size (within 5%), their middles inside their clipping boxes, in three or more colours, half of them or more beside another one tile away; one block per clipping box (fifty or more each); `tile_boxes`: each block's box | page segments, symbol and bar finding, the graph rules |
+| light_rects | filled rectangles in a light, not white, colour (every channel 0.75 to 0.995), not tiles, 2 pt or more each way (to 0.01 pt from the drawn corners), by colour | background grids |
+| frames | stroked rectangles drawn alone | legend patches |
+
+Each path has a role (`role(idx)`: tile, background, frame, rect).
+Tiles are no tick marks and no lines; the box of each block gives its
+heat map's four frame sides instead (Energy-Efficient_GPU_AllocFreqMan-
+008's 24 400 tiles, 0.36 pt high, were strokes converted to thin
+rectangles: tick candidates along every column of the map). They are no
+markers, no bars and no dash markers either (gopinath2014mutations-004's
+63 504 smoothScatter tiles were each a square marker checked against every
+bar, and their edges 13 364 dash markers: 20 s to 15 s). Tiles of two maps
+side by side, each clipped to its own axes, are two blocks
+(2308.04785-006); bars of a log chart, nearly of one size, reach below the
+plot and are no tiles (2401.16279-023). `--debug` reports the catalogue
+("parts: 65544 rectangles, 63504 tiles in 4 heat map(s), 0 light blocks,
+8 frames"). The heat map's own tiles are still chosen per graph
+(colourbar.heat_tiles: inside its box, joined edge rows), from the
+catalogue's rectangles.
 
 **The normalisation stage** (`normalise.py`). Between the interpreter
 (what is drawn) and the analysis (axes, graphs, points), the drawing is
@@ -1078,6 +1217,25 @@ Some PDF writers convert every character into a filled path. Then:
 
 ### 9.2 Labels
 
+* **Category brackets** (emse-20-perf-bugs-033: survival times with the
+  x axis above each plot): no y axis line and no tick marks; each category
+  is a group of rows marked by a bracket, an upright stroke with a short
+  tick at either end pointing into the plot, its name in two or three
+  lines beside it. Two or more brackets in a column (within 0.6 pt), their
+  ticks of one length (within 10%, under 0.6 of the bracket's height),
+  meeting its ends within 0.6 pt, no tick between its ends (R's axis
+  lines run from the first tick to the last, ticks between), the ticks'
+  far ends free (the sides of a frame meet there: ArianeWuerbach-Phd-219's
+  narrow trace plots), and on no line that already carries a scale, make
+  a category axis (detector `brackets`, after `panels`): the words (no
+  numbers) ending within 3 font sizes of
+  the bracket, centred within its span, are its name, read line by line
+  from the top and joined by spaces; names in one bracket set more than a
+  font size apart are separate categories (one bracket round both "bugs
+  (unrelated to perf.)" groups), each at the middle of its lines. A column
+  of brackets through plots one above another is parted where an x axis
+  runs between two brackets. Axes found before on that line (two bracket
+  ends and two words taken for ticks and names) give way.
 * A category axis with one name at every tick is no axis (categories
   differ): Seongmin-PhD-036's "W-ORBS" under each of two charts, at the
   feet of their left y axes taken for ticks.
@@ -1281,6 +1439,18 @@ Some PDF writers convert every character into a filled path. Then:
   is tried before the plot's sides are taken for two ticks pairing the
   first and last labels as a scale, and such a scale fitted to two labels
   on a line that also has these categories is dropped.
+* An axis line without ticks may be placed by numeric labels slanted to
+  it, each pointing at its place with its end nearest the line, level at
+  that end, on an evenly spaced grid fitted to them. When upright strokes
+  drawn twice or more at one place above the line (the two whiskers of
+  each box, pairs of grid lines or stems), two or more per label, stand on
+  an evenly spaced lattice (numbered gap by gap) and the labels step k
+  lattice steps (within 5%), the labels are put on the columns: the first
+  on the column that puts all of them on columns, nearest their ends
+  (within 0.8 of a font size on average). Programs anchor turned text
+  differently and some set it loosely: Energy-Efficient_GPU_AllocFreqMan-
+  008's "500MHz" ... "1700MHz", at 74 degrees under 61 box plots one every
+  20 MHz, are up to 2.5 pt - a whole box - off their boxes.
 * A label standing between an axis line and a nearer parallel line with
   the same ends (within 5% of the length: the side of the plot beside it)
   is that line's, not this one's: 2411.16433v1-066's y labels in the
@@ -1350,6 +1520,21 @@ Some PDF writers convert every character into a filled path. Then:
   no points (squares under a quarter of the box's shorter side: the cells
   of 2308.04785-006's correlation matrices are filled squares round their
   numbers, and their neighbours, as big, are no dashes).
+* **Boxes of a ruled form**: a graph is dropped when the frame of rules
+  around it (rules 13 pt long or more meeting its box, and those meeting
+  them; the frame more than twice its size) holds more than three times
+  `--max-words` words of running text inside boxes of those rules (a rule
+  above, below and either side), counted as above: a cell of a
+  filled-in form whose other boxes hold whole paragraphs
+  (2000_005_001_13754-051).
+* **Scanned pages** (1953-02_#03-096): a page with one picture over 90%
+  of it or more and text only in invisible mode (Tr 3, OCR laid over the
+  picture) is a scan; its graphs are in the picture, and its strokes, if
+  any, are lines traced from the scan by the OCR program (Acrobat's Paper
+  Capture: 177 pieces of grid lines, which with the garbled OCR words made
+  a graph of five stems). It is set aside after drawing (`--debug`: "a
+  scanned page ... no graph"). A page with any visible text is read as
+  usual.
   A graph with a category axis each way whose cells (rows by columns)
   hold text in at least half of them is a ruled table and is dropped too,
   and so is one with a category axis each way where one axis names the
@@ -1926,13 +2111,23 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
 * (Rectangles centred on a bar and as wide, within 20%, are its outline:
   -048's short bars, outlined two drawing steps after their fills.)
 * **Bars**: filled axis-aligned rectangles standing on the graph's baseline
-  (the x axis line or the line of value 0, or reaching below the plot's
+  (the x axis line - also when the plot box reaches past it, within 10% of
+  its height: Energy-Efficient_GPU_AllocFreqMan-008's corner ticks, drawn
+  outwards, continue the axis lines 1.9 pt beyond the corner - or the
+  line of value 0, or reaching below the plot's
   bottom edge with their clipping box ending there: on a log axis a bar's
   foot at 0 lies far below, 2305.15675v1-015's at y = -13 826, and
   2401.16279-023's Figure 6 now gives its 74 bars, named by its legend's
   oblong patches - filled rectangles 4 to 15 pt wide, 1.5 to 5 pt tall,
   1.8 times as wide as tall or more, two or more in a column in different
-  colours, each with a label to its right, are swatches); one point per bar at the middle
+  colours, each with a label to its right, are swatches; so are patches
+  outlined in another colour, patches up to 10% of the plot's size past it,
+  and two or more in a row in different colours, when they have the
+  colours of bars - Energy-Efficient_GPU_AllocFreqMan-008's Excel legends
+  side by side, 2305.15675v1's legend reaching above its plot - and a lone
+  patch of a bar's colour in a legend's frame, a stroked rectangle at most
+  15 patches wide round it; band line samples of other colours are none,
+  2020.01.30.927558.full-012); one point per bar at the middle
   of its top edge, symbol `bar`. A bar's middle (not the whole bar) must be
   within the box: on a category axis the box ends at the outer categories'
   centres. Bars hanging down from the lowest line when it is not 0 (ratios
@@ -1964,6 +2159,23 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   stretches of the x axis, not data; nor are such bands note boxes for
   data labels, so a value printed in a bar inside a band is still that
   bar's label, and a value printed inside a bar belongs to it.
+* **Floating stacks of horizontal bars** (3368089.3417046-009: a
+  diverging chart of Likert answers, the neutral share centred on 0): in
+  a row, two or more filled rectangles of one thickness, each starting
+  where the one before it ends (within the base tolerance), the colour
+  changing at each joint, standing on neither the plot's side nor 0. With
+  two such rows or more every row of the graph is read as a stack (rows
+  starting or ending on 0 included, a lone segment a stack of one): each
+  segment is a point, symbol `bar`, whose `x_coord` is its range of x,
+  `"min,max"` (the user asked for both ends, written so). A segment of no
+  width within the row's span - a rectangle of width 0, or a line drawn
+  there and back - is a share of 0 and a point too, `"x,x"`. A model
+  inclusion chart of Bayesian model averaging is read the same way
+  (discrate-023: 22 variables by thousands of models, each included
+  variable a red or blue cell spanning its model's share of the
+  cumulative posterior probability; 400 647 cells). Stacked segments are
+  looked up by their left end and shares of 0 by row and position: that
+  chart took 263 s, now about 30 s.
 * **Outlined bars**: unfilled stroked closed rectangles (3 or 4 straight
   segments) on the baseline are bars too, when three or more stand there
   (460-201's histogram, R's hist() with no fill colour); they come after
@@ -2059,7 +2271,9 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   box plot only with two or more boxes whose median lies more than 0.3 pt
   inside both edges and that have a whisker; then boxes without whiskers
   and boxes of no height (just a median line) as wide as those (within
-  10%) count too. Square and rectangle markers inside a box (its
+  10%) count too - also one drawn as strokes only, one stroke three times
+  over (its two ends and its median; Energy-Efficient_GPU_AllocFreqMan-008's
+  box at 1100 MHz, no rectangle drawn). Square and rectangle markers inside a box (its
   rectangle taken for a marker) are dropped. Box points carry their
   rectangle's clipping box, so a whisker clipped above the plot stays with
   its graph (MSR23_Anisha-003's 2012 box). Boxes squashed flat (S1383762124002030
@@ -2261,7 +2475,12 @@ filled upright rectangles without outline, of one size (within 5%; at most
 a fifth of the plot), centred inside the plot, in three or more colours,
 half of them or more beside another one tile away (the dots of dotted grid
 lines stand apart: 2355585.2355594-006),
-each such tile is a point at its centre, symbol `tile`; other marks on the
+each such tile is a point at its centre, symbol `tile` (rows and columns
+of the same tiles just past the plot box - within 5% of its size - that
+join on to them count too, unless clipped away: the box of an axis of
+labels ends at the outer labels, Energy-Efficient_GPU_AllocFreqMan-008's
+GPUs 0 and 396 ... 399; gopinath2014mutations-004's edge cells, cut off by
+the plot, stay out); other marks on the
 tiles' places go, and so do bars no wider than a tile with their middle
 within a tile's width of the tiles' area (gopinath2014mutations-004's
 smoothScatter columns, and the cut cells of its edge columns, were read
@@ -2297,7 +2516,21 @@ colours has no value. Values are as exact as the colours: Maj-Petr_PhD-077's
 lightest tiles read 0.93 to 1.28 for a count of 1. The ticks ggplot draws
 on both edges of the bar (two dashes of one length at one height, 2 to 8
 pt apart) are no minus signs of its labels ("1e+06" read as "-1e+06").
-Marks on a tile's place (within a quarter of its size) go, whether or not
+A colour bar's scale is multiplied by a power of ten written once past
+its top (right) end, matplotlib's offset text "1e7" or "x10^7"
+(Energy-Efficient_GPU_AllocFreqMan-008: EDP 2 ... 6 under "1e7"). Each
+colour is read once per colour bar, by colour and by brightness
+(bar_value, bar_value_luma keep their readings; cleared with each page's
+bars) - for tiles, coloured points and picture cells alike (its 24 400
+tiles hold 255 colours: 96 s to under 1 s). No package beyond the
+standard library is used for colour or geometry. Heat map tiles under a legend key do not make it a point of a
+curve. A graph whose y axis is labels only (no line, no lined y axis
+there) still pairs with a lined x axis whose line starts at the labels'
+column (within 1 pt) and runs along their foot (within 2%): that heat
+map's GPU index beside its tiles.
+Marks on a tile's place (within a quarter of its size) and fitting in it
+(at most 1.1 times its smaller side: Energy-Efficient_GPU_AllocFreqMan-008's
+red and yellow circles, 2.9 pt across tiles 0.36 pt high, are points) go, whether or not
 inside the plot box (a category axis runs from tick to tick, so corner
 cells' centres lie on its edges). A tile may carry a data label (the
 value printed in it), and is no note box: 2308.04785-006's correlation
@@ -2390,7 +2623,7 @@ range (85-90 ... 00-05).
   graph's paper alone belongs to that graph, for its row and its legend
   (economies-open-intelligence-005: the developer legend under the upper
   chart is nearer the lower plot; both legends use the same colours for
-  different series). Frames of legends (strays.mark_legend_frames) go
+  different series). Frames of legends (filters.placed.mark_legend_frames) go
   first.
 * A line sample may be a thin filled band (under 3 pt tall, 10 to 60 pt
   long and five times its height or more), its height the line's width in
@@ -2742,9 +2975,26 @@ Requirements, all from real files:
 | corrupt Flate / ASCII85 streams | page still read; warning |
 | 3-D graphs | finish in about a second, "No vector graphics found" |
 | any exception in one page | other pages still processed; warning |
+| 82 000 plus markers and 164 000 strokes (ESEUR-102) | 22 s (it was 100 s: every candidate box rectangle against every stroke) |
+| 400 647 rectangles in rows of thousands (discrate-023) | about 30 s (it was 263 s: every stacked segment against every rectangle, every row against every share of 0) |
+| text-only pages (2407.03385v3: 14 of 28) | not drawn at all: 7.7 s to 5.2 s for the file |
 
 Rules that follow:
 
+* Box plots: candidate boxes look up medians and whiskers among the
+  strokes filed by sorted position (`charts.boxes._boxes_upright`), and
+  the plus and cross halves of asterisks are paired within cells of their
+  rounded centres, each cell in drawing order (`symbols._join_asterisks`):
+  one long path among them had widened the drawing-order window for every
+  marker (ESEUR-102).
+* Most pages paint no path. Before a page is drawn,
+  `document.has_vector_graphics` looks through its decoded content streams,
+  the Form XObjects of its resources (recursively), the glyph procedures of
+  its Type 3 fonts and its pattern streams for a path-painting operator
+  (`S s f F f* B B* b b*` as a whole token). None found: the page is skipped
+  (`--debug`: "page N: no vector graphics, skipped"). A word inside a text
+  string may look like an operator; that only costs the full reading, never
+  a graph. A page whose streams cannot be read is drawn as usual.
 * No algorithm may be quadratic in the number of markers, paths or text
   items on a page. Use spatial grids (with a cap on cells per item and a
   list for oversized items), sorting + binary search, caches keyed by
@@ -3052,6 +3302,40 @@ start.
     curves' vertex dots counted as points; the facets without labels took
     the scale of the panel to their right; "(c)" became the title of the
     facet above it.
+39. **Stacked charts with grids of one width, half of them outlines**
+    (Peruma_PhD-096): two Google Sheets bar charts, one above the other,
+    their grid lines exactly as wide. Taken as one grid, the upper chart's
+    tallest bar became its axis line and the lower chart's lines, left with
+    the upper chart's top line, made no axis; so the upper chart took the
+    lower chart's names and the lower chart was lost. Grid lines of one
+    width now split into evenly spaced runs of three or more where the gap
+    between runs is over twice the step of each (`axes.ticks._stacked_grids`).
+    The upper chart is all outlines: its turned category names were joined
+    sideways to the next name (`categories._turned_upright`: words join
+    along their own line); its lone letter N, symmetric under a half turn,
+    was taken for a marker (a half-turn-only polygon must also have a
+    mirror line across or along the page, as a squashed regular polygon
+    does: `symbols._rotationally_symmetric`); the rounded tops of its
+    lowest bars, just above the axis line, joined the row of names (labels
+    are kept on the side of the line where most of them stand). Both charts
+    name only every k-th bar (k = 3 and 2): the bars between take an empty
+    x, not the nearest name (`grouplabels.unlabelled_categories`).
+40. **A filled-in form** (2000_005_001_13754-051, Standard Form 298):
+    the rules of its numbered cells passed for axes. Two cell headings,
+    "security" and "UNCLASSIFIED", one each side of a cell, level, were
+    taken for an R strip chart's two categories on the only two ticks of
+    a line. Two names on two ticks must now each be centred on its tick
+    within half a font size (`labels._NOM_TWO_CENTRE`); these stood 0.6 of
+    a font size off, towards each other. And whatever passes for a plot
+    there: all the form's text lies within its frame, and some of its boxes
+    hold very many words. A graph is dropped when the frame of rules around
+    it - the box spanned by the rules 13 pt long or more that meet its box,
+    the rules meeting those, and so on - is more than twice its size and
+    holds more than three times --max-words of running text within boxes
+    of those rules, a rule above, below and either side of each line
+    (`nongraphs.ruled_form_words`; 2305.15675v1-015's three histograms,
+    chained by their bars, spanned the body text under them). A chart's frame and grid lines span
+    little more than the chart; ticks and marker strokes are shorter.
 
 ## 19. Regression testing
 
@@ -3226,6 +3510,17 @@ expected files in a copy.
 | 2020.01.30.927558.full-012 | x axes borrowed down a column past a redrawn unlabelled axis line; open-axes lattice panels; band line samples; line legends shared across panels joined by axes; titles centred as whole lines; turned words crowd no title; fill, stroke and twice-outlined markers kept once |
 | 2602.03839v2-029 | outlined-line slices cut by spanning edges only, slice middles chained through a grid: 25 min to 7 s |
 | gopinath2014mutations-004 | bars sorted across for on-bar checks, stacked segments filed once: 12 min to 20 s; bars of heat-map cells dropped |
+| 2411.16433v1-066 (--debug) | the axes package: the ways of finding axes run in order, the axes after each reported |
+| ESEUR-102 | 81 942 pluses and 164 000 strokes in 22 s (was 100 s): boxes and asterisks found by index |
+| emse-20-perf-bugs-033 | y categories marked by brackets (no axis line, no ticks), names of several lines, x axes above the plots |
+| 3368089.3417046-009 | diverging stacked horizontal bars standing on nothing: each segment's x range "min,max" in x_coord, shares of 0 included |
+| discrate-023 | a model inclusion chart of Bayesian model averaging: 400 647 cells, each an x range; 263 s to about 30 s |
+| Peruma_PhD-096 | stacked grids of one width split; outlined turned names numbered; lone N no marker; every k-th bar named, the bars between with an empty x |
+| 2407.03385v3 (--debug) | pages painting no path skipped before drawing (14 of 28), points unchanged |
+| 2411.16433v1-066 (PDFPOINTS_WHY) | the record of why each graph exists: a scale no longer shared, the record's difference names row_scale_graphs |
+| 2411.16433v1-066 (PDFPOINTS_SET) | thresholds as data: docs/THRESHOLDS.md current; a threshold changed for one run, unknown and ambiguous names refused |
+| 2411.16433v1-066 (--debug, graphs) | the graphs package: the steps of building graphs run in order, those that change the pairs or graphs reported |
+| gopinath2014mutations-004 (--debug) | the catalogue of graph parts: four tile blocks, no markers, bars, dash markers, ticks or lines from tiles (20 s to 15 s) |
 | 2407.03385v3 | colour-strip candidates sampled before being read whole; image predictors undone by qpdf: 3.5 min to 6 s; Type 3 fonts renumbered from code 0 read by glyph number; Type 3 em from the font box |
 | no.ntnu_inspera_146721987_149459097-031 | category names standing inside the box: a table |
 | ESEUR-slowpages | (the test file is page 3 of the original four) 7.7 min to 1.5 min: stroked pieces join series by indexed end points; lone capped bars, caps, legend neighbours and line-sample rows looked up by sorted index |
@@ -3235,10 +3530,13 @@ expected files in a copy.
 | Keynote_LuigiLavazza_EmpiricalSoftEng-003 | inline images read by the streaming tokenizer (ends from length, Flate end or EI): 6 s to 2 s |
 | BehavioralNetworkScience-319 | grids of coloured squares, no graph: legend-key box test through a grid of the boxes, decided early: 8 min to 11 s |
 | BehavioralNetworkScience-305 | network diagram of outlines, no graph: specks under 1 pt not rasterised; glyph raster by spans: 113 s to 36 s |
+| Energy-Efficient_GPU_AllocFreqMan-008 | heat map tiles past the labelled range joined on; colour bar "1e7"; markers bigger than a tile kept over a heat map; legend keys over tiles; labels-only y axis at a lined x axis's corner; slanted labels put on box columns; boxes of strokes only; bars on the axis line above the plot foot; outlined and side-by-side legend patches; one reading per colour (96 s to under 1 s) |
 | ArianeWuerbach-Phd-083 | Adobe Pi Std glyphs as ZapfDingbats markers; one plot in titled sections: the section titles joined |
 | 2411.16433v1-066 | 20 graphs: a row of small bar charts sharing one y scale (zero-line x axes, sides under 30 pt); scatter plots on backgrounds clipped to each (no tiled grid), y labels to the nearer plot side; subscripted category names; band edge no category axis; markers as big as the one under them are points, not highlights; stacked legend scripts |
 | overflow-exponent | "10^602" in body text |
 | encrypted*, enc-* | RC4-40/128, AES-128/256, user password |
+| 1953-02_#03-096 | a scanned page with OCR text and traced strokes: no graph |
+| 2000_005_001_13754-051 | a filled-in ruled form: no graph (two cell headings are no category axis; a box of a ruled form full of text is no plot) |
 | bad-stream, damaged, not-a-pdf, no-graph, many-shapes, zero-width-glyph, doubtful-axes | clean failures and "no graph" |
 
 ### 19.4 Accuracy tests with known values

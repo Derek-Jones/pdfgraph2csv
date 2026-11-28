@@ -1,0 +1,484 @@
+"""Bars of bar charts and histograms: upright and horizontal, filled,
+outlined, hanging, stacked, thick strokes drawn as bars, rounded bars;
+bands and inner frames that are no bars.
+"""
+
+import bisect
+import math
+
+from ..geometry import bbox_of, median, rect_area, rect_of, vertices
+from ..spatial import PointGrid
+
+
+def _open_bar_outlines(p):
+    """Bars drawn as outlines only (R's hist() with no fill colour,
+    through InDesign: 460-201's histogram of residuals): [box] for an
+    unfilled stroked path of one closed subpath of three or four straight
+    segments making an axis-aligned rectangle; else [].  find_bars keeps
+    them only when three or more stand on the baseline."""
+    if p["fill"] or not p["stroke"] or len(p["subpaths"]) != 1:
+        return []
+    sp = p["subpaths"][0]
+    if not sp.get("closed") or len(sp["segs"]) not in (3, 4) or any(s[0] != "l" for s in sp["segs"]):
+        return []
+    pts = vertices(sp)
+    if len(pts) > 4 and math.dist(pts[0], pts[-1]) < 1e-6:
+        pts = pts[:-1]
+    if len(pts) != 4 or not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
+                                for a, b in zip(pts, pts[1:] + pts[:1])):
+        return []
+    return [bbox_of(pts)]
+
+
+_BAR_BASE_PT = 0.75         # a bar stands on the baseline: within 0.75 pt
+_BAR_BASE_FRAC = 0.005      # or 0.5% of the plot's height
+_CATEGORY_WIDTH_FRAC = 0.9  # a bar is at most 90% of the category spacing wide
+_BARS_MIN = 3               # 3 bars or more (outlined, hanging)
+_BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
+_BAR_MAX_FRAC = 0.25        # and at most a quarter of the plot wide (or past the top)
+_BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
+_BAR_FOOT_FRAC = 0.1  # an x axis line above the plot box's foot: within 10% of its height
+
+
+def find_bars(graph, paths):
+    """Bars of a bar chart: filled axis-aligned rectangles standing on the
+    graph's baseline (its x axis line, or the line of value 0).  Each bar is
+    one data point at the middle of its top edge (its value is its height;
+    a bar going down from 0 has its value at its bottom edge)."""
+    if graph["y"]["map"]["kind"] == "nominal" and graph["x"]["map"]["kind"] == "linear":
+        return _find_hbars(graph, paths)
+    x0, y0, x1, y1 = graph["rect"]
+    w, h = x1 - x0, y1 - y0
+    bases = [y0]
+    # (the x axis line itself, when the plot box reaches past it: the
+    # corner ticks of Energy-Efficient_GPU_AllocFreqMan-008's bar charts,
+    # drawn outwards, continue the axis lines 1.9 pt beyond the corner)
+    xa = graph["x"]
+    if xa.get("has_line") and xa.get("orient") == "x" and y0 + 0.5 < xa["pos"] < y0 + _BAR_FOOT_FRAC * h:
+        bases.append(xa["pos"])
+    if graph["y"]["map"]["kind"] == "linear" and graph["y"]["map"]["a"]:
+        yz = -graph["y"]["map"]["b"] / graph["y"]["map"]["a"]      # where value 0 is
+        if y0 < yz < y1:
+            bases.append(yz)
+    tol = max(_BAR_BASE_PT, _BAR_BASE_FRAC * h)
+    # (on a category axis a bar may be as wide as 90% of the categories'
+    # spacing: 2020.01.30.927558.full-030's panel A, three bars 17 pt wide
+    # in a plot 64 pt wide)
+    cat_w = 0.0
+    mx = graph["x"]["map"]
+    if mx.get("kind") == "nominal" and len(mx.get("ticks") or ()) >= 2:
+        cs = sorted(c for c, _ in mx["ticks"])
+        cat_w = _CATEGORY_WIDTH_FRAC * min(b - a for a, b in zip(cs, cs[1:]))
+    bars = []
+    hanging = []                    # bars going down from the lowest line
+    loose = []                      # rectangles off the baseline: stacked segments?
+    seen = set()
+    # (outlined bars after all others: a filled bar's own outline, drawn
+    # before or after it, must not take its place)
+    outl = {id(p): _open_bar_outlines(p) for p in paths if not p["fill"]}
+    for p in [p for p in paths if not outl.get(id(p))] + [p for p in paths if outl.get(id(p))]:
+        thick = _thick_upright_strokes(p)
+        opened = [] if p["fill"] or thick else outl.get(id(p), [])
+        if not p["fill"] and not thick and not opened:
+            continue
+        for sp in (thick or opened or p["subpaths"]):
+            if isinstance(sp, tuple):
+                bx0, by0, bx1, by1 = sp
+            elif any(s[0] != "l" for s in sp["segs"]) or len(sp["segs"]) not in (3, 4):
+                rb = _rounded_bar_box(sp)    # a bar with rounded corners?
+                if rb is None:
+                    continue
+                bx0, by0, bx1, by1 = rb
+            else:
+                pts = vertices(sp)
+                bx0, by0, bx1, by1 = bbox_of(pts)
+                if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
+                           for a, b in zip(pts, pts[1:] + pts[:1])):
+                    continue                 # not an axis-aligned rectangle
+            bw, bh = bx1 - bx0, by1 - by0
+            # (the box of a category axis ends at the outer categories'
+            # centres: a bar's middle must be inside it, not the whole bar)
+            if bw <= _BAR_MIN_PT or bw > max(_BAR_MAX_FRAC * w, cat_w) or bh <= 0 or \
+                    not x0 - tol <= (bx0 + bx1) / 2 <= x1 + tol:
+                continue
+            for base in (() if thick else bases):
+                # (a bar may rise above the plot box by a quarter of its
+                # height: a chart without a frame ends its box at the top
+                # grid line, and 3485513-020's tallest bars pass it)
+                clip = p.get("clip")
+                if abs(by0 - base) <= tol and by1 <= y1 + max(tol, _BAR_MAX_FRAC * h):
+                    top = by1
+                elif base == y0 and by0 < y0 - tol and y0 + tol < by1 <= y1 + max(tol, _BAR_MAX_FRAC * h) and \
+                        clip and abs(clip[1] - y0) <= max(tol, 1.0):
+                    # (on a log axis a bar's foot, at 0, lies far below:
+                    # clipped at the plot's bottom, it stands there -
+                    # 2305.15675v1-015's histogram reaches y = -13 826)
+                    top = by1
+                    by0 = y0
+                elif abs(by1 - base) <= tol and by0 >= y0 - tol and base != y0:
+                    top = by0                # a bar going down from zero
+                elif abs(by1 - base) <= tol and base == y0 and by0 >= y0 - _BAR_MAX_FRAC * h:
+                    # going down from the lowest line, which is not 0 (bars of
+                    # ratios from 1x): kept if as wide as the standing bars
+                    hanging.append(((bx0 + bx1) / 2, by0, bw, p))
+                    break
+                else:
+                    continue
+                key = (round(bx0, 2), round(bx1, 2), round(top, 2))
+                if key in seen:
+                    continue                 # fill and outline of one bar
+                if opened and any(abs(b["cx"] - (bx0 + bx1) / 2) <= tol + 0.5 * bw and
+                                  abs(b["cy"] - top) <= tol + 2.0 for b in bars):
+                    continue                 # (a filled bar's outline, a stroke's width out)
+                seen.add(key)
+                bars.append({"shape": "bar", "cx": (bx0 + bx1) / 2, "cy": top, "size": bw,
+                             "filled": not opened, "rgb": _paint(p, thick or opened), "idx": p["idx"],
+                             "base": by0 if top == by1 else by1})
+                if opened:
+                    bars[-1]["outline"] = True
+                break
+            else:
+                if by1 <= y1 + tol:
+                    if not opened:
+                        loose.append((bx0, by0, bx1, by1, p, _paint(p, thick)))
+    if sum(1 for b in bars if b.get("outline")) < _BARS_MIN:
+        bars = [b for b in bars if not b.get("outline")]     # (a box or two: no bars)
+    _stack(bars, loose, tol, seen)
+    if hanging and len(bars) >= _BARS_MIN:
+        wm = median(b["size"] for b in bars)
+        for cx, top, bw, p in hanging:
+            key = (round(cx - bw / 2, 2), round(cx + bw / 2, 2), round(top, 2))
+            if abs(bw - wm) <= _BAR_WIDTH_SAME * wm and key not in seen:
+                seen.add(key)
+                bars.append({"shape": "bar", "cx": cx, "cy": top, "size": bw,
+                             "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"]})
+    return _drop_bands(bars, y1, tol)
+
+
+_HBAR_END_PT = 0.1  # a horizontal bar's end beyond a marker's centre: by 0.1 pt
+
+
+def _find_hbars(graph, paths):
+    """Horizontal bars: in a graph with categories up its y axis and a
+    number scale along x (2020.01.30.927558.full-026: model names, bars of
+    delta AIC to the right), filled axis-aligned rectangles at most a
+    quarter of the plot's height thick, centred within it, one end on the
+    plot's left side or on the line of value 0.  Each bar is one point at
+    the middle of its far end."""
+    x0, y0, x1, y1 = graph["rect"]
+    w, h = x1 - x0, y1 - y0
+    m = graph["x"]["map"]
+    bases = [x0]
+    if m.get("a"):
+        xz = -m["b"] / m["a"]
+        if x0 < xz < x1:
+            bases.append(xz)
+    tol = max(_BAR_BASE_PT, _BAR_BASE_FRAC * w)
+    bars, seen, loose, flat, every = [], set(), [], [], []
+    for p in paths:
+        if not p["fill"]:
+            continue
+        for sp in p["subpaths"]:
+            if any(sg[0] != "l" for sg in sp["segs"]) or not sp["segs"]:
+                continue
+            pts = vertices(sp)
+            bx0, by0, bx1, by1 = bbox_of(pts)
+            if len(sp["segs"]) not in (3, 4):
+                # (a rectangle of no width may be drawn as a line there and
+                # back: 3368089.3417046-009's shares of 0)
+                if bx1 - bx0 <= 0 and _BAR_MIN_PT < by1 - by0 <= _BAR_MAX_FRAC * h and \
+                        y0 - tol <= (by0 + by1) / 2 <= y1 + tol:
+                    flat.append((bx0, by0, bx1, by1, p))
+                continue
+            if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
+                       for a, b in zip(pts, pts[1:] + pts[:1])):
+                continue
+            bh = by1 - by0
+            if bh > _BAR_MIN_PT and bh <= _BAR_MAX_FRAC * h and bx1 - bx0 <= 0 and \
+                    y0 - tol <= (by0 + by1) / 2 <= y1 + tol:
+                flat.append((bx0, by0, bx1, by1, p))   # (a share of 0 in a floating stack?)
+                continue
+            if bh <= _BAR_MIN_PT or bh > _BAR_MAX_FRAC * h or bx1 - bx0 <= 0 or \
+                    not y0 - tol <= (by0 + by1) / 2 <= y1 + tol:
+                continue
+            every.append((bx0, by0, bx1, by1, p))
+            for base in bases:
+                if abs(bx0 - base) <= tol and bx1 <= x1 + max(tol, _BAR_MAX_FRAC * w):
+                    end, foot = bx1, bx0
+                elif abs(bx1 - base) <= tol and base != x0 and bx0 >= x0 - tol:
+                    end, foot = bx0, bx1          # a bar going left from zero
+                else:
+                    continue
+                key = (round(by0, 2), round(by1, 2), round(end, 2))
+                if key not in seen:
+                    seen.add(key)
+                    bars.append({"shape": "bar", "cx": end, "cy": (by0 + by1) / 2, "size": bh,
+                                 "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"],
+                                 "base": foot, "horizontal": True})
+                break
+            else:
+                loose.append((bx0, by0, bx1, by1, p))
+    # stacked: a rectangle as thick as a bar starting at its end is the
+    # next segment, a point at its own end (2305.15675v1 page 7: shares of
+    # four classes in each bar)
+    # (the loose rectangles filed by their left end: 3 000 models in each of
+    # discrate-023's 22 rows took every end against every rectangle)
+    ends = [b for b in bars if b["cx"] > b["base"]]
+    reach = math.ceil(tol) + 1
+
+    def file_left(rs):
+        out = {}
+        for n, r in enumerate(rs):
+            out.setdefault(round(r[0]), []).append((n, r))
+        return out
+    by_left = file_left(loose)
+    while ends and loose:
+        nxt = []
+        for b in ends:
+            b0, b1 = b["cy"] - b["size"] / 2, b["cy"] + b["size"] / 2
+            k = round(b["cx"])
+            # (in their drawn order, as when every one was tried)
+            near = sorted((e for i in range(-reach, reach + 1) for e in by_left.get(k + i, ())),
+                          key=lambda e: e[0])
+            for _, r in near:
+                rx0, ry0, rx1, ry1, p = r
+                if abs(ry0 - b0) <= tol and abs(ry1 - b1) <= tol and abs(rx0 - b["cx"]) <= tol and \
+                        rx1 > b["cx"] + _HBAR_END_PT:
+                    key = (round(ry0, 2), round(ry1, 2), round(rx1, 2))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    seg = {"shape": "bar", "cx": rx1, "cy": (ry0 + ry1) / 2, "size": ry1 - ry0,
+                           "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "base": rx0,
+                           "horizontal": True}
+                    bars.append(seg)
+                    nxt.append(seg)
+        ends = nxt
+    # (taken ones skipped above: the list is cut once, not at every step of
+    # a stack thousands of segments long)
+    loose = [r for r in loose if (round(r[1], 2), round(r[3], 2), round(r[2], 2)) not in seen]
+    # stacks standing on nothing: then every row is read as a stack, those
+    # that touch 0 too (a diverging chart's rows starting or ending there)
+    if _floating_stacks(loose, [], tol):
+        return _floating_stacks(every, flat, tol, 1)
+    return bars
+
+
+_FLOAT_ROWS_MIN = 2   # floating stacks: two rows or more
+_FLOAT_SEGS_MIN = 2   # each of two segments or more, edge to edge
+
+
+def _floating_stacks(loose, flat, tol, min_segs=_FLOAT_SEGS_MIN):
+    """Stacks of horizontal bars that stand on nothing: in a row, two or
+    more rectangles of one thickness, each starting where the one before
+    it ends, in colours that change at each joint - a diverging stacked bar
+    chart of Likert answers, the neutral share centred on 0
+    (3368089.3417046-009: six questions, five answers each).  Each segment
+    is a point at its far (right) end, with its near end in base_x (its
+    x_coord is written "min,max": cli.x_cell).  A segment drawn with no
+    width within the row's span is a share of 0, a point too.  Two rows or
+    more.  When such stacks are found, find_bars reads every row so (a
+    row may start or end on 0 and pass for bars standing there).  A row of
+    one segment is a stack of one."""
+    rows = {}
+    for r in loose:
+        rows.setdefault((round(r[1], 1), round(r[3], 1)), []).append(r)
+    chains = []
+    for key, rs in rows.items():
+        rs.sort(key=lambda r: r[0])
+        cur = [rs[0]]
+        for r in rs[1:] + [None]:
+            if r is not None and abs(r[0] - cur[-1][2]) <= tol and r[4]["fill_rgb"] != cur[-1][4]["fill_rgb"]:
+                cur.append(r)
+                continue
+            if len(cur) >= min_segs:
+                chains.append((key, cur))
+            cur = [r]
+    if sum(1 for _, c in chains if len(c) >= _FLOAT_SEGS_MIN) < _FLOAT_ROWS_MIN:
+        return []
+    out = []
+    # (shares of 0 filed by row, in order along it: discrate-023's 400 000
+    # cells in rows of thousands took every row's pieces against them all)
+    flat_rows = {}
+    for r in flat:
+        flat_rows.setdefault((round(r[1], 1), round(r[3], 1)), []).append(r)
+    flat_x = {}
+    for key, rs in flat_rows.items():
+        rs.sort(key=lambda r: r[0])
+        flat_x[key] = [r[0] for r in rs]
+    for (ky0, ky1), chain in chains:
+        lo, hi = chain[0][0], chain[-1][2]
+        rs, xs = flat_rows.get((ky0, ky1), []), flat_x.get((ky0, ky1), [])
+        segs = list(chain) + rs[bisect.bisect_left(xs, lo - tol):bisect.bisect_right(xs, hi + tol)]
+        for rx0, ry0, rx1, ry1, p in sorted(segs, key=lambda r: r[4]["idx"]):
+            out.append({"shape": "bar", "cx": rx1, "cy": (ry0 + ry1) / 2, "size": ry1 - ry0,
+                        "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "base": rx0,
+                        "base_x": rx0, "horizontal": True})
+    return out
+
+
+_THICK_STROKE_PT = 0.5  # a thick upright stroke drawn as a bar: 0.5 pt wide or more
+_UPRIGHT_PT = 0.01      # upright: its ends within 0.01 pt across
+_UPRIGHT_MIN_PT = 0.05  # and over 0.05 pt long
+
+
+def _thick_upright_strokes(p):
+    """A bar drawn as a vertical line stroked as wide as the bar
+    (Memory_systems_cacheDRAMdisk-051: the black "CPU + DRAM" segment of
+    each stacked bar is a line 2.3 pt wide down the bar's centre): the
+    rectangle it paints, [(x0, y0, x1, y1)] for each such subpath.  Only
+    strokes of butt caps (the default) at least 0.5 pt wide, and only as a
+    segment of a stack on a filled bar (w21074-042's Excel line chart has
+    thick vertical strokes standing on its axis: no bars)."""
+    if not p["stroke"] or p["fill"]:
+        return []
+    style = p.get("style") or ()
+    lw = style[0] if style and isinstance(style[0], (int, float)) else 0.0
+    cap = style[1] if len(style) > 1 else None
+    if lw < _THICK_STROKE_PT or cap not in (None, 0):
+        return []
+    out = []
+    for sp in p["subpaths"]:
+        if len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+            continue
+        a, b = sp["start"], sp["segs"][0][-1]
+        if abs(a[0] - b[0]) <= _UPRIGHT_PT and abs(a[1] - b[1]) > _UPRIGHT_MIN_PT:
+            x = (a[0] + b[0]) / 2
+            out.append((x - lw / 2, min(a[1], b[1]), x + lw / 2, max(a[1], b[1])))
+    return out
+
+
+def _paint(p, thick):
+    return p["stroke_rgb"] if thick else p["fill_rgb"]
+
+
+_ROUNDED_MAX_SEGS = 16   # a rounded bar has at most 16 segments
+_ROUNDED_MAX_CURVES = 4  # and 1 to 4 curves
+_ROUNDED_EPS_PT = 0.01   # corner arcs found within 0.01 pt
+
+
+def _rounded_bar_box(sp):
+    """(x0, y0, x1, y1) of a rectangle with rounded corners traced by a
+    subpath, or None (3485513-020: Google Sheets bars, rounded at the top).
+    Its straight segments are horizontal or vertical (the closing one too),
+    its curves (one to four) quarter arcs, both ends within half the
+    shorter side of one corner of its box, and every segment end lies on
+    the box's edges, and straight sides make up half its outline or more (a
+    circle's arcs end on its box too).  (The soft shadows drawn round such bars have corner
+    points inside their box: not bars.)"""
+    segs = sp["segs"]
+    if not segs or len(segs) > _ROUNDED_MAX_SEGS or any(s[0] not in ("l", "c") for s in segs):
+        return None
+    n_c = sum(1 for s in segs if s[0] == "c")
+    if not 1 <= n_c <= _ROUNDED_MAX_CURVES:
+        return None
+    pts = [sp["start"]] + [s[-1] for s in segs]
+    x0, y0, x1, y1 = bbox_of(pts)
+    w, h = x1 - x0, y1 - y0
+    if w <= _BAR_MIN_PT or h <= 0:
+        return None
+    r = 0.5 * min(w, h)
+    e = _ROUNDED_EPS_PT
+
+    def on_edge(q):
+        return abs(q[0] - x0) <= e or abs(q[0] - x1) <= e or abs(q[1] - y0) <= e or abs(q[1] - y1) <= e
+
+    if not all(on_edge(q) for q in pts):
+        return None
+    corners = ((x0, y0), (x0, y1), (x1, y0), (x1, y1))
+    prev = sp["start"]
+    straight = 0.0
+    for s in [*segs, ("l", sp["start"])]:
+        q = s[-1]
+        if s[0] == "l":
+            if abs(q[0] - prev[0]) > 1e-3 and abs(q[1] - prev[1]) > 1e-3:
+                return None
+            straight += abs(q[0] - prev[0]) + abs(q[1] - prev[1])
+        elif not any(max(abs(prev[0] - c[0]), abs(prev[1] - c[1])) <= r + e and
+                     max(abs(q[0] - c[0]), abs(q[1] - c[1])) <= r + e for c in corners) or \
+                abs(q[0] - prev[0]) <= e or abs(q[1] - prev[1]) <= e:
+            return None
+        prev = q
+    # mostly straight sides: a circle's four arcs also end on its box
+    # (jordan-teh-026's dots of atoms of no mass are no bars)
+    if straight < 0.5 * 2 * (w + h):
+        return None
+    return (x0, y0, x1, y1)
+
+
+_STACK_CELL_PT = 0.5  # stacked segments' corners filed in cells of at least 0.5 pt
+_STACK_END_PT = 0.1   # a segment's top above the bar's by 0.1 pt
+
+
+def _stack(bars, loose, tol, seen):
+    """Stacked bars: a rectangle as wide as a bar, standing on its top, is
+    the next segment of the stack (2204.07073-010: the share of physical
+    jobs on that of cognitive ones).  It is a data point at its own top, as
+    every bar is.  Adds to `bars`."""
+    tops = list(bars)
+    # (rectangles filed once by their bottom left corner, a bar looking
+    # only around its top left one: 460-201's Q-Q plot gave 6 000 "bars"
+    # against 31 000 squares, each pair tried - 90 s; candidates in their
+    # order in `loose`, those taken skipped by their key - refiling the
+    # rest for each layer cost gopinath2014mutations-004 seconds)
+    corners = PointGrid(max(tol, _STACK_CELL_PT))
+    for i, r in enumerate(loose):
+        corners.add((i, r), r[0], r[1])
+    while tops and loose:
+        nxt = []
+        for b in tops:
+            bx0, bx1 = b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2
+            for _i, r in sorted(corners.near(bx0, b["cy"]), key=lambda ir: ir[0]):
+                rx0, ry0, rx1, ry1, p, rgb = r
+                # (a segment may be thin: Memory_systems_cacheDRAMdisk-051's
+                # 0.17 pt grey layers between the black and white ones)
+                if abs(rx0 - bx0) <= tol and abs(rx1 - bx1) <= tol and abs(ry0 - b["cy"]) <= tol and \
+                        ry1 > b["cy"] + _STACK_END_PT:
+                    key = (round(rx0, 2), round(rx1, 2), round(ry1, 2))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    seg = {"shape": "bar", "cx": (rx0 + rx1) / 2, "cy": ry1, "size": rx1 - rx0,
+                           "filled": True, "rgb": rgb, "idx": p["idx"], "base": ry0}
+                    bars.append(seg)
+                    nxt.append(seg)
+        tops = nxt
+
+
+_BAND_LIGHT = 0.6  # a band of one light colour (channels 0.6 or more) is no bar
+
+
+def _drop_bands(bars, y1, tol):
+    """Bars that all run the full height of the plot box in one light
+    colour are bands shading periods of the x axis (2204.07073-010: grey
+    bands behind the years of some editions), not data: a bar chart's bars
+    differ in height."""
+    if not bars or not all(abs(b["cy"] - y1) <= tol for b in bars):
+        return bars
+    rgbs = {b["rgb"] for b in bars}
+    if len(rgbs) == 1 and None not in rgbs and min(next(iter(rgbs))) >= _BAND_LIGHT:
+        return []
+    return bars
+
+
+_DARK_SUM = 1.5          # a dark frame: its colour's channels sum under 1.5
+_INNER_FRAME_AREA = 3    # an inner frame is under a third of the plot
+_INNER_FRAME_MIN_PT = 5  # and 5 pt or more across
+_INNER_FRAME_PT = 0.5    # inside the plot box within 0.5 pt
+
+
+def _inner_frames(rect, paths):
+    """Dark outlined rectangles well inside a plot box and smaller than a
+    third of it: the frames of insets and legends."""
+    area = rect_area(rect)
+    out = []
+    for p in paths:
+        if not p["stroke"] or sum(p["stroke_rgb"] or (0, 0, 0)) >= _DARK_SUM:
+            continue
+        for sp in p["subpaths"]:
+            b = rect_of(sp)
+            if b and rect_area(b) < area / _INNER_FRAME_AREA and min(b[2] - b[0], b[3] - b[1]) >= _INNER_FRAME_MIN_PT and \
+                    rect[0] - _INNER_FRAME_PT <= b[0] and b[2] <= rect[2] + _INNER_FRAME_PT and \
+                    rect[1] - _INNER_FRAME_PT <= b[1] and b[3] <= rect[3] + _INNER_FRAME_PT:
+                out.append(b)
+    return out

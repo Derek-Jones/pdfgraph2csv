@@ -5,9 +5,11 @@ import argparse
 import contextlib
 import csv
 import math
+import os
 import sys
 
 from .context import SETTINGS
+from .thresholds import apply_overrides
 from .pipeline import extract
 
 
@@ -126,6 +128,13 @@ def main():
     pages = {int(p) for p in args.pages.split(",")} if args.pages else None
     SETTINGS.glyph_centre = args.glyph_centre
     SETTINGS.max_words = args.max_words
+    # (thresholds changed for this run: PDFPOINTS_SET="name=value,...")
+    if os.environ.get("PDFPOINTS_SET"):
+        try:
+            for mod, name, old, new in apply_overrides():
+                print("note: %s.%s = %r (was %r)" % (mod, name, new, old), file=sys.stderr)
+        except ValueError as e:
+            sys.exit("error: PDFPOINTS_SET: %s" % e)
     info = {}
     try:
         rows = extract(args.pdf, pages, args.inside_only, args.max_symbol_frac, args.debug,
@@ -136,6 +145,11 @@ def main():
         sys.exit("error: %s" % e)
     for wmsg in info.get("warnings", []):
         print("warning: %s" % wmsg, file=sys.stderr)
+    # (the record of why each graph exists: pipeline.why_lines)
+    why = os.environ.get("PDFPOINTS_WHY")
+    if why:
+        with open(why, "w", encoding="utf-8") as f:
+            f.writelines(line + "\n" for line in info.get("why", []))
     for axis in set(args.integer):
         round_values(rows, axis + "_coord")
     if args.meta and info.get("meta"):
@@ -191,7 +205,8 @@ def main():
         try:
             w.writerow(cols)
             for r in rows:
-                w.writerow([cell(r, c, num, args.digits) for c in cols])
+                w.writerow([x_cell(r, num, args.digits) if c == "x_coord" else cell(r, c, num, args.digits)
+                            for c in cols])
             out.flush()
         except BrokenPipeError:          # e.g. output piped into "head"
             sys.stderr.close()
@@ -223,8 +238,18 @@ def round_values(rows, col):
 
 # columns holding data values: written with the digits the PDF's precision
 # justifies for that axis (x_digits / y_digits, see rows.value_digits)
-VALUE_COLUMNS = {"x_coord", "y_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
+VALUE_COLUMNS = {"x_coord", "x_base", "y_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
                  "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"}
+
+
+def x_cell(row, num, digits):
+    """The x_coord cell: a point's x, or for a segment of a floating stack
+    of horizontal bars its range "min,max" - its near and far ends, each
+    with the digits of x (the user asked for the range so: discrate-023's
+    model cells, 3368089.3417046-009's Likert shares)."""
+    if row.get("x_base", "") != "" and isinstance(row.get("x_coord"), float):
+        return "%s,%s" % (cell(row, "x_base", num, digits), cell(row, "x_coord", num, digits))
+    return cell(row, "x_coord", num, digits)
 
 
 def cell(row, col, num, digits):

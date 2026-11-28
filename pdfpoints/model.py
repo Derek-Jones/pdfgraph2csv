@@ -53,6 +53,7 @@ class Text(TypedDict, total=False):
     """A text item: a run of glyphs set together (interpreter.py), merged
     into words and labels (text.merge_texts), or read from outlines
     (outlined_text.py; a text of None is an unread outlined word)."""
+    parts: list             # the words of a name set over several lines (axes.brackets)
     text: str
     value: float            # its number (text.parse_number), or None
     idx: int                # drawing step
@@ -97,7 +98,7 @@ class Symbol(TypedDict, total=False):
     picture: bool           # a heat-map cell read from a picture (colourbar.py)
     marker: bool            # a dash marker (thin rectangle) rather than a bar
     patch: bool             # a bar-legend swatch
-    frame: tuple            # the legend frame round it (strays.mark_legend_frames)
+    frame: tuple            # the legend frame round it (filters.placed.mark_legend_frames)
     face_of: bool           # the face of a two-part marker (symbols.py)
     ring: bool              # an open circle drawn as a ring
     turned: bool            # a shape turned 45 degrees (a diamond's square)
@@ -106,6 +107,7 @@ class Symbol(TypedDict, total=False):
     horizontal: bool        # a horizontal bar
     base: float             # a bar's foot (the end opposite its value)
     base_y: float           # the foot of a stacked area band
+    base_x: float           # the near end of a floating horizontal stack segment
     vbar: tuple             # (low, high) of a lone capped error bar
     label: str              # its data label (datalabels.py)
     value: float            # its colour-bar value (colourbar.py)
@@ -116,9 +118,10 @@ class Symbol(TypedDict, total=False):
 
 class Axis(TypedDict, total=False):
     """An axis: tick marks, their labels and the map from page position to
-    value (axes.py)."""
+    value (the axes package)."""
     orient: str             # "x" (ticks along x) or "y"
     pos: float              # position of the axis line across
+    brackets: bool          # a category axis made of brackets (axes.brackets)
     lo: float               # extent along
     hi: float
     ticks: list             # tick positions along
@@ -135,11 +138,12 @@ class Axis(TypedDict, total=False):
     from_labels: bool       # placed by its labels
     multiplier: float       # a "x 10^3" written by the axis
     number_categories: bool # categories named by numbers
-    shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.share_row_scales)
+    shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.sharing.share_row_scales)
+    made_by: str            # the axis detectors that made and reworked it, in order ("ticks > panels")
 
 
 class Graph(TypedDict, total=False):
-    """A graph: a pair of axes and the box they span (graphs.py), described
+    """A graph: a pair of axes and the box they span (the graphs package), described
     for the meta file (pipeline.describe_graphs)."""
     rect: tuple             # the plot box (x0, y0, x1, y1)
     x: Axis
@@ -159,6 +163,7 @@ class Graph(TypedDict, total=False):
     twin_map: dict          # series name -> the scale it is read against
     twin_unsure: bool
     value_name: str         # the colour-bar column's name (--heatmap)
+    made_by: str            # the graph steps that made and remade it, in order ("corner_pairs > twin_graphs")
 
 
 _DECLARED = {"path": set(Path.__annotations__), "subpath": set(Subpath.__annotations__),

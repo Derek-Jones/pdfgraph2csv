@@ -12,34 +12,34 @@ import time
 from .axes import drop_duplicate_axes, drop_scattered_tick_axes, find_axes
 from .charts import find_bars, find_boxes, find_line_series, find_stacked_areas, find_stems, find_violins
 from .datalabels import add_data_labels
-from .document import Document
+from .document import Document, has_vector_graphics
 from .errbars import find_error_bars, lone_capped_bars
 from .fragments import rebuild_fragmented_circles
 from .geometry import fmt_rect, median
 from .colourbar import add_heat_tiles, heatmap_values
-from .grouplabels import group_categories, label_bar_groups
+from .grouplabels import group_categories, label_bar_groups, unlabelled_categories
 from .graphs import (
-    add_panel_graphs, build_graphs, drop_same_plot_graphs, forget_graphs, graph_for_symbol, graph_rotation,
-    set_graph_backgrounds, share_row_scales)
+    build_page_graphs, forget_graphs, graph_for_symbol, graph_rotation, set_graph_backgrounds)
 from .image_marks import image_symbols
 from .interpreter import Interpreter
 from .labels import apply_axis_multipliers, resolve_shared_labels
 from .legend import SeriesNamer, find_page_legend, legend_for_lines, patch_swatches
 from .meta import graph_meta
 from .model import CHECKING, check_records
-from .nongraphs import axis_labels, drop_tables, text_boxes
+from .nongraphs import axis_labels, text_boxes
 from .page import Page
+from .parts import parts_of
 from .normalise import normalise_page
 from .rows import legend_looks, make_rows, marker_sized, name_box_slots, reportable
 from .rules import Context, Rule, Tracer, run_rules
 from .spatial import SortedIndex
-from .strays import (drop_box_dashes, drop_corner_ticks, drop_foreign_crowds, drop_plot_backgrounds,
-                     drop_pattern_dashes, drop_rule_joints, drop_symbols_in_prose, add_dash_markers,
-                     mark_legend_frames, fill_circles_under_dots, merge_crossed_squares)
 from .styles import guess_tool
-from .symbols import (drop_covered_bits, drop_lone_turned, drop_hidden_dots, drop_highlight_boxes,
-                      drop_marker_faces,
-                      drop_outline_rings, drop_specks, find_symbols, drop_arrowheads)
+from .filters import (
+    add_dash_markers, drop_arrowheads, drop_box_dashes, drop_corner_ticks, drop_covered_bits,
+    drop_foreign_crowds, drop_hidden_dots, drop_highlight_boxes, drop_lone_turned, drop_marker_faces,
+    drop_outline_rings, drop_pattern_dashes, drop_plot_backgrounds, drop_rule_joints, drop_specks,
+    drop_symbols_in_prose, fill_circles_under_dots, mark_legend_frames, merge_crossed_squares)
+from .symbols import find_symbols
 from .text import join_subscripts, split_numbers
 from .titles import find_figure_caption, text_lines
 from .tools import PathsByX, graph_tool
@@ -80,6 +80,11 @@ def extract(pdf_path, pages=None, inside_only=False, max_frac=0.1, debug=False,
         if not pages or pno in pages:
             if progress:
                 progress(pno, time.monotonic() - start)
+            # (a page painting no path holds no graph: not drawn at all)
+            if not has_vector_graphics(page):
+                if opts.debug:
+                    print("[debug] page %d: no vector graphics, skipped" % pno, file=sys.stderr)
+                continue
             try:
                 rows += extract_page(pdf, pno, page, opts, info)
             except Exception as e:     # a bug must not lose the other pages
@@ -97,6 +102,29 @@ _LEVEL_DEG = 10       # text within 10 degrees of a direction reads that way
 _TURN_MIN_CHARS = 60  # a page is turned with 60 characters or more read one way
 _TURN_SHARE = 0.6     # 60% of them
 _TURN_OVER = 3        # three times as many as any other way
+
+
+_SCAN_COVER = 0.9  # a scan: one picture over 90% of the page or more
+
+
+def scanned_page(it, pdf_page):
+    """Is the page a scan with recognised text: one picture over 90% of
+    the page or more, and text only in invisible mode (Tr 3, laid over the
+    picture by OCR)?  Its vector strokes, if any, are lines traced from the
+    scan by the OCR program (Adobe Acrobat's Paper Capture: 1953-02_#03-096,
+    four scanned graphs, 177 strokes along pieces of their grid lines),
+    which made a graph of a few grid pieces and the OCR's garbled words;
+    the graphs themselves are in the picture.  A page with any visible text
+    is read as usual (a slide's background picture under its charts)."""
+    visible, hidden = it.text_shown
+    if visible or not hidden or not it.images:
+        return False
+    try:
+        x0, y0, x1, y1 = (float(v) for v in pdf_page.mediabox)
+    except (TypeError, ValueError):
+        return False
+    area = abs((x1 - x0) * (y1 - y0))
+    return area > 0 and any((b[2] - b[0]) * (b[3] - b[1]) >= _SCAN_COVER * area for b, _ in it.images)
 
 
 def page_turn(texts):
@@ -179,8 +207,14 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     found about the page are kept in its page model (page.Page), passed to
     the steps that read or add them."""
     page = Page(pno)
+    page.debug = opts.debug
     it = Interpreter(pdf, pno)
     it.run_page(pdf_page)
+    if scanned_page(it, pdf_page):
+        if opts.debug:
+            print("[debug] page %d: a scanned page (one picture over the page, its text invisible "
+                  "OCR): its strokes trace the scan, no graph" % pno, file=sys.stderr)
+        return []
     if opts.debug and it.op_errors:
         for (op, kind), (n, msg) in sorted(it.op_errors.items()):
             print("[debug] page %d: operator %s raised %s %d time(s) (ignored): %s"
@@ -211,9 +245,11 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     info["graph_no"] += len(graphs)
 
     # markers, less the shapes that only look like markers once the
-    # graphs are known (strays.py)
+    # graphs are known (filters/placed.py)
     symbols = find_page_symbols(pdf, it, text_parts, page=page, tracer=tracer)
-    ctx = Context(page=page, it=it, paths=it.paths, graphs=graphs, texts=texts, boxes=boxes)
+    # (heat map tiles make no dash markers: gopinath2014mutations-004's
+    # tile edges gave 13 364)
+    ctx = Context(page=page, it=it, paths=_not_tiles(it.paths, page), graphs=graphs, texts=texts, boxes=boxes)
     symbols = run_rules(GRAPH_RULES, symbols, ctx, tracer)
 
     # titles and turned graphs before anything that reads text around a
@@ -229,7 +265,8 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     line_names = add_bars_and_lines(graphs, symbols, it.paths, texts,
                                     lambda s, g, d: reportable(graphs, s, g, d, opts), page=page)
     # heat maps: a point per tile, valued by the colour bar beside it
-    add_heat_tiles(graphs, symbols, it.paths, it.colour_strips, texts, it.pictures, opts.heatmap)
+    add_heat_tiles(graphs, symbols, it.paths, it.colour_strips, texts, it.pictures, opts.heatmap,
+                   parts_of(page))
     # capped error bars with no marker: a group's mean (an "H" on its side)
     symbols += lone_capped_bars(graphs, symbols, it.paths,
                                 lambda s: graph_for_symbol(graphs, s)[1], page=page)
@@ -243,7 +280,8 @@ def extract_page(pdf, pno, pdf_page, opts, info):
         if s.get("scale") is None and not s.get("image"):
             s["scale"] = sc
     # (bar-legend patches, too oblong to be markers, are swatches)
-    symbols += patch_swatches(it.paths, texts, graphs)
+    symbols += patch_swatches(it.paths, texts, graphs, [s for s in symbols if s["shape"] == "bar"],
+                              parts_of(page))
     legend = find_page_legend(symbols, texts, blobs, graphs, it.paths, page=page)
     if opts.debug and legend:
         print("[debug] legend keys: %s" % sorted(set(legend.values())), file=sys.stderr)
@@ -267,9 +305,34 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     rows = make_rows(pno, graphs, symbols, legend, namer, opts, bars, page=page)
     name_box_slots(rows)
     renumber_graphs(graphs, rows, info)
+    info.setdefault("why", []).extend(why_lines(pno, graphs))
     warn_twin_unsure(graphs, rows, pdf.warnings)
     info.setdefault("meta", []).extend(graph_meta(pno, graphs, rows))
     return rows
+
+
+def why_lines(pno, graphs):
+    """The record of why each graph of a page exists, one line a graph:
+    the graph steps that made it (graphs.GRAPH_STEPS) and, for each of its
+    axes, the detectors that made it (axes.DETECTORS), its kind of scale
+    and its labels - "page 1 graph 3: corner_pairs; x: tickless, nominal,
+    5 labels; y: ticks, linear, 4 labels".  Graphs without points (no
+    number) are listed as "graph -".  PDFPOINTS_WHY=FILE writes these
+    lines; the regression tests keep them next to each expected output, so
+    that a change in a graph names the step behind it."""
+    out = []
+    for g in graphs:
+        parts = ["page %d graph %s: %s" % (pno, g["no"] if g["no"] != "" else "-", g.get("made_by", "?"))]
+        for k in ("x", "y", "x2", "y2"):
+            a = g.get(k)
+            if not a:
+                continue
+            m = a["map"]
+            parts.append("%s: %s, %s, %d labels%s" % (
+                k, a.get("made_by", "?"), m.get("kind", "?"), len(a.get("labels") or ()),
+                ", shared" if a.get("shared") else ""))
+        out.append("; ".join(parts))
+    return out
 
 
 def renumber_graphs(graphs, rows, info):
@@ -368,9 +431,7 @@ def find_page_graphs(it, texts, boxes, pno, debug, *, page):
     axes = drop_duplicate_axes(_off_colour_bars(resolve_shared_labels(drop_scattered_tick_axes(
         find_axes(it.paths, texts, debug, page=page))), it.colour_strips))
     apply_axis_multipliers(axes, texts)
-    graphs = drop_same_plot_graphs(add_panel_graphs(build_graphs(axes, page=page), axes, it.paths, page=page))
-    graphs = share_row_scales(graphs, axes, page=page)
-    graphs = drop_tables(graphs, texts, debug, boxes, it.paths, page=page)
+    graphs = build_page_graphs(axes, it.paths, texts, boxes, debug, page=page)
     if debug:
         for g in graphs:
             print("[debug] page %d graph rect %s  x:%s  y:%s" % (
@@ -456,6 +517,14 @@ def _flanked_by_letters(s, boxes):
     return any(u[0] * v[0] + u[1] * v[1] < 0 for i, u in enumerate(near) for v in near[i + 1:])
 
 
+def _not_tiles(paths, page):
+    """The paths less the tiles of heat maps (parts.py): no markers, no
+    bars (gopinath2014mutations-004's 63 504 smoothScatter tiles were each
+    a square marker, then checked against every bar)."""
+    tiles = parts_of(page).tile_paths if page.drawn is not None and page.drawn.paths is paths else ()
+    return [p for p in paths if p["idx"] not in tiles] if tiles else paths
+
+
 def find_page_symbols(pdf, it, text_parts, *, page, tracer=None):
     """The marker symbols of the page.  Markers outside the axis ranges are
     kept, even when the plot clips them out of view (the user asked for
@@ -517,9 +586,9 @@ def _drop_unread_name_letters(symbols, ctx):
 # and rings round a marker, specks, stray bits and arrowheads, none of
 # them a point of its own; and markers drawn as small pictures.
 FIND_RULES = [
-    Rule("find_symbols", lambda s, c: find_symbols(c.paths, c.it.glyph_symbols, c.text_parts,
+    Rule("find_symbols", lambda s, c: find_symbols(_not_tiles(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
                                                    c.page.blob_parts),
-         "the shapes that may be markers: vector shapes, crossing strokes, Dingbats glyphs"),
+         "the shapes that may be markers (not heat map tiles): vector shapes, crossing strokes, Dingbats glyphs"),
     Rule("drop_lone_turned", lambda s, c: drop_lone_turned(s), drop_lone_turned.__doc__),
     Rule("rebuild_fragmented_circles",
          lambda s, c: rebuild_fragmented_circles(c.paths, s, c.text_parts, c.pdf.warnings),
@@ -538,7 +607,7 @@ FIND_RULES = [
 ]
 
 # The shapes that only look like markers once the graphs are known
-# (strays.py), run on the page's symbols after FIND_RULES.
+# (filters/placed.py), run on the page's symbols after FIND_RULES.
 GRAPH_RULES = [
     Rule("drop_plot_backgrounds", lambda s, c: drop_plot_backgrounds(s, c.graphs), drop_plot_backgrounds.__doc__),
     Rule("drop_unread_name_letters", _drop_unread_name_letters),
@@ -624,8 +693,10 @@ def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
         if len(outs) < _OUTSIDE_CROWD or len(outs) <= 2 * len(owner.get(gid, ())):
             owner.setdefault(gid, []).extend(outs)
 
+    untiled = _not_tiles(paths, page)
+
     def bars_of(g):
-        return [b for b in find_bars(g, paths) if graph_for_symbol(graphs, b)[1] is g]
+        return [b for b in find_bars(g, untiled) if graph_for_symbol(graphs, b)[1] is g]
 
     def stems_of(g, marks):
         stems, dots = find_stems(g, paths, marks)
@@ -721,6 +792,7 @@ def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
                 symbols += bars
                 label_bar_groups(g, bars, texts)
                 group_categories(g, bars)
+                unlabelled_categories(g, bars)
             continue
         bars = bars_of(g) if bars is None else bars
         symbols += bars
@@ -736,6 +808,7 @@ def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
             # that each stand for a set of groups
             label_bar_groups(g, bars, texts)
             group_categories(g, bars)
+            unlabelled_categories(g, bars)
             continue
         stems = stems_of(g, ())[0]
         if stems:
