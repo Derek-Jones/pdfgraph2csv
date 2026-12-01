@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,that actions on deprecated dependencies,4,Results of Q8 and Q9 in the Survey for deprecated package users,WPS 演示,,14,No more new features,Not compatible with other new dependencies,0,100
+1,2,Actions deprecated dependencies,4,Results of Q8 and Q9 in the Survey for deprecated package users,WPS 演示,,10,Fork and develop a new version,Fork and maintain the part they need,0,100
+1,3,(a) Challenges in announcing deprecation,5,Results of Q5 in the Survey for inactive package developers and Q10 for in the Survey for deprecated package users,WPS 演示,,14,Lack of time and resources,Do not consider PyPI after archiving at GitHub,0,60
+1,4,in deprecated dependencies,5,Results of Q5 in the Survey for inactive package developers and Q10 for in the Survey for deprecated package users,WPS 演示,,10,Not sure how to take action,Lack of support documents,0,120

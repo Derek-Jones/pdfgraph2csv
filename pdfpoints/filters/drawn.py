@@ -29,10 +29,20 @@ def drop_hidden_dots(symbols, paths):
     smooth drawn through it are data (monotonicity-025: 194 of 9 928 Stata
     dots under the lowess curves, 17 of graph 1's 1 638)."""
     cell = _HIDDEN_CELL_PT
+    # (only lines wide enough to hide the smallest filled circle of their
+    # colour are filed: 16016-064's 34 468 stacked percentile dots, each
+    # outlined in its own colour, otherwise compared every dot with every
+    # outline in its cell)
+    smallest = {}
+    for s in symbols:
+        if s["filled"] and s["shape"] == "circle":
+            smallest[s["rgb"]] = min(smallest.get(s["rgb"], s["size"]), s["size"])
     segs = {}                            # (colour, cell) -> [(p, q, half width)]
     for p in paths:
         lw = (p.get("style") or (None,))[0]
         if not p["stroke"] or not lw or lw < _HIDDEN_MIN_LINE_PT or p["stroke_rgb"] is None:
+            continue
+        if p["stroke_rgb"] not in smallest or smallest[p["stroke_rgb"]] > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
             continue
         for sp in p["subpaths"]:
             pts = flatten_subpath(sp)
@@ -43,9 +53,17 @@ def drop_hidden_dots(symbols, paths):
     if not segs:
         return symbols
 
+    memo = {}                            # stacked copies of a dot share one answer
+
     def hidden(s):
         if not s["filled"] or s["shape"] != "circle":
             return False
+        k = (s["rgb"], s["cx"], s["cy"], s["size"])
+        if k not in memo:
+            memo[k] = on_line(s)
+        return memo[k]
+
+    def on_line(s):
         for a, b, lw in segs.get((s["rgb"], int(s["cx"] // cell), int(s["cy"] // cell)), ()):
             if s["size"] > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
                 continue
@@ -267,25 +285,49 @@ def drop_marker_faces(symbols, paths=()):
     # (largest first in each cell: a face looks only at bigger circles, so
     # thousands of stacked markers of one size are never compared -
     # 2001.10488v4-56's 200 000)
-    for lst in grid.values():
+    # (each cell's circles are kept by colour too, each with its place in
+    # the cell, so a face skips at once the colours it is no tint of:
+    # 16016-064's 34 468 stacked dots of each percentile, beside thousands
+    # of rings of other colours)
+    by_colour = {}
+    for key, lst in grid.items():
         lst.sort(key=lambda b: -b["size"])
+        cols = by_colour[key] = {}
+        for pos, b in enumerate(lst):
+            cols.setdefault(b["rgb"], []).append((pos, b))
+    tints = {}
 
     def base_of(s):
-        # (a filled disc rather than its ring, when the face lies on both)
+        # (a filled disc rather than its ring, when the face lies on both;
+        # of several, the first in the cell's order, largest first)
         found = None
+        paint = _paint(s)
         gx, gy = int(s["cx"] // cell), int(s["cy"] // cell)
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
-                for b in grid.get((gx + dx, gy + dy), ()):
-                    if s["size"] > _FACE_MAX_SIZES * b["size"]:
-                        break
-                    d = math.hypot(b["cx"] - s["cx"], b["cy"] - s["cy"])
-                    if b is not s and b["idx"] < s["idx"] and \
-                            (d <= _FACE_CENTRE_SIZES * b["size"] or (s["size"] <= _SLIVER_MAX_SIZES * b["size"] and d <= b["size"])) and \
-                            _tint_of(_paint(s), b["rgb"]):
-                        if b["filled"]:
-                            return b
-                        found = found or b
+                best_filled = best_open = None
+                for rgb, lst in by_colour.get((gx + dx, gy + dy), {}).items():
+                    tk = (paint, rgb)
+                    if tk not in tints:
+                        tints[tk] = _tint_of(paint, rgb)
+                    if not tints[tk]:
+                        continue
+                    for pos, b in lst:
+                        if s["size"] > _FACE_MAX_SIZES * b["size"]:
+                            break
+                        d = math.hypot(b["cx"] - s["cx"], b["cy"] - s["cy"])
+                        if b is not s and b["idx"] < s["idx"] and \
+                                (d <= _FACE_CENTRE_SIZES * b["size"] or (s["size"] <= _SLIVER_MAX_SIZES * b["size"] and d <= b["size"])):
+                            if b["filled"]:
+                                if best_filled is None or pos < best_filled[0]:
+                                    best_filled = (pos, b)
+                                break             # (later ones of this colour come after it)
+                            if best_open is None or pos < best_open[0]:
+                                best_open = (pos, b)
+                if best_filled is not None:
+                    return best_filled[1]
+                if found is None and best_open is not None:
+                    found = best_open[1]
         return found
     faces = {}                        # id(face) -> its base
     for s in symbols:
@@ -452,9 +494,13 @@ def drop_highlight_boxes(symbols):
         return (s["shape"], s["rgb"], round(s["size"], 1))
     total, hits = collections.Counter(), collections.Counter()
     hl = set()
+    memo = {}                     # stacked copies of a marker share one answer
     for s in cand:
         total[style(s)] += 1
-        if highlights(s):
+        k = (s["rgb"], s["cx"], s["cy"], s["size"])
+        if k not in memo:
+            memo[k] = highlights(s)
+        if memo[k]:
             hl.add(id(s))
             hits[style(s)] += 1
     return [s for s in symbols

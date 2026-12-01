@@ -73,7 +73,8 @@ with open(os.path.join(DATA, "mpl-errorbars.truth.csv"), "w") as f:
 # error bars on the vertices of lines without markers (--errbars): two
 # lines with capped bars (asymmetric, one zero, both lines at every x), and
 # uncapped drop lines to the second line's vertices, which are no bars;
-# right panel: a line whose bars have no caps (capsize=0), not reported;
+# right panel: a line whose bars have no caps (capsize=0), reported (each
+# centred on its vertex, at every vertex);
 # the truth is written to mpl-line-errorbars.truth.csv
 plt.rcParams["pdf.compression"] = 6
 LEB = {  # line -> [(x, y, y-, y+)]
@@ -98,7 +99,7 @@ with open(os.path.join(DATA, "mpl-line-errorbars.truth.csv"), "w") as f:
         yl, yh = _pair(y, ym, yp)
         f.write(f"1,1,{x!r},{y!r},{yl},{yh}\n")
     for x, y in ((1, 1), (2, 3), (3, 2)):
-        f.write(f"1,2,{float(x)!r},{float(y)!r},,\n")
+        f.write(f"1,2,{float(x)!r},{float(y)!r},{y - 0.5!r},{y + 0.5!r}\n")
 # shared axes: stacked panels with the x labels under the bottom one only,
 # side-by-side panels with the y labels left of the first one only, and
 # stacked panels whose top one has other (unlabelled) ticks: it must not

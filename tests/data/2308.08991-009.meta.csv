@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,,5,Developers with inflated commit number,Matplotlib v3.5.3,matplotlib,25,Number,Ratio,0,100,y right,0.2,0.8

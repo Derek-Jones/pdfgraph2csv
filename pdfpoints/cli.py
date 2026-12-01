@@ -9,6 +9,7 @@ import os
 import sys
 
 from .context import SETTINGS
+from .memory import release, set_memory_limit
 from .thresholds import apply_overrides
 from .pipeline import extract
 
@@ -20,7 +21,7 @@ HELP = """\
 usage: pdfgraph2csv.py [--debug] [--digits N] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}] [-h]
                    [--heatmap] [--inside-only] [--integer AXIS] [--internal] [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N]
                    [-meta FILE] [--meta-only] [-o OUTPUT] [--pages PAGES] [--password PASSWORD] [--progress]
-                   [--rotation] [--sizesymbol]
+                   [--rotation] [--sizesymbol] [--value-name NAME]
                    pdf
 
 positional arguments:
@@ -47,6 +48,7 @@ options:
   --progress            output page number as it is processed and seconds since processing started
   --rotation            output the rotation of each point's graph (0, 90, -90 or 180 degrees)
   --sizesymbol          output the size of each point's marker in PDF points (1/72 inch) - the diameter of a circle, the average edge length of a box (other shapes: the mean of their bounding box's width and height)
+  --value-name NAME     series name of a column of numbers printed beside a chart's categories, one per category (default: the column's heading, if any)
 """
 
 
@@ -114,6 +116,12 @@ def main():
     ap.add_argument("--progress", action="store_true",
                     help="print to standard output each page number as it is processed and the "
                          "seconds since processing of the PDF started")
+    ap.add_argument("--value-name", metavar="NAME", default=None,
+                    help="series name of a column of numbers printed beside a chart's categories, "
+                         "one per category (default: the column's heading, if any)")
+    ap.add_argument("--max-memory", type=int, default=None, metavar="MB",
+                    help="use at most MB megabytes of memory (default: a little under what is free "
+                         "at the start; 0: no limit); a page that runs out is reported and skipped")
     ap.add_argument("--debug", action="store_true", help="print axis detection details")
     args = ap.parse_args()
     if args.digits is not None and not 1 <= args.digits <= 17:
@@ -128,6 +136,7 @@ def main():
     pages = {int(p) for p in args.pages.split(",")} if args.pages else None
     SETTINGS.glyph_centre = args.glyph_centre
     SETTINGS.max_words = args.max_words
+    SETTINGS.value_name = args.value_name
     # (thresholds changed for this run: PDFPOINTS_SET="name=value,...")
     if os.environ.get("PDFPOINTS_SET"):
         try:
@@ -135,6 +144,12 @@ def main():
                 print("note: %s.%s = %r (was %r)" % (mod, name, new, old), file=sys.stderr)
         except ValueError as e:
             sys.exit("error: PDFPOINTS_SET: %s" % e)
+    # (a limit makes running out of memory an error that can be caught -
+    # the page is reported and skipped - instead of the kernel killing
+    # the process: memory.py)
+    if args.max_memory is not None and args.max_memory < 0:
+        ap.error("--max-memory must be 0 or more")
+    set_memory_limit(args.max_memory)
     info = {}
     try:
         rows = extract(args.pdf, pages, args.inside_only, args.max_symbol_frac, args.debug,
@@ -143,6 +158,10 @@ def main():
                        progress=_progress if args.progress else None)
     except (OSError, ValueError) as e:
         sys.exit("error: %s" % e)
+    except MemoryError:
+        # (out of memory outside a page: reading the file itself)
+        release()
+        sys.exit("error: out of memory reading %s" % args.pdf)
     for wmsg in info.get("warnings", []):
         print("warning: %s" % wmsg, file=sys.stderr)
     # (the record of why each graph exists: pipeline.why_lines)
@@ -160,7 +179,7 @@ def main():
         return
     cols = ["page", "graph", "symbol", "series", "legend_key",
             "x_coord", "y_coord", "color", "color_hex"]
-    if args.heatmap and any(r.get("value") != "" for r in rows):
+    if args.heatmap and any(r.get("value", "") != "" for r in rows):
         # heat maps: the value of each tile's (or, with --heatmap, each
         # point's) colour on the colour bar, the column named after it
         name = value_column(rows, info.get("meta", []), cols)
@@ -186,7 +205,7 @@ def main():
         cols.append("rotation")
     if args.sizesymbol:
         cols.append("symbol_size")
-    if any(r.get("x_coord_low") != "" or r.get("y_coord_low") != "" for r in rows):
+    if any(r.get("x_coord_low", "") != "" or r.get("y_coord_low", "") != "" for r in rows):
         # an axis without tick marks, its label centres taken as ticks: the
         # range each value may really lie in
         cols += ["x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"]
@@ -218,7 +237,7 @@ def value_column(rows, records, cols):
     value_name: the bar's title, or what the caption says colour shows) of
     the graphs with values, if they share one and it is no other column's
     name; else "value"."""
-    valued = {(r["page"], r["graph"]) for r in rows if r.get("value") != ""}
+    valued = {(r["page"], r["graph"]) for r in rows if r.get("value", "") != ""}
     names = {m.get("value_name", "") for m in records if (m.get("page"), m.get("graph")) in valued}
     if len(names) == 1:
         name = names.pop().strip()
@@ -246,10 +265,24 @@ def x_cell(row, num, digits):
     """The x_coord cell: a point's x, or for a segment of a floating stack
     of horizontal bars its range "min,max" - its near and far ends, each
     with the digits of x (the user asked for the range so: discrate-023's
-    model cells, 3368089.3417046-009's Likert shares)."""
+    model cells, 3368089.3417046-009's Likert shares).  When one end is
+    zero only the other is written (the user asked for this)."""
     if row.get("x_base", "") != "" and isinstance(row.get("x_coord"), float):
-        return "%s,%s" % (cell(row, "x_base", num, digits), cell(row, "x_coord", num, digits))
+        lo, hi = cell(row, "x_base", num, digits), cell(row, "x_coord", num, digits)
+        if _is_zero(lo):
+            return hi
+        if _is_zero(hi):
+            return lo
+        return "%s,%s" % (lo, hi)
     return cell(row, "x_coord", num, digits)
+
+
+def _is_zero(text):
+    """Whether a written number is zero ("0", "-0", "0.000")."""
+    try:
+        return float(text) == 0.0
+    except ValueError:
+        return False
 
 
 def cell(row, col, num, digits):

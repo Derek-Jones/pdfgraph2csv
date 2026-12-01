@@ -9,36 +9,37 @@ import re
 import sys
 import time
 
+from . import memory
 from .axes import drop_duplicate_axes, drop_scattered_tick_axes, find_axes
-from .charts import find_bars, find_boxes, find_line_series, find_stacked_areas, find_stems, find_violins
+from .charts.assemble import add_bars_and_lines
+from .charts.valuecol import value_column
 from .datalabels import add_data_labels
 from .document import Document, has_vector_graphics
 from .errbars import find_error_bars, lone_capped_bars
 from .fragments import rebuild_fragmented_circles
 from .geometry import fmt_rect, median
 from .colourbar import add_heat_tiles, heatmap_values
-from .grouplabels import group_categories, label_bar_groups, unlabelled_categories
 from .graphs import (
     build_page_graphs, forget_graphs, graph_for_symbol, graph_rotation, set_graph_backgrounds)
+from .graphs.lookup import clip_graph
 from .image_marks import image_symbols
 from .interpreter import Interpreter
 from .labels import apply_axis_multipliers, resolve_shared_labels
-from .legend import SeriesNamer, find_page_legend, legend_for_lines, patch_swatches
+from .legend import SeriesNamer, find_page_legend, patch_swatches
 from .meta import graph_meta
 from .model import CHECKING, check_records
 from .nongraphs import axis_labels, text_boxes
 from .page import Page
-from .parts import parts_of
+from .parts import parts_of, untiled
 from .normalise import normalise_page
 from .rows import legend_looks, make_rows, marker_sized, name_box_slots, reportable
 from .rules import Context, Rule, Tracer, run_rules
-from .spatial import SortedIndex
 from .styles import guess_tool
 from .filters import (
-    add_dash_markers, drop_arrowheads, drop_box_dashes, drop_corner_ticks, drop_covered_bits,
+    add_dash_markers, drop_arrowheads, drop_box_dashes, drop_corner_ticks, drop_diagram_icons, drop_covered_bits,
     drop_foreign_crowds, drop_hidden_dots, drop_highlight_boxes, drop_lone_turned, drop_marker_faces,
     drop_outline_rings, drop_pattern_dashes, drop_plot_backgrounds, drop_rule_joints, drop_specks,
-    drop_symbols_in_prose, fill_circles_under_dots, mark_legend_frames, merge_crossed_squares)
+    drop_symbols_in_prose, fill_circles_under_dots, forget_dashes, mark_legend_frames, merge_crossed_squares)
 from .symbols import find_symbols
 from .text import join_subscripts, split_numbers
 from .titles import find_figure_caption, text_lines
@@ -62,9 +63,11 @@ class Options:
 def extract(pdf_path, pages=None, inside_only=False, max_frac=0.1, debug=False,
             exclude_legend=False, password=b"", info=None, errbars=False, heatmap=False,
             progress=None):
-    """Return the data point rows of a PDF file (one dict per point).
+    """Return the data point rows of a PDF file (one rows.Row per point, read like a dict).
     `pages` limits the work to a set of page numbers.  If `info` is a dict
-    it receives 'graphs' (number of graphs found) and 'warnings'.
+    it receives 'graphs' (number of graphs found), 'warnings' and
+    'out_of_memory' (the pages skipped because memory ran out: each is
+    reported on stderr at once, and the next page is tried - memory.py).
     `progress`, if given, is called with each page number before the page
     is processed and the seconds since this call began (--progress)."""
     start = time.monotonic()
@@ -75,18 +78,26 @@ def extract(pdf_path, pages=None, inside_only=False, max_frac=0.1, debug=False,
         info = {}
     info["graphs"] = 0
     info["warnings"] = pdf.warnings
+    info["out_of_memory"] = []
     rows = []
+    memory.reserve()
     for pno, page in enumerate(pdf.pages(), 1):
         if not pages or pno in pages:
             if progress:
                 progress(pno, time.monotonic() - start)
-            # (a page painting no path holds no graph: not drawn at all)
-            if not has_vector_graphics(page):
-                if opts.debug:
-                    print("[debug] page %d: no vector graphics, skipped" % pno, file=sys.stderr)
-                continue
+            out_of_memory = False
             try:
+                # (a page painting no path holds no graph: not drawn at all)
+                if not has_vector_graphics(page):
+                    if opts.debug:
+                        print("[debug] page %d: no vector graphics, skipped" % pno, file=sys.stderr)
+                    continue
                 rows += extract_page(pdf, pno, page, opts, info)
+            except MemoryError:
+                # (the page's data goes with the traceback when this block
+                # ends; the reserve lets the report be made meanwhile)
+                memory.release()
+                out_of_memory = True
             except Exception as e:     # a bug must not lose the other pages
                 if opts.debug:
                     raise
@@ -95,6 +106,14 @@ def extract(pdf_path, pages=None, inside_only=False, max_frac=0.1, debug=False,
                 # graph lookups cached for the page hold on to its graphs (and
                 # results cached on its subpaths): let them go
                 forget_graphs()
+                forget_dashes()
+            if out_of_memory:
+                # reported at once, not with the other warnings at the end:
+                # the next page may run out too
+                memory.release()
+                info["out_of_memory"].append(pno)
+                print("warning: page %d ran out of memory and was skipped" % pno, file=sys.stderr, flush=True)
+                memory.reserve()
     return rows
 
 
@@ -249,7 +268,7 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     symbols = find_page_symbols(pdf, it, text_parts, page=page, tracer=tracer)
     # (heat map tiles make no dash markers: gopinath2014mutations-004's
     # tile edges gave 13 364)
-    ctx = Context(page=page, it=it, paths=_not_tiles(it.paths, page), graphs=graphs, texts=texts, boxes=boxes)
+    ctx = Context(page=page, it=it, paths=untiled(it.paths, page), graphs=graphs, texts=texts, boxes=boxes)
     symbols = run_rules(GRAPH_RULES, symbols, ctx, tracer)
 
     # titles and turned graphs before anything that reads text around a
@@ -282,6 +301,7 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     # (bar-legend patches, too oblong to be markers, are swatches)
     symbols += patch_swatches(it.paths, texts, graphs, [s for s in symbols if s["shape"] == "bar"],
                               parts_of(page))
+    symbols[:] = _not_past_caption(graphs, symbols)
     legend = find_page_legend(symbols, texts, blobs, graphs, it.paths, page=page)
     if opts.debug and legend:
         print("[debug] legend keys: %s" % sorted(set(legend.values())), file=sys.stderr)
@@ -289,6 +309,8 @@ def extract_page(pdf, pno, pdf_page, opts, info):
     names = set(legend.values()) | set(line_names.values())
     add_data_labels(graphs, symbols, texts, legend, names, boxes,
                     _labellable(graphs, symbols, legend, opts), page=page)
+    # a column of numbers beside a chart's categories: one more value each
+    symbols += value_column(graphs, texts, page=page, debug=opts.debug)
     namer = SeriesNamer(symbols, legend, graphs, line_names)
     # with a scale on both sides, each series must be mapped by its own
     twin_axes(graphs, symbols, namer, texts, opts.debug)
@@ -407,6 +429,11 @@ def _off_colour_bars(axes, strips):
     boxes = []
     for st in strips or ():
         a, b, c, d, e, f = st["ctm"]
+        if not ((abs(b) < 1e-6 and abs(c) < 1e-6) or (abs(a) < 1e-6 and abs(d) < 1e-6)):
+            # (an image turned at a slant is no colour bar: 2308.16729-015's
+            # category names, pictures of text set at 45 degrees under each
+            # tick, square boxes along its x axes)
+            continue
         cs = [(a * u + c * v + e, b * u + d * v + f) for u, v in ((0, 0), (1, 0), (0, 1), (1, 1))]
         boxes.append((min(p[0] for p in cs), min(p[1] for p in cs),
                       max(p[0] for p in cs), max(p[1] for p in cs)))
@@ -450,44 +477,6 @@ def find_page_graphs(it, texts, boxes, pno, debug, *, page):
     return graphs
 
 
-_ON_BAR_FRAC = 0.3  # a shape on a bar: centred within 30% of its width
-
-
-class _BarsAcross:
-    """Bars sorted by their middle across (x for upright bars, y for
-    horizontal ones), so that a shape looks only at those it may be
-    centred on (_on_bar: within 30% of a bar's width) - every shape against
-    every bar took ten minutes on gopinath2014mutations-004's 9 000 bars."""
-
-    def __init__(self, bars):
-        self.sides = []
-        for horizontal in (False, True):
-            j = "cy" if horizontal else "cx"
-            mine = SortedIndex([b for b in bars if bool(b.get("horizontal")) == horizontal],
-                               key=lambda b, j=j: b[j])
-            if mine:
-                reach = _ON_BAR_FRAC * max(b["size"] for b in mine.items)
-                self.sides.append((j, mine, reach))
-
-    def near(self, s):
-        for j, mine, reach in self.sides:
-            yield from mine.between(s[j] - reach, s[j] + reach)
-
-
-_ON_BAR_PT = 0.5  # between its foot and end within 0.5 pt
-
-
-def _on_bar(s, b):
-    """Is shape s centred on bar b (its middle across the bar within 30%
-    of the bar's width, along it between its foot and its end)?  For a
-    horizontal bar, across is y (2020.01.30.927558.full-026: a short bar's
-    outline, as tall as long, taken for a square)."""
-    j, k = ("cy", "cx") if b.get("horizontal") else ("cx", "cy")
-    end, foot = b[k], b.get("base", b[k])
-    return abs(s[j] - b[j]) <= _ON_BAR_FRAC * b["size"] and \
-        min(end, foot) - _ON_BAR_PT <= s[k] <= max(end, foot) + _ON_BAR_PT
-
-
 _TEXT_GREY = 0.1            # grey or black like text: channels within 0.1
 _LETTER_MIN_SIZES = 0.67    # letter boxes 0.67 to 2 times the mark's size tall
 _LETTER_MAX_SIZES = 2.0     # (the tallest letter box beside a mark)
@@ -515,14 +504,6 @@ def _flanked_by_letters(s, boxes):
         if max(gx, gy) <= _LETTER_GAP_HEIGHTS * h:
             near.append(((b[0] + b[2]) / 2 - s["cx"], (b[1] + b[3]) / 2 - s["cy"]))
     return any(u[0] * v[0] + u[1] * v[1] < 0 for i, u in enumerate(near) for v in near[i + 1:])
-
-
-def _not_tiles(paths, page):
-    """The paths less the tiles of heat maps (parts.py): no markers, no
-    bars (gopinath2014mutations-004's 63 504 smoothScatter tiles were each
-    a square marker, then checked against every bar)."""
-    tiles = parts_of(page).tile_paths if page.drawn is not None and page.drawn.paths is paths else ()
-    return [p for p in paths if p["idx"] not in tiles] if tiles else paths
 
 
 def find_page_symbols(pdf, it, text_parts, *, page, tracer=None):
@@ -586,7 +567,7 @@ def _drop_unread_name_letters(symbols, ctx):
 # and rings round a marker, specks, stray bits and arrowheads, none of
 # them a point of its own; and markers drawn as small pictures.
 FIND_RULES = [
-    Rule("find_symbols", lambda s, c: find_symbols(_not_tiles(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
+    Rule("find_symbols", lambda s, c: find_symbols(untiled(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
                                                    c.page.blob_parts),
          "the shapes that may be markers (not heat map tiles): vector shapes, crossing strokes, Dingbats glyphs"),
     Rule("drop_lone_turned", lambda s, c: drop_lone_turned(s), drop_lone_turned.__doc__),
@@ -623,7 +604,54 @@ GRAPH_RULES = [
     Rule("fill_circles_under_dots", lambda s, c: fill_circles_under_dots(s, c.it.texts),
          fill_circles_under_dots.__doc__),
     Rule("merge_crossed_squares", lambda s, c: merge_crossed_squares(s), merge_crossed_squares.__doc__),
+    Rule("drop_diagram_icons", lambda s, c: drop_diagram_icons(s, c.paths, c.texts, c.graphs), drop_diagram_icons.__doc__),
 ]
+
+
+def _not_past_caption(graphs, symbols):
+    """The symbols less those beyond their graph's figure caption: outside
+    the plot, below the first line of a caption that stands below the
+    plot, within the caption's width, not clipped to the plot - the next
+    figure's drawing (2518106-005: the icons of Fig. 2, under Fig. 1's
+    caption, read as points of its bar chart at -4.26).  (A line or marker
+    clipped to its plot is its own, however far it runs: ESEUR-intro.)"""
+    below = [g["caption_box"][1] for g in graphs
+             if g.get("caption_box") and g["caption_box"][3] <= g["rect"][1]]
+    if not below:
+        return symbols
+    lowest = max(below)                    # (only shapes under some caption are looked at)
+    out = []
+    for s in symbols:
+        if s["cy"] >= lowest:
+            out.append(s)
+            continue
+        _, g = graph_for_symbol(graphs, s)
+        cb = g.get("caption_box") if g is not None else None
+        if cb is not None and cb[3] <= g["rect"][1] and s["cy"] < cb[1] and cb[0] <= s["cx"] <= cb[2] \
+                and clip_graph(graphs, s) is not g:
+            continue
+        out.append(s)
+    return out
+
+
+_ROW_LEVEL_FRAC = 0.8  # graphs in a row: overlapping up the page by 80% of the smaller
+
+
+def _share_row_captions(graphs):
+    """A graph with no caption beside graphs of a figure in a row with it
+    (overlapping up the page by 80% of the smaller height, the figure the
+    only one of the row) takes their figure and caption: the caption
+    starts under the left panels (s41586-025-09215-4-005's Fig. 4, its
+    panel c over the caption's second column)."""
+    for g in graphs:
+        if g.get("figure"):
+            continue
+        y0, y1 = g["rect"][1], g["rect"][3]
+        row = [h for h in graphs if h is not g and h.get("figure") and
+               min(y1, h["rect"][3]) - max(y0, h["rect"][1]) >=
+               _ROW_LEVEL_FRAC * min(y1 - y0, h["rect"][3] - h["rect"][1])]
+        if row and len({(h["figure"], h["caption"]) for h in row}) == 1:
+            g["figure"], g["caption"] = row[0]["figure"], row[0]["caption"]
 
 
 def describe_graphs(graphs, texts, symbols, first_no, debug, *, page):
@@ -636,7 +664,10 @@ def describe_graphs(graphs, texts, symbols, first_no, debug, *, page):
         g["rot"], g["title"] = graph_rotation(g, texts, symbols, page=page)
         if lines is None:
             lines = text_lines(texts)
-        g["figure"], g["caption"] = find_figure_caption(g["rect"], lines, page.graph_rects)
+        where = {}
+        g["figure"], g["caption"] = find_figure_caption(g["rect"], lines, page.graph_rects, where)
+        if "box" in where:
+            g["caption_box"] = where["box"]
         if g["figure"] and g["title"] and re.match(
                 r"(?i)\s*fig(ure|\.)?\s*%s\b" % re.escape(g["figure"]), g["title"]):
             g["title"] = ""     # the caption below, taken for want of a title: not one
@@ -656,213 +687,4 @@ def describe_graphs(graphs, texts, symbols, first_no, debug, *, page):
             if g["figure"]:
                 print("[debug] graph %d figure %s: %r" % (no, g["figure"], g["caption"]),
                       file=sys.stderr)
-
-
-_OUTSIDE_CROWD = 100  # markers outside a box are its own unless 100 or more
-_IN_BOX_PT = 0.5      # a mark in a box (violin, box plot): within 0.5 pt
-_BARS_OVER = 3        # bars outnumber other squares 3 to 1
-_TWIN_BARS_MIN = 3    # 3 bars or more under line series
-_OUTLINE_WIDTH = 0.2  # a bar's outline as wide within 20%
-
-
-def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
-    """Graphs without marker symbols: report their bars (bar charts,
-    histograms) or, failing that, the vertices of their data lines, so that
-    such graphs still give their data.  Short bars that look like squares
-    are bars too.  Extends `symbols` in place; returns {id(line vertex
-    symbol): series name from a line legend}.  Only shapes that could be
-    reported as the graph's points count as its markers (`reportable`):
-    the circles of a diagram in the other column of
-    Statistical_Test_Coverage_for_Linux's pages 6 and 11, nearest to the
-    page's only graph, hid its curve."""
-    line_names = {}
-    line_sets, sym_of = [], {}     # (graph, series, names) and the symbols of each line
-    owner = {}
-    outside = {}
-    for s in symbols:
-        if s["shape"] != "rectangle" or s.get("marker"):
-            d, g = graph_for_symbol(graphs, s)
-            if reportable is not None and not reportable(s, g, d):
-                continue
-            (outside if d > 0 else owner).setdefault(id(g), []).append(s)
-    # markers outside a graph's box are its own unless they crowd there
-    # (100 or more, over twice as many as inside): a drawing beside the
-    # plot (the networks above 2204.07073-010's bars), reported, but no
-    # reason to leave out the bars inside
-    for gid, outs in outside.items():
-        if len(outs) < _OUTSIDE_CROWD or len(outs) <= 2 * len(owner.get(gid, ())):
-            owner.setdefault(gid, []).extend(outs)
-
-    untiled = _not_tiles(paths, page)
-
-    def bars_of(g):
-        return [b for b in find_bars(g, untiled) if graph_for_symbol(graphs, b)[1] is g]
-
-    def stems_of(g, marks):
-        stems, dots = find_stems(g, paths, marks)
-        return [s for s in stems if graph_for_symbol(graphs, s)[1] is g], dots
-
-    for g in graphs:
-        marks = owner.get(id(g), [])
-        bars = None
-        # a stacked area chart: the bands' tops, whatever marks there are
-        # (economies-open-intelligence-005's legend circles stay keys)
-        areas = find_stacked_areas(g, paths)
-        if areas:
-            symbols += [a for a in areas if graph_for_symbol(graphs, a)[1] is g]
-            continue
-        # violin plots with inner boxes: five points each, instead of the
-        # marks their strokes made
-        violins = find_violins(g, paths)
-        if violins:
-            gone = {id(s) for s in marks if any(
-                r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
-                for r, _ in violins)}
-            symbols[:] = [s for s in symbols if id(s) not in gone]
-            for _, pts in violins:
-                symbols += pts
-            continue
-        # a box plot: its boxes, instead of the square/rectangle "markers"
-        # their rectangles made; other markers (outliers) stay
-        boxes = find_boxes(g, paths)
-        if boxes:
-            def in_box(s, boxes=boxes):
-                return s["shape"] in ("square", "rectangle") and any(
-                    r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
-                    for r, _ in boxes)
-            gone = {id(s) for s in marks if in_box(s)}
-            symbols[:] = [s for s in symbols if id(s) not in gone]
-            for _, pts in boxes:
-                symbols += pts
-            continue
-        # the only marks are the dots of stems of no height (a stem plot,
-        # jordan-teh-026): the stems are the data, unless there are bars
-        if marks and all(s["shape"] == "circle" and s["size"] <= 1.0 for s in marks):
-            stems, dots = stems_of(g, marks)
-            if stems and len(dots) == len(marks) and not bars_of(g):
-                symbols[:] = [s for s in symbols if id(s) not in dots]
-                symbols += stems
-                continue
-        # (and so are the thin segments of stacked bars taken for dash
-        # markers: Memory_systems_cacheDRAMdisk-051)
-        if marks and all(s["shape"] in ("square", "rectangle", "cross", "plus") for s in marks):
-            bars = bars_of(g)
-            bar_paths = {b["idx"] for b in bars}
-            # (by place too: a square of a bar's fill and outline may carry
-            # the outline's path - VaskeBeaman2006-Lessonslearned-003's bars
-            # of 1, as tall as wide, the outline drawn right after the fill)
-            # (a cross on a bar no longer than it is its error bar over the
-            # bar's edge: a bar of almost nothing with its error bar,
-            # 2020.01.30.927558.full-023; not plus markers on bar tops)
-            # (bars by drawing step: 460-201's 150 000 marks against every bar)
-            by_idx = {}
-            for b in bars:
-                by_idx.setdefault(b["idx"], []).append(b)
-            across = _BarsAcross(bars)
-            short = [s for s in marks if (s["shape"] in ("square", "rectangle") and (
-                s["idx"] in bar_paths or any(_on_bar(s, b) for d in (-1, 1)
-                                             for b in by_idx.get(s["idx"] + d, ())))) or
-                     (s["shape"] in ("cross", "plus") and any(
-                         _on_bar(s, b) and abs(b["cy" if not b.get("horizontal") else "cx"] -
-                                               b.get("base", 0.0)) <= s["size"] for b in across.near(s)))]
-            # short bars taken for squares are bars; squares that are no
-            # bars (legend keys of the bar colours) stay, if the bars are
-            # most of the shapes
-            if bars and (len(short) == len(marks) or len(bars) >= _BARS_OVER * (len(marks) - len(short))):
-                gone = {id(s) for s in short}
-                symbols[:] = [s for s in symbols if id(s) not in gone]
-                marks = []
-        if marks:
-            # bars under line-and-marker series in a graph with a scale on
-            # each side (Seongmin-PhD-036: R barplot()s with points() and
-            # lines() of ratios over them): three or more bars standing on
-            # the baseline are reported too, and squares that are short
-            # bars (by path, or the outline drawn next to the fill) are no
-            # markers
-            # (only in a graph with a scale on each side: elsewhere square
-            # markers and background grids pass for bars)
-            if "y2" in g or "x2" in g:
-                bars = bars_of(g) if bars is None else bars
-            if ("y2" in g or "x2" in g) and len(bars) >= _TWIN_BARS_MIN:
-                bar_paths = {b["idx"] for b in bars}
-                short = {id(s) for s in marks if s["shape"] in ("square", "rectangle") and (
-                    s["idx"] in bar_paths or any(
-                        abs(s["idx"] - b["idx"]) == 1 and _on_bar(s, b) for b in bars))}
-                symbols[:] = [s for s in symbols if id(s) not in short]
-                symbols += bars
-                label_bar_groups(g, bars, texts)
-                group_categories(g, bars)
-                unlabelled_categories(g, bars)
-            continue
-        bars = bars_of(g) if bars is None else bars
-        symbols += bars
-        if bars:
-            # (rectangles that are short bars' outlines, centred on a bar
-            # and as wide, go: 2020.01.30.927558.full-048)
-            across = _BarsAcross(bars)
-            outl = {id(s) for s in symbols if s["shape"] == "rectangle" and not s.get("marker") and
-                    any(abs(s["size"] - b["size"]) <= _OUTLINE_WIDTH * b["size"] and _on_bar(s, b) for b in across.near(s))}
-            if outl:
-                symbols[:] = [s for s in symbols if id(s) not in outl]
-            # a second row of x labels naming groups of bars; categories
-            # that each stand for a set of groups
-            label_bar_groups(g, bars, texts)
-            group_categories(g, bars)
-            unlabelled_categories(g, bars)
-            continue
-        stems = stems_of(g, ())[0]
-        if stems:
-            symbols += stems
-            continue
-        series = find_line_series(g, paths)
-        names = legend_for_lines(series, paths, texts, g["rect"], page=page)
-        line_sets.append((g, series, names))
-        for k, line in enumerate(series):
-            for q in line["points"]:
-                sym = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
-                       "filled": False, "rgb": line["rgb"], "idx": line["idx"]}
-                if line.get("clip"):
-                    # (a vertex clipped out of view stays with its graph)
-                    sym["clip"] = line["clip"]
-                if k in names:
-                    line_names[id(sym)] = names[k]
-                sym_of.setdefault((id(g), k), []).append(sym)
-                symbols.append(sym)
-    _share_line_names(line_sets, sym_of, line_names)
-    return line_names
-
-
-def _share_line_names(line_sets, sym_of, line_names):
-    """Panels of one lattice share a legend: a graph whose lines found no
-    legend of their own takes the names that a graph it shares an axis
-    with (directly or through others: the same x or y axis, borrowed)
-    found for lines of the same style and colour, when each such style and
-    colour has one name only (2020.01.30.927558.full-012: "True value" and
-    "Slider value" beside the upper right panel name the lines of all
-    four)."""
-    named = [(g, ser, nm) for g, ser, nm in line_sets if nm]
-    if not named:
-        return
-    # graphs joined by shared axes
-    groups = {id(g): {id(g)} for g, _s, _n in line_sets}
-    gs = [g for g, _s, _n in line_sets]
-    for i, g in enumerate(gs):
-        for h in gs[i + 1:]:
-            if g["x"] is h["x"] or g["y"] is h["y"]:
-                u = groups[id(g)] | groups[id(h)]
-                for k in u:
-                    groups[k] = u
-    for g, series, names in line_sets:
-        if names or not series:
-            continue
-        keys = {}
-        for h, ser, nm in named:
-            if id(h) not in groups[id(g)]:
-                continue
-            for k, n in nm.items():
-                keys.setdefault((ser[k]["style"][0], ser[k]["rgb"]), set()).add(n)
-        for k, line in enumerate(series):
-            n = keys.get((line["style"][0], line["rgb"]))
-            if n and len(n) == 1:
-                for sym in sym_of.get((id(g), k), ()):
-                    line_names[id(sym)] = next(iter(n))
+    _share_row_captions(graphs)

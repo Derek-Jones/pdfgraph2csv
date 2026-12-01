@@ -8,7 +8,7 @@ symbol has a shape (`bar`, `line`, `area`, `stem`, `box-median`, …), a
 centre that becomes the reported position, a size and a colour. Those
 symbols are then named, labelled and mapped like any marker.
 
-The readers are called from `pipeline.add_bars_and_lines`, graph by graph,
+The readers are called from `assemble.add_bars_and_lines`, graph by graph,
 in this order:
 
 ```mermaid
@@ -31,7 +31,7 @@ flowchart TD
     ST --> OUT
 ```
 
-(`pipeline.add_bars_and_lines` also handles graphs with two scales, where
+(`assemble.add_bars_and_lines` also handles graphs with two scales, where
 bars and markers may share one plot.)
 
 ## The files
@@ -44,7 +44,10 @@ bars and markers may share one plot.)
 | `boxes.py` | Box plots: boxes, medians and whiskers (each box gives five points: minimum, lower quartile, median, upper quartile and maximum), boxes of no length, and violins. Candidate boxes look up their strokes by sorted position. |
 | `stems.py` | Stem (lollipop) plots: upright strokes from the baseline to a marker. |
 | `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). |
+| `valuecol.py` | A column of numbers right of a horizontal bar chart, one level with each category: a point per category whose x is the printed number, named by `--value-name` or the column's heading. |
+| `reflines.py` | Dashed level or upright lines across a plot named by a legend sample of their colour, width and dash pattern, or (a line unlike any other) by the words written along it: reference levels, two points each. |
 | `common.py` | Thresholds the chart readers share. |
+| `assemble.py` | `add_bars_and_lines`, called once per page by the pipeline: for each graph, the readers above in turn (only the paths near the graph), the squares that are short bars, bars under line series in a graph with two scales, line vertices and their legend names, and reference lines. |
 
 ## Related modules outside this directory
 

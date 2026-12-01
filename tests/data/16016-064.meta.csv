@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,1,"The distribution of bonus payments by job level. This figure plots the distribution of the log of bonus payments (in 1988 dollars) by job level. Bonus payments at the 25th, 50th and 75th percentiles are indicated for each job level.",,,111837,1,5,4,12

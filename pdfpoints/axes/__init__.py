@@ -16,6 +16,8 @@ from .panels import detect_panel_axes
 from .ticks import detect_tick_axes
 from .labelled import detect_tickless_axes
 from .brackets import detect_bracket_axes
+from .legend_categories import detect_legend_category_axes
+from .bare_bars import detect_bare_bar_axes
 from .checks import finish_axes
 from .checks import drop_duplicate_axes, drop_scattered_tick_axes  # noqa: F401 (the interface)
 
@@ -62,6 +64,8 @@ DETECTORS = [
     Detector("panels", detect_panel_axes, detect_panel_axes.__doc__),
     Detector("brackets", detect_bracket_axes, detect_bracket_axes.__doc__),
     Detector("tickless", detect_tickless_axes, detect_tickless_axes.__doc__),
+    Detector("legend_categories", detect_legend_category_axes, detect_legend_category_axes.__doc__),
+    Detector("bare_bars", detect_bare_bar_axes, detect_bare_bar_axes.__doc__),
     Detector("logs", detect_log_axes, detect_log_axes.__doc__),
 ]
 

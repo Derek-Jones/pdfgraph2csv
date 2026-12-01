@@ -20,7 +20,7 @@ _SIDEWAYS_DEG = 75  # sideways labels: within 75 degrees of vertical
 _ANCHOR_UP = 0.35   # a turned label's anchor: 0.35 of its size up from its end
 
 
-def _label_anchor(tx, orient, axis_pos):
+def label_anchor(tx, orient, axis_pos):
     """Coordinate along the axis that a (possibly slanted) label points at:
     the end of the text nearest to the axis line."""
     i = 0 if orient == "x" else 1
@@ -90,6 +90,7 @@ def _flush_column(apos, places, *, page):
 
 _NOM_REACH_LO = 0.3      # category labels from 0.3 of a font size inside
 _NOM_REACH_EMS = 4       # to 4 font sizes outside the axis
+_NOM_OVER_EMS = 0.5    # (names known to lie beyond the line may cross it by half a size)
 _NOM_ON_TICK = 0.3       # a label on a tick within 0.3 of the spacing or font size
 _NOM_ROW_SIZE = 0.25     # labels of a row: sizes within 25%
 _NOM_ROW_GAP = 0.6       # rows within 0.6 of the median size
@@ -104,6 +105,78 @@ _NOM_MIN_LENGTH_PT = 30  # and is 30 pt long or more
 _NOM_MIN_GAP_PT = 3.0    # labels 3 pt apart or more
 _NOM_INNER = 0.8         # labels for 80% of the inner ticks
 _NOM_TWO_CENTRE = 0.5    # two names on the only two ticks: each within half a font size of its tick
+_END_PLACE_FRAC = 0.25  # a place between the last tick and the axis end: the end a spacing away, within 25%
+_END_PLACE_FULL = 0.8   # when names fill 80% of the places between the ticks
+_END_PLACE_ROW = 5      # of five places or more
+_NOM_TWO_GRID = 0        # two names on grid lines standing in for ticks: no category axis (1: they may be)
+
+
+_LINE_GAP_EMS = 0.6    # a category name's second line: under 0.6 of a font size from the first
+_LINE_ALIGN_EMS = 0.5  # centred on it (x) or level with it on the axis side (y), within half a size
+_LINE_SIZE_FRAC = 0.1  # in the same size, within 10%
+_LINE_LEVEL_EMS = 0.3  # and alone on its line: no word level with it (within 0.3 size) a size away
+
+
+def _join_second_lines(pairs, orient, apos, *, page):
+    """Category names of two lines joined (2602.04824v1-010: seaborn's
+    "Strongly" over "Disagree", at the top of its heat maps and beside
+    them): a label line of the same size that no category took, next to
+    a paired name - under an x axis's name (or over it), centred on it,
+    the far side from the axis line; beside a y axis's name, above or
+    below it, its edge on the axis side level with the name's, bringing
+    the pair's middle nearer the tick; alone on its line.  Lines read top
+    to bottom."""
+    used = {id(tx) for _, tx, _ in pairs}
+    others = [t for t in page.nominal_labels if id(t) not in used and (t.get("text") or "").strip()
+              and not t.get("outlined")]
+    if not others:
+        return pairs
+    out = []
+    taken = set()
+    for place, tx, d in pairs:
+        b, size = tx["bbox"], tx.get("size") or 1.0
+        best = None
+        for t in others:
+            if id(t) in taken or abs((t.get("size") or 1.0) - size) > _LINE_SIZE_FRAC * size:
+                continue
+            c = t["bbox"]
+            gap = max(c[1] - b[3], b[1] - c[3])         # apart up or down
+            if not 0 <= gap <= _LINE_GAP_EMS * size:
+                continue
+            if orient == "x":
+                if abs((c[0] + c[2]) / 2 - (b[0] + b[2]) / 2) > _LINE_ALIGN_EMS * size:
+                    continue
+                # (the far side: away from the axis line)
+                if apos is not None and abs((c[1] + c[3]) / 2 - apos) < abs((b[1] + b[3]) / 2 - apos):
+                    continue
+            else:
+                left = apos is None or (b[0] + b[2]) / 2 < apos
+                edge = (c[2], b[2]) if left else (c[0], b[0])
+                if abs(edge[0] - edge[1]) > _LINE_ALIGN_EMS * size:
+                    continue
+                mid = (min(b[1], c[1]) + max(b[3], c[3])) / 2
+                if abs(mid - place) >= abs((b[1] + b[3]) / 2 - place):
+                    continue
+            # (a line of its own: not a word of a longer line - 2408.10327v1-
+            # 008's "bug" of "No future bug patches supported", under "No
+            # more new features" in its legend)
+            if any(u is not t and abs(u["bbox"][1] - c[1]) <= _LINE_LEVEL_EMS * size and
+                   max(u["bbox"][0] - c[2], c[0] - u["bbox"][2]) <= size
+                   for u in page.nominal_labels):
+                continue
+            if best is None or gap < best[0]:
+                best = (gap, t)
+        if best is None:
+            out.append((place, tx, d))
+            continue
+        t = best[1]
+        taken.add(id(t))
+        top, low = (t, tx) if t["bbox"][3] > b[3] else (tx, t)
+        c = t["bbox"]
+        joined = dict(tx, text="%s %s" % (top["text"].strip(), low["text"].strip()),
+                      bbox=(min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3])))
+        out.append((place, joined, d))
+    return out
 
 
 def nominal_axis(g, orient, line, debug, *, page):
@@ -153,11 +226,21 @@ def nominal_axis(g, orient, line, debug, *, page):
             s = tx["size"] or 1.0
             lo, hi = (b[1], b[3]) if orient == "x" else (b[0], b[2])
             gp = gap_of(tx)
-            if (lo <= apos <= hi and not g.get("grid")) or not (-_NOM_REACH_LO * s <= gp <= _NOM_REACH_EMS * s):
+            side = g.get("label_side")
+            if side:
+                # names beyond the line, not the bar values inside; a
+                # slanted name's corner may cross the line a little
+                # (issta21-004: "1-5" ... 0.4 pt over it)
+                if (0.5 * (lo + hi) - apos) * side < 0:
+                    continue
+                over = (hi - apos) if side < 0 else (apos - lo)
+                if over > _NOM_OVER_EMS * s or gp > _NOM_REACH_EMS * s:
+                    continue
+            elif (lo <= apos <= hi and not g.get("grid")) or not (-_NOM_REACH_LO * s <= gp <= _NOM_REACH_EMS * s):
                 continue
             # where along the axis the label points (for unreadable outlined
             # words any of its glyphs or ends may be the anchor)
-            ancs = [_label_anchor(tx, orient, apos)]
+            ancs = [label_anchor(tx, orient, apos)]
             if tx.get("centres") and not tx.get("glyph"):     # short outlined word
                 k = 0 if orient == "x" else 1
                 ancs += [c[k] for c in tx["centres"]] + [b[k], b[k + 2]]
@@ -234,6 +317,26 @@ def nominal_axis(g, orient, line, debug, *, page):
                 best = (key, pairs, layout, n_places)
         elif key > best[0]:
             best = (key, pairs, layout, n_places)
+    if best is not None and best[2] == "between" and len(ticks) - 1 >= _END_PLACE_ROW and \
+            len(best[1]) >= _END_PLACE_FULL * (len(ticks) - 1):
+        # (names between the ticks: and between an outer tick and the axis
+        # line's end when that lies one tick spacing beyond it, a frame's
+        # corner having taken the last tick - madsk-mysql-on-itanium-020's
+        # eleventh bar, "5", past the last of eleven ticks - when names
+        # fill 80% of five places or more between the ticks and every one
+        # keeps its place: S1383762124002030's three stray stem numbers are
+        # no such row)
+        step = median([b - a for a, b in zip(ticks, ticks[1:])])
+        edges = list(ticks)
+        if abs((ticks[0] - alo) - step) <= _END_PLACE_FRAC * step:
+            edges.insert(0, alo)
+        if abs((ahi - ticks[-1]) - step) <= _END_PLACE_FRAC * step:
+            edges.append(ahi)
+        if len(edges) > len(ticks):
+            wider = match([(a + b) / 2 for a, b in zip(edges, edges[1:])])
+            inner = {(round(p, 6), id(tx)) for p, tx, _ in best[1]}
+            if len(wider) > len(best[1]) and inner <= {(round(p, 6), id(tx)) for p, tx, _ in wider}:
+                best = (best[0], wider, "between", len(edges) - 1)
     if g.get("label_pairs"):
         # the labels are known: one at each position (axes.
         # _number_category_ticks_axis, two alternating rows merged - too
@@ -257,7 +360,11 @@ def nominal_axis(g, orient, line, debug, *, page):
     # each 0.6 of a font size off a rule's end towards the other, took
     # those rules for an axis - 2000_005_001_13754-051)
     centred = all(d <= _NOM_TWO_CENTRE * (tx["size"] or 1.0) for _, tx, d in pairs)
-    two = (len(pairs) == 2 and best[3] == 2 and line is not None and
+    # (on real ticks: two error bars ending on a grid line inside the plot,
+    # taken for grid lines standing in for ticks, reached the names of the
+    # categories under the plot - 2602.04824v1-008's panel (b), where the
+    # names are of four categories and the axis has no tick marks)
+    two = (len(pairs) == 2 and best[3] == 2 and line is not None and (_NOM_TWO_GRID or not g.get("grid")) and
            (best[2] == "between" or (best[2] == "on" and len(ticks) == 2 and level and centred))
            and all(tx.get("text") and not tx.get("outlined") and
                    any(ch.isalpha() for ch in tx["text"]) for _, tx, _ in pairs))
@@ -272,9 +379,13 @@ def nominal_axis(g, orient, line, debug, *, page):
     if (ahi - alo < _NOM_MIN_LENGTH_PT and not g.get("small_multiple")) or min(b[0] - a[0] for a, b in zip(pairs, pairs[1:])) < \
             (1.0 if g.get("label_pairs") else _NOM_MIN_GAP_PT):
         return None
+    pairs = _join_second_lines(pairs, orient, apos, page=page)
     out = []
     # names drawn as outlines cannot be read reliably: number them instead
-    readable = all(tx.get("text") and not tx.get("outlined") for _, tx, _ in pairs)
+    # (outlined names read as numbers are read: 2518106-005's years, drawn
+    # as outlines and turned a quarter, between the ticks)
+    readable = all(tx.get("text") and (not tx.get("outlined") or tx.get("value") is not None)
+                   for _, tx, _ in pairs)
     if not readable and best[2] == "on":
         # (numbered, the names may as well be the ticks: every tick inside
         # the line's ends a category, when labels were found for 80% of
@@ -482,6 +593,9 @@ _SHARED_SLACK_PT = 0.5     # a label within an axis's extent: 0.5 pt
 _SHARED_MIN = 3            # a shared axis keeps 3 labels or more
 
 
+_WEAK_NEAR_PT = 4.0  # a two-label axis within 4 pt of a stronger one yields
+
+
 def resolve_shared_labels(axes):
     """A tick label belongs to one axis only.  Mirrored tick rows (ticks on
     all four sides of a box) and neighbouring panels can reach the same
@@ -516,16 +630,33 @@ def resolve_shared_labels(axes):
     for ai, a in enumerate(axes):
         for _, tx in a.get("labels", ()):
             claims.setdefault(id(tx), []).append(ai)
+    def scale_n(a):
+        m = a["map"]
+        return 0 if not m or m["kind"] == "nominal" else m.get("n", 0)
+
+    def weak(a, k):
+        """Fitted to two labels where another claimant of the label, its
+        line another within 4 pt and along all of this one's (on one line,
+        a long line's panels share labels as before: histogram.pdf), fits a scale to
+        three or more (s41586-025-09215-4-005's panel c: stray
+        strokes of error bars below the x axis, read as ticks on a line of
+        their own, fitted 10, 20 and 30, 40 apart; the axis itself fits
+        all four)."""
+        return 0 < scale_n(a) <= 2 and any(
+            scale_n(axes[aj]) >= 3 and axes[aj]["orient"] == a["orient"] and
+            _SHARED_SLACK_PT < abs(axes[aj]["pos"] - a["pos"]) <= _WEAK_NEAR_PT and
+            axes[aj]["lo"] - 1.0 <= a["lo"] and a["hi"] <= axes[aj]["hi"] + 1.0 for aj in claims[k])
     owner = {}
     for ai, a in enumerate(axes):
         cat = 1 if a["map"] and a["map"]["kind"] == "nominal" else 0
         for _, tx in a.get("labels", ()):
             k = id(tx)
-            if any(aj != ai and across(axes[aj], a, tx) for aj in claims[k]):
+            wk = 1 if weak(a, k) else 0
+            if any(aj != ai and across(axes[aj], a, tx) and (wk or not weak(axes[aj], k)) for aj in claims[k]):
                 continue
-            d = (cat, dist(a, tx))
-            if k not in owner or d[0] < owner[k][0][0] or \
-                    (d[0] == owner[k][0][0] and d[1] < owner[k][0][1] - 1e-6):
+            d = (cat, wk, dist(a, tx))
+            if k not in owner or d[:2] < owner[k][0][:2] or \
+                    (d[:2] == owner[k][0][:2] and d[2] < owner[k][0][2] - 1e-6):
                 owner[k] = (d, ai)
     out = []
     for ai, a in enumerate(axes):

@@ -667,22 +667,36 @@ def attach_vector_minus(texts, paths):
                    for o in by_height.get(k, ()))
     bars = [b for b in bars if not twinned(b)]
     del all_bars
+    found = []                              # (label, its bar)
     for t in texts:
         if t["value"] is None or t["rotated"] or t["text"].strip().startswith("-"):
             continue
         s = t["size"] or 1.0
         bx0 = t["bbox"][0]
         base = t["p0"][1]
-        for x0, y0, x1, y1 in bars:
+        for b in bars:
+            x0, y0, x1, y1 = b
             if (x1 - x0) < _MINUS_MAX_W * s and (y1 - y0) < _MINUS_MAX_H * s and \
                     bx0 - _MINUS_BEFORE_EMS * s <= x1 <= bx0 + _MINUS_OVERLAP_EMS * s and \
                     base + _MINUS_LO_EMS * s <= (y0 + y1) / 2 <= base + _MINUS_HI_EMS * s:
-                t["value"] = -t["value"]
-                t["text"] = "-" + t["text"]
-                t["bbox"] = (x0, t["bbox"][1], t["bbox"][2], t["bbox"][3])
-                t["center"] = ((x0 + t["bbox"][2]) / 2, t["center"][1])
-                t["_minus_x0"] = x0
+                found.append((t, b))
                 break
+    # nor are the dashes of a column (one left and right edge) one of
+    # which stands before a 0: no axis labels a value -0, so they are the
+    # ticks of a colour bar with no outline (2602.04824v1-010: seaborn's
+    # 0 ... 7 read as -0 ... -7)
+    cols = {}
+    for t, b in found:
+        cols.setdefault((round(b[0], 1), round(b[2], 1)), []).append(t)
+    ticks = {k for k, ts in cols.items() if len(ts) >= 2 and any(t["value"] == 0 for t in ts)}
+    for t, (x0, y0, x1, y1) in found:
+        if (round(x0, 1), round(x1, 1)) in ticks:
+            continue
+        t["value"] = -t["value"]
+        t["text"] = "-" + t["text"]
+        t["bbox"] = (x0, t["bbox"][1], t["bbox"][2], t["bbox"][3])
+        t["center"] = ((x0 + t["bbox"][2]) / 2, t["center"][1])
+        t["_minus_x0"] = x0
     _join_vector_minus_exponents(texts)
 
 

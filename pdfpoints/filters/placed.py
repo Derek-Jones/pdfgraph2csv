@@ -17,10 +17,11 @@ import collections
 import math
 
 from ..geometry import bbox_of, box_of, encloses, inside_rect, median, rect_area, rect_distance, vertices
-from ..spatial import DisjointSets, PointGrid
+from ..spatial import BoxGrid, DisjointSets, PointGrid
 from ..text import WORD_RE
 
 
+_ICON_GRID_PT = 20                # (boxes filed in cells of 20 pt)
 _PROSE_RUN_LOOKBACK = 50          # runs of markers looked back at for one to continue
 _PROSE_RUN_LEVEL_SIZES = 0.3      # markers of a run on one baseline: within 0.3 of the bigger one's size
 _PROSE_RUN_GAP_SIZES = 3          # and at most 3 sizes (plus _PROSE_RUN_GAP_PT) apart
@@ -180,6 +181,63 @@ _DASH_EDGE_SIZES = 0.75      # a dash lies on the box's edge: within 0.75 of its
 _DASH_EDGE_PT = 0.5          # plus 0.5 pt
 _DASH_MAX_BOX_FRAC = 0.25    # dashes are under a quarter of the box's shorter side
 _DASHES_PER_EDGE = 4         # an edge has 4 or more dashes of one size
+
+
+_ICON_BOX_MIN = 1.5   # a diagram icon's box: 1.5 to 6 times the shape's size across
+_ICON_BOX_MAX = 6.0
+_ICON_LABEL_SIDES = 1.0  # a legend label within a box width beside it
+
+
+def drop_diagram_icons(symbols, paths, texts, graphs):
+    """Shapes outside every graph, each inside a small closed box drawn
+    round it (1.5 to 6 times its size across) that holds no text, are parts
+    of the icons of a diagram, not data points: 2308.00088v1-005's
+    photodetector, a diode's triangle in a rounded box, under the spectrum
+    it was nearest to, stood for that plot's only marker and hid its curve.
+    The box must hold more drawing than the shape (the diode's bar) and
+    have no text level with it beside it: a legend key's box (R's, ggplot2's)
+    has its label there.  Markers inside the graphs stay."""
+    if not graphs:
+        return symbols
+    out = [s for s in symbols if not any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs)]
+    if not out:
+        return symbols
+    grid, boxes = BoxGrid(_ICON_GRID_PT), {}
+    for p in paths:
+        if not (p["fill"] or any(sp["closed"] for sp in p["subpaths"])):
+            continue
+        pts = [q for sp in p["subpaths"] for q in vertices(sp)]
+        if pts:
+            boxes[p["idx"]] = bbox_of(pts)
+            grid.add(p["idx"], boxes[p["idx"]])
+    words = [t for t in texts if t["text"].strip()]
+    gone = set()
+    for s in out:
+        size = max(s["size"], 1e-6)
+        for idx in grid.near((s["cx"], s["cy"], s["cx"], s["cy"])):
+            b = boxes[idx]                    # (its own fill and outline are no bigger than it)
+            w, h = b[2] - b[0], b[3] - b[1]
+            if not (_ICON_BOX_MIN * size <= min(w, h) and max(w, h) <= _ICON_BOX_MAX * size):
+                continue
+            if not inside_rect(b, s["cx"], s["cy"]):
+                continue
+            if any(inside_rect(b, *t["center"]) for t in words):
+                continue
+            # (a legend key's box has its label level with it, beside it;
+            # an icon holds more drawing than the shape - the diode's bar)
+            if any(abs(t["center"][1] - (b[1] + b[3]) / 2) <= h / 2 and
+                   (0 <= t["bbox"][0] - b[2] <= _ICON_LABEL_SIDES * w or 0 <= b[0] - t["bbox"][2] <= _ICON_LABEL_SIDES * w)
+                   for t in words):
+                continue
+            own = {s["idx"] + d for d in (-1, 0, 1)}
+            if not any(j not in own and j != idx and boxes[j][0] >= b[0] and boxes[j][2] <= b[2] and
+                       boxes[j][1] >= b[1] and boxes[j][3] <= b[3] and
+                       not (boxes[j][0] <= s["cx"] <= boxes[j][2] and boxes[j][1] <= s["cy"] <= boxes[j][3])
+                       for j in grid.near(b)):
+                continue
+            gone.add(id(s))
+            break
+    return [s for s in symbols if id(s) not in gone]
 
 
 def drop_box_dashes(symbols, texts, boxes, graphs):
@@ -360,6 +418,8 @@ def drop_plot_backgrounds(symbols, graphs):
 
 
 _DASH_MAX_PT = 2.0      # a dash of a patterned line is no larger than 2 pt
+_LONG_DASH_MAX_PT = 8.0   # or a long dash up to 8 pt
+_LONG_DASH_RATIO = 3.0    # three times as long as wide
 _DASH_ANGLE_DEG = 10    # dash shapes: the longer side's direction to 10 degrees
 _OBLONG_RATIO = 1.6     # an oblong dash: sides 1.6 : 1 or more
 _LEVEL_RUN = 4          # a line sample: 4 or more pieces on one level line
@@ -378,14 +438,32 @@ _CROWD_CELL_MAX = 12    # more than 12 pieces in a cell is a crowd, no dotted li
 _RUN_END_PT = 8.0       # a piece within 8 pt of a run's dash is a dash too
 
 
+_dash_memo = [None, None]   # (paths, their dashes): asked twice per page
+
+
 def pattern_dash_paths(paths):
+    """pattern_dash_paths_of(paths), worked out once for the paths last
+    asked about (drop_pattern_dashes and add_dash_markers ask for the same
+    page: 1.3 s each in 460-201).  Returns a set not to be changed."""
+    if _dash_memo[0] is not paths:
+        _dash_memo[0], _dash_memo[1] = paths, _pattern_dash_paths(paths)
+    return _dash_memo[1]
+
+
+def forget_dashes():
+    """Let the last page's paths go (pipeline.extract, after each page)."""
+    _dash_memo[0] = _dash_memo[1] = None
+
+
+def _pattern_dash_paths(paths):
     """The dashes of a patterned line drawn as small filled quadrilaterals
     are no markers: logpaper5Rediscoveries-007 (Acrobat Distiller from
     PScript5) draws its dotted D-Pareto curve as 52 small pieces turned
     along the curve - rectangles 0.78 x 1.5 pt, rhombi of 1.07 pt sides,
     longer parallelograms - so that they read as squares, diamonds and
     rectangles.  A colour's fill-only four-sided pieces in the drawing (no
-    larger than 2 pt: MollickMooresLawIEEE-009's diamonds, 2.9 to 3.5 pt
+    larger than 2 pt, or long thin dashes up to 8 pt, three times as long
+    as wide: MollickMooresLawIEEE-009's diamonds, 2.9 to 3.5 pt
     with corners on a coarse grid, vary in shape too; not only those taken
     for markers) form runs: pieces within 6 pt of one another, not in a
     crowd of more than 12 in 6 pt square.  A run is dashes when four or
@@ -413,10 +491,16 @@ def pattern_dash_paths(paths):
             q = ([sp["start"]] + [g[-1] for g in sp["segs"]])[:4]
             xs = [v[0] for v in q]
             ys = [v[1] for v in q]
-            if max(max(xs) - min(xs), max(ys) - min(ys)) > _DASH_MAX_PT:
-                continue
             e = [(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]) for i in range(4)]
             ln = [math.hypot(*v) for v in e]
+            # (long thin dashes too, up to 8 pt: ssrn-305481-031's Excel
+            # lines of long dashes, 4 to 6 pt, between whose small joint
+            # pieces the runs broke, leaving a joint's wedge and square as
+            # the chart's only markers)
+            big = max(max(xs) - min(xs), max(ys) - min(ys))
+            if big > _DASH_MAX_PT and not (big <= _LONG_DASH_MAX_PT and
+                                           max(ln[0], ln[1]) >= _LONG_DASH_RATIO * max(1e-9, min(ln[0], ln[1]))):
+                continue
             k = 0 if ln[0] >= ln[1] else 1
             ang = round(math.degrees(math.atan2(e[k][1], e[k][0])) % 180 / _DASH_ANGLE_DEG) % 18
             shape = (round(min(ln[0], ln[1]), 1), round(max(ln[0], ln[1]), 1), ang)
@@ -487,11 +571,15 @@ def pattern_dash_paths(paths):
         for (cx, cy), idxs in cells.items():
             if len(idxs) > _CROWD_CELL_MAX:
                 continue                  # crowded: no dotted line (network nodes)
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
+            # (a long dash reaches further by its length beyond 2 pt: the
+            # pieces of ssrn-305481-031's long dashes stand 7 to 8 pt apart)
+            for dx in (-2, -1, 0, 1, 2):
+                for dy in (-2, -1, 0, 1, 2):
                     for j in cells.get((cx + dx, cy + dy), ()):
                         for i in idxs:
-                            if i < j and math.hypot(ps[i][0] - ps[j][0], ps[i][3] - ps[j][3]) <= _RUN_REACH_PT:
+                            reach = _RUN_REACH_PT + 0.5 * (max(0.0, ps[i][2][1] - _DASH_MAX_PT) +
+                                                           max(0.0, ps[j][2][1] - _DASH_MAX_PT))
+                            if i < j and math.hypot(ps[i][0] - ps[j][0], ps[i][3] - ps[j][3]) <= reach:
                                 sets.union(j, i)
         mine = set()
         for group in sets.groups():

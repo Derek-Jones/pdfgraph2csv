@@ -198,7 +198,9 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
         return symbols
     # markers that are intact need no rebuilding
     whole = [s for s in symbols if s["shape"] == "circle"]
-    wgrid = PointGrid(r_out)
+    # (filed in cells of the reach too: in cells of a whole radius each
+    # look at a centre went through hundreds of 460-201's 150 000 circles)
+    wgrid = PointGrid(_ON_CENTRE_R * r_out)
     for s in whole:
         wgrid.add(s, s["cx"], s["cy"])
     # whole markers of a graph that was not flattened (a page may have

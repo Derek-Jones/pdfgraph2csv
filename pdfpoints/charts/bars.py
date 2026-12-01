@@ -6,7 +6,7 @@ bands and inner frames that are no bars.
 import bisect
 import math
 
-from ..geometry import bbox_of, median, rect_area, rect_of, vertices
+from ..geometry import bbox_of, median, on_box_outline, outline_corners, rect_area, rect_of, vertices
 from ..spatial import PointGrid
 
 
@@ -40,12 +40,30 @@ _BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
 _BAR_FOOT_FRAC = 0.1  # an x axis line above the plot box's foot: within 10% of its height
 
 
+def _rect_corners(sp):
+    """The corners of a subpath of straight pieces that may be a rectangle
+    (3 or 4 pieces; more when the outline starts partway along a side:
+    madsk-mysql-on-itanium-020's bar segments, from the middle of the
+    bottom), else None."""
+    if any(s[0] != "l" for s in sp["segs"]):
+        return None
+    if len(sp["segs"]) in (3, 4):
+        return vertices(sp)
+    if len(sp["segs"]) > 4 and on_box_outline(vertices(sp), 1e-3):
+        corners = outline_corners(vertices(sp), 1e-3)
+        if len(corners) == 4:
+            return corners
+    return None
+
+
 def find_bars(graph, paths):
     """Bars of a bar chart: filled axis-aligned rectangles standing on the
     graph's baseline (its x axis line, or the line of value 0).  Each bar is
     one data point at the middle of its top edge (its value is its height;
     a bar going down from 0 has its value at its bottom edge)."""
-    if graph["y"]["map"]["kind"] == "nominal" and graph["x"]["map"]["kind"] == "linear":
+    if graph["y"]["map"]["kind"] == "nominal" and graph["x"]["map"]["kind"] in ("linear", "log"):
+        # (bars along a log x axis too, standing on the plot's left edge:
+        # 2503.15021v1-004's forges by SBOM files, 10^2 to 10^4)
         return _find_hbars(graph, paths)
     x0, y0, x1, y1 = graph["rect"]
     w, h = x1 - x0, y1 - y0
@@ -84,17 +102,18 @@ def find_bars(graph, paths):
         for sp in (thick or opened or p["subpaths"]):
             if isinstance(sp, tuple):
                 bx0, by0, bx1, by1 = sp
-            elif any(s[0] != "l" for s in sp["segs"]) or len(sp["segs"]) not in (3, 4):
-                rb = _rounded_bar_box(sp)    # a bar with rounded corners?
-                if rb is None:
-                    continue
-                bx0, by0, bx1, by1 = rb
             else:
-                pts = vertices(sp)
-                bx0, by0, bx1, by1 = bbox_of(pts)
-                if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
-                           for a, b in zip(pts, pts[1:] + pts[:1])):
-                    continue                 # not an axis-aligned rectangle
+                pts = _rect_corners(sp)
+                if pts is None:
+                    rb = _rounded_bar_box(sp)    # a bar with rounded corners?
+                    if rb is None:
+                        continue
+                    bx0, by0, bx1, by1 = rb
+                else:
+                    bx0, by0, bx1, by1 = bbox_of(pts)
+                    if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
+                               for a, b in zip(pts, pts[1:] + pts[:1])):
+                        continue                 # not an axis-aligned rectangle
             bw, bh = bx1 - bx0, by1 - by0
             # (the box of a category axis ends at the outer categories'
             # centres: a bar's middle must be inside it, not the whole bar)
@@ -152,6 +171,11 @@ def find_bars(graph, paths):
                 seen.add(key)
                 bars.append({"shape": "bar", "cx": cx, "cy": top, "size": bw,
                              "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"]})
+    # bars none of which rises a point above the baseline are a line lying
+    # on it: ssrn-305481-031's dashed series at 0, drawn as flat filled
+    # dashes standing on the x axis (21 "bars" of 0.17)
+    if bars and all(abs(b["cy"] - b.get("base", y0)) <= _FLAT_BARS_PT for b in bars):
+        return []
     return _drop_bands(bars, y1, tol)
 
 
@@ -169,7 +193,7 @@ def _find_hbars(graph, paths):
     w, h = x1 - x0, y1 - y0
     m = graph["x"]["map"]
     bases = [x0]
-    if m.get("a"):
+    if m.get("kind") == "linear" and m.get("a"):
         xz = -m["b"] / m["a"]
         if x0 < xz < x1:
             bases.append(xz)
@@ -207,6 +231,13 @@ def _find_hbars(graph, paths):
                     end, foot = bx1, bx0
                 elif abs(bx1 - base) <= tol and base != x0 and bx0 >= x0 - tol:
                     end, foot = bx0, bx1          # a bar going left from zero
+                elif base == x0 and m.get("kind") == "log" and bx0 < x0 - tol and \
+                        x0 + tol < bx1 <= x1 + max(tol, _BAR_MAX_FRAC * w) and \
+                        p.get("clip") and abs(p["clip"][0] - x0) <= max(tol, 1.0):
+                    # (on a log axis a bar's foot, at 0, lies far to the
+                    # left: clipped at the plot's left edge, it stands
+                    # there - 2503.15021v1-004, as 2305.15675v1-015 upright)
+                    end, foot = bx1, x0
                 else:
                     continue
                 key = (round(by0, 2), round(by1, 2), round(end, 2))
@@ -264,6 +295,7 @@ def _find_hbars(graph, paths):
     return bars
 
 
+_FLAT_BARS_PT = 1.0   # bars all within 1 pt of the baseline are a line on it
 _FLOAT_ROWS_MIN = 2   # floating stacks: two rows or more
 _FLOAT_SEGS_MIN = 2   # each of two segments or more, edge to edge
 
@@ -408,6 +440,7 @@ def _rounded_bar_box(sp):
 
 _STACK_CELL_PT = 0.5  # stacked segments' corners filed in cells of at least 0.5 pt
 _STACK_END_PT = 0.1   # a segment's top above the bar's by 0.1 pt
+_STACK_LIGHT_SUM = 1.5  # (or less, in a light colour: channels summing to 1.5 or more)
 
 
 def _stack(bars, loose, tol, seen):
@@ -421,19 +454,36 @@ def _stack(bars, loose, tol, seen):
     # against 31 000 squares, each pair tried - 90 s; candidates in their
     # order in `loose`, those taken skipped by their key - refiling the
     # rest for each layer cost gopinath2014mutations-004 seconds)
+    # (an exact copy of an earlier rectangle - its corners and colour - can
+    # add no segment the first does not: it is never filed; 460-201's Q-Q
+    # plot, drawn twice, left 2 650 candidates to each look, 16 s)
     corners = PointGrid(max(tol, _STACK_CELL_PT))
+    copies = set()
     for i, r in enumerate(loose):
+        key = (r[0], r[1], r[2], r[3], r[5])
+        if key in copies:
+            continue
+        copies.add(key)
         corners.add((i, r), r[0], r[1])
     while tops and loose:
         nxt = []
         for b in tops:
             bx0, bx1 = b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2
-            for _i, r in sorted(corners.near(bx0, b["cy"]), key=lambda ir: ir[0]):
+            by = b["cy"]
+            # (the corner's place checked before the candidates are put in
+            # order: most fail it)
+            for _i, r in sorted((ir for ir in corners.near(bx0, by)
+                                 if abs(ir[1][0] - bx0) <= tol and abs(ir[1][1] - by) <= tol),
+                                key=lambda ir: ir[0]):
                 rx0, ry0, rx1, ry1, p, rgb = r
                 # (a segment may be thin: Memory_systems_cacheDRAMdisk-051's
                 # 0.17 pt grey layers between the black and white ones)
+                # (thinner still in a light colour of its own, no edge:
+                # heuristics-improve-precision-erroneous-010's "C Arrays",
+                # 0.04 to 0.07 pt, between two segments)
                 if abs(rx0 - bx0) <= tol and abs(rx1 - bx1) <= tol and abs(ry0 - b["cy"]) <= tol and \
-                        ry1 > b["cy"] + _STACK_END_PT:
+                        (ry1 > b["cy"] + _STACK_END_PT or
+                         (ry1 > b["cy"] and rgb != b["rgb"] and rgb is not None and sum(rgb) >= _STACK_LIGHT_SUM)):
                     key = (round(rx0, 2), round(rx1, 2), round(ry1, 2))
                     if key in seen:
                         continue

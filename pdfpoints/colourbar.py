@@ -18,7 +18,8 @@ import math
 import re
 
 from .geometry import median
-from .parts import Parts
+from . import parts as partsmod
+from .parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol
 from .spatial import PointGrid
 from .scales import LabelPairs, fit_axis, map_value
 
@@ -362,24 +363,29 @@ def _on_tile(s, grid):
 _IN_TILE = 1.1  # a mark in a tile: at most 1.1 times its smaller side
 
 
-_TILES_MIN = 50        # a heat map has 50 tiles or more
-_TILE_COLOURS_MIN = 3  # of 3 colours or more
-_TILE_MAX_FRAC = 0.2   # a tile is at most a fifth of the plot
-_TILE_SAME = 0.05      # tiles of one size within 5%
-_TILE_GRID = 0.25      # tile places to a quarter of a tile
-_TILES_TOUCH = 0.5     # half the tiles touch a neighbour
-
-
+_TILE_MAX_FRAC = 0.2    # a tile is at most a fifth of the plot
 _TILE_EDGE_FRAC = 0.05  # tiles past the plot box: within 5% of its size
+_ON_BOX_PT = 1.0        # a small map's tile middles on the plot box: within 1 pt
 
 
 def heat_tiles(g, paths, parts=None):
-    """The tiles of a heat map in graph g: fifty or more filled rectangles
+    """The tiles of a heat map in graph g: a small map's full grid
+    (parts._full_grid) on the plot box, else fifty or more filled rectangles
     (no outline), upright, of one size (within 5%), centred inside the
     plot, in three or more colours, half of them or more beside another
     one tile away; tiles just past the box (within 5% of its size) that
-    join on to them count too.  Returns [tile symbol] or []."""
+    join on to them count too.  Returns [tile symbol] or [].  (Sizes,
+    counts and neighbours as parts.py reads them.)"""
     x0, y0, x1, y1 = g["rect"]
+    # a small heat map, a full grid of tiles (parts._full_grid), whose
+    # tiles' middles all lie in the plot box or on its sides: the box of a
+    # map with category labels at its tiles runs from the first tile's
+    # middle to the last's (2602.04824v1-010's 5 x 5 maps)
+    if parts is not None:
+        for block in parts.tiles:
+            if len(block) < partsmod._TILES_MIN and all(x0 - _ON_BOX_PT <= r["cx"] <= x1 + _ON_BOX_PT and
+                                                        y0 - _ON_BOX_PT <= r["cy"] <= y1 + _ON_BOX_PT for r in block):
+                return [tile_symbol(r) for r in block]
     cands, edge = [], []
     mx, my = _TILE_EDGE_FRAC * (x1 - x0), _TILE_EDGE_FRAC * (y1 - y0)
     # (the page's upright rectangles, read once: parts.py)
@@ -387,29 +393,23 @@ def heat_tiles(g, paths, parts=None):
     for r in rects:
         if not r["filled"] or r["stroked"]:
             continue
-        cx, cy, p = r["cx"], r["cy"], r["path"]
-        if x0 < cx < x1 and y0 < cy < y1:
-            cands.append((r["w"], r["h"], cx, cy, p))
-        elif x0 - mx < cx < x1 + mx and y0 - my < cy < y1 + my:
-            edge.append((r["w"], r["h"], cx, cy, p))
-    if len(cands) < _TILES_MIN:
+        if x0 < r["cx"] < x1 and y0 < r["cy"] < y1:
+            cands.append(r)
+        elif x0 - mx < r["cx"] < x1 + mx and y0 - my < r["cy"] < y1 + my:
+            edge.append(r)
+    if len(cands) < partsmod._TILES_MIN:
         return []
-    tw = median(c[0] for c in cands)
-    th = median(c[1] for c in cands)
+    tw = median(r["w"] for r in cands)
+    th = median(r["h"] for r in cands)
     if tw <= 0 or th <= 0 or tw > _TILE_MAX_FRAC * (x1 - x0) or th > _TILE_MAX_FRAC * (y1 - y0):
         return []
-    tiles = [c for c in cands if abs(c[0] - tw) <= _TILE_SAME * tw and abs(c[1] - th) <= _TILE_SAME * th]
-    if len(tiles) < _TILES_MIN or len({c[4]["fill_rgb"] for c in tiles}) < _TILE_COLOURS_MIN:
+    tiles = [r for r in cands if tile_sized(r, tw, th)]
+    if len(tiles) < partsmod._TILES_MIN or len({r["path"]["fill_rgb"] for r in tiles}) < partsmod._TILE_COLOURS_MIN:
         return []
     # tiles abut: half of them or more have a neighbour one tile across or
     # up (the dots of dotted grid lines, 2355585.2355594-006, stand apart)
-    at = {(round(c[2] / (_TILE_GRID * tw)), round(c[3] / (_TILE_GRID * th))) for c in tiles}
-    def touching(c):
-        kx, ky = round(c[2] / (_TILE_GRID * tw)), round(c[3] / (_TILE_GRID * th))
-        return any((kx + dx, ky + dy) in at for dx, dy in
-                   ((4, 0), (-4, 0), (0, 4), (0, -4), (3, 0), (5, 0), (-3, 0), (-5, 0),
-                    (0, 3), (0, 5), (0, -3), (0, -5)))
-    if sum(1 for c in tiles if touching(c)) < _TILES_TOUCH * len(tiles):
+    at = {tile_place(r, tw, th) for r in tiles}
+    if sum(1 for r in tiles if beside_tile(tile_place(r, tw, th), at)) < partsmod._TILES_TOUCH * len(tiles):
         return []
     # rows and columns of the same tiles just past the plot box, joined on
     # to the block (a box made by the outer labels ends at their centres:
@@ -417,23 +417,16 @@ def heat_tiles(g, paths, parts=None):
     # the labels 0 ... 396)
     # (not the cells cut off by the plot's clipping: gopinath2014mutations-
     # 004's smoothScatter edge columns, hidden)
-    def shown(c):
-        cl = c[4].get("clip")
-        return not cl or (cl[0] <= c[2] <= cl[2] and cl[1] <= c[3] <= cl[3])
-    more = [c for c in edge if abs(c[0] - tw) <= _TILE_SAME * tw and abs(c[1] - th) <= _TILE_SAME * th and shown(c)]
+    more = [r for r in edge if tile_sized(r, tw, th) and partsmod._shown(r)]
     while more:
-        joined = [c for c in more if touching(c)]
+        joined = [r for r in more if beside_tile(tile_place(r, tw, th), at)]
         if not joined:
             break
         tiles += joined
-        for c in joined:
-            at.add((round(c[2] / (_TILE_GRID * tw)), round(c[3] / (_TILE_GRID * th))))
-        gone = {id(c) for c in joined}
-        more = [c for c in more if id(c) not in gone]
-    return [{"shape": "tile", "cx": cx, "cy": cy, "size": w, "w": w, "h": h, "filled": True,
-             "rgb": p["fill_rgb"], "idx": p["idx"], "res": p.get("res"), "tool": p.get("tool"),
-             "clip": p.get("clip")}
-            for w, h, cx, cy, p in tiles]
+        at.update(tile_place(r, tw, th) for r in joined)
+        gone = {id(r) for r in joined}
+        more = [r for r in more if id(r) not in gone]
+    return [tile_symbol(r) for r in tiles]
 
 
 _BAR_OVERLAP = 0.5  # a bar beside a graph overlaps it by half
@@ -489,7 +482,12 @@ _MATRIX_OF = re.compile(r"\b([A-Za-z][\w\-]*)\s+(?:matrix|matrices|heat\s*-?\s*m
 _MAP_OF = re.compile(r"\bheat\s*-?\s*maps?\s+(?:of|for|showing)\s+(?:the\s+)?"
                      r"([A-Za-z][\w\-]*(?:\s+[a-z][\w\-]*)?)", re.I)
 _STOP = {"and", "with", "in", "on", "for", "from", "of", "to", "at", "as", "the", "a", "an",
-         "while", "where", "which", "that", "versus", "vs"}
+         "while", "where", "which", "that", "versus", "vs", "between", "among"}
+# words that name a relation between things, not a quantity the colours
+# stand for ("Heatmap showing the relationship between developers ...":
+# 2602.04824v1-010)
+_RELATION = {"relationship", "relationships", "relation", "relations", "association",
+             "associations", "comparison", "comparisons", "link", "links", "overview"}
 
 
 _YEAR_MIN = 1800  # colour values 1800 to 2100 are years
@@ -514,7 +512,7 @@ def value_name(bar, caption, title=""):
             words = m.group(1).split()
             while words and words[-1].lower() in _STOP:
                 words.pop()
-            if words and words[0].lower() not in _STOP and \
+            if words and words[0].lower() not in _STOP and words[0].lower() not in _RELATION and \
                     words[0].lower() not in ("a", "this", "these", "each", "our"):
                 name = " ".join(words)
                 return name.lower() if lower else name

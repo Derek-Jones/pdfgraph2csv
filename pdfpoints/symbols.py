@@ -133,10 +133,23 @@ _EQUILATERAL_HI = 0.93    # (sqrt(3)/2 is 0.866)
 _RECT_ASPECT = 0.5        # a rectangle (or diamond) has aspect 0.5 or more
 _DIAMOND_TIP_FRAC = 0.12  # a diamond's tips within 12% of the box's middle lines
 _ROUND_POLYGON = 13       # a polygon of 13 corners or more, about round, is a circle
+_DOT_MAX_PT = 1.0         # a polygon under 1 pt of 8 corners or more, about round, is a dot
+_DOT_CORNERS = 8
+_DOT_ROUGH_LO = 0.06      # its radii spread over 6% of their mean (rounded corners:
+_DOT_ROUGH_HI = 0.3       # a true polygon that small is a decimal point) but under 30%
 _SYMMETRIC_MIN = 5        # a symmetric polygon (star, hexagon): 5 to 12 corners
 _SYMMETRIC_MAX = 12       # (the most corners)
 _ELONGATED = 1.8          # polygons more elongated than 1.8 are no markers
 _THIN_ELONGATED = 2.2     # thin diamonds than 2.2
+
+
+def _radius_spread(uniq, x0, y0, x1, y1):
+    """How far a polygon's corners stray from one circle: the spread of
+    their distances from its box's middle, over their mean."""
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    rs = [math.hypot(v[0] - cx, v[1] - cy) for v in uniq]
+    r = sum(rs) / len(rs)
+    return (max(rs) - min(rs)) / r if r > 0 else 0.0
 
 
 def _classify_subpath(sp):
@@ -248,6 +261,16 @@ def _classify_subpath(sp):
             r = sum(rs) / n
             if r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs):
                 shape = "circle"
+        elif size <= _DOT_MAX_PT and n >= _DOT_CORNERS and aspect > _SQUARE_ASPECT and \
+                _DOT_ROUGH_LO <= _radius_spread(uniq, x0, y0, x1, y1) <= _DOT_ROUGH_HI:
+            # a dot too small for its corners to be placed truly: a circle
+            # of 8 or more sides under 1 pt, its corners on a 0.05 pt grid
+            # (2308.16729-015's ggplot outliers, 0.35 pt, read only where
+            # the rounding happened to leave them symmetric - and then as
+            # polygons, their outlines apart from their fills); a true
+            # one, its corners exact, is left be (2355585.2355594-006's
+            # outlined decimal points, 0.52 pt 9-gons)
+            shape = "circle"
         elif _SYMMETRIC_MIN <= n <= _SYMMETRIC_MAX and aspect > _SQUASHED_ASPECT and _rotationally_symmetric(uniq, size):
             shape = "polygon"
             # the centre of symmetry (for a pentagon or a star it is not the
@@ -323,18 +346,29 @@ def find_symbols(paths, glyph_symbols=(), text_parts=frozenset(), blob_parts=fro
     for p in paths:
         holes = set()
         hole_of = {}        # outer contour -> its holes
+        inner = set()       # strokes inside a contour (no holes, no letters)
         if p["fill"] and len(p["subpaths"]) > 1:
             # a contour inside another contour of the same path is a hole
             boxes = [subpath_bbox(sp) for sp in p["subpaths"]]
             for k, m in _containers(boxes):
+                sp = p["subpaths"][k]
+                if p["stroke"] and not sp["closed"] and len(sp["segs"]) == 1 and sp["segs"][0][0] == "l":
+                    # (a single stroke inside paints no hole: pgfplots'
+                    # oplus* marks, a circle filled and stroked with a
+                    # cross in it - agentic-compiler-auto-tuning-
+                    # reinforcement-learning-008's green circles)
+                    inner.add(k)
+                    continue
                 holes.add(k)
                 hole_of.setdefault(m, []).append(k)
         cls = cls_of[p["idx"]]
         if p["fill"]:
-            outer = [k for k in range(len(cls)) if k not in holes]
+            outer = [k for k in range(len(cls)) if k not in holes and k not in inner]
             if len(outer) >= _WORD_OUTLINES and sum(1 for k in outer if cls[k]) < _WORD_FRAC * len(outer):
                 continue            # a word of outlined letters, not markers
         for k, sp in enumerate(p["subpaths"]):
+            if k in inner:
+                continue            # (part of its marker: no '+' of its own)
             if (p["idx"], k) in text_parts or k in holes:
                 if (p["idx"], k) in blob_parts and p["fill"] and not p["stroke"] and \
                         len(p["subpaths"]) == 1:

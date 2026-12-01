@@ -11,7 +11,7 @@ inside the PERL chart).  Each bar is given its group's name ("x_group").
 from .geometry import median
 
 # the end of a slanted label that points at its group: 0.35 em up from the
-# baseline (as for slanted category labels, labels._label_anchor)
+# baseline (as for slanted category labels, labels.label_anchor)
 _UP = 0.35
 
 

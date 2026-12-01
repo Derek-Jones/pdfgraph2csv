@@ -194,6 +194,8 @@ class ContentInterpreter(PDFPageInterpreter):
                 self.stream_ids.add(stream.objid)
         try:
             data = b"\n".join(s.get_data() for s in valid)
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             self._execute_pdfminer(valid)
             return
@@ -225,6 +227,8 @@ class ContentInterpreter(PDFPageInterpreter):
             return
         try:                              # inline images: qpdf knows where they end
             instructions = pikepdf.parse_content_stream(pikepdf.Stream(_scratch_pdf(), data))
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             self._execute_pdfminer(valid)
             return
@@ -253,6 +257,8 @@ class ContentInterpreter(PDFPageInterpreter):
             parms = ii.decode_parms or []
             parms = parms[0] if isinstance(parms, list) and parms else parms
             predictor = int(parms.get("/Predictor", 1)) if hasattr(parms, "get") else 1
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             return
         rgb = strip_pixels(bytes(data), w, h, predictor)
@@ -274,6 +280,8 @@ class ContentInterpreter(PDFPageInterpreter):
             parms = d.get("DecodeParms") or d.get("DP") or []
             parms = parms[0] if isinstance(parms, list) and parms else parms
             predictor = int(parms.get("Predictor", 1)) if hasattr(parms, "get") else 1
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             return
         rgb = strip_pixels(bytes(data), w, h, predictor)
@@ -291,6 +299,8 @@ class ContentInterpreter(PDFPageInterpreter):
                 _, obj = parser.nextobject()
             except PSEOF:
                 break
+            except MemoryError:            # (running out is no fault of the file: memory.py)
+                raise
             except Exception:
                 continue
             if isinstance(obj, PSKeyword):
@@ -314,6 +324,8 @@ class ContentInterpreter(PDFPageInterpreter):
         self.operands = operands
         try:
             method(self, *operands[len(operands) - nargs:]) if nargs else method(self)
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception as e:            # a malformed operator spoils only itself;
             # counted, so that --debug shows them (a bug in a handler would
             # otherwise pass unseen)
@@ -366,7 +378,7 @@ class ContentInterpreter(PDFPageInterpreter):
                 "scale": _resolution(1.0, self.ctm),
                 "form_box": getattr(e, "form_box", None),
                 "form_key": getattr(e, "form_key", None),
-                "style": self._style()})
+                "style": self._style(), "dash": self._dash() if stroke else None})
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
             # plot a marker belongs to, and to keep markers clipped out of
@@ -377,6 +389,19 @@ class ContentInterpreter(PDFPageInterpreter):
                                                    min(b[2], c[2]), min(b[3], c[3]))
         self.clip_next = False
         self.curpath = []
+
+    def _dash(self):
+        """The current dash pattern in page points (its dashes and gaps),
+        or None for a solid line (an empty array)."""
+        d = self.graphicstate.dash
+        try:
+            arr = resolve1(d[0]) if d else None
+            if not arr:
+                return None
+            k = math.sqrt(abs(self.ctm[0] * self.ctm[3] - self.ctm[1] * self.ctm[2]))
+            return tuple(round(float(resolve1(v)) * k, 3) for v in arr)
+        except (TypeError, ValueError, IndexError):
+            return None
 
     def _style(self):
         """How the current path is drawn, for guessing the program that drew
@@ -604,6 +629,8 @@ class ContentInterpreter(PDFPageInterpreter):
             return
         try:
             m = self._PATTERN_IMAGE.match(pat.get_data())
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             return
         if not m:
@@ -655,6 +682,8 @@ class ContentInterpreter(PDFPageInterpreter):
                          max(c[0] for c in cs), max(c[1] for c in cs))
                     try:
                         extra.form_key = hashlib.sha1(xobj.get_rawdata() or b"").hexdigest()
+                    except MemoryError:            # (running out is no fault of the file: memory.py)
+                        raise
                     except Exception:      # (an unreadable stream: no key)
                         extra.form_key = None
                     c = getattr(extra, "form_box", None)
@@ -751,6 +780,8 @@ def form_tool(xobj):
                 meta = resolve1(xobj.get("Metadata"))
                 if isinstance(meta, PDFStream):
                     name = tool_name("", "", xmp_creator_tool(meta.get_data()))
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             name = ""
         _FORM_TOOLS[key] = (xobj, name)          # (the stream keeps its id valid)
@@ -912,6 +943,8 @@ def to_rgb(cs, comps):
             nb = {"gray": 1, "rgb": 3, "cmyk": 4}.get(base[0], 3)
             i = int(c[0]) * nb
             return to_rgb(base, [b / 255.0 for b in lookup[i:i + nb]])
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:
         pass
     return None

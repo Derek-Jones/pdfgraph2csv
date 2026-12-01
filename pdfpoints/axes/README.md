@@ -25,11 +25,13 @@ flowchart TD
     T --> PA[panels<br/>panels.py]
     PA --> BR[brackets<br/>brackets.py]
     BR --> TL[tickless<br/>labelled.py, categories.py]
-    TL --> LG[logs<br/>logs.py]
+    TL --> LC[legend_categories<br/>legend_categories.py]
+    LC --> BB[bare_bars<br/>bare_bars.py]
+    BB --> LG[logs<br/>logs.py]
     LG --> CH[finish_axes<br/>checks.py]
     CH --> A[axes]
 
-    B[build.py: axes_from_group<br/>labels paired, scale fitted] -.used by.- T & PA & BR & TL & LG
+    B[build.py: axes_from_group<br/>labels paired, scale fitted] -.used by.- T & PA & BR & TL & LC & BB & LG
 ```
 
 Every detector turns a group of tick places into an axis through
@@ -52,6 +54,8 @@ candidate group of ticks, and the labels and map it got.
 | `brackets.py` | **Detector `brackets`.** Category axes drawn as brackets: an upright stroke per category with a short tick at each end pointing into the plot, no axis line, the category's name in one or more lines beside it. A column of brackets through several plots is split at the x axes between them. |
 | `labelled.py` | **Detector `tickless`.** Axis lines without tick marks: numbers beside the line (level or slanted) mark the places; failing that, category labels do (`categories.py`). |
 | `categories.py` | Category axes: rows of words, unread outlined words or numbers that fit no scale, evenly spaced beside a line. Turned words join along their own line, and labels are kept on the side of the line where most of them stand. Also used by `labelled.py`, `panels.py` and `checks.py`. |
+| `legend_categories.py` | **Detector `legend_categories`.** Bar charts with no x axis line and no x labels: each bar standing on the zero grid line is a category named by the legend entry of its colour under the chart. |
+| `bare_bars.py` | **Detector `bare_bars`.** Horizontal bar charts drawn with nothing but bars and labels (no axis lines, ticks or grid): rows of bars of one thickness with their feet at one x, a row of numbers under them (one at the feet) making the x axis, and the feet a category y axis named by the labels to their left. |
 | `logs.py` | **Detector `logs`.** Log axes labelled only once or twice, scaled by their minor ticks. |
 | `checks.py` | Checks on the axes found: labels inside the plot, axes shadowed by others, labels nearer another line or past the plot, and duplicate and scattered axes. |
 

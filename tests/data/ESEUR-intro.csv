@@ -928,15 +928,15 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 2,2,filled-rectangle,oil pipelines,1,1816.82,17.266,aqua,#00ffff
 2,2,filled-rectangle,surfaced roads,1,1816.82,11.508,blue,#0000ff
 2,2,filled-rectangle,gas pipelines,1,1816.82,5.756,fuchsia,#ff00ff
-2,2,line,telegraph wire,1,1825,21.973,red,#ff0000
+2,2,line,canals,0,1825,21.973,red,#ff0000
 2,2,line,railways,0,1825,0.0009,yellow,#ffff00
-2,2,line,telegraph wire,1,1826,24.94,red,#ff0000
+2,2,line,canals,0,1826,24.94,red,#ff0000
 2,2,line,railways,0,1826,0.0009,yellow,#ffff00
-2,2,line,railways,1,1827.01,27.652,red,#ff0000
+2,2,line,canals,0,1827.01,27.652,red,#ff0000
 2,2,line,railways,0,1827.01,0.0009,yellow,#ffff00
-2,2,line,canals,1,1828.01,32.345,red,#ff0000
+2,2,line,canals,0,1828.01,32.345,red,#ff0000
 2,2,line,railways,0,1828.01,0.0009,yellow,#ffff00
-2,2,line,canals,1,1829,33.089,red,#ff0000
+2,2,line,canals,0,1829,33.089,red,#ff0000
 2,2,line,railways,0,1829,0.0009,yellow,#ffff00
 2,2,line,canals,0,1830,39.011,red,#ff0000
 2,2,line,railways,0,1830,0.013,yellow,#ffff00

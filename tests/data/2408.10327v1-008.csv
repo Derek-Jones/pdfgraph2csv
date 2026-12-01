@@ -1,0 +1,49 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,filled-square,No more new features,1,No more new features,-6.44876,royalblue,#4874cb,
+1,1,filled-square,No future bug patches supported,1,No more new features,-14.15815,navajowhite,#f8cdac,
+1,1,filled-square,Deprecated package with vulnerable dependencies,1,No more new features,-21.86754,peru,#ee822f,
+1,1,filled-square,Existing vulnerabilities or bugs,1,No more new features,-29.57694,darkcyan,#249087,
+1,1,filled-square,Better alternatives,1,No more new features,-37.28633,lightcoral,#ef949e,
+1,1,filled-square,Take no action,1,No more new features,-44.99572,lightcyan,#d4f4f2,
+1,1,filled-square,Not compatible with other new dependencies,1,No more new features,-52.70511,dimgray,#767171,
+1,1,bar,No more new features,0,No more new features,6,royalblue,#4874cb,6
+1,1,bar,No future bug patches supported,0,No future bug patches supported,36,navajowhite,#f8cdac,36
+1,1,bar,Deprecated package with vulnerable dependencies,0,Deprecated package with vulnerable dependencies,71,peru,#ee822f,71
+1,1,bar,Existing vulnerabilities or bugs,0,Existing vulnerabilities or bugs,72,darkcyan,#249087,72
+1,1,bar,Better alternatives,0,Better alternatives,63,lightcoral,#ef949e,63
+1,1,bar,Take no action,0,Take no action,14,lightcyan,#d4f4f2,14
+1,1,bar,Not compatible with other new dependencies,0,Not compatible with other new dependencies,4,dimgray,#767171,4
+1,2,filled-square,Fork and develop a new version,1,Fork and develop a new version,-9.77617,peru,#ee822f,
+1,2,filled-square,Seek another solution,1,Fork and develop a new version,-19.05709,darkcyan,#249087,
+1,2,filled-square,Remove the dependency,1,Fork and develop a new version,-28.33801,paleturquoise,#b5e2fa,
+1,2,filled-square,Take no action,1,Fork and develop a new version,-37.61894,navajowhite,#f8cdac,
+1,2,filled-square,Fork and maintain the part they need,1,Fork and develop a new version,-46.89986,royalblue,#4874cb,
+1,2,bar,Fork and develop a new version,0,Fork and develop a new version,36,peru,#ee822f,36
+1,2,bar,Seek another solution,0,Seek another solution,87,darkcyan,#249087,87
+1,2,bar,Remove the dependency,0,Remove the dependency,75,paleturquoise,#b5e2fa,75
+1,2,bar,Take no action,0,Take no action,12,navajowhite,#f8cdac,12
+1,2,bar,Fork and maintain the part they need,0,Fork and maintain the part they need,1,royalblue,#4874cb,1
+1,3,filled-square,Lack of time and resources,1,Lack of time and resources,-4.16553,navajowhite,#f8cdac,
+1,3,filled-square,Uncertainty about future plans,1,Lack of time and resources,-9.48822,paleturquoise,#b5e2fa,
+1,3,filled-square,Not sure how to provide an explicit announcement,1,Lack of time and resources,-14.81091,darkcyan,#249087,
+1,3,filled-square,Not willing to provide an explicit announcement,1,Lack of time and resources,-20.1336,peru,#ee822f,
+1,3,filled-square,Legal or licensing considerations,1,Lack of time and resources,-25.45628,dimgray,#767171,
+1,3,filled-square,No need,1,Lack of time and resources,-30.77897,lightcoral,#ef949e,
+1,3,filled-square,Do not consider PyPI after archiving at GitHub,1,Lack of time and resources,-36.10166,royalblue,#4874cb,
+1,3,bar,Lack of time and resources,0,Lack of time and resources,50,navajowhite,#f8cdac,50
+1,3,bar,Uncertainty about future plans,0,Uncertainty about future plans,33.00003,paleturquoise,#b5e2fa,33
+1,3,bar,Not sure how to provide an explicit announcement,0,Not sure how to provide an explicit announcement,45.00005,darkcyan,#249087,45
+1,3,bar,Not willing to provide an explicit announcement,0,Not willing to provide an explicit announcement,21.00001,peru,#ee822f,21
+1,3,bar,Legal or licensing considerations,0,Legal or licensing considerations,3.00003,dimgray,#767171,3
+1,3,bar,No need,0,No need,16.99997,lightcoral,#ef949e,17
+1,3,bar,Do not consider PyPI after archiving at GitHub,0,Do not consider PyPI after archiving at GitHub,1.00001,royalblue,#4874cb,1
+1,4,filled-square,Not sure how to take action,1,Not sure how to take action,-13.56235,paleturquoise,#b5e2fa,
+1,4,filled-square,Lack of time and resources,1,Not sure how to take action,-25.21069,darkcyan,#249087,
+1,4,filled-square,No alternatives exists,1,Not sure how to take action,-36.85902,navajowhite,#f8cdac,
+1,4,filled-square,Not aware,1,Not sure how to take action,-48.50736,lightcoral,#ef949e,
+1,4,filled-square,Lack of support documents,1,Not sure how to take action,-60.15569,royalblue,#4874cb,
+1,4,bar,Not sure how to take action,0,Not sure how to take action,22.00003,paleturquoise,#b5e2fa,22
+1,4,bar,Lack of time and resources,0,Lack of time and resources,97.0001,darkcyan,#249087,97
+1,4,bar,No alternatives exists,0,No alternatives exists,1.99995,navajowhite,#f8cdac,2
+1,4,bar,Not aware,0,Not aware,1.99995,lightcoral,#ef949e,2
+1,4,bar,Lack of support documents,0,Lack of support documents,1.00007,royalblue,#4874cb,1

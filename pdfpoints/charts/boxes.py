@@ -195,6 +195,10 @@ def find_violins(graph, paths):
     return out if len(out) >= _VIOLINS_MIN else []
 
 
+_BOX_GRID_FRAC = 0.98  # an upright stroke across 98% of the plot is a grid line
+_BOX_GRID_LIGHT = 0.85  # so is a light grey one (85% or more) from an edge of the plot
+_BOX_GREY = 0.05        # (grey: its channels within 0.05)
+_BOX_EDGE_PT = 1.0      # (within 1 pt)
 _BOX_TOL_PT = 0.3       # box plot parts meet within 0.3 pt
 _BOX_SAME_PT = 0.2      # boxes alike within 0.2 pt
 _BOX_AXIS_PT = 0.01     # box edges axis-aligned within 0.01 pt
@@ -260,6 +264,17 @@ def find_boxes(graph, paths):
                 hs.append((min(a[0], b[0]), max(a[0], b[0]), a[1]))
                 h_paths.setdefault((round(hs[-1][0], 2), round(hs[-1][1], 2), round(a[1], 2)), []).append(p)
             elif abs(a[0] - b[0]) <= _BOX_AXIS_PT and abs(a[1] - b[1]) > _BOX_AXIS_PT:
+                rgb = p.get("stroke_rgb") or (0.0, 0.0, 0.0)
+                lo, hi = min(a[1], b[1]), max(a[1], b[1])
+                if (hi - lo >= _BOX_GRID_FRAC * (y1 - y0) and
+                        lo >= y0 - _BOX_EDGE_PT and hi <= y1 + _BOX_EDGE_PT) or (
+                        sum(rgb) / 3 >= _BOX_GRID_LIGHT and max(rgb) - min(rgb) <= _BOX_GREY and
+                        (lo <= y0 + _BOX_EDGE_PT or hi >= y1 - _BOX_EDGE_PT)):
+                    continue      # (a grid line through the plot, or a light piece of one
+                                  # from its edge, is no whisker: 2308.16729-015's ggplot
+                                  # lines at each category, broken where a box stands;
+                                  # MSR23_Anisha-003's whiskers run on past the top,
+                                  # clipped, and its moccasin ones are not grey)
                 vs.append(((a[0] + b[0]) / 2, min(a[1], b[1]), max(a[1], b[1])))
     allr = [rp for lst in rects.values() for rp in lst]
     # a box of no length drawn as strokes only: its two ends and its median
@@ -322,7 +337,7 @@ def _box_rect_flat(sp):
     return (min(xs), min(ys), max(xs), max(ys))
 
 
-_BOX_MAX_SPAN = 3        # a box is under a third of the plot wide
+_BOX_MAX_SPAN = 2        # a box is under half the plot wide
 _BOX_MIN_W_PT = 1.5      # and 1.5 pt or more
 _BOX_EDGE_FRAC = 0.1     # box parts line up within 10% of its width
 _BOX_WHISKER_FRAC = 0.9  # a box side spans 90% of it

@@ -54,6 +54,7 @@ def page_segments(paths, *, page):
 
 _DARK_SUM = 1.5    # a dark line: its colour's channels sum under 1.5
 _TICK_MAX_PT = 12  # tick candidates are at most 12 pt long
+_CHAIN_TICKS_MAX = 500  # pieces of an open chain of 500 or fewer may be ticks
 
 
 def _page_segments(paths, *, page):
@@ -68,13 +69,18 @@ def _page_segments(paths, *, page):
     of each map's tiles gives its frame's four sides instead."""
     open_, all_, dark_ = {"h": [], "v": []}, {"h": [], "v": []}, {"h": [], "v": []}
     # (heat map tiles are no ticks and no lines: parts.py)
-    tiles = parts_of(page).tile_paths if page.drawn is not None and page.drawn.paths is paths else set()
+    # (nor are the strokes of fill patterns: parts._pattern_crosses)
+    if page.drawn is not None and page.drawn.paths is paths:
+        pt = parts_of(page)
+        tiles, skip = pt.tile_paths, pt.tile_paths | pt.pattern_paths
+    else:
+        tiles = skip = set()
     # the colours of the open strokes at each position, for telling the
     # line samples of a legend (one colour each) from tick marks
     _TICK_COLOURS["h"].clear()
     _TICK_COLOURS["v"].clear()
     for p in paths:
-        if p["idx"] in tiles:
+        if p["idx"] in skip:
             continue
         if not p["stroke"]:
             if p["fill"] and p["idx"] not in page.minus_paths:
@@ -108,6 +114,10 @@ def _page_segments(paths, *, page):
                     # ticks would join into a false axis line at their tips
                     all_[aa[0]].append(aa[1:])
                     continue
+            # (the pieces of a long chain are a curve's steps, no ticks:
+            # RAPL_in_Action_Experiences-023's line of 157 000 pieces gave
+            # as many tick candidates)
+            ticks_too = not sp["closed"] and len(sp["segs"]) <= _CHAIN_TICKS_MAX
             for a, b in straight_segments({"subpaths": [sp]}):
                 aa = axis_aligned(a, b)
                 if not aa:
@@ -115,7 +125,7 @@ def _page_segments(paths, *, page):
                 all_[aa[0]].append(aa[1:])
                 if dark:
                     dark_[aa[0]].append(aa[1:])
-                if not sp["closed"]:
+                if ticks_too:
                     open_[aa[0]].append(aa[1:])
                     rgb = p["stroke_rgb"]
                     _TICK_COLOURS[aa[0]].setdefault(round(aa[3], 1), set()).add(

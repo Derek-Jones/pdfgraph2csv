@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,4,The most popular filenames for SBOM files,Matplotlib v3.9.2,matplotlib,10,0,3500,manifest.spdx.json,bom.xml
+1,2,,5,Forges with the most SBOM files,Matplotlib v3.9.2,matplotlib,10,100,10000,github.com,Debian

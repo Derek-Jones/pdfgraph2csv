@@ -29,6 +29,8 @@ from .geometry import vertices
 def _decoded(st):
     try:
         return st.get_data()
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:
         return None
 
@@ -88,6 +90,8 @@ def _jpeg_pixels(raw, w, h):
         from PIL import Image
         img = Image.open(io.BytesIO(raw))
         img = img.convert("L" if img.mode in ("L", "1") else "RGB")
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:
         return None, None
     if img.size != (w, h):

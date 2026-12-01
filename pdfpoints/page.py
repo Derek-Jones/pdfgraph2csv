@@ -29,6 +29,9 @@ class Page:
         # the interpreter that drew the page (paths, texts, glyph_symbols,
         # colour_strips, pictures, images, image_marks), once drawn
         self.drawn = None
+        # the small filled shapes of the drawing filed by position, with the
+        # drawing and path count they were made from (axes.build._small_fills)
+        self.small_fills = None
         # degrees the page's content was turned to be read upright
         # (pipeline.page_turn), and the map from that frame back to PDF page
         # points; read by rows.make_rows

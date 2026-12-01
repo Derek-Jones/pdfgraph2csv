@@ -103,12 +103,53 @@ def fmt_rect(rect):
 _RECT_CLOSE_PT = 0.01  # a rectangle's outline closed, and its sides axis-aligned, within 0.01 pt
 
 
+def on_box_outline(pts, tol=_RECT_CLOSE_PT):
+    """Whether every point lies on the outline of the points' bounding box:
+    needed for a polygon to be an upright rectangle once the points partway
+    along its sides are left out (outline_corners), and quick to test - a
+    curve drawn as a polyline of thousands of points fails at once
+    (ESEUR-161)."""
+    x0, y0, x1, y1 = bbox_of(pts)
+    return all(abs(q[0] - x0) <= tol or abs(q[0] - x1) <= tol or abs(q[1] - y0) <= tol or
+               abs(q[1] - y1) <= tol for q in pts)
+
+
+def outline_corners(pts, tol=_RECT_CLOSE_PT):
+    """The corners of a closed polygon's outline: points repeated (within
+    tol) and points partway along a straight upright or level side left
+    out - an outline may start in the middle of a side (madsk-mysql-on-
+    itanium-020's bar segments start halfway along the bottom)."""
+    out = []
+    for q in pts:
+        if not out or abs(q[0] - out[-1][0]) > tol or abs(q[1] - out[-1][1]) > tol:
+            out.append(q)
+    if len(out) > 1 and abs(out[0][0] - out[-1][0]) <= tol and abs(out[0][1] - out[-1][1]) <= tol:
+        out.pop()
+    changed = True
+    while changed and len(out) > 2:
+        changed = False
+        for k in range(len(out)):
+            a, b, c = out[k - 1], out[k], out[(k + 1) % len(out)]
+            if (abs(a[0] - b[0]) <= tol and abs(b[0] - c[0]) <= tol) or \
+                    (abs(a[1] - b[1]) <= tol and abs(b[1] - c[1]) <= tol):
+                del out[k]
+                changed = True
+                break
+    return out
+
+
 def rect_of(sp):
     """Axis-aligned rectangle (x0, y0, x1, y1) traced by a subpath, or None.
     Strict (coordinates to 0.01): used where a box must be exact, such as
     plot frames and covers."""
     pts = vertices(sp)
-    if any(seg[0] != "l" for seg in sp["segs"]) or not 4 <= len(pts) <= 5:
+    if any(seg[0] != "l" for seg in sp["segs"]):
+        return None
+    if len(pts) > 5:
+        if not on_box_outline(pts):
+            return None
+        pts = outline_corners(pts)
+    if not 4 <= len(pts) <= 5:
         return None
     if len(pts) == 5 and math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) > _RECT_CLOSE_PT:
         return None

@@ -16,6 +16,7 @@ from .bars import _inner_frames
 
 _SAME_POINT_PT = 0.05  # consecutive vertices this close (pt) are one point
 _SERIES_MIN = 3        # a line series has 3 points or more
+_STAIR_MIN_STEPS = 8    # a staircase line has 8 axis-parallel steps or more
 
 
 def find_line_series(graph, paths):
@@ -97,6 +98,8 @@ def _drop_arrowheads(series, rect):
     return [s for i, s in enumerate(series) if i not in heads]
 
 
+_MOSTLY_STRAIGHT_MIN = 20    # a line of 20 segments or more
+_MOSTLY_STRAIGHT_RATIO = 20  # may have one true curve in 20
 _STRAIGHT_PT = 0.02  # a vertex this far (pt) from the chord makes a bend
 
 
@@ -104,8 +107,12 @@ def _straight_segs(sp):
     """Are all the subpath's segments straight?  A curve whose control
     points lie on its chord (within 0.02 pt) is a straight segment written
     as a curve (ArianeWuerbach-Phd-219: about 400 of each trace plot's 5 254
-    segments)."""
+    segments).  A long polyline with a few true curves among its straight
+    segments passes too, its curves' ends taken as vertices: one curve in
+    20 or fewer, in a line of 20 segments or more (2308.00088v1-005's
+    spectrum, 3 curves among 468 segments, was lost from 600 to 1300 nm)."""
     q = sp["start"]
+    bent = 0
     for s in sp["segs"]:
         if s[0] == "c":
             a, b = q, s[-1]
@@ -114,11 +121,13 @@ def _straight_segs(sp):
             for c in s[1:3]:
                 d = abs(dx * (c[1] - a[1]) - dy * (c[0] - a[0])) / L if L else math.dist(c, a)
                 if d > _STRAIGHT_PT:
-                    return False
+                    bent += 1
+                    break
         elif s[0] != "l":
             return False
         q = s[-1]
-    return True
+    n = len(sp["segs"])
+    return bent == 0 or (n >= _MOSTLY_STRAIGHT_MIN and bent * _MOSTLY_STRAIGHT_RATIO <= n)
 
 
 def _clipped_to(p, rect, tol):
@@ -280,6 +289,38 @@ def _regrid(series, tol=0.35, near=0.4):
 _JOIN_PT = 0.01  # series pieces meet within 0.01 pt
 
 
+def _staircase(pts):
+    """A polyline of axis-parallel steps that is a data line: eight steps
+    or more, never turning back along x (a step plot or survival curve,
+    J41-010's Kaplan-Meier curves drawn with level and upright pieces
+    only), unlike a frame, grid line or tick."""
+    if len(pts) - 1 < _STAIR_MIN_STEPS:
+        return False
+    dx = [b[0] - a[0] for a, b in zip(pts, pts[1:]) if abs(b[0] - a[0]) > _SAME_POINT_PT]
+    return bool(dx) and (all(d > 0 for d in dx) or all(d < 0 for d in dx)) and \
+        any(abs(b[1] - a[1]) > _SAME_POINT_PT for a, b in zip(pts, pts[1:]))
+
+
+_ENDS_OUT_IN = 0.8       # a line out of the plot at its ends only: 80% of its vertices in
+_ENDS_OUT_MIN = 3        # (three at least)
+
+
+def _ends_out(pts, inside):
+    """Only the first and last vertices of a polyline (runs from either
+    end) lie outside the plot, and 80% of them, three or more, inside."""
+    flags = [inside(q) for q in pts]
+    n_in = sum(flags)
+    if n_in < max(_ENDS_OUT_MIN, _ENDS_OUT_IN * len(pts)):
+        return False
+    i = 0
+    while not flags[i]:
+        i += 1
+    j = len(flags) - 1
+    while not flags[j]:
+        j -= 1
+    return all(flags[i:j + 1])
+
+
 def _stroked_lines(paths, inside, rect=None, tol=1.0):
     """Open stroked polylines inside the plot, not all axis-parallel,
     joined where they continue each other (same colour and width).
@@ -309,13 +350,17 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
                 continue
             pts = vertices(sp)
             n_in = sum(1 for q in pts if inside(q))
-            if n_in < len(pts) and not clipped:
+            if n_in < len(pts) and not clipped and not _ends_out(pts, inside):
+                # (a line may run out of the plot at its ends, unclipped:
+                # s41586-025-09215-4-005's panel b, its layer-0 points 3.3
+                # pt left of the y axis drawn outward, and panel c's, below
+                # its y range)
                 continue
             # (axis-parallel pieces - grid lines, ticks, axes, steps of a
             # frame - are no lines alone, but may be the level stretches of
             # a line printed piece by piece: Sovinsky-paper-017's flat runs
             # and level dashes)
-            flat = all(axis_aligned(a, b) for a, b in zip(pts, pts[1:]))
+            flat = all(axis_aligned(a, b) for a, b in zip(pts, pts[1:])) and not _staircase(pts)
             pieces.append({"pts": pts, "rgb": p["stroke_rgb"], "style": ("solid", round(p.get("lw", 0), 2)),
                            "idx": p["idx"], "clip": p.get("clip") if clipped else None,
                            "seen": n_in >= 2, "flat": flat, "pieces": 1})
@@ -444,6 +489,8 @@ _OUTLINE_MIN_SEGS = 40      # an outlined line has 40 segments or more
 _OUTLINE_CLOSE_PT = 0.01    # its outline closed within 0.01 pt
 _OUTLINE_SPAN_FRAC = 0.2    # small outlines span under 20% of the plot both ways
 _OUTLINE_MAX_W_PT = 3.0     # an outlined line is at most 3 pt wide
+_OUTLINE_MIN_W_PT = 0.05    # and at least 0.05 pt
+_OUTLINE_MAX_SLICES = 100000  # slices across one shape, each way, at most
 _OUTLINE_MAX_W_FRAC = 0.02  # and 2% of the plot's diagonal
 _OUTLINE_MIN_LENGTHS = 15   # and at least 15 widths long
 _OUTLINE_SPREAD_WIDTHS = 6  # a slice's crossings within 6 widths
@@ -486,7 +533,11 @@ def _outlined_lines(graph, paths, inside):
         n = len(pts)
         half = sum(math.dist(pts[k], pts[(k + 1) % n]) for k in range(n)) / 2
         width = abs(polygon_area(pts)) / half if half else 0.0
-        if not 0 < width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or half < _OUTLINE_MIN_LENGTHS * width:
+        # (a band of a stacked area chart where its value is about 0 has
+        # an area of almost nothing: 1-s2.0-S0166497225000653-main-010's
+        # widths of 1e-14 pt asked for 10^16 slices, tens of gigabytes)
+        if not _OUTLINE_MIN_W_PT <= width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or \
+                half < _OUTLINE_MIN_LENGTHS * width:
             continue
         if all(axis_aligned(pts[k], pts[(k + 1) % n]) for k in range(n)) and \
                 (bx1 - bx0 < 3 * width or by1 - by0 < 3 * width):
@@ -497,6 +548,8 @@ def _outlined_lines(graph, paths, inside):
         # gaps of up to 12 widths (a steep run of steps, too wide both ways)
         edges = [(pts[k], pts[(k + 1) % n]) for k in range(n)]
         step = 0.5 * width
+        if max(bx1 - bx0, by1 - by0) > _OUTLINE_MAX_SLICES * step:
+            continue                        # (never so many slices)
         mids = []
         for k in (0, 1):                    # 0: vertical slices at x; 1: level ones at y
             lo_b, hi_b = (bx0, bx1) if k == 0 else (by0, by1)
@@ -561,6 +614,7 @@ def _outlined_lines(graph, paths, inside):
 
 
 _DASH_ASPECT = 2.5       # a dash is 2.5 times as long as wide or more
+_SHORT_DASH_ASPECT = 1.8  # (1.8 when one colour draws several dashed lines)
 _DASH_MAX_FRAC = 0.1     # and under 10% of the plot
 _DASHED_MIN = 6          # 6 dashes or more
 _DASHED_GAP_FRAC = 0.05  # a dash gap under 5% of the plot's width
@@ -574,6 +628,7 @@ def _dashed_lines(graph, paths, inside):
     x0, y0, x1, y1 = graph["rect"]
     w, h = x1 - x0, y1 - y0
     dashes = {}             # colour -> [(left end, right end, drawing step)]
+    stubs = {}              # (shorter dashes, under 2.5 : 1 - see below)
     for p in paths:
         if not p["fill"] or p["stroke"]:
             continue
@@ -585,8 +640,9 @@ def _dashed_lines(graph, paths, inside):
                 continue
             e = [math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]) for i in range(4)]
             longs = max(e[0], e[1]), min(e[0], e[1])
-            if longs[1] <= 0 or longs[0] / longs[1] < _DASH_ASPECT or longs[0] > _DASH_MAX_FRAC * max(w, h):
+            if longs[1] <= 0 or longs[0] / longs[1] < _SHORT_DASH_ASPECT or longs[0] > _DASH_MAX_FRAC * max(w, h):
                 continue        # not slender, or too long for a dash
+            stubby = longs[0] / longs[1] < _DASH_ASPECT
             # the dash's centre line runs between the middles of its short sides
             if e[0] >= e[1]:     # short sides are 1-2 and 3-0
                 a = ((q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2)
@@ -594,12 +650,25 @@ def _dashed_lines(graph, paths, inside):
             else:
                 a = ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2)
                 b = ((q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2)
-            dashes.setdefault(p["fill_rgb"], []).append((min(a, b), max(a, b), p["idx"]))
+            (stubs if stubby else dashes).setdefault(p["fill_rgb"], []).append((min(a, b), max(a, b), p["idx"]))
     series = []
+    groups = []
     for rgb, ds in dashes.items():
+        ds.sort()
+        # (several dashed lines of one colour: chained apart - ssrn-305481-
+        # 031's three black series, short, long and long-and-short dashes,
+        # sorted together by x made one line jumping between them)
+        chains = _dash_chains(ds)
+        if len(chains) > 1 and stubs.get(rgb):
+            # (several lines of one colour: their dashes as short as 1.8 : 1
+            # count too - ssrn-305481-031's line of short dashes, each
+            # 1.5 x 0.75 pt, is the third)
+            ds = sorted(ds + stubs[rgb])
+            chains = _dash_chains(ds)
+        groups += [(rgb, c) for c in chains]
+    for rgb, ds in groups:
         if len(ds) < _DASHED_MIN:
             continue
-        ds.sort()
         # gaps between dashes are short; the chain must run left to right
         gap = median(ds[i + 1][0][0] - ds[i][1][0] for i in range(len(ds) - 1))
         if gap is None or gap > _DASHED_GAP_FRAC * w:
@@ -622,10 +691,51 @@ def _dashed_lines(graph, paths, inside):
         xs_lab = sorted(t for t, _ in graph["x"].get("ticks", ()))
         if graph["x"]["map"]["kind"] != "log" and len(xs_lab) >= _DASHED_MIN:
             samp = _sample_chain(ds, xs_lab)
-            if len(samp) >= len(pts) - 1:
+            # (on a category axis a line's points can only be at the
+            # categories: ssrn-305481-031's dashed lines bend a little at
+            # many dash joints, and gave 40 corners for 23 years)
+            if len(samp) >= len(pts) - 1 or (graph["x"]["map"]["kind"] == "nominal" and samp):
                 pts = samp
-        series.append({"pts": pts, "rgb": rgb, "style": ("dashed",), "idx": min(d[2] for d in ds)})
+        series.append({"pts": pts, "rgb": rgb, "style": ("dashed",), "idx": min(d[2] for d in ds),
+                       "dash_lens": [math.dist(a, b) for a, b, _ in ds]})
     return series
+
+
+_CHAIN_OVERLAP_FRAC = 0.1  # several lines: 10% of successive dashes side by side in x
+_CHAIN_APART_PT = 2.0      # (more than 2 pt apart across)
+_CHAIN_BACK_PT = 10.0      # a dash starting 10 pt left of the last one drawn begins another line
+
+
+def _dash_chains(ds):
+    """The dashes of one colour (sorted by left end) as the lines they make.
+    One line when they follow one another in x; when one in ten successive
+    pairs or more stand side by side (overlapping in x, over 2 pt apart),
+    several lines, parted by drawing order: a program draws a line's dashes
+    one after another from left to right, so a dash starting well left of
+    the one drawn before it (by 10 pt or more) begins another line
+    (ssrn-305481-031: Excel's three series, one after another)."""
+    if len(ds) < 2:
+        return [ds]
+    side = sum(1 for d1, d2 in zip(ds, ds[1:]) if d2[0][0] < d1[1][0] - 0.1 and
+               abs(d2[0][1] - _y_at(d1, d2[0][0])) > _CHAIN_APART_PT)
+    if side < _CHAIN_OVERLAP_FRAC * (len(ds) - 1):
+        return [ds]
+    chains = []
+    for d in sorted(ds, key=lambda d: d[2]):
+        if chains and d[0][0] >= chains[-1][-1][1][0] - _CHAIN_BACK_PT:
+            chains[-1].append(d)
+        else:
+            chains.append([d])
+    return [sorted(c) for c in chains]
+
+
+def _y_at(d, x):
+    """The height of dash d's centre line at x (its nearer end beyond it)."""
+    (ax, ay), (bx, by), _ = d
+    if bx == ax:
+        return ay
+    f = min(1.0, max(0.0, (x - ax) / (bx - ax)))
+    return ay + f * (by - ay)
 
 
 def _sample_chain(ds, xs):

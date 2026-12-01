@@ -147,12 +147,16 @@ class Document:
         try:
             info = pdf.docinfo
             creator, producer = str(info.get("/Creator", "")), str(info.get("/Producer", ""))
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             creator = producer = ""
         xmp = ""
         try:
             if "/Metadata" in pdf.Root:
                 xmp = xmp_creator_tool(pdf.Root.Metadata.read_bytes())
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             pass
         name = tool_name(creator, producer, xmp)
@@ -216,6 +220,8 @@ def has_vector_graphics(page):
                 if _PAINT_RE.search(data):
                     return True
         return False
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:
         return True
 

@@ -159,7 +159,7 @@ flowchart LR
     subgraph GRAPH_RULES
         g1[drop_plot_backgrounds] --> g2[drop_unread_name_letters] --> g3[drop_corner_ticks] --> g4[drop_symbols_in_prose]
         g4 --> g5[drop_box_dashes] --> g6[drop_rule_joints] --> g7[drop_pattern_dashes] --> g8[add_dash_markers]
-        g8 --> g9[drop_foreign_crowds] --> g10[mark_legend_frames] --> g11[fill_circles_under_dots] --> g12[merge_crossed_squares]
+        g8 --> g9[drop_foreign_crowds] --> g10[mark_legend_frames] --> g11[fill_circles_under_dots] --> g12[merge_crossed_squares] --> g13[drop_diagram_icons]
     end
     FIND_RULES --> GRAPH_RULES
 ```
@@ -181,11 +181,14 @@ their labels, including line samples and colour patches, and every symbol
 is named by the key of its shape and colour. Data labels (the short text
 printed beside a point) are attached to their points. On graphs with a
 scale on both sides, each series is mapped through the scale it belongs
-to. With `--errbars`, error bars are found and their ends reported.
+to (or each category, when the categories are named by the scales'
+titles). With `--errbars`, error bars are found and their ends reported.
 
 **9. Rows and output** (`rows.py`, `meta.py`, `cli.py`). Each point is mapped
 through its graph's axes and written with the significant digits its
-position justifies. The rows are sorted by graph and x. Graphs are
+position justifies. Each row is a `rows.Row`, read like a dict: the
+usual columns in slots, empty optional columns left out (the CSV writes
+"" for them). The rows are sorted by graph and x. Graphs are
 numbered 1, 2, 3, … counting only those that have points. The `-meta`
 file holds one record per graph: title, figure, caption, drawing program,
 number of points and tick range. `styles.py` and `tools.py` name the
@@ -213,9 +216,10 @@ Command-line settings that change how markers are read live in
 | `__init__.py` | The package description: the method in detail, and `extract`. |
 | `__main__.py` | `python3 -m pdfpoints`: runs `cli.main`. |
 | `cli.py` | Argument parsing (its `--help` text equals the usage block of the top-level README), the CSV and `-meta` output, warnings, `PDFPOINTS_SET` threshold overrides and the `PDFPOINTS_WHY` record of why each graph exists. |
-| `pipeline.py` | The pipeline itself: `extract` over the pages and `extract_page` for one page; the rule lists `FIND_RULES` and `GRAPH_RULES`; reading the page's text; the page turn; skipping scanned pages; adding bars and lines to graphs without markers. |
+| `pipeline.py` | The pipeline itself: `extract` over the pages and `extract_page` for one page; the rule lists `FIND_RULES` and `GRAPH_RULES`; reading the page's text; the page turn; skipping scanned pages; points beyond a graph's caption dropped. (Bars and lines are added to graphs by `charts/assemble.py`.) |
 | `context.py` | Command-line settings that change how markers are read (`SETTINGS`). |
 | `page.py` | The page model: everything known about the page being analysed. |
+| `memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |
 | `model.py` | The records that pass between the steps (paths, texts, symbols, axes, graphs, rows) and the keys each may carry; `PDFPOINTS_CHECK_MODEL=1` checks them. |
 | `thresholds.py` | The program's thresholds as data: the catalogue behind `docs/THRESHOLDS.md` (`python3 -m pdfpoints.thresholds --markdown`) and the overrides of `PDFPOINTS_SET`. |
 
@@ -242,14 +246,14 @@ Command-line settings that change how markers are read live in
 
 | File | What it does |
 |---|---|
-| `axes/` | Finding axes: tick marks, panels, brackets, tickless lines, log axes (see `axes/README.md`). |
+| `axes/` | Finding axes: tick marks, panels, brackets, tickless lines, legend-named categories, bare bar charts, log axes (see `axes/README.md`). |
 | `labels.py` | Tick labels: pairing ticks with labels, splitting strings that hold several labels, category labels, labels shared by neighbouring axes, axis multipliers such as "×10^-9". |
 | `scales.py` | Labels into a map: linear and log fits, months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
 | `graphs/` | Building graphs from axes (see `graphs/README.md`). |
 | `nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
-| `twin.py` | Graphs with a scale on both sides: which series uses which scale. |
+| `twin.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
 | `titles.py` | Graph titles and figure captions, for the `-meta` file. |
-| `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames), built once per page. |
+| `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles and pattern pieces). |
 
 ### Finding data points
 
@@ -270,7 +274,7 @@ Command-line settings that change how markers are read live in
 
 | File | What it does |
 |---|---|
-| `rows.py` | Output rows: each symbol mapped through its graph's axes, with the digits its position justifies; error bar ends; ranges for axes without ticks; ordering. |
+| `rows.py` | Output rows (`Row`: slots, read like a dict): each symbol mapped through its graph's axes, with the digits its position justifies; error bar ends; ranges for axes without ticks; ordering. |
 | `meta.py` | The records of the `-meta` file, one per graph. |
 | `styles.py` | A best guess at the program that drew a graph, from its drawing style. |
 | `tools.py` | Which program drew a graph, from what the PDF records. |
@@ -307,6 +311,7 @@ flowchart TD
     datalabels --> graphs & nongraphs & scales & symbols & titles
     colourbar --> image_marks & parts & scales
     rows --> charts & graphs & scales & symbols & tools & twin
+    charts --> graphs & grouplabels & legend & parts
     meta --> scales
 ```
 

@@ -80,6 +80,9 @@
 #                    number of points per graph and symbol (instead of CSV)
 #   --meta CSV       also write the meta file (-meta) and compare it with
 #                    CSV; "--meta -": no meta file may be created
+#   --max-time N     the program must finish within N seconds
+#   --max-memory MB  the program may use at most MB megabytes of address
+#                    space (ulimit -v; checked only where ulimit can set it)
 #
 # Without --expect or --counts the program must write nothing to stdout.
 
@@ -282,8 +285,16 @@ run_program() {
         mkdir "$TMP/m"
         cmd+=(-meta "$TMP/m/meta.csv")
     fi
+    local began=$SECONDS
+    if [ -n "$c_maxmem" ]; then
+        cmd=(bash -c 'ulimit -v "$1" 2>/dev/null; shift; exec "$@"' memory $((c_maxmem * 1024)) "${cmd[@]}")
+    fi
     PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
     status=$?
+    if [ -n "$c_maxtime" ] && [ $((SECONDS - began)) -gt "$c_maxtime" ]; then
+        echo "took $((SECONDS - began)) s, more than the $c_maxtime s allowed" >"$TMP/why"
+        return 1
+    fi
     want=${c_exit:-0}
     if [ "$status" -ne "$want" ]; then
         { echo "pdfgraph2csv.py exit status $status, expected $want:"; cat "$TMP/stderr"; } >"$TMP/why"
@@ -469,7 +480,7 @@ take_case() {
 # t NAME --pdf FILE [options] [-- program arguments]: one case
 t() {
     c_name=$1; shift
-    c_pdf= c_expect= c_tol=1e-6 c_cols= c_keep= c_exit= c_stderr= c_nostderr= c_out= c_counts= c_meta=
+    c_pdf= c_expect= c_tol=1e-6 c_cols= c_keep= c_exit= c_stderr= c_nostderr= c_out= c_counts= c_meta= c_maxtime= c_maxmem=
     c_args=()
     while [ $# -gt 0 ]; do
         case $1 in
@@ -486,6 +497,8 @@ t() {
             --out) c_out=$2; shift ;;
             --counts) c_counts=$2; shift ;;
             --meta) c_meta=$2; shift ;;
+            --max-time) c_maxtime=$2; shift ;;
+            --max-memory) c_maxmem=$2; shift ;;
             --) shift; c_args=("$@"); break ;;
             *) echo "case '$c_name': unknown option $1" >&2; exit 2 ;;
         esac
@@ -624,10 +637,10 @@ t_no_vectors() {
 # graph: the frame of rules around the cell taken for a plot holds the
 # form's boxes, some of very many words
 t_ruled_form() {
-    local name='a box of a ruled form full of text is no graph (2000_005_001_13754-051): with labels._NOM_TWO_CENTRE=100 the cell of fields 17 and 18 still makes a graph, dropped as a box of a ruled form full of text'
+    local name='a box of a ruled form full of text is no graph (2000_005_001_13754-051): with labels._NOM_TWO_CENTRE=100 and labels._NOM_TWO_GRID=1 the cell of fields 17 and 18 still makes a graph, dropped as a box of a ruled form full of text'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
-    PDFPOINTS_SET="labels._NOM_TWO_CENTRE=100" "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/form.csv" \
+    PDFPOINTS_SET="labels._NOM_TWO_CENTRE=100,labels._NOM_TWO_GRID=1" "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/form.csv" \
         "$DATA/2000_005_001_13754-051.pdf" >/dev/null 2>"$TMP/form_err"
     if grep -q 'is a box of a ruled form full of text' "$TMP/form_err" && grep -q 'No vector graphics found' "$TMP/form_err" \
             && [ ! -e "$TMP/form.csv" ]; then
@@ -639,6 +652,30 @@ t_ruled_form() {
 "
         printf 'FAIL  %4ds  %s\n' 0 "$name"
         grep -v candidate "$TMP/form_err" | tail -5 | sed 's/^/      /'
+    fi
+}
+
+# t_range_zero: a floating bar segment's range "min,max" with one end at
+# zero is written as the other end alone (the user asked for this)
+t_range_zero() {
+    local name='a floating bar range with one end at zero: x_coord written as the other end alone (0 to 12.5 is 12.5, -3.25 to 0 is -3.25, 1.5 to 4 stays 1.5,4)'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local got
+    got=$("$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1])
+from pdfpoints.cli import x_cell
+from pdfpoints.rows import Row
+for lo, hi in ((0.0, 12.5), (-3.25, 0.0), (1.5, 4.0)):
+    print(x_cell(Row({"x_base": lo, "x_coord": hi, "x_digits": 4}), "%g", None))' "$(dirname "$PROGRAM")" 2>&1 | tr '\n' ' ')
+    if [ "$got" = '12.5 -3.25 1.5,4 ' ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        printf '      got: %s\n' "$got"
     fi
 }
 
@@ -768,7 +805,7 @@ t 'matplotlib error bars: without --errbars no low/high columns; "3x10^1" log la
   --pdf mpl-errorbars.pdf \
   --expect mpl-errorbars.noerrbars.csv
 
-t 'matplotlib line error bars (--errbars): capped bars on the vertices of two lines without markers, one zero, drop lines ending at the caps (no bars); uncapped bars in a second panel are not reported; known values' \
+t 'matplotlib line error bars (--errbars): capped bars on the vertices of two lines without markers, one zero, drop lines ending at the caps (no bars); uncapped bars in a second panel, centred on every vertex, are reported; known values' \
   --pdf mpl-line-errorbars.pdf \
   --expect mpl-line-errorbars.truth.csv \
   --tol 0.000001 \
@@ -1244,10 +1281,11 @@ t '3832783.3834484-004, with meta file: three Excel bar charts (Foxit printer) p
   --expect 3832783.3834484-004.csv \
   --meta 3832783.3834484-004.meta.csv
 
-t '460-201, with meta file: four R plots flattened by InDesign, 39 MB of drawing (was 6 min 40 s): 150 000 open circles in two scatter plots (outlined text grouped only near real glyphs; fragment centres, bar stacking and short-bar checks indexed); a Q-Q plot of 37 676 squares drawn twice over in the same order (both drawings reported: all points are output, those at the same place too); a histogram of outlined rectangles (bars); outlined titles unread' \
+t '460-201, with meta file: four R plots flattened by InDesign, 39 MB of drawing (was 6 min 40 s, then 72 s, 41 s now; words grouped by buckets of glyphs, copies left out of bar stacking): 150 000 open circles in two scatter plots (outlined text grouped only near real glyphs; fragment centres, bar stacking and short-bar checks indexed); a Q-Q plot of 37 676 squares drawn twice over in the same order (both drawings reported: all points are output, those at the same place too); a histogram of outlined rectangles (bars); outlined titles unread' \
   --pdf 460-201.pdf \
   --expect 460-201.csv \
-  --meta 460-201.meta.csv
+  --meta 460-201.meta.csv \
+  --max-time 65
 
 t '2020.01.30.927558.full-012 (--errbars), with meta file: twelve MATLAB panels; four line panels in a lattice, the upper ones redrawing the lower x axis line without labels (x borrowed down the column), the upper right one of open axes taking the column x and row y scales; the legend of filled band line samples beside one panel names the lines of all four; titles set as separate word pieces centred as a line; a turned axis title beside a title no legend label; markers filled, stroked and outlined twice kept once; four scatter panels and four low/high panels with error bars' \
   --pdf 2020.01.30.927558.full-012.pdf \
@@ -1913,6 +1951,21 @@ t 'emse-20-perf-bugs-033 (--errbars), with meta file: three plots of survival ti
   --meta emse-20-perf-bugs-033.meta.csv \
   -- --errbars
 
+t '2408.10327v1-008, with meta file: four survey bar charts with no axis lines (grid lines and numbers up the side only), each bar a colour of its own named by the legend entry of that colour under its chart (the nearest such entry: neighbouring charts share colours), a count over each bar; the zero line made a category x axis of those names, the bars read by height, squares of a bar or of its legend keys no markers (24 bars)' \
+  --pdf 2408.10327v1-008.pdf \
+  --expect 2408.10327v1-008.csv \
+  --meta 2408.10327v1-008.meta.csv
+
+t '2308.00088v1-005, with meta file: an optical spectrum drawn as stroked polylines, one with 3 true curves among its 468 segments (read too: the line from 600 to 1300 nm); two diagrams below it give no points (the triangle of a photodetector icon in its rounded box is no marker, so the curve is read)' \
+  --pdf 2308.00088v1-005.pdf \
+  --expect 2308.00088v1-005.csv \
+  --meta 2308.00088v1-005.meta.csv
+
+t 'ssrn-305481-031, with meta file: an Excel line chart of three black dashed series drawn as filled dashes (short, long, long-and-short), years between their ticks; the dashes parted into lines by drawing order, each read at the 23 years and named by the legend sample with the most similar dashes; the pieces at the bends no markers, the flat dashes at 0 no bars (69 points)' \
+  --pdf ssrn-305481-031.pdf \
+  --expect ssrn-305481-031.csv \
+  --meta ssrn-305481-031.meta.csv
+
 t 'discrate-023, with meta file: a model inclusion chart of Bayesian model averaging (22 variables up a category axis, thousands of models along the cumulative posterior probability), 400 647 red and blue cells read as floating stacks of horizontal bars, each with its x range; segments looked up by left end and shares of 0 by row (263 s, now about 30 s)' \
   --pdf discrate-023.pdf \
   --counts '1 bar=400647' \
@@ -1928,6 +1981,47 @@ t 'Peruma_PhD-096, with meta file: two Google Sheets bar charts stacked, their g
   --expect Peruma_PhD-096.csv \
   --meta Peruma_PhD-096.meta.csv
 
+t '2308.16729-015, with meta file: four ggplot box plots of energy and load time (two figures, two facets each) whose category names are squashed slanted outlines that cannot be read; the evenly spaced ticks with a cluster of small shapes under each made categories #1 to #4, the slanted label images no colour bars, the light grey grid line through each category no whisker, outliers of 0.35 pt octagons with rounded corners read as circles (305 points)' \
+  --pdf 2308.16729-015.pdf \
+  --expect 2308.16729-015.csv \
+  --meta 2308.16729-015.meta.csv
+
+t 'J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line (13067 points)' \
+  --pdf J41-010.pdf \
+  --expect J41-010.csv \
+  --meta J41-010.meta.csv
+
+t 'issta21-004, with meta file: two pgfplots bar charts of builds by number of dependencies, ticks pointing in, the counts written over the bars inside the plot and the ranges 1-5, 6-10 ... >100 slanted under the axis line; the ranges taken as category names (the counts no tick labels, though they are numbers at the ticks), each bar read by its height with its count as label (15 bars)' \
+  --pdf issta21-004.pdf \
+  --expect issta21-004.csv \
+  --meta issta21-004.meta.csv
+
+t '2503.15021v1-004, with meta file: two matplotlib charts of horizontal bars, ten SBOM filenames on a linear axis and ten forges on a log axis (10^2 to 10^4), the log bars reaching past the left side of the plot, clipped there; each bar a point at its far end (20 bars)' \
+  --pdf 2503.15021v1-004.pdf \
+  --expect 2503.15021v1-004.csv \
+  --meta 2503.15021v1-004.meta.csv
+
+t '2028-36058-001-007 with --value-name, with meta file: a ggplot chart of 40 stacked horizontal bars of stereotype valence with no axis lines, ticks or grid, all text outlined; the bars no glyphs, the 40 names and values (rows set close) cut into lines, the x axis from the percentages under the bars and the y axis from the bars feet, names unread (#1 ... #40); the mean valence printed beside each bar a point named mean_stereo_valence (40 values, 188 segments, 5 legend keys)' \
+  --pdf 2028-36058-001-007.pdf \
+  --expect 2028-36058-001-007.csv \
+  --meta 2028-36058-001-007.meta.csv \
+  -- --value-name mean_stereo_valence
+
+t 'agentic-compiler-auto-tuning-reinforcement-learning-008, with meta file: a pgfplots chart of three series of six markers joined by lines (blue squares, red triangles, green circles drawn as oplus marks, a cross stroked inside each filled circle) and three dashed reference lines across the plot, all named by one legend whose labels are centred; the circles found, the crosses no plus markers, every key named, each dashed line two points named by its sample (27 points)' \
+  --pdf agentic-compiler-auto-tuning-reinforcement-learning-008.pdf \
+  --expect agentic-compiler-auto-tuning-reinforcement-learning-008.csv \
+  --meta agentic-compiler-auto-tuning-reinforcement-learning-008.meta.csv
+
+t 's41586-025-09215-4-005, with meta file: a row of three panels; nine dots each with its name beside it (label column, no series: two that line up by chance are no legend, the names of the other panels keys are labels here, and no dot is named by their colours); three lines over the layers, their legend keys over the plot no reason to skip them, layer 0 just outside it; three lines of 44 layers starting below the y range, their error bars no stems, stray strokes under the x axis no axis of their own; the dashed lines named by the words along them (Cognitive model, Noise ceiling, Ref. 38); panel c takes the figure caption of the row' \
+  --pdf s41586-025-09215-4-005.pdf \
+  --expect s41586-025-09215-4-005.csv \
+  --meta s41586-025-09215-4-005.meta.csv
+
+t 's41586-025-09215-4-005 with --errbars: uncapped error bars centred on the vertices of the lines (40 of the 44 layers of each line of panel c), overlapping bars of lines close together one to each vertex' \
+  --pdf s41586-025-09215-4-005.pdf \
+  --expect s41586-025-09215-4-005.errbars.csv \
+  -- --errbars
+
 t 'gopinath2014mutations-004 with --debug: the catalogue of graph parts, built once per page, names the heat maps tiles (four maps, the edge cells cut off by each plot left out), which are then no markers, no bars, no dash markers, no ticks and no lines (20 s, now 15 s)' \
   --pdf gopinath2014mutations-004.pdf \
   --counts '1 tile=15876|2 tile=15876|3 tile=15876|4 tile=15876' \
@@ -1937,9 +2031,9 @@ t 'gopinath2014mutations-004 with --debug: the catalogue of graph parts, built o
 t '2411.16433v1-066 with --debug: the axes package runs its ways of finding axes in order behind one interface (tick groups, panels, lines without ticks, log axes) and reports the axes after each; the twelve small bar charts category axes and the scatter plots label-placed axes come from the lines without ticks' \
   --pdf 2411.16433v1-066.pdf \
   --expect 2411.16433v1-066.csv \
-  --stderr 'page 1 axes ticks: 0 -> 4' \
-  --stderr 'page 1 axes panels: 4 -> 4' \
-  --stderr 'page 1 axes tickless: 4 -> 31' \
+  --stderr 'page 1 axes ticks: 0 -> 3' \
+  --stderr 'page 1 axes panels: 3 -> 3' \
+  --stderr 'page 1 axes tickless: 3 -> 31' \
   --stderr 'page 1 axes logs: 31 -> 31' \
   -- --debug
 
@@ -1952,11 +2046,106 @@ t '2411.16433v1-066 with --debug: the graphs package builds graphs by named step
   --no-stderr 'graphs no_table_graphs:' \
   -- --debug
 
+t '16016-064, with meta file: a Stata scatter of 8 433 open circles with three percentile lines whose markers are drawn again for every point, 34 468 copies of each stacked on 6 spots (each outlined in its own colour); every copy is reported; must finish within a minute (it took 144 s: the marker filters compared every stacked copy with every other)' \
+  --pdf 16016-064.pdf \
+  --stderr 'MB of drawing instructions' \
+  --counts '1 cross=34468|1 filled-circle=34468|1 filled-diamond=34468|1 open-circle=8433' \
+  --meta 16016-064.meta.csv \
+  --max-time 60
+
+t '1-s2.0-S0166497225000653-main-010, with meta file: two ggplot stacked area charts of 41 fields (a streamgraph of complexity and shares of patents); bands where a field is about 0 have almost no area and must not be sliced as outlined lines (widths of 1e-14 pt asked for 10^16 slices: tens of gigabytes); must stay within 2 GB' \
+  --pdf 1-s2.0-S0166497225000653-main-010.pdf \
+  --no-stderr 'could not be analysed' \
+  --counts '1 filled-square=25|1 line=321|2 filled-square=42|2 line=628' \
+  --meta 1-s2.0-S0166497225000653-main-010.meta.csv \
+  --max-memory 2000 \
+  --max-time 60
+
+t 'Eljabri-PhD-155, with meta file: four R graphs of four hazard rate curves each, drawn point by point (78 052 vertices); the output rows of slots with no empty optional columns, the legend search keeping lists only for stacked spots, the error-bar segments packed: must run within 220 MB of address space (it needed about 250 MB)' \
+  --pdf Eljabri-PhD-155.pdf \
+  --no-stderr 'could not be analysed' \
+  --counts '1 line=7237|2 line=15348|3 line=27764|4 line=27703' \
+  --meta Eljabri-PhD-155.meta.csv \
+  --max-memory 220
+
+t '2602.04824v1-008 (--errbars), with meta file: two seaborn point plots with lines, four categories named under x axes with no tick marks, each mean with an error bar without caps; two error bars of one length hanging from a grid line are no ticks of an axis there, and the subfigure captions under the axes are no category names' \
+  --pdf 2602.04824v1-008.pdf \
+  --expect 2602.04824v1-008.csv \
+  --meta 2602.04824v1-008.meta.csv \
+  -- --errbars
+
+t 'no.ntnu_inspera_146721987_149459097-060, with meta file: ten seaborn scatter plots of keyword counts, 11 712 dots each, many stacked on one spot (97 MB of drawing instructions); data labels test only bars against a label and keep the markers in reach as a set, and the area, violin and box finders see only the paths near each plot; must finish within 50 s (it took 60 s alone)' \
+  --pdf no.ntnu_inspera_146721987_149459097-060.pdf \
+  --stderr 'MB of drawing instructions' \
+  --counts '1 filled-circle=11712|2 filled-circle=11712|3 filled-circle=11712|4 filled-circle=11712|5 filled-circle=11712|6 filled-circle=11712|7 filled-circle=11712|8 filled-circle=11712|9 filled-circle=11712|10 filled-circle=11712' \
+  --meta no.ntnu_inspera_146721987_149459097-060.meta.csv \
+  --max-time 50
+
+t '2308.08991-009, with meta file: two matplotlib box plots side by side in one graph, each over a third of the plot wide, with outliers and a mean triangle; a scale on each side, and each category read against the scale whose title shares its word (Number on the left, Ratio on the right)' \
+  --pdf 2308.08991-009.pdf \
+  --expect 2308.08991-009.csv \
+  --meta 2308.08991-009.meta.csv \
+  --no-stderr 'not known which one'
+
+t '2602.04824v1-010 (--heatmap), with meta file: two seaborn 5 x 5 heat maps of survey answers, category names of two lines (Strongly Disagree) above the map and beside it, ticks only, no axis lines; a full grid of tiles under fifty is a heat map, each tile valued by the colour bar, whose tick marks are no minus signs' \
+  --pdf 2602.04824v1-010.pdf \
+  --expect 2602.04824v1-010.csv \
+  --meta 2602.04824v1-010.meta.csv \
+  -- --heatmap
+
+t '2518106-005, with meta file: a bar chart of papers per year, all text drawn as outlines, the years turned a quarter between the ticks (read the page way up, not upside down: 1996, not 9661) and read as category names, years with no bar; the icons of the next figure under the caption are no points' \
+  --pdf 2518106-005.pdf \
+  --expect 2518106-005.csv \
+  --meta 2518106-005.meta.csv
+
+t 'ESEUR-213, with meta file: two R line charts, each with a legend of coloured squares over its lines (Python versions 2.0 ... 3.6.0 against the y axis, some names read as numbers; 17 Java features in the middle), the curves running through the legends: every square a key, no corner of a line a key beside a label that has one, the version names that are numbers placed in the column by the others; must finish within 60 s (it took 445 s: every pair of keys against every other key)' \
+  --pdf ESEUR-213.pdf \
+  --expect ESEUR-213.csv \
+  --meta ESEUR-213.meta.csv \
+  --max-time 60
+
+t 'madsk-mysql-on-itanium-020, with meta file: two stacked bar charts of eleven workloads (all text outlined: names with letters unread, #1 ... #11), each segment an outline started halfway along its bottom (five straight pieces), the last workload between the last tick and the frame; nine legend boxes, some hatched, under both charts, their names unread' \
+  --pdf madsk-mysql-on-itanium-020.pdf \
+  --expect madsk-mysql-on-itanium-020.csv \
+  --meta madsk-mysql-on-itanium-020.meta.csv
+
+t 'ESEUR-161, with meta file: an R plot of cos errors drawn as small squares on a log axis (52 473 reported; the caption counts 52 521 values) and two scatter plots of 14 565 plus markers each with fitted lines; square markers tested against the short bars as a set of ids, rectangles that are no rectangle (curves of many points off their box) dropped at once, the bare-bars detector looking only at rectangles level with its rows; must finish within 50 s (it took 58 s)' \
+  --pdf ESEUR-161.pdf \
+  --counts '1 filled-square=52473|2 plus=14565|3 plus=14565' \
+  --meta ESEUR-161.meta.csv \
+  --max-time 50
+
+t 'RAPL_in_Action_Experiences-023, with meta file: a gnuplot line chart of power readings, two lines of 164 044 corners in all (the steps of a long chain no tick candidates), a table under it; rows built with slot fast paths, the caption check only for shapes under a caption; must finish within 12 s (it took 8.5 s alone, 4.6 s now)' \
+  --pdf RAPL_in_Action_Experiences-023.pdf \
+  --counts '1 line=164044' \
+  --meta RAPL_in_Action_Experiences-023.meta.csv \
+  --max-time 12
+
+t 'RAPL_in_Action_Experiences-013, with meta file: two gnuplot panels with power on the left axis and temperature on the right; legend names set flush right before their line samples, each line read against the axis whose title holds its name; the right axis of panel a found among the left axis ticks mirrored on its side' \
+  --pdf RAPL_in_Action_Experiences-013.pdf \
+  --expect RAPL_in_Action_Experiences-013.csv \
+  --meta RAPL_in_Action_Experiences-013.meta.csv \
+  --no-stderr 'not known which one'
+
+t 'heuristics-improve-precision-erroneous-010, with meta file: a pgfplots stacked bar chart under a table, all text outlined (names turned a quarter turn, unread, #1 ... #6; the thin dash glyphs of C,CV-I kept in their column); grid and cross-hatch patterns drawn tile by tile (thousands of 3 pt crosses, no ticks and no markers), the dotted key swatch no markers, the legend box over the bars (their feet at 0) no category labels; 0.05 pt segments reported' \
+  --pdf heuristics-improve-precision-erroneous-010.pdf \
+  --expect heuristics-improve-precision-erroneous-010.csv \
+  --meta heuristics-improve-precision-erroneous-010.meta.csv \
+  --counts '1 bar=39'
+
+t 'out-of-memory-two-pages: ESEUR-161 (over 500 MB) then RAPL_in_Action_Experiences-013 under a 300 MB limit; the first page runs out of memory, is reported at once by its number and skipped, and the second is read in full (the interpreter lets running out pass instead of failing operator after operator)' \
+  --pdf out-of-memory-two-pages.pdf \
+  --counts '1 line=1190|2 line=1107' \
+  --stderr 'page 1 ran out of memory and was skipped' \
+  --max-time 30 \
+  -- --max-memory 300
+
 t_help
 t_progress
 t_thresholds
 t_records
 t_no_vectors
 t_ruled_form
+t_range_zero
 
 summary

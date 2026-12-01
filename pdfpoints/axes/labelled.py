@@ -5,7 +5,7 @@
 import math
 
 from ..geometry import median
-from ..labels import _label_anchor
+from ..labels import label_anchor
 from .build import (
     _FRAME_MIN_PT, _LABEL_LEVEL_EMS, _LINE_TOL_FRAC, _RUN_MIN_TICKS, _advance_centre, _axes_on,
     _evenly_spaced, _fitted_grid, _label_tick_group, _labels_in_use, _slanted, axes_from_group)
@@ -75,7 +75,7 @@ def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
         # (a slanted label points at its place with its end nearest the
         # line: Energy-Efficient_GPU_AllocFreqMan-008's "500MHz" ...
         # "1700MHz" at 70 degrees under the execution time plot)
-        c = _label_anchor(t, orient, pos) if slant else \
+        c = label_anchor(t, orient, pos) if slant else \
             _advance_centre(t) if orient == "x" else 0.5 * (b[1] + b[3])
         near, far = (b[1], b[3]) if orient == "x" else (b[0], b[2])
         gap = max(near - pos, pos - far)

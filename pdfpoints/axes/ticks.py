@@ -8,6 +8,7 @@ import sys
 
 from ..geometry import median, vertices
 from ..spatial import PointGrid, SortedIndex
+from .checks import scattered_ticks
 from .build import (
     _BORDER_LONGEST_FRAC, _GRID_TOL_PT, _GROUP_TOL_PT, _GROUP_TOL_TICKS, _LINE_TOL_FRAC,
     _PANEL_BORDER_TICKS, _RUN_MIN_TICKS, _TICK_COLOURS, _TICK_SAME_PT, _axes_on, _far_from_all,
@@ -306,6 +307,32 @@ _GRID_LINE_MIN_TICKS = 0.3  # a grid group's line runs at least 0.3 tick lengths
 _AXIS_LINE_MIN_TICKS = 3     # an axis line runs at least 3 tick lengths
 _SUBLINE_MIN_FRAC = 0.5      # a line covers half its ticks' spread or more
 _STANDOFF_PT = 1.0  # ticks standing off their line by over 1 pt
+_LONG_TICK_FRAC = 0.1  # "ticks" over a tenth of the axis across long, on its grid line, are no ticks
+
+
+def _hung_from_grid(axes, orient, line, g0):
+    """Is `line` a grid line of an axis across it already found - level
+    with one of its ticks, away from its ends, the axis at one end of the
+    line - and the "ticks" longer than a tenth of that axis, hanging from
+    it or crossing it, not running from one of its ticks to another?  Then
+    they are no ticks:
+    2602.04824v1-008's panel (b), two error bars of one colour and one
+    length (33 pt), ending on the grid line at 0.7, made an x axis there
+    whose names were the four categories under the plot.  (A real axis on
+    a zero line inside the plot has short ticks; the edges of a grid's
+    cells run from one of its lines to another: 2407.03385v3.)"""
+    lo, hi, pos = line
+    L = g0["len"]
+    other = "y" if orient == "x" else "x"
+    for a in axes:
+        if a["orient"] != other or not (lo - 1.0 <= a["pos"] <= hi + 1.0):
+            continue
+        ticks = a.get("tick_pos", ())
+        if a["lo"] + 1.0 < pos < a["hi"] - 1.0 and L > _LONG_TICK_FRAC * (a["hi"] - a["lo"]) and \
+                any(abs(t - pos) <= 1.0 for t in ticks) and \
+                not all(any(abs(t - e) <= 1.0 for t in ticks) for e in (g0["lo"], g0["hi"])):
+            return True
+    return False
 
 
 def _text_between(texts, orient, pos, g0, sub):
@@ -329,6 +356,32 @@ def _text_between(texts, orient, pos, g0, sub):
         if c and a < c[k] < b and lo <= c[1 - k] <= hi and (t.get("text") or "").strip():
             return True
     return False
+
+
+_MIRROR_PT = 0.3  # a mirrored tick: at a tick of the axis across the plot within 0.3 pt
+_MIRROR_MIN = 3   # three such ticks or more, and three others that fit a scale
+
+
+def _without_mirrored(g, orient, line, axes):
+    """(Tried when group g makes no numeric axis with three labels fitted
+    and evenly spaced ticks.) The tick places of group g on
+    `line` less those that repeat the
+    ticks of an axis already found across the plot (its span shared), or
+    None if fewer than three repeat or fewer than three are left: a second
+    scale's ticks mixed with the first scale's ticks mirrored on its side
+    (RAPL_in_Action_Experiences-013's panel (a): gnuplot's right axis 20
+    ... 80 every 13 pt among the left axis's ticks every 15.6 pt, two of
+    them 2.6 pt apart - too close for its labels to be paired)."""
+    lo, hi, pos = line
+    for a in axes:
+        if a["orient"] != orient or not a.get("tick_pos") or abs(a["pos"] - pos) <= 1.0 or \
+                min(a["hi"], hi) - max(a["lo"], lo) < 0.5 * (hi - lo):
+            continue
+        mirrored = [t for t in g["pos"] if any(abs(t - u) <= _MIRROR_PT for u in a["tick_pos"])]
+        rest = [t for t in g["pos"] if not any(abs(t - u) <= _MIRROR_PT for u in a["tick_pos"])]
+        if len(mirrored) >= _MIRROR_MIN and len(rest) >= _MIRROR_MIN:
+            return rest
+    return None
 
 
 def detect_tick_axes(s):
@@ -372,6 +425,8 @@ def detect_tick_axes(s):
                     continue
                 sub = [t for t in g0["pos"] if lo - tol <= t <= hi + tol]
                 if sub and _text_between(texts, orient, pos, g0, sub):
+                    continue
+                if not g0["grid"] and _hung_from_grid(axes, orient, (lo, hi, pos), g0):
                     continue
                 if len(sub) >= 2 and (hi - lo) >= _SUBLINE_MIN_FRAC * (sub[-1] - sub[0]):
                     d = min(abs(pos - g0["lo"]), abs(pos - g0["hi"]))
@@ -435,6 +490,16 @@ def detect_tick_axes(s):
                     continue
                 n0 = len(axes)
                 made = axes_from_group(g, orient, line, numeric, axes, debug, page=page)
+                weak = not any((a.get("map") or {}).get("n", 0) >= _MIRROR_MIN and not scattered_ticks(a) and
+                               a["map"].get("kind") != "nominal" for a in axes[n0:])
+                rest = _without_mirrored(g, orient, line, axes[:n0]) if weak and line is not None else None
+                if rest is not None:
+                    trial = axes[:n0]
+                    if axes_from_group(dict(g, pos=rest), orient, line, numeric, trial, debug, page=page) and \
+                            any(a["map"].get("n", 0) >= _MIRROR_MIN and a["map"].get("kind") != "nominal"
+                                for a in trial[n0:]):
+                        axes[:] = trial
+                        made = True
                 if line is None:
                     continue
                 # (an axis made nominal from numeric labels may be panels

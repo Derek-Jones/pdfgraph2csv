@@ -17,7 +17,7 @@ By default the message ``warning: No vector graphics found`` is output when no d
     usage: pdfgraph2csv.py [--debug] [--digits N] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}] [-h]
                        [--heatmap] [--inside-only] [--integer AXIS] [--internal] [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N]
                        [-meta FILE] [--meta-only] [-o OUTPUT] [--pages PAGES] [--password PASSWORD] [--progress]
-                       [--rotation] [--sizesymbol]
+                       [--rotation] [--sizesymbol] [--value-name NAME]
                        pdf
 
     positional arguments:
@@ -44,6 +44,7 @@ By default the message ``warning: No vector graphics found`` is output when no d
       --progress            output page number as it is processed and seconds since processing started
       --rotation            output the rotation of each point's graph (0, 90, -90 or 180 degrees)
       --sizesymbol          output the size of each point's marker in PDF points (1/72 inch) - the diameter of a circle, the average edge length of a box (other shapes: the mean of their bounding box's width and height)
+      --value-name NAME     series name of a column of numbers printed beside a chart's categories, one per category (default: the column's heading, if any)
 
 By default x/y values are written with as many significant digits as used by the program that drew the graph (as recorded in the PDF), when the accuracy of the coordinates it writes is known (e.g., R's pdf() device: 0.01 pt; matplotlib: 10^-6 pt).  Otherwise the default of 6 digits is used. The option `--digits N` overrides any internal significant digit selection process.
 

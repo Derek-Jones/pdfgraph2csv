@@ -11,7 +11,8 @@ each path a role that later steps ask about instead of looking again:
                or 4 straight segments with two x and two y values):
                {box, pts, w, h, cx, cy, path, filled, stroked}
   tiles        the rectangles of heat maps (tile_boxes: the box of each
-               map's tiles): fifty or more filled ones, their middles
+               map's tiles): fifty or more filled ones (or a full grid
+               of 3 x 3 or more: _full_grid), their middles
                inside their clipping boxes,
                without outline, of one size (within 5%), in three or
                more colours, half or more beside another one tile away -
@@ -19,9 +20,12 @@ each path a role that later steps ask about instead of looking again:
   light_rects  filled rectangles in a light, not white, colour (plot
                backgrounds: seaborn, ggplot2), by colour
   frames       stroked rectangles (legend frames, plot frames)
+  pattern_paths the pieces of fill patterns drawn one by one: lattices
+               of touching crosses (_pattern_crosses), dots on a lattice
+               over a legend swatch (_swatch_patterns)
 
-  role(idx)    "tile", "background", "frame", "rect" or None for the path
-               drawn at step idx
+  role(idx)    "tile", "pattern", "background", "frame", "rect" or None
+               for the path drawn at step idx
 
 A heat map's tiles are neither tick marks nor axis lines
 (axes.segments._page_segments leaves them out): Energy-Efficient_GPU_AllocFreqMan-
@@ -36,9 +40,10 @@ paths it was built from: parts_of(page).  `--debug` reports what it holds.
 
 import sys
 
-from .geometry import median
+from .geometry import median, on_box_outline, outline_corners
 
 _TILES_MIN = 50        # a heat map has 50 tiles or more
+_GRID_SIDE_MIN = 3     # or is a full grid of 3 x 3 tiles or more
 _TILE_COLOURS_MIN = 3  # of 3 colours or more
 _TILE_SAME = 0.05      # tiles of one size within 5%
 _TILE_GRID = 0.25      # tile places to a quarter of a tile
@@ -51,9 +56,16 @@ def upright_rect(sp):
     """(x0, y0, x1, y1) of a subpath that is an upright rectangle (3 or 4
     straight segments, two x and two y values to 0.001 pt), else None."""
     segs = sp["segs"]
-    if len(segs) not in (3, 4) or any(s[0] != "l" for s in segs):
+    if len(segs) < 3 or any(s[0] != "l" for s in segs):
         return None
     pts = [sp["start"]] + [s[-1] for s in segs]
+    if len(segs) > 4:
+        # (started partway along a side: madsk-mysql-on-itanium-020)
+        if not on_box_outline(pts, 0.001):
+            return None
+        pts = outline_corners(pts, 0.001)
+        if len(pts) != 4:
+            return None
     xs, ys = sorted({round(q[0], 3) for q in pts}), sorted({round(q[1], 3) for q in pts})
     if len(xs) != 2 or len(ys) != 2:
         return None
@@ -108,17 +120,284 @@ class Parts:
             self._roles[idx] = "background"
         for idx in self.tile_paths:
             self._roles[idx] = "tile"
+        shapes = [(r["box"], r["path"]["fill_rgb"]) for r in self.rects
+                  if r["filled"] and r["path"]["idx"] not in light and
+                  r["path"]["idx"] not in self.tile_paths and min(r["path"]["fill_rgb"]) < _WHITE_MIN]
+        self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths)
+        for idx in self.pattern_paths:
+            self._roles[idx] = "pattern"
 
     def role(self, idx):
-        """The role of the path drawn at step idx: "tile", "background",
-        "frame", "rect" or None."""
+        """The role of the path drawn at step idx: "tile", "pattern",
+        "background", "frame", "rect" or None."""
         return self._roles.get(idx)
 
     def describe(self):
         """One line for --debug."""
-        return "%d rectangles, %d tiles in %d heat map(s), %d light blocks, %d frames" % (
+        return "%d rectangles, %d tiles in %d heat map(s), %d light blocks, %d frames, %d pattern strokes" % (
             len(self.rects), sum(len(b) for b in self.tiles), len(self.tiles),
-            sum(len(v) for v in self.light_rects.values()), len(self.frames))
+            sum(len(v) for v in self.light_rects.values()), len(self.frames), len(self.pattern_paths))
+
+
+_SHAPE_CELL_PT = 20     # (the filled shapes filed in cells of 20 pt)
+_WHITE_MIN = 0.98       # white: every channel 0.98 or more
+_CROSS_MIN_PT = 0.5     # a pattern cross's strokes: 0.5 to 6 pt long
+_CROSS_MAX_PT = 6.0
+_CROSS_TOL_PT = 0.05    # equal lengths, midpoints together, within 0.05 pt
+_CROSS_SQUARE = 0.05    # at right angles: cosine under 0.05
+_CROSS_STEP_PT = 0.1    # neighbours one stroke length apart, within 0.1 pt
+_CROSS_NEIGHBOURS = 2   # a lattice cross has two such neighbours or more
+_PATTERN_MIN = 12       # and a pattern twelve such crosses or more
+_FILL_MIN = 8           # a patterned shape: 8 lattice crosses inside or more,
+_FILL_ROOM = 16         # room for 16 (its area over the stroke length squared)
+_FILL_FRAC = 0.5        # and at least half as many as there is room for
+
+
+_SWATCH_MAX_PT = 15     # a swatch: an outlined rectangle 3 to 15 pt each way
+_SWATCH_MIN_PT = 3
+_DOT_SWATCH_FRAC = 0.4  # its pattern's shapes no larger than 0.4 of its smaller side
+_DOT_MAX_PT = 4         # its pattern's shapes up to 4 pt
+_DOTS_MIN = 4           # four or more of them
+_DOT_SAME_PT = 0.05     # of one size, and on even steps, within 0.05 pt
+_DOT_STEP_MAX = 3       # steps up to three dot sizes
+
+
+def _swatch_patterns(rects, paths):
+    """The shapes of a fill pattern drawn over a legend swatch: four or
+    more small filled shapes of one colour and size, their middles on even
+    steps both ways (two columns and two rows or more), no more than three
+    shapes apart and covering it (half its area over a step squared or
+    more: markers do not), no larger than 0.4 of its smaller side, over an
+    outlined rectangle of 3 to 15 pt, some of them crossing its outline (a pattern clipped
+    to the swatch: a key's marker stands inside it).  heuristics-improve-
+    precision-erroneous-010's "Framework" key, nine dots of 1.24 pt 2.49
+    pt apart over a 5.5 x 6.8 pt swatch, were nine markers in the plot,
+    and markers in a graph keep its bars from being read.  Returns the
+    paths' idx."""
+    swatches = [r["box"] for r in rects if r["stroked"] and _SWATCH_MIN_PT <= r["w"] <= _SWATCH_MAX_PT and
+                _SWATCH_MIN_PT <= r["h"] <= _SWATCH_MAX_PT]
+    if not swatches:
+        return set()
+    cells = {}
+    for b in swatches:
+        for i in range(int(b[0] // _SWATCH_MAX_PT) - 1, int(b[2] // _SWATCH_MAX_PT) + 2):
+            for j in range(int(b[1] // _SWATCH_MAX_PT) - 1, int(b[3] // _SWATCH_MAX_PT) + 2):
+                cells.setdefault((i, j), []).append(b)
+    over = {}                        # swatch box -> [(dot box, colour, idx)]
+    for p in paths:
+        if not p["fill"] or p["stroke"] or len(p["subpaths"]) != 1:
+            continue
+        sp = p["subpaths"][0]
+        if not sp["closed"] or not sp["segs"]:
+            continue
+        pts = [sp["start"]] + [g[-1] for g in sp["segs"]]
+        db = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
+        if db[2] - db[0] > _DOT_MAX_PT or db[3] - db[1] > _DOT_MAX_PT:
+            continue
+        cx, cy = (db[0] + db[2]) / 2, (db[1] + db[3]) / 2
+        for b in cells.get((int(cx // _SWATCH_MAX_PT), int(cy // _SWATCH_MAX_PT)), ()):
+            if db[0] < b[2] and db[2] > b[0] and db[1] < b[3] and db[3] > b[1] and \
+                    max(db[2] - db[0], db[3] - db[1]) <= _DOT_SWATCH_FRAC * min(b[2] - b[0], b[3] - b[1]):
+                over.setdefault(b, []).append((db, p.get("fill_rgb"), p["idx"]))
+    out = set()
+    for b, dots in over.items():
+        groups = {}
+        for db, rgb, idx in dots:
+            key = (rgb, round((db[2] - db[0]) / _DOT_SAME_PT), round((db[3] - db[1]) / _DOT_SAME_PT))
+            groups.setdefault(key, []).append((db, idx))
+        for group in groups.values():
+            if len(group) < _DOTS_MIN:
+                continue
+            xs = sorted({round((d[0] + d[2]) / 2 / _DOT_SAME_PT) for d, _ in group})
+            ys = sorted({round((d[1] + d[3]) / 2 / _DOT_SAME_PT) for d, _ in group})
+            if len(xs) < 2 or len(ys) < 2 or \
+                    max(v - u for u, v in zip(xs, xs[1:])) - min(v - u for u, v in zip(xs, xs[1:])) > 1 or \
+                    max(v - u for u, v in zip(ys, ys[1:])) - min(v - u for u, v in zip(ys, ys[1:])) > 1:
+                continue
+            # (close set, covering the swatch: steps up to three dots, and
+            # dots for at least half its area over a step squared)
+            sx, sy = (xs[1] - xs[0]) * _DOT_SAME_PT, (ys[1] - ys[0]) * _DOT_SAME_PT
+            d0 = group[0][0]
+            dot = max(d0[2] - d0[0], d0[3] - d0[1])
+            if max(sx, sy) > _DOT_STEP_MAX * dot or \
+                    len(group) < _FILL_FRAC * (b[2] - b[0]) * (b[3] - b[1]) / (sx * sy):
+                continue
+            if any(d[0] < b[0] - _DOT_SAME_PT or d[2] > b[2] + _DOT_SAME_PT or
+                   d[1] < b[1] - _DOT_SAME_PT or d[3] > b[3] + _DOT_SAME_PT for d, _ in group):
+                out.update(idx for _, idx in group)
+    return out
+
+
+def _pattern_crosses(paths, shapes):
+    """The paths drawing a fill pattern piece by piece: crosses ("+" or
+    "x": two straight strokes of one length, 0.5 to 6 pt, at right angles,
+    meeting at their middles) of one length set side by side, each with
+    two neighbours or more exactly one stroke length away, twelve or more
+    such crosses.  heuristics-improve-precision-erroneous-010 (pgfplots
+    patterns through Illustrator CS5) draws each tile of a grid pattern
+    as a 3 pt "+" and of a cross-hatch as a 3 pt "x", every stroke a path
+    of its own (and a white copy under each): 1 900 strokes made dozens
+    of tick groups along the bars' columns and rows, eight false graphs,
+    and the "x" tiles were read as markers.  A pattern fills a shape: the
+    twelve crosses are looked for only on filled rectangles in a colour
+    (not white, not a light plot background: `shapes`, their boxes),
+    within a stroke length of one - the "+" markers of a scatter plot, on
+    whole numbers, stand a stroke length apart too (ESEUR-102) - and fill
+    them: eight crosses or more inside a shape with room for sixteen (its
+    area over the stroke length squared), at least half as many as there
+    is room for (plus-symbols-log-axes' markers over its small legend
+    swatches do not), and so is every shape of such a shape's colour.  From them the lattice grows to every cross, and
+    every single stroke, of its length one step from a cross of it within
+    two stroke lengths of a coloured shape: the tiles beyond the clipping of
+    the shape, and those cut by its edge (the bottom row of a "+" grid
+    keeps only the upright strokes).  Returns the paths' idx."""
+    if not shapes:
+        return set()
+    cells = {}
+    for bx, _rgb in shapes:
+        for i in range(int(bx[0] // _SHAPE_CELL_PT), int(bx[2] // _SHAPE_CELL_PT) + 1):
+            for j in range(int(bx[1] // _SHAPE_CELL_PT), int(bx[3] // _SHAPE_CELL_PT) + 1):
+                cells.setdefault((i, j), []).append(bx)
+
+    def on_shape(x, y, reach):
+        return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach
+                   for bx in cells.get((int(x // _SHAPE_CELL_PT), int(y // _SHAPE_CELL_PT)), ()))
+    strokes = []                     # (cx, cy, length, ux, uy, key)
+    seen = {}                        # key -> idx (a stroke drawn over and over once: ThomasBockPhD-073)
+    for p in paths:
+        if not (p["fill"] or p["stroke"]):
+            continue
+        for sp in p["subpaths"]:
+            segs = sp["segs"]
+            if not segs or len(segs) > 2 or any(g[0] != "l" for g in segs):
+                continue
+            pts = [sp["start"]] + [g[-1] for g in segs]
+            (ax, ay), (bx, by) = pts[0], pts[-1]
+            dx, dy = bx - ax, by - ay
+            ln = (dx * dx + dy * dy) ** 0.5
+            if not _CROSS_MIN_PT <= ln <= _CROSS_MAX_PT:
+                continue
+            if len(pts) == 3 and abs(dx * (pts[1][1] - ay) - dy * (pts[1][0] - ax)) > _CROSS_TOL_PT * ln:
+                continue                 # (a bent stroke)
+            mx, my = (ax + bx) / 2, (ay + by) / 2
+            ux, uy = (dx / ln, dy / ln) if (dx, dy) > (0, 0) else (-dx / ln, -dy / ln)
+            key = (round(mx / _CROSS_TOL_PT), round(my / _CROSS_TOL_PT), round(ln / _CROSS_TOL_PT),
+                   round(ux / _CROSS_SQUARE), round(uy / _CROSS_SQUARE))
+            if key in seen:
+                seen[key].add(p["idx"])
+                continue
+            seen[key] = {p["idx"]}
+            strokes.append((mx, my, ln, ux, uy, key))
+
+    def crosses_of(sts):
+        """{(cx, cy, length) to 0.05 pt: idx set} of the crosses among sts."""
+        grid = {}
+        for st in sts:
+            grid.setdefault((round(st[0] / 0.5), round(st[1] / 0.5)), []).append(st)
+        out = {}
+        for (i, j), group in grid.items():
+            near = [t for di in (-1, 0, 1) for dj in (-1, 0, 1) for t in grid.get((i + di, j + dj), ())]
+            for a in group:
+                for c in near:
+                    if c[5] == a[5] or abs(a[2] - c[2]) > _CROSS_TOL_PT or abs(a[0] - c[0]) > _CROSS_TOL_PT or \
+                            abs(a[1] - c[1]) > _CROSS_TOL_PT or abs(a[3] * c[3] + a[4] * c[4]) > _CROSS_SQUARE:
+                        continue
+                    k = (round(a[0] / _CROSS_TOL_PT), round(a[1] / _CROSS_TOL_PT), round(a[2] / _CROSS_TOL_PT))
+                    out.setdefault(k, set()).update(seen[a[5]] | seen[c[5]])
+        return out
+
+    def filed(keys):
+        grid = {}
+        for k in keys:
+            x, y, ln = (v * _CROSS_TOL_PT for v in k)
+            grid.setdefault((int(x // _CROSS_MAX_PT), int(y // _CROSS_MAX_PT)), []).append((x, y, ln, k))
+        return grid
+
+    def step_away(grid, x, y, ln):
+        i, j = int(x // _CROSS_MAX_PT), int(y // _CROSS_MAX_PT)
+        return [k for di in (-1, 0, 1) for dj in (-1, 0, 1) for u, v, l2, k in grid.get((i + di, j + dj), ())
+                if abs(l2 - ln) <= _CROSS_STEP_PT and abs(((u - x) ** 2 + (v - y) ** 2) ** 0.5 - ln) <= _CROSS_STEP_PT]
+    # seeds: lattice crosses over the shapes
+    seeds = crosses_of([st for st in strokes if on_shape(st[0], st[1], st[2])])
+    if len(seeds) < _PATTERN_MIN:
+        return set()
+    grid = filed(seeds)
+    kept = []
+    for k in seeds:
+        x, y, ln = (v * _CROSS_TOL_PT for v in k)
+        if len([o for o in step_away(grid, x, y, ln) if o != k]) >= _CROSS_NEIGHBOURS:
+            kept.append((x, y, ln, k))
+    # (a pattern fills its shape: crosses inside it at least half its area
+    # over the stroke length squared - markers on a coloured band do not)
+    colours = set()
+    for bx, rgb in shapes:
+        inside = [c for c in kept if bx[0] <= c[0] <= bx[2] and bx[1] <= c[1] <= bx[3]]
+        if len(inside) >= _FILL_MIN:
+            ln = median(c[2] for c in inside)
+            area = (bx[2] - bx[0]) * (bx[3] - bx[1]) / (ln * ln)
+            if area >= _FILL_ROOM and len(inside) >= _FILL_FRAC * area:
+                colours.add(rgb)
+    # (and so is every shape of a patterned shape's colour: the pattern
+    # goes with the series - the cross-hatched segments too thin to show it)
+    filled = [bx for bx, rgb in shapes if rgb in colours]
+    if not filled:
+        return set()
+
+    def by_filled(x, y, reach):
+        return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach for bx in filled)
+    lattice = {c[3] for c in kept if by_filled(c[0], c[1], c[2])}
+    if len(lattice) < _PATTERN_MIN:
+        return set()
+    # grow: crosses one step from the lattice, within two stroke lengths of
+    # a patterned shape (the pattern's tiles beyond its clipping), then
+    # single strokes
+    allx = crosses_of(strokes)
+    agrid = filed(allx)
+    todo = list(lattice)
+    while todo:
+        k = todo.pop()
+        x, y, ln = (v * _CROSS_TOL_PT for v in k)
+        for o in step_away(agrid, x, y, ln):
+            if o not in lattice and on_shape(o[0] * _CROSS_TOL_PT, o[1] * _CROSS_TOL_PT, 2 * ln):
+                lattice.add(o)
+                todo.append(o)
+    out = set()
+    for k in lattice:
+        out |= allx.get(k, set())
+    lgrid = filed(lattice)
+    for st in strokes:
+        if not seen[st[5]] <= out and step_away(lgrid, st[0], st[1], st[2]):
+            out |= seen[st[5]]
+    return out
+
+
+# a tile's neighbours one tile away (places are kept to a quarter of a
+# tile: 3 to 5 quarters across or up)
+_NEIGHBOUR_STEPS = ((4, 0), (-4, 0), (0, 4), (0, -4), (3, 0), (5, 0), (-3, 0), (-5, 0),
+                    (0, 3), (0, 5), (0, -3), (0, -5))
+
+
+def tile_place(r, tw, th):
+    """A tile's place on the grid of quarter tiles (tw x th tiles)."""
+    return round(r["cx"] / (_TILE_GRID * tw)), round(r["cy"] / (_TILE_GRID * th))
+
+
+def beside_tile(place, places):
+    """Whether a tile at `place` has a neighbour among `places`."""
+    return any((place[0] + dx, place[1] + dy) in places for dx, dy in _NEIGHBOUR_STEPS)
+
+
+def tile_sized(r, tw, th):
+    """Whether rectangle r has the tiles' size (within 5%)."""
+    return abs(r["w"] - tw) <= _TILE_SAME * tw and abs(r["h"] - th) <= _TILE_SAME * th
+
+
+def tile_symbol(r):
+    """The point of a heat map tile (rectangle record r)."""
+    p = r["path"]
+    return {"shape": "tile", "cx": r["cx"], "cy": r["cy"], "size": r["w"], "w": r["w"], "h": r["h"],
+            "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "res": p.get("res"),
+            "tool": p.get("tool"), "clip": p.get("clip")}
 
 
 def _shown(r):
@@ -134,33 +413,27 @@ def _tile_blocks(rects):
     one size (within 5%) of fifty or more, in three or more colours, half
     of them or more beside another one tile away (the dots of dotted grid
     lines stand apart: 2355585.2355594-006), split into blocks by their
-    clipping box (fifty or more each).  Returns [[rect]]."""
-    if len(rects) < _TILES_MIN:
+    clipping box (fifty or more each, or a full grid).  Returns [[rect]]."""
+    if len(rects) < _GRID_SIDE_MIN ** 2:
         return []
     groups = []
     for r in sorted(rects, key=lambda r: (r["w"], r["h"])):
         for g in groups:
             w0, h0 = g[0]["w"], g[0]["h"]
-            if abs(r["w"] - w0) <= _TILE_SAME * w0 and abs(r["h"] - h0) <= _TILE_SAME * h0:
+            if tile_sized(r, w0, h0):
                 g.append(r)
                 break
         else:
             groups.append([r])
     out = []
     for g in groups:
-        if len(g) < _TILES_MIN or len({r["path"]["fill_rgb"] for r in g}) < _TILE_COLOURS_MIN:
+        if len(g) < _GRID_SIDE_MIN ** 2 or len({r["path"]["fill_rgb"] for r in g}) < _TILE_COLOURS_MIN:
             continue
         tw, th = median(r["w"] for r in g), median(r["h"] for r in g)
         if tw <= 0 or th <= 0:
             continue
-        at = {(round(r["cx"] / (_TILE_GRID * tw)), round(r["cy"] / (_TILE_GRID * th))) for r in g}
-
-        def touching(r):
-            kx, ky = round(r["cx"] / (_TILE_GRID * tw)), round(r["cy"] / (_TILE_GRID * th))
-            return any((kx + dx, ky + dy) in at for dx, dy in
-                       ((4, 0), (-4, 0), (0, 4), (0, -4), (3, 0), (5, 0), (-3, 0), (-5, 0),
-                        (0, 3), (0, 5), (0, -3), (0, -5)))
-        if sum(1 for r in g if touching(r)) < _TILES_TOUCH * len(g):
+        at = {tile_place(r, tw, th) for r in g}
+        if sum(1 for r in g if beside_tile(tile_place(r, tw, th), at)) < _TILES_TOUCH * len(g):
             continue
         # one block per heat map: the tiles clipped alike (two matrices
         # side by side, 2308.04785-006, are two maps, each in its own axes)
@@ -168,8 +441,27 @@ def _tile_blocks(rects):
         for r in g:
             c = r["path"].get("clip")
             blocks.setdefault(tuple(round(v, 1) for v in c) if c else None, []).append(r)
-        out += [b for b in blocks.values() if len(b) >= _TILES_MIN]
+        out += [b for b in blocks.values() if len(b) >= _TILES_MIN or _full_grid(b, tw, th)]
     return out
+
+
+def _full_grid(block, tw, th):
+    """Are the tiles a full grid - every place of rows x columns filled
+    (3 x 3 or more), each tile edge to edge with the next (within 5%), in
+    three colours or more?  A small heat map (2602.04824v1-010: seaborn's
+    5 x 5 maps of answers, 25 tiles each) is a heat map all the same."""
+    places = {tile_place(r, tw, th) for r in block}
+    xs, ys = {q[0] for q in places}, {q[1] for q in places}
+    if len(xs) < _GRID_SIDE_MIN or len(ys) < _GRID_SIDE_MIN or len(xs) * len(ys) != len(block) or \
+            len(places) != len(block):
+        return False
+    if len({r["path"]["fill_rgb"] for r in block}) < _TILE_COLOURS_MIN:
+        return False
+    cx = sorted({round(r["cx"], 2) for r in block})
+    cy = sorted({round(r["cy"], 2) for r in block})
+    return len(cx) == len(xs) and len(cy) == len(ys) and \
+        all(abs((b - a) - tw) <= _TILE_SAME * tw for a, b in zip(cx, cx[1:])) and \
+        all(abs((b - a) - th) <= _TILE_SAME * th for a, b in zip(cy, cy[1:]))
 
 
 def parts_of(page, debug=False):
@@ -182,3 +474,17 @@ def parts_of(page, debug=False):
             print("[debug] page %d parts: %s" % (page.number, parts.describe()), file=sys.stderr)
         return parts
     return page.index.get("parts", paths, build)
+
+
+def untiled(paths, page):
+    """The paths less the tiles of heat maps and the strokes of fill
+    patterns (parts.py): no markers, no bars (gopinath2014mutations-004's
+    63 504 smoothScatter tiles were each a square marker, then checked
+    against every bar; heuristics-improve-precision-erroneous-010's
+    cross-hatch tiles were "x" markers)."""
+    if page.drawn is not None and page.drawn.paths is paths:
+        pt = parts_of(page)
+        tiles = pt.tile_paths | pt.pattern_paths
+    else:
+        tiles = ()
+    return [p for p in paths if p["idx"] not in tiles] if tiles else paths

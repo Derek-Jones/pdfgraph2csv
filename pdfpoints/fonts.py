@@ -86,6 +86,8 @@ def _embedded_cmap(font, spec):
         return
     try:
         data = enc.get_data()
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:
         return
     new = FileCMap()
@@ -277,6 +279,8 @@ class FontInfo:
             info = resolve1(df.get("CIDSystemInfo")) or {}
             o = resolve1(info.get("Ordering"))
             return o.decode("latin1") if isinstance(o, bytes) else str(o or "")
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:
             return ""
 
@@ -381,6 +385,8 @@ class GlyphProgram:
     def load(spec):
         try:
             return GlyphProgram._load(spec)
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
         except Exception:                 # a broken font program: no help from it
             return None
 
@@ -591,6 +597,8 @@ def _outlines(spec):
                     out[name] = (tuple(op for op, _ in pen.value),
                                  tuple(v for _, pts in pen.value for q in pts for v in q),
                                  tt["hmtx"][name][0])
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:                 # no program, or one fontTools cannot read
         out = {}
     _OUTLINES[key] = out
@@ -687,6 +695,8 @@ def _simple_glyph_metrics(spec):
                          "xmin": getattr(gl, "xMin", 0), "ymin": getattr(gl, "yMin", 0),
                          "xmax": getattr(gl, "xMax", 0), "ymax": getattr(gl, "yMax", 0)}
         return out
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
     except Exception:                 # no program, or one fontTools cannot read
         return None
 

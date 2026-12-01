@@ -26,6 +26,7 @@ measure a bar against, so their vertical bars must be capped: a short
 horizontal stroke centred on each end (_vertex_bars).
 """
 
+import array
 import bisect
 import math
 
@@ -52,10 +53,9 @@ def _nearly_aligned(a, b):
 
 
 def _segments(paths):
-    """Axis-aligned straight segments that may be error bars:
-    {"h": [(lo, hi, pos)], "v": [...]} (pos = the y of a horizontal segment,
-    the x of a vertical one)."""
-    out = {"h": [], "v": []}
+    """Axis-aligned straight segments that may be error bars, one by one:
+    ("h" | "v", lo, hi, pos) (pos = the y of a horizontal segment, the x
+    of a vertical one)."""
     for p in paths:
         if p["stroke"]:
             for sp in p["subpaths"]:
@@ -67,32 +67,48 @@ def _segments(paths):
                     if seg[0] == "l":
                         aa = _nearly_aligned(a, b)
                         if aa:
-                            out[aa[0]].append(aa[1:])
+                            yield aa
                     a = b
         elif p["fill"] and len(p["subpaths"]) == 1:
             ln = thin_rect_line(p["subpaths"][0])     # a stroke converted to an outline
             if ln is not None:
                 aa = _nearly_aligned(*ln)
                 if aa:
-                    out[aa[0]].append(aa[1:])
-    return out
+                    yield aa
 
 
 def _bar_index(paths, page):
     """The page's possible error-bar segments filed by position across
     ({"h": _index, "v": _index}), made once for lone_capped_bars and
     find_error_bars (page.index)."""
-    return page.index.get("errbar segments", paths,
-                          lambda: {k: _index(v) for k, v in _segments(paths).items()})
+    return page.index.get("errbar segments", paths, lambda: _index(_segments(paths)))
 
 
 def _index(segs):
     """Segments filed by their position across (buckets of _BUCKET pt): a
-    page may hold tens of thousands of strokes and markers."""
-    idx = {}
-    for lo, hi, pos in segs:
-        idx.setdefault(math.floor(pos / _BUCKET), []).append((lo, hi, pos))
+    page may hold tens of thousands of strokes and markers.  Each bucket
+    is a packed array of lo, hi, pos, three numbers a segment (read with
+    _triples): a tuple of three floats each took 136 bytes a segment,
+    Eljabri-PhD-155's 78 000 pieces of R curves 10 MB, and more in the
+    memory left behind."""
+    idx = {"h": {}, "v": {}}
+    for k, lo, hi, pos in segs:
+        b = idx[k].get(math.floor(pos / _BUCKET))
+        if b is None:
+            b = idx[k][math.floor(pos / _BUCKET)] = array.array("d")
+        b.append(lo)
+        b.append(hi)
+        b.append(pos)
     return idx
+
+
+_NO_SEGMENTS = array.array("d")
+
+
+def _triples(packed, i=0, j=None):
+    """The segments (lo, hi, pos) i to j - 1 of a packed bucket."""
+    it = iter(packed[3 * i:] if j is None else packed[3 * i:3 * j])
+    return zip(it, it, it)
 
 
 def _chains(pieces, join):
@@ -238,7 +254,7 @@ def find_error_bars(symbols, paths, graph_of, *, page):
             pieces = []
             for b in range(math.floor((centre - tol) / _BUCKET),
                            math.floor((centre + tol) / _BUCKET) + 1):
-                for lo, hi, pos in index[k].get(b, ()):
+                for lo, hi, pos in _triples(index[k].get(b, _NO_SEGMENTS)):
                     if abs(pos - centre) > tol:
                         continue
                     # wholly outside the plot box: a tick mark, not a bar
@@ -296,14 +312,15 @@ def _cap(index, x, y, width, frac=_CAP_FRAC):
     mids = index.get("h_mid")
     if mids is None:
         mids = index["h_mid"] = {}
-        for b, segs in index["h"].items():
-            segs = sorted(segs, key=lambda q: (q[0] + q[1]) / 2)
-            mids[b] = ([(lo + hi) / 2 for lo, hi, _ in segs], segs)
+        for b, packed in index["h"].items():
+            segs = sorted(_triples(packed), key=lambda q: (q[0] + q[1]) / 2)
+            mids[b] = (array.array("d", [(lo + hi) / 2 for lo, hi, _ in segs]),
+                       array.array("d", [v for q in segs for v in q]))
     reach = max(_TOL, _CAP_CENTRE_FRAC * frac * width)
     best = None
     for b in range(math.floor((y - _TOL) / _BUCKET), math.floor((y + _TOL) / _BUCKET) + 1):
-        ms, segs = mids.get(b, ((), ()))
-        for lo, hi, pos in segs[bisect.bisect_left(ms, x - reach - 1e-9):bisect.bisect_right(ms, x + reach + 1e-9)]:
+        ms, segs = mids.get(b, (_NO_SEGMENTS, _NO_SEGMENTS))
+        for lo, hi, pos in _triples(segs, bisect.bisect_left(ms, x - reach - 1e-9), bisect.bisect_right(ms, x + reach + 1e-9)):
             n = hi - lo
             if (abs(pos - y) <= _TOL and abs((lo + hi) / 2 - x) <= max(_TOL, _CAP_CENTRE_FRAC * n)
                     and _CAP_MIN_PT <= n <= frac * width):
@@ -372,10 +389,15 @@ def _vertex_bars(symbols, graph_of, index, taken):
         cx, cy = s["cx"], s["cy"]
         pieces = []
         for b in range(math.floor((cx - _TOL) / _BUCKET), math.floor((cx + _TOL) / _BUCKET) + 1):
-            for lo, hi, pos in index["v"].get(b, ()):
+            for lo, hi, pos in _triples(index["v"].get(b, _NO_SEGMENTS)):
                 if abs(pos - cx) <= _TOL and hi >= y0 - _VERTEX_PT and lo <= y1 + _VERTEX_PT:
                     pieces.append((lo, hi))
-        for lo, hi in _capped_runs(pieces, cx, cy, index, x1 - x0, y1 - y0):
+        runs = _capped_runs(pieces, cx, cy, index, x1 - x0, y1 - y0)
+        uncapped = False
+        if not runs:
+            runs = _centred_runs(pieces, cx, cy, y1 - y0)
+            uncapped = bool(runs)
+        for lo, hi in runs:
             if any(abs(tx - cx) <= _TOL and abs((tl if tl is not None else cy) - lo) <= _TOL
                    and abs((th if th is not None else cy) - hi) <= _TOL for tx, tl, th in taken):
                 continue                          # a marker's bar
@@ -383,9 +405,63 @@ def _vertex_bars(symbols, graph_of, index, taken):
             if ends == (None, None):
                 continue
             key = (round(cx / _TOL), round(lo, 2), round(hi, 2))
-            claims.setdefault(key, []).append((abs((lo + hi) / 2 - cy), si, ends))
+            claims.setdefault(key, []).append((abs((lo + hi) / 2 - cy), si, ends, uncapped))
     out = {}
+    loose = {}                     # line -> [(symbol index, ends)] of uncapped bars
     for cands in claims.values():
-        _, si, ends = min(cands)
-        out.setdefault(si, ends)
+        _, si, ends, unc = min(cands)
+        if not unc:
+            out.setdefault(si, ends)
+    # (uncapped bars: each to the vertex nearest its middle, a vertex
+    # taking one only - two lines close together, their bars overlapping)
+    used_bar, used_v = set(), set(out)
+    for d, key, si, ends in sorted((c[0], key, c[1], c[2]) for key, cands in claims.items()
+                                   for c in cands if c[3]):
+        if key in used_bar or si in used_v:
+            continue
+        used_bar.add(key)
+        used_v.add(si)
+        loose.setdefault(symbols[si]["idx"], []).append((si, ends))
+    if loose:
+        verts = {}
+        for s in symbols:
+            if s["shape"] == "line":
+                verts[s["idx"]] = verts.get(s["idx"], 0) + 1
+        for idx, got in loose.items():
+            if len(got) >= max(_UNCAPPED_MIN, _UNCAPPED_FRAC * verts.get(idx, 0)):
+                for si, ends in got:
+                    out.setdefault(si, ends)
+    return out
+
+
+_UNCAPPED_MIN = 3        # uncapped bars on a line: at 3 vertices or more
+_UNCAPPED_FRAC = 0.8     # and at 80% of its vertices
+_CENTRED_FRAC = 0.25     # each vertex within a quarter of its bar's length of its middle
+
+
+def _centred_runs(pieces, cx, cy, height):
+    """(lo, hi) of the uncapped bars that may pass through a vertex: runs of
+    vertical pieces end to end through it, 0.5 pt or longer, shorter than
+    90% of the plot's height, the vertex within a quarter of its length of
+    its middle - a step of a step chart or a drop line ends at the vertex
+    (s41586-025-09215-4-005's panel c: matplotlib's error bars without
+    caps at each layer of three lines).  Only counted when most of a
+    line's vertices have one (_vertex_bars)."""
+    pieces = sorted(set(pieces))
+    chains = []
+    for p in pieces:
+        for c in chains:
+            if abs(p[0] - c[-1][1]) <= _TOL and p[1] > c[-1][1]:
+                c.append(p)
+                break
+        else:
+            chains.append([p])
+    out = []
+    for c in chains:
+        lo, hi = c[0][0], c[-1][1]
+        if not (lo - _TOL <= cy <= hi + _TOL) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height:
+            continue
+        if abs((lo + hi) / 2 - cy) > _CENTRED_FRAC * (hi - lo):
+            continue
+        out.append((lo, hi))
     return out

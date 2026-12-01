@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) Code Comprehension,1,Differences between time spent on AOIs. The 𝑦-axis shows the percent of time participants spent in AOIs.,Matplotlib v3.10.1,matplotlib,10,cp,batch_get,0.2,0.8
+1,2,(b) Bug Localization,1,Differences between time spent on AOIs. The 𝑦-axis shows the percent of time participants spent in AOIs.,Matplotlib v3.10.1,matplotlib,10,juliaDebug,avl-tree,0.5,0.9

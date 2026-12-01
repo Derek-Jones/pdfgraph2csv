@@ -6,8 +6,9 @@ import bisect
 import math
 import sys
 
-from ..geometry import median
-from ..labels import assign_labels, nominal_axis, snapped_angle, split_labels_at_ticks
+from ..geometry import bbox_of, median, vertices
+from ..spatial import SortedIndex
+from ..labels import assign_labels, label_anchor, nominal_axis, snapped_angle, split_labels_at_ticks
 from ..scales import (
     LabelPairs, compose_month_axis, duration_axis, fit_axis, fix_short_year_centuries, nominal_map,
     piecewise_axis)
@@ -262,6 +263,14 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
             tx["bbox"][ka] <= t_hi + 2 * (tx["size"] or 1.0) + 0.5 * (t_hi - t_lo) and
             tx["bbox"][3 - ka] >= o_lo - _LABEL_REACH_EMS * (tx["size"] or 1.0) and
             tx["bbox"][1 - ka] <= o_hi + _LABEL_REACH_EMS * (tx["size"] or 1.0)]
+    if g.get("grid"):
+        # (grid lines reach labels at either end: not those a stronger
+        # axis with no line of its own - a colour bar's - already reads:
+        # 2602.04824v1-010's hidden grid at the heat map's row middles took
+        # 1, 4 and 7 of the colour bar beyond its right end, not the row
+        # names at its left)
+        taken = _labels_in_use([a for a in axes if not a["has_line"]], strong=True)
+        near = [tx for tx in near if id(tx) not in taken]
     for outer in outers:
         if apos is not None and abs(outer - apos) > 1e-9:
             sign = 1 if outer > apos else -1
@@ -274,6 +283,15 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
         if best is None or len(pairs) > len(best[0]):
             best = (pairs, outer)
     pairs, outer = best
+    if pairs and line is not None and not g.get("grid") and abs(outer - apos) > 1e-9 and \
+            not (g["lo"] + tol < apos < g["hi"] - tol) and abs(outer - far) <= 1e-9 and \
+            _named_outside(g, orient, apos, far, page=page):
+        # numbers beyond inward ticks, inside the plot, while a name stands
+        # beyond the line at every tick: the numbers are the bars' values
+        # written over them, the names the categories (issta21-004's
+        # ranges "1-5", "6-10" ... under bars counted 1,564, 410 ...)
+        pairs = LabelPairs([], [], [])
+        g = dict(g, label_side=-1 if far > apos else 1)     # (names on that side only)
     pairs = fix_short_year_centuries(pairs)
     pairs = compose_month_axis(pairs, numeric, orient, apos if apos is not None else outer)
     dur = duration_axis(pairs)
@@ -306,6 +324,8 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
         # no numbers, or two stray "numbers" (misread letters) on a long
         # row of ticks: try category labels
         lab = nominal_axis(g, orient, line, debug, page=page)
+        if lab is None and m is None and not pairs and line is not None:
+            lab = _unread_tick_labels(g, orient, line, page=page)
     if lab is not None:
         mi = [month_index(tx["text"]) if tx.get("text") else None for _, tx in lab]
         dated = None
@@ -339,6 +359,18 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
                                    "tick_pos": list(g["pos"]), "tick_len": L})
         return False
     labels = list(zip(pairs, pairs.items))
+    if g.get("implicit") and labels and m["kind"] == "nominal":
+        # (a category axis with no line of its own, grid lines standing
+        # in: at the end of the grid its names stand beyond -
+        # 2602.04824v1-010's column names over the top of its heat maps,
+        # not at the foot; numbers keep the low end: a ruled form's,
+        # 2000_005_001_13754-051)
+        kc = 1 if orient == "x" else 0
+        cs = [tx["bbox"][kc] + tx["bbox"][kc + 2] for _, tx in labels]
+        if all(c / 2 > g["hi"] for c in cs):
+            apos = g["hi"]
+        elif all(c / 2 < g["lo"] for c in cs):
+            apos = g["lo"]
     axis = {"orient": orient, "lo": alo, "hi": ahi,
             "pos": apos if apos is not None else outer,
             "has_line": line is not None, "map": m, "ticks": pairs, "labels": labels,
@@ -354,6 +386,119 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
             axis["tick_unc"] = unc
     axes.append(axis)
     return True
+
+
+_UNREAD_MIN = 3          # unread labels: three ticks or more, evenly spaced
+_UNREAD_EVEN_FRAC = 0.1  # (within 10%)
+_UNREAD_REACH_LEN = 4.0  # each mark within 4 tick lengths beyond the axis line and its ticks
+_UNREAD_REACH_PT = 12.0  # (or 12 pt)
+_UNREAD_BIG_PT = 30      # its pieces no larger than 30 pt
+_UNREAD_MAX_SHAPES = 40  # and a name is at most 40 of them (not a bitmap traced in slivers)
+_NAMED_MIN = 3          # numbers inside inward ticks give way to names outside at
+_NAMED_REACH_EMS = 2.0  # every one of 3 ticks or more, within 2 label sizes of the line
+_NAMED_OVER_EMS = 0.5   # (a name may cross it by half a size)
+
+
+def _unread_tick_labels(g, orient, line, *, page):
+    """Category labels that cannot be read at all: an evenly spaced row of
+    ticks on an axis line with no text by them, but under each tick (on the
+    side away from the plot) a cluster of small filled shapes - glyph
+    outlines too distorted to read (2308.16729-015: ggplot box plots whose
+    category names were squashed into slanted slivers).  Each becomes an
+    unnamed category, numbered #1, #2, ... as unread outlined names are;
+    None unless every tick has one and nothing else stands there."""
+    pos = g["pos"]
+    if len(pos) < _UNREAD_MIN or page.drawn is None:
+        return None
+    gaps = [b - a for a, b in zip(pos, pos[1:])]
+    sp = median(gaps)
+    if sp <= 0 or any(abs(d - sp) > _UNREAD_EVEN_FRAC * sp for d in gaps):
+        return None
+    alo, ahi, apos = line
+    k = 0 if orient == "x" else 1           # along the axis
+    # the plot lies on the side of the line the ticks' far ends do not -
+    # or, for ticks pointing in, on theirs: take the side with the marks
+    reach = max(_UNREAD_REACH_LEN * g["len"], _UNREAD_REACH_PT)
+    found = None
+    index = _small_fills(page)[k]
+    cands = index.between(pos[0] - 0.5 * sp, pos[-1] + 0.5 * sp)
+    for sign in (-1, 1):
+        marks = [[] for _ in pos]
+        for b in cands:
+            near_edge = b[3 - k] if sign < 0 else b[1 - k]      # the side facing the line
+            # (from the ticks' far ends when they point that way)
+            start = min(apos, g["lo"]) if sign < 0 else max(apos, g["hi"])
+            gap = (start - near_edge) if sign < 0 else (near_edge - start)
+            if not 0 < gap <= reach:
+                continue
+            c = 0.5 * (b[k] + b[k + 2])
+            i = min(range(len(pos)), key=lambda j: abs(pos[j] - c))
+            if abs(pos[i] - c) <= 0.5 * sp:
+                marks[i].append(b)
+        if all(marks) and max(map(len, marks)) <= _UNREAD_MAX_SHAPES:
+            # (LogicProbPragSyllogistic_Reasoning-013's traced facets put
+            # thousands of slivers by any three ticks)
+            found = marks
+            break
+    if found is None:
+        return None
+    lab = []
+    for n, (t, bs) in enumerate(zip(pos, found), 1):
+        b = (min(x[0] for x in bs), min(x[1] for x in bs), max(x[2] for x in bs), max(x[3] for x in bs))
+        size = max(min(b[2] - b[0], b[3] - b[1]), 1.0)
+        tx = {"text": None, "bbox": b, "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "size": size,
+              "value": None, "rotated": True, "angle": 0.0, "unread": True}
+        lab.append(((t, "#%d" % n), tx))
+    return lab
+
+
+def _named_outside(g, orient, apos, far, *, page):
+    """Whether every one of three or more ticks has a word that is no
+    number beside the axis line on the side away from its ticks (within
+    two label sizes of the line, pointing at the tick within half a
+    spacing)."""
+    pos = g["pos"]
+    if len(pos) < _NAMED_MIN:
+        return False
+    sp = min(b - a for a, b in zip(pos, pos[1:]))
+    if sp <= 0:
+        return False
+    k = 0 if orient == "x" else 1
+    out = -1 if far > apos else 1
+    hit = [False] * len(pos)
+    for tx in page.nominal_labels:
+        if tx.get("value") is not None or not (tx.get("text") or "").strip():
+            continue
+        b = tx["bbox"]
+        lo, hi = b[1 - k], b[3 - k]
+        gap = (apos - hi) if out < 0 else (lo - apos)
+        if not -_NAMED_OVER_EMS * (tx["size"] or 1.0) <= gap <= _NAMED_REACH_EMS * (tx["size"] or 1.0):
+            continue
+        a = label_anchor(tx, orient, apos)
+        i = bisect.bisect_left(pos, a)
+        for j in (i - 1, i):
+            if 0 <= j < len(pos) and abs(pos[j] - a) <= 0.5 * sp:
+                hit[j] = True
+    return all(hit)
+
+
+def _small_fills(page):
+    """The boxes of the page's small filled shapes, filed by their middle
+    along x and along y (made once per drawing, kept on the page)."""
+    key = (page.drawn, len(page.drawn.paths))
+    if page.small_fills is None or page.small_fills[0][0] is not key[0] or page.small_fills[0][1] != key[1]:
+        boxes = []
+        for p in page.drawn.paths:
+            if not p["fill"] or p["stroke"]:
+                continue
+            pts = [q for sp in p["subpaths"] for q in vertices(sp)]
+            if pts:
+                b = bbox_of(pts)
+                if max(b[2] - b[0], b[3] - b[1]) <= _UNREAD_BIG_PT:
+                    boxes.append(b)
+        page.small_fills = (key, (SortedIndex(boxes, key=lambda b: 0.5 * (b[0] + b[2])),
+                                  SortedIndex(boxes, key=lambda b: 0.5 * (b[1] + b[3]))))
+    return page.small_fills[1]
 
 
 _UNC_EMS = 0.2  # tick uncertainty: 0.2 of the label size

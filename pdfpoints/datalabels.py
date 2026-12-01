@@ -43,6 +43,7 @@ from .nongraphs import axis_labels
 from .symbols import symbol_signature
 
 MAX_WORDS, MAX_CHARS = 4, 40
+_KEY_LABEL_EMS = 6  # a legend name within 6 font sizes right of a key is its label
 _NUMERIC = re.compile(r"[\d\s.,%x×+\-\u2212()]+")
 
 
@@ -354,6 +355,7 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
         return
     own = {id(t) for g in graphs for t in axis_labels(g)}
     names = _name_parts(names)
+    keys_at = [(symbols[i]["cx"], symbols[i]["cy"]) for i in legend if 0 <= i < len(symbols)]
     tick = median((t["size"] for g in graphs for t in axis_labels(g)), 0.0)
     least = max(_LABEL_MIN_PT, _LABEL_MIN_TICK * tick)
     most = _LABEL_MAX_TICK * tick if tick else float("inf")
@@ -400,7 +402,15 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
         txt, em = ln["text"], ln["size"]
         if len(txt) > MAX_CHARS or len(txt.split()) > MAX_WORDS or not least <= em <= most:
             continue
-        if any(id(t) in own for t in ln["items"]) or txt in names or "=" in txt or ":" in txt:
+        if any(id(t) in own for t in ln["items"]) or "=" in txt or ":" in txt:
+            continue
+        if txt in names and (not keys_at or any(
+                ln["bbox"][0] - _KEY_LABEL_EMS * em <= kx <= ln["bbox"][0] + 0.5 * em and
+                abs(ky - (ln["bbox"][1] + ln["bbox"][3]) / 2) <= em for kx, ky in keys_at)):
+            # (a legend name is no data label beside its own key; the same
+            # name beside a point of a graph with no key there is: s41586-
+            # 025-09215-4-005's panel a labels its Llama and Centaur dots,
+            # the names of panels b and c's legend keys)
             continue
         if txt in titles:
             continue                       # a graph's title ("E5" over its bars)
@@ -422,6 +432,11 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
         s = symbols[k]
         h = s["size"] / 2
         grid.add(k, (s["cx"] - h, s["cy"] - h, s["cx"] + h, s["cy"] + h))
+    # (the bars alone, and those within reach as a set:
+    # no.ntnu_inspera_146721987_149459097-060's ten scatter plots of
+    # 117 120 points, many stacked on one spot, tested every marker
+    # against a list of thousands for every label - 31 s)
+    bar_marks = [k for k in marks if symbols[k].get("shape") == "bar" and symbols[k].get("base") is not None]
     unsure = []                            # (line, markers in reach) with no plain winner
     queue = [ln for ln in cands if id(ln) not in arrowed]
     while queue:
@@ -451,7 +466,8 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
         # (and a bar it is printed inside, however far its end: the long
         # segments of 2305.15675v1 page 7's horizontal stacked bars)
         if not ln.get("piece"):
-            near += [k for k in marks if k not in near and _in_bar(ln["bbox"], symbols[k])]
+            seen = set(near)
+            near += [k for k in bar_marks if k not in seen and _in_bar(ln["bbox"], symbols[k])]
         # a bar's value printed beside it, moved off its column clear of
         # its neighbours' labels (3832783.3834484-004: "14.31%" over the
         # gap between two bars, "2.88%" beyond reach of its own): the one

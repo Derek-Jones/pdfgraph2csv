@@ -1,0 +1,70 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,Entrants,0,1973,1.00353,black,#000000
+1,1,line,Exits,0,1973,0.0801721,black,#000000
+1,1,line,Population of HDD Firms,0,1973,0.106554,black,#000000
+1,1,line,Entrants,0,1974,0.0801721,black,#000000
+1,1,line,Exits,0,1974,0.0801721,black,#000000
+1,1,line,Population of HDD Firms,0,1974,0.990339,black,#000000
+1,1,line,Entrants,0,1975,0.0801721,black,#000000
+1,1,line,Exits,0,1975,0.0801721,black,#000000
+1,1,line,Population of HDD Firms,0,1975,1.00353,black,#000000
+1,1,line,Entrants,0,1976,2.01922,black,#000000
+1,1,line,Exits,0,1976,0.0801721,black,#000000
+1,1,line,Population of HDD Firms,0,1976,1.00353,black,#000000
+1,1,line,Entrants,0,1977,12.1762,black,#000000
+1,1,line,Exits,0,1977,0.0801721,black,#000000
+1,1,line,Population of HDD Firms,0,1977,2.94258,black,#000000
+1,1,line,Entrants,0,1978,10.0524,black,#000000
+1,1,line,Exits,0,1978,0.0801721,black,#000000
+1,1,line,Population of HDD Firms,0,1978,14.7616,black,#000000
+1,1,line,Entrants,0,1979,7.98001,black,#000000
+1,1,line,Exits,0,1979,1.00353,black,#000000
+1,1,line,Population of HDD Firms,0,1979,24.8492,black,#000000
+1,1,line,Entrants,0,1980,15.8696,black,#000000
+1,1,line,Exits,0,1980,1.11125,black,#000000
+1,1,line,Population of HDD Firms,0,1980,32.1668,black,#000000
+1,1,line,Entrants,0,1981,13.0072,black,#000000
+1,1,line,Exits,0,1981,4.01983,black,#000000
+1,1,line,Population of HDD Firms,0,1981,47.0791,black,#000000
+1,1,line,Entrants,0,1982,13.9305,black,#000000
+1,1,line,Exits,0,1982,7.21957,black,#000000
+1,1,line,Population of HDD Firms,0,1982,55.9587,black,#000000
+1,1,line,Entrants,0,1983,13.9305,black,#000000
+1,1,line,Exits,0,1983,7.98553,black,#000000
+1,1,line,Population of HDD Firms,0,1983,63.1558,black,#000000
+1,1,line,Entrants,0,1984,11.9453,black,#000000
+1,1,line,Exits,0,1984,6.05891,black,#000000
+1,1,line,Population of HDD Firms,0,1984,68.9627,black,#000000
+1,1,line,Entrants,0,1985,10.9758,black,#000000
+1,1,line,Exits,0,1985,14.9462,black,#000000
+1,1,line,Population of HDD Firms,0,1985,74.9029,black,#000000
+1,1,line,Entrants,0,1986,10.0065,black,#000000
+1,1,line,Exits,0,1986,11.1143,black,#000000
+1,1,line,Population of HDD Firms,0,1986,70.994,black,#000000
+1,1,line,Entrants,0,1987,9.19503,black,#000000
+1,1,line,Exits,0,1987,13.9305,black,#000000
+1,1,line,Population of HDD Firms,0,1987,70.0707,black,#000000
+1,1,line,Entrants,0,1988,9.8216,black,#000000
+1,1,line,Exits,0,1988,8.94441,black,#000000
+1,1,line,Population of HDD Firms,0,1988,65.0318,black,#000000
+1,1,line,Entrants,0,1989,5.0663,black,#000000
+1,1,line,Exits,0,1989,5.0663,black,#000000
+1,1,line,Population of HDD Firms,0,1989,65.9947,black,#000000
+1,1,line,Entrants,0,1990,5.98966,black,#000000
+1,1,line,Exits,0,1990,9.79851,black,#000000
+1,1,line,Population of HDD Firms,0,1990,66.0079,black,#000000
+1,1,line,Entrants,0,1991,6.81582,black,#000000
+1,1,line,Exits,0,1991,4.14295,black,#000000
+1,1,line,Population of HDD Firms,0,1991,61.9451,black,#000000
+1,1,line,Entrants,0,1992,3.03492,black,#000000
+1,1,line,Exits,0,1992,16.7745,black,#000000
+1,1,line,Population of HDD Firms,0,1992,64.9307,black,#000000
+1,1,line,Entrants,0,1993,2.9631,black,#000000
+1,1,line,Exits,0,1993,11.0681,black,#000000
+1,1,line,Population of HDD Firms,0,1993,50.9572,black,#000000
+1,1,line,Entrants,0,1994,2.4809,black,#000000
+1,1,line,Exits,0,1994,13.0072,black,#000000
+1,1,line,Population of HDD Firms,0,1994,43.0163,black,#000000
+1,1,line,Entrants,0,1995,5.80499,black,#000000
+1,1,line,Exits,0,1995,4.98936,black,#000000
+1,1,line,Population of HDD Firms,0,1995,31.7513,black,#000000

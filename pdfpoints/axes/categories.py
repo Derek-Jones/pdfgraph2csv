@@ -6,7 +6,8 @@ import bisect
 import re
 
 from ..geometry import median
-from ..labels import _label_anchor
+from ..labels import label_anchor
+from ..parts import parts_of
 from ..scales import LabelPairs
 from ..scales import fit_axis
 from .build import (
@@ -63,9 +64,13 @@ def _small_multiple_lines(lines):
 _CAT_GAP_X_EMS = 4     # category labels within 4 font sizes of an x axis
 _CAT_GAP_Y_EMS = 25    # or 25 of a y axis (names may be long)
 _CATS_MIN = 3          # a category axis has 3 labels or more
+_CAPTION_SIZES = 1.3   # a caption under the labels: in a font 1.3 times theirs or larger
 _WORD_LEVEL_EMS = 0.4  # words of one label: level within 0.4 of a font size
 _WORD_GAP_EMS = 0.6    # and 0.6 of a font size apart
 _CAT_SAME_EMS = 0.3    # labels at one place within 0.3 of a font size
+
+
+_FRAMED_FRAC = 0.9  # a frame under 0.9 of the line's length holds no category labels of it
 
 
 def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
@@ -85,6 +90,12 @@ def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
     boxes = [(xa["lo"], ya["lo"], xa["hi"], ya["hi"])
              for xa in axes if xa["orient"] == "x" and xa["map"]["kind"] != "nominal"
              for ya in axes if ya["orient"] == "y" and ya["map"]["kind"] != "nominal"]
+    # names inside a framed box shorter than the line (a legend standing on
+    # the axis line) are no category labels: heuristics-improve-precision-
+    # erroneous-010's seven legend names, in a box 0.2 pt above the axis,
+    # outnumbered the six outlined names under it
+    framed = [r["box"] for r in parts_of(page).frames
+              if r["box"][k + 2] - r["box"][k] < _FRAMED_FRAC * (hi - lo)] if page.drawn is not None else []
     near = []
     for t in page.nominal_labels:
         # (a name that reads as a quantity with a unit, "2mm", is a word
@@ -97,10 +108,12 @@ def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
         mx, my = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
         if any(x0 < mx < x1 and y0 < my < y1 for x0, y0, x1, y1 in boxes):
             continue
+        if any(x0 <= b[0] and b[2] <= x1 and y0 <= b[1] and b[3] <= y1 for x0, y0, x1, y1 in framed):
+            continue
         gap = max(lo2 - pos, pos - hi2)
         # a slanted label points at its category with its end nearest the
         # line (3485513-020: names slanted 60 degrees under a line chart)
-        c = _label_anchor(t, orient, pos) if _slanted(t, orient) else 0.5 * (b[k] + b[k + 2])
+        c = label_anchor(t, orient, pos) if _slanted(t, orient) else 0.5 * (b[k] + b[k + 2])
         # (a slanted label's end may stand a little past the line's end:
         # 3485513-020's last name, 2.9 pt beyond it)
         tl = max(tol, size) if _slanted(t, orient) else tol
@@ -115,6 +128,15 @@ def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
     above = [r for r in near if 0.5 * (r[3]["bbox"][1 - k] + r[3]["bbox"][3 - k]) > pos]
     below = [r for r in near if 0.5 * (r[3]["bbox"][1 - k] + r[3]["bbox"][3 - k]) <= pos]
     near = above if len(above) > len(below) else below
+    # a subfigure caption under the axis ("(a) Code Comprehension", in a
+    # larger font, further off than every label) is no category label:
+    # 2602.04824v1-008, 19 pt below the axis, its names 4 pt
+    if len(near) > _CATS_MIN:
+        for r in sorted(near, key=lambda r: -r[1])[:1]:
+            rest = [q for q in near if q is not r]
+            if r[2] >= _CAPTION_SIZES * median(q[2] for q in rest) and \
+                    r[1] > max(q[1] for q in rest) + median(q[2] for q in rest):
+                near = rest
     flush = None
     if orient == "y":
         near, flush = _flush_left_column(near, pos)

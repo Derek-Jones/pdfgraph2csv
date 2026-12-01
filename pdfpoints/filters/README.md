@@ -31,14 +31,14 @@ every rule that touched a symbol near that point.
 |---|---|
 | `__init__.py` | The interface: the filter functions of both modules, which the rule lists in `pipeline.py` refer to. |
 | `drawn.py` | Filters that judge from the drawn shapes alone, with no graphs needed: `drop_hidden_dots` (dots hidden in a line of their own colour), `drop_covered_bits` (bits covered by a later marker), `drop_specks` (one-off specks), `drop_outline_rings` and `drop_highlight_boxes` (rings and boxes drawn round a point), `drop_marker_faces` (faces drawn under their outlines), `drop_arrowheads` and `drop_lone_turned` (lone turned shapes). |
-| `placed.py` | Filters that judge by where marks sit, and marks added or joined once the graphs are known: `drop_plot_backgrounds`, `drop_corner_ticks` (ticks at axis corners), `drop_symbols_in_prose`, `drop_box_dashes` (a note's dashed border), `drop_rule_joints` (a table's joints), `drop_pattern_dashes` and `pattern_dash_paths`, `drop_foreign_crowds` (crowds foreign to a graph), `add_dash_markers` (short dashes used as markers), `mark_legend_frames`, `fill_circles_under_dots` and `merge_crossed_squares`. |
+| `placed.py` | Filters that judge by where marks sit, and marks added or joined once the graphs are known: `drop_plot_backgrounds`, `drop_corner_ticks` (ticks at axis corners), `drop_symbols_in_prose`, `drop_box_dashes` (a note's dashed border), `drop_rule_joints` (a table's joints), `drop_pattern_dashes` and `pattern_dash_paths`, `drop_foreign_crowds` (crowds foreign to a graph), `add_dash_markers` (short dashes used as markers), `mark_legend_frames`, `fill_circles_under_dots`, `merge_crossed_squares` and `drop_diagram_icons` (shapes in the small boxes of a diagram's icons). |
 
 ## The rule chains
 
 | Chain | Rules, in order |
 |---|---|
 | `FIND_RULES` | find_symbols, drop_lone_turned, rebuild_fragmented_circles, drop_rebuilt_outside, drop_painted_over, drop_highlight_boxes, drop_marker_faces, drop_outline_rings, drop_hidden_dots, drop_covered_bits, drop_specks, drop_arrowheads, add_image_symbols |
-| `GRAPH_RULES` | drop_plot_backgrounds, drop_unread_name_letters, drop_corner_ticks, drop_symbols_in_prose, drop_box_dashes, drop_rule_joints, drop_pattern_dashes, add_dash_markers, drop_foreign_crowds, mark_legend_frames, fill_circles_under_dots, merge_crossed_squares |
+| `GRAPH_RULES` | drop_plot_backgrounds, drop_unread_name_letters, drop_corner_ticks, drop_symbols_in_prose, drop_box_dashes, drop_rule_joints, drop_pattern_dashes, add_dash_markers, drop_foreign_crowds, mark_legend_frames, fill_circles_under_dots, merge_crossed_squares, drop_diagram_icons |
 
 A few rules are defined elsewhere:
 

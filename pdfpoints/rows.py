@@ -55,8 +55,10 @@ def marker_sized(s, g, opts, keyed=frozenset()):
     passes.  A shape with the shape and colour of a legend key is a marker
     up to a quarter of the side (charts that print an id inside each big
     marker); the keys themselves are not (ggplot draws a big white square
-    behind each key).  Bars, line corners and lone error bars have no marker size."""
-    if s["shape"] in ("bar", "line", "stem", "errorbar") or s["shape"] in BOX_SHAPES:
+    behind each key).  Bars, line corners, lone error bars and heat-map
+    tiles have no marker size (2602.04824v1-010: a 5 x 5 map's tiles, 36
+    pt wide)."""
+    if s["shape"] in ("bar", "line", "stem", "errorbar", "tile") or s["shape"] in BOX_SHAPES:
         return True
     x0, y0, x1, y1 = g["rect"]
     side = min(x1 - x0, y1 - y0)
@@ -133,15 +135,23 @@ def make_rows(pno, graphs, symbols, legend, namer, opts, bars=None, *, page):
             sym_name = s["shape"]
         else:
             sym_name = ("filled-" if s["filled"] else "open-") + s["shape"]
-        series = namer.name(si, s, g)
+        series = namer.name(si, s, g) if s.get("x_value") is None else s.get("series_name", "")
         # (a graph with a scale on each side: the view with the series' own)
-        g, side = twin_view(g, twin_key(series, s)) if "twin" in g else (g, "")
+        g, side = twin_view(g, twin_key(series, s), s) if "twin" in g else (g, "")
         # page positions along the data axes (swapped in a turned graph)
         xc, yc = (s["cy"], s["cx"]) if g["rot"] else (s["cx"], s["cy"])
         x = map_value(g["x"]["map"], xc)
         if s.get("x_category") is not None and not g["rot"]:
             x = s["x_category"]           # a whole group of bars in one category
         y = map_value(g["y"]["map"], yc)
+        if s.get("x_value") is not None:
+            x = s["x_value"]                 # a printed value (charts.valuecol)
+        if s["shape"] == "bar" and g["x"].get("legend_names") and not g["rot"] and isinstance(x, str):
+            # (bars named by the legend under their own chart: the name of
+            # their category is their series, whatever key of their colour
+            # the legend search found nearer - 2408.10327v1-008's charts
+            # side by side share their colours)
+            series = x
         # digits: those the drawing program's accuracy resolves when it is
         # known, else those of the PDF's numbers and a guard digit
         dig = dict(res=s.get("res"))
@@ -150,7 +160,7 @@ def make_rows(pno, graphs, symbols, legend, namer, opts, bars=None, *, page):
         if acc:
             dig = dict(res=acc * sc, least=1, guard=0)
         rows.append({
-            "page": pno, "graph": g["no"], "graph_title": g["title"],
+            "page": pno, "graph": g["no"],
             "symbol": sym_name,
             "x_coord": x, "y_coord": y,
             # significant digits the PDF's coordinates justify (at least 6)
@@ -179,12 +189,94 @@ def make_rows(pno, graphs, symbols, legend, namer, opts, bars=None, *, page):
             # a segment of a floating stack of horizontal bars: its near end
             rows[-1]["x_base"] = map_value(g["x"]["map"], s["base_x"])
         rows[-1].update(label_tick_ranges(g, xc, yc))
+        if s.get("x_value") is not None and rows[-1].get("x_coord_low") is not None:
+            rows[-1]["x_coord_low"] = rows[-1]["x_coord_high"] = ""     # (printed: exact)
         if opts.errbars:
             rows[-1].update(error_bar_values(g, x, y, (bars or {}).get(si)))
+        rows[-1] = Row(rows[-1])
     # graph by graph, in increasing x (a stable sort: rows with the same x
     # keep their drawing order)
     rows.sort(key=lambda r: (r["graph"], r["x_order"]))
     return rows
+
+
+# columns a row leaves out when empty (the CSV writes "" for a missing
+# one): most rows have none of them
+OPTIONAL_COLUMNS = frozenset((
+    "label", "confidence", "x_group", "value", "axis", "y_base", "x_base",
+    "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high",
+    "x_low", "x_high", "y_low", "y_high"))
+
+
+class Row:
+    """One output row, read and written like a dict.  The columns every row
+    has are slots, the others (empty optional columns left out) in a small
+    dict made only when needed: a dict of 27 keys took 800 bytes a row, a
+    row of slots 170 (Eljabri-PhD-155: 78 000 vertices of R curves, 62 MB
+    of rows)."""
+
+    FIELDS = ("page", "graph", "symbol", "x_coord", "y_coord", "x_digits", "y_digits",
+              "color", "color_hex", "series", "rotation", "symbol_size", "legend_key",
+              "pdf_x", "pdf_y", "x_order")
+    __slots__ = FIELDS + ("_extra",)
+    _SLOT = frozenset(FIELDS)
+
+    def __init__(self, values=()):
+        self._extra = None
+        self.update(values)
+
+    def __getitem__(self, k):
+        if k in Row._SLOT:
+            try:
+                return getattr(self, k)
+            except AttributeError:
+                raise KeyError(k) from None
+        if self._extra is None or k not in self._extra:
+            raise KeyError(k)
+        return self._extra[k]
+
+    def __setitem__(self, k, v):
+        if k in Row._SLOT:
+            setattr(self, k, v)
+        elif k in OPTIONAL_COLUMNS and isinstance(v, str) and v == "":
+            if self._extra:
+                self._extra.pop(k, None)
+        else:
+            if self._extra is None:
+                self._extra = {}
+            self._extra[k] = v
+
+    def __contains__(self, k):
+        try:
+            self[k]
+        except KeyError:
+            return False
+        return True
+
+    def get(self, k, default=None):
+        # (slots first, without the exception of a missing key: millions of
+        # cells read - RAPL_in_Action_Experiences-023's 164 000 rows)
+        if k in Row._SLOT:
+            return getattr(self, k, default)
+        ex = self._extra
+        return ex.get(k, default) if ex else default
+
+    def update(self, values):
+        slot = Row._SLOT
+        for k, v in (values.items() if hasattr(values, "items") else values):
+            if k in slot:
+                setattr(self, k, v)
+            else:
+                self[k] = v
+
+    def keys(self):
+        return [k for k in Row.FIELDS if hasattr(self, k)] + list(self._extra or ())
+
+    def items(self):
+        return [(k, self[k]) for k in self.keys()]
+
+    def __repr__(self):
+        return "Row(%r)" % dict(self.items())
 
 
 def label_tick_ranges(g, xc, yc):

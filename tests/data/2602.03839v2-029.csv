@@ -4,7 +4,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,,0,0,1.7866e-05,darkslategray,#065f46
 1,1,line,,0,0,5.3394e-05,teal,#047857
 1,1,line,Qwen2.5 7B,0,0,0.070446164,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,0.006584,0.070445393,orange,#f59e0b
 1,1,line,Qwen2.5 7B,0,5,0.070340348,orange,#f59e0b
 1,1,line,Qwen2.5 7B,0,13,0.070596111,orange,#f59e0b
 1,1,line,,0,19,0.000431453,firebrick,#b91c1c
@@ -38,7 +37,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,,0,88.000001,6.5636e-05,darkslategray,#065f46
 1,1,line,Qwen2.5 7B,0,89,0.070828729,orange,#f59e0b
 1,1,line,Qwen2.5 7B,0,90.000001,0.07137282,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,90.002065,0.0713694,orange,#f59e0b
 1,1,line,,0,93,8.9719e-05,teal,#047857
 1,1,line,Qwen2.5 7B,0,94.000001,0.070845104,orange,#f59e0b
 1,1,line,,0,96.000001,0.000384509,firebrick,#b91c1c
@@ -102,7 +100,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,Qwen2.5 7B,0,367.000001,0.071065386,orange,#f59e0b
 1,1,line,,0,382,4.4854e-05,teal,#047857
 1,1,line,,0,388.999999,0.000126418,teal,#047857
-1,1,line,Qwen2.5 7B,0,397.988062,0.071160078,orange,#f59e0b
 1,1,line,,0,398,0.000496822,firebrick,#b91c1c
 1,1,line,,0,398,0.000496822,firebrick,#b91c1c
 1,1,line,,0,398,4.2409e-05,darkslateblue,#1e40af

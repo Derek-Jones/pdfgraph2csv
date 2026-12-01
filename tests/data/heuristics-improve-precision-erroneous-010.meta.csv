@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,"Relative share of the hand-made type categories that are involved in mixable parameter ranges. S columns depict strict type equality (Section 3) analysis, CV-I show qualifier mixing and implicit conversions (Sections 3.3 and 4), CV-I/RF show CV-I with the filters (Section 6) turned on.",Adobe Illustrator CS5,,39,#1,#6,0,100

@@ -7,6 +7,7 @@ has its label just to its right, stands apart on its line, and lines up
 with the other keys of its legend.
 """
 
+import bisect
 import re
 
 from .parts import Parts
@@ -15,7 +16,7 @@ from .geometry import bbox_of, median, rect_distance, rect_of, thin_rect_line, v
 from .graphs import frame_symbols, frame_texts
 from .spatial import BoxGrid, SortedIndex
 from .symbols import symbol_signature
-from .text import is_number
+from .text import is_number, parse_number
 
 
 _SAMPLE_LEVEL_PT = 0.05  # a line sample is level within 0.05 pt
@@ -53,19 +54,27 @@ def find_legend(symbols, texts, hlines=(), *, page):
     once: ThomasBockPhD-073 stacks tens of thousands of identical markers,
     each with its own line sample, and looking at each pair took minutes.
     Every copy gets the key its spot gets."""
-    spots, copies = {}, []
+    # (lists only for the spots with copies, and the table of spots let go
+    # before the search: Eljabri-PhD-155's 78 000 curve vertices, each on
+    # a spot of its own, took 16 MB in lists of one)
+    first, dups = {}, {}
     for i, s in enumerate(symbols):
-        k = (s["cx"], s["cy"], s["size"])
-        if k not in spots:
-            spots[k] = len(copies)
-            copies.append([i])
-        else:
-            copies[spots[k]].append(i)
-    if len(copies) == len(symbols):
+        j = first.setdefault((s["cx"], s["cy"], s["size"]), i)
+        if j != i:
+            dups.setdefault(j, []).append(i)
+    if not dups:
+        del first
         return _find_legend(symbols, texts, set(hlines), [1] * len(symbols), page=page)
-    reps = [symbols[c[0]] for c in copies]
-    keys = _find_legend(reps, texts, set(hlines), [len(c) for c in copies], page=page)
-    return {i: label for r, label in keys.items() for i in copies[r]}
+    rep_of = list(first.values())        # (in increasing order)
+    del first
+    reps = [symbols[i] for i in rep_of]
+    keys = _find_legend(reps, texts, set(hlines), [1 + len(dups.get(i, ())) for i in rep_of], page=page)
+    out = {}
+    for r, label in keys.items():
+        out[rep_of[r]] = label
+        for i in dups.get(rep_of[r], ()):
+            out[i] = label
+    return out
 
 
 _LEAD_LEVEL_EMS = 0.5  # a value read out after a lead-in: level within half a font size
@@ -100,7 +109,11 @@ _NEXT_WORD_LEVEL_EMS = 0.1  # on the label's baseline within 0.1 of a font size
 _CURVE_NEIGHBOUR = 0.5      # a marker on a dense curve has neighbours within half its size across
 _CURVE_MIN_GAP = 0.25       # from a quarter of its size
 _STACKED_PT = 1.5           # stacked legend entries line up within 1.5 pt
-_STACKED_ROWS_EMS = 4       # rows within 4 font sizes per entry
+_STACKED_ROWS_EMS = 4       # rows within 4 font sizes per entry (those between two
+                            # keys of a column, and the copies of the upper: two
+                            # labelled points that happen to line up 86 pt apart
+                            # are no legend - s41586-025-09215-4-005's "Claude 2"
+                            # over "Llama")
 
 
 def _find_legend(symbols, texts, hlines, weight, *, page):
@@ -205,6 +218,13 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
             label = whole
             entries[i] = (label, t)
     keys = {i: e[0] for i, e in entries.items()}
+    # a label with a marker for its key is not named also by corners of
+    # lines that pass beside it (ESEUR-213: its curves run through both
+    # legends, past the coloured squares' names); a line's corner keys
+    # only a label with no marker (2602.03839v2-029's "Qwen2.5 7B" on its
+    # flat line)
+    marked = {id(entries[i][1]) for i in keys if symbols[i]["shape"] != "line"}
+    keys = {i: v for i, v in keys.items() if symbols[i]["shape"] != "line" or id(entries[i][1]) not in marked}
     # a key stands apart on its line; markers along a dense data curve have
     # neighbours just left and right of them (concentric layers are fine)
     if keys:
@@ -225,30 +245,61 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
                         # (heat map tiles under a key are no curve: the
                         # legend drawn over Energy-Efficient_GPU_AllocFreqMan-
                         # 008's heat map)
-                        if j != i and o["shape"] != "tile" and abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
+                        # (nor the corners of lines passing the key: ESEUR-
+                        # 213's curves through its legends)
+                        if j != i and o["shape"] not in ("tile", "line") and \
+                                abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
                                 _CURVE_MIN_GAP * s["size"] < ddx < reach:
                             keys.pop(i, None)
     # legend entries line up with each other (stacked or side by side); an
     # annotation next to a data point does not.  When a page has an aligned
     # legend, unaligned candidates are dropped.
     ids = list(keys)
-    n_ids = sum(weight[i] for i in ids)
     grouped = set()
+    # (each key against the keys of its column - within _STACKED_PT across -
+    # and of its row - within 1 pt up the page - only, and the weight of
+    # the keys between two of a column summed from the column sorted up
+    # the page: ESEUR-213's many line vertices beside the labels, every
+    # pair against every other key, took seven minutes)
+    by_x = sorted(ids, key=lambda i: symbols[i]["cx"])
+    xs = [symbols[i]["cx"] for i in by_x]
+    by_y = sorted(ids, key=lambda i: symbols[i]["cy"])
+    ys = [symbols[i]["cy"] for i in by_y]
     for a in ids:
-        for b in ids:
+        sa, ta = symbols[a], entries[a][1]
+        col = by_x[bisect.bisect_left(xs, sa["cx"] - _STACKED_PT):bisect.bisect_right(xs, sa["cx"] + _STACKED_PT)]
+        col = [c for c in col if abs(symbols[c]["cx"] - sa["cx"]) <= _STACKED_PT]
+        col.sort(key=lambda c: symbols[c]["cy"])
+        col_y = [symbols[c]["cy"] for c in col]
+        acc = [0]
+        for c in col:
+            acc.append(acc[-1] + weight[c])
+        row = by_y[bisect.bisect_left(ys, sa["cy"] - 1.0):bisect.bisect_right(ys, sa["cy"] + 1.0)]
+        for b in set(col) | set(row):
             if a >= b or entries[a][1] is entries[b][1]:
                 continue
-            sa, sb = symbols[a], symbols[b]
-            ta, tb = entries[a][1], entries[b][1]
-            stacked = abs(sa["cx"] - sb["cx"]) <= _STACKED_PT and abs(ta["bbox"][0] - tb["bbox"][0]) <= _STACKED_PT \
-                and abs(sa["cy"] - sb["cy"]) < _STACKED_ROWS_EMS * max(ta["size"], 1.0) * max(1, n_ids)
+            sb, tb = symbols[b], entries[b][1]
+            # (labels set flush left, centred or flush right: pgfplots
+            # centres them - agentic-compiler-auto-tuning-reinforcement-
+            # learning-008's "SFT-Qwen-1.5B" over "SFT-Qwen-3B")
+            stacked = False
+            if abs(sa["cx"] - sb["cx"]) <= _STACKED_PT and (
+                    abs(ta["bbox"][0] - tb["bbox"][0]) <= _STACKED_PT or
+                    abs(ta["center"][0] - tb["center"][0]) <= _STACKED_PT or
+                    abs(ta["bbox"][2] - tb["bbox"][2]) <= _STACKED_PT):
+                lo, hi = min(sa["cy"], sb["cy"]), max(sa["cy"], sb["cy"])
+                between = acc[bisect.bisect_left(col_y, hi)] - acc[bisect.bisect_right(col_y, lo)]
+                stacked = hi - lo < _STACKED_ROWS_EMS * max(ta["size"], 1.0) * (weight[a] + between)
             side = abs(sa["cy"] - sb["cy"]) <= 1.0 and abs(ta["center"][1] - tb["center"][1]) <= 1.0
             if stacked or side:
                 grouped.update((a, b))
     if grouped:
         same_spot = {i for i in ids if any(
             j in grouped and entries[j][1] is entries[i][1] for j in ids)}
-        keys = {i: v for i, v in keys.items() if i in grouped or i in same_spot}
+        # (a bar-legend patch is a key alone too: patch_swatches found it
+        # by its own rules - Energy-Efficient_GPU_AllocFreqMan-008's lone
+        # "V-FORGE" patch beside a line sample)
+        keys = {i: v for i, v in keys.items() if i in grouped or i in same_spot or symbols[i].get("patch")}
     return keys
 
 
@@ -319,7 +370,8 @@ _LINE_LABEL_LEVEL_EMS = 0.6  # level within 0.6 of a font size
 
 def legend_for_lines(series, paths, texts, rect=None, *, page):
     """Legend entries of line series: a short horizontal line sample (or a
-    row of dashes) in the series' style with a label just to its right.
+    row of dashes) in the series' style with a label just to its right (or,
+    with none there, just to its left).
     With the graph's box `rect`, only samples within it or beside it (a
     quarter of its size off, or half when no other graph is nearer) count:
     logpaper5Rediscoveries-007's right graph took the names of the left
@@ -371,6 +423,7 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
     # tried, in the order they were begun - every sample against every row
     # took minutes on ESEUR-slowpages' thousands of short strokes)
     rows, open_rows = [], {}
+    lens = {}                  # id(row) -> its dashes' lengths
     for st, rgb, b in sorted(samples, key=lambda s: s[2][0]):
         live = open_rows[rgb] = [r for r in open_rows.get(rgb, ()) if b[0] - r[2][2] < _ROW_GAP_PT]
         if st == ("dashed",):
@@ -378,9 +431,11 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
                 if r[0] == st and r[1] == rgb and abs(r[2][1] - b[1]) < _ROW_LEVEL_PT and 0 <= b[0] - r[2][2] < _ROW_GAP_PT:
                     r[2] = (r[2][0], min(r[2][1], b[1]), b[2], max(r[2][3], b[3]))
                     r[3] += 1
+                    lens[id(r)].append(b[2] - b[0])
                     break
             else:
                 rows.append([st, rgb, b, 1])
+                lens[id(rows[-1])] = [b[2] - b[0]]
                 live.append(rows[-1])
         else:
             for r in live:
@@ -396,8 +451,9 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
     for r in rows:
         if r[0] == ("stroked-dashes",):
             r[0] = ("dashed",)
-    rows = [r[:4] for r in rows if r[0] == ("dashed",) or r[2][2] - r[2][0] > _SOLID_MIN_PT]
-    for st, rgb, b, n in rows:
+    rows = [r[:4] + [lens.get(id(r), [])] for r in rows if r[0] == ("dashed",) or r[2][2] - r[2][0] > _SOLID_MIN_PT]
+    found = []                 # (style, colour, dash lengths, name)
+    for st, rgb, b, n, dl in rows:
         if n < 2:
             continue
         cy = (b[1] + b[3]) / 2
@@ -410,11 +466,49 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
                 if best is None or gap < best[0]:
                     best = (gap, t["text"].strip())
         if not best:
+            # (or, with none to its right, a label ending just before it:
+            # gnuplot sets the names flush right, left of their samples -
+            # RAPL_in_Action_Experiences-013's "Power" and "Temperature")
+            for t in texts:
+                if t["rotated"] or not t["text"].strip() or is_number(t):
+                    continue
+                gap = b[0] - t["bbox"][2]
+                if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and \
+                        abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"]:
+                    if best is None or gap < best[0]:
+                        best = (gap, t["text"].strip())
+        if not best:
             continue
+        found.append((st, rgb, dl, best[1]))
+    for st, rgb, dl, name in found:
+        mates = [f for f in found if f[0][0] == st[0] and f[1] == rgb]
         for i, s in enumerate(series):
-            if s["style"][0] == st[0] and s["rgb"] == rgb:
-                names.setdefault(i, best[1])
+            if s["style"][0] != st[0] or s["rgb"] != rgb:
+                continue
+            if len(mates) > 1 and s.get("dash_lens") and all(f[2] for f in mates):
+                # (several dashed samples of one colour: each line takes the
+                # one whose dashes are most like its own - ssrn-305481-031's
+                # short, long, and long-and-short dashes, all black)
+                if min(mates, key=lambda f: _dash_unlike(f[2], s["dash_lens"]))[3] == name:
+                    names[i] = name
+            else:
+                names.setdefault(i, name)
     return names
+
+
+_SHORT_DASH_PT = 2.5  # dash patterns compared: dashes up to 2.5 pt are short
+
+
+def _dash_unlike(a, b):
+    """How unlike two dash patterns are: the difference of their shares of
+    short dashes (as a length in points, times 5) and of the median length
+    of their long ones."""
+    def sig(ls):
+        short = [x for x in ls if x <= _SHORT_DASH_PT]
+        long_ = [x for x in ls if x > _SHORT_DASH_PT]
+        return len(short) / len(ls), (median(long_) if long_ else 0.0)
+    (fa, la), (fb, lb) = sig(a), sig(b)
+    return 5 * abs(fa - fb) + abs(la - lb)
 
 
 def _clean_label(label):
@@ -565,14 +659,18 @@ _HEADING_BELOW = 0.5       # a heading from half a step below the top
 _HEADING_ABOVE = 1.6       # to 1.6 steps above
 
 
-def numeric_legend(symbols, texts):
+def numeric_legend(symbols, texts, known=None):
     """Legend keys named by numbers (10.5445IR1000121285-038: V_DS 0.01,
     0.1, 0.2 | 0.4, 0.6, 0.8, 1 in two columns): three or more markers, each
     with a number just to its right on its line (within 1.5 of the number's
     size), standing in columns (one x each, two or more keys, evenly
     spaced), the columns' rows level with each other, all in different
     colours and with different numbers.  Returns ({symbol index: number as
-    printed}, {texts of the heading just above the keys})."""
+    printed}, {texts of the heading just above the keys}).  Keys already
+    found (`known`, named by words: "2.4.3") stand in the columns too
+    (ESEUR-213's Python versions 2.0 ... 3.6.0, some read as numbers, some
+    not: the numbers alone left gaps in the column) and keep their names."""
+    known = known or {}
     found = {}
     # (the numbers sorted by height, so a marker looks only at those level
     # with it - every marker against every text cost seconds on big pages;
@@ -594,8 +692,12 @@ def numeric_legend(symbols, texts):
         if best:
             found[i] = best[1]
     cols = {}
-    for i in found:
+    named = {i for i in known if i not in found and symbols[i]["shape"] not in ("bar", "stem", "tile", "line")
+             and symbols[i]["size"] <= _NUMERIC_MAX_PT}
+    for i in list(found) + sorted(named):
         cols.setdefault(round(symbols[i]["cx"] * 2) / 2, []).append(i)
+    if not found:
+        return {}, set()
     # (a column runs on only while its keys are close: the legends of
     # panels one above the other share their x)
     runs = []
@@ -603,7 +705,8 @@ def numeric_legend(symbols, texts):
         ids = sorted(ids, key=lambda i: symbols[i]["cy"])
         cur = [ids[0]]
         for i in ids[1:]:
-            if symbols[i]["cy"] - symbols[cur[-1]]["cy"] > _NUMERIC_ROW_EMS * (found[i]["size"] or 1.0):
+            lab = found.get(i) or found.get(cur[-1])
+            if lab is None or symbols[i]["cy"] - symbols[cur[-1]]["cy"] > _NUMERIC_ROW_EMS * (lab["size"] or 1.0):
                 runs.append((x, cur))
                 cur = [i]
             else:
@@ -631,10 +734,11 @@ def numeric_legend(symbols, texts):
             if x2 != x and id(ids2) not in used and abs(g2 - g) <= _NUMERIC_EVEN * g and level and \
                     abs(x2 - x) <= _NUMERIC_COLS_REACH * g:
                 block.append((x2, g2, ys2, ids2))
-        members = [i for _, _, _, b in block for i in b]
-        colours = {symbols[i]["rgb"] for i in members}
+        allm = [i for _, _, _, b in block for i in b]
+        members = [i for i in allm if i in found]
+        colours = {symbols[i]["rgb"] for i in allm}
         values = {found[i]["text"].strip() for i in members}
-        if len(members) < _NUMERIC_MIN or len(colours) != len(members) or len(values) != len(members):
+        if len(members) < _NUMERIC_MIN or len(colours) != len(allm) or len(values) != len(members):
             continue
         for _, _, _, b in block:
             used.add(id(b))
@@ -648,8 +752,10 @@ def numeric_legend(symbols, texts):
         # top key of a longer column - panel (f)'s "V_DS" beside "0.4")
         bottom = min(symbols[i]["cy"] for i in members)
         labels = {id(found[i]) for i in members}
+        names = {known[i] for i in allm if i in known}
         head = sorted((t for t in texts
                        if t["text"].strip() and not t["rotated"] and id(t) not in labels
+                       and t["text"].strip() not in names
                        and bottom - _HEADING_BELOW * g <= t["center"][1] <= top + _HEADING_ABOVE * g
                        and x0 <= t["center"][0] <= x1 and not is_number(t)), key=lambda t: t["bbox"][0])
         for t in head:
@@ -686,7 +792,7 @@ def _page_legend(symbols, texts, blobs, graphs, paths, *, page):
     legend = find_legend(symbols, texts, hlines, page=page)
     for i, label in numbered_legend(symbols, texts).items():
         legend.setdefault(i, label)
-    keys, heads = numeric_legend(symbols, texts)
+    keys, heads = numeric_legend(symbols, texts, legend)
     for i, label in keys.items():
         legend.setdefault(i, label)
     for i in [i for i, label in legend.items() if label in heads and i not in keys]:
@@ -923,6 +1029,14 @@ class SeriesNamer:
             # of them the greys of Figure 5's legend and of a triangle key)
             return self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or \
                 self._by_form(g, s) or self._by_near_swatch(g, s)
+        if s.get("label") and g["no"] not in self.keyed and parse_number(s["label"]) is None and \
+                s["shape"] not in ("bar", "tile", "line", "area", "stem", "errorbar"):
+            # (a marker named by its own data label - a word, not a value -
+            # in a graph with no keys
+            # of its own, takes no name from other graphs' keys by colour:
+            # s41586-025-09215-4-005's panel a, nine dots each labelled,
+            # its grey "Human" no "Control" of panel b's legend)
+            return self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or ""
         return (self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or self._figure_series(s)
                 or self._by_form(g, s) or self._by_near_swatch(g, s) or self._page_swatch(g, s))
 

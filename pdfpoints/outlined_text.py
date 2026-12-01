@@ -354,6 +354,7 @@ def _strip_percent(fr):
 _WORD_MAX = 12      # words longer than 12 glyphs are no tick labels
 _VOTE_MIN = 3       # words of 3 real glyphs or more vote for the page's direction
 _VOTE_MARGIN = 0.2  # a two-glyph word votes when 0.2 better one way
+_PAGE_ROT_MARGIN = 0.1  # a longer word takes the page's direction when it reads within 0.1 as well so
 
 
 def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
@@ -369,7 +370,7 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
         return [], set()
     markerlike_keys = {(g[0], g[1]) for g in markerlike}
     words = _words_with_markerlike(
-        _group_words(_near_real(_merge_repeated(_group_glyphs(parts + markerlike)), markerlike_keys)),
+        _split_lines(_group_words(_near_real(_merge_repeated(_group_glyphs(parts + markerlike)), markerlike_keys))),
         markerlike_keys)
 
     def n_real(word):          # glyphs that are not marker-like ('.', 'o')
@@ -447,6 +448,14 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
             if not keep_own:
                 text, q, wb = read(word, page_rot)
                 best = (page_rot, q, text, wb)
+        elif page_rot is not None and abs(best[0] - page_rot) == 180:
+            # a longer word that reads as a number the page's way up too,
+            # nearly as well, is read so - not upside down: 2518106-005's
+            # years, turned a quarter, read best the other way round as
+            # "9661", "6661" (1996, 1999: 0.95 against 0.94)
+            text, q, wb = read(word, page_rot)
+            if q >= _READ_QUALITY and q >= best[1] - _PAGE_ROT_MARGIN and parse_number(text) is not None:
+                best = (page_rot, q, text, wb)
         rot, q, text, wb = best
         if q >= _READ_QUALITY and parse_number(text) is not None and not crowded(word):
             texts.append(_text_item(word, rot, text, wb))
@@ -456,13 +465,15 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
             word = [gl for gl in word if not set(gl["members"]) <= diamonds]
             if word and blobs is not None and not all(
                     all(m in boxy for m in gl["members"]) for gl in word):
-                blobs.extend(_blob_items(word))
+                blobs.extend(_blob_items(word, dashes))
         for gl in word:
             used.update(gl["members"])
     return texts, used
 
 
 _RECT_FILL = 0.98  # a contour filling 98% of its box is an upright rectangle
+_BOXY_MIN_PT = 2.0  # one 2 pt thick or more and twice as long is a bar, no glyph
+_BOXY_RATIO = 2.0
 
 
 def _upright_rect(poly, b):
@@ -599,9 +610,12 @@ def _words_with_markerlike(words, markerlike_keys):
         return max(g["box"][2] - g["box"][0], g["box"][3] - g["box"][1])
 
     out = []
+    lone = []
     for word in words:
         real = [g for g in word if not set(g["members"]) <= markerlike_keys]
         if not real:
+            if len(word) == 1:
+                lone.append(word[0])
             continue
         big = max(size(g) for g in real)
         rx0 = min(g["box"][0] for g in real)
@@ -627,7 +641,51 @@ def _words_with_markerlike(words, markerlike_keys):
             if size(g) <= _MARKERLIKE_MAX * big and in_line and not overlaps_any(g, word):
                 keep.append(g)
         out.append(keep)
+    # a word of one marker-like letter ("C" of "C Arrays") is a word when a
+    # word of three letters or more follows it on its line: as tall as that
+    # word's tallest letter and on its baseline (within a tenth of its
+    # height), less than a letter's height before it - heuristics-improve-
+    # precision-erroneous-010's outlined legend names; a lone "C" was a
+    # filled circle in the plot, and markers there kept its bars unread
+    # (words filed by their left end; a lone shape among others of its
+    # size within three heights is a marker of a set: cumulative-evol-
+    # hollywood-film-crews-007's circles beside their labels)
+    starts = {}
+    for word in out:
+        if len(word) < _LONE_NEXT_MIN:
+            continue
+        w0 = min(q["box"][0] for q in word)
+        top = max(q["box"][3] for q in word)
+        bottom = median(q["box"][1] for q in word)      # (its baseline: "y" reaches below)
+        if max(q["box"][2] for q in word) - w0 < 2 * (top - bottom):
+            continue                 # (a word along a line across the page only)
+        starts.setdefault(int(w0 // _LONE_CELL_PT), []).append((w0, bottom, top))
+    lone_cells = {}
+    for g in lone:
+        b = g["box"]
+        lone_cells.setdefault((int(b[0] // _LONE_CELL_PT), int(b[1] // _LONE_CELL_PT)), []).append(b)
+    for g in lone:
+        b = g["box"]
+        h = b[3] - b[1]
+        if h <= 0:
+            continue
+        i, j = int(b[0] // _LONE_CELL_PT), int(b[1] // _LONE_CELL_PT)
+        if any(o is not b and abs((o[3] - o[1]) - h) <= _LONE_LEVEL * h and
+               abs(o[0] - b[0]) <= _LONE_CROWD * h and abs(o[1] - b[1]) <= _LONE_CROWD * h
+               for di in (-1, 0, 1) for dj in (-1, 0, 1) for o in lone_cells.get((i + di, j + dj), ())):
+            continue
+        for c in (int(b[2] // _LONE_CELL_PT), int(b[2] // _LONE_CELL_PT) + 1):
+            if any(0 < w0 - b[2] < h and abs(b[1] - bottom) <= _LONE_LEVEL * h and abs(b[3] - top) <= _LONE_LEVEL * h
+                   for w0, bottom, top in starts.get(c, ())):
+                out.append([g])
+                break
     return out
+
+
+_LONE_NEXT_MIN = 3   # a lone marker-like letter: before a word of 3 letters or more
+_LONE_LEVEL = 0.1    # level with it within a tenth of its height
+_LONE_CROWD = 3      # and no other of its size within 3 heights
+_LONE_CELL_PT = 10   # (filed in cells of 10 pt)
 
 
 _OVERLAP_FRAC = 0.1       # glyphs overlap when they share 10% of the smaller's area
@@ -726,6 +784,15 @@ def _glyph_parts(paths, covers, *, page):
         big = max(max(b[2] - b[0], b[3] - b[1]) for _, _, b, _ in info)
         if big > _GLYPH_MAX_PT:                               # far larger than a glyph
             continue
+        if len(info) == 1 and _upright_rect(info[0][1], info[0][2]):
+            b = info[0][2]
+            lo, hi = sorted((b[2] - b[0], b[3] - b[1]))
+            if lo >= _BOXY_MIN_PT and hi >= _BOXY_RATIO * lo:
+                # a solid oblong this thick is a bar (or a segment of
+                # one), no glyph: 2028-36058-001-007's stacked bars 5.8 pt
+                # thick, the darkest as black as the outlined names beside
+                # them, joined every row's name and value into one "word"
+                continue
         if all(classify_subpath(sp) is not None or thin_rect_line(sp) is not None
                for _, _, _, sp in info):
             is_bar = len(info) == 1 and thin_rect_line(info[0][3]) is not None
@@ -888,17 +955,29 @@ def _merge_repeated(glyphs):
     not markers) but add no outline.  cumulative-evol-hollywood-film-crews-007
     draws its axes and tick labels up to four times over; each "1910" was
     eight overlapping glyphs, no line of text, and no label was read."""
-    out, seen = [], {}
+    def shape(gl):
+        return tuple(tuple((round(q[0], 2), round(q[1], 2)) for q in poly)
+                     for poly in sorted(gl["polys"], key=len))
+    # (outlines compared only between glyphs of one colour and box: their
+    # keys for every glyph cost 460-201 seconds)
+    out, seen = [], {}                # (colour, box) -> [[glyph, its outline or None]]
     for gl in glyphs:
-        key = (gl["rgb"], tuple(round(v, 2) for v in gl["box"]),
-               tuple(tuple((round(q[0], 2), round(q[1], 2)) for q in poly)
-                     for poly in sorted(gl["polys"], key=len)))
-        first = seen.get(key)
-        if first is None:
-            seen[key] = gl
+        key = (gl["rgb"], tuple(round(v, 2) for v in gl["box"]))
+        firsts = seen.get(key)
+        if firsts is None:
+            seen[key] = [[gl, None]]
             out.append(gl)
+            continue
+        mine = shape(gl)
+        for entry in firsts:
+            if entry[1] is None:
+                entry[1] = shape(entry[0])
+            if entry[1] == mine:
+                entry[0]["members"].extend(gl["members"])
+                break
         else:
-            first["members"].extend(gl["members"])
+            firsts.append([gl, mine])
+            out.append(gl)
     return out
 
 
@@ -922,37 +1001,129 @@ def _group_words(glyphs, reach=0.45):
     rgbs = [g["rgb"] for g in glyphs]
     size = [max(b[2] - b[0], b[3] - b[1], 1e-6) for b in boxes]
     klass = [math.floor(math.log2(s)) for s in size]
-    grids = {}
+    # glyphs of one colour and size class whose middles share a cell of
+    # reach x 2^k / 1.5 are within reach of each other (their gap is no
+    # more than the distance of their middles, under the least reach of
+    # the class): each such bucket is one word at once, and the buckets
+    # are then paired, members compared only until one pair joins (each
+    # bucket is joined within) and not at all when the two are joined
+    # already - 460-201's 14 000 glyphs and marker pieces, piled up, made
+    # 54 million pairs to look at (20 s, now under 2)
+    buckets = {}
     for i in range(n):
         k = klass[i]
+        f = reach * 2.0 ** k / 1.5
+        b = boxes[i]
+        key = (k, rgbs[i], math.floor((b[0] + b[2]) / 2 / f), math.floor((b[1] + b[3]) / 2 / f))
+        got = buckets.get(key)
+        if got is None:
+            buckets[key] = [i]
+        else:
+            got.append(i)
+            parent[find(i)] = find(got[0])
+    blist = []                        # (members, class, colour, box of the members)
+    for (k, rgb, _gx, _gy), members in buckets.items():
+        bb = [boxes[i] for i in members]
+        blist.append((members, k, rgb, (min(b[0] for b in bb), min(b[1] for b in bb),
+                                        max(b[2] for b in bb), max(b[3] for b in bb))))
+    grids = {}
+    for bi, (_m, k, _rgb, box) in enumerate(blist):
         grid = grids.get(k)
         if grid is None:
             grid = grids[k] = BoxGrid(2.0 ** (k + 1))
-        grid.add(i, boxes[i])
+        grid.add(bi, box)
     order = sorted(grids)
-    for i in range(n):
-        bx0, by0, bx1, by1 = boxes[i]
-        si, ki, rgb = size[i], klass[i], rgbs[i]
+    for bi, (mi, ki, rgb, abox) in enumerate(blist):
+        ax0, ay0, ax1, ay1 = abox
         for k in order:
             if k < ki:
                 continue
             same = k == ki
-            for j in grids[k].near(boxes[i], reach * 2.0 ** (k + 1)):
-                if (same and j <= i) or rgbs[j] != rgb:
-                    continue                  # (a pair in one class: from its first glyph)
-                cx0, cy0, cx1, cy1 = boxes[j]
-                dx = cx0 - bx1 if cx0 > bx1 else (bx0 - cx1 if bx0 > cx1 else 0.0)
-                dy = cy0 - by1 if cy0 > by1 else (by0 - cy1 if by0 > cy1 else 0.0)
-                sj = size[j]
-                lim = reach * (si if si > sj else sj)
-                if dx < lim and dy < lim and math.hypot(dx, dy) < lim:
-                    ri, rj = find(i), find(j)
-                    if ri != rj:
-                        parent[rj] = ri
+            for bj in grids[k].near(abox, reach * 2.0 ** (k + 1)):
+                if (same and bj <= bi) or blist[bj][2] != rgb:
+                    continue                  # (a pair in one class: from its first bucket)
+                mj, _kj, _rj, cbox = blist[bj]
+                if find(mi[0]) == find(mj[0]):
+                    continue                  # (joined already)
+                # (no pair can join when the members' boxes are beyond the
+                # widest reach of the two buckets)
+                cx0, cy0, cx1, cy1 = cbox
+                dx = cx0 - ax1 if cx0 > ax1 else (ax0 - cx1 if ax0 > cx1 else 0.0)
+                dy = cy0 - ay1 if cy0 > ay1 else (ay0 - cy1 if ay0 > cy1 else 0.0)
+                if math.hypot(dx, dy) >= reach * 2.0 ** (k + 1):
+                    continue
+                joined = False
+                for i in mi:
+                    bx0, by0, bx1, by1 = boxes[i]
+                    si = size[i]
+                    for j in mj:
+                        jx0, jy0, jx1, jy1 = boxes[j]
+                        dx = jx0 - bx1 if jx0 > bx1 else (bx0 - jx1 if bx0 > jx1 else 0.0)
+                        dy = jy0 - by1 if jy0 > by1 else (by0 - jy1 if by0 > jy1 else 0.0)
+                        sj = size[j]
+                        lim = reach * (si if si > sj else sj)
+                        if dx < lim and dy < lim and math.hypot(dx, dy) < lim:
+                            parent[find(j)] = find(i)
+                            joined = True
+                            break
+                    if joined:
+                        break
     return [[glyphs[i] for i in members] for members in sets.groups()]
 
 
 _MIN_WORD = 1.0                    # pt: smaller words are specks
+_LINES_MIN = 3         # a word of lines: three rows or more of 2 glyphs or more
+_LINES_MIN_PT = 1.5    # each 1.5 pt tall or more (no specks of a marker in pieces)
+_LINES_OVERLAP = 0.5   # a glyph joins a row overlapping it up by half its height
+_LINES_HEIGHT_FRAC = 0.4  # rows as tall as each other within 40%
+_LINES_GAP_FRAC = 0.2  # and apart by a fifth of their height or more
+
+
+def _split_lines(words):
+    """Words that are several lines of upright text set close (lines under
+    half a glyph apart join by _group_words' reach) cut into their lines,
+    each grouped into words again.  2028-36058-001-007's 40 category names
+    and values, rows 6.5 pt apart in 4.6 pt glyphs: each column was one
+    unreadable "word".  A word is cut only when three or more of its rows
+    hold two glyphs or more, the rows 1.5 pt tall or more
+    (cumulative-evol-hollywood-film-crews-007's specks stay whole), the rows are alike in height (within 40%) and
+    a fifth of it or more apart (a word set sideways is a column of single
+    glyphs, and stays whole)."""
+    out = []
+    for word in words:
+        if len(word) < 2 * _LINES_MIN:
+            out.append(word)
+            continue
+        boxes = [g["box"] for g in word]
+        tall = max(b[3] - b[1] for b in boxes)
+        if max(b[3] for b in boxes) - min(b[1] for b in boxes) <= 2.0 * tall:
+            out.append(word)
+            continue
+        rows = []                  # [lo, hi, [glyphs]], by height of glyph, tallest first
+        for g in sorted(word, key=lambda g: g["box"][1] - g["box"][3]):
+            b = g["box"]
+            h = max(b[3] - b[1], 1e-6)
+            for r in rows:
+                if min(r[1], b[3]) - max(r[0], b[1]) >= _LINES_OVERLAP * min(h, r[1] - r[0]):
+                    r[2].append(g)
+                    break
+            else:
+                rows.append([b[1], b[3], [g]])
+        rows.sort(key=lambda r: r[0])
+        hs = sorted(r[1] - r[0] for r in rows)
+        hm = hs[len(hs) // 2]
+        # (lines of text: rows alike in height, apart by a fifth of it or
+        # more - not the touching halves of a marker drawn in pieces,
+        # cheyette2024limited-008, nor a label set close over another,
+        # horowitz2014-004's "10 mW")
+        if sum(1 for r in rows if len(r[2]) >= 2) < _LINES_MIN or hm < _LINES_MIN_PT or \
+                any(abs((r[1] - r[0]) - hm) > _LINES_HEIGHT_FRAC * hm for r in rows) or \
+                any(b[0] - a[1] < _LINES_GAP_FRAC * hm for a, b in zip(rows, rows[1:])):
+            out.append(word)
+            continue
+        for r in rows:
+            out.extend(_group_words(r[2]))
+    return out
 
 
 _BASE_FRAC = 0.75        # the baseline from glyphs 0.75 of the tallest or more
@@ -1049,9 +1220,10 @@ _BLOB_MIN_PT = 1.5      # unread words of glyphs under 1.5 pt are no labels
 _BLOB_LINE = 1.5        # an unread word spans at most 1.5 glyph heights
 _BLOB_MAX = 60          # and 60 glyphs
 _BLOB_GLYPH_FRAC = 0.5  # its glyph boxes: those half the median height or more
+_BLOB_COLUMN = 0.6      # a word turned upright: glyph middles within 0.6 of the widest glyph across
 
 
-def _blob_items(word):
+def _blob_items(word, dashes=()):
     """Unreadable words as text items without text, usable as category
     labels and legend labels.  Slanted (or merged) words are offered letter
     by letter (flag 'glyph')."""
@@ -1060,13 +1232,35 @@ def _blob_items(word):
     if hmed < _BLOB_MIN_PT:
         return []
     idx = min(gl["path"] for gl in word)
+    xs = [(b[0] + b[2]) / 2 for b in gb]
     ys = [(b[1] + b[3]) / 2 for b in gb]
     if max(ys) - min(ys) > _BLOB_LINE * hmed or len(word) > _BLOB_MAX:
+        boxes = [b for b in gb if b[3] - b[1] >= _BLOB_GLYPH_FRAC * hmed]
+        wmax = max(b[2] - b[0] for b in gb)
+        if len(gb) >= 2 and max(xs) - min(xs) <= _BLOB_COLUMN * wmax < max(ys) - min(ys):
+            # a word turned a quarter turn, its glyphs one above another:
+            # with its thin glyphs drawn as dashes that continue its column
+            # within a glyph of either end ("-I" at the end of "C,CV-I"):
+            # without them the names' nearest glyphs stood at different
+            # distances from the axis, and two of six names fell out of the
+            # row (heuristics-improve-precision-erroneous-010)
+            box = union_box(gb)
+            mx = sum(xs) / len(xs)
+            dboxes = [bbox_of(d) for d in dashes]
+            grown = True
+            while grown:
+                grown = False
+                for db in dboxes:
+                    if db not in boxes and abs((db[0] + db[2]) / 2 - mx) <= wmax and db[2] - db[0] <= 1.5 * wmax and \
+                            (box[3] < db[1] <= box[3] + wmax or box[1] - wmax <= db[3] < box[1]):
+                        box = (min(box[0], db[0]), min(box[1], db[1]), max(box[2], db[2]), max(box[3], db[3]))
+                        boxes.append(db)
+                        grown = True
         return [{"text": None, "value": None, "rotated": True, "angle": 0.0,
                  "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
                  "bbox": b, "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
                  "size": hmed / _CAP_HEIGHT, "idx": idx, "glyph": True}
-                for b in gb if b[3] - b[1] >= _BLOB_GLYPH_FRAC * hmed]
+                for b in boxes]
     return [{"text": None, "value": None, "rotated": True, "angle": 0.0,
              "center": (sum((b[0] + b[2]) / 2 for b in gb) / len(gb),
                         sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),

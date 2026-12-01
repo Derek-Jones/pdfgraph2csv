@@ -242,6 +242,18 @@ _SCATTER_FRAC = 0.5       # under half the gaps alike: scattered
 _SAME_AXIS_PT = 0.5       # the same axis: ends and position within 0.5 pt
 
 
+def scattered_ticks(a):
+    """Whether linear axis a's tick marks are not evenly spaced (see
+    drop_scattered_tick_axes)."""
+    m = a.get("map") or {}
+    pos = sorted(a.get("tick_pos") or [])
+    if m.get("kind") != "linear" or len(pos) < _SCATTER_MIN:
+        return False
+    gaps = [b - c for c, b in zip(pos, pos[1:])]
+    best = max(sum(abs(h - g) <= max(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC * g) for h in gaps) for g in gaps)
+    return best < _SCATTER_FRAC * len(gaps)
+
+
 def drop_scattered_tick_axes(axes):
     """A linear axis whose tick marks are not evenly spaced is no axis, when
     another, evenly spaced one covers the same stretch of the same line:
@@ -255,19 +267,10 @@ def drop_scattered_tick_axes(axes):
     are one gap (within 1%, or 0.1 pt).  (The real axis keeps its gap
     though stems of its tick length join it: 8 of its 13 gaps are 9.62 pt.)
     Log and category axes are left alone."""
-    def scattered(a):
-        m = a.get("map") or {}
-        pos = sorted(a.get("tick_pos") or [])
-        if m.get("kind") != "linear" or len(pos) < _SCATTER_MIN:
-            return False
-        gaps = [b - c for c, b in zip(pos, pos[1:])]
-        best = max(sum(abs(h - g) <= max(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC * g) for h in gaps) for g in gaps)
-        return best < _SCATTER_FRAC * len(gaps)
-
     def same_stretch(a, b):
         return (a is not b and a["orient"] == b["orient"] and abs(a["pos"] - b["pos"]) <= _SAME_AXIS_PT and
                 abs(a["lo"] - b["lo"]) <= _SAME_AXIS_PT and abs(a["hi"] - b["hi"]) <= _SAME_AXIS_PT)
 
-    drop = {id(a) for a in axes if scattered(a) and
-            any(same_stretch(a, b) and b.get("labels") and not scattered(b) for b in axes)}
+    drop = {id(a) for a in axes if scattered_ticks(a) and
+            any(same_stretch(a, b) and b.get("labels") and not scattered_ticks(b) for b in axes)}
     return [a for a in axes if id(a) not in drop]

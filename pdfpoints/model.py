@@ -47,6 +47,7 @@ class Path(TypedDict, total=False):
     form_key: str           # hash of the form's content (a form drawn through several windows)
     rebuilt: str            # made by the normalisation stage ("strip disc": a fan of triangles)
     painted: str            # "fill and stroke": two paths of one outline joined (normalise.py)
+    dash: tuple             # a stroke's dash pattern, in page points (None: solid)
 
 
 class Text(TypedDict, total=False):
@@ -114,6 +115,10 @@ class Symbol(TypedDict, total=False):
     x_group: str            # the group label of a bar (grouplabels.py)
     x_category: str         # its category in a group of categories
     x_rank: int             # its place in that group
+    x_value: float          # a printed value, its x as written (charts.valuecol)
+    x_text: str             # that value's text
+    series_name: str        # that value column's series (--value-name or its heading)
+    value_column: bool      # a point of a printed value column
 
 
 class Axis(TypedDict, total=False):
@@ -122,6 +127,7 @@ class Axis(TypedDict, total=False):
     orient: str             # "x" (ticks along x) or "y"
     pos: float              # position of the axis line across
     brackets: bool          # a category axis made of brackets (axes.brackets)
+    legend_names: bool      # a category x axis named by a legend (axes.legend_categories)
     lo: float               # extent along
     hi: float
     ticks: list             # tick positions along
@@ -155,6 +161,7 @@ class Graph(TypedDict, total=False):
     title: str
     figure: str
     caption: str
+    caption_box: tuple      # the box of the caption's first line (pipeline._not_past_caption)
     tool: str               # the program recorded as drawing it
     tool_guess: str         # styles.guess_tool
     paper: tuple            # the background box it is drawn on

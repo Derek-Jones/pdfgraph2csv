@@ -507,13 +507,14 @@ _SPACING_MIN_EMS = 0.5         # or half a font size
 _SPACING_MAX_EMS = 2.6         # to 2.6 font sizes apart
 
 
-def find_figure_caption(rect, lines, graph_rects):
+def find_figure_caption(rect, lines, graph_rects, where=None):
     """(figure number, caption text) of the figure a graph belongs to: the
     nearest caption paragraph starting "Fig. N" / "Figure N" below the
     graph and across its width.  Other graphs of the same figure may lie in
     between (the caption goes below the whole figure), so the distance
     allowed grows by the height of each graph across the way.  ("", "")
-    if none."""
+    if none.  `where` (a dict), if given, gets "box": the box of the
+    caption's first line."""
     x0, y0, x1, y1 = rect
     h = y1 - y0
     best = None
@@ -542,6 +543,8 @@ def find_figure_caption(rect, lines, graph_rects):
     if best is None:
         return "", ""
     _, first, m = best
+    if where is not None:
+        where["box"] = tuple(first["bbox"])
     s = max(first["size"], 1e-6)
     parts = [_FIGURE_RE.match(first["text"]).group(2).strip()]
     prev = first

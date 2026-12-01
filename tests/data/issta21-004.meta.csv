@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) Builds by number of project dependencies,2,Builds by number of project and transitive dependencies,,,6,1-5,>100,0,1500
+1,2,(b) Builds by number of transitive dependencies,2,Builds by number of project and transitive dependencies,,,9,1-5,>100,0,800

@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,3,Breakdown of the total number of cycles into a few categories detailing the stalls.,,,106,#1,#11,0,100
+1,2,,3,Breakdown of the total number of cycles into a few categories detailing the stalls.,,,98,#1,#11,0,100

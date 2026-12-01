@@ -7,7 +7,11 @@ them; the reader is told which by
   * the axis titles: "SRAM area (µm²)" on the left, "CGP/M1 pitch (µm)" on
     the right name the series they carry;
   * colour: the labels or the title of an axis drawn in the colour of its
-    series.
+    series;
+  * the categories: on a category axis, each category named by a word of
+    one scale's title ("Number", "Ratio" under "Number of developers" on
+    the left and "Ratio of developers" on the right) is read against that
+    scale, whatever its series.
 `assign_twin_axes` decides, per series name, which axis it uses, in that
 order of evidence.  Series that none of these settles are mapped through
 the left (bottom) axis, and a warning names them.
@@ -86,6 +90,35 @@ def _axis_colours(axis, title_items):
     return {color_name(c)[1] for c in cols if c} - {"#000000"}
 
 
+_CAT_WORD_MIN = 3  # a category's word matched to an axis title: 3 letters or more
+
+
+def _words(s):
+    return {w for w in _norm(s).split() if len(w) >= _CAT_WORD_MIN and w.isalpha()}
+
+
+def _category_sides(g, key, n1, n2):
+    """{category place: "first" | "second"} when the graph's other axis is
+    a category axis and every category's name shares a word with exactly
+    one of the two scales' titles, n1 and n2 (2308.08991-009: two box
+    plots, "Number" read on "Number of developers" at the left, "Ratio" on
+    "Ratio of developers" at the right); else None."""
+    m = (g.get("x" if key == "y" else "y") or {}).get("map") or {}
+    if m.get("kind") != "nominal" or not m.get("ticks"):
+        return None
+    w1, w2 = _words(n1), _words(n2)
+    out = {}
+    for pos, label in m["ticks"]:
+        lw = _words(label)
+        a, b = bool(lw & w1), bool(lw & w2)
+        if a == b:
+            return None
+        out[pos] = "first" if a else "second"
+    if len(set(out.values())) < 2:
+        return None                       # (all on one side: no evidence of a choice)
+    return out
+
+
 def assign_twin_axes(g, texts, series_info):
     """({series name: "first" | "second"}, names it could not place) for a
     graph with a second scale (g["y2"] or g["x2"]); series_info is {name:
@@ -102,6 +135,9 @@ def assign_twin_axes(g, texts, series_info):
     c1, c2 = _axis_colours(first, t1), _axis_colours(second, t2)
     names = ("left", "right") if key == "y" else ("bottom", "top")
     g["twin"] = {"axis": key, "sides": names, "titles": (n1, n2)}
+    cats = _category_sides(g, key, n1, n2)
+    if cats:
+        g["twin"]["categories"] = cats
     out, unsure = {}, []
     for name, colours in series_info.items():
         nn = "" if name.startswith("#colour ") else _norm(name)
@@ -118,6 +154,8 @@ def assign_twin_axes(g, texts, series_info):
             m1, m2 = bool(colours & c1), bool(colours & c2)
             if m1 != m2:
                 side = "first" if m1 else "second"
+        if side is None and cats:
+            side = "category"              # (each point by its category: twin_view)
         if side is None:
             side = "first"
             unsure.append(name)
@@ -166,13 +204,20 @@ def twin_key(series, s):
     return series if series else "#colour " + color_name(s["rgb"])[1]
 
 
-def twin_view(g, series):
-    """The graph as seen by one series: with its own scale as the data axis
-    when the graph has two, and the name of that scale's side."""
+def twin_view(g, series, s=None):
+    """The graph as seen by one series (and point s): with its own scale as
+    the data axis when the graph has two, and the name of that scale's
+    side.  A series read by category takes the scale of the category
+    nearest the point."""
     tw = g.get("twin")
     if not tw:
         return g, ""
     k = "y" if "y2" in g else "x"
-    if g.get("twin_map", {}).get(series) == "second":
+    side = g.get("twin_map", {}).get(series)
+    if side == "category" and s is not None:
+        along = s["cx"] if k == "y" else s["cy"]
+        cats = tw["categories"]
+        side = cats[min(cats, key=lambda p: abs(p - along))]
+    if side == "second":
         return dict(g, **{k: g[k + "2"]}), tw["sides"][1]
     return g, tw["sides"][0]

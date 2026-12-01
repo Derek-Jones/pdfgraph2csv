@@ -4,7 +4,7 @@ page 16 graph 3: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 6 
 page 16 graph 4: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 9 labels
 page 16 graph 5: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 5 labels
 page 21 graph -: corner_pairs; x: ticks, linear, 2 labels; y: ticks, linear, 2 labels
-page 21 graph 6: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
+page 21 graph 6: corner_pairs; x: ticks, linear, 6 labels; y: ticks, linear, 6 labels
 page 22 graph 7: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels
 page 22 graph 8: corner_pairs; x: ticks, linear, 20 labels; y: ticks, linear, 20 labels
 page 23 graph 9: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 4 labels

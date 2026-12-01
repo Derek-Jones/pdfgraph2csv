@@ -155,7 +155,9 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `--max-words N` | the most words of running text a graph's plot area may hold (default 20; section 10). Added at the user's request. |
 | `--integer AXIS` | round the values of axis `x` or `y` (may be given twice) to whole numbers: data that can only be integers (counts) drawn with a little jitter. Category labels are left alone. Added at the user's request. |
 | `--password PW` | user or owner password of an encrypted file. |
+| `--max-memory MB` | use at most MB megabytes of address space; default: what is in use at the start plus 90% of the memory free then; 0: no limit. A page that runs out is reported (`warning: page N ran out of memory and was skipped`) and the next page is read. Added at the user's request. |
 | `--progress` | before each page is processed, print to standard output "page N: S.S s": its number and the seconds, to one decimal, since processing of the PDF began (opening and repairing the file included). Added at the user's request. With no `-o` the CSV goes to standard output too, after the progress lines. |
+| `--value-name NAME` | series name of a column of numbers printed beside a horizontal bar chart's categories, one per category (section 12); default: the text just over the column, else none. Added at the user's request (2028-36058-001-007: mean_stereo_valence). |
 | `--debug` | print axis candidates, graph boxes, titles, legends to stderr. |
 
 `--help` prints the usage text of README.md word for word (written out in
@@ -177,10 +179,29 @@ error (message `error: ...` on stderr); 2 for usage errors.
 | wrong password | `error: the password is not correct for this file` |
 | corrupt stream skipped | `warning: a corrupt <Filter> stream was skipped (<qpdf reason>)` e.g. `ASCII85Decode` |
 | a page failed (a bug) | `warning: page N could not be analysed (<ExceptionType>: <message>)` |
+| a page ran out of memory | `warning: page N ran out of memory and was skipped` (printed at once, not with the other warnings at the end; the next page is tried) |
+| out of memory reading the file | `error: out of memory reading <file>` |
 | huge content | `note: page N has M MB of drawing instructions; this may take a minute or two` (when the page's content exceeds 15 MB) |
 
 Each warning is printed once. Output piped into `head` must not produce a
 traceback (handle BrokenPipeError).
+
+**Running out of memory** (`memory.py`, at the user's request). On Linux a
+process that uses up the memory is usually killed by the kernel with no
+report. So the address space is limited (`RLIMIT_AS`) to what is in use at
+the start plus 90% of the memory free then (RAM and swap, or what a
+container's control group still allows, whichever is less); `--max-memory
+MB` sets the limit instead, and `--max-memory 0` sets none. A lower limit
+already in force (`ulimit -v`) is kept. An allocation past the limit raises
+MemoryError: the page is abandoned, a 16 MB reserve held for the purpose is
+given up so that the report can be made, the page's data is freed, the page
+number is printed at once and the next page is read (`info
+["out_of_memory"]` lists the pages skipped). Code that turns a broken
+file's errors into warnings (fonts, streams, operators) lets MemoryError
+pass: the interpreter's per-operator handler made a page that ran out fail
+operator after operator, four minutes instead of two seconds
+(out-of-memory-two-pages). Where no limit can be set (Windows), MemoryError
+is still caught the same way.
 
 ## 4. Output files
 
@@ -235,7 +256,9 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
 * `x_coord`, `y_coord` — data values (section 16 for formatting). A
   segment of a floating stack of horizontal bars (section 12) has a range
   of x, written `"min,max"` in `x_coord` (its left and right ends, each
-  with the digits of x; its share is max - min). Category
+  with the digits of x; its share is max - min); when one end is zero,
+  only the other is written (`12.5` for 0 to 12.5: the user asked for
+  this). Category
   axes give the category label (unreadable outlined labels: `#1`, `#2`,
   ... in axis order; on an axis that names only every k-th bar of an
   evenly spaced row, the bars between are left empty). Month axes give
@@ -251,7 +274,10 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   has at most 4 words and 40 characters; is at least 3 pt and 0.6 × the
   axis labels' size and at most 1.25 × it (panel numbers and titles are
   bigger); is no axis label, no legend name (nor a word of
-  one), not just right of a small filled box level with it (a legend
+  one) beside a legend key (within 6 em to its right: the same name by a
+  point of a graph with no key there is that point's label -
+  s41586-025-09215-4-005's panel a names its Llama and Centaur dots, the
+  names of panels b and c's keys), not just right of a small filled box level with it (a legend
   swatch's name), and not in a note box (a bar is no note box); holds no
   "=" or ":" (equations, statistics); and is within 1.5 em (0.8 em for a
   number) of a marker or bar top (line corners take no labels) that
@@ -465,7 +491,9 @@ its own.
 **The ways of finding axes** (the `axes` package). Axes are found by
 several methods, each in its own module, behind one interface
 (`axes.find_axes`): an `AxisSearch` holds what they share on one page
-(the open strokes that may be ticks, all lines, the dark lines of panel
+(the open strokes that may be ticks - not the pieces of an open chain
+of more than 500, a curve's steps: RAPL_in_Action_Experiences-023 - all
+lines, the dark lines of panel
 borders, the numbers among the texts, the axes found so far), and the
 `Detector`s of `DETECTORS` run on it in order, each adding axes or
 reworking those found before:
@@ -475,6 +503,8 @@ reworking those found before:
 | ticks | `axes/ticks.py` | groups of tick marks (or grid lines) touching an axis line, split by the lines they touch, at runs of even spacing and at panel borders along a shared line |
 | panels | `axes/panels.py` | lines clipped at panel borders, axes between facing panels, frame sides; axes whose ticks fall in their labels go |
 | tickless | `axes/labelled.py`, `axes/categories.py` | axis lines without ticks: numbers (upright or slanted) beside the line, else category labels (words, unread outlines, numbers that fit no scale) |
+| legend_categories | `axes/legend_categories.py` | bar charts without an x axis line or x labels: each bar on the zero grid line a category named by the legend entry of its colour |
+| bare_bars | `axes/bare_bars.py` | horizontal bar charts with no axis lines, ticks or grid: the numbers under the bars and the bars' feet make the axes |
 | logs | `axes/logs.py` | log axes labelled once or twice, scaled by their minor ticks |
 
 then `axes/checks.py` (`finish_axes`) checks them: each axis's inside
@@ -487,7 +517,7 @@ and lines (and background blocks), `axes/build.py` makes an axis from a
 group of tick places and its labels (axes_from_group) and holds the
 helpers the methods share. A new way of drawing an axis is a new
 detector, or a change in one module. `--debug` reports the axes after
-each detector ("page 1 axes tickless: 4 -> 31"). (The split from one
+each detector ("page 1 axes tickless: 3 -> 31"). (The split from one
 2 054-line module changed no output.)
 
 **The steps of building graphs** (the `graphs` package). Axes become
@@ -525,12 +555,15 @@ use, through the page's index: `parts_of(page)`):
 
 | part | what it is | read by |
 |---|---|---|
-| rects | every filled or stroked upright rectangle (3 or 4 straight segments, two x and two y values to 0.001 pt) | heat map tiles, legend patches |
-| tiles | heat map tiles over the whole page: fifty or more filled rectangles without outline, of one size (within 5%), their middles inside their clipping boxes, in three or more colours, half of them or more beside another one tile away; one block per clipping box (fifty or more each); `tile_boxes`: each block's box | page segments, symbol and bar finding, the graph rules |
+| rects | every filled or stroked upright rectangle (3 or 4 straight segments, or more reduced to four corners, two x and two y values to 0.001 pt) | heat map tiles, legend patches |
+| tiles | heat map tiles over the whole page: fifty or more filled rectangles without outline, of one size (within 5%), their middles inside their clipping boxes, in three or more colours, half of them or more beside another one tile away; one block per clipping box (fifty or more each, or a full grid of 3 x 3 or more: 2602.04824v1-010); `tile_boxes`: each block's box | page segments, symbol and bar finding, the graph rules |
 | light_rects | filled rectangles in a light, not white, colour (every channel 0.75 to 0.995), not tiles, 2 pt or more each way (to 0.01 pt from the drawn corners), by colour | background grids |
 | frames | stroked rectangles drawn alone | legend patches |
+| pattern_paths | fill patterns drawn piece by piece: lattices of crosses ("+" or "x", two straight strokes of one length, 0.5 to 6 pt, at right angles, meeting at their middles, each with two neighbours one stroke length away), seeded by twelve or more on filled rectangles in a colour (not white, no light background) that they fill (eight or more inside a shape with room for sixteen, at least half as many as there is room for; every shape of such a shape's colour counts too), grown to every cross and single stroke of the length one step from the lattice within two stroke lengths of a coloured shape; and dots over a legend swatch (four or more filled shapes of one colour and size, no larger than 0.4 of the swatch, on even steps of up to three shapes both ways, covering it, some crossing the outline of the outlined 3 to 15 pt rectangle) - heuristics-improve-precision-erroneous-010's grid and cross-hatch tiles, 1 900 strokes that made tick groups, false graphs and "x" markers, and its dotted "Framework" key; markers of scatter plots on whole numbers (ESEUR-102, plus-symbols-log-axes) and squares overlapping square markers (2204.07073-010) are none | page segments, symbol and bar finding |
 
-Each path has a role (`role(idx)`: tile, background, frame, rect).
+Each path has a role (`role(idx)`: tile, pattern, background, frame, rect).
+Pattern pieces are left out wherever tiles are (no ticks, lines, markers
+or bars).
 Tiles are no tick marks and no lines; the box of each block gives its
 heat map's four frame sides instead (Energy-Efficient_GPU_AllocFreqMan-
 008's 24 400 tiles, 0.36 pt high, were strokes converted to thin
@@ -980,10 +1013,29 @@ quadratic).
   draws the minus of "10^{-2}" as a bar, and the gap it takes kept the
   exponent from being joined to the 10 (2401.16279-023: 10^-2 and 10^-1
   both read 10).
+  Nor are the bars of a column (one left and right edge, to 0.1 pt), one
+  of which stands before a 0: no axis labels a value -0, so they are the
+  ticks of a colour bar with no outline (2602.04824v1-010: seaborn's
+  0 ... 7 read as -0 ... -7).
 
 ### 8.3 Text drawn as outlines
 
 Some PDF writers convert every character into a filled path. Then:
+
+* An unread word turned a quarter turn (glyph middles within 0.6 of the
+  widest glyph across, spread further along) is offered glyph by glyph
+  with its thin glyphs drawn as dashes ("-", "I") that continue its column
+  within a glyph of either end: heuristics-improve-precision-erroneous-010's
+  "C,CV-I" and "C++,CV-I" otherwise ended 5 pt short of the axis, and two
+  of six names fell out of the label row.
+* A lone marker-like glyph ("C" of "C Arrays", taken for a filled circle)
+  is a word of its own when a horizontal word of three glyphs or more
+  starts less than its height after it, as tall as that word's tallest
+  glyph and on its baseline (the median glyph bottom) within a tenth of
+  its height, and no other lone shape of its size stands within three
+  heights (markers come in sets: cumulative-evol-hollywood-film-crews-007).
+  The "C" in heuristics-improve-precision-erroneous-010's legend was a
+  marker in the plot, and markers kept its bars unread.
 
 * Only real glyphs and the marker-like shapes ('o', '.') within six
   of a real glyph's sizes are grouped into words (section 17).
@@ -995,6 +1047,21 @@ Some PDF writers convert every character into a filled path. Then:
   that way, and the empty contour made each x label unreadable. Tiny
   curved specks of no area stay (cumulative-evol-hollywood-film-crews-007's
   glyph fragments).
+* A solid oblong (one contour filling its box) 2 pt thick or more and
+  twice as long is a bar or a segment of one, never a glyph
+  (2028-36058-001-007: stacked bars 5.8 pt thick, the darkest as black
+  as the outlined names beside them, joined every row's name and value
+  into one "word"; 2408.10327v1-008's first legend key of its second
+  chart, swallowed into such a word, is now reported).
+* A word that is several lines of upright text set close (lines under
+  half a glyph apart) is cut into its lines, each grouped into words
+  again: three rows or more of two glyphs or more, rows 1.5 pt tall or
+  more, alike in height (within 40%) and apart by a fifth of it or more
+  (2028-36058-001-007's 40 names and 40 values, rows 6.5 pt apart in
+  4.6 pt glyphs, were two unreadable "words"; the touching halves of
+  markers drawn in pieces, cheyette2024limited-008 and
+  cumulative-evol-hollywood-film-crews-007, and labels set close over
+  one another, horowitz2014-004, stay whole).
 * An unreadable "word" made only of plain upright rectangles (contours
   filling their boxes) is bars standing side by side, not a label: it is
   no category or legend label (Memory_systems_cacheDRAMdisk-051's stacked
@@ -1045,7 +1112,26 @@ Some PDF writers convert every character into a filled path. Then:
   round marker fragment reads as "0").
 * Words that cannot be read are kept as "blobs" (text items with
   `text=None` and their glyph centres): usable as category labels (numbered
-  #1, #2, ...) and as legend labels with an unknown name.
+  #1, #2, ...) and as legend labels with an unknown name. Outlined words
+  read as numbers are category names as they read (2518106-005's years
+  between the ticks: 1990 ... 2012, not #1 ... #23).
+* **Names outside, numbers inside** (issta21-004: pgfplots bars with
+  inward ticks, each bar's count written over it and the ranges "1-5",
+  "6-10" ... slanted under the axis line): numbers paired with the ticks
+  from beyond their inner ends, inside the plot, are dropped when every
+  one of three or more ticks has a word that is no number beyond the line
+  on the other side (within 2 label sizes of it, crossing it by at most
+  half a size, pointing at the tick within half a spacing); the category
+  names are then taken from that side only, a slanted name's corner
+  allowed half a size over the line.
+* **Category names with no text at all** (2308.16729-015: ggplot names
+  squashed into slanted pictures and slivers): a row of three or more ticks
+  on an axis line, evenly spaced (within 10%), with no labels of any kind,
+  each tick with a cluster of small filled shapes (none over 30 pt, at most
+  40 per tick: a bitmap traced in slivers puts thousands by any tick,
+  LogicProbPragSyllogistic_Reasoning-013) beyond the line or the tick ends
+  on one side (within 4 tick lengths or 12 pt, within half a spacing
+  along), is a category axis of unnamed categories #1, #2, ...
 * Glyph outlines are never marker symbols; return the set of (path, subpath)
   that are text.
 * **Letters that look like markers**: an 'o' (a circle with a round hole),
@@ -1072,6 +1158,13 @@ Some PDF writers convert every character into a filled path. Then:
   way than any other vote too (3576042-018: "0.1" ... "0.8" outvote "(b)"
   of a caption read upside down as "191", which alone had turned the x
   labels' 6 and 9 over).
+* **Longer words the page's way up**: a word of three glyphs or more
+  whose best reading is the page's direction turned by 180° is read the
+  page's way up when that reads as a number too, at least 0.75 and within
+  0.1 of the best (`_PAGE_ROT_MARGIN`; 2518106-005's years, turned a
+  quarter, read best as "9661" and "6661"; cumulative-evol-hollywood-film-
+  crews-007's 1910 and 1990 and 2510.19281v2-013's 90000 were read
+  upside down and left out of their scales' fits).
 * **Upright bars between letters**: a thin upright bar (height 2.5 × its
   width or more) with a glyph of its colour and height (60-140%, sharing
   70% of it) within 0.6 of its height on each side is a letter ('I', 'l'):
@@ -1083,6 +1176,15 @@ Some PDF writers convert every character into a filled path. Then:
 
 ### 9.1 Tick marks
 
+* **Mirrored ticks among a second scale's**: when a tick group on a line
+  makes no numeric axis with three labels and evenly spaced ticks, the
+  ticks repeating (within 0.3 pt) those of an axis already found across the
+  plot over the same span are set aside, if three or more repeat and three
+  or more are left, and the rest are tried alone (RAPL_in_Action_Experiences-013's
+  panel a: gnuplot draws the left scale's ticks on the right side too, among
+  the right scale's 20 ... 80; two of them 2.6 pt apart, the labels could
+  not be paired and a nominal axis was made). Panel b's mixed ticks fit at
+  once and keep all their labels.
 * Collect axis-aligned straight segments of stroked paths; also thin filled
   axis-aligned shapes (strokes converted to outlines, with butt, round or
   square ends) except minus-sign dashes. Merge collinear pieces into lines.
@@ -1101,7 +1203,13 @@ Some PDF writers convert every character into a filled path. Then:
   theme_minimal draws only major and minor grid lines: no ticks, no axis
   lines), or the line across them is not at their ends (the lowest minor
   grid line of the other direction, a few points in), the grid's own low
-  end is the axis line: (first grid line, last grid line, low end).
+  end is the axis line: (first grid line, last grid line, low end) - or,
+  for a category axis whose names all stand beyond the grid's high end,
+  that end (2602.04824v1-010: the column names over its heat maps).
+  Grid lines do not take labels that a stronger axis with no line of its
+  own already reads (a colour bar's: 2602.04824v1-010's hidden grid at
+  the heat maps' row middles took 1, 4 and 7 of the colour bar beyond
+  its right end, not the row names at its left).
   Grid lines without labels (minor ones, a line at a mean) are harmless:
   the fit uses only labelled positions.
 * One group of identical ticks may belong to several axes (side-by-side
@@ -1217,6 +1325,46 @@ Some PDF writers convert every character into a filled path. Then:
 
 ### 9.2 Labels
 
+* **Categories named by a legend** (2408.10327v1-008: survey bar charts
+  drawn with no axis lines, only grid lines and numbers up the side, each
+  bar a colour of its own named by the legend under its chart): for a y
+  axis with a linear scale and no x axis on its zero line, the filled
+  rectangles standing on the grid line there (within 0.75 pt, taller than
+  0.1 pt, narrower than half the grid) are the bars, two or more in
+  different colours. Each must match a legend entry: a filled square of
+  its colour no larger than two font sizes, below the zero line within
+  80 pt, starting no more than a quarter of the chart's width to its
+  side, with words level with it starting within 1.5 font sizes to its
+  right (an entry's words no more than a font size apart). Of the
+  entries of a colour, the one lying most under the chart wins, then the
+  nearest below (charts side by side share colours). The zero line
+  becomes a category x axis (detector `legend_categories`, after
+  `tickless`), a category at each bar's middle named by its entry; each
+  bar's series is its category's name. Squares outside the plot in the
+  bars' colours are their legend's keys and do not stop the bars being
+  read, and a square drawn by a bar's own path is that bar.
+* **Bar charts drawn with bars and labels only** (2028-36058-001-007:
+  ggplot's 40 stacked bars of stereotype valence, no axis lines, ticks
+  or grid, the percentages under them and the group names to their left,
+  all text outlined): three or more rows of filled rectangles as thick
+  as each other (within 10%), set close (gaps under half their
+  thickness), each row starting at one x (within 0.5 pt), make the
+  bars' feet. A row of three or more numbers under the lowest row
+  (within 3 label sizes), one centred on the feet (within half a size),
+  is the x axis, along the bars' bottom from the feet to the farthest
+  bar end (rectangles as thick as the bars only: not the minus signs
+  and 1s of numbers beside them) or number; the feet are a category y
+  axis named by the labels to their left (detector `bare_bars`, after
+  `legend_categories`). Not where an axis already runs along the bars.
+  Names that cannot be read are numbered #1 ... #40 from the bottom.
+* **Icons of diagrams** (2308.00088v1-005: a photodetector, a diode's
+  triangle in a rounded box, in a diagram under a spectrum): a shape
+  outside every graph inside a closed box 1.5 to 6 times its size across
+  that holds no text and more drawing than the shape (the diode's bar),
+  with no text level with the box within a box width beside it (a legend
+  key's box has its label there), is part of an icon, no data point (rule
+  `drop_diagram_icons`, the last of the graph rules). The triangle, the
+  only marker nearest the spectrum, hid its curve.
 * **Category brackets** (emse-20-perf-bugs-033: survival times with the
   x axis above each plot): no y axis line and no tick marks; each category
   is a group of rows marked by a bracket, an upright stroke with a short
@@ -1253,6 +1401,15 @@ Some PDF writers convert every character into a filled path. Then:
   lines of two-line labels), each matched at the column's distance
   (2020.01.30.927558.full-026: model names, "IIAB, ε=|Δ|" ending 35 pt
   short of the axis).
+* Category names of two lines are joined (2602.04824v1-010: seaborn's
+  "Strongly" over "Disagree" above and beside its heat maps): a label
+  line of the same size (within 10%) that no category took, under 0.6
+  of a font size from a paired name, alone on its line (no word level
+  with it a size away: 2408.10327v1-008's legend lines), and - for an x
+  axis - centred on the name (within half a size) on the far side from
+  the axis line, or - for a y axis - above or below it, its edge on the
+  axis side level with the name's, bringing the pair's middle nearer
+  the tick. The lines read top to bottom.
 * A y axis with tick marks takes flush-left labels too: three or more
   labels level with its ticks, left edges agreeing within 2 pt, one
   within 4 sizes of the line, their distances differing by more than 0.6
@@ -1351,7 +1508,10 @@ Some PDF writers convert every character into a filled path. Then:
 * Category labels beside a line without ticks are never inside a plot
   (the box of a numeric x axis and a numeric y axis): wp_21_1036-019's
   legend names, in the plot's top right corner, made a category scale on
-  its right side.
+  its right side. Nor inside a framed box shorter than 0.9 of the line
+  (a legend standing on the axis line): heuristics-improve-precision-
+  erroneous-010's seven legend names, in a box 0.2 pt above the axis,
+  outnumbered the six outlined names under it.
 * **Turned y labels at their ticks**: a y label turned along the axis may
   end at its tick instead of centring on it (ggplot's turned y labels,
   justified): either end may pair with a tick, at a cost of 0.3 of its
@@ -1398,14 +1558,21 @@ Some PDF writers convert every character into a filled path. Then:
   label beyond the break continues the scale.
 * **Category axes**: when there are no numbers (or only two stray "numbers"
   on a row of ≥ 6 ticks), use words at the ticks — or midway between ticks
-  as Excel draws them — as categories; a point gets the nearest category
+  as Excel draws them — as categories (between the ticks also between an
+  outer tick and the axis line's end when that lies a tick spacing beyond
+  it, within 25%, if names fill 80% of five or more places between the
+  ticks and every one keeps its place: a frame's corner took the last
+  tick of madsk-mysql-on-itanium-020, whose eleventh bar stands past it); a point gets the nearest category
   (binary search over sorted positions; first in axis order on a tie).
   Category labels that are all month names make a date axis after all.
   At least 3 categories, except two readable words, one in each gap
   between three ticks on an axis line (an Excel bar chart of "Yes" and
   "No"), or two level readable words on an axis line with exactly two
   ticks, one word on each (BehavioralNetworkScience-121's R strip charts
-  of "early" and "late", their points jittered about the ticks).
+  of "early" and "late", their points jittered about the ticks) - real
+  ticks, not grid lines standing in for them (`_NOM_TWO_GRID`:
+  2602.04824v1-008's two error bars, ending on a grid line, reached two
+  of four names under the plot).
   Labels at the ticks or midway: the layout that labels the larger share
   of its places, shares within 5% being alike, then the better centred;
   ticks at the ends of the axis line (a frame's sides) are no places of
@@ -1462,6 +1629,18 @@ Some PDF writers convert every character into a filled path. Then:
   ticks of that line: labels stand outside their ticks (2411.16433v1-066:
   the left sides of the twelve small bar charts, 26 pt long, 6.5 pt above
   the top edge of the scatter plots, their category names in the gap).
+* "Ticks" longer than a tenth of an axis across them already found, on
+  one of its grid lines (level with a tick of it, away from its ends,
+  the axis at one end of the line), hanging from the line or crossing it
+  rather than running from one of its ticks to another, are no ticks of
+  that line (2602.04824v1-008's panel (b): two blue error bars of one
+  length, 33 pt, ending on the grid line at 0.7, made an x axis there).
+  The edges of a grid's cells run from line to line and stay
+  (2407.03385v3).
+* A subfigure caption under a category axis - the label furthest from
+  the line, in a font 1.3 times the others' or more and over one of
+  their font sizes beyond them - is no category name (2602.04824v1-008:
+  "(a) Code Comprehension", 19 pt below the axis, its names 4 pt).
 * A category axis whose labels are all labels of a longer category axis
   of the same direction is a part of that row on another line - the edge
   of a shaded band over the plot - and is dropped (2411.16433v1-066's
@@ -1728,7 +1907,11 @@ never across another claimant's axis line: a label lies on the outside of
 its axis, so an axis whose line runs between the label and a second
 claimant takes it (Memory_systems_cacheDRAMdisk-051: bar edges inside a
 bar chart read as ticks fitted its category labels to log and linear
-scales).
+scales). An axis fitted to two labels gives them up to another claimant
+fitting three or more whose line lies apart from its own (0.5 to 4 pt)
+and along all of it, even across that line (s41586-025-09215-4-005's
+panel c: stray strokes of error bars under the x axis, read as ticks on
+a line of their own, fitted 10, 20 and 30, 40; the axis fits all four).
 
 ### 10.1 Graphs with a scale on both sides
 
@@ -1763,7 +1946,13 @@ order:
    only (text items carry their fill colour, text read from glyph
    outlines the outlines' colour: PhysRevResearch.3.033169-009's blue
    and red outlined labels; black is ignored);
-4. otherwise the first (left/bottom) scale, with a warning naming the
+4. the categories: when the other axis is a category axis and every
+   category's name shares a word (3 letters or more) with exactly one
+   of the two titles, both titles named, each point is read against
+   the scale its category names (2308.08991-009: two box plots,
+   "Number" on "Number of developers" at the left, "Ratio" on "Ratio of
+   developers" at the right; a point takes the nearest category);
+5. otherwise the first (left/bottom) scale, with a warning naming the
    series (only series that are output).
 
 The graph is reported once; its rows carry `axis` (section 4.1), and the
@@ -1797,6 +1986,11 @@ size from its start; a filled subpath counts as closed):
   mapping onto themselves when turned by 360/k (k = 2..8) → polygon
   (pentagons, hexagons, stars, filled plus signs; letters such as 'v', 'A'
   do not).
+* **Tiny dots**: a polygon of 8 corners or more under 1 pt, about round
+  (aspect > 0.85), whose corners stray from one circle by 6-30% of the
+  radius (rounded to a 0.05 pt grid) is a circle (2308.16729-015's ggplot
+  outliers, 0.35 pt); a true one, its corners exact, is left be
+  (2355585.2355594-006's outlined decimal points, 0.52 pt 9-gons).
 * Reject long thin shapes: elongation (√ of the ratio of principal second
   moments) > 1.8 for triangles, diamonds and polygons (dashes of dashed
   lines converted to outlines).
@@ -1805,7 +1999,12 @@ size from its start; a filled subpath counts as closed):
   marker drawn as an outline); any other hole means a letter. A filled path
   of ≥ 3 outer contours of which fewer than half are marker shapes is a word
   of outlined letters. **Find holes with a grid index** (a containing box
-  covers the contained box's centre), not by comparing all pairs.
+  covers the contained box's centre), not by comparing all pairs. A single
+  straight stroke inside a contour of a path filled and stroked is no hole
+  and no '+' of its own: it is part of the marker (pgfplots' `oplus*`, a
+  circle with a cross in it, filled and stroked in one colour -
+  agentic-compiler-auto-tuning-reinforcement-learning-008's green
+  circles, before not markers at all).
 
 ### 11.2 Where the data point is
 
@@ -2033,9 +2232,11 @@ at least 1.5 pt thick, so a dash with an error bar across it is no box.
 **Dotted lines drawn as pieces** (logpaper5Rediscoveries-007, PScript5
 and Distiller): each dot of a dotted curve is a small filled shape turned
 along the curve, read as squares, diamonds and rectangles. A colour's
-fill-only four-sided pieces no larger than 2 pt are grouped into runs
-(pieces within 6 pt of one another; a crowd of more than 12 in a 6 pt
-square is skipped). A run is a dotted line, not markers, when four or more
+fill-only four-sided pieces no larger than 2 pt (or long thin dashes up
+to 8 pt, three times as long as wide: ssrn-305481-031's Excel lines of
+long dashes) are grouped into runs (pieces within 6 pt of one another, a
+long dash reaching further by half its length beyond 2 pt; a crowd of
+more than 12 in a 6 pt square is skipped). A run is a dotted line, not markers, when four or more
 of it stand on one level line (a legend's line sample), or when it has
 eight or more pieces of three or more shapes (sides to 0.1 pt, direction
 to 10 degrees) and two in five or more are oblong (1.6 : 1; a network's
@@ -2088,11 +2289,24 @@ points and lines over them, Seongmin-PhD-036; squares that are short bars
 are then no markers; nor are crosses centred on a bar, its error bar over
 the edge of a bar of almost 0, 2020.01.30.927558.full-023):
 
+* **A column of values beside the categories** (2028-36058-001-007:
+  each social group's mean stereotype valence, 0.47 ... -1.55, printed
+  right of its stacked bar): for a graph with a category y axis and a
+  number scale along x, numbers starting right of the plot (within 4
+  label sizes), in one column (left or right edges within a size), each
+  level with a category (within 0.3 of the categories' spacing), for 80%
+  of the categories or more (three at least), are one more value of each
+  category: a point of symbol `bar` in its category whose x is the
+  printed number (no x_coord_low/high: it is exact), its series named by
+  `--value-name`, else by the text just over the column, else empty.
 * **Horizontal bars**: in a graph with categories up the y axis and a
   number scale along x, filled axis-aligned rectangles at most a quarter
   of the plot's height thick, one end on the plot's left side or on the
   line of value 0; each is a point at the middle of its far end
-  (2020.01.30.927558.full-026). A square or rectangle "marker" centred on
+  (2020.01.30.927558.full-026). The scale may be a log one: a bar then
+  stands on the plot's left side, or reaches past it with its clipping
+  box ending there - its foot at 0 lies far to the left (2503.15021v1-004:
+  forges by SBOM files, 10^2 to 10^4; before, no bars at all). A square or rectangle "marker" centred on
   such a bar (across within 30% of its thickness, along between its foot
   and end) is its outline. Stacked: a rectangle as thick as a bar,
   starting at its end, is the next segment, a point at its own end
@@ -2110,7 +2324,14 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   A, three bars 17 pt wide in a 64 pt plot.)
 * (Rectangles centred on a bar and as wide, within 20%, are its outline:
   -048's short bars, outlined two drawing steps after their fills.)
-* **Bars**: filled axis-aligned rectangles standing on the graph's baseline
+* Bars none of which rises 1 pt above the baseline are a line lying on
+  it, no bars (ssrn-305481-031: flat dashes of a series at 0 standing on
+  the x axis made 21 "bars" of 0.17).
+* **Bars**: filled axis-aligned rectangles (an outline may start partway
+  along a side: its corners are the points not partway along a straight
+  side - madsk-mysql-on-itanium-020's segments, five straight pieces from
+  the middle of the bottom; an outline with a point off its bounding box's
+  border is none, found at once: ESEUR-161's curves) standing on the graph's baseline
   (the x axis line - also when the plot box reaches past it, within 10% of
   its height: Energy-Efficient_GPU_AllocFreqMan-008's corner ticks, drawn
   outwards, continue the axis lines 1.9 pt beyond the corner - or the
@@ -2144,11 +2365,18 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   that look like squares are bars too, when every square of the graph is
   one of the bars (its path, or the path drawn right after a bar's fill
   at the bar's place: VaskeBeaman2006-Lessonslearned-003's bars of 1,
-  as tall as wide, whose square is the outline) or the bars outnumber the other squares (legend keys in
+  as tall as wide, whose square is the outline; or a square whose box is
+  a bar's within 0.5 pt, whatever step drew it: heuristics-improve-
+  precision-erroneous-010's 16.6 pt segment on a 17 pt bar, and the outline
+  squares of Memory_systems_cacheDRAMdisk-051's white segments, once
+  reported as "CPU + DRAM" points) or the bars outnumber the other squares (legend keys in
   the bar colours) three to one; the other squares stay. Stacked bars: a
   rectangle as wide as a bar standing on its top is the stack's next
   segment, one point at its own top (2204.07073-010); it may be thin (0.1
-  pt or more: Memory_systems_cacheDRAMdisk-051's 0.17 pt grey layers), and
+  pt or more: Memory_systems_cacheDRAMdisk-051's 0.17 pt grey layers; or
+  thinner in a light colour of its own, channels summing to 1.5 or more:
+  heuristics-improve-precision-erroneous-010's 0.04 to 0.07 pt "C Arrays"
+  layers, and six layers under 0.1 pt in madsk-mysql-on-itanium-020), and
   it may be a vertical line stroked as wide as the bar (butt caps, 0.5 pt
   or more wide: that chart's black "CPU + DRAM" segments; such a stroke is
   only ever a segment, never a bar on the baseline - w21074-042's line
@@ -2167,7 +2395,8 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   two such rows or more every row of the graph is read as a stack (rows
   starting or ending on 0 included, a lone segment a stack of one): each
   segment is a point, symbol `bar`, whose `x_coord` is its range of x,
-  `"min,max"` (the user asked for both ends, written so). A segment of no
+  `"min,max"` (the user asked for both ends, written so; an end at zero
+  is left out, the other written alone). A segment of no
   width within the row's span - a rectangle of width 0, or a line drawn
   there and back - is a share of 0 and a point too, `"x,x"`. A model
   inclusion chart of Bayesian model averaging is read the same way
@@ -2262,7 +2491,8 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   S1383762124002030 page 9: R's boxplot()). A box is an axis-aligned
   rectangle in the plot (filled or outlined; a fill and an outline within
   0.2 pt of each other are one box, preferring the fill's colour; one of
-  no height is allowed), narrower than a third of the plot, with a median:
+  no height is allowed), narrower than half the plot (two boxes in one
+  plot are over a third of it wide each: 2308.08991-009), with a median:
   a single horizontal stroke spanning its width (within 10%) between its
   bottom and top. Whiskers: single vertical strokes on its centre line
   (within 0.3 pt) running outward from its bottom or top edge; the far end
@@ -2276,7 +2506,12 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   box at 1100 MHz, no rectangle drawn). Square and rectangle markers inside a box (its
   rectangle taken for a marker) are dropped. Box points carry their
   rectangle's clipping box, so a whisker clipped above the plot stays with
-  its graph (MSR23_Anisha-003's 2012 box). Boxes squashed flat (S1383762124002030
+  its graph (MSR23_Anisha-003's 2012 box). An upright stroke inside the plot
+  over 98% of its height, or a light grey one (mean 85% or more, channels
+  within 0.05) from its top or bottom edge (within 1 pt), is a grid line
+  or a piece of one broken by a box, no whisker (2308.16729-015's ggplot
+  lines at each category); MSR23_Anisha-003's black whiskers run on past
+  the top, clipped, and its moccasin ones are not grey. Boxes squashed flat (S1383762124002030
   page 9, graph 1: no median clear of the edges) are not found. A graph
   with no whiskers at all is a box plot with three or more boxes whose
   median lies inside (a bar has no stroke across its middle). Failing
@@ -2294,16 +2529,36 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
 * **Lines** (no stems either): the vertices of data lines, symbol `line`:
   stroked polylines (pieces that continue each other joined first; a
   curve whose control points lie within 0.02 pt of its chord counts as a
-  straight segment: ArianeWuerbach-Phd-219's traces hold about 400 such),
+  straight segment: ArianeWuerbach-Phd-219's traces hold about 400 such;
+  a polyline of 20 segments or more with no more than one true curve in
+  20 passes too, the curves' ends taken as vertices: 2308.00088v1-005's
+  spectrum, 3 curves among 468 segments, lost its part from 600 to
+  1300 nm),
   dashed lines drawn as many small filled dashes (chained; a vertex where
-  the direction changes), and **lines converted to outlines**
+  the direction changes; on a category axis the line is read at each
+  category, as a line's points can only lie there: ssrn-305481-031's
+  dashed lines bend a little at many dash joints). **Several dashed lines
+  of one colour** (ssrn-305481-031: Excel's three black series, short,
+  long and long-and-short dashes): when one in ten successive dashes (by
+  x) or more stand side by side, over 2 pt apart, the dashes are parted
+  into lines by drawing order - a dash starting 10 pt or more left of the
+  one drawn before it begins another line - and dashes as short as 1.8 : 1
+  (else 2.5 : 1) count, so the line of short dashes is the third. Each
+  such line takes the name of the legend sample of its colour whose dashes
+  are most like its own (the share of dashes up to 2.5 pt, times 5, plus
+  the difference of the long dashes' median lengths); and **lines converted to outlines**
   (978-3-031-36060-2_2-006: each d3 curve is one filled contour of 1 600 to
   2 300 edges, a staircase of 0.42 pt steps, one loop per overlapping
   short stroke): a filled, unstroked single closed contour of 40 edges or
   more, wholly inside the plot, spanning a fifth of its width or height,
   not an outlined axis-parallel line, long and thin (width = area / half
   the perimeter, at most 3 pt and 2% of the plot's diagonal; half the
-  perimeter at least 15 widths). Its centre line is the middle of each
+  perimeter at least 15 widths; at least 0.05 pt wide: a band of a
+  stacked area chart where its value is about 0 has almost no area,
+  1-s2.0-S0166497225000653-main-010's widths of 1e-14 pt asked for 10^16
+  slices and tens of gigabytes; 2602.03839v2-029's shaded band of 0.003
+  pt round its flat orange line gave three duplicate points of it; and
+  no shape is cut into more than 100 000 slices each way). Its centre line is the middle of each
   slice across it - vertical slices every half width, and level ones for
   steep parts, each at most 6 widths long - chained from the end farthest
   from the shape's centre (gaps of up to 12 widths bridged; 80% of the
@@ -2331,11 +2586,39 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   the file, and 14 of its 19 vertices are reported). Lines need three
   vertices; a graph with markers reports no lines: the user does not want
   the regression lines drawn over R scatter plots, nor two-point chords,
-  reported. **Lines printed piece by piece** (Sovinsky-paper-017: Stata
+  reported. Only a mark or two among three or more lines of other colours
+  is a note on them, and the lines are reported too (J41-010: a black dot
+  where the overall survival curve crosses 0.5). **Reference lines named
+  by a legend** are reported beside markers too: a stroked level (or
+  upright) line with a dash pattern, inside the plot and across 90% of it
+  or more, whose legend sample (a level stroke 3 to 30 pt long within a
+  quarter of the graph's size of it, a word that is no number just to its
+  right) has its colour, width (within 0.05 pt) and dash pattern (within
+  0.05 pt), the only such sample: its two ends are points named by the
+  sample's label (agentic-compiler-auto-tuning-reinforcement-learning-008's
+  GRPO-1.5B, -3B and -7B baselines, 3.87, 5.12 and 8.46; 2308.04748-008's
+  "seed" coverage in three panels). The interpreter records each stroke's
+  dash pattern (`dash`, in page points). Failing a legend sample, a level dashed line
+  unlike any other across the plot (grid lines come in sets) is named by
+  the words written along it inside the plot (on it or within a font size
+  over or under it, within its span; set flush with the plot's edge a
+  text may pass it by half a size): s41586-025-09215-4-005's "Noise
+  ceiling", "Ref. 38" and "Cognitive model", in graphs without markers
+  too. **Markers all outside the plot** (legend keys over it, a drawing
+  beside it) leave its bars or lines to be read (s41586-025-09215-4-005's
+  panels b and c, a '+' on each legend sample). Upright strokes at the
+  vertices of a line of their colour (within 0.5 pt) are its error bars,
+  not stems. **A stroked line may run out of the plot at its ends**,
+  unclipped, when 80% of its vertices (three or more) are inside and only
+  runs from its ends are out (s41586-025-09215-4-005: panel b's layer-0
+  points 3.3 pt left of a y axis drawn outward, panel c's below its y
+  range); all its vertices are reported. **Lines printed piece by piece** (Sovinsky-paper-017: Stata
   through PDF-XChange): each piece a two-point stroke; an axis-parallel
   piece is part of a line when drawn within two drawing steps of the piece
   it touches (the line's level stretches), while a line made only of such
-  pieces is a grid line or frame. A dashed line stroked dash by dash: the
+  pieces is a grid line or frame - unless it is a staircase: eight steps
+  or more, never turning back along x, some upright (J41-010's
+  Kaplan-Meier curves, level and upright pieces only). A dashed line stroked dash by dash: the
   pieces of one colour and width, in drawing order, whose breaks are five
   or more gaps of one length (0.5 to 1.3 times their median, which is at
   most 3% of the plot's larger side) and otherwise touch, are chained into
@@ -2435,8 +2718,15 @@ its own value for the other side.
   ignored.
 * **Line vertices** (lines without markers, symbol `line`): a vertex has
   no size, so a vertical stroke at it could as well be a step of a step
-  chart or a drop line; only capped bars count, and only vertical ones
-  (2204.07073-010's polarisation lines, mpl-line-errorbars). The pieces
+  chart or a drop line; capped bars count, and only vertical ones
+  (2204.07073-010's polarisation lines, mpl-line-errorbars). Uncapped
+  bars count too when the vertex lies near the middle of the stroke
+  (within a quarter of its length: a step or a drop line ends at the
+  vertex) and 80% of the line's vertices, three or more, have one
+  (s41586-025-09215-4-005's panel c, matplotlib's bars without caps at
+  each of 44 layers; mpl-line-errorbars' second panel). Overlapping
+  uncapped bars of lines close together go each to the vertex nearest its
+  middle, one bar per vertex. The pieces
   within 0.3 pt of the vertex's x, not wholly outside the plot box, are
   chained end to end (gap <= 0.3 pt); a bar is the longest run of
   consecutive pieces of a chain that reaches the vertex (within 0.3 pt),
@@ -2480,7 +2770,14 @@ of the same tiles just past the plot box - within 5% of its size - that
 join on to them count too, unless clipped away: the box of an axis of
 labels ends at the outer labels, Energy-Efficient_GPU_AllocFreqMan-008's
 GPUs 0 and 396 ... 399; gopinath2014mutations-004's edge cells, cut off by
-the plot, stay out); other marks on the
+the plot, stay out). A small heat map is one too: a full grid of tiles
+(every place of 3 x 3 or more filled, tile against tile within 5%, three
+colours or more) whose middles lie in the plot box or on its sides,
+within 1 pt - its box runs from the first tile's middle to the last's
+when the category names stand at the tiles (2602.04824v1-010's 5 x 5
+maps; 2407.03385v3's 6 x 6 and 7 x 7 attention matrices, read as stacked
+bars before). Tiles have no marker size (rows: a 5 x 5 map's tiles are
+36 pt wide). Other marks on the
 tiles' places go, and so do bars no wider than a tile with their middle
 within a tile's width of the tiles' area (gopinath2014mutations-004's
 smoothScatter columns, and the cut cells of its edge columns, were read
@@ -2506,7 +2803,9 @@ text just above it ("count"), which names the value column (the meta
 file's `value_name`; section 12.3). The graph's bar is the nearest one beside
 the plot: outside it, an upright bar level with half the plot's height
 or more, a level bar over half its width or more, within half the plot's
-width, and no nearer to another graph. A
+width, and no nearer to another graph. An image set at a slant (its
+matrix not axis-aligned) is no colour bar (2308.16729-015's category
+names, pictures of text turned 45 degrees under each tick). A
 tile's colour is matched along the bar's pixel centres (between the two
 neighbouring pixels nearest it in RGB, the image being drawn
 interpolated), the gradient carried on to the bar's edges (half a pixel
@@ -2591,7 +2890,9 @@ found, or the name is another column's):
   small words dropped);
 * else what it calls the heat map ("heat map of latency": `latency`) or
   the matrix ("Correlation matrices for ...": `correlation`,
-  2308.04785-006), in lower case;
+  2308.04785-006), in lower case - not a word for a relation
+  ("Heatmap showing the relationship between ...": 2602.04824v1-010's
+  column is `value`);
 * else `year` when the bar's labels are all whole numbers from 1800 to
   2100 (horowitz2014-004).
 
@@ -2604,6 +2905,12 @@ range (85-90 ... 00-05).
 
 ## 13. Legends and series names
 
+* A line sample with no label just to its right takes a label ending just
+  to its left (within two ems, on its level): gnuplot sets the names flush
+  right before their samples (RAPL_in_Action_Experiences-013's "Power" and
+  "Temperature", RAPL_in_Action_Experiences-023's "PKG" and "DRAM"). With
+  the lines named, each is read against the twin axis whose title holds its
+  name ("Power (W)" left, "Temperature (°C)" right).
 * A text of marker characters only ("\u25cf" and the other dingbat
   marker characters) is never a legend label (Seongmin-PhD-044's outliers
   drawn as glyphs).
@@ -2688,9 +2995,34 @@ range (85-90 ... 00-05).
   key size, one to three key sizes above or below), as in SPSS's "marker
   series + fitted line" legend.
 * A key stands apart on its line: markers with neighbours just left and
-  right of them along a dense data curve are not keys.
+  right of them along a dense data curve are not keys. The corners of
+  lines passing a key are no such neighbours (ESEUR-213: its curves run
+  through both legends, and their corners took the squares' keys away).
+* A label with a marker for its key is not named also by corners of
+  lines passing beside it: those corners are no keys (ESEUR-213's
+  curves through its legends; ESEUR-intro's red canals line, five of
+  its corners once keys named "telegraph wire" and "railways"). A
+  line's corner keys only a label with no marker beside it
+  (2602.03839v2-029's "Qwen2.5 7B" on its flat line).
+* A marker with a data label that is a word (not a number), in a graph
+  with no legend keys of its own, takes no series name from other graphs'
+  keys by colour (s41586-025-09215-4-005's panel a: its grey "Human" dot
+  is no "Control" of panel b's legend; each of its nine dots is named by
+  its label column only).
 * Keys line up (stacked or side by side); when a page has an aligned
-  legend, unaligned candidates are dropped.
+  legend, unaligned candidates are dropped. Stacked keys' labels may be
+  set flush left, centred or flush right (within 1.5 pt): pgfplots
+  centres them (agentic-compiler-auto-tuning-reinforcement-learning-008:
+  "SFT-Qwen-1.5B" over "SFT-Qwen-3B" lost its key once the third key
+  lined up). Each key is compared with the keys of its column (within
+  1.5 pt across) and its row (within 1 pt) only, the rows between two
+  keys counted from the column sorted up the page (ESEUR-213: every pair
+  of keys against every other key took 445 s; now 3 s). Two keys stack only within 4 font sizes per row between them: the
+  rows counted are the keys of that column between the two and the
+  copies of the upper (not every key of the page): s41586-025-09215-4-005's
+  labelled dots "Claude 2" and "Llama", 86 pt apart in one column by
+  chance, are no legend. A bar-legend patch (patch_swatches) is a key
+  even alone (Energy-Efficient_GPU_AllocFreqMan-008's lone "V-FORGE").
 * Text outside the graph holding the marker (body text beside a data point
   at the plot's edge) is not a label.
 * In-graph legends with unreadable outlined names: keys when at least three,
@@ -2705,7 +3037,10 @@ range (85-90 ... 00-05).
   on only while its keys lie within 3 label sizes of each other - panels
   one above the other share their legends' x), the columns' rows level,
   all in different colours and with different numbers, are keys named by
-  the numbers as printed. A text in the keys' block that is no key's label
+  the numbers as printed. Keys already found with names that are no
+  numbers stand in the columns too, keeping their names (ESEUR-213's
+  Python versions: "2.0", "2.2" ... read as numbers, "2.4.3", "3.3.0"
+  not - the numbers alone left gaps and the column was uneven). A text in the keys' block that is no key's label
   ("V_DS", level with the longer column's top key) is the legend's heading:
   a key it names elsewhere is dropped. A key with a figure caption's first
   line between it and every graph belongs to another figure and is
@@ -2820,6 +3155,18 @@ swatches sample a continuous colour scale (symbols-on-axes, #ff0500,
   edge): "(c)" above panel (c) is not the title of the panel above.
 
 ### 14.2 Figure number and caption
+
+Shapes beyond a graph's caption are not its points: outside the plot,
+below the first line of a caption that stands below the plot, within
+the caption's width, and not clipped to the plot (2518106-005: the icons
+of Fig. 2, under Fig. 1's caption, read as points of its bar chart at
+-4.26; lines clipped to their plot are theirs however far they run,
+ESEUR-intro).
+
+A graph with no caption of its own in a row with graphs of one figure
+(overlapping up the page by 80% of the smaller height) takes their figure
+and caption: the caption starts under the left panels
+(s41586-025-09215-4-005's panel c, over the caption's second column).
 
 * Build text lines: items sharing a baseline joined left to right, **not**
   across a gap of more than one em (the gap between page columns). A line's
@@ -2978,6 +3325,14 @@ Requirements, all from real files:
 | 82 000 plus markers and 164 000 strokes (ESEUR-102) | 22 s (it was 100 s: every candidate box rectangle against every stroke) |
 | 400 647 rectangles in rows of thousands (discrate-023) | about 30 s (it was 263 s: every stacked segment against every rectangle, every row against every share of 0) |
 | text-only pages (2407.03385v3: 14 of 28) | not drawn at all: 7.7 s to 5.2 s for the file |
+| legend candidates in hundreds, line corners beside the labels (ESEUR-213) | 3 s (it was 445 s: every pair of keys against every other key) |
+| 52 473 square markers, 29 130 plus markers, curves of many points (ESEUR-161) | 23 s (it was 58 s: each square marker against a list of the short bars; every polyline reduced to corners before being found no rectangle; every rectangle against every row of each group of bar feet) |
+| two gnuplot lines of 164 044 corners (RAPL_in_Action_Experiences-023) | 4.6 s (it was 8.5 s: every step of the chains a tick candidate; the caption check for every shape; rows read through exceptions) |
+| 150 000 open circles and 37 676 squares drawn twice, 39 MB (460-201) | 41 s (it was 72.5 s: 54 million glyph pairs looked at in word grouping; 2 650 stacking candidates for each segment top; each graph's bars found up to three times) |
+| stacked area bands 1e-14 pt thick taken for outlined lines (1-s2.0-S0166497225000653-main-010) | 104 MB, 1.3 s (it was tens of gigabytes: slices half a width apart) |
+| 78 052 vertices of R curves, four graphs (Eljabri-PhD-155) | 134 MB peak (it was 204 MB) and under 220 MB of address space (it needed about 250 MB) |
+| ten scatter plots of 11 712 dots each, many stacked on one spot (no.ntnu_inspera_146721987_149459097-060) | 25 s (it was 60 s: data labels tested every marker against a list of thousands for every label, 31 s; the area, violin and box finders read every dot once per graph, 12 s) |
+| 103 404 percentile markers stacked on 6 spots beside 8 433 open circles, each marker outlined in its own colour (16016-064) | 13 s (it was 144 s: every stacked dot against every outline in its cell, every face candidate against every ring of another colour) |
 
 Rules that follow:
 
@@ -3017,12 +3372,39 @@ Rules that follow:
   on one spot, now 30 s in all). Pairing a plus and a cross into an
   asterisk looks only at marks drawn next to each other (a window in
   drawing order), not at every mark on the same spot.
+  The marker filters do the same (16016-064, a Stata scatter whose
+  percentile markers are drawn again for every one of its 34 468
+  points): a dot is tested against the lines of its colour only when
+  some line is wide enough to hide the smallest filled circle of that
+  colour, and stacked copies of a dot or of an open marker share one
+  answer (`drop_hidden_dots`, `drop_highlight_boxes`); a possible marker
+  face looks in each cell only at the colours it is a tint of
+  (`drop_marker_faces`, its base still the first in the cell's
+  largest-first order).
 * A grid's cell must suit every item that searches it. Crossing strokes
   pair only when their lengths are within 20%: file them by length class
   (factors of 1.2), cells 0.15 × the class's longest stroke, and search
   the two classes either side. One grid with cells sized by the median
   stroke turned a page of 441 000 strokes of 0.01 pt (curves drawn point
   by point) into 10^8 cell visits per long stroke: it ran for hours.
+* Keep what lives to the end of a page small, and make no object per
+  item that a packed array or a shared default can stand for
+  (Eljabri-PhD-155: 78 052 curve vertices took 204 MB): output rows are
+  `rows.Row`s, read and written like dicts, the columns every row has in
+  slots and the others in a dict made only for a row that has one; an
+  optional column (label, confidence, x_group, value, axis, y_base,
+  x_base, the label tick ranges, the error-bar ends) is left out when
+  empty, and the CSV writes "" for it. The legend search keeps lists only
+  for the spots with stacked copies and lets go of its table of spots
+  before it searches. The error-bar segment index keeps each bucket as a
+  packed array of lo, hi, pos.
+* Per-graph finders see only what is near their graph
+  (no.ntnu_inspera_146721987_149459097-060's ten scatter plots): the
+  stacked-area, violin and box finders get the paths whose bounding box
+  comes within a tenth of the plot's size and 5 pt of its box
+  (`charts.assemble._NEAR_PLOT_FRAC`, `_NEAR_PLOT_PT`), as they read only pieces
+  inside it; data labels test only bars for a label printed inside one,
+  against the markers in reach as a set.
 * Do expensive work only when its result can be used: a word that fails
   the one-line box test is not rasterised; marker discs are flattened as
   possible letters only when the page has letter-like outlines at all.
@@ -3044,7 +3426,19 @@ Rules that follow:
   read alone as "1"); fragmented-circle centres are deduplicated through
   cells of 0.12 pt, and their arcs filed in cells of the search radius;
   stacked-bar segments are looked up by their left edge; a bar's
-  neighbours in drawing order by a dictionary of drawing steps.
+  neighbours in drawing order by a dictionary of drawing steps. Later
+  72.5 s to 41 s (1.9 GB to 1.6 GB), output unchanged: outlined glyphs of
+  one colour and size class whose middles share a cell of reach x 2^k /
+  1.5 are joined at once as a bucket, and buckets paired only until one
+  member pair joins and not at all when joined already (54 million pairs
+  looked at for 14 000 piled glyphs, 20 s, now under 2); exact copies of a
+  rectangle (corners and colour) are not filed for stacking, and a
+  candidate's corner is checked before the candidates are sorted (2 650
+  candidates for each segment top: 16 s under the profiler); each graph's
+  bars are found once, not up to three times; whole circles filed in
+  cells of the search reach, not of a radius; repeated outlines compared
+  only between glyphs of one colour and box; the dashes of patterned
+  lines worked out once per page (asked for twice).
 * The shared indexes serve the searches (spatial.py, section 5):
   `SortedIndex` (one coordinate, a range by bisection),
   `spatial.BoxGrid` (boxes filed
@@ -3381,6 +3775,8 @@ t 'name' --pdf FILE [options] [-- program arguments]
                     when there are no points; stdout must then be empty)
   --counts 'graph symbol=N|...'   points per graph and symbol (big outputs)
   --meta CSV        also write -meta and compare; "--meta -": none created
+  --max-time N      the program must finish within N seconds (speed cases)
+  --max-memory MB   at most MB megabytes of address space (ulimit -v)
 ```
 
 Without `--expect` or `--counts` stdout must be empty. Comparison: same
@@ -3437,7 +3833,7 @@ expected files in a copy.
 | 2510.19281v2-013 | SPSS scatter converted by Inkscape: empty subpath after every shape; all text outlined (Bézier 0s, letters that look like markers); legend key beside a line sample converted to a thin rectangle |
 | log-clipped-markers | circles flattened into clipped fragments |
 | mpl-errorbars | `--errbars`: matplotlib bars in one piece, asymmetric x and y errors, zero errors, two points at one x, log y panel with "3×10^1" labels; compared with the known values (tolerance 1e-6) |
-| mpl-line-errorbars | `--errbars` on line vertices: capped bars on two lines without markers (one zero, both lines at every x), drop lines ending at the lower caps (not bars), a second panel whose uncapped bars are not reported; side-by-side panels whose nearly square white backgrounds are no markers; known values (tolerance 1e-6) |
+| mpl-line-errorbars | `--errbars` on line vertices: capped bars on two lines without markers (one zero, both lines at every x), drop lines ending at the lower caps (not bars), a second panel whose uncapped bars, centred on every vertex, are reported (they were not, before s41586-025-09215-4-005); side-by-side panels whose nearly square white backgrounds are no markers; known values (tolerance 1e-6) |
 | Rescaling_reliability_bounds_new_opprof-002 | `--errbars`: Excel bars as two slightly slanted halves with caps; dense stacks of points; log-log |
 | number-sense-across-the-lifespan-004 | GraphPad Prism: two stacked graphs sharing the x axis (labels under the lower one only); circles of two Bézier arcs, filled then stroked; interdecile bars (`--errbars`) |
 | mpl-shared-axes | matplotlib sharex (stacked) and sharey (side by side); a stacked panel with other, unlabelled ticks takes no scale and its markers are not reported |
@@ -3506,7 +3902,7 @@ expected files in a copy.
 | 2020.01.30.927558.full-048 | heat map pictures (JPEG) read cell by cell, valued by colour or brightness on a colour bar at the row's right end; bars valued by colour; flush-left labels on ticked y axes; frame-hanging tick axes; category rows borrowed across a gap; colour-bar scales no axes; turned colour-bar titles; titles of separate words; short-bar outlines |
 | economies-open-intelligence-005 | stacked area bands (one point per top vertex, `y_base`); legend keys to the chart whose paper they are on; areas named by keys of any shape; numbers inside legend labels |
 | 3832783.3834484-004 | a drawing placed through several form windows read once per window; category labels set below the plot for an axis on the zero line; bar values matched by the number they state; two-part running headers 4 sizes apart |
-| 460-201 | 6 min 40 s to under 2 min (outlined-text grouping near real glyphs only; indexed circle centres, arcs, stacked segments, short bars); outlined rectangles as bars (markers drawn twice over: both reported, under the rule that every point is output) |
+| 460-201 | 6 min 40 s to under 2 min (outlined-text grouping near real glyphs only; indexed circle centres, arcs, stacked segments, short bars), later 72.5 s to 41 s (glyph buckets in word grouping, copies left out of bar stacking, bars found once per graph); outlined rectangles as bars (markers drawn twice over: both reported, under the rule that every point is output) |
 | 2020.01.30.927558.full-012 | x axes borrowed down a column past a redrawn unlabelled axis line; open-axes lattice panels; band line samples; line legends shared across panels joined by axes; titles centred as whole lines; turned words crowd no title; fill, stroke and twice-outlined markers kept once |
 | 2602.03839v2-029 | outlined-line slices cut by spanning edges only, slice middles chained through a grid: 25 min to 7 s |
 | gopinath2014mutations-004 | bars sorted across for on-bar checks, stacked segments filed once: 12 min to 20 s; bars of heat-map cells dropped |
@@ -3514,8 +3910,33 @@ expected files in a copy.
 | ESEUR-102 | 81 942 pluses and 164 000 strokes in 22 s (was 100 s): boxes and asterisks found by index |
 | emse-20-perf-bugs-033 | y categories marked by brackets (no axis line, no ticks), names of several lines, x axes above the plots |
 | 3368089.3417046-009 | diverging stacked horizontal bars standing on nothing: each segment's x range "min,max" in x_coord, shares of 0 included |
+| 2408.10327v1-008 | bar charts without axis lines: categories named by the legend entry of each bar's colour |
+| 2308.00088v1-005 | a spectrum line with a few true curves among its segments; diagrams below it, their icons no markers |
+| ssrn-305481-031 | three black dashed lines (short, long, long-and-short dashes) parted by drawing order, read at the years, named by their legend samples' dash patterns |
 | discrate-023 | a model inclusion chart of Bayesian model averaging: 400 647 cells, each an x range; 263 s to about 30 s |
 | Peruma_PhD-096 | stacked grids of one width split; outlined turned names numbered; lone N no marker; every k-th bar named, the bars between with an empty x |
+| 2308.16729-015 | box plots whose category names cannot be read: ticks with small shapes under them made categories #1 to #4; slanted label images no colour bars; grid lines no whiskers; rounded tiny octagons as circles |
+| J41-010 | survival step curves (axis-parallel pieces only) read as lines; a lone dot among many curves of other colours leaves the curves in |
+| issta21-004 | numeric ranges under an axis are category names; the bar counts inside the plot beyond inward ticks are no tick labels |
+| 2503.15021v1-004 | horizontal bars along a log x axis, their feet clipped at the left side of the plot; a second chart of horizontal bars on a linear axis |
+| 2028-36058-001-007 | stacked horizontal bars with no axis lines, ticks or grid, all text outlined: bars no glyphs, close lines of outlined text cut apart, axes from the bars and labels alone; the column of mean valences beside the bars a series (`--value-name`) |
+| agentic-compiler-auto-tuning-reinforcement-learning-008 | pgfplots oplus* circles (a cross stroked inside a filled circle) are circles; centred legend labels line up; dashed reference lines named by the legend are series |
+| s41586-025-09215-4-005 | labelled dots no legend (keys stack only with rows between them); legend names as data labels; markers outside the plot no reason to skip its lines; lines running out at their ends; stray two-label axes yield labels; error bars no stems; uncapped centred error bars on line vertices; dashed lines named by the words along them; a row shares its figure caption |
+| 16016-064 | speed: 103 404 percentile markers stacked on 6 spots, each outlined in its own colour, beside 8 433 open circles (a Stata scatter with lines through the percentiles): marker filters skip lines too thin to hide a dot, colours a face cannot be a tint of, and repeated stacked copies: 144 s to 13 s, output unchanged |
+| 1-s2.0-S0166497225000653-main-010 | memory: two ggplot stacked area charts of 41 fields; bands about 0 thick (widths of 1e-14 pt) are no outlined lines (each was to be cut into 10^16 slices): tens of gigabytes to 104 MB |
+| Eljabri-PhD-155 | memory: four R graphs of four curves each drawn point by point (78 052 vertices): rows of slots with empty optional columns left out, legend copies listed only for stacked spots, error-bar segments packed: 204 MB to 134 MB, output unchanged |
+| 2602.04824v1-008 | two seaborn point plots, four categories under x axes with no tick marks, error bars without caps: two error bars hanging from a grid line are no ticks; subfigure captions are no category names; two names need real ticks (2411.16433v1-066 no longer makes, then drops, an axis of its panel letters "A." and "B.": axis counts 4 to 3 in its debug case) |
+| no.ntnu_inspera_146721987_149459097-060 | speed: ten seaborn scatter plots of 11 712 dots each (97 MB of drawing instructions): data labels test only bars for a label inside one, against a set; the area, violin and box finders see only the paths near each plot: 60 s to 25 s, output unchanged |
+| 2308.08991-009 | two box plots in one graph, each over a third of it wide (boxes up to half the plot); a scale on each side, each category read against the scale whose title shares its word |
+| 2602.04824v1-010 | two seaborn 5 x 5 heat maps: colour-bar tick marks no minus signs (a column with one before 0); grid lines leave a colour bar's labels to it; category names over the grid's top end; full grids under fifty tiles are heat maps, tiles of any size; two-line names joined; "relationship" names no value (2407.03385v3's two attention matrices on pages 21 and 22 now tiles, not stacked bars) |
+| 2518106-005 | outlined years turned a quarter, read the page's way up (not "9661") and read as category names between the ticks; shapes beyond the caption (the next figure's icons) are no points (cumulative-evol-hollywood-film-crews-007 and 2510.19281v2-013: labels once read upside down now in their fits, values shift by under 0.05% of the range) |
+| ESEUR-213 | speed and legends: two R line charts with legends of coloured squares over their lines; keys compared within their column and row only (445 s to 3 s); line corners no neighbours of keys and no keys beside a label that has a marker; numeric version names placed in a column with named ones (ESEUR-intro: the red canals line no longer has corners keyed "telegraph wire" and "railways") |
+| madsk-mysql-on-itanium-020 | stacked bars whose segments start halfway along their bottom (five straight pieces) read as rectangles; a category between the last tick and the frame; names with letters unread (outlined text): categories #1 ... #11, legend keys unnamed |
+| ESEUR-161 | speed: an R plot of 52 473 small squares and two scatter plots of plus markers: square markers tested against short bars as a set of ids, outlines with a point off their box no rectangle at once, bare-bars rows bisected: 58 s to 23 s, output unchanged |
+| RAPL_in_Action_Experiences-023 | speed: a gnuplot line chart of 164 044 corners: pieces of open chains over 500 pieces no tick candidates, the caption check only for shapes under a caption, rows read by slot: 8.5 s to 4.6 s, output unchanged (its lines were named PKG and DRAM later, by RAPL_in_Action_Experiences-013's rule) |
+| RAPL_in_Action_Experiences-013 | two gnuplot panels, power left and temperature right: legend labels left of their line samples name the lines, each read against the axis whose title holds its name; panel a's right axis found once the left axis's mirrored ticks are set aside |
+| heuristics-improve-precision-erroneous-010 | a pgfplots stacked bar chart, all text outlined: grid and cross-hatch patterns drawn tile by tile no ticks or markers (parts pattern_paths), the dotted key swatch no markers, the legend box standing on the axis no category labels, turned names kept whole with their dash glyphs (#1 ... #6), the lone C of a legend name a letter, a square bar segment no marker, 0.05 pt segments reported; changed madsk-mysql-on-itanium-020 (six thin segments more) and Memory_systems_cacheDRAMdisk-051 (two outline squares fewer) |
+| out-of-memory-two-pages | ESEUR-161 then RAPL_in_Action_Experiences-013 joined (pdfunite) under --max-memory 300: page 1 runs out, is reported at once and skipped, page 2 read in full, in 2 s (MemoryError let through the interpreter's per-operator handler) |
 | 2407.03385v3 (--debug) | pages painting no path skipped before drawing (14 of 28), points unchanged |
 | 2411.16433v1-066 (PDFPOINTS_WHY) | the record of why each graph exists: a scale no longer shared, the record's difference names row_scale_graphs |
 | 2411.16433v1-066 (PDFPOINTS_SET) | thresholds as data: docs/THRESHOLDS.md current; a threshold changed for one run, unknown and ambiguous names refused |

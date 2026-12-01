@@ -351,8 +351,6 @@ page,graph,symbol,series,legend_key,x_coord,x_group,y_coord,color,color_hex
 1,2,bar,DRAM Latency,0,12.8,2 chan x 8 bytes,1.0075046337,gray,#808080
 1,2,bar,DRAM Latency,0,12.8,2 chan x 8 bytes,0.9678027008,gray,#808080
 1,2,bar,DRAM Latency,0,12.8,2 chan x 8 bytes,0.9866096758,gray,#808080
-1,2,open-square,CPU + DRAM,0,25.6,,0.6324166888,black,#000000
-1,2,open-square,CPU + DRAM,0,25.6,,0.6317736506,black,#000000
 1,2,bar,CPU Execution,0,25.6,4 chan x 8 bytes,0.2682982185,gainsboro,#e6e6e6
 1,2,bar,CPU Execution,0,25.6,4 chan x 8 bytes,0.3184098046,gainsboro,#e6e6e6
 1,2,bar,CPU Execution,0,25.6,4 chan x 8 bytes,0.3905057307,gainsboro,#e6e6e6
