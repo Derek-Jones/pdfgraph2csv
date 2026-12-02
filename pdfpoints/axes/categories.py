@@ -6,16 +6,23 @@ import bisect
 import re
 
 from ..geometry import median
-from ..labels import label_anchor
+from ..text.labels import label_anchor
 from ..parts import parts_of
 from ..scales import LabelPairs
 from ..scales import fit_axis
 from .build import (
-    _FRAME_MIN_PT, _LABEL_LEVEL_EMS, _LINE_TOL_FRAC, _evenly_spaced, _fitted_grid, _label_tick_group,
-    _labels_in_use, _slanted, axes_from_group)
+    _FRAME_MIN_PT,
+    _LABEL_LEVEL_EMS,
+    _LINE_TOL_FRAC,
+    evenly_spaced,
+    fitted_grid,
+    label_tick_group,
+    labels_in_use,
+    is_slanted,
+    axes_from_group)
 
 
-def _drop_part_category_axes(axes):
+def drop_part_category_axes(axes):
     """A category axis whose labels are all labels of a longer category axis
     of the same direction is a part of that row on another line (the edge
     of a shaded band across the plot): dropped, so that the row's labels
@@ -38,7 +45,7 @@ _SMALL_SAME_FRAC = 0.02  # as long within 2%
 _SMALL_LEVEL_PT = 0.5    # on one line within 0.5 pt
 
 
-def _small_multiple_lines(lines):
+def small_multiple_lines(lines):
     """Lines shorter than a frame side (30 pt) that are the sides of small
     multiples: three or more lines as long (within 2%), on one line (within
     0.5 pt), side by side - 2411.16433v1-066's twelve bar charts, 24 pt
@@ -68,21 +75,24 @@ _CAPTION_SIZES = 1.3   # a caption under the labels: in a font 1.3 times theirs 
 _WORD_LEVEL_EMS = 0.4  # words of one label: level within 0.4 of a font size
 _WORD_GAP_EMS = 0.6    # and 0.6 of a font size apart
 _CAT_SAME_EMS = 0.3    # labels at one place within 0.3 of a font size
+_CAT_LEVEL_EMS = 1.0   # a label level with a text inside the plot: baselines within a font size,
+_CAT_NEAR_FRAC = 1 / 3 # that text in the third of the plot nearest the side
+_FRAME_SIDE_PT = 1.0   # an axis line within 1 pt of a side of a frame round its labels is no line through it
 
 
 _FRAMED_FRAC = 0.9  # a frame under 0.9 of the line's length holds no category labels of it
 
 
-def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
+def category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
     """An axis line without tick marks whose category labels mark the
     positions: a row of at least three labels (words, or outlined words that
     cannot be read) beside the line, within its span, evenly spaced; the
     centres of the labels (a label of two lines counts once) are the
     category positions.  `small`: the line is a side of small multiples
-    (_small_multiple_lines), which may be shorter than an axis otherwise."""
+    (small_multiple_lines), which may be shorter than an axis otherwise."""
     lo, hi, pos = line
     tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
-    taken = _labels_in_use(axes)
+    taken = labels_in_use(axes)
     k = 0 if orient == "x" else 1
     # labels inside a plot (the box of a numeric x axis and a numeric y
     # axis) are no axis labels: wp_21_1036-019's legend names, in the plot's
@@ -108,18 +118,20 @@ def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
         mx, my = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
         if any(x0 < mx < x1 and y0 < my < y1 for x0, y0, x1, y1 in boxes):
             continue
-        if any(x0 <= b[0] and b[2] <= x1 and y0 <= b[1] and b[3] <= y1 for x0, y0, x1, y1 in framed):
-            continue
         gap = max(lo2 - pos, pos - hi2)
         # a slanted label points at its category with its end nearest the
         # line (3485513-020: names slanted 60 degrees under a line chart)
-        c = label_anchor(t, orient, pos) if _slanted(t, orient) else 0.5 * (b[k] + b[k + 2])
+        c = label_anchor(t, orient, pos) if is_slanted(t, orient) else 0.5 * (b[k] + b[k + 2])
         # (a slanted label's end may stand a little past the line's end:
         # 3485513-020's last name, 2.9 pt beyond it)
-        tl = max(tol, size) if _slanted(t, orient) else tol
+        tl = max(tol, size) if is_slanted(t, orient) else tol
         # (y labels set flush left stand further off: kept below if their
         # column holds one near the line)
-        if lo - tl <= c <= hi + tl and 0 <= gap <= (_CAT_GAP_X_EMS if orient == "x" else _CAT_GAP_Y_EMS) * size:
+        # (the frames last, for the names near the line only:
+        # rationality-handbook-579's ternary plot, thousands of frames, made
+        # 900 million comparisons first, 47 s)
+        if lo - tl <= c <= hi + tl and 0 <= gap <= (_CAT_GAP_X_EMS if orient == "x" else _CAT_GAP_Y_EMS) * size \
+                and not any(x0 <= b[0] and b[2] <= x1 and y0 <= b[1] and b[3] <= y1 for x0, y0, x1, y1 in framed):
             near.append((c, gap, size, t))
     # labels stand on one side of the line: the side most of them are on
     # (Peruma_PhD-096: the rounded tops of its lowest bars, read as
@@ -142,9 +154,9 @@ def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
         near, flush = _flush_left_column(near, pos)
     if len(near) < _CATS_MIN:
         return False
-    slanted = sum(1 for r in near if _slanted(r[3], orient)) > 0.5 * len(near)
+    slanted = sum(1 for r in near if is_slanted(r[3], orient)) > 0.5 * len(near)
     if slanted:
-        near = [r for r in near if _slanted(r[3], orient)]
+        near = [r for r in near if is_slanted(r[3], orient)]
     # pieces of one word (an outlined word read glyph by glyph) joined:
     # beside each other on one line, less than 0.6 of a font size apart
     near.sort(key=lambda r: r[3]["bbox"][k])
@@ -186,21 +198,76 @@ def _category_label_ticks_axis(orient, line, axes, debug, *, page, small=False):
     if len(cats) < _CATS_MIN or min(r[1] for r in cats) > 2 * cats[0][2]:
         return False
     cs = [r[0] for r in cats]
+    # beside a plot that has a numeric y axis, words level with text inside
+    # the plot near that side are a note set beside it, no second axis: its
+    # lines stand level with the legend's (Memory systems_cacheDRAMdisk-602's
+    # "tRC = 60 ns", "8B wide channel", "Burst Length = 8" beside the right
+    # side, level with "Filled ...", "Outline ...", "close-F-1-8" inside;
+    # no tick marks).  A horizontal bar chart's names may be level with
+    # value labels in its bars, but its y axis is the category axis
+    if orient == "y" and _level_with_plot_text(cats, boxes, line, page):
+        return False
+    # words framed all round, apart from the line (it one side of the
+    # frame, or outside it), are a legend or note box:
+    # 418878main_FSWC_Final_Report-031's list of missions ("1969 Mariner-6
+    # (30)" ... "1989 ISS (1.5M)") boxed right of its plot made a nominal
+    # right axis on the plot's side and a second graph on the box's
+    if _framed_words([t for _c, _g, _s, t in cats], orient, line, page):
+        return False
     if slanted:
         # the ends of slanted words wander with their last letters (0.36 to
         # 1.06 pt in 3485513-020): evenly spaced positions fitted to them,
         # each end within 15% of a step of its place
-        cs = _fitted_grid(cs)
+        cs = fitted_grid(cs)
         if cs is None:
             return False
-    elif not _evenly_spaced(cs):
+    elif not evenly_spaced(cs):
         return False
-    g = _label_tick_group(line, cs, median(r[2] for r in cats), extended=True)
+    g = label_tick_group(line, cs, median(r[2] for r in cats), extended=True)
     if small:
         g["small_multiple"] = True        # (nominal_axis: shorter than 30 pt)
     if flush:
         g["flush_left"] = flush           # (nominal_axis: one row at the column's gap)
     return axes_from_group(g, orient, line, [], axes, debug, page=page)
+
+
+def _framed_words(texts, orient, line, page):
+    """Do the labels all lie inside one frame (stroked, or an outline drawn
+    as a filled band) that the line does not run through - the line one of
+    its sides, or outside it?  Words boxed apart from the line are a legend
+    or a note, not its labels."""
+    lo, hi, pos = line
+    pt = parts_of(page)
+    cs = [(0.5 * (t["bbox"][0] + t["bbox"][2]), 0.5 * (t["bbox"][1] + t["bbox"][3])) for t in texts]
+    # (stroked frames, and outlines drawn as filled bands: the mission list's)
+    for x0, y0, x1, y1 in [r["box"] for r in pt.frames] + list(pt.rings):
+        if not all(x0 <= cx <= x1 and y0 <= cy <= y1 for cx, cy in cs):
+            continue
+        a0, a1, b0, b1 = (x0, x1, y0, y1) if orient == "y" else (y0, y1, x0, x1)
+        if a0 + _FRAME_SIDE_PT < pos < a1 - _FRAME_SIDE_PT and min(hi, b1) > max(lo, b0):
+            continue             # the line runs through the frame with its labels
+        return True
+    return False
+
+
+def _level_with_plot_text(cats, boxes, line, page):
+    """Every label level (baselines within a font size) with a text inside
+    the plot whose side the line is (a box of a numeric x and numeric y
+    axis, the line one of its vertical sides, along its span), that text
+    in the third of the plot nearest the side."""
+    lo, hi, pos = line
+    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    sides = [bx for bx in boxes
+             if min(abs(pos - bx[0]), abs(pos - bx[2])) <= tol and bx[1] - tol <= lo and hi <= bx[3] + tol]
+    if not sides:
+        return False
+    # (texts in the third of the plot nearest the side)
+    inside = [t["bbox"][1] for t in page.nominal_labels
+              if any(y0 < 0.5 * (t["bbox"][1] + t["bbox"][3]) < y1 and x0 < t["bbox"][0] and t["bbox"][2] < x1 and
+                     min(abs(pos - t["bbox"][0]), abs(pos - t["bbox"][2])) <= _CAT_NEAR_FRAC * (x1 - x0)
+                     for x0, y0, x1, y1 in sides)]
+    return bool(inside) and all(
+        any(abs(t["bbox"][1] - y) <= _CAT_LEVEL_EMS * size for y in inside) for _c, _gap, size, t in cats)
 
 
 def _turned_upright(t):
@@ -244,7 +311,7 @@ def _flush_left_column(near, pos):
         col = [o for o in left if abs(o[3]["bbox"][0] - r[3]["bbox"][0]) <= 1.0]
         # (evenly spaced, one name per line: lines of two-line labels
         # are closer together than their categories)
-        if len(col) >= _FLUSH_MIN and _evenly_spaced(sorted(o[3]["center"][1] for o in col)):
+        if len(col) >= _FLUSH_MIN and evenly_spaced(sorted(o[3]["center"][1] for o in col)):
             keep.update(id(o) for o in col)
             flush = (r[3]["bbox"][0], min(o[1] for o in col))
     return [r for r in near if id(r) in keep], flush
@@ -256,7 +323,7 @@ _SECOND_ROW_EMS = 1.8   # a second row within 1.8 font sizes
 _SECOND_ROW_FRAC = 0.8  # its gaps 80% of its labels
 
 
-def _number_category_ticks_axis(orient, line, axes, debug, *, page):
+def number_category_ticks_axis(orient, line, axes, debug, *, page):
     """An x axis line without tick marks whose labels are numbers that
     follow no scale: categories named by numbers (Memory_systems_cacheDRAMdisk-051's
     PERL chart: system bandwidths 0.1, 0.2, 0.4 ... 25.6, each centred under
@@ -271,7 +338,7 @@ def _number_category_ticks_axis(orient, line, axes, debug, *, page):
         return False
     lo, hi, pos = line
     tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
-    taken = _labels_in_use(axes)
+    taken = labels_in_use(axes)
     row = []
     for t in page.nominal_labels:
         v = t.get("value")
@@ -324,7 +391,9 @@ def _number_category_ticks_axis(orient, line, axes, debug, *, page):
     m = fit_axis(pairs)
     if m is not None and m["n"] == len(row):
         return False                     # a scale after all (not this rule's)
-    g = _label_tick_group(line, [c for c, _ in row], median(t["size"] or 1.0 for _, t in row),
+    if _framed_words([t for _, t in row], orient, line, page):
+        return False                     # a legend or note box (_framed_words)
+    g = label_tick_group(line, [c for c, _ in row], median(t["size"] or 1.0 for _, t in row),
                           extended=True)
     g["label_pairs"] = list(row)
     n0 = len(axes)

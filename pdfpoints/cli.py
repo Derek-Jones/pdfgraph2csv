@@ -9,7 +9,7 @@ import os
 import sys
 
 from .context import SETTINGS
-from .memory import release, set_memory_limit
+from .read.memory import release, set_memory_limit
 from .thresholds import apply_overrides
 from .pipeline import extract
 
@@ -18,10 +18,10 @@ from .pipeline import extract
 # two agree): written out rather than laid out by argparse, whose layout
 # depends on the Python version and the terminal's width.
 HELP = """\
-usage: pdfgraph2csv.py [--debug] [--digits N] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}] [-h]
-                   [--heatmap] [--inside-only] [--integer AXIS] [--internal] [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N]
-                   [-meta FILE] [--meta-only] [-o OUTPUT] [--pages PAGES] [--password PASSWORD] [--progress]
-                   [--rotation] [--sizesymbol] [--value-name NAME]
+usage: pdfgraph2csv.py [--debug] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}] [-h]
+                   [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                   [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
+                   [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                    pdf
 
 positional arguments:
@@ -30,25 +30,28 @@ positional arguments:
 options:
   --debug               print axis detection details
   --digits N            significant digits output (default: based on the accuracy of the program that drew the graph, if known, else the precision of the PDF's coordinates, at least 6)
-  --errbars             output the ends of each point's error bars
+  --dir DIR             write csv files to directory DIR
+  --errbars             output location of ends of error bars
   --exclude-legend      do not report the marker symbols of legend keys
   --glyph-centre {marker,bbox} data point of a ZapfDingbats marker glyph: the plotting convention (0.396, 0.347) em (default) or the centre of the glyph's bounding box
   --heatmap             attempt to match symbol colors against a legend colour/grey scale
   -h, --help            show this help message and exit
+  --individual          write graphs to individual file, named INPUT_PAGE_GRAPH.csv
   --inside-only         only report symbols inside the axis rectangle
-  --integer AXIS        round axis values (x or y; may be given twice) to whole numbers
+  --integer AXIS        round axis values (x or y) to whole numbers
   --internal            output the symbol centres in PDF page coordinates
   --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as a fraction of the plot area's smaller side (default 0.1)
   --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
   -meta FILE, --meta FILE  write graph meta data
-  --meta-only           only write the -meta file (no csv of data point values is generated)
+  --meta-only           only write a -meta file (no csv is output)
+  --namecol             name columns after the graph's x and y axis descriptions (x_coord, y_coord if none)
   -o OUTPUT, --output OUTPUT  write to file OUTPUT (default: stdout)
   --pages PAGES         comma separated page numbers, e.g. 1,3
   --password PASSWORD   password of an encrypted PDF (user or owner password)
   --progress            output page number as it is processed and seconds since processing started
   --rotation            output the rotation of each point's graph (0, 90, -90 or 180 degrees)
-  --sizesymbol          output the size of each point's marker in PDF points (1/72 inch) - the diameter of a circle, the average edge length of a box (other shapes: the mean of their bounding box's width and height)
-  --value-name NAME     series name of a column of numbers printed beside a chart's categories, one per category (default: the column's heading, if any)
+  --sizesymbol          output the size of each point's marker in PDF points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
+  --value-name NAME     series name of a column of numbers appearing beside a chart's categories, one per category (default: the column's heading, if any)
 """
 
 
@@ -73,6 +76,10 @@ def main():
     ap = _Parser(prog="pdfgraph2csv.py")
     ap.add_argument("pdf", help="input PDF file")
     ap.add_argument("-o", "--output", help="write to file OUTPUT (default: stdout)")
+    ap.add_argument("--dir", metavar="DIR", help="write every csv file generated to directory DIR")
+    ap.add_argument("--individual", action="store_true", help="a csv file for each graph with data points")
+    ap.add_argument("--namecol", action="store_true",
+                    help="name the x_coord and y_coord columns after the axis descriptions")
     ap.add_argument("-meta", "--meta", metavar="FILE", help="write graph meta data")
     ap.add_argument("--meta-only", action="store_true",
                     help="only write the -meta file (no csv of data point values is generated)")
@@ -132,6 +139,22 @@ def main():
         ap.error("--meta-only needs -meta FILE")
     if args.meta_only and args.output:
         ap.error("--meta-only writes no data points: -o cannot be given with it")
+    if args.meta_only and args.individual:
+        ap.error("--meta-only writes no data points: --individual cannot be given with it")
+    if args.individual and args.output:
+        ap.error("--individual writes a file for each graph: -o cannot be given with it")
+    if args.dir:
+        try:
+            os.makedirs(args.dir, exist_ok=True)
+        except OSError as e:
+            sys.exit("error: %s" % e)
+        # (every csv file generated goes there: the user asked for this)
+        if args.meta:
+            args.meta = os.path.join(args.dir, args.meta)
+        if args.output:
+            args.output = os.path.join(args.dir, args.output)
+        elif not args.individual and not args.meta_only:
+            args.output = os.path.join(args.dir, _csv_name(args.pdf))
     num = "%%.%dg" % args.digits if args.digits else "%g"
     pages = {int(p) for p in args.pages.split(",")} if args.pages else None
     SETTINGS.glyph_centre = args.glyph_centre
@@ -175,8 +198,97 @@ def main():
         write_meta(args.meta, info["meta"], num, args.heatmap)
     if args.meta_only:
         if not info.get("graphs"):
-            print("warning: No vector graphics found", file=sys.stderr)
+            print("No vector graphics found", file=sys.stderr)
         return
+    if not rows:
+        # no points: no output at all - not even the header, and no -o file
+        # (the user asked for no "warning:" before "No vector graphics found")
+        print("No vector graphics found" if not info.get("graphs")
+              else "warning: graphs found, but no data points in them", file=sys.stderr)
+        return
+    names = info.get("axis_names", {}) if args.namecol else None
+    if args.individual:
+        # a file per graph: INPUT_PAGE_GRAPH.csv, GRAPH counting the graphs
+        # with points on that page from 1 (the user asked for this)
+        stem = _csv_name(args.pdf)[:-len(".csv")]
+        count = {}
+        for (pno, gno), part in _by_graph(rows):
+            count[pno] = count.get(pno, 0) + 1
+            path = "%s_%d_%d.csv" % (stem, pno, count[pno])
+            if args.dir:
+                path = os.path.join(args.dir, path)
+            try:
+                with open(path, "w", newline="") as out:
+                    _write_rows(csv.writer(out, lineterminator="\n"), part,
+                                _columns(part, args, info), names, num, args.digits)
+            except OSError as e:
+                sys.exit("error: %s" % e)
+        return
+    cols = _columns(rows, args, info)
+    try:
+        cm = open(args.output, "w", newline="") if args.output else contextlib.nullcontext(sys.stdout)
+    except OSError as e:
+        sys.exit("error: %s" % e)
+    with cm as out:
+        w = csv.writer(out, lineterminator="\n")
+        try:
+            _write_rows(w, rows, cols, names, num, args.digits)
+            out.flush()
+        except BrokenPipeError:          # e.g. output piped into "head"
+            sys.stderr.close()
+            sys.exit(0)
+
+
+def _csv_name(pdf):
+    """The input's file name with .pdf (any case) replaced by .csv."""
+    base = os.path.basename(pdf)
+    return (base[:-4] if base.lower().endswith(".pdf") else base) + ".csv"
+
+
+def _by_graph(rows):
+    """The rows in runs of one graph: [((page, graph), rows)], in order."""
+    out = []
+    for r in rows:
+        key = (r["page"], r["graph"])
+        if not out or out[-1][0] != key:
+            out.append((key, []))
+        out[-1][1].append(r)
+    return out
+
+
+# small words left out of an axis description used as a column name
+_NAME_STOP = frozenset("""a an the of and or in on at to for from by with per as vs versus into
+over under than its their this that these those is are be""".split())
+_NAME_WORDS = 4      # a column name: the first four words left (the user asked for this)
+
+
+def short_name(text):
+    """An axis description as a column name: its words less the small ones
+    ("the", "of", "a", ...: _NAME_STOP, any case, punctuation round them
+    ignored), the first four kept - "Number of developers" gives "Number
+    developers", "New questions per month (thousands)" "New questions month
+    (thousands)"."""
+    words = [wd for wd in text.split() if wd.strip(".,;:()[]{}'\"").lower() not in _NAME_STOP]
+    return " ".join(words[:_NAME_WORDS])
+
+
+def _write_rows(w, rows, cols, names, num, digits):
+    """The header and rows; with --namecol (`names`: (page, graph) -> (x
+    name, y name)) a header before each graph's rows, x_coord and y_coord
+    named after its axes' descriptions (short_name; or left as they are)."""
+    if names is None:
+        w.writerow(cols)
+    for key, part in _by_graph(rows) if names is not None else [(None, rows)]:
+        if names is not None:
+            xn, yn = (short_name(n) for n in names.get(key, ("", "")))
+            w.writerow([xn or c if c == "x_coord" else yn or c if c == "y_coord" else c for c in cols])
+        for r in part:
+            w.writerow([x_cell(r, num, digits) if c == "x_coord" else cell(r, c, num, digits)
+                        for c in cols])
+
+
+def _columns(rows, args, info):
+    """The columns written for these rows."""
     cols = ["page", "graph", "symbol", "series", "legend_key",
             "x_coord", "y_coord", "color", "color_hex"]
     if args.heatmap and any(r.get("value", "") != "" for r in rows):
@@ -213,23 +325,7 @@ def main():
         cols += ["x_low", "x_high", "y_low", "y_high"]
     if args.internal:
         cols += ["pdf_x", "pdf_y"]
-    if not rows:
-        # no points: no output at all - not even the header, and no -o file
-        print("warning: %s" % ("No vector graphics found" if not info.get("graphs")
-                               else "graphs found, but no data points in them"), file=sys.stderr)
-        return
-    with (open(args.output, "w", newline="") if args.output
-          else contextlib.nullcontext(sys.stdout)) as out:
-        w = csv.writer(out, lineterminator="\n")
-        try:
-            w.writerow(cols)
-            for r in rows:
-                w.writerow([x_cell(r, num, args.digits) if c == "x_coord" else cell(r, c, num, args.digits)
-                            for c in cols])
-            out.flush()
-        except BrokenPipeError:          # e.g. output piped into "head"
-            sys.stderr.close()
-            sys.exit(0)
+    return cols
 
 
 def value_column(rows, records, cols):

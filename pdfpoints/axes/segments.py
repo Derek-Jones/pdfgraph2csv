@@ -4,7 +4,7 @@ backgrounds giving grid and axis lines.
 """
 
 from ..geometry import axis_aligned, straight_segments, thin_rect_line, vertices
-from ..parts import parts_of
+from ..parts import parts_of, touching_groups
 from .build import _LINE_TOL_FRAC, _TICK_COLOURS
 
 
@@ -207,7 +207,10 @@ def background_grid(paths, hs_all, vs_all, hs_open, vs_open, *, page):
         hs_all.extend([(x0, x1, y0), (x0, x1, y1)])
         vs_all.extend([(y0, y1, x0), (y0, y1, x1)])
 
-    for rs in rects.values():
+    # (blocks in groups that touch across a thin gap: the white cells of
+    # rationality-handbook-244's two tables, 129 pt apart, made one tiled
+    # background, its outline and gaps axis and grid lines across both)
+    for rs in (group for colour in rects.values() for group in touching_groups(colour, _TILE_GAP_PT)):
         big = [r for r in rs if r[2] - r[0] >= _BLOCK_MIN_PT and r[3] - r[1] >= _BLOCK_MIN_PT]
         for r in big:
             x0, y0, x1, y1 = r

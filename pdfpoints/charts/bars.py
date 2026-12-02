@@ -6,7 +6,15 @@ bands and inner frames that are no bars.
 import bisect
 import math
 
-from ..geometry import bbox_of, median, on_box_outline, outline_corners, rect_area, rect_of, vertices
+from ..geometry import (
+    bbox_of,
+    median,
+    on_box_outline,
+    outline_corners,
+    rect_area,
+    rect_of,
+    vertices)
+from ..parts import ring_box
 from ..spatial import PointGrid
 
 
@@ -33,6 +41,7 @@ def _open_bar_outlines(p):
 _BAR_BASE_PT = 0.75         # a bar stands on the baseline: within 0.75 pt
 _BAR_BASE_FRAC = 0.005      # or 0.5% of the plot's height
 _CATEGORY_WIDTH_FRAC = 0.9  # a bar is at most 90% of the category spacing wide
+_CATEGORY_WIDTH_SLACK = 0.01  # ... and 1% more (a bar exactly 90% wide, rounded)
 _BARS_MIN = 3               # 3 bars or more (outlined, hanging)
 _BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
 _BAR_MAX_FRAC = 0.25        # and at most a quarter of the plot wide (or past the top)
@@ -86,7 +95,10 @@ def find_bars(graph, paths):
     mx = graph["x"]["map"]
     if mx.get("kind") == "nominal" and len(mx.get("ticks") or ()) >= 2:
         cs = sorted(c for c, _ in mx["ticks"])
-        cat_w = _CATEGORY_WIDTH_FRAC * min(b - a for a, b in zip(cs, cs[1:]))
+        # (and ggplot2's geom_bar draws them exactly 90% wide: 1% over, so
+        # rounding does not decide - Strategies of Deception UnderLies-016's
+        # bars of 8.69 pt against a limit of 8.687 pt)
+        cat_w = _CATEGORY_WIDTH_FRAC * (1 + _CATEGORY_WIDTH_SLACK) * min(b - a for a, b in zip(cs, cs[1:]))
     bars = []
     hanging = []                    # bars going down from the lowest line
     loose = []                      # rectangles off the baseline: stacked segments?
@@ -200,22 +212,32 @@ def _find_hbars(graph, paths):
     tol = max(_BAR_BASE_PT, _BAR_BASE_FRAC * w)
     bars, seen, loose, flat, every = [], set(), [], [], []
     for p in paths:
-        if not p["fill"]:
+        thick = _thick_level_strokes(p)
+        if not p["fill"] and not thick:
             continue
-        for sp in p["subpaths"]:
-            if any(sg[0] != "l" for sg in sp["segs"]) or not sp["segs"]:
-                continue
-            pts = vertices(sp)
-            bx0, by0, bx1, by1 = bbox_of(pts)
-            if len(sp["segs"]) not in (3, 4):
+        for sp in (thick or p["subpaths"]):
+            if thick:
+                # (a bar drawn as a level line stroked as thick as the bar:
+                # workload-icse-2023-007's red and green ranges, matplotlib
+                # hlines 3.6 pt wide either side of 0)
+                bx0, by0, bx1, by1 = sp
+                p = dict(p, fill_rgb=p["stroke_rgb"])
+            else:
+                if any(sg[0] != "l" for sg in sp["segs"]) or not sp["segs"]:
+                    continue
+                pts = vertices(sp)
+                bx0, by0, bx1, by1 = bbox_of(pts)
+            if thick:
+                pass
+            elif len(sp["segs"]) not in (3, 4):
                 # (a rectangle of no width may be drawn as a line there and
                 # back: 3368089.3417046-009's shares of 0)
                 if bx1 - bx0 <= 0 and _BAR_MIN_PT < by1 - by0 <= _BAR_MAX_FRAC * h and \
                         y0 - tol <= (by0 + by1) / 2 <= y1 + tol:
                     flat.append((bx0, by0, bx1, by1, p))
                 continue
-            if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
-                       for a, b in zip(pts, pts[1:] + pts[:1])):
+            if not thick and not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
+                                     for a, b in zip(pts, pts[1:] + pts[:1])):
                 continue
             bh = by1 - by0
             if bh > _BAR_MIN_PT and bh <= _BAR_MAX_FRAC * h and bx1 - bx0 <= 0 and \
@@ -292,7 +314,113 @@ def _find_hbars(graph, paths):
     # that touch 0 too (a diverging chart's rows starting or ending there)
     if _floating_stacks(loose, [], tol):
         return _floating_stacks(every, flat, tol, 1)
+    ranges = _time_ranges(every, loose, x0 - tol, x1 + tol, paths)
+    if ranges:
+        return ranges
+    if len(bases) > 1:
+        ranges = _signed_ranges(every, bases[1], tol)
+        if ranges:
+            return ranges
     return bars
+
+
+_RANGES_MIN = 2   # signed ranges: two bars or more off 0
+_SPANS_MIN = 3      # a chart of spans (a timeline): three bars or more,
+_SPANS_SAME = 0.05  # all of one thickness within 5%, most standing on nothing
+_SPAN_WHITE = 0.98     # a white bar: every channel 0.98 or more
+_SPAN_LONG = 2.0       # spans typically twice as long as thick or more
+_SPAN_FRAME_PT = 2.0   # framed by a band within 2 pt of its edges
+
+
+def _time_ranges(every, loose, lo, hi, paths=()):
+    """Bars that each span a stretch of the scale, standing on nothing: a
+    timeline (Gantt chart) of one bar per row - 1-s2.0-S2001037021003627-
+    main page 4's storage media, each bar from the year a medium came in to
+    the year it went out (or 2020).  Three bars or more, of one thickness
+    (within 5%), most of them clear of the plot's side and of 0
+    (one may start at the side: drum memory's 1932).  Each is a point at
+    its far (right) end with its near end in base_x (x_coord "min,max").
+    Only rectangles within the plot across (lo .. hi) count: the pieces of
+    names drawn as outlines beside it are none; of those, the bars are the
+    ones of one thickness covering the most length.  A white bar framed by
+    a band drawn as a filled outline (within 2 pt) has the band's colour."""
+    every = [r for r in every if lo <= r[0] and r[2] <= hi]
+    if len(every) < _SPANS_MIN:
+        return []
+    # (the bars: the rectangles of one thickness covering the most length -
+    # not the tick marks drawn as thin filled rectangles, 2.54 pt tall)
+    groups = []
+    for r in sorted(every, key=lambda r: r[3] - r[1]):
+        hgt = r[3] - r[1]
+        if groups and hgt - groups[-1][0] <= _SPANS_SAME * groups[-1][0]:
+            groups[-1][1].append(r)
+        else:
+            groups.append((hgt, [r]))
+    every = max((g for _, g in groups), key=lambda g: sum(r[2] - r[0] for r in g))
+    taken = {(r[0], r[1], r[2], r[3], r[4]["idx"]) for r in every}
+    loose = [r for r in loose if (r[0], r[1], r[2], r[3], r[4]["idx"]) in taken]
+    if len(every) < _SPANS_MIN or 2 * len(loose) <= len(every):
+        return []
+    # (spans are long: their typical length twice their thickness or more -
+    # not square markers floating in rows, emse-20-perf-bugs-033)
+    ws = sorted(r[2] - r[0] for r in every)
+    if ws[len(ws) // 2] < _SPAN_LONG * (every[0][3] - every[0][1]):
+        return []
+    # (a white bar framed by a band drawn as a filled outline takes the
+    # band's colour: the atomic and molecular media, white boxes framed in
+    # grey and black - parts.ring_box)
+    rings = []
+    for q in paths:
+        if q["fill"] and not q["stroke"] and q.get("fill_rgb") is not None:
+            b = ring_box(q)
+            if b is not None:
+                rings.append((b, q["fill_rgb"]))
+    out, seen = [], set()
+    for rx0, ry0, rx1, ry1, p in sorted(every, key=lambda r: r[4]["idx"]):
+        key = (round(rx0, 2), round(ry0, 2), round(rx1, 2), round(ry1, 2))
+        if key in seen:
+            continue
+        seen.add(key)
+        rgb = p["fill_rgb"]
+        if rgb and min(rgb) >= _SPAN_WHITE:
+            for b, ring_rgb in rings:
+                if b[0] - _SPAN_FRAME_PT <= rx0 and rx1 <= b[2] + _SPAN_FRAME_PT and \
+                        b[1] - _SPAN_FRAME_PT <= ry0 and ry1 <= b[3] + _SPAN_FRAME_PT and \
+                        rx0 - b[0] <= _SPAN_FRAME_PT and b[2] - rx1 <= _SPAN_FRAME_PT:
+                    rgb = ring_rgb
+                    break
+        out.append({"shape": "bar", "cx": rx1, "cy": (ry0 + ry1) / 2, "size": ry1 - ry0,
+                    "filled": True, "rgb": rgb, "idx": p["idx"], "base": rx0,
+                    "base_x": rx0, "horizontal": True})
+    return out
+
+
+def _signed_ranges(every, xz, tol):
+    """Horizontal bars that are ranges on either side of 0: the bars of one
+    colour all left of 0 and of another all right of it (by their middles,
+    none across 0), two or more of them with neither end on 0 - workload-icse-2023-007's red ranges of
+    negative and green ranges of positive influences, each from its least
+    to its greatest value.  Each is a point at its far (right) end with its
+    near end in base_x (x_coord "min,max": cli.x_cell, the zero end left
+    out).  [] if the bars are not such."""
+    # (off 0: neither end on it - a bar from the plot's left side, Mono's
+    # from -3, stands on no 0 either)
+    if sum(1 for r in every if abs(r[0] - xz) > tol and abs(r[2] - xz) > tol) < _RANGES_MIN:
+        return []
+    side = {}
+    for bx0, by0, bx1, by1, p in every:
+        if bx0 < xz - tol and bx1 > xz + tol:
+            return []                    # (a bar across 0)
+        side.setdefault(p["fill_rgb"], set()).add(-1 if (bx0 + bx1) / 2 < xz else 1)
+    if len(side) < 2 or any(len(v) > 1 for v in side.values()) or \
+            {next(iter(v)) for v in side.values()} != {-1, 1}:
+        return []
+    out = []
+    for bx0, by0, bx1, by1, p in sorted(every, key=lambda r: r[4]["idx"]):
+        out.append({"shape": "bar", "cx": bx1, "cy": (by0 + by1) / 2, "size": by1 - by0,
+                    "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "base": bx0,
+                    "base_x": bx0, "horizontal": True})
+    return out
 
 
 _FLAT_BARS_PT = 1.0   # bars all within 1 pt of the baseline are a line on it
@@ -377,6 +505,28 @@ def _thick_upright_strokes(p):
         if abs(a[0] - b[0]) <= _UPRIGHT_PT and abs(a[1] - b[1]) > _UPRIGHT_MIN_PT:
             x = (a[0] + b[0]) / 2
             out.append((x - lw / 2, min(a[1], b[1]), x + lw / 2, max(a[1], b[1])))
+    return out
+
+
+def _thick_level_strokes(p):
+    """A horizontal bar drawn as a level line stroked as thick as the bar:
+    the rectangle it paints, [(x0, y0, x1, y1)] for each such subpath (butt
+    caps, at least 0.5 pt wide), as _thick_upright_strokes upright."""
+    if not p["stroke"] or p["fill"]:
+        return []
+    style = p.get("style") or ()
+    lw = style[0] if style and isinstance(style[0], (int, float)) else 0.0
+    cap = style[1] if len(style) > 1 else None
+    if lw < _THICK_STROKE_PT or cap not in (None, 0):
+        return []
+    out = []
+    for sp in p["subpaths"]:
+        if len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+            continue
+        a, b = sp["start"], sp["segs"][0][-1]
+        if abs(a[1] - b[1]) <= _UPRIGHT_PT and abs(a[0] - b[0]) > _UPRIGHT_MIN_PT:
+            y = (a[1] + b[1]) / 2
+            out.append((min(a[0], b[0]), y - lw / 2, max(a[0], b[0]), y + lw / 2))
     return out
 
 
@@ -517,7 +667,7 @@ _INNER_FRAME_MIN_PT = 5  # and 5 pt or more across
 _INNER_FRAME_PT = 0.5    # inside the plot box within 0.5 pt
 
 
-def _inner_frames(rect, paths):
+def inner_frames(rect, paths):
     """Dark outlined rectangles well inside a plot box and smaller than a
     third of it: the frames of insets and legends."""
     area = rect_area(rect)

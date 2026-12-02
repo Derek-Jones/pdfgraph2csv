@@ -1,0 +1,692 @@
+# pdfgraph2csv specification — Bars, lines and other charts without markers
+
+Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFICATION.md).
+
+## 12. Bars and lines
+
+(Markers crowded outside a graph's box - 100 or more outside, over twice
+as many as inside - are reported when they are of one size (80% of them
+within 25% of the median size), such as the nodes of the networks drawn
+above 2204.07073-010's bars, which the user wants read through the bars'
+axes; they do not keep the graph's bars from being reported, as other
+markers do. A crowd of mixed sizes is a stippled drawing (panel b of
+song2025rigorous-002): those of the crowd's size, up to three times its
+median, are dropped; bigger ones, the legend keys, stay.
+Likewise, in a graph whose markers are clipped to its box (10 or more),
+the symbols in the box drawn with another clipping box are a drawing laid
+over the plot when there are 100 or more of them, over twice as many as
+the graph's own: the stippled hare and lynx across plot a of
+song2025rigorous-002, clipped to the whole figure, are dropped.
+And a group of "ticks" in three or more colours, none grey or black, is a
+legend's line samples, not an axis.)
+
+For graphs without marker symbols (and, for bars, graphs with markers
+too when three or more bars stand on the baseline: bars with labelled
+points and lines over them, Seongmin-PhD-036; squares that are short bars
+are then no markers; nor are crosses centred on a bar, its error bar over
+the edge of a bar of almost 0, 2020.01.30.927558.full-023):
+
+* **A column of values beside the categories** (2028-36058-001-007:
+  each social group's mean stereotype valence, 0.47 ... -1.55, printed
+  right of its stacked bar): for a graph with a category y axis and a
+  number scale along x, numbers starting right of the plot (within 4
+  label sizes), in one column (left or right edges within a size), each
+  level with a category (within 0.3 of the categories' spacing), for 80%
+  of the categories or more (three at least), are one more value of each
+  category: a point of symbol `bar` in its category whose x is the
+  printed number (no x_coord_low/high: it is exact), its series named by
+  `--value-name`, else by the text just over the column, else empty.
+* **Horizontal bars**: in a graph with categories up the y axis and a
+  number scale along x, filled axis-aligned rectangles at most a quarter
+  of the plot's height thick, one end on the plot's left side or on the
+  line of value 0; each is a point at the middle of its far end
+  (2020.01.30.927558.full-026). The scale may be a log one: a bar then
+  stands on the plot's left side, or reaches past it with its clipping
+  box ending there - its foot at 0 lies far to the left (2503.15021v1-004:
+  forges by SBOM files, 10^2 to 10^4; before, no bars at all). A square or rectangle "marker" centred on
+  such a bar (across within 30% of its thickness, along between its foot
+  and end) is its outline. Stacked: a rectangle as thick as a bar,
+  starting at its end, is the next segment, a point at its own end
+  (2305.15675v1 page 7's Fig. 2, shares of four classes: before, only an
+  empty graph; its legend does not name the segments yet). A value
+  printed inside a horizontal bar is its label (the bar is a candidate
+  however far its end, and is no note box).
+* Boxes that all end on the line of value 0 are no box plots but bars
+  hanging from (or standing on) zero with error bars: the cap inside a
+  bar looks like a median, the error bar beyond its end like a whisker
+  (2020.01.30.927558.full-023).
+
+* (A bar may be wider than a quarter of the plot on a category axis, up
+  to 90% of the categories' spacing and 1% more: 2020.01.30.927558.full-030's
+  panel A, three bars 17 pt wide in a 64 pt plot; ggplot2 draws them
+  exactly 90% wide, and rounding dropped Strategies of Deception
+  UnderLies-016's bars of 8.69 pt against a limit of 8.687.)
+* (Rectangles centred on a bar and as wide, within 20%, are its outline:
+  -048's short bars, outlined two drawing steps after their fills.)
+* Bars none of which rises 1 pt above the baseline are a line lying on
+  it, no bars (ssrn-305481-031: flat dashes of a series at 0 standing on
+  the x axis made 21 "bars" of 0.17).
+* **Bars**: filled axis-aligned rectangles (an outline may start partway
+  along a side: its corners are the points not partway along a straight
+  side - madsk-mysql-on-itanium-020's segments, five straight pieces from
+  the middle of the bottom; an outline with a point off its bounding box's
+  border is none, found at once: ESEUR-161's curves) standing on the graph's baseline
+  (the x axis line - also when the plot box reaches past it, within 10% of
+  its height: Energy-Efficient_GPU_AllocFreqMan-008's corner ticks, drawn
+  outwards, continue the axis lines 1.9 pt beyond the corner - or the
+  line of value 0, or reaching below the plot's
+  bottom edge with their clipping box ending there: on a log axis a bar's
+  foot at 0 lies far below, 2305.15675v1-015's at y = -13 826, and
+  2401.16279-023's Figure 6 now gives its 74 bars, named by its legend's
+  oblong patches - filled rectangles 4 to 24 pt wide (Excel's are 21.8
+  pt: 418878main_FSWC_Final_Report-031's "Robotic", "Human"), 1.5 to 5 pt tall,
+  1.8 times as wide as tall or more, two or more in a column in different
+  colours, each with a label to its right, are swatches; so are patches
+  outlined in another colour, patches up to 10% of the plot's size past it,
+  and two or more in a row in different colours, when they have the
+  colours of bars - Energy-Efficient_GPU_AllocFreqMan-008's Excel legends
+  side by side, 2305.15675v1's legend reaching above its plot - and a lone
+  patch of a bar's colour in a legend's frame, a stroked rectangle at most
+  15 patches wide round it; band line samples of other colours are none,
+  2020.01.30.927558.full-012); one point per bar at the middle
+  of its top edge, symbol `bar`. A bar's middle (not the whole bar) must be
+  within the box: on a category axis the box ends at the outer categories'
+  centres. Bars hanging down from the lowest line when it is not 0 (ratios
+  plotted from 1x: speedups below 1) count when as wide as the standing
+  bars (within 5%) and no deeper than a quarter of the plot. A bar may
+  rise above the plot box by a quarter of its height (a chart without a
+  frame ends its box at the top grid line; 3485513-020's tallest bars pass
+  it). Bars with rounded corners count: a closed outline of horizontal and
+  vertical lines and one to four quarter arcs, each within half the
+  shorter side of one corner, every end on the outline's box and the
+  straight sides half its length or more (a circle's arcs end on its box
+  too; the soft shadows round 3485513-020's Google Sheets bars have corner
+  points inside their box). Short bars
+  that look like squares are bars too, when every square of the graph is
+  one of the bars (its path, or the path drawn right after a bar's fill
+  at the bar's place: VaskeBeaman2006-Lessonslearned-003's bars of 1,
+  as tall as wide, whose square is the outline; or a square whose box is
+  a bar's within 0.5 pt, whatever step drew it: heuristics-improve-
+  precision-erroneous-010's 16.6 pt segment on a 17 pt bar, and the outline
+  squares of Memory_systems_cacheDRAMdisk-051's white segments, once
+  reported as "CPU + DRAM" points) or the bars outnumber the other squares (legend keys in
+  the bar colours) three to one; the other squares stay. Stacked bars: a
+  rectangle as wide as a bar standing on its top is the stack's next
+  segment, one point at its own top (2204.07073-010); it may be thin (0.1
+  pt or more: Memory_systems_cacheDRAMdisk-051's 0.17 pt grey layers; or
+  thinner in a light colour of its own, channels summing to 1.5 or more:
+  heuristics-improve-precision-erroneous-010's 0.04 to 0.07 pt "C Arrays"
+  layers, and six layers under 0.1 pt in madsk-mysql-on-itanium-020), and
+  it may be a vertical line stroked as wide as the bar (butt caps, 0.5 pt
+  or more wide: that chart's black "CPU + DRAM" segments; such a stroke is
+  only ever a segment, never a bar on the baseline - w21074-042's line
+  chart has thick vertical strokes on its axis). Thin segments taken for
+  dash markers are segments: a graph whose only "markers" are squares and
+  rectangles of its bars has bars. Bars that all run
+  the full height of the plot in one light colour are bands shading
+  stretches of the x axis, not data; nor are such bands note boxes for
+  data labels, so a value printed in a bar inside a band is still that
+  bar's label, and a value printed inside a bar belongs to it.
+* **Signed ranges of horizontal bars** (workload-icse-2023-007): the
+  bars of one colour all left of 0 and of another all right of it (by
+  their middles, none across 0), two or more of them with neither end on
+  0 (a bar from the plot's left side stands on no 0 either): every bar is
+  a range, symbol `bar`, `x_coord` `"min,max"` as below (an end at zero
+  left out). A horizontal bar may be a level line stroked as thick as
+  the bar (butt caps, 0.5 pt wide or more: matplotlib's hlines), as
+  upright bars may be. **Ticks across the rows**: upright strokes in
+  another colour than the bars, 0.8 to 2.5 times as long as the bars are
+  thick, centred on a row within half its thickness, inside the plot,
+  three or more, are values marked along the rows - symbol `tick`, one
+  point each at the stroke's x and the row's category (that page's black
+  marks, the influence under each workload: 84, 144 and 128).
+* **Timelines of spans** (1-s2.0-S2001037021003627-main page 4: 27
+  storage media, each a bar from the year it came in to the year it went
+  out): when the bars standing on the plot's side or 0 are under half the
+  bars, and of the rectangles within the plot across, the ones of one
+  thickness (within 5%) covering the most length - not the tick marks
+  drawn as thin filled rectangles - are three or more, typically twice as
+  long as thick or more (not square markers floating in rows,
+  emse-20-perf-bugs-033), every one is a span: a point at its right end,
+  its left end in base_x (x_coord "start,end"). A white bar framed by a
+  band drawn as a filled outline (within 2 pt) has the band's colour (the
+  atomic and molecular media, framed in grey and black).
+* **Floating stacks of horizontal bars** (3368089.3417046-009: a
+  diverging chart of Likert answers, the neutral share centred on 0): in
+  a row, two or more filled rectangles of one thickness, each starting
+  where the one before it ends (within the base tolerance), the colour
+  changing at each joint, standing on neither the plot's side nor 0. With
+  two such rows or more every row of the graph is read as a stack (rows
+  starting or ending on 0 included, a lone segment a stack of one): each
+  segment is a point, symbol `bar`, whose `x_coord` is its range of x,
+  `"min,max"` (the user asked for both ends, written so; an end at zero
+  is left out, the other written alone). A segment of no
+  width within the row's span - a rectangle of width 0, or a line drawn
+  there and back - is a share of 0 and a point too, `"x,x"`. A model
+  inclusion chart of Bayesian model averaging is read the same way
+  (discrate-023: 22 variables by thousands of models, each included
+  variable a red or blue cell spanning its model's share of the
+  cumulative posterior probability; 400 647 cells). Stacked segments are
+  looked up by their left end and shares of 0 by row and position: that
+  chart took 263 s, now about 30 s.
+* **Outlined bars**: unfilled stroked closed rectangles (3 or 4 straight
+  segments) on the baseline are bars too, when three or more stand there
+  (460-201's histogram, R's hist() with no fill colour); they come after
+  filled bars, and one within a stroke's width of a filled bar is its
+  outline, no bar of its own. They never make stacked segments.
+* A number
+  (with or without %) within 1.5 of its size of one bar only whose value,
+  read on the graph's scale, it states (to its last decimal, or within
+  0.2% of the axis's range) is that bar's label wherever it stands
+  (3832783.3834484-004: "14.31%" moved over the gap between two bars,
+  "2.88%" beyond the reach of its own).
+* **Groups of bars** (the user asked for tick marks labelled twice):
+  bars whose centres lie within twice a bar's width of each other (and
+  1.5 times the usual spacing) form a group. A row of three or more labels
+  that are not the graph's axis labels - words, not bare numbers, all
+  level or all slanted alike (within 30°), each no bigger than 1.5 times
+  the axis labels - under the plot (within 8 label sizes) or inside it,
+  names the groups: each label points at its group with its middle (level)
+  or with its end nearest the bars (slanted: the upper end under the
+  axis, the lower end inside the plot, 0.35 em up from the baseline), and
+  goes to the nearest group (within half the gap between groups), one
+  label per group, nearest first; at least three and 60% of the row must
+  find groups. The group's name is every bar's `x_group`
+  (Memory_systems_cacheDRAMdisk-051: "1 chan x 1 byte" ... under the GCC
+  and BZIP charts' bandwidth labels, "1 x 8-bit x 100 Mhz" ... above the
+  PERL chart's bars; every name agrees with its bandwidth, channels × width
+  × speed). On a category axis with more groups (of two or more bars)
+  than categories, each category stands for a set of groups: between two
+  neighbouring category labels the sets part at the widest gap between
+  groups, and a whole group takes its set's category (the first group of a
+  set may lie nearer the previous label).
+* **Stems** (no bars either): stem plots, symbol `stem`, one point per
+  stem at its free end (jordan-teh-026: the atoms of Dirichlet process
+  draws, their masses on the y axis; S1383762124002030: autocorrelations,
+  stems up and down from the 0 line). A stem is a stroked open subpath of
+  one straight segment, vertical within 0.01 pt, one end on a baseline
+  (the x axis line or the line of value 0, within 0.25 pt), inside the
+  plot's x range away from its left and right edges (max(0.3 pt, 0.3% of
+  the width): frame, y axis), shorter than 99% of the plot's height (grid
+  lines). A stroke of no length on the baseline is a stem of no height (an
+  atom of negligible mass). Tick marks are not stems: a stroke on the axis
+  line as long as the axis's ticks (within 0.1 pt) on the run of its
+  labelled ticks, or four or more strokes of one length evenly spaced on
+  the axis line (minor ticks; not on a line of value 0 inside the plot,
+  where three autocorrelations two lags apart are all 0.5 pt long). A
+  graph is a stem plot only with three or more stems of some height whose
+  heights differ by more than max(1 pt, the ticks' length). Its only
+  markers may be filled dots of 1 pt or less centred on the baseline:
+  Ghostscript draws a round-capped stroke of no length as a dot, so these
+  are stems of no height too (jordan-teh-026, 80 of graph 1's 100 atoms),
+  and the graph is still a stem plot. With other markers (a stem plot with
+  heads, drop lines to markers) the markers are the points.
+* **Violin plots with an inner box** (2355585.2355594-006: matplotlib
+  violins, every stroke a filled outline), before box plots: at one x
+  (within 0.3 pt) thin upright pieces (filled at most 1.5 pt wide and
+  0.02 pt tall or more - not wider than tall at 0.8 pt or more, the dots of
+  grid lines - or stroked lines; none starting on the plot's edge, the
+  ticks), of the colour of the group's widest piece (within 0.3 per channel:
+  not the slivers of a red reference line crossing them), some at least
+  0.5 pt tall; pieces 1.6 times as wide as the commonest width are the
+  inner box (the quartiles), all pieces together the whisker (minimum to
+  maximum). A violin outline holds them: a filled closed contour of 20
+  edges or more with curves, over 2 pt wide and 0.5 pt tall, centred on
+  that x (within 2 pt), holding the whisker (within 1 pt: the density runs
+  on past it); groups round one outline (the largest) are one. A short
+  level mark centred on the x between the quartiles (1.5 to 6 times the
+  box's width) is the median - unless marks at one height (within 0.5 pt)
+  are in 80% of the violins marked, a reference line's marks (every violin
+  there marked at 10^0, below some first quartiles): then none. Points
+  `box-min`, `box-q1`, (`box-median`,) `box-q3`, `box-max` at the violin's
+  x; a violin with no inner box gives its minimum and maximum (and median).
+  Three violins or more in a graph. The marks inside the violins' outlines
+  are no points.
+* **Letters of unread names**: a marker flanked closely (within 0.35 of
+  their height) on both sides by letters of unread outlined words is a
+  round letter ("o", "e") of one (the same page's slanted names); a legend
+  key has its name on one side only.
+* **Box plots** (first, before bars, stems and lines; the graph's other
+  markers, such as outliers, stay points; never with their values along a
+  category axis: Memory_systems_cacheDRAMdisk-051's stacked bar segments,
+  over category ticks, passed for horizontal boxes): vertical boxes, five points
+  each at the box's centre x, symbols `box-min`, `box-q1`, `box-median`,
+  `box-q3`, `box-max` (sarroRE15-008, MSR23_Anisha-003 and
+  S1383762124002030 page 9: R's boxplot()). A box is an axis-aligned
+  rectangle in the plot (filled or outlined; a fill and an outline within
+  0.2 pt of each other are one box, preferring the fill's colour; one of
+  no height is allowed), narrower than half the plot (two boxes in one
+  plot are over a third of it wide each: 2308.08991-009), with a median:
+  a single horizontal stroke spanning its width (within 10%) between its
+  bottom and top. Whiskers: single vertical strokes on its centre line
+  (within 0.3 pt) running outward from its bottom or top edge; the far end
+  is the minimum or maximum (caps not needed); a side without a whisker
+  ends at the quartile. Bars with error bars look alike, so a graph is a
+  box plot only with two or more boxes whose median lies more than 0.3 pt
+  inside both edges and that have a whisker; then boxes without whiskers
+  and boxes of no height (just a median line) as wide as those (within
+  10%) count too - also one drawn as strokes only, one stroke three times
+  over (its two ends and its median; Energy-Efficient_GPU_AllocFreqMan-008's
+  box at 1100 MHz, no rectangle drawn). Square and rectangle markers inside a box (its
+  rectangle taken for a marker) are dropped. Box points carry their
+  rectangle's clipping box, so a whisker clipped above the plot stays with
+  its graph (MSR23_Anisha-003's 2012 box). An upright stroke inside the plot
+  over 98% of its height, or a light grey one (mean 85% or more, channels
+  within 0.05) from its top or bottom edge (within 1 pt), is a grid line
+  or a piece of one broken by a box, no whisker (2308.16729-015's ggplot
+  lines at each category); MSR23_Anisha-003's black whiskers run on past
+  the top, clipped, and its moccasin ones are not grey. Boxes squashed flat (S1383762124002030
+  page 9, graph 1: no median clear of the edges) are not found. A graph
+  with no whiskers at all is a box plot with three or more boxes whose
+  median lies inside (a bar has no stroke across its middle). Failing
+  upright boxes, horizontal ones are looked for the same way with x and y
+  swapped; their points stand on the box's middle across, the five values
+  along x (Statistical_Test_Coverage_for_Linux page 8: six estimates with
+  their 95% intervals as grey boxes, a line at each estimate, no whiskers,
+  one interval of no width drawn as a flat outline: box-q1 and box-q3 the
+  interval, box-median the estimate). A horizontal box may be shorter than
+  0.5 pt along x (only its thickness across counts), and a stroke on its
+  centre line counts as crossing it (a square with a plus) only within a
+  tenth of its length of its ends: 2305.15675v1-015's permutation
+  importances, boxes 0.25 to 2.5 pt long with whisker stubs beside them,
+  give all 10 features.
+* **Lines** (no stems either): the vertices of data lines, symbol `line`:
+  stroked polylines (pieces that continue each other joined first; a
+  curve whose control points lie within 0.02 pt of its chord counts as a
+  straight segment: ArianeWuerbach-Phd-219's traces hold about 400 such;
+  a polyline of 20 segments or more with no more than one true curve in
+  20 passes too, the curves' ends taken as vertices: 2308.00088v1-005's
+  spectrum, 3 curves among 468 segments, lost its part from 600 to
+  1300 nm),
+  dashed lines drawn as many small filled dashes (chained; a vertex where
+  the direction changes; on a category axis the line is read at each
+  category, as a line's points can only lie there: ssrn-305481-031's
+  dashed lines bend a little at many dash joints). **Several dashed lines
+  of one colour** (ssrn-305481-031: Excel's three black series, short,
+  long and long-and-short dashes): when one in ten successive dashes (by
+  x) or more stand side by side, over 2 pt apart, the dashes are parted
+  into lines by drawing order - a dash starting 10 pt or more left of the
+  one drawn before it begins another line - and dashes as short as 1.8 : 1
+  (else 2.5 : 1) count, so the line of short dashes is the third. Each
+  such line takes the name of the legend sample of its colour whose dashes
+  are most like its own (the share of dashes up to 2.5 pt, times 5, plus
+  the difference of the long dashes' median lengths); and **lines converted to outlines**
+  (978-3-031-36060-2_2-006: each d3 curve is one filled contour of 1 600 to
+  2 300 edges, a staircase of 0.42 pt steps, one loop per overlapping
+  short stroke): a filled, unstroked single closed contour of 40 edges or
+  more, wholly inside the plot, spanning a fifth of its width or height,
+  not an outlined axis-parallel line, long and thin (width = area / half
+  the perimeter, at most 3 pt and 2% of the plot's diagonal; half the
+  perimeter at least 15 widths; at least 0.05 pt wide: a band of a
+  stacked area chart where its value is about 0 has almost no area,
+  1-s2.0-S0166497225000653-main-010's widths of 1e-14 pt asked for 10^16
+  slices and tens of gigabytes; 2602.03839v2-029's shaded band of 0.003
+  pt round its flat orange line gave three duplicate points of it; and
+  no shape is cut into more than 100 000 slices each way). Its centre line is the middle of each
+  slice across it - vertical slices every half width, and level ones for
+  steep parts, each at most 6 widths long - chained from the end farthest
+  from the shape's centre (gaps of up to 12 widths bridged; 80% of the
+  middles must join), averaged along the chain over a width either way
+  (the slices' middles wobble on the steps), and simplified
+  (Douglas-Peucker) to within half a width. The original vertices cannot
+  be recovered: the points are the trace's corners (25 to 33 per curve
+  there; the last ones within 0.5% of the totals printed above the
+  charts). **Lines running out of the plot** (ESEUR-intro, R): a stroked
+  polyline drawn with the plot box as its clipping box (within the
+  tolerance) may have vertices outside the box - R draws every vertex of
+  `lines()` and lets the clip hide those beyond the axis limits (the
+  semiconductor sales of the smaller regions below the y range set by the
+  world total; Wang's counts from 1985, left of `xlim` 1987). It is a data
+  line when two or more vertices are inside, and all its vertices are
+  reported (as markers clipped out of view are; each vertex keeps the
+  clipping box, so it stays with its graph). A clipped piece wholly out of
+  view is kept when a line of its colour and width is in view (R breaks a
+  line at a missing value: each region's ten months of 1976, before two
+  missing months, lie below the plot). Where a line leaves the device
+  altogether R cuts it and starts a new polyline where it comes back; the
+  two cut ends lie outside the clip box at one x or one y (within 0.01
+  pt), are no data, and are dropped as the pieces are joined (E-Commerce
+  rises to 1 775 against a y limit of 175: its 1998-2002 counts are not in
+  the file, and 14 of its 19 vertices are reported). Lines need three
+  vertices; a graph with markers reports no lines: the user does not want
+  the regression lines drawn over R scatter plots, nor two-point chords,
+  reported. Only a mark or two among three or more lines of other colours
+  is a note on them, and the lines are reported too (J41-010: a black dot
+  where the overall survival curve crosses 0.5). So are markers all piled
+  on one spot (their middles within three marker sizes): they mark where
+  the curves start (640000.640010-007's HSPICE symbols, eleven at 0, 0);
+  both are reported, less line pieces within the pile (the markers' own
+  outlines drawn as open strokes). A stroke with a dash pattern is a
+  dashed line, a series apart from the solid ones of its colour (that
+  page's dotted "Actual Output" curves). **Reference lines named
+  by a legend** are reported beside markers too: a stroked level (or
+  upright) line with a dash pattern, inside the plot and across 90% of it
+  or more, whose legend sample (a level stroke 3 to 30 pt long within a
+  quarter of the graph's size of it, a word that is no number just to its
+  right) has its colour, width (within 0.05 pt) and dash pattern (within
+  0.05 pt), the only such sample: its two ends are points named by the
+  sample's label (agentic-compiler-auto-tuning-reinforcement-learning-008's
+  GRPO-1.5B, -3B and -7B baselines, 3.87, 5.12 and 8.46; 2308.04748-008's
+  "seed" coverage in three panels). The interpreter records each stroke's
+  dash pattern (`dash`, in page points). Failing a legend sample, a level dashed line
+  unlike any other across the plot (grid lines come in sets) is named by
+  the words written along it inside the plot (on it or within a font size
+  over or under it, within its span; set flush with the plot's edge a
+  text may pass it by half a size): s41586-025-09215-4-005's "Noise
+  ceiling", "Ref. 38" and "Cognitive model", in graphs without markers
+  too. **Markers all outside the plot** (legend keys over it, a drawing
+  beside it) leave its bars or lines to be read (s41586-025-09215-4-005's
+  panels b and c, a '+' on each legend sample). Upright strokes at the
+  vertices of a line of their colour (within 0.5 pt) are its error bars,
+  not stems. **A stroked line may run out of the plot at its ends**,
+  unclipped, when 80% of its vertices (three or more) are inside and only
+  runs from its ends are out (s41586-025-09215-4-005: panel b's layer-0
+  points 3.3 pt left of a y axis drawn outward, panel c's below its y
+  range); all its vertices are reported. **Lines printed piece by piece** (Sovinsky-paper-017: Stata
+  through PDF-XChange): each piece a two-point stroke; an axis-parallel
+  piece is part of a line when drawn within two drawing steps of the piece
+  it touches (the line's level stretches), while a line made only of such
+  pieces is a grid line or frame - unless it is a staircase: eight steps
+  or more, never turning back along x, some upright (J41-010's
+  Kaplan-Meier curves, level and upright pieces only). A dashed line stroked dash by dash: the
+  pieces of one colour and width, in drawing order, whose breaks are five
+  or more gaps of one length (0.5 to 1.3 times their median, which is at
+  most 3% of the plot's larger side) and otherwise touch, are chained into
+  one line; a corner in a gap is where the dashes either side meet when
+  extended (turning by more than 2 degrees, the meeting point within the
+  gap's x span and no farther from its ends than twice the gap). The
+  printer also splits lines into pieces of at most about 12 pt, adds a
+  vertex just before most corners, and rounds every vertex to about 0.2
+  pt: when one stroked line of a graph has a vertex at every point of an
+  evenly spaced x grid from its first to its last vertex (the finest such,
+  four steps or more, steps of 1 pt or more, within 0.35 pt), each
+  stroked line that runs left to right, starts and ends on that grid, is
+  read at the grid points, provided every one of its vertices lies within
+  0.4 pt of the line so read; of several grids the one reading the most
+  lines is used (a coarser one on a tie). Both lines give their 27
+  quarters. Axis-parallel straight lines (grid, axes, frames)
+  are not data lines, nor lines inside a dark framed rectangle within the
+  plot smaller than a third of it (an inset or a legend). A line legend (a short line sample in the series'
+  style with a label to its right; a row of short strokes 0.3 to 6 pt
+  apart, each under 10 pt and the last perhaps only 1 pt, is a dashed
+  sample: Sovinsky-paper-017) names the series; only samples centred
+in the graph's rectangle grown by a quarter of its size are used (half,
+when no other graph of the page is nearer: Sovinsky-paper-017's second
+legend row lies 49 pt below a 161 pt plot), so a
+neighbour's legend names nothing (logpaper5Rediscoveries-007's right
+chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
+  data lines: two strokes of one length (within 10%), each under 5% of the
+  plot's diagonal, whose tip lies on another line (song2025rigorous-002's
+  phase plot: an arrowhead on every yearly step; its 21 corners are the
+  (lynx, hare) pairs of panel a).
+* A graph's markers - which decide between points and bars, stems or
+  lines - are only shapes that could be reported as its points: not more
+  than half the graph's larger side away nor drawn in another plot box,
+  and of marker size (as for rows). The circles of a diagram and dots in
+  the other column of Statistical_Test_Coverage_for_Linux's pages 6 and
+  11, nearest to the page's only graph, hid its curve; the drawings of
+  song2025rigorous-002's panel e hid the phase plot's path.
+* **Stacked area charts** (economies-open-intelligence-005: plotly through
+  svg2pdf, download shares by developer and by country, 16 and 13
+  translucent bands). A band is one filled closed polygon of straight
+  segments (20 or more) inside the plot, spanning half its width or more,
+  whose outline runs left to right along one edge and back along the other
+  over the same x positions (within 0.01 pt; each position has one vertex,
+  where the band has no thickness, or two). Two or more bands of the same
+  x positions, each sharing an edge with another (one's bottom the other's
+  top, within 0.05 pt), are a stack; a lone band (a confidence band) is
+  not. Each vertex of a band's top is a point, symbol `area`, at the top,
+  with the band's bottom in `y_base`. Areas come before every other
+  reading of the graph (markers in it are legend keys or nothing); before,
+  the thin bands were traced as outlined lines (8 minutes, unnamed). An
+  area takes the name of a filled legend key of its colour in its graph,
+  whatever the key's shape (circles here), and is never a legend key.
+
+### 12.1 Error bars (`--errbars`)
+
+An error bar is a straight line through a marker's centre along a page
+axis, reaching beyond the marker. A bar's error bar runs along it through
+the middle of its end (measured as a marker of 1 pt there): vertical for
+upright bars, horizontal for horizontal ones (2020.01.30.927558.full-023,
+-026). The four columns `x_low, x_high, y_low,
+y_high` give its ends as data values, written with the digits of `x_coord`
+/ `y_coord`; both cells of a direction are empty when the point has no bar
+in that direction (also for zero errors, which programs draw as nothing or
+as a line hidden by the marker). A point with a bar on one side only gets
+its own value for the other side.
+
+* **Finding the bars.** Candidate pieces are the straight `l` segments of
+  open stroked subpaths (closed ones are marker outlines and boxes) and
+  strokes converted to thin filled rectangles, that are within 0.3 pt (or a
+  tenth of their length) of vertical or horizontal. Excel rounds its
+  coordinates, so its bars lean slightly: (433.14, 303.6) to (433.38,
+  306.96); an exact axis-alignment test misses most of them. A piece's
+  position is the mean of its two ends.
+* For each marker (not bars or line vertices) and each page direction,
+  take the pieces whose position is within max(0.15 x marker size, 0.3 pt)
+  of the marker's centre line, skipping pieces wholly outside the plot box
+  (+/- 0.5 pt: tick marks). Chain pieces that continue each other end to end
+  (gap <= max(0.3 pt, 0.1 x size)): matplotlib draws a bar as one segment,
+  Excel as two halves that start at the marker's centre. Overlapping pieces
+  are not chained (they are the bars of different points at the same x);
+  a piece drawn twice is one piece.
+* A chain is not a bar if it spans 90% or more of the plot (grid line,
+  axis, frame), does not come within 0.6 x size of the marker's centre, or
+  reaches no further than 0.55 x size beyond the centre on either side
+  (the strokes of a '+'). A side that reaches beyond gives that end; the
+  other side ends at the point.
+* **Ownership.** Points at the same x share a centre line, so a chain may
+  touch several markers. It belongs to the marker at which one of its
+  interior knots lies (Excel's halves meet at their marker), else to the
+  marker nearest its middle (a bar drawn in one piece). Each marker takes
+  at most one chain per direction.
+* **Values.** Map the bar's ends through the graph's axes (a log axis gives
+  asymmetric values for symmetric page lengths, as it should); low/high are
+  the smaller/larger mapped value. In a graph turned by 90 degrees a
+  vertical page bar gives the x range. Category axes give no values. Caps
+  (the short strokes across the ends) are not needed for markers and are
+  ignored.
+* **Line vertices** (lines without markers, symbol `line`): a vertex has
+  no size, so a vertical stroke at it could as well be a step of a step
+  chart or a drop line; capped bars count, and only vertical ones
+  (2204.07073-010's polarisation lines, mpl-line-errorbars). Uncapped
+  bars count too when the vertex lies near the middle of the stroke
+  (within a quarter of its length: a step or a drop line ends at the
+  vertex) and 80% of the line's vertices, three or more, have one
+  (s41586-025-09215-4-005's panel c, matplotlib's bars without caps at
+  each of 44 layers; mpl-line-errorbars' second panel). Overlapping
+  uncapped bars of lines close together go each to the vertex nearest its
+  middle, one bar per vertex. The pieces
+  within 0.3 pt of the vertex's x, not wholly outside the plot box, are
+  chained end to end (gap <= 0.3 pt); a bar is the longest run of
+  consecutive pieces of a chain that reaches the vertex (within 0.3 pt),
+  is 0.5 pt or longer and shorter than 90% of the plot's height, and has a
+  cap at each end: a horizontal stroke within 0.3 pt of the end's height,
+  centred on the bar (within 0.3 pt or a tenth of its length), 0.5 pt to
+  6% of the plot's width long, the two caps no more than twice each
+  other's length. Runs rather than whole chains: a drop line from the
+  axis ending at a bar's lower cap continues the bar end to end, and the
+  chain has no cap at its foot. A bar already given to a marker at that x
+  is not taken again; a bar through several vertices (lines meeting at an
+  x) goes to the vertex nearest its middle. A side ending at the vertex
+  has no bar (its cells take the point's own value, as for markers).
+* **Lone capped bars** (BehavioralNetworkScience-121: the mean +/- standard
+  error of each group drawn as a capped bar, an "H" on its side, among
+  the jittered points of an R strip chart): a single vertical stroke (of
+  a path not also filled: 2401.16279-023's arrows) in a graph, 0.5 pt or longer and shorter than 90% of the plot's height, with
+  a cap centred on each end as above but up to 30% of the plot's width
+  long (a strip chart of two groups is narrow: these caps are 15%), and
+  no marker a quarter of the caps' length or bigger (or of any size
+  within 0.3 pt or 0.15 x its size of the bar's middle, when it is the
+  only marker on the bar: 120875-008's 2.5 pt dots with 10.2 pt caps;
+  jittered dots crowd a mean's bar), line vertex, bar or stem on it (those
+  bars are their points'; small jittered dots fall on it by chance, off
+  its middle). Graphs with box plots are skipped (whiskers). Each is
+  reported with or without `--errbars` as a point at the bar's middle,
+  symbol `errorbar`, in the stroke's colour, of no marker size; with
+  `--errbars` its ends give y_low and y_high.
+
+### 12.2 Heat maps
+
+* **Framed cells with no colour bar** (rationality-handbook-244, at the
+  user's request: "if there is a colour bar, extract the data; if there is
+  no colour bar but the cells are framed, extract the data"): when 80% of
+  a heat map's tiles or more sit in a frame of their own size (middle
+  within a quarter of the tile, sides within 25%) - a ring drawn as a
+  filled band (parts `rings`) or a stroked rectangle - and no colour bar
+  belongs to the graph, each tile is a `filled-square` (or
+  `filled-rectangle`, sides more than 15% apart) of its colour, with no
+  marker-size limit. Tiles with a colour bar keep `tile` and their values;
+  unframed maps with no bar keep `tile` (the user chose so). Tiles more
+  than half a tile apart are two heat maps even when not clipped (the two
+  tables side by side, 129 pt apart).
+
+The user asked for heat maps to be read, one point per tile with the value
+its colour stands for (Maj-Petr_PhD-077: four ggplot geom_bin2d panels of
+grey tiles, counts on log colour bars). In a graph with fifty or more
+filled upright rectangles without outline, of one size (within 5%; at most
+a fifth of the plot), centred inside the plot, in three or more colours,
+half of them or more beside another one tile away (the dots of dotted grid
+lines stand apart: 2355585.2355594-006),
+each such tile is a point at its centre, symbol `tile` (rows and columns
+of the same tiles just past the plot box - within 5% of its size - that
+join on to them count too, unless clipped away: the box of an axis of
+labels ends at the outer labels, Energy-Efficient_GPU_AllocFreqMan-008's
+GPUs 0 and 396 ... 399; gopinath2014mutations-004's edge cells, cut off by
+the plot, stay out). A small heat map is one too: a full grid of tiles
+(every place of 3 x 3 or more filled, tile against tile within 5%, three
+colours or more) whose middles lie in the plot box or on its sides,
+within 1 pt - its box runs from the first tile's middle to the last's
+when the category names stand at the tiles (2602.04824v1-010's 5 x 5
+maps; 2407.03385v3's 6 x 6 and 7 x 7 attention matrices, read as stacked
+bars before). Tiles have no marker size (rows: a 5 x 5 map's tiles are
+36 pt wide). Other marks on the
+tiles' places go, and so do bars no wider than a tile with their middle
+within a tile's width of the tiles' area (gopinath2014mutations-004's
+smoothScatter columns, and the cut cells of its edge columns, were read
+as 16 000 stacked bars). Tiles are no legend keys. Tiles are found with or
+without `--heatmap`; their colour-bar values are reported only with it
+(the user found the option had no effect on 2308.04785-006, whose tiles
+were valued anyway).
+
+A colour bar is a gradient image one pixel wide or tall (ggplot draws it
+as an inline image, with a PNG predictor; the interpreter records such
+images, inline or not, with their placement and pixel colours), or a long
+thin image (5:1 or more, 20 pt or longer) whose rows across it are each
+one colour (matplotlib: 2308.04785-006's 47 × 945 indexed pixels; its
+middle column is the gradient), or such an image painted by a pattern
+(Cairo, Mohamed_Rakha_PhD-072: a clip box filled with a tiling pattern
+whose content is only "q 3 0 0 21 0 0 cm /x9 Do Q"; the pattern matrix
+places the image in the space of the stream using the pattern, and the
+image is cut to the clip box - across to its width, along to the pixels
+whose centres it shows, the padding rows at each end dropped), with two or
+more numeric labels along one long side (within 3 label sizes, within its
+length), fitted to a linear or log scale as for an axis; its title is the
+text just above it ("count"), which names the value column (the meta
+file's `value_name`; section 12.3). The graph's bar is the nearest one beside
+the plot: outside it, an upright bar level with half the plot's height
+or more, a level bar over half its width or more, within half the plot's
+width, and no nearer to another graph. An image set at a slant (its
+matrix not axis-aligned) is no colour bar (2308.16729-015's category
+names, pictures of text turned 45 degrees under each tick). A
+tile's colour is matched along the bar's pixel centres (between the two
+neighbouring pixels nearest it in RGB, the image being drawn
+interpolated), the gradient carried on to the bar's edges (half a pixel
+past the end centres: the darkest tiles lie there), and the place found is
+mapped through the bar's scale; a colour farther than 0.08 from the bar's
+colours has no value. Values are as exact as the colours: Maj-Petr_PhD-077's
+lightest tiles read 0.93 to 1.28 for a count of 1. The ticks ggplot draws
+on both edges of the bar (two dashes of one length at one height, 2 to 8
+pt apart) are no minus signs of its labels ("1e+06" read as "-1e+06").
+A colour bar's scale is multiplied by a power of ten written once past
+its top (right) end, matplotlib's offset text "1e7" or "x10^7"
+(Energy-Efficient_GPU_AllocFreqMan-008: EDP 2 ... 6 under "1e7"). Each
+colour is read once per colour bar, by colour and by brightness
+(bar_value, bar_value_luma keep their readings; cleared with each page's
+bars) - for tiles, coloured points and picture cells alike (its 24 400
+tiles hold 255 colours: 96 s to under 1 s). No package beyond the
+standard library is used for colour or geometry. Heat map tiles under a legend key do not make it a point of a
+curve. A graph whose y axis is labels only (no line, no lined y axis
+there) still pairs with a lined x axis whose line starts at the labels'
+column (within 1 pt) and runs along their foot (within 2%): that heat
+map's GPU index beside its tiles.
+Marks on a tile's place (within a quarter of its size) and fitting in it
+(at most 1.1 times its smaller side: Energy-Efficient_GPU_AllocFreqMan-008's
+red and yellow circles, 2.9 pt across tiles 0.36 pt high, are points) go, whether or not
+inside the plot box (a category axis runs from tick to tick, so corner
+cells' centres lie on its edges). A tile may carry a data label (the
+value printed in it), and is no note box: 2308.04785-006's correlation
+matrices give 186 tiles, each with its printed coefficient as label and
+(`--heatmap`) a colour-bar value within 0.011 of it, in a column named
+`correlation` (section 12.3).
+
+### 12.3 Points coloured along a colour bar (`--heatmap`)
+
+The user asked for an option to read the colour (or grey) of ordinary
+points through a colour bar beside their graph (horowitz2014-004: the
+bottom two graphs colour each processor's point by its year on an
+unlabelled jet bar, 1986 ... 2002, beside the right axis). With
+`--heatmap`, each graph without tiles that has a colour bar (found and
+assigned as in 12.2: beside the right axis, above the plot ...) gives
+each of its markers the value its colour stands for on the bar, matched
+as for tiles; a colour not on the bar (Figure 1.1.6's grey comparison
+points) has none. Lines, stems, box-plot parts and lone error bars get no
+value, nor do legend keys (their colour names a series); bars do when
+their colour is on the bar (2020.01.30.927558.full-048's "Average" bars,
+coloured by their length up to the bar's "≥50").
+
+**Heat maps stored as pictures** (`--heatmap` only; 2020.01.30.927558.
+full-048: MATLAB's 12 models by 408 datasets, a 556 x 319 pixel JPEG,
+read with Pillow when it is installed). A picture placed upright that
+fills a graph's plot (90% of it or more, within it but for 2 pt) is a
+heat map; its cells lie at a category axis's ticks, or on a linear axis
+one per whole unit when the picture spans a whole number of units (2 to
+its pixel count, within 5%); each cell is a tile at its centre coloured
+by the pixel there. Where no colour bar stands beside the graph, a bar
+level with it further right serves (over half the shorter height shared,
+80% of the cells' colours on it - a quarter for a picture whose bar's
+brightness reads the rest): the row's bar at its right end. A picture
+cell whose colour is not on the bar (JPEG keeps colour at half
+resolution, so cells under two pixels wide blend their neighbours) is
+valued by brightness when the bar's brightness rises or falls all along
+it (parula); where both readings exist they differ by 0.7 in median and
+1.6 at the 90th percentile on that bar's 0 to 50. The values are as
+good as the picture: a cell of 1.4 pixels is partly its neighbours.
+
+A colour bar's title may also be words turned along an upright bar's
+right side (within 40 pt), level with it, in one column ("Log likelihood
+difference"), starting within 1.2 of their sizes past the bar's labels
+(horowitz2014-004's right axis title, two sizes past its bar's years,
+belongs to the axis). An axis running along a colour bar's long side (within 1.5
+pt, over 80% of it) is the bar's scale, not a graph's axis (it was the
+bar chart's y axis beside it); it is dropped after it has claimed its
+labels, which would otherwise go to another axis (2308.04785-006). JPEG colour bars are read too.
+Only a strip drawn thin - at most a quarter as wide as it is long - is a
+colour bar here: a strip stretched over a plot is its shaded background
+(418878main_FSWC_Final_Report-031's 1 x 2600 image under its 293 x 156
+pt plot, a yellow gradient, took the x axis along its foot with it and
+no graph was found).
+
+The value column follows `y_coord`. Its name is the value name shared by
+the graphs with values (else `value`, as when they differ or none is
+found, or the name is another column's):
+
+* the bar's title (the text just above it);
+* else what the graph's caption (or title) says colour shows: "colour
+  indicates the year", "points coloured by temperature", "colour
+  represents density" (the one or two words after the verb, trailing
+  small words dropped);
+* else what it calls the heat map ("heat map of latency": `latency`) or
+  the matrix ("Correlation matrices for ...": `correlation`,
+  2308.04785-006), in lower case - not a word for a relation
+  ("Heatmap showing the relationship between ...": 2602.04824v1-010's
+  column is `value`);
+* else `year` when the bar's labels are all whole numbers from 1800 to
+  2100 (horowitz2014-004).
+
+The same name heads a heat map's tile values (12.2: Maj-Petr_PhD-077's
+column is `count`). The meta file's `value_name` gives each graph's.
+Colours are read as exactly as the bar's pixels allow: a 64-colour bar
+over 16 years resolves a quarter of a year, so horowitz2014-004's years
+come out as 1992.78 and the like; each lies within its legend series'
+range (85-90 ... 00-05).

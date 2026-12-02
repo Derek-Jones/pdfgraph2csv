@@ -20,6 +20,8 @@ each path a role that later steps ask about instead of looking again:
   light_rects  filled rectangles in a light, not white, colour (plot
                backgrounds: seaborn, ggplot2), by colour
   frames       stroked rectangles (legend frames, plot frames)
+  rings        rectangle outlines drawn as filled bands (ring_box): no
+               rectangles, no tiles
   pattern_paths the pieces of fill patterns drawn one by one: lattices
                of touching crosses (_pattern_crosses), dots on a lattice
                over a legend swatch (_swatch_patterns)
@@ -78,8 +80,15 @@ class Parts:
     def __init__(self, paths):
         self.paths = paths
         self.rects = []
+        self.rings = []                  # boxes of rectangle outlines drawn as filled bands
+        self.ring_paths = set()
         for p in paths:
             if not (p["fill"] or p["stroke"]):
+                continue
+            ring = ring_box(p) if p["fill"] and not p["stroke"] else None
+            if ring is not None:
+                self.rings.append(ring)
+                self.ring_paths.add(p["idx"])
                 continue
             for sp in p["subpaths"]:
                 b = upright_rect(sp)
@@ -408,6 +417,67 @@ def _shown(r):
     return not c or (c[0] <= r["cx"] <= c[2] and c[1] <= r["cy"] <= c[3])
 
 
+_RING_BAND_PT = 2.0  # a ring: an inner rectangle within 2 pt of the outer one
+
+
+def ring_box(p):
+    """The outer box of a filled path that is a rectangle's outline drawn
+    as a band - a stroke turned into a fill: every vertex within 2 pt of
+    the box's edge, and three or more of them 0.1 to 2 pt inside it (the
+    inner outline; a bevelled corner stands nearer the edge), or two boxes
+    the inner one sharing sides with the outer, or one contour enclosing a
+    quarter of the box at most - or None.  Each of
+    rationality-handbook-244's table cells is framed so (InDesign), as an
+    outer and an inner contour, one contour joining them or an open band
+    with an inner box: the outer box was a black tile and the hole another,
+    and the frames were unread words and markers."""
+    pts = []
+    for sp in p["subpaths"]:
+        if any(g[0] != "l" for g in sp["segs"]):
+            return None
+        pts += [sp["start"]] + [g[-1] for g in sp["segs"]]
+    if len(pts) < 6:
+        return None
+    o = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
+    if o[2] - o[0] <= 3 * _RING_BAND_PT or o[3] - o[1] <= 3 * _RING_BAND_PT:
+        return None
+    inner = 0
+    for x, y in pts:
+        d = min(x - o[0], y - o[1], o[2] - x, o[3] - y)
+        if d > _RING_BAND_PT:
+            return None
+        if d >= _RING_INNER_PT:
+            inner += 1
+    if inner >= 3:
+        return o
+    # (or one contour enclosing a quarter of its box at most: a band traced
+    # round part of the cell)
+    if len(p["subpaths"]) == 1:
+        q = pts
+        area = abs(sum(q[k][0] * q[k + 1][1] - q[k + 1][0] * q[k][1] for k in range(-1, len(q) - 1))) / 2
+        if area <= _RING_AREA_FRAC * (o[2] - o[0]) * (o[3] - o[1]):
+            return o
+    # (or two boxes, the inner one sharing sides with the outer one: a
+    # band down two sides of a cell)
+    if len(p["subpaths"]) == 2:
+        boxes = []
+        for sp in p["subpaths"]:
+            q = [sp["start"]] + [g[-1] for g in sp["segs"]]
+            boxes.append((min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q)))
+        big, small = sorted(boxes, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))
+        gaps = (small[0] - big[0], small[1] - big[1], big[2] - small[2], big[3] - small[3])
+        if all(-0.01 <= g <= _RING_BAND_PT for g in gaps) and any(g > 0.01 for g in gaps):
+            return o
+    return None
+
+
+_RING_INNER_PT = 0.1    # its inner outline 0.1 pt inside the outer box or more
+_RING_AREA_FRAC = 0.25  # or one contour enclosing a quarter of its box at most
+
+
+_TILE_APART = 0.5   # tiles more than half a tile apart are in two maps
+
+
 def _tile_blocks(rects):
     """The heat maps' tiles among filled unoutlined rectangles: groups of
     one size (within 5%) of fifty or more, in three or more colours, half
@@ -441,8 +511,48 @@ def _tile_blocks(rects):
         for r in g:
             c = r["path"].get("clip")
             blocks.setdefault(tuple(round(v, 1) for v in c) if c else None, []).append(r)
-        out += [b for b in blocks.values() if len(b) >= _TILES_MIN or _full_grid(b, tw, th)]
+        # (and by touching: tiles more than half a tile apart are two maps,
+        # rationality-handbook-244's tables side by side, not clipped)
+        split = []
+        for b in blocks.values():
+            for grp in touching_groups([r["box"] + (k,) for k, r in enumerate(b)], _TILE_APART * min(tw, th)):
+                split.append([b[q[4]] for q in grp])
+        out += [b for b in split if len(b) >= _TILES_MIN or _full_grid(b, tw, th)]
     return out
+
+
+def touching_groups(boxes, gap):
+    """Boxes (x0, y0, x1, y1, ...) in groups that touch, or face each other
+    across a gap of `gap` pt at most (each group in the boxes' order).
+    Two tables of cells side by side are two groups (rationality-handbook-
+    244: two heat maps, and two tiled backgrounds, 129 pt apart)."""
+    boxes = list(boxes)
+    if len(boxes) < 2:
+        return [boxes]
+    parent = list(range(len(boxes)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    size = max(max(b[2] - b[0], b[3] - b[1]) for b in boxes) + gap
+    cells = {}
+    for i, b in enumerate(boxes):
+        cells.setdefault((int(b[0] // size), int(b[1] // size)), []).append(i)
+    for (cx, cy), members in cells.items():
+        near = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in cells.get((cx + dx, cy + dy), ())]
+        for i in members:
+            a = boxes[i]
+            for j in near:
+                if j > i:
+                    c = boxes[j]
+                    if c[0] - a[2] <= gap and a[0] - c[2] <= gap and c[1] - a[3] <= gap and a[1] - c[3] <= gap:
+                        parent[find(j)] = find(i)
+    groups = {}
+    for i, b in enumerate(boxes):
+        groups.setdefault(find(i), []).append(b)
+    return list(groups.values())
 
 
 def _full_grid(block, tw, th):

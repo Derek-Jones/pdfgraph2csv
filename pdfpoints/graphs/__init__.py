@@ -14,6 +14,7 @@ The steps of building graphs (GRAPH_STEPS) run in order on one search
   twin_graphs       one plot with two scales joined; reading order (twins.py)
   panel_graphs      panels of small multiples, framed or open (panels.py)
   same_plot_graphs  one plot found twice (panels.py)
+  facet_graphs      the cells of facet grids, named by their strips (facets.py)
   row_scale_graphs  small multiples on one y scale (sharing.py)
   no_table_graphs   tables and text are no graphs (nongraphs.py)
 
@@ -25,12 +26,21 @@ order, turned graphs, plot backgrounds, the graph of a symbol.
 import sys
 
 from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs
+from .facets import facet_graphs
 from .panels import panel_graphs, same_plot_graphs
 from .sharing import row_panels, row_scale_graphs, stacked_panels
 from .twins import twin_graphs
 from .lookup import (  # noqa: F401 (the interface)
-    _graphs_at, clip_graph, forget_graphs, frame_symbols, frame_texts, graph_for_symbol, graph_rotation,
-    nearest_to_frame, order_graphs, set_graph_backgrounds)
+    graphs_at,
+    clip_graph,
+    forget_graphs,
+    frame_symbols,
+    frame_texts,
+    graph_for_symbol,
+    graph_rotation,
+    nearest_to_frame,
+    order_graphs,
+    set_graph_backgrounds)
 
 
 class GraphSearch:
@@ -52,7 +62,7 @@ class GraphSearch:
 def no_table_graphs(s):
     """Candidates that are tables or text, not graphs, go
     (nongraphs.drop_tables)."""
-    from ..nongraphs import drop_tables
+    from .nongraphs import drop_tables
     s.graphs = drop_tables(s.graphs, s.texts, s.debug, s.boxes, s.paths, page=s.page)
 
 
@@ -67,7 +77,7 @@ class GraphStep:
 # the steps of building graphs, in order (each sees what those before made)
 GRAPH_STEPS = [GraphStep(f.__name__, f, f.__doc__) for f in (
     lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs,
-    panel_graphs, same_plot_graphs, row_scale_graphs, no_table_graphs)]
+    panel_graphs, same_plot_graphs, facet_graphs, row_scale_graphs, no_table_graphs)]
 
 
 def build_page_graphs(axes, paths, texts, boxes, debug=False, *, page):

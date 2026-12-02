@@ -7,7 +7,7 @@ import sys
 
 from ..geometry import median
 from ..parts import parts_of
-from .build import _label_tick_group, axes_from_group
+from .build import label_tick_group, axes_from_group
 
 _LEGCAT_BASE_PT = 0.75   # bars stand on the zero line within 0.75 pt
 _LEGCAT_BARS_MIN = 2     # two bars or more
@@ -64,7 +64,7 @@ def detect_legend_category_axes(s):
         else:
             line = (lo, hi, y0)
             size = median(e["size"] for _, e in pairs)
-            g = _label_tick_group(line, [c for c, _ in pairs], size, extended=True)
+            g = label_tick_group(line, [c for c, _ in pairs], size, extended=True)
             g["label_pairs"] = pairs
             n0 = len(axes)
             if axes_from_group(g, "x", line, [], axes, debug, page=page):

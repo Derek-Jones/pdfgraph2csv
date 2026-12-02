@@ -6,7 +6,7 @@ import re
 import sys
 
 from ..scales import LabelPairs
-from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, _axes_on
+from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
 
 
 def detect_log_axes(s):
@@ -114,7 +114,7 @@ def _one_label_log_axes(axes, numeric, hs_open, vs_open, debug=False, *, page):
     for b in list(page.bare_axes):
         orient, X, lo, hi = b["orient"], b["pos"], b["lo"], b["hi"]
         line = (lo, hi, X)
-        if any(a["map"] and a["map"]["kind"] != "nominal" for a in _axes_on(axes + out, orient, line, 1.0)):
+        if any(a["map"] and a["map"]["kind"] != "nominal" for a in axes_on(axes + out, orient, line, 1.0)):
             continue
         ax = 1 if orient == "y" else 0         # coordinate along the axis
         near = []

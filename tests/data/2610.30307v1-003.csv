@@ -253,20 +253,20 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,4,line,,0,2024.00000003552,14.193855279788,tomato,#eb6834
 1,4,line,,0,2025,49.564243127188,royalblue,#2a78d6
 1,4,line,,0,2025,13.294983942662,tomato,#eb6834
-1,5,filled-circle,,0,2019.548042954,63.3500002,royalblue,#2a78d6
-1,5,filled-circle,,0,2019.548042954,0,tomato,#eb6834
-1,5,filled-circle,,0,2020.615658532,92.497,royalblue,#2a78d6
-1,5,filled-circle,,0,2020.615658532,0,tomato,#eb6834
-1,5,filled-circle,,0,2022.720777455,147.8699998,royalblue,#2a78d6
-1,5,filled-circle,,0,2022.720777455,0,tomato,#eb6834
-1,5,filled-circle,,0,2023.429783698,107.616,royalblue,#2a78d6
-1,5,filled-circle,,0,2023.429783698,0.00300043,tomato,#eb6834
-1,5,filled-circle,,0,2024.171639651,119.2099999,royalblue,#2a78d6
-1,5,filled-circle,,0,2024.171639651,12.1460004,tomato,#eb6834
-1,5,filled-circle,,0,2025.53490262,153.7749998,royalblue,#2a78d6
-1,5,filled-circle,,0,2025.53490262,73.9980001,tomato,#eb6834
-1,5,filled-circle,,0,2026.777716653,139.2579998,royalblue,#2a78d6
-1,5,filled-circle,,0,2026.777716653,75.8200001,tomato,#eb6834
+1,5,filled-circle,Postman,0,2019.548042954,63.3500002,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2019.548042954,0,tomato,#eb6834
+1,5,filled-circle,Postman,0,2020.615658532,92.497,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2020.615658532,0,tomato,#eb6834
+1,5,filled-circle,Postman,0,2022.720777455,147.8699998,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2022.720777455,0,tomato,#eb6834
+1,5,filled-circle,Postman,0,2023.429783698,107.616,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2023.429783698,0.00300043,tomato,#eb6834
+1,5,filled-circle,Postman,0,2024.171639651,119.2099999,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2024.171639651,12.1460004,tomato,#eb6834
+1,5,filled-circle,Postman,0,2025.53490262,153.7749998,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2025.53490262,73.9980001,tomato,#eb6834
+1,5,filled-circle,Postman,0,2026.777716653,139.2579998,royalblue,#2a78d6
+1,5,filled-circle,Bruno (open source),0,2026.777716653,75.8200001,tomato,#eb6834
 1,6,line,,0,2009.00129300881,15823.00017333,royalblue,#2a78d6
 1,6,line,,0,2009.08616638839,17571.99937559,royalblue,#2a78d6
 1,6,line,,0,2009.16282622546,20476.99999352,royalblue,#2a78d6

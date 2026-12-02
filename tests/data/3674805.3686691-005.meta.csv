@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,Compositions of study type(s) within same papers (Q0),,,18,Design - Lab experiment,Questionnaire study - Literature review,0,30
+1,2,,3,Depth of general reflection about TTV (Q1),,,3,Shallow,In-depth,0,60

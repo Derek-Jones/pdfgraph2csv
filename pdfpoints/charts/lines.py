@@ -7,11 +7,17 @@ import bisect
 import math
 
 from ..geometry import (
-    axis_aligned, bbox_of, flatten_subpath, inside_rect, line_intersection, median, polygon_area,
+    axis_aligned,
+    bbox_of,
+    flatten_subpath,
+    inside_rect,
+    line_intersection,
+    median,
+    polygon_area,
     vertices)
 from ..spatial import PointGrid
 from .common import _LINE_TOL_FRAC
-from .bars import _inner_frames
+from .bars import inner_frames
 
 
 _SAME_POINT_PT = 0.05  # consecutive vertices this close (pt) are one point
@@ -35,7 +41,7 @@ def find_line_series(graph, paths):
     of its own, as the density curves of 2204.07073-010, or a legend)."""
     rect = graph["rect"]
     tol = max(1.0, _LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
-    frames = _inner_frames(rect, paths)
+    frames = inner_frames(rect, paths)
 
     def inside(q):
         return inside_rect(rect, q[0], q[1], tol) and not any(
@@ -361,9 +367,18 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
             # a line printed piece by piece: Sovinsky-paper-017's flat runs
             # and level dashes)
             flat = all(axis_aligned(a, b) for a, b in zip(pts, pts[1:])) and not _staircase(pts)
-            pieces.append({"pts": pts, "rgb": p["stroke_rgb"], "style": ("solid", round(p.get("lw", 0), 2)),
-                           "idx": p["idx"], "clip": p.get("clip") if clipped else None,
-                           "seen": n_in >= 2, "flat": flat, "pieces": 1})
+            # (a stroke with a dash pattern is a dashed line, apart from the
+            # solid ones of its colour: 640000.640010-007's dotted "Actual
+            # Output" curves, dash 0.646 0.646, beside the solid "Model
+            # Output" ones)
+            dash = [d for d in (p.get("dash") or ()) if isinstance(d, (int, float))]
+            if dash and any(d > 0 for d in dash):
+                piece = {"style": ("dashed",), "dash_lens": dash[0::2]}
+            else:
+                piece = {"style": ("solid", round(p.get("lw", 0), 2))}
+            pieces.append(dict(piece, pts=pts, rgb=p["stroke_rgb"],
+                               idx=p["idx"], clip=p.get("clip") if clipped else None,
+                               seen=n_in >= 2, flat=flat, pieces=1))
 
     pieces = _chain_stroked_dashes(pieces, rect)
 
@@ -431,6 +446,8 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
             series.append({"pts": list(pc["pts"]), "rgb": pc["rgb"], "style": pc["style"],
                            "idx": pc["idx"], "clip": pc["clip"], "seen": pc["seen"],
                            "flat": pc["flat"], "last": pc["idx"], "pieces": pc["pieces"]})
+            if pc.get("dash_lens"):
+                series[-1]["dash_lens"] = pc["dash_lens"]
             members[k].append(len(series) - 1)
             file_ends(k, len(series) - 1)
     series = [s for s in series if not s["flat"]]

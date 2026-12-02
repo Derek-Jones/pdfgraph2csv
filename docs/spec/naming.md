@@ -1,0 +1,217 @@
+# pdfgraph2csv specification — Legends and series names
+
+Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFICATION.md).
+
+## 13. Legends and series names
+
+* A framed list naming each bar - lines of one frame (stroked, or an
+  outline drawn as a filled band), three or more, each "<number> <name>"
+  - labels the bars (`label` column) when 80% of its lines name a bar,
+  each bar once: a line names the bar whose category value is its number
+  and whose colour is the bar colour nearest the line's; an amount in
+  brackets at the line's end ("(8.5K)", "(1.5M)") must be within a factor
+  of 2 of the bar's value (418878main_FSWC_Final_Report-031: "Apollo
+  (8.5K)", "Mariner-6 (30)" ... "MRO (545K)", the list in #0066ff and
+  #a50021 beside bars of #0000ff and #ff0000; `naming/barlist.py`).
+
+* A graph of marker series with no legend keys whose series each have a
+  description beside one end (within 4 font sizes of the first or last
+  point; lines stacked within one font size joined; two letters or more)
+  takes them as series names: nearest pairs first, only when there are
+  as many descriptions by the points as series, and every series is
+  named (Memory systems_cacheDRAMdisk-062: "Subthreshold Leakage Power",
+  "Dynamic Power", "Phy. Gate Length"; 2610.30307v1-003's panel E,
+  "Postman" and "Bruno (open source)"). Labels beside many points
+  (Korotayev_Doomsday_preprint-005) and marker characters set as text
+  (Seongmin-PhD-044's "● ●") name nothing (`naming/endnames.py`).
+
+* Line samples set as text: a run of three or more underscores or dashes
+  is a solid sample, of full stops a dotted one (640000.640010-007:
+  "_______" beside "Model Output", ". . . . . . . ." beside "Actual
+  Output"); they are no labels themselves.
+* A caption label set apart from its text ("Figure 5:" in bold, a wide
+  space) takes the rest of its line only, never another caption beyond
+  it (640000.640010-007's two columns: "Figure 6: ..." was joined to
+  Figure 5's first line, and both graphs took one caption).
+* A line sample with no label just to its right takes a label ending just
+  to its left (within two ems, on its level): gnuplot sets the names flush
+  right before their samples (RAPL_in_Action_Experiences-013's "Power" and
+  "Temperature", RAPL_in_Action_Experiences-023's "PKG" and "DRAM"). With
+  the lines named, each is read against the twin axis whose title holds its
+  name ("Power (W)" left, "Temperature (°C)" right).
+* A text of marker characters only ("\u25cf" and the other dingbat
+  marker characters) is never a legend label (Seongmin-PhD-044's outliers
+  drawn as glyphs).
+* A graph with no legend keys of its own takes series names from the
+  colour swatches of the page's other graphs, when the colour names one
+  series on the whole page (Seongmin-PhD-044's time panels) and the graph
+  shares two or more of those colours (Memory_systems_cacheDRAMdisk-051's
+  GCC chart shares five; the PERL chart's one light grey, that of "CPU
+  Execution", is no shared legend).
+* A swatch drawn as an outline only, among filled swatches of its size, is
+  white: the legend box shows through (Memory_systems_cacheDRAMdisk-051's
+  "System Overhead + DRAM").
+* **A chart's paper**: the smallest opaque filled rectangle holding a
+  plot box (within 0.5 pt), no other graph's plot, and no more than four
+  times the plot's area is that graph's paper (plotly draws each chart on
+  one, with its labels and legend). A shape outside every plot and on one
+  graph's paper alone belongs to that graph, for its row and its legend
+  (economies-open-intelligence-005: the developer legend under the upper
+  chart is nearer the lower plot; both legends use the same colours for
+  different series). Frames of legends (filters.placed.mark_legend_frames) go
+  first.
+* A line sample may be a thin filled band (under 3 pt tall, 10 to 60 pt
+  long and five times its height or more), its height the line's width in
+  the legend (2020.01.30.927558.full-012's "True value", "Slider value").
+* Panels joined by shared axes (the same x or y axis, borrowed, directly
+  or through other panels) share a line legend: a graph whose lines found
+  no legend of their own takes the names found in such a panel for lines
+  of the same style and colour, when each style and colour has one name
+  (-012: the legend beside the upper right panel names all four).
+* A legend label may hold a number set as its own word when a word that
+  is no number follows it ("Top 20 (Inclusive)"); a number at the end is
+  still left out (it is a value, not part of the name).
+* Bars and stems stand on the baseline and are never legend keys (the
+  tallest bars of Memory_systems_cacheDRAMdisk-051 reach the subtitle
+  "(2 banks/channel)" beside them).
+* **Box plots dodged by series** (ggplot: one box per series at each
+  category, always in the same order): a box with no name takes the one
+  name of the named boxes at the same offset from the category position
+  (within 0.03 of its unit); when one slot of three or more (two boxes or
+  more in each) has none and one series name of the page's boxes is used
+  by no other slot, the slot is that series (Seongmin-PhD-044's flat ORBS
+  boxes, drawn without their fill). An unnamed point on one box's centre
+  line (within 0.02; an outlier) takes the box's name (MSR23_Anisha-003's
+  outliers too). Box-plot legend
+  keys are reported only as their filled rectangle, not as little box
+  plots.
+* An open circle with a "\u25cf" character of its colour centred on it is
+  filled (cairo draws ggplot's outliers as both).
+* An open square and a plus of one colour and centre (within a tenth of
+  its size; sizes within 15%) are one marker, `open-square-plus` (R's pch
+  12: wp_21_1036-019). A box plot's box never has a stroke along its centre
+  line from end to end inside it, so such a crossed square is no box.
+* ggplot's key background squares are reported as legend keys of their
+  series, as schumpeter-001's supplied reference lists them
+  (wp_21_1036-019's grey key squares likewise).
+* A legend key is a marker (or line sample) with a non-numeric label just
+  to its right on the same line (gap −0.2 … 3 font sizes, measured from the
+  end of the line sample the marker sits on; vertical offset ≤ 0.6 font
+  size). Use binary search over labels and over line samples sorted by
+  height (boxplots have hundreds of short horizontal lines; comparing every
+  marker with every line was quadratic). Markers stacked on one spot, and
+  repeated line samples, are searched once and every copy takes the
+  spot's result (ThomasBockPhD-073: 49 032 plus markers on one spot, each
+  with its own horizontal stroke, cost 10^9 comparisons in one grid cell).
+  When stacked keys are counted for the alignment test below, every copy
+  counts.
+* A label that ends in a colon with a number just after it ("RMSE: 2.14",
+  a fit annotation beside a stray data point, ThomasBockPhD-073) reads
+  out a value: it names no series.
+* Subscripts/superscripts continuing the label are appended - a
+  subscript and a superscript set one over the other both, the lower
+  first (2411.16433v1-066's "N2PO × N2DO") - and so are
+  following words set as separate pieces (same size and baseline, gap ≤
+  0.4 em, not a number, no marker in between - the legend's frame box is
+  no marker): "FULL" + "higher", "λ" + "=0.01".
+* A key drawn several times at one place (ggplot2 draws the glyph of each
+  point layer in the key box) is reported once.
+* Line samples include short horizontal strokes converted to thin filled
+  rectangles (Inkscape/cairo convert every stroke).
+* A single key whose label cannot be read (outlined) is accepted when a
+  line sample of the same legend lines up with it (left edges within one
+  key size, one to three key sizes above or below), as in SPSS's "marker
+  series + fitted line" legend.
+* A key stands apart on its line: markers with neighbours just left and
+  right of them along a dense data curve are not keys. The corners of
+  lines passing a key are no such neighbours (ESEUR-213: its curves run
+  through both legends, and their corners took the squares' keys away).
+* A label with a marker for its key is not named also by corners of
+  lines passing beside it: those corners are no keys (ESEUR-213's
+  curves through its legends; ESEUR-intro's red canals line, five of
+  its corners once keys named "telegraph wire" and "railways"). A
+  line's corner keys only a label with no marker beside it
+  (2602.03839v2-029's "Qwen2.5 7B" on its flat line).
+* A marker with a data label that is a word (not a number), in a graph
+  with no legend keys of its own, takes no series name from other graphs'
+  keys by colour (s41586-025-09215-4-005's panel a: its grey "Human" dot
+  is no "Control" of panel b's legend; each of its nine dots is named by
+  its label column only).
+* Keys line up (stacked or side by side); when a page has an aligned
+  legend, unaligned candidates are dropped. Stacked keys' labels may be
+  set flush left, centred or flush right (within 1.5 pt): pgfplots
+  centres them (agentic-compiler-auto-tuning-reinforcement-learning-008:
+  "SFT-Qwen-1.5B" over "SFT-Qwen-3B" lost its key once the third key
+  lined up). Each key is compared with the keys of its column (within
+  1.5 pt across) and its row (within 1 pt) only, the rows between two
+  keys counted from the column sorted up the page (ESEUR-213: every pair
+  of keys against every other key took 445 s; now 3 s). Two keys stack only within 4 font sizes per row between them: the
+  rows counted are the keys of that column between the two and the
+  copies of the upper (not every key of the page): s41586-025-09215-4-005's
+  labelled dots "Claude 2" and "Llama", 86 pt apart in one column by
+  chance, are no legend. A bar-legend patch (patch_swatches) is a key
+  even alone (Energy-Efficient_GPU_AllocFreqMan-008's lone "V-FORGE").
+* Text outside the graph holding the marker (body text beside a data point
+  at the plot's edge) is not a label.
+* In-graph legends with unreadable outlined names: keys when at least three,
+  all different markers, of similar size, are stacked in a column with
+  regular spacing, each within 6 sizes of the next (a point of another
+  panel at the same x is no key: cheyette2024limited-008's 450 ms facet
+  over panel (c)'s legend) - or two, each on a line sample (a line chart's legend:
+  cheyette2024limited-011's panels (c) and (d)). Their series name is left
+  blank. Keys outside a graph that line up with each other count within
+  0.75 of its height, of the graph or of the graph with its axis labels,
+  and within twice that when they continue a column of such keys at key
+  spacing (the lower rows of 1-s2.0-S2001037021003627-main's second
+  legend, under its long slanted names).
+* Legends named by numbers (10.5445IR1000121285-038: V_DS 0.01, 0.1, 0.2
+  | 0.4, 0.6, 0.8, 1 in two columns): three or more markers, each with a
+  number just to its right on its line (within 1.5 of its size), standing
+  in columns (one x each, two or more keys evenly spaced; a column runs
+  on only while its keys lie within 3 label sizes of each other - panels
+  one above the other share their legends' x), the columns' rows level,
+  all in different colours and with different numbers, are keys named by
+  the numbers as printed. Keys already found with names that are no
+  numbers stand in the columns too, keeping their names (ESEUR-213's
+  Python versions: "2.0", "2.2" ... read as numbers, "2.4.3", "3.3.0"
+  not - the numbers alone left gaps and the column was uneven). A text in the keys' block that is no key's label
+  ("V_DS", level with the longer column's top key) is the legend's heading:
+  a key it names elsewhere is dropped. A key with a figure caption's first
+  line between it and every graph belongs to another figure and is
+  dropped (a grey square of the diagram under Figure 2.10's caption was
+  keyed "ITO").
+* Colour swatches labelled 1, 2, 3, ... in a column (runs of consecutive
+  numbers): a numbered legend.
+* Turned graphs: look for keys in the turned frame too.
+* **Naming**: each point gets, in order of preference: the name of its line
+  (line charts), the label of a key with the same marker (shape, filled,
+  colour) in its graph, a colour swatch of its colour in its graph, or a
+  figure legend outside all graphs (keys wholly outside: by more than half
+  their size; Memory_systems_cacheDRAMdisk-051's top key, inside a plot,
+  reaches 0.01 pt past its edge) matched by marker or by colour (within
+  0.03 per channel; only if unambiguous). Cache by (colour, signature).
+  Bars of a chart with no keys of its own and one bar at each of three or
+  more categories, no two of one colour, take no name from another
+  graph's or a figure's keys - unless those keys name three quarters of
+  the bars or more, each its own (3485513-020's chart of benchmarks, its
+  legend naming 6 of 7 bars): the colour stands for the category
+  (1356058.1356080-007's Figure 6: four greys, two of them those of Figure
+  5's legend and of a triangle key of Figure 4).
+
+Unreadable legend names: markers stacked in a column inside a graph,
+each followed by an outlined word, are keys when there are 3+ of them, all
+different, no more than twice each other's size (shapes of one nominal
+size differ) and a size apart.  When every legend key of a graph has its
+own shape (each naming one series), a point whose colour matches no key
+takes the name of the key with its shape and fill (charts that colour
+their points along a colour bar, by year say, keep only the shapes).
+
+Near colours: as a last resort, a point whose colour is close to, but not
+exactly, that of one colour swatch of its graph's legend takes the
+swatch's name: within 0.15 in every channel, and the nearest swatch at
+least twice as near as any swatch with another name.  The 1949 network of
+2204.07073-010 draws its nodes in #c90204 and #1740dc while the legend
+shows #c01025 (Physical) and #143dfa (Cognitive).  A graph whose swatches
+are themselves within 0.3 of each other gets no near matches: those
+swatches sample a continuous colour scale (symbols-on-axes, #ff0500,
+#ff0e00, ...), and its markers belong to no single key.

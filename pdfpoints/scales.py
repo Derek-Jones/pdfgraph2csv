@@ -8,7 +8,7 @@ import bisect
 import math
 
 from .geometry import bbox_of, control_points, median
-from .text import SHORT_YEAR_RE, duration_parts
+from .text.items import SHORT_YEAR_RE, duration_parts
 
 
 class LabelPairs(list):
@@ -207,6 +207,16 @@ def _rounded_log_steps(pairs, lsq):
     vals = [v for _, v in ps]
     return {"kind": "log", "a": a, "b": b, "n": len(ps), "resid": max(fit[2]),
             "range": max(vals) - min(vals)}
+
+
+def category_slot_value(m, v):
+    """Value v on a scale whose ticks part categories (between_step: the
+    labels between the ticks, axes/build.py): the category's own value."""
+    step = m.get("between_step") if m else None
+    if not step or not isinstance(v, (int, float)):
+        return v
+    at = m["between_at"]
+    return at + round((v - at) / step) * step
 
 
 def map_value(m, c):

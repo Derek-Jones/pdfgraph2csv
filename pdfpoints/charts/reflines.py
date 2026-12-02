@@ -4,7 +4,7 @@ width and dash pattern.
 """
 
 from ..geometry import bbox_of, vertices
-from ..text import is_number
+from ..text.items import is_number
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
 _REF_LEVEL_PT = 0.01      # level (or upright) within 0.01 pt

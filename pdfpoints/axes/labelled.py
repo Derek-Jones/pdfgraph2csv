@@ -5,11 +5,21 @@
 import math
 
 from ..geometry import median
-from ..labels import label_anchor
+from ..text.labels import label_anchor
 from .build import (
-    _FRAME_MIN_PT, _LABEL_LEVEL_EMS, _LINE_TOL_FRAC, _RUN_MIN_TICKS, _advance_centre, _axes_on,
-    _evenly_spaced, _fitted_grid, _label_tick_group, _labels_in_use, _slanted, axes_from_group)
-from .categories import _category_label_ticks_axis, _number_category_ticks_axis, _small_multiple_lines
+    _FRAME_MIN_PT,
+    _LABEL_LEVEL_EMS,
+    _LINE_TOL_FRAC,
+    _RUN_MIN_TICKS,
+    advance_centre,
+    axes_on,
+    evenly_spaced,
+    fitted_grid,
+    label_tick_group,
+    labels_in_use,
+    is_slanted,
+    axes_from_group)
+from .categories import category_label_ticks_axis, number_category_ticks_axis, small_multiple_lines
 
 
 def detect_tickless_axes(s):
@@ -21,28 +31,28 @@ def detect_tickless_axes(s):
     # axis lines without any tick marks (ggplot2 with axis.ticks blank):
     # the labels beside the line mark the positions
     for orient, lines in (("x", hs_lines), ("y", vs_lines)):
-        small = _small_multiple_lines(lines)
+        small = small_multiple_lines(lines)
         for lo, hi, pos in lines:
             if hi - lo < _FRAME_MIN_PT and (lo, hi, pos) not in small:
                 continue
-            there = _axes_on(axes, orient, (lo, hi, pos), max(1.0, _LINE_TOL_FRAC * (hi - lo)))
+            there = axes_on(axes, orient, (lo, hi, pos), max(1.0, _LINE_TOL_FRAC * (hi - lo)))
             # (an axis made of two "ticks" - the frame's side lines - and
             # two labels near them gives way to a longer row of labels)
             if any(b["map"]["kind"] == "nominal" or b["map"].get("n", 0) > 2 for b in there):
                 continue
             others = [b for b in axes if not any(b is t for t in there)]
             trial = list(others)
-            if _label_ticks_axis(orient, (lo, hi, pos), numeric, trial, debug, page=page) and \
+            if label_ticks_axis(orient, (lo, hi, pos), numeric, trial, debug, page=page) and \
                     trial[-1]["map"].get("n", 0) > max([b["map"].get("n", 0) for b in there] or [0]):
                 axes[:] = trial
             elif not there:
                 # category labels (words, or outlines that cannot be read)
-                if not _category_label_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page,
+                if not category_label_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page,
                                                   small=(lo, hi, pos) in small):
-                    _number_category_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page)
+                    number_category_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page)
 
 
-def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
+def label_ticks_axis(orient, line, numeric, axes, debug, *, page):
     """An axis line without tick marks whose labels mark the positions
     (Excel's category axis of a line chart: 1, 101, 201, ... evenly along the
     line, no ticks): a row of at least three numbers beside the line, within
@@ -57,18 +67,18 @@ def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
     # (numbers that follow no scale, perhaps in two alternating rows, are
     # categories: of two rows only two labels might share a baseline and
     # pass for a corner's scale - VaskeBeaman2006-Lessonslearned-003)
-    if orient == "x" and _number_category_ticks_axis(orient, line, axes, debug, page=page):
+    if orient == "x" and number_category_ticks_axis(orient, line, axes, debug, page=page):
         return True
     # labels that already serve an axis with ticks are not this line's -
     # unless that axis fits only two of them: cheyette2024limited-011's
     # error-bar caps in panel (c) read as ticks reached the y labels 0, 1, 2
     # of panel (d), 36 pt away; the labels go to the nearer axis line later
     # (labels.resolve_shared_labels)
-    taken = _labels_in_use(axes, strong=True)
+    taken = labels_in_use(axes, strong=True)
     least = 2 if _at_corner(orient, line, axes) else _RUN_MIN_TICKS
     row = []
     for t in numeric:
-        slant = _slanted(t, orient)
+        slant = is_slanted(t, orient)
         if (t.get("rotated") and not slant) or t.get("month") is not None or id(t) in taken:
             continue
         b, size = t["bbox"], t["size"] or 1.0
@@ -76,7 +86,7 @@ def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
         # line: Energy-Efficient_GPU_AllocFreqMan-008's "500MHz" ...
         # "1700MHz" at 70 degrees under the execution time plot)
         c = label_anchor(t, orient, pos) if slant else \
-            _advance_centre(t) if orient == "x" else 0.5 * (b[1] + b[3])
+            advance_centre(t) if orient == "x" else 0.5 * (b[1] + b[3])
         near, far = (b[1], b[3]) if orient == "x" else (b[0], b[2])
         gap = max(near - pos, pos - far)
         if lo - tol <= c <= hi + tol and 0 <= gap <= 2 * size and \
@@ -87,7 +97,7 @@ def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
     # one side of the line, one baseline (x) / one edge (y)
     side = max((-1, 1), key=lambda k: sum(1 for r in row if r[2] == k))
     row = sorted((r for r in row if r[2] == side), key=lambda r: r[0])
-    slanted = sum(1 for _, t, _ in row if _slanted(t, orient)) > 0.5 * len(row)
+    slanted = sum(1 for _, t, _ in row if is_slanted(t, orient)) > 0.5 * len(row)
     if slanted:
         # (slanted labels end level at the line, their other ends ragged)
         key = (lambda t: t["bbox"][3]) if side < 0 else (lambda t: t["bbox"][1])
@@ -100,11 +110,11 @@ def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
         return False
     cs = [c for c, _, _ in row]
     if slanted:
-        fitted = _fitted_grid(cs)
+        fitted = fitted_grid(cs)
         if fitted is None:
             return False
         cs = _snap_to_columns(fitted, orient, line, median(t["size"] or 1.0 for _, t, _ in row), page=page)
-    elif not _evenly_spaced(cs):
+    elif not evenly_spaced(cs):
         return False
     vals = [t["value"] for _, t, _ in row]
     steps = [q - p for p, q in zip(vals, vals[1:])]
@@ -116,10 +126,10 @@ def _label_ticks_axis(orient, line, numeric, axes, debug, *, page):
         if logs[0] == 0 or any(abs(d - logs[0]) > 1e-6 * abs(logs[0]) for d in logs):
             return False
     if len(row) == 2:
-        g = _label_tick_group(line, cs, median(t["size"] or 1.0 for _, t, _ in row),
+        g = label_tick_group(line, cs, median(t["size"] or 1.0 for _, t, _ in row),
                               extended=True)
     else:
-        g = _label_tick_group(line, cs, median(t["size"] or 1.0 for _, t, _ in row),
+        g = label_tick_group(line, cs, median(t["size"] or 1.0 for _, t, _ in row),
                               frame_ends=True)
     n = len(axes)
     ok = axes_from_group(g, orient, line, [t for _, t, _ in row], axes, debug, page=page)

@@ -3,17 +3,17 @@
 `pdfgraph2csv.py` is a thin command-line wrapper; the work is done by the
 `pdfpoints` package next to it.  It uses four packages:
 
-* **pikepdf** opens the file (`document.py`): qpdf repairs damaged files,
+* **pikepdf** opens the file (`read/document.py`): qpdf repairs damaged files,
   decrypts and decodes streams; streams that cannot be decoded are emptied
   with a warning; the cleaned file is handed, in memory, to pdfminer.six.
-* Content streams are tokenized by `tokenizer.py`, one operator at a time
+* Content streams are tokenized by `read/tokenizer.py`, one operator at a time
   (much faster than pdfminer.six's parser, and unlike qpdf's
   `parse_content_stream` it does not hold a whole stream as objects in
   memory: a 92 MB stream of 2.3 million operators needed 2.5 GB that way).
   Path coordinates come out as floats and are appended to the current path
   directly.  Content with inline images goes to qpdf's tokenizer, and
   pdfminer.six's parser is the last fallback.
-* **pdfminer.six** interprets the pages (`interpreter.py`): its
+* **pdfminer.six** interprets the pages (`read/interpreter.py`): its
   `PDFPageInterpreter` keeps the matrix,
   q/Q stack, text state, fonts and resources.  `ContentInterpreter`
   overrides the painting, clipping, colour, ExtGState, text-showing and
@@ -21,8 +21,8 @@
   clipping and opacity, and starts Form XObjects with a fresh graphics
   state).
 * **fontTools** maps glyph names in /Differences to Unicode (Adobe Glyph
-  List) in `fonts.py`.
-* **python-dateutil** reads month names and date labels in `text.py`.
+  List) in `read/fonts.py`.
+* **python-dateutil** reads month names and date labels in `text/items.py`.
 
 ## Pipeline (one page at a time)
 
@@ -47,17 +47,21 @@
 
 Lower layers never import higher ones (there are no import cycles):
 
+The package is divided by stage, one subpackage each (`pdfpoints/read`,
+`text`, `axes`, `graphs`, `marks`, `charts`, `naming`, `output`); what
+every stage shares stays at the top:
+
 ```
-opening the file    document                                    (pikepdf, pdfminer.six)
-drawing             tokenizer  fonts  →  interpreter            (pdfminer.six, fontTools)
-text                occlusion  text  →  outlined_text           (python-dateutil in text)
-axes                scales  →  labels  →  axes
-graphs              titles  →  graphs  →  nongraphs
-marks               symbols  fragments  image_marks  strays  charts  errbars
-naming              legend  datalabels
-output              twin  tools  styles  →  rows  meta
-top                 pipeline  →  cli  →  pdfgraph2csv.py
-shared              geometry  grouping  colours  context
+read/       document  tokenizer  fonts  →  interpreter  tools  styles  memory   (pikepdf, pdfminer.six, fontTools)
+text/       occlusion  items  →  outlined_text  normalise  labels  titles  grouplabels   (python-dateutil in items)
+axes/       scales  →  text/labels  →  axes
+graphs/     text/titles  →  graphs  →  nongraphs  twin_axes
+marks/      symbols  fragments  image_marks  →  filters/
+charts/     bars  lines  areas  boxes  ...  colourbar  errbars
+naming/     legend  endnames  barlist  datalabels
+output/     rows  meta
+top         pipeline  →  cli  →  pdfgraph2csv.py
+shared      geometry  spatial  colours  context  model  page  parts  rules  scales  thresholds
 ```
 
 Small helpers that several steps need live in `geometry`: a subpath's
@@ -162,7 +166,7 @@ background tiled from light blocks (whose thin gaps become grid lines), are
 added as axis lines, and the ordinary grid-lines-as-ticks fallback does the
 rest.
 
-## Two scales (twin.py)
+## Two scales (graphs/twin_axes.py)
 
 `graphs.merge_twin_axes` joins the two graphs that a left and a right y
 axis over one x axis (or a bottom and a top x axis beside one y axis) make
@@ -174,11 +178,11 @@ labels (text items carry `rgb`); `twin.twin_view` then maps its points
 through that scale and `make_rows` records the side in `axis`.  Frame sides
 with labels at the corners become axes in `axes._frame_side_axes`; a
 frame side, or any other line without ticks, may take its label centres
-as tick positions (`axes._label_ticks_axis`: Excel's category axes,
+as tick positions (`axes.label_ticks_axis`: Excel's category axes,
 ggplot2 without ticks, log axes labelled 1E-21 ... 1E-03;
-`axes._category_label_ticks_axis` for category labels, readable or not,
+`axes.category_label_ticks_axis` for category labels, readable or not,
 whose pieces are joined into words and two-line labels;
-`axes._advance_centre` for outlined labels).  Such an axis records its
+`axes.advance_centre` for outlined labels).  Such an axis records its
 uncertainty (`axes.label_tick_uncertainty`), which `rows.label_tick_ranges`
 turns into the columns `x_coord_low` ... `y_coord_high`.
 `graphs.build_graphs` also pairs axes that cross, and rejects an axis
@@ -303,7 +307,7 @@ plots this puts every point within the rounding of the PDF's coordinates:
 
 ## The tool that drew a graph (meta file)
 
-`tools.py` names the program from what the PDF records.  pdfTeX keeps an
+`read/tools.py` names the program from what the PDF records.  pdfTeX keeps an
 embedded graphic's own document information in its Form XObject
 (/PTEX.InfoDict: Creator, Producer); an XObject may also carry XMP metadata
 (xmp:CreatorTool).  The interpreter gives each path and Dingbats marker the

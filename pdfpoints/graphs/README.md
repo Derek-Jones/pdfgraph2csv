@@ -28,8 +28,9 @@ flowchart TD
     s6 --> s7[twin_graphs<br/>twins.py]
     s7 --> s8[panel_graphs<br/>panels.py]
     s8 --> s9[same_plot_graphs<br/>panels.py]
-    s9 --> s10[row_scale_graphs<br/>sharing.py]
-    s10 --> s11[no_table_graphs<br/>nongraphs.py]
+    s9 --> s9b[facet_graphs<br/>facets.py]
+    s9b --> s10[row_scale_graphs<br/>sharing.py]
+    s10 --> s11[no_table_graphs<br/>graphs/nongraphs.py]
     s11 --> R[graphs]
     R -.questions answered by.-> L[lookup.py<br/>reading order, turned graphs,<br/>backgrounds, graph of a symbol]
 ```
@@ -48,14 +49,15 @@ each step that changes them, and the reason a graph was dropped.
 | `sharing.py` | Panels sharing another panel's axis. Steps: `stacked_panels` (panels stacked on the bottom one's x axis), `row_panels` (a row of panels on the first one's y axis) and `row_scale_graphs` (small multiples on one y scale). |
 | `twins.py` | Step `twin_graphs`: graphs of one plot with two scales (a second y axis on the right, a second x axis on top) joined into one; graphs put in reading order. |
 | `panels.py` | Small multiples. Steps: `panel_graphs` (panels framed, or drawn open, between a column's x axis and a row's y axis) and `same_plot_graphs` (one plot found twice kept once). |
+| `facets.py` | Step `facet_graphs`: facet grids (ggplot2's `facet_grid`), their columns and rows named by strips; a graph for every cell, tagged with its grid and the strips' names (one graph in the CSV, categories written "category,column,row"). |
 | `lookup.py` | Graphs once built: reading order, turned graphs (frames of text and symbols), plot backgrounds, which graph a symbol belongs to (`graph_for_symbol`), clipping to graphs, and forgetting a page's graphs. |
 | `common.py` | Thresholds the steps share. |
 
 ## Related modules outside this directory
 
-- `nongraphs.py` rejects "graphs" that are not graphs: running text, ruled tables, grids of numbers and boxes of filled-in forms.
-- `titles.py` finds titles and figure captions.
-- `twin.py` decides which scale each series of a two-scale graph uses.
+- `graphs/nongraphs.py` rejects "graphs" that are not graphs: running text, ruled tables, grids of numbers and boxes of filled-in forms.
+- `text/titles.py` finds titles and figure captions.
+- `graphs/twin_axes.py` decides which scale each series of a two-scale graph uses.
 
 ## Adding a step
 

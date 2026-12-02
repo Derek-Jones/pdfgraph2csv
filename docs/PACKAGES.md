@@ -4,7 +4,7 @@
 
 | Package | What it replaced |
 |---|---|
-| **pikepdf** (qpdf) | the PDF object parser, xref scanning and repair, stream filters (Flate, LZW, ASCII85, ASCIIHex, PNG predictors), the RC4 / AES-128 / AES-256 decryption, the content-stream tokenizer for content with inline images (`pdfobjects.py`, `filters.py`, `crypto.py`, most of `document.py`) |
+| **pikepdf** (qpdf) | the PDF object parser, xref scanning and repair, stream filters (Flate, LZW, ASCII85, ASCIIHex, PNG predictors), the RC4 / AES-128 / AES-256 decryption, the content-stream tokenizer for content with inline images (`pdfobjects.py`, `filters.py`, `crypto.py`, most of `read/document.py`) |
 | **pdfminer.six** | the operator handling, CTM and q/Q handling, text-state operators, resources, font loading, ToUnicode/CMap parsing, CID fonts, the standard-14 width tables; the matrix product and point mapping (`pdfminer.utils.mult_matrix`, `apply_matrix_pt`, in place of `geometry.mmul` and `mapply`) |
 | **fontTools** | the hand-made glyph-name table (`fontTools.agl.toUnicode` covers the whole Adobe Glyph List, `uniXXXX`, `uXXXXX` and ligature names such as `f_i`) |
 | **python-dateutil** | the month-name table; it also adds date tick labels ("Mar 2010", "2010-03-15", "15 March 2010", Excel's "Jan-10") |
@@ -37,7 +37,7 @@ The parts below are still hand-written; these packages could take them over.
 | **SciPy** | `scipy.spatial.cKDTree` replaces the ad-hoc spatial grids (cover index, cross-stroke matching, word grouping, stacked-marker counting). `scipy.sparse.csgraph.connected_components` replaces `DisjointSets`. `scipy.optimize.linear_sum_assignment` gives an optimal one-to-one tick↔label matching instead of the greedy "best pairs first" in `labels.assign_labels`. |
 | **Shapely** | Polygons from flattened subpaths, point-in-polygon, areas, holes, rectangle tests and `STRtree` spatial indexes (`occlusion`, `symbols`, `fragments`). |
 | **bezier** or **svgpathtools** | Bézier evaluation and flattening (`geometry.flatten_subpath`, `geometry.bezier_point`). |
-| **scikit-image** | `skimage.measure.CircleModel` with `ransac` for the circle fits when rebuilding fragmented markers (`fragments.py`). |
+| **scikit-image** | `skimage.measure.CircleModel` with `ransac` for the circle fits when rebuilding fragmented markers (`marks/fragments.py`). |
 | **scikit-learn** | `DBSCAN` for clustering circle centres and markers; `RANSACRegressor` / `HuberRegressor` for axis fits that ignore misread labels. That second use replaces the "drop the worst label and refit" loop in `fit_axis`. |
 | **pwlf** or **ruptures** | Piecewise-linear fitting / change-point detection for broken axes (`scales.piecewise_axis`). |
 
@@ -54,7 +54,7 @@ The parts below are still hand-written; these packages could take them over.
 |---|---|
 | **Babel** | Month names and number formats in other languages (`babel.dates`, `babel.numbers.parse_decimal`); python-dateutil (now used) knows English names only. |
 | **webcolors** + **colour-science** (or **colormath**) | The CSS colour table and colour naming (`colours.py`). Perceptual colour distance (ΔE) would make matching marker colours to legend colours (`legend.SeriesNamer`) more reliable than the current per-channel threshold. |
-| pdfminer.six layout analysis (`LAParams`) | Joining glyphs into words and lines (`text.merge_texts`, title line joining in `titles.py`). |
+| pdfminer.six layout analysis (`LAParams`) | Joining glyphs into words and lines (`text.merge_texts`, title line joining in `text/titles.py`). |
 
 ## Output, command line and tests
 

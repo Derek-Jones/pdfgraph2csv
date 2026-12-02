@@ -1,0 +1,814 @@
+"""Fonts, as far as needed to read text and place glyphs.
+
+pdfminer.six decodes strings with the font's encoding or CMap (including
+CID fonts) and knows the ToUnicode maps and the metrics of the standard 14
+fonts.  Glyph names in an encoding's /Differences array are mapped to
+Unicode with the Adobe Glyph List as implemented by fontTools.  Codes of
+CID fonts that no map explains are looked up in the embedded font program
+(GlyphProgram: its cmap tables and glyph names).  The ZapfDingbats marker
+glyphs used by plotting programs are listed here.
+"""
+
+import io
+import math
+import re
+
+from fontTools.agl import AGL2UV, toUnicode
+from pdfminer.cmapdb import CMap, CMapDB, FileCMap
+from pdfminer.fontmetrics import FONT_METRICS
+from pdfminer.pdftypes import PDFStream, resolve1
+from pdfminer.psparser import literal_name
+
+# Symbol glyphs of the ZapfDingbats font that plotting programs use as
+# markers (R's pdf() device draws every circle as character 108, "a71").
+# code -> (shape, glyph bounding box in 1/1000 em from the Adobe AFM file).
+#
+# Where is the data point?  Plotting programs place every Dingbats marker so
+# that the data point is at (0.396, 0.347) em from the glyph origin - the
+# centre of the circle glyph a71 - whatever the glyph.  This was verified on
+# a file with '+' (a27) markers whose underlying data are integers: with this
+# anchor both circles and pluses land on integers to the same tiny residual,
+# while the plus glyph's own bounding-box centre (0.380, 0.346) em is off by
+# 0.016 em.  SETTINGS.glyph_centre = "bbox" (option --glyph-centre bbox) uses each
+# glyph's bounding-box centre instead.
+DINGBAT_ANCHOR = (0.396, 0.347)
+
+
+DINGBAT_SYMBOLS = {
+    59: ("plus", (35, 0, 725, 692)),          # a27 open centre cross (U+271B)
+    # a71: the AFM says 705 for the top; R's pdf() device centres its circles
+    # with 708 (centre at 0.396, 0.347 em), which is used here.
+    108: ("circle", (35, -14, 757, 708)),     # a71 black circle
+    110: ("square", (35, 0, 726, 691)),       # a73 black square
+    115: ("triangle", (35, 0, 858, 705)),     # a76 black up-pointing triangle
+    116: ("triangle", (35, -14, 858, 692)),   # a77 black down-pointing triangle
+    117: ("diamond", (35, -14, 754, 705)),    # a78 black diamond
+}
+
+# An embedded subset of the font may give its glyphs other codes (pdfTeX
+# re-encodes R's ZapfDingbatsITC: sarroRE15-008 shows the a71 circle as
+# code 33); its glyph names still decode to these characters.
+DINGBAT_BY_UNICODE = {"\u271b": 59, "\u25cf": 108, "\u25a0": 110, "\u25b2": 115,
+                      "\u25bc": 116, "\u25c6": 117}
+
+
+def dingbat_code(code, u):
+    """The standard ZapfDingbats code of a marker glyph shown with `code`
+    decoding to `u`, or None: by the character when it is one of the
+    marker glyphs, else by the code."""
+    if u in DINGBAT_BY_UNICODE:
+        return DINGBAT_BY_UNICODE[u]
+    return code if code in DINGBAT_SYMBOLS else None
+
+
+
+
+# ligature glyphs are spelt out (fontTools maps "fi" to U+FB01)
+_LIGATURES = str.maketrans({"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl",
+                            "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st"})
+
+
+_CMAP_SECTION = re.compile(rb"begin(cidrange|cidchar)(.*?)end\1", re.S)
+_CMAP_HEX = rb"<([0-9A-Fa-f\s]*)>"
+_CMAP_RANGE = re.compile(_CMAP_HEX + rb"\s*" + _CMAP_HEX + rb"\s*(\d+)")
+_CMAP_CHAR = re.compile(_CMAP_HEX + rb"\s*(\d+)")
+
+
+def _embedded_cmap(font, spec):
+    """A Type 0 font whose /Encoding is an embedded CMap stream (PDFTron
+    writes one-byte "Identity" CMaps this way): pdfminer looks CMaps up by
+    name only and decodes such strings to nothing, so the codes -> CIDs of
+    the stream's cidrange / cidchar sections (and a usecmap base) are read
+    here."""
+    cmap = getattr(font, "cmap", None)
+    enc = resolve1(spec.get("Encoding"))
+    if not isinstance(enc, PDFStream) or not isinstance(cmap, CMap) or cmap.code2cid:
+        return
+    try:
+        data = enc.get_data()
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
+    except Exception:
+        return
+    new = FileCMap()
+    base = re.search(rb"/([^\s/<>\[\]()]+)\s+usecmap", data)
+    if base:
+        try:
+            new.use_cmap(CMapDB.get_cmap(base.group(1).decode("latin-1")))
+        except (CMapDB.CMapNotFound, AssertionError):
+            pass
+    def unhex(h):
+        return bytes.fromhex(re.sub(rb"\s", b"", h).decode("ascii"))
+    for kind, body in _CMAP_SECTION.findall(data):
+        try:
+            if kind == b"cidchar":
+                for code, cid in _CMAP_CHAR.findall(body):
+                    new.add_code2cid(unhex(code).decode("latin-1"), int(cid))
+                continue
+            for lo, hi, cid in _CMAP_RANGE.findall(body):
+                lo, hi = unhex(lo), unhex(hi)
+                if len(lo) != len(hi) or not lo or lo[:-1] != hi[:-1]:
+                    continue
+                for k in range(hi[-1] - lo[-1] + 1):
+                    code = lo[:-1] + bytes([lo[-1] + k])
+                    new.add_code2cid(code.decode("latin-1"), int(cid) + k)
+        except ValueError:
+            continue
+    if not new.code2cid:
+        return
+    if re.search(rb"/WMode\s+1\b", data):
+        new.set_attr("WMode", 1)
+    font.cmap = new
+    font.vertical = new.is_vertical()
+
+
+_RENUMBERED_SAME = 0.25  # a subset is renumbered when at most a quarter of its codes map to themselves
+
+
+class FontInfo:
+    """What the text reader needs of a font: character codes -> Unicode and
+    glyph advance widths.  Wraps a pdfminer font and its font dictionary."""
+
+    def __init__(self, font, spec):
+        self.font = font
+        spec = resolve1(spec) if spec else {}
+        spec = spec if isinstance(spec, dict) else {}
+        self.base = str(getattr(font, "basefont", "") or "")
+        # the font's name without a subset prefix ("ABCDEF+DejaVuSans")
+        name = self.base
+        if not name:                      # Type 3 fonts (matplotlib): /BaseFont or /Name
+            for key in ("BaseFont", "Name"):
+                v = resolve1(spec.get(key))
+                if v is not None:
+                    name = getattr(v, "name", None) or str(v)
+                    break
+        self.name = name.split("+", 1)[1] if len(name) > 7 and name[6] == "+" else name
+        # (Acrobat puts Adobe Pi Std, with ZapfDingbats' metrics, in the
+        # place of ZapfDingbats: ArianeWuerbach-Phd-083's R points, black
+        # and grey circles drawn as glyphs of AdobePiStd)
+        self.dingbats = "dingbat" in self.base.lower() or "adobepistd" in self.base.lower()
+        _embedded_cmap(font, spec)
+        self.two_byte = font.is_multibyte()
+        self.diffs = _differences(spec)
+        # /Widths of a simple font (Type 3 widths are in glyph space)
+        self.widths = {}
+        if not self.two_byte:
+            first = resolve1(spec.get("FirstChar")) or 0
+            for k, w in enumerate(resolve1(spec.get("Widths")) or []):
+                w = resolve1(w)
+                if isinstance(w, (int, float)):
+                    self.widths[first + k] = w
+        self.scale = getattr(font, "hscale", 0.001) * 1000.0
+        self.em = _type3_em(spec, self.diffs)
+        self.metrics = _standard_metrics(self.base) if not self.widths else None
+        self._unicode_cache = {}
+        self._spec = spec
+        self._program = None              # GlyphProgram, read when first needed
+        self.pairs = False                # two-byte strings read as one-byte (see decode)
+
+    def decode(self, data):
+        """[(character code, Unicode text)] for the bytes of a string.
+
+        A two-byte (Type 0) font that was taken for a one-byte one (no
+        /Subtype, an unreadable descendant) shows its strings as byte pairs
+        00 19 00 13: those are read as two-byte codes when the font
+        program knows what they are."""
+        if not self.two_byte and len(data) >= 2 and len(data) % 2 == 0 and \
+                not any(data[0::2]) and any(data[1::2]):
+            prog = self.program()
+            if prog is not None and prog.two_byte:
+                self.pairs = True
+                return [((hi << 8) | lo, self._pair_unicode((hi << 8) | lo))
+                        for hi, lo in zip(data[0::2], data[1::2])]
+        return [(cid, self.unicode(cid)) for cid in self.font.decode(data)]
+
+    def program(self):
+        """The embedded font program's glyph names and Unicode map, or None."""
+        if self._program is None:
+            self._program = GlyphProgram.load(self._spec) or False
+        return self._program or None
+
+    def _pair_unicode(self, code):
+        key = ("pair", code)
+        u = self._unicode_cache.get(key)
+        if u is None:
+            prog = self.program()
+            u = self._unicode_cache[key] = _printable(prog.unicode(code) if prog else "")
+        return u
+
+    def unicode(self, cid):
+        u = self._unicode_cache.get(cid)
+        if u is None:
+            u = self._unicode_cache[cid] = _printable(self._lookup(cid).translate(_LIGATURES))
+        return u
+
+    def _lookup(self, c):
+        """Unicode for one character code: the ToUnicode map, then glyph
+        names of /Differences (Adobe Glyph List), then fixes for TeX symbol
+        fonts and dashes, then the font's base encoding."""
+        umap = getattr(self.font, "unicode_map", None)
+        if umap is not None:
+            try:
+                u = umap.get_unichr(c)
+            except KeyError:
+                pass
+            else:
+                return self._checked(c, u, umap)
+        if c in self.diffs:
+            u = toUnicode(self.diffs[c])
+            if u and not _controls(u):
+                return u
+            # a name that is no character name: "uni00000013" spells glyph
+            # number 0x13 (Type 3 copies of TrueType fonts), which the Adobe
+            # Glyph List reads as U+0000 U+0013.  The code keeps its
+            # standard meaning then (48 is "0").
+            # codes renumbered from 0 (2407.03385v3's matplotlib Type 3
+            # fonts: code 0 is "uni00000011", code 32 "uni0000005b"): the
+            # glyph number read in the Macintosh standard glyph order, which
+            # TrueType fonts keep for the printable ASCII characters (glyph
+            # 3 the space, 19 "0", 36 "A": the character 29 on)
+            m = re.fullmatch(r"uni([0-9A-Fa-f]{8})", self.diffs[c])
+            if m and self._renumbered_glyphs() and 3 <= int(m.group(1), 16) <= 97:
+                return chr(int(m.group(1), 16) + 29)
+            if m and self._renumbered_glyphs() and _type3_bar(self._spec, self.diffs[c]):
+                # beyond the ASCII glyphs: a lone bar about the middle is
+                # the minus sign (no.ntnu_inspera_146721987_149459097-037's
+                # glyph 0xED: "-30" ... "-10" read "?30" and the y axis
+                # had no negative labels)
+                return "\u2212"
+            if 0x20 <= c < 0x7F:
+                return chr(c)
+            if not u:
+                # a made-up name ("s4": PostScript copies of TrueType
+                # subsets): the glyph is known by its outline
+                return outline_twin(self._spec, self.base, self.diffs[c]) or "?"
+        if "CMSY" in self.base.upper() and c in (0, 0xA1):
+            return "-"                       # TeX's minus sign
+        if c in (0x96, 0x97, 0xAD):
+            return "-"                       # en dash, em dash, soft hyphen
+        if not self.two_byte:
+            u = getattr(self.font, "cid2unicode", {}).get(c)
+            if u and not _controls(u):
+                return u
+        # no map to Unicode in the PDF: the font program's own (its cmap
+        # table, or its glyph names: "zero", "uni0036")
+        if self.two_byte:                    # (codes of one-byte fonts are no glyph ids)
+            prog = self.program()
+            if prog is not None:
+                u = prog.unicode(c)
+                if u:
+                    return u
+            elif "Identity" in self._ordering():
+                # glyph numbers of a font that is not embedded: nothing
+                # tells which characters they are
+                return "\ufffd"
+        return chr(c) if 0 <= c < 0x110000 else "?"
+
+    def _renumbered_glyphs(self):
+        """Do glyph-number names ("uni00000013") stand at codes below the
+        space - codes given out afresh, not the characters' own?"""
+        if not hasattr(self, "_renum_glyphs"):
+            self._renum_glyphs = any(k < 0x20 and re.fullmatch(r"uni[0-9A-Fa-f]{8}", v)
+                                     for k, v in self.diffs.items())
+        return self._renum_glyphs
+
+    def _ordering(self):
+        """The CIDSystemInfo ordering of a Type 0 font ('' if none)."""
+        try:
+            df = resolve1(resolve1(self._spec.get("DescendantFonts"))[0])
+            info = resolve1(df.get("CIDSystemInfo")) or {}
+            o = resolve1(info.get("Ordering"))
+            return o.decode("latin1") if isinstance(o, bytes) else str(o or "")
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
+        except Exception:
+            return ""
+
+    def _checked(self, c, u, umap):
+        """A ToUnicode entry, repaired where a producer that could not name a
+        glyph mapped its code to itself (Office for Mac via Quartz: a
+        Calibri subset renumbered from 0x21 maps the space, code 0x24, to
+        "$" and the "ti" ligature, code 0x38, to "8").  Such an entry is
+        suspect in a renumbered subset (most codes map elsewhere): it is a
+        space if its glyph has no outline, and a lost ligature if another
+        code of a different width already maps to that character."""
+        # a space in the ToUnicode map that the embedded TrueType program
+        # gives a visible character (2020.01.30.927558.full-023 and -026:
+        # Word's Arial subset maps glyph 0xEE, its "multiply", to U+0020 as
+        # well as glyph 3; "ε=|Δ|×n" read "ε=|Δ| n")
+        if u == " " and self.two_byte:
+            prog = self.program()
+            pu = _printable(prog.unicode(c)) if prog is not None else ""
+            # (not a private-use code: 61676858-74's program calls its
+            # space U+F007)
+            if pu and pu.strip() and not any(0xE000 <= ord(ch) <= 0xF8FF for ch in pu):
+                return pu
+        if u != chr(c) or self.two_byte or not self._renumbered(umap):
+            return u
+        glyphs = self._simple_glyphs()
+        if glyphs is None:
+            return u
+        g = glyphs.get(c)
+        if g is not None and g["contours"] == 0 and g["advance"] > 0:
+            return " "
+        twins = [k for k, v in umap.cid2unichr.items() if v == u and k != c]
+        if not twins or all(abs(self.widths.get(k, 0) - self.widths.get(c, 0)) < 1 for k in twins):
+            return u
+        return _ligature(c, glyphs, umap) or "\ufffd"
+
+    def _renumbered(self, umap):
+        if not hasattr(self, "_renum"):
+            m = umap.cid2unichr
+            same = sum(1 for k, v in m.items() if v == chr(k))
+            # (a subset font, its codes given out afresh from 0x21)
+            self._renum = len(self.base) > 7 and self.base[6] == "+" and len(m) >= 8 and same <= _RENUMBERED_SAME * len(m)
+        return self._renum
+
+    def _simple_glyphs(self):
+        if not hasattr(self, "_glyphs"):
+            self._glyphs = _simple_glyph_metrics(self._spec)
+        return self._glyphs
+
+    def width(self, code, u):
+        """Advance width of a glyph in 1/1000 em."""
+        if self.two_byte:                    # CID fonts: /W and /DW (pdfminer)
+            return self.font.char_width(code) * 1000.0
+        if self.pairs:                       # byte pairs: the descendant's /W
+            prog = self.program()
+            return prog.width(code) if prog else 500.0
+        w = self.widths.get(code)
+        if w is not None:
+            return float(w) * self.scale
+        if self.metrics:                     # standard 14 font without /Widths
+            w = self.metrics.get(u)
+            if w is not None:
+                return float(w)
+        return float(_HELVETICA.get(u, 556))
+
+
+def _controls(u):
+    """Does the text hold control characters?"""
+    return any(ord(ch) < 0x20 or 0x7F <= ord(ch) < 0xA0 for ch in u)
+
+
+def _printable(u):
+    """Text without control characters (codes no map explains come out as
+    them: they are dropped, so that an unreadable label is no label)."""
+    if u and _controls(u):
+        return "".join(ch for ch in u if not (ord(ch) < 0x20 or 0x7F <= ord(ch) < 0xA0))
+    return u
+
+
+class GlyphProgram:
+    """What an embedded font program says about its glyphs: character code
+    -> glyph (through /CIDToGIDMap for CID fonts) -> Unicode, from the
+    program's cmap table (reversed) or its glyph names (Adobe Glyph List).
+    For PDFs that give no ToUnicode map and whose codes pdfminer cannot
+    explain.  TrueType and OpenType (FontFile2, FontFile3/OpenType) and bare
+    CFF (FontFile3/Type1C, CIDFontType0C) programs are read."""
+
+    def __init__(self, gid_unicode, cid_to_gid, two_byte, widths, dw):
+        self.gid_unicode = gid_unicode
+        self.cid_to_gid = cid_to_gid       # None = identity
+        self.two_byte = two_byte
+        self.widths = widths
+        self.dw = dw
+
+    def unicode(self, code):
+        gid = code if self.cid_to_gid is None else self.cid_to_gid.get(code)
+        return self.gid_unicode.get(gid, "") if gid is not None else ""
+
+    def width(self, code):
+        return float(self.widths.get(code, self.dw))
+
+    @staticmethod
+    def load(spec):
+        try:
+            return GlyphProgram._load(spec)
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
+        except Exception:                 # a broken font program: no help from it
+            return None
+
+    @staticmethod
+    def _load(spec):
+        spec = resolve1(spec) if spec else {}
+        if not isinstance(spec, dict):
+            return None
+        two_byte = False
+        desc_font = spec
+        dfs = resolve1(spec.get("DescendantFonts"))
+        if dfs:
+            desc_font = resolve1(dfs[0]) or {}
+            two_byte = True
+        sub = literal_name(resolve1(desc_font.get("Subtype"))) if desc_font.get("Subtype") else ""
+        if sub in ("CIDFontType0", "CIDFontType2"):
+            two_byte = True
+        fd = resolve1(desc_font.get("FontDescriptor")) or {}
+        data = kind = None
+        for key in ("FontFile2", "FontFile3", "FontFile"):
+            st = resolve1(fd.get(key))
+            if isinstance(st, PDFStream):
+                data, kind = st.get_data(), key
+                if key == "FontFile3":
+                    kind = literal_name(resolve1(st.get("Subtype"))) if st.get("Subtype") else "Type1C"
+                break
+        if data is None or kind == "FontFile":    # (Type 1 programs: not read)
+            return None
+        gid_unicode = _program_unicode(data, kind)
+        if not gid_unicode:
+            return None
+        # CID -> glyph
+        cid_to_gid = None
+        m = resolve1(desc_font.get("CIDToGIDMap"))
+        if isinstance(m, PDFStream):
+            raw = m.get_data()
+            cid_to_gid = {k // 2: (raw[k] << 8) | raw[k + 1] for k in range(0, len(raw) - 1, 2)}
+        widths, dw = {}, resolve1(desc_font.get("DW")) or 1000
+        w = resolve1(desc_font.get("W")) or []
+        k = 0
+        while k < len(w):
+            first = resolve1(w[k])
+            nxt = resolve1(w[k + 1]) if k + 1 < len(w) else None
+            if isinstance(nxt, list):
+                for j, v in enumerate(nxt):
+                    widths[first + j] = resolve1(v)
+                k += 2
+            elif k + 2 < len(w):
+                for c in range(first, resolve1(nxt) + 1):
+                    widths[c] = resolve1(w[k + 2])
+                k += 3
+            else:
+                break
+        return GlyphProgram(gid_unicode, cid_to_gid, two_byte, widths, dw)
+
+
+def _program_unicode(data, kind):
+    """{glyph id: Unicode text} of a font program."""
+    out = {}
+    names = []
+    if kind in ("Type1C", "CIDFontType0C"):
+        from fontTools.cffLib import CFFFontSet
+        cff = CFFFontSet()
+        cff.decompile(io.BytesIO(data), None)
+        top = cff[cff.fontNames[0]]
+        names = top.getGlyphOrder()
+        mac = _mac_order_cids(top, names)
+        if mac:
+            return mac
+    else:
+        from fontTools.ttLib import TTFont
+        tt = TTFont(io.BytesIO(data), lazy=True)
+        names = tt.getGlyphOrder()
+        index = {n: g for g, n in enumerate(names)}
+        if "cmap" in tt:
+            for table in tt["cmap"].tables:
+                if not table.isUnicode():
+                    continue
+                for cp, name in sorted(table.cmap.items(), reverse=True):
+                    g = index.get(name)
+                    if g is not None and cp >= 0x20:
+                        out[g] = chr(cp)       # (the smallest code point wins)
+    for g, name in enumerate(names):
+        if g not in out and name and not name.startswith((".", "glyph", "cid")):
+            u = toUnicode(name.split(".")[0])  # "zero.numr" -> "0"
+            if u and all(ord(ch) >= 0x20 for ch in u):
+                out[g] = u
+    return out
+
+
+_DIGITS_MIN = 3             # a font's digits checked with 3 or more
+_DIGITS_SAME_HEIGHT = 1.06  # digits of one height within 6%
+_PERIOD_MAX_H = 0.3         # a full stop at most 0.3 of the digits' height
+_PERIOD_MAX_BASE = 0.1      # sitting within 0.1 of it of the baseline
+
+
+def _mac_order_cids(top, names):
+    """{CID: Unicode text} of a CID-keyed CFF program converted from a
+    TrueType font whose glyphs keep their TrueType numbers as CIDs, in the
+    Macintosh standard order of the first 258 glyphs (ArianeWuerbach-Phd-219:
+    R's Arial, "BEJGKK+Arial" with CIDs 3 = space, 17 = period, 19 ... 28 =
+    the digits, 36 = A, 68 = a, and no glyph names or ToUnicode map), or
+    {}.  Only when every name is a CID ("cid00019") and the shapes agree
+    with that order: CID 3, if present, blank; three or more digit CIDs
+    (19 ... 28) present, all of one height (within 6%: round digits
+    overshoot the baseline, 707 ... 731 units) and taller than
+    wide; a period (17), if present, small and on the baseline."""
+    import re
+    from fontTools.pens.boundsPen import BoundsPen
+    from fontTools.ttLib.standardGlyphOrder import standardGlyphOrder
+    cids = {}
+    for name in names:
+        if name == ".notdef":
+            continue
+        m = re.fullmatch(r"cid(\d+)", name)
+        if not m:
+            return {}
+        cids[int(m.group(1))] = name
+    cs = top.CharStrings
+
+    def bounds(cid):
+        pen = BoundsPen(None)
+        cs[cids[cid]].draw(pen)
+        return pen.bounds
+    digits = [c for c in range(19, 29) if c in cids]
+    if len(digits) < _DIGITS_MIN:
+        return {}
+    bs = [bounds(c) for c in digits]
+    if any(b is None for b in bs):
+        return {}
+    hs = [b[3] - b[1] for b in bs]
+    if max(hs) > _DIGITS_SAME_HEIGHT * min(hs) or any(b[3] - b[1] <= b[2] - b[0] for b in bs):
+        return {}
+    if 3 in cids and bounds(3) is not None:
+        return {}
+    if 17 in cids:
+        b = bounds(17)
+        if b is None or b[3] - b[1] > _PERIOD_MAX_H * max(hs) or b[1] > _PERIOD_MAX_BASE * max(hs):
+            return {}
+    out = {}
+    for cid in cids:
+        if cid < len(standardGlyphOrder):
+            u = toUnicode(standardGlyphOrder[cid])
+            if u and all(ord(ch) >= 0x20 for ch in u):
+                out[cid] = u
+    return out
+
+
+# Glyphs known by outline.  Some producers rename the glyphs of a subset
+# ("s0" ... "s9" in PostScript copies of TrueType fonts, "Helvetica+T42"),
+# leaving no character name; the same glyphs drawn under their real names
+# ("five") are usually in the same font program, or in another subset of
+# the same font on the page.  The interpreter registers the fonts of every
+# resource dictionary it meets (register_fonts), so that a subset met
+# before its sibling can still use it.
+_SIBLINGS = {}          # base name without the subset prefix -> [font spec]
+_OUTLINES = {}          # id(font spec) -> {glyph name: (ops, coords, width)}
+
+
+def forget_fonts():
+    """Forget the font specs and outlines noted so far (after each page:
+    Document.forget_page)."""
+    _SIBLINGS.clear()
+    _OUTLINES.clear()
+
+
+def _family(base):
+    return base[7:] if len(base) > 7 and base[6] == "+" else base
+
+
+def register_fonts(specs):
+    """Note font specs (dicts) met in a resource dictionary."""
+    for spec in specs:
+        spec = resolve1(spec)
+        if not isinstance(spec, dict):
+            continue
+        base = getattr(resolve1(spec.get("BaseFont")), "name", None)
+        if base:
+            fam = _SIBLINGS.setdefault(_family(base), [])
+            if all(o is not spec for o in fam):
+                fam.append(spec)
+
+
+def _outlines(spec):
+    """{glyph name: (drawing ops, coordinates, advance)} of a simple font's
+    embedded CFF (FontFile3) or TrueType (FontFile2) program, or {}."""
+    key = id(spec)
+    if key in _OUTLINES:
+        return _OUTLINES[key]
+    out = {}
+    try:
+        from fontTools.pens.recordingPen import RecordingPen
+        fd = resolve1(spec.get("FontDescriptor")) or {}
+        st = resolve1(fd.get("FontFile3"))
+        if isinstance(st, PDFStream):
+            from fontTools.cffLib import CFFFontSet
+            cff = CFFFontSet()
+            cff.decompile(io.BytesIO(st.get_data()), None)
+            cs = cff[cff.fontNames[0]].CharStrings
+            for name in cs.keys():   # (a fontTools CharStrings: iterating it gives no names)  # noqa: SIM118
+                pen = RecordingPen()
+                cs[name].draw(pen)
+                out[name] = (tuple(op for op, _ in pen.value),
+                             tuple(v for _, pts in pen.value for q in pts for v in q),
+                             getattr(cs[name], "width", 0) or 0)
+        else:
+            st = resolve1(fd.get("FontFile2"))
+            if isinstance(st, PDFStream):
+                from fontTools.ttLib import TTFont
+                tt = TTFont(io.BytesIO(st.get_data()))
+                gs = tt.getGlyphSet()
+                for name in tt.getGlyphOrder():
+                    pen = RecordingPen()
+                    gs[name].draw(pen)
+                    out[name] = (tuple(op for op, _ in pen.value),
+                                 tuple(v for _, pts in pen.value for q in pts for v in q),
+                                 tt["hmtx"][name][0])
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
+    except Exception:                 # no program, or one fontTools cannot read
+        out = {}
+    _OUTLINES[key] = out
+    return out
+
+
+def outline_twin(spec, base, name):
+    """The character of glyph `name` (a name that is no character name) of
+    the font `spec`: a blank glyph with an advance is a space; otherwise
+    the character of the one named glyph, in this font or a sibling subset,
+    drawn with the same operations at coordinates within 2 units (subsets
+    re-encoded with rounding).  "" if none or several characters fit."""
+    mine = _outlines(spec).get(name)
+    if mine is None:
+        return ""
+    ops, coords, width = mine
+    if not ops:
+        return " " if width > 0 else ""
+    found = set()
+    for other in [spec] + [o for o in _SIBLINGS.get(_family(base), ()) if o is not spec]:
+        for gname, (o_ops, o_coords, _) in _outlines(other).items():
+            if o_ops != ops or len(o_coords) != len(coords):
+                continue
+            u = toUnicode(gname.split(".")[0])
+            if not u or _controls(u) or len(u) != 1:
+                continue
+            if all(abs(a - b) <= 2 for a, b in zip(coords, o_coords)):
+                found.add(u)
+        if found:
+            break                      # (the font's own glyphs first)
+    return found.pop() if len(found) == 1 else ""
+
+
+# standard Latin ligatures, as lost by producers that cannot name them
+_LIGATURE_SEQS = ("ff", "fi", "fl", "ffi", "ffl", "ft", "fft", "fj", "fb", "fh", "fk",
+                  "tt", "ti", "tf", "tz", "st", "ct")
+
+
+_LIGATURE_TOL = 0.02      # a ligature's outline matches within 2% of the em
+_LIGATURE_ADVANCE = 0.03  # its advance the sum of its letters' within 3%
+
+
+def _ligature(c, glyphs, umap):
+    """The letters of the ligature glyph of code c, from the font's other
+    glyphs: a ligature starts where its first letter starts (same left
+    edge), spans the letters' heights and is about as wide as they are
+    together (within 3%; letters are drawn closer in a ligature).  "" unless
+    exactly one standard ligature fits."""
+    g = glyphs.get(c)
+    if g is None or g["contours"] == 0:
+        return ""
+    letters = {}
+    for k, v in umap.cid2unichr.items():
+        if k != c and len(v) == 1 and k in glyphs and glyphs[k]["contours"] != 0:
+            letters.setdefault(v, glyphs[k])
+    tol = _LIGATURE_TOL * g["upem"]
+    fits = []
+    for seq in _LIGATURE_SEQS:
+        ms = [letters.get(ch) for ch in seq]
+        if None in ms:
+            continue
+        if abs(g["xmin"] - ms[0]["xmin"]) <= tol and \
+                abs(g["ymax"] - max(m["ymax"] for m in ms)) <= tol and \
+                abs(g["ymin"] - min(m["ymin"] for m in ms)) <= tol and \
+                abs(g["advance"] - sum(m["advance"] for m in ms)) <= _LIGATURE_ADVANCE * g["advance"]:
+            fits.append(seq)
+    return fits[0] if len(fits) == 1 else ""
+
+
+def _simple_glyph_metrics(spec):
+    """{code: {"contours", "advance", "xmin", "ymin", "xmax", "ymax",
+    "upem"}} of a simple TrueType font's embedded program (codes through
+    its (1, 0) or (3, 0) cmap), or None."""
+    try:
+        from fontTools.ttLib import TTFont
+        fd = resolve1(spec.get("FontDescriptor")) or {}
+        st = resolve1(fd.get("FontFile2"))
+        if not isinstance(st, PDFStream):
+            return None
+        tt = TTFont(io.BytesIO(st.get_data()))
+        cmap = {}
+        for t in tt["cmap"].tables:
+            if (t.platformID, t.platEncID) in ((1, 0), (3, 0)):
+                for code, name in t.cmap.items():
+                    cmap.setdefault(code & 0xFF, name)    # (symbol cmaps: 0xF000 + code)
+        glyf, hmtx, upem = tt["glyf"], tt["hmtx"], tt["head"].unitsPerEm
+        out = {}
+        for code, name in cmap.items():
+            gl = glyf[name]
+            n = gl.numberOfContours
+            if n != 0:
+                gl.recalcBounds(glyf)
+            out[code] = {"contours": n, "advance": hmtx[name][0], "upem": upem,
+                         "xmin": getattr(gl, "xMin", 0), "ymin": getattr(gl, "yMin", 0),
+                         "xmax": getattr(gl, "xMax", 0), "ymax": getattr(gl, "yMax", 0)}
+        return out
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
+    except Exception:                 # no program, or one fontTools cannot read
+        return None
+
+
+_MINUS_BAR_LENGTHS = 3   # a Type 3 minus bar is 3 times as wide as tall
+_MINUS_BAR_LO_EM = 0.15  # from 0.15 em
+_MINUS_BAR_HI_EM = 0.6   # to 0.6 em above the baseline
+
+
+def _type3_bar(spec, name):
+    """Is Type 3 glyph `name` a single filled bar about the middle of the em:
+    its box (from d0/d1) at least 3 times as wide as tall, between 0.15 and
+    0.6 em above the baseline, and its outline one rectangle (one m, then
+    lines only)?  (The em: 1000 glyph units through a 0.001 matrix.)"""
+    try:
+        procs = resolve1(spec.get("CharProcs")) or {}
+        st = resolve1(procs.get(name))
+        if not isinstance(st, PDFStream):
+            return False
+        data = st.get_data()
+        d1 = re.search(rb"([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+d1", data)
+        if d1 is None:
+            return False
+        x0, y0, x1, y1 = (float(v) for v in d1.groups()[2:])
+        body = data[d1.end():]
+        if len(re.findall(rb"(?<![A-Za-z])[mcvyre](?![A-Za-z])", body)) != 1 or \
+                not re.search(rb"(?<![A-Za-z])m(?![A-Za-z])", body) or \
+                len(re.findall(rb"(?<![A-Za-z])l(?![A-Za-z])", body)) not in (3, 4):
+            return False
+        m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
+        em = 1.0 / math.hypot(m[2], m[3]) if math.hypot(m[2], m[3]) > 0 else 1000.0
+        w, h = x1 - x0, y1 - y0
+        return h > 0 and w >= _MINUS_BAR_LENGTHS * h and _MINUS_BAR_LO_EM * em <= y0 and y1 <= _MINUS_BAR_HI_EM * em
+    except (TypeError, ValueError, IndexError, AttributeError):
+        return False
+
+
+_MATRIX_LO = 0.0009  # a matrix scaling by about 0.001 (1000 units to the em)
+_MATRIX_HI = 0.0011  # (the largest such scale)
+_BBOX_EMS = 1.3      # a font's box is taken for 1.3 em tall
+
+
+def _type3_em(spec, diffs):
+    """How many text space units a Type 3 font's em is: its glyph space
+    has no em, so its /FontBBox height is taken for 1.3 em (most fonts'
+    boxes are 1.2 to 1.4 em tall), through its /FontMatrix.  2407.03385v3's
+    matplotlib Type 3 fonts, 2 048 units to the em and a matrix of
+    0.004883, set 8 pt labels at /Tf 0.82: taken for 0.8 pt, they were no
+    labels.  1 for other fonts, for a Type 3 font whose matrix scales by
+    0.001, and for one whose glyphs are not all named by glyph number or
+    by Adobe Glyph List names (marker glyphs - short-years's font "A",
+    glyphs a0, a1 ... - keep their size).  no.ntnu_inspera_146721987_
+    149459097-040's matplotlib labels (glyphs zero, one, A ..., a matrix of
+    0.004883) were 0.6 pt and read as no labels."""
+    try:
+        if getattr(resolve1(spec.get("Subtype")), "name", None) != "Type3" or not diffs or \
+                not all(re.fullmatch(r"uni[0-9A-Fa-f]{8}", v) or v in AGL2UV for v in diffs.values()):
+            return 1.0                    # (only copies of TrueType text fonts)
+        m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
+        d = math.hypot(m[2], m[3])
+        if _MATRIX_LO <= d <= _MATRIX_HI:
+            return 1.0                    # (1 000 units to the em, as in other fonts)
+        bb = [float(resolve1(v)) for v in resolve1(spec.get("FontBBox"))]
+        h = abs(bb[3] - bb[1]) * d
+        return h / _BBOX_EMS if h > 0 else 1.0
+    except (TypeError, ValueError, IndexError):
+        return 1.0
+
+
+def _differences(spec):
+    """{code: glyph name} from the /Differences of the font's encoding."""
+    enc = resolve1(spec.get("Encoding"))
+    out = {}
+    if isinstance(enc, dict):
+        code = 0
+        for item in resolve1(enc.get("Differences")) or []:
+            item = resolve1(item)
+            if isinstance(item, int):
+                code = item
+            else:
+                out[code] = literal_name(item) if not isinstance(item, str) else item
+                code += 1
+    return out
+
+
+def _standard_metrics(base):
+    """Glyph widths (by character) of a standard font that a PDF uses
+    without a /Widths array, recognised also under the usual alias names
+    (Arial, TimesNewRoman, ...); None if unknown."""
+    name = base.split("+", 1)[-1]                 # drop subset prefix ABCDEF+
+    n = name.replace(" ", "").replace(",", "-").lower()
+    bold = "bold" in n
+    ital = "italic" in n or "oblique" in n
+    if n.startswith("courier"):
+        fam = "Courier" + ("-BoldOblique" if bold and ital else "-Bold" if bold
+                           else "-Oblique" if ital else "")
+    elif n.startswith(("times", "timesnewroman")):
+        fam = "Times-" + ("BoldItalic" if bold and ital else "Bold" if bold
+                          else "Italic" if ital else "Roman")
+    elif n.startswith(("helvetica", "arial")):
+        fam = "Helvetica" + ("-BoldOblique" if bold and ital else "-Bold" if bold
+                             else "-Oblique" if ital else "")
+    else:
+        return None
+    return FONT_METRICS[fam][1]
+
+
+_HELVETICA = FONT_METRICS["Helvetica"][1]

@@ -7,7 +7,7 @@ import collections
 import sys
 
 from ..geometry import median
-from .build import _label_tick_group, axes_from_group
+from .build import label_tick_group, axes_from_group
 
 _BRACKET_TOL_PT = 0.6     # a bracket's ticks meet its ends within 0.6 pt
 _BRACKET_TICK_MAX = 0.6   # its ticks shorter than 0.6 of its height
@@ -140,7 +140,7 @@ def _bracket_axis(s, brs, side):
     axes[:] = [a for a in axes if not (a["orient"] == "y" and abs(a["pos"] - x) <= 1.0 and
                                        a["lo"] < line[1] and line[0] < a["hi"])]
     cs = [c for c, _ in pairs]
-    g = _label_tick_group(line, cs, median(lab["size"] for _, lab in pairs), extended=True)
+    g = label_tick_group(line, cs, median(lab["size"] for _, lab in pairs), extended=True)
     g["label_pairs"] = pairs
     g["lo"], g["hi"], g["len"] = (x, x + L, L) if side == 1 else (x - L, x, L)
     n0 = len(axes)

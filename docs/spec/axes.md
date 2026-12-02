@@ -1,0 +1,554 @@
+# pdfgraph2csv specification — Axes
+
+Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFICATION.md).
+
+## 9. Axes
+
+### 9.1 Tick marks
+
+* **Mirrored ticks among a second scale's**: when a tick group on a line
+  makes no numeric axis with three labels and evenly spaced ticks, the
+  ticks repeating (within 0.3 pt) those of an axis already found across the
+  plot over the same span are set aside, if three or more repeat and three
+  or more are left, and the rest are tried alone (RAPL_in_Action_Experiences-013's
+  panel a: gnuplot draws the left scale's ticks on the right side too, among
+  the right scale's 20 ... 80; two of them 2.6 pt apart, the labels could
+  not be paired and a nominal axis was made). Panel b's mixed ticks fit at
+  once and keep all their labels.
+* Collect axis-aligned straight segments of stroked paths; also thin filled
+  axis-aligned shapes (strokes converted to outlines, with butt, round or
+  square ends) except minus-sign dashes. Merge collinear pieces into lines.
+* Horizontal short open segments are candidate ticks of a y axis; vertical
+  ones of an x axis.
+* Group parallel segments with identical extent (lo, hi within
+  max(0.05, min(0.1·L, 1)) pt); a group needs ≥ 2 distinct positions.
+  A group whose length exceeds a quarter of its span is a set of **grid
+  lines**: used only when an axis has no real ticks (plots without tick
+  marks), and then only grid lines that start on the axis line. A group of
+  long segments is a row of grid lines when they are longer than a quarter
+  of the group's span or than three times their median spacing (one row
+  of grid lines may run through several side-by-side panels, making the
+  span large). When no
+  axis line is found at either end of the grid lines (ggplot2's
+  theme_minimal draws only major and minor grid lines: no ticks, no axis
+  lines), or the line across them is not at their ends (the lowest minor
+  grid line of the other direction, a few points in), the grid's own low
+  end is the axis line: (first grid line, last grid line, low end) - or,
+  for a category axis whose names all stand beyond the grid's high end,
+  that end (2602.04824v1-010: the column names over its heat maps).
+  Grid lines do not take labels that a stronger axis with no line of its
+  own already reads (a colour bar's: 2602.04824v1-010's hidden grid at
+  the heat maps' row middles took 1, 4 and 7 of the colour bar beyond
+  its right end, not the row names at its left).
+  Grid lines without labels (minor ones, a line at a mean) are harmless:
+  the fit uses only labelled positions.
+* One group of identical ticks may belong to several axes (side-by-side
+  panels): split it by the axis lines its ticks touch (an axis line must be
+  at least 3 tick lengths long and span at least half the ticks). Keep the
+  closest line for each set of ticks. For grid lines standing in for
+  ticks, a set cut off by a line across them (not at their ends: no axis
+  line) whose ticks all lie in another set cut off by a line is dropped:
+  the vertical edges of 3485513-020's bars cut its grid of 0 … 1.5 (the
+  tallest bar's edge spans it all, a lower one only 0, 0.5, which took
+  the axis). Side-by-side panels' sets lie within the leftover set, which
+  has no line, and stay. When the only line cutting a grid crosses it (a
+  bar's side), the whole grid is the axis's, not the stretch along that
+  line: 3674805.3686691-005's tallest bar, 51, stops short of the grid
+  line at 60, and Peruma_PhD-096's upper chart's of 500 - both were left
+  out with their labels.
+* An axis line may be an edge of a stroked rectangle.
+* **Background grids** (no tick marks, no axis lines: seaborn's darkgrid,
+  ggplot2's grey theme). A filled axis-aligned rectangle in a light, not
+  white, colour (every component ≥ 0.75), at least 40 pt each way, with
+  two or more lines running right across it (white grid lines), gives
+  its four edges as axis lines; the grid lines then stand in for ticks
+  (they start on those lines). A background tiled with ≥ 4 blocks of one
+  light colour covering ≥ 80% of their union, separated by thin gaps
+  (≤ 8 pt and ≤ 15% of the blocks beside them), gives a grid line through
+  the middle of each gap, across the whole union, and the union's edges as
+  axis lines - unless two or more of the blocks are boxes that drawing is
+  clipped to (within 0.5 pt): those are plots side by side, each on its own
+  background (2411.16433v1-066's six scatter plots, 5.5 pt apart, their y
+  labels in the gaps).
+* A tick may be drawn as a tiny closed rectangle that is stroked (and maybe
+  also filled), as InDesign does (0.3 × 1.5 pt): a thin rectangle up to
+  12 pt long counts as its centre line, and its edges are not lines (the
+  tips of a row of such ticks would join into a false axis line). The same
+  tick filled and then outlined gives two copies: positions closer than
+  0.05 pt are one tick.
+* **Labels at the frame corners**: boxed plots often put the first and last
+  labels at the ends of the axis line without a tick there. When the ticks
+  are evenly spaced (within 2%) and an end of the axis line lies one
+  spacing (within 3%) beyond the outer tick, try that end as a tick too;
+  keep it only if more labels then fit, and (unless the ticks alone fit
+  fewer than 3) the fit is no worse than 3 × its residual + 1e-4 — an axis
+  starting before its first value puts a label near the line's end that is
+  not at it. Not for pieces of a frame line split at lattice panel borders.
+* **Frame sides as axes**: a frame side starting at the end of a found axis
+  (a right-hand scale) may have only one tick of its own, its other labels
+  sitting at the corners. Try it with its two ends plus the ticks touching
+  it as tick positions; it needs ≥ 3 fitting numeric labels, and when it
+  fails it is not recorded as a bare axis (section 10).
+* An axis placed by its labels alone (no tick marks) whose labels all lie
+  inside its plot is dropped: they are a legend's numbers by the frame
+  (10.5445IR1000121285-038: V_DS 0.4 ... 1 by each panel's right side read
+  as a right y axis, with a warning of a scale on both sides). So is an
+  axis fitted to two labels whose line runs within 2 pt of an axis fitted
+  to three or more, along 80% of its stretch, with its labels on the far
+  side of that axis's line from its own (that page's panel (f): the legend's
+  "0.2" and "1" read for an x axis on the 10^-11 grid line, splitting the
+  panel in two).
+* **Labels as ticks**: an axis line with no ticks at all (Excel's category
+  axis of a line chart: labels 1, 101, ... 1001; ggplot2 with axis.ticks
+  blank: 0.00 ... 1.00, or only 4, 8, 12 on a 1..15 axis). Tried for that
+  frame side, and then for every line of 30 pt or more that carries no
+  axis, or only one fitted with two labels (the frame's side lines taken
+  for two "ticks"): a row of at least three numbers beside it, not labels
+  of another axis, within its span, at most 2 label sizes away, on one
+  side, one baseline (x) or one edge (y), evenly spaced (within 5%) with
+  values in equal steps, gives the tick positions: the label centres. A
+  horizontal label is centred by its advance width: for a label drawn as
+  outlines (only the ink box known) the advance box is estimated from
+  Helvetica / Arial digit metrics ("1" has its ink well right of its
+  middle; uncorrected, 4 / 8 / 12 put every point 0.03 too high). Label
+  positions are less exact than ticks: vertical centring differs between
+  programs. Labels claimed by an axis fitted to only two of them do not
+  stop a line from using them (the nearer axis line takes them later,
+  section 10.0): cheyette2024limited-011's error-bar caps in panel (c)
+  read as ticks reached panel (d)'s y labels 0, 1, 2, 36 pt away. Two
+  labels do when the line meets, at one end, an axis of the other
+  direction fitted to three or more: a plot's corner (that page's panel
+  (a): y labels 40% and 60% only, under an x axis 40% ... 80%; the user
+  confirmed no graph there has tick marks). An axis without a line whose
+  "ticks" run through its own labels (the minus signs of -4 ... -1 drawn as
+  separate dashes, panel (c)) is no axis; it is dropped before this rule
+  is tried.
+  Category labels (words) work alike: a row of three or more, evenly
+  spaced, within 4 label sizes, their centres the positions. Beside a
+  plot that has a numeric y axis (a box of numeric x and y axes, the line
+  one of its vertical sides), words each level (within one label size)
+  with a text inside the plot, in the third nearest that side, are a note
+  set beside it, no axis (Memory systems_cacheDRAMdisk-602's "tRC = 60
+  ns", "8B wide channel", "Burst Length = 8" beside the right side, no
+  tick marks, level with the legend lines inside, made a nominal right
+  axis and a second scale). A horizontal bar chart's names may be level
+  with value labels in its bars, but there the y axis is the category
+  axis, so the rule does not apply. Labels
+  slanted to an x axis (not upright, not level) point at their category
+  with the end nearest the line: the middle of that end (0.35 em up from
+  the baseline end), within one font size of the line's span; their ends
+  wander with their last letters (0.36 to 1.06 pt in 3485513-020, 60°),
+  so evenly spaced positions are fitted to them (least squares on their
+  order), each within 15% of a step of its place; slanted boxes overlap,
+  so they are not joined as pieces of one word. A word that reads as a
+  quantity with a unit ("2mm", a benchmark's name) is a category among
+  words.
+  A row of four or more level numbers beside a tickless x axis line (within
+  2 label sizes, one baseline, within its span) that rise along it but fit
+  no linear or log scale names categories, at their centres
+  (Memory_systems_cacheDRAMdisk-051's PERL chart: bandwidths 0.1, 0.2, 0.4
+  ... 25.6, each centred under its set of bar groups). Several numbers set
+  as one string ("12.8 25.6") are offered as one category label each.
+* A long frame line shared by a column of lattice panels is split at the
+  perpendicular panel borders that cross it away from any tick.
+* So is an axis line whose labelled ticks all lie in one of the panels it
+  runs along, even when it reads as one axis (R lattice's alternating
+  axes, ArianeWuerbach-Phd-064: the Female panel's x axis at the bottom,
+  the Male panel's at the top, each line across both): it ends at the
+  panel border beyond its labelled ticks (a long frame line ending on it
+  away from any tick, 40% or more of the longest such) - only when the
+  ticks beyond repeat the labelled ones without labels (three or more,
+  spaced alike); they are a bare axis. A short end beyond such a border
+  (8% of the line or less) with no tick and a text in it is a strip, the
+  panel's title box ("Female"): the axis ends below it, and the strip's
+  text is the graph's title. The right panel then borrows
+  the left panel's y scale through its unlabelled ticks on the right edge
+  (section 10, borrowed axes): two graphs, not one graph with a second x
+  scale.
+
+### 9.2 Labels
+
+* **Categories named by a legend** (2408.10327v1-008: survey bar charts
+  drawn with no axis lines, only grid lines and numbers up the side, each
+  bar a colour of its own named by the legend under its chart): for a y
+  axis with a linear scale and no x axis on its zero line, the filled
+  rectangles standing on the grid line there (within 0.75 pt, taller than
+  0.1 pt, narrower than half the grid) are the bars, two or more in
+  different colours. Each must match a legend entry: a filled square of
+  its colour no larger than two font sizes, below the zero line within
+  80 pt, starting no more than a quarter of the chart's width to its
+  side, with words level with it starting within 1.5 font sizes to its
+  right (an entry's words no more than a font size apart). Of the
+  entries of a colour, the one lying most under the chart wins, then the
+  nearest below (charts side by side share colours). The zero line
+  becomes a category x axis (detector `legend_categories`, after
+  `tickless`), a category at each bar's middle named by its entry; each
+  bar's series is its category's name. Squares outside the plot in the
+  bars' colours are their legend's keys and do not stop the bars being
+  read, and a square drawn by a bar's own path is that bar.
+* **Bar charts drawn with bars and labels only** (2028-36058-001-007:
+  ggplot's 40 stacked bars of stereotype valence, no axis lines, ticks
+  or grid, the percentages under them and the group names to their left,
+  all text outlined): three or more rows of filled rectangles as thick
+  as each other (within 10%), set close (gaps under half their
+  thickness), each row starting at one x (within 0.5 pt), make the
+  bars' feet. A row of three or more numbers under the lowest row
+  (within 3 label sizes), one centred on the feet (within half a size),
+  is the x axis, along the bars' bottom from the feet to the farthest
+  bar end (rectangles as thick as the bars only: not the minus signs
+  and 1s of numbers beside them) or number; the feet are a category y
+  axis named by the labels to their left (detector `bare_bars`, after
+  `legend_categories`). Not where an axis already runs along the bars.
+  Names that cannot be read are numbered #1 ... #40 from the top. Three or
+  more of the numbers must fit the scale (1408.3821v2-005's drawing of
+  wire stacks, "130nm", "90nm" ... under its layers, fits two: no graph).
+* **Icons of diagrams** (2308.00088v1-005: a photodetector, a diode's
+  triangle in a rounded box, in a diagram under a spectrum): a shape
+  outside every graph inside a closed box 1.5 to 6 times its size across
+  that holds no text and more drawing than the shape (the diode's bar),
+  with no text level with the box within a box width beside it (a legend
+  key's box has its label there), is part of an icon, no data point (rule
+  `drop_diagram_icons`, the last of the graph rules). The triangle, the
+  only marker nearest the spectrum, hid its curve.
+* **Category brackets** (emse-20-perf-bugs-033: survival times with the
+  x axis above each plot): no y axis line and no tick marks; each category
+  is a group of rows marked by a bracket, an upright stroke with a short
+  tick at either end pointing into the plot, its name in two or three
+  lines beside it. Two or more brackets in a column (within 0.6 pt), their
+  ticks of one length (within 10%, under 0.6 of the bracket's height),
+  meeting its ends within 0.6 pt, no tick between its ends (R's axis
+  lines run from the first tick to the last, ticks between), the ticks'
+  far ends free (the sides of a frame meet there: ArianeWuerbach-Phd-219's
+  narrow trace plots), and on no line that already carries a scale, make
+  a category axis (detector `brackets`, after `panels`): the words (no
+  numbers) ending within 3 font sizes of
+  the bracket, centred within its span, are its name, read line by line
+  from the top and joined by spaces; names in one bracket set more than a
+  font size apart are separate categories (one bracket round both "bugs
+  (unrelated to perf.)" groups), each at the middle of its lines. A column
+  of brackets through plots one above another is parted where an x axis
+  runs between two brackets. Axes found before on that line (two bracket
+  ends and two words taken for ticks and names) give way.
+* A category axis with one name at every tick is no axis (categories
+  differ): Seongmin-PhD-036's "W-ORBS" under each of two charts, at the
+  feet of their left y axes taken for ticks.
+* Between two neighbouring y axes that face each other - lines, numeric
+  scales, the left one labelled on its left and the right one on its
+  right, starting at one height (within 1 pt) - with no x axis there, the
+  stretch between their feet is an x axis line without ticks, and the
+  category labels under it (slanted ones by their end nearest it) are its
+  categories (Seongmin-PhD-036: R barplot()s with axis(2) and axis(4)
+  only).
+* A y axis's category labels may be set flush left: three or more labels
+  left of the line whose left edges agree within 1 pt, evenly spaced, one
+  of them within 4 text sizes of the line, count however far the others
+  end from it (up to 25 sizes), one name per line (not joined as the
+  lines of two-line labels), each matched at the column's distance
+  (2020.01.30.927558.full-026: model names, "IIAB, ε=|Δ|" ending 35 pt
+  short of the axis).
+* Category names of two lines are joined (2602.04824v1-010: seaborn's
+  "Strongly" over "Disagree" above and beside its heat maps): a label
+  line of the same size (within 10%) that no category took, under 0.6
+  of a font size from a paired name, alone on its line (no word level
+  with it a size away: 2408.10327v1-008's legend lines), and - for an x
+  axis - centred on the name (within half a size) on the far side from
+  the axis line, or - for a y axis - above or below it, its edge on the
+  axis side level with the name's, bringing the pair's middle nearer
+  the tick. The lines read top to bottom.
+* A y axis with tick marks takes flush-left labels too: three or more
+  labels level with its ticks, left edges agreeing within 2 pt, one
+  within 4 sizes of the line, their distances differing by more than 0.6
+  of a size (2020.01.30.927558.full-048's heat map rows).
+* **Category labels set low** (Excel's label position "low";
+  3832783.3834484-004: ticks on the 0.00% line, the names SELECT ... TPC-C
+  under -5.00%, between the ticks). An x axis line with ticks and no
+  numbers, or two (bar values beside the line, "0.42%", "2.88%"), starting
+  within 1.5 pt of a lined y axis with a scale that runs on 3 pt or more
+  below it, takes category labels found as if its line were at that y
+  axis's foot - one for each gap between ticks or each tick, all of them.
+  The axis stays at its line (the bars' base); the rule below for labels
+  past the plot does not apply to it.
+* A category x axis on a line that a y axis with a scale spans well
+  inside (beyond 5% of it from its ends), whose labels all have their
+  centres past that y axis's ends, is no axis: a zero line inside the
+  plot with the panel titles above the plot (2020.01.30.927558.full-023).
+* Panels side by side on one axis line, each with ticks and labels of its
+  own (2020.01.30.927558.full-023: 1 ... 8 under each of three and four
+  panels, the line drawn across each row): numeric axes on one line
+  (within 1 pt) spanning the same stretch (within 2 pt), whose ticks do
+  not overlap, share the line out at the midpoints between their tick
+  ranges.
+
+* Pair each tick with the numeric label just beyond it: centred on the tick
+  within min(0.8 × font size, half the tick spacing) (1.5 × size for oblique
+  labels, which point at their tick with the end nearest the axis); its gap
+  beyond the tick end between −0.5 and 5 font sizes. Greedy matching, best
+  centred and closest first; each label and tick used once.
+* Try labels beyond the outer tick end and (for inward ticks, as Excel draws
+  them) beyond the axis line on the other side; keep whichever pairs more
+  labels.
+* A numeric string covering two or more ticks ("510 20") is cut into digit
+  groups centred on the ticks.
+* A tick label belongs to one axis only: resolve labels reached by mirrored
+  tick rows or neighbouring panels to the nearest axis line; drop axes left
+  with too few labels.
+* Before that, a linear axis whose ticks are not evenly spaced is dropped
+  when an evenly spaced axis with labels covers the same stretch of the
+  same line (within 0.5 pt): its "ticks" are strokes that happen to stand
+  on the axis line at one length. Evenly spaced: with four ticks or more,
+  at least half the gaps between neighbouring ticks are one gap (within
+  1%, or 0.1 pt). The stems of jordan-teh-026 stand on the x axis like
+  tick marks; stems of one length made groups of four to seven "ticks",
+  two or three of them near labels, which took labels from the real axis
+  (the first axis found won a tie), and the real axis fitted a slightly
+  wrong scale to the two labels it kept. The real axis stays evenly
+  spaced though stems of its tick length join it (8 of its 13 gaps are
+  9.62 pt). Log and category axes are left alone. (Giving a tied label to
+  the axis matching more labels instead changes which of a log axis's
+  tick rows, major or minor, keeps its labels: 0307278v2-003.)
+* **A log axis with one label** is scaled by its minor ticks: an axis line
+  with tick marks but no scale and exactly one numeric label beside it, a
+  power of ten 10^k at one of its ticks (within 0.4 of the label's size).
+  Every other tick on the line must stand where some m×10^j (m = 1 … 9)
+  would on a log axis through 10^k with one decade length D (within
+  max(0.15 pt, 1% of D)). D is tried from each tick and value in turn and
+  the D placing most ticks kept: at least four ticks and 80% of them, at
+  four or more different m (evenly spaced ticks place few at once); then
+  D is refitted to them by least squares. Values grow up and to the
+  right. 2401.16279-023: the y axes of the two lower right graphs label
+  10^2 only; the gaps between the ticks below it (9.87, 7.01, 5.43, 4.44,
+  3.75 … pt) shrink as those between log10(2) … log10(9) do, the decade is
+  57.55 and 56.05 pt (in proportion to the panels' heights), and all 325
+  currents of each graph come out whole numbers of mA. The meta file's y
+  tick range is then the one label (100 to 100).
+* Month names on an axis read as 0..11; year numbers written beyond them
+  (one per run of months) give year + month/12.
+* '95-style years next to full years: give each the century that keeps the
+  labels in axis order.
+* "×10^n" (often just "10^n", the × being a symbol glyph or a drawing)
+  written at the end of an axis scales its values.
+
+* **Rows of ticks across panels**: ticks of panels side by side (or one
+  above another) with no axis lines (at most the edges of the panels'
+  backgrounds, run together) form one row. When the whole row reads no
+  numeric scale, or one that explains two or more labels fewer than its
+  runs do, it is split into runs of even spacing (3%), each starting at
+  the tick that breaks the last run's step: every run must give a numeric
+  scale (three labels or more, or both ticks of a run of two), and some
+  run must have three ticks or more (Memory_systems_cacheDRAMdisk-051's
+  category ticks 0.8 ... 25.6, spaced 24, 35, 41, 35, 24 pt, are no three
+  panels of two). Each run's
+  line is the shortest unmerged piece of the line holding its ticks (a
+  panel background's edge), else half a spacing beyond its ticks
+  (Seongmin-PhD-044: four Iteration axes 1 ... 6, 1 ... 6, 1 ... 5, 1 ... 5
+  in one row; deleted lines 100 ... 300 above 250 ... 1000).
+* **Legend keys are no ticks**: a group of short strokes (grid-like or
+  not) most of which lie across a small filled box, inside it, over 60% or
+  more of its width (2.5 pt thick or more, the stroke 0.8 pt inside: a tick
+  drawn as a thin filled rectangle runs across its own outline,
+  2510.19281v2-013) are legend keys: the medians of box-plot keys
+  (Seongmin-PhD-044: the keys MOBS-UNI ... ORBS made a category y axis that
+  displaced the panel's own) or line samples on ggplot's grey key squares
+  (wp_21_1036-019: a second scale on the right).
+* Category labels beside a line without ticks are never inside a plot
+  (the box of a numeric x axis and a numeric y axis): wp_21_1036-019's
+  legend names, in the plot's top right corner, made a category scale on
+  its right side. (The frames are checked last, for names near the line
+  only: rationality-handbook-579's ternary plot made 905 million
+  comparisons first, 69 s to reject, now 15 s.) Nor inside a framed box
+  shorter than 0.9 of the line
+  (a legend standing on the axis line): heuristics-improve-precision-
+  erroneous-010's seven legend names, in a box 0.2 pt above the axis,
+  outnumbered the six outlined names under it.
+* **Turned y labels at their ticks**: a y label turned along the axis may
+  end at its tick instead of centring on it (ggplot's turned y labels,
+  justified): either end may pair with a tick, at a cost of 0.3 of its
+  size over the centre - used only when it pairs two or more labels more
+  than centring does.
+
+### 9.3 Value mapping
+
+* **Two labels, log**: an axis with an axis line and two ticks only,
+  labelled v and 2v or v and 10^k v (v > 0) - or both written as powers
+  of ten ("10^2", "10^4"), which needs no other log axis and no line run
+  on (2305.15675v1-015's log-log histogram) - whose line runs on, unlabelled,
+  beyond the smaller label, past where 0 would stand on a linear scale and
+  by a quarter of the label spacing at least (Maj-Petr_PhD-077's 10 and
+  1000: 0 would stand within half a point of the 10), is a log scale
+  through the two ticks (a linear axis would
+  label 0 and the negatives below) - on a page with another log axis whose
+  labels step by the same ratio (histogram's small linear panels label
+  2.5 and 5; jordan-teh-026's axes have unlabelled ticks). Seongmin-PhD-044's replace time panel shows
+  only 1000 and 2000; read linearly its boxes went down to −2700 s.
+
+* Least squares fit `value = a·c + b`, or `log10(value) = a·c + b` when the
+  labels are successive powers of ten or the log fit is ten times better.
+* Accept a fit when every label lies within 2% of the value range of the
+  line; otherwise drop the worst label (a misread or misassigned one) and
+  refit while more than half the labels remain. Record `n` labels used and
+  the largest relative residual `resid`.
+* For axes with an axis line only, if that fails, try dropping each single
+  label: accept when the others fit within 0.2% and the dropped label lies
+  at least 10% off their line (a wrong label pulls the least-squares line
+  towards itself, so the label farthest from it can be a right one: "0.5
+  0.0 0.5 1.0", where the first should read −0.5, lost the 0.0). Not for
+  axes without a line (some subset of stray numbers nearly always fits) and
+  not for labels that only roughly follow a scale (a category axis of sizes
+  250, 180, 130, 100, 70).
+* The meta file's tick range uses the read label values, but a label the
+  fit set aside gets the mapped value, rounded to the decimals of the
+  labels that fit.
+* Without an axis line, demand at least 3 labels (short parallel strokes of
+  '+' markers easily pass for ticks).
+* **Broken axes**: when the labels form two linear runs with the same scale
+  and a jump in value, and a wiggle mark (short open curved strokes) crosses
+  the axis between them, map piecewise with a cut at the wiggle. A single
+  label beyond the break continues the scale.
+* **Category axes**: when there are no numbers (or only two stray "numbers"
+  on a row of ≥ 6 ticks), use words at the ticks — or midway between ticks
+  as Excel draws them — as categories (between the ticks also between an
+  outer tick and the axis line's end when that lies a tick spacing beyond
+  it, within 25%, if names fill 80% of five or more places between the
+  ticks and every one keeps its place: a frame's corner took the last
+  tick of madsk-mysql-on-itanium-020, whose eleventh bar stands past it); a point gets the nearest category
+  (binary search over sorted positions; first in axis order on a tie).
+* **Numbers between the ticks**: when pairing the labels with the ticks
+  pairs three or more but leaves some out, and pairing them with the
+  ticks' midpoints pairs more, with under half the mean offset, the labels
+  stand between the ticks (Excel's ticks parting categories:
+  418878main_FSWC_Final_Report-031's years 1968, 1970 ... 2004, each
+  centred in its year's slot; at the ticks only 12 of 19 paired, every
+  year half a year early). The scale is fitted to the midpoints, and
+  marked `between_step` (the labels' value difference over the slots
+  between them, 1 year: the ticks lie on whole points, 7.26 or 7.86 pt
+  apart) and `between_at`. A bar on such a scale takes its slot's value -
+  clustered bars stand off the slot's middle (1968 Apollo at 1968.29,
+  1969 Mariner-6 at 1968.76 before; `scales.category_slot_value`). Labels that pair
+  as well or better at the ticks, or that make no scale there (they go on
+  to the categories midway between ticks above: 2014_JPL-State_of_SW_Jun-29-031's
+  years), are left as they were.
+* **Boxed words are no axis**: labels all inside one frame (stroked, or an
+  outline drawn as a filled band) that the axis line does not run through
+  - the line one of its sides, or outside it - are a legend or a note, no
+  category axis (`categories._framed_words`, for words and for numbers
+  that fit no scale: 418878main_FSWC_Final_Report-031's list of missions,
+  "1969 Mariner-6 (30)" ... "1989 ISS (1.5M)", boxed right of its plot,
+  made a nominal right axis on the plot's side and a second graph on the
+  box's).
+  Category labels that are all month names make a date axis after all.
+  At least 3 categories, except two readable words, one in each gap
+  between three ticks on an axis line (an Excel bar chart of "Yes" and
+  "No"), or two level readable words on an axis line with exactly two
+  ticks, one word on each (BehavioralNetworkScience-121's R strip charts
+  of "early" and "late", their points jittered about the ticks) - real
+  ticks, not grid lines standing in for them (`_NOM_TWO_GRID`:
+  2602.04824v1-008's two error bars, ending on a grid line, reached two
+  of four names under the plot).
+  Labels at the ticks or midway: the layout that labels the larger share
+  of its places, shares within 5% being alike, then the better centred;
+  ticks at the ends of the axis line (a frame's sides) are no places of
+  the "on" layout; and when both layouts label 85% of their places or
+  more and one is less than half as far off centre, that one
+  (2355585.2355594-006: slanted outlined names 0.6 pt off their ticks,
+  1.3 pt off the midpoints - an outlined word may be anchored at any of
+  its glyphs, which pairs it loosely with any place). Unread names at the
+  ticks are numbered by the ticks: every tick inside the line's ends is a
+  category when names were found for 80% of them (two slanted names run
+  together would leave a tick without one, its points given to a
+  neighbour: 32 benchmarks, 31 names made out).
+* Numbers at ticks that fit no scale are categories too (the row of ticks
+  gives no numeric scale, so its labels are tried as categories):
+  Memory_systems_cacheDRAMdisk-051's bandwidths 0.8, 1.6 ... 25.6 at ticks
+  centred under sets of bar groups. A category x axis whose labels all lie
+  on its plot's side of the line (known from the frame lines meeting its
+  ends) is dropped, its ticks kept as a bare axis: those are values
+  printed in its bars (2204.07073-010's "87%" ... "77%"). Not a y axis:
+  ggplot panels side by side share one column of category names between
+  them (2610.20068v1-009).
+* Numbers under an axis line without ticks that follow no scale, rising,
+  are categories (Memory_systems_cacheDRAMdisk-051's PERL chart). Two
+  rows of them, the second just below (within 1.8 label sizes) with one
+  label in each gap of the first (80% or more), are merged into one row:
+  labels too crowded for one row (VaskeBeaman2006-Lessonslearned-003: day
+  counts 1 3 5 ... over 2 4 6 ..., one per bar, 2.8 pt apart - categories
+  that close are allowed when so found, else 3 pt apart at least). A
+  label drawn upside down in the row is a misreading (S1383762124002030
+  page 7's "7" read as "6"), and the rule is not applied. This
+  is tried before the plot's sides are taken for two ticks pairing the
+  first and last labels as a scale, and such a scale fitted to two labels
+  on a line that also has these categories is dropped.
+* An axis line without ticks may be placed by numeric labels slanted to
+  it, each pointing at its place with its end nearest the line, level at
+  that end, on an evenly spaced grid fitted to them. When upright strokes
+  drawn twice or more at one place above the line (the two whiskers of
+  each box, pairs of grid lines or stems), two or more per label, stand on
+  an evenly spaced lattice (numbered gap by gap) and the labels step k
+  lattice steps (within 5%), the labels are put on the columns: the first
+  on the column that puts all of them on columns, nearest their ends
+  (within 0.8 of a font size on average). Programs anchor turned text
+  differently and some set it loosely: Energy-Efficient_GPU_AllocFreqMan-
+  008's "500MHz" ... "1700MHz", at 74 degrees under 61 box plots one every
+  20 MHz, are up to 2.5 pt - a whole box - off their boxes.
+* A label standing between an axis line and a nearer parallel line with
+  the same ends (within 5% of the length: the side of the plot beside it)
+  is that line's, not this one's: 2411.16433v1-066's y labels in the
+  5.5 pt gaps between side-by-side scatter plots, 0.8 pt from the plot on
+  their right, 3 pt from the right side of the one before (and Figure 1f
+  of VaskeBeaman2006-Lessonslearned-003 now reads all eight of its y
+  labels, 0 ... 140).
+* Ticks that stand off a line by over 1 pt with text in the gap are no
+  ticks of that line: labels stand outside their ticks (2411.16433v1-066:
+  the left sides of the twelve small bar charts, 26 pt long, 6.5 pt above
+  the top edge of the scatter plots, their category names in the gap).
+* "Ticks" longer than a tenth of an axis across them already found, on
+  one of its grid lines (level with a tick of it, away from its ends,
+  the axis at one end of the line), hanging from the line or crossing it
+  rather than running from one of its ticks to another, are no ticks of
+  that line (2602.04824v1-008's panel (b): two blue error bars of one
+  length, 33 pt, ending on the grid line at 0.7, made an x axis there).
+  The edges of a grid's cells run from line to line and stay
+  (2407.03385v3).
+* A subfigure caption under a category axis - the label furthest from
+  the line, in a font 1.3 times the others' or more and over one of
+  their font sizes beyond them - is no category name (2602.04824v1-008:
+  "(a) Code Comprehension", 19 pt below the axis, its names 4 pt).
+* A category axis whose labels are all labels of a longer category axis
+  of the same direction is a part of that row on another line - the edge
+  of a shaded band over the plot - and is dropped (2411.16433v1-066's
+  chart B: the band's lower edge, nearer the names than the axis line,
+  took four of the eight).
+* Category names set close (under 0.6 em apart) are joined as pieces of
+  one word only when one of them is a single character or unread: two
+  names read as text are two names ("N2", "P1", "DT3", "N3", under 0.1 em
+  apart). Subscripts set just lowered (by 0.05 to 0.5 of the size, under
+  0.8 of it, within 0.15 em after a letter) join the name before them for
+  category labels ("N" + "2"), and are then no tick numbers; the word
+  ends with its subscript.
+* An axis placed by its labels (no ticks) is dropped when its labels'
+  column stands nearer another parallel axis line with more labels of
+  that column (the same page: Figure 1e's right frame side took the top
+  three labels, 100 ... 140, of Figure 1f's y axis just right of it).
+* Category labels form one row at one distance from the axis, or two
+  staggered rows when long names alternate (Teaching-disciplined-softdev-008,
+  Fig. 4: "Exercise 2", "Exercise 4" ... under their ticks, "Exercise 3",
+  "Exercise 5" ... a line further out): when the places whose nearest label
+  lies 0.6 to 2 text sizes beyond the first row, and those on it, alternate
+  along the axis (two or more of each), the former take labels from the
+  second row.
+* Category labels beside grid lines (no axis line: ggplot2's
+  theme_minimal) lie outside the grid lines' span; their distance is
+  measured from the nearer end of the grid lines.
+* A category label's position along the axis: the centre of upright
+  (90°) text and of horizontal text; the end nearest the axis for slanted
+  text (the middle of that end, 0.35 em up from the baseline).
+* Major and minor ticks on one axis line may both match labels: keep one
+  axis per line — the one matching the most labels, then the longer ticks,
+  then the better fit. "One line": within half a tick; for two numeric
+  axes sharing no label, half a tick of at most 10 pt (grid lines standing
+  in for ticks are long: 3485513-020's middle chart's y axis, 0 … 3, was
+  taken for a duplicate of the left chart's, 0.0 … 1.5, 86 pt away; a
+  category axis of grid lines labelled with axis titles still gives way to
+  the real axis half a grid line away, 3276496-020).
+* `map_value`: values closer to zero than the fit's own error
+  (min(max(2·resid, 1e-9), 2e-6) × range) are 0. A log value that
+  overflows becomes inf.

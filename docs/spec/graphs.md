@@ -1,0 +1,314 @@
+# pdfgraph2csv specification — Graphs
+
+Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFICATION.md).
+
+## 10. Graphs
+
+* **Not graphs**: a "graph" is dropped when its plot area holds more words
+  of running text than `--max-words` (default 20): the text items on one
+  baseline are joined into lines, and the words of three letters or more
+  in lines of at least three words are counted, the graph's own axis
+  labels apart (names beside points, legend entries and notes are
+  shorter).  Text enclosed by a border or a filled box (a note describing
+  the data; the box smaller than half the plot) is not counted (the user
+  asked for this).  Nor is turned or slanted text: prose is set level
+  (Memory_systems_cacheDRAMdisk-051's PERL chart holds 48 names such as
+  "1 x 8-bit x 100 Mhz" at 45° over its bars).  Real graphs in the test files hold at most 6 such
+  words; a page of mathematics, its boxes' rules taken for axes, holds 56
+  and 107.  The dashes of such a box's border drawn as small squares are
+  no points (squares under a quarter of the box's shorter side: the cells
+  of 2308.04785-006's correlation matrices are filled squares round their
+  numbers, and their neighbours, as big, are no dashes).
+* **Boxes of a ruled form**: a graph is dropped when the frame of rules
+  around it (rules 13 pt long or more meeting its box, and those meeting
+  them; the frame more than twice its size) holds more than three times
+  `--max-words` words of running text inside boxes of those rules (a rule
+  above, below and either side), counted as above: a cell of a
+  filled-in form whose other boxes hold whole paragraphs
+  (2000_005_001_13754-051).
+* **Scanned pages** (1953-02_#03-096): a page with one picture over 90%
+  of it or more and text only in invisible mode (Tr 3, OCR laid over the
+  picture) is a scan; its graphs are in the picture, and its strokes, if
+  any, are lines traced from the scan by the OCR program (Acrobat's Paper
+  Capture: 177 pieces of grid lines, which with the garbled OCR words made
+  a graph of five stems). It is set aside after drawing (`--debug`: "a
+  scanned page ... no graph"). A page with any visible text is read as
+  usual.
+  A graph with a category axis each way whose cells (rows by columns)
+  hold text in at least half of them is a ruled table and is dropped too,
+  and so is one with a category axis each way where one axis names the
+  same category at every tick: categories differ, and one word repeated
+  is a heading repeated across a page's tables (roache_fundamentals_2009-
+  193: Word tables ruled only under their headings and between columns;
+  a column of two of them passed for a plot with x categories "R", "R"
+  from "R actual" and "R theory" and y categories "actual", "actual").
+  So is one with a category axis each way where 80% or more of one
+  axis's names (three or more) stand inside the plot box, more than half
+  their size in from the edge their axis faces: a chart's category names
+  stand outside its box, a table's column of entries within the table
+  (no.ntnu_inspera_146721987_149459097-031: a LaTeX table drawn cell by
+  cell, white filled cells taken for bars, the second column's entries
+  beside a column rule taken for y categories).
+  So is any graph whose box holds a grid of numbers (apart from its axis
+  labels, and ignoring text under 3 pt or 60% of the labels' size): at
+  least 3 columns and 3 rows that each line up 3 or more numbers, with 9
+  or more numbers in both a column and a row - unless 80% or more of the
+  numbers (9 or more) are each centred in a non-white filled rectangle of
+  about one size (0.5 to 1.5 times the median) at least 0.7 of their size
+  tall: the cell values of an annotated heatmap or correlation matrix,
+  reported as the cells' labels (2308.04785-006) - (axis labels more than half
+  a font size inside the box count too: a graph's tick labels are outside
+  its plot box, while a table's column can pass for an axis's labels) (a table of numbers whose
+  rules and row names, such as t14 ... t28, pass for axes; the user said
+  such a table holds no graph).  Point labels are scattered, a bar's value
+  label stands alone above it, and stacked-bar segment labels do not line
+  up across bars, so graphs do not hold such grids.  A filled square no
+  wider than 1.5 pt flush against the end of a filled rule of its own
+  thickness is the joint of a table's rules, not a point.
+  A graph lying inside a ruled table, at most half the table's size, is
+  dropped too (State_IT_Project_Management_in_UK-056: one row of a table
+  was a "plot" whose cell values were categories and a second scale on
+  top). A ruled table: five or more unbroken rules of one extent (ends
+  within 1 pt; pieces join only where they touch, within 0.5 pt),
+  parallel, closed by a border (rules across the whole box at both ends),
+  whose box holds a grid of numbers not each in a coloured cell. A plot's
+  own grid lines make no such table round it (half its size at most), nor
+  do charts of one size side by side, whose frames and grid lines line up
+  but are broken between the charts and have no border round them all
+  (3276496-020). So is a graph lying 70% or more within ruled tables of
+  numbers that together are twice its size or more (w21074-035: one column
+  of cells running down through two regression tables, one above the
+  other, its x categories two words of the note below). The numbers of a
+  table's cells include regression results: significance marks after a
+  number ("-.895**", "†") and standard errors in brackets ("(.177)").
+
+* Pair x and y axes whose lines meet at a corner: for each x axis the y
+  axis closest to forming a corner, and vice versa, within 8% of the longer
+  axis. Axes with lines are preferred to those without. An axis shared by
+  side-by-side panels takes part in several graphs. Plot box = (x.lo, y.lo,
+  x.hi, y.hi). Only the first gap (the axis line to the end of the other
+  axis) must be within 8%; the second may be loose (an axis set off from
+  the end of the other), up to half the length of the graph's own axis.
+* **Crossing axes**: axes may cross inside the plot, with their ticks and
+  labels in its body (spines through the origin; Excel's log axes crossing
+  at 1). An x and a y axis line, both with lines, that found no corner
+  pair when each runs across the other between 5% and 95% of its length
+  and their lengths are within a factor of 3; the pair crossing nearest
+  the middles wins. Plot box = (x.lo, y.lo, x.hi, y.hi) as for a corner.
+  Other lines round the plot (grid lines at the ends of an axis, a frame
+  round the chart) carry no labels and are not axes.
+* **Shared axes**: graphs stacked one above the other often carry the x
+  labels under the lowest graph only (side-by-side graphs: the y labels
+  left of the first). A graph whose axis line has ticks but no labels then
+  uses the labelled axis of its column (row) — the pairing above with a
+  second gap of more than half its axis length — only if its own axis line
+  lies at the end of its other axis (within the corner tolerance), overlaps
+  the labelled axis, and has the same number of ticks at the same places
+  (within max(0.5 pt, 0.5% of the axis length)). Rows of only two "ticks"
+  are the frame's side lines and are ignored. A graph with no ticks of its
+  own needs a dark axis line at that end spanning the labelled axis (a line
+  of any shade when the labelled axis has no ticks either: ggplot2 facets
+  in grey frames). "That end" is the end facing the labelled axis (a left
+  axis serves the panels to its right through their left sides). An axis
+  beyond the end of another, with its labels in the gap between them, is
+  the axis of the plot on the far side and pairs with neither as a corner
+  nor as a shared axis. The
+  unlabelled tick rows (`bare axes`) and the merged dark lines are kept in
+  the page state for this test. Without the test, a graph whose own x axis
+  could not be read borrowed the x axis of whatever graph stood below it
+  (an Excel bar chart of "Yes"/"No" got the categories of the chart above).
+  Stacked panels whose upper panels have a labelled y axis line but no x
+  axis line at all (plot d of song2025rigorous-002) are paired by their y
+  axes instead (`graphs.stack_on_shared_x`): a labelled y axis left
+  without a graph, on the line of a graph's y axis (the same x, within
+  max(1 pt, 1% of its length)) and above or below it with a gap under half
+  its length, takes that graph's x axis, provided the x axis reaches it
+  and no horizontal line over half the x axis long lies at an end of the
+  y axis (a panel with an x axis or frame of its own, as in
+  mpl-shared-axes, borrows nothing) - unless that line has the ends
+  (within 2 pt) of the line the borrowed x axis lies on and no tick row
+  of three or more on it but one at the borrowed axis's ticks (80% of
+  them): the shared axis drawn again for the upper panel, unlabelled
+  (2020.01.30.927558.full-012, its 0.7 pt ticks at the shared ones;
+  mpl-shared-axes's panel ticked elsewhere borrows nothing).
+* **Two scales** (section 10.1): a left and a right y axis over one x
+  axis are first paired as two graphs with the same plot box.
+* **One plot found twice**: graphs whose plot boxes overlap by 85% or more
+  of each are one plot; the one whose axes carry more labels stays
+  (ArianeWuerbach-Phd-219: a trace plot's own value axis, and the scale of
+  the plot at the foot of its column borrowed along the shared iteration
+  axis).
+* **A row of small bar charts sharing one y scale** (2411.16433v1-066:
+  twelve charts 24 pt wide, grid lines at 0 ... 3 in each, labelled left
+  of the first only; each x axis is the chart's zero line, 3.6 pt above
+  its foot, so no corner meets): an x axis left without a graph whose low
+  end meets (within 2 pt) a bare y axis (ticks or grid lines, no labels)
+  takes the scale of a graph's labelled y axis when the bare axis's ticks
+  lie where that axis's ticks lie (as many, within 0.5 pt or 0.5% of the
+  span), it spans the same stretch (within 1%), and the panels step along
+  the row from it (each at most twice the axis's length on from the one
+  before). The sides of small multiples - three or more lines as long
+  (within 2%), level (within 0.5 pt), side by side, 10 to 30 pt long -
+  may carry category axes, which are otherwise 30 pt long at least.
+* **Small multiples** (lattice/facet plots): only outer panels carry labels;
+  every framed rectangle spanned by a column's x axis and a row's y axis is
+  a graph sharing those scales (216 panels on one page in the corpus). So
+  is a rectangle of open axes: a line along its foot and one up its left
+  side (within 2 pt of the column's and row's ends), the left one ticked
+  at two or more of the row's y ticks, not over half covered by a graph
+  (2020.01.30.927558.full-012's upper right panel; a twin-scale plot's
+  right axis with its own x axis, PhysRevResearch.3.033169-009, is none).
+* **Panels stacked on one axis line, each with its own scale**
+  (2355585.2355594-006: four violin panels, no space between them, the top
+  of one the bottom of the next, a thick border with ticks on both sides;
+  the y labels step back at each border): the tick group's labels make no
+  one scale, only a category axis; then the axis line is split at the
+  panel borders (dark lines ending on it away from any tick) as for small
+  multiples, and the split is kept when it gives two or more numeric axes.
+  Each panel is a graph over the bottom panel's x axis.
+* **Insets**: a graph whose opaque background box was painted over another
+  graph; a symbol belongs to the innermost graph painted before it.
+* **Assigning symbols**: a symbol belongs to the graph whose box its clipping
+  box matches (overlap ≥ 90% of the graph box, clip area ≤ 1.5× graph
+  area); else the innermost graph containing it painted before it; else the
+  nearest graph. A legend key outside every graph inside a frame (the
+  smallest closed path round it, no bigger than a third of the largest
+  graph, holding no graph's centre and two or more such symbols) belongs
+  to the graph nearest the frame as a whole: 3576042-018 hangs a framed
+  two-row legend below each x axis, and its lower row lay nearer the graph
+  below. A symbol outside that graph's box whose clipping box
+  overlaps the box by less than 10% of the clipping box's area was drawn
+  in a plot area that is not a graph found (its axes were unreadable or
+  not shared): it is not reported (legend keys excepted).
+* **Turned graphs**: a graph is turned (90, −90, 180) when the tick labels of
+  both axes read in the same non-horizontal direction - or the page-y
+  axis's labels at r and the page-x axis's, not horizontal, at r + 90:
+  R's default labels, the y labels along their axis, turned with the graph
+  (ArianeWuerbach-Phd-219's trace plots: iteration labels at 90, values at
+  180) - and the title found in
+  the turned frame is at least as large as any found in the page frame. Its
+  data x values come from the axis running down the page and y from the one
+  running across.
+* **Pages drawn turned**: when 60% or more of a page's characters (60 or
+  more) read one turned way (90, −90, 180), three times as many as read
+  any other way, the whole page is drawn again turned upright (an initial
+  transform) and read in that frame; `rotation` reports the turn and
+  `pdf_x`, `pdf_y` are mapped back to the page. Seongmin-PhD-044 (cairo, a
+  thesis page set sideways, no /Rotate) turns four ggplot figures 90°
+  anticlockwise: their value labels, turned in each panel's own frame as R
+  draws them, read across or upside down on the page and defeated the
+  turned-graph test of each graph.
+* **Titles over panel pairs**: a graph left without a title looks for one
+  over the union of its box and a neighbour's of the same height (to 2 pt)
+  a little way off (gap under a tenth of their width); both take it
+  (Seongmin-PhD-044: "commons-cli criterion5" over its two panels).
+
+An x axis of ticks only (no line) at the foot of a y axis with its line
+(within 2 pt; 978-3-031-36060-2_2-006's lineless y axes do not count),
+the y axis left of its first tick by at most half its length, pairs with
+it, the plot starting at the y axis: ticks hanging from a frame
+(2020.01.30.927558.full-048's heat map, ticked only at the experiments'
+borders); such an axis is kept beside lined axes elsewhere when none
+covers it.
+
+A panel's x axis left without a y axis, on the line of a graph's x axis
+(within 1 pt) and beginning within 2 pt of where that one ends - or,
+when that graph's y axis is a category axis, after a gap of at most a
+quarter of its own length (-048's "Average" bars beside the heat map's
+rows) - takes that graph's y axis, along the row: a row of panels with the y scale drawn at
+the left only (2020.01.30.927558.full-023: three and four panels).
+
+### 10.0 Labels claimed by two axes
+
+A label claimed by two axes goes to the nearer, but labels that one axis
+reads as a numeric scale go to it rather than to an axis that takes them
+for categories (a grid line of a plot beside an inset's y labels) - but
+never across another claimant's axis line: a label lies on the outside of
+its axis, so an axis whose line runs between the label and a second
+claimant takes it (Memory_systems_cacheDRAMdisk-051: bar edges inside a
+bar chart read as ticks fitted its category labels to log and linear
+scales). An axis fitted to two labels gives them up to another claimant
+fitting three or more whose line lies apart from its own (0.5 to 4 pt)
+and along all of it, even across that line (s41586-025-09215-4-005's
+panel c: stray strokes of error bars under the x axis, read as ticks on
+a line of their own, fitted 10, 20 and 30, 40; the axis fits all four).
+
+### 10.1 Graphs with a scale on both sides
+
+An axis opposite another with the same series of tick marks (one set
+within the other, the ends of the axis counting as ticks: a corner tick
+may merge with the frame) repeats its scale, and the two are one scale
+(the user asked for this) unless the labels differ: numeric labels that
+give other values at those ticks make a second scale; labels that are
+words opposite numbers (body text beside the plot) do not.
+
+Two graphs sharing one x axis whose y axes span the same stretch (within
+2%; or that both start on the x axis line, whatever their far ends: R
+draws each axis() only to its last tick, Seongmin-PhD-036) at opposite
+ends of it (each within 2% of an end, more than 80% of the
+x axis apart) are one graph with two y scales: the left axis stays `y`, the
+right one becomes `y2` (likewise two x scales `x`, `x2` beside one y axis;
+in turned graphs the second scale follows its axis). Each series (a legend
+name; unnamed series by colour) is read against one scale, decided by, in
+order:
+
+1. its legend label: "left", "LHS", "(L)", "primary" → first; "right",
+   "RHS", "(R)", "secondary", "axis 2", "y2" → second ("bottom"/"top" for
+   x scales);
+2. the axis titles: the text beside each axis beyond its tick labels
+   (within 40 pt, along the axis; only the column nearest the labels and
+   lines within 1.6 text sizes of it: Seongmin-PhD-036's next chart's
+   "Deletions(line)" stands 11 pt beyond "Executions"), lower-cased with punctuation dropped,
+   containing the series name as whole words in one title but not the
+   other ("SRAM area (µm²)" / "CGP/M1 pitch (µm)" place SRAM left, CGP and
+   M1 pitch right); else the title sharing more of the series name's
+   words (3 letters or more; a word ending in "." abbreviates any word it
+   begins: Memory systems_cacheDRAMdisk-062's "Phy. Gate Length" right,
+   by "Physical Gate Length", and its two "... Power" series left);
+3. colour: tick labels or title drawn in the series' colour on one side
+   only (text items carry their fill colour, text read from glyph
+   outlines the outlines' colour: PhysRevResearch.3.033169-009's blue
+   and red outlined labels; black is ignored);
+4. the categories: when the other axis is a category axis and every
+   category's name shares a word (3 letters or more) with exactly one
+   of the two titles, both titles named, each point is read against
+   the scale its category names (2308.08991-009: two box plots,
+   "Number" on "Number of developers" at the left, "Ratio" on "Ratio of
+   developers" at the right; a point takes the nearest category);
+5. otherwise the first (left/bottom) scale, with a warning naming the
+   series (only series that are output).
+
+The graph is reported once; its rows carry `axis` (section 4.1), and the
+meta file the second scale's range.
+
+### 10.2 Facet grids
+
+A facet grid (ggplot2's `facet_grid`) is a grid of panels with a strip
+naming each column along the top and a strip naming each row down the
+right side; the x axis is drawn under the bottom row only and the y axis
+left of the first column only (Strategies of Deception UnderLies-016:
+four grids of bar charts, columns all, none, number, ad_hoc, some, rows
+cooperative, unstrategic, strategic). The strips are light filled
+blocks (parts.py) holding words, at most 0.35 as thick as long:
+
+* the column strips: two or more level strips in one row (within 0.5
+  pt), each within 2 strip thicknesses of the next (grids side by side
+  share one line of strips, 32 pt apart);
+* the row strips: upright strips in one column, likewise within 2
+  thicknesses of each other, the top one meeting the column strips'
+  bottom and its left side meeting the last column strip's right end
+  (within half a strip's thickness, at least 1 pt).
+
+Each cell (a column strip's span across, a row strip's span up) that
+holds no graph becomes one (graph step `facet_graphs`, after
+`same_plot_graphs`): its x axis the nearest below it within its column's
+span, its y axis the nearest left of it within its row's span (so the
+left y axis's scale is read afresh in every row), both marked shared.
+A grid none of whose cells holds a graph is left alone. The cells of one
+grid are one graph in the CSV (one number, the rows cell by cell) and
+one record in the meta file (points over all cells; lowest and highest
+ticks over the cells). Its title is the line of words just above the
+column strips, within 3 strip thicknesses and across the grid (a panel
+letter "(A)" left out), not a strip's name. Categories carry the strips'
+names (section 4.1, `x_coord`); on a turned grid with categories up y,
+`y_coord` carries them.

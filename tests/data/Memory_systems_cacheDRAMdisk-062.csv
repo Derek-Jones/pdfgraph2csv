@@ -1,0 +1,49 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label,axis
+1,1,filled-diamond,Dynamic Power,0,1993.933518848,0.5479606351,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,1993.94701353,2.140418451e-06,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,1993.981238609,250.91331054,black,#000000,,right
+1,1,filled-square,Subthreshold Leakage Power,0,1994.950316761,0.0005646511182,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,1994.968112877,0.5479606351,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,1994.979555423,180.21971252,black,#000000,,right
+1,1,filled-diamond,Dynamic Power,0,1995.96642969,0.5479606351,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,1996.011510392,0.001822827753,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,1996.019137022,160.47944463,black,#000000,,right
+1,1,filled-circle,Phy. Gate Length,0,1997.952111157,129.60024025,black,#000000,,right
+1,1,filled-square,Subthreshold Leakage Power,0,1997.990345107,0.00688025201,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,1998.003057311,1.029510516,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,1998.957466837,0.00702967894,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,1998.970081293,1.137038255,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,1999.017802443,100.05005584,black,#000000,,right
+1,1,filled-square,Subthreshold Leakage Power,0,1999.9556851,0.02018822014,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,1999.973287694,0.979998753,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,1999.989714623,69.64649958,black,#000000,,right
+1,1,filled-circle,Phy. Gate Length,0,2000.929553507,64.96553977,black,#000000,,right
+1,1,filled-diamond,Dynamic Power,0,2000.97658891,0.979998753,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2000.994191953,0.02551353981,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2001.961118107,0.0792587322,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2002.000330151,52.95572194,black,#000000,,right
+1,1,filled-diamond,Dynamic Power,0,2002.011086735,1.055196696,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2002.959531946,0.2091318619,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2002.96745192,45.22276475,black,#000000,,right
+1,1,filled-diamond,Dynamic Power,0,2003.013314299,1.165404494,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,2003.944061085,1.305091087,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2003.993931709,0.3444107283,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2004.036957752,36.62761621,black,#000000,,right
+1,1,filled-circle,Phy. Gate Length,0,2004.941301293,31.94920444,black,#000000,,right
+1,1,filled-square,Subthreshold Leakage Power,0,2004.965942831,1.097547581,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,2004.974744148,1.45142647,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2005.975797534,28.88711429,black,#000000,,right
+1,1,filled-diamond,Dynamic Power,0,2005.976872535,2.097145043,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2006.004254108,3.581826427,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,2006.943995908,1.988617989,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2006.94673387,24.15849417,black,#000000,,right
+1,1,filled-square,Subthreshold Leakage Power,0,2007.002667947,4.670779035,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2009.920267072,17.75577625,black,#000000,,right
+1,1,filled-square,Subthreshold Leakage Power,0,2009.943930576,12.68247255,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,2010.016098607,2.090693595,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2012.943670332,25.10887783,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2012.96019587,12.1586898,black,#000000,Gate Length,right
+1,1,filled-diamond,Dynamic Power,0,2012.988553562,2.284474721,black,#000000,,left
+1,1,filled-square,Subthreshold Leakage Power,0,2015.988392494,27.24450765,black,#000000,,left
+1,1,filled-diamond,Dynamic Power,0,2016.024573017,1.744598693,black,#000000,,left
+1,1,filled-circle,Phy. Gate Length,0,2016.031420513,7.87932178,black,#000000,,right

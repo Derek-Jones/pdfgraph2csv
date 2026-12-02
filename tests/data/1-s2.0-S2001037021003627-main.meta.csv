@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+4,1,,1,"Timeline of Storage Media and their Usage. The transition to new storage technologies is observable at multiple time points. Today, various storage media from different eras are still in use.",,,34,1932,2020,#27,#1
+4,2,,2,"The Capacity of Storage Media over Time. Values in bytes are reported on a Log scale with a base 10. It is possible to observe an increase over time as novel media improve in capacity. However, new experimental devices or media are often expensive which limits the storage capacity.",,,34,#1,#27,100,1e+14

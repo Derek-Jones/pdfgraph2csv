@@ -78,7 +78,7 @@ class Text(TypedDict, total=False):
 class Symbol(TypedDict, total=False):
     """A mark that may be a data point: a marker, bar, line vertex, tile
     of a heat map, box-plot part ... (symbols.py, charts.py and others)."""
-    shape: str              # circle, square, triangle ..., bar, stem, line, tile, area, errorbar, box-*
+    shape: str              # circle, square, triangle ..., bar, stem, tick, line, tile, area, errorbar, box-*
     cx: float               # the point, page coordinates
     cy: float
     size: float             # diameter / mean side (rows: --sizesymbol)
@@ -97,6 +97,7 @@ class Symbol(TypedDict, total=False):
     tool: str               # Path.tool
     image: bool             # a small picture used as a marker
     picture: bool           # a heat-map cell read from a picture (colourbar.py)
+    cell: bool              # a framed heat-map cell with no colour bar, written as a filled square (colourbar.py)
     marker: bool            # a dash marker (thin rectangle) rather than a bar
     patch: bool             # a bar-legend swatch
     frame: tuple            # the legend frame round it (filters.placed.mark_legend_frames)
@@ -170,6 +171,7 @@ class Graph(TypedDict, total=False):
     twin_map: dict          # series name -> the scale it is read against
     twin_unsure: bool
     value_name: str         # the colour-bar column's name (--heatmap)
+    facet: dict             # a cell of a facet grid: {"grid", "names" (column, row), "title"}
     made_by: str            # the graph steps that made and remade it, in order ("corner_pairs > twin_graphs")
 
 

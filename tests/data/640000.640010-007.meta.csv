@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5,The output waveforms simulated by HSPICE on the gate model circuit and actual circuit of a 0.18µm technology inverter driving seven different loads. All the curves are the waveforms at gate driving point.,,,56218,0,3e-09,0,1.6
+1,2,,6,"The output waveforms at the inverter fanout point obtained from HSPICE simulations on the gate model circuit and actual circuit. The inverter, its load and input signal are the exactly same as the previous one.",,,56109,0,3e-09,0,1.6

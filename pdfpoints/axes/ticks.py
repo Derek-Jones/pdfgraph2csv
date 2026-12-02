@@ -10,8 +10,17 @@ from ..geometry import median, vertices
 from ..spatial import PointGrid, SortedIndex
 from .checks import scattered_ticks
 from .build import (
-    _BORDER_LONGEST_FRAC, _GRID_TOL_PT, _GROUP_TOL_PT, _GROUP_TOL_TICKS, _LINE_TOL_FRAC,
-    _PANEL_BORDER_TICKS, _RUN_MIN_TICKS, _TICK_COLOURS, _TICK_SAME_PT, _axes_on, _far_from_all,
+    _BORDER_LONGEST_FRAC,
+    _GRID_TOL_PT,
+    _GROUP_TOL_PT,
+    _GROUP_TOL_TICKS,
+    _LINE_TOL_FRAC,
+    _PANEL_BORDER_TICKS,
+    _RUN_MIN_TICKS,
+    _TICK_COLOURS,
+    _TICK_SAME_PT,
+    axes_on,
+    far_from_all,
     axes_from_group)
 
 
@@ -469,6 +478,12 @@ def detect_tick_axes(s):
                         tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
                         if not (abs(pos - g0["lo"]) <= tol2 or abs(pos - g0["hi"]) <= tol2):
                             line = None    # a grid line across them, not an axis line
+                            # (the only line, a bar's side: the whole grid is
+                            # the axis's - 3674805.3686691-005's tallest bar,
+                            # 51, stops short of the grid line at 60, which
+                            # was left out with its label)
+                            if len(chosen) == 1:
+                                sub = list(g0["pos"])
                     if line is None:
                         # no axis line at all (ggplot2's theme_minimal: only
                         # grid lines, major and minor): the grid's own low
@@ -482,7 +497,7 @@ def detect_tick_axes(s):
                         continue
                     lo, hi, pos = line
                     tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
-                    if any(a["has_line"] for a in _axes_on(axes, orient, line, tol2)):
+                    if any(a["has_line"] for a in axes_on(axes, orient, line, tol2)):
                         continue           # this axis already has real ticks
                 g = dict(g0, pos=sub)
                 if not g0["grid"] and _split_even_runs(g, orient, line, numeric, axes, debug,
@@ -518,7 +533,7 @@ def detect_tick_axes(s):
                 perp = perp_all.between(lo + tol3, hi - tol3, lo_open=True, hi_open=True)
                 meet = [(plo, phi, pp) for plo, phi, pp in perp
                         if lo + tol3 < pp < hi - tol3 and plo - tol3 <= pos <= phi + tol3
-                        and _far_from_all(pp, sub, _PANEL_BORDER_TICKS)]
+                        and far_from_all(pp, sub, _PANEL_BORDER_TICKS)]
                 longest = max((phi - plo for plo, phi, pp in meet), default=0)
                 # panel borders run across the whole grid; grid lines
                 # inside a panel are short

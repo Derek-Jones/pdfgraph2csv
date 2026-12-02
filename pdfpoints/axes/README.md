@@ -36,7 +36,7 @@ flowchart TD
 
 Every detector turns a group of tick places into an axis through
 `build.axes_from_group`. That function pairs the places with labels
-(`labels.py`), fits the labels to a scale (`scales.py`) and makes the axis
+(`text/labels.py`), fits the labels to a scale (`scales.py`) and makes the axis
 record. When no scale fits, it tries category labels.
 
 `--debug` prints the number of axes after each detector, every

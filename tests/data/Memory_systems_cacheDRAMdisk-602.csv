@@ -1,0 +1,63 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-triangle,,0,533.33663518,3.6866906428,white,#ffffff
+1,1,filled-triangle,,0,533.33663518,3.6866906428,black,#1a1a1a
+1,1,filled-diamond,,0,533.33663518,3.8514569533,white,#ffffff
+1,1,filled-diamond,,0,533.33663518,3.8514569533,darkgray,#999999
+1,1,filled-square,,0,533.3366446,1.9607333431,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,533.3366446,1.9607333431,black,#000000
+1,1,filled-circle,,0,533.50560084,2.0438239309,white,#ffffff
+1,1,filled-circle,,0,533.50560084,2.0438239309,darkslategray,#4c4c4c
+1,1,filled-square,,0,666.66808214,2.0211761667,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,666.66808214,2.0785306708,black,#000000
+1,1,filled-triangle,,0,666.66808799,3.6951221148,white,#ffffff
+1,1,filled-triangle,,0,666.66808799,4.3574374009,black,#1a1a1a
+1,1,filled-diamond,,0,666.66808799,3.8570034826,white,#ffffff
+1,1,filled-diamond,,0,666.66808799,4.6348185183,darkgray,#999999
+1,1,filled-circle,,0,666.8598116,2.1093718305,white,#ffffff
+1,1,filled-circle,,0,666.8598116,2.1849829203,darkslategray,#4c4c4c
+1,1,filled-circle,,0,799.82406438,2.1547512982,white,#ffffff
+1,1,filled-circle,,0,799.82406438,2.2908896928,darkslategray,#4c4c4c
+1,1,filled-square,,0,799.99951968,2.0633411812,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,799.99951968,2.1668524052,black,#000000
+1,1,filled-triangle,,0,799.99954113,3.6997441147,white,#ffffff
+1,1,filled-triangle,,0,799.99954113,4.9314027767,black,#1a1a1a
+1,1,filled-diamond,,0,799.99954113,3.860154703,white,#ffffff
+1,1,filled-diamond,,0,799.99954113,5.3588092974,darkgray,#999999
+1,1,filled-circle,,0,933.18149819,2.1900252132,white,#ffffff
+1,1,filled-circle,,0,933.18149819,2.3766060286,darkslategray,#4c4c4c
+1,1,filled-square,,0,933.3342066,2.0944554744,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,933.3342066,2.2363080794,black,#000000
+1,1,filled-triangle,,0,933.334217,3.7031056307,white,#ffffff
+1,1,filled-triangle,,0,933.334217,5.4084604599,black,#1a1a1a
+1,1,filled-diamond,,0,933.334217,3.862423706,white,#ffffff
+1,1,filled-diamond,,0,933.334217,6.0258019645,darkgray,#999999
+1,1,open-diamond,close-4-1-16,1,938.42761016,1.4004871858,darkgray,#969696
+1,1,open-triangle,close-4-1-16,1,939.59032227,1.0051752385,black,#1c1c1c
+1,1,open-square,close-F-1-8,1,940.55755818,0.3274115244,black,#000000
+1,1,open-circle,close-F-1-8,1,940.781769,0.6824211984,darkslategray,#4c4c4c
+1,1,filled-circle,,0,1066.53565923,2.2152572495,white,#ffffff
+1,1,filled-circle,,0,1066.53565923,2.447196179,darkslategray,#4c4c4c
+1,1,filled-triangle,,0,1066.66778667,3.705542613,white,#ffffff
+1,1,filled-triangle,,0,1066.66778667,5.7919582589,black,#1a1a1a
+1,1,filled-diamond,,0,1066.66886979,3.8640207957,white,#ffffff
+1,1,filled-diamond,,0,1066.66886979,6.6385500819,darkgray,#999999
+1,1,filled-square,,0,1066.66889351,2.1184267159,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,1066.66889351,2.2924860808,black,#000000
+1,1,filled-square,Filled - tFAW ? tRC,1,1163.02248982,1.2499576721,black,#000000
+1,1,open-square,Outline - tFAW ? tRC,1,1163.02248982,0.843728115,black,#000000
+1,1,filled-circle,,0,1199.88987031,2.2354256856,white,#ffffff
+1,1,filled-circle,,0,1199.88987031,2.4774278474,darkslategray,#4c4c4c
+1,1,filled-triangle,,0,1199.99707323,3.7074756615,white,#ffffff
+1,1,filled-triangle,,0,1199.99707323,5.8006976777,black,#1a1a1a
+1,1,filled-diamond,,0,1199.99707323,3.8652602707,white,#ffffff
+1,1,filled-diamond,,0,1199.99707323,6.6532143093,darkgray,#999999
+1,1,filled-square,,0,1199.99870637,2.1375448839,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,1199.99870637,2.3189153725,black,#000000
+1,1,filled-circle,,0,1333.24243364,2.255594126,white,#ffffff
+1,1,filled-circle,,0,1333.24243364,2.5026598837,darkslategray,#4c4c4c
+1,1,filled-diamond,,0,1333.32849973,3.8664364708,white,#ffffff
+1,1,filled-diamond,,0,1333.32849973,6.6627519515,darkgray,#999999
+1,1,filled-square,,0,1333.32851923,2.1532175799,white,#ffffff
+1,1,filled-square,Filled - tFAW ? tRC,0,1333.32851923,2.3404705817,black,#000000
+1,1,filled-triangle,,0,1333.32958285,3.7089881187,white,#ffffff
+1,1,filled-triangle,,0,1333.32958285,5.8077566642,black,#1a1a1a

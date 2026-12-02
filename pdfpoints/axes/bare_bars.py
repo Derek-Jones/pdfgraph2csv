@@ -7,7 +7,7 @@ import sys
 
 from ..geometry import median
 from ..parts import parts_of
-from .build import _label_tick_group, axes_from_group
+from .build import label_tick_group, axes_from_group
 
 _BARE_ROWS_MIN = 3        # three rows of bars or more
 _BARE_FOOT_PT = 0.5       # their left ends level within 0.5 pt
@@ -28,7 +28,7 @@ def detect_bare_bar_axes(s):
     half their thickness), each row starting at one x (within 0.5 pt):
     the bars' feet.  Under the lowest row (within 3 label sizes), a row of
     three or more numbers, one of them centred on the feet (within half a
-    size), makes the x axis, running along the bars' bottom from the feet
+    size), three or more of them fitting a scale, makes the x axis, running along the bars' bottom from the feet
     to the farthest bar end or number; the feet make a category y axis, a
     category at each row named by the label to its left.  Not where an
     axis already runs along the bars."""
@@ -100,14 +100,18 @@ def detect_bare_bar_axes(s):
         n0 = len(axes)
         lo, hi = min(xb, nums[0]["center"][0]), max(xhi, nums[-1]["center"][0])
         line = (lo, hi, ylo)
-        g = _label_tick_group(line, [t["center"][0] for t in nums], size, extended=True)
+        g = label_tick_group(line, [t["center"][0] for t in nums], size, extended=True)
+        # (a scale fitted to three of the numbers or more: 1408.3821v2-005's
+        # drawing of wire stacks, "130nm", "90nm" ... under its layers, fits
+        # two)
         if not axes_from_group(g, "x", line, nums, axes, debug, page=page) or \
-                not any(a["orient"] == "x" and a["map"]["kind"] != "nominal" for a in axes[n0:]):
+                not any(a["orient"] == "x" and a["map"]["kind"] != "nominal" and
+                        a["map"].get("n", 0) >= _BARE_LABELS_MIN for a in axes[n0:]):
             del axes[n0:]
             continue
         n1 = len(axes)
         yline = (ylo, yhi, xb)
-        gy = _label_tick_group(yline, cys, size, extended=True)
+        gy = label_tick_group(yline, cys, size, extended=True)
         if not axes_from_group(gy, "y", yline, [], axes, debug, page=page) or \
                 not any(a["orient"] == "y" and a["map"]["kind"] == "nominal" for a in axes[n1:]):
             del axes[n0:]

@@ -3,8 +3,8 @@ nearer other lines or past the plot, duplicate and scattered axes.
 """
 
 from ..geometry import median
-from .categories import _drop_part_category_axes
-from .build import _interior_side
+from .categories import drop_part_category_axes
+from .build import interior_side
 
 
 def finish_axes(s):
@@ -16,7 +16,7 @@ def finish_axes(s):
     axes, page = s.axes, s.page
     hs_lines, vs_lines = s.hs_lines, s.vs_lines
     for a in axes:
-        a["inside"] = _interior_side(a, hs_lines if a["orient"] == "y" else vs_lines)
+        a["inside"] = interior_side(a, hs_lines if a["orient"] == "y" else vs_lines)
     # category labels stand outside the plot: a row of them all on the
     # plot's side of the axis line is the values printed in its bars
     # (2204.07073-010: "87%" ... "77%" inside the stacked bars made a
@@ -46,7 +46,7 @@ def finish_axes(s):
                                    "hi": a["hi"], "tick_pos": list(a["tick_pos"]),
                                    "tick_len": a["tick_len"]})
     _share_out_line(out)
-    return _drop_part_category_axes(out)
+    return drop_part_category_axes(out)
 
 
 def _share_out_line(axes):
@@ -136,7 +136,7 @@ def _labels_nearer_other(a, axes):
 _TICKS_IN_LABELS_FRAC = 0.5  # half the labels with a tick in them
 
 
-def _ticks_in_labels(a):
+def ticks_in_labels(a):
     """An axis without a line whose "ticks" run through its own labels:
     the minus signs of labels -4 ... -1 drawn as separate dashes
     (cheyette2024limited-011's panel (c)).  A real tick stands beside its

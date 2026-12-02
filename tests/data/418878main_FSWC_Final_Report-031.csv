@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,Human,0,1968,8764.17,red,#ff0000,Apollo (8.5K)
+1,1,bar,Robotic,0,1969,29.84239,blue,#0000ff,Mariner-6 (30)
+1,1,bar,Robotic,0,1975,5017.625,blue,#0000ff,Viking (5K)
+1,1,bar,Robotic,0,1977,3056.315,blue,#0000ff,Voyager (3K)
+1,1,bar,Human,0,1980,456803.1,red,#ff0000,Shuttle(470K)
+1,1,bar,Robotic,0,1989,8237.554,blue,#0000ff,Galileo (8K)
+1,1,bar,Human,0,1989,1473586,red,#ff0000,ISS (1.5M)
+1,1,bar,Robotic,0,1990,116856.7,blue,#0000ff,Cassini (120K)
+1,1,bar,Robotic,0,1997,169484.1,blue,#0000ff,Pathfinder (175K)
+1,1,bar,Robotic,0,1999,356516,blue,#0000ff,DS1 (349K)
+1,1,bar,Robotic,0,2003,550131.5,blue,#0000ff,SIRTF/Spitzer (554K)
+1,1,bar,Robotic,0,2004,550131.5,blue,#0000ff,MER (555K)
+1,1,bar,Robotic,0,2005,550131.5,blue,#0000ff,MRO (545K)
+1,1,filled-square,Robotic,1,2008.09,5216640,blue,#0000ff,
+1,1,filled-square,Human,1,2008.09,1428780,red,#ff0000,

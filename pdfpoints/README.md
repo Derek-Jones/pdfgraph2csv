@@ -12,7 +12,9 @@ From Python:
 
 or `python3 -m pdfpoints plot.pdf` (the same as `pdfgraph2csv.py`).
 The output columns and every rule the program follows are in
-`docs/SPECIFICATION.md`; the thresholds are listed in `docs/THRESHOLDS.md`.
+`docs/SPECIFICATION.md` (an index of `docs/spec/`, one file per stage; the
+regression corpus in `docs/CORPUS.md`); the thresholds are listed in
+`docs/THRESHOLDS.md`.
 
 ## The pipeline
 
@@ -21,25 +23,25 @@ The program works page by page. Each page goes through these stages
 
 ```mermaid
 flowchart TD
-    A[PDF file] -->|document.py: pikepdf repairs and decrypts,<br/>pdfminer parses| B[pages]
-    B --> C{has_vector_graphics?<br/>document.py}
+    A[PDF file] -->|read/document.py: pikepdf repairs and decrypts,<br/>pdfminer parses| B[pages]
+    B --> C{has_vector_graphics?<br/>read/document.py}
     C -->|no path painted| SKIP[page skipped]
-    C -->|yes| D[draw the page<br/>interpreter.py, fonts.py, tokenizer.py]
+    C -->|yes| D[draw the page<br/>read/interpreter.py, read/fonts.py, read/tokenizer.py]
     D --> E{scanned page?<br/>pipeline.scanned_page}
     E -->|picture over the page,<br/>only invisible OCR text| SKIP
     E -->|no| F{text turned?<br/>pipeline.page_turn}
     F -->|yes: drawn again upright| D
-    F -->|no| G[normalise the drawing<br/>normalise.py]
+    F -->|no| G[normalise the drawing<br/>text/normalise.py]
     G --> H[find axes<br/>axes/]
     H --> I[build graphs<br/>graphs/]
     I -->|no graph| SKIP
-    I --> J[find marker symbols<br/>symbols.py + FIND_RULES]
-    J --> K[filter by graph<br/>GRAPH_RULES, filters/]
+    I --> J[find marker symbols<br/>marks/symbols.py + FIND_RULES]
+    J --> K[filter by graph<br/>GRAPH_RULES, marks/filters/]
     K --> L[bars, lines, boxes, stems, areas<br/>charts/]
     L --> M[heat maps, error bars,<br/>swatches, legends, data labels]
-    M --> N[series names, two scales<br/>legend.py, twin.py]
-    N --> O[rows: map every point<br/>through its axes, rows.py]
-    O --> P[CSV and -meta CSV<br/>cli.py, meta.py]
+    M --> N[series names, two scales<br/>naming/legend/, graphs/twin_axes.py]
+    N --> O[rows: map every point<br/>through its axes, output/rows.py]
+    O --> P[CSV and -meta CSV<br/>cli.py, output/meta.py]
 ```
 
 ### What the records look like as they pass through
@@ -51,12 +53,12 @@ run.
 
 ```mermaid
 flowchart LR
-    subgraph drawing [Drawing: interpreter.py]
+    subgraph drawing [Drawing: read/interpreter.py]
         paths[paths<br/>fill, stroke, colours, clip,<br/>subpaths of segments]
         rawtext[text runs<br/>glyph boxes, font, size, angle]
         images[images and<br/>image marks]
     end
-    subgraph norm [Normalised page: normalise.py]
+    subgraph norm [Normalised page: text/normalise.py]
         words[words and labels<br/>numbers parsed]
         blobs[blobs<br/>unread outlined words]
         clean[paths as seen<br/>hidden ones dropped]
@@ -89,7 +91,7 @@ flowchart LR
 
 ### The stages in more detail
 
-**1. Opening the file** (`document.py`). pikepdf opens the file. It repairs
+**1. Opening the file** (`read/document.py`). pikepdf opens the file. It repairs
 damaged cross-reference tables and decrypts RC4 and AES files, using an
 empty password or the one given on the command line. pdfminer parses the
 result. Before a page is drawn, `has_vector_graphics` looks through its
@@ -97,16 +99,16 @@ content streams, the forms they use, its Type 3 font glyphs and its
 pattern streams for a path-painting operator. A page that paints no path
 is skipped.
 
-**2. Drawing the page** (`interpreter.py`, `fonts.py`, `tokenizer.py`). Every
+**2. Drawing the page** (`read/interpreter.py`, `read/fonts.py`, `read/tokenizer.py`). Every
 operator is carried out with its graphics state: transformations, clipping
 paths, colour spaces, forms, patterns, shadings, inline images and text.
 The result is a record of every path (with its colours, line width, clip
 and the form it came from) and of every glyph run (with its position,
-size and angle). `tokenizer.py` streams very large content streams without
-holding their tokens in memory. `fonts.py` gives glyph widths and Unicode
+size and angle). `read/tokenizer.py` streams very large content streams without
+holding their tokens in memory. `read/fonts.py` gives glyph widths and Unicode
 values, including from broken ToUnicode maps and Type 3 fonts.
 
-**3. Normalising the drawing** (`normalise.py`). The same thing can be drawn
+**3. Normalising the drawing** (`text/normalise.py`). The same thing can be drawn
 in many ways. These steps rewrite each variant into one form, so that the
 analysis meets each thing one way. They run in the order of the list
 `NORMALISERS`:
@@ -114,21 +116,21 @@ analysis meets each thing one way. They run in the order of the list
 ```mermaid
 flowchart LR
     a[drop_clipped_texts] --> b[drop_repeated_texts] --> c[drop_hidden_glyphs] --> d[drop_hidden_paths]
-    d --> e[strip_discs] --> f[break_marks] --> g[outlined_text] --> h[fill_stroke]
+    d --> d2[drop_text_halos] --> e[strip_discs] --> f[break_marks] --> g[outlined_text] --> h[fill_stroke]
     h --> i[words] --> j[billions] --> k[vector_minus]
 ```
 
-Hidden text and paths are found by `occlusion.py` (text painted over by a
+Hidden text and paths are found by `text/occlusion.py` (text painted over by a
 white box, or clipped out of view). Discs drawn as fans of triangles are
-handled in `fragments.py`. Axis-break wiggles are found by `scales.py`.
-Glyphs drawn as filled outlines are read by `outlined_text.py`: numbers
+handled in `marks/fragments.py`. Axis-break wiggles are found by `scales.py`.
+Glyphs drawn as filled outlines are read by `text/outlined_text/`: numbers
 are recognised by their shape, and unread words are kept as blobs, which
 can still serve as category or legend labels. Words, numbers, minus signs
-and dates are handled in `text.py`.
+and dates are handled in `text/items.py`.
 
 **4. Finding axes** (`axes/`). Several detectors run in order, each seeing the
 axes found before it: tick marks, panels, category brackets, axis lines
-without ticks, and log axes. `labels.py` pairs ticks with their labels and
+without ticks, and log axes. `text/labels.py` pairs ticks with their labels and
 `scales.py` fits the labels into a map (linear, log, dates, durations,
 categories or broken axes). See `axes/README.md`.
 
@@ -136,18 +138,18 @@ categories or broken axes). See `axes/README.md`.
 The pairing handles axes meeting at corners, axes crossing inside the
 plot, stacked panels, rows of panels, two scales on one plot and small
 multiples. Things that only look like graphs are then dropped by
-`nongraphs.py`: tables, pages of text and the boxes of filled-in forms.
-`titles.py` finds each graph's title and figure caption. See
+`graphs/nongraphs.py`: tables, pages of text and the boxes of filled-in forms.
+`text/titles.py` finds each graph's title and figure caption. See
 `graphs/README.md`.
 
-**6. Finding marker symbols** (`symbols.py`, `fragments.py`, `image_marks.py`).
+**6. Finding marker symbols** (`marks/symbols.py`, `marks/fragments.py`, `marks/image_marks.py`).
 Closed subpaths are classified as circles, squares, triangles, diamonds or
 polygons. Crossing strokes are classified as plus signs, crosses and
 asterisks, and ZapfDingbats glyphs as their shapes. Markers flattened into
 fragments are rebuilt; markers drawn as tiny images are read. The steps
 run as the named rules of `FIND_RULES` (`rules.py`). Then the rules of
 `GRAPH_RULES` drop what is no data point once the graphs are known
-(`filters/`).
+(`marks/filters/`).
 
 ```mermaid
 flowchart LR
@@ -171,27 +173,32 @@ symbol near one point through the rules.
 **7. Charts without markers** (`charts/`). A graph without markers is read
 from its drawing: bars (including stacked, floating, rounded and outlined
 bars), the vertices of its lines, box plots and violins, stems and stacked
-areas. `grouplabels.py` names groups of bars from a second row of labels.
-Heat maps are read against their colour bars by `colourbar.py`. See
-`charts/README.md`.
+areas. `text/grouplabels.py` names groups of bars from a second row of labels.
+Heat maps are read against their colour bars by `charts/colourbar.py`. See
+`charts/README.md`. The kinds of chart are tried as the named steps of
+`charts/assemble.py`'s `CHART_STEPS`.
 
-**8. Naming and labelling** (`legend.py`, `datalabels.py`, `twin.py`,
-`errbars.py`). Legends name the series. Legend keys are found next to
+**8. Naming and labelling** (`naming/legend/`, `naming/datalabels.py`, `graphs/twin_axes.py`,
+`charts/errbars.py`). Legends name the series. Legend keys are found next to
 their labels, including line samples and colour patches, and every symbol
 is named by the key of its shape and colour. Data labels (the short text
 printed beside a point) are attached to their points. On graphs with a
 scale on both sides, each series is mapped through the scale it belongs
 to (or each category, when the categories are named by the scales'
 titles). With `--errbars`, error bars are found and their ends reported.
+These run as the named steps of `NAMING_STEPS` (`pipeline.py`: `swatches`,
+`past_caption`, `page_legend`, `end_names`, `data_labels`, `value_column`,
+`series_namer`, `twin_axes`, `error_bars`, `heatmap_values`, `bar_lists`);
+`--debug` reports each step's change to the page's symbols.
 
-**9. Rows and output** (`rows.py`, `meta.py`, `cli.py`). Each point is mapped
+**9. Rows and output** (`output/rows.py`, `output/meta.py`, `cli.py`). Each point is mapped
 through its graph's axes and written with the significant digits its
 position justifies. Each row is a `rows.Row`, read like a dict: the
 usual columns in slots, empty optional columns left out (the CSV writes
 "" for them). The rows are sorted by graph and x. Graphs are
 numbered 1, 2, 3, … counting only those that have points. The `-meta`
 file holds one record per graph: title, figure, caption, drawing program,
-number of points and tick range. `styles.py` and `tools.py` name the
+number of points and tick range. `read/styles.py` and `read/tools.py` name the
 program that drew each graph.
 
 ## The page model
@@ -209,6 +216,21 @@ Command-line settings that change how markers are read live in
 
 ## The files
 
+The modules are grouped by stage, one subpackage each; what every stage
+shares stays at the top of the package:
+
+| Package | Holds |
+|---|---|
+| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; what the file records about the program that drew it (`tools`) and a guess from the drawing style (`styles`); `memory`. |
+| `text/` | Text items and words (`items`), tick labels (`labels`), glyph outlines read as text (`outlined_text/`: the stage, with `glyphs`, `words`, `digits`, `blobs`), titles and captions (`titles`), group labels (`grouplabels`), and the normalisation stage (`normalise`, with `occlusion`). |
+| `axes/` | Finding axes (see `axes/README.md`). |
+| `graphs/` | Building graphs from axes, rejecting non-graphs (`nongraphs`), two scales (`twin_axes`) (see `graphs/README.md`). |
+| `marks/` | Marker symbols (`symbols`), fragments, image markers, and the filters the symbol rules run (`marks/filters/`). |
+| `charts/` | Bars, lines, box plots, stems, areas, heat maps (`colourbar`), error bars (`errbars`) (see `charts/README.md`). |
+| `naming/` | Legends and series names (`legend/`: `keys`, `lines`, `swatches`, `page`, `namer`), names at a series' end (`endnames`), lists naming bars (`barlist`), data labels (`datalabels`). |
+| `output/` | The CSV rows (`rows`) and the `-meta` records (`meta`). |
+| (top) | `cli`, `pipeline`, `thresholds`, and the shared `geometry`, `spatial`, `colours`, `context`, `model`, `page`, `parts`, `rules`, `scales`. |
+
 ### Running the program
 
 | File | What it does |
@@ -216,10 +238,10 @@ Command-line settings that change how markers are read live in
 | `__init__.py` | The package description: the method in detail, and `extract`. |
 | `__main__.py` | `python3 -m pdfpoints`: runs `cli.main`. |
 | `cli.py` | Argument parsing (its `--help` text equals the usage block of the top-level README), the CSV and `-meta` output, warnings, `PDFPOINTS_SET` threshold overrides and the `PDFPOINTS_WHY` record of why each graph exists. |
-| `pipeline.py` | The pipeline itself: `extract` over the pages and `extract_page` for one page; the rule lists `FIND_RULES` and `GRAPH_RULES`; reading the page's text; the page turn; skipping scanned pages; points beyond a graph's caption dropped. (Bars and lines are added to graphs by `charts/assemble.py`.) |
+| `pipeline.py` | The pipeline itself: `extract` over the pages and `extract_page` for one page; the rule lists `FIND_RULES` and `GRAPH_RULES`, and the naming steps `NAMING_STEPS`; reading the page's text; the page turn; skipping scanned pages; points beyond a graph's caption dropped. (Bars and lines are added to graphs by `charts/assemble.py`.) |
 | `context.py` | Command-line settings that change how markers are read (`SETTINGS`). |
 | `page.py` | The page model: everything known about the page being analysed. |
-| `memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |
+| `read/memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |
 | `model.py` | The records that pass between the steps (paths, texts, symbols, axes, graphs, rows) and the keys each may carry; `PDFPOINTS_CHECK_MODEL=1` checks them. |
 | `thresholds.py` | The program's thresholds as data: the catalogue behind `docs/THRESHOLDS.md` (`python3 -m pdfpoints.thresholds --markdown`) and the overrides of `PDFPOINTS_SET`. |
 
@@ -227,57 +249,59 @@ Command-line settings that change how markers are read live in
 
 | File | What it does |
 |---|---|
-| `document.py` | Opening a file: repair, decryption, page list, the fast check for painted paths (`has_vector_graphics`). |
-| `tokenizer.py` | A streaming tokenizer for content streams, for streams of tens of megabytes. |
-| `interpreter.py` | Carries out a page's drawing operators: paths, clipping, colours, forms, patterns, shadings, images and text. It records every path and glyph run, ZapfDingbats markers, colour strips, pictures and image marks. |
-| `fonts.py` | Glyph widths and Unicode values: simple, CID and Type 3 fonts, broken ToUnicode maps, standard glyph orders. |
+| `read/document.py` | Opening a file: repair, decryption, page list, the fast check for painted paths (`has_vector_graphics`); `forget_page`, which lets the fonts, outlines and scratch content of a page go once it is read. |
+| `read/tokenizer.py` | A streaming tokenizer for content streams, for streams of tens of megabytes. |
+| `read/interpreter.py` | Carries out a page's drawing operators: paths, clipping, colours, forms, patterns, shadings, images and text. It records every path and glyph run, ZapfDingbats markers, colour strips, pictures and image marks. |
+| `read/fonts.py` | Glyph widths and Unicode values: simple, CID and Type 3 fonts, broken ToUnicode maps, standard glyph orders. |
 
 ### Normalising
 
 | File | What it does |
 |---|---|
-| `normalise.py` | The normalisation stage: the drawing rewritten into one standard form by the steps of `NORMALISERS`. |
-| `occlusion.py` | What is hidden: text and glyph outlines painted over by a later opaque box or image, and text clipped out of view. |
-| `text.py` | Glyph runs merged into words and labels; numbers (10^n, percentages, '95-style years, months, dates), minus signs drawn as dashes, repeated text. |
-| `outlined_text.py` | Text drawn as filled glyph outlines: glyphs grouped into words, digits read by template in four reading directions, unread words kept as blobs. |
-| `fragments.py` | Markers flattened into clipped fragments, rebuilt into circles; discs drawn as fans of triangles; points counted from overlapping translucent layers. |
+| `text/normalise.py` | The normalisation stage: the drawing rewritten into one standard form by the steps of `NORMALISERS`. |
+| `text/occlusion.py` | What is hidden: text and glyph outlines painted over by a later opaque box or image, and text clipped out of view. |
+| `text/items.py` | Glyph runs merged into words and labels; numbers (10^n, percentages, '95-style years, months, dates), minus signs drawn as dashes, repeated text. |
+| `text/outlined_text/` | Text drawn as filled glyph outlines: glyphs grouped into words, digits read by template in four reading directions, unread words kept as blobs. |
+| `marks/fragments.py` | Markers flattened into clipped fragments, rebuilt into circles; discs drawn as fans of triangles; points counted from overlapping translucent layers. |
 
 ### Finding axes and graphs
 
 | File | What it does |
 |---|---|
 | `axes/` | Finding axes: tick marks, panels, brackets, tickless lines, legend-named categories, bare bar charts, log axes (see `axes/README.md`). |
-| `labels.py` | Tick labels: pairing ticks with labels, splitting strings that hold several labels, category labels, labels shared by neighbouring axes, axis multipliers such as "×10^-9". |
+| `text/labels.py` | Tick labels: pairing ticks with labels, splitting strings that hold several labels, category labels, labels shared by neighbouring axes, axis multipliers such as "×10^-9". |
 | `scales.py` | Labels into a map: linear and log fits, months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
 | `graphs/` | Building graphs from axes (see `graphs/README.md`). |
-| `nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
-| `twin.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
-| `titles.py` | Graph titles and figure captions, for the `-meta` file. |
-| `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles and pattern pieces). |
+| `graphs/nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
+| `graphs/twin_axes.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
+| `text/titles.py` | Graph titles and figure captions, for the `-meta` file. |
+| `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `charts/colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles and pattern pieces). |
 
 ### Finding data points
 
 | File | What it does |
 |---|---|
-| `symbols.py` | Marker symbols drawn as vector paths: the shape classifier, crossing strokes as plus signs and crosses, asterisks, fills merged with their outlines. |
+| `marks/symbols.py` | Marker symbols drawn as vector paths: the shape classifier, crossing strokes as plus signs and crosses, asterisks, fills merged with their outlines. |
 | `rules.py` | The symbol filter chain as a list of named rules, with the per-rule statistics and the trace. |
-| `filters/` | The filters the rules run (see `filters/README.md`). |
-| `image_marks.py` | Markers drawn as small images. |
+| `marks/filters/` | The filters the rules run (see `marks/filters/README.md`). |
+| `marks/image_marks.py` | Markers drawn as small images. |
 | `charts/` | Bars, lines, box plots, stems and stacked areas (see `charts/README.md`). |
-| `grouplabels.py` | A second row of x labels naming groups of bars; categories that stand for sets of groups; axes that name only every k-th bar. |
-| `colourbar.py` | Heat maps: tiles (or pictures) coloured by a value read off a colour bar. |
-| `errbars.py` | Error bars (`--errbars`), and capped bars drawn without a marker. |
-| `legend.py` | Legends: keys with their labels, colour patches, line samples, and the naming of every symbol's series. |
-| `datalabels.py` | Data labels: the short text set beside a point. |
+| `text/grouplabels.py` | A second row of x labels naming groups of bars; categories that stand for sets of groups; axes that name only every k-th bar. |
+| `charts/colourbar.py` | Heat maps: tiles (or pictures) coloured by a value read off a colour bar. |
+| `charts/errbars.py` | Error bars (`--errbars`), and capped bars drawn without a marker. |
+| `naming/legend/` | Legends: keys with their labels, colour patches, line samples, and the naming of every symbol's series. |
+| `naming/datalabels.py` | Data labels: the short text set beside a point. |
+| `naming/endnames.py` | Marker series with no legend named by a description beside one end. |
+| `naming/barlist.py` | Bars labelled by a framed list of "<category value> <name>" lines in (about) their colours. |
 
 ### Output
 
 | File | What it does |
 |---|---|
-| `rows.py` | Output rows (`Row`: slots, read like a dict): each symbol mapped through its graph's axes, with the digits its position justifies; error bar ends; ranges for axes without ticks; ordering. |
-| `meta.py` | The records of the `-meta` file, one per graph. |
-| `styles.py` | A best guess at the program that drew a graph, from its drawing style. |
-| `tools.py` | Which program drew a graph, from what the PDF records. |
+| `output/rows.py` | Output rows (`Row`: slots, read like a dict): each symbol mapped through its graph's axes, with the digits its position justifies; error bar ends; ranges for axes without ticks; ordering. |
+| `output/meta.py` | The records of the `-meta` file, one per graph. |
+| `read/styles.py` | A best guess at the program that drew a graph, from its drawing style. |
+| `read/tools.py` | Which program drew a graph, from what the PDF records. |
 | `colours.py` | The nearest CSS colour name for an RGB colour. |
 
 ### Shared helpers
@@ -292,7 +316,7 @@ Command-line settings that change how markers are read live in
 The arrows point from a module to the modules it imports. The diagram
 leaves out `pipeline.py`, which calls nearly every stage. It also leaves out
 the helpers used everywhere (`geometry.py`, `spatial.py`, `model.py`,
-`page.py`, `context.py`, `colours.py`, `text.py`).
+`page.py`, `context.py`, `colours.py`, `text/items.py`).
 
 ```mermaid
 flowchart TD

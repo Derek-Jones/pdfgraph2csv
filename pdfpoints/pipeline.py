@@ -9,42 +9,65 @@ import re
 import sys
 import time
 
-from . import memory
+from .read import memory
 from .axes import drop_duplicate_axes, drop_scattered_tick_axes, find_axes
 from .charts.assemble import add_bars_and_lines
 from .charts.valuecol import value_column
-from .datalabels import add_data_labels
-from .document import Document, has_vector_graphics
-from .errbars import find_error_bars, lone_capped_bars
-from .fragments import rebuild_fragmented_circles
+from .naming.datalabels import add_data_labels
+from .naming.endnames import series_end_names
+from .read.document import Document, has_vector_graphics
+from .charts.errbars import find_error_bars, lone_capped_bars
+from .marks.fragments import rebuild_fragmented_circles
 from .geometry import fmt_rect, median
-from .colourbar import add_heat_tiles, heatmap_values
+from .naming.barlist import bar_list_labels, category_value
+from .charts.colourbar import add_heat_tiles, heatmap_values
 from .graphs import (
-    build_page_graphs, forget_graphs, graph_for_symbol, graph_rotation, set_graph_backgrounds)
+    build_page_graphs,
+    forget_graphs,
+    graph_for_symbol,
+    graph_rotation,
+    set_graph_backgrounds)
 from .graphs.lookup import clip_graph
-from .image_marks import image_symbols
-from .interpreter import Interpreter
-from .labels import apply_axis_multipliers, resolve_shared_labels
-from .legend import SeriesNamer, find_page_legend, patch_swatches
-from .meta import graph_meta
+from .marks.image_marks import image_symbols
+from .read.interpreter import Interpreter
+from .text.labels import apply_axis_multipliers, resolve_shared_labels
+from .naming.legend import SeriesNamer, find_page_legend, patch_swatches
+from .output.meta import graph_meta
 from .model import CHECKING, check_records
-from .nongraphs import axis_labels, text_boxes
+from .graphs.nongraphs import axis_labels, text_boxes
 from .page import Page
 from .parts import parts_of, untiled
-from .normalise import normalise_page
-from .rows import legend_looks, make_rows, marker_sized, name_box_slots, reportable
+from .text.normalise import normalise_page
+from .output.rows import legend_looks, make_rows, marker_sized, name_box_slots, reportable
 from .rules import Context, Rule, Tracer, run_rules
-from .styles import guess_tool
-from .filters import (
-    add_dash_markers, drop_arrowheads, drop_box_dashes, drop_corner_ticks, drop_diagram_icons, drop_covered_bits,
-    drop_foreign_crowds, drop_hidden_dots, drop_highlight_boxes, drop_lone_turned, drop_marker_faces,
-    drop_outline_rings, drop_pattern_dashes, drop_plot_backgrounds, drop_rule_joints, drop_specks,
-    drop_symbols_in_prose, fill_circles_under_dots, forget_dashes, mark_legend_frames, merge_crossed_squares)
-from .symbols import find_symbols
-from .text import join_subscripts, split_numbers
-from .titles import find_figure_caption, text_lines
-from .tools import PathsByX, graph_tool
-from .twin import twin_axes, warn_twin_unsure
+from .read.styles import guess_tool
+from .marks.filters import (
+    add_dash_markers,
+    drop_arrowheads,
+    drop_box_dashes,
+    drop_corner_ticks,
+    drop_diagram_icons,
+    drop_covered_bits,
+    drop_foreign_crowds,
+    drop_hidden_dots,
+    drop_highlight_boxes,
+    drop_lone_turned,
+    drop_marker_faces,
+    drop_outline_rings,
+    drop_pattern_dashes,
+    drop_plot_backgrounds,
+    drop_rule_joints,
+    drop_specks,
+    drop_symbols_in_prose,
+    fill_circles_under_dots,
+    forget_dashes,
+    mark_legend_frames,
+    merge_crossed_squares)
+from .marks.symbols import find_symbols
+from .text.items import join_subscripts, split_numbers
+from .text.titles import find_figure_caption, text_lines
+from .read.tools import PathsByX, graph_tool
+from .graphs.twin_axes import axis_title, twin_axes, warn_twin_unsure
 
 
 class Options:
@@ -107,6 +130,7 @@ def extract(pdf_path, pages=None, inside_only=False, max_frac=0.1, debug=False,
                 # results cached on its subpaths): let them go
                 forget_graphs()
                 forget_dashes()
+                pdf.forget_page()
             if out_of_memory:
                 # reported at once, not with the other warnings at the end:
                 # the next page may run out too
@@ -197,7 +221,7 @@ def share_pair_titles(graphs, texts, symbols, *, page):
     time panels): graphs left without a title look for one over the union
     of their box and a neighbour's of the same height (to 2 pt) a little
     way off (a gap under a tenth of their width); both take it."""
-    from .titles import find_title
+    from .text.titles import find_title
     for g in graphs:
         if g["title"] or g["rot"]:
             continue
@@ -298,39 +322,129 @@ def extract_page(pdf, pno, pdf_page, opts, info):
             s["res"] = r
         if s.get("scale") is None and not s.get("image"):
             s["scale"] = sc
-    # (bar-legend patches, too oblong to be markers, are swatches)
-    symbols += patch_swatches(it.paths, texts, graphs, [s for s in symbols if s["shape"] == "bar"],
-                              parts_of(page))
-    symbols[:] = _not_past_caption(graphs, symbols)
-    legend = find_page_legend(symbols, texts, blobs, graphs, it.paths, page=page)
-    if opts.debug and legend:
-        print("[debug] legend keys: %s" % sorted(set(legend.values())), file=sys.stderr)
-    # the short texts beside points ("55%"): the label column
-    names = set(legend.values()) | set(line_names.values())
-    add_data_labels(graphs, symbols, texts, legend, names, boxes,
-                    _labellable(graphs, symbols, legend, opts), page=page)
-    # a column of numbers beside a chart's categories: one more value each
-    symbols += value_column(graphs, texts, page=page, debug=opts.debug)
-    namer = SeriesNamer(symbols, legend, graphs, line_names)
-    # with a scale on both sides, each series must be mapped by its own
-    twin_axes(graphs, symbols, namer, texts, opts.debug)
-    bars = find_error_bars(symbols, it.paths,
-                           lambda s: graph_for_symbol(graphs, s)[1], page=page) if opts.errbars else {}
-    if opts.heatmap:
-        # markers coloured along a colour bar: the value each colour stands for
-        heatmap_values(graphs, symbols, it.colour_strips, texts,
-                       lambda s: graph_for_symbol(graphs, s)[1])
+    n = _Naming(graphs, symbols, texts, blobs, boxes, it, line_names, opts, page)
+    for step in NAMING_STEPS:
+        before = len(symbols)
+        step.run(n)
+        if opts.debug:
+            print("[debug] page %d naming %s: symbols %d -> %d" % (pno, step.name, before, len(symbols)),
+                  file=sys.stderr)
     if CHECKING:
         check_records("graph", graphs, "graphs")
         check_records("axis", (g[k] for g in graphs for k in ("x", "y", "x2", "y2") if k in g), "axes")
         check_records("symbol", symbols, "symbols")
-    rows = make_rows(pno, graphs, symbols, legend, namer, opts, bars, page=page)
+    rows = make_rows(pno, graphs, symbols, n.legend, n.namer, opts, n.errbars, page=page)
     name_box_slots(rows)
     renumber_graphs(graphs, rows, info)
+    axis_names(pno, graphs, texts, info)
     info.setdefault("why", []).extend(why_lines(pno, graphs))
     warn_twin_unsure(graphs, rows, pdf.warnings)
     info.setdefault("meta", []).extend(graph_meta(pno, graphs, rows))
     return rows
+
+
+class NamingStep:
+    """One step of naming and labelling: `run(naming)` changes the page's
+    symbols or what names them; `why` says what it does."""
+
+    __slots__ = ("name", "run", "why")
+
+    def __init__(self, name, run, why):
+        self.name = name
+        self.run = run
+        self.why = why
+
+    def __repr__(self):
+        return "NamingStep(%r)" % self.name
+
+
+class _Naming:
+    """What the naming steps share for one page: the graphs, the symbols
+    (changed in place), the texts and unread words, the note boxes, the
+    drawing, the names of line series, and what the steps find - the
+    legend, the names at series' ends, the series namer, the error bars."""
+
+    def __init__(self, graphs, symbols, texts, blobs, boxes, it, line_names, opts, page):
+        self.graphs, self.symbols, self.texts, self.blobs, self.boxes = graphs, symbols, texts, blobs, boxes
+        self.it, self.line_names, self.opts, self.page = it, line_names, opts, page
+        self.legend, self.end_names, self.namer, self.errbars = {}, {}, None, {}
+
+    def graph_of(self, s):
+        return graph_for_symbol(self.graphs, s)[1]
+
+
+def _swatches(n):
+    """Bar-legend patches, too oblong to be markers, are swatches."""
+    n.symbols += patch_swatches(n.it.paths, n.texts, n.graphs, [s for s in n.symbols if s["shape"] == "bar"],
+                                parts_of(n.page))
+
+
+def _past_caption(n):
+    """Symbols past a graph's caption are none of its points."""
+    n.symbols[:] = _not_past_caption(n.graphs, n.symbols)
+
+
+def _page_legend(n):
+    """The page's legends: each key's label (legend.page)."""
+    n.legend = find_page_legend(n.symbols, n.texts, n.blobs, n.graphs, n.it.paths, page=n.page)
+    if n.opts.debug and n.legend:
+        print("[debug] legend keys: %s" % sorted(set(n.legend.values())), file=sys.stderr)
+
+
+def _end_names(n):
+    """Marker series named by a description at one end, in graphs with no
+    keys (naming.endnames)."""
+    n.end_names, _end_texts = series_end_names(n.graphs, n.symbols, n.texts, n.legend)
+
+
+def _data_labels(n):
+    """The short texts beside points ("55%"): the label column (no legend
+    or series name is a data label)."""
+    names = set(n.legend.values()) | set(n.line_names.values()) | set(n.end_names.values())
+    add_data_labels(n.graphs, n.symbols, n.texts, n.legend, names, n.boxes,
+                    _labellable(n.graphs, n.symbols, n.legend, n.opts), page=n.page)
+
+
+def _value_column(n):
+    """A column of numbers beside a chart's categories: one more value each."""
+    n.symbols += value_column(n.graphs, n.texts, page=n.page, debug=n.opts.debug)
+
+
+def _series_namer(n):
+    """Each symbol's series name, from the legend, the line legends and the
+    names at series' ends (legend.namer)."""
+    n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
+
+
+def _twin_axes(n):
+    """With a scale on both sides, each series is mapped by its own."""
+    twin_axes(n.graphs, n.symbols, n.namer, n.texts, n.opts.debug)
+
+
+def _error_bars(n):
+    """The ends of each point's error bars (--errbars only)."""
+    if n.opts.errbars:
+        n.errbars = find_error_bars(n.symbols, n.it.paths, n.graph_of, page=n.page)
+
+
+def _heatmap_values(n):
+    """Markers coloured along a colour bar: the value each colour stands
+    for (--heatmap only)."""
+    if n.opts.heatmap:
+        heatmap_values(n.graphs, n.symbols, n.it.colour_strips, n.texts, n.graph_of)
+
+
+def _bar_lists(n):
+    """Bars named by a framed list beside them ("1968 Apollo (8.5K)" ...):
+    their labels (naming.barlist)."""
+    bar_list_labels(n.graphs, n.symbols, n.texts, category_value, page=n.page)
+
+
+NAMING_STEPS = [NamingStep(name, fn, fn.__doc__) for name, fn in (
+    ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend),
+    ("end_names", _end_names), ("data_labels", _data_labels), ("value_column", _value_column),
+    ("series_namer", _series_namer), ("twin_axes", _twin_axes), ("error_bars", _error_bars),
+    ("heatmap_values", _heatmap_values), ("bar_lists", _bar_lists))]
 
 
 def why_lines(pno, graphs):
@@ -357,6 +471,76 @@ def why_lines(pno, graphs):
     return out
 
 
+_NAME_CENTRE_FRAC = 0.25  # an axis title centred on its axis within 25% of its length
+_NAME_WIDTH_FRAC = 1.5    # and at most 1.5 times as long
+_NAME_WORDS_MAX = 12      # an axis title has at most 12 words
+_NAME_CAPTION = re.compile(r"(?i)\s*(fig(ure|\.)?|table)\s*\d")
+
+
+def _gap_to(r, t):
+    """Distance from text t's centre to box r (0 inside)."""
+    b = t["bbox"]
+    cx, cy = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
+    return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
+
+
+def axis_names(pno, graphs, texts, info):
+    """The description (title) of each numbered graph's x and y axes, for
+    --namecol: info["axis_names"][(page, graph)] = (x name, y name), ""
+    where there is none.  The words beside the axis beyond its tick labels
+    (twin.axis_title), centred on the axis (within 25% of its length) and
+    at most 1.5 times as long: not the tag of the panel below
+    (2610.30307v1-003's "LAGGING", set flush left) nor a line of notes
+    under the figure ("Sources: ...").  A facet grid's axes span the whole
+    grid, their labels those of every cell (graphs/facets.py): not the next
+    grid's strip names (Strategies of Deception UnderLies-016).  Words
+    nearer another graph than this one are that graph's (the next grid's
+    title and strips); a figure caption ("Fig. 5. ...", 2308.08991-009)
+    or a line of more than 12 words ("Source: ...") is no title."""
+    names = info.setdefault("axis_names", {})
+    grids = {}
+    for g in graphs:
+        if g["no"] != "" and g.get("facet"):
+            grids.setdefault(g["facet"]["grid"], []).append(g)
+    done = set()
+    for g in graphs:
+        if g["no"] == "" or (pno, g["no"]) in done:
+            continue
+        done.add((pno, g["no"]))
+        cells = grids.get((g.get("facet") or {}).get("grid"), [g])
+        x0 = min(c["rect"][0] for c in cells)
+        y0 = min(c["rect"][1] for c in cells)
+        x1 = max(c["rect"][2] for c in cells)
+        y1 = max(c["rect"][3] for c in cells)
+        own = {id(c) for c in cells}
+        others = [h["rect"] for h in graphs if id(h) not in own]
+        box = (x0, y0, x1, y1)
+        got = []
+        for k in ("x", "y"):
+            axes = [c[k] for c in cells]
+            a = dict(min(axes, key=lambda a: a["pos"]),
+                     labels=[lab for a in axes for lab in a.get("labels") or ()])
+            if a["orient"] == "x":
+                a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
+            else:
+                a["lo"], a["hi"], mid = y0, y1, 0.5 * (x0 + x1)
+            words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if t["text"].strip() and
+                     not any(_gap_to(r, t) < _gap_to(box, t) for r in others)]
+            j = 0 if a["orient"] == "x" else 1          # along the axis
+            span = a["hi"] - a["lo"]
+            if words:
+                lo = min(t["bbox"][j] for t in words)
+                hi = max(t["bbox"][j + 2] for t in words)
+                if abs(0.5 * (lo + hi) - 0.5 * (a["lo"] + a["hi"])) > _NAME_CENTRE_FRAC * span or \
+                        hi - lo > _NAME_WIDTH_FRAC * span:
+                    words = []
+            name = " ".join(t["text"].strip() for t in words)
+            if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
+                name = ""
+            got.append(name)
+        names[(pno, g["no"])] = tuple(got)
+
+
 def renumber_graphs(graphs, rows, info):
     """Number the graphs that have rows 1, 2, 3 ... through the document,
     in the order found; a graph without points gets no number (its meta
@@ -366,15 +550,25 @@ def renumber_graphs(graphs, rows, info):
     give no points, and the CSV's graphs were numbered 2 and 4."""
     used = {r["graph"] for r in rows}
     new = {}
+    grid_no = {}
     for g in graphs:
         if g["no"] in used:
-            info["out_no"] = info.get("out_no", 0) + 1
-            new[g["no"]] = info["out_no"]
-            g["no"] = info["out_no"]
+            # (the cells of one facet grid are one graph: graphs/facets.py)
+            grid = (g.get("facet") or {}).get("grid")
+            if grid is not None and grid in grid_no:
+                new[g["no"]] = grid_no[grid]
+            else:
+                info["out_no"] = info.get("out_no", 0) + 1
+                new[g["no"]] = info["out_no"]
+                if grid is not None:
+                    grid_no[grid] = info["out_no"]
+            g["no"] = new[g["no"]]
         else:
             g["no"] = ""
     for r in rows:
         r["graph"] = new[r["graph"]]
+    if grid_no:
+        rows.sort(key=lambda r: r["graph"])       # (stable: each cell's rows in order)
 
 
 def _labellable(graphs, symbols, legend, opts):
@@ -418,11 +612,13 @@ def read_page_text(it, *, page, tracer=None):
 
 _STRIP_AXIS_PT = 1.5  # an axis along a colour bar: within 1.5 pt
 _STRIP_COVER = 0.8    # over 80% of its length
+_STRIP_BAR_THIN = 0.25  # a colour bar drawn at most a quarter as wide as it is long
 
 
 def _off_colour_bars(axes, strips):
     """Axes less those running along the long side of a colour bar (a
-    colour strip image; within 1.5 pt, over most of its length): the bar's
+    colour strip image drawn at most a quarter as wide as it is long;
+    within 1.5 pt, over most of its length): the bar's
     own scale, which is no graph's axis (2020.01.30.927558.full-048: the
     ticks 0 ... 40 beside its bar were the y axis of the bar chart left of
     it)."""
@@ -435,8 +631,14 @@ def _off_colour_bars(axes, strips):
             # tick, square boxes along its x axes)
             continue
         cs = [(a * u + c * v + e, b * u + d * v + f) for u, v in ((0, 0), (1, 0), (0, 1), (1, 1))]
-        boxes.append((min(p[0] for p in cs), min(p[1] for p in cs),
-                      max(p[0] for p in cs), max(p[1] for p in cs)))
+        box = (min(p[0] for p in cs), min(p[1] for p in cs), max(p[0] for p in cs), max(p[1] for p in cs))
+        w, h = box[2] - box[0], box[3] - box[1]
+        if min(w, h) > _STRIP_BAR_THIN * max(w, h):
+            # (a strip stretched over a plot is its shaded background, no
+            # colour bar: 418878main_FSWC_Final_Report-031's 1 x 2600 image
+            # under its 293 x 156 pt plot took its x axis with it)
+            continue
+        boxes.append(box)
 
     def along(ax):
         for x0, y0, x1, y1 in boxes:
@@ -489,7 +691,7 @@ def _flanked_by_letters(s, boxes):
     times their height... their height 0.67 to 2 times its size) within
     0.35 of their height of it, on opposite sides of it?  (Not a yellow
     note pointer among a note's letters: ITRS_2011ExecSum-031.)"""
-    if s["shape"] in ("line", "bar", "stem", "tile") or s["size"] <= 0:
+    if s["shape"] in ("line", "bar", "stem", "tick", "tile") or s["size"] <= 0:
         return False
     rgb = s.get("rgb") or (0.0, 0.0, 0.0)
     if max(rgb) - min(rgb) > _TEXT_GREY:
@@ -671,6 +873,9 @@ def describe_graphs(graphs, texts, symbols, first_no, debug, *, page):
         if g["figure"] and g["title"] and re.match(
                 r"(?i)\s*fig(ure|\.)?\s*%s\b" % re.escape(g["figure"]), g["title"]):
             g["title"] = ""     # the caption below, taken for want of a title: not one
+        if g.get("facet"):
+            # (a facet grid's cell: the grid's title, not its strip's name)
+            g["title"] = g["facet"]["title"]
         if g["rot"]:
             # turned graph: the axis running across the page carries the
             # data y values, the one running up/down the page the x values

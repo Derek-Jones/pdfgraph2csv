@@ -9,7 +9,12 @@ centre that becomes the reported position, a size and a colour. Those
 symbols are then named, labelled and mapped like any marker.
 
 The readers are called from `assemble.add_bars_and_lines`, graph by graph,
-in this order:
+through the named steps of `assemble.CHART_STEPS` (`stacked_areas`,
+`violins`, `box_plots`, `stem_dots`, `short_bars`, `marks_outside`,
+`marker_chart`, `bar_chart`, `stem_chart`, `line_chart`), each graph until
+one finishes it (`short_bars` and `marks_outside` only clear a graph's
+marks); `--debug` reports how many graphs each step finished. In this
+order:
 
 ```mermaid
 flowchart TD
@@ -22,7 +27,7 @@ flowchart TD
     BX -->|no| MK{markers?}
     MK -->|markers on stems| ST[stems.py]
     MK -->|no markers| BA{bars?<br/>bars.py}
-    BA -->|yes| GL[group labels, unnamed bars<br/>grouplabels.py]
+    BA -->|yes| GL[group labels, unnamed bars<br/>text/grouplabels.py]
     GL --> OUT
     BA -->|no| SM{stems?<br/>stems.py}
     SM -->|yes| OUT
@@ -47,10 +52,10 @@ bars and markers may share one plot.)
 | `valuecol.py` | A column of numbers right of a horizontal bar chart, one level with each category: a point per category whose x is the printed number, named by `--value-name` or the column's heading. |
 | `reflines.py` | Dashed level or upright lines across a plot named by a legend sample of their colour, width and dash pattern, or (a line unlike any other) by the words written along it: reference levels, two points each. |
 | `common.py` | Thresholds the chart readers share. |
-| `assemble.py` | `add_bars_and_lines`, called once per page by the pipeline: for each graph, the readers above in turn (only the paths near the graph), the squares that are short bars, bars under line series in a graph with two scales, line vertices and their legend names, and reference lines. |
+| `assemble.py` | `add_bars_and_lines`, called once per page by the pipeline: for each graph, the steps of `CHART_STEPS` - the readers above in turn (only the paths near the graph), the squares that are short bars, bars under line series in a graph with two scales, line vertices and their legend names, and reference lines. |
 
 ## Related modules outside this directory
 
-- `grouplabels.py`: a second row of labels naming groups of bars; categories standing for sets of groups; axes that name only every k-th bar, whose other bars get an empty x.
-- `colourbar.py`: heat maps (tiles or pictures) read against a colour bar.
-- `errbars.py`: error bars and capped bars drawn without a marker.
+- `text/grouplabels.py`: a second row of labels naming groups of bars; categories standing for sets of groups; axes that name only every k-th bar, whose other bars get an empty x.
+- `charts/colourbar.py`: heat maps (tiles or pictures) read against a colour bar.
+- `charts/errbars.py`: error bars and capped bars drawn without a marker.

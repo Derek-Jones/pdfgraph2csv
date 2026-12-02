@@ -1,0 +1,167 @@
+# pdfgraph2csv specification — Regression testing, acceptance criteria, appendices
+
+Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFICATION.md).
+
+## 19. Regression testing
+
+### 19.1 Runner (`tests/run_tests.sh`, bash only)
+
+The user requires the main test script to be bash (no Python runner); it
+needs only bash ≥ 3.2 (macOS), awk, grep, sort, diff, cmp, xargs, and
+`timeout` if available (600 s per run). Options: `-v` (one line per case
+with its run time), `-k TEXT` (case-insensitive substring of the case name),
+`-j N` (cases run at a time; default one per processor, `-j 1` one by one),
+`--update` (rewrite expected CSVs from the program, reporting created /
+unchanged / UPDATED; hand-made references are kept), `--generate`
+(re-create the synthetic PDFs with the Python generators, skipping the
+matplotlib one if matplotlib is missing, then run the cases), `-h`.
+`$PYTHON` chooses the interpreter (default python3). Exit status 0 when all
+selected cases pass; "no cases selected" → 1. Summary: "N cases: P passed,
+F failed (Ts)" and the names of failures.
+
+Cases run in parallel through `xargs -P N`. The script is run first to
+list the cases whose names pass `-k` (each `t`, `t_help` and `t_progress`
+call takes the next case number); xargs then runs the script once per
+selected case, `--run-case K` (internal), which skips every case but the
+K-th, works in a temporary directory of its own and writes its report
+and its pass/fail counts to files in a shared results directory. The
+listing run prints the reports in the cases' order as each becomes
+available, so the output reads as a serial run's; only the times shrink
+(the suite about 10 minutes on one core, about half on two). With
+`--update`, an expected file is replaced in one step (copy, then rename),
+since cases sharing one may be updated at the same time.
+
+Cases are listed in the script itself, one call each:
+
+```
+t 'name' --pdf FILE [options] [-- program arguments]
+  --expect CSV      CSV the program must reproduce
+  --tol N           largest absolute difference in numeric columns (default 1e-6)
+  --cols a,b,...    compare only these columns (default: all of CSV)
+  --keep            hand-made reference: never overwritten by --update
+  --exit N          required exit status (default 0)
+  --stderr TEXT     a message stderr must contain (repeatable)
+  --no-stderr TEXT  a message stderr must not contain (repeatable)
+  --out FILE        write with -o to a temporary FILE (must not be created
+                    when there are no points; stdout must then be empty)
+  --counts 'graph symbol=N|...'   points per graph and symbol (big outputs)
+  --meta CSV        also write -meta and compare; "--meta -": none created
+  --max-time N      the program must finish within N seconds (speed cases)
+  --max-memory MB   at most MB megabytes of address space (ulimit -v)
+```
+
+Without `--expect` or `--counts` stdout must be empty. Comparison: same
+rows in the same order; text columns identical; numeric columns within the
+tolerance; at most 10 differences listed, then "... and N more". The CSV
+parser must handle RFC 4180 quoting (a fast path when a line has no quote).
+Check that the checker catches every kind of difference by mutating
+expected files in a copy.
+
+### 19.2 Generators (Python, in `tests/`, writing into `tests/data`)
+
+* `make_line_plus_pdf.py` (standard library): a plot of filled circles and
+  plus signs drawn as R draws them (all vertical bars first), duplicates, a
+  legend, exact known values; also turned clockwise and counter-clockwise
+  (must give identical values); document information as R's pdf() writes it
+  (Creator "R", Producer "R 4.3.1").
+* `make_date_axis_pdf.py` (standard library): date tick labels ("Jan
+  2010" ...), labels and title in a font with /Differences glyph names
+  including the /fi ligature; full-precision reference values.
+* `make_random_symbols_pdf.py` (standard library): see 19.4.
+* `make_synthetic_pdfs.py` (matplotlib): two-panel log plot, multi-page
+  markers.
+* `make_digit_templates.py` (Pillow + fonts): prints the digit templates
+  embedded in the outlined-text reader, and the 'e' and '+' templates.
+* Generators must be deterministic (fixed seeds); re-running the standard-
+  library ones must reproduce the committed files byte for byte.
+
+### 19.3 Corpus (real files; keep them)
+
+The corpus - every real PDF of the regression suite and what it tests - is
+listed in [../CORPUS.md](../CORPUS.md).
+
+### 19.4 Accuracy tests with known values
+
+`make_random_symbols_pdf.py` draws, for each marker kind, 1000 points with
+x and y uniform on [0, 100] (fixed seed per kind), axes 0–100 with ticks
+every 20, 4 pt per data unit; every marker drawn by its program's
+convention. Two files per kind: coordinates with 3 decimals
+(`random-<kind>.pdf`) and with 10 significant digits (`random10-<kind>.pdf`);
+true values with full precision and the expected symbol name in
+`random-<kind>.reference.csv`. Kinds: circle (4 Béziers, filled), open
+circle, circle of 8 Béziers in a Form XObject placed with `cm ... Do`,
+Dingbats a71 circle, diamond of four lines (`m l l l l S`), filled diamond,
+diamond filled then stroked, square (`re f`), open square, R up and down
+triangles (equilateral), matplotlib triangle, pentagon, hexagon, star, plus
+(all verticals first), cross, R asterisk (equal rays), asterisk with longer
+diagonals. Cases require every point, in order, with the right symbol name,
+within 1.3e-4 (3 decimals) and 1.3e-8 (10 digits).
+
+### 19.5 Working practice
+
+* After any change in output, run `--update` and verify every changed
+  expected file: for formatting-only changes, check each new value rounds
+  to the old one; otherwise judge against known truths before accepting.
+* Keep timing in mind: the whole suite runs in about 3–4 minutes.
+* Run the suite from a fresh unpack of the delivered archive.
+
+
+## 20. Acceptance criteria
+
+1. All regression cases pass from a fresh unpack, including `--generate`.
+2. The accuracy cases of 19.4 pass with default options.
+3. The performance cases of section 17 meet their limits.
+4. The tokenizer reproduces qpdf's operators and operands on every content
+   stream of the corpus.
+5. Messages, exit codes and "no output" behaviour exactly as in section 3.
+6. Meta file columns and semantics as in section 4.2; `tool_guess` agrees
+   with the recorded tool on every corpus graph that records one.
+
+
+## 21. Appendices
+
+### A. ZapfDingbats marker glyphs (code: shape, AFM box)
+
+```
+59  (;)  a27  plus      (35, 0, 725, 692)
+108 (l)  a71  circle    (35, -14, 757, 708)
+110 (n)  a73  square    (35, 0, 726, 691)
+115 (s)  a76  triangle  (35, 0, 858, 705)
+116 (t)  a77  triangle  (35, -14, 858, 692)
+117 (u)  a78  diamond   (35, -14, 754, 705)
+data point: (0.396, 0.347) em from the glyph origin (R's pdf() device)
+```
+
+### B. Marker conventions used by the random-symbol generator
+
+* R triangle (pch 2/17): TRC0 = √(4π/(3√3)), TRC1 = TRC0·√3/2, TRC2 =
+  TRC0/2; with xc chosen for a 2r-tall triangle: apex (x, y + TRC0·xc),
+  base corners (x ± TRC1·xc, y − TRC2·xc).
+* matplotlib "^": (0, 1), (−1, −1), (1, −1) scaled by r about the point.
+* R asterisk (pch 8): cross from (−xc, −xc) to (xc, xc), plus with arms
+  √2·xc.
+* Bézier circle constant 0.5522847498; 8-arc circle control length
+  (4/3)·tan(π/16)·r.
+
+### C. Default palettes (lower-case hex)
+
+```
+ggplot2   f8766d 00bfc4 7cae00 c77cff 00ba38 619cff e76bf3 a3a500 00bf7d 00b0f6 ebebeb
+lattice   ffe5cc 0080ff ccffff
+R         df536b 61d04f 2297e6 28e2e5 cd0bbc f5c710 00cd00 bebebe
+          rainbow(8): ffbf00 80ff00 00ff40 0040ff 8000ff ff00bf
+matplotlib 1f77b4 ff7f0e 2ca02c d62728 9467bd 8c564b e377c2 7f7f7f bcbd22 17becf
+MATLAB    262626 0072bd d95319 edb120 7e2f8e 77ac30 4dbeee a2142f
+Excel     000080 4f81bd c0504d 9bbb59 8064a2 4bacc6 f79646 5b9bd5 4472c4 ed7d31
+          a5a5a5 ffc000 70ad47 868686 d9d9d9 595959 9999ff 993366 ffffcc
+gnuplot   9400d3 009e73 56b4e9 e69f00 f0e442 0072b2 e51e10
+Mathematica 5e81b5 e19c24 8fb032 eb6235 8778b3 c56e1a 5d9ec7
+Stata     1a476f 90353b 55752f e37e00 6e8e84 c10534 938dd2 eaf2f3
+common (never evidence): 000000 ffffff ff0000 00ff00 0000ff 808080 c0c0c0
+```
+
+### D. Packages that could replace hand-written parts
+
+See docs/PACKAGES.md of the current version: e.g. Tesseract (pytesseract)
+for outlined text including letters, which would recover category and
+legend names now numbered or left blank.

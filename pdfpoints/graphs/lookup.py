@@ -6,8 +6,16 @@ graphs.
 import math
 
 from ..geometry import (
-    bbox_of, frame_rect, median, overlap_area, rect_area, rect_distance, rects_gap, to_frame, vertices)
-from ..titles import find_title
+    bbox_of,
+    frame_rect,
+    median,
+    overlap_area,
+    rect_area,
+    rect_distance,
+    rects_gap,
+    to_frame,
+    vertices)
+from ..text.titles import find_title
 
 
 _ORDER_OVERLAP = 0.5  # graphs of one row overlap by half their height
@@ -220,7 +228,7 @@ def _clip_graph(graphs, c):
     return best[1] if best else None
 
 
-def _graphs_at(graphs, x, y):
+def graphs_at(graphs, x, y):
     """The graphs whose box contains (x, y) (edges included), in list
     order.  The boxes are filed in a grid once per list of graphs (pages of
     small multiples have hundreds of panels and thousands of points)."""
@@ -254,7 +262,7 @@ def graph_for_symbol(graphs, s):
     g = clip_graph(graphs, s)
     if g is not None:
         return rect_distance(g["rect"], s["cx"], s["cy"]), g
-    inside = _graphs_at(graphs, s["cx"], s["cy"])
+    inside = graphs_at(graphs, s["cx"], s["cy"])
     if inside:
         before = [g for g in inside if g.get("bg", -1) < s["idx"]] or inside
         g = max(before, key=lambda g: (g.get("bg", -1), -rect_area(g["rect"])))

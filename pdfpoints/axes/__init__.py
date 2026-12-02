@@ -9,7 +9,7 @@ a dict with its orientation, extent, position and value mapping.
 import sys
 
 from ..geometry import merge_collinear
-from ..text import month_index
+from ..text.items import month_index
 from .segments import background_grid, page_segments
 from .logs import detect_log_axes
 from .panels import detect_panel_axes

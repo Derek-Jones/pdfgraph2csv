@@ -8,11 +8,21 @@ import sys
 
 from ..geometry import bbox_of, median, vertices
 from ..spatial import SortedIndex
-from ..labels import assign_labels, label_anchor, nominal_axis, snapped_angle, split_labels_at_ticks
+from ..text.labels import (
+    assign_labels,
+    label_anchor,
+    nominal_axis,
+    snapped_angle,
+    split_labels_at_ticks)
 from ..scales import (
-    LabelPairs, compose_month_axis, duration_axis, fit_axis, fix_short_year_centuries, nominal_map,
+    LabelPairs,
+    compose_month_axis,
+    duration_axis,
+    fit_axis,
+    fix_short_year_centuries,
+    nominal_map,
     piecewise_axis)
-from ..text import month_index
+from ..text.items import month_index
 
 
 _TICK_SAME_PT = 0.05         # ticks this close (pt) are one tick (filled and outlined)
@@ -20,7 +30,7 @@ _RUN_MIN_TICKS = 3    # an even run has 3 ticks or more
 _INTERIOR_MIN_PT = 5  # a line runs into the plot by more than 5 pt
 
 
-def _interior_side(a, perp_lines):
+def interior_side(a, perp_lines):
     """+1 / -1: the side of an axis line on which its plot box lies, from
     the perpendicular frame lines that meet the axis' ends (0 = unknown)."""
     if not a["has_line"]:
@@ -40,7 +50,7 @@ def _interior_side(a, perp_lines):
 _TICK_COLOURS = {"h": {}, "v": {}}       # orientation -> position -> colours
 
 
-def _labels_in_use(axes, strong=False):
+def labels_in_use(axes, strong=False):
     """Ids of the text items that already label one of `axes` (with
     strong=True: of an axis fitted to three labels or more, or a category
     axis)."""
@@ -49,7 +59,7 @@ def _labels_in_use(axes, strong=False):
             for _, tx in a.get("labels", ())}
 
 
-def _axes_on(axes, orient, line, tol):
+def axes_on(axes, orient, line, tol):
     """The axes of `axes` lying along `line` (lo, hi, pos), within `tol`."""
     lo, hi, pos = line
     return [b for b in axes if b["orient"] == orient and abs(b["pos"] - pos) <= tol and
@@ -59,7 +69,7 @@ def _axes_on(axes, orient, line, tol):
 _EVEN_GAPS_FRAC = 0.05  # evenly spaced: every gap within 5% of the median
 
 
-def _evenly_spaced(cs):
+def evenly_spaced(cs):
     """Whether the sorted positions cs step evenly (within 5%)."""
     gaps = [q - p for p, q in zip(cs, cs[1:])]
     med = median(gaps)
@@ -69,7 +79,7 @@ def _evenly_spaced(cs):
 _LABEL_TICK_EMS = 0.25  # ticks made up for labels: a quarter of the font size long
 
 
-def _label_tick_group(line, cs, size, **flags):
+def label_tick_group(line, cs, size, **flags):
     """A tick group for an axis without tick marks whose label centres `cs`
     stand in for the ticks: notional ticks a quarter of the labels' size
     long across the line (they decide how far away labels are looked for)."""
@@ -125,7 +135,7 @@ _DIGIT_INK = {"0": (556, 37, 519), "1": (556, 101, 359), "2": (556, 26, 507),
               "-": (333, 44, 289), "\u2212": (584, 39, 545)}
 
 
-def _advance_centre(t):
+def advance_centre(t):
     """Middle of a horizontal label along x: of its advance box when known
     (real text), estimated from the ink box with standard digit metrics for
     a label drawn as outlines."""
@@ -148,7 +158,7 @@ _SLANT_MAX_DEG = 175  # (not upright)
 _SLANT_OFF_DEG = 15   # and over 15 degrees from vertical
 
 
-def _slanted(t, orient):
+def is_slanted(t, orient):
     """A label turned at a slant to an x axis (not upright, not level)."""
     if orient != "x" or not t.get("rotated"):
         return False
@@ -159,7 +169,7 @@ def _slanted(t, orient):
 _FITTED_FRAC = 0.15  # labels on a fitted grid: within 15% of a step
 
 
-def _fitted_grid(cs):
+def fitted_grid(cs):
     """Evenly spaced positions fitted (least squares on their order) to
     the sorted positions cs, or None when one is more than 15% of a step
     off its place."""
@@ -176,7 +186,7 @@ def _fitted_grid(cs):
     return grid
 
 
-def _far_from_all(x, sorted_vals, d):
+def far_from_all(x, sorted_vals, d):
     """Is x more than d away from every value of the sorted list?"""
     k = bisect.bisect_left(sorted_vals, x)
     return all(abs(x - sorted_vals[j]) > d for j in (k - 1, k) if 0 <= j < len(sorted_vals))
@@ -269,7 +279,7 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
         # 2602.04824v1-010's hidden grid at the heat map's row middles took
         # 1, 4 and 7 of the colour bar beyond its right end, not the row
         # names at its left)
-        taken = _labels_in_use([a for a in axes if not a["has_line"]], strong=True)
+        taken = labels_in_use([a for a in axes if not a["has_line"]], strong=True)
         near = [tx for tx in near if id(tx) not in taken]
     for outer in outers:
         if apos is not None and abs(outer - apos) > 1e-9:
@@ -298,6 +308,11 @@ def axes_from_group(g, orient, line, numeric, axes, debug, *, page):
     if dur is not None:
         pairs, work = dur
     m = fit_axis(pairs, rescue=line is not None)
+    if m is not None and m["kind"] == "linear" and getattr(pairs, "between", None):
+        # labels between the ticks (labels._between_ticks): the ticks part
+        # categories, one value step (between_step) each
+        m["between_step"] = abs(pairs.between)
+        m["between_at"] = pairs[0][1]
     if dur is not None and work is not None and (m is None or m["n"] < len(pairs)):
         # (a day of work, 8 hours, may be what the ticks are spaced by)
         mw = fit_axis(work, rescue=line is not None)

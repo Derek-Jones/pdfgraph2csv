@@ -4,11 +4,19 @@ panels, frame sides, a long line's labels shared out.
 
 from ..geometry import median
 from .build import (
-    _BORDER_LONGEST_FRAC, _GRID_TOL_PT, _GROUP_TOL_TICKS, _LINE_TOL_FRAC, _PANEL_BORDER_TICKS,
-    _RUN_MIN_TICKS, _TICK_SAME_PT, _axes_on, _far_from_all, axes_from_group)
-from .categories import _category_label_ticks_axis, _number_category_ticks_axis
-from .labelled import _label_ticks_axis
-from .checks import _ticks_in_labels
+    _BORDER_LONGEST_FRAC,
+    _GRID_TOL_PT,
+    _GROUP_TOL_TICKS,
+    _LINE_TOL_FRAC,
+    _PANEL_BORDER_TICKS,
+    _RUN_MIN_TICKS,
+    _TICK_SAME_PT,
+    axes_on,
+    far_from_all,
+    axes_from_group)
+from .categories import category_label_ticks_axis, number_category_ticks_axis
+from .labelled import label_ticks_axis
+from .checks import ticks_in_labels
 
 
 def detect_panel_axes(s):
@@ -21,7 +29,7 @@ def detect_panel_axes(s):
     _clip_at_panel_borders(axes, hs_dark, vs_dark, page=page)
     _between_facing_axes(axes, debug, page=page)
     _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug, page=page)
-    axes[:] = [a for a in axes if not _ticks_in_labels(a)]
+    axes[:] = [a for a in axes if not ticks_in_labels(a)]
 
 
 _PANEL_TITLE_FRAC = 0.08  # a panel's title strip: 8% of the line or less
@@ -50,7 +58,7 @@ def _clip_at_panel_borders(axes, hs_dark, vs_dark, *, page):
         # (a border ends on the axis line: it does not cross it)
         meet = [(plo, phi, pp) for plo, phi, pp in perp
                 if lo + tol < pp < hi - tol and (abs(plo - pos) <= tol or abs(phi - pos) <= tol)
-                and _far_from_all(pp, allpos, _PANEL_BORDER_TICKS)]
+                and far_from_all(pp, allpos, _PANEL_BORDER_TICKS)]
         if not meet:
             continue
         longest = max(phi - plo for plo, phi, _ in meet)
@@ -120,7 +128,7 @@ def _between_facing_axes(axes, debug, *, page):
     the left one labelled on its left and the right one on its right,
     whose lines start at one height (within 1 pt), with no x axis between
     them there; the stretch between their feet is the axis line, and the
-    category labels under it its categories (_category_label_ticks_axis)."""
+    category labels under it its categories (category_label_ticks_axis)."""
     ys = sorted((a for a in axes if a["orient"] == "y" and a["has_line"] and
                  a["map"]["kind"] in ("linear", "log") and a.get("labels")),
                 key=lambda a: (round(a["lo"]), a["pos"]))
@@ -136,7 +144,7 @@ def _between_facing_axes(axes, debug, *, page):
         if any(x["orient"] == "x" and abs(x["pos"] - pos) <= 2.0 and
                x["lo"] < hi - 1 and x["hi"] > lo + 1 for x in axes):
             continue
-        _category_label_ticks_axis("x", (lo, hi, pos), axes, debug, page=page)
+        category_label_ticks_axis("x", (lo, hi, pos), axes, debug, page=page)
 
 
 _FRAME_SIDE_MIN_PT = 20  # a frame side axis runs 20 pt or more
@@ -166,7 +174,7 @@ def _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug,
                     continue
                 if not (abs(lo - a["pos"]) <= tol or abs(hi - a["pos"]) <= tol):
                     continue                  # does not start at the axis line
-                if _axes_on(axes, orient, (lo, hi, pos), tol):
+                if axes_on(axes, orient, (lo, hi, pos), tol):
                     continue                  # already an axis
                 own = [(tlo, thi, tp) for tlo, thi, tp in ticks
                        if lo + tol < tp < hi - tol and thi - tlo < _FRAME_TICK_FRAC * (hi - lo)
@@ -185,8 +193,8 @@ def _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug,
                 # VaskeBeaman2006-Lessonslearned-003's 1 ... 150 under bars
                 # for days 1, 2 ... 20, 21, ... 198; the rule declines rows
                 # that fit a scale)
-                if _number_category_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page):
+                if number_category_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page):
                     continue
                 if not axes_from_group(g, orient, (lo, hi, pos), numeric, axes, debug, page=page) and \
-                        not _label_ticks_axis(orient, (lo, hi, pos), numeric, axes, debug, page=page):
-                    _category_label_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page)
+                        not label_ticks_axis(orient, (lo, hi, pos), numeric, axes, debug, page=page):
+                    category_label_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page)

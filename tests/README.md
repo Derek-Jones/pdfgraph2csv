@@ -184,6 +184,20 @@ identical text columns, numeric columns within the case's tolerance.
 | RAPL_in_Action_Experiences-013.pdf | Journal page (Fig. 3): two gnuplot panels, power on the left axis and temperature on the right, legend names to the left of their line samples; expected CSV and meta file |
 | heuristics-improve-precision-erroneous-010.pdf | Journal page 10 (Fig. 2): a pgfplots stacked bar chart under a table, all text outlined, grid and cross-hatch patterns drawn tile by tile, the legend box over the bars; expected CSV, meta file and bar count |
 | out-of-memory-two-pages.pdf | ESEUR-161 and RAPL_in_Action_Experiences-013 joined into two pages, read under --max-memory 300: page 1 runs out of memory and is reported and skipped, page 2 is read in full; point counts and stderr |
+| Phister_DataProcessingTechEcon_2ed_1979-265-272.pdf | Book pages 265-272, scanned (Acrobat Paper Capture: pictures with invisible OCR text, some pages blank): no graph, no output, within 400 MB |
+| 640000.640010-007.pdf | Paper page (Figs. 5 and 6): two HSPICE waveform plots, time 0 to 3n and voltage 0 to 800m then 1 to 1.6, solid and dotted curves, legend samples set as text; point counts and meta file |
+| workload-icse-2023-007.pdf | Paper page (Fig. 2): three panels of horizontal range bars, red negative and green positive influences either side of 0, with a black tick per workload; expected CSV and meta file |
+| rationality-handbook-579.pdf | Handbook page (Fig. 9.3.8): a ternary plot shaded in grey patches with a grey scale bar, no tick labels; no output, within 30 s |
+| rationality-handbook-244.pdf | Handbook page (Fig. 3.3.1): two tables of grey cells side by side, no colour bar; filled squares per cell, expected CSV, meta file and counts |
+| TSE19-006.pdf | Journal page (Fig. 6): six R box plots, 101 000 outliers drawn as font glyphs; expected CSV and meta file, within 30 s |
+| Memory_systems_cacheDRAMdisk-062.pdf | Book page: three marker series on two y axes, each named by a description beside one end; expected CSV and meta file |
+| Memory_systems_cacheDRAMdisk-602.pdf | Book page: one y axis with three note lines beside the plot's right side (no second scale); expected CSV and meta file |
+| Strategies_of_Deception_UnderLies-016.pdf | Journal page (Fig. 2): four ggplot facet grids of bar charts, columns and rows named by strips; expected CSV and meta file, 34, 43, 30 and 30 bars |
+| 418878main_FSWC_Final_Report-031.pdf | NASA report page (Figure 3): Excel bar chart of code size by year on a log scale, two legends to its right (series colours; missions by year); expected CSV and meta file |
+| 3674805.3686691-005.pdf | ESEM paper page: two bar charts with slanted category names and each bar's count printed near its top; expected CSV and meta file |
+| 1-s2.0-S2001037021003627-main.pdf | Journal paper, page 4 tested (--pages 4): a timeline of storage media and a scatter of their capacities, the same legend under both, all chart text outlined; expected CSV and meta file |
+| 1408.3821v2-005.pdf | Paper page with coloured drawings, no graphs: no output |
+| pgag090_supplementary_data-003.pdf | Supplementary page with two raster heat maps framed by arrows, no vector graphs: no data points |
 | 2407.03385v3.pdf (--debug) | 14 of its 28 pages paint no path and are skipped before drawing; the points are unchanged |
 | 1953-02_#03-096.pdf | Scanned report page (JBIG2) with four graphs, invisible OCR text and strokes traced from the scan by Acrobat Paper Capture: no graph |
 | 2000_005_001_13754-051.pdf | Report documentation page (Standard Form 298), filled in: a ruled form of numbered cells, no graph |
@@ -220,5 +234,5 @@ The synthetic test PDFs are made by Python programs in `tests/`;
     make_synthetic_pdfs.py   mpl-*.pdf (needs matplotlib)
 
 `tests/make_digit_templates.py` prints the digit templates embedded in
-`pdfpoints/outlined_text.py` (needs Pillow and the Liberation/DejaVu fonts,
+`pdfpoints/text/outlined_text/digits.py` (needs Pillow and the Liberation/DejaVu fonts,
 which the program itself does not use).

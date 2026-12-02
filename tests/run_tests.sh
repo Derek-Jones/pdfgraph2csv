@@ -53,7 +53,7 @@
 #                            their true values
 #   make_synthetic_pdfs.py   mpl-*.pdf (needs matplotlib)
 # All but the last need only the standard library.  make_digit_templates.py
-# prints the digit templates embedded in pdfpoints/outlined_text.py (needs
+# prints the digit templates embedded in pdfpoints/text/outlined_text/digits.py (needs
 # Pillow and the Liberation and DejaVu fonts).
 #
 # The Python interpreter is taken from $PYTHON (default python3).  To test
@@ -568,10 +568,10 @@ t_thresholds() {
     "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import markdown; sys.stdout.write(markdown())' \
         "$root" >"$TMP/thresholds_now" 2>&1
     diff "$root/docs/THRESHOLDS.md" "$TMP/thresholds_now" >>"$TMP/why" || ok=0
-    PDFPOINTS_SET="text._SUB_MAX=0.4" "$PYTHON" -I "$PROGRAM" -o "$TMP/set.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err"
-    grep -qF 'note: pdfpoints.text._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
+    PDFPOINTS_SET="text.items._SUB_MAX=0.4" "$PYTHON" -I "$PROGRAM" -o "$TMP/set.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err"
+    grep -qF 'note: pdfpoints.text.items._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
         { echo "no note of the change:"; cat "$TMP/set_err"; } >>"$TMP/why"
-    grep -qF 'note: pdfpoints.text._SUB_MAX' "$TMP/set_err" || ok=0
+    grep -qF 'note: pdfpoints.text.items._SUB_MAX' "$TMP/set_err" || ok=0
     PDFPOINTS_SET="_NO_SUCH_PT=1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set2.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err2"
     grep -qF 'error: PDFPOINTS_SET: no threshold _NO_SUCH_PT' "$TMP/set_err2" ||
         { ok=0; echo "unknown name not refused:"; cat "$TMP/set_err2"; } >>"$TMP/why"
@@ -613,6 +613,43 @@ t_records() {
     fi
 }
 
+# t_output_options: --dir, --individual and --namecol (RAPL_in_Action_Experiences-013,
+# two graphs on page 1, axes titled Time (s) and Power (W))
+t_output_options() {
+    local name='--dir writes every csv file to its directory (the input name with .csv when no -o is given); --individual writes a file per graph, INPUT_PAGE_GRAPH.csv, whose rows together are the usual output; --namecol names x_coord and y_coord after the axis titles (small words such as of and per left out, four words at most) in a header before each graph'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local pdf="$DATA/RAPL_in_Action_Experiences-013.pdf" want="$DATA/RAPL_in_Action_Experiences-013.csv"
+    local d="$TMP/outdir" why=""
+    rm -rf "$d"
+    "$PYTHON" -I "$PROGRAM" --dir "$d" "$pdf" 2>/dev/null
+    cmp -s "$d/RAPL_in_Action_Experiences-013.csv" "$want" || why="$why --dir without -o;"
+    "$PYTHON" -I "$PROGRAM" --dir "$d" --individual -meta m.csv "$pdf" 2>/dev/null
+    [ -f "$d/m.csv" ] || why="$why -meta not in --dir;"
+    { head -1 "$want"; for f in "$d/RAPL_in_Action_Experiences-013_1_1.csv" "$d/RAPL_in_Action_Experiences-013_1_2.csv"; do
+        tail -n +2 "$f"; done; } >"$TMP/joined.csv" 2>/dev/null
+    cmp -s "$TMP/joined.csv" "$want" || why="$why --individual files;"
+    [ -f "$d/RAPL_in_Action_Experiences-013_1_3.csv" ] && why="$why a third --individual file;"
+    "$PYTHON" -I "$PROGRAM" --namecol "$pdf" >"$TMP/named.csv" 2>/dev/null
+    [ "$(grep -c '^page,graph,symbol,series,legend_key,Time (s),Power (W),' "$TMP/named.csv")" = 2 ] ||
+        why="$why --namecol headers;"
+    grep -v '^page,' "$TMP/named.csv" | cmp -s - <(tail -n +2 "$want") || why="$why --namecol rows;"
+    "$PYTHON" -I "$PROGRAM" --namecol "$DATA/2610.30307v1-003.pdf" 2>/dev/null | grep '^page,' >"$TMP/named2"
+    grep -q '^page,graph,symbol,series,legend_key,x_coord,Installs year (thousands),' "$TMP/named2" &&
+        grep -q ',New questions month (thousands),' "$TMP/named2" || why="$why --namecol small words not left out;"
+    "$PYTHON" -I "$PROGRAM" --individual -o x.csv "$pdf" >/dev/null 2>&1 && why="$why --individual with -o accepted;"
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        printf '      %s\n' "$why"
+    fi
+}
+
 # t_no_vectors: a page painting no path is not drawn; the fast look at its
 # streams finds no path-painting operator (2407.03385v3: 14 of 28 pages)
 t_no_vectors() {
@@ -637,10 +674,10 @@ t_no_vectors() {
 # graph: the frame of rules around the cell taken for a plot holds the
 # form's boxes, some of very many words
 t_ruled_form() {
-    local name='a box of a ruled form full of text is no graph (2000_005_001_13754-051): with labels._NOM_TWO_CENTRE=100 and labels._NOM_TWO_GRID=1 the cell of fields 17 and 18 still makes a graph, dropped as a box of a ruled form full of text'
+    local name='a box of a ruled form full of text is no graph (2000_005_001_13754-051): with text.labels._NOM_TWO_CENTRE=100 and text.labels._NOM_TWO_GRID=1 the cell of fields 17 and 18 still makes a graph, dropped as a box of a ruled form full of text'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
-    PDFPOINTS_SET="labels._NOM_TWO_CENTRE=100,labels._NOM_TWO_GRID=1" "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/form.csv" \
+    PDFPOINTS_SET="text.labels._NOM_TWO_CENTRE=100,text.labels._NOM_TWO_GRID=1" "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/form.csv" \
         "$DATA/2000_005_001_13754-051.pdf" >/dev/null 2>"$TMP/form_err"
     if grep -q 'is a box of a ruled form full of text' "$TMP/form_err" && grep -q 'No vector graphics found' "$TMP/form_err" \
             && [ ! -e "$TMP/form.csv" ]; then
@@ -664,7 +701,7 @@ t_range_zero() {
     local got
     got=$("$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1])
 from pdfpoints.cli import x_cell
-from pdfpoints.rows import Row
+from pdfpoints.output.rows import Row
 for lo, hi in ((0.0, 12.5), (-3.25, 0.0), (1.5, 4.0)):
     print(x_cell(Row({"x_base": lo, "x_coord": hi, "x_digits": 4}), "%g", None))' "$(dirname "$PROGRAM")" 2>&1 | tr '\n' ' ')
     if [ "$got" = '12.5 -3.25 1.5,4 ' ]; then
@@ -2140,6 +2177,85 @@ t 'out-of-memory-two-pages: ESEUR-161 (over 500 MB) then RAPL_in_Action_Experien
   --max-time 30 \
   -- --max-memory 300
 
+t 'Phister_DataProcessingTechEcon_2ed_1979-265-272: eight pages of scans (Acrobat Paper Capture: a picture and invisible OCR text, or nothing drawn); no graph and no output, the fonts of each page (character maps of 65 000 codes) and its content let go once it is read' \
+  --pdf Phister_DataProcessingTechEcon_2ed_1979-265-272.pdf \
+  --stderr 'No vector graphics found' \
+  --max-memory 400
+
+t '640000.640010-007, with meta file: two HSPICE waveform plots, x labels 0, 1n, 2n, 3n (bare SI prefixes, in seconds) and y labels 0, 200m ... 800m, 1 ... 1.6 (milli where the page writes other bare prefixes, in volts); the curve start markers piled at 0, 0 leave the lines to be read; solid and dotted (dash pattern) curves named by a legend whose samples are set as text (underscores, full stops); captions of the two columns kept apart' \
+  --pdf 640000.640010-007.pdf \
+  --counts '1 line=56207|1 cross=2|1 open-circle=2|1 open-triangle=2|1 open-square=2|1 asterisk=2|1 open-diamond=1|2 line=56098|2 cross=2|2 open-circle=2|2 open-triangle=2|2 open-square=2|2 asterisk=2|2 open-diamond=1' \
+  --meta 640000.640010-007.meta.csv
+
+t 'workload-icse-2023-007, with meta file: three matplotlib panels of horizontal bars drawn as thick level strokes, red ranges of negative and green ranges of positive influences either side of 0 (x_coord min,max; the zero end left out), black ticks across the rows for each workload (one tick point each)' \
+  --pdf workload-icse-2023-007.pdf \
+  --expect workload-icse-2023-007.csv \
+  --meta workload-icse-2023-007.meta.csv
+
+t 'rationality-handbook-579: a ternary plot shaded in thousands of grey patches with a grey scale bar and no tick labels, no graph; rejected in seconds (legend boxes checked last among the names near a line, 905 million comparisons before, 69 s)' \
+  --pdf rationality-handbook-579.pdf \
+  --stderr 'No vector graphics found' \
+  --max-time 30
+
+t 'rationality-handbook-244, with meta file: two grey tables of 27 and 37 rows side by side, no colour bar; framed cells written as filled squares in their greys (two per cell: InDesign fills each twice), the cell frames drawn as filled bands neither tiles nor words, the two tables two heat maps and two graphs' \
+  --pdf rationality-handbook-244.pdf \
+  --expect rationality-handbook-244.csv \
+  --meta rationality-handbook-244.meta.csv \
+  --counts '1 filled-square=486|2 filled-square=666' \
+  --no-stderr 'scale on both sides'
+
+t 'TSE19-006, with meta file: six R box plots with 101 000 outliers drawn as ZapfDingbats glyphs, seven operators each; font details found once per resource and name, names and plain strings before an operator read in one match each' \
+  --pdf TSE19-006.pdf \
+  --expect TSE19-006.csv \
+  --meta TSE19-006.meta.csv \
+  --max-time 30
+
+t 'Memory_systems_cacheDRAMdisk-062, with meta file: three marker series on two y axes (power on the left, gate length on the right), each named by a description beside one end and set against the axis whose title shares more of its words (Phy. matches Physical); octagons with corners at the compass points are circles, dashes crossed by the right axis line are ticks not minus signs' \
+  --pdf Memory_systems_cacheDRAMdisk-062.pdf \
+  --expect Memory_systems_cacheDRAMdisk-062.csv \
+  --meta Memory_systems_cacheDRAMdisk-062.meta.csv \
+  --no-stderr 'not known which one'
+
+t 'Memory_systems_cacheDRAMdisk-602, with meta file: one y axis; three lines of a note beside the right side of the plot (60 ns, 8B wide channel, Burst Length 8), no tick marks, level with the legend lines just inside the plot, so they are no category axis and the graph has no second scale' \
+  --pdf Memory_systems_cacheDRAMdisk-602.pdf \
+  --expect Memory_systems_cacheDRAMdisk-602.csv \
+  --meta Memory_systems_cacheDRAMdisk-602.meta.csv \
+  --no-stderr 'scale on both sides'
+
+t 'Strategies_of_Deception_UnderLies-016, with meta file: four ggplot facet grids of bar charts (columns named by strips along the top, rows by strips down the right, x axis under the bottom row and y axis left of the first column only); every cell read against its column and row axes, each grid one graph, its categories written as bar,column,row (win,all,cooperative); bars exactly 90 percent of the category spacing wide all kept' \
+  --pdf Strategies_of_Deception_UnderLies-016.pdf \
+  --expect Strategies_of_Deception_UnderLies-016.csv \
+  --meta Strategies_of_Deception_UnderLies-016.meta.csv \
+  --counts '1 bar=34|2 bar=43|3 bar=30|4 bar=30'
+
+t '418878main_FSWC_Final_Report-031, with meta file: an Excel bar chart on a log scale over a gradient background (an image stretched over the plot, no colour bar, so its x axis stays); the years are centred between the ticks, so each bar takes its year (1968 Apollo ... 2005 MRO); the top legend names the series Robotic and Human (21.8 pt patches), the boxed list of missions is no axis and labels each bar' \
+  --pdf 418878main_FSWC_Final_Report-031.pdf \
+  --expect 418878main_FSWC_Final_Report-031.csv \
+  --meta 418878main_FSWC_Final_Report-031.meta.csv \
+  --counts '1 bar=13|1 filled-square=2' \
+  --no-stderr 'scale on both sides'
+
+t '3674805.3686691-005, with meta file: two bar charts with rounded bar tops and slanted category names; each count printed in white over its bar is also outlined in grey (a halo), no markers; the tallest bar of the second chart (51) crosses the grid lines, which stay the y axis up to 60; the figure frame round that chart is no note box, so its counts label the bars' \
+  --pdf 3674805.3686691-005.pdf \
+  --expect 3674805.3686691-005.csv \
+  --meta 3674805.3686691-005.meta.csv \
+  --counts '1 bar=18|2 bar=3'
+
+t '1-s2.0-S2001037021003627-main page 4, with meta file: a timeline of 27 storage media (bars spanning the years each was used, written start,end; white bars framed in grey or black take the frame colour) and a log scatter of their capacities; every name and legend label drawn as outlines (unread: numbered from the top and from the left alike); the legends under both charts are keys, the lower rows too, a column of names in outlines split line by line; rings over white faces are open circles' \
+  --pdf 1-s2.0-S2001037021003627-main.pdf \
+  --expect 1-s2.0-S2001037021003627-main.csv \
+  --meta 1-s2.0-S2001037021003627-main.meta.csv \
+  --counts '1 bar=27|1 filled-circle=6|1 open-circle=1|2 filled-circle=28|2 open-circle=6' \
+  -- --pages 4
+
+t '1408.3821v2-005: coloured drawings of wire stacks and transistors, no graphs; the stacks of layers over node labels (130nm, 90nm ...) are no bar chart, two labels fitting a scale' \
+  --pdf 1408.3821v2-005.pdf \
+  --stderr 'No vector graphics found'
+
+t 'pgag090_supplementary_data-003: two heat maps that are pictures, framed by arrows filled as one shape each (a thin bar and a triangle): the arrowheads are no points' \
+  --pdf pgag090_supplementary_data-003.pdf \
+  --stderr 'no data points'
+
 t_help
 t_progress
 t_thresholds
@@ -2147,5 +2263,6 @@ t_records
 t_no_vectors
 t_ruled_form
 t_range_zero
+t_output_options
 
 summary
