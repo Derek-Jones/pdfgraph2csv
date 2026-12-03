@@ -3,15 +3,23 @@ right; legends of colour swatches numbered 1, 2, 3 ...; legends whose
 labels are numbers.
 """
 
+from __future__ import annotations
+
+from typing import Sequence, TYPE_CHECKING, cast
+
 import bisect
 import re
 from ...geometry import median, thin_rect_line
 from ...spatial import BoxGrid, SortedIndex
 from ...text.items import is_number
 from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
+from ...model import Line, Path, Symbol, Text
+
+if TYPE_CHECKING:
+    from ...page import Page
 
 
-def legend_line_samples(paths):
+def legend_line_samples(paths: list[Path]) -> list[Line]:
     """Short horizontal strokes: the line samples of legend entries; also
     such strokes converted to thin filled rectangles (Inkscape, cairo)."""
     out = []
@@ -22,18 +30,18 @@ def legend_line_samples(paths):
                 if ln is not None:
                     (ax, ay), (bx, by) = ln
                     if abs(ay - by) < _SAMPLE_LEVEL_PT and 2 < abs(ax - bx) < _SAMPLE_MAX_PT:
-                        out.append((min(ax, bx), max(ax, bx), (ay + by) / 2))
+                        out.append(Line(min(ax, bx), max(ax, bx), (ay + by) / 2))
             continue
         for sp in p["subpaths"]:
             if sp["closed"] or len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
                 continue
             a, b = sp["start"], sp["segs"][0][1]
             if abs(a[1] - b[1]) < _SAMPLE_LEVEL_PT and 2 < abs(a[0] - b[0]) < _SAMPLE_MAX_PT:
-                out.append((min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2))
+                out.append(Line(min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2))
     return out
 
 
-def find_legend(symbols, texts, hlines=(), *, page):
+def find_legend(symbols: list[Symbol], texts: list[Text], hlines: Sequence[Line] | tuple = (), *, page: Page) -> dict[int, str]:
     """Legend keys: a marker with a (non-numeric) label just to its right on
     the same line - measured from the end of the line sample the marker sits
     on, if any.  Returns {symbol index: label}.
@@ -69,7 +77,7 @@ _LEAD_LEVEL_EMS = 0.5  # a value read out after a lead-in: level within half a f
 _LEAD_GAP_EMS = 1.5    # within 1.5 font sizes after it
 
 
-def _reads_out_value(t, texts):
+def _reads_out_value(t: Text, texts: list[Text]) -> bool:
     """Text ending in a colon with a number just after it on its line."""
     if not t["text"].strip().endswith(":"):
         return False
@@ -96,6 +104,7 @@ _NEXT_WORD_GAP_EMS = 0.4    # within 0.4 of a font size after
 _NEXT_WORD_LEVEL_EMS = 0.1  # on the label's baseline within 0.1 of a font size
 _CURVE_NEIGHBOUR = 0.5      # a marker on a dense curve has neighbours within half its size across
 _CURVE_MIN_GAP = 0.25       # from a quarter of its size
+_CURVE_SIZE_RATIO = 2.0     # a neighbour at most twice its size
 _STACKED_PT = 1.5           # stacked legend entries line up within 1.5 pt
 _STACKED_ROWS_EMS = 4       # rows within 4 font sizes per entry (those between two
 
@@ -106,7 +115,7 @@ _STACKED_ROWS_EMS = 4       # rows within 4 font sizes per entry (those between 
                             # over "Llama")
 
 
-def _find_legend(symbols, texts, hlines, weight, *, page):
+def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], weight: list[int], *, page: Page) -> dict[int, str]:
     """find_legend on distinct markers; weight[i]: copies of marker i."""
     entries = {}
     # possible labels (a long line of a paragraph is none), by height on
@@ -172,7 +181,7 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
             whole = label       # (the label up to its last word that is no number)
             joined = set()
 
-            def script(o, at):
+            def script(o: Text, at: float) -> bool:
                 return o is not t and id(o) not in joined and o["size"] < _SUBSCRIPT_MAX * t["size"] and \
                     o["size"] >= _HELPER_GLYPH * t["size"] and \
                     -_SUBSCRIPT_BACK_EMS * t["size"] <= o["bbox"][0] - at < _SUBSCRIPT_GAP_EMS * t["size"] and \
@@ -206,6 +215,8 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
                     if o["value"] is None:
                         whole = label
             label = whole
+            if s.get("patch") and s.get("h", 0.0) > s.get("w", 0.0):
+                label = _stacked_label(s, t, label, labels)
             entries[i] = (label, t)
     keys = {i: e[0] for i, e in entries.items()}
     # a label with a marker for its key is not named also by corners of
@@ -237,7 +248,11 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
                         # 008's heat map)
                         # (nor the corners of lines passing the key: ESEUR-
                         # 213's curves through its legends)
+                        # (nor the legend's own background, a box several
+                        # times the key's size: 2204.06531-006's 41 pt box
+                        # behind its 10 pt "links" key)
                         if j != i and o["shape"] not in ("tile", "line") and \
+                                o["size"] <= _CURVE_SIZE_RATIO * s["size"] and \
                                 abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
                                 _CURVE_MIN_GAP * s["size"] < ddx < reach:
                             keys.pop(i, None)
@@ -253,8 +268,8 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
     # pair against every other key, took seven minutes)
     by_x = sorted(ids, key=lambda i: symbols[i]["cx"])
     xs = [symbols[i]["cx"] for i in by_x]
-    by_y = sorted(ids, key=lambda i: symbols[i]["cy"])
-    ys = [symbols[i]["cy"] for i in by_y]
+    ids_by_y = sorted(ids, key=lambda i: symbols[i]["cy"])
+    ys = [symbols[i]["cy"] for i in ids_by_y]
     for a in ids:
         sa, ta = symbols[a], entries[a][1]
         col = by_x[bisect.bisect_left(xs, sa["cx"] - _STACKED_PT):bisect.bisect_right(xs, sa["cx"] + _STACKED_PT)]
@@ -264,7 +279,7 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
         acc = [0]
         for c in col:
             acc.append(acc[-1] + weight[c])
-        row = by_y[bisect.bisect_left(ys, sa["cy"] - 1.0):bisect.bisect_right(ys, sa["cy"] + 1.0)]
+        row = ids_by_y[bisect.bisect_left(ys, sa["cy"] - 1.0):bisect.bisect_right(ys, sa["cy"] + 1.0)]
         for b in set(col) | set(row):
             if a >= b or entries[a][1] is entries[b][1]:
                 continue
@@ -293,11 +308,39 @@ def _find_legend(symbols, texts, hlines, weight, *, page):
     return keys
 
 
+_STACK_LEFT_EMS = 0.5   # lines of a label beside an upright patch: flush left within half a size
+_STACK_STEP_EMS = 1.6   # each within 1.6 sizes of the next
+
+
+def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex) -> str:
+    """The label of an upright legend patch set on two lines or more
+    beside it (2411.16433v1-050: "Main Verb +" over "All Nouns" beside a
+    patch 10.5 pt tall): lines flush left with the one found, of its size,
+    within the patch's height and each near the next, read top down."""
+    size = t["size"] or 1.0
+    lo, hi = s["cy"] - s["h"] / 2, s["cy"] + s["h"] / 2
+    lines = [o for o in labels.between(lo - size, hi + size)
+             if abs(o["bbox"][0] - t["bbox"][0]) <= _STACK_LEFT_EMS * size and
+             abs((o["size"] or 1.0) - size) <= 0.1 * size and lo <= o["center"][1] <= hi]
+    lines.sort(key=lambda o: -o["center"][1])
+    k = next((j for j, o in enumerate(lines) if o is t), None)
+    if k is None or len(lines) < 2:
+        return label
+    a = b = k
+    while a > 0 and lines[a - 1]["center"][1] - lines[a]["center"][1] <= _STACK_STEP_EMS * size:
+        a -= 1
+    while b + 1 < len(lines) and lines[b]["center"][1] - lines[b + 1]["center"][1] <= _STACK_STEP_EMS * size:
+        b += 1
+    if a == b:
+        return label
+    return " ".join(label if o is t else o["text"].strip() for o in lines[a:b + 1])
+
+
 _NUMBERED_RUN = 3  # a numbered legend: runs of 3 or more
 _COLUMN_EMS = 1.5  # its labels in one column within 1.5 font sizes
 
 
-def numbered_legend(symbols, texts):
+def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
     """Colour swatches labelled 1, 2, 3, ... stacked in a column: a legend
     whose series names are numbers (find_legend ignores numeric labels).
     Returns {symbol index: label}."""
@@ -330,7 +373,7 @@ def numbered_legend(symbols, texts):
         # runs of consecutive numbers (one legend per panel)
         runs, run = [], []
         for j, u in col:
-            if run and int(u["value"]) != int(run[-1][1]["value"]) + 1:
+            if run and int(cast(float, u["value"])) != int(cast(float, run[-1][1]["value"])) + 1:
                 runs.append(run)
                 run = []
             run.append((j, u))
@@ -343,7 +386,7 @@ def numbered_legend(symbols, texts):
     return keys
 
 
-def clean_label(label):
+def clean_label(label: str) -> str:
     """A legend name: one unknown character between numbers ("85\ufffd90",
     a dash in a font that cannot be read) is a range dash."""
     return re.sub(r"(?<=\d)\ufffd(?=\d)", "\u2013", label) if label else label
@@ -361,7 +404,7 @@ _HEADING_BELOW = 0.5       # a heading from half a step below the top
 _HEADING_ABOVE = 1.6       # to 1.6 steps above
 
 
-def numeric_legend(symbols, texts, known=None):
+def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, str] | None = None) -> tuple:
     """Legend keys named by numbers (10.5445IR1000121285-038: V_DS 0.01,
     0.1, 0.2 | 0.4, 0.6, 0.8, 1 in two columns): three or more markers, each
     with a number just to its right on its line (within 1.5 of the number's
@@ -469,7 +512,7 @@ def numeric_legend(symbols, texts, known=None):
     return keys, heads
 
 
-def clipped_out(s):
+def clipped_out(s: Symbol) -> bool:
     """Whether a symbol lies wholly outside the clipping box it was drawn
     with (so is not seen)."""
     c = s.get("clip")

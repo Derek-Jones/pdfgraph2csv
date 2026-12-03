@@ -6,6 +6,8 @@ group is labelled and fitted (see labels.py and scales.py) to give an axis:
 a dict with its orientation, extent, position and value mapping.
 """
 
+from __future__ import annotations
+
 import sys
 
 from ..geometry import merge_collinear
@@ -20,6 +22,11 @@ from .legend_categories import detect_legend_category_axes
 from .bare_bars import detect_bare_bar_axes
 from .checks import finish_axes
 from .checks import drop_duplicate_axes, drop_scattered_tick_axes  # noqa: F401 (the interface)
+from ..model import Axis, CHECKING, Path, Text, check_step
+from typing import Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 
 class AxisSearch:
@@ -28,7 +35,7 @@ class AxisSearch:
     borders), the numbers among the texts, and the axes found so far
     (`axes`, which each way adds to, or reworks)."""
 
-    def __init__(self, paths, texts, debug, page):
+    def __init__(self, paths: list[Path], texts: list[Text], debug: bool, page: Page) -> None:
         self.paths, self.texts, self.debug, self.page = paths, texts, debug, page
         open_, all_, dark_ = page_segments(paths, page=page)
         # (copies: background_grid adds the edges of background blocks)
@@ -46,7 +53,7 @@ class AxisSearch:
         for t in texts:
             mi = month_index(t["text"]) if t["value"] is None else None
             if mi is not None:
-                self.numeric.append(dict(t, value=float(mi), month=mi))
+                self.numeric.append({**t, "value": float(mi), "month": mi})
         self.axes = []
 
 
@@ -54,7 +61,7 @@ class Detector:
     """One way of finding axes: a name, a function that adds to (or
     reworks) the search's axes, and why it exists."""
 
-    def __init__(self, name, run, why):
+    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
         self.name, self.run, self.why = name, run, why
 
 
@@ -70,7 +77,7 @@ DETECTORS = [
 ]
 
 
-def find_axes(paths, texts, debug=False, *, page):
+def find_axes(paths: list[Path], texts: list[Text], debug: bool = False, *, page: Page) -> list[Axis]:
     """Return a list of axis dicts (orientation 'x' or 'y'): the ways of
     finding axes (DETECTORS) run in order on one search (AxisSearch), then
     the axes are checked (finish_axes).  `--debug` reports the number of
@@ -78,21 +85,30 @@ def find_axes(paths, texts, debug=False, *, page):
     s = AxisSearch(paths, texts, debug, page)
     for d in DETECTORS:
         n = len(s.axes)
-        seen = {id(a) for a in s.axes}
+        # (the axes before held while the detector runs: an axis it drops
+        # freed its id for the next one made, which then passed for an old
+        # one and went unnamed - provenance changing with memory layout)
+        before = list(s.axes)
+        seen = {id(a) for a in before}
         d.run(s)
         _made_by(s.axes, seen, d.name)
+        del before
+        if CHECKING:
+            check_step("axis detector " + d.name, axes=s.axes)
         if debug:
             print("[debug] page %d axes %s: %d -> %d" % (page.number, d.name, n, len(s.axes)), file=sys.stderr)
-    seen = {id(a) for a in s.axes}
+    before = list(s.axes)
+    seen = {id(a) for a in before}
     out = finish_axes(s)
     _made_by(out, seen, "checks")
+    del before
     return out
 
 
-def _made_by(axes, seen, name):
+def _made_by(axes: list[Axis], seen: set[int], name: str) -> None:
     """Note on each axis new since `seen` (ids) the detector that made it:
     "made_by", the detectors that made and reworked it, in order ("ticks >
-    panels"), for the record of why each graph exists (pipeline.why_lines)."""
+    panels"), for the record of why each graph exists (stages.report.why_lines)."""
     for a in axes:
         if id(a) in seen:
             continue

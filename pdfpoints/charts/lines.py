@@ -3,6 +3,8 @@ lines drawn as filled outlines or as dashes, joined across gaps, put on
 a common grid; arrowheads and smoothing.
 """
 
+from __future__ import annotations
+
 import bisect
 import math
 
@@ -18,6 +20,8 @@ from ..geometry import (
 from ..spatial import PointGrid
 from .common import _LINE_TOL_FRAC
 from .bars import inner_frames
+from ..model import RGB, Box, Graph, LinePiece, LineSeries, Path, Point, Subpath
+from typing import Any, Callable
 
 
 _SAME_POINT_PT = 0.05  # consecutive vertices this close (pt) are one point
@@ -25,7 +29,7 @@ _SERIES_MIN = 3        # a line series has 3 points or more
 _STAIR_MIN_STEPS = 8    # a staircase line has 8 axis-parallel steps or more
 
 
-def find_line_series(graph, paths):
+def find_line_series(graph: Graph, paths: list[Path]) -> list[LineSeries]:
     """Data lines of a line chart without markers, so that such a chart
     still gives its data.  Returns a list of series, each {"points": [(x,
     y), ...], "rgb", "style", "idx"}:
@@ -43,14 +47,14 @@ def find_line_series(graph, paths):
     tol = max(1.0, _LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
     frames = inner_frames(rect, paths)
 
-    def inside(q):
+    def inside(q: Point) -> bool:
         return inside_rect(rect, q[0], q[1], tol) and not any(
             inside_rect(f, q[0], q[1]) for f in frames)
 
     stroked = _regrid(_stroked_lines(paths, inside, rect, tol))
     drawn = {id(s) for s in stroked}
     series = stroked + _dashed_lines(graph, paths, inside) + _outlined_lines(graph, paths, inside)
-    out = []
+    out: list[LineSeries] = []
     for s in series:
         # every vertex of a stroked line is a data point, a repeated one
         # too (points with the same x and y are all reported); the corners
@@ -64,7 +68,7 @@ def find_line_series(graph, paths):
                 if not pts or math.hypot(q[0] - pts[-1][0], q[1] - pts[-1][1]) > _SAME_POINT_PT:
                     pts.append(q)
         if len(pts) >= _SERIES_MIN:
-            out.append(dict(s, points=pts))
+            out.append({**s, "points": pts})
     return _drop_arrowheads(out, rect)
 
 
@@ -73,7 +77,7 @@ _HEAD_MAX_FRAC = 0.05   # an arrowhead's sides are under 5% of the plot's diagon
 _HEAD_SIDES_FRAC = 0.1  # and equal within 10%
 
 
-def _drop_arrowheads(series, rect):
+def _drop_arrowheads(series: list[LineSeries], rect: Box) -> list[LineSeries]:
     """Arrowheads are no data lines: a line of two strokes of one length
     (within 10%), each under 5% of the plot's diagonal, whose tip lies on
     another line (within 0.5 pt of one of its segments).  song2025rigorous-
@@ -81,7 +85,7 @@ def _drop_arrowheads(series, rect):
     21 corners and 60 arrowhead corners."""
     diag = math.hypot(rect[2] - rect[0], rect[3] - rect[1])
 
-    def on_line(q, pts):
+    def on_line(q: Point, pts: list[Point]) -> bool:
         for a, b in zip(pts, pts[1:]):
             dx, dy = b[0] - a[0], b[1] - a[1]
             L2 = dx * dx + dy * dy
@@ -109,7 +113,7 @@ _MOSTLY_STRAIGHT_RATIO = 20  # may have one true curve in 20
 _STRAIGHT_PT = 0.02  # a vertex this far (pt) from the chord makes a bend
 
 
-def _straight_segs(sp):
+def _straight_segs(sp: Subpath) -> bool:
     """Are all the subpath's segments straight?  A curve whose control
     points lie on its chord (within 0.02 pt) is a straight segment written
     as a curve (ArianeWuerbach-Phd-219: about 400 of each trace plot's 5 254
@@ -136,10 +140,10 @@ def _straight_segs(sp):
     return bent == 0 or (n >= _MOSTLY_STRAIGHT_MIN and bent * _MOSTLY_STRAIGHT_RATIO <= n)
 
 
-def _clipped_to(p, rect, tol):
+def _clipped_to(p: Path, rect: Box, tol: float) -> bool:
     """Was the path drawn clipped to the plot box (within tol)?"""
     c = p.get("clip")
-    return bool(c) and all(abs(a - b) <= tol for a, b in zip(c, rect))
+    return bool(c and all(abs(a - b) <= tol for a, b in zip(c, rect)))
 
 
 _DASH_GAP_MIN_PT = 0.05    # dash gaps are 0.05 pt or more
@@ -149,9 +153,12 @@ _DASH_GAP_MAX_FRAC = 0.03  # its gaps under 3% of the plot
 _DASH_GAP_LO = 0.5         # and within 0.5 to 1.3 times the median gap
 _DASH_GAP_HI = 1.3         # (the longest gap, in median gaps)
 _DASH_JOIN_PT = 0.1        # dashes join across a gap within 0.1 pt of a vertex
+_DASH_ALONG_DEG = 45       # a dash runs on into its gap: turning by 45 degrees at most
+_DASH_ACROSS_FRAC = 0.25   # (no more than a quarter of the dashes turn more)
+_DASH_MEASURE_PT = 0.2     # (dashes shorter than 0.2 pt have no direction to judge)
 
 
-def _chain_stroked_dashes(pieces, rect):
+def _chain_stroked_dashes(pieces: list[LinePiece], rect: Box | None) -> list[LinePiece]:
     """Dashed lines whose dashes are stroked one by one (Sovinsky-paper-017:
     PDF-XChange prints Stata's dashed line as one two-point stroke per dash,
     a dash bent at a corner as two strokes that touch).  The pieces of one
@@ -161,7 +168,12 @@ def _chain_stroked_dashes(pieces, rect):
     corner is shorter) and every other break touches (within 0.05 pt).  A corner inside a gap is where the two dashes
     either side, extended, meet (when they turn by more than 2 degrees and
     the meeting point lies in the gap).  The chain is one piece, style
-    ("dashed",); the dash ends stay vertices, to be dropped by _regrid."""
+    ("dashed",); the dash ends stay vertices, to be dropped by _regrid.
+    The dashes run along the line: no more than a quarter of them (those
+    0.2 pt long or more) turn by more than 45 degrees into the gap after
+    them - not stems drawn one by one, each across the line their gaps
+    make (S1383762124002030 page 7: autocorrelation stems, once pieces of
+    different stroke widths stopped sharing one group)."""
     if rect is None:
         return pieces
     big = max(rect[2] - rect[0], rect[3] - rect[1])
@@ -172,9 +184,10 @@ def _chain_stroked_dashes(pieces, rect):
     for key, ps in groups.items():
         breaks = [math.dist(a["pts"][-1], b["pts"][0]) for a, b in zip(ps, ps[1:])]
         gaps = [d for d in breaks if d >= _DASH_GAP_MIN_PT]
-        med = median(gaps) if gaps else None
+        med = median(gaps) if gaps else 0.0   # (no gaps: too few, the test stops there)
         if len(ps) < _DASHES_MIN or len(gaps) < _DASH_GAPS_MIN or med > _DASH_GAP_MAX_FRAC * big or \
-                any(not _DASH_GAP_LO * med <= d <= _DASH_GAP_HI * med for d in gaps):
+                any(not _DASH_GAP_LO * med <= d <= _DASH_GAP_HI * med for d in gaps) or \
+                _dashes_across(ps):
             out += ps
             continue
         pts = list(ps[0]["pts"])
@@ -199,10 +212,28 @@ def _chain_stroked_dashes(pieces, rect):
     return out
 
 
+def _dashes_across(ps: list[dict]) -> bool:
+    """Do more than a quarter of the pieces (those long enough to have a
+    direction) turn by more than _DASH_ALONG_DEG into the gap after them?"""
+    judged = across = 0
+    for a, b in zip(ps, ps[1:]):
+        p1, p2 = a["pts"][-2], a["pts"][-1]
+        q = b["pts"][0]
+        d1 = (p2[0] - p1[0], p2[1] - p1[1])
+        d2 = (q[0] - p2[0], q[1] - p2[1])
+        if math.hypot(*d1) < _DASH_MEASURE_PT or math.hypot(*d2) < _DASH_GAP_MIN_PT:
+            continue
+        judged += 1
+        ang = abs(math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1[0] * d2[0] + d1[1] * d2[1]))
+        if ang > math.radians(_DASH_ALONG_DEG):
+            across += 1
+    return judged > 0 and across > _DASH_ACROSS_FRAC * judged
+
+
 _RIGHTWARD_PT = 0.1  # points running rightward, back by 0.1 pt at most
 
 
-def _rightward(xs):
+def _rightward(xs: list[float]) -> bool:
     """Do the x positions run left to right (a corner put in a dash gap
     may lie a hair, 0.1 pt, before the dash end it follows)?"""
     return all(b > a - _RIGHTWARD_PT for a, b in zip(xs, xs[1:])) and xs[-1] > xs[0]
@@ -211,7 +242,7 @@ def _rightward(xs):
 _GRID_MIN = 5  # a gridded series has 5 points or more
 
 
-def _grid_of(pts, tol=0.35):
+def _grid_of(pts: list[Point], tol: float = 0.35) -> Point | None:
     """The evenly spaced x positions (first x, step) on which a polyline
     running left to right has a vertex at every one: the finest such grid
     from its first to its last vertex, of four steps or more and steps of
@@ -236,7 +267,7 @@ def _grid_of(pts, tol=0.35):
     return None
 
 
-def _at(pts, x):
+def _at(pts: list[Point], x: float) -> float:
     """The polyline's y at x (the end value just past either end)."""
     if x <= pts[0][0]:
         return pts[0][1]
@@ -249,7 +280,7 @@ def _at(pts, x):
 _REGRID_PIECES = 0.8  # pieces of a series stroked one by one: 80% of its segments
 
 
-def _regrid(series, tol=0.35, near=0.4):
+def _regrid(series: list[LinePiece], tol: float = 0.35, near: float = 0.4) -> list[LinePiece]:
     """Lines printed with extra vertices (Sovinsky-paper-017: PDF-XChange
     splits Stata's lines into pieces of at most about 12 pt, adds a vertex
     just before most corners and rounds every vertex to about 0.2 pt; its
@@ -260,7 +291,7 @@ def _regrid(series, tol=0.35, near=0.4):
     that it starts and ends on a grid point and every one of its vertices
     lies within `near` of the line so read (no corner is lost).  A line
     whose vertices are all on the grid is unchanged."""
-    def read(s, a, d):
+    def read(s: LinePiece, a: float, d: float) -> list[Point] | None:
         pts = s["pts"]
         xs = [q[0] for q in pts]
         k0, k1 = math.ceil((xs[0] - a - tol) / d), math.floor((xs[-1] - a + tol) / d)
@@ -277,7 +308,7 @@ def _regrid(series, tol=0.35, near=0.4):
     # only lines printed piece by piece (a path for each segment or dash,
     # nearly: a polyline drawn as one path has no printer's vertices, and
     # a dense curve has a vertex near every point of many grids)
-    def printed(s):
+    def printed(s: LinePiece) -> bool:
         return s.get("pieces", 1) >= _REGRID_PIECES * (len(s["pts"]) - 1)
     # the grid that reads the most lines (a coarser one on a tie: a dense
     # dashed chain may have a vertex at every point of a fine grid too)
@@ -289,13 +320,13 @@ def _regrid(series, tol=0.35, near=0.4):
             best = (n, g[1], reads)
     if best is None:
         return series
-    return [dict(s, pts=r) if r is not None else s for s, r in zip(series, best[2])]
+    return [{**s, "pts": r} if r is not None else s for s, r in zip(series, best[2])]
 
 
 _JOIN_PT = 0.01  # series pieces meet within 0.01 pt
 
 
-def _staircase(pts):
+def _staircase(pts: list[Point]) -> bool:
     """A polyline of axis-parallel steps that is a data line: eight steps
     or more, never turning back along x (a step plot or survival curve,
     J41-010's Kaplan-Meier curves drawn with level and upright pieces
@@ -311,7 +342,7 @@ _ENDS_OUT_IN = 0.8       # a line out of the plot at its ends only: 80% of its v
 _ENDS_OUT_MIN = 3        # (three at least)
 
 
-def _ends_out(pts, inside):
+def _ends_out(pts: list[Point], inside: Callable[..., Any]) -> bool:
     """Only the first and last vertices of a polyline (runs from either
     end) lie outside the plot, and 80% of them, three or more, inside."""
     flags = [inside(q) for q in pts]
@@ -327,7 +358,7 @@ def _ends_out(pts, inside):
     return all(flags[i:j + 1])
 
 
-def _stroked_lines(paths, inside, rect=None, tol=1.0):
+def _stroked_lines(paths: list[Path], inside: Callable[..., Any], rect: Box | None = None, tol: float = 1.0) -> list[LinePiece]:
     """Open stroked polylines inside the plot, not all axis-parallel,
     joined where they continue each other (same colour and width).
 
@@ -346,7 +377,7 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
     outside the clip box at one x or one y (within 0.01 pt), are no data;
     the pieces are joined without them (E-Commerce's last piece runs from
     the cut to its 2003 count, both above the plot)."""
-    pieces = []
+    pieces: list[LinePiece] = []
     for p in paths:
         if not p["stroke"] or p["fill"]:
             continue
@@ -372,21 +403,26 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
             # Output" curves, dash 0.646 0.646, beside the solid "Model
             # Output" ones)
             dash = [d for d in (p.get("dash") or ()) if isinstance(d, (int, float))]
+            piece: LinePiece = {"pts": pts, "rgb": p["stroke_rgb"], "style": ("dashed",), "idx": p["idx"],
+                                "clip": p.get("clip") if clipped else None, "seen": n_in >= 2, "flat": flat,
+                                "pieces": 1}
             if dash and any(d > 0 for d in dash):
-                piece = {"style": ("dashed",), "dash_lens": dash[0::2]}
+                piece["dash_lens"] = dash[0::2]
             else:
-                piece = {"style": ("solid", round(p.get("lw", 0), 2))}
-            pieces.append(dict(piece, pts=pts, rgb=p["stroke_rgb"],
-                               idx=p["idx"], clip=p.get("clip") if clipped else None,
-                               seen=n_in >= 2, flat=flat, pieces=1))
+                # (solid pieces of different stroke widths are different
+                # series: the width is the first item of the path's style)
+                st = p.get("style")
+                lw = st[0] if st and st[0] is not None else 0
+                piece["style"] = ("solid", round(lw, 2))
+            pieces.append(piece)
 
     pieces = _chain_stroked_dashes(pieces, rect)
 
-    def out_of_clip(pc, q):
+    def out_of_clip(pc: LinePiece, q: Point) -> bool:
         c = pc["clip"]
         return c is not None and not inside_rect(c, q[0], q[1], _JOIN_PT)
 
-    def cut_pair(a, b):
+    def cut_pair(a: LinePiece, b: LinePiece) -> bool:
         return out_of_clip(a, a["pts"][-1]) and out_of_clip(b, b["pts"][0]) and (
             abs(a["pts"][-1][0] - b["pts"][0][0]) <= _JOIN_PT or abs(a["pts"][-1][1] - b["pts"][0][1]) <= _JOIN_PT)
 
@@ -398,15 +434,15 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
     # width in cells of 0.05 pt, so only those that may meet it are tried
     # (every piece against every series took minutes on ESEUR-slowpages'
     # thousands of separate strokes)
-    series = []
+    series: list[LinePiece] = []
     heads, tails, members = {}, {}, {}      # (rgb, style) -> PointGrid of series numbers / list
 
-    def file_ends(k, n):
+    def file_ends(k: tuple[RGB | None, tuple], n: int) -> None:
         s = series[n]
         heads[k].add(n, *s["pts"][0])
         tails[k].add(n, *s["pts"][-1])
 
-    def unfile_ends(k, n):
+    def unfile_ends(k: tuple[RGB | None, tuple], n: int) -> None:
         s = series[n]
         for grid, q in ((heads[k], s["pts"][0]), (tails[k], s["pts"][-1])):
             cell = grid.cells.get(grid.key(*q))
@@ -455,7 +491,7 @@ def _stroked_lines(paths, inside, rect=None, tol=1.0):
     return [s for s in series if s["seen"] or (s["rgb"], s["style"]) in shown]
 
 
-def _simplify(pts, tol):
+def _simplify(pts: list[Point], tol: float) -> list[Point]:
     """Douglas-Peucker: the corners of polyline `pts` to within `tol`."""
     keep = [False] * len(pts)
     keep[0] = keep[-1] = True
@@ -477,7 +513,7 @@ def _simplify(pts, tol):
     return [q for q, kp in zip(pts, keep) if kp]
 
 
-def _smooth(pts, reach):
+def _smooth(pts: list[Point], reach: float) -> list[Point]:
     """Polyline `pts` averaged over the points within `reach` along it of
     each (its ends kept)."""
     arc = [0.0]
@@ -494,7 +530,7 @@ def _smooth(pts, reach):
     return out
 
 
-def _seg_near(q, a, b):
+def _seg_near(q: Point, a: Point, b: Point) -> Point:
     """The point of segment ab nearest q."""
     dx, dy = b[0] - a[0], b[1] - a[1]
     L2 = dx * dx + dy * dy
@@ -515,7 +551,7 @@ _OUTLINE_REACH_WIDTHS = 12  # slice middles chained within 12 widths
 _OUTLINE_FOUND_FRAC = 0.8   # 80% of the slices on the centre line
 
 
-def _outlined_lines(graph, paths, inside):
+def _outlined_lines(graph: Graph, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
     """Lines converted to outlines (978-3-031-36060-2_2-006: each d3 curve
     of Figure 2.3 is one filled shape of 1 600 - 2 300 edges, a staircase of
     0.42 pt steps where the short square-capped strokes overlapped): a
@@ -532,7 +568,7 @@ def _outlined_lines(graph, paths, inside):
     short stroke, touches both sides)."""
     x0, y0, x1, y1 = graph["rect"]
     diag = math.hypot(x1 - x0, y1 - y0)
-    out = []
+    out: list[LinePiece] = []
     for p in paths:
         if not p["fill"] or p["stroke"] or len(p["subpaths"]) != 1:
             continue
@@ -637,7 +673,7 @@ _DASHED_MIN = 6          # 6 dashes or more
 _DASHED_GAP_FRAC = 0.05  # a dash gap under 5% of the plot's width
 
 
-def _dashed_lines(graph, paths, inside):
+def _dashed_lines(graph: Graph, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
     """Dashed lines drawn as small filled quadrilaterals: per colour, the
     dashes chained left to right, with a corner wherever the direction of
     successive dashes changes (or, on a dense labelled x axis, the line read
@@ -650,7 +686,7 @@ def _dashed_lines(graph, paths, inside):
         if not p["fill"] or p["stroke"]:
             continue
         for sp in p["subpaths"]:
-            if len(sp["segs"]) not in (3, 4) or any(s[0] != "l" for s in sp["segs"]):
+            if len(sp["segs"]) not in (3, 4) or sp["segs"].has_curves():
                 continue
             q = vertices(sp)[:4]
             if not all(inside(v) for v in q):
@@ -668,7 +704,7 @@ def _dashed_lines(graph, paths, inside):
                 a = ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2)
                 b = ((q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2)
             (stubs if stubby else dashes).setdefault(p["fill_rgb"], []).append((min(a, b), max(a, b), p["idx"]))
-    series = []
+    series: list[LinePiece] = []
     groups = []
     for rgb, ds in dashes.items():
         ds.sort()
@@ -723,7 +759,7 @@ _CHAIN_APART_PT = 2.0      # (more than 2 pt apart across)
 _CHAIN_BACK_PT = 10.0      # a dash starting 10 pt left of the last one drawn begins another line
 
 
-def _dash_chains(ds):
+def _dash_chains(ds: list[tuple]) -> list[list[tuple]]:
     """The dashes of one colour (sorted by left end) as the lines they make.
     One line when they follow one another in x; when one in ten successive
     pairs or more stand side by side (overlapping in x, over 2 pt apart),
@@ -746,7 +782,7 @@ def _dash_chains(ds):
     return [sorted(c) for c in chains]
 
 
-def _y_at(d, x):
+def _y_at(d: tuple[Point, Point, float], x: float) -> float:
     """The height of dash d's centre line at x (its nearer end beyond it)."""
     (ax, ay), (bx, by), _ = d
     if bx == ax:
@@ -755,7 +791,7 @@ def _y_at(d, x):
     return ay + f * (by - ay)
 
 
-def _sample_chain(ds, xs):
+def _sample_chain(ds: list[tuple], xs: list[float]) -> list[Point]:
     """The chained dashes `ds` read (interpolated) at each x of `xs` that
     the chain reaches, within half a label spacing of its ends (a dash
     pattern may stop short of the line's last corner)."""

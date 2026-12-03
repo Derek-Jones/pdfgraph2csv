@@ -3,24 +3,35 @@ x labels, each bar a category of its own colour, named by the legend entry
 of that colour.
 """
 
+from __future__ import annotations
+
 import sys
 
 from ..geometry import median
 from ..parts import parts_of
 from .build import label_tick_group, axes_from_group
+from ..model import Axis, Line, RGB, RectPart, Text
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import AxisSearch
 
 _LEGCAT_BASE_PT = 0.75   # bars stand on the zero line within 0.75 pt
 _LEGCAT_BARS_MIN = 2     # two bars or more
 _LEGCAT_MIN_PT = 0.1     # a bar taller than 0.1 pt (a count of 1 may be half a point)
-_LEGCAT_SWATCH_EMS = 2.0  # a legend swatch no larger than 2 font sizes
+_LEGCAT_SWATCH_EMS = 2.2  # a legend swatch no larger than 2.2 font sizes
+# (matplotlib's patches are 2 font sizes long, as drawn just over:
+# 2604.20779v1-029's 11.817 pt beside 5.908 pt words)
 _LEGCAT_GAP_EMS = 1.5    # its text starting within 1.5 font sizes to its right
 _LEGCAT_LEVEL_EMS = 0.6  # level with it within 0.6 of a font size
 _LEGCAT_WORD_EMS = 1.0   # words of one entry no more than a font size apart
 _LEGCAT_BELOW_PT = 80    # the legend below the zero line, within 80 pt
 _LEGCAT_SIDE_FRAC = 0.25  # and starting no more than a quarter of the chart's width to its side
+_LEGBOX_WHISKER_PT = 0.75  # a box's whisker: a vertical stroke at its middle, from its top or bottom within 0.75 pt
+_LEGBOX_ROW_PT = 1.0     # charts of a row: y axes of one extent within 1 pt
 
 
-def detect_legend_category_axes(s):
+def detect_legend_category_axes(s: AxisSearch) -> None:
     """Category x axes named by a legend (2408.10327v1-008: four survey bar
     charts drawn with no axis lines, only grid lines and the numbers up the
     side; each bar a colour of its own, named by the entry of that colour
@@ -44,6 +55,8 @@ def detect_legend_category_axes(s):
         if any(a["orient"] == "x" and abs(a["pos"] - y0) <= _LEGCAT_BASE_PT and
                a["lo"] - 1 <= ya["pos"] <= a["hi"] + 1 for a in axes):
             continue
+        if _legend_boxes(s, ya, rects):
+            continue
         # the zero line: the grid line there, starting at the axis
         lines = [(lo, hi) for lo, hi, p in s.hs_lines if abs(p - y0) <= _LEGCAT_BASE_PT and
                  abs(lo - ya["pos"]) <= 2 * _LEGCAT_BASE_PT]
@@ -57,12 +70,12 @@ def detect_legend_category_axes(s):
             continue
         pairs = []
         for b in bars:
-            entry = _legend_entry(s, rects, b["path"]["fill_rgb"], y0, lo, hi)
+            entry = _legend_entry(s, rects, b["fill"] or (0.0, 0.0, 0.0), y0, lo, hi)
             if entry is None:
                 break
             pairs.append((b["cx"], entry))
         else:
-            line = (lo, hi, y0)
+            line = Line(lo, hi, y0)
             size = median(e["size"] for _, e in pairs)
             g = label_tick_group(line, [c for c, _ in pairs], size, extended=True)
             g["label_pairs"] = pairs
@@ -75,11 +88,68 @@ def detect_legend_category_axes(s):
                           file=sys.stderr)
 
 
-def _legend_entry(s, rects, rgb, y0, lo, hi):
+def _legend_boxes(s: AxisSearch, ya: Axis, rects: list[RectPart]) -> bool:
+    """Box plots named by a legend (2604.20779v1-029: four box plots side
+    by side, no x labels, each box a colour of its own named by the one
+    legend under the row).  The x axis is the frame line at the y axis's
+    foot, starting at it, with no x axis on it already; the boxes are the
+    filled rectangles over that line within its width, each of its own
+    colour and with a whisker (a vertical stroke at its middle leaving its
+    top or bottom).  The legend may lie under the whole row of charts (y
+    axes of the same extent): its swatches are sought within the row's
+    width."""
+    axes, debug, page = s.axes, s.debug, s.page
+    y0 = ya["lo"]
+    if any(a["orient"] == "x" and abs(a["pos"] - y0) <= _LEGCAT_BASE_PT and
+           a["lo"] - 1 <= ya["pos"] <= a["hi"] + 1 for a in axes):
+        return False
+    lines = [(lo, hi) for lo, hi, p in s.hs_lines if abs(p - y0) <= _LEGCAT_BASE_PT and
+             abs(lo - ya["pos"]) <= 2 * _LEGCAT_BASE_PT]
+    if not lines:
+        return False
+    lo, hi = max(lines, key=lambda ln: ln[1] - ln[0])
+
+    def whisker(r: RectPart) -> bool:
+        t = _LEGBOX_WHISKER_PT
+        return any(abs(p - r["cx"]) <= t and (abs(a - r["box"][3]) <= t or abs(b - r["box"][1]) <= t) and b - a > t
+                   for a, b, p in s.vs_all)
+    boxes = [r for r in rects if r["box"][1] >= y0 - _LEGCAT_BASE_PT and r["box"][3] <= ya["hi"] + _LEGCAT_BASE_PT
+             and lo - 1 <= r["box"][0] and r["box"][2] <= hi + 1 and r["h"] > _LEGCAT_MIN_PT
+             and r["w"] < 0.5 * (hi - lo)]
+    boxes.sort(key=lambda r: r["cx"])
+    if len(boxes) < _LEGCAT_BARS_MIN or len({r["path"]["fill_rgb"] for r in boxes}) < len(boxes) or \
+            not all(whisker(r) for r in boxes):
+        return False
+    row = [a for a in axes if a["orient"] == "y" and abs(a["lo"] - ya["lo"]) <= _LEGBOX_ROW_PT and
+           abs(a["hi"] - ya["hi"]) <= _LEGBOX_ROW_PT]
+    rlo, rhi = min([lo] + [a["pos"] for a in row]), max([hi] + [a["pos"] for a in row])
+    rhi = max(rhi, hi + (rhi - rlo > hi - lo) * (hi - lo))   # (the last chart's own width)
+    pairs = []
+    for b in boxes:
+        entry = _legend_entry(s, rects, b["fill"] or (0.0, 0.0, 0.0), y0, rlo, rhi)
+        if entry is None:
+            return False
+        pairs.append((b["cx"], entry))
+    line = Line(lo, hi, y0)
+    size = median(e["size"] for _, e in pairs)
+    g = label_tick_group(line, [c for c, _ in pairs], size, extended=True)
+    g["label_pairs"] = pairs
+    n0 = len(axes)
+    if not axes_from_group(g, "x", line, [], axes, debug, page=page):
+        return False
+    for a in axes[n0:]:
+        a["legend_names"] = True
+    if debug:
+        print("[debug] legend-named x-axis under boxes at y=%.2f: %s" % (y0, [e["text"] for _, e in pairs]),
+              file=sys.stderr)
+    return True
+
+
+def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo: float, hi: float) -> Text | None:
     """The legend entry of a colour under a chart: a small filled square of
     that colour below the zero line, within the chart's width, and the line
     of words just to its right (as one text item)."""
-    found = []
+    found: list[tuple[tuple, Text]] = []
     for r in rects:
         if r["path"]["fill_rgb"] != rgb or r["box"][3] > y0 or y0 - r["box"][3] > _LEGCAT_BELOW_PT:
             continue
@@ -99,7 +169,7 @@ def _legend_entry(s, rects, rgb, y0, lo, hi):
         words.sort(key=lambda t: t["bbox"][0])
         if not words or words[0]["bbox"][0] - r["box"][2] > _LEGCAT_GAP_EMS * (words[0].get("size") or 1.0):
             continue
-        line = [words[0]]
+        line: list[Text] = [words[0]]
         for w in words[1:]:
             if w["bbox"][0] - line[-1]["bbox"][2] > _LEGCAT_WORD_EMS * (w.get("size") or 1.0):
                 break
@@ -111,6 +181,7 @@ def _legend_entry(s, rects, rgb, y0, lo, hi):
         # chart's legend as far to the right)
         over = min(b[2], hi) - max(r["box"][0], lo)
         found.append(((-over, y0 - r["box"][3]),
-                      dict(line[0], text=name, bbox=b, value=None, size=median(w.get("size") or 1.0 for w in line),
-                           center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), parts=line)))
+                      {**line[0], "text": name, "bbox": b, "value": None,
+                       "size": median(w.get("size") or 1.0 for w in line),
+                       "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "parts": line}))
     return min(found, key=lambda f: f[0])[1] if found else None

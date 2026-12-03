@@ -142,7 +142,7 @@ error (message `error: ...` on stderr); 2 for usage errors.
 | Situation | Message |
 |---|---|
 | no graph found | `No vector graphics found` (no "warning:" before it, at the user's request) |
-| graphs found, no points | `warning: graphs found, but no data points in them` |
+| graphs found, no points | `warning: page N: graphs found, but no data points in them` (`pages N, M:` for several) |
 | not a PDF | `error: not a PDF file` |
 | beyond repair | `error: the file is damaged beyond repair (<qpdf reason>)` |
 | encrypted, no/empty password fails | `error: the file is encrypted and needs a password (use --password)` |
@@ -230,7 +230,18 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   of x, written `"min,max"` in `x_coord` (its left and right ends, each
   with the digits of x; its share is max - min); when one end is zero,
   only the other is written (`12.5` for 0 to 12.5: the user asked for
-  this). Category
+  this). On an x axis whose labels pair their value with a second number
+  in brackets (`50% (71)`) x is written `"percentage,total_amount"`
+  (`50,71`; the user asked for this): the value on the axis's scale, then
+  the bracketed numbers interpolated linearly between the two nearest
+  labels (beyond the outer labels, on from the outer two) - an estimate
+  for a point between labelled ticks (2604.19400v1-015: 55% gets 89,
+  half-way between 71 and 107), with the digits the positions resolve on
+  that scale. A chart of rows of categories (a category y axis) with a
+  numeric scale along the bottom and another along the top writes every
+  point's x as `"bottom,top"`, each read on its own scale, and no twin
+  warning (2609.01527v1-004: `"1.5,0.09"`, percent of pipeline slots and
+  IPC; the user asked for this). Category
   axes give the category label (unreadable outlined labels: `#1`, `#2`,
   ... in axis order; on an axis that names only every k-th bar of an
   evenly spaced row, the bars between are left empty). In a facet grid
@@ -401,7 +412,7 @@ with labels). The splits changed no output.
 **A record of why each graph exists.** Each axis carries the detectors
 that made and reworked it (`made_by`: "ticks > panels"), each graph the
 graph steps that made and remade it ("corner_pairs > twin_graphs"; the
-step that chose the pair first). `pipeline.why_lines` writes one line a
+step that chose the pair first). `stages.report.why_lines` writes one line a
 graph - "page 1 graph 3: corner_pairs; x: tickless, nominal, 5 labels;
 y: ticks, linear, 4 labels", graphs without points as "graph -" - to the
 file named by `PDFPOINTS_WHY`. The regression tests keep this record
@@ -594,7 +605,7 @@ the stage.
 
 **The filter chain as named rules** (`rules.py`). The steps that decide
 which shapes are data points run as two lists of `Rule`s in
-`pipeline.py`: `FIND_RULES` (the shapes that may be markers; markers
+`stages/symbols.py`: `FIND_RULES` (the shapes that may be markers; markers
 broken by flattened transparency rebuilt; shapes painted over, highlight boxes, marker faces and
 rings, hidden dots, covered bits, specks and arrowheads dropped; image
 markers added) and `GRAPH_RULES`, run once the graphs are known (plot

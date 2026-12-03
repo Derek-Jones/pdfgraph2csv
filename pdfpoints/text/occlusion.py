@@ -5,15 +5,22 @@ break were changed this way); reading the covered text as well would give
 two labels at one tick, or labels the reader never sees.
 """
 
+from __future__ import annotations
+
 import math
 
 from ..geometry import path_bbox, rect_of
+from ..model import Path, Text
+from typing import Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 
 _COVER_MIN_PT = 0.5  # a cover is over 0.5 pt each way
 
 
-def cover_rects(paths, images):
+def cover_rects(paths: list[Path], images: list[tuple]) -> list[tuple]:
     """Opaque rectangles and images: [(bbox, drawing step)].  Images drawn
     with a mask (a translucent watermark) are not in `images`: they hide
     nothing.  Boxes under 0.5 pt across are rules, not covers.  A box hides
@@ -43,7 +50,7 @@ class CoverIndex:
     of 20 pt cells, since a page may hold thousands of glyphs and boxes."""
     MAX_CELLS = 10000                 # bigger covers are checked one by one
 
-    def __init__(self, covers, cell=_COVER_CELL_PT):
+    def __init__(self, covers: Sequence[tuple], cell: float = _COVER_CELL_PT) -> None:
         self.cell, self.grid, self.big = cell, {}, []
         for b, i in covers:
             nx = int(b[2] // cell) - int(b[0] // cell) + 1
@@ -55,7 +62,7 @@ class CoverIndex:
                 for gy in range(int(b[1] // cell), int(b[3] // cell) + 1):
                     self.grid.setdefault((gx, gy), []).append((b, i))
 
-    def over(self, x, y, idx):
+    def over(self, x: float, y: float, idx: int) -> list[int]:
         cands = self.grid.get((int(x // self.cell), int(y // self.cell)), ())
         return [i for b, i in (list(cands) + self.big if self.big else cands)
                 if i > idx and b[0] <= x <= b[2] and b[1] <= y <= b[3]]
@@ -64,7 +71,7 @@ class CoverIndex:
 _GLYPH_GAP_EMS = 0.15  # glyphs of one run within 0.15 em
 
 
-def drop_hidden_glyphs(texts, covers, *, page):
+def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page) -> list[Text]:
     """Remove glyphs painted over by a later cover (see cover_rects).  The
     covers that hide text are noted in page.hiding_paths: they are boxes,
     not square markers.  A text partly hidden keeps its visible runs of
@@ -73,7 +80,7 @@ def drop_hidden_glyphs(texts, covers, *, page):
         return texts
     last = max(i for _, i in covers)
     ix = CoverIndex(covers)
-    out = []
+    out: list[Text] = []
     for t in texts:
         if t["idx"] > last:
             out.append(t)
@@ -112,14 +119,14 @@ def drop_hidden_glyphs(texts, covers, *, page):
             for w in words:
                 txt = "".join(c for c, _, _ in w).strip()
                 if txt:
-                    out.append(dict(t, text=txt, p0=w[0][1], p1=w[-1][2], glyphs=w))
+                    out.append({**t, "text": txt, "p0": w[0][1], "p1": w[-1][2], "glyphs": w})
     return out
 
 
 _WINDOW_SLACK_PT = 0.5  # a path outside its form window by 0.5 pt is not seen
 
 
-def drop_hidden_paths(paths):
+def drop_hidden_paths(paths: list[Path]) -> list[Path]:
     """Remove the paths of a drawing placed several times, each time
     through a window: forms with the same content but different boxes,
     each showing a part of it.  A path of such a form lying wholly outside
@@ -131,8 +138,9 @@ def drop_hidden_paths(paths):
     axes, ESEUR-intro)."""
     boxes = {}
     for p in paths:
-        if p.get("form_key") and p.get("form_box"):
-            boxes.setdefault(p["form_key"], set()).add(tuple(round(v, 1) for v in p["form_box"]))
+        fk, fb = p.get("form_key"), p.get("form_box")
+        if fk and fb:
+            boxes.setdefault(fk, set()).add(tuple(round(v, 1) for v in fb))
     windowed = {k for k, v in boxes.items() if len(v) >= 2}
     if not windowed:
         return paths
@@ -150,7 +158,7 @@ def drop_hidden_paths(paths):
 _CLIP_SLACK_PT = 0.5  # text inside its clip within 0.5 pt
 
 
-def drop_clipped_texts(texts):
+def drop_clipped_texts(texts: list[Text]) -> list[Text]:
     """Text whose middle lies outside its clipping box or the /BBox of the
     form drawing it (by more than 0.5 pt) is not seen: a figure included
     with its edges trimmed off keeps them in the file (Sovinsky-paper-017: the Stata figure, printed to PDF

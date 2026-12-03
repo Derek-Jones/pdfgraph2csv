@@ -40,9 +40,18 @@ Built on first use through the page's index (page.index), keyed by the
 paths it was built from: parts_of(page).  `--debug` reports what it holds.
 """
 
+from __future__ import annotations
+
+import bisect
 import sys
 
 from .geometry import median, on_box_outline, outline_corners
+from .model import Box, Path, Point, RectPart, Subpath, Symbol
+from .spatial import PointGrid
+from typing import AbstractSet, Any, Iterable, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .page import Page
 
 _TILES_MIN = 50        # a heat map has 50 tiles or more
 _GRID_SIDE_MIN = 3     # or is a full grid of 3 x 3 tiles or more
@@ -54,7 +63,7 @@ _LIGHT_MIN = 0.75      # a light colour: every channel 0.75 or more
 _LIGHT_MAX = 0.995     # and not white
 
 
-def upright_rect(sp):
+def upright_rect(sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of a subpath that is an upright rectangle (3 or 4
     straight segments, two x and two y values to 0.001 pt), else None."""
     segs = sp["segs"]
@@ -77,28 +86,35 @@ def upright_rect(sp):
 class Parts:
     """The catalogue of one page's paths (see the module's docstring)."""
 
-    def __init__(self, paths):
+    def __init__(self, paths: list[Path], reuse: Parts | None = None) -> None:
         self.paths = paths
-        self.rects = []
+        self.rects: list[RectPart] = []
         self.rings = []                  # boxes of rectangle outlines drawn as filled bands
         self.ring_paths = set()
+        # (each path's own parts taken from a catalogue of the same page made
+        # before, for the paths it has too: the normalisation stage hands
+        # on a new list, most or all of its paths the same)
+        # (kept for the paths that have parts only: most have none, and an
+        # entry for each of 2305.15675v1-015's 612 000 paths took 30 MB;
+        # a path the old catalogue has no entry for is looked at again)
+        known = reuse.by_path if reuse is not None else {}
+        self.by_path: dict[int, tuple[Path, Box | None, Sequence[RectPart]]] = {}
         for p in paths:
             if not (p["fill"] or p["stroke"]):
                 continue
-            ring = ring_box(p) if p["fill"] and not p["stroke"] else None
+            got = known.get(id(p))
+            if got is not None and got[0] is p:
+                _p, ring, rects = got
+            else:
+                ring, rects = _path_parts(p)
+            if ring is not None or rects:
+                self.by_path[id(p)] = (p, ring, rects)
             if ring is not None:
                 self.rings.append(ring)
                 self.ring_paths.add(p["idx"])
                 continue
-            for sp in p["subpaths"]:
-                b = upright_rect(sp)
-                if b is None:
-                    continue
-                pts = [sp["start"]] + [sg[-1] for sg in sp["segs"]]
-                self.rects.append({"box": b, "pts": pts, "w": b[2] - b[0], "h": b[3] - b[1],
-                                   "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2, "path": p,
-                                   "filled": bool(p["fill"]) and p.get("fill_rgb") is not None,
-                                   "stroked": bool(p["stroke"])})
+            if rects:
+                self.rects += rects
         self.tiles = _tile_blocks([r for r in self.rects if r["filled"] and not r["stroked"] and _shown(r)])
         self.tile_paths = {r["path"]["idx"] for block in self.tiles for r in block}
         # each heat map's outline: the box of its tiles (its frame's sides)
@@ -107,8 +123,8 @@ class Parts:
         self.light_rects = {}
         light = set()
         for r in self.rects:
-            rgb = r["path"].get("fill_rgb")
-            if r["filled"] and not r["stroked"] and _LIGHT_MIN <= min(rgb) <= _LIGHT_MAX and \
+            rgb = r["fill"]
+            if rgb is not None and not r["stroked"] and _LIGHT_MIN <= min(rgb) <= _LIGHT_MAX and \
                     r["path"]["idx"] not in self.tile_paths:
                 light.add(r["path"]["idx"])
                 # (to 0.01 pt from the drawn corners, as axes reads them)
@@ -129,19 +145,24 @@ class Parts:
             self._roles[idx] = "background"
         for idx in self.tile_paths:
             self._roles[idx] = "tile"
-        shapes = [(r["box"], r["path"]["fill_rgb"]) for r in self.rects
-                  if r["filled"] and r["path"]["idx"] not in light and
-                  r["path"]["idx"] not in self.tile_paths and min(r["path"]["fill_rgb"]) < _WHITE_MIN]
+        shapes = [(r["box"], fill) for r in self.rects
+                  if (fill := r["fill"]) is not None and r["path"]["idx"] not in light and
+                  r["path"]["idx"] not in self.tile_paths and min(fill) < _WHITE_MIN]
         self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths)
         for idx in self.pattern_paths:
             self._roles[idx] = "pattern"
 
-    def role(self, idx):
+    def same_paths(self, paths: list[Path]) -> bool:
+        """Whether `paths` holds this catalogue's paths, the same objects in
+        the same order (paths are not changed in place once drawn)."""
+        return len(paths) == len(self.paths) and all(a is b for a, b in zip(paths, self.paths))
+
+    def role(self, idx: int) -> str | None:
         """The role of the path drawn at step idx: "tile", "pattern",
         "background", "frame", "rect" or None."""
         return self._roles.get(idx)
 
-    def describe(self):
+    def describe(self) -> str:
         """One line for --debug."""
         return "%d rectangles, %d tiles in %d heat map(s), %d light blocks, %d frames, %d pattern strokes" % (
             len(self.rects), sum(len(b) for b in self.tiles), len(self.tiles),
@@ -171,7 +192,7 @@ _DOT_SAME_PT = 0.05     # of one size, and on even steps, within 0.05 pt
 _DOT_STEP_MAX = 3       # steps up to three dot sizes
 
 
-def _swatch_patterns(rects, paths):
+def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set:
     """The shapes of a fill pattern drawn over a legend swatch: four or
     more small filled shapes of one colour and size, their middles on even
     steps both ways (two columns and two rows or more), no more than three
@@ -237,7 +258,7 @@ def _swatch_patterns(rects, paths):
     return out
 
 
-def _pattern_crosses(paths, shapes):
+def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set:
     """The paths drawing a fill pattern piece by piece: crosses ("+" or
     "x": two straight strokes of one length, 0.5 to 6 pt, at right angles,
     meeting at their middles) of one length set side by side, each with
@@ -268,7 +289,7 @@ def _pattern_crosses(paths, shapes):
             for j in range(int(bx[1] // _SHAPE_CELL_PT), int(bx[3] // _SHAPE_CELL_PT) + 1):
                 cells.setdefault((i, j), []).append(bx)
 
-    def on_shape(x, y, reach):
+    def on_shape(x: float, y: float, reach: float) -> bool:
         return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach
                    for bx in cells.get((int(x // _SHAPE_CELL_PT), int(y // _SHAPE_CELL_PT)), ()))
     strokes = []                     # (cx, cy, length, ux, uy, key)
@@ -298,7 +319,7 @@ def _pattern_crosses(paths, shapes):
             seen[key] = {p["idx"]}
             strokes.append((mx, my, ln, ux, uy, key))
 
-    def crosses_of(sts):
+    def crosses_of(sts: list[tuple]) -> dict[tuple[float, float, float], set[int]]:
         """{(cx, cy, length) to 0.05 pt: idx set} of the crosses among sts."""
         grid = {}
         for st in sts:
@@ -315,16 +336,15 @@ def _pattern_crosses(paths, shapes):
                     out.setdefault(k, set()).update(seen[a[5]] | seen[c[5]])
         return out
 
-    def filed(keys):
-        grid = {}
+    def filed(keys: Iterable[tuple[float, float, float]]) -> PointGrid:
+        grid = PointGrid(_CROSS_MAX_PT)
         for k in keys:
             x, y, ln = (v * _CROSS_TOL_PT for v in k)
-            grid.setdefault((int(x // _CROSS_MAX_PT), int(y // _CROSS_MAX_PT)), []).append((x, y, ln, k))
+            grid.add((x, y, ln, k), x, y)
         return grid
 
-    def step_away(grid, x, y, ln):
-        i, j = int(x // _CROSS_MAX_PT), int(y // _CROSS_MAX_PT)
-        return [k for di in (-1, 0, 1) for dj in (-1, 0, 1) for u, v, l2, k in grid.get((i + di, j + dj), ())
+    def step_away(grid: PointGrid, x: float, y: float, ln: float) -> list[tuple[float, float, float]]:
+        return [k for u, v, l2, k in grid.near(x, y)
                 if abs(l2 - ln) <= _CROSS_STEP_PT and abs(((u - x) ** 2 + (v - y) ** 2) ** 0.5 - ln) <= _CROSS_STEP_PT]
     # seeds: lattice crosses over the shapes
     seeds = crosses_of([st for st in strokes if on_shape(st[0], st[1], st[2])])
@@ -352,7 +372,7 @@ def _pattern_crosses(paths, shapes):
     if not filled:
         return set()
 
-    def by_filled(x, y, reach):
+    def by_filled(x: float, y: float, reach: float) -> Any:
         return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach for bx in filled)
     lattice = {c[3] for c in kept if by_filled(c[0], c[1], c[2])}
     if len(lattice) < _PATTERN_MIN:
@@ -386,22 +406,22 @@ _NEIGHBOUR_STEPS = ((4, 0), (-4, 0), (0, 4), (0, -4), (3, 0), (5, 0), (-3, 0), (
                     (0, 3), (0, 5), (0, -3), (0, -5))
 
 
-def tile_place(r, tw, th):
+def tile_place(r: RectPart, tw: float, th: float) -> Point:
     """A tile's place on the grid of quarter tiles (tw x th tiles)."""
     return round(r["cx"] / (_TILE_GRID * tw)), round(r["cy"] / (_TILE_GRID * th))
 
 
-def beside_tile(place, places):
+def beside_tile(place: Point, places: set[Point]) -> bool:
     """Whether a tile at `place` has a neighbour among `places`."""
     return any((place[0] + dx, place[1] + dy) in places for dx, dy in _NEIGHBOUR_STEPS)
 
 
-def tile_sized(r, tw, th):
+def tile_sized(r: RectPart, tw: float, th: float) -> bool:
     """Whether rectangle r has the tiles' size (within 5%)."""
     return abs(r["w"] - tw) <= _TILE_SAME * tw and abs(r["h"] - th) <= _TILE_SAME * th
 
 
-def tile_symbol(r):
+def tile_symbol(r: RectPart) -> Symbol:
     """The point of a heat map tile (rectangle record r)."""
     p = r["path"]
     return {"shape": "tile", "cx": r["cx"], "cy": r["cy"], "size": r["w"], "w": r["w"], "h": r["h"],
@@ -409,7 +429,7 @@ def tile_symbol(r):
             "tool": p.get("tool"), "clip": p.get("clip")}
 
 
-def _shown(r):
+def _shown(r: RectPart) -> bool:
     """Is the rectangle's middle inside its clipping box?  (The bars of a
     log chart reach far below the plot, their feet at 0, clipped at its
     foot: 2401.16279-023's 74 bars, nearly of one size, are no tiles.)"""
@@ -420,7 +440,7 @@ def _shown(r):
 _RING_BAND_PT = 2.0  # a ring: an inner rectangle within 2 pt of the outer one
 
 
-def ring_box(p):
+def ring_box(p: Path) -> Box | None:
     """The outer box of a filled path that is a rectangle's outline drawn
     as a band - a stroke turned into a fill: every vertex within 2 pt of
     the box's edge, and three or more of them 0.1 to 2 pt inside it (the
@@ -433,7 +453,7 @@ def ring_box(p):
     and the frames were unread words and markers."""
     pts = []
     for sp in p["subpaths"]:
-        if any(g[0] != "l" for g in sp["segs"]):
+        if sp["segs"].has_curves():
             return None
         pts += [sp["start"]] + [g[-1] for g in sp["segs"]]
     if len(pts) < 6:
@@ -478,7 +498,7 @@ _RING_AREA_FRAC = 0.25  # or one contour enclosing a quarter of its box at most
 _TILE_APART = 0.5   # tiles more than half a tile apart are in two maps
 
 
-def _tile_blocks(rects):
+def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
     """The heat maps' tiles among filled unoutlined rectangles: groups of
     one size (within 5%) of fifty or more, in three or more colours, half
     of them or more beside another one tile away (the dots of dotted grid
@@ -486,15 +506,21 @@ def _tile_blocks(rects):
     clipping box (fifty or more each, or a full grid).  Returns [[rect]]."""
     if len(rects) < _GRID_SIDE_MIN ** 2:
         return []
-    groups = []
+    groups: list[list[RectPart]] = []
+    # (the groups' first widths, increasing as the rectangles come sorted:
+    # a rectangle tries only the groups at most 5% narrower -
+    # LogicProbPragSyllogistic_Reasoning-013's 31 000 slivers of many
+    # sizes, each against every group, took 65 s)
+    w0s: list[float] = []
     for r in sorted(rects, key=lambda r: (r["w"], r["h"])):
-        for g in groups:
+        for g in groups[bisect.bisect_left(w0s, r["w"] / (1 + _TILE_SAME) - 1e-9):]:
             w0, h0 = g[0]["w"], g[0]["h"]
             if tile_sized(r, w0, h0):
                 g.append(r)
                 break
         else:
             groups.append([r])
+            w0s.append(r["w"])
     out = []
     for g in groups:
         if len(g) < _GRID_SIDE_MIN ** 2 or len({r["path"]["fill_rgb"] for r in g}) < _TILE_COLOURS_MIN:
@@ -521,7 +547,7 @@ def _tile_blocks(rects):
     return out
 
 
-def touching_groups(boxes, gap):
+def touching_groups(boxes: list[tuple[float, ...]], gap: float) -> list[list[tuple]]:
     """Boxes (x0, y0, x1, y1, ...) in groups that touch, or face each other
     across a gap of `gap` pt at most (each group in the boxes' order).
     Two tables of cells side by side are two groups (rationality-handbook-
@@ -531,7 +557,7 @@ def touching_groups(boxes, gap):
         return [boxes]
     parent = list(range(len(boxes)))
 
-    def find(i):
+    def find(i: int) -> int:
         while parent[i] != i:
             parent[i] = parent[parent[i]]
             i = parent[i]
@@ -555,7 +581,7 @@ def touching_groups(boxes, gap):
     return list(groups.values())
 
 
-def _full_grid(block, tw, th):
+def _full_grid(block: list[RectPart], tw: float, th: float) -> bool:
     """Are the tiles a full grid - every place of rows x columns filled
     (3 x 3 or more), each tile edge to edge with the next (within 5%), in
     three colours or more?  A small heat map (2602.04824v1-010: seaborn's
@@ -574,27 +600,60 @@ def _full_grid(block, tw, th):
         all(abs((b - a) - th) <= _TILE_SAME * th for a, b in zip(cy, cy[1:]))
 
 
-def parts_of(page, debug=False):
+_NO_RECTS: tuple[RectPart, ...] = ()
+
+
+def _path_parts(p: Path) -> tuple[Box | None, Sequence[RectPart]]:
+    """One path's own parts: the box of the rectangle outline it draws as
+    a filled band (a ring), or else its upright rectangles (one shared
+    empty tuple for none: most paths of a big page have none)."""
+    ring = ring_box(p) if p["fill"] and not p["stroke"] else None
+    if ring is not None:
+        return ring, _NO_RECTS
+    rects: list[RectPart] | None = None
+    for sp in p["subpaths"]:
+        b = upright_rect(sp)
+        if b is None:
+            continue
+        pts = [sp["start"]] + [sg[-1] for sg in sp["segs"]]
+        if rects is None:
+            rects = []
+        rects.append({"box": b, "pts": pts, "w": b[2] - b[0], "h": b[3] - b[1],
+                      "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2, "path": p,
+                      "filled": bool(p["fill"]) and p.get("fill_rgb") is not None,
+                      "fill": p.get("fill_rgb") if p["fill"] else None,
+                      "stroked": bool(p["stroke"])})
+    return None, rects if rects is not None else _NO_RECTS
+
+
+def parts_of(page: Page, debug: bool = False) -> Parts:
     """The page's catalogue, built once (page.index) from the drawn paths."""
+    assert page.drawn is not None, "the page is drawn before its parts are read"
     paths = page.drawn.paths
 
-    def build():
-        parts = Parts(paths)
+    def build() -> Parts:
+        # (the same paths in a new list - the normalisation stage's steps
+        # return new lists - keep the catalogue made for them: 460-201's
+        # 150 000 paths were catalogued twice, 2.9 s)
+        prev = page.index.last("parts")
+        if prev is not None and prev.same_paths(paths):
+            prev.paths = paths
+            return prev
+        parts = Parts(paths, reuse=prev)
         if debug or getattr(page, "debug", False):
             print("[debug] page %d parts: %s" % (page.number, parts.describe()), file=sys.stderr)
         return parts
     return page.index.get("parts", paths, build)
 
 
-def untiled(paths, page):
+def untiled(paths: list[Path], page: Page) -> list[Path]:
     """The paths less the tiles of heat maps and the strokes of fill
     patterns (parts.py): no markers, no bars (gopinath2014mutations-004's
     63 504 smoothScatter tiles were each a square marker, then checked
     against every bar; heuristics-improve-precision-erroneous-010's
     cross-hatch tiles were "x" markers)."""
+    tiles: AbstractSet[int] = frozenset()
     if page.drawn is not None and page.drawn.paths is paths:
         pt = parts_of(page)
         tiles = pt.tile_paths | pt.pattern_paths
-    else:
-        tiles = ()
     return [p for p in paths if p["idx"] not in tiles] if tiles else paths

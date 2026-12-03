@@ -3,8 +3,11 @@ violins, box plots, stems or line vertices, beside or instead of the
 marker symbols found (the readers of this package, called graph by graph;
 pipeline.extract_page calls add_bars_and_lines once per page)."""
 
+from __future__ import annotations
+
 import bisect
 import sys
+from typing import Any, Callable, Iterator, Literal, TYPE_CHECKING
 
 from ..geometry import subpath_bbox
 from ..graphs import graph_for_symbol
@@ -14,6 +17,12 @@ from ..parts import untiled
 from ..spatial import SortedIndex
 from . import find_bars, find_boxes, find_line_series, find_stacked_areas, find_stems, find_violins
 from .reflines import reference_lines
+from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step
+
+if TYPE_CHECKING:
+    from ..page import Page
+
+Across = Literal["cx", "cy"]     # (the coordinate across a bar: x of an upright one)
 
 
 _ON_BAR_FRAC = 0.3  # a shape on a bar: centred within 30% of its width
@@ -25,17 +34,17 @@ class _BarsAcross:
     centred on (_on_bar: within 30% of a bar's width) - every shape against
     every bar took ten minutes on gopinath2014mutations-004's 9 000 bars."""
 
-    def __init__(self, bars):
-        self.sides = []
+    def __init__(self, bars: list[Symbol]) -> None:
+        self.sides: list[tuple[Across, SortedIndex, float]] = []
         for horizontal in (False, True):
-            j = "cy" if horizontal else "cx"
+            j: Across = "cy" if horizontal else "cx"
             mine = SortedIndex([b for b in bars if bool(b.get("horizontal")) == horizontal],
                                key=lambda b, j=j: b[j])
             if mine:
                 reach = _ON_BAR_FRAC * max(b["size"] for b in mine.items)
                 self.sides.append((j, mine, reach))
 
-    def near(self, s):
+    def near(self, s: Symbol) -> Iterator[Symbol]:
         for j, mine, reach in self.sides:
             yield from mine.between(s[j] - reach, s[j] + reach)
 
@@ -43,11 +52,13 @@ class _BarsAcross:
 _ON_BAR_PT = 0.5  # between its foot and end within 0.5 pt
 
 
-def _on_bar(s, b):
+def _on_bar(s: Symbol, b: Symbol) -> bool:
     """Is shape s centred on bar b (its middle across the bar within 30%
     of the bar's width, along it between its foot and its end)?  For a
     horizontal bar, across is y (2020.01.30.927558.full-026: a short bar's
     outline, as tall as long, taken for a square)."""
+    j: Across
+    k: Across
     j, k = ("cy", "cx") if b.get("horizontal") else ("cx", "cy")
     end, foot = b[k], b.get("base", b[k])
     return abs(s[j] - b[j]) <= _ON_BAR_FRAC * b["size"] and \
@@ -60,7 +71,7 @@ _TICK_LEN_HI = 2.5
 _TICKS_MIN = 3            # three or more of them in the graph
 
 
-def _row_ticks(g, bars, paths):
+def _row_ticks(g: Graph, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
     """Short upright strokes across the rows of horizontal bars, in another
     colour: values marked along each row, one point each at the stroke
     (x its value, y the row's category) - workload-icse-2023-007's black
@@ -75,7 +86,7 @@ def _row_ticks(g, bars, paths):
     colours = {tuple(b["rgb"] or ()) for b in hbars}
     rows = sorted({(round(b["cy"], 2), b["size"]) for b in hbars})
     ys = [r[0] for r in rows]
-    out = []
+    out: list[Symbol] = []
     for p in paths:
         if not p["stroke"] or p["fill"] or tuple(p.get("stroke_rgb") or ()) in colours:
             continue
@@ -95,7 +106,7 @@ def _row_ticks(g, bars, paths):
     return out if len(out) >= _TICKS_MIN else []
 
 
-def _bar_outline(s, b):
+def _bar_outline(s: Symbol, b: Symbol) -> bool:
     """Is square s the outline of upright bar b - its box the bar's (within
     0.5 pt), whatever step drew it?  heuristics-improve-precision-
     erroneous-010's segment 16.6 pt tall on a bar 17 pt wide: pgfplots
@@ -129,12 +140,12 @@ class ChartStep:
 
     __slots__ = ("name", "run", "why")
 
-    def __init__(self, name, run, why):
+    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
         self.name = name
         self.run = run
         self.why = why
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "ChartStep(%r)" % self.name
 
 
@@ -144,7 +155,8 @@ class _Assembly:
     (asked for up to three times), the paths near each plot, and the line
     series named so far."""
 
-    def __init__(self, graphs, symbols, paths, texts, reportable, page):
+    def __init__(self, graphs: list[Graph], symbols: list[Symbol], paths: list[Path], texts: list[Text],
+                 reportable: Callable[..., Any] | None, page: Page) -> None:
         self.graphs, self.symbols, self.paths, self.texts, self.page = graphs, symbols, paths, texts, page
         self.line_names = {}
         self.line_sets, self.sym_of = [], {}   # (graph, series, names) and the symbols of each line
@@ -176,21 +188,21 @@ class _Assembly:
                 self.boxes_of.append((p, (min(b[0] for b in bs), min(b[1] for b in bs),
                                           max(b[2] for b in bs), max(b[3] for b in bs))))
 
-    def bars_of(self, g):
+    def bars_of(self, g: Graph) -> list[Symbol]:
         if id(g) not in self.found:
             self.found[id(g)] = [b for b in find_bars(g, self.plain) if graph_for_symbol(self.graphs, b)[1] is g]
-        return [dict(b) for b in self.found[id(g)]]
+        return [b.copy() for b in self.found[id(g)]]
 
-    def paths_near(self, g):
+    def paths_near(self, g: Graph) -> list[Path]:
         x0, y0, x1, y1 = g["rect"]
         m = _NEAR_PLOT_FRAC * max(x1 - x0, y1 - y0) + _NEAR_PLOT_PT
         return [p for p, b in self.boxes_of if b[0] <= x1 + m and b[2] >= x0 - m and b[1] <= y1 + m and b[3] >= y0 - m]
 
-    def stems_of(self, g, marks):
+    def stems_of(self, g: Graph, marks: list[Symbol] | tuple) -> tuple:
         stems, dots = find_stems(g, self.paths, marks)
         return [s for s in stems if graph_for_symbol(self.graphs, s)[1] is g], dots
 
-    def drop(self, gone):
+    def drop(self, gone: set[int]) -> None:
         """Take the symbols whose ids are in `gone` out (in place)."""
         self.symbols[:] = [s for s in self.symbols if id(s) not in gone]
 
@@ -199,14 +211,15 @@ class _Chart:
     """One graph as the steps see it: its markers (a step may clear them),
     its bars once asked for, and the paths near its plot."""
 
-    def __init__(self, a, g):
+    def __init__(self, a: _Assembly, g: Graph) -> None:
         self.g = g
         self.marks = a.owner.get(id(g), [])
-        self.bars = None
+        self.bars: list[Symbol] | None = None
         self.near = a.paths_near(g)
+        self.series: list[LineSeries] = []      # its line series (the line_chart step)
 
 
-def _stacked_areas(a, c):
+def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
     """A stacked area chart: the bands' tops, whatever marks there are
     (economies-open-intelligence-005's legend circles stay keys)."""
     areas = find_stacked_areas(c.g, c.near)
@@ -216,7 +229,7 @@ def _stacked_areas(a, c):
     return True
 
 
-def _violins(a, c):
+def _violins(a: _Assembly, c: _Chart) -> bool:
     """Violin plots with inner boxes: five points each, instead of the marks
     their strokes made."""
     violins = find_violins(c.g, c.near)
@@ -230,14 +243,14 @@ def _violins(a, c):
     return True
 
 
-def _box_plots(a, c):
+def _box_plots(a: _Assembly, c: _Chart) -> bool:
     """A box plot: its boxes, instead of the square / rectangle "markers"
     their rectangles made; other markers (outliers) stay."""
     boxes = find_boxes(c.g, c.near)
     if not boxes:
         return False
 
-    def in_box(s):
+    def in_box(s: Symbol) -> bool:
         return s["shape"] in ("square", "rectangle") and any(
             r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
             for r, _ in boxes)
@@ -247,7 +260,7 @@ def _box_plots(a, c):
     return True
 
 
-def _stem_dots(a, c):
+def _stem_dots(a: _Assembly, c: _Chart) -> bool:
     """The only marks are the dots of stems of no height (a stem plot,
     jordan-teh-026): the stems are the data, unless there are bars."""
     if not (c.marks and all(s["shape"] == "circle" and s["size"] <= 1.0 for s in c.marks)):
@@ -260,7 +273,7 @@ def _stem_dots(a, c):
     return False
 
 
-def _short_bars(a, c):
+def _short_bars(a: _Assembly, c: _Chart) -> bool:
     """Short bars taken for square (or rectangle, cross, plus) markers are
     bars, when the bars are most of the shapes (and so are the thin
     segments of stacked bars taken for dash markers:
@@ -310,7 +323,7 @@ def _short_bars(a, c):
     return False
 
 
-def _marks_outside(a, c):
+def _marks_outside(a: _Assembly, c: _Chart) -> bool:
     """Markers all outside the plot are its legend's keys, or a drawing
     beside it, and leave its bars or lines to be read
     (s41586-025-09215-4-005's panels b and c, a '+' on each line sample of
@@ -322,7 +335,7 @@ def _marks_outside(a, c):
     return False
 
 
-def _marker_chart(a, c):
+def _marker_chart(a: _Assembly, c: _Chart) -> bool:
     """A graph with markers: they are its points.  Bars under the series of
     a graph with a scale on each side are reported too, named dashed
     reference lines are added, and the lines are the data too where the
@@ -340,7 +353,7 @@ def _marker_chart(a, c):
     # and background grids pass for bars)
     if "y2" in g or "x2" in g:
         c.bars = a.bars_of(g) if c.bars is None else c.bars
-    if ("y2" in g or "x2" in g) and len(c.bars) >= _TWIN_BARS_MIN:
+    if ("y2" in g or "x2" in g) and c.bars is not None and len(c.bars) >= _TWIN_BARS_MIN:
         bars = c.bars
         bar_paths = {b["idx"] for b in bars}
         a.drop({id(s) for s in marks if s["shape"] in ("square", "rectangle") and (
@@ -381,7 +394,7 @@ def _marker_chart(a, c):
     return True
 
 
-def _bar_chart(a, c):
+def _bar_chart(a: _Assembly, c: _Chart) -> bool:
     """A graph without markers whose bars are found: the bars (with the
     tick marks across rows of horizontal bars), less rectangles that are
     short bars' outlines; a second row of x labels names groups of bars."""
@@ -403,10 +416,30 @@ def _bar_chart(a, c):
     label_bar_groups(g, bars, a.texts)
     group_categories(g, bars)
     unlabelled_categories(g, bars)
+    _line_over_bars(a, c, bars)
     return True
 
 
-def _stem_chart(a, c):
+def _line_over_bars(a: _Assembly, c: _Chart, bars: list[Symbol]) -> None:
+    """A line drawn over bars, read against the second scale (2607.25333v1-
+    009: a histogram with its cumulative percentage drawn as an orange line,
+    the right scale's labels orange): the line series of a colour that no
+    bar has and that the second scale's labels are drawn in."""
+    g = c.g
+    if "y2" not in g:
+        return
+    cols = {tuple(round(v, 3) for v in tx["rgb"]) for _, tx in g["y2"].get("labels", ()) if tx.get("rgb")}
+    barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.get("rgb"))}
+    series = [ln for ln in find_line_series(g, a.paths)
+              if (rgb := ln["rgb"]) is not None and
+              tuple(round(v, 3) for v in rgb) in cols - barcols - {(0.0, 0.0, 0.0)}]
+    if series:
+        c.series = series
+        _add_line_points(g, series, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols,
+                         page=a.page)
+
+
+def _stem_chart(a: _Assembly, c: _Chart) -> bool:
     """Stems from the baseline: the data (not upright strokes at the
     vertices of a line of their colour: its error bars -
     s41586-025-09215-4-005's panel c, the grey control line's bars reaching
@@ -417,7 +450,8 @@ def _stem_chart(a, c):
     if stems and c.series:
         at = {}
         for ln in c.series:
-            at.setdefault(tuple(ln["rgb"]), []).extend(q[0] for q in ln["points"])
+            # (a line of no colour, painted by a pattern, keys as none)
+            at.setdefault(tuple(ln["rgb"] or ()), []).extend(q[0] for q in ln["points"])
         stems = [st for st in stems if not any(
             abs(st["cx"] - x) <= _STEM_ON_LINE_PT for x in at.get(tuple(st["rgb"] or ()), ()))]
     if not stems:
@@ -426,7 +460,7 @@ def _stem_chart(a, c):
     return True
 
 
-def _line_chart(a, c):
+def _line_chart(a: _Assembly, c: _Chart) -> bool:
     """The vertices of the graph's data lines, named by their legend, and
     its named reference lines."""
     _add_line_points(c.g, c.series, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols,
@@ -442,7 +476,8 @@ CHART_STEPS = [ChartStep(name, fn, fn.__doc__) for name, fn in (
     ("line_chart", _line_chart))]
 
 
-def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
+def add_bars_and_lines(graphs: list[Graph], symbols: list[Symbol], paths: list[Path], texts: list[Text],
+                       reportable: Callable[..., Any] | None = None, *, page: Page) -> dict[int, str]:
     """Graphs without marker symbols: report their bars (bar charts,
     histograms) or, failing that, the vertices of their data lines, so that
     such graphs still give their data.  Short bars that look like squares
@@ -459,7 +494,12 @@ def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
     for g in graphs:
         c = _Chart(a, g)
         for step in CHART_STEPS:
-            if step.run(a, c):
+            n_before = len(a.symbols)
+            done = step.run(a, c)
+            if CHECKING:
+                # (the symbols the step added, and its graph)
+                check_step("chart step " + step.name, symbols=a.symbols[n_before:], graphs=[g])
+            if done:
                 done_by[step.name] = done_by.get(step.name, 0) + 1
                 break
     _share_line_names(a.line_sets, a.sym_of, a.line_names)
@@ -470,28 +510,29 @@ def add_bars_and_lines(graphs, symbols, paths, texts, reportable=None, *, page):
     return a.line_names
 
 
-def _add_reference_lines(g, paths, texts, line_names, symbols):
+def _add_reference_lines(g: Graph, paths: list[Path], texts: list[Text], line_names: dict[int, str], symbols: list[Symbol]) -> None:
     """Named dashed reference lines across graph g (charts.reflines): the
     two ends of each, as points of shape "line"."""
     for ref in reference_lines(g, paths, texts):
         for q in ref["points"]:
-            sym = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
-                   "filled": False, "rgb": ref["rgb"], "idx": ref["idx"]}
+            sym: Symbol = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
+                           "filled": False, "rgb": ref["rgb"], "idx": ref["idx"]}
             if ref.get("clip"):
                 sym["clip"] = ref["clip"]
             line_names[id(sym)] = ref["name"]
             symbols.append(sym)
 
 
-def _add_line_points(g, series, paths, texts, line_sets, sym_of, line_names, symbols, *, page):
+def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], texts: list[Text], line_sets: list[tuple], sym_of: dict[Point, list[Symbol]], line_names: dict[int, str],
+                     symbols: list[Symbol], *, page: Page) -> None:
     """A graph's line series named by its legend, their vertices added to
     `symbols` as points of shape "line"."""
     names = legend_for_lines(series, paths, texts, g["rect"], page=page)
     line_sets.append((g, series, names))
     for k, line in enumerate(series):
         for q in line["points"]:
-            sym = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
-                   "filled": False, "rgb": line["rgb"], "idx": line["idx"]}
+            sym: Symbol = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
+                           "filled": False, "rgb": line["rgb"], "idx": line["idx"]}
             if line.get("clip"):
                 # (a vertex clipped out of view stays with its graph)
                 sym["clip"] = line["clip"]
@@ -501,7 +542,7 @@ def _add_line_points(g, series, paths, texts, line_sets, sym_of, line_names, sym
             symbols.append(sym)
 
 
-def _share_line_names(line_sets, sym_of, line_names):
+def _share_line_names(line_sets: list[tuple], sym_of: dict[Point, list[Symbol]], line_names: dict[int, str]) -> None:
     """Panels of one lattice share a legend: a graph whose lines found no
     legend of their own takes the names that a graph it shares an axis
     with (directly or through others: the same x or y axis, borrowed)

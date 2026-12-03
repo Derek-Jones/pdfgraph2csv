@@ -140,6 +140,10 @@ quadratic).
   comma before three digits ("1,500") is thousands, unless the page
   writes a decimal comma elsewhere: one convention to a page
   (Korotayev_Doomsday_preprint-005: x axis 4,0 … 0,0 read 40 … 0).
+* A label of two numbers, the second in brackets (`50% (71)`), takes the
+  first as its value and keeps the second as `pair` (2604.19400v1-015's x
+  labels: a share of the samples and their total amount); see section 16
+  for how points on such an axis are written.
 * `parse_number`: plain numbers, `1,000`, `$5`, `25%`, `10^3`, `2x10^3`,
   fractional exponents (`10^+0.2`, `10^-1.0`: 2355585.2355594-006),
   `2×10^3`, Unicode minus (U+2212) and the soft hyphen (U+00AD, drawn as
@@ -176,6 +180,13 @@ quadratic).
   fraction of the month). "2010-11" stays unparsed (a range).
 * `month_index`: "Jan", "January", "Sept", "jan.", "Janu" → 0..11 (python-
   dateutil's month names).
+* Numbers set in a row with a drawn dash (a filled bar under 0.8 font
+  sizes long, at their mid-height) in each gap between them (each gap
+  under 0.8 font sizes, the numbers level within 20% of their height) are
+  one date when the joined text reads as one: "2019" "05" "13" →
+  "2019-05-13" (2101.10789-008's date labels, their digits outlined and
+  read by shape, their hyphens separate bars the digit reader does not
+  take). Normaliser `dashed_dates`, after `vector_minus`.
 * A thin horizontal filled bar just left of a numeric label is a minus sign
   drawn as a path (matplotlib with Type 3 fonts): make the label negative.
   Not a bar that touches a vertical line 20 pt or longer (including the
@@ -397,7 +408,9 @@ Some PDF writers convert every character into a filled path. Then:
 * Text centred above the plot (within 15% of its width) - or starting at
   its left edge (within a tenth of its width) and not past its right one,
   when it starts with a figure label ("Figure 1e."; not a note such as
-  Memory_systems_cacheDRAMdisk-051's "(GB/s = ...)"):
+  Memory_systems_cacheDRAMdisk-051's "(GB/s = ...)") or a panel letter
+  ("B.", "b)", "(b)" and a space: 2411.16433v1-050's "B. Lexical Overlap
+  (§7.1.2)"):
   VaskeBeaman2006-Lessonslearned-003's left-aligned "Figure 1e. ..." -
   gap ≤ min(0.35 × height, 4 font sizes), at least 0.85 × the typical
   label size, not a number, alone on its line (legend headings share

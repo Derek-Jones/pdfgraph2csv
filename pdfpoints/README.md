@@ -27,9 +27,9 @@ flowchart TD
     B --> C{has_vector_graphics?<br/>read/document.py}
     C -->|no path painted| SKIP[page skipped]
     C -->|yes| D[draw the page<br/>read/interpreter.py, read/fonts.py, read/tokenizer.py]
-    D --> E{scanned page?<br/>pipeline.scanned_page}
+    D --> E{scanned page?<br/>stages.setup.scanned_page}
     E -->|picture over the page,<br/>only invisible OCR text| SKIP
-    E -->|no| F{text turned?<br/>pipeline.page_turn}
+    E -->|no| F{text turned?<br/>stages.setup.page_turn}
     F -->|yes: drawn again upright| D
     F -->|no| G[normalise the drawing<br/>text/normalise.py]
     G --> H[find axes<br/>axes/]
@@ -48,8 +48,27 @@ flowchart TD
 
 Each stage reads records made by the stages before it and adds its own.
 The record types and the keys each may carry are declared in `model.py`.
-With `PDFPOINTS_CHECK_MODEL=1`, a record with an undeclared key stops the
-run.
+With `PDFPOINTS_CHECK_MODEL=1`, the records are checked after every step
+(each normaliser, axis detector, graph step, symbol rule, chart step and
+naming step): a record with an undeclared key, one missing a key marked
+`Required`, or a value not of its key's declared type stops the run, with
+the step named.  With `PDFPOINTS_TYPEGUARD=1` (typeguard, a developer tool
+in `requirements-dev.txt`), every annotated function checks its arguments
+and result as it runs; `PDFPOINTS_TYPEGUARD=1 tests/run_tests.sh` runs
+the whole suite that way.
+
+Every function is annotated: its parameters and what it returns, with the
+record types (`paths: list[Path]`, `-> list[Symbol]`, `g: Graph`), the
+tuple shapes of `model.py` (`Point`, `Box`, `RGB`, `Matrix`) and the page's
+objects (`page: Page`); records made as literals are annotated where they
+are made (`sym: Symbol = {...}`), and copies with a change are written
+`{**s, "size": ...}` or `s.copy()`, which keep the type.  `Any` is left only
+for the PDF library's objects and a few dicts of mixed values.
+For developers, mypy checks the code statically (`python3 -m mypy` from the
+top directory; settings in `mypy.ini`, packages in `requirements-dev.txt`):
+`--check-untyped-defs`, and record keys checked wherever a variable is known
+to hold one of the records in `model.py`.  The regression suite runs it as
+one case, skipped when mypy is not installed.
 
 ```mermaid
 flowchart LR
@@ -186,7 +205,7 @@ printed beside a point) are attached to their points. On graphs with a
 scale on both sides, each series is mapped through the scale it belongs
 to (or each category, when the categories are named by the scales'
 titles). With `--errbars`, error bars are found and their ends reported.
-These run as the named steps of `NAMING_STEPS` (`pipeline.py`: `swatches`,
+These run as the named steps of `NAMING_STEPS` (`stages/naming.py`: `swatches`,
 `past_caption`, `page_legend`, `end_names`, `data_labels`, `value_column`,
 `series_namer`, `twin_axes`, `error_bars`, `heatmap_values`, `bar_lists`);
 `--debug` reports each step's change to the page's symbols.
@@ -229,7 +248,7 @@ shares stays at the top of the package:
 | `charts/` | Bars, lines, box plots, stems, areas, heat maps (`colourbar`), error bars (`errbars`) (see `charts/README.md`). |
 | `naming/` | Legends and series names (`legend/`: `keys`, `lines`, `swatches`, `page`, `namer`), names at a series' end (`endnames`), lists naming bars (`barlist`), data labels (`datalabels`). |
 | `output/` | The CSV rows (`rows`) and the `-meta` records (`meta`). |
-| (top) | `cli`, `pipeline`, `thresholds`, and the shared `geometry`, `spatial`, `colours`, `context`, `model`, `page`, `parts`, `rules`, `scales`. |
+| (top) | `cli`, `pipeline`, `options`, `stages`, `thresholds`, and the shared `geometry`, `spatial`, `colours`, `context`, `model`, `page`, `parts`, `rules`, `scales`. |
 
 ### Running the program
 
@@ -238,7 +257,15 @@ shares stays at the top of the package:
 | `__init__.py` | The package description: the method in detail, and `extract`. |
 | `__main__.py` | `python3 -m pdfpoints`: runs `cli.main`. |
 | `cli.py` | Argument parsing (its `--help` text equals the usage block of the top-level README), the CSV and `-meta` output, warnings, `PDFPOINTS_SET` threshold overrides and the `PDFPOINTS_WHY` record of why each graph exists. |
-| `pipeline.py` | The pipeline itself: `extract` over the pages and `extract_page` for one page; the rule lists `FIND_RULES` and `GRAPH_RULES`, and the naming steps `NAMING_STEPS`; reading the page's text; the page turn; skipping scanned pages; points beyond a graph's caption dropped. (Bars and lines are added to graphs by `charts/assemble.py`.) |
+| `pipeline.py` | The pipeline itself: `extract` over the pages and `extract_page` for one page, which runs the stages below in order (their names are also re-exported here). (Bars and lines are added to graphs by `charts/assemble.py`.) |
+| `options.py` | `Options`: what to report, from the command line. |
+| `stages/setup.py` | Skipping scanned pages; the page turn (`page_turn`, `turn_matrix`). |
+| `stages/text.py` | Reading the page's text (`read_page_text`): the normalisation stage, then the label candidates. |
+| `stages/graphs.py` | Finding the page's graphs (`find_page_graphs`): axes found and checked, colour bars left out. |
+| `stages/symbols.py` | Finding the marker symbols (`find_page_symbols`): the rule lists `FIND_RULES` and `GRAPH_RULES`. |
+| `stages/titles.py` | Graph descriptions (`describe_graphs`), titles over panel pairs, captions shared along a row. |
+| `stages/naming.py` | The naming steps `NAMING_STEPS`; points beyond a graph's caption dropped. |
+| `stages/report.py` | The record of why each graph exists (`why_lines`), axis titles for the meta file, graphs numbered across the document. |
 | `context.py` | Command-line settings that change how markers are read (`SETTINGS`). |
 | `page.py` | The page model: everything known about the page being analysed. |
 | `read/memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |

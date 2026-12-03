@@ -2,11 +2,16 @@
 violins.
 """
 
+from __future__ import annotations
+
+from typing import Any, Literal
+
 import collections
 import math
 
 from ..geometry import median, subpath_bbox, vertices
 from ..spatial import SortedIndex
+from ..model import Box, Graph, Path, RGB, Subpath, Symbol
 
 
 BOX_SHAPES = ("box-min", "box-q1", "box-median", "box-q3", "box-max")
@@ -14,11 +19,11 @@ _BOX_CLOSE_PT = 0.01  # a box's outline closed within 0.01 pt
 _BOX_MIN_PT = 0.5     # a box is 0.5 pt or more one way
 
 
-def _box_rect(sp):
+def _box_rect(sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of an axis-aligned rectangle traced by a subpath of
     straight segments (closed, or ending where it began), allowing one of
     no height (a box whose quartiles coincide), or None."""
-    if not sp["segs"] or any(seg[0] != "l" for seg in sp["segs"]):
+    if not sp["segs"] or sp["segs"].has_curves():
         return None
     pts = vertices(sp)
     if len(pts) == 5 and math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) <= _BOX_CLOSE_PT:
@@ -54,7 +59,7 @@ _VIOLINS_MIN = 3           # 3 violins or more
 _VIOLIN_REF_FRAC = 0.8     # a reference level in 80% of the violins
 
 
-def find_violins(graph, paths):
+def find_violins(graph: Graph, paths: list[Path]) -> list[tuple]:
     """Violin plots with an inner box (2355585.2355594-006: matplotlib
     violins of 31 benchmarks in four stacked panels, every stroke written
     as a filled outline): [(outline box, [points])] like find_boxes, the
@@ -94,7 +99,7 @@ def find_violins(graph, paths):
             on_edge = b[1] <= y0 + _VIOLIN_EDGE_PT or b[3] >= y1 - _VIOLIN_EDGE_PT
             # (a flat violin may be under 2 pt tall: the bottom panel's #26)
             if p["fill"] and len(sp["segs"]) >= _VIOLIN_MIN_SEGS and w > 2 and h > _VIOLIN_MIN_PT and \
-                    any(s[0] == "c" for s in sp["segs"]):
+                    sp["segs"].has_curves():
                 outlines.append(b)
             if p["fill"] and not p["stroke"]:
                 # (pieces of any height: a flat violin's whisker and box are
@@ -125,7 +130,7 @@ def find_violins(graph, paths):
     # break a chain of pieces - the IPC panel's #16)
     by_box = {}
 
-    def colour(u):
+    def colour(u: tuple) -> RGB:
         p = u[4]
         return (p.get("fill_rgb") if p["fill"] else p.get("stroke_rgb")) or (0.0, 0.0, 0.0)
     for grp in groups:
@@ -179,18 +184,18 @@ def find_violins(graph, paths):
             ys[1] = ys[3] = None
         p0 = (thick or grp)[0][4]
         rgb = p0.get("fill_rgb") if p0["fill"] else p0.get("stroke_rgb")
-        pts = [{"shape": name, "cx": x, "cy": y, "size": tw, "filled": True, "rgb": rgb,
-                "idx": p0["idx"], "clip": p0.get("clip")}
-               for name, y in zip(BOX_SHAPES, ys) if y is not None]
+        pts: list[Symbol] = [{"shape": name, "cx": x, "cy": y, "size": tw, "filled": True, "rgb": rgb,
+                              "idx": p0["idx"], "clip": p0.get("clip")}
+                             for name, y in zip(BOX_SHAPES, ys) if y is not None]
         out.append((box, pts))
     # level marks at one height in most violins are a reference, not their
     # medians (2355585.2355594-006: every violin marked at 10^0, the value
     # each benchmark is normalised to, the mark below some violins' first
     # quartile): no medians
-    meds = [p["cy"] for _, pts in out for p in pts if p["shape"] == "box-median"]
-    if len(meds) >= _VIOLINS_MIN:
-        common = max(sum(1 for m in meds if abs(m - c) <= _VIOLIN_MIN_PT) for c in meds)
-        if common >= _VIOLIN_REF_FRAC * len(meds):
+    med_ys = [p["cy"] for _, pts in out for p in pts if p["shape"] == "box-median"]
+    if len(med_ys) >= _VIOLINS_MIN:
+        common = max(sum(1 for mc in med_ys if abs(mc - c) <= _VIOLIN_MIN_PT) for c in med_ys)
+        if common >= _VIOLIN_REF_FRAC * len(med_ys):
             out = [(box, [p for p in pts if p["shape"] != "box-median"]) for box, pts in out]
     return out if len(out) >= _VIOLINS_MIN else []
 
@@ -206,7 +211,7 @@ _BOX_BASE_PT = 0.75     # boxes on the baseline: within 0.75 pt
 _BOX_BASE_FRAC = 0.005  # or 0.5% of the plot's height
 
 
-def find_boxes(graph, paths):
+def find_boxes(graph: Graph, paths: list[Path]) -> list[tuple]:
     """Box plots: [(box, [five points])], each point a symbol dict of shape
     box-min, box-q1, box-median, box-q3 or box-max at the box's centre
     line (sarroRE15-008: R's boxplot()).  Vertical boxes first; failing
@@ -289,8 +294,8 @@ def find_boxes(graph, paths):
     # axis (Memory_systems_cacheDRAMdisk-051: the segments of stacked bars
     # over category ticks, with hidden strokes across them, were taken for
     # horizontal boxes)
-    def numeric(orient):
-        m = (graph.get(orient) or {}).get("map")
+    def numeric(orient: Literal["x", "y"]) -> bool:
+        m = ((graph[orient] if orient in graph else None) or {}).get("map")
         return m is None or m.get("kind") != "nominal"
     out = _boxes_upright(allr, hs, vs, x1 - x0, tol) if numeric("y") else []
     # (boxes that all end on the line of value 0 are bars hanging from (or
@@ -321,10 +326,10 @@ _BOX_FLAT_PT = 0.01  # a flat box edge: 0.01 pt thick or less
 _FLAT_BOX_STROKES = 3  # a box of no length as strokes: one stroke three times over
 
 
-def _box_rect_flat(sp):
+def _box_rect_flat(sp: Subpath) -> Box | None:
     """A box of no length drawn as a closed outline of two coinciding
     lines (a rectangle of no height or width), or None."""
-    if not sp["segs"] or any(seg[0] != "l" for seg in sp["segs"]) or len(sp["segs"]) > 4:
+    if not sp["segs"] or sp["segs"].has_curves() or len(sp["segs"]) > 4:
         return None
     pts = vertices(sp)
     xs = [q[0] for q in pts]
@@ -344,14 +349,14 @@ _BOX_WHISKER_FRAC = 0.9  # a box side spans 90% of it
 _BOXES_MIN = 3           # 3 boxes or more
 
 
-def _boxes_upright(rects, hs, vs, span, tol):
+def _boxes_upright(rects: list[tuple], hs: list[tuple[float, float, float]], vs: list[tuple[float, float, float]], span: float, tol: float) -> list[tuple]:
     """The upright boxes among rects [(rect, path)] with the horizontal
     strokes hs [(lo, hi, y)] and vertical ones vs [(x, lo, hi)]; span is
     the plot's width (boxes are narrower than a third of it).
     (Strokes filed by their left end and by their x: every rect against
     every stroke took 317 s of ESEUR-102's 100 000 points and 164 000
     strokes.  Medians are taken in their drawn order, as before.)"""
-    found = []
+    found: list[dict[str, Any]] = []
     h_ix = SortedIndex(list(enumerate(hs)), key=lambda e: e[1][0])
     v_ix = SortedIndex(vs, key=lambda v: v[0])
     for r, p in rects:
@@ -398,7 +403,7 @@ def _boxes_upright(rects, hs, vs, span, tol):
         ys = (b["min"], b["rect"][1], b["med"], b["rect"][3], b["max"])
         # (the clipping box ties a whisker end beyond the plot to its graph,
         # as for clipped outliers: MSR23_Anisha-003's 2012 box)
-        pts = [{"shape": name, "cx": b["cx"], "cy": y, "size": b["w"], "filled": True,
-                "rgb": b["rgb"], "idx": b["idx"], "clip": b["clip"]} for name, y in zip(BOX_SHAPES, ys)]
+        pts: list[Symbol] = [{"shape": name, "cx": b["cx"], "cy": y, "size": b["w"], "filled": True,
+                              "rgb": b["rgb"], "idx": b["idx"], "clip": b["clip"]} for name, y in zip(BOX_SHAPES, ys)]
         out.append((b["rect"], pts))
     return out

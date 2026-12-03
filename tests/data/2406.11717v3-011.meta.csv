@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Bypass score,11,The bypass_score (left) and induce_score (right) of each candidate direction for LLAMA-3 8B INSTRUCT. Each candidate direction ri corresponds to source position i and source layer l.,Matplotlib v3.8.2,matplotlib,160,0,30,-10,10
+1,2,Induce score,11,The bypass_score (left) and induce_score (right) of each candidate direction for LLAMA-3 8B INSTRUCT. Each candidate direction ri corresponds to source position i and source layer l.,Matplotlib v3.8.2,matplotlib,160,0,30,-10,10

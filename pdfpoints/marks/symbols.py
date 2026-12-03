@@ -12,6 +12,10 @@ by the filters (the filters package: filters/drawn.py judges from the
 shapes alone, filters/placed.py from where they sit on the page).
 """
 
+from __future__ import annotations
+
+from typing import AbstractSet, Any, Callable, Iterator, Sequence, cast
+
 import bisect
 import collections
 import math
@@ -24,16 +28,18 @@ from ..geometry import (
     flatten_subpath,
     median,
     memoized,
+    polygon_area,
     rect_area,
     subpath_bbox,
     vertices)
 from ..spatial import DisjointSets
+from ..model import Box, Path, Point, Subpath, Symbol
 
 
 _TURNED_EQUAL = 0.92  # a turned square: sides and diagonals equal within 8%
 
 
-def _cardinal_octagon(uniq, x0, y0, x1, y1):
+def _cardinal_octagon(uniq: list[Point], x0: float, y0: float, x1: float, y1: float) -> bool:
     """Are the eight corners of a regular octagon (radii within 12%) at the
     compass points - one at the middle of each side of its box (within 12%)
     and four between?"""
@@ -56,7 +62,7 @@ def _cardinal_octagon(uniq, x0, y0, x1, y1):
     return sides == {"l", "r", "t", "b"}
 
 
-def _turned_square(v):
+def _turned_square(v: list[Point]) -> bool:
     """Are the four corners v those of a square at any angle: four equal
     sides and equal diagonals (within 8%)?"""
     sides = [math.hypot(v[k][0] - v[k - 1][0], v[k][1] - v[k - 1][1]) for k in range(4)]
@@ -68,7 +74,7 @@ def _turned_square(v):
 _SYMMETRY_TOL = 0.08  # rotational symmetry: corners within 0.08 of the size
 
 
-def _rotationally_symmetric(verts, size):
+def _rotationally_symmetric(verts: list[Point], size: float) -> bool:
     """Regular polygons, stars and filled plus signs map onto themselves
     when turned by 360/k degrees about their centre (k = 2..8); letters
     drawn as outlines ('v', 'A', 'k', ...) do not.  A half turn alone is
@@ -81,7 +87,7 @@ def _rotationally_symmetric(verts, size):
     cy = sum(v[1] for v in verts) / len(verts)
     tol = _SYMMETRY_TOL * size
 
-    def maps(f):
+    def maps(f: Callable[..., Any]) -> bool:
         return all(min(math.hypot(rx - u, ry - w) for u, w in verts) <= tol
                    for rx, ry in (f(x, y) for x, y in verts))
     for k in (2, 3, 4, 5, 6, 8):
@@ -95,11 +101,20 @@ def _rotationally_symmetric(verts, size):
     return False
 
 
-def elongation(poly):
+def _edges(poly: Sequence[Point]) -> Iterator[tuple[Point, Point]]:
+    """A polygon's edges, the closing one first (no rotated copy)."""
+    if poly:
+        a = poly[-1]
+        for b in poly:
+            yield a, b
+            a = b
+
+
+def elongation(poly: Sequence[Point]) -> float:
     """sqrt(largest / smallest principal second moment of area) of a polygon:
     1 for discs, squares and regular shapes; large for thin strokes."""
     A = cx = cy = 0.0
-    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+    for (x0, y0), (x1, y1) in _edges(poly):
         c = x0 * y1 - x1 * y0
         A += c
         cx += (x0 + x1) * c
@@ -110,7 +125,7 @@ def elongation(poly):
     cx /= 6.0 * A
     cy /= 6.0 * A
     sxx = syy = sxy = 0.0
-    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+    for (ax, ay), (bx, by) in _edges(poly):
         x0, x1, y0, y1 = ax - cx, bx - cx, ay - cy, by - cy
         c = x0 * y1 - x1 * y0
         sxx += (y0 * y0 + y0 * y1 + y1 * y1) * c
@@ -123,24 +138,24 @@ def elongation(poly):
     return math.sqrt(hi / lo) if lo > 1e-15 else float("inf")
 
 
-def classify_subpath(sp):
+def classify_subpath(sp: Subpath) -> Symbol | None:
     """Classify one closed subpath as a marker shape.  Returns None or a
     dict with 'shape' (circle, square, rectangle, triangle, diamond or
     polygon), centre 'cx', 'cy', 'size' (larger side of its box) and
     'ring' when it is the outline ring of an open circle.  (Crosses and
     plus signs are open strokes: see match_crossing_strokes.)"""
     c = memoized("cls", sp, _classify_subpath)
-    return dict(c) if c is not None else None      # (callers add to it)
+    return c.copy() if c is not None else None     # (callers add to it)
 
 
-def as_closed(sp):
+def as_closed(sp: Subpath) -> Subpath:
     """A filled subpath is closed implicitly: the subpath marked closed (the
     subpath itself when it is, so that its cached results serve; else a
     copy)."""
     if sp["closed"]:
         return sp
     # (results cached on the subpath, under "_..." keys, are not the copy's)
-    out = {k: v for k, v in sp.items() if not k.startswith("_")}
+    out = cast(Subpath, {k: v for k, v in sp.items() if not k.startswith("_")})
     out["closed"] = True
     return out
 
@@ -158,6 +173,9 @@ _RING_EVEN = 0.1          # inner radii alike within 10% of the outer
 _RING_OUTER = 0.95        # outer radii over 95% of the largest
 _RING_MIN_INNER = 0.3     # the inner over 30% of it
 _VERTEX_SAME_FRAC = 0.01  # vertices within 1% of the size are one
+_VERTEX_TIDY_FRAC = 0.05  # (failing a shape, within 5%)
+_VERTEX_TIDY_MAX = 8      # (for 8 vertices or fewer, box aspect 0.8 or more,
+_VERTEX_TIDY_FILL = 0.4   # what is left covering 40% of the box)
 _EQUILATERAL_LO = 0.8     # an equilateral triangle: box aspect 0.8 to 0.93
 _EQUILATERAL_HI = 0.93    # (sqrt(3)/2 is 0.866)
 _RECT_ASPECT = 0.5        # a rectangle (or diamond) has aspect 0.5 or more
@@ -174,7 +192,7 @@ _ELONGATED = 1.8          # polygons more elongated than 1.8 are no markers
 _THIN_ELONGATED = 2.2     # thin diamonds than 2.2
 
 
-def _radius_spread(uniq, x0, y0, x1, y1):
+def _radius_spread(uniq: list[Point], x0: float, y0: float, x1: float, y1: float) -> float:
     """How far a polygon's corners stray from one circle: the spread of
     their distances from its box's middle, over their mean."""
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -183,7 +201,7 @@ def _radius_spread(uniq, x0, y0, x1, y1):
     return (max(rs) - min(rs)) / r if r > 0 else 0.0
 
 
-def _classify_subpath(sp):
+def _classify_subpath(sp: Subpath) -> Symbol | None:
     pts = [sp["start"]]
     curves = lines = 0
     for seg in sp["segs"]:
@@ -234,84 +252,94 @@ def _classify_subpath(sp):
                 min(outer) > _RING_OUTER * r_out and min(inner) > _RING_MIN_INNER * r_out:
             shape, ring = "circle", True
     elif curves == 0:                       # a polygon: count its corners
-        verts = vertices(sp)
-        uniq = []
-        for v in verts:
-            if not uniq or math.hypot(v[0] - uniq[-1][0], v[1] - uniq[-1][1]) > _VERTEX_SAME_FRAC * size:
-                uniq.append(v)
-        if len(uniq) > 1 and math.hypot(uniq[-1][0] - uniq[0][0], uniq[-1][1] - uniq[0][1]) <= _VERTEX_SAME_FRAC * size:
-            uniq.pop()
-        n = len(uniq)
-        if n == 3:
-            shape = "triangle"
-            # an equilateral triangle (box aspect sqrt(3)/2) is centred on its
-            # centroid, as R draws it (pch 2, 6, 17, 24, 25: apex r above
-            # the point, base r/2 below); a triangle filling a square box,
-            # as matplotlib draws it, on the middle of the box
-            if _EQUILATERAL_LO < aspect < _EQUILATERAL_HI:
-                centre = (sum(v[0] for v in uniq) / 3, sum(v[1] for v in uniq) / 3)
-        elif n == 4:
-            edges = [axis_aligned(uniq[k], uniq[(k + 1) % 4]) for k in range(4)]
-            if all(edges):
-                # oblong boxes are only ever used as legend keys (colour swatches)
-                shape = "square" if aspect > _SQUARE_ASPECT else ("rectangle" if aspect >= _RECT_ASPECT else None)
-            elif aspect >= _RECT_ASPECT:
-                # a diamond has one corner at the middle of each side of its
-                # bounding box: left, right (at mid height), top, bottom (mid
-                # width); one in a box of aspect 0.5-0.85 is a thin diamond
-                # (matplotlib's 'd').  The corners may be off the middle by
-                # up to 12% of the box: some programs (seen with Excel via
-                # Distiller) put them on a grid of about a fifth of the
-                # marker's size
-                xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
-                tx, ty = _DIAMOND_TIP_FRAC * (x1 - x0), _DIAMOND_TIP_FRAC * (y1 - y0)
-                sides = set()
-                for v in uniq:
-                    if abs(v[1] - ym) < ty and abs(v[0] - x0) < tx:
-                        sides.add("l")
-                    elif abs(v[1] - ym) < ty and abs(v[0] - x1) < tx:
-                        sides.add("r")
-                    elif abs(v[0] - xm) < tx and abs(v[1] - y0) < ty:
-                        sides.add("b")
-                    elif abs(v[0] - xm) < tx and abs(v[1] - y1) < ty:
-                        sides.add("t")
-                if sides == {"l", "r", "t", "b"}:
-                    shape = "diamond" if aspect > _SQUARE_ASPECT else "thin-diamond"
-                elif _turned_square(uniq):
-                    # a square turned by some other angle (the nodes of
-                    # 2204.07073-010's network drawings, each network
-                    # turned its own way): its edge is its size
-                    shape = "square"
-                    side = sum(math.hypot(uniq[k][0] - uniq[k - 1][0], uniq[k][1] - uniq[k - 1][1])
-                               for k in range(4)) / 4
-                    turned = side
-        elif n >= _ROUND_POLYGON and aspect > _SQUARE_ASPECT:
-            # a circle drawn as a polygon of many short sides (a 20-gon)
-            cx0, cy0 = (x0 + x1) / 2, (y0 + y1) / 2
-            rs = [math.hypot(v[0] - cx0, v[1] - cy0) for v in uniq]
-            r = sum(rs) / n
-            if r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs):
+        # (vertices within 1% of the size are one; failing a shape, within
+        # 5%: SensitizationDegenChanges-010's triangles each repeat a corner
+        # 0.05 pt off and turn back 0.1 pt at the apex - seven corners)
+        n = 0
+        for vtol in (_VERTEX_SAME_FRAC, _VERTEX_TIDY_FRAC):
+            if shape is not None or (vtol != _VERTEX_SAME_FRAC and (n > _VERTEX_TIDY_MAX or aspect < _EQUILATERAL_LO)):
+                break           # (compact shapes only: not the slivers and specks of
+                                # LogicProbPragSyllogistic_Reasoning-013's traced bitmap)
+            verts = vertices(sp)
+            uniq = []
+            for v in verts:
+                if not uniq or math.hypot(v[0] - uniq[-1][0], v[1] - uniq[-1][1]) > vtol * size:
+                    uniq.append(v)
+            if len(uniq) > 1 and math.hypot(uniq[-1][0] - uniq[0][0], uniq[-1][1] - uniq[0][1]) <= vtol * size:
+                uniq.pop()
+            n = len(uniq)
+            if vtol != _VERTEX_SAME_FRAC and abs(polygon_area(uniq)) < _VERTEX_TIDY_FILL * w * h:
+                break           # (what is left must fill its box as a marker does)
+            if n == 3:
+                shape = "triangle"
+                # an equilateral triangle (box aspect sqrt(3)/2) is centred on its
+                # centroid, as R draws it (pch 2, 6, 17, 24, 25: apex r above
+                # the point, base r/2 below); a triangle filling a square box,
+                # as matplotlib draws it, on the middle of the box
+                if _EQUILATERAL_LO < aspect < _EQUILATERAL_HI:
+                    centre = (sum(v[0] for v in uniq) / 3, sum(v[1] for v in uniq) / 3)
+            elif n == 4:
+                edges = [axis_aligned(uniq[k], uniq[(k + 1) % 4]) for k in range(4)]
+                if all(edges):
+                    # oblong boxes are only ever used as legend keys (colour swatches)
+                    shape = "square" if aspect > _SQUARE_ASPECT else ("rectangle" if aspect >= _RECT_ASPECT else None)
+                elif aspect >= _RECT_ASPECT:
+                    # a diamond has one corner at the middle of each side of its
+                    # bounding box: left, right (at mid height), top, bottom (mid
+                    # width); one in a box of aspect 0.5-0.85 is a thin diamond
+                    # (matplotlib's 'd').  The corners may be off the middle by
+                    # up to 12% of the box: some programs (seen with Excel via
+                    # Distiller) put them on a grid of about a fifth of the
+                    # marker's size
+                    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+                    tx, ty = _DIAMOND_TIP_FRAC * (x1 - x0), _DIAMOND_TIP_FRAC * (y1 - y0)
+                    sides = set()
+                    for v in uniq:
+                        if abs(v[1] - ym) < ty and abs(v[0] - x0) < tx:
+                            sides.add("l")
+                        elif abs(v[1] - ym) < ty and abs(v[0] - x1) < tx:
+                            sides.add("r")
+                        elif abs(v[0] - xm) < tx and abs(v[1] - y0) < ty:
+                            sides.add("b")
+                        elif abs(v[0] - xm) < tx and abs(v[1] - y1) < ty:
+                            sides.add("t")
+                    if sides == {"l", "r", "t", "b"}:
+                        shape = "diamond" if aspect > _SQUARE_ASPECT else "thin-diamond"
+                    elif _turned_square(uniq):
+                        # a square turned by some other angle (the nodes of
+                        # 2204.07073-010's network drawings, each network
+                        # turned its own way): its edge is its size
+                        shape = "square"
+                        side = sum(math.hypot(uniq[k][0] - uniq[k - 1][0], uniq[k][1] - uniq[k - 1][1])
+                                   for k in range(4)) / 4
+                        turned = side
+            elif n >= _ROUND_POLYGON and aspect > _SQUARE_ASPECT:
+                # a circle drawn as a polygon of many short sides (a 20-gon)
+                cx0, cy0 = (x0 + x1) / 2, (y0 + y1) / 2
+                rs = [math.hypot(v[0] - cx0, v[1] - cy0) for v in uniq]
+                r = sum(rs) / n
+                if r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs):
+                    shape = "circle"
+            elif size <= _DOT_MAX_PT and n >= _DOT_CORNERS and aspect > _SQUARE_ASPECT and \
+                    _DOT_ROUGH_LO <= _radius_spread(uniq, x0, y0, x1, y1) <= _DOT_ROUGH_HI:
+                # a dot too small for its corners to be placed truly: a circle
+                # of 8 or more sides under 1 pt, its corners on a 0.05 pt grid
+                # (2308.16729-015's ggplot outliers, 0.35 pt, read only where
+                # the rounding happened to leave them symmetric - and then as
+                # polygons, their outlines apart from their fills); a true
+                # one, its corners exact, is left be (2355585.2355594-006's
+                # outlined decimal points, 0.52 pt 9-gons)
                 shape = "circle"
-        elif size <= _DOT_MAX_PT and n >= _DOT_CORNERS and aspect > _SQUARE_ASPECT and \
-                _DOT_ROUGH_LO <= _radius_spread(uniq, x0, y0, x1, y1) <= _DOT_ROUGH_HI:
-            # a dot too small for its corners to be placed truly: a circle
-            # of 8 or more sides under 1 pt, its corners on a 0.05 pt grid
-            # (2308.16729-015's ggplot outliers, 0.35 pt, read only where
-            # the rounding happened to leave them symmetric - and then as
-            # polygons, their outlines apart from their fills); a true
-            # one, its corners exact, is left be (2355585.2355594-006's
-            # outlined decimal points, 0.52 pt 9-gons)
-            shape = "circle"
-        elif n == _OCTAGON and aspect > _SQUARE_ASPECT and _cardinal_octagon(uniq, x0, y0, x1, y1):
-            # a circle drawn with eight points, one at each compass point
-            # (Memory_systems_cacheDRAMdisk-062's "Phy. Gate Length" dots);
-            # matplotlib's octagon marker has flat sides there
-            shape = "circle"
-        elif _SYMMETRIC_MIN <= n <= _SYMMETRIC_MAX and aspect > _SQUASHED_ASPECT and _rotationally_symmetric(uniq, size):
-            shape = "polygon"
-            # the centre of symmetry (for a pentagon or a star it is not the
-            # middle of the box)
-            centre = (sum(v[0] for v in uniq) / n, sum(v[1] for v in uniq) / n)
+            elif n == _OCTAGON and aspect > _SQUARE_ASPECT and _cardinal_octagon(uniq, x0, y0, x1, y1):
+                # a circle drawn with eight points, one at each compass point
+                # (Memory_systems_cacheDRAMdisk-062's "Phy. Gate Length" dots);
+                # matplotlib's octagon marker has flat sides there
+                shape = "circle"
+            elif _SYMMETRIC_MIN <= n <= _SYMMETRIC_MAX and aspect > _SQUASHED_ASPECT and _rotationally_symmetric(uniq, size):
+                shape = "polygon"
+                # the centre of symmetry (for a pentagon or a star it is not the
+                # middle of the box)
+                centre = (sum(v[0] for v in uniq) / n, sum(v[1] for v in uniq) / n)
     if shape is None:
         return None
     # markers are compact; a short diagonal stroke (e.g. the dash of a dashed
@@ -320,7 +348,7 @@ def _classify_subpath(sp):
     if (shape in ("polygon", "triangle", "diamond") and elongation(flatten_subpath(sp)) > _ELONGATED) or \
             (shape == "thin-diamond" and elongation(flatten_subpath(sp)) > _THIN_ELONGATED):
         return None
-    out = {"shape": shape, "cx": centre[0], "cy": centre[1], "size": size, "w": w, "h": h}
+    out: Symbol = {"shape": shape, "cx": centre[0], "cy": centre[1], "size": size, "w": w, "h": h}
     if turned is not None:
         out["w"] = out["h"] = turned
         out["turned"] = True
@@ -334,7 +362,7 @@ def _classify_subpath(sp):
 _BIG_CELLS = 400  # boxes spanning over 400 cells are tested directly
 
 
-def _containers(boxes):
+def _containers(boxes: list[Box]) -> list[tuple[int, int]]:
     """(k, m) for each box k lying inside a larger box m (the first such m
     in order).  A box containing box k covers k's centre, so only the boxes
     covering that point are tested (grid index; boxes spanning very many
@@ -367,13 +395,14 @@ _HOLE_CENTRE = 0.15  # a marker's hole is centred within 0.15 of its size
 _RING_HOLE = 0.1     # a ring's hole within 0.1 of its size
 
 
-def find_symbols(paths, glyph_symbols=(), text_parts=frozenset(), blob_parts=frozenset()):
+def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_parts: AbstractSet[Point] = frozenset(),
+                 blob_parts: AbstractSet[Point] = frozenset()) -> list[Symbol]:
     """All marker symbols of the page: vector shapes (filled, outlined or
     both), crossing strokes (+, x) and ZapfDingbats glyphs.  Outline parts
     that belong to text (`text_parts`) are ignored - except that a part of
     an unread "word" (`blob_parts`) that is a stroke drawn as its filled
     outline may still be an arm of a '+' or 'x' (1356058.1356080-007)."""
-    syms = [dict(g) for g in glyph_symbols]
+    syms = [g.copy() for g in glyph_symbols]
     open_lines = []
     marker_edges = set()    # the edges of polygon markers
     # filling closes every outline implicitly
@@ -426,8 +455,8 @@ def find_symbols(paths, glyph_symbols=(), text_parts=frozenset(), blob_parts=fro
             if c:
                 filled = p["fill"]
                 if filled and c["shape"] == "circle" and any(
-                        h != k and abs(classify_subpath(p["subpaths"][h])["cx"] - c["cx"]) < _RING_HOLE * c["size"]
-                        for h in holes if classify_subpath(p["subpaths"][h])):
+                        h != k and abs(hc["cx"] - c["cx"]) < _RING_HOLE * c["size"]
+                        for h in holes if (hc := classify_subpath(p["subpaths"][h]))):
                     filled = False      # a ring: an open circle drawn as outline
                     # (the colour it is painted in, for telling a marker's
                     # face: cheyette2024limited-011's pale annuli)
@@ -442,7 +471,7 @@ def find_symbols(paths, glyph_symbols=(), text_parts=frozenset(), blob_parts=fro
                 if filled and p["stroke"] and p["stroke_rgb"] is not None:
                     c["outline_rgb"] = p["stroke_rgb"]      # (filled and stroked at once)
                 syms.append(c)
-                if all(seg[0] == "l" for seg in sp["segs"]):
+                if not sp["segs"].has_curves():
                     verts = vertices(sp)
                     for a, b in zip(verts, verts[1:] + verts[:1]):
                         marker_edges.add(_edge_key(a, b))
@@ -469,13 +498,13 @@ _OUTLINED_MAX_PT = 30      # at most 30 pt long
 _OUTLINED_MIN_WIDTHS = 3   # and 3 widths or more
 
 
-def _outlined_stroke(sp):
+def _outlined_stroke(sp: Subpath) -> tuple[Point, Point] | None:
     """The centre line (two ends) of a short stroke drawn as its filled
     outline - one closed contour of 4 to 8 straight edges, its length
     (along the line through its two farthest corners) at least 3 times its
     width and at most 30 pt - or None (1356058.1356080-007: Excel's 'x'
     marker drawn as four filled half-arms, thin hexagons 2.8 pt long)."""
-    if not all(s[0] == "l" for s in sp["segs"]):
+    if sp["segs"].has_curves():
         return None
     pts = vertices(sp)
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6:
@@ -503,7 +532,7 @@ def _outlined_stroke(sp):
     return ((cx + lo * ux, cy + lo * uy), (cx + hi * ux, cy + hi * uy))
 
 
-def _edge_key(a, b):
+def _edge_key(a: Point, b: Point) -> tuple[Point, Point]:
     """A straight edge whichever way it is drawn (to 0.01 pt)."""
     a, b = (round(a[0], 2), round(a[1], 2)), (round(b[0], 2), round(b[1], 2))
     return (a, b) if a <= b else (b, a)
@@ -514,7 +543,7 @@ _HALF_INLINE = 0.05  # in line within 0.05 (pt across, of the shorter as a gap)
 _HALF_REACH = 1.5    # together 1.5 times the longer or more
 
 
-def _join_stroke_halves(lines):
+def _join_stroke_halves(lines: list[tuple]) -> list[tuple]:
     """Consecutive collinear halves of one stroke joined (match_crossing_strokes)."""
     out = []
     lines = sorted(lines, key=lambda ln: ln[0])
@@ -527,7 +556,7 @@ def _join_stroke_halves(lines):
             if idx2 - idx == 1 and rgb2 == rgb and L1 > 1e-9 and L2 > 1e-9 and \
                     abs(L1 / L2 - 1) < _HALF_LENGTH:
                 ux, uy = (b[0] - a[0]) / L1, (b[1] - a[1]) / L1
-                cross = lambda q: abs((q[0] - a[0]) * uy - (q[1] - a[1]) * ux)
+                cross: Callable[[Point], float] = lambda q: abs((q[0] - a[0]) * uy - (q[1] - a[1]) * ux)
                 vx, vy = (d[0] - c[0]) / L2, (d[1] - c[1]) / L2
                 if abs(ux * vy - uy * vx) < math.sin(math.radians(2)) and \
                         cross(c) < _HALF_INLINE and cross(d) < _HALF_INLINE:
@@ -558,7 +587,7 @@ _DIRECTION_DEG = 10      # strokes of one direction: within 10 degrees
 _PERPENDICULAR_DEG = 25  # a plus or cross: arms within 25 degrees of square
 
 
-def match_crossing_strokes(lines):
+def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
     """Plus signs, crosses and asterisks drawn as separate straight strokes.
 
     The strokes of one symbol need not be drawn together: R, for example,
@@ -581,7 +610,7 @@ def match_crossing_strokes(lines):
     one stroke first.  Dashes of a dashed line leave gaps and are not
     joined."""
     lines = _join_stroke_halves(lines)
-    segs = []
+    segs: list[dict[str, Any]] = []
     for idx, a, b, rgb in lines:
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         if L <= 1e-9:
@@ -639,7 +668,7 @@ def match_crossing_strokes(lines):
                                 math.hypot(t["mid"][0] - mx, t["mid"][1] - my)
                                 < _CROSS_MID * min(s["L"], t["L"])):
                             sets.union(i, j)
-    out = []
+    out: list[Symbol] = []
     for g in ([segs[i] for i in members] for members in sets.groups()):
         if len(g) < 2:
             continue
@@ -679,7 +708,7 @@ _ASTERISK_CENTRE = 0.05  # a plus and a cross centred within 5% of the smaller
 _ASTERISK_SIZES = 0.5    # of sizes within a factor 2
 
 
-def _join_asterisks(syms):
+def _join_asterisks(syms: list[Symbol]) -> list[Symbol]:
     """An asterisk whose diagonal rays are longer than its straight ones
     (or the other way round) comes out of the stroke matching as a plus and
     a cross: the strokes' lengths differ too much to be grouped.  A plus and
@@ -727,8 +756,8 @@ def _join_asterisks(syms):
             # consecutive painting operations)
             together = o["idx"] <= s["last"] + 2 and s["idx"] <= o["last"] + 2
             if near and together and _ASTERISK_SIZES < o["size"] / s["size"] < 2:
-                s.update(shape="asterisk", size=max(s["size"], o["size"]),
-                         idx=min(s["idx"], o["idx"]), last=max(s["last"], o["last"]))
+                s.update({"shape": "asterisk", "size": max(s["size"], o["size"]),
+                          "idx": min(s["idx"], o["idx"]), "last": max(s["last"], o["last"])})
                 gone.add(j)
                 break
     return [s for k, s in enumerate(syms) if k not in gone]
@@ -738,14 +767,14 @@ _SAME_PLACE = 0.02  # markers at one place: within 2% of the bigger
 _SAME_SIZE = 0.1    # of one size within 10%
 
 
-def _same_place(a, b):
+def _same_place(a: Symbol, b: Symbol) -> bool:
     tol = _SAME_PLACE * max(a["size"], b["size"], 1e-9)
     return (a["shape"] == b["shape"] and abs(a["idx"] - b["idx"]) <= 2 and
             abs(a["cx"] - b["cx"]) <= tol and abs(a["cy"] - b["cy"]) <= tol and
             abs(a["size"] - b["size"]) <= _SAME_SIZE * max(a["size"], b["size"]))
 
 
-def _drop_pattern_overlays(syms):
+def _drop_pattern_overlays(syms: list[Symbol]) -> list[Symbol]:
     gone = set()
     for i, a in enumerate(syms):
         if a["rgb"] is None and a["filled"] and (
@@ -758,7 +787,7 @@ def _drop_pattern_overlays(syms):
 _FILL_OUTLINE_SIZE = 0.15  # a fill and its outline: sizes within 15%
 
 
-def merge_fill_outline(syms):
+def merge_fill_outline(syms: list[Symbol]) -> list[Symbol]:
     """Many programs (e.g. Excel) draw one marker as a filled shape followed
     immediately by a separate stroke of the same outline, or vice versa.
     Such a pair is one data point: report it once, as a filled symbol.
@@ -770,7 +799,7 @@ def merge_fill_outline(syms):
     one marker).  The two sizes may differ by 15% (the fill reaching the
     outer edge of the stroke)."""
     syms = _drop_pattern_overlays(syms)
-    out = []
+    out: list[Symbol] = []
     i = 0
     while i < len(syms):
         a = syms[i]
@@ -784,7 +813,7 @@ def merge_fill_outline(syms):
                 # (sizes within 15%: 1356058.1356080-007's 2.21 pt dots carry
                 # a 1.97 pt outline, their centre line, 11% smaller)
                 fill = a if a["filled"] else b
-                m = dict(fill)
+                m = fill.copy()
                 m["idx"] = min(a["idx"], b["idx"])
                 m["outline_rgb"] = (b if a["filled"] else a)["rgb"]
                 out.append(m)
@@ -798,6 +827,6 @@ def merge_fill_outline(syms):
 LINE_SHAPES = ("plus", "cross", "asterisk")
 
 
-def symbol_signature(s):
+def symbol_signature(s: Symbol) -> tuple[str, bool, str]:
     """What makes markers of one series alike: shape, filled, colour."""
     return (s["shape"], s["shape"] in LINE_SHAPES or s["filled"], color_name(s["rgb"])[1])

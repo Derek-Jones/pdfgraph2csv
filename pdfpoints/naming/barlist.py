@@ -6,11 +6,18 @@ blue, human ones in red.  Each bar so listed takes the rest of its line
 ("Apollo (8.5K)") as its label.
 """
 
+from __future__ import annotations
+
 import re
 
 from ..graphs.lookup import graph_for_symbol
 from ..parts import parts_of
 from ..scales import category_slot_value, map_value
+from ..model import RGB, Graph, Symbol, Text
+from typing import Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 _LINE = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s+(\S.*?)\s*$")
 _AMOUNT = re.compile(r"\(\s*(\d+(?:\.\d+)?)\s*([kKmMbBgG]?)\s*\)")
@@ -21,7 +28,7 @@ _AMOUNT_FACTOR = 2.0   # an amount in brackets within a factor of 2 of the bar's
 _SAME_VALUE = 1e-6     # a line's number equal to the bar's category value
 
 
-def _amount(text):
+def _amount(text: str) -> float | None:
     """The amount in brackets at a line's end ("(8.5K)" -> 8500), or None."""
     m = _AMOUNT.search(text)
     if not m:
@@ -29,11 +36,11 @@ def _amount(text):
     return float(m.group(1)) * _SCALE[m.group(2).lower()]
 
 
-def _rgb_gap(a, b):
+def _rgb_gap(a: RGB, b: RGB) -> float:
     return sum((u - v) ** 2 for u, v in zip(a, b))
 
 
-def bar_list_labels(graphs, symbols, texts, category_of, *, page):
+def bar_list_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], category_of: Callable[..., Any], *, page: Page) -> None:
     """Label the bars named by a framed list (module docstring): lines of
     one frame (stroked, or an outline drawn as a filled band), three or
     more, each "<number> <name>"; a line names the bar of its graph whose
@@ -74,9 +81,9 @@ def bar_list_labels(graphs, symbols, texts, category_of, *, page):
                 continue
             # (the bar colour nearest the line's: blue text #0066ff for the
             # blue #0000ff bars)
-            colours = {tuple(s["rgb"]) for s, _g, _v in cands}
+            colours = {c for s, _g, _v in cands if (c := s["rgb"]) is not None}
             near = min(colours, key=lambda c: _rgb_gap(c, rgb))
-            cands = [c for c in cands if tuple(c[0]["rgb"]) == near and id(c[0]) not in used]
+            cands = [c for c in cands if c[0]["rgb"] == near and id(c[0]) not in used]
             amt = _amount(name)
             if amt is not None:
                 cands = [c for c in cands if isinstance(c[2], (int, float)) and c[2] > 0 and
@@ -90,7 +97,7 @@ def bar_list_labels(graphs, symbols, texts, category_of, *, page):
                 s["label"] = name
 
 
-def category_value(g, s):
+def category_value(g: Graph, s: Symbol) -> tuple[float | str, float | str]:
     """A bar's (x, y) through its graph's scales, each its category's value
     on an axis whose ticks part categories (scales.category_slot_value)."""
     xc, yc = (s["cy"], s["cx"]) if g["rot"] else (s["cx"], s["cy"])

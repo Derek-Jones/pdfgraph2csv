@@ -2,13 +2,21 @@
 and each series' line matched to its sample.
 """
 
+from __future__ import annotations
+
 from ...geometry import bbox_of, median, rect_distance, rect_of, vertices
 from ...text.items import is_number
 from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
+from ...model import Box, LinePiece, Path, Point, Text
+from typing import Any, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ...page import Page
 
 
 _GRAPH_REACH_FRAC = 0.25     # samples within a quarter of the graph's size of it
 _DASH_FILL_PT = 1.5          # a filled dash is under 1.5 pt thick
+_SAMPLE_SEGS = 3             # a stroked sample: up to 3 straight segments
 _DASH_MAX_PT = 10            # and 1 to 10 pt long
 _BAND_MAX_PT = 3             # a band sample is under 3 pt thick
 _BAND_MIN_PT = 10            # and 10 to 60 pt long
@@ -23,7 +31,7 @@ _LINE_LABEL_AFTER_EMS = 0.2  # a line's label from 0.2 of a font size before its
 _LINE_LABEL_LEVEL_EMS = 0.6  # level within 0.6 of a font size
 
 
-def legend_for_lines(series, paths, texts, rect=None, *, page):
+def legend_for_lines(series: Sequence[LinePiece], paths: list[Path], texts: list[Text], rect: Box | None = None, *, page: Page) -> dict[int, str]:
     """Legend entries of line series: a short horizontal line sample (or a
     row of dashes) in the series' style with a label just to its right (or,
     with none there, just to its left).
@@ -38,8 +46,9 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
         mx, my = _GRAPH_REACH_FRAC * (rect[2] - rect[0]), _GRAPH_REACH_FRAC * (rect[3] - rect[1])
         area = (rect[0] - mx, rect[1] - my, rect[2] + mx, rect[3] + my)
         far = (rect[0] - 2 * mx, rect[1] - 2 * my, rect[2] + 2 * mx, rect[3] + 2 * my)
+        box: Box = rect                     # (near_graph is asked only with a rect)
 
-    def near_graph(cx, cy):
+    def near_graph(cx: float, cy: float) -> bool:
         # within a quarter of the graph's size, or within half of it when
         # no other graph of the page is nearer (Sovinsky-paper-017: a
         # two-row legend under the x axis title, its second key 49 pt below
@@ -48,15 +57,18 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
             return True
         if not (far[0] <= cx <= far[2] and far[1] <= cy <= far[3]):
             return False
-        d = rect_distance(rect, cx, cy)
-        return all(rect_distance(r, cx, cy) > d for r in page.graph_rects if tuple(r) != tuple(rect))
+        d = rect_distance(box, cx, cy)
+        return all(rect_distance(r, cx, cy) > d for r in page.graph_rects if tuple(r) != tuple(box))
     for p in paths:
         for sp in p["subpaths"]:
             pts = vertices(sp)
             b = bbox_of(pts)
             if rect is not None and not near_graph((b[0] + b[2]) / 2, (b[1] + b[3]) / 2):
                 continue
-            if p["stroke"] and not sp["closed"] and len(sp["segs"]) == 1 and \
+            # (a level stroke of up to three straight segments: matplotlib
+            # draws each sample as two, through its middle - 2406.11717v3-011)
+            if p["stroke"] and not sp["closed"] and len(sp["segs"]) <= _SAMPLE_SEGS and \
+                    not sp["segs"].has_curves() and \
                     abs(b[3] - b[1]) < _SAMPLE_LEVEL_PT and 1 < b[2] - b[0] < _SAMPLE_MAX_PT:
                 # (strokes of 1 to 3 pt only as dashes of a row: a dash
                 # pattern may end on a short one)
@@ -77,7 +89,8 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
     # one is never continued again: only the open rows of a colour are
     # tried, in the order they were begun - every sample against every row
     # took minutes on ESEUR-slowpages' thousands of short strokes)
-    rows, open_rows = [], {}
+    rows: list[list[Any]] = []
+    open_rows = {}
     lens = {}                  # id(row) -> its dashes' lengths
     for st, rgb, b in sorted(samples, key=lambda s: s[2][0]):
         live = open_rows[rgb] = [r for r in open_rows.get(rgb, ()) if b[0] - r[2][2] < _ROW_GAP_PT]
@@ -112,15 +125,15 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
     # beside "Model Output", ". . . . . . . ." beside "Actual Output")
     sample_texts = set()
     for t in texts:
-        st = t["text"].replace(" ", "")
-        if t["rotated"] or len(st) < _TEXT_SAMPLE_MIN:
+        squeezed = t["text"].replace(" ", "")
+        if t["rotated"] or len(squeezed) < _TEXT_SAMPLE_MIN:
             continue
         b = t["bbox"]
         if rect is not None and not near_graph((b[0] + b[2]) / 2, (b[1] + b[3]) / 2):
             continue
-        if set(st) <= set("_\u2014\u2013-"):
+        if set(squeezed) <= set("_\u2014\u2013-"):
             style = ("solid",)
-        elif set(st) <= set(".\u00b7\u2026"):
+        elif set(squeezed) <= set(".\u00b7\u2026"):
             style = ("dashed",)
         else:
             continue
@@ -173,11 +186,11 @@ def legend_for_lines(series, paths, texts, rect=None, *, page):
 _SHORT_DASH_PT = 2.5  # dash patterns compared: dashes up to 2.5 pt are short
 
 
-def _dash_unlike(a, b):
+def _dash_unlike(a: list[float], b: list[float]) -> float:
     """How unlike two dash patterns are: the difference of their shares of
     short dashes (as a length in points, times 5) and of the median length
     of their long ones."""
-    def sig(ls):
+    def sig(ls: list[float]) -> Point:
         short = [x for x in ls if x <= _SHORT_DASH_PT]
         long_ = [x for x in ls if x > _SHORT_DASH_PT]
         return len(short) / len(ls), (median(long_) if long_ else 0.0)

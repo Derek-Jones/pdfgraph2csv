@@ -7,6 +7,9 @@ fixed with an index of its own).  The standard indexes here:
 
   SortedIndex   items sorted by one coordinate: those whose key lies in a
                 range (bisection), in key order, ties in the items' order
+  BucketIndex   items by one coordinate filed in buckets as wide as the
+                reach asked for: those within it of a value (in buckets,
+                built as items come, unlike SortedIndex)
   PointGrid     items at points filed in square cells: those in the cells
                 around a point
   BoxGrid       boxes filed in every cell they touch: those near a box
@@ -17,17 +20,24 @@ fixed with an index of its own).  The standard indexes here:
 Callers test the exact condition themselves: an index gives a superset.
 """
 
+from __future__ import annotations
+
 import bisect
 import math
+from .model import Box, Path, Point
+from typing import Any, Callable, Iterator, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .page import Page
 
 
 class DisjointSets:
     """Union-find over the items 0..n-1."""
 
-    def __init__(self, n):
+    def __init__(self, n: int) -> None:
         self.parent = list(range(n))
 
-    def find(self, i):
+    def find(self, i: int) -> int:
         """The representative of i's set (with path halving)."""
         parent = self.parent
         while parent[i] != i:
@@ -35,11 +45,11 @@ class DisjointSets:
             i = parent[i]
         return i
 
-    def union(self, i, j):
+    def union(self, i: int, j: int) -> None:
         """Merge the sets of i and j (j's set joins i's)."""
         self.parent[self.find(j)] = self.find(i)
 
-    def groups(self):
+    def groups(self) -> list[list[int]]:
         """The sets as lists of items, in order of their first item."""
         out = {}
         for i in range(len(self.parent)):
@@ -52,23 +62,23 @@ class BoxGrid:
     the boxes near a point or box are found without looking at all of
     them.  A box is filed in every cell it touches."""
 
-    def __init__(self, cell):
+    def __init__(self, cell: float) -> None:
         self.cell = max(cell, 1e-6)
         self.cells = {}
 
-    def _span(self, x0, y0, x1, y1):
+    def _span(self, x0: float, y0: float, x1: float, y1: float) -> tuple:
         c = self.cell
         return (range(math.floor(x0 / c), math.floor(x1 / c) + 1),
                 range(math.floor(y0 / c), math.floor(y1 / c) + 1))
 
-    def add(self, item, box):
+    def add(self, item: int | tuple, box: Box) -> None:
         xs, ys = self._span(*box)
         cells = self.cells
         for gx in xs:
             for gy in ys:
                 cells.setdefault((gx, gy), []).append(item)
 
-    def near(self, box, reach=0.0):
+    def near(self, box: Box, reach: float = 0.0) -> set:
         """The items filed in the cells that `box` grown by `reach` touches
         (a superset of those within `reach`; each item once)."""
         xs, ys = self._span(box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
@@ -96,18 +106,18 @@ class PointGrid:
     each cell in the order its items were filed.  Callers check the exact
     distance themselves."""
 
-    def __init__(self, cell):
+    def __init__(self, cell: float) -> None:
         self.cell = cell
         self.cells = {}
 
-    def key(self, x, y):
+    def key(self, x: float, y: float) -> Point:
         c = self.cell
         return int(x // c), int(y // c)
 
-    def add(self, item, x, y):
+    def add(self, item: Any, x: float, y: float) -> None:
         self.cells.setdefault(self.key(x, y), []).append(item)
 
-    def near(self, x, y, rings=1):
+    def near(self, x: float, y: float, rings: Any = 1) -> Iterator[Any]:
         gx, gy = self.key(x, y)
         cells = self.cells
         for dx in range(-rings, rings + 1):
@@ -115,6 +125,32 @@ class PointGrid:
                 got = cells.get((gx + dx, gy + dy))
                 if got:
                     yield from got
+
+
+class BucketIndex:
+    """Items filed by one coordinate in buckets of width `reach`, so that
+    near(v) gives those whose coordinate may lie within `reach` of v (the
+    bucket of v and its two neighbours, in filing order bucket by bucket).
+    Items may be added at any time.  Callers check the exact distance."""
+
+    __slots__ = ("reach", "buckets")
+
+    def __init__(self, reach: float) -> None:
+        self.reach = max(reach, 1e-9)
+        self.buckets: dict[int, list[Any]] = {}
+
+    def add(self, item: Any, v: float) -> None:
+        self.buckets.setdefault(math.floor(v / self.reach), []).append(item)
+
+    def near(self, v: float) -> Iterator[Any]:
+        k = math.floor(v / self.reach)
+        for kk in (k - 1, k, k + 1):
+            got = self.buckets.get(kk)
+            if got:
+                yield from got
+
+    def __bool__(self) -> bool:
+        return bool(self.buckets)
 
 
 class SortedIndex:
@@ -125,22 +161,22 @@ class SortedIndex:
 
     __slots__ = ("keys", "items")
 
-    def __init__(self, items, key):
+    def __init__(self, items: list | range, key: Callable[..., Any]) -> None:
         pairs = sorted(((key(it), n) for n, it in enumerate(items)), key=lambda p: p[0])
         items = list(items)
         self.keys = [k for k, _ in pairs]
         self.items = [items[n] for _, n in pairs]
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.items)
 
-    def span(self, lo, hi, lo_open=False, hi_open=False):
+    def span(self, lo: float, hi: float, lo_open: bool = False, hi_open: bool = False) -> tuple[int, int]:
         """(start, stop): the positions in `items` of the keys in the range."""
         a = (bisect.bisect_right if lo_open else bisect.bisect_left)(self.keys, lo)
         b = (bisect.bisect_left if hi_open else bisect.bisect_right)(self.keys, hi)
         return a, b
 
-    def between(self, lo, hi, lo_open=False, hi_open=False):
+    def between(self, lo: float, hi: float, lo_open: bool = False, hi_open: bool = False) -> list:
         a, b = self.span(lo, hi, lo_open, hi_open)
         return self.items[a:b]
 
@@ -153,11 +189,11 @@ class PageIndex:
     list, or one whose length changed), so that a step never sees an
     index of a list it no longer uses."""
 
-    def __init__(self, page):
+    def __init__(self, page: Page) -> None:
         self.page = page
         self._built = {}                 # name -> (collection, its length, index)
 
-    def get(self, name, source, build):
+    def get(self, name: str, source: Sequence[Path], build: Callable[..., Any]) -> Any:
         """The index `name` of `source`, made by `build()` when not yet made
         for this very collection."""
         got = self._built.get(name)
@@ -166,3 +202,9 @@ class PageIndex:
         index = build()
         self._built[name] = (source, len(source), index)
         return index
+
+    def last(self, name: str) -> Any:
+        """The index `name` built last, whatever collection it was built
+        from (None if none): what a new one may take over from."""
+        got = self._built.get(name)
+        return got[2] if got is not None else None

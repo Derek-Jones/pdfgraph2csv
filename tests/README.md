@@ -198,6 +198,24 @@ identical text columns, numeric columns within the case's tolerance.
 | 1-s2.0-S2001037021003627-main.pdf | Journal paper, page 4 tested (--pages 4): a timeline of storage media and a scatter of their capacities, the same legend under both, all chart text outlined; expected CSV and meta file |
 | 1408.3821v2-005.pdf | Paper page with coloured drawings, no graphs: no output |
 | pgag090_supplementary_data-003.pdf | Supplementary page with two raster heat maps framed by arrows, no vector graphs: no data points |
+| 0307278v2-004.pdf | Journal page (Fig. 4): two log-log scatter panels of 29 circles, tick marks mirrored on the right and top edges, one y axis linear and one log; expected CSV and meta file. The log axis's minor ticks reach two of its labels a tick off (the major ticks take them), and the bottom row of a table above the left panel is no top axis |
+| SensitizationDegenChanges-010.pdf | Journal page (Fig. 1): an Excel scatter of three series (filled circles, open squares, open triangles) with the legend on the right; expected CSV and meta file. Each triangle repeats a corner and turns back at its apex; those at 0 lie a hair below the x axis, clipped only by the page |
+| 2604.19400v1-015.pdf | Journal page (Fig. 3): two matplotlib line charts of four series whose x labels pair a share and a total amount, 50% (71) ... 90% (639), on every other tick; expected CSV and meta file, x written percentage,total_amount |
+| 2003.04755v1-024.pdf | Journal page (Fig. 15): an R box plot of five languages at four dates with its legend close on the right; expected CSV and meta file, the legend names no second scale |
+| 2401.16228v1-004.pdf | Conference page (Fig. 2): two ggplot facets of stacked bars, without strips, wide bars with text in them, the y scale beside the first only; expected CSV and meta file, one graph with categories written category,panel |
+| pgag090_supplementary_data-003.pdf (page in warning) | the warning for graphs without points names the page |
+| 2204.06531-006.pdf | Conference page (Figs. 5 to 9): an R line chart of two series and four ggplot histograms; expected CSV and meta file, the line legend's keys in front of its background box (no stray point) |
+| 2406.11717v3-011.pdf | Paper page (Fig. 11): two matplotlib line charts of five series with legends inside, a table above; expected CSV and meta file, every line named, no top axis from the table |
+| 2403.16218v4-016.pdf | Journal page (Fig. 15): two matplotlib grouped bar charts of five series with legends inside and titles above; expected CSV and meta file |
+| 2605.17119v1-005.pdf | Workshop page (Figs. 1 to 3): a matplotlib log bar chart whose x labels, turned a quarter, are size bins read as categories, two line charts with second scales, two diagrams; expected CSV and meta file |
+| s10664-022-10192-9-024.pdf | Journal page (Fig. 8): a ggplot facet row of seven bar panels with strips above only and one y scale; expected CSV and meta file, x written category,panel, percentages in the bars as labels |
+| 2604.20779v1-029.pdf | Preprint page (Fig. 29): four seaborn box plots with no x labels, boxes named by colour from one legend under the row; expected CSV and meta file |
+| 2607.25333v1-009.pdf | Preprint page (Fig. 8): a matplotlib histogram of two series with an orange cumulative line on the orange right scale; expected CSV and meta file |
+| 2609.01527v1-004.pdf | Preprint page (Figs. 2, 3): two stacked horizontal bar charts with a percent scale below and an IPC scale above; expected CSV and meta file, x written percent,IPC |
+| 2411.16433v1-050.pdf | Thesis page (Fig. 2.3): three titled bar panels on one y scale with legends of upright patches under each; expected CSV and meta file, x written category,legend name,panel title |
+| (no PDF: mypy over pdfpoints/) | static types, record keys checked against pdfpoints/model.py; skipped when mypy is not installed (requirements-dev.txt) |
+| (record checks: month-axis, mpl-twin-axes) | PDFPOINTS_CHECK_MODEL: bad records refused with the step named; two cases checked after every step give their usual output |
+| (typeguard: five small cases) | PDFPOINTS_TYPEGUARD: every annotated call checked as it runs, output unchanged; skipped when typeguard is not installed (requirements-dev.txt) |
 | 2407.03385v3.pdf (--debug) | 14 of its 28 pages paint no path and are skipped before drawing; the points are unchanged |
 | 1953-02_#03-096.pdf | Scanned report page (JBIG2) with four graphs, invisible OCR text and strokes traced from the scan by Acrobat Paper Capture: no graph |
 | 2000_005_001_13754-051.pdf | Report documentation page (Standard Form 298), filled in: a ruled form of numbered cells, no graph |

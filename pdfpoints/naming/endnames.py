@@ -5,11 +5,16 @@ Power" by the first square, "Phy. Gate Length" by the last circle,
 "Dynamic Power" by the last diamond).
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 import math
 
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
 from ..text.items import is_number
+from ..model import Box, Graph, Symbol, Text
 
 _SERIES_MIN = 2         # two marker series or more
 _POINTS_MIN = 3         # of three points or more each
@@ -21,13 +26,13 @@ _LETTERS_MIN = 2        # a description has two letters or more
 _SKIP = ("bar", "line", "tile", "area", "stem", "tick", "errorbar")
 
 
-def _blocks(texts):
+def _text_blocks(texts: list[Text]) -> list[tuple]:
     """Lines of words stacked into descriptions: a line joins the one above
     it when the gap is at most a font size (or the boxes overlap by
     0.4 of one at most) and their left ends or
     middles lie within a font size.  Returns [(text, bbox, size, [texts])]."""
     lines = sorted(texts, key=lambda t: -t["bbox"][3])
-    out = []
+    out: list[list[Any]] = []
     for t in lines:
         b, s = t["bbox"], t.get("size") or 1.0
         for blk in out:
@@ -44,14 +49,14 @@ def _blocks(texts):
     return [tuple(blk) for blk in out]
 
 
-def _gap(b, x, y):
+def _gap_to_point(b: Box, x: float, y: float) -> float:
     """Distance from point (x, y) to box b."""
     dx = max(b[0] - x, 0.0, x - b[2])
     dy = max(b[1] - y, 0.0, y - b[3])
     return math.hypot(dx, dy)
 
 
-def series_end_names(graphs, symbols, texts, legend):
+def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str]) -> tuple:
     """{(graph no, marker signature): name} for the marker series of graphs
     with no legend keys of their own, each named by the description (words,
     in lines stacked) nearest one of its ends - its first or last point
@@ -85,12 +90,12 @@ def series_end_names(graphs, symbols, texts, legend):
                  x0 <= (t["bbox"][0] + t["bbox"][2]) / 2 <= x1 and y0 <= (t["bbox"][1] + t["bbox"][3]) / 2 <= y1]
         # (descriptions are words: "● ●" set as text is no name -
         # Seongmin-PhD-044's ggplot outliers)
-        blocks = [b for b in _blocks(words) if sum(ch.isalpha() for ch in b[0]) >= _LETTERS_MIN]
+        blocks = [b for b in _text_blocks(words) if sum(ch.isalpha() for ch in b[0]) >= _LETTERS_MIN]
         every = [s for pts in series.values() for s in pts]
         near = []
         for bi, (name, box, size, _parts) in enumerate(blocks):
-            nearest = min(every, key=lambda s: _gap(box, s["cx"], s["cy"]))
-            if _gap(box, nearest["cx"], nearest["cy"]) <= _REACH_EMS * size:
+            nearest = min(every, key=lambda s: _gap_to_point(box, s["cx"], s["cy"]))
+            if _gap_to_point(box, nearest["cx"], nearest["cy"]) <= _REACH_EMS * size:
                 near.append((bi, nearest))
         # (as many descriptions by the points as series, no more: a graph
         # whose points carry labels of their own - Korotayev_Doomsday_
@@ -102,7 +107,7 @@ def series_end_names(graphs, symbols, texts, legend):
             box, size = blocks[bi][1], blocks[bi][2]
             for key, pts in series.items():
                 pts = sorted(pts, key=lambda s: s["cx"])
-                d = min(_gap(box, pts[0]["cx"], pts[0]["cy"]), _gap(box, pts[-1]["cx"], pts[-1]["cy"]))
+                d = min(_gap_to_point(box, pts[0]["cx"], pts[0]["cy"]), _gap_to_point(box, pts[-1]["cx"], pts[-1]["cy"]))
                 if d <= _REACH_EMS * size:
                     pairs.append((d, bi, key))
         found = {}

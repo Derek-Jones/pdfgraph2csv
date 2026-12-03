@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,A. Semantic Similarity (§7.1.1),2.3,"Results for GPT2-large on the experiments described in and §2.6.1 and §2.6.2: A. measures the impact of semantic similarity between prime and target, B. the impact of lexical overlap between prime and target, and C. whether priming is affected by the semantic implausibility of the prime.",,matplotlib,55,ACT,DO,0,4

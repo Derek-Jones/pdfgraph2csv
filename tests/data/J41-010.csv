@@ -7789,7 +7789,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,3,line,C,0,299.000001,0.664025354,lightsteelblue,#aec7e8
 1,3,line,Python,0,299.000001,0.494186048,forestgreen,#2ca02c
 1,3,line,Python,0,299.000001,0.488372091,forestgreen,#2ca02c
-1,3,line,Ruby,1,299.000001,0.695652173,crimson,#d62728
+1,3,line,Ruby,0,299.000001,0.695652173,crimson,#d62728
 1,3,line,Ruby,0,299.000001,0.686956523,crimson,#d62728
 1,3,line,Overall,0,299.999996,0.604389575,steelblue,#1f77b4
 1,3,line,Overall,0,299.999996,0.603840877,steelblue,#1f77b4

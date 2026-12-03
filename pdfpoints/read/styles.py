@@ -31,10 +31,15 @@ Signs used (each adds to the program's score):
   Stata      the s2color scheme (#1A476F, #90353B, background #EAF2F3)
 """
 
+from __future__ import annotations
+
+from typing import Sequence
+
 import re
 
 from ..colours import color_name
 from ..marks.symbols import as_closed, classify_subpath
+from ..model import Box, Path, Symbol, Text
 
 _PALETTES = {
     "ggplot2": {"f8766d", "00bfc4", "7cae00", "c77cff", "00ba38", "619cff", "e76bf3",
@@ -57,18 +62,18 @@ _PALETTES = {
 _COMMON = {"000000", "ffffff", "ff0000", "00ff00", "0000ff", "808080", "c0c0c0"}
 
 
-def _rgb(h):
+def _hex_rgb(h: str) -> tuple[int, ...]:
     return tuple(int(h[k:k + 2], 16) for k in (0, 2, 4))
 
 
-_PALETTE_RGB = {tool: [_rgb(h) for h in pal] for tool, pal in _PALETTES.items()}
-_COMMON_RGB = [_rgb(h) for h in _COMMON]
+_PALETTE_RGB = {tool: [_hex_rgb(h) for h in pal] for tool, pal in _PALETTES.items()}
+_COMMON_RGB = [_hex_rgb(h) for h in _COMMON]
 
 
-def _matches(h, rgbs, tol=2):
+def _matches(h: str, rgbs: Sequence[tuple[float, ...]], tol: int = 2) -> bool:
     """Is colour h within `tol` units (per channel) of one of rgbs?  (A
     converter may shift a colour slightly: #EDB120 becomes #EDB021.)"""
-    c = _rgb(h)
+    c = _hex_rgb(h)
     return any(all(abs(a - b) <= tol for a, b in zip(c, r)) for r in rgbs)
 
 
@@ -83,7 +88,7 @@ _WEAK = 0.5           # the weight of weak evidence
 _LEAST_SCORE = 2.5    # a guess needs a score of 2.5
 
 
-def guess_tool(rect, paths, texts, glyph_symbols):
+def guess_tool(rect: Box, paths: list[Path], texts: list[Text], glyph_symbols: list[Symbol]) -> str:
     """The likely program ("R", "R (ggplot2)", "R (lattice)", "matplotlib",
     "MATLAB", "Excel", "gnuplot", "Mathematica", "Stata") that drew the
     graph with box `rect`, judged from the paths, texts and Dingbats markers
@@ -91,7 +96,7 @@ def guess_tool(rect, paths, texts, glyph_symbols):
     x0, y0, x1, y1 = rect
     mx, my = _MARGIN_X * (x1 - x0), _MARGIN_Y * (y1 - y0)
 
-    def near(x, y):
+    def near(x: float, y: float) -> bool:
         return x0 - mx <= x <= x1 + mx and y0 - my <= y <= y1 + my
 
     mine = [p for p in paths if near(*p["subpaths"][0]["start"])]
@@ -115,7 +120,7 @@ def guess_tool(rect, paths, texts, glyph_symbols):
 
     score = {}
 
-    def add(tool, n):
+    def add(tool: str, n: float) -> None:
         score[tool] = score.get(tool, 0.0) + n
 
     # palettes: each distinct characteristic colour counts, provided the
@@ -166,8 +171,8 @@ def guess_tool(rect, paths, texts, glyph_symbols):
     # filled diamonds: the first default marker of Excel's charts
     if score.get("Excel") and any(p["fill"] for p in mine):
         diamonds = sum(1 for p in mine[:400] if p["fill"] and
-                       (classify_subpath(as_closed(p["subpaths"][0])) or {}).get("shape")
-                       == "diamond")
+                       (mark := classify_subpath(as_closed(p["subpaths"][0]))) is not None and
+                       mark["shape"] == "diamond")
         if diamonds >= _DIAMONDS_MIN:
             add("Excel", 1.0)
 

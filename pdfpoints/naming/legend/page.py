@@ -3,14 +3,22 @@ colour swatches labelled by numbers, and keys whose names are unread
 outlines.
 """
 
+from __future__ import annotations
+
 import re
 from ...geometry import rect_distance
 from ...graphs import frame_symbols, frame_texts
 from ...marks.symbols import symbol_signature
 from .keys import clean_label, clipped_out, find_legend, legend_line_samples, numbered_legend, numeric_legend
+from ...model import Box, Graph, Line, Path, Symbol, Text
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ...page import Page
 
 
-def find_page_legend(symbols, texts, blobs, graphs, paths, *, page):
+def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list | list[dict], graphs: list[Graph], paths: list[Path],
+                     *, page: Page) -> dict[int, str]:
     """Legend keys of the page: {symbol index: series name}.  Combines
     keys with text labels (also in turned graphs), colour swatches labelled
     1, 2, 3 ... and keys whose label is drawn as unreadable outlines (their
@@ -19,15 +27,15 @@ def find_page_legend(symbols, texts, blobs, graphs, paths, *, page):
     is no legend key."""
     shown = [i for i, s in enumerate(symbols) if not clipped_out(s)]
     if len(shown) < len(symbols):
-        keys = _page_legend([symbols[i] for i in shown], texts, blobs, graphs, paths, page=page)
+        keys = _legend_keys([symbols[i] for i in shown], texts, blobs, graphs, paths, page=page)
         return {shown[i]: clean_label(name) for i, name in keys.items()}
-    return {i: clean_label(name) for i, name in _page_legend(symbols, texts, blobs, graphs, paths, page=page).items()}
+    return {i: clean_label(name) for i, name in _legend_keys(symbols, texts, blobs, graphs, paths, page=page).items()}
 
 
 _CAPTION_START = re.compile(r"(?i)(fig(ure|\.)|table)\s*(?:[a-z]\.?)?[0-9]")
 
 
-def _caption_between(s, rect, caps):
+def _caption_between(s: Symbol, rect: Box, caps: list[dict[str, Any]]) -> bool:
     """Does a caption line lie between symbol s and graph rect (across
     s's x, between them up or down)?"""
     x0, y0, x1, y1 = rect
@@ -43,7 +51,8 @@ def _caption_between(s, rect, caps):
 _PAGE_LINE_EMS = 0.3  # texts of one line within 0.3 of a font size
 
 
-def _page_legend(symbols, texts, blobs, graphs, paths, *, page):
+def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list | list[dict], graphs: list[Graph], paths: list[Path], *,
+                 page: Page) -> dict[int, str]:
     # a text of marker characters only is a marker, not a label
     # (Seongmin-PhD-044's outliers are "\u25cf" in the plot's own font: one
     # beside another was a legend key named "\u25cf")
@@ -72,8 +81,8 @@ def _page_legend(symbols, texts, blobs, graphs, paths, *, page):
                                   max(o["bbox"][2] for o in line), max(o["bbox"][3] for o in line))})
     if caps and graphs:
         for i in list(legend):
-            s = symbols[i]
-            if all(_caption_between(s, g["rect"], caps) for g in graphs):
+            key = symbols[i]
+            if all(_caption_between(key, g["rect"], caps) for g in graphs):
                 del legend[i]
     for i in _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, page=page):
         legend[i] = ""
@@ -92,7 +101,8 @@ _UNREAD_LEVEL = 0.3        # a key on a sample level within 0.3 of its size
 _UNREAD_SPACING = 0.8      # keys spaced 0.8 of the biggest or more
 
 
-def _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, *, page):
+def _unreadable_legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list | list[dict], graphs: list[Graph], hlines: list[Line],
+                            legend: dict[int, str], *, page: Page) -> list[int]:
     """Markers each followed by a word drawn as outlines that could not be
     read: legend keys, when they line up with each other just outside a
     graph (within 0.75 of its height, of it or of its axis labels; or
@@ -100,7 +110,7 @@ def _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, *, pa
     markers, are stacked in a column - or two, when each sits on a line
     sample (the legend of a line chart: cheyette2024limited-011's panels
     (c) and (d), "Low/High localization ..." in outlines)."""
-    unread = [{"text": "\x00", "value": None, "rotated": False, "bbox": b["bbox"],
+    unread: list[Text] = [{"text": "\x00", "value": None, "rotated": False, "bbox": b["bbox"],
                "center": b["center"], "size": b["size"], "idx": b["idx"],
                "p0": (b["bbox"][0], b["bbox"][1]), "p1": (b["bbox"][2], b["bbox"][1])}
               for b in blobs if not b.get("glyph")]
@@ -119,11 +129,11 @@ def _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, *, pa
         s = symbols[i]
         if label != "\x00" or i in legend or s["shape"] in ("line", "bar", "stem", "tick") or s["shape"].startswith("box-"):
             continue
-        d, g = min(((rect_distance(graphs[k]["rect"], s["cx"], s["cy"]), k)
-                    for k in range(len(graphs))))
+        d, gi = min(((rect_distance(graphs[k]["rect"], s["cx"], s["cy"]), k)
+                     for k in range(len(graphs))))
         if d > 0 and _UNREAD_WITH_LABELS:
-            d = min(d, rect_distance(labelled[g], s["cx"], s["cy"]) or d)
-        rect = graphs[g]["rect"]
+            d = min(d, rect_distance(labelled[gi], s["cx"], s["cy"]) or d)
+        rect = graphs[gi]["rect"]
         if 0 < d <= _UNREAD_REACH_FRAC * (rect[3] - rect[1]):
             cands[i] = s
         elif d == 0:
@@ -144,7 +154,7 @@ def _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, *, pa
     # keys of a legend line up: a lone candidate is something else, unless
     # it lines up with a line sample of the same legend (a marker key above
     # or below the key of a fitted line, left edges aligned)
-    def beside_line_sample(s):
+    def beside_line_sample(s: Symbol) -> bool:
         left = s["cx"] - s["size"] / 2
         return any(abs(x0 - left) <= s["size"] and 0 < abs(y - s["cy"]) <= _UNREAD_COLUMN_SIZES * s["size"]
                    for x0, x1, y in hlines)
@@ -166,7 +176,7 @@ def _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, *, pa
         runs.append(cur)
         column = next(r for r in runs if any(o is s for o in r))
         sizes = [o["size"] for o in column]
-        def on_sample(o):
+        def on_sample(o: Symbol) -> bool:
             return any(x0 < o["cx"] < x1 and abs(y - o["cy"]) <= _UNREAD_LEVEL * o["size"]
                        for x0, x1, y in hlines)
         least = 2 if all(on_sample(o) for o in column) else 3

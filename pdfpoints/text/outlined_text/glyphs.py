@@ -2,12 +2,19 @@
 round blobs, glyphs grouped by place and repeated copies merged.
 """
 
+from __future__ import annotations
+
 from ...parts import parts_of
 from ...geometry import bbox_of, encloses, flatten_subpath, median, polygon_area, subpath_bbox, thin_rect_line
 from ...spatial import BoxGrid
 from ..occlusion import CoverIndex
 from ...marks.symbols import classify_subpath
 from .digits import Dash
+from ...model import Box, Path, Point, Subpath
+from typing import Any, Callable, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ...page import Page
 
 
 _RECT_FILL = 0.98  # a contour filling 98% of its box is an upright rectangle
@@ -15,7 +22,7 @@ _BOXY_MIN_PT = 2.0  # one 2 pt thick or more and twice as long is a bar, no glyp
 _BOXY_RATIO = 2.0
 
 
-def upright_rect(poly, b):
+def is_upright_poly(poly: Sequence[Point], b: Box) -> bool:
     """A contour that fills its bounding box: a plain upright rectangle."""
     area = (b[2] - b[0]) * (b[3] - b[1])
     return area > 0 and len(poly) >= 4 and abs(polygon_area(poly)) >= _RECT_FILL * area
@@ -26,11 +33,11 @@ _OVERLAP_MAX_WORD = 64    # words tested glyph by glyph up to 64 glyphs
 _OVERLAP_REACH_PT = 0.05  # the least reach of the overlap grid (pt)
 
 
-def overlap_test(word):
+def overlap_test(word: list[dict]) -> Callable[..., Any]:
     """overlaps_any(g, word): does glyph g overlap (by more than a tenth of
     the smaller box) another glyph of its word?  Big words (runs of
     overlapping marker fragments: thousands of shapes) use a grid."""
-    def overlap(a, b):
+    def overlap(a: Box, b: Box) -> bool:
         w = min(a[2], b[2]) - max(a[0], b[0])
         h = min(a[3], b[3]) - max(a[1], b[1])
         if w <= 0 or h <= 0:
@@ -46,7 +53,7 @@ def overlap_test(word):
         grid.add(k, o["box"])
     index = {id(o): k for k, o in enumerate(word)}
 
-    def test(g, _w):
+    def test(g: dict, _w: list[dict]) -> bool:
         me = index[id(g)]
         return any(k != me and overlap(g["box"], word[k]["box"]) for k in grid.near(g["box"]))
     return test
@@ -63,7 +70,7 @@ _STEM_TALL = 1.8        # a stem is over 1.8 median heights tall
 _STEM_THIN = 4          # and over 4 times as tall as wide
 
 
-def glyph_parts(paths, covers, *, page):
+def glyph_parts(paths: list[Path], covers: Sequence[tuple], *, page: Page | None) -> tuple:
     """Contours of filled paths that may be characters:
     [(path idx, subpath no, polygon, bbox, rgb)], the short thin shapes
     that may be minus signs, and the contours of paths made only of
@@ -72,7 +79,7 @@ def glyph_parts(paths, covers, *, page):
     cover_ix = CoverIndex(covers) if covers else None
     parts = []
     dashes = []            # short thin shapes: tick marks or minus signs
-    markerlike = []        # contours of paths made only of marker shapes (or
+    markerlike: list = []        # contours of paths made only of marker shapes (or
                            # round letters): text only beside real letters
     stems = []             # thin straight bars: stems of 'i' and 'j' (boxes)
     bars = []              # the same as glyph parts (see the end)
@@ -116,14 +123,14 @@ def glyph_parts(paths, covers, *, page):
         # contour joined the label below it into one unreadable word (tiny
         # curved specks of no area are kept: the glyph fragments of
         # cumulative-evol-hollywood-film-crews-007)
-        if len(info) == 1 and all(g[0] == "l" for g in info[0][3]["segs"]):
+        if len(info) == 1 and not info[0][3]["segs"].has_curves():
             b = info[0][2]
             if max(b[2] - b[0], b[3] - b[1]) >= _EMPTY_MIN_PT and abs(polygon_area(info[0][1])) < 1e-4:
                 continue
         big = max(max(b[2] - b[0], b[3] - b[1]) for _, _, b, _ in info)
         if big > _GLYPH_MAX_PT:                               # far larger than a glyph
             continue
-        if len(info) == 1 and upright_rect(info[0][1], info[0][2]):
+        if len(info) == 1 and is_upright_poly(info[0][1], info[0][2]):
             b = info[0][2]
             lo, hi = sorted((b[2] - b[0], b[3] - b[1]))
             if lo >= _BOXY_MIN_PT and hi >= _BOXY_RATIO * lo:
@@ -154,7 +161,8 @@ def glyph_parts(paths, covers, *, page):
             if cover_ix is not None:
                 hid = cover_ix.over((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, p["idx"])
                 if hid:                            # painted over: not visible
-                    page.hiding_paths.update(hid)
+                    if page is not None:
+                        page.hiding_paths.update(hid)
                     continue
             parts.append((p["idx"], k, poly, b, p["fill_rgb"]))
     if not parts:
@@ -218,7 +226,7 @@ _DOT_CENTRE_SIZES = 0.6  # centred on it within 0.6 of its size
 _DOT_GAP_SIZES = 0.2     # overlapping it by at most 0.2 of its size
 
 
-def letter_dots(markerlike, stems, in_words):
+def letter_dots(markerlike: list[tuple], stems: list[Box], in_words: set[Point]) -> set[Point]:
     """The dots of 'i' and 'j': a small marker-like shape (a tiny square or
     disc) just beyond one end of a thin bar, centred on it and smaller than
     it.  The bar is set aside as a possible minus sign or tick, so the dot
@@ -259,7 +267,7 @@ _ROUND_ASPECT = 0.8  # a round blob: sides 0.8 of each other or more
 _ROUND_CURVES = 3    # drawn with 3 curves or more
 
 
-def _round_blob(sp):
+def _round_blob(sp: Subpath) -> bool:
     """A single round shape made of curves (a marker disc, not a glyph)."""
     x0, y0, x1, y1 = subpath_bbox(sp)
     w, h = x1 - x0, y1 - y0
@@ -267,13 +275,13 @@ def _round_blob(sp):
             sum(1 for s in sp["segs"] if s[0] == "c") >= _ROUND_CURVES)
 
 
-def group_glyphs(parts):
+def group_glyphs(parts: list[tuple]) -> list[dict]:
     """Glyphs = an outer contour plus the contours of the same path that lie
     inside it (holes such as the inside of '0').  Each glyph is a dict with
     its path, box, polygons, members (path idx, subpath no) and colour."""
     parts = sorted(parts, key=lambda g: -((g[3][2] - g[3][0]) * (g[3][3] - g[3][1])))
     glyphs = []
-    by_path = {}
+    by_path: dict[int, list[dict[str, Any]]] = {}
     for path_idx, k, poly, b, rgb in parts:
         for gl in by_path.get(path_idx, ()):
             if encloses(gl["box"], b, 1e-6):
@@ -288,18 +296,19 @@ def group_glyphs(parts):
     return glyphs
 
 
-def merge_repeated(glyphs):
+def merge_repeated(glyphs: list[dict]) -> list[dict]:
     """A glyph drawn again in the same place (same colour, box and outline,
     to 0.01 pt) is one glyph: its repeats join its members (they are text,
     not markers) but add no outline.  cumulative-evol-hollywood-film-crews-007
     draws its axes and tick labels up to four times over; each "1910" was
     eight overlapping glyphs, no line of text, and no label was read."""
-    def shape(gl):
+    def shape(gl: dict) -> tuple:
         return tuple(tuple((round(q[0], 2), round(q[1], 2)) for q in poly)
                      for poly in sorted(gl["polys"], key=len))
     # (outlines compared only between glyphs of one colour and box: their
     # keys for every glyph cost 460-201 seconds)
-    out, seen = [], {}                # (colour, box) -> [[glyph, its outline or None]]
+    out: list[dict] = []
+    seen: dict[tuple, list[list[Any]]] = {}     # (colour, box) -> [[glyph, its outline or None]]
     for gl in glyphs:
         key = (gl["rgb"], tuple(round(v, 2) for v in gl["box"]))
         firsts = seen.get(key)

@@ -1,2 +1,2 @@
-page 1 graph 1: corner_pairs; x: ticks, log, 3 labels; y: ticks, log, 4 labels
-page 1 graph 2: corner_pairs; x: ticks, log, 3 labels; y: ticks, log, 3 labels
+page 1 graph 1: corner_pairs; x: ticks, log, 4 labels; y: ticks, log, 5 labels
+page 1 graph 2: corner_pairs; x: ticks, log, 4 labels; y: ticks, log, 4 labels

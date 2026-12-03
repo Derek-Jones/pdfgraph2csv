@@ -2,22 +2,25 @@
 its outline - and from the names given at a series' end.
 """
 
+from __future__ import annotations
+
 from ...colours import color_name
 from ...geometry import rect_distance
 from ...marks.symbols import symbol_signature
 from ...text.items import parse_number
+from ...model import Graph, Symbol
 
 
-def _claim(table, key, label):
+def _claim(table: dict, key: str | tuple, label: str) -> None:
     """Record that `key` is named `label`; a key claimed by two different
     labels is ambiguous (None) and names nothing."""
     table[key] = label if table.get(key, label) == label else None
 
 
-def _nearest_graph(graphs, s):
+def _nearest_graph(graphs: list[Graph], s: Symbol) -> Graph:
     if not s.get("frame") and not any(rect_distance(g["rect"], s["cx"], s["cy"]) == 0 for g in graphs):
-        on = [g for g in graphs if g.get("paper") and
-              g["paper"][0] <= s["cx"] <= g["paper"][2] and g["paper"][1] <= s["cy"] <= g["paper"][3]]
+        on = [g for g in graphs if (pp := g.get("paper")) and
+              pp[0] <= s["cx"] <= pp[2] and pp[1] <= s["cy"] <= pp[3]]
         if len(on) == 1:
             return on[0]          # (on one chart's paper: graphs.set_graph_backgrounds)
     if s.get("frame") and not any(rect_distance(g["rect"], s["cx"], s["cy"]) == 0 for g in graphs):
@@ -41,7 +44,7 @@ class SeriesNamer:
     legend outside every graph (small multiples) matched by marker or by
     colour.  Legend keys are named by their own label."""
 
-    def __init__(self, symbols, legend, graphs, line_names, end_names=None):
+    def __init__(self, symbols: list[Symbol], legend: dict[int, str], graphs: list[Graph], line_names: dict[int, str], end_names: dict[tuple, str] | None = None) -> None:
         self.legend = legend
         self.line_names = line_names
         self.by_marker = {}       # (graph no, marker signature) -> label / None
@@ -125,20 +128,22 @@ class SeriesNamer:
         # the markers of its shape in that colour, open or filled, and those
         # outlined in it - unless a key of their own does
         for i, label in legend.items():
-            s = symbols[i]
-            out = s.get("outline_rgb")
-            if not (s["filled"] and out and s["rgb"] and min(s["rgb"]) > _WHITE and min(out) <= _WHITE):
+            swatch: Symbol = symbols[i]
+            out = swatch.get("outline_rgb")
+            if not (swatch["filled"] and out and swatch["rgb"] and min(swatch["rgb"]) > _WHITE and
+                    min(out) <= _WHITE):
                 continue
-            g = _nearest_graph(graphs, s)
+            g = _nearest_graph(graphs, swatch)
             for filled in (False, True):
-                self.by_marker.setdefault((g["no"], symbol_signature(dict(s, filled=filled, rgb=out))), label)
-            _claim(self.by_outline, (g["no"], s["shape"], color_name(out)[1]), label)
+                seen_as: Symbol = {**swatch, "filled": filled, "rgb": out}
+                self.by_marker.setdefault((g["no"], symbol_signature(seen_as)), label)
+            _claim(self.by_outline, (g["no"], swatch["shape"], color_name(out)[1]), label)
 
         # (marker series named by a description at one end: endnames.py)
         for key, label in (end_names or {}).items():
             self.by_marker.setdefault(key, label)
 
-    def name(self, si, s, g):
+    def name(self, si: int, s: Symbol, g: Graph) -> str:
         """Series name of symbol number `si` (`s`) in graph `g`."""
         named = self.line_names.get(id(s)) or self.by_marker.get((g["no"], symbol_signature(s)))
         if named:
@@ -175,7 +180,7 @@ class SeriesNamer:
         return (self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or self._figure_series(s)
                 or self._by_form(g, s) or self._by_near_swatch(g, s) or self._page_swatch(g, s))
 
-    def _bar_per_category(self, g):
+    def _bar_per_category(self, g: Graph) -> bool:
         """Is graph g a bar chart with a category axis, one bar at each of
         its categories (three or more), no two in the same colour, no legend
         keys of its own, and not three quarters of its bars or more named,
@@ -186,7 +191,8 @@ class SeriesNamer:
         ans = False
         if g["no"] not in self.keyed:
             for orient in ("x", "y"):
-                m = g.get(orient, {}).get("map", {})
+                a = g[orient] if orient in g else None
+                m = a.get("map", {}) if a else {}
                 if m.get("kind") != "nominal":
                     continue
                 x0, y0, x1, y1 = g["rect"]
@@ -203,7 +209,7 @@ class SeriesNamer:
         self._shared[key] = ans
         return ans
 
-    def _page_swatch(self, g, s):
+    def _page_swatch(self, g: Graph, s: Symbol) -> str:
         """A graph with no legend of its own takes a series name from the
         colour swatches of the page's other graphs, when that colour names
         one series on the whole page: Seongmin-PhD-044's time panels have no
@@ -232,7 +238,7 @@ class SeriesNamer:
     NEAR_SWATCH = 0.15
     NEAR_SWATCH_RATIO = 2.0
 
-    def _by_near_swatch(self, g, s):
+    def _by_near_swatch(self, g: Graph, s: Symbol) -> str:
         """A marker whose colour is near, but not exactly, that of one
         colour swatch of its graph's legend takes the swatch's name.  The
         1949 network of 2204.07073-010 draws its nodes in #c90204 and
@@ -254,7 +260,7 @@ class SeriesNamer:
             self._near_cache[ck] = label if ok else ""
         return self._near_cache[ck]
 
-    def _by_form(self, g, s):
+    def _by_form(self, g: Graph, s: Symbol) -> str:
         """A chart that colours its points along a colour bar (by year,
         say) keeps the legend's shapes but not its colours: when every
         legend key of the graph has a different shape, a point takes the
@@ -264,7 +270,7 @@ class SeriesNamer:
             return ""
         return keys.get((s["shape"], bool(s.get("filled")))) or ""
 
-    def _figure_series(self, s):
+    def _figure_series(self, s: Symbol) -> str:
         """(cached: the answer depends only on the colour and the marker)"""
         rgb = s["rgb"]
         if not rgb or not self.figure:
@@ -274,7 +280,7 @@ class SeriesNamer:
             self._figure_cache[key] = self._figure_series_uncached(s)
         return self._figure_cache[key]
 
-    def _figure_series_uncached(self, s):
+    def _figure_series_uncached(self, s: Symbol) -> str:
         """A data line is not named by a marker key outside all graphs that
         merely shares its colour: song2025rigorous-002's black phase-plot
         path (no legend of its own) is not the black dot of panel e's key
@@ -285,7 +291,7 @@ class SeriesNamer:
         same = {label for _, sig, label in self.figure if sig == symbol_signature(s)}
         if len(same) == 1:                 # the same marker as one key
             return same.pop()
-        near = [(max(abs(a - b) for a, b in zip(rgb, k)), label) for k, _, label in self.figure]
+        near = [(max(abs(a - b) for a, b in zip(rgb or (), k)), label) for k, _, label in self.figure]
         d, label = min(near)
         if d > _SWATCH_COLOUR:
             return ""

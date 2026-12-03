@@ -17,7 +17,13 @@ size from its start; a filled subpath counts as closed):
   line inwards, inner circle back) — an open circle whose stroke was
   converted to a fill.
 * **Polygons** (no curves): count distinct vertices (merging those closer
-  than 1% of the size, dropping a closing duplicate):
+  than 1% of the size, dropping a closing duplicate; when that gives no
+  shape, for 8 vertices or fewer in a box of aspect 0.8 or more, merging
+  those closer than 5%, what is left covering 40% of the box or more:
+  SensitizationDegenChanges-010's Excel triangles each repeat a corner
+  0.05 pt off and turn back 0.1 pt at the apex, seven vertices at 1%,
+  three at 5%; the slivers and specks of LogicProbPragSyllogistic_
+  Reasoning-013's traced bitmap are thin or fill little of their box):
   3 → triangle; 4 axis-aligned edges → square (aspect > 0.85) or rectangle
   (0.5–0.85, reported only as legend keys); 4 corners at the middles of the
   box sides (within 8% of the box's width / height) → diamond (aspect >
@@ -305,7 +311,9 @@ A fill in a pattern colour (unknown) of the outline drawn just before or
 after it is a texture over that marker, not a point (white fill, pattern
 fill, black outline: one point).  A plus of tick size whose arms run in
 from both edges of a corner of the plot box (within 0.3 pt) is mirrored
-ticks crossing, not a point.
+ticks crossing, not a point; tick size there is the axes' tick length or
+half of it (minor ticks, when the axes are read from their major ticks:
+0307278v2-003).
 
 A filled square or rectangle spanning 90% or more of a graph's plot box
 both ways, centred in it, is the plot's background and is dropped before

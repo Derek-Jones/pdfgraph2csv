@@ -161,6 +161,12 @@ killed). Write a **streaming tokenizer** that yields one
 * **Form XObjects**: run with their own matrix and resources, **inheriting
   the caller's graphics state** (pdfminer starts them afresh, which loses
   colours). Guard against a form drawing itself (track stream ids) and limit
-  nesting depth (25).
+  nesting depth (25). A form whose recorded program (pdfTeX's
+  /PTEX.InfoDict or its XMP metadata) draws only node-and-edge diagrams
+  (Graphviz) is not run at all: it cannot hold a chart, and its paths
+  only cost memory and time (langdon_2022_complex_systems-011: eight
+  Graphviz trees of 25 001 nodes, 400 000 paths, took 18 s and 1 GB to
+  find no graph; 0.4 s and 110 MB now). `--debug` names the forms left
+  unread.
 * **Images**: record their page box and drawing step (they may hide text
   drawn earlier).

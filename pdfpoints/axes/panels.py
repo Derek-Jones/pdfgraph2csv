@@ -2,6 +2,8 @@
 panels, frame sides, a long line's labels shared out.
 """
 
+from __future__ import annotations
+
 from ..geometry import median
 from .build import (
     _BORDER_LONGEST_FRAC,
@@ -17,9 +19,15 @@ from .build import (
 from .categories import category_label_ticks_axis, number_category_ticks_axis
 from .labelled import label_ticks_axis
 from .checks import ticks_in_labels
+from ..model import Axis, Line, Text, TickGroup
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import AxisSearch
+    from ..page import Page
 
 
-def detect_panel_axes(s):
+def detect_panel_axes(s: AxisSearch) -> None:
     """Axes reworked across panels: lines clipped at panel borders, axes
     between facing panels, frame sides; then axes whose ticks fall in their
     own labels go."""
@@ -37,7 +45,7 @@ _STEP_TOL_FRAC = 0.02     # an even step: within 2%
 _STEP_TOL_PT = 0.1        # plus 0.1 pt
 
 
-def _clip_at_panel_borders(axes, hs_dark, vs_dark, *, page):
+def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[Line], *, page: Page) -> None:
     """An axis line run along side-by-side lattice panels whose labelled
     ticks all lie in one panel (ArianeWuerbach-Phd-064: the x axis of the
     Female panel at the bottom, of the Male panel at the top, each line
@@ -56,7 +64,7 @@ def _clip_at_panel_borders(axes, hs_dark, vs_dark, *, page):
         tol = max(_GRID_TOL_PT, _GROUP_TOL_TICKS * (a.get("tick_len") or 1.0))
         allpos = sorted(a.get("tick_pos") or [c for c, _ in a["ticks"]])
         # (a border ends on the axis line: it does not cross it)
-        meet = [(plo, phi, pp) for plo, phi, pp in perp
+        meet = [Line(plo, phi, pp) for plo, phi, pp in perp
                 if lo + tol < pp < hi - tol and (abs(plo - pos) <= tol or abs(phi - pos) <= tol)
                 and far_from_all(pp, allpos, _PANEL_BORDER_TICKS)]
         if not meet:
@@ -75,7 +83,7 @@ def _clip_at_panel_borders(axes, hs_dark, vs_dark, *, page):
             continue
         # beyond the border, the same ticks again without labels (three or
         # more, spaced as the labelled ones): the next panel's axis
-        beyond, strip = [], False
+        beyond, strip, uneven = [], False, False
         for b_lo, b_hi in ((lo, new_lo), (new_hi, hi)):
             if b_hi - b_lo <= 1.0:
                 continue
@@ -85,10 +93,10 @@ def _clip_at_panel_borders(axes, hs_dark, vs_dark, *, page):
                 continue        # a strip (panel title box) at the line's end
             gaps = [q - p for p, q in zip(rest, rest[1:])]
             if len(rest) < _RUN_MIN_TICKS or any(abs(g - step) > _STEP_TOL_FRAC * step + _STEP_TOL_PT for g in gaps):
-                beyond = None
+                uneven = True
                 break
             beyond.append((b_lo, b_hi, rest))
-        if beyond is None or not (beyond or strip):
+        if uneven or not (beyond or strip):
             continue
         for b_lo, b_hi, rest in beyond:
             page.bare_axes.append({"orient": a["orient"], "pos": pos, "lo": b_lo, "hi": b_hi,
@@ -101,7 +109,7 @@ def _clip_at_panel_borders(axes, hs_dark, vs_dark, *, page):
 _TITLED_PT = 0.5  # a border within 0.5 pt of the strip's ends
 
 
-def _titled(a, b_lo, b_hi, meet, *, page):
+def _titled(a: Axis, b_lo: float, b_hi: float, meet: list[Line], *, page: Page) -> bool:
     """Does a text lie in the end piece (b_lo, b_hi) of axis a's line,
     beside the borders ending there (a lattice strip holds its panel's
     name: "Female", "Male")?"""
@@ -120,7 +128,7 @@ def _titled(a, b_lo, b_hi, meet, *, page):
 _FACING_MIN_PT = 30  # facing axes are 30 pt apart or more
 
 
-def _between_facing_axes(axes, debug, *, page):
+def _between_facing_axes(axes: list[Axis], debug: bool, *, page: Page) -> None:
     """A category x axis with no line and no ticks between two y axes
     that face each other (Seongmin-PhD-036: R barplot()s with a scale on
     each side, axis() drawn for y only, the bar groups named by slanted
@@ -133,7 +141,7 @@ def _between_facing_axes(axes, debug, *, page):
                  a["map"]["kind"] in ("linear", "log") and a.get("labels")),
                 key=lambda a: (round(a["lo"]), a["pos"]))
 
-    def side(a):
+    def side(a: Axis) -> int:
         cs = [0.5 * (tx["bbox"][0] + tx["bbox"][2]) for _, tx in a["labels"] if tx.get("bbox")]
         return 0 if not cs else (-1 if sum(cs) / len(cs) < a["pos"] else 1)
     for a, b in zip(ys, ys[1:]):
@@ -144,7 +152,7 @@ def _between_facing_axes(axes, debug, *, page):
         if any(x["orient"] == "x" and abs(x["pos"] - pos) <= 2.0 and
                x["lo"] < hi - 1 and x["hi"] > lo + 1 for x in axes):
             continue
-        category_label_ticks_axis("x", (lo, hi, pos), axes, debug, page=page)
+        category_label_ticks_axis("x", Line(lo, hi, pos), axes, debug, page=page)
 
 
 _FRAME_SIDE_MIN_PT = 20  # a frame side axis runs 20 pt or more
@@ -152,7 +160,8 @@ _FRAME_TICK_FRAC = 0.1   # its ticks under 10% of its length
 _FRAME_TICK_PT = 0.5     # touching it within 0.5 pt
 
 
-def _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug, *, page):
+def _frame_side_axes(axes: list[Axis], hs_lines: list[Line], vs_lines: list[Line], hs_open: list[Line], vs_open: list[Line], numeric: list[Text], debug: bool, *,
+                     page: Page) -> None:
     """Axes on the sides of a plot frame whose end labels sit at the
     frame's corners without a tick (and that may have only one tick of
     their own: a right-hand scale of 0.01, 0.1, 1 with a tick at 0.1 only).
@@ -174,7 +183,7 @@ def _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug,
                     continue
                 if not (abs(lo - a["pos"]) <= tol or abs(hi - a["pos"]) <= tol):
                     continue                  # does not start at the axis line
-                if axes_on(axes, orient, (lo, hi, pos), tol):
+                if axes_on(axes, orient, Line(lo, hi, pos), tol):
                     continue                  # already an axis
                 own = [(tlo, thi, tp) for tlo, thi, tp in ticks
                        if lo + tol < tp < hi - tol and thi - tlo < _FRAME_TICK_FRAC * (hi - lo)
@@ -185,7 +194,7 @@ def _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug,
                 for q in sorted([lo, hi] + [t for _, _, t in own]):
                     if not tp or q - tp[-1] > _TICK_SAME_PT:
                         tp.append(q)
-                g = {"lo": pos - L, "hi": pos + L, "len": L, "grid": False, "frame_ends": True,
+                g: TickGroup = {"lo": pos - L, "hi": pos + L, "len": L, "grid": False, "frame_ends": True,
                      "pos": tp}
                 g["span"] = g["pos"][-1] - g["pos"][0]
                 # (numbers that follow no scale first: the line's ends would
@@ -193,8 +202,8 @@ def _frame_side_axes(axes, hs_lines, vs_lines, hs_open, vs_open, numeric, debug,
                 # VaskeBeaman2006-Lessonslearned-003's 1 ... 150 under bars
                 # for days 1, 2 ... 20, 21, ... 198; the rule declines rows
                 # that fit a scale)
-                if number_category_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page):
+                if number_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page):
                     continue
-                if not axes_from_group(g, orient, (lo, hi, pos), numeric, axes, debug, page=page) and \
-                        not label_ticks_axis(orient, (lo, hi, pos), numeric, axes, debug, page=page):
-                    category_label_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page)
+                if not axes_from_group(g, orient, Line(lo, hi, pos), numeric, axes, debug, page=page) and \
+                        not label_ticks_axis(orient, Line(lo, hi, pos), numeric, axes, debug, page=page):
+                    category_label_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page)

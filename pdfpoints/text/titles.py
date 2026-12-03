@@ -9,13 +9,29 @@ headers, axis titles of the graph above, legend headings, subscripts and
 the later lines of another graph's caption.
 """
 
+from __future__ import annotations
+
 import re
+from typing import Any, Literal, TYPE_CHECKING, overload
 
 from ..geometry import encloses
 from .items import is_number
+from ..model import Box, Symbol, Text
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 
-def find_title(rect, texts, symbols, with_size=False, *, page):
+@overload
+def find_title(rect: Box, texts: list[Text], symbols: list[Symbol], with_size: Literal[False] = False, *,
+               page: Page) -> str: ...
+@overload
+def find_title(rect: Box, texts: list[Text], symbols: list[Symbol], with_size: Literal[True], *,
+               page: Page) -> tuple[str, float]: ...
+
+
+def find_title(rect: Box, texts: list[Text], symbols: list[Symbol], with_size: bool = False, *,
+               page: Page) -> str | tuple[str, float]:
     title, size = _find_title(rect, texts, symbols, page=page)
     return (title, size) if with_size else title
 
@@ -26,7 +42,7 @@ _LINE_BACK_EMS = 0.1   # a next line starts from 0.1 of a font size above the la
 _LINE_GAP_EMS = 0.8    # within 0.8 of a font size below it
 
 
-def _continues_caption(t, texts, depth=_CAPTION_DEPTH):
+def _continues_caption(t: Text, texts: list[Text], depth: int = _CAPTION_DEPTH) -> bool:
     """Is `t` a continuation line of a paragraph that starts with a figure
     caption ("Figure 3: ...") on the lines just above it?"""
     s = t["size"] or 1.0
@@ -55,7 +71,7 @@ _SIZE_SAME = 0.15    # pieces of a line: sizes within 15%
 _WORD_GAP_EMS = 0.5  # words of a line: within half a font size
 
 
-def _line_centre(t, texts, lo_x, hi_x):
+def _line_centre(t: Text, texts: list[Text], lo_x: float, hi_x: float) -> float:
     """The middle of the line text t is a word of: the words on its
     baseline (within half its size) chained to it by gaps under half its
     size, either way, lying within lo_x ... hi_x (the graph's width and a
@@ -84,7 +100,7 @@ _HEADER_GAP_FRAC = 0.25   # a gap in it of a quarter of the width
 _HEADER_GAP_EMS = 4       # or 4 font sizes
 
 
-def _running_headers(texts):
+def _running_headers(texts: list[Text]) -> set[int]:
     """Ids of the texts of a running header (footer): the topmost
     (bottommost) line of the page's text, spanning the text block from its
     left margin to its right one ("Copy-and-Patch ... for R" at the left,
@@ -149,7 +165,7 @@ _SECTION_SIZE = 0.05       # sizes within 5%
 _SECTION_SPAN_FRAC = 0.95  # a section divider spans 95% of the plot's height
 
 
-def _section_titles(rect, texts, t, *, page):
+def _section_titles(rect: Box, texts: list[Text], t: Text, *, page: Page) -> str | None:
     """A plot divided into sections by lines running from its foot to its
     top, each section with its own title inside the top, set like the
     title found (`t`: same size and baseline): the section titles, left to
@@ -179,13 +195,13 @@ def _section_titles(rect, texts, t, *, page):
     return " | ".join(o["text"].strip() for o in row)
 
 
-def _find_title(rect, texts, symbols, *, page):
+def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[str, float]:
     """Text centred above a plot, alone on its line (so legend headings such
     as "Post-TOF  [key] FALSE [key] TRUE" are not mistaken for titles), and
     not a running header of the page."""
     x0, y0, x1, y1 = rect
     w, h = x1 - x0, y1 - y0
-    best = None
+    best: Any = None
     headers = _running_headers(texts)
     frame = page.chart_frames.get(tuple(rect))
     for t in texts:
@@ -195,7 +211,7 @@ def _find_title(rect, texts, symbols, *, page):
         if frame and not encloses(frame, t["bbox"], 1):
             continue                  # outside the box drawn round the chart
         cx = (t["bbox"][0] + t["bbox"][2]) / 2
-        def under(o, zb):
+        def under(o: Text, zb: float) -> bool | str:
             # a line between the labels above and t (that graph's own axis
             # title: "# of duplicate files" over "Python",
             # Maj-Petr_PhD-077)
@@ -230,7 +246,10 @@ def _find_title(rect, texts, symbols, *, page):
         # left-aligned "Figure 1e. ..." titles), and not past its right edge
         # (a figure label only: "(GB/s = ...)" set at the left of
         # Memory_systems_cacheDRAMdisk-051's PERL chart is a note)
-        left = abs(bx0 - x0) <= _TITLE_WIDTH_FRAC * w and bx1 <= x1 + _TITLE_WIDTH_FRAC * w and bool(_FIGURE_RE.match(txt))
+        # (or a panel letter: 2411.16433v1-050's "B." of "B. Lexical
+        # Overlap (§7.1.2)" set flush left over its panel)
+        left = abs(bx0 - x0) <= _TITLE_WIDTH_FRAC * w and bx1 <= x1 + _TITLE_WIDTH_FRAC * w and \
+            bool(_FIGURE_RE.match(txt) or _PANEL_LETTER_RE.match(txt))
         # (a title's box may dip into the plot by its descent: the line
         # ends of 2020.01.30.927558.full-023's y axes reach 1.2 pt into
         # "IIAB")
@@ -258,7 +277,7 @@ def _find_title(rect, texts, symbols, *, page):
         if _continues_caption(t, texts):
             continue            # a later line of the caption of a graph above
         s = t["size"] or 1.0
-        def over_other_graph(o):
+        def over_other_graph(o: Text) -> bool:
             # (centred over it, or over it and not over this graph at all:
             # the last word of chart A's title, "-0.07)", 17 pt before
             # chart B's "B." in 2411.16433v1-066)
@@ -288,15 +307,15 @@ def _find_title(rect, texts, symbols, *, page):
         # opening a sub-caption is part of that caption: broken-axes's
         # "a) LLVM", ThomasBockPhD-073's "(a) QEMU (message-based, ...)",
         # under the graphs above)
-        line, head = [t], t
+        words, head = [t], t
         while True:
-            prev = [o for o in texts if o not in line and abs(o["p0"][1] - t["p0"][1]) < _LEVEL_EMS * s and
+            prev = [o for o in texts if o not in words and abs(o["p0"][1] - t["p0"][1]) < _LEVEL_EMS * s and
                     0 <= head["bbox"][0] - o["bbox"][2] < _WORD_GAP_EMS * s and o["bbox"][0] >= x0 - _TITLE_WIDTH_FRAC * w]
             if not prev:
                 break
             head = max(prev, key=lambda o: o["bbox"][2])
-            line.append(head)
-        lead = " ".join(o["text"].strip() for o in reversed(line[1:]))
+            words.append(head)
+        lead = " ".join(o["text"].strip() for o in reversed(words[1:]))
         if lead and _CAPTION_RE.match(lead + " " + txt):
             continue
         key = (-round(s, 1), gap)          # biggest font first, then closest
@@ -388,7 +407,7 @@ _REST_LEVEL_EMS = 0.2  # level within 0.2 of a font size
 _REST_GAP_EMS = 0.6    # within 0.6 of a font size after
 
 
-def _rest_of_line(line, texts, s):
+def _rest_of_line(line: Text, texts: list[Text], s: float) -> str:
     """The words drawn as separate texts further along the line of `line`
     (" LLVM" after "a)"), each starting within 0.6 em of the one before;
     "" if none."""
@@ -414,6 +433,7 @@ _CAPTION_RE = re.compile(r"^(\(?[a-zA-Z]\)|Fig(ure|\.)?\s*(?:[A-Z]\.?)?\d)")
 # "Figure 3-6" (chapter and figure), "Figure B.3" (an appendix's),
 # "Figure 1.1.2" (horowitz2014-004: three levels)
 # (small-caps fonts may map the label to lower case: "figure 2.")
+_PANEL_LETTER_RE = re.compile(r"^(?:\([A-Za-z]\)|[A-Za-z][.)])(?:\s|$)")
 _FIGURE_RE = re.compile(r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[A-Z]\.?)?\d+(?:[.\-–]\d+)*[a-z]?)"
                         r"\s*(?:[.:|–—-]\s*)?(.*)$", re.S)
 
@@ -422,7 +442,7 @@ _LINES_LEVEL_EMS = 0.3  # text lines: baselines within 0.3 of a font size
 _SPACE_EMS = 0.15       # a gap over 0.15 of a font size is a space
 
 
-def text_lines(texts):
+def text_lines(texts: list[Text]) -> list[dict]:
     """The page's horizontal text as lines: items sharing a baseline are
     joined left to right, but not across a gap of more than one em (the
     gap between two columns of a page).  Each line: {text, bbox, size, y},
@@ -473,7 +493,7 @@ _HEAD_LEVEL_EMS = 0.3  # a caption's head on its line within 0.3 of a font size
 _HEAD_GAP_EMS = 4      # within 4 font sizes after it
 
 
-def _caption_head(ln, m, lines):
+def _caption_head(ln: dict, m: Any, lines: list[dict]) -> dict:
     """The first line of a caption.  A label set apart from its text ("Figure
     1." in bold, a wide space, then the caption) forms a line of its own;
     when nothing follows the number, the text further along the same
@@ -513,7 +533,7 @@ _SPACING_MIN_EMS = 0.5         # or half a font size
 _SPACING_MAX_EMS = 2.6         # to 2.6 font sizes apart
 
 
-def find_figure_caption(rect, lines, graph_rects, where=None):
+def find_figure_caption(rect: Box, lines: list[dict], graph_rects: list[Box], where: dict | None = None) -> tuple[str, str]:
     """(figure number, caption text) of the figure a graph belongs to: the
     nearest caption paragraph starting "Fig. N" / "Figure N" below the
     graph and across its width.  Other graphs of the same figure may lie in
@@ -552,7 +572,9 @@ def find_figure_caption(rect, lines, graph_rects, where=None):
     if where is not None:
         where["box"] = tuple(first["bbox"])
     s = max(first["size"], 1e-6)
-    parts = [_FIGURE_RE.match(first["text"]).group(2).strip()]
+    fm = _FIGURE_RE.match(first["text"])
+    assert fm is not None                # (first was chosen because it matches)
+    parts = [fm.group(2).strip()]
     prev = first
     spacing = None
     # the following lines of the paragraph: same size, same column, one

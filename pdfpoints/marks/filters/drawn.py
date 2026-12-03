@@ -4,11 +4,16 @@ rings and highlight circles drawn round a point, marker faces drawn under
 their outlines, boxes round a point, arrowheads, lone turned shapes.
 """
 
+from __future__ import annotations
+
+from typing import Any, Callable, Iterator, Sequence
+
 import collections
 import math
 
 from ...geometry import flatten_subpath, median, subpath_bbox, vertices
 from ...spatial import BoxGrid, PointGrid
+from ...model import Path, Point, RGB, Symbol
 
 
 _HIDDEN_CELL_PT = 5.0          # line segments filed in cells of 5 pt
@@ -19,7 +24,7 @@ _HIDDEN_ON_LINE_WIDTHS = 0.25  # its centre within a quarter of a width of the l
 _HIDDEN_KIND_FRAC = 0.5        # dropped when half the dots of their kind are so hidden
 
 
-def drop_hidden_dots(symbols, paths):
+def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     """Dots hardly wider than a line of their colour drawn through them
     (at most 1.3 times its width: points at the vertices of a model curve,
     the curve drawn about as thick as they are) cannot be told from the
@@ -55,7 +60,7 @@ def drop_hidden_dots(symbols, paths):
 
     memo = {}                            # stacked copies of a dot share one answer
 
-    def hidden(s):
+    def hidden(s: Symbol) -> bool:
         if not s["filled"] or s["shape"] != "circle":
             return False
         k = (s["rgb"], s["cx"], s["cy"], s["size"])
@@ -63,7 +68,7 @@ def drop_hidden_dots(symbols, paths):
             memo[k] = on_line(s)
         return memo[k]
 
-    def on_line(s):
+    def on_line(s: Symbol) -> bool:
         for a, b, lw in segs.get((s["rgb"], int(s["cx"] // cell), int(s["cy"] // cell)), ()):
             if s["size"] > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
                 continue
@@ -76,7 +81,7 @@ def drop_hidden_dots(symbols, paths):
     gone = [s for s in symbols if hidden(s)]
     if not gone:
         return symbols
-    kind = lambda s: (s["rgb"], round(s["size"], 2))
+    kind: Callable[[Symbol], tuple] = lambda s: (s["rgb"], round(s["size"], 2))
     total = collections.Counter(kind(s) for s in symbols if s["filled"] and s["shape"] == "circle")
     under = collections.Counter(kind(s) for s in gone)
     drop = {id(s) for s in gone if under[kind(s)] >= _HIDDEN_KIND_FRAC * total[kind(s)]}
@@ -89,7 +94,7 @@ _COVER_CELL_MIN_PT = 0.5  # covers filed in cells of their median size, at least
 _SQUARE_INSCRIBED = 0.95  # a square cover's inner radius: 0.95 of its half side
 
 
-def drop_covered_bits(symbols, paths):
+def drop_covered_bits(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     """Small shapes painted before an opaque filled marker that covers them
     entirely (pieces of error bars traced from a bitmap, under the points
     drawn over them) are not seen and are no data points.  Only shapes at
@@ -115,7 +120,7 @@ def drop_covered_bits(symbols, paths):
         grid.add(id(c), (c["cx"] - r, c["cy"] - r, c["cx"] + r, c["cy"] + r))
     by_id = {id(c): c for c in covers}
 
-    def covered(s):
+    def covered(s: Symbol) -> bool:
         if s["size"] > _BIT_MAX_FRAC * biggest:
             return False
         r = s["size"] / 2
@@ -137,7 +142,7 @@ _SPECK_RARE_FRAC = 0.005  # or on 0.5% of the markers
 _SPECKS_MAX_FRAC = 0.02   # more than 2% such shapes are a series, not specks
 
 
-def drop_specks(symbols):
+def drop_specks(symbols: list[Symbol]) -> list[Symbol]:
     """On a page of many markers, a few tiny one-off shapes - each far
     smaller than the markers and of a shape and colour seen only a few
     times on the page (at most twice, or 0.5% of the markers: specks of a
@@ -165,7 +170,7 @@ _RING_INNER_MIN_SIZES = 0.8  # an inner disc of the ring's colour is 0.8 of its 
 _HIGHLIGHT_BIGGER = 1.02     # a highlight over a marker: 2% bigger or more
 
 
-def drop_outline_rings(symbols):
+def drop_outline_rings(symbols: list[Symbol]) -> list[Symbol]:
     """A marker's outline drawn as a filled ring right after its filled
     body (a stroke converted to an outline: ggplot2 points through some
     converters) is found as an open circle round a filled one: the same
@@ -234,7 +239,7 @@ _TINT_COLOURED = 0.05  # a base colour at least 0.05 from white
 _TINT_MIN_MIX = 0.3    # a tint mixes in 30% white or more
 
 
-def _tint_of(light, base, tol=_TINT_MIX_TOL):
+def _tint_of(light: RGB | None, base: RGB | None, tol: float = _TINT_MIX_TOL) -> bool:
     """Is colour `light` the colour `base` mixed with white (each channel
     the same fraction of the way to white, at least 0.3 of it: a face is
     plainly lighter - small dots of one colour beside bigger ones are a
@@ -262,7 +267,7 @@ _UNDER_MAX_SIZES = 1.1    # pieces painted before a face: at most 1.1 times its 
 _UNDER_REACH_SIZES = 0.5  # within half its size of it
 
 
-def drop_marker_faces(symbols, paths=()):
+def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list[Symbol]:
     """A marker drawn in layers, each layer for all markers in turn
     (cheyette2024limited-011, strokes converted to outlines: a coloured
     disc, its ring, then a pale disc and annulus inside it): a smaller
@@ -310,11 +315,11 @@ def drop_marker_faces(symbols, paths=()):
             cols.setdefault(b["rgb"], []).append((pos, b))
     tints = {}
 
-    def base_of(s):
+    def base_of(s: Symbol) -> Any:
         # (a filled disc rather than its ring, when the face lies on both;
         # of several, the first in the cell's order, largest first)
         found = None
-        paint = _paint(s)
+        paint = _symbol_paint(s)
         gx, gy = int(s["cx"] // cell), int(s["cy"] // cell)
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
@@ -353,12 +358,12 @@ def drop_marker_faces(symbols, paths=()):
     for s in symbols:
         b = faces.get(id(s))
         if b is not None and s["size"] > _SLIVER_MAX_SIZES * b["size"]:
-            kinds.setdefault((_paint(s), round(s["size"], 1)), []).append(b)
-    made = []
+            kinds.setdefault((_symbol_paint(s), round(s["size"], 1)), []).append(b)
+    made: list[Symbol] = []
     for s in symbols:
         if id(s) in faces or s["shape"] != "circle" or s.get("idx") is None:
             continue
-        bases = kinds.get((_paint(s), round(s["size"], 1)))
+        bases = kinds.get((_symbol_paint(s), round(s["size"], 1)))
         if not bases or len(bases) < _FACES_MIN:
             continue
         # (a face of two parts - a disc and an annulus round it, painted
@@ -370,11 +375,11 @@ def drop_marker_faces(symbols, paths=()):
             continue
         size = median(b["size"] for b in bases)
         filled = sum(1 for b in bases if b["filled"]) * 2 > len(bases) and \
-            not (_paint(s) and min(_paint(s)) >= _WHITE_LEVEL)       # (white face: open)
+            not ((pr := _symbol_paint(s)) and min(pr) >= _WHITE_LEVEL)     # (white face: open)
         rgb = _ring_colour(s, size, paths)
         if rgb is None:
             continue
-        m = dict(s, size=size, filled=filled, rgb=rgb, w=size, h=size, face_of=True)
+        m: Symbol = {**s, "size": size, "filled": filled, "rgb": rgb, "w": size, "h": size, "face_of": True}
         m.pop("outline_rgb", None)
         made.append(m)
         faces[id(s)] = m
@@ -392,10 +397,10 @@ def drop_marker_faces(symbols, paths=()):
     # a marker whose face is white is an open marker (panel (b)'s rings
     # with white insides), whether its base is the ring or a disc under it
     white_faced = {id(faces[id(s)]) for s in symbols
-                   if id(s) in faces and _paint(s) and min(_paint(s)) >= _WHITE_LEVEL and
+                   if id(s) in faces and (pr := _symbol_paint(s)) and min(pr) >= _WHITE_LEVEL and
                    s["size"] > _SLIVER_MAX_SIZES * faces[id(s)]["size"]}
 
-    def piece(s):
+    def piece(s: Symbol) -> bool:
         # a small piece near a face, or (painted before the face, on its
         # ring, no bigger than it) a piece of the ring or disc under it
         for f, z in centres.near(s["cx"], s["cy"]):
@@ -416,13 +421,13 @@ def drop_marker_faces(symbols, paths=()):
         if s["shape"] == "circle" and centres and id(s) not in base_ids and piece(s):
             continue
         if id(s) in white_faced and s["filled"]:
-            s = dict(s, filled=False)
+            s = {**s, "filled": False}
             s.pop("outline_rgb", None)
         out.append(s)
     return out
 
 
-def _paint(s):
+def _symbol_paint(s: Symbol) -> RGB | None:
     """The colour a symbol is painted in (a ring filled in one colour may
     carry a leftover stroke colour as its own)."""
     return s.get("paint_rgb") or s["rgb"]
@@ -433,14 +438,14 @@ _TINT_TOL = 0.005            # a colour no lighter than another, channel by chan
 _GREY_SPREAD = 0.05          # a colour whose channels differ by more than 0.05 is no grey
 
 
-def _ring_colour(face, size, paths):
+def _ring_colour(face: Symbol, size: float, paths: Sequence[Path]) -> RGB | None:
     """The fill covering most of the pieces painted before `face` within a
     ring of `size` around it (by the area of their boxes); None if none.
     Not the face's own colour (other faces nearby), nor a darker shade of
     another colour found there (pieces where a translucent line or another
     marker lies over the ring)."""
     r = 0.5 * size
-    area = {}
+    area: dict[RGB, float] = {}
     for p in paths:
         if p["idx"] >= face["idx"] or not p["fill"] or p.get("fill_rgb") is None:
             continue
@@ -452,8 +457,9 @@ def _ring_colour(face, size, paths):
                 continue
             if math.hypot((x0 + x1) / 2 - face["cx"], (y0 + y1) / 2 - face["cy"]) > r:
                 continue
-            if p["fill_rgb"] != _paint(face):
-                area[p["fill_rgb"]] = area.get(p["fill_rgb"], 0.0) + (x1 - x0) * (y1 - y0)
+            fc = p["fill_rgb"]
+            if fc is not None and fc != _symbol_paint(face):
+                area[fc] = area.get(fc, 0.0) + (x1 - x0) * (y1 - y0)
     pure = [c for c in area
             if not any(d != c and all(a <= b + _TINT_TOL for a, b in zip(c, d)) for d in area)]
     # (the grey lines joining the points cross the rings: a grey is the
@@ -462,7 +468,7 @@ def _ring_colour(face, size, paths):
     pure = coloured or pure
     if not pure:
         return None
-    return max(pure, key=area.get)
+    return max(pure, key=lambda c: area.get(c, 0.0))
 
 
 _HIGHLIGHT_CELL_PT = 4            # markers filed in cells of 4 pt
@@ -470,7 +476,7 @@ _HIGHLIGHT_INNER_MAX_SIZES = 0.8  # the highlighted marker is under 0.8 of the b
 _HIGHLIGHT_CENTRE_SIZES = 0.25    # centred within a quarter of its size
 
 
-def drop_highlight_boxes(symbols):
+def drop_highlight_boxes(symbols: list[Symbol]) -> list[Symbol]:
     """An open square or circle drawn round a smaller marker of another
     colour highlights that point (not a white disc painted just before it
     and filling most of it: that is its face); it is not a data point
@@ -482,7 +488,7 @@ def drop_highlight_boxes(symbols):
         if t["size"] > 0:
             cell = grid.setdefault((int(t["cx"] // _HIGHLIGHT_CELL_PT), int(t["cy"] // _HIGHLIGHT_CELL_PT)), {})
             cell.setdefault(t["rgb"], []).append(t)
-    def highlights(s):
+    def highlights(s: Symbol) -> bool:
         gx, gy = int(s["cx"] // _HIGHLIGHT_CELL_PT), int(s["cy"] // _HIGHLIGHT_CELL_PT)
         r = int(_HIGHLIGHT_CENTRE_SIZES * s["size"] // _HIGHLIGHT_CELL_PT) + 1
         own, lim, cut = s["rgb"], _HIGHLIGHT_INNER_MAX_SIZES * s["size"], _HIGHLIGHT_CENTRE_SIZES * s["size"]
@@ -513,7 +519,7 @@ def drop_highlight_boxes(symbols):
     # (means drawn over the per-generator markers at the same value) stay
     cand = [s for s in symbols
             if not s.get("filled") and s["shape"] in ("square", "circle") and s["size"] > 0]
-    def style(s):
+    def style(s: Symbol) -> tuple:
         return (s["shape"], s["rgb"], round(s["size"], 1))
     total, hits = collections.Counter(), collections.Counter()
     hl = set()
@@ -539,7 +545,7 @@ _SHAFT_END_PT = 5         # (symbols looked for within 5 pt of the end)
 _SHAFT_THIN = 4           # a shaft filled as a rectangle: 4 times as long as wide or more
 
 
-def drop_arrowheads(symbols, paths, arrows=None):
+def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list | None = None) -> list[Symbol]:
     """Triangles that are the heads of arrows pointing at points
     (1356058.1356080-007: arrows from the labels "-O1" ... "-Os" to the '+'
     markers, each a 6 pt shaft and an open triangle) are no points: a
@@ -559,7 +565,7 @@ def drop_arrowheads(symbols, paths, arrows=None):
     for i, s in enumerate(symbols):
         near.add(i, (s["cx"], s["cy"], s["cx"], s["cy"]))
     gone = set()
-    def shafts(s):
+    def shafts(s: Symbol) -> Iterator[tuple[Point, Point]]:
         """Straight stroked lines drawn within two paths of the head, and
         thin filled rectangles in the head's own path (an arrow filled as
         one shape: pgag090_supplementary_data-003's arrows round its heat
@@ -575,7 +581,7 @@ def drop_arrowheads(symbols, paths, arrows=None):
         p = by_idx.get(s["idx"])
         if p is not None and p["fill"] and len(p["subpaths"]) > 1:
             for sp in p["subpaths"]:
-                if any(g[0] != "l" for g in sp["segs"]) or len(sp["segs"]) not in (3, 4):
+                if sp["segs"].has_curves() or len(sp["segs"]) not in (3, 4):
                     continue
                 q = vertices(sp)
                 # (upright or level: a slanted bar ending at a marker is a
@@ -628,7 +634,7 @@ def drop_arrowheads(symbols, paths, arrows=None):
 _TURNED_MIN = 20  # squares turned by an odd angle are markers in groups of 20 or more
 
 
-def drop_lone_turned(symbols):
+def drop_lone_turned(symbols: list[Symbol]) -> list[Symbol]:
     """Squares turned by an odd angle are markers only in numbers: 20 or
     more of one colour and size (the nodes of a network drawing).  A few
     are the dashes of a line or bits of a drawing (month-axis)."""
@@ -638,3 +644,4 @@ def drop_lone_turned(symbols):
     groups = collections.Counter((s["rgb"], round(s["w"], 2)) for s in turned)
     lone = {id(s) for s in turned if groups[(s["rgb"], round(s["w"], 2))] < _TURNED_MIN}
     return [s for s in symbols if id(s) not in lone] if lone else symbols
+

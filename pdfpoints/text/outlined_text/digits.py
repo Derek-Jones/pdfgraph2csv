@@ -3,10 +3,17 @@ digit templates; signs, exponents and percent signs; a word read into a
 text item.
 """
 
+from __future__ import annotations
+
 import bisect
 import re
 from ...geometry import bbox_of, to_frame
 from .common import _CAP_HEIGHT, _READ_QUALITY
+from ...model import Box, Point, Text
+from typing import Any, Callable, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ...page import Page
 
 
 _DIGIT_TEMPLATES = [  # (char, aspect w/h, 12x16 bitmap rows top->bottom as hex)
@@ -87,7 +94,7 @@ _popcount = int.bit_count if hasattr(int, "bit_count") else (lambda v: bin(v).co
 _SUPERSAMPLE = 3  # samples per raster cell each way
 
 
-def _raster(polys, box):
+def _raster(polys: list[list[tuple]], box: Box) -> int:
     """Even-odd fill of polygons inside box onto the template grid with 3x3
     supersampling; returns the cells as an integer (cell i, row-major from
     the top row, is bit _NCELLS - 1 - i; set when most samples are inside)."""
@@ -153,7 +160,7 @@ _ASPECT_PENALTY = 0.5     # quality lost per unit of aspect difference from a te
 _PLUS_QUALITY = 0.9       # the quality of a '+' recognised from its outline
 
 
-def _read_glyph(polys, box, word_box, speck=False):
+def _read_glyph(polys: list[list[tuple]], box: Box, word_box: Box, speck: bool = False) -> tuple[str, float]:
     """Classify one glyph (polygons in reading orientation): returns
     (char, quality 0..1).  A glyph of a `speck` is only a '1', '.' or '-'."""
     x0, y0, x1, y1 = box
@@ -206,7 +213,7 @@ _PLUS_ARM_FRAC = 0.2   # its corners within a fifth of the size of a centre line
 _PLUS_END_FRAC = 0.1   # reaching each side within a tenth
 
 
-def _is_plus(polys, box):
+def _is_plus(polys: list[list[tuple]], box: Box) -> bool:
     """Is the glyph a '+': one contour whose every corner lies near the
     horizontal or the vertical centre line (within a fifth of the size),
     reaching the middle of all four sides?  (Tested on the outline: the
@@ -220,7 +227,7 @@ def _is_plus(polys, box):
     pts = polys[0]
     if not all(abs(q[0] - cx) <= _PLUS_ARM_FRAC * w or abs(q[1] - cy) <= _PLUS_ARM_FRAC * h for q in pts):
         return False
-    def reaches(px, py):
+    def reaches(px: float, py: float) -> bool:
         return any(abs(q[0] - px) <= _PLUS_END_FRAC * w + 1e-9 and abs(q[1] - py) <= _PLUS_ARM_FRAC * h for q in pts) \
             if px != cx else any(abs(q[1] - py) <= _PLUS_END_FRAC * h + 1e-9 and abs(q[0] - px) <= _PLUS_ARM_FRAC * w
                                  for q in pts)
@@ -231,7 +238,7 @@ class Dash(list):
     """A short thin shape (a polygon) that may be a minus sign; `idx` is
     the drawing step of its path."""
 
-    def __init__(self, poly, idx):
+    def __init__(self, poly: Sequence[Point], idx: int) -> None:
         super().__init__(poly)
         self.idx = idx
 
@@ -241,7 +248,7 @@ _EXP_MINUS_MAX_FRAC = 0.6   # and under 0.6 of it wide
 _EXP_RAISE_FRAC = 0.2       # exponent glyphs raised by 0.2 of the height
 
 
-def exponent_minus(word, best, dashes, *, page):
+def exponent_minus(word: list[dict], best: tuple[float, float, str, Box], dashes: list[Dash], *, page: Page) -> tuple:
     """'10^2' whose exponent's minus sign was drawn as a separate thin dash
     (between the 10 and the exponent, raised to the exponent's height) is
     10^-2.  Returns the (word, reading) pair, corrected if so."""
@@ -273,7 +280,7 @@ _EXP_DASH_FRAC = 0.1      # a minus between them within 0.1 of the height
 _EXP_DASH_LOW_FRAC = 0.2  # and no lower than 0.2 of it below the exponent
 
 
-def join_split_exponents(readings, read, dashes, page_rot, *, page):
+def join_split_exponents(readings: list[tuple], read: Callable[..., Any], dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[tuple]:
     """'10' followed by a small raised number (a superscript whose minus
     sign was drawn as a separate thin dash) is one label 10^n."""
     out = list(readings)
@@ -315,7 +322,7 @@ _RING_LO = 0.3     # its rings 0.3 to 0.65 of it
 _RING_HI = 0.65    # (the biggest ring)
 
 
-def _strip_percent(fr):
+def _strip_percent(fr: list[tuple]) -> tuple:
     """A trailing '%' drawn as three separate shapes (two small rings and a
     slash): drop it from the glyph list [(polys, bbox)], sorted along the
     line.  Returns (glyphs, found)."""
@@ -349,7 +356,7 @@ _LINE_PLAIN = 1.25       # a plain word at most 1.25 times
 _GLYPH_OVERLAP = 0.3     # successive glyphs overlap by under 0.3 of the narrower
 
 
-def read_word(word, rot):
+def read_word(word: list[dict], rot: int) -> tuple[str, float, Box]:
     """Read a word in the frame turned by `rot` degrees.  Returns (text,
     quality 0..1, word box in that frame).  The quality is 0 when the glyphs
     do not form one line of text in that direction."""
@@ -362,7 +369,7 @@ def read_word(word, rot):
     if not fr:
         return "", 0.0, (0, 0, 0, 0)
 
-    def box_of(glyphs):
+    def box_of(glyphs: list[tuple]) -> Box:
         return bbox_of([q for _, b in glyphs for q in ((b[0], b[1]), (b[2], b[3]))])
 
     wb = box_of(fr)
@@ -411,7 +418,7 @@ def read_word(word, rot):
     return text, qual if line_ok else 0.0, wb
 
 
-def text_item(word, rot, text, wb):
+def text_item(word: list[dict], rot: int, text: str, wb: Box) -> Text:
     """A text item (as made by the interpreter) for a word read in the
     frame turned by `rot`; its points are mapped back to the page."""
     inv = {0: 0, 90: -90, -90: 90, 180: 180}[rot]

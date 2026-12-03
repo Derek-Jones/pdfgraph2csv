@@ -2,11 +2,19 @@
 second x axis on top) joined into one.
 """
 
-from ..scales import map_value
+from __future__ import annotations
+
+from typing import Literal, TYPE_CHECKING
+
+from ..scales import map_number
 from .lookup import order_graphs
+from ..model import Axis, AxisMap, Graph
+
+if TYPE_CHECKING:
+    from . import GraphSearch
 
 
-def twin_graphs(s):
+def twin_graphs(s: GraphSearch) -> None:
     """Graphs of one plot with two scales joined (merge_twin_axes); then in
     reading order."""
     s.graphs = order_graphs(merge_twin_axes(s.graphs))
@@ -16,7 +24,7 @@ _TWIN_TOL_FRAC = 0.02  # twin axes line up within 2% of the span
 _TWIN_APART = 0.8      # on opposite sides: 80% of the span apart
 
 
-def merge_twin_axes(graphs):
+def merge_twin_axes(graphs: list[Graph]) -> list[Graph]:
     """A graph with a scale on both sides (a left and a right y axis over
     one x axis, or a bottom and a top x axis beside one y axis) is found as
     two graphs with the same plot box.  Merge them: the axis at the left
@@ -24,7 +32,10 @@ def merge_twin_axes(graphs):
     and each series is later mapped through the one it belongs to
     (twin.assign_twin_axes)."""
     out = list(graphs)
-    for shared, other in (("x", "y"), ("y", "x")):
+    shared: Literal["x", "y"]
+    other: Literal["x", "y"]
+    other2: Literal["x2", "y2"]
+    for shared, other, other2 in (("x", "y", "y2"), ("y", "x", "x2")):
         i = 0
         while i < len(out):
             g = out[i]
@@ -46,7 +57,7 @@ def merge_twin_axes(graphs):
                             abs(a["lo"] - base) <= tol and abs(b["lo"] - base) <= tol) and \
                         abs(a["pos"] - b["pos"]) > _TWIN_APART * span and \
                         all(min(abs(ax["pos"] - e) for e in ends) <= tol for ax in (a, b)) and \
-                        other + "2" not in g and other + "2" not in h:
+                        other2 not in g and other2 not in h:
                     first, second = (a, b) if a["pos"] < b["pos"] else (b, a)
                     if _mirrored(first, second):
                         # the same scale drawn on both sides: one graph
@@ -54,7 +65,7 @@ def merge_twin_axes(graphs):
                             g[other] = first
                         del out[j]
                         continue
-                    g[other], g[other + "2"] = first, second
+                    g[other], g[other2] = first, second
                     lo = min(first["lo"], second["lo"])
                     hi = max(first["hi"], second["hi"])
                     r = g["rect"]
@@ -69,19 +80,19 @@ def merge_twin_axes(graphs):
 _AGREE_FRAC = 1e-3  # values agree within 0.1%
 
 
-def _agree(ma, mb, p, tol):
+def _agree(ma: AxisMap, mb: AxisMap, p: float, tol: float) -> bool:
     """Do two value mappings agree at position p, to within what tol points
     of position mean there?  (w21074-042's right labels stand 0.2 pt above
     the left ones.)"""
-    va, vb = map_value(ma, p), map_value(mb, p)
+    va, vb = map_number(ma, p), map_number(mb, p)
     if va is None or vb is None:
         return False
-    vt = map_value(ma, p + tol)
+    vt = map_number(ma, p + tol)
     slack = abs(vt - va) if vt is not None else 0.0
     return abs(va - vb) <= max(slack, _AGREE_FRAC * max(abs(va), abs(vb), 1e-12))
 
 
-def _same_values(a, b, tol=0.5):
+def _same_values(a: Axis, b: Axis, tol: float = 0.5) -> bool:
     """Do two numeric scales give the same values at the labelled ticks of
     each (two or more labels on each side)?"""
     ma, mb = a.get("map"), b.get("map")
@@ -99,7 +110,7 @@ _MIRROR_TOL_FRAC = 0.005  # or 0.5% of the span
 _MIRROR_FRAC = 0.9        # 90% of them
 
 
-def _mirrored(a, b):
+def _mirrored(a: Axis, b: Axis) -> bool:
     """Whether axis b, opposite axis a, repeats a's scale: the same series of
     tick marks (one set within the other, as one side may lack the minor
     ticks), and labels that do not say otherwise.  The user asked for such
@@ -126,7 +137,7 @@ def _mirrored(a, b):
         return True
     if (ma["kind"] == "nominal") != (mb["kind"] == "nominal"):
         return True                      # words opposite numbers: not a scale
-    if mb["kind"] == "nominal":
+    if ma["kind"] == "nominal" and mb["kind"] == "nominal":
         return [v for _, v in ma["ticks"]] == [v for _, v in mb["ticks"]]
     # (other values: a second scale)
     return all(_agree(ma, mb, p, tol) for p, _ in b.get("ticks", ()))

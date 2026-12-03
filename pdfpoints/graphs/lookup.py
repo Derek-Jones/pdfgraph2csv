@@ -3,6 +3,8 @@ symbols), plot backgrounds, which graph a symbol belongs to, clipping to
 graphs.
 """
 
+from __future__ import annotations
+
 import math
 
 from ..geometry import (
@@ -16,12 +18,17 @@ from ..geometry import (
     to_frame,
     vertices)
 from ..text.titles import find_title
+from ..model import Box, Graph, Path, Symbol, Text
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 
 _ORDER_OVERLAP = 0.5  # graphs of one row overlap by half their height
 
 
-def order_graphs(graphs):
+def order_graphs(graphs: list[Graph]) -> list[Graph]:
     """Reading order: rows from top to bottom (graphs whose vertical extents
     mostly overlap share a row), left to right within a row."""
     rest = sorted(graphs, key=lambda g: -g["rect"][3])
@@ -43,13 +50,13 @@ def order_graphs(graphs):
 _UPRIGHT_DEG = 10  # text within 10 degrees of level is not rotated
 
 
-def frame_texts(texts, rot):
+def frame_texts(texts: list[Text], rot: int) -> list[Text]:
     """Copies of the text items expressed in a turned graph's frame."""
     if not rot:
         return texts
-    out = []
+    out: list[Text] = []
     for t in texts:
-        u = dict(t)
+        u = t.copy()
         u["bbox"] = frame_rect(t["bbox"], rot)
         u["center"] = ((u["bbox"][0] + u["bbox"][2]) / 2, (u["bbox"][1] + u["bbox"][3]) / 2)
         u["p0"], u["p1"] = to_frame(t["p0"], rot), to_frame(t["p1"], rot)
@@ -61,14 +68,14 @@ def frame_texts(texts, rot):
     return out
 
 
-def frame_symbols(symbols, rot):
+def frame_symbols(symbols: list[Symbol], rot: int) -> list[Symbol]:
     """Symbols seen from a frame turned by `rot` (for legends of turned
     graphs)."""
     if not rot:
         return symbols
-    out = []
+    out: list[Symbol] = []
     for s in symbols:
-        u = dict(s)
+        u = s.copy()
         u["cx"], u["cy"] = to_frame((s["cx"], s["cy"]), rot)
         out.append(u)
     return out
@@ -77,7 +84,7 @@ def frame_symbols(symbols, rot):
 _ROTATION_MARGIN = 1.05  # turned labels must outnumber upright ones by 5%
 
 
-def graph_rotation(g, texts, symbols, *, page):
+def graph_rotation(g: Graph, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[int, str]:
     """0, or the angle by which the whole graph is turned.  A graph is turned
     when the tick labels of both axes read in the same non-horizontal
     direction (or the page-y axis's at r and the page-x axis's, not
@@ -112,7 +119,7 @@ _BG_TOL_PT = 1.5      # a plot background matches its box within 1.5 pt
 _BG_TOL_FRAC = 0.01   # or 1% of its size
 
 
-def set_graph_backgrounds(graphs, paths, *, page):
+def set_graph_backgrounds(graphs: list[Graph], paths: list[Path], *, page: Page) -> None:
     """Drawing step at which each graph's own opaque background box was
     painted (an inset is painted over its parent graph), or -1."""
     boxes = []                       # (box, drawing step) of filled single shapes
@@ -128,7 +135,7 @@ def set_graph_backgrounds(graphs, paths, *, page):
         b = bbox_of(pts)
         if p["fill"]:
             boxes.append((b, p["idx"]))
-        if all(s[0] == "l" for s in sp["segs"]) and len(sp["segs"]) <= _BG_MAX_SEGS and all(
+        if not sp["segs"].has_curves() and len(sp["segs"]) <= _BG_MAX_SEGS and all(
                 min(abs(x - b[0]), abs(x - b[2])) < _BG_CORNER_PT and min(abs(y - b[1]), abs(y - b[3])) < _BG_CORNER_PT
                 for x, y in pts):
             rects.append(b)
@@ -176,10 +183,10 @@ def set_graph_backgrounds(graphs, paths, *, page):
                 g["bg"] = idx
 
 
-_CACHE = {"graphs": None, "n": 0}
+_CACHE: dict = {"graphs": None, "n": 0}
 
 
-def _cache_for(graphs):
+def _cache_for(graphs: list[Graph]) -> dict:
     """Answers worked out for the page's list of graphs (which graph a
     clipping box belongs to, the grid of graph boxes):
     kept while the same list is asked about, dropped when another list (or
@@ -190,13 +197,13 @@ def _cache_for(graphs):
     return _CACHE
 
 
-def forget_graphs():
+def forget_graphs() -> None:
     """Drop the cached answers about the last list of graphs."""
     _CACHE.clear()
     _CACHE.update(graphs=None, n=0)
 
 
-def clip_graph(graphs, s):
+def clip_graph(graphs: list[Graph], s: Symbol) -> Graph | None:
     """The graph whose plot box the symbol was clipped to when drawn (the
     clipping box is about the graph's box), or None.  Worked out once per
     clipping box (thousands of markers share one) and list of graphs."""
@@ -214,7 +221,7 @@ _CLIP_COVER = 0.9  # a clip holding a graph covers 90% of it
 _CLIP_MAX = 1.5    # and is at most 1.5 times its area
 
 
-def _clip_graph(graphs, c):
+def _clip_graph(graphs: list[Graph], c: Box) -> Graph | None:
     """The graph whose box lies (at least 90%) inside clipping box c, c
     being at most 1.5 times its area (the smallest such c's graph), or
     None: plots clip their markers to the plot box or a little beyond it."""
@@ -228,7 +235,7 @@ def _clip_graph(graphs, c):
     return best[1] if best else None
 
 
-def graphs_at(graphs, x, y):
+def graphs_at(graphs: list[Graph], x: float, y: float) -> list[Graph]:
     """The graphs whose box contains (x, y) (edges included), in list
     order.  The boxes are filed in a grid once per list of graphs (pages of
     small multiples have hundreds of panels and thousands of points)."""
@@ -248,12 +255,12 @@ def graphs_at(graphs, x, y):
     return [graphs[k] for k in ks if rect_distance(graphs[k]["rect"], x, y) == 0]
 
 
-def nearest_to_frame(graphs, frame):
+def nearest_to_frame(graphs: list[Graph], frame: Box) -> Graph:
     """The graph nearest a legend frame (as a whole)."""
     return min(graphs, key=lambda g: rects_gap(g["rect"], frame))
 
 
-def graph_for_symbol(graphs, s):
+def graph_for_symbol(graphs: list[Graph], s: Symbol) -> tuple:
     """The graph a symbol belongs to: the graph it was clipped to; else,
     among the graphs whose box contains it, the innermost one painted before
     the symbol; else, for a key in a legend frame outside all graphs, the
@@ -271,9 +278,15 @@ def graph_for_symbol(graphs, s):
         g = nearest_to_frame(graphs, s["frame"])
         return rect_distance(g["rect"], s["cx"], s["cy"]), g
     # (on one chart's paper: that chart's - set_graph_backgrounds)
-    on = [g for g in graphs if g.get("paper") and g["paper"][0] <= s["cx"] <= g["paper"][2] and
-          g["paper"][1] <= s["cy"] <= g["paper"][3]]
+    on = [g for g in graphs if (pp := g.get("paper")) and pp[0] <= s["cx"] <= pp[2] and
+          pp[1] <= s["cy"] <= pp[3]]
     if len(on) == 1:
         return rect_distance(on[0]["rect"], s["cx"], s["cy"]), on[0]
     return min(((rect_distance(g["rect"], s["cx"], s["cy"]), g) for g in graphs),
                key=lambda dg: dg[0])
+
+
+def facet_grid(g: Graph) -> str | None:
+    """The facet grid a graph is a cell of, or None (graphs/facets.py)."""
+    f = g.get("facet")
+    return f["grid"] if f else None

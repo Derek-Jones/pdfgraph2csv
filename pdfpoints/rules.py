@@ -28,9 +28,20 @@ steps read (the page model, the interpreter's drawing, the graphs, the
 page's text, ...).  The order of a list is the order the steps run in.
 """
 
+from __future__ import annotations
+
 import os
 import re
 import sys
+from typing import AbstractSet, Any, Callable, TYPE_CHECKING
+
+from .model import Box, CHECKING, Graph, Path, Symbol, Text, check_step
+
+if TYPE_CHECKING:
+    from .page import Page
+    from .read.document import Document
+    from .read.interpreter import Interpreter
+    from .text.normalise import Normaliser
 
 
 class Rule:
@@ -40,7 +51,7 @@ class Rule:
 
     __slots__ = ("name", "run", "why")
 
-    def __init__(self, name, run, why=None):
+    def __init__(self, name: str, run: Callable[..., Any], why: str | None = None) -> None:
         self.name = name
         self.run = run
         text = " ".join((why if why is not None else getattr(run, "__doc__", None) or "").split())
@@ -48,22 +59,32 @@ class Rule:
         m = re.search(r"(?<!\.)\.(?!\.)\s", text)
         self.why = text[:m.start() + 1] if m else text
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "Rule(%r)" % self.name
 
 
 class Context:
     """What the steps of a chain read: set as attributes by the caller
     (page, it, paths, graphs, texts, ...)."""
+    # (the attributes the callers set: stages.symbols.find_page_symbols and
+    # pipeline's graph filters)
+    page: Page
+    it: Interpreter
+    paths: list[Path]
+    graphs: list[Graph]
+    texts: list[Text]
+    boxes: list[Box]
+    text_parts: AbstractSet[tuple]
+    pdf: Document
 
-    def __init__(self, **kw):
+    def __init__(self, **kw: Any) -> None:
         self.__dict__.update(kw)
 
 
 _TRACE_RADIUS_PT = 3.0  # PDFPOINTS_TRACE's default radius
 
 
-def _trace_point():
+def _trace_point() -> tuple[float, float, float] | None:
     spec = os.environ.get("PDFPOINTS_TRACE")
     if not spec:
         return None
@@ -78,14 +99,14 @@ def _trace_point():
 class Tracer:
     """Watches a chain run (see the module's docstring)."""
 
-    def __init__(self, page_no, debug=False):
+    def __init__(self, page_no: int, debug: bool = False) -> None:
         self.page_no = page_no
         self.debug = debug
         self.point = _trace_point()
         self.stats = os.environ.get("PDFPOINTS_RULE_STATS")
         self.active = bool(debug or self.point or self.stats)
 
-    def note(self, rule, before, signatures, after):
+    def note(self, rule: Rule, before: list[Symbol], signatures: dict[int, tuple], after: list[Symbol]) -> None:
         before_ids = {id(s): s for s in before}
         after_ids = {id(s): s for s in after}
         dropped = [s for k, s in before_ids.items() if k not in after_ids]
@@ -108,46 +129,46 @@ class Tracer:
                               % (self.page_no, rule.name, what, s.get("shape"), s["cx"], s["cy"],
                                  s.get("size", 0.0), s.get("idx")), file=sys.stderr)
 
-
-def _note_drawing(self, step, before, after):
-    """note() for a normaliser (normalise.py): the paths, raw texts and
-    words it removed and added."""
-    counts = []
-    for b, a in zip(before, after):
-        bi, ai = {id(x) for x in b}, {id(x) for x in a}
-        counts.append((len(bi - ai), len(ai - bi)))
-    (pd, pa), (td, ta), (wd, wa) = counts
-    if self.stats:
-        with open(self.stats, "a") as f:
-            f.write("%d\tnormalise:%s\t%d\t%d\t%d\n" % (self.page_no, step.name, pd + td + wd, pa + ta + wa, 0))
-    if self.debug and any(n for c in counts for n in c):
-        print("[debug] page %d normaliser %s: paths -%d +%d, texts -%d +%d, words -%d +%d"
-              % (self.page_no, step.name, pd, pa, td, ta, wd, wa), file=sys.stderr)
-
-
-Tracer.note_drawing = _note_drawing
+    def note_drawing(self, step: Normaliser, before: tuple, after: tuple) -> None:
+        """note() for a normaliser (normalise.py): the paths, raw texts and
+        words it removed and added."""
+        counts = []
+        for b, a in zip(before, after):
+            bi, ai = {id(x) for x in b}, {id(x) for x in a}
+            counts.append((len(bi - ai), len(ai - bi)))
+        (pd, pa), (td, ta), (wd, wa) = counts
+        if self.stats:
+            with open(self.stats, "a") as f:
+                f.write("%d\tnormalise:%s\t%d\t%d\t%d\n" % (self.page_no, step.name, pd + td + wd, pa + ta + wa, 0))
+        if self.debug and any(n for c in counts for n in c):
+            print("[debug] page %d normaliser %s: paths -%d +%d, texts -%d +%d, words -%d +%d"
+                  % (self.page_no, step.name, pd, pa, td, ta, wd, wa), file=sys.stderr)
 
 
-def signature(s):
+def signature(s: Symbol) -> tuple:
     """What a step may change in a symbol it keeps."""
     return (s.get("shape"), s.get("filled"), s.get("cx"), s.get("cy"), s.get("size"),
             s.get("rgb"), "frame" in s)
 
 
-def run_rules(rules, symbols, ctx, tracer=None):
+def run_rules(rules: list[Rule], symbols: list[Symbol], ctx: Context, tracer: Tracer | None = None) -> list[Symbol]:
     """Run the rules in order on `symbols`; returns the symbols kept."""
     if tracer is None or not tracer.active:
         for rule in rules:
             symbols = rule.run(symbols, ctx)
+            if CHECKING:
+                check_step("rule " + rule.name, symbols=symbols)
         return symbols
     for rule in rules:
         before = list(symbols)
         signatures = {id(s): signature(s) for s in before}
         symbols = rule.run(symbols, ctx)
         tracer.note(rule, before, signatures, symbols)
+        if CHECKING:
+            check_step("rule " + rule.name, symbols=symbols)
     return symbols
 
 
-def describe(rules):
+def describe(rules: list[Rule]) -> str:
     """The rules of a chain, one line each: name and what it does."""
     return "\n".join("%-28s %s" % (r.name, r.why) for r in rules)

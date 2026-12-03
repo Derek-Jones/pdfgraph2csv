@@ -19,14 +19,18 @@ Only 8-bit images with raw (Flate, LZW, ...) data in a grey, RGB or CMYK
 space are read; JPEG images and palettes are skipped.
 """
 
+from __future__ import annotations
+
 import collections
+from typing import Any
 
 from pdfminer.pdftypes import resolve1
 
 from ..geometry import vertices
+from ..model import RGB, Path, Symbol
 
 
-def _decoded(st):
+def _decoded(st: Any) -> bytes | None:
     try:
         return st.get_data()
     except MemoryError:            # (running out is no fault of the file: memory.py)
@@ -35,7 +39,7 @@ def _decoded(st):
         return None
 
 
-def _components(cs):
+def _components(cs: Any) -> int | None:
     """Colour components of a colour space, or None if unsupported."""
     cs = resolve1(cs)
     name = getattr(cs, "name", None)
@@ -55,7 +59,7 @@ def _components(cs):
     return None
 
 
-def _palette(cs):
+def _palette(cs: Any) -> list[tuple[int, ...]] | None:
     """The colours of an /Indexed colour space as byte tuples, or None."""
     cs = resolve1(cs)
     if not (isinstance(cs, list) and len(cs) == 4 and getattr(resolve1(cs[0]), "name", None) == "Indexed"):
@@ -73,13 +77,13 @@ def _palette(cs):
     return [tuple(look[i:i + n]) for i in range(0, len(look) - n + 1, n)]
 
 
-def _filters(st):
+def _filters(st: Any) -> list[str]:
     f = resolve1(st.get("Filter"))
     fs = f if isinstance(f, list) else [f] if f is not None else []
     return [getattr(resolve1(x), "name", str(x)) for x in fs]
 
 
-def _jpeg_pixels(raw, w, h):
+def _jpeg_pixels(raw: bytes | None, w: int, h: int) -> tuple[bytes, int] | tuple[None, None]:
     """(bytes, components) of a JPEG of w x h pixels, decoded with Pillow
     (gray or RGB; CMYK made RGB); (None, None) if Pillow is missing or the
     image does not decode to that size."""
@@ -88,7 +92,7 @@ def _jpeg_pixels(raw, w, h):
     try:
         import io
         from PIL import Image
-        img = Image.open(io.BytesIO(raw))
+        img: Any = Image.open(io.BytesIO(raw))
         img = img.convert("L" if img.mode in ("L", "1") else "RGB")
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
@@ -103,7 +107,7 @@ _ROW_SAMPLES = 64   # rows sampled across a strip before reading it whole
 _ROW_UNEVEN = 0.02  # a row uneven by over 2% of full scale is no strip
 
 
-def rows_uneven(xobj, samples=_ROW_SAMPLES):
+def rows_uneven(xobj: Any, samples: int = _ROW_SAMPLES) -> bool:
     """A quick look at a long thin image before it is read whole: True if
     one of a few rows across it (first, last and evenly between) holds
     pixels further apart than 0.02 in some component - then it is no
@@ -123,7 +127,7 @@ def rows_uneven(xobj, samples=_ROW_SAMPLES):
     if n not in (1, 3):
         return False            # (CMYK: near components may differ in RGB)
     data = _decoded(xobj)
-    if data is None or len(data) < w * h * n:
+    if data is None or n is None or len(data) < w * h * n:
         return False
     lim = _ROW_UNEVEN * 255
     count = w if h < w else h                 # rows across the strip
@@ -141,7 +145,7 @@ def rows_uneven(xobj, samples=_ROW_SAMPLES):
 _WHITE = 0.95  # pixels lighter than 0.95 in every channel are background
 
 
-def read_image(xobj):
+def read_image(xobj: Any) -> tuple | None:
     """(width, height, [(r, g, b)] per pixel, [alpha 0..1] per pixel), rows
     top to bottom; None if the image cannot be read."""
     filters = _filters(xobj)
@@ -160,7 +164,7 @@ def read_image(xobj):
         data, n = _jpeg_pixels(_decoded(xobj), w, h)
     else:
         data = _decoded(xobj) if n else None
-    if data is None or len(data) < w * h * n:
+    if data is None or n is None or len(data) < w * h * n:
         return None
     if palette:
         # (an indexed image: matplotlib's colour bars, 2308.04785-006)
@@ -204,7 +208,7 @@ _WAIST_HI = 0.7        # (the lowest waist)
 _DIAMOND_FILL = 0.68   # a diamond fills under 68% (a circle more)
 
 
-def _shape(grid):
+def _shape(grid: list[list[bool]]) -> str:
     """The marker shape of a boolean grid (rows top to bottom on the page)."""
     rows = [r for r in grid if any(r)]
     if not rows:
@@ -235,7 +239,7 @@ _SOFT_FILL_HI = 0.9   # (the fullest disc)
 _SOFT_ENDS = 0.75     # its end rows under 0.75 of its width
 
 
-def _soft_round(w, h, rgb):
+def _soft_round(w: int, h: int, rgb: list[RGB]) -> str | None:
     """An anti-aliased disc drawn on white with no mask: every pixel but
     pure white counts as ink, so it reads as a square (or as nothing) by its
     opaque pixels.  Teaching-disciplined-softdev-008 draws its blue markers
@@ -261,7 +265,7 @@ _OPAQUE = 0.5        # a pixel 50% opaque or more is part of the marker
 _MATCH_SIZES = 0.15  # an image marker matches a shape within 0.15 of its size
 
 
-def image_symbols(marks, paths):
+def image_symbols(marks: list[dict], paths: list[Path]) -> list[Symbol]:
     """Symbol dicts for the images among `marks` that are markers."""
     # corners of stroked data lines: they give a marker its exact colour
     corners = collections.defaultdict(list)      # rounded corner -> stroke colours
@@ -279,7 +283,7 @@ def image_symbols(marks, paths):
                         continue
                     for q in vs:
                         corners[(round(q[0]), round(q[1]))].append((q, p["stroke_rgb"]))
-    out = []
+    out: list[Symbol] = []
     cache = {}
     for m in marks:
         key = id(m["xobj"])
@@ -305,7 +309,8 @@ def image_symbols(marks, paths):
             if resolve1(m["xobj"].get("SMask")) is None and shape in ("square", "image"):
                 shape = _soft_round(w, h, rgb) or shape
         opaque = [rgb[k] for k in range(w * h) if alpha[k] >= _OPAQUE]
-        colour = collections.Counter(tuple(round(v, 3) for v in c) for c in opaque).most_common(1)[0][0]
+        colour: Any = collections.Counter(     # (the picture's commonest colour, rounded)
+            tuple(round(v, 3) for v in c) for c in opaque).most_common(1)[0][0]
         x0, y0, x1, y1 = m["box"]
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         # the opaque part's size: pixels times their size on the page

@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,IPC,2,TMA Breakdown of 512-copy Rate Benchmarks.,Matplotlib v3.10.8,matplotlib,216,0,100,731.astcenc_r,721.gcc_r,x top,0,6
+1,2,IPC,3,TMA Breakdown of 1-copy Rate Benchmarks.,Matplotlib v3.10.8,matplotlib,216,0,100,736.ocio_r,723.llvm_r,x top,0,6

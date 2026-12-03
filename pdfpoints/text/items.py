@@ -4,6 +4,10 @@ read with python-dateutil) and minus
 signs that were drawn as separate dashes.
 """
 
+from __future__ import annotations
+
+from typing import cast
+
 import calendar
 import datetime
 import math
@@ -12,6 +16,7 @@ import re
 from dateutil import parser as dateparser
 
 from ..geometry import straight_segments, subpath_bbox
+from ..model import Box, Path, Text
 
 
 _NUMTXT_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
@@ -68,7 +73,7 @@ _SI_PREFIX["f"] = 1e-15
 _MILLI_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))m")
 
 
-def parse_quantity(s):
+def parse_quantity(s: str) -> float | None:
     """'300 mW' -> 0.3, '5 GHz' -> 5e9, '0.18 um' -> 1.8e-7; None if `s` is
     not a quantity with a (prefixed) SI unit."""
     m = _SI_RE.fullmatch(s.strip().replace("\u00a0", " "))
@@ -88,18 +93,18 @@ _WORK_UNIT = {u: k for k, units in (("d", ("d", "day", "days")), ("w", ("w", "wk
               for u in units}
 
 
-def duration_parts(s):
+def duration_parts(s: str) -> tuple[float, float, float] | None:
     """'15 min' -> (15.0, seconds in its unit, seconds in its unit counted
     in working time); None if `s` is not a duration."""
     m = _DURATION_RE.fullmatch(s.strip().replace("\u00a0", " "))
     if not m:
         return None
     unit = m.group(2)
-    work = _WORK.get(_WORK_UNIT.get(unit), _DURATION[unit])
+    work = _WORK.get(_WORK_UNIT.get(unit, ""), _DURATION[unit])
     return float(m.group(1)), _DURATION[unit], work
 
 
-def parse_duration(s):
+def parse_duration(s: str) -> float | None:
     """'1 s', '15 min', '64 h', '2 days', '1.5yr' -> seconds; None if `s` is
     not a duration."""
     m = _DURATION_RE.fullmatch(s.strip().replace("\u00a0", " "))
@@ -109,7 +114,7 @@ def parse_duration(s):
 _GROUPED = re.compile(r"[+-]?[1-9]\d{0,2}(,\d{3})+")
 
 
-def comma_kind(s):
+def comma_kind(s: str) -> str | None:
     """How a number's comma reads: 'decimal' (one comma not followed by
     exactly three digits - "4,0", "0,9991", "1,E-01" - or one after a lone
     0: "0,250"; or a comma after the last dot: "1.234,5"), 'ambiguous' (one
@@ -138,7 +143,7 @@ _FLOAT_MAX_EXP = 300  # exponents beyond 10^300 are beyond the range of a float
 _CENTURY_PIVOT = 50   # '50 to '99 are 1950 to 1999, '00 to '49 2000 to 2049
 
 
-def parse_number(s, decimal_comma=False):
+def parse_number(s: str, decimal_comma: bool = False) -> float | None:
     """Numeric value of a label: plain numbers, 1,000 / $5 / 25%, 10^3 and
     2x10^3, unicode minus signs, sizes and scaled numbers (10kB, 1MB, 2KiB,
     10k, 1.5x: see _SUFFIX), durations (in seconds, see parse_duration),
@@ -204,7 +209,7 @@ _FULL_MONTHS = [names[-1].lower() for names in _DATES.MONTHS]
 _MONTH_MIN_LETTERS = 3  # a month name is 3 letters or more
 
 
-def month_index(s):
+def month_index(s: str) -> int | None:
     """'Jan', 'January', 'Sept', 'jan.', 'Janu' -> 0 ... 'Dec' -> 11 (None if
     not a month name).  Month names come from python-dateutil."""
     w = s.strip().rstrip(".")
@@ -232,16 +237,16 @@ _DATE_RES = [re.compile(p) for p in (
 _MONTH_YY_RE = re.compile(r"(" + _MONTH_WORD + r")[\s\-]*['\u2019]?(\d\d)")
 
 
-def parse_date(s):
+def parse_date(s: str) -> float | None:
     """A date label as a decimal year: year + month/12 (months counted 0..11,
     as on month axes) + the fraction of the month; None if `s` is not a
     date.  Only unambiguous forms with a month name or a full ISO date are
     accepted (so ranges such as 2010-11 stay unparsed)."""
     s = s.strip()
     m = _MONTH_YY_RE.fullmatch(s)
-    if m and month_index(m.group(1)) is not None:
+    if m and (mi := month_index(m.group(1))) is not None:
         yy = int(m.group(2))
-        return (1900 + yy if yy >= _CENTURY_PIVOT else 2000 + yy) + month_index(m.group(1)) / 12.0
+        return (1900 + yy if yy >= _CENTURY_PIVOT else 2000 + yy) + mi / 12.0
     if not any(r.fullmatch(s) for r in _DATE_RES):
         return None
     try:
@@ -259,12 +264,12 @@ _SAME_SIZE_FRAC = 0.05  # texts of one size: within 5%
 _SIGN_GAP_EMS = 0.3     # an exponent's sign within 0.3 of a font size
 
 
-def _join_exponent_signs(texts):
+def _join_exponent_signs(texts: list[Text]) -> list[Text]:
     """A raised sign drawn on its own before the digits of an exponent (TeX
     sets the minus of "10^{-3}" from a symbol font: "10", "−", "3") is
     joined to the digits that follow it at its size and height, so that
     the exponent is read whole ("−3", then "10^−3")."""
-    out = []
+    out: list[Text] = []
     k = 0
     while k < len(texts):
         t = texts[k]
@@ -273,7 +278,7 @@ def _join_exponent_signs(texts):
                 re.fullmatch(r"\s*\d+\s*", n["text"]) and \
                 abs(t["size"] - n["size"]) < _SAME_SIZE_FRAC * max(t["size"], 1e-6) and \
                 math.hypot(n["p0"][0] - t["p1"][0], n["p0"][1] - t["p1"][1]) < _SIGN_GAP_EMS * max(t["size"], 1e-6):
-            j = dict(t)
+            j = t.copy()
             j["text"] = t["text"].strip() + n["text"].strip()
             j["p1"] = n["p1"]
             if "glyphs" in t and "glyphs" in n:
@@ -291,7 +296,7 @@ _WORD_GAP_EMS = 0.15    # pieces of a word: within 0.15 of a font size
 _SPACED_GAP_EMS = 0.45  # of a spaced word (or across a times sign): 0.45
 
 
-def _forwards(t):
+def _forwards(t: Text) -> Text:
     """A piece whose glyphs are drawn last first (each glyph ends where the
     one drawn before it begins: InDesign's slanted and turned labels in
     Memory_systems_cacheDRAMdisk-051, "ety" for "yte") in reading order."""
@@ -314,7 +319,7 @@ def _forwards(t):
             k += 1
         if across > _ACROSS_EMS * s or not (-_WORD_GAP_EMS * s < along < (_SPACED_GAP_EMS if spaced else _WORD_GAP_EMS) * s):
             return t
-    t = dict(t)
+    t = t.copy()
     t["glyphs"] = gl[::-1]
     t["text"] = t["text"][::-1]
     t["p0"], t["p1"] = gl[-1][1], gl[0][2]
@@ -325,7 +330,7 @@ _SAME_DIRECTION = 0.99  # texts running the same way: cosine 0.99 or more
 _UP_SAME_EMS = 0.01     # their up vectors equal within 0.01 of a font size
 
 
-def _goes_before(t, o):
+def _goes_before(t: Text, o: Text) -> str | None:
     """Piece t, drawn after o, ends where o begins on o's baseline (text set
     last letter first; Memory_systems_cacheDRAMdisk-051).  Returns the text
     to put between them ("" or a space for a word gap), or None."""
@@ -355,7 +360,7 @@ _BYTE_UNIT = re.compile(r"\d\s*(?:[kKMGTP]i?B|bytes?)\b|\b(?:[kKMGTP]i?B|bytes?)
 _WHOLE_B = re.compile(r"[+-]?\d+B")
 
 
-def billions_not_bytes(texts):
+def billions_not_bytes(texts: list[Text]) -> None:
     """A whole number followed by "B" ("5B", "20B") is billions - as K is
     thousands and M millions (PsychologyToPhylogeny-AnalysisCultEvo-170:
     the user's rule) - unless the page names a byte unit somewhere ("KB",
@@ -374,7 +379,7 @@ _MILLI_MIN = 2         # milli labels: two or more in a column or row
 _MILLI_LINE_EMS = 1.0  # labels of one column within a font size (middles or right ends)
 
 
-def milli_labels(texts):
+def milli_labels(texts: list[Text]) -> None:
     """A number with a bare "m" ("200m") is in thousandths where the page
     writes other bare SI prefixes ("1n": SPICE's labels), or where a column
     or row of labels holds two or more such numbers and two or more plain
@@ -385,8 +390,10 @@ def milli_labels(texts):
     cands = [t for t in texts if t["value"] is None and _MILLI_RE.fullmatch(t["text"].strip())]
     if not cands:
         return
-    def milli(t):
-        return float(_MILLI_RE.fullmatch(t["text"].strip()).group(1)) * 1e-3
+    def milli(t: Text) -> float:
+        m = _MILLI_RE.fullmatch(t["text"].strip())
+        assert m is not None             # (only the labels that match are read)
+        return float(m.group(1)) * 1e-3
     if any(_BARE_PREFIX_RE.fullmatch(t["text"].strip()) for t in texts):
         for t in cands:
             t["value"] = milli(t)
@@ -395,14 +402,14 @@ def milli_labels(texts):
     for t in cands:
         size = t.get("size") or 1.0
         b = t["bbox"]
-        def line(o, _b=b, _size=size):
+        def line(o: Text, _b: Box = b, _size: float = size) -> bool:
             ob = o["bbox"]
             column = abs((ob[0] + ob[2]) / 2 - (_b[0] + _b[2]) / 2) <= _MILLI_LINE_EMS * _size or \
                 abs(ob[2] - _b[2]) <= _MILLI_LINE_EMS * _size
             row = abs((ob[1] + ob[3]) / 2 - (_b[1] + _b[3]) / 2) <= 0.5 * _size
             return column or row
         mates = [o for o in cands if line(o)]
-        nums = [o["value"] for o in plain if line(o)]
+        nums = cast("list[float]", [o["value"] for o in plain if line(o)])   # (numbers only)
         positive = [v for v in nums if v > 0]
         if len(mates) >= _MILLI_MIN and len(nums) >= _MILLI_MIN and positive and \
                 max(milli(o) for o in mates) < min(positive):
@@ -412,7 +419,7 @@ def milli_labels(texts):
 _REPEAT_EMS = 0.1  # a text drawn again within 0.1 of a font size is a repeat
 
 
-def drop_repeated_texts(texts):
+def drop_repeated_texts(texts: list[Text]) -> list[Text]:
     """Copies of a text drawn again on (nearly) the same spot - same
     string, font, size and colour, its start within a tenth of its size -
     are one text (Mohamed_Rakha_PhD-072: each of ggplot's four quadrant
@@ -447,7 +454,7 @@ _SUB_DROP_HI = 0.5      # (the lowest drop)
 _SUB_GAP_EMS = 0.15     # starting within 0.15 of the base's size after it
 
 
-def _subscript_of(t, o):
+def _subscript_of(t: Text, o: Text) -> bool:
     """Is t a subscript of o: a small number or letter or two, set just
     lowered right after o's last letter?"""
     if not (t["size"] < _SUB_MAX * o["size"]) or not o["text"].strip()[-1:].isalpha() or \
@@ -466,18 +473,20 @@ def _subscript_of(t, o):
             -_SUB_GAP_EMS * o["size"] < along < _SUB_GAP_EMS * o["size"])
 
 
-def join_subscripts(words):
+def join_subscripts(words: list[Text]) -> tuple:
     """Words with the subscripts set right after them joined on ("N" and
     "2" -> "N2", "DT" and "3" -> "DT3": 2411.16433v1-066's category labels,
     whose subscripts were read as tick numbers 1, 2, 3), for reading
     category labels; a word ends with its subscript ("DT3" and "N3" set
     close are two labels).  Returns (the words, the ids of the subscripts
     joined)."""
-    out, subs = [], set()
+    out: list[Text] = []
+    subs = set()
     for t in words:
         o = out[-1] if out else None
         if o is not None and not o.get("_sub") and _subscript_of(t, o):
-            j = dict(o, text=o["text"].rstrip() + t["text"].strip(), p1=t["p1"], _sub=True, value=None)
+            j: Text = {**o, "text": o["text"].rstrip() + t["text"].strip(), "p1": t["p1"],
+                       "_sub": True, "value": None}
             if "glyphs" in o and "glyphs" in t:
                 j["glyphs"] = o["glyphs"] + t["glyphs"]
             b = o["bbox"]
@@ -490,22 +499,22 @@ def join_subscripts(words):
         out.append(t)
     for k, t in enumerate(out):
         if t.get("_sub"):
-            t = dict(t)
+            t = t.copy()
             del t["_sub"]
             out[k] = t
     return out, subs
 
 
-def merge_texts(texts):
+def merge_texts(texts: list[Text]) -> list[Text]:
     """Join text pieces that continue each other on the same baseline."""
-    out = []
+    out: list[Text] = []
     texts = [_forwards(t) for t in _join_exponent_signs(texts)]
     for t in texts:
         if out:
             o = out[-1]
             before = _goes_before(t, o)
             if before is not None:
-                o = dict(o)
+                o = o.copy()
                 o["text"] = t["text"] + before + o["text"]
                 o["p0"] = t["p0"]
                 if "glyphs" in o and "glyphs" in t:
@@ -529,7 +538,7 @@ def merge_texts(texts):
             if (abs(t["size"] - o["size"]) < _SAME_SIZE_FRAC * max(t["size"], 1e-6) and
                     d < gap * max(t["size"], 1e-6) and t["text"].strip() and
                     o["text"].strip()):
-                o = dict(o)
+                o = o.copy()
                 # (a spaced operator keeps its space: "G = 0.9")
                 if spaced and d >= _WORD_GAP_EMS * max(t["size"], 1e-6) and not o["text"].endswith(" ") \
                         and not t["text"].startswith(" "):
@@ -546,7 +555,7 @@ def merge_texts(texts):
             if (_SMALLCAP_LO * o["size"] <= t["size"] <= _SMALLCAP_HI * o["size"] and ts.isalpha() and
                     ts.isupper() and os_[-1:].isalpha() and os_[-1:].isupper() and
                     d < _WORD_GAP_EMS * o["size"] and not t["text"][:1].isspace()):
-                o = dict(o)
+                o = o.copy()
                 o["text"] += t["text"]
                 o["p1"] = t["p1"]
                 if "glyphs" in o and "glyphs" in t:
@@ -562,7 +571,7 @@ def merge_texts(texts):
             if (t["size"] < _SUPER_MAX * o["size"] and _SUPER_RAISE_LO * o["size"] < raise_ < _SUPER_RAISE_HI * o["size"]
                     and along < _SUPER_GAP_EMS * o["size"] and o["text"].strip().endswith("10")
                     and re.fullmatch(r"\s*[-\u2212+]?\d+\s*", t["text"])):
-                o = dict(o)
+                o = o.copy()
                 o["text"] = o["text"].strip() + "^" + t["text"].strip()
                 # extend the label along its baseline to the exponent's end
                 bx, by = o["p1"][0] - o["p0"][0], o["p1"][1] - o["p0"][1]
@@ -574,7 +583,7 @@ def merge_texts(texts):
                         o["p1"] = (o["p0"][0] + ux * d, o["p0"][1] + uy * d)
                 out[-1] = o
                 continue
-        out.append(dict(t))
+        out.append(t.copy())
     for t in out:
         p0, p1, up = t["p0"], t["p1"], t["up"]
         xs = [p0[0], p1[0], p0[0] + up[0], p1[0] + up[0]]
@@ -585,6 +594,8 @@ def merge_texts(texts):
         t["rotated"] = not (abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG)
         t["angle"] = ang
         t["value"] = parse_number(t["text"])
+        if t["value"] is None and (pv := parse_pair(t["text"])) is not None:
+            t["value"], t["pair"] = pv
         t["date"] = t["value"] is not None and parse_date(t["text"]) is not None
     # a page that writes decimal commas ("4,0", "0,5") writes "1,500" as 1.5
     # too: one convention to a document (one page at least)
@@ -595,7 +606,22 @@ def merge_texts(texts):
     return out
 
 
-def split_numbers(t):
+_PAIR_RE = re.compile(r"\s*([^()]+?)\s*\(\s*([^()]+?)\s*\)\s*")
+
+
+def parse_pair(s: str) -> tuple[float, float] | None:
+    """A label of two numbers, the second in brackets: "50% (71)" -> (50.0,
+    71.0); None for any other text.  The first is the label's value (its
+    place on the scale), the second goes with it (2604.19400v1-015's x
+    labels: a share of the samples and their total amount)."""
+    m = _PAIR_RE.fullmatch(s)
+    if not m:
+        return None
+    a, b = parse_number(m.group(1)), parse_number(m.group(2))
+    return (a, b) if a is not None and b is not None else None
+
+
+def split_numbers(t: Text) -> list[Text]:
     """A level text of two or more numbers set as one string with spaces
     ("12.8 25.6": Memory_systems_cacheDRAMdisk-051's last two category
     labels, close together) as one item per number, placed by its glyphs;
@@ -607,7 +633,8 @@ def split_numbers(t):
             len([g for g in gl if not g[0].isspace()]) != sum(len(w) for w in words):
         return [t]
     gl = [g for g in gl if not g[0].isspace()]
-    out, k = [], 0
+    out: list[Text] = []
+    k = 0
     up = t["up"]
     for w in words:
         part = gl[k:k + len(w)]
@@ -615,14 +642,14 @@ def split_numbers(t):
         p0, p1 = part[0][1], part[-1][2]
         xs = [p0[0], p1[0], p0[0] + up[0], p1[0] + up[0]]
         ys = [p0[1], p1[1], p0[1] + up[1], p1[1] + up[1]]
-        u = dict(t, text=w, p0=p0, p1=p1, glyphs=part, value=parse_number(w),
-                 bbox=(min(xs), min(ys), max(xs), max(ys)))
+        u: Text = {**t, "text": w, "p0": p0, "p1": p1, "glyphs": part, "value": parse_number(w),
+                   "bbox": (min(xs), min(ys), max(xs), max(ys))}
         u["center"] = ((u["bbox"][0] + u["bbox"][2]) / 2, (u["bbox"][1] + u["bbox"][3]) / 2)
         out.append(u)
     return out
 
 
-def is_number(t):
+def is_number(t: Text) -> bool:
     """A numeric label (a date such as "May 2020" may also be a title or a
     legend label)."""
     return t["value"] is not None and not t.get("date")
@@ -645,16 +672,16 @@ _DASH_ROW_GAP_PT = 8.0    # dashes of a row 2 to 8 pt apart
 _DASH_ALIKE_PT = 0.05     # dashes alike within 0.05 pt
 
 
-def attach_vector_minus(texts, paths):
+def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     """Some generators (e.g. matplotlib with Type3 fonts) draw the minus sign
     of a tick label as a filled path instead of text.  Find a thin horizontal
     bar just left of a numeric label and make the label negative."""
     bars, uprights, axis_lines = [], set(), []
     for p in paths:
         clip = p.get("clip")
-        for a, b in straight_segments(p):
-            if abs(a[0] - b[0]) < _RULE_AXIS_PT and abs(a[1] - b[1]) >= _RULE_MIN_PT:
-                ly0, ly1 = min(a[1], b[1]), max(a[1], b[1])
+        for a, e in straight_segments(p):
+            if abs(a[0] - e[0]) < _RULE_AXIS_PT and abs(a[1] - e[1]) >= _RULE_MIN_PT:
+                ly0, ly1 = min(a[1], e[1]), max(a[1], e[1])
                 if clip is not None:
                     # only the part in view: the error bars of 2401.16279-023's
                     # log bar chart run off the page (to y = -49419), clipped,
@@ -685,7 +712,7 @@ def attach_vector_minus(texts, paths):
             near.setdefault((gx, int(t["p0"][1] // cell)), []).append(t)
             near.setdefault((gx, int(t["p0"][1] // cell) + 1), []).append(t)
 
-    def may_be_minus(b):
+    def may_be_minus(b: Box) -> bool:
         x0, y0, x1, y1 = b
         for t in near.get((int(x1 // cell), int(((y0 + y1) / 2) // cell)), ()):
             s = t["size"] or 1.0
@@ -712,7 +739,7 @@ def attach_vector_minus(texts, paths):
     # nor a tick of a colour bar: ggplot marks each value on both edges of
     # the bar, two dashes of one length at one height (Maj-Petr_PhD-077's
     # "1e+06" read as "-1e+06")
-    def twinned(b):
+    def twinned(b: Box) -> bool:
         return any(o is not b and abs(o[1] - b[1]) <= _DASH_ALIKE_PT and abs(o[3] - b[3]) <= _DASH_ALIKE_PT and
                    abs((o[2] - o[0]) - (b[2] - b[0])) <= _DASH_ALIKE_PT and
                    2.0 <= abs(o[0] - b[0]) <= _DASH_ROW_GAP_PT
@@ -745,7 +772,7 @@ def attach_vector_minus(texts, paths):
     for t, (x0, y0, x1, y1) in found:
         if (round(x0, 1), round(x1, 1)) in ticks:
             continue
-        t["value"] = -t["value"]
+        t["value"] = -cast(float, t["value"])
         t["text"] = "-" + t["text"]
         t["bbox"] = (x0, t["bbox"][1], t["bbox"][2], t["bbox"][3])
         t["center"] = ((x0 + t["bbox"][2]) / 2, t["center"][1])
@@ -758,7 +785,7 @@ _EXP_BEFORE_EMS = 0.1  # its minus starts from 0.1 of a font size before the bas
 _EXP_AFTER_EMS = 0.4   # to 0.4 after it
 
 
-def _join_vector_minus_exponents(texts):
+def _join_vector_minus_exponents(texts: list[Text]) -> None:
     """'10' and a smaller raised exponent whose minus sign is a drawn bar
     between them (attach_vector_minus made the exponent '-2') are one label,
     10^-2: matplotlib's mathtext draws the minus of 2401.16279-023's
@@ -790,3 +817,75 @@ def _join_vector_minus_exponents(texts):
                 break
     if drop:
         texts[:] = [t for t in texts if id(t) not in drop]
+
+
+_DATE_DASH_EMS = 0.8     # a date's dash: a drawn bar at most 0.8 of the size long,
+_DATE_GAP_EMS = 0.8      # in a gap of at most 0.8 of the size between two numbers,
+_DATE_MID_FRAC = 0.35    # at their mid-height (within 35% of their height)
+_DATE_LEVEL_FRAC = 0.2   # the numbers level within 20% of their height
+
+
+def join_dashed_dates(texts: list[Text], paths: list[Path]) -> list[Text]:
+    """Numbers set in a row with a drawn dash in each gap between them, read
+    as one date when the joined text is one ("2019" "05" "13" ->
+    "2019-05-13"): 2101.10789-008's date labels, their digits outlined
+    (read by shape) and their hyphens separate filled bars, which the
+    digit reader does not take.  The pieces are replaced by the date.
+    Returns the texts."""
+    nums = sorted((t for t in texts if t["value"] is not None and not t.get("rotated") and
+                   re.fullmatch(r"\d{1,4}", (t.get("text") or "").strip())),
+                  key=lambda t: t["bbox"][0])
+    if len(nums) < 2:
+        return texts
+    bars = []
+    for p in paths:
+        if not p["fill"]:
+            continue
+        for sp in p["subpaths"]:
+            x0, y0, x1, y1 = subpath_bbox(sp)
+            if x1 - x0 > _MINUS_ASPECT * (y1 - y0) > 0:
+                bars.append((x0, y0, x1, y1))
+    if not bars:
+        return texts
+
+    def dash_between(a: Text, b: Text) -> bool:
+        ab, bb = a["bbox"], b["bbox"]
+        s = max(a["size"] or 1.0, b["size"] or 1.0)
+        h = max(ab[3] - ab[1], bb[3] - bb[1])
+        if not 0 <= bb[0] - ab[2] <= _DATE_GAP_EMS * s or \
+                abs(ab[1] - bb[1]) > _DATE_LEVEL_FRAC * h or abs(ab[3] - bb[3]) > _DATE_LEVEL_FRAC * h:
+            return False
+        mid = 0.25 * (ab[1] + ab[3] + bb[1] + bb[3])
+        return any(ab[2] - 0.5 <= q[0] and q[2] <= bb[0] + 0.5 and q[2] - q[0] <= _DATE_DASH_EMS * s and
+                   abs(0.5 * (q[1] + q[3]) - mid) <= _DATE_MID_FRAC * h for q in bars)
+    gone: set[int] = set()
+    joined: list[Text] = []
+    for i, a in enumerate(nums):
+        if id(a) in gone:
+            continue
+        run = [a]
+        for b in nums[i + 1:]:
+            if id(b) in gone:
+                continue
+            if b["bbox"][0] - run[-1]["bbox"][2] > _DATE_GAP_EMS * max(run[-1]["size"] or 1.0, 1.0):
+                if b["bbox"][0] > run[-1]["bbox"][2]:
+                    break
+                continue
+            if dash_between(run[-1], b):
+                run.append(b)
+        if len(run) < 2:
+            continue
+        text = "-".join(t["text"].strip() for t in run)
+        if parse_date(text) is None:
+            continue
+        bs = [t["bbox"] for t in run]
+        box = (min(q[0] for q in bs), min(q[1] for q in bs), max(q[2] for q in bs), max(q[3] for q in bs))
+        u: Text = {**a, "text": text, "bbox": box, "value": parse_number(text), "date": True,
+                   "center": (0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3]))}
+        if "p1" in run[-1]:
+            u["p1"] = run[-1]["p1"]
+        joined.append(u)
+        gone.update(id(t) for t in run)
+    if not joined:
+        return texts
+    return [t for t in texts if id(t) not in gone] + joined

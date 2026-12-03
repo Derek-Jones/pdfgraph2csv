@@ -2,8 +2,14 @@
 and legend labels.
 """
 
+from __future__ import annotations
+
 from ...geometry import bbox_of, median, union_box
 from .common import _CAP_HEIGHT
+from typing import Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .digits import Dash
 
 
 _BLOB_MIN_PT = 1.5      # unread words of glyphs under 1.5 pt are no labels
@@ -15,7 +21,7 @@ _BLOB_ROW_GAP = 0.8     # merged lines: glyph middles in rows over 0.8 glyph hei
 _BLOB_ROW_ALIGN = 0.5   # starting within half a glyph height of each other (a column of names)
 
 
-def blob_items(word, dashes=()):
+def blob_items(word: list[dict], dashes: Sequence[Dash] = ()) -> list[dict]:
     """Unreadable words as text items without text, usable as category
     labels and legend labels.  Slanted (or merged) words are offered letter
     by letter (flag 'glyph')."""

@@ -12,12 +12,15 @@ can run when nothing else can be allocated: release() gives it up and
 reserve() takes it again once the page's data has been freed.
 """
 
+from __future__ import annotations
+
 import gc
+from typing import Any
 
 try:
     import resource
 except ImportError:              # (not on Windows: no limit, MemoryError still caught)
-    resource = None
+    resource = None              # type: ignore[assignment]
 
 _FREE_SHARE = 0.9       # the limit: what is in use plus 90% of what is free
 _RESERVE_BYTES = 16 << 20  # 16 MB held back for reporting and cleaning up
@@ -25,7 +28,7 @@ _RESERVE_BYTES = 16 << 20  # 16 MB held back for reporting and cleaning up
 _reserve = None
 
 
-def _meminfo():
+def _meminfo() -> dict[str, Any]:
     """{field: bytes} from /proc/meminfo, or {} where there is none."""
     out = {}
     try:
@@ -40,7 +43,7 @@ def _meminfo():
     return out
 
 
-def _cgroup_free():
+def _cgroup_free() -> Any:
     """The bytes the process's control group may still use (a container's
     limit, which /proc/meminfo does not show), or None if it has no limit."""
     for limit_file, used_file in (("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.current"),
@@ -62,7 +65,7 @@ def _cgroup_free():
     return None
 
 
-def _address_space():
+def _address_space() -> int:
     """The bytes of address space this process uses now (Linux), or 0."""
     try:
         with open("/proc/self/statm") as f:
@@ -72,7 +75,7 @@ def _address_space():
         return 0
 
 
-def set_memory_limit(mb=None):
+def set_memory_limit(mb: Any = None) -> int | None:
     """Limit the address space: to `mb` megabytes if given (0: no limit
     of ours), else to what is in use plus 90% of the memory and swap free
     now.  An existing lower limit is kept.  Returns the limit set in bytes,
@@ -102,7 +105,7 @@ def set_memory_limit(mb=None):
     return limit
 
 
-def reserve():
+def reserve() -> None:
     """Hold the reserve (again), if it can be had."""
     global _reserve
     if _reserve is None:
@@ -112,7 +115,7 @@ def reserve():
             _reserve = None
 
 
-def release():
+def release() -> None:
     """Give up the reserve and collect what can be freed."""
     global _reserve
     _reserve = None

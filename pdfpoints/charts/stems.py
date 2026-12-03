@@ -2,7 +2,10 @@
 a marker.
 """
 
+from __future__ import annotations
+
 from ..geometry import median
+from ..model import Graph, Path, Symbol
 
 
 _STEM_FOOT_PT = 0.25     # a stem's foot: within 0.25 pt of the zero line
@@ -16,7 +19,7 @@ _STEMS_EVEN_PT = 0.05    # gaps equal within 0.05 pt
 _STEM_HEIGHTS_MIN = 3    # 3 heights or more
 
 
-def find_stems(graph, paths, marks):
+def find_stems(graph: Graph, paths: list[Path], marks: list[Symbol] | tuple) -> tuple:
     """Stems of a stem plot: thin vertical strokes standing on the graph's
     baseline (its x axis line, or the line of value 0), each one data point
     at its free end (jordan-teh-026: the atoms of a Dirichlet process
@@ -52,13 +55,13 @@ def find_stems(graph, paths, marks):
     labelled = sorted(p for p, _ in xa.get("ticks", ()))
     step = median([b - a for a, b in zip(labelled, labelled[1:])]) if len(labelled) >= 2 else None
 
-    def on_tick_run(x):
+    def on_tick_run(x: float) -> bool:
         if not step or step <= 0:
             return False
         k = round((x - labelled[0]) / step)
         return abs(labelled[0] + k * step - x) <= _STEM_ON_TICK_PT
 
-    found = {}                                     # (x, base, top) -> stem
+    found: dict[tuple, Symbol] = {}                # (x, base, top) -> stem
     for p in paths:
         if not p["stroke"] or p["fill"]:
             continue

@@ -1,0 +1,25 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,"Bug,AS",1.38164524702,lightblue,#add8e6,1%
+1,1,bar,,0,"Improvement,AS",4.8786831215,lightblue,#add8e6,5%
+1,1,bar,,0,"New Feature,AS",10.00000427187,lightblue,#add8e6,10%
+1,1,bar,,0,"Story,AS",1.99920877276,lightblue,#add8e6,2%
+1,1,bar,,0,"Bug,DM",11.94998425054,lightblue,#add8e6,12%
+1,1,bar,,0,"Improvement,DM",16.11754621006,lightblue,#add8e6,16%
+1,1,bar,,0,"Story,DM",18.16458201259,lightblue,#add8e6,18%
+1,1,bar,,0,"Bug,ME",7.67160091529,lightblue,#add8e6,8%
+1,1,bar,,0,"Improvement,ME",8.75414506473,lightblue,#add8e6,9%
+1,1,bar,,0,"Story,ME",15.38542889508,lightblue,#add8e6,15%
+1,1,bar,,0,"Task,ME",8.05702401484,lightblue,#add8e6,8%
+1,1,bar,,0,"Bug,MU",6.77593532104,lightblue,#add8e6,7%
+1,1,bar,,0,"Improvement,MU",11.36041727549,lightblue,#add8e6,11%
+1,1,bar,,0,"Story,MU",12.50105500777,lightblue,#add8e6,12%
+1,1,bar,,0,"Task,MU",13.85610169464,lightblue,#add8e6,14%
+1,1,bar,,0,"Bug,TI",4.55998597657,lightblue,#add8e6,5%
+1,1,bar,,0,"Improvement,TI",6.82679633465,lightblue,#add8e6,7%
+1,1,bar,,0,"New Feature,TI",6.18100274153,lightblue,#add8e6,6%
+1,1,bar,,0,"Story,TI",3.48817379779,lightblue,#add8e6,3%
+1,1,bar,,0,"Bug,UG",15.6266674953,lightblue,#add8e6,16%
+1,1,bar,,0,"Story,UG",12.40936517985,lightblue,#add8e6,12%
+1,1,bar,,0,"Bug,XD",7.25631435721,lightblue,#add8e6,7%
+1,1,bar,,0,"Improvement,XD",11.79880072762,lightblue,#add8e6,12%
+1,1,bar,,0,"Story,XD",11.46610532882,lightblue,#add8e6,11%

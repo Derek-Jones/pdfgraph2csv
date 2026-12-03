@@ -1,0 +1,39 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,MuTAP (codex few-shot),0,line,80.800000159256,blue,#0000ff
+1,1,bar,MuTAP (codex zero-shot),0,line,79.200000019683,black,#000000
+1,1,bar,MuTAP (gpt4o zero-shot),0,line,78.000000019385,gray,#808080
+1,1,bar,MuTAP (gpt4o few-shot),0,line,15.900000003952,skyblue,#87ceeb
+1,1,bar,CoverUp,0,line,89.200000161343,green,#008000
+1,1,bar,MuTAP (codex few-shot),0,branch,71.700000017819,blue,#0000ff
+1,1,bar,MuTAP (codex zero-shot),0,branch,72.700000157243,black,#000000
+1,1,bar,MuTAP (gpt4o zero-shot),0,branch,74.50000015769,gray,#808080
+1,1,bar,CoverUp,0,branch,88.699999882869,green,#008000
+1,1,filled-square,MuTAP (codex few-shot),1,branch,141.995,blue,#0000ff
+1,1,filled-square,MuTAP (codex zero-shot),1,branch,132.986,black,#000000
+1,1,filled-square,MuTAP (gpt4o zero-shot),1,branch,123.977,gray,#808080
+1,1,filled-square,MuTAP (gpt4o few-shot),1,branch,114.967,skyblue,#87ceeb
+1,1,filled-square,CoverUp,1,branch,105.958,green,#008000
+1,1,bar,MuTAP (codex few-shot),0,line + branch,77.70000001931,blue,#0000ff
+1,1,bar,MuTAP (codex zero-shot),0,line + branch,76.999999879961,black,#000000
+1,1,bar,MuTAP (gpt4o zero-shot),0,line + branch,76.800000019087,gray,#808080
+1,1,bar,MuTAP (gpt4o few-shot),0,line + branch,10.39999986341,skyblue,#87ceeb
+1,1,bar,CoverUp,0,line + branch,88.999999882944,green,#008000
+1,2,bar,MuTAP (codex few-shot),0,line,100.000000164027,blue,#0000ff
+1,2,bar,MuTAP (codex zero-shot),0,line,100.000000164027,black,#000000
+1,2,bar,MuTAP (gpt4o zero-shot),0,line,100.000000164027,gray,#808080
+1,2,bar,MuTAP (gpt4o few-shot),0,line,16.699999864975,skyblue,#87ceeb
+1,2,bar,CoverUp,0,line,100.000000164027,green,#008000
+1,2,bar,MuTAP (codex few-shot),0,branch,100.000000164027,blue,#0000ff
+1,2,bar,MuTAP (codex zero-shot),0,branch,100.000000164027,black,#000000
+1,2,bar,MuTAP (gpt4o zero-shot),0,branch,100.000000164027,gray,#808080
+1,2,bar,CoverUp,0,branch,100.000000164027,green,#008000
+1,2,filled-square,MuTAP (codex few-shot),1,branch,141.995,blue,#0000ff
+1,2,filled-square,MuTAP (codex zero-shot),1,branch,132.986,black,#000000
+1,2,filled-square,MuTAP (gpt4o zero-shot),1,branch,123.977,gray,#808080
+1,2,filled-square,MuTAP (gpt4o few-shot),1,branch,114.967,skyblue,#87ceeb
+1,2,filled-square,CoverUp,1,branch,105.958,green,#008000
+1,2,bar,MuTAP (codex few-shot),0,line + branch,100.000000164027,blue,#0000ff
+1,2,bar,MuTAP (codex zero-shot),0,line + branch,100.000000164027,black,#000000
+1,2,bar,MuTAP (gpt4o zero-shot),0,line + branch,100.000000164027,gray,#808080
+1,2,bar,MuTAP (gpt4o few-shot),0,line + branch,11.100000002758,skyblue,#87ceeb
+1,2,bar,CoverUp,0,line + branch,100.000000164027,green,#008000

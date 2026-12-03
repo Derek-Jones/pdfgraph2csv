@@ -192,6 +192,19 @@ Package layout (in pipeline order)
                                             docs/THRESHOLDS.md
 """
 
-from .pipeline import extract
+import os as _os
+
+if _os.environ.get("PDFPOINTS_TYPEGUARD"):
+    # (a developer tool, requirements-dev.txt: every annotated function of
+    # the package checks its arguments and what it returns as it runs - the
+    # modules imported from here on are instrumented by typeguard)
+    try:
+        from typeguard import install_import_hook as _install_import_hook
+    except ImportError:
+        raise SystemExit("PDFPOINTS_TYPEGUARD is set but typeguard is not installed "
+                         "(pip install -r requirements-dev.txt)") from None
+    _install_import_hook("pdfpoints")
+
+from .pipeline import extract  # noqa: E402  (after the hook)
 
 __all__ = ["extract"]

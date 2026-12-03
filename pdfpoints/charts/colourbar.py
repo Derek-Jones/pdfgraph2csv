@@ -14,6 +14,10 @@ turned into a value by a scale fitted to the bar's labels (linear or log,
 as for an axis).
 """
 
+from __future__ import annotations
+
+from typing import Any, Callable, Sequence
+
 import math
 import re
 
@@ -21,7 +25,8 @@ from ..geometry import median
 from .. import parts as partsmod
 from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol
 from ..spatial import PointGrid
-from ..scales import LabelPairs, fit_axis, map_value
+from ..scales import LabelPairs, fit_axis, map_number, map_value
+from ..model import RGB, AxisMap, Box, ColourBar, ColourStrip, Graph, Matrix, Path, Point, Symbol, Text
 
 # a tile colour farther than this (RGB, 0..1) from the bar's colours has no value
 _FAR = 0.08
@@ -30,7 +35,7 @@ _FAR = 0.08
 _PNG_PREDICTORS = 10  # PNG predictors are 10 and up
 
 
-def strip_pixels(data, w, h, predictor=1):
+def strip_pixels(data: bytes, w: int, h: int, predictor: int = 1) -> list[RGB] | None:
     """[(r, g, b)] of an 8-bit image one pixel wide or tall, its bytes
     `data` (decoded, maybe with PNG predictors: Predictor >= 10); gray, RGB
     and CMYK by their length.  None if the bytes do not fit."""
@@ -83,7 +88,7 @@ def strip_pixels(data, w, h, predictor=1):
 _STRIP_EVEN = 0.02  # a strip's rows are even within 0.02 (of 1)
 
 
-def colour_strip(image):
+def colour_strip(image: tuple | None) -> ColourStrip | None:
     """A long thin image (read_image's (w, h, rgb, alpha)) whose every row
     across it is one colour (within 0.02): a colour bar's gradient,
     {"w", "h", "rgb"} along its length (one pixel across); else None.
@@ -103,7 +108,7 @@ def colour_strip(image):
     return {"w": 1, "h": h, "rgb": mid} if h >= w else {"w": w, "h": 1, "rgb": mid}
 
 
-def _apply(ctm, u, v):
+def _apply(ctm: Matrix, u: float, v: float) -> Point:
     a, b, c, d, e, f = ctm
     return (a * u + c * v + e, b * u + d * v + f)
 
@@ -114,12 +119,12 @@ _BAR_LABEL_BEFORE_EMS = 0.2  # from 0.2 of a font size inside
 _BAR_LABEL_AFTER_EMS = 3     # to 3 font sizes beside it
 
 
-def colour_bars(strips, texts):
+def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]:
     """The colour bars of a page: [{"box", "orient" ("y" for an upright
     bar, "x" for a level one), "stops" [(place along the bar, rgb)], "map"
     (the scale of its labels), "title"}] for each colour strip with two or
     more numeric labels beside one long side."""
-    bars = []
+    bars: list[ColourBar] = []
     _READINGS.clear()               # (the last page's bars are gone)
     for st in strips:
         w, h, ctm, rgb = st["w"], st["h"], st["ctm"], st["rgb"]
@@ -132,12 +137,12 @@ def colour_bars(strips, texts):
         orient = "y" if bh >= bw else "x"
         k = 1 if orient == "y" else 0
         n = len(rgb)
-        stops = []
-        for i, c in enumerate(rgb):
+        stops: list[tuple[float, RGB]] = []
+        for i, col in enumerate(rgb):
             # pixel i's centre: along the image's long side (rows run top
             # to bottom, from v = 1 down)
             u, v = ((i + 0.5) / w, 0.5) if h == 1 else (0.5, 1 - (i + 0.5) / h)
-            stops.append((_apply(ctm, u, v)[k], c))
+            stops.append((_apply(ctm, u, v)[k], col))
         stops.sort(key=lambda s: s[0])
         if n < 2:
             continue
@@ -148,8 +153,8 @@ def colour_bars(strips, texts):
         for (pa, ca), (pb, cb), edge in ((stops[0], stops[1], lo_e), (stops[-1], stops[-2], hi_e)):
             if abs(pb - pa) > 1e-9 and abs(edge - pa) > 1e-9:
                 f = (edge - pa) / (pa - pb)
-                c = tuple(min(1.0, max(0.0, a + (a - b) * f)) for a, b in zip(ca, cb))
-                stops.append((edge, c))
+                ext = [min(1.0, max(0.0, a + (a - b) * f)) for a, b in zip(ca, cb)]
+                stops.append((edge, (ext[0], ext[1], ext[2])))
         stops.sort(key=lambda s: s[0])
         # labels: numbers beside one long side, within the bar's length
         lo, hi = (box[1], box[3]) if orient == "y" else (box[0], box[2])
@@ -176,13 +181,15 @@ def colour_bars(strips, texts):
             continue
         e, mult = _bar_multiplier(box, orient, texts, side)
         if e:
-            m = dict(m, a=m["a"] * 10.0 ** e, b=m["b"] * 10.0 ** e) if m["kind"] == "linear" else \
-                dict(m, b=m["b"] + e)
+            m = m.copy()
             if m["kind"] == "linear":
+                m["a"], m["b"] = m["a"] * 10.0 ** e, m["b"] * 10.0 ** e
                 m["range"] = m.get("range", 1.0) * 10.0 ** e
+            else:
+                m["b"] = m["b"] + e
         bars.append({"box": box, "orient": orient, "stops": stops, "map": m,
                      "title": _bar_title(box, texts, [t for _, t in side]), "labels": {id(t) for _, t in side},
-                     "label_values": [t["value"] for _, t in side]})
+                     "label_values": [lv for _, t in side if (lv := t["value"]) is not None]})
     return bars
 
 
@@ -190,7 +197,7 @@ _BAR_MULT_RE = re.compile(r"^(?:[x\u00d7*]\s*)?(?:10\^|1e)([+-]?\d+)$")
 _BAR_MULT_EMS = 3  # a colour bar's multiplier within 3 font sizes past its end
 
 
-def _bar_multiplier(box, orient, texts, side):
+def _bar_multiplier(box: Box, orient: str, texts: list[Text], side: list[tuple]) -> tuple:
     """The power of ten written once past the top (right) end of a colour
     bar - matplotlib's offset text "1e7", or "x10^7" - not one of its
     labels: (exponent, text) or (0, None) (Energy-Efficient_GPU_AllocFreqMan-
@@ -221,7 +228,7 @@ _TITLE_COLUMN_EMS = 0.5  # title pieces in one column within half a font size
 _TITLE_GAP_EMS = 1.2     # the title starts within 1.2 font sizes past the labels
 
 
-def _bar_title(box, texts, labels=()):
+def _bar_title(box: Box, texts: list[Text], labels: Sequence[Text] = ()) -> str:
     """The text just above a colour bar ("count"): not a number, within 3
     of its sizes above the bar's top, overlapping it across; else the
     words turned along the right side of an upright bar (within 40 pt),
@@ -264,7 +271,7 @@ def _bar_title(box, texts, labels=()):
 _READINGS = {}
 
 
-def _memo(bar, kind):
+def _memo(bar: ColourBar, kind: str) -> dict[tuple, Any]:
     """The readings of `kind` already made on `bar`: a dict colour -> value."""
     key = (id(bar["stops"]), kind)
     hit = _READINGS.get(key)
@@ -273,17 +280,17 @@ def _memo(bar, kind):
     return hit[1]
 
 
-def bar_value(bar, rgb):
+def bar_value(bar: ColourBar, rgb: Sequence[float]) -> float | str | None:
     """The value colour `rgb` stands for on colour bar `bar` (None if it is
     not among the bar's colours).  Each colour is read once per bar."""
     memo = _memo(bar, "rgb")
-    rgb = tuple(rgb)
-    if rgb not in memo:
-        memo[rgb] = _bar_value(bar, rgb)
-    return memo[rgb]
+    key = tuple(rgb)
+    if key not in memo:
+        memo[key] = _bar_value(bar, key)
+    return memo[key]
 
 
-def _bar_value(bar, rgb):
+def _bar_value(bar: ColourBar, rgb: Sequence[float]) -> float | str | None:
     best = None
     stops = bar["stops"]
     for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
@@ -298,24 +305,24 @@ def _bar_value(bar, rgb):
     return map_value(bar["map"], best[1])
 
 
-def _luma(c):
+def _luma(c: Sequence[float]) -> float:
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
 _LUMA_DROP = 0.01  # a bar's brightness rises steadily (drops of 0.01 allowed)
 
 
-def bar_value_luma(bar, rgb):
+def bar_value_luma(bar: ColourBar, rgb: Sequence[float]) -> float | str | None:
     """bar_value by brightness alone, each colour read once per bar (see
     _bar_value_luma)."""
     memo = _memo(bar, "luma")
-    rgb = tuple(rgb)
-    if rgb not in memo:
-        memo[rgb] = _bar_value_luma(bar, rgb)
-    return memo[rgb]
+    key = tuple(rgb)
+    if key not in memo:
+        memo[key] = _bar_value_luma(bar, key)
+    return memo[key]
 
 
-def _bar_value_luma(bar, rgb):
+def _bar_value_luma(bar: ColourBar, rgb: Sequence[float]) -> float | str | None:
     """The value colour `rgb` stands for on colour bar `bar` by brightness
     alone, when the bar's brightness rises (or falls) all along it (no step
     back over 0.01: MATLAB's parula, 0.24 to 0.89), else None.  For heat
@@ -350,7 +357,7 @@ def _bar_value_luma(bar, rgb):
 _ON_TILE = 0.25  # a mark on a tile: within a quarter of the tile
 
 
-def _on_tile(s, grid):
+def _on_tile(s: Symbol, grid: PointGrid) -> bool:
     """Does mark s lie on a tile's place (within a quarter of its size),
     fitting inside it?  (A marker bigger than the tile across it is a point
     over the heat map: Energy-Efficient_GPU_AllocFreqMan-008's red and
@@ -368,7 +375,7 @@ _TILE_EDGE_FRAC = 0.05  # tiles past the plot box: within 5% of its size
 _ON_BOX_PT = 1.0        # a small map's tile middles on the plot box: within 1 pt
 
 
-def heat_tiles(g, paths, parts=None):
+def heat_tiles(g: Graph, paths: list[Path], parts: Parts | None = None) -> list[Symbol]:
     """The tiles of a heat map in graph g: a small map's full grid
     (parts._full_grid) on the plot box, else fifty or more filled rectangles
     (no outline), upright, of one size (within 5%), centred inside the
@@ -432,7 +439,7 @@ def heat_tiles(g, paths, parts=None):
 _BAR_OVERLAP = 0.5  # a bar beside a graph overlaps it by half
 
 
-def _bar_gap(rect, b):
+def _bar_gap(rect: Box, b: ColourBar) -> float | None:
     """How far colour bar b lies outside plot `rect`, if beside it - an
     upright bar level with half the plot's height or more, a level one
     over half its width or more (beside the right axis, above the plot) -
@@ -452,7 +459,7 @@ def _bar_gap(rect, b):
 _BAR_REACH_FRAC = 0.5  # within half the graph's width
 
 
-def graph_bar(g, bars, graphs=()):
+def graph_bar(g: Graph, bars: list[ColourBar], graphs: Sequence[Graph] = ()) -> ColourBar | None:
     """The colour bar of graph g: the nearest one beside its plot (_bar_gap)
     within half the plot's width, and no nearer to another of `graphs`
     (horowitz2014-004: the bars of the bottom row are not the middle
@@ -494,7 +501,7 @@ _YEAR_MIN = 1800  # colour values 1800 to 2100 are years
 _YEAR_MAX = 2100  # (the latest year)
 
 
-def value_name(bar, caption, title=""):
+def value_name(bar: ColourBar, caption: str, title: str = "") -> str:
     """The name of what a colour bar's colours stand for: its title; else
     what the graph's caption or title says colour shows ("colour indicates
     year"); else what they name the heat map ("heat map of latency") or
@@ -522,7 +529,7 @@ def value_name(bar, caption, title=""):
     return ""
 
 
-def heatmap_values(graphs, symbols, strips, texts, graph_of):
+def heatmap_values(graphs: list[Graph], symbols: list[Symbol], strips: list[ColourStrip], texts: list[Text], graph_of: Callable[..., Any]) -> None:
     """--heatmap: each marker of a graph with a colour bar gets the value
     its colour stands for on that bar (graph_bar, bar_value) - the year of
     each point of horowitz2014-004's bottom two graphs, read off their
@@ -551,23 +558,23 @@ def heatmap_values(graphs, symbols, strips, texts, graph_of):
         # on the colour bar has none)
         g = graph_of(s)
         bar = of.get(id(g)) if g is not None else None
-        if bar and s.get("rgb") is not None:
-            s["value"] = bar_value(bar, s["rgb"])
+        if bar and (rgb := s.get("rgb")) is not None:
+            s["value"] = bar_value(bar, rgb)
 
 
 _CELLS_EVEN = 0.05  # picture cells: a whole number of pixels within 5%
 
 
-def _cells(m, lo, hi, npx):
+def _cells(m: AxisMap, lo: float, hi: float, npx: int) -> list[float]:
     """Cell centres (page positions) along one side of a heat map picture
     spanning lo..hi: a category axis's ticks within it; on a linear axis
     one cell per whole unit when the span is a whole number of units, 2 to
     npx of them (within 5%).  [] if neither."""
     if m["kind"] == "nominal":
-        return sorted(c for c, _ in m.get("ticks", ()) if lo <= c <= hi)
+        return sorted(c for c, _ in m["ticks"] if lo <= c <= hi)
     if m["kind"] != "linear" or not m.get("a"):
         return []
-    span = abs(map_value(m, hi) - map_value(m, lo))
+    span = abs(map_number(m, hi) - map_number(m, lo))
     n = round(span)
     if not 2 <= n <= npx or abs(span - n) > _CELLS_EVEN * n:
         return []
@@ -579,7 +586,7 @@ _PICTURE_COVER = 0.9        # a heat-map picture fills 90% of its graph
 _PICTURE_MAX_CELLS = 50000  # and has at most 50 000 cells
 
 
-def image_tiles(g, pictures):
+def image_tiles(g: Graph, pictures: Sequence[dict]) -> list[Symbol]:
     """The cells of a heat map drawn as a picture (2020.01.30.927558.full-
     048: MATLAB's image of 12 models by 408 datasets, a 556 x 319 pixel
     JPEG): a picture placed upright that fills the plot (90% of it or
@@ -608,7 +615,7 @@ def image_tiles(g, pictures):
             min(q - p for p, q in zip(xs, xs[1:]))
         ch = (by1 - by0) / len(ys) if g["y"]["map"]["kind"] != "nominal" else \
             min(q - p for p, q in zip(ys, ys[1:]))
-        tiles = []
+        tiles: list[Symbol] = []
         for cy in ys:
             r = min(h - 1, max(0, int((by1 - cy) / (by1 - by0) * h)))
             for cx in xs:
@@ -625,7 +632,7 @@ _LUMA_SHARE = 0.25    # cells valued by brightness: 25% must match
 _COLOUR_SHARE = 0.8   # by colour: 80%
 
 
-def _level_bar(g, bars, tiles):
+def _level_bar(g: Graph, bars: list[ColourBar], tiles: list[Symbol]) -> ColourBar | None:
     """A colour bar level with graph g (over half of the shorter of the two
     heights shared) anywhere to its right, on which 80% or more of the
     tiles' colours lie: a bar beside the panel at the right of a row,
@@ -637,10 +644,11 @@ def _level_bar(g, bars, tiles):
         if bx0 < x1 or min(by1, y1) - max(by0, y0) < _LEVEL_OVERLAP * min(by1 - by0, y1 - y0):
             continue
         sample = tiles[::max(1, len(tiles) // 200)]
-        on = sum(1 for t in sample if bar_value(b, t["rgb"]) is not None)
+        on = sum(1 for t in sample if (c := t["rgb"]) is not None and bar_value(b, c) is not None)
         # (a picture's cells: a quarter of them, if the bar's brightness
         # reads the rest - bar_value_luma)
-        need = _LUMA_SHARE if sample[0].get("picture") and bar_value_luma(b, sample[0]["rgb"]) is not None \
+        need = _LUMA_SHARE if sample[0].get("picture") and (c0 := sample[0]["rgb"]) is not None and \
+            bar_value_luma(b, c0) is not None \
             else _COLOUR_SHARE
         if on >= need * len(sample) and (best is None or bx0 < best[0]):
             best = (bx0, b)
@@ -655,7 +663,7 @@ _CELL_FIT = 0.25     # a tile's frame: its middle within a quarter of the tile, 
 _CELL_SQUARE = 0.85  # a cell is square when its sides are within 15%
 
 
-def _framed_cells(tiles, paths, parts):
+def _framed_cells(tiles: list[Symbol], paths: list[Path], parts: Parts | None) -> bool:
     """Is each of the tiles (80% or more) framed: in a rectangle outline of
     its own size - a ring drawn as a filled band (parts.rings) or a stroked
     rectangle - as a table of shaded cells is (rationality-handbook-244)?"""
@@ -669,7 +677,7 @@ def _framed_cells(tiles, paths, parts):
     for b in boxes:
         grid.add(b, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
 
-    def framed(t):
+    def framed(t: Symbol) -> bool:
         return any(abs((b[0] + b[2]) / 2 - t["cx"]) <= _CELL_FIT * t["w"] and
                    abs((b[1] + b[3]) / 2 - t["cy"]) <= _CELL_FIT * t["h"] and
                    abs((b[2] - b[0]) - t["w"]) <= _CELL_FIT * t["w"] and
@@ -678,7 +686,8 @@ def _framed_cells(tiles, paths, parts):
     return sum(1 for t in tiles if framed(t)) >= _CELL_FRAMED * len(tiles)
 
 
-def add_heat_tiles(graphs, symbols, paths, strips, texts, pictures=(), heatmap=False, parts=None):
+def add_heat_tiles(graphs: list[Graph], symbols: list[Symbol], paths: list[Path], strips: list[ColourStrip], texts: list[Text],
+                   pictures: Sequence[dict] = (), heatmap: bool = False, parts: Parts | None = None) -> None:
     """Heat maps: for each graph with heat tiles, its other marks on the
     tiles' places go and each tile becomes a point, with the value its
     colour stands for on the nearest colour bar outside the plot (within
@@ -695,9 +704,9 @@ def add_heat_tiles(graphs, symbols, paths, strips, texts, pictures=(), heatmap=F
             continue
         bar = graph_bar(g, bars, graphs) or _level_bar(g, bars, tiles)
         for t in tiles:
-            t["value"] = bar_value(bar, t["rgb"]) if bar else None
-            if bar and t["value"] is None and t.get("picture"):
-                t["value"] = bar_value_luma(bar, t["rgb"])
+            t["value"] = bar_value(bar, c) if bar and (c := t["rgb"]) is not None else None
+            if bar and t["value"] is None and t.get("picture") and (c := t["rgb"]) is not None:
+                t["value"] = bar_value_luma(bar, c)
         if bar:
             g["value_name"] = value_name(bar, g.get("caption", ""), g.get("title", ""))
         elif _framed_cells(tiles, paths, parts):
@@ -727,7 +736,7 @@ def add_heat_tiles(graphs, symbols, paths, strips, texts, pictures=(), heatmap=F
         ay0 = min(t["cy"] - t["h"] / 2 for t in tiles) - tw
         ay1 = max(t["cy"] + t["h"] / 2 for t in tiles) + tw
 
-        def cell(s):
+        def cell(s: Symbol) -> bool:
             return s["shape"] == "bar" and s["size"] <= _CELL_BAR_WIDTH * tw and \
                 ax0 <= s["cx"] <= ax1 and ay0 <= s["cy"] <= ay1
         symbols[:] = [s for s in symbols if not _on_tile(s, grid) and not cell(s)]

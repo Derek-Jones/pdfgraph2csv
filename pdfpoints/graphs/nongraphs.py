@@ -12,12 +12,20 @@ holds instead: running prose, text in most cells of a grid, or a grid of
 numbers.
 """
 
+from __future__ import annotations
+
+from typing import Any, Callable, Sequence, TYPE_CHECKING, cast
+
 import re
 import sys
 
 from ..context import SETTINGS
 from ..geometry import box_of, encloses, fmt_rect, median, overlap_area, rect_area
 from ..text.items import WORD_RE
+from ..model import Box, Graph, NominalMap, Path, Point, Text
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 # a number in a table cell: digits may come in groups split by thin spaces
 # (0.918 6), as some journals set them
@@ -27,12 +35,12 @@ _CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?\.?\d[\d ]*%?[*\u2020\u2021]*|"
                        r"[(\[][+-]?(\d[\d ]*)?\.?\d[\d ]*%?[)\]][*\u2020\u2021]*)$")
 
 
-def axis_labels(g):
+def axis_labels(g: Graph) -> list[Text]:
     """The text items labelling a graph's x and y axes."""
     return [t for k in ("x", "y") for _, t in g[k].get("labels", ())]
 
 
-def texts_inside(g, texts):
+def texts_inside(g: Graph, texts: list[Text]) -> list[Text]:
     """The text items centred inside a graph's plot box, other than its own
     axis labels (which may sit just inside the box)."""
     own = {id(t) for t in axis_labels(g)}
@@ -44,7 +52,7 @@ def texts_inside(g, texts):
 _NOTE_BOX_MIN_PT = 3  # a note box is 3 pt or more each way
 
 
-def text_boxes(paths):
+def text_boxes(paths: list[Path]) -> list[Box]:
     """Axis-aligned rectangles that may enclose text: filled boxes and
     closed outlines (call-outs with a border, notes on a coloured ground).
     Boxes under 3 pt across are rules or markers, not boxes."""
@@ -66,7 +74,7 @@ _PROSE_GAP_EMS = 1.5    # to 1.5 font sizes apart
 _PROSE_WORDS = 3        # a line of 3 words or more
 
 
-def prose_inside(g, texts, boxes=()):
+def prose_inside(g: Graph, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
     """The words (of three letters or more) of running text inside a graph's
     plot box, its own axis labels apart.  The text items on one baseline
     are joined into lines, and only lines of three words or more count:
@@ -83,7 +91,7 @@ def prose_inside(g, texts, boxes=()):
     items = sorted((t for t in texts_inside(g, texts) if t["text"].strip() and not t.get("rotated")
                     and not any(encloses(b, t["bbox"]) for b in notes)),
                    key=lambda t: (-round(t["p0"][1], 1), t["p0"][0]))
-    lines = []           # [baseline y, right end, text]
+    lines: list[list[Any]] = []           # [baseline y, right end, text]
     for t in items:
         size = t.get("size") or 1.0
         # (only recent lines can continue: items are sorted top to bottom)
@@ -105,7 +113,7 @@ _GRID_MIN_NUMS = 9      # a numeric grid has 9 numbers or more
 _GRID_MIN_LINE = 3      # rows and columns of 3 or more
 
 
-def numeric_grid(g, texts):
+def numeric_grid(g: Graph, texts: list[Text]) -> bool:
     """Whether the plot area holds a table of numbers: at least 3 columns
     and 3 rows that each line up 3 or more numbers, with 9 or more numbers
     in both a column and a row.  Point labels are scattered, a bar's value
@@ -126,7 +134,7 @@ def numeric_grid(g, texts):
     if len(nums) < _GRID_MIN_NUMS:
         return False
 
-    def lines(pos):
+    def lines(pos: Callable[..., Any]) -> list[list[Text]]:
         # numbers sharing a position (half a font size apart at most)
         out = []
         for t in sorted(nums, key=pos):
@@ -143,10 +151,11 @@ def numeric_grid(g, texts):
     return len(held) >= _GRID_MIN_NUMS
 
 
-def _text_in_cells(g, texts):
+def _text_in_cells(g: Graph, texts: list[Text]) -> Point:
     """For a graph with a category axis each way: (cells holding text,
     number of cells), a cell being a row category by a column category."""
     mx, my = g["x"]["map"], g["y"]["map"]
+    assert mx["kind"] == "nominal" and my["kind"] == "nominal", "a category axis each way"
     xr, yr = ({"x": 0, "y": 1}[g[k]["orient"]] for k in ("x", "y"))
     xt = [p for p, _ in mx["ticks"]]
     yt = [p for p, _ in my["ticks"]]
@@ -169,7 +178,7 @@ _CELL_WIDTH_LO = 0.5  # cell widths 0.5 to 1.5 times the median
 _CELL_WIDTH_HI = 1.5  # (the widest cell)
 
 
-def _cell_numbers_boxed(g, texts, paths):
+def _cell_numbers_boxed(g: Graph, texts: list[Text], paths: Sequence[Path]) -> bool:
     """Whether the numbers in the plot are cell values of an annotated
     heatmap or correlation matrix: at least 80% of them (9 or more) are
     each centred (within 0.3 of a cell) in a filled rectangle that is not
@@ -185,7 +194,7 @@ def _cell_numbers_boxed(g, texts, paths):
         return False
     cells = {}
     for p in paths:
-        if not p["fill"] or not p.get("fill_rgb") or min(p["fill_rgb"]) > _WHITE:
+        if not p["fill"] or not (fc := p.get("fill_rgb")) or min(fc) > _WHITE:
             continue
         for sp in p["subpaths"]:
             r = box_of(sp)
@@ -219,7 +228,7 @@ _RULE_MIN_PT = 20    # a rule is over 20 pt long
 _RULES_MIN = 5       # a ruled table has 5 rules or more
 
 
-def ruled_tables(paths, *, page):
+def ruled_tables(paths: Sequence[Path], *, page: Page) -> list[Box]:
     """Boxes of ruled tables: five or more rules of one extent (ends within
     1 pt), parallel, one under another (or side by side); the box spans the
     rules.  State_IT_Project_Management_in_UK-056's table has 24 rules
@@ -249,7 +258,7 @@ def ruled_tables(paths, *, page):
                     cur = [lo, hi]
             rules[orient].append((cur[0], cur[1], pos))
 
-    def spans(orient, lo, hi, at):
+    def spans(orient: str, lo: float, hi: float, at: float) -> bool:
         """A rule across lo..hi (within 1 pt) at position at (within 1 pt)?"""
         return any(abs(p - at) <= 1.0 and a <= lo + 1.0 and b >= hi - 1.0
                    for a, b, p in rules[orient])
@@ -284,7 +293,7 @@ _FORM_TOUCH_PT = 1.0    # meeting within 1 pt
 _FORM_WORDS = 3         # its boxes holding 3 times --max-words of running text
 
 
-def ruled_form_words(rect, paths, texts, boxes=(), *, page):
+def ruled_form_words(rect: Box, paths: Sequence[Path], texts: list[Text], boxes: Sequence[Box] = (), *, page: Page) -> int:
     """The words of running text within the frame of rules around a graph:
     the box spanned by the rules (13 pt long or more) that meet the graph's
     box, the rules meeting those, and so on.  A chart's frame and grid
@@ -328,7 +337,7 @@ def ruled_form_words(rect, paths, texts, boxes=(), *, page):
     rh = [hs[i] for i in seen_h]
     rv = [vs[i] for i in seen_v]
 
-    def boxed(tx):
+    def boxed(tx: Text) -> bool:
         bx0, by0, bx1, by1 = tx["bbox"]
         cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
         return (any(p >= by1 - t and lo - t <= cx <= hi + t for lo, hi, p in rh) and
@@ -336,10 +345,10 @@ def ruled_form_words(rect, paths, texts, boxes=(), *, page):
                 any(p <= bx0 + t and lo - t <= cy <= hi + t for lo, hi, p in rv) and
                 any(p >= bx1 - t and lo - t <= cy <= hi + t for lo, hi, p in rv))
     inside = [tx for tx in texts if fx0 <= tx["center"][0] <= fx1 and fy0 <= tx["center"][1] <= fy1]
-    return prose_inside({"rect": frame, "x": {}, "y": {}}, [tx for tx in inside if boxed(tx)], boxes)
+    return prose_inside(cast(Graph, {"rect": frame, "x": {}, "y": {}}), [tx for tx in inside if boxed(tx)], boxes)
 
 
-def _across_tables(rect, tables):
+def _across_tables(rect: Box, tables: list[Box]) -> bool:
     """Does `rect` lie 70% or more within the boxes `tables`, which overlap
     it and together are twice its size or more?"""
     a = rect_area(rect)
@@ -350,7 +359,7 @@ def _across_tables(rect, tables):
     return bool(hit) and inside >= _TABLE_COVER * a and sum(rect_area(t) for t in hit) >= 2 * a
 
 
-def _one_name(m):
+def _one_name(m: NominalMap) -> bool:
     """Do all the labels of a category axis name the same category?
     Categories differ; the same word at every tick is a heading repeated
     in the columns or tables of a page (roache_fundamentals_2009-193: "R"
@@ -365,7 +374,7 @@ _NAME_INSIDE_EMS = 0.5  # inside the box by half a font size
 _NAMES_INSIDE = 0.8     # 80% of the names inside: a table
 
 
-def _names_inside(g):
+def _names_inside(g: Graph) -> bool:
     """Do most (80%) of the names of one of graph g's category axes - three
     or more - stand inside its plot box, more than half their size in from
     the edge their axis faces?  A chart's category names stand outside its
@@ -378,7 +387,7 @@ def _names_inside(g):
         labs = [t for _, t in g[k].get("labels") or ()]
         if len(labs) < _NAMES_MIN:
             continue
-        def inside(t):
+        def inside(t: Text) -> bool:
             s = _NAME_INSIDE_EMS * (t.get("size") or 1.0)
             if k == "y":
                 return t["bbox"][0] > x0 + s and t["bbox"][2] < x1 - s
@@ -393,7 +402,8 @@ _TABLE_NUMS_MIN = 4     # a table holds 4 numbers or more
 _TABLE_NUMS_HELD = 0.5  # half of them in it
 
 
-def drop_tables(graphs, texts, debug=False, boxes=(), paths=(), *, page):
+def drop_tables(graphs: list[Graph], texts: list[Text], debug: bool = False, boxes: Sequence[Box] = (), paths: Sequence[Path] = (), *,
+                page: Page) -> list[Graph]:
     """The graphs that are graphs.  Dropped:
     - a 'plot' holding more words of running text than --max-words
       (default 20): a text page whose rules and numbers passed for axes;
@@ -421,7 +431,7 @@ def drop_tables(graphs, texts, debug=False, boxes=(), paths=(), *, page):
         why = None
         mx, my = g["x"]["map"], g["y"]["map"]
         if tables is None:
-            tables = [t for t in ruled_tables(paths, page=page) if numeric_grid(dict(g, rect=t), texts)] \
+            tables = [t for t in ruled_tables(paths, page=page) if numeric_grid({**g, "rect": t}, texts)] \
                 if paths else []
         x0, y0, x1, y1 = g["rect"]
         # (a slice of a table at most half its size: a plot's own grid

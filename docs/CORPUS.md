@@ -148,6 +148,20 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 1-s2.0-S2001037021003627-main (page 4) | a timeline of 27 storage media as spans "start,end" (white bars framed in grey or black take the frame colour) and a log scatter of their capacities; all names outlined, numbered alike from the top and from the left; both legends' keys found (a column of names split by line, the lower rows under long slanted names); rings over white faces are open circles |
 | 1408.3821v2-005 | coloured drawings, no graph: stacks of layers over node labels fit no scale of three labels |
 | pgag090_supplementary_data-003 | two heat-map pictures framed by arrows filled as one shape: the arrowheads are no points |
+| 0307278v2-004 | two log-log scatter panels with mirrored ticks (linear and log y): tied labels on one log axis line go to the tick row fitting more of them (the major ticks); a table row above a panel is no top axis on its mirrored log ticks |
+| SensitizationDegenChanges-010 | Excel scatter of 21 bins in three series: triangles with a doubled corner and a 0.1 pt spur at the apex (vertices merged at 5% when 1% gives no shape); points just outside the plot box, clipped by the page, are reported |
+| 2604.19400v1-015 | two line charts whose x labels pair a share and a total amount, "50% (71)": read on the share scale (points between labelled ticks too), x written percentage,total_amount with the totals interpolated between labels |
+| 2003.04755v1-024 | R box plot with the legend close beside the plot: names after key swatches are no category axis on the plot's right side |
+| 2401.16228v1-004 | two strip-less ggplot facets of stacked bars on one y scale: bars 98% of the spacing wide; the left panel's in-bar words no axis of the right panel; one graph, panels numbered; the caption no title |
+| 2204.06531-006 | R line chart and four histograms: a legend's background box is no neighbour that unmakes a key |
+| 2406.11717v3-011 | two matplotlib line charts with legends inside: two-segment line samples; table cells beyond the title no top axis; a dashed line under the legend not named by it; a line behind the legend gives no keys |
+| 2403.16218v4-016 | two matplotlib grouped bar charts with legends inside and titles above (read correctly as they were) |
+| 2605.17119v1-005 | log bar chart of size bins: numbers turned a quarter turn, fitting no scale, are categories |
+| s10664-022-10192-9-024 | facet row with column strips only: one graph, x category,panel; in-bar percentages are labels, not cell scales; a two-category panel read |
+| 2604.20779v1-029 | box plots without x labels named by box colour from a shared legend; equal y axis lines are no grid of a top axis |
+| 2607.25333v1-009 | histogram with a cumulative line over it, the line on the right scale drawn in its colour, the bars on the black left one |
+| 2609.01527v1-004 | stacked horizontal bars under two x scales: every point written bottom,top; two legends on one baseline |
+| 2411.16433v1-050 | titled bar panels on one y scale as one graph (x category,series,title); upright and hatched legend patches, two-line names; legend box tops are no x axes |
 | 2407.03385v3 (--debug) | pages painting no path skipped before drawing (14 of 28), points unchanged |
 | 2411.16433v1-066 (PDFPOINTS_WHY) | the record of why each graph exists: a scale no longer shared, the record's difference names row_scale_graphs |
 | 2411.16433v1-066 (PDFPOINTS_SET) | thresholds as data: docs/THRESHOLDS.md current; a threshold changed for one run, unknown and ambiguous names refused |

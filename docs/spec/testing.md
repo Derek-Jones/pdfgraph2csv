@@ -14,7 +14,13 @@ with its run time), `-k TEXT` (case-insensitive substring of the case name),
 `--update` (rewrite expected CSVs from the program, reporting created /
 unchanged / UPDATED; hand-made references are kept), `--generate`
 (re-create the synthetic PDFs with the Python generators, skipping the
-matplotlib one if matplotlib is missing, then run the cases), `-h`.
+matplotlib one if matplotlib is missing, then run the cases), `--failed`
+(only the cases that failed when last run, listed by name in
+`tests/.failed`; each run replaces the entries of the cases it ran),
+`--quick` (only the cases that took under 5 s when last run, by
+`tests/.times`, untimed cases included: about 250 of the 299 in a minute
+or so on two processors, the slow ones left for a full run before
+delivery), `-h`.
 `$PYTHON` chooses the interpreter (default python3). Exit status 0 when all
 selected cases pass; "no cases selected" → 1. Summary: "N cases: P passed,
 F failed (Ts)" and the names of failures.
@@ -27,7 +33,13 @@ K-th, works in a temporary directory of its own and writes its report
 and its pass/fail counts to files in a shared results directory. The
 listing run prints the reports in the cases' order as each becomes
 available, so the output reads as a serial run's; only the times shrink
-(the suite about 10 minutes on one core, about half on two). With
+(the suite about 10 minutes on one core, about half on two). The cases
+start longest first, by their times when last run (`tests/.times`: seconds,
+a tab, the case name; cases not timed yet first of all), so that no long
+case starts last and runs alone: taken in the listed order, a 200 s case
+near the end kept one job busy minutes after the rest. More jobs than
+processors gain nothing and push the slowest cases past their time
+limits. With
 `--update`, an expected file is replaced in one step (copy, then rename),
 since cases sharing one may be updated at the same time.
 
@@ -103,6 +115,23 @@ within 1.3e-4 (3 decimals) and 1.3e-8 (10 digits).
   expected file: for formatting-only changes, check each new value rounds
   to the old one; otherwise judge against known truths before accepting.
 * Keep timing in mind: the whole suite runs in about 3–4 minutes.
+* Static checks, for developers only (`requirements-dev.txt`):
+  `ruff check --select F,E9 pdfpoints/` and `python3 -m mypy` (settings in
+  `mypy.ini`: `--check-untyped-defs`; the records of `pdfpoints/model.py`
+  are TypedDicts, `total=False`, with each kind's core keys `Required`;
+  every function's parameters and return are annotated - mypy.ini sets
+  `disallow_untyped_defs`, `disallow_incomplete_defs` and
+  `disallow_untyped_calls` - and record literals where they are made).
+  The suite runs mypy as one case and skips it when mypy is not installed.
+  Run the suite once with `PDFPOINTS_CHECK_MODEL=1` whenever a record key
+  is added: after every step of the pipeline it stops on an undeclared
+  key, a missing `Required` one or a value not of its declared type,
+  naming the step.  Run-time checks of every annotated call:
+  `PDFPOINTS_TYPEGUARD=1` (typeguard, in `requirements-dev.txt`; Python
+  3.10 or later, which can read the annotations' `X | None`); the suite
+  runs five small cases that way as one case, skipped when typeguard is
+  not installed, and `PDFPOINTS_TYPEGUARD=1 tests/run_tests.sh` runs all
+  of it so.  The suite's time limits are off while either check is on.
 * Run the suite from a fresh unpack of the delivered archive.
 
 

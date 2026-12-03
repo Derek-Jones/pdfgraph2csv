@@ -2,15 +2,23 @@
 x axis, a row on the first one's y axis, small multiples on one y scale.
 """
 
+from __future__ import annotations
+
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
 from .lookup import order_graphs
+from ..model import Axis, Graph
+from typing import Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import GraphSearch
+    from ..page import Page
 
 
 _ROW_STEP = 2      # the panels of a row step at most twice the axis's length
 _ROW_CORNER_PT = 2.0  # a bare axis at the end of an x axis: within 2 pt
 
 
-def share_row_scales(graphs, axes, *, page):
+def share_row_scales(graphs: list[Graph], axes: list[Axis], *, page: Page) -> list[Graph]:
     """Small multiples in a row with the y scale written beside the first
     only, each panel with an axis line and ticks (or grid lines) of its own
     but no labels: an x axis left without a graph whose low end meets a bare
@@ -53,22 +61,22 @@ def share_row_scales(graphs, axes, *, page):
             if xa is None:
                 continue
             orphans.remove(xa)
-            ya = dict(a, pos=b["pos"], labels=[], shared=True)
+            ya: Axis = {**a, "pos": b["pos"], "labels": [], "shared": True}
             out.append({"x": xa, "y": ya, "rect": (b["pos"], a["lo"], xa["hi"], a["hi"])})
     return order_graphs(out) if len(out) > len(graphs) else graphs
 
 
-def stacked_panels(s):
+def stacked_panels(s: GraphSearch) -> None:
     """Stacked panels sharing the bottom one's x axis (stack_on_shared_x)."""
     stack_on_shared_x(s.xs, s.ys, s.pairs, page=s.page)
 
 
-def row_panels(s):
+def row_panels(s: GraphSearch) -> None:
     """A row of panels sharing the first one's y axis (row_on_shared_y)."""
     row_on_shared_y(s.xs, s.ys, s.pairs)
 
 
-def row_scale_graphs(s):
+def row_scale_graphs(s: GraphSearch) -> None:
     """Small multiples with one y scale for the row (share_row_scales)."""
     s.graphs = share_row_scales(s.graphs, s.axes, page=s.page)
 
@@ -76,7 +84,7 @@ def row_scale_graphs(s):
 _ROW_GAP_FRAC = 0.25  # panels of a row within a quarter of the span
 
 
-def row_on_shared_y(xs, ys, pairs):
+def row_on_shared_y(xs: list[Axis], ys: list[Axis], pairs: set[tuple[int, int]]) -> None:
     """A panel's x axis left without a graph, on the line of a graph's x
     axis (within 1 pt) and continuing it (beginning within 2 pt of where
     that one ends), takes that graph's y axis: a row of panels with the y
@@ -106,7 +114,7 @@ _SHARED_X_TOL_FRAC = 0.01  # a shared x axis lines up within 1%
 _STACK_GAP_FRAC = 0.5      # panels stacked within half the span
 
 
-def stack_on_shared_x(xs, ys, pairs, *, page):
+def stack_on_shared_x(xs: list[Axis], ys: list[Axis], pairs: set[tuple[int, int]], *, page: Page) -> None:
     """Stacked panels each with a labelled y axis line of its own but one x
     axis, under the bottom panel only, and no x axis line in the others
     (plot d of song2025rigorous-002): a y axis left without a graph, on
@@ -136,7 +144,7 @@ _OWN_LINE_FRAC = 0.05  # a graph's own x line within 5% of its height
 _OWN_LINE_COVER = 0.5  # covering half its length
 
 
-def _own_x_line(xa, ya, *, page):
+def _own_x_line(xa: Axis, ya: Axis, *, page: Page) -> bool:
     """Does a horizontal line (of any shade) lie at an end of y axis `ya`,
     over half as long as x axis `xa` and across from it?  Then the panel
     has an x axis (or frame) of its own and borrows no other - unless the
@@ -157,7 +165,7 @@ _COPY_MIN_TICKS = 3  # a copied axis line has a row of 3 ticks or more
 _COPY_AGREE = 0.8    # 80% of them agreeing
 
 
-def _copy_of_axis_line(lo, hi, pp, xa, *, page):
+def _copy_of_axis_line(lo: float, hi: float, pp: float, xa: Axis, *, page: Page) -> bool:
     """Is the horizontal line lo...hi at height pp a copy of the line under
     x axis xa - the same ends (within 2 pt) as a line at xa's own place,
     and either no tick row (of three or more) on it or one ticked at xa's
@@ -171,7 +179,7 @@ def _copy_of_axis_line(lo, hi, pp, xa, *, page):
     rows = [b.get("tick_pos") or () for b in page.bare_axes
             if b["orient"] == "x" and abs(b["pos"] - pp) <= 1.0 and len(b.get("tick_pos") or ()) >= _COPY_MIN_TICKS]
 
-    def agrees(row):
+    def agrees(row: Sequence[float]) -> bool:
         n = sum(1 for t in row if any(abs(t - u) <= 1.0 for u in ticks))
         return n >= _COPY_MIN_TICKS and n >= _COPY_AGREE * len(row)
     if rows and not any(agrees(r) for r in rows):

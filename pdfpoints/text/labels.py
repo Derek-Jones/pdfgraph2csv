@@ -5,6 +5,8 @@ labels into a scale - linear, log, months and years, durations - is
 scales.py's.)
 """
 
+from __future__ import annotations
+
 import math
 import bisect
 import re
@@ -13,6 +15,11 @@ import sys
 from ..geometry import median
 from ..scales import LabelPairs, fit_axis, nominal_map
 from .items import parse_number
+from ..model import Axis, AxisMap, Line, Point, Text, TickGroup
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 
 _SLANT_DEG = 15     # turned labels within 15 degrees of upright
@@ -20,7 +27,7 @@ _SIDEWAYS_DEG = 75  # sideways labels: within 75 degrees of vertical
 _ANCHOR_UP = 0.35   # a turned label's anchor: 0.35 of its size up from its end
 
 
-def label_anchor(tx, orient, axis_pos):
+def label_anchor(tx: Text, orient: str, axis_pos: float) -> float:
     """Coordinate along the axis that a (possibly slanted) label points at:
     the end of the text nearest to the axis line."""
     i = 0 if orient == "x" else 1
@@ -51,7 +58,7 @@ _FLUSH_NEAR_EMS = 4   # one of them within 4 font sizes
 _FLUSH_RAGGED = 0.6   # right ends ragged by over 0.6 of a font size
 
 
-def _flush_column(apos, places, *, page):
+def _flush_column(apos: float, places: list[float], *, page: Page) -> Point | None:
     """(left edge, least gap) of y category labels set flush left beside a
     y axis line at `apos` with ticks at `places`, or None: three or more
     labels left of the line, each level with a tick (within 0.3 of the
@@ -117,7 +124,7 @@ _LINE_SIZE_FRAC = 0.1  # in the same size, within 10%
 _LINE_LEVEL_EMS = 0.3  # and alone on its line: no word level with it (within 0.3 size) a size away
 
 
-def _join_second_lines(pairs, orient, apos, *, page):
+def _join_second_lines(pairs: list[tuple], orient: str, apos: float | None, *, page: Page) -> list[tuple]:
     """Category names of two lines joined (2602.04824v1-010: seaborn's
     "Strongly" over "Disagree", at the top of its heat maps and beside
     them): a label line of the same size that no category took, next to
@@ -179,7 +186,7 @@ def _join_second_lines(pairs, orient, apos, *, page):
     return out
 
 
-def nominal_axis(g, orient, line, debug, *, page):
+def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, page: Page) -> list[tuple] | None:
     """Ticks labelled with words (category names): the axis maps a position
     to the label of the nearest category.  Categories sit at the ticks or,
     as in Excel, midway between ticks that separate them.  Labels that
@@ -190,7 +197,7 @@ def nominal_axis(g, orient, line, debug, *, page):
     alo, ahi, apos = line
     ticks = g["pos"]
 
-    def gap_of(tx):
+    def gap_of(tx: Text) -> float:
         """Distance of a label from the axis line (for grid lines standing
         in for ticks: from the nearer end of the grid, the label wholly
         beyond it - the labels may be at the end with no axis line)."""
@@ -212,9 +219,9 @@ def nominal_axis(g, orient, line, debug, *, page):
     if orient == "y" and not g.get("flush_left"):
         fl = _flush_column(apos, ticks, page=page)
         if fl:
-            g = dict(g, flush_left=fl)
+            g = {**g, "flush_left": fl}
 
-    def match(places):
+    def match(places: list[float]) -> list[tuple]:
         """Pair category positions with label candidates beside the axis:
         [(position, text item, off-centre distance)]."""
         if len(places) < 2:
@@ -334,8 +341,8 @@ def nominal_axis(g, orient, line, debug, *, page):
             edges.append(ahi)
         if len(edges) > len(ticks):
             wider = match([(a + b) / 2 for a, b in zip(edges, edges[1:])])
-            inner = {(round(p, 6), id(tx)) for p, tx, _ in best[1]}
-            if len(wider) > len(best[1]) and inner <= {(round(p, 6), id(tx)) for p, tx, _ in wider}:
+            kept = {(round(p, 6), id(tx)) for p, tx, _ in best[1]}
+            if len(wider) > len(best[1]) and kept <= {(round(p, 6), id(tx)) for p, tx, _ in wider}:
                 best = (best[0], wider, "between", len(edges) - 1)
     if g.get("label_pairs"):
         # the labels are known: one at each position (axes.
@@ -368,7 +375,7 @@ def nominal_axis(g, orient, line, debug, *, page):
            (best[2] == "between" or (best[2] == "on" and len(ticks) == 2 and level and centred))
            and all(tx.get("text") and not tx.get("outlined") and
                    any(ch.isalpha() for ch in tx["text"]) for _, tx, _ in pairs))
-    if len(pairs) < _NOM_MIN and not two:
+    if len(pairs) < _NOM_MIN and not two and not (g.get("two_known") and len(pairs) == 2):
         return None
     # categories are spread along a real axis, not crowded into specks
     # (the sides of small multiples may be shorter: 2411.16433v1-066's bar
@@ -414,7 +421,7 @@ _SPLIT_REACH = 0.3  # labels within 0.3 of a spacing of the ticks
 _SPLIT_OFF = 0.12   # a label over 0.12 of a spacing off its tick is between ticks
 
 
-def split_labels_at_ticks(ticks, orient, numeric):
+def split_labels_at_ticks(ticks: list[float], orient: str, numeric: list[Text]) -> list[Text]:
     """Labels of neighbouring ticks may be written as one string ('510 20'
     for 5, 10 and 20).  A numeric text covering two or more ticks is cut
     into digit groups, each centred on one tick."""
@@ -434,13 +441,13 @@ def split_labels_at_ticks(ticks, orient, numeric):
             out.append(tx)
             continue
         n = len(gl)
-        def centre(i, j, gl=gl):
+        def centre(i: int, j: int, gl: list[tuple] = gl) -> float:
             return (gl[i][1][k] + gl[j - 1][2][k]) / 2
         # dynamic programme: best[i][m] = (cost, number of groups, previous
         # state) for glyphs[:i] cut into groups, the last one centred on
         # tick m-1 (ticks may stay unlabelled)
         INF = float("inf")
-        best = [[(INF, 0, None)] * (len(inside) + 1) for _ in range(n + 1)]
+        best: list = [[(INF, 0, None)] * (len(inside) + 1) for _ in range(n + 1)]
         best[0][0] = (0.0, 0, None)
         for i in range(n):
             for m in range(len(inside) + 1):
@@ -477,20 +484,20 @@ def split_labels_at_ticks(ticks, orient, numeric):
             if v is None:
                 break
             p0, p1 = gl[i][1], gl[j - 1][2]
-            part = dict(tx, text=txt, value=v, p0=p0, p1=p1, glyphs=gl[i:j])
+            part: Text = {**tx, "text": txt, "value": v, "p0": p0, "p1": p1, "glyphs": gl[i:j]}
             b = tx["bbox"]
             nb = list(b)
             nb[k], nb[k + 2] = min(p0[k], p1[k]), max(p0[k], p1[k])
-            part["bbox"] = tuple(nb)
+            part["bbox"] = (nb[0], nb[1], nb[2], nb[3])
             c = list(tx["center"])
             c[k] = (nb[k] + nb[k + 2]) / 2
-            part["center"] = tuple(c)
+            part["center"] = (c[0], c[1])
             parts.append(part)
         out.extend(parts if len(parts) == len(groups) else [tx])
     return out
 
 
-def assign_labels(ticks, orient, outer, sign, numeric):
+def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text]) -> LabelPairs:
     """Pair each tick with the numeric label just beyond it (on the `sign`
     side of `outer`, centred on the tick).  Each label and each tick is used
     once, best matches first.  Returns a LabelPairs list of (tick, value).
@@ -513,7 +520,7 @@ _BETWEEN_MIN = 3        # labels between ticks: three or more
 _BETWEEN_NEARER = 0.5   # their mean offset from the midpoints under half that from the ticks
 
 
-def _between_ticks(ticks, orient, outer, sign, numeric, centred):
+def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], centred: LabelPairs) -> LabelPairs | None:
     """Labels centred between the ticks, as Excel sets them when the ticks
     separate the categories (418878main_FSWC_Final_Report-031: years
     1968, 1970 ... each centred in its year's slot, half a slot past the
@@ -538,7 +545,7 @@ def _between_ticks(ticks, orient, outer, sign, numeric, centred):
         return None
     k = 0 if orient == "x" else 1
 
-    def off(pairs):
+    def off(pairs: LabelPairs) -> float:
         return sum(abs(tx["center"][k] - t) for (t, _), tx in zip(pairs, pairs.items)) / len(pairs)
     if centred and off(halves) >= _BETWEEN_NEARER * off(centred):
         return None
@@ -560,7 +567,7 @@ _PAIR_LIMIT = 0.5       # at most half a spacing from its tick
 _PAIR_GAP_COST = 0.2    # cost of a label's distance from the axis
 
 
-def _assign_labels(ticks, orient, outer, sign, numeric, by_ends):
+def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], by_ends: bool) -> LabelPairs:
     spacing = min((b - a for a, b in zip(ticks, ticks[1:])), default=0) or 1e9
     ordered = all(a <= b for a, b in zip(ticks, ticks[1:]))
     cands = []
@@ -624,7 +631,7 @@ def _assign_labels(ticks, orient, outer, sign, numeric, by_ends):
 _SNAP_DEG = 15  # angles snapped to 0, 90, 180 within 15 degrees
 
 
-def snapped_angle(angles):
+def snapped_angle(angles: list[float]) -> int | None:
     """Common reading direction of labels: 0, 90, -90 or 180 (None if mixed
     or oblique)."""
     if not angles:
@@ -644,9 +651,18 @@ _SHARED_MIN = 3            # a shared axis keeps 3 labels or more
 
 
 _WEAK_NEAR_PT = 4.0  # a two-label axis within 4 pt of a stronger one yields
+_ROWS_SAME_PT = 1.0  # two tick rows of one axis: line and ends within 1 pt
 
 
-def resolve_shared_labels(axes):
+def _same_axis_rows(a: Axis, b: Axis) -> bool:
+    """Whether axes a and b are two tick rows (major and minor) of one
+    axis: one orientation, one line, the same ends (within 1 pt)."""
+    return (a["orient"] == b["orient"] and a["has_line"] and b["has_line"] and
+            abs(a["pos"] - b["pos"]) <= _ROWS_SAME_PT and
+            abs(a["lo"] - b["lo"]) <= _ROWS_SAME_PT and abs(a["hi"] - b["hi"]) <= _ROWS_SAME_PT)
+
+
+def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
     """A tick label belongs to one axis only.  Mirrored tick rows (ticks on
     all four sides of a box) and neighbouring panels can reach the same
     labels; each label goes to the axis line nearest to it, and axes left
@@ -658,7 +674,7 @@ def resolve_shared_labels(axes):
     and a second claimant takes it (Memory_systems_cacheDRAMdisk-051: bar
     edges inside a bar chart read as ticks and fitted its category labels
     0.8, 1.6, ... 25.6 to log and linear scales)."""
-    def dist(a, tx):
+    def dist(a: Axis, tx: Text) -> float:
         b = tx["bbox"]
         lo, hi = (b[0], b[2]) if a["orient"] == "y" else (b[1], b[3])
         d = max(lo - a["pos"], a["pos"] - hi, 0.0)
@@ -666,7 +682,7 @@ def resolve_shared_labels(axes):
         if a.get("inside") and ((lo + hi) / 2 - a["pos"]) * a["inside"] > 0:
             d += _OTHER_SIDE_COST
         return d
-    def across(a, b, tx):
+    def across(a: Axis, b: Axis, tx: Text) -> bool:
         """The line of axis a runs between label tx and axis b."""
         if not a["has_line"] or a["orient"] != b["orient"]:
             return False
@@ -680,11 +696,11 @@ def resolve_shared_labels(axes):
     for ai, a in enumerate(axes):
         for _, tx in a.get("labels", ()):
             claims.setdefault(id(tx), []).append(ai)
-    def scale_n(a):
+    def scale_n(a: Axis) -> int:
         m = a["map"]
         return 0 if not m or m["kind"] == "nominal" else m.get("n", 0)
 
-    def weak(a, k):
+    def weak(a: Axis, k: int) -> bool:
         """Fitted to two labels where another claimant of the label, its
         line another within 4 pt and along all of this one's (on one line,
         a long line's panels share labels as before: histogram.pdf), fits a scale to
@@ -706,7 +722,14 @@ def resolve_shared_labels(axes):
                 continue
             d = (cat, wk, dist(a, tx))
             if k not in owner or d[:2] < owner[k][0][:2] or \
-                    (d[:2] == owner[k][0][:2] and d[2] < owner[k][0][2] - 1e-6):
+                    (d[:2] == owner[k][0][:2] and d[2] < owner[k][0][2] - 1e-6) or \
+                    (d[:2] == owner[k][0][:2] and abs(d[2] - owner[k][0][2]) <= 1e-6 and
+                     _same_axis_rows(a, axes[owner[k][1]]) and scale_n(a) > scale_n(axes[owner[k][1]])):
+                # (two tick rows of one axis, as near: the scale fitting
+                # more labels takes it - 0307278v2-004's right graph, major
+                # ticks fitting 10^-3 ... 10^-1 and minor ticks fitting two
+                # of them, a tick off; panels sharing a long line keep the
+                # first claimant: histogram.pdf)
                 owner[k] = (d, ai)
     out = []
     for ai, a in enumerate(axes):
@@ -719,14 +742,15 @@ def resolve_shared_labels(axes):
             out.append(a)
             continue
         pairs = LabelPairs.of(kept)
+        m: AxisMap | None
         if a["map"]["kind"] == "nominal":
             m = nominal_map(kept) if len(kept) >= _SHARED_MIN else None
         else:
             m = fit_axis(pairs)
         if m is None:
             continue
-        b = dict(a, map=m, ticks=pairs, labels=kept,
-                 label_angle=snapped_angle(pairs.angles))
+        b: Axis = {**a, "map": m, "ticks": pairs, "labels": kept,
+                   "label_angle": snapped_angle(pairs.angles)}
         out.append(b)
     return out
 
@@ -740,7 +764,7 @@ _MULT_SIDE_EMS = 6     # beside the axis within 6 font sizes
 _MULT_LEVEL_EMS = 2.5  # level with its labels within 2.5 font sizes
 
 
-def apply_axis_multipliers(axes, texts):
+def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
     """Scale factors written once at the end of an axis, e.g. 'x10^-9' above
     the top of a y axis or at the right end of an x axis.  (The 'x' itself
     is often a symbol glyph or a drawing, so only '10^n' may remain.)"""
@@ -771,7 +795,7 @@ def apply_axis_multipliers(axes, texts):
                 best = (d, int(m.group(1)), t)
         if best:
             e = best[1]
-            mp = dict(a["map"])
+            mp = a["map"].copy()
             if mp["kind"] == "log":
                 mp["b"] += e
             else:

@@ -15,9 +15,12 @@ is used only when it names a plotting program: a LaTeX or Word document
 containing a chart does not tell which program drew the chart.
 """
 
+from __future__ import annotations
+
 import re
 
 from ..spatial import SortedIndex
+from ..model import Graph, Path, Symbol
 
 # programs that convert, print or merely write PDF
 _CONVERTER = re.compile(
@@ -38,7 +41,7 @@ _PLOTTING = re.compile(
     re.I)
 
 
-def _clean(s):
+def _clean(s: bytes | str | None) -> str:
     """A Creator/Producer string tidied for output: no surrounding
     parentheses, no web address, single spaces."""
     if not s:
@@ -55,7 +58,7 @@ def _clean(s):
     return s
 
 
-def _decode(b):
+def _decode(b: bytes) -> str:
     if b.startswith(b"\xfe\xff"):
         return b[2:].decode("utf-16-be", "replace")
     if b.startswith(b"\xff\xfe"):
@@ -66,7 +69,7 @@ def _decode(b):
         return b.decode("latin-1")
 
 
-def tool_name(creator, producer, creator_tool=""):
+def tool_name(creator: bytes | str | None, producer: bytes | str, creator_tool: str = "") -> str:
     """The program a Creator / Producer / xmp:CreatorTool triple names as
     having made the content, or "" if they only name converters."""
     c = _clean(creator)
@@ -85,14 +88,27 @@ def tool_name(creator, producer, creator_tool=""):
     return c or x or p
 
 
-def is_plotting_program(name):
+def is_plotting_program(name: str) -> bool:
     return bool(name) and bool(_PLOTTING.search(name))
+
+
+# programs that draw node-and-edge diagrams only, never a chart with axes
+# (an embedded graphic they made is not read: langdon_2022_complex_systems-
+# 011's eight Graphviz trees of 25 001 nodes, 400 000 paths, took 1 GB and
+# 18 s to find no graph)
+_DIAGRAM_ONLY = re.compile(r"^graphviz\b|^dot\b", re.I)
+
+
+def is_diagram_program(name: str) -> bool:
+    """Whether `name` is a program that draws only node-and-edge diagrams
+    (Graphviz), never a graph with axes."""
+    return bool(name) and bool(_DIAGRAM_ONLY.search(name))
 
 
 _CREATOR_TOOL = re.compile(rb"CreatorTool(?:>|=\")([^<\"]*)")
 
 
-def xmp_creator_tool(xmp_bytes):
+def xmp_creator_tool(xmp_bytes: bytes) -> str:
     m = _CREATOR_TOOL.search(xmp_bytes or b"")
     return _decode(m.group(1)) if m else ""
 
@@ -104,10 +120,10 @@ class PathsByX:
     each graph only those in its column (pages of small multiples have
     hundreds of graphs and tens of thousands of paths)."""
 
-    def __init__(self, paths):
+    def __init__(self, paths: list[Path]) -> None:
         self.index = SortedIndex(list(enumerate(paths)), key=lambda kp: kp[1]["subpaths"][0]["start"][0])
 
-    def between(self, lo, hi):
+    def between(self, lo: float, hi: float) -> list[Path]:
         """The paths whose first point has lo <= x <= hi, in drawing order."""
         return [p for _, p in sorted(self.index.between(lo, hi), key=lambda kp: kp[0])]
 
@@ -115,7 +131,7 @@ class PathsByX:
 _GRAPH_MARGIN = 0.05  # a graph's paths: inside its box plus 5%
 
 
-def graph_tool(g, paths, glyph_symbols):
+def graph_tool(g: Graph, paths: list[Path], glyph_symbols: list[Symbol]) -> str:
     """The program that drew a graph, as recorded for the embedded graphic
     its paths were drawn in: the most common one among the paths (and
     Dingbats markers) inside the graph's box (a page may hold graphs from
@@ -157,7 +173,7 @@ _TOOL_ACCURACY = (
 _UNIT_FRAC = 0.5  # a tool's accuracy is refused when the PDF's unit is under half of it
 
 
-def tool_accuracy(g, unit=None):
+def tool_accuracy(g: Graph, unit: float | None = None) -> float | None:
     """The rounding (user space units) of the coordinates written by the
     program that drew graph g, as recorded for the graphic its paths were
     drawn in (tools.graph_tool: the embedded PDF's own producer when pdfTeX

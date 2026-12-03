@@ -32,6 +32,8 @@ circles of flattened transparency, which need the plot boxes to tell
 round letters from markers - stay in the symbol rules of pipeline.py.)
 """
 
+from __future__ import annotations
+
 import math
 
 from ..marks.fragments import strip_discs_as_paths
@@ -42,10 +44,18 @@ from ..scales import find_break_marks
 from ..marks.symbols import classify_subpath
 from .items import (
     attach_vector_minus,
+    join_dashed_dates,
     billions_not_bytes,
     milli_labels,
     drop_repeated_texts,
     merge_texts)
+from ..model import CHECKING, Path, Point, Text, check_step
+from typing import AbstractSet, Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
+    from ..read.interpreter import Interpreter
+    from ..rules import Tracer
 
 
 class Drawing:
@@ -56,15 +66,15 @@ class Drawing:
     `text_parts` (outline parts that are text), `read_parts` (those read
     as text) and `blobs` (unread outlined words)."""
 
-    def __init__(self, it, page):
+    def __init__(self, it: Interpreter, page: Page) -> None:
         self.it = it
         self.page = page
         self.covers = cover_rects(it.paths, it.images)
-        self.words = None
-        self.outlined = []
-        self.text_parts = set()
-        self.read_parts = set()
-        self.blobs = []
+        self.words: list[Text] = []
+        self.outlined: list[Text] = []
+        self.text_parts: set[tuple] = set()
+        self.read_parts: set[tuple] = set()
+        self.blobs: list[Any] = []      # (text-like dicts with no baseline: outlined_text.blobs)
 
 
 class Normaliser:
@@ -73,28 +83,28 @@ class Normaliser:
 
     __slots__ = ("name", "run", "why")
 
-    def __init__(self, name, run, why):
+    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
         self.name = name
         self.run = run
         self.why = why
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "Normaliser(%r)" % self.name
 
 
-def _drop_clipped_texts(d):
+def _drop_clipped_texts(d: Drawing) -> None:
     d.it.texts = drop_clipped_texts(d.it.texts)
 
 
-def _drop_repeated_texts(d):
+def _drop_repeated_texts(d: Drawing) -> None:
     d.it.texts = drop_repeated_texts(d.it.texts)
 
 
-def _drop_hidden_glyphs(d):
+def _drop_hidden_glyphs(d: Drawing) -> None:
     d.it.texts = drop_hidden_glyphs(d.it.texts, d.covers, page=d.page)
 
 
-def _drop_hidden_paths(d):
+def _drop_hidden_paths(d: Drawing) -> None:
     d.it.paths = drop_hidden_paths(d.it.paths)
 
 
@@ -103,7 +113,7 @@ _HALO_COVER_W = 0.6     # covering 60% of the text's width or more
 _HALO_COVER_H = 0.5     # and half its size up
 
 
-def drop_text_halos(paths, texts):
+def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
     """Paths only stroked, lying over a text (their box's middle inside the
     text's box, the whole within 0.3 of its size and the line width past
     it) and covering it (60% of its width, half its size up), are the
@@ -152,26 +162,32 @@ def drop_text_halos(paths, texts):
     return out
 
 
-def _drop_text_halos(d):
+def _drop_text_halos(d: Drawing) -> None:
     d.it.paths = drop_text_halos(d.it.paths, d.it.texts)
 
 
-def _strip_discs(d):
+def _strip_discs(d: Drawing) -> None:
     d.it.paths = strip_discs_as_paths(d.it.paths)
 
 
-def _break_marks(d):
+def _break_marks(d: Drawing) -> None:
     d.page.break_marks = find_break_marks(d.it.paths)
 
 
-def _outlined_text(d):
+def _outlined_text(d: Drawing) -> None:
     d.outlined, d.text_parts = outlined_text(d.it.paths, d.blobs, d.covers, d.read_parts, page=d.page)
     # (parts of unread "words": a marker drawn as filled strokes may be
     # grouped as one - 1356058.1356080-007's 'x' of four filled half-arms)
     d.page.blob_parts = d.text_parts - d.read_parts
+    # (the flattened outlines kept while reading glyphs go: the later
+    # steps flatten the few they need again - 460-201's 150 000 outlined
+    # circles held 700 MB to the end)
+    for p in d.it.paths:
+        for sp in p["subpaths"]:
+            sp.pop("_flat", None)
 
 
-def fill_stroke_pairs(paths, text_parts=frozenset()):
+def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[Point] = frozenset()) -> list[Path]:
     """A shape filled, then stroked as a separate path of the very same
     outline (or stroked, then filled), drawn one right after the other, is
     one path painted both ways, when it is a marker shape (_marker_outline):
@@ -180,7 +196,7 @@ def fill_stroke_pairs(paths, text_parts=frozenset()):
     (no.ntnu_inspera_146721987_149459097-037 draws each of its 11 700
     markers so; Excel does too).  Parts read as text are left alone.
     Returns the paths."""
-    out = []
+    out: list[Path] = []
     i, n = 0, len(paths)
     while i < n:
         a = paths[i]
@@ -190,8 +206,8 @@ def fill_stroke_pairs(paths, text_parts=frozenset()):
                     and a["fill"] != a["stroke"] and _same_outline(a, b) and _marker_outline(a)
                     and not any((p["idx"], k) in text_parts for p in (a, b) for k in range(len(p["subpaths"])))):
                 f, st = (a, b) if a["fill"] else (b, a)
-                out.append(dict(f, idx=a["idx"], stroke=True, stroke_rgb=st["stroke_rgb"],
-                                style=st.get("style"), painted="fill and stroke"))
+                out.append({**f, "idx": a["idx"], "stroke": True, "stroke_rgb": st["stroke_rgb"],
+                            "style": st.get("style"), "painted": "fill and stroke"})
                 i += 2
                 continue
         out.append(a)
@@ -202,7 +218,7 @@ def fill_stroke_pairs(paths, text_parts=frozenset()):
 _MARKER_MAX_PT = 20          # only marker-sized shapes (bars and frames are left as drawn)
 
 
-def _marker_outline(p):
+def _marker_outline(p: Path) -> bool:
     """Is path p one closed marker shape, at most 20 pt (a circle, square,
     triangle, diamond ...: classify_subpath)?  A bar, a frame or a tick's
     rectangle filled and stroked apart is left as drawn: the analysis of
@@ -213,7 +229,7 @@ def _marker_outline(p):
     return c is not None and c["shape"] not in ("rectangle",) and c["size"] <= _MARKER_MAX_PT
 
 
-def _same_outline(a, b):
+def _same_outline(a: Path, b: Path) -> bool:
     """Do paths a and b have the very same subpaths (not counting results
     cached on them)?"""
     return len(a["subpaths"]) == len(b["subpaths"]) and all(
@@ -221,21 +237,25 @@ def _same_outline(a, b):
         for p, q in zip(a["subpaths"], b["subpaths"]))
 
 
-def _fill_stroke(d):
+def _fill_stroke(d: Drawing) -> None:
     d.it.paths = fill_stroke_pairs(d.it.paths, d.text_parts)
 
 
-def _words(d):
+def _merge_words(d: Drawing) -> None:
     d.words = merge_texts(d.it.texts) + merge_texts(d.outlined)
 
 
-def _billions(d):
+def _billions(d: Drawing) -> None:
     billions_not_bytes(d.words)
     milli_labels(d.words)
 
 
-def _vector_minus(d):
+def _vector_minus(d: Drawing) -> None:
     attach_vector_minus(d.words, d.it.paths)
+
+
+def _dashed_dates(d: Drawing) -> None:
+    d.words[:] = join_dashed_dates(d.words, d.it.paths)
 
 
 NORMALISERS = [
@@ -257,13 +277,14 @@ NORMALISERS = [
                "filled glyph outlines read as text: numbers by shape, other words kept unread"),
     Normaliser("fill_stroke", _fill_stroke,
                "a shape filled, then stroked as a separate path of the same outline, is one path"),
-    Normaliser("words", _words, "glyph runs merged into words and labels"),
+    Normaliser("words", _merge_words, "glyph runs merged into words and labels"),
     Normaliser("billions", _billions, "'2.00B' among millions is billions, not bytes"),
     Normaliser("vector_minus", _vector_minus, "a drawn bar just before a number is its minus sign"),
+    Normaliser("dashed_dates", _dashed_dates, "numbers joined by drawn dashes into a date (2019-05-13)"),
 ]
 
 
-def normalise_page(it, page, tracer=None):
+def normalise_page(it: Interpreter, page: Page, tracer: Tracer | None = None) -> Drawing:
     """Run NORMALISERS on the interpreter's record of a page.  Returns the
     Drawing (its words, text_parts and blobs for the analysis)."""
     d = Drawing(it, page)
@@ -274,4 +295,7 @@ def normalise_page(it, page, tracer=None):
             tracer.note_drawing(step, before, (d.it.paths, d.it.texts, d.words or ()))
         else:
             step.run(d)
+        if CHECKING:
+            check_step("normaliser " + step.name, paths=d.it.paths, texts=d.it.texts)
+            check_step("normaliser " + step.name, texts=d.words or ())
     return d

@@ -42,6 +42,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   its right end, not the row names at its left).
   Grid lines without labels (minor ones, a line at a mean) are harmless:
   the fit uses only labelled positions.
+  Grid lines that are each the line of a labelled axis across (ends
+  within 1 pt of theirs), or the side of a filled frame of their extent,
+  a different frame each, one of them a labelled axis, are panels side by
+  side and make no axis (2604.20779v1-029: four box plots' y axis lines,
+  of one height, read as the grid of an x axis along the tops named by
+  the titles; 2411.16433v1-050: three bar panels, a y scale on the first
+  only).
 * One group of identical ticks may belong to several axes (side-by-side
   panels): split it by the axis lines its ticks touch (an axis line must be
   at least 3 tick lengths long and span at least half the ticks). Keep the
@@ -124,7 +131,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   separate dashes, panel (c)) is no axis; it is dropped before this rule
   is tried.
   Category labels (words) work alike: a row of three or more, evenly
-  spaced, within 4 label sizes, their centres the positions. Beside a
+  spaced, within 4 label sizes, their centres the positions. Labels
+  between the line and a longer line on their far side, as near them
+  (within half a label size more) and spanning them all, are that line's
+  when this line is the side of a filled box (rounded corners allowed)
+  with words in it, facing the labels: a legend's frame under them
+  (2411.16433v1-050's panel B, its labels between the frame's foot and
+  the top of the legend box below). Beside a
   plot that has a numeric y axis (a box of numeric x and y axes, the line
   one of its vertical sides), words each level (within one label size)
   with a text inside the plot, in the third nearest that side, are a note
@@ -147,7 +160,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   2 label sizes, one baseline, within its span) that rise along it but fit
   no linear or log scale names categories, at their centres
   (Memory_systems_cacheDRAMdisk-051's PERL chart: bandwidths 0.1, 0.2, 0.4
-  ... 25.6, each centred under its set of bar groups). Several numbers set
+  ... 25.6, each centred under its set of bar groups). Numbers turned a
+  quarter turn count too, all of the row turned alike, their ends nearest
+  the line level (2605.17119v1-005's size bins 8, 16 ... 4096 under its
+  bars, set upwards). Several numbers set
   as one string ("12.8 25.6") are offered as one category label each.
 * A long frame line shared by a column of lattice panels is split at the
   perpendicular panel borders that cross it away from any tick.
@@ -186,6 +202,15 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   bar's series is its category's name. Squares outside the plot in the
   bars' colours are their legend's keys and do not stop the bars being
   read, and a square drawn by a bar's own path is that bar.
+  The legend's squares may be as large as 2.2 font sizes (matplotlib's
+  patches, two font sizes long, are drawn just over: 2604.20779v1-029).
+  Box plots are named the same way (2604.20779v1-029: four box plots side
+  by side, no x labels, one legend under the row): the x axis is the
+  frame line at the y axis's foot, starting at it; the boxes are the
+  filled rectangles over it within its width, each of its own colour,
+  each with a whisker (a vertical stroke at its middle leaving its top or
+  bottom, within 0.75 pt); the legend squares are sought within the width
+  of the row of charts whose y axes have the same extent (within 1 pt).
 * **Bar charts drawn with bars and labels only** (2028-36058-001-007:
   ggplot's 40 stacked bars of stereotype valence, no axis lines, ticks
   or grid, the percentages under them and the group names to their left,
@@ -239,6 +264,26 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   category labels under it (slanted ones by their end nearest it) are its
   categories (Seongmin-PhD-036: R barplot()s with axis(2) and axis(4)
   only).
+* A category label stands next to its axis line: a label set more than 2
+  font sizes off the line with a word between them is left out - a word,
+  not a number, of another size (by over 25%: a heading, not another row
+  of labels as 2411.16433v1-066's two rows of names), overlapping it along
+  the axis, and not another line of the same label (which overlaps it by
+  half the narrower's width or more); unread outlined names are not
+  judged (2406.11717v3-011's table cells above the left plot, beyond its
+  title "Bypass score", made categories of its top grid line).
+* A name with a small filled box (1 to 20 pt) just before it, ending
+  within a font size of its start, at its height and at most 2.5 font
+  sizes tall, is a legend entry: no category label of a line without
+  ticks (2003.04755v1-024's Java ... Ruby, keyed by swatches beside the
+  plot's right side, made a category y axis there).
+* A category axis over half of whose labels stand inside the plot box of
+  another graph (an x axis and a y axis with a scale meeting at its lower
+  left corner, within 1 pt) that does not hold the axis's line is dropped,
+  its ticks kept as a bare axis (which may share another graph's scale):
+  the words in that graph's bars, reached by the grid lines of the panel
+  beside it (2401.16228v1-004's right panel took "missing", "29.3%",
+  "newline" ... from the left panel's stacked bars).
 * A y axis's category labels may be set flush left: three or more labels
   left of the line whose left edges agree within 1 pt, evenly spaced, one
   of them within 4 text sizes of the line, count however far the others
@@ -291,7 +336,22 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   groups centred on the ticks.
 * A tick label belongs to one axis only: resolve labels reached by mirrored
   tick rows or neighbouring panels to the nearest axis line; drop axes left
-  with too few labels.
+  with too few labels. When two tick rows of one axis (one line, the same
+  ends within 1 pt: major and minor ticks) are as near a label, the row
+  whose scale fits more labels takes it; panels sharing a long line keep
+  the first claimant. 0307278v2-004's log y axis (panel B) had its minor
+  ticks fit 10^-2 and 10^-1 a tick off (the labels' superscripts pull
+  their centres down) and its major ticks fit 10^-3 ... 10^-1; the minor
+  row, found first, took the shared labels and the major row was dropped.
+* An axis fitted to two labels whose ticks (3 or more) mirror those of the
+  opposite side of its box (90% of them on that side's ticks within
+  0.1 pt, the two lines spanning the same stretch within 1 pt, an axis
+  across running from one line to the other), where the opposite axis fits
+  three labels or more to a scale of the other kind (log against linear),
+  is dropped: the mirrored ticks carry that axis's scale and the two
+  "labels" are stray numbers beyond them. In 0307278v2-004 the bottom row
+  of a table above panel A (1488, 3526) stood over two of the mirrored log
+  ticks and made a linear top axis, which made the panel a two-scale graph.
 * Before that, a linear axis whose ticks are not evenly spaced is dropped
   when an evenly spaced axis with labels covers the same stretch of the
   same line (within 0.5 pt): its "ticks" are strokes that happen to stand
@@ -303,9 +363,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (the first axis found won a tie), and the real axis fitted a slightly
   wrong scale to the two labels it kept. The real axis stays evenly
   spaced though stems of its tick length join it (8 of its 13 gaps are
-  9.62 pt). Log and category axes are left alone. (Giving a tied label to
-  the axis matching more labels instead changes which of a log axis's
-  tick rows, major or minor, keeps its labels: 0307278v2-003.)
+  9.62 pt). Log and category axes are left alone. (Tied labels go to the
+  tick row fitting more of them only between two rows of one axis, above:
+  0307278v2-003's log axes now keep their major rows, labels on the right
+  ticks, where the minor rows had them one tick off.)
 * **A log axis with one label** is scaled by its minor ticks: an axis line
   with tick marks but no scale and exactly one numeric label beside it, a
   power of ten 10^k at one of its ticks (within 0.4 of the label's size).

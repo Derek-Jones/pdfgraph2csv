@@ -26,12 +26,19 @@ measure a bar against, so their vertical bars must be capped: a short
 horizontal stroke centred on each end (_vertex_bars).
 """
 
+from __future__ import annotations
+
 import array
 import bisect
 import math
 
 from ..geometry import thin_rect_line
 from ..spatial import SortedIndex
+from ..model import Graph, Path, Point, Symbol
+from typing import Any, Callable, Iterator, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 _BUCKET = 0.5                     # pt: bucket size of the segment index
 
@@ -40,7 +47,7 @@ _ALIGNED_PT = 0.3    # a nearly axis-aligned stroke: off by 0.3 pt
 _ALIGNED_FRAC = 0.1  # or a tenth of its length
 
 
-def _nearly_aligned(a, b):
+def _nearly_aligned(a: Point, b: Point) -> tuple[str, float, float, float] | None:
     """('h' | 'v', lo, hi, pos) for a segment within 0.3 pt (or a tenth of its
     length) of horizontal or vertical, else None.  Excel rounds coordinates
     to a grid, so its bars lean slightly: (433.14, 303.6) - (433.38, 306.96)."""
@@ -52,7 +59,7 @@ def _nearly_aligned(a, b):
     return None
 
 
-def _segments(paths):
+def _segments(paths: list[Path]) -> Iterator[tuple[str, float, float, float]]:
     """Axis-aligned straight segments that may be error bars, one by one:
     ("h" | "v", lo, hi, pos) (pos = the y of a horizontal segment, the x
     of a vertical one)."""
@@ -77,21 +84,21 @@ def _segments(paths):
                     yield aa
 
 
-def _bar_index(paths, page):
+def _bar_index(paths: list[Path], page: Page) -> dict:
     """The page's possible error-bar segments filed by position across
     ({"h": _index, "v": _index}), made once for lone_capped_bars and
     find_error_bars (page.index)."""
     return page.index.get("errbar segments", paths, lambda: _index(_segments(paths)))
 
 
-def _index(segs):
+def _index(segs: Iterator[Any]) -> dict:
     """Segments filed by their position across (buckets of _BUCKET pt): a
     page may hold tens of thousands of strokes and markers.  Each bucket
     is a packed array of lo, hi, pos, three numbers a segment (read with
     _triples): a tuple of three floats each took 136 bytes a segment,
     Eljabri-PhD-155's 78 000 pieces of R curves 10 MB, and more in the
     memory left behind."""
-    idx = {"h": {}, "v": {}}
+    idx: dict[str, Any] = {"h": {}, "v": {}}
     for k, lo, hi, pos in segs:
         b = idx[k].get(math.floor(pos / _BUCKET))
         if b is None:
@@ -105,17 +112,17 @@ def _index(segs):
 _NO_SEGMENTS = array.array("d")
 
 
-def _triples(packed, i=0, j=None):
+def _triples(packed: Any, i: int = 0, j: int | None = None) -> Iterator[tuple]:
     """The segments (lo, hi, pos) i to j - 1 of a packed bucket."""
     it = iter(packed[3 * i:] if j is None else packed[3 * i:3 * j])
     return zip(it, it, it)
 
 
-def _chains(pieces, join):
+def _chains(pieces: list[Point], join: float) -> list[tuple]:
     """Chain pieces (lo, hi) that continue each other end to end (within
     `join`); overlapping pieces start a separate chain.  Returns
     [(lo, hi, knots)] where knots are the pieces' end points."""
-    chains = []
+    chains: list[list[Any]] = []
     for lo, hi in sorted(pieces):
         for c in chains:
             if abs(lo - c[1]) <= join and hi > c[1]:
@@ -146,7 +153,8 @@ _ON_BAR_ALONG = 0.5     # a marker along a bar within half its size
 _OWNER_CAP_FRAC = 0.25  # a marker owning a bar is a quarter of its caps or bigger
 
 
-def lone_capped_bars(graphs, symbols, paths, graph_of, *, page):
+def lone_capped_bars(graphs: list[Graph], symbols: list[Symbol], paths: list[Path], graph_of: Callable[..., Any], *,
+                     page: Page) -> list[Symbol]:
     """Capped error bars standing alone, with no marker on them: a group's
     mean and its error bar drawn as a capped vertical bar - an "H" on its
     side - among the jittered points of an R strip chart
@@ -169,7 +177,8 @@ def lone_capped_bars(graphs, symbols, paths, graph_of, *, page):
     # ESEUR-slowpages' plots of thousands of points)
     marks = SortedIndex([s for s in symbols if not s["shape"].startswith("box-")], key=lambda s: s["cx"])
     reach = max([_ON_BAR_PT] + [_ON_BAR_SIZES * s["size"] for s in marks.items])
-    out, seen = [], set()
+    out: list[Symbol] = []
+    seen = set()
     for p in paths:
         if not p["stroke"] or p["fill"]:
             continue                      # (filled and stroked: 2401.16279-023's arrows)
@@ -184,14 +193,14 @@ def lone_capped_bars(graphs, symbols, paths, graph_of, *, page):
             if key in seen:
                 continue
             seen.add(key)
-            probe = {"cx": x, "cy": (lo + hi) / 2, "size": 0.0, "shape": "errorbar", "idx": p["idx"]}
+            probe: Symbol = {"cx": x, "cy": (lo + hi) / 2, "size": 0.0, "shape": "errorbar", "idx": p["idx"]}
             g = graph_of(probe)
             if g is None or id(g) in boxed:
                 continue
             gx0, gy0, gx1, gy1 = g["rect"]
             if not (gx0 <= x <= gx1) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * (gy1 - gy0):
                 continue
-            c_lo, c_hi = (_cap(hidx, x, e, gx1 - gx0, _LONE_CAP_FRAC) for e in (lo, hi))
+            c_lo, c_hi = (_cap_at(hidx, x, e, gx1 - gx0, _LONE_CAP_FRAC) for e in (lo, hi))
             if c_lo is None or c_hi is None or max(c_lo, c_hi) > 2 * min(c_lo, c_hi):
                 continue
             # (a marker owning the bar is not much smaller than its caps, or
@@ -221,7 +230,7 @@ _BAR_REACH_SIZES = 0.6  # a bar reaches within 0.6 of the marker's size of it
 _BAR_BOTH_SIZES = 0.55  # a bar on both sides: 0.55 of its size each way
 
 
-def find_error_bars(symbols, paths, graph_of, *, page):
+def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[..., Any], *, page: Page) -> dict[int, dict[str, tuple | None]]:
     """{symbol index: {"v": (low, high) | None, "h": (low, high) | None}} in
     page coordinates, for the markers that have error bars.  `graph_of(s)`
     gives a symbol's graph.  A side without a bar ends at the marker's
@@ -245,7 +254,7 @@ def find_error_bars(symbols, paths, graph_of, *, page):
         is_bar = s["shape"] == "bar"
         size = 1.0 if is_bar else max(s["size"], _MARK_MIN_PT)
         tol = max(_BAR_TOL_SIZES * size, _BAR_TOL_PT)
-        dirs = (("v", s["cx"], s["cy"], y1 - y0), ("h", s["cy"], s["cx"], x1 - x0))
+        dirs: tuple = (("v", s["cx"], s["cy"], y1 - y0), ("h", s["cy"], s["cx"], x1 - x0))
         if is_bar:
             dirs = dirs[1:] if s.get("horizontal") else dirs[:1]
         # k: the bar's direction; centre: the marker's position across the
@@ -303,15 +312,16 @@ _CAP_CENTRE_FRAC = 0.1  # a cap centred within a tenth of its length
 _CAP_MIN_PT = 0.5       # a cap is 0.5 pt long or more
 
 
-def _cap(index, x, y, width, frac=_CAP_FRAC):
+def _cap_at(index: dict[str, Any], x: float, y: float, width: float, frac: float = _CAP_FRAC) -> float | None:
     """Length of the short horizontal stroke centred on (x, y) - an error
     bar's cap, at most `frac` of the plot's `width` - or None."""
     # (each bucket's strokes sorted by their middles, made on first use, so
     # that only those that may be centred on x are tried: a bucket holds
     # thousands of strokes on ESEUR-slowpages' dense plots)
-    mids = index.get("h_mid")
+    mids: "dict | None" = index.get("h_mid")
     if mids is None:
-        mids = index["h_mid"] = {}
+        mids = {}
+        index["h_mid"] = mids
         for b, packed in index["h"].items():
             segs = sorted(_triples(packed), key=lambda q: (q[0] + q[1]) / 2)
             mids[b] = (array.array("d", [(lo + hi) / 2 for lo, hi, _ in segs]),
@@ -328,7 +338,7 @@ def _cap(index, x, y, width, frac=_CAP_FRAC):
     return best
 
 
-def _capped_runs(pieces, cx, cy, index, width, height):
+def _capped_runs(pieces: list[Point], cx: float, cy: float, index: dict, width: float, height: float) -> list[Point]:
     """(lo, hi) of the capped error bars through a vertex at (cx, cy) made
     of `pieces` (vertical (lo, hi) at its x).  Pieces that continue each
     other end to end are chained as for markers, but a bar is any run of
@@ -352,7 +362,7 @@ def _capped_runs(pieces, cx, cy, index, width, height):
         for lo, hi in runs:
             if not (lo - _TOL <= cy <= hi + _TOL) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height:
                 continue
-            c_lo, c_hi = _cap(index, cx, lo, width), _cap(index, cx, hi, width)
+            c_lo, c_hi = _cap_at(index, cx, lo, width), _cap_at(index, cx, hi, width)
             if c_lo is None or c_hi is None or max(c_lo, c_hi) > 2 * min(c_lo, c_hi):
                 continue
             out.append((lo, hi))
@@ -363,7 +373,7 @@ def _capped_runs(pieces, cx, cy, index, width, height):
 _VERTEX_PT = 0.5  # a bar on a line vertex: within 0.5 pt
 
 
-def _vertex_bars(symbols, graph_of, index, taken):
+def _vertex_bars(symbols: list[Symbol], graph_of: Callable[..., Any], index: dict, taken: set) -> dict[int, Point]:
     """{symbol index: (low, high)}: vertical error bars at the vertices of
     line charts, which have no marker to measure a bar against.  The bars
     of 2204.07073-010's polarisation lines (graphs 2 and 3) are a vertical
@@ -439,7 +449,7 @@ _UNCAPPED_FRAC = 0.8     # and at 80% of its vertices
 _CENTRED_FRAC = 0.25     # each vertex within a quarter of its bar's length of its middle
 
 
-def _centred_runs(pieces, cx, cy, height):
+def _centred_runs(pieces: list[Point], cx: float, cy: float, height: float) -> list[Point]:
     """(lo, hi) of the uncapped bars that may pass through a vertex: runs of
     vertical pieces end to end through it, 0.5 pt or longer, shorter than
     90% of the plot's height, the vertex within a quarter of its length of

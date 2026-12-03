@@ -16,11 +16,14 @@ image end cannot be found raises InlineImageError, and the caller reads
 it with qpdf (see `has_inline_image`).
 """
 
+from __future__ import annotations
+
 import zlib
 
 import re
 
 from pdfminer.psparser import LIT
+from typing import Any, Iterator
 
 _WS = b" \t\r\n\f\x00"
 _DELIM = b"()<>[]{}/%"
@@ -75,7 +78,7 @@ _DECIMALS_SHARE = 0.95      # the 95th percentile of their decimals
 _DECIMALS_MAX = 12          # at most 12 decimals
 
 
-def coordinate_decimals(data, sample=_DECIMALS_SAMPLE):
+def coordinate_decimals(data: bytes, sample: int = _DECIMALS_SAMPLE) -> int:
     """How many decimals the stream's numbers are written with: the 95th
     percentile of the decimals of the numbers in (the start of) the stream,
     so that one odd number does not count.  0 for whole numbers only."""
@@ -94,7 +97,7 @@ def coordinate_decimals(data, sample=_DECIMALS_SAMPLE):
     return min(max(counts), _DECIMALS_MAX)
 
 
-def has_inline_image(data):
+def has_inline_image(data: bytes) -> bool:
     return _INLINE_IMAGE.search(data) is not None
 
 
@@ -107,7 +110,7 @@ _II_KEYS = {"W": "Width", "H": "Height", "BPC": "BitsPerComponent", "CS": "Color
 _II_FILTERS = {"AHx": "ASCIIHexDecode", "A85": "ASCII85Decode", "LZW": "LZWDecode",
                "Fl": "FlateDecode", "RL": "RunLengthDecode", "CCF": "CCITTFaxDecode",
                "DCT": "DCTDecode"}
-_II_COMPONENTS = {"G": 1, "DeviceGray": 1, "RGB": 3, "DeviceRGB": 3, "CMYK": 4,
+_II_COMPONENTS: dict = {"G": 1, "DeviceGray": 1, "RGB": 3, "DeviceRGB": 3, "CMYK": 4,
                   "DeviceCMYK": 4, "I": 1, "Indexed": 1}
 _EI = re.compile(rb"[ \t\r\n\f\x00]EI(?=[ \t\r\n\f\x00()<>\[\]{}/%]|\Z)")
 _ID = re.compile(rb"(?<=[ \t\r\n\f\x00\]>)])ID(?=[ \t\r\n\f\x00])")
@@ -118,7 +121,7 @@ _FLATE_FIRST = 512  # Flate data fed in pieces from 512 bytes
 _FLATE_GROWTH = 4   # each piece 4 times the last
 
 
-def _inline_image(data, pos):
+def _inline_image(data: bytes, pos: int) -> tuple:
     """The inline image whose dictionary starts at `pos` (just after BI):
     (dict with full key and filter names, raw data, position after EI)."""
     ops = operators_until_id(data, pos)
@@ -135,6 +138,7 @@ def _inline_image(data, pos):
         if not filters:
             w, h, bpc = int(d["Width"]), int(d["Height"]), int(d.get("BitsPerComponent", 1))
             cs = d.get("ColorSpace")
+            comps: "int | None"
             if d.get("ImageMask"):
                 comps, bpc = 1, 1
             else:
@@ -166,7 +170,7 @@ def _inline_image(data, pos):
     return d, data[start:m.end() - 2], m.end()
 
 
-def inline_images_found(data):
+def inline_images_found(data: bytes) -> bool:
     """Can the end of every inline image of `data` be found?  (Each "BI"
     keyword, found by pattern, read as an image, the search going on after
     its EI.)"""
@@ -181,7 +185,7 @@ def inline_images_found(data):
             return False
 
 
-def operators_until_id(data, pos):
+def operators_until_id(data: bytes, pos: int) -> tuple | None:
     """The inline image dictionary from `pos` to its ID keyword: ({full key:
     value}, position of the end of ID), or None."""
     items = []
@@ -204,7 +208,7 @@ def operators_until_id(data, pos):
     return d, m.end()
 
 
-def _name(tok):
+def _name_token(tok: bytes) -> Any:
     raw = tok[1:]
     lit = _LITERALS.get(raw)
     if lit is None:
@@ -213,14 +217,14 @@ def _name(tok):
     return lit
 
 
-def _hex(tok):
+def _hex(tok: bytes) -> bytes:
     digits = bytes(c for c in tok[1:-1] if c not in _WS)
     if len(digits) % 2:
         digits += b"0"
     return bytes.fromhex(digits.decode("ascii"))
 
 
-def _literal_string(data, pos):
+def _literal_string(data: bytes, pos: int) -> tuple:
     """The literal string starting after the '(' at pos - 1; returns
     (bytes, position after the closing ')')."""
     out = bytearray()
@@ -265,7 +269,7 @@ def _literal_string(data, pos):
     return bytes(out), n
 
 
-def operators(data, images=True):
+def operators(data: bytes, images: Any = True) -> Iterator[tuple]:
     """Yield (operator name, operands) for each operator of the content
     stream `data` (bytes); an inline image as ("BI", (dict, raw data))."""
     operands = []
@@ -298,7 +302,7 @@ def operators(data, images=True):
                 name, nums, op = m.group(1, 2, 3)
                 if op != b"BI":
                     pos = m.end()
-                    yield op.decode("latin-1"), [_name(name)] + [float(x) if b"." in x else int(x)
+                    yield op.decode("latin-1"), [_name_token(name)] + [float(x) if b"." in x else int(x)
                                                                  for x in nums.split()]
                     continue
             m = fast_string(data, pos)
@@ -318,7 +322,7 @@ def operators(data, images=True):
         if c in _WS or c == 0x25:    # whitespace, comment
             continue
         if c == 0x2F:
-            val = _name(tok)
+            val = _name_token(tok)
         elif c == 0x28:
             val, pos = _literal_string(data, pos)
         elif tok == b"[" or tok == b"<<":

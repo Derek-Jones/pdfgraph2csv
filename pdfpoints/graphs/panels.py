@@ -2,16 +2,25 @@
 and a row's y axis; one plot found twice.
 """
 
+from __future__ import annotations
+
 from ..geometry import axis_aligned, merge_collinear, overlap_area, rect_area, straight_segments
 from .lookup import order_graphs
+from ..model import Axis, Box, Graph, Line, Path
+from ..spatial import BucketIndex, SortedIndex
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import GraphSearch
+    from ..page import Page
 
 
-def panel_graphs(s):
+def panel_graphs(s: GraphSearch) -> None:
     """Panels of small multiples framed or drawn open (add_panel_graphs)."""
     s.graphs = add_panel_graphs(s.graphs, s.axes, s.paths, page=s.page)
 
 
-def same_plot_graphs(s):
+def same_plot_graphs(s: GraphSearch) -> None:
     """One plot found twice: the graph with more labels stays
     (drop_same_plot_graphs)."""
     s.graphs = drop_same_plot_graphs(s.graphs)
@@ -20,13 +29,13 @@ def same_plot_graphs(s):
 _SAME_PLOT = 0.85  # graphs overlapping by 85% are one plot
 
 
-def drop_same_plot_graphs(graphs):
+def drop_same_plot_graphs(graphs: list[Graph]) -> list[Graph]:
     """Two graphs whose plot boxes overlap by 85% or more of each are one
     plot found twice (ArianeWuerbach-Phd-219: a trace plot's own axis, and
     the scale of the plot at the foot of its column borrowed along the
     shared iteration axis): the one whose axes carry more labels stays (on
     a tie, the first)."""
-    def labels(g):
+    def labels(g: Graph) -> int:
         return sum(g[k]["map"].get("n", 0) for k in ("x", "y"))
     out = []
     for g in sorted(graphs, key=lambda g: -labels(g)):
@@ -42,7 +51,7 @@ def drop_same_plot_graphs(graphs):
 _DARK_SUM = 1.5  # a dark line: channels sum under 1.5
 
 
-def dark_frame_lines(paths):
+def dark_frame_lines(paths: list[Path]) -> tuple:
     """Merged dark horizontal and vertical stroked lines (frames, borders)."""
     hs, vs = [], []
     for p in paths:
@@ -60,7 +69,7 @@ _PANEL_COVER_PT = 0.6  # a panel side covered by a line within 0.6 pt
 _PANEL_OVERLAP = 0.5   # a panel over half covered by a graph is no new graph
 
 
-def add_panel_graphs(graphs, axes, paths, *, page):
+def add_panel_graphs(graphs: list[Graph], axes: list[Axis], paths: list[Path], *, page: Page) -> list[Graph]:
     """Small multiples (lattice / facet plots): only the outer panels carry
     labelled axes; every panel shares the x scale of its column and the y
     scale of its row.  Each framed rectangle spanned by a column's x axis
@@ -70,32 +79,40 @@ def add_panel_graphs(graphs, axes, paths, *, page):
     if len(xs) * len(ys) < _PANELS_MIN:
         return graphs
     hl, vl = dark_frame_lines(paths)
+    # (lines filed by position, rectangles made by their left side:
+    # BehavioralNetworkScience-319's grids, every x axis against every y
+    # axis against every graph made, compared 64 million rectangles - 85 s)
+    hl_at = SortedIndex(hl, key=lambda ln: ln[2])
+    vl_at = SortedIndex(vl, key=lambda ln: ln[2])
 
-    def covered(lines, pos, lo, hi, tol=_PANEL_COVER_PT):
+    def covered(lines: SortedIndex, pos: float, lo: float, hi: float, tol: float = _PANEL_COVER_PT) -> bool:
         """Is there a frame line at `pos` running at least from lo to hi?"""
-        return any(abs(pp - pos) <= tol and l0 <= lo + tol and l1 >= hi - tol
-                   for l0, l1, pp in lines)
+        return any(l0 <= lo + tol and l1 >= hi - tol for l0, l1, _pp in lines.between(pos - tol, pos + tol))
 
     have = [g["rect"] for g in graphs]
+    by_left = BucketIndex(1.0)
+    for h in have:
+        by_left.add(h, h[0])
     out = list(graphs)
     for xa in xs:
         for ya in ys:
             r = (xa["lo"], ya["lo"], xa["hi"], ya["hi"])
-            if any(all(abs(u - v) < 1.0 for u, v in zip(r, h)) for h in have):
+            if any(all(abs(u - v) < 1.0 for u, v in zip(r, h)) for h in by_left.near(r[0])):
                 continue                      # already a graph
             if r[2] - r[0] <= 0 or r[3] - r[1] <= 0:
                 continue
             # a panel is a rectangle framed on all four sides by dark lines
-            if (covered(hl, r[1], r[0], r[2]) and covered(hl, r[3], r[0], r[2]) and
-                    covered(vl, r[0], r[1], r[3]) and covered(vl, r[2], r[1], r[3])) or \
+            if (covered(hl_at, r[1], r[0], r[2]) and covered(hl_at, r[3], r[0], r[2]) and
+                    covered(vl_at, r[0], r[1], r[3]) and covered(vl_at, r[2], r[1], r[3])) or \
                     (_open_panel(r, ya, hl, vl, page=page) and not any(
                         overlap_area(r, h) > _PANEL_OVERLAP * min(rect_area(r), rect_area(h)) for h in have)):
                 out.append({"x": xa, "y": ya, "rect": r})
                 have.append(r)
+                by_left.add(r, r[0])
     return order_graphs(out) if len(out) > len(graphs) else graphs
 
 
-def _open_panel(r, ya, hl, vl, *, page):
+def _open_panel(r: Box, ya: Axis, hl: list[Line], vl: list[Line], *, page: Page) -> bool:
     """A panel of open axes in a lattice: a line along its foot and one up
     its left side (within 2 pt of the column's and row's ends), the left
     one ticked at two or more of the row's y ticks (an unlabelled tick row

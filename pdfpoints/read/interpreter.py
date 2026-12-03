@@ -26,11 +26,14 @@ does not keep:
 `Interpreter` collects the results of one page.
 """
 
+from __future__ import annotations
+
 import decimal
 import hashlib
 import math
 import re
 import sys
+from typing import Any, Sequence, TYPE_CHECKING, cast
 
 import zlib
 
@@ -54,7 +57,14 @@ from .tokenizer import (
     has_inline_image,
     inline_images_found,
     operators)
-from .tools import tool_name, xmp_creator_tool
+from .tools import is_diagram_program, tool_name, xmp_creator_tool
+from array import array
+from ..model import Box, ColourStrip, Matrix, Path, Point, RGB, Segs, Subpath, Symbol, Text
+
+ColourSpace = tuple[str, Any]   # (kind, details): see colour_space()
+
+if TYPE_CHECKING:
+    from .document import Document
 
 IDENTITY = (1, 0, 0, 1, 0, 0)
 
@@ -66,7 +76,7 @@ class Interpreter:
     images, which may hide what is under them) and `image_marks` (images
     small enough to be markers)."""
 
-    def __init__(self, doc, number=0):
+    def __init__(self, doc: Document, number: int = 0) -> None:
         self.doc = doc
         self.number = number     # the page's number (for messages)
         self.paths = []
@@ -78,27 +88,36 @@ class Interpreter:
         self.images = []
         self.text_shown = [0, 0]  # strings shown visible, invisible (Tr 3: OCR text over a scan)
         self.op_errors = {}      # (operator, exception type) -> [count, first message]
+        self.skipped_forms = []  # programs of the embedded diagrams left unread (do_Do)
         # (resources id, font name, font id) -> (font details, the resources
         # and font, kept so that their ids stay theirs): do_Tf
         self._font_infos = {}
         self.order = 0
         self.fonts = {}          # id(pdfminer font) -> FontInfo
 
-    def run_page(self, page, ctm=None):
+    def run_page(self, page: Any, ctm: Matrix | None = None) -> None:
         """Execute a pdfminer PDFPage.  Page coordinates are the PDF's own
         user space (the page's /Rotate and media box offset are not applied),
         or that space mapped by `ctm` (a page drawn turned: see
-        pipeline.page_turn)."""
+        stages.setup.page_turn)."""
         interp = ContentInterpreter(self.doc.rsrcmgr, PDFDevice(self.doc.rsrcmgr), self)
         interp.render_contents(page.resources, page.contents, ctm=ctm or IDENTITY)
 
-    def record(self, kind, item):
-        """Store a drawn object with the next drawing step number."""
-        item["idx"] = self.order
+    def step(self) -> int:
+        """The next drawing step number (paths, texts, glyph markers and
+        pictures share one numbering, in drawing order)."""
+        n = self.order
         self.order += 1
+        return n
+
+    def record(self, kind: str, item: ColourStrip | dict[str, Any]) -> None:
+        """Store a drawn object (not one of the records of model.py: those
+        are made complete, with their step number, where they are drawn)
+        with the next drawing step number."""
+        item["idx"] = self.step()
         getattr(self, kind).append(item)
 
-    def font_info(self, font, spec):
+    def font_info(self, font: Any, spec: dict) -> FontInfo:
         """FontInfo for a pdfminer font (cached)."""
         key = id(font)
         if key not in self.fonts:
@@ -110,20 +129,20 @@ class ExtraState:
     """The parts of the graphics state that pdfminer does not keep (or
     keeps in a form not used here); saved and restored by q / Q."""
 
-    def __init__(self):
-        self.fill = (0.0, 0.0, 0.0)       # RGB, or None for an unknown colour
-        self.stroke = (0.0, 0.0, 0.0)
-        self.fill_cs = ("gray", None)     # colour spaces, see colour_space()
-        self.stroke_cs = ("gray", None)
+    def __init__(self) -> None:
+        self.fill: RGB | None = (0.0, 0.0, 0.0)     # RGB, or None for an unknown colour
+        self.stroke: RGB | None = (0.0, 0.0, 0.0)
+        self.fill_cs: ColourSpace = ("gray", None)  # colour spaces, see colour_space()
+        self.stroke_cs: ColourSpace = ("gray", None)
         self.ca = 1.0                     # fill opacity
-        self.clip = None                  # clipping box (x0, y0, x1, y1), None = page
-        self.form_box = None              # the /BBox of the Form XObjects being run (page space)
-        self.form_key = None              # digest of the innermost form's content (repeated drawings)
-        self.font = None                  # FontInfo of the current font
+        self.clip: Box | None = None      # clipping box (x0, y0, x1, y1), None = page
+        self.form_box: Box | None = None  # the /BBox of the Form XObjects being run (page space)
+        self.form_key: str | None = None  # digest of the innermost form's content (repeated drawings)
+        self.font: FontInfo | None = None  # FontInfo of the current font
         self.gs_name = ""                 # name of the last ExtGState set (drawing style)
-        self.fill_pattern = None          # name of the fill colour's pattern, if one
+        self.fill_pattern: str | None = None  # name of the fill colour's pattern, if one
 
-    def copy(self):
+    def copy(self) -> ExtraState:
         c = ExtraState.__new__(ExtraState)
         c.__dict__.update(self.__dict__)
         return c
@@ -145,7 +164,7 @@ class ContentInterpreter(PDFPageInterpreter):
     """pdfminer's interpreter, extended to record paths, colours, clipping,
     opacity, text, markers and images (see the module description)."""
 
-    def init_resources(self, resources):
+    def init_resources(self, resources: dict) -> Any:
         # (fonts of every resource dictionary are noted: a subset whose
         # glyph names are made up is read through its sibling subsets)
         if resources:
@@ -156,24 +175,26 @@ class ContentInterpreter(PDFPageInterpreter):
 
     MAX_DEPTH = 25                        # Form XObject nesting
 
-    def __init__(self, rsrcmgr, device, page=None, depth=0, inherit=None):
+    def __init__(self, rsrcmgr: Any, device: Any, page: Interpreter | None = None, depth: int = 0, inherit: tuple | None = None) -> None:
         super().__init__(rsrcmgr, device)
         # (older pdfminer.six versions do not track nested streams)
         self.stream_ids = getattr(self, "stream_ids", set())
         self.parent_stream_ids = getattr(self, "parent_stream_ids", set())
-        self.page = page                  # the Interpreter collecting results
+        # (the Interpreter collecting results: always given, None only in
+        # pdfminer's own calls)
+        self.page = cast(Interpreter, page)
         self.depth = depth
         self.inherit = inherit            # state handed down to a Form XObject
         self.clip_next = False            # W / W*: the current path becomes a clip
-        self.unit = None                  # resolution of the stream's numbers (10^-decimals)
-        self.tool = None                  # the program that drew this content (if recorded)
-        self.decimals = None              # decimals the stream's numbers are written with
+        self.unit: float | None = None    # resolution of the stream's numbers (10^-decimals)
+        self.tool: str | None = None      # the program that drew this content (if recorded)
+        self.decimals: int | None = None  # decimals the stream's numbers are written with
         self.form_name = ""               # resource name of the Form XObject being run
 
-    def dup(self):
+    def dup(self) -> Any:
         return self.__class__(self.rsrcmgr, self.device, self.page, self.depth)
 
-    def init_state(self, ctm):
+    def init_state(self, ctm: Matrix) -> None:
         super().init_state(ctm)
         self.start_ctm = ctm              # the stream's own space: patterns are placed in it
         self.extra = ExtraState()
@@ -182,7 +203,7 @@ class ContentInterpreter(PDFPageInterpreter):
             textstate, graphicstate, extra = self.inherit
             self.textstate, self.graphicstate, self.extra = textstate, graphicstate, extra
 
-    def execute(self, streams):
+    def execute(self, streams: Sequence[object]) -> None:
         """Run the operators of the content streams.  They are tokenized one
         at a time by tokenizer.py, which is far faster than pdfminer.six's
         parser on big streams (plots with 100 000+ markers) and, unlike qpdf's
@@ -248,7 +269,7 @@ class ContentInterpreter(PDFPageInterpreter):
                 continue
             self._run_operator(str(inst.operator), [_from_pikepdf(o) for o in inst.operands])
 
-    def _inline_image(self, ii):
+    def _inline_image(self, ii: Any) -> None:
         """An inline image one pixel wide or tall - a colour bar's gradient
         (ggplot, Maj-Petr_PhD-077) - is recorded as a colour strip: its
         placement (ctm) and pixel colours (colourbar.py)."""
@@ -273,7 +294,7 @@ class ContentInterpreter(PDFPageInterpreter):
         if rgb:
             self.page.record("colour_strips", {"ctm": self.ctm, "w": w, "h": h, "rgb": rgb})
 
-    def _inline_image_raw(self, d, data):
+    def _inline_image_raw(self, d: Any, data: bytes) -> None:
         """_inline_image for an image read by the tokenizer: its dictionary
         (full key and filter names) and raw data."""
         try:
@@ -296,7 +317,7 @@ class ContentInterpreter(PDFPageInterpreter):
         if rgb:
             self.page.record("colour_strips", {"ctm": self.ctm, "w": w, "h": h, "rgb": rgb})
 
-    def _execute_pdfminer(self, streams):
+    def _execute_pdfminer(self, streams: Any) -> None:
         try:
             parser = PDFContentParser(streams)
         except PSEOF:
@@ -317,7 +338,7 @@ class ContentInterpreter(PDFPageInterpreter):
             else:
                 operands.append(obj)
 
-    def _run_operator(self, name, operands):
+    def _run_operator(self, name: str, operands: Floats | list) -> None:
         """Call do_<operator> with its operands (those given since the
         previous operator; colour operators use them all)."""
         handler = _HANDLERS.get((type(self), name))
@@ -344,23 +365,23 @@ class ContentInterpreter(PDFPageInterpreter):
             errs[key][0] += 1
 
     # -- graphics state ----------------------------------------------------
-    def do_q(self):
+    def do_q(self) -> None:
         super().do_q()
         self.extra_stack.append(self.extra.copy())
 
-    def do_Q(self):
+    def do_Q(self) -> None:
         if self.gstack:
             super().do_Q()
             self.extra = self.extra_stack.pop()
 
-    def do_gs(self, name):
+    def do_gs(self, name: Any) -> None:
         """ExtGState: only the fill opacity /ca is used."""
         eg = self._resource("ExtGState", name)
         self.extra.gs_name = literal_name(name) if not isinstance(name, str) else name
         if isinstance(eg, dict) and eg.get("ca") is not None:
             self.extra.ca = _num(resolve1(eg.get("ca")))
 
-    def _resource(self, category, name):
+    def _resource(self, category: str, name: Any) -> Any:
         """A named resource of the current resource dictionary."""
         res = resolve1(self.resources) if self.resources else None
         if not isinstance(res, dict):
@@ -369,7 +390,7 @@ class ContentInterpreter(PDFPageInterpreter):
         return resolve1(group.get(literal_name(name))) if isinstance(group, dict) else None
 
     # -- path painting and clipping ------------------------------------------
-    def _paint(self, fill, stroke, close=False):
+    def _paint(self, fill: bool, stroke: bool, close: bool = False) -> None:
         """Record the current path (if painted) and apply a pending clip."""
         if close:
             self.curpath.append(("h",))
@@ -378,7 +399,7 @@ class ContentInterpreter(PDFPageInterpreter):
             self._pattern_strip(self.extra.fill_pattern)
         if (fill or stroke) and subpaths:
             e = self.extra
-            self.page.record("paths", {
+            path: Path = {
                 "subpaths": subpaths, "fill": fill, "stroke": stroke,
                 "fill_rgb": e.fill, "stroke_rgb": e.stroke,
                 "opaque": e.ca >= _OPAQUE_ALPHA, "clip": e.clip,
@@ -386,7 +407,9 @@ class ContentInterpreter(PDFPageInterpreter):
                 "scale": _resolution(1.0, self.ctm),
                 "form_box": getattr(e, "form_box", None),
                 "form_key": getattr(e, "form_key", None),
-                "style": self._style(), "dash": self._dash() if stroke else None})
+                "style": self._style(), "dash": self._dash() if stroke else None,
+                "idx": self.page.step()}
+            self.page.paths.append(path)
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
             # plot a marker belongs to, and to keep markers clipped out of
@@ -398,7 +421,7 @@ class ContentInterpreter(PDFPageInterpreter):
         self.clip_next = False
         self.curpath = []
 
-    def _dash(self):
+    def _dash(self) -> tuple[float, ...] | None:
         """The current dash pattern in page points (its dashes and gaps),
         or None for a solid line (an empty array)."""
         d = self.graphicstate.dash
@@ -411,7 +434,7 @@ class ContentInterpreter(PDFPageInterpreter):
         except (TypeError, ValueError, IndexError):
             return None
 
-    def _style(self):
+    def _style(self) -> tuple[float, float | None, float | None, float, str, str]:
         """How the current path is drawn, for guessing the program that drew
         it (styles.py): (line width in page units, line cap, line join,
         decimals of the numbers, Form XObject name, ExtGState name).  Equal
@@ -425,31 +448,31 @@ class ContentInterpreter(PDFPageInterpreter):
         t = (lw, gs.linecap, gs.linejoin, self.decimals, self.form_name, self.extra.gs_name)
         return _STYLES.setdefault(t, t)
 
-    def do_S(self):
+    def do_S(self) -> None:
         self._paint(False, True)
 
-    def do_s(self):
+    def do_s(self) -> None:
         self._paint(False, True, close=True)
 
-    def do_f(self):
+    def do_f(self) -> None:
         self._paint(True, False, close=True)
 
     do_F = do_f_a = do_f
 
-    def do_B(self):
+    def do_B(self) -> None:
         self._paint(True, True)
 
     do_B_a = do_B
 
-    def do_b(self):
+    def do_b(self) -> None:
         self._paint(True, True, close=True)
 
     do_b_a = do_b
 
-    def do_n(self):
+    def do_n(self) -> None:
         self._paint(False, False)
 
-    def do_W(self):
+    def do_W(self) -> None:
         self.clip_next = True
 
     do_W_a = do_W
@@ -458,7 +481,10 @@ class ContentInterpreter(PDFPageInterpreter):
     # (pdfminer's colour operators take a fixed number of operands; here a
     # colour takes all operands given, as the colour space may need any
     # number)
-    def _set_colour(self, fill, space=None):
+    # (the colour operators read their operands themselves - all of them,
+    # whatever the colour space - rather than take pdfminer's fixed
+    # arguments: hence "type: ignore[override]" on each)
+    def _set_colour(self, fill: bool, space: str | None = None) -> None:
         comps = self.operands
         e = self.extra
         if fill:
@@ -470,50 +496,50 @@ class ContentInterpreter(PDFPageInterpreter):
                 e.stroke_cs = (space, None)
             e.stroke = to_rgb(e.stroke_cs, comps)
 
-    def do_g(self):
+    def do_g(self) -> None:                 # type: ignore[override]
         self._set_colour(True, "gray")
 
-    def do_G(self):
+    def do_G(self) -> None:                 # type: ignore[override]
         self._set_colour(False, "gray")
 
-    def do_rg(self):
+    def do_rg(self) -> None:                 # type: ignore[override]
         self._set_colour(True, "rgb")
 
-    def do_RG(self):
+    def do_RG(self) -> None:                 # type: ignore[override]
         self._set_colour(False, "rgb")
 
-    def do_k(self):
+    def do_k(self) -> None:                 # type: ignore[override]
         self._set_colour(True, "cmyk")
 
-    def do_K(self):
+    def do_K(self) -> None:                 # type: ignore[override]
         self._set_colour(False, "cmyk")
 
-    def do_sc(self):
+    def do_sc(self) -> None:
         self._set_colour(True)
 
-    def do_scn(self):
+    def do_scn(self) -> None:
         """A fill colour; in a Pattern space, a pattern by name."""
         ops = self.operands
         self.extra.fill_pattern = literal_name(ops[-1]) if ops and isinstance(ops[-1], PSLiteral) \
             else None
         self._set_colour(True)
 
-    def do_SC(self):
+    def do_SC(self) -> None:
         self._set_colour(False)
 
     do_SCN = do_SC
 
-    def do_cs(self, name):
+    def do_cs(self, name: Any) -> None:
         self.extra.fill_cs = colour_space(name, self._resource("ColorSpace", name))
         self.extra.fill = (0.0, 0.0, 0.0)
         self.extra.fill_pattern = None
 
-    def do_CS(self, name):
+    def do_CS(self, name: Any) -> None:
         self.extra.stroke_cs = colour_space(name, self._resource("ColorSpace", name))
         self.extra.stroke = (0.0, 0.0, 0.0)
 
     # -- text ------------------------------------------------------------------
-    def do_Tf(self, fontid, fontsize):
+    def do_Tf(self, fontid: Any, fontsize: Any) -> None:
         """Select a font; an undefined font shows no text."""
         if literal_name(fontid) not in self.fontmap:
             self.textstate.font = None
@@ -530,11 +556,11 @@ class ContentInterpreter(PDFPageInterpreter):
                                             self.textstate.font)
         self.extra.font = info[0]
 
-    def do_TJ(self, seq):
+    def do_TJ(self, seq: Any) -> None:
         if self.textstate.font is not None and self.extra.font is not None:
             self.show(seq if isinstance(seq, list) else [seq])
 
-    def show(self, items):
+    def show(self, items: list[bytes]) -> None:
         """Show text.  Glyphs are positioned one by one (Tc, Tw, Tz, TJ
         adjustments) and the string is split into separate text items
         wherever the visible gap between consecutive glyphs exceeds the font
@@ -545,7 +571,7 @@ class ContentInterpreter(PDFPageInterpreter):
         piece becomes a single space, so words stay joined.  ZapfDingbats
         marker glyphs are recorded as marker symbols instead of text."""
         ts = self.textstate
-        font = self.extra.font
+        font: Any = self.extra.font
         self.page.text_shown[1 if ts.render == 3 else 0] += 1
         fs, tc, tw, rise = ts.fontsize, ts.charspace, ts.wordspace, ts.rise
         th = ts.scaling / 100.0               # horizontal scaling
@@ -567,8 +593,8 @@ class ContentInterpreter(PDFPageInterpreter):
                 continue
             for code, u in font.decode(item):
                 w = font.width(code, u) / 1000.0
-                if font.dingbats and dingbat_code(code, u) is not None and ts.render not in (3, 7):
-                    self.dingbat_marker(dingbat_code(code, u), base, pen, th)
+                if font.dingbats and (dc := dingbat_code(code, u)) is not None and ts.render not in (3, 7):
+                    self.dingbat_marker(dc, base, pen, th)
                     last_end = None                   # a marker separates text
                 elif not font.dingbats and u.isspace():
                     saw_space = True
@@ -594,17 +620,19 @@ class ContentInterpreter(PDFPageInterpreter):
         for txt, s0, s1, gl in pieces:
             p0 = apply_matrix_pt(base, (s0, rise))
             top = apply_matrix_pt(base, (s0, rise + _CAP_HEIGHT * efs))
-            self.page.record("texts", {
+            text: Text = {
                 "text": txt, "p0": p0, "p1": apply_matrix_pt(base, (s1, rise)),
                 "up": (top[0] - p0[0], top[1] - p0[1]), "size": size,
                 "font": font.name, "rgb": self.extra.fill, "clip": self.extra.clip,
                 "form_box": getattr(self.extra, "form_box", None),
                 # each glyph: (char, start point, end point) on the page
                 "glyphs": [(c, apply_matrix_pt(base, (a, rise)), apply_matrix_pt(base, (b, rise)))
-                           for c, a, b in gl]})
+                           for c, a, b in gl],
+                "idx": self.page.step()}
+            self.page.texts.append(text)
         ts.linematrix = (lx + pen, ly)
 
-    def dingbat_marker(self, code, base, pen, th):
+    def dingbat_marker(self, code: int, base: Matrix, pen: float, th: float) -> None:
         """A ZapfDingbats marker glyph at pen position `pen`."""
         ts, e = self.textstate, self.extra
         fs, rise = ts.fontsize, ts.rise
@@ -617,21 +645,23 @@ class ContentInterpreter(PDFPageInterpreter):
         e0 = apply_matrix_pt(base, (pen + bx0 / 1000.0 * fs * th, rise + by0 / 1000.0 * fs))
         e1 = apply_matrix_pt(base, (pen + bx1 / 1000.0 * fs * th, rise + by1 / 1000.0 * fs))
         filled = ts.render in (0, 2, 4, 6)    # modes 0/2/4/6 fill the glyph; 1/5 stroke it
-        self.page.record("glyph_symbols", {
+        marker: Symbol = {
             "res": _resolution(self.unit, base), "tool": self.tool,
             # (the glyph's place is written in user space: the CTM's scale
             # carries the program's rounding to the page, not the font size)
             "scale": _resolution(1.0, self.ctm),
             "shape": shape, "cx": c[0], "cy": c[1],
             "size": max(abs(e1[0] - e0[0]), abs(e1[1] - e0[1])),
-            "filled": filled, "rgb": e.fill if filled else e.stroke, "clip": e.clip})
+            "filled": filled, "rgb": e.fill if filled else e.stroke, "clip": e.clip,
+            "idx": self.page.step()}
+        self.page.glyph_symbols.append(marker)
 
     # -- XObjects ----------------------------------------------------------------
     _PATTERN_IMAGE = re.compile(
         rb"^\s*q\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)"
         rb"\s+cm\s+/(\S+)\s+Do\s+Q\s*$")
 
-    def _pattern_strip(self, name):
+    def _pattern_strip(self, name: str) -> None:
         """A fill with a tiling pattern that only places an image: a colour
         bar when the image is a strip (Mohamed_Rakha_PhD-072: Cairo draws
         ggplot's gradient as a clip box filled with pattern p6, whose
@@ -655,8 +685,8 @@ class ContentInterpreter(PDFPageInterpreter):
         img = resolve1(xobjs.get(m.group(7).decode("latin-1"))) if isinstance(xobjs, dict) else None
         if not isinstance(img, PDFStream) or literal_name(img.get("Subtype") or "") != "Image":
             return
-        cm = tuple(float(v) for v in m.groups()[:6])
-        pm = resolve1(pat.get("Matrix")) or list(IDENTITY)
+        cm: Any = tuple(float(v) for v in m.groups()[:6])
+        pm: Any = resolve1(pat.get("Matrix")) or list(IDENTITY)
         pm = tuple(_num(resolve1(v)) for v in pm) if len(pm) == 6 else IDENTITY
         ctm = mult_matrix(mult_matrix(cm, pm), self.start_ctm)
         strip = colour_strip(read_image(img))
@@ -667,13 +697,20 @@ class ContentInterpreter(PDFPageInterpreter):
         if max(abs(a) + abs(c), abs(b) + abs(d)) >= _STRIP_MIN_PT:
             self.page.record("colour_strips", strip)
 
-    def do_Do(self, xobjid):
+    def do_Do(self, xobjid: Any) -> None:
         """Run a Form XObject (with its own matrix and resources, inheriting
         this graphics state), or note where an image was placed."""
         xobj = resolve1(self.xobjmap.get(literal_name(xobjid)))
         if not isinstance(xobj, PDFStream):
             return
         subtype = literal_name(xobj.get("Subtype")) if xobj.get("Subtype") else ""
+        if subtype == "Form" and is_diagram_program(form_tool(xobj)):
+            # a diagram embedded from a program that draws no charts
+            # (Graphviz): not read at all, its paths would only cost memory
+            # and time (langdon_2022_complex_systems-011)
+            self.page.skipped_forms.append(form_tool(xobj))
+            self.page.order += 1
+            return
         if subtype == "Form" and self.depth < self.MAX_DEPTH:
             matrix = resolve1(xobj.get("Matrix")) or IDENTITY
             if not (isinstance(matrix, list) and len(matrix) == 6):
@@ -743,7 +780,7 @@ class ContentInterpreter(PDFPageInterpreter):
                 self.page.order += 1
 
 
-def _crop_strip(strip, ctm, clip):
+def _crop_strip(strip: ColourStrip, ctm: Matrix, clip: Box | None) -> Matrix:
     """The placement (unit square -> page) of colour strip `strip`, placed
     by `ctm`, cut to clip box `clip`: across, to the clip's width; along,
     to the pixels whose centres the clip shows (the strip's rgb shortened
@@ -779,7 +816,7 @@ def _crop_strip(strip, ctm, clip):
 _FORM_TOOLS = {}                          # id(XObject stream) -> tool name
 
 
-def forget_forms():
+def forget_forms() -> None:
     """Forget the form XObjects' tools and close the scratch document of
     content streams (after each page: Document.forget_page).  qpdf keeps
     every stream made in a document until the document is closed: the
@@ -792,7 +829,7 @@ def forget_forms():
 _STYLES = {}                              # shared drawing-style tuples
 
 
-def form_tool(xobj):
+def form_tool(xobj: Any) -> str:
     """The program that made an embedded graphic, from the document
     information pdfTeX keeps (/PTEX.InfoDict) or its XMP metadata; "" if
     none is recorded."""
@@ -815,7 +852,7 @@ def form_tool(xobj):
     return _FORM_TOOLS[key][1]
 
 
-def _resolution(unit, m):
+def _resolution(unit: float | None, m: Matrix) -> float | None:
     """The page-space size of one unit of the last decimal of the numbers
     drawn with matrix m (None when unknown)."""
     if unit is None:
@@ -828,14 +865,14 @@ _PATH_OPERANDS = {"m": 2, "l": 2, "c": 6, "v": 4, "y": 4}
 _SCRATCH = []
 
 
-def _scratch_pdf():
+def _scratch_pdf() -> Any:
     """An empty pikepdf document to hold content streams for tokenizing."""
     if not _SCRATCH:
         _SCRATCH.append(pikepdf.new())
     return _SCRATCH[0]
 
 
-def _from_pikepdf(o):
+def _from_pikepdf(o: Any) -> Any:
     """A pikepdf operand as the Python value pdfminer.six would produce:
     numbers as int/float, names as PSLiteral, strings as bytes, arrays as
     lists and dictionaries as dicts."""
@@ -855,24 +892,28 @@ def _from_pikepdf(o):
     return None
 
 
-def build_subpaths(curpath, ctm):
+def build_subpaths(curpath: list[tuple], ctm: Matrix) -> list[Subpath]:
     """pdfminer's path segments (user space) -> subpaths in page
     coordinates: [{start, segs: [("l", p) | ("c", p1, p2, p3)], closed}].
     A segment after a close-path starts a new subpath at the current point.
     Subpaths without segments (a bare move-to, as Inkscape writes after
     every shape) draw nothing and are left out: kept, their zero-size box
     on a marker's edge looked like a hole and made the marker a letter."""
-    subpaths, sub, cur = [], None, None
+    # each subpath built as [start, closed, kind bytes, coordinates], its
+    # segments written straight into the compact form (model.Segs)
+    built: list[list[Any]] = []
+    sub: list[Any] | None = None
+    cur: Point | None = None
     ma, mb, mc, md, me, mf = ctm
 
-    def P(x, y):
+    def P(x: float, y: float) -> Point:
         # (the segments' coordinates are floats: pdfminer and
         # ContentInterpreter.execute only record parsed numbers)
         return (ma * x + mc * y + me, mb * x + md * y + mf)
 
-    def new_sub(pt):
-        s = {"start": pt, "segs": [], "closed": False}
-        subpaths.append(s)
+    def new_sub(pt: Point) -> list[Any]:
+        s: list[Any] = [pt, False, bytearray(), array("d")]
+        built.append(s)
         return s
 
     for seg in curpath:
@@ -882,8 +923,9 @@ def build_subpaths(curpath, ctm):
                 sub = new_sub(cur or P(0.0, 0.0))
             _, x1, y1, x2, y2, x3, y3 = seg
             cur = (ma * x3 + mc * y3 + me, mb * x3 + md * y3 + mf)
-            sub["segs"].append(("c", (ma * x1 + mc * y1 + me, mb * x1 + md * y1 + mf),
-                                (ma * x2 + mc * y2 + me, mb * x2 + md * y2 + mf), cur))
+            sub[2].append(_C_SEG)
+            sub[3].extend((ma * x1 + mc * y1 + me, mb * x1 + md * y1 + mf,
+                           ma * x2 + mc * y2 + me, mb * x2 + md * y2 + mf, cur[0], cur[1]))
             continue
         a = seg[1:]
         if op == "m":
@@ -893,21 +935,26 @@ def build_subpaths(curpath, ctm):
             if sub is None:
                 sub = new_sub(cur or P(0.0, 0.0))
             cur = P(a[0], a[1])
-            sub["segs"].append(("l", cur))
+            sub[2].append(_L_SEG)
+            sub[3].extend(cur)
         elif op in ("v", "y"):
             if sub is None:
                 sub = new_sub(cur or P(0.0, 0.0))
             if op == "v":                     # first control point = current point
-                p1, p2, p3 = cur, P(a[0], a[1]), P(a[2], a[3])
+                p1, p2, p3 = cur or P(0.0, 0.0), P(a[0], a[1]), P(a[2], a[3])
             else:                             # y: second control point = end point
                 p1, p2, p3 = P(a[0], a[1]), P(a[2], a[3]), P(a[2], a[3])
-            sub["segs"].append(("c", p1, p2, p3))
+            sub[2].append(_C_SEG)
+            sub[3].extend((*p1, *p2, *p3))
             cur = p3
         elif op == "h" and sub is not None:
-            sub["closed"] = True
-            cur = sub["start"]
+            sub[1] = True
+            cur = sub[0]
             sub = None
-    return [sp for sp in subpaths if sp["segs"]]
+    return [{"start": b[0], "segs": Segs.raw(b[2], b[3]), "closed": b[1]} for b in built if b[2]]
+
+
+_L_SEG, _C_SEG = ord("l"), ord("c")
 
 
 # -- colour spaces ------------------------------------------------------------
@@ -916,7 +963,7 @@ _DEVICE = {"DeviceGray": "gray", "G": "gray", "CalGray": "gray",
            "DeviceCMYK": "cmyk", "CMYK": "cmyk"}
 
 
-def colour_space(name, spec):
+def colour_space(name: Any, spec: list[Any] | None) -> ColourSpace:
     """(kind, details) of a colour space given by name and its resource
     entry: kind is gray, rgb, cmyk, indexed (details: base space and lookup
     table) or unknown (patterns, Separation, DeviceN: their colours count as
@@ -927,7 +974,7 @@ def colour_space(name, spec):
     return _colour_space_obj(spec)
 
 
-def _colour_space_obj(cs):
+def _colour_space_obj(cs: list[Any] | None) -> ColourSpace:
     cs = resolve1(cs)
     if cs is None:
         return ("unknown", None)
@@ -939,8 +986,8 @@ def _colour_space_obj(cs):
     kind = literal_name(resolve1(cs[0]))
     if kind == "ICCBased" and len(cs) > 1:
         st = resolve1(cs[1])
-        n = resolve1(st.get("N")) if isinstance(st, PDFStream) else 3
-        return {1: ("gray", None), 3: ("rgb", None), 4: ("cmyk", None)}.get(n, ("unknown", None))
+        ncomp = resolve1(st.get("N")) if isinstance(st, PDFStream) else 3
+        return {1: ("gray", None), 3: ("rgb", None), 4: ("cmyk", None)}.get(ncomp, ("unknown", None))
     if kind in ("CalRGB", "Lab"):
         return ("rgb", None)
     if kind == "CalGray":
@@ -954,7 +1001,7 @@ def _colour_space_obj(cs):
     return ("unknown", None)
 
 
-def to_rgb(cs, comps):
+def to_rgb(cs: ColourSpace, comps: list) -> RGB | None:
     """Colour operands in a colour space -> (r, g, b) in 0..1, or None."""
     kind, extra = cs
     c = [_num(x) for x in comps if isinstance(x, (int, float))]
@@ -977,5 +1024,5 @@ def to_rgb(cs, comps):
     return None
 
 
-def _num(x):
+def _num(x: float) -> float:
     return float(x) if isinstance(x, (int, float)) else 0.0

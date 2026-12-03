@@ -4,11 +4,19 @@ or logarithmic), month/year and '95-style year axes, durations, category
 of a wiggle line; reading values through a map (map_value).
 """
 
+from __future__ import annotations
+
 import bisect
 import math
+from typing import Any, Callable, Sequence, TYPE_CHECKING, cast
 
 from .geometry import bbox_of, control_points, median
 from .text.items import SHORT_YEAR_RE, duration_parts
+from . import model as _model
+from .model import AxisMap, Box, LinearMap, LogMap, NominalMap, Path, PiecewiseMap, Point, Text
+
+if TYPE_CHECKING:
+    from .page import Page
 
 
 class LabelPairs(list):
@@ -16,20 +24,27 @@ class LabelPairs(list):
     direction (degrees) and the text items of the labels used: the reading
     direction tells whether a graph is turned, and the items are needed to
     find month/year rows and to give each label to one axis only."""
-    def __init__(self, pairs, angles, items=()):
+    def __init__(self, pairs: list[tuple], angles: list[float], items: Sequence = ()) -> None:
         list.__init__(self, pairs)
         self.angles = angles
         self.items = list(items)
+        self.between: float = 0.0         # labels set between the ticks: the value step (labels._between_ticks)
 
     @classmethod
-    def of(cls, labelled):
+    def of(cls, labelled: list[tuple]) -> LabelPairs:
         """From [((tick, value), text item)]."""
         return cls([tv for tv, _ in labelled], [tx.get("angle", 0.0) for _, tx in labelled],
                    [tx for _, tx in labelled])
 
 
 
-def fit_axis(pairs, rescue=False):
+
+# (model.py's annotations name LabelPairs (Axis.ticks), but model.py cannot
+# import this module: it is given the name here, for readers of the
+# annotations at run time - typeguard)
+setattr(_model, "LabelPairs", LabelPairs)
+
+def fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMap | LogMap | None:
     """See _fit_axis; when no scale fits, labels whose unit's SI prefix
     steps up along the axis are tried (_prefix_steps)."""
     m = _fit_axis(pairs, rescue)
@@ -49,7 +64,7 @@ _PREFIX_LO = 300   # a prefix step is 300 to 3000 times the value
 _PREFIX_HI = 3000  # (a factor of 1000 between prefixes)
 
 
-def _prefix_steps(pairs):
+def _prefix_steps(pairs: LabelPairs | list[Point]) -> list[Point] | None:
     """Labels such as 10, 20, 50, ... 500 MHz, 1, 2, 5 GHz whose units
     could not be read (drawn as outlines): along the axis the values grow
     and then fall back where the unit's SI prefix steps up, a factor of
@@ -86,7 +101,7 @@ _RESCUE_RESID = 0.002  # the rest fitting within 0.002
 _MISREAD_OFF = 0.1     # a misread label off its fit by 0.1 of the range
 
 
-def _fit_axis(pairs, rescue=False):
+def _fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMap | LogMap | None:
     """Fit tick positions to label values: [(coord, value)] -> mapping dict
     (see map_value) or None.
 
@@ -107,7 +122,7 @@ def _fit_axis(pairs, rescue=False):
     pairs = list(pairs)
     original = list(pairs)
 
-    def lsq(pp, logv=False):
+    def lsq(pp: list[Point], logv: bool = False) -> tuple | None:
         """(a, b, relative residual of each pair) or None."""
         xs = [c for c, _ in pp]
         ys = [math.log10(v) if logv else v for _, v in pp]
@@ -149,29 +164,30 @@ def _fit_axis(pairs, rescue=False):
         kind, (a, b, res) = best
         if max(res) <= _FIT_RESID or (len(pairs) == 2 and n0 == 2):
             vals = [v for _, v in pairs]
-            return {"kind": kind, "a": a, "b": b, "n": len(pairs), "resid": max(res),
-                    "range": max(vals) - min(vals)}
+            if kind == "log":
+                return LogMap(kind="log", a=a, b=b, n=len(pairs), resid=max(res), range=max(vals) - min(vals))
+            return LinearMap(kind="linear", a=a, b=b, n=len(pairs), resid=max(res), range=max(vals) - min(vals))
         worst = max(range(len(pairs)), key=lambda i: res[i])
         pairs.pop(worst)  # drop a mismatched label and refit
     if rescue and len(original) >= _RESCUE_MIN:
         # a misread label lies far off the line through the others, which
         # fit almost exactly; labels that only roughly follow a scale (a
         # category axis of sizes 250, 180, 130, 100, 70) are no misreading
-        best = None
+        misread = None
         for i in range(len(original)):
             rest = original[:i] + original[i + 1:]
             m = fit_axis(rest) if len(rest) >= _RESCUE_FIT else None
             if m is None or m["n"] != len(rest) or m["resid"] > _RESCUE_RESID:
                 continue
             c, v = original[i]
-            pred = map_value(m, c)
+            pred = map_number(m, c)
             off = abs(pred - v) / m["range"] if m["kind"] != "log" else \
                 abs(math.log10(max(pred, 1e-300)) - math.log10(v)) / max(
                     math.log10(max(x for _, x in rest) / min(x for _, x in rest)), 1e-12) \
                 if v > 0 else float("inf")
-            if off >= _MISREAD_OFF and (best is None or m["resid"] < best["resid"]):
-                best = m
-        return best
+            if off >= _MISREAD_OFF and (misread is None or m["resid"] < misread["resid"]):
+                misread = m
+        return misread
     return None
 
 
@@ -181,7 +197,7 @@ _DECADE_FIT = 1e-3  # decades fitted within 0.001
 _ROUNDED_OFF = 0.1  # labels within 10% of the decade fit
 
 
-def _rounded_log_steps(pairs, lsq):
+def _rounded_log_steps(pairs: list[Point], lsq: Callable[..., Any]) -> LogMap | None:
     """A log axis whose ticks step evenly (a constant ratio) but whose
     labels between the decades are rounded names: 1x, 2x, 5x, 10x at equal
     spacing are 1, 2.15, 4.64, 10.  With 2+ labels that are exact powers of
@@ -209,17 +225,31 @@ def _rounded_log_steps(pairs, lsq):
             "range": max(vals) - min(vals)}
 
 
-def category_slot_value(m, v):
+def category_slot_value(m: AxisMap, v: float | str) -> float | str:
     """Value v on a scale whose ticks part categories (between_step: the
     labels between the ticks, axes/build.py): the category's own value."""
-    step = m.get("between_step") if m else None
-    if not step or not isinstance(v, (int, float)):
+    return v if isinstance(v, str) else category_slot_number(m, v)
+
+
+def category_slot_number(m: AxisMap, v: float) -> float:
+    """category_slot_value of a number."""
+    step = m.get("between_step")
+    if not step:
         return v
     at = m["between_at"]
     return at + round((v - at) / step) * step
 
 
-def map_value(m, c):
+def axis_reading(m: AxisMap, c: float) -> tuple[float | None, str | None]:
+    """Page coordinate c through an axis mapping, as (number, None) on a
+    scale or (None, category name) on a category axis: the two kinds of
+    value kept apart (map_value gives either)."""
+    if m["kind"] == "nominal":
+        return None, _nearest_tick(m, c)
+    return map_number(m, c), None
+
+
+def map_value(m: AxisMap, c: float) -> float | str:
     """Page coordinate -> data value through an axis mapping.  Values
     closer to zero than the fit's own error are reported as 0."""
     if m["kind"] == "nominal":
@@ -237,34 +267,41 @@ def map_value(m, c):
     return 0.0 if abs(v) < eps else v
 
 
+def map_number(m: AxisMap, c: float) -> float:
+    """map_value through a mapping that is not nominal: a number."""
+    v = map_value(m, c)
+    assert not isinstance(v, str), "a nominal axis read as a number"
+    return v
+
+
 # id(mapping) -> (mapping, positions, ticks): every point of a category axis
 # is looked up, and graphs may hold 100 000 points.  The mapping is kept in
 # the entry so that a reused id (a mapping freed and another made) is noticed.
 _NOMINAL = {}
 
 
-def _nearest_tick(m, c):
+def _nearest_tick(m: NominalMap, c: float) -> str:
     """The label of the tick nearest c (the first such tick on a tie), by
     binary search over the distinct tick positions."""
     ticks, best = _nearest(m, c)
     return ticks[best][1]
 
 
-def nominal_rank(m, c):
+def nominal_rank(m: NominalMap, c: float) -> int:
     """Where the category nearest c comes along a category axis (0 for the
     first position), for putting categories in axis order."""
     return _nearest(m, c)[1]
 
 
-def _nearest(m, c):
+def _nearest(m: NominalMap, c: float) -> tuple:
     """(distinct ticks in position order, index of the one nearest c)."""
     entry = _NOMINAL.get(id(m))
     if entry is None or entry[0] is not m:
         first = {}
-        for k, (pos, label) in enumerate(m["ticks"]):
-            first.setdefault(pos, (k, label))
-        pos = sorted(first)
-        entry = _NOMINAL[id(m)] = (m, pos, [first[q] for q in pos])
+        for k, (p, label) in enumerate(m["ticks"]):
+            first.setdefault(p, (k, label))
+        places = sorted(first)
+        entry = _NOMINAL[id(m)] = (m, places, [first[q] for q in places])
     _, pos, ticks = entry
     i = bisect.bisect_left(pos, c)
     cands = [j for j in (i - 1, i) if 0 <= j < len(pos)]
@@ -272,7 +309,7 @@ def _nearest(m, c):
     return ticks, best
 
 
-def nominal_map(labelled):
+def nominal_map(labelled: list[tuple]) -> NominalMap:
     """Mapping of a category axis: [((position, label), text item)]."""
     return {"kind": "nominal", "ticks": [tv for tv, _ in labelled], "a": 0.0, "b": 0.0,
             "n": len(labelled), "resid": 0.0, "range": 1.0}
@@ -282,7 +319,7 @@ _BREAK_MAX_PT = 20  # an axis-break wiggle is under 20 pt
 _BREAK_ENDS = 0.6   # its ends 60% of its size apart
 
 
-def find_break_marks(paths):
+def find_break_marks(paths: list[Path]) -> list[Box]:
     """Boxes of short open curved strokes (pieces of the wiggle lines
     that mark broken axes).  They decide where a piecewise axis is cut, and
     keep the wiggles from being read as outlined glyphs."""
@@ -310,7 +347,7 @@ _BREAK_SCALE_HI = 1.18  # to 1.18 of each other
 _BREAK_GAP = 0.5        # a real gap: half a step or more
 
 
-def piecewise_axis(pairs, orient, apos, *, page):
+def piecewise_axis(pairs: LabelPairs, orient: str, apos: float, *, page: Page) -> PiecewiseMap | None:
     """An axis broken by a wiggle line: the labels form two linear runs with
     the same scale and a jump in value where the wiggle crosses the axis.
     Returns a 'piecewise' mapping (cut at the wiggle) or None."""
@@ -325,10 +362,12 @@ def piecewise_axis(pairs, orient, apos, *, page):
         if max(len(lo), len(hi)) < _BREAK_SIDE_MIN:
             continue
         m1 = fit_axis(lo)
+        m2: LinearMap | LogMap | None
         if len(hi) == 1 and m1:
             # one label beyond the break: the same scale continues there
             c, v = hi[0]
-            m2 = dict(m1, b=v - m1["a"] * c, n=1)
+            m2 = m1.copy()
+            m2["b"], m2["n"] = v - m1["a"] * c, 1
         else:
             m2 = fit_axis(hi)
         if not m1 or not m2 or m1["kind"] != "linear" or m2["kind"] != "linear" or \
@@ -359,7 +398,7 @@ def piecewise_axis(pairs, orient, apos, *, page):
             "range": max(vals) - min(vals)}
 
 
-def duration_axis(pairs):
+def duration_axis(pairs: LabelPairs) -> tuple | None:
     """Labels that are all durations ('1 min', '1 hour', '1 day') are read
     in the smallest unit among them (the user's rule: an axis labelled in
     minutes, hours and days gives values in minutes; one labelled 1 s ...
@@ -372,8 +411,9 @@ def duration_axis(pairs):
     items = getattr(pairs, "items", None)
     if not items or len(items) != len(pairs):
         return None
-    parts = [duration_parts(tx["text"]) for tx in items]
-    if any(p is None for p in parts):
+    found = [duration_parts(tx["text"]) for tx in items]
+    parts = [p for p in found if p is not None]
+    if len(parts) < len(found):
         return None
     unit = min(u for _, u, _ in parts)
     calendar = LabelPairs([(c, n * u / unit) for (c, _), (n, u, _) in zip(pairs, parts)],
@@ -397,7 +437,7 @@ _MONTH_ROW_FAR = 0.8    # a month row farther than 0.8 of the year row
 _MONTH_RUN_STEPS = 0.6  # a year's months span its run of ticks plus 0.6 of a step
 
 
-def compose_month_axis(pairs, numeric, orient, apos):
+def compose_month_axis(pairs: LabelPairs, numeric: list[Text], orient: str, apos: float) -> LabelPairs:
     """Month names on an axis read as 0..11.  When year numbers are written
     beyond the month labels (one per run of months), each tick becomes
     year + month/12; months of runs without a year continue the count."""
@@ -430,7 +470,8 @@ def compose_month_axis(pairs, numeric, orient, apos):
         lo = min(ticks[i] for i in run) - _MONTH_RUN_STEPS * step
         hi = max(ticks[i] for i in run) + _MONTH_RUN_STEPS * step
         ys = [t for t in years if lo <= t["center"][k] <= hi]
-        run_year.append(int(min(ys, key=lambda t: abs(t["center"][1 - k] - apos))["value"]) if ys else None)
+        nearest = min(ys, key=lambda t: abs(t["center"][1 - k] - apos)) if ys else None
+        run_year.append(int(cast(float, nearest["value"])) if nearest else None)
     if not any(y is not None for y in run_year):
         out = []
         for r, run in enumerate(runs):
@@ -440,13 +481,14 @@ def compose_month_axis(pairs, numeric, orient, apos):
     base = next((y - r for r, y in enumerate(run_year) if y is not None))
     out = []
     for r, run in enumerate(runs):
-        y = run_year[r] if run_year[r] is not None else base + r
+        ry = run_year[r]
+        y = ry if ry is not None else base + r
         for i in run:
             out.append((ticks[i], y + months[i] / 12.0))
     return LabelPairs(out, pairs.angles, items)
 
 
-def fix_short_year_centuries(pairs):
+def fix_short_year_centuries(pairs: LabelPairs) -> LabelPairs:
     """Short years ('95) next to full years on one axis: give each the
     century that keeps the labels in axis order."""
     items = getattr(pairs, "items", None)
@@ -460,7 +502,7 @@ def fix_short_year_centuries(pairs):
     for k in short:
         c, v = out[k]
         yy = int(v) % 100
-        best = None
+        best: Any = None
         for cent in (1800, 1900, 2000, 2100):
             cand = cent + yy
             # count full-year labels on the wrong side of this candidate

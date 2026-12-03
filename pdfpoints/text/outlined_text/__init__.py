@@ -5,14 +5,21 @@
 the words that cannot be read as text items without text.
 """
 
+from __future__ import annotations
+
 import collections
+from typing import Any, Sequence, TYPE_CHECKING
 from ...marks.symbols import classify_subpath
 from ..items import parse_number
 from .blobs import blob_items
 from .common import _READ_QUALITY, _WORD_MAX
 from .digits import exponent_minus, join_split_exponents, read_word, text_item
-from .glyphs import glyph_parts, group_glyphs, letter_dots, merge_repeated, upright_rect
+from .glyphs import glyph_parts, group_glyphs, letter_dots, merge_repeated, is_upright_poly
 from .words import crowded_words, group_words, near_real, split_lines, split_unread, words_with_markerlike
+from ...model import Box, Path
+
+if TYPE_CHECKING:
+    from ...page import Page
 
 
 _VOTE_MIN = 3       # words of 3 real glyphs or more vote for the page's direction
@@ -20,7 +27,7 @@ _VOTE_MARGIN = 0.2  # a two-glyph word votes when 0.2 better one way
 _PAGE_ROT_MARGIN = 0.1  # a longer word takes the page's direction when it reads within 0.1 as well so
 
 
-def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
+def outlined_text(paths: list[Path], blobs: list | None = None, covers: Sequence[tuple] = (), read_parts: set | None = None, *, page: Page) -> tuple:
     """Find words drawn as filled outlines and read the numeric ones.
 
     Returns (text items like those of the interpreter, set of
@@ -36,11 +43,11 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
         split_lines(group_words(near_real(merge_repeated(group_glyphs(parts + markerlike)), markerlike_keys))),
         markerlike_keys)
 
-    def n_real(word):          # glyphs that are not marker-like ('.', 'o')
+    def n_real(word: list[dict]) -> int:          # glyphs that are not marker-like ('.', 'o')
         return sum(1 for g in word if not set(g["members"]) <= markerlike_keys)
     cache = {}
 
-    def read(word, rot):       # read_word, each word and direction read once
+    def read(word: list[dict], rot: int) -> tuple[str, float, Box]:       # read_word, each word and direction read once
         key = (tuple(id(g) for g in word), rot)
         got = cache.get(key)
         if got is None:
@@ -52,7 +59,7 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
             readings.append((word, (0, 0.0, "", (0, 0, 0, 0))))
             continue
         # read the word in each of the four directions, keep the best
-        best = None
+        best: Any = None
         for rot in (0, 90, -90, 180):
             text, q, wb = read(word, rot)
             if best is None or q > best[1]:
@@ -75,7 +82,7 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
         if n_real(word) == 2 and q >= _READ_QUALITY and parse_number(text) is not None and \
                 all(read(word, r)[1] <= q - _VOTE_MARGIN for r in (0, 90, -90, 180) if r != rot):
             votes[rot] += 1
-    page_rot = max(votes, key=votes.get) if votes else None
+    page_rot = max(votes, key=lambda r: votes[r]) if votes else None
     readings = [exponent_minus(word, best, dashes, page=page) for word, best in readings]
     readings = join_split_exponents(readings, read, dashes, page_rot, page=page)
     texts, used = [], set()
@@ -84,7 +91,7 @@ def outlined_text(paths, blobs=None, covers=(), read_parts=None, *, page):
     # (Memory_systems_cacheDRAMdisk-051: the stacks of a bar chart offered
     # as category labels beside its axis)
     boxy = {(g[0], g[1]) for g in parts + markerlike
-            if upright_rect(g[2], g[3])}
+            if is_upright_poly(g[2], g[3])}
     used.update(letter_dots(markerlike, stems, {m for word in words for g in word
                                                  for m in g["members"]}))
     # diamonds are never letters: one in a word that reads as no number is

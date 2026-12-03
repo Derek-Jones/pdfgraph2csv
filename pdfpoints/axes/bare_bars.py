@@ -2,12 +2,19 @@
 axis lines, no tick marks, no grid.
 """
 
+from __future__ import annotations
+
 import bisect
 import sys
 
 from ..geometry import median
 from ..parts import parts_of
 from .build import label_tick_group, axes_from_group
+from ..model import Line
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import AxisSearch
 
 _BARE_ROWS_MIN = 3        # three rows of bars or more
 _BARE_FOOT_PT = 0.5       # their left ends level within 0.5 pt
@@ -19,7 +26,7 @@ _BARE_BELOW_EMS = 3.0     # under the bars within 3 label sizes
 _BARE_ZERO_EMS = 0.5      # one number centred on the bars' feet within half a size
 
 
-def detect_bare_bar_axes(s):
+def detect_bare_bar_axes(s: AxisSearch) -> None:
     """Axes of a horizontal bar chart drawn with no axis lines, tick marks
     or grid (2028-36058-001-007: ggplot's 40 stacked bars of stereotype
     valence, the percentages 0 ... 100 under them and the group names to
@@ -99,7 +106,7 @@ def detect_bare_bar_axes(s):
             continue
         n0 = len(axes)
         lo, hi = min(xb, nums[0]["center"][0]), max(xhi, nums[-1]["center"][0])
-        line = (lo, hi, ylo)
+        line = Line(lo, hi, ylo)
         g = label_tick_group(line, [t["center"][0] for t in nums], size, extended=True)
         # (a scale fitted to three of the numbers or more: 1408.3821v2-005's
         # drawing of wire stacks, "130nm", "90nm" ... under its layers, fits
@@ -110,7 +117,7 @@ def detect_bare_bar_axes(s):
             del axes[n0:]
             continue
         n1 = len(axes)
-        yline = (ylo, yhi, xb)
+        yline = Line(ylo, yhi, xb)
         gy = label_tick_group(yline, cys, size, extended=True)
         if not axes_from_group(gy, "y", yline, [], axes, debug, page=page) or \
                 not any(a["orient"] == "y" and a["map"]["kind"] == "nominal" for a in axes[n1:]):

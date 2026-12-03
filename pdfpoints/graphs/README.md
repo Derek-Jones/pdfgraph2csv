@@ -49,7 +49,7 @@ each step that changes them, and the reason a graph was dropped.
 | `sharing.py` | Panels sharing another panel's axis. Steps: `stacked_panels` (panels stacked on the bottom one's x axis), `row_panels` (a row of panels on the first one's y axis) and `row_scale_graphs` (small multiples on one y scale). |
 | `twins.py` | Step `twin_graphs`: graphs of one plot with two scales (a second y axis on the right, a second x axis on top) joined into one; graphs put in reading order. |
 | `panels.py` | Small multiples. Steps: `panel_graphs` (panels framed, or drawn open, between a column's x axis and a row's y axis) and `same_plot_graphs` (one plot found twice kept once). |
-| `facets.py` | Step `facet_graphs`: facet grids (ggplot2's `facet_grid`), their columns and rows named by strips; a graph for every cell, tagged with its grid and the strips' names (one graph in the CSV, categories written "category,column,row"). |
+| `facets.py` | Step `facet_graphs`: facet grids (ggplot2's `facet_grid`), their columns and rows named by strips; a graph for every cell, tagged with its grid and the strips' names (one graph in the CSV, categories written "category,column,row"). Also `unnamed_facet_grids` (run from the pipeline once titles are known): untitled facet panels side by side without strips, on the first one's y scale, one graph with the panels numbered ("category,2"). |
 | `lookup.py` | Graphs once built: reading order, turned graphs (frames of text and symbols), plot backgrounds, which graph a symbol belongs to (`graph_for_symbol`), clipping to graphs, and forgetting a page's graphs. |
 | `common.py` | Thresholds the steps share. |
 

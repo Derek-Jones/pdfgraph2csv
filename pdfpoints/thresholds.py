@@ -26,11 +26,14 @@ fragile, and which are free.
     python3 -m pdfpoints.thresholds [--markdown] [name ...]
 """
 
+from __future__ import annotations
+
 import ast
 import importlib
 import os
 import re
 import sys
+from typing import Any, TypedDict
 
 _PKG = os.path.dirname(os.path.abspath(__file__))
 _NAME_RE = re.compile(r"_?[A-Z][A-Z0-9_]*$")
@@ -49,7 +52,7 @@ _KINDS = [
 ]
 
 
-def _kind(name):
+def _kind(name: str) -> str:
     m = re.search(r"_([A-Z]+)$", name)
     suffix = m.group(1) if m else ""
     for kind, suffixes in _KINDS:
@@ -58,7 +61,7 @@ def _kind(name):
     return "other"
 
 
-def _modules():
+def _modules() -> Any:
     """(dotted module name, path) of every module of the package."""
     out = []
     for root, _dirs, files in os.walk(_PKG):
@@ -73,7 +76,7 @@ def _modules():
     return sorted(out)
 
 
-def _test_pdfs():
+def _test_pdfs() -> list[str]:
     """The stems of the regression tests' PDFs, when the tests are here."""
     data = os.path.join(os.path.dirname(_PKG), "tests", "data")
     try:
@@ -82,7 +85,7 @@ def _test_pdfs():
         return []
 
 
-def _named(text, stems):
+def _named(text: str, stems: Any) -> Any:
     """The test PDFs named in `text` (the longest names first, each once)."""
     found = []
     for s in stems:
@@ -91,14 +94,25 @@ def _named(text, stems):
     return found
 
 
-def catalogue():
+class Threshold(TypedDict):
+    """One numeric module constant (catalogue)."""
+    module: str
+    name: str
+    value: float
+    kind: str
+    meaning: str
+    tests: list[str]
+    fixed: bool
+
+
+def catalogue() -> list[Threshold]:
     """Every numeric module constant of the package, in module order:
     [{module, name, value, kind, meaning, tests, fixed}].  `fixed`: the
     value is used when the module is loaded (to work out other constants,
     as a default argument or in a class body), so changing it later has no
     effect."""
     stems = _test_pdfs()
-    out = []
+    out: list[Threshold] = []
     for mod, path in _modules():
         src = open(path, encoding="utf-8").read()
         lines = src.split("\n")
@@ -153,7 +167,7 @@ def catalogue():
     return out
 
 
-def markdown():
+def markdown() -> str:
     """The catalogue as a Markdown document grouped by kind (the content
     of docs/THRESHOLDS.md)."""
     cat = catalogue()
@@ -181,7 +195,7 @@ def markdown():
     return "\n".join(out) + "\n"
 
 
-def _resolve(key, cat):
+def _resolve(key: Any, cat: Any) -> Any:
     """The catalogue entry for "name" or "module.name" (None when unknown;
     ValueError when a bare name is set in several modules)."""
     if "." in key:
@@ -195,7 +209,7 @@ def _resolve(key, cat):
     return hits[0] if hits else None
 
 
-def apply_overrides(spec=None):
+def apply_overrides(spec: str | None = None) -> list[tuple]:
     """Change thresholds for this run: `spec` (or PDFPOINTS_SET) is
     "name=value,module.name=value".  The value is set in its module and in
     every module of the package that imports it from there.  Returns the
@@ -232,7 +246,7 @@ def apply_overrides(spec=None):
     return done
 
 
-def _imports(path, home, name):
+def _imports(path: Any, home: Any, name: Any) -> Any:
     """Does the module at `path` import `name` from module `home`?"""
     tree = ast.parse(open(path, encoding="utf-8").read())
     pkg = os.path.relpath(os.path.dirname(path), os.path.dirname(_PKG)).replace(os.sep, ".")
@@ -247,7 +261,7 @@ def _imports(path, home, name):
     return False
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if "--markdown" in argv:
         sys.stdout.write(markdown())

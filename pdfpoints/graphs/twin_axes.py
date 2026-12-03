@@ -17,11 +17,20 @@ order of evidence.  Series that none of these settles are mapped through
 the left (bottom) axis, and a warning names them.
 """
 
+from __future__ import annotations
+
+from typing import Literal, TYPE_CHECKING
+
 import re
 import sys
 
 from ..colours import color_name
 from . import graph_for_symbol
+from ..model import Axis, Graph, Symbol, Text
+
+if TYPE_CHECKING:
+    from ..naming.legend.namer import SeriesNamer
+    from ..output.rows import Row
 
 _SIDE_WORDS = {
     "y": ((r"\bleft\b|\blhs\b|\(l\)|\[l\]|primary", "first"),
@@ -31,7 +40,7 @@ _SIDE_WORDS = {
 }
 
 
-def _norm(s):
+def _norm(s: str) -> str:
     return " ".join(re.sub(r"[^0-9a-z]+", " ", (s or "").lower()).split())
 
 
@@ -41,7 +50,7 @@ _TITLE_ALONG_PT = 5     # along the axis within 5 pt of its ends
 _TITLE_LINE_EMS = 1.6   # title lines within 1.6 font sizes of each other
 
 
-def axis_title(axis, texts, side):
+def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     """The text set beside an axis beyond its tick labels (its title),
     joined in reading order; `side` is -1 when it lies below / left of the
     axis line, +1 above / right."""
@@ -69,7 +78,7 @@ def axis_title(axis, texts, side):
     # 1.6 text sizes of it: Seongmin-PhD-036's "Executions" beside its right
     # axis is followed, 11 pt further out, by the next chart's "Deletions(line)"
     if picked:
-        def across(t):
+        def across(t: Text) -> float:
             return 0.5 * (t["bbox"][k] + t["bbox"][k + 2])
         first = min(picked, key=lambda t: abs(across(t) - outer))
         keep = [first]
@@ -82,7 +91,7 @@ def axis_title(axis, texts, side):
     return picked
 
 
-def _axis_colours(axis, title_items):
+def _axis_colours(axis: Axis, title_items: list[Text]) -> set[str]:
     """The colours (hex) of an axis's labels and title, black apart: an axis
     drawn in its series' colour says which series it carries."""
     cols = [tx.get("rgb") for _, tx in axis.get("labels", ())] + \
@@ -93,15 +102,15 @@ def _axis_colours(axis, title_items):
 _CAT_WORD_MIN = 3  # a category's word matched to an axis title: 3 letters or more
 
 
-def _words(s):
+def _word_set(s: str) -> set[str]:
     return {w for w in _norm(s).split() if len(w) >= _CAT_WORD_MIN and w.isalpha()}
 
 
-def _shared_words(name, title):
+def _shared_words(name: str, title: str) -> int:
     """How many words of `name` (three letters or more) are words of
     `title`; a word ending in "." (an abbreviation) counts when a title word
     starts with it."""
-    have = _words(title)
+    have = _word_set(title)
     n = 0
     for raw in name.lower().split():
         w = re.sub(r"[^a-z.]", "", raw)
@@ -113,19 +122,21 @@ def _shared_words(name, title):
     return n
 
 
-def _category_sides(g, key, n1, n2):
+def _category_sides(g: Graph, key: str, n1: str, n2: str) -> dict[float, str] | None:
     """{category place: "first" | "second"} when the graph's other axis is
     a category axis and every category's name shares a word with exactly
     one of the two scales' titles, n1 and n2 (2308.08991-009: two box
     plots, "Number" read on "Number of developers" at the left, "Ratio" on
     "Ratio of developers" at the right); else None."""
-    m = (g.get("x" if key == "y" else "y") or {}).get("map") or {}
-    if m.get("kind") != "nominal" or not m.get("ticks"):
+    across: Literal["x", "y"] = "x" if key == "y" else "y"
+    ax = g.get(across)
+    m = ax.get("map") if ax else None
+    if m is None or m["kind"] != "nominal" or not m["ticks"]:
         return None
-    w1, w2 = _words(n1), _words(n2)
+    w1, w2 = _word_set(n1), _word_set(n2)
     out = {}
     for pos, label in m["ticks"]:
-        lw = _words(label)
+        lw = _word_set(label)
         a, b = bool(lw & w1), bool(lw & w2)
         if a == b:
             return None
@@ -135,13 +146,15 @@ def _category_sides(g, key, n1, n2):
     return out
 
 
-def assign_twin_axes(g, texts, series_info):
+def assign_twin_axes(g: Graph, texts: list[Text], series_info: dict[str, set[str]]) -> tuple[dict[str, str], list[str]]:
     """({series name: "first" | "second"}, names it could not place) for a
     graph with a second scale (g["y2"] or g["x2"]); series_info is {name:
     set of colour hex codes}.  Also sets g["twin"] = {"axis": data axis
     letter, "sides": the two sides' names, "titles": the axis titles}."""
-    key = "y" if "y2" in g else "x"
-    first, second = g[key], g[key + "2"]
+    key: Literal["x", "y"]
+    key2: Literal["x2", "y2"]
+    key, key2 = ("y", "y2") if "y2" in g else ("x", "x2")
+    first, second = g[key], g[key2]
     rect = g["rect"]
     mid = (rect[0] + rect[2]) / 2 if key == "y" else (rect[1] + rect[3]) / 2
     t1 = axis_title(first, texts, -1 if first["pos"] < mid else 1)
@@ -179,6 +192,14 @@ def assign_twin_axes(g, texts, series_info):
             m1, m2 = bool(colours & c1), bool(colours & c2)
             if m1 != m2:
                 side = "first" if m1 else "second"
+        if side is None and colours and bool(c1) != bool(c2):
+            # (one scale drawn in colour, claimed by another series, the
+            # other black: the series of other colours use the black one -
+            # 2607.25333v1-009's bars on the left, its orange line on the
+            # orange right scale)
+            coloured = c1 or c2
+            if not colours & coloured and any(cs & coloured for nm, cs in series_info.items() if nm != name):
+                side = "second" if c1 else "first"
         if side is None and cats:
             side = "category"              # (each point by its category: twin_view)
         if side is None:
@@ -188,7 +209,7 @@ def assign_twin_axes(g, texts, series_info):
     return out, unsure
 
 
-def twin_axes(graphs, symbols, namer, texts, debug):
+def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, texts: list[Text], debug: bool) -> None:
     """For each graph with a scale on both sides, which scale each of its
     series is read against (g["twin_map"]: series name -> "first" /
     "second")."""
@@ -204,32 +225,35 @@ def twin_axes(graphs, symbols, namer, texts, debug):
     for g in twins:
         g["twin_map"], unsure = assign_twin_axes(g, texts, info.get(g["no"], {}))
         if debug:
-            print("[debug] graph %d has two scales; titles %s; series %s" % (
+            print("[debug] graph %s has two scales; titles %s; series %s" % (
                 g["no"], g["twin"]["titles"], g["twin_map"]), file=sys.stderr)
         g["twin_unsure"] = set(unsure)
 
 
-def warn_twin_unsure(graphs, rows, warnings):
+def warn_twin_unsure(graphs: list[Graph], rows: list[Row], warnings: list[str]) -> None:
     """Warn about reported series whose scale (left or right) is unknown."""
+    from ..output.rows import both_x_scales
     for g in graphs:
+        if both_x_scales(g):
+            continue                    # (every point read on both)
         unsure = g.get("twin_unsure", ())
         # (the key of an unnamed series is its colour, as in twin_key)
         names = sorted({r["series"] or r["color_hex"] for r in rows if r["graph"] == g["no"]
                            and (r["series"] or "#colour " + r["color_hex"]) in unsure})
         if names:
-            warnings.append("graph %d has a scale on both sides; not known which one "
+            warnings.append("graph %s has a scale on both sides; not known which one "
                             "series %s use%s: read against the %s one" % (
                                 g["no"], ", ".join(repr(u) for u in names),
                                 "" if len(names) > 1 else "s", g["twin"]["sides"][0]))
 
 
-def twin_key(series, s):
+def twin_key(series: str, s: Symbol) -> str:
     """A series for choosing its scale: its name, or for unnamed series
     (no legend) its colour."""
     return series if series else "#colour " + color_name(s["rgb"])[1]
 
 
-def twin_view(g, series, s=None):
+def twin_view(g: Graph, series: str, s: Symbol | None = None) -> tuple:
     """The graph as seen by one series (and point s): with its own scale as
     the data axis when the graph has two, and the name of that scale's
     side.  A series read by category takes the scale of the category
@@ -244,5 +268,6 @@ def twin_view(g, series, s=None):
         cats = tw["categories"]
         side = cats[min(cats, key=lambda p: abs(p - along))]
     if side == "second":
-        return dict(g, **{k: g[k + "2"]}), tw["sides"][1]
+        twin: Graph = {**g, "y": g["y2"]} if k == "y" else {**g, "x": g["x2"]}
+        return twin, tw["sides"][1]
     return g, tw["sides"][0]

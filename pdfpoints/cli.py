@@ -1,6 +1,8 @@
 """Command-line interface: argument parsing and CSV output.
 """
 
+from __future__ import annotations
+
 import argparse
 import contextlib
 import csv
@@ -12,6 +14,10 @@ from .context import SETTINGS
 from .read.memory import release, set_memory_limit
 from .thresholds import apply_overrides
 from .pipeline import extract
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .output.rows import Row
 
 
 # The --help text, as README.md gives it (tests/run_tests.sh checks that the
@@ -58,20 +64,20 @@ options:
 class _Parser(argparse.ArgumentParser):
     """argparse with the --help text of README.md."""
 
-    def format_help(self):
+    def format_help(self) -> str:
         return HELP
 
-    def format_usage(self):
+    def format_usage(self) -> str:
         return HELP[:HELP.index("\n\n") + 1]
 
 
-def _progress(pno, seconds):
+def _progress(pno: int, seconds: float) -> None:
     """--progress: the page about to be processed and the seconds since the
     PDF's processing started (opening the file included), one decimal."""
     print("page %d: %.1f s" % (pno, seconds), flush=True)
 
 
-def main():
+def main() -> None:
     """Parse the command line, run the extraction and write the CSV."""
     ap = _Parser(prog="pdfgraph2csv.py")
     ap.add_argument("pdf", help="input PDF file")
@@ -187,7 +193,7 @@ def main():
         sys.exit("error: out of memory reading %s" % args.pdf)
     for wmsg in info.get("warnings", []):
         print("warning: %s" % wmsg, file=sys.stderr)
-    # (the record of why each graph exists: pipeline.why_lines)
+    # (the record of why each graph exists: stages.report.why_lines)
     why = os.environ.get("PDFPOINTS_WHY")
     if why:
         with open(why, "w", encoding="utf-8") as f:
@@ -203,8 +209,12 @@ def main():
     if not rows:
         # no points: no output at all - not even the header, and no -o file
         # (the user asked for no "warning:" before "No vector graphics found")
+        # (the pages with graphs named: the user asked for the page number)
+        pages = info.get("graph_pages", [])
+        where = ("page %d: " % pages[0] if len(pages) == 1 else
+                 "pages %s: " % ", ".join(str(p) for p in pages) if pages else "")
         print("No vector graphics found" if not info.get("graphs")
-              else "warning: graphs found, but no data points in them", file=sys.stderr)
+              else "warning: %sgraphs found, but no data points in them" % where, file=sys.stderr)
         return
     names = info.get("axis_names", {}) if args.namecol else None
     if args.individual:
@@ -239,13 +249,13 @@ def main():
             sys.exit(0)
 
 
-def _csv_name(pdf):
+def _csv_name(pdf: str) -> str:
     """The input's file name with .pdf (any case) replaced by .csv."""
     base = os.path.basename(pdf)
     return (base[:-4] if base.lower().endswith(".pdf") else base) + ".csv"
 
 
-def _by_graph(rows):
+def _by_graph(rows: list[Row]) -> list[tuple]:
     """The rows in runs of one graph: [((page, graph), rows)], in order."""
     out = []
     for r in rows:
@@ -262,7 +272,7 @@ over under than its their this that these those is are be""".split())
 _NAME_WORDS = 4      # a column name: the first four words left (the user asked for this)
 
 
-def short_name(text):
+def short_name(text: str) -> str:
     """An axis description as a column name: its words less the small ones
     ("the", "of", "a", ...: _NAME_STOP, any case, punctuation round them
     ignored), the first four kept - "Number of developers" gives "Number
@@ -272,7 +282,7 @@ def short_name(text):
     return " ".join(words[:_NAME_WORDS])
 
 
-def _write_rows(w, rows, cols, names, num, digits):
+def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int], tuple[str, str]] | None, num: str, digits: Any) -> None:
     """The header and rows; with --namecol (`names`: (page, graph) -> (x
     name, y name)) a header before each graph's rows, x_coord and y_coord
     named after its axes' descriptions (short_name; or left as they are)."""
@@ -287,7 +297,7 @@ def _write_rows(w, rows, cols, names, num, digits):
                         for c in cols])
 
 
-def _columns(rows, args, info):
+def _columns(rows: list[Row], args: argparse.Namespace, info: dict) -> list[str]:
     """The columns written for these rows."""
     cols = ["page", "graph", "symbol", "series", "legend_key",
             "x_coord", "y_coord", "color", "color_hex"]
@@ -328,7 +338,7 @@ def _columns(rows, args, info):
     return cols
 
 
-def value_column(rows, records, cols):
+def value_column(rows: list[Row], records: list[dict], cols: list[str]) -> str:
     """The name of the colour-bar value column: the value name (meta.py's
     value_name: the bar's title, or what the caption says colour shows) of
     the graphs with values, if they share one and it is no other column's
@@ -342,7 +352,7 @@ def value_column(rows, records, cols):
     return "value"
 
 
-def round_values(rows, col):
+def round_values(rows: list[Row], col: str) -> None:
     """--integer: a column's numeric values rounded to whole numbers (category
     labels are left alone)."""
     for r in rows:
@@ -353,17 +363,22 @@ def round_values(rows, col):
 
 # columns holding data values: written with the digits the PDF's precision
 # justifies for that axis (x_digits / y_digits, see rows.value_digits)
-VALUE_COLUMNS = {"x_coord", "x_base", "y_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
+VALUE_COLUMNS = {"x_coord", "x_pair", "x_base", "y_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
                  "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"}
 
 
-def x_cell(row, num, digits):
+def x_cell(row: Row, num: str, digits: int | None) -> int | str:
     """The x_coord cell: a point's x, or for a segment of a floating stack
     of horizontal bars its range "min,max" - its near and far ends, each
     with the digits of x (the user asked for the range so: discrate-023's
     model cells, 3368089.3417046-009's Likert shares).  When one end is
     zero only the other is written (the user asked for this)."""
-    if row.get("x_base", "") != "" and isinstance(row.get("x_coord"), float):
+    if row.get("x_pair", "") != "" and row.x_value() is not None:
+        # an axis labelled with a second number in brackets, "50% (71)":
+        # both, "percentage,total_amount" (the user asked for this:
+        # 2604.19400v1-015)
+        return "%s,%s" % (cell(row, "x_coord", num, digits), cell(row, "x_pair", num, digits))
+    if row.get("x_base", "") != "" and row.x_value() is not None:
         lo, hi = cell(row, "x_base", num, digits), cell(row, "x_coord", num, digits)
         if _is_zero(lo):
             return hi
@@ -373,7 +388,7 @@ def x_cell(row, num, digits):
     return cell(row, "x_coord", num, digits)
 
 
-def _is_zero(text):
+def _is_zero(text: int | str) -> bool:
     """Whether a written number is zero ("0", "-0", "0.000")."""
     try:
         return float(text) == 0.0
@@ -381,14 +396,14 @@ def _is_zero(text):
         return False
 
 
-def cell(row, col, num, digits):
+def cell(row: Row, col: str, num: str, digits: int | None) -> int | str:
     """One CSV cell: a data value with the digits its precision justifies
     (unless --digits fixes them), other numbers with `num`."""
     v = row.get(col, "")
     if not isinstance(v, float):
         return v
     if digits is None and col in VALUE_COLUMNS:
-        n = row.get(col[0] + "_digits", 6)
+        n = row.get(col + "_digits", row.get(col[0] + "_digits", 6))   # (x_pair: its own)
         if math.isfinite(v) and abs(v) >= 10 ** n:
             # (a whole number longer than its digits: rounded, not written
             # with an exponent - 39876 to 4 digits is 39880, not 3.988e+04)
@@ -403,7 +418,7 @@ META_COLUMNS = ["page", "graph", "title", "figure", "caption", "tool", "tool_gue
 META_TWIN = ["axis2", "axis2_tick_min", "axis2_tick_max"]
 
 
-def write_meta(path, records, num="%g", heatmap=False):
+def write_meta(path: str, records: list[dict], num: str = "%g", heatmap: bool = False) -> None:
     """The --meta file: one row per graph (value_name with --heatmap)."""
     try:
         with open(path, "w", newline="") as f:

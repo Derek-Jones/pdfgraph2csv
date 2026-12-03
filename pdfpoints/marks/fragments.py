@@ -4,9 +4,12 @@ drawn on top of each other are counted from the colour of overlapping
 semi-transparent layers.
 """
 
+from __future__ import annotations
+
 import collections
 import colorsys
 import math
+from typing import Any
 
 from ..geometry import (
     bbox_of,
@@ -20,6 +23,7 @@ from ..geometry import (
     union_box,
     vertices)
 from ..spatial import PointGrid
+from ..model import RGB, Box, Path, Point, Seg, Segs, Subpath, Symbol
 
 
 _CLUSTER_CELL_R = 0.2    # arc centres filed in cells of 0.2 radii
@@ -27,7 +31,7 @@ _CLUSTER_CELL_PT = 0.05  # at least 0.05 pt
 _CLUSTER_R = 0.08        # arc centres within 0.08 radii are one centre
 
 
-def _cluster_centres(arcs, rr):
+def _cluster_centres(arcs: list[tuple], rr: float) -> list[list[float]]:
     """Merge circle centres closer than 8% of the radius `rr` (the arcs of
     one circle give nearly the same centre); returns [[x, y, count]]."""
     cent, grid = [], PointGrid(max(_CLUSTER_CELL_R * rr, _CLUSTER_CELL_PT))
@@ -49,7 +53,7 @@ _GREY_SPREAD = 0.08  # a colour whose channels differ by under 0.08 is grey
 _HUE_STEPS = 24      # hues compared in 24 steps round the circle
 
 
-def _hue_family(c):
+def _hue_family(c: RGB) -> int | str:
     """Colours of one series blended into darker shades share a hue: the
     hue in 24 steps, or 'grey' for colours without one."""
     if max(c) - min(c) < _GREY_SPREAD:
@@ -62,7 +66,7 @@ _STACK_MAX = 40     # up to 40 markers stacked at one place
 _SHADE_TOL = 0.012  # a blended shade matches a stack count within 0.012
 
 
-def _stack_shade(c, base, deepest):
+def _stack_shade(c: RGB, base: RGB, deepest: RGB) -> bool:
     """Is colour `c` what n layers of the semi-transparent marker colour
     `base` give (one layer of alpha a over white: 1 - a (1 - m); n layers:
     1 - (1 - m)(1 - (1 - a)^n)), with `deepest` taken as the marker colour m
@@ -116,7 +120,8 @@ _SAMPLE_STEP_DEG = 30     # every 30 degrees
 _LADDER_MIN = 3           # a shade ladder of 3 steps or more
 
 
-def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
+def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_parts: set[Point],
+                               warnings: list[str], page_number: int = 0) -> list[Symbol]:
     """Return the symbol list with flattened-marker fragments replaced by
     rebuilt circles (one entry per marker, stacked markers repeated).
 
@@ -144,10 +149,10 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
             continue
         rgb = p["fill_rgb"]
         chromatic = max(rgb) - min(rgb) > _CHROMATIC
-        for k, sp in enumerate(p["subpaths"]):
+        for spi, sp in enumerate(p["subpaths"]):
             # outlined letters are black or grey; coloured pieces the text
             # reader claimed may still be marker fragments
-            if (p["idx"], k) in text_parts and not chromatic:
+            if (p["idx"], spi) in text_parts and not chromatic:
                 continue
             cur = sp["start"]
             # (round joins of a thick line drawn as an outline are arcs too;
@@ -156,9 +161,9 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
             extent = max(sb[2] - sb[0], sb[3] - sb[1])
             if extent > _FRAGMENT_MAX_PT:
                 continue                     # (no arc of radius under 8 qualifies)
-            for s in sp["segs"]:
-                if s[0] == "c":
-                    p0, p1, p2, p3 = cur, s[1], s[2], s[3]
+            for seg in sp["segs"]:
+                if seg[0] == "c":
+                    p0, p1, p2, p3 = cur, seg[1], seg[2], seg[3]
                     chord = math.hypot(p3[0] - p0[0], p3[1] - p0[1])
                     if chord > _ARC_MIN_CHORD_PT:
                         c = circumcircle(p0, bezier_point(p0, p1, p2, p3, .5), p3)
@@ -168,7 +173,7 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
                             if e < _ARC_FIT_R * c[2] + _ARC_FIT_PT and chord > _ARC_MIN_CHORD_R * c[2]:
                                 arcs.append((c[0], c[1], c[2], p["idx"], p["fill_rgb"],
                                              _arc_span(c, p0, bezier_point(p0, p1, p2, p3, .5), p3)))
-                cur = s[-1]
+                cur = seg[-1]
     if len(arcs) < _ARCS_MIN:
         return symbols
     # 2. the marker radius is the most common one; other common radii whose
@@ -193,7 +198,7 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
         return symbols                           # arcs from a few shapes only
     # 3. the marker centres
     r_out = max(fam)
-    cents = []
+    cents: list[list[float]] = []
     # (centres filed in cells of 0.12 pt: 460-201's 150 000 open circles
     # made the check against every centre so far take two minutes)
     cells = _centre_cells(())
@@ -258,7 +263,7 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
                     for gy in range(int(b[1]), int(b[3]) + 1):
                         grid.setdefault((gx, gy), []).append(i)
 
-    def colour_at(x, y):
+    def colour_at(x: float, y: float) -> RGB | None:
         """Colour of the topmost fragment at (x, y)."""
         best = None
         for i in grid.get((int(x), int(y)), ()):
@@ -274,22 +279,22 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
     for c in fam_cols:
         ladders.setdefault(_hue_family(c), []).append(c)
     layer, lightest = {}, {}
-    for cs in ladders.values():
-        cs.sort(key=lambda c: -sum(c))
+    for ladder in ladders.values():
+        ladder.sort(key=lambda c: -sum(c))
         # one marker alone: the colour with the most arcs, the darkest
         # aside (an opaque line or a saturated stack); lighter colours are
         # other things (an error bar's own colour where it meets a marker)
-        base = max(cs[:-1] or cs, key=lambda c: cols[c])
-        cs[:] = [c for c in cs[cs.index(base):] if _stack_shade(c, base, cs[-1])]
-        for i, c in enumerate(cs):
+        first = max(ladder[:-1] or ladder, key=lambda c: cols[c])
+        ladder[:] = [c for c in ladder[ladder.index(first):] if _stack_shade(c, first, ladder[-1])]
+        for i, c in enumerate(ladder):
             layer[c] = i + 1
-            lightest[c] = cs[0]
+            lightest[c] = ladder[0]
     ladder_len = {c: len(ladders[_hue_family(c)]) for c in layer}
     cgrid = PointGrid(r_out)
     for j, k in enumerate(cents):
         cgrid.add(j, k[0], k[1])
 
-    def covering(x, y):
+    def covering(x: float, y: float) -> list[int]:
         """Indexes of the marker centres whose circle covers (x, y)."""
         return [j for j in cgrid.near(x, y) if math.hypot(cents[j][0] - x, cents[j][1] - y) < r_out - _CENTRE_INSIDE_PT]
 
@@ -314,25 +319,25 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
     m = [1] * len(cents)
     for _ in range(60):
         changed = False
-        for i, s in enumerate(samples):
-            if s is None:
+        for i, smp in enumerate(samples):
+            if smp is None:
                 continue
-            v = max(1, s[2] - sum(m[j] for j in s[1] if j != i))
+            v = max(1, smp[2] - sum(m[j] for j in smp[1] if j != i))
             if v != m[i]:
                 m[i] = v
                 changed = True
         if not changed:
             break
-    sat = [s for s in samples if s and ladder_len[s[3]] >= _LADDER_MIN and s[2] == ladder_len[s[3]]]
+    sat = [smp for smp in samples if smp and ladder_len[smp[3]] >= _LADDER_MIN and smp[2] == ladder_len[smp[3]]]
     if sat:
-        warnings.append("%d marker positions are stacked so deep that the blended colour "
+        warnings.append("page %d: %d marker positions are stacked so deep that the blended colour "
                         "saturates (%d+ layers): their counts are lower bounds" % (
-                            len(sat), min(ladder_len[s[3]] for s in sat)))
+                            page_number, len(sat), min(ladder_len[smp[3]] for smp in sat)))
     # drop the fragment pieces that find_symbols took for symbols
     frag_paths = {f[2] for f in frags} - keep_idx
     # (only those at a rebuilt marker: whole markers elsewhere on the page,
     # in a graph that was not flattened, stay)
-    def at_rebuilt(s):
+    def at_rebuilt(s: Symbol) -> bool:
         return any(math.hypot(cents[j][0] - s["cx"], cents[j][1] - s["cy"]) < 2 * r_out
                    for j in cgrid.near(s["cx"], s["cy"], 2))
     out = [s for s in symbols if s["idx"] not in frag_paths or not at_rebuilt(s)]
@@ -341,10 +346,11 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
     outline = _outline_found(cents, sel, r_out)
     for i, k in enumerate(cents):
         # the colour of one marker of its series alone
-        single = lightest[samples[i][3]] if samples[i] else default
+        smp = samples[i]
+        single = lightest[smp[3]] if smp else default
         # confidence (see the docstring): the outline found; a further
         # marker stacked there also by its count's evidence
-        overlap = len(samples[i][1]) if samples[i] else 2
+        overlap = len(smp[1]) if smp else 2
         for n in range(m[i]):
             conf = outline[i] if n == 0 else outline[i] / overlap
             out.append({"shape": "circle", "cx": k[0], "cy": k[1], "size": 2 * r_out,
@@ -355,7 +361,7 @@ def rebuild_fragmented_circles(paths, symbols, text_parts, warnings):
     return out
 
 
-def _arc_span(c, p0, pm, p3):
+def _arc_span(c: tuple[float, float, float], p0: Point, pm: Point, p3: Point) -> Point:
     """(start, sweep) in degrees of the arc from p0 through pm to p3 about
     centre c."""
     a0, am, a3 = (math.degrees(math.atan2(q[1] - c[1], q[0] - c[0])) for q in (p0, pm, p3))
@@ -367,7 +373,7 @@ _SAME_CENTRE_PT = 0.12  # arcs and centres within 0.12 pt are at one centre
 _OUTLINE_BINS = 72      # an outline found in 72 bins of 5 degrees
 
 
-def _outline_found(cents, arcs, r):
+def _outline_found(cents: list[list[float]], arcs: list[tuple], r: float) -> list[float]:
     """For each centre, the fraction of its circle's outline covered by the
     arcs fitted there (centres within 0.12 pt; 72 steps of 5 degrees)."""
     grid = PointGrid(r)
@@ -384,7 +390,7 @@ def _outline_found(cents, arcs, r):
     return out
 
 
-def _centre_cells(cents):
+def _centre_cells(cents: list[list[float]] | tuple) -> PointGrid:
     """Centres filed in cells of 0.12 pt, for _near_centre."""
     cells = PointGrid(_SAME_CENTRE_PT)
     for k in cents:
@@ -392,7 +398,7 @@ def _centre_cells(cents):
     return cells
 
 
-def _near_centre(cells, k):
+def _near_centre(cells: PointGrid, k: list[float]) -> bool:
     """Is a filed centre within 0.12 pt of k?  (A scan of every centre
     took minutes on 460-201's 150 000 open circles.)"""
     return any(math.hypot(k[0] - j[0], k[1] - j[1]) < _SAME_CENTRE_PT for j in cells.near(k[0], k[1]))
@@ -410,7 +416,7 @@ _DISC_AREA_MAX = 0.92         # (a square of two triangles fills its box)
 _DISC_POLYGON = 24             # a strip disc is redrawn as a 24-gon
 
 
-def strip_discs_as_paths(paths):
+def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
     """Discs filled as a fan of thin triangles (a 20-gon cut into vertical
     strips, seen in a probability textbook's plots): a run of small filled
     triangles of one colour, painted one after another and touching, whose
@@ -424,24 +430,27 @@ def strip_discs_as_paths(paths):
     discs = _strip_disc_runs(paths)
     if not discs:
         return paths
-    first_of = {}
+    first_of: dict[int, Path] = {}
     gone = set()
     for run, (cx, cy, size, w, h) in discs:
-        first = run[0][0]
+        first: Path = run[0][0]
         pts = [(cx + 0.5 * w * math.cos(2 * math.pi * k / _DISC_POLYGON),
                 cy + 0.5 * h * math.sin(2 * math.pi * k / _DISC_POLYGON)) for k in range(_DISC_POLYGON)]
-        sp = {"start": pts[0], "segs": [("l", q) for q in pts[1:]] + [("l", pts[0])], "closed": True,
-              "_cls": {"shape": "circle", "cx": cx, "cy": cy, "size": size}}
-        disc = dict(first, subpaths=[sp], fill=True, stroke=False, rebuilt="strip disc")
+        segs: list[Seg] = [("l", q) for q in pts[1:]]
+        segs.append(("l", pts[0]))
+        sp: Subpath = {"start": pts[0], "segs": Segs(segs), "closed": True,
+                       "_cls": {"shape": "circle", "cx": cx, "cy": cy, "size": size}}
+        disc: Path = {**first, "subpaths": [sp], "fill": True, "stroke": False, "rebuilt": "strip disc"}
         first_of[first["idx"]] = disc
         gone.update(p["idx"] for p, _, _ in run)
     return [first_of.get(p["idx"], p) for p in paths if p["idx"] not in gone or p["idx"] in first_of]
 
 
-def _strip_disc_runs(paths):
+def _strip_disc_runs(paths: list[Path]) -> list[tuple]:
     """[(run of (path, vertices, box), (cx, cy, size, width, height))] of
     the strip discs (strip_discs_as_paths)."""
-    runs, cur, box = [], [], None      # (box: the run's union so far)
+    runs, cur = [], []
+    box: Any = None                    # (the run's union so far)
     for p in paths:
         piece = None
         if p["fill"] and not p["stroke"] and len(p["subpaths"]) == 1:
@@ -456,7 +465,7 @@ def _strip_disc_runs(paths):
             cur.append(piece)
             pb = piece[2]
             box = (min(box[0], pb[0]), min(box[1], pb[1]), max(box[2], pb[2]), max(box[3], pb[3]))
-            if _cap(piece[2]) and not all(_cap(b) for _, _, b in cur):
+            if _is_cap_box(piece[2]) and not all(_is_cap_box(b) for _, _, b in cur):
                 # a flat end piece after the disc's body closes it: the
                 # next disc, touching or overlapping it, starts afresh
                 # (prob-book-171's 2 000 dots, crowded, began and ended
@@ -486,11 +495,11 @@ def _strip_disc_runs(paths):
     return discs
 
 
-def _cap(b, tol=0.01):
+def _is_cap_box(b: Box, tol: float = 0.01) -> bool:
     """A piece of no width or no height (its box `b`): a strip disc's end."""
     return b[2] - b[0] <= tol or b[3] - b[1] <= tol
 
 
-def _touch(a, b, tol=0.05):
+def _touch(a: Box, b: Box, tol: float = 0.05) -> bool:
     return a[0] - tol <= b[2] and b[0] - tol <= a[2] and a[1] - tol <= b[3] and b[1] - tol <= a[3]
 

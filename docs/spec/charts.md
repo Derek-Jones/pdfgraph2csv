@@ -60,7 +60,9 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   to 90% of the categories' spacing and 1% more: 2020.01.30.927558.full-030's
   panel A, three bars 17 pt wide in a 64 pt plot; ggplot2 draws them
   exactly 90% wide, and rounding dropped Strategies of Deception
-  UnderLies-016's bars of 8.69 pt against a limit of 8.687.)
+  UnderLies-016's bars of 8.69 pt against a limit of 8.687. A bar
+  narrower than the whole spacing and centred on a category, within 5% of
+  the spacing, is a bar too: 2401.16228v1-004's 34.8 pt of 35.65.)
 * (Rectangles centred on a bar and as wide, within 20%, are its outline:
   -048's short bars, outlined two drawing steps after their fills.)
 * Bars none of which rises 1 pt above the baseline are a line lying on
@@ -88,7 +90,14 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   side by side, 2305.15675v1's legend reaching above its plot - and a lone
   patch of a bar's colour in a legend's frame, a stroked rectangle at most
   15 patches wide round it; band line samples of other colours are none,
-  2020.01.30.927558.full-012); one point per bar at the middle
+  2020.01.30.927558.full-012; a row is taken within one graph's width,
+  two figures' legends on one baseline being two rows - 2609.01527v1-004's
+  "SMT" patches; patches may stand upright, 1.8 times as tall as wide or
+  more, outside the plots, up to half a plot's height under it, and may be
+  hatched, keying the hatched bars - 2411.16433v1-050, whose upright
+  patches have names of two lines or more, flush left beside them within
+  their height, each within 1.6 sizes of the next, read top down: "Main
+  Verb + All Nouns"); one point per bar at the middle
   of its top edge, symbol `bar`. A bar's middle (not the whole bar) must be
   within the box: on a category axis the box ends at the outer categories'
   centres. Bars hanging down from the lowest line when it is not 0 (ratios
@@ -180,6 +189,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   0.2% of the axis's range) is that bar's label wherever it stands
   (3832783.3834484-004: "14.31%" moved over the gap between two bars,
   "2.88%" beyond the reach of its own).
+* **A line over bars** (2607.25333v1-009: a histogram with its
+  cumulative percentage drawn as an orange line, the right scale's
+  labels orange): in a graph with a second y scale, the line series of a
+  colour no bar has and that the second scale's labels are drawn in
+  (black apart) are read too, as `line` points.
 * **Groups of bars** (the user asked for tick marks labelled twice):
   bars whose centres lie within twice a bar's width of each other (and
   1.5 times the usual spacing) form a group. A row of three or more labels
@@ -195,7 +209,13 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   (Memory_systems_cacheDRAMdisk-051: "1 chan x 1 byte" ... under the GCC
   and BZIP charts' bandwidth labels, "1 x 8-bit x 100 Mhz" ... above the
   PERL chart's bars; every name agrees with its bandwidth, channels × width
-  × speed). On a category axis with more groups (of two or more bars)
+  × speed). Not inside the plot of bars on a numeric x scale: words there
+  are a legend and notes (2607.25333v1-009's "median 9", "BFS (187)");
+  nor when categories, fewer than half the bars' places, already name the
+  groups, every group holding one or more of them: the words under them
+  are a legend (2411.16433v1-050's "Core", "Main Verb" under ACT ... DO;
+  Energy-Efficient_GPU_AllocFreqMan-008's legend names under Kmeans ...
+  geomean, once each group's x_group). On a category axis with more groups (of two or more bars)
   than categories, each category stands for a set of groups: between two
   neighbouring category labels the sets part at the widest gap between
   groups, and a whole group takes its set's category (the first group of a
@@ -372,7 +392,10 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   unlike any other across the plot (grid lines come in sets) is named by
   the words written along it inside the plot (on it or within a font size
   over or under it, within its span; set flush with the plot's edge a
-  text may pass it by half a size): s41586-025-09215-4-005's "Noise
+  text may pass it by half a size; not a text inside a filled box painted
+  over the line, translucent too: a legend's frame - 2406.11717v3-011's
+  last legend entry, level with the dashed line under the legend):
+  s41586-025-09215-4-005's "Noise
   ceiling", "Ref. 38" and "Cognitive model", in graphs without markers
   too. **Markers all outside the plot** (legend keys over it, a drawing
   beside it) leave its bars or lines to be read (s41586-025-09215-4-005's
@@ -395,6 +418,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   one line; a corner in a gap is where the dashes either side meet when
   extended (turning by more than 2 degrees, the meeting point within the
   gap's x span and no farther from its ends than twice the gap). The
+  dashes must run along the line: when more than a quarter of them (those
+  0.2 pt long or more) turn by more than 45 degrees into the gap after
+  them, they are stems drawn one by one, not a dashed line
+  (S1383762124002030 page 7). Solid pieces of different stroke widths
+  (the path's line width, rounded to 0.01 pt) are different lines. The
   printer also splits lines into pieces of at most about 12 pt, adds a
   vertex just before most corners, and rounds every vertex to about 0.2
   pt: when one stroked line of a graph has a vertex at every point of an

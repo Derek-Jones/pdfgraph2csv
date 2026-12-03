@@ -1,9 +1,18 @@
 """Records of the -meta file: one per graph."""
 
-from ..scales import map_value
+from __future__ import annotations
+
+from typing import Literal, TYPE_CHECKING
+
+from ..scales import map_number
+from ..model import Axis, Graph
+from ..graphs.lookup import facet_grid
+
+if TYPE_CHECKING:
+    from .rows import Row
 
 
-def graph_meta(pno, graphs, rows):
+def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[dict]:
     """One record per graph for the --meta file: page and graph number,
     title, figure number and caption, the number of data points reported,
     and the values at the lowest and highest labelled tick of each axis."""
@@ -13,7 +22,7 @@ def graph_meta(pno, graphs, rows):
     out = []
     seen = {}
     for g in graphs:
-        grid = (g.get("facet") or {}).get("grid")
+        grid = facet_grid(g)
         if grid is not None and g["no"] != "" and (grid, g["no"]) in seen:
             # (the cells of a facet grid are one graph: the lowest and
             # highest ticks over its cells)
@@ -28,9 +37,9 @@ def graph_meta(pno, graphs, rows):
              "figure": g.get("figure", ""), "caption": g.get("caption", ""),
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
              "points": counts.get(g["no"], 0)}
-        for k in ("x", "y"):
-            m[k + "_tick_min"], m[k + "_tick_max"] = tick_range(g[k])
-        k2 = "y2" if "y2" in g else "x2" if "x2" in g else None
+        for ax in ("x", "y"):
+            m[ax + "_tick_min"], m[ax + "_tick_max"] = tick_range(g[ax])
+        k2: Literal["x2", "y2"] | None = "y2" if "y2" in g else "x2" if "x2" in g else None
         m["axis2"] = ("%s %s" % (k2[0], g["twin"]["sides"][1])) if k2 and g.get("twin") else ""
         m["axis2_tick_min"], m["axis2_tick_max"] = tick_range(g[k2]) if k2 else ("", "")
         # heat maps: what the tiles' value column holds (the colour bar's title)
@@ -44,7 +53,7 @@ def graph_meta(pno, graphs, rows):
 _TICK_AGREE = 0.02  # a labelled tick agrees with its value within 2% of the range
 
 
-def tick_range(axis):
+def tick_range(axis: Axis) -> tuple:
     """The values of an axis's lowest and highest labelled ticks (for a
     category axis the first and last category along it), with the axis
     multiplier (e.g. x10^-9) applied.  ("", "") if unknown."""
@@ -64,7 +73,7 @@ def tick_range(axis):
         # the fit set a misread label aside (e.g. "0.5" for -0.5): such a
         # tick's value comes from the mapping, rounded to the decimals of
         # the labels that fit
-        mapped = [map_value(m, c) for c, _ in ticks]
+        mapped = [map_number(m, c) for c, _ in ticks]
         rng = m.get("range") or 1.0
         good = [abs(mv - v * scale) <= _TICK_AGREE * abs(rng) * scale for mv, v in zip(mapped, (v for _, v in ticks))]
         places = max((len(repr(float(v)).split(".")[1].rstrip("0")) for (c, v), ok in zip(ticks, good)

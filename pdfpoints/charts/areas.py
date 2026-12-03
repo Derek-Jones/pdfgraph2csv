@@ -2,11 +2,14 @@
 ticks.
 """
 
+from __future__ import annotations
+
 import bisect
 import math
 
 from ..geometry import inside_rect, vertices
 from .common import _LINE_TOL_FRAC
+from ..model import Box, Graph, Path, Symbol
 
 
 _BAND_MIN_SEGS = 20    # a band's outline has 20 segments or more
@@ -15,7 +18,7 @@ _BAND_MIN_POINTS = 10  # a band has 10 x positions or more
 _BAND_SPAN_FRAC = 0.5  # spanning half the plot or more
 
 
-def _band_chains(p, rect, tol):
+def _band_chains(p: Path, rect: Box, tol: float) -> tuple | None:
     """A filled path that is one band of a stacked area chart: a closed
     polygon of straight segments running left to right along one edge and
     back along the other at the same x positions (plotly / matplotlib
@@ -26,7 +29,7 @@ def _band_chains(p, rect, tol):
     if not p["fill"] or len(p["subpaths"]) != 1:
         return None
     sp = p["subpaths"][0]
-    if len(sp["segs"]) < _BAND_MIN_SEGS or any(s[0] != "l" for s in sp["segs"]):
+    if len(sp["segs"]) < _BAND_MIN_SEGS or sp["segs"].has_curves():
         return None
     pts = vertices(sp)
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < _BAND_STEP_PT:
@@ -62,7 +65,7 @@ def _band_chains(p, rect, tol):
 _BAND_SAME_PT = 0.05  # bands share an edge within 0.05 pt
 
 
-def find_stacked_areas(graph, paths):
+def find_stacked_areas(graph: Graph, paths: list[Path]) -> list[Symbol]:
     """The bands of a stacked area chart (economies-open-intelligence-005:
     shares of downloads by developer and by country, one translucent band
     per series): two or more bands of the shape _band_chains reads, inside
@@ -79,12 +82,12 @@ def find_stacked_areas(graph, paths):
         if ch:
             bands.append((p, ch))
 
-    def same(u, v):
+    def same(u: list[float], v: list[float]) -> bool:
         return len(u) == len(v) and all(abs(s - t) <= _BAND_SAME_PT for s, t in zip(u, v))
     stacked = [(p, (xs, top, bot)) for p, (xs, top, bot) in bands if any(
         q is not p and same(xs, xs2) and (same(top, bot2) or same(bot, top2))
         for q, (xs2, top2, bot2) in bands)]
-    out = []
+    out: list[Symbol] = []
     for p, (xs, top, bot) in stacked:
         for x, t, b in zip(xs, top, bot):
             out.append({"shape": "area", "cx": x, "cy": t, "size": 0.0, "filled": True,

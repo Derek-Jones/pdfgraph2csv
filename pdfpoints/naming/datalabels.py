@@ -34,6 +34,8 @@ below it (_attach_leftovers).  Lines
 of one point's label are joined, top first.
 """
 
+from __future__ import annotations
+
 import math
 import re
 
@@ -41,6 +43,11 @@ from ..geometry import encloses, median, rect_area
 from ..spatial import BoxGrid
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
+from ..model import Box, Graph, Symbol, Text
+from typing import AbstractSet, Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 MAX_WORDS, MAX_CHARS = 4, 40
 _KEY_LABEL_EMS = 6  # a legend name within 6 font sizes right of a key is its label
@@ -52,7 +59,7 @@ _BAND_TOL_PT = 0.5     # plus 0.5 pt
 _BAND_MAX_FRAC = 0.5   # the band under half the plot
 
 
-def _band(b, rect):
+def _band(b: Box, rect: Box) -> bool:
     """Whether box b shades a stretch of a plot box across its whole height
     or width (the grey bands of 2204.07073-010), rather than framing a
     note: it spans the box one way and less than half of it the other."""
@@ -66,7 +73,7 @@ def _band(b, rect):
     return across or along
 
 
-def _in_bar(box, s):
+def _in_bar(box: Box, s: Symbol) -> bool:
     """Whether the centre of a text box lies within bar s (its column,
     between its base and its top)."""
     if s.get("shape") != "bar" or s.get("base") is None:
@@ -82,7 +89,7 @@ def _in_bar(box, s):
 _FOOT_EMS = 0.25  # a label beyond a bar's foot: by a quarter of a font size
 
 
-def _beyond_foot(box, s, em=0.0):
+def _beyond_foot(box: Box, s: Symbol, em: float = 0.0) -> bool:
     """Is a text box no label of bar s: its centre beyond the bar's foot
     (2020.01.30.927558.full-023: bars hanging from 0, the asterisks and
     panel titles above the 0 line), or off the bar's column (across the
@@ -102,7 +109,7 @@ def _beyond_foot(box, s, em=0.0):
     return c[k] > foot if end < foot else c[k] < foot
 
 
-def _gap(box, s):
+def _gap_to_symbol(box: Box, s: Symbol) -> float:
     """The distance between a box and a marker's box (0 if they touch)."""
     half = s["size"] / 2
     x0, y0, x1, y1 = box
@@ -111,21 +118,21 @@ def _gap(box, s):
     return (dx * dx + dy * dy) ** 0.5
 
 
-def _score(box, s):
+def _score(box: Box, s: Symbol) -> float:
     """The gap between a text box and a marker plus the marker's distance
     from the nearer of the text's centre lines: a label beside its point
     is level with it, one above or below is centred on it, and a marker
     off at a diagonal is unlikely to be the text's."""
     x0, y0, x1, y1 = box
     off = min(abs((y0 + y1) / 2 - s["cy"]), abs((x0 + x1) / 2 - s["cx"]))
-    return _gap(box, s) + off
+    return _gap_to_symbol(box, s) + off
 
 
 _KIND_MIN = 3      # a kind of marker counts with 3 of it or more
 _FIT_MARGIN = 0.6  # one fit better than the next by 40%
 
 
-def _consistent(got, symbols, unsure):
+def _consistent(got: dict[int, list[dict]], symbols: list[Symbol], unsure: list[tuple]) -> None:
     """A chart labels the points of one series: a label won by the only
     labelled marker of its kind moves to the best other marker within reach
     of a kind that holds three or more other labels (a label set between a
@@ -153,7 +160,7 @@ def _consistent(got, symbols, unsure):
 _SWATCH_LEVEL_EMS = 0.5  # a label after a swatch level within half a font size
 
 
-def _after_swatch(ln, boxes):
+def _after_swatch(ln: dict, boxes: list[Box]) -> bool:
     """Whether a line starts just right of a small filled box (a legend
     swatch: no more than twice the text's size each way), level with it."""
     em = ln["size"]
@@ -163,7 +170,7 @@ def _after_swatch(ln, boxes):
                for b in boxes)
 
 
-def _name_parts(names):
+def _name_parts(names: set[str]) -> set[str]:
     """Legend names and their words (a name drawn as two texts, "λ =" and
     "0.1", leaves pieces that are no labels)."""
     out = set(names)
@@ -172,14 +179,18 @@ def _name_parts(names):
     return out
 
 
-_DECIMAL = re.compile(r"[+\-\u2212]?\d*\.\d+")
+# two numbers side by side are two values, whole, decimal or percentages:
+# s10664-022-10192-9-024's "11%" "12%" "14%" over neighbouring bars, nearly
+# touching; VaskeBeaman2006-Lessonslearned-003's 206, 210, 211 over three
+# bars (once read as one label of one bar)
+_SIDE_VALUE = re.compile(r"[+\-\u2212]?(?:\d+(?:\.\d+)?|\.\d+)%?")
 
 
 _LINE_BACK_EMS = 0.3  # words of a label line from 0.3 of a font size back
 _LINE_GAP_EMS = 0.6   # to 0.6 of a font size apart
 
 
-def _lines(texts, apart=frozenset()):
+def _lines(texts: list[Text], apart: AbstractSet[int] = frozenset()) -> list[dict]:
     """Horizontal text items joined into lines: [{"text", "bbox", "size"}].
     Turned text is kept item by item.  Items whose ids are in `apart` (axis
     labels) join only each other: 2308.04785-006's "0.26" stands 2.7 pt
@@ -187,7 +198,7 @@ def _lines(texts, apart=frozenset()):
     flat = sorted((t for t in texts if (t.get("text") or "").strip() and
                    t.get("up", (0, 1))[0] == 0),
                   key=lambda t: t["bbox"][0])
-    out = []
+    out: list[dict[str, Any]] = []
     for t in flat:
         em = t.get("size") or 1.0
         # the line this item continues: overlapping it in height (so that
@@ -199,13 +210,12 @@ def _lines(texts, apart=frozenset()):
             lo, hi = max(o["bbox"][1], t["bbox"][1]), min(o["bbox"][3], t["bbox"][3])
             # (two decimal numbers side by side are two values:
             # Seongmin-PhD-036's crowded point labels "0.99" and "9.81",
-            # 0.25 em apart; whole numbers still join - a row of day counts,
-            # ids run together in touching markers)
+            # 0.25 em apart; see _SIDE_VALUE)
             if hi - lo > 0 and \
                     -_LINE_BACK_EMS * big <= t["bbox"][0] - o["bbox"][2] <= _LINE_GAP_EMS * big and \
                     (id(t) in apart) == (id(o["items"][-1]) in apart) and \
-                    not (_DECIMAL.fullmatch(t["text"].strip()) and
-                         _DECIMAL.fullmatch(o["items"][-1]["text"].strip())):
+                    not (_SIDE_VALUE.fullmatch(t["text"].strip()) and
+                         _SIDE_VALUE.fullmatch(o["items"][-1]["text"].strip())):
                 ln = o
                 break
         if ln is not None:
@@ -228,7 +238,7 @@ _STACK_GAP_EMS = 0.6    # under 0.6 of a font size apart
 _STACK_ALIGN_EMS = 0.5  # aligned within half a font size
 
 
-def _stacked(a, b):
+def _stacked(a: dict, b: dict) -> bool:
     """Whether line b is set directly under line a as one label with it
     ("FlashAttention," over "paged KV"): same size, left-aligned or centred
     on it, less than 0.6 of their size below it, and short enough together
@@ -242,7 +252,7 @@ def _stacked(a, b):
             len(text) <= MAX_CHARS and len(text.split()) <= MAX_WORDS)
 
 
-def _attach_leftovers(got, cands):
+def _attach_leftovers(got: dict[int, list[dict]], cands: list[dict]) -> None:
     """A candidate line with no marker in its reach joins the label
     line set directly above or below it (the second line of a two-line
     label is often too far from the point).  Each line is placed on its
@@ -264,7 +274,7 @@ _ARROW_SIZES = 3     # or 3 sizes of its point
 _ARROW_AIM_DEG = 30  # an arrow pointing within 30 degrees
 
 
-def _arrow_label(ln, symbols, marks, legend, got, *, page):
+def _arrow_label(ln: dict, symbols: list[Symbol], marks: list[int], legend: dict[int, str], got: dict[int, list[dict]], *, page: Page) -> bool:
     """A label at the free end of an arrow (page.arrows: symbols.
     drop_arrowheads) names the marker just beyond the arrow's tip - within
     8 pt (or three head sizes) of it and 30 degrees of its direction
@@ -302,7 +312,7 @@ _STATED_REACH_EMS = 1.5  # a stated value within 1.5 font sizes of its bar
 _STATED_RANGE = 0.002    # agreeing within 0.2% of the axis range
 
 
-def _stated_bar(ln, graphs, symbols, marks, grid):
+def _stated_bar(ln: dict, graphs: list[Graph], symbols: list[Symbol], marks: list[int], grid: BoxGrid) -> int | None:
     """The one bar within 1.5 of the text's size (gap) whose value, read on
     its graph's scale, is the number the text states (to its last decimal,
     or within 0.2% of the axis's range), when no other bar or marker in
@@ -313,20 +323,20 @@ def _stated_bar(ln, graphs, symbols, marks, grid):
     num = float(m.group(1).replace("\u2212", "-"))
     tol0 = 0.5 * 10 ** -len(m.group(2) or "")
     from ..graphs import graph_for_symbol
-    from ..scales import map_value
+    from ..scales import map_number
     reach = _STATED_REACH_EMS * ln["size"]
     hits = []
     for k in grid.near(ln["bbox"], reach):
         s = symbols[k]
-        if s["shape"] != "bar" or s.get("base") is None or _gap(ln["bbox"], s) > reach:
+        if s["shape"] != "bar" or s.get("base") is None or _gap_to_symbol(ln["bbox"], s) > reach:
             continue
         _d, g = graph_for_symbol(graphs, s)
         ax = g["x"] if s.get("horizontal") else g["y"]
-        mp = ax.get("map") or {}
-        if mp.get("kind") not in ("linear", "log"):
+        mp = ax.get("map")
+        if mp is None or mp["kind"] not in ("linear", "log"):
             continue
         try:
-            v = map_value(mp, s["cx"] if s.get("horizontal") else s["cy"])
+            v = map_number(mp, s["cx"] if s.get("horizontal") else s["cy"])
         except (ValueError, ZeroDivisionError, OverflowError):
             continue
         rng = mp.get("range") or 0.0
@@ -346,7 +356,8 @@ _TEXT_REACH_EMS = 1.5     # a text label within 1.5
 _RANK_MARGIN = 0.6        # the nearest point nearer than the next by 40%
 
 
-def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, page):
+def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str], names: set[str], boxes: list[Box],
+                    is_marker: Callable[..., Any], *, page: Page) -> None:
     """Set s["label"] on each symbol that has a data label.  `names` are
     the legend entries' names; `boxes` the note boxes (nongraphs.text_boxes);
     only symbols for which is_marker(s) holds take part (frames and boxes
@@ -465,7 +476,7 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
         reach = (_NUMERIC_REACH_EMS if _NUMERIC.fullmatch(ln["text"]) else _TEXT_REACH_EMS) * ln["size"]
         if ln.get("piece"):
             reach = 0.0                    # (a piece must lie on its marker)
-        near = [k for k in grid.near(ln["bbox"], reach) if _gap(ln["bbox"], symbols[k]) <= reach]
+        near = [k for k in grid.near(ln["bbox"], reach) if _gap_to_symbol(ln["bbox"], symbols[k]) <= reach]
         # (and a bar it is printed inside, however far its end: the long
         # segments of 2305.15675v1 page 7's horizontal stacked bars)
         if not ln.get("piece"):
@@ -506,7 +517,7 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
         # labelled points over them labels the points (Seongmin-PhD-036's
         # ratios 5.86 and 8.03, printed over bar tops beside their points)
         # (squares and rectangles may be short bars: VaskeBeaman2006-003)
-        def point_mark(k):
+        def point_mark(k: int) -> bool:
             return symbols[k]["shape"] not in ("bar", "square", "rectangle", "tile")
         if any(point_mark(r[1]) and r[1] not in legend for r in ranked):
             ranked = [r for r in ranked if point_mark(r[1])]
@@ -527,11 +538,11 @@ def add_data_labels(graphs, symbols, texts, legend, names, boxes, is_marker, *, 
             # centre first, as the pieces of a joined line are)
             b = ln["bbox"]
             tc = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-            on = [r for _, r in ranked if r not in legend and symbols[r]["shape"] != "bar" and
+            centred = [r for _, r in ranked if r not in legend and symbols[r]["shape"] != "bar" and
                   abs(symbols[r]["cx"] - tc[0]) <= symbols[r]["size"] / 2 and
                   abs(symbols[r]["cy"] - tc[1]) <= symbols[r]["size"] / 2]
-            if len(ln["items"]) == 1 and on:
-                k = min(on, key=lambda r: math.hypot(symbols[r]["cx"] - tc[0], symbols[r]["cy"] - tc[1]))
+            if len(ln["items"]) == 1 and centred:
+                k = min(centred, key=lambda r: math.hypot(symbols[r]["cx"] - tc[0], symbols[r]["cy"] - tc[1]))
                 got.setdefault(k, []).append(ln)
                 continue
             unsure.append((ln, [(sc, r) for sc, r in ranked if r not in legend]))

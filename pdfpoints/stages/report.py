@@ -1,0 +1,142 @@
+"""After the rows are made: the record of why each graph exists, axis
+titles for the meta file, and the graphs numbered across the document.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+
+from ..model import Axis, Box, Graph, Text
+from ..graphs.lookup import facet_grid
+from ..graphs.twin_axes import axis_title
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..output.rows import Row
+
+
+
+
+def why_lines(pno: int, graphs: list[Graph]) -> list[str]:
+    """The record of why each graph of a page exists, one line a graph:
+    the graph steps that made it (graphs.GRAPH_STEPS) and, for each of its
+    axes, the detectors that made it (axes.DETECTORS), its kind of scale
+    and its labels - "page 1 graph 3: corner_pairs; x: tickless, nominal,
+    5 labels; y: ticks, linear, 4 labels".  Graphs without points (no
+    number) are listed as "graph -".  PDFPOINTS_WHY=FILE writes these
+    lines; the regression tests keep them next to each expected output, so
+    that a change in a graph names the step behind it."""
+    out = []
+    for g in graphs:
+        parts = ["page %d graph %s: %s" % (pno, g["no"] if g["no"] != "" else "-", g.get("made_by", "?"))]
+        for k in ("x", "y", "x2", "y2"):
+            a = g[k] if k in g else None
+            if not a:
+                continue
+            m = a["map"]
+            parts.append("%s: %s, %s, %d labels%s" % (
+                k, a.get("made_by", "?"), m.get("kind", "?"), len(a.get("labels") or ()),
+                ", shared" if a.get("shared") else ""))
+        out.append("; ".join(parts))
+    return out
+
+
+_NAME_CENTRE_FRAC = 0.25  # an axis title centred on its axis within 25% of its length
+_NAME_WIDTH_FRAC = 1.5    # and at most 1.5 times as long
+_NAME_WORDS_MAX = 12      # an axis title has at most 12 words
+_NAME_CAPTION = re.compile(r"(?i)\s*(fig(ure|\.)?|table)\s*\d")
+
+
+def _gap_to(r: Box, t: Text) -> float:
+    """Distance from text t's centre to box r (0 inside)."""
+    b = t["bbox"]
+    cx, cy = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
+    return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
+
+
+def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> None:
+    """The description (title) of each numbered graph's x and y axes, for
+    --namecol: info["axis_names"][(page, graph)] = (x name, y name), ""
+    where there is none.  The words beside the axis beyond its tick labels
+    (twin.axis_title), centred on the axis (within 25% of its length) and
+    at most 1.5 times as long: not the tag of the panel below
+    (2610.30307v1-003's "LAGGING", set flush left) nor a line of notes
+    under the figure ("Sources: ...").  A facet grid's axes span the whole
+    grid, their labels those of every cell (graphs/facets.py): not the next
+    grid's strip names (Strategies of Deception UnderLies-016).  Words
+    nearer another graph than this one are that graph's (the next grid's
+    title and strips); a figure caption ("Fig. 5. ...", 2308.08991-009)
+    or a line of more than 12 words ("Source: ...") is no title."""
+    names = info.setdefault("axis_names", {})
+    grids = {}
+    for g in graphs:
+        if g["no"] != "" and g.get("facet"):
+            grids.setdefault(g["facet"]["grid"], []).append(g)
+    done = set()
+    for g in graphs:
+        if g["no"] == "" or (pno, g["no"]) in done:
+            continue
+        done.add((pno, g["no"]))
+        cells = grids.get(facet_grid(g), [g])
+        x0 = min(c["rect"][0] for c in cells)
+        y0 = min(c["rect"][1] for c in cells)
+        x1 = max(c["rect"][2] for c in cells)
+        y1 = max(c["rect"][3] for c in cells)
+        own = {id(c) for c in cells}
+        others = [h["rect"] for h in graphs if id(h) not in own]
+        box = (x0, y0, x1, y1)
+        got = []
+        for k in ("x", "y"):
+            axes: list[Axis] = [c[k] for c in cells]
+            a: Axis = {**min(axes, key=lambda a: a["pos"]),
+                       "labels": [lab for a in axes for lab in a.get("labels") or ()]}
+            if a["orient"] == "x":
+                a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
+            else:
+                a["lo"], a["hi"], mid = y0, y1, 0.5 * (x0 + x1)
+            words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if t["text"].strip() and
+                     not any(_gap_to(r, t) < _gap_to(box, t) for r in others)]
+            j = 0 if a["orient"] == "x" else 1          # along the axis
+            span = a["hi"] - a["lo"]
+            if words:
+                lo = min(t["bbox"][j] for t in words)
+                hi = max(t["bbox"][j + 2] for t in words)
+                if abs(0.5 * (lo + hi) - 0.5 * (a["lo"] + a["hi"])) > _NAME_CENTRE_FRAC * span or \
+                        hi - lo > _NAME_WIDTH_FRAC * span:
+                    words = []
+            name = " ".join(t["text"].strip() for t in words)
+            if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
+                name = ""
+            got.append(name)
+        names[(pno, g["no"])] = tuple(got)
+
+
+def renumber_graphs(graphs: list[Graph], rows: list[Row], info: dict) -> None:
+    """Number the graphs that have rows 1, 2, 3 ... through the document,
+    in the order found; a graph without points gets no number (its meta
+    record shows none).  The numbers given while reading the page (and
+    shown in debug output) count every graph found: in
+    Statistical_Test_Coverage_for_Linux the graphs of pages 6, 8 and 11
+    give no points, and the CSV's graphs were numbered 2 and 4."""
+    used = {r["graph"] for r in rows}
+    new = {}
+    grid_no = {}
+    for g in graphs:
+        if g["no"] in used:
+            # (the cells of one facet grid are one graph: graphs/facets.py)
+            grid = facet_grid(g)
+            if grid is not None and grid in grid_no:
+                new[g["no"]] = grid_no[grid]
+            else:
+                info["out_no"] = info.get("out_no", 0) + 1
+                new[g["no"]] = info["out_no"]
+                if grid is not None:
+                    grid_no[grid] = info["out_no"]
+            g["no"] = new[g["no"]]
+        else:
+            g["no"] = ""
+    for r in rows:
+        r["graph"] = new[r["graph"]]
+    if grid_no:
+        rows.sort(key=lambda r: r["graph"])       # (stable: each cell's rows in order)

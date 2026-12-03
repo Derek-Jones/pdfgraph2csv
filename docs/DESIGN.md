@@ -32,11 +32,11 @@
 |---|---|---|
 | 0. Open the file | `Document` (document) | decrypted, repaired file parsed by pdfminer |
 | 1. Draw the page | `Interpreter.run_page` (interpreter) | painted paths, text items, Dingbats markers, image boxes — all in page coordinates and drawing order |
-| 2. Read the text | `read_page_text` (pipeline) → `drop_hidden_glyphs` (occlusion), `outlined_text` (outlined_text), `merge_texts`, `attach_vector_minus` (text) | labels and words, including text drawn as outlines; text painted over by white boxes removed |
-| 3. Find the graphs | `find_page_graphs` (pipeline) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (graphs), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
-| 4. Find the markers | `find_page_symbols` (pipeline) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles`, `rebuild_strip_discs` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
-| 5. Describe graphs | `describe_graphs` (pipeline) → `graph_rotation` (graphs), `find_title`, `find_figure_caption` (titles) | number, title, figure number and caption, 90° turns |
-| 6. Bars and lines | `add_bars_and_lines` (pipeline) → `find_bars`, `find_line_series` (charts) | data points of charts without markers |
+| 2. Read the text | `read_page_text` (stages.text) → `drop_hidden_glyphs` (occlusion), `outlined_text` (outlined_text), `merge_texts`, `attach_vector_minus` (text) | labels and words, including text drawn as outlines; text painted over by white boxes removed |
+| 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (graphs), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
+| 4. Find the markers | `find_page_symbols` (stages.symbols) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles`, `rebuild_strip_discs` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
+| 5. Describe graphs | `describe_graphs` (stages.titles) → `graph_rotation` (graphs), `find_title`, `find_figure_caption` (titles) | number, title, figure number and caption, 90° turns |
+| 6. Bars and lines | `add_bars_and_lines` (charts.assemble) → `find_bars`, `find_line_series` (charts) | data points of charts without markers |
 | 7. Legends | `find_page_legend`, `SeriesNamer` (legend) | series name of every point |
 | 7b. Data labels | `add_data_labels` (datalabels) | the text printed beside points (`label` column) |
 | 7a. Error bars (`--errbars`) | `find_error_bars` (errbars) | each marker's bar ends, and the capped vertical bars of line vertices, page coordinates |
@@ -77,11 +77,23 @@ graphs are known, are not data points.
 ## The records passed between steps
 
 Plain dicts are used throughout (they are cheap and print well in a
-debugger).  Coordinates are PDF page points (1/72 inch, y upwards).
+debugger), each declared as a TypedDict in `model.py` so that mypy checks
+every key read and written, and `PDFPOINTS_CHECK_MODEL=1` checks them at
+run time.  Coordinates are PDF page points (1/72 inch, y upwards).
+
+Where one value may be of two kinds, the kinds are kept apart rather than
+in one variable: an axis map is one of four types told apart by `kind`
+(below); a point's value on an axis is read as a number or as a category
+(`scales.axis_reading`), joined only when written (`x_coord`); a colour is
+`RGB`, an axis-parallel line `Line(lo, hi, pos)`, never a bare triple.
 
 **Path** (`Interpreter.paths`)
-: `subpaths` — list of `{start, segs, closed}` where `segs` holds
-  `("l", p)` and `("c", p1, p2, p3)`; `fill`, `stroke` (bool);
+: `subpaths` — list of `{start, segs, closed}` where `segs` (a `Segs`)
+  reads as `("l", p)` and `("c", p1, p2, p3)` tuples but keeps a byte per
+  segment and its coordinates in one array of floats (a tenth of the
+  memory: 460-201's 1 060 000 segments took 325 MB as tuples); `ends()`,
+  `points()` and `has_curves()` read it without making the tuples, and it
+  cannot be changed once drawn; `fill`, `stroke` (bool);
   `fill_rgb`, `stroke_rgb`; `opaque` (fill opacity ≥ 0.99); `clip`
   (clipping box or None); `idx` (drawing step).
 
@@ -104,11 +116,26 @@ debugger).  Coordinates are PDF page points (1/72 inch, y upwards).
   ((tick, value), text item); `map` (see below); `tick_len`; `inside`
   (side on which the plot box lies).
 
-**Mapping** (`axis["map"]`, used by `scales.map_value`)
-: `kind` is `linear` (value = a·c + b), `log` (log10 value = a·c + b),
-  `piecewise` (two linear pieces either side of `cut`: `a, b` and
-  `a2, b2`) or `nominal` (`ticks`: (position, label) — nearest label wins).
-  `n` labels were fitted with largest relative error `resid`.
+**Mapping** (`axis["map"]`, an `AxisMap`, used by `scales.map_value`)
+: one of `LinearMap` (value = a·c + b), `LogMap` (log10 value = a·c + b),
+  `PiecewiseMap` (two linear pieces either side of `cut`: `a, b` and
+  `a2, b2`) or `NominalMap` (`ticks`: (position, label) — nearest label
+  wins), told apart by `kind`: mypy lets `ticks` or `cut` be read only
+  once `kind` has been tested.  `n` labels were fitted with largest
+  relative error `resid`.
+
+**Other records** (`model.py`): `TickGroup` (a group of ticks an axis is
+made from), `LinePiece` / `LineSeries` (data lines without markers),
+`ColourStrip` / `ColourBar`, `RectPart` (the parts catalogue's
+rectangles), `BareAxis`, `TwinInfo` (a graph with a scale on each side),
+`FacetInfo` (a cell of a facet grid).
+
+**The parts catalogue** (`parts.Parts`, `parts_of(page)`) is built once
+per page: the normalisation stage hands on a new list of paths, and when
+it holds the same paths (they are never changed in place) the catalogue
+made for them is kept; when only some changed, each path's own parts
+(its rectangles, its ring) are taken over and only the page-wide
+analysis (heat map tiles, fill patterns) is run again.
 
 Shared axes: `build_graphs` lets a graph use the labelled axis of another
 graph in its column (row) only when `borrows_axis` finds the graph's own

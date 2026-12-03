@@ -3,11 +3,18 @@ category - an upright stroke with a short tick at each end pointing into
 the plot - and the category's name, perhaps over several lines, beside it.
 """
 
+from __future__ import annotations
+
 import collections
 import sys
 
 from ..geometry import median
 from .build import label_tick_group, axes_from_group
+from typing import Any, TYPE_CHECKING
+from ..model import Box, Line, Text
+
+if TYPE_CHECKING:
+    from . import AxisSearch
 
 _BRACKET_TOL_PT = 0.6     # a bracket's ticks meet its ends within 0.6 pt
 _BRACKET_TICK_MAX = 0.6   # its ticks shorter than 0.6 of its height
@@ -18,7 +25,7 @@ _BRACKET_LABEL_EMS = 3    # names end within 3 font sizes of the bracket
 _BRACKET_LINE_EMS = 0.3   # words of one line: level within 0.3 of a font size
 
 
-def detect_bracket_axes(s):
+def detect_bracket_axes(s: AxisSearch) -> None:
     """Category axes made of brackets (emse-20-perf-bugs-033: three plots
     of survival times, each category a group of rows - its minimum and
     maximum estimates - marked by a bracket at the left, its name in two or
@@ -45,11 +52,11 @@ def detect_bracket_axes(s):
     for a, b, p in vs:
         uprights[round(p)].append((a, b, p))
 
-    def near(table, key):
+    def near(table: Any, key: tuple[float, float, float]) -> list[tuple[float, float, float]]:
         *head, cx, cy = key
         return [sg for i in (-1, 0, 1) for j in (-1, 0, 1) for sg in table.get((*head, cx + i, cy + j), ())]
 
-    def free(xe, y):
+    def free(xe: float, y: float) -> bool:
         """No upright line meets a tick's far end (a frame's side does)."""
         return not any(abs(p - xe) <= t and a - t <= y <= b + t
                        for i in (-1, 0, 1) for a, b, p in uprights.get(round(xe) + i, ()))
@@ -63,11 +70,11 @@ def detect_bracket_axes(s):
             for y in (lo, hi):
                 ticks = [(a, b) for a, b, p in near(ends, (side, round(x), round(y)))
                          if abs(p - y) <= t and abs((a if side == 1 else b) - x) <= t]
-                ticks = [b - a for a, b in ticks if 2 * t < b - a < _BRACKET_TICK_MAX * h
+                spans = [b - a for a, b in ticks if 2 * t < b - a < _BRACKET_TICK_MAX * h
                          and free(b if side == 1 else a, y)]
-                if not ticks:
+                if not spans:
                     break
-                lens.append(max(ticks))
+                lens.append(max(spans))
             if len(lens) < 2 or abs(lens[0] - lens[1]) > _BRACKET_TICK_SAME * max(lens):
                 continue
             # (only its ends ticked: an axis line has ticks between - R's
@@ -96,7 +103,7 @@ def detect_bracket_axes(s):
             _bracket_axis(s, run, side)
 
 
-def _bracket_axis(s, brs, side):
+def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
     """One category axis from a column of brackets (see detect_bracket_axes);
     the axes found before on its line (two bracket ends and two words taken
     for ticks and names) give way to it."""
@@ -110,7 +117,7 @@ def _bracket_axis(s, brs, side):
     if any(a["orient"] == "y" and abs(a["pos"] - x) <= 1.0 and a["lo"] < brs[-1][1] and brs[0][0] < a["hi"]
            and (a["map"]["kind"] != "nominal" or a["map"].get("n", 0) > 2) for a in axes):
         return
-    pairs = []
+    pairs: list[tuple[float, Any]] = []
     for lo, hi, _, _ in brs:
         words = []
         for tx in s.texts:
@@ -127,7 +134,7 @@ def _bracket_axis(s, brs, side):
         # (one bracket may hold several names, set apart by more than a
         # line's gap: each its own category at its middle - the bracket
         # round both "bugs (unrelated to perf.)" groups)
-        for block in _blocks(words):
+        for block in _name_blocks(words):
             name = _lines_joined(block)
             b = (min(w["bbox"][0] for w in block), min(w["bbox"][1] for w in block),
                  max(w["bbox"][2] for w in block), max(w["bbox"][3] for w in block))
@@ -136,7 +143,7 @@ def _bracket_axis(s, brs, side):
                          center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), parts=block)
             pairs.append(((b[1] + b[3]) / 2, label))
     pairs.sort(key=lambda p: p[0])
-    line = (brs[0][0], brs[-1][1], x)
+    line = Line(brs[0][0], brs[-1][1], x)
     axes[:] = [a for a in axes if not (a["orient"] == "y" and abs(a["pos"] - x) <= 1.0 and
                                        a["lo"] < line[1] and line[0] < a["hi"])]
     cs = [c for c, _ in pairs]
@@ -155,7 +162,7 @@ def _bracket_axis(s, brs, side):
 _BRACKET_BLOCK_EMS = 1.0  # names in one bracket parted by over a font size of space
 
 
-def _blocks(words):
+def _name_blocks(words: list[Text]) -> list[list[Text]]:
     """The words beside one bracket parted into names: runs of lines no
     more than a font size apart (top to bottom)."""
     ws = sorted(words, key=lambda w: -w["bbox"][3])
@@ -169,10 +176,10 @@ def _blocks(words):
     return out
 
 
-def _lines_joined(words):
+def _lines_joined(words: list[Text]) -> str:
     """The words of a name set over several lines, read line by line from
     the top, left to right, joined by spaces."""
-    rows = []
+    rows: list[list[Any]] = []
     for w in sorted(words, key=lambda w: -w["p0"][1]):
         size = w.get("size") or 1.0
         for r in rows:

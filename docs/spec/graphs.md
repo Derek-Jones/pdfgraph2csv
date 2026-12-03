@@ -179,7 +179,12 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   below. A symbol outside that graph's box whose clipping box
   overlaps the box by less than 10% of the clipping box's area was drawn
   in a plot area that is not a graph found (its axes were unreadable or
-  not shared): it is not reported (legend keys excepted).
+  not shared): it is not reported (legend keys excepted). A clipping box
+  holding the whole graph (the page's) is no such plot area for a marker
+  whose middle is within a quarter of its size of the box:
+  SensitizationDegenChanges-010's triangles at 0 stand 0.04 pt below the
+  x axis, the page their clip (song2025rigorous-002's stippled hare,
+  clipped to the whole figure, stays out).
 * **Turned graphs**: a graph is turned (90, −90, 180) when the tick labels of
   both axes read in the same non-horizontal direction - or the page-y
   axis's labels at r and the page-x axis's, not horizontal, at r + 90:
@@ -201,7 +206,12 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * **Titles over panel pairs**: a graph left without a title looks for one
   over the union of its box and a neighbour's of the same height (to 2 pt)
   a little way off (gap under a tenth of their width); both take it
-  (Seongmin-PhD-044: "commons-cli criterion5" over its two panels).
+  (Seongmin-PhD-044: "commons-cli criterion5" over its two panels). The
+  figure's caption ("Figure 2: ...", the graphs' own figure number) is no
+  such title (2401.16228v1-004). A title set flush left over a pair and
+  found by the left panel alone is also the right one's (gap under half
+  their width) when the pair's union finds it too (2411.16433v1-066's
+  "A. Core" ... "F. Det. + Prep. Overlap" over their PO and DO charts).
 
 An x axis of ticks only (no line) at the foot of a y axis with its line
 (within 2 pt; 978-3-031-36060-2_2-006's lineless y axes do not count),
@@ -269,6 +279,9 @@ order:
    only (text items carry their fill colour, text read from glyph
    outlines the outlines' colour: PhysRevResearch.3.033169-009's blue
    and red outlined labels; black is ignored);
+   When one scale is drawn in a colour another series uses and the other
+   in black, series of other colours use the black one (2607.25333v1-
+   009's bars on the left, its orange line on the orange right scale);
 4. the categories: when the other axis is a category axis and every
    category's name shares a word (3 letters or more) with exactly one
    of the two titles, both titles named, each point is read against
@@ -299,6 +312,20 @@ blocks (parts.py) holding words, at most 0.35 as thick as long:
   bottom and its left side meeting the last column strip's right end
   (within half a strip's thickness, at least 1 pt).
 
+A row of two or more column strips with no row strips (one row of
+panels, as `facet_wrap` or a one-row `facet_grid` draws it;
+s10664-022-10192-9-024's seven projects AS ... XD) is a grid of one row:
+its cells run from the strips down to the highest x axis under them
+within the grid; a strip of a short name, not thin but level with thin
+ones and of their height, is one of the row ("UG"). Every cell is read
+against the y axis labelled left of the first column: a cell's own "y
+axis" whose labels lie right of that axis (the percentages printed in its
+bars or the panel's before it) gives way to it, and a cell with no x axis
+of its own takes a category axis of two labels or more on the line at its
+foot (two slanted names, "Bug" and "Story"). Categories are written
+"category,column" ("Bug,UG"). Such a grid takes no title of its own (the
+words above the strips may be the page's running head).
+
 Each cell (a column strip's span across, a row strip's span up) that
 holds no graph becomes one (graph step `facet_graphs`, after
 `same_plot_graphs`): its x axis the nearest below it within its column's
@@ -312,3 +339,26 @@ column strips, within 3 strip thicknesses and across the grid (a panel
 letter "(A)" left out), not a strip's name. Categories carry the strips'
 names (section 4.1, `x_coord`); on a turned grid with categories up y,
 `y_coord` carries them.
+
+Facet panels without strips or titles (once the titles are known, after
+the graph steps): two or more graphs side by side, none with a title, their plots level
+(within 1 pt), each beginning within a quarter of its width after the one
+before, every one with a category x axis of the same names in the same
+order, the later ones on the first one's y scale (the same mapping, no
+labels of their own), are one graph as a facet grid is, each panel named
+by its number from the left: categories `"encoding error,2"`
+(2401.16228v1-004: ggplot facets of two datasets told apart by colour
+only; the user called the figure one bar graph). Graphs already in a
+facet grid are left alone, and so are titled panels, which are named
+(2020.01.30.927558.full-030's E1 ... E8).
+
+Titled bar panels on one scale (after those): two or more graphs side by
+side, each with a title of its own (all different), their plots level
+(within 1 pt), each beginning less than half its width after the one
+before, every one with a category x axis of the same names in the same
+order, the first with a labelled y axis at its left side and the later
+ones read on that same axis, are one graph, each panel named by its
+title; a bar's category is written with its series between:
+`"ACT,Core,A. Semantic Similarity (§7.1.1)"` (2411.16433v1-050: the user
+called the figure one bar graph). Panels with scales of their own stay
+apart (2020.01.30.927558.full-030).

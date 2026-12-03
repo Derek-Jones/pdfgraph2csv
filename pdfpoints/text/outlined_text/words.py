@@ -2,18 +2,22 @@
 or set aside, words near real text, lines of a merged word split.
 """
 
+from __future__ import annotations
+
 import math
 from ...geometry import median
-from ...spatial import BoxGrid, DisjointSets
+from ...spatial import BoxGrid, DisjointSets, PointGrid
 from ..items import parse_number
 from .common import _READ_QUALITY, _WORD_MAX
 from .glyphs import overlap_test
+from typing import Any, Callable
+from ...model import Point
 
 
 _CROWDED = 3  # a word overlapped by 3 other shapes is crowded
 
 
-def crowded_words(shapes):
+def crowded_words(shapes: list[tuple]) -> Callable[..., Any]:
     """A test for words overlapped by three or more other filled shapes: a
     label stands clear (one shape may touch it, such as an axis-break
     wiggle), but slivers of error bars and markers traced from a bitmap
@@ -24,7 +28,7 @@ def crowded_words(shapes):
     for g in shapes:
         grid.add(((g[0], g[1]), g[3]), g[3])
 
-    def crowded(word):
+    def crowded(word: list[dict]) -> bool:
         mine = {m for gl in word for m in gl["members"]}
         x0 = min(gl["box"][0] for gl in word)
         y0 = min(gl["box"][1] for gl in word)
@@ -44,7 +48,7 @@ _SPLIT_MAX = 40      # words over 40 glyphs are not split
 _SPLIT_REACH = 0.25  # split with a tighter reach: 0.25 of the bigger glyph
 
 
-def split_unread(readings, read, markerlike_keys):
+def split_unread(readings: list[tuple], read: Callable[..., Any], markerlike_keys: set[Point]) -> list[tuple]:
     """A word that reads as no number may be a label run into a nearby word
     of big glyphs (a y tick label "0.50" 3.5 pt from the sideways axis title,
     whose 8 pt letters reach that far): regroup its glyphs with a tighter
@@ -80,7 +84,7 @@ def split_unread(readings, read, markerlike_keys):
     return out
 
 
-def near_real(glyphs, markerlike_keys, reach=6.0):
+def near_real(glyphs: list[dict], markerlike_keys: set[Point], reach: float = 6.0) -> list[dict]:
     """The glyphs that may be part of a word: the real ones, and marker-
     like ones ('o', '.') within `reach` sizes of a real one - a word of
     marker-like shapes alone is no text (words_with_markerlike), so the
@@ -95,7 +99,7 @@ def near_real(glyphs, markerlike_keys, reach=6.0):
         return glyphs
     if not real:
         return []
-    def size(g):
+    def size(g: dict) -> float:
         b = g["box"]
         return max(b[2] - b[0], b[3] - b[1], 1e-6)
     # each real glyph's box grown by its reach, filed by cell: a marker-like
@@ -126,7 +130,7 @@ _SINGLE_SPAN = 1.5     # a word of one glyph spans under 1.5 glyphs
 _MARKERLIKE_MAX = 1.6  # marker-like glyphs join words when no bigger than 1.6 glyphs
 
 
-def words_with_markerlike(words, markerlike_keys):
+def words_with_markerlike(words: list[list[dict]], markerlike_keys: set[Point]) -> list[list[dict]]:
     """Shapes that look like markers - an 'o' (a circle with a round hole),
     a full stop (a small square) - are characters only inside a word of
     real characters: no bigger than they are, not overlapping another
@@ -134,7 +138,7 @@ def words_with_markerlike(words, markerlike_keys):
     within the line of the word's real characters.  A word of marker-like
     shapes alone is markers (stacked open circles, say), not text.
     "No bigger" allows a capital among small letters ('N' of "New")."""
-    def size(g):
+    def size(g: dict) -> float:
         return max(g["box"][2] - g["box"][0], g["box"][3] - g["box"][1])
 
     out = []
@@ -188,19 +192,18 @@ def words_with_markerlike(words, markerlike_keys):
         if max(q["box"][2] for q in word) - w0 < 2 * (top - bottom):
             continue                 # (a word along a line across the page only)
         starts.setdefault(int(w0 // _LONE_CELL_PT), []).append((w0, bottom, top))
-    lone_cells = {}
+    lone_cells = PointGrid(_LONE_CELL_PT)
     for g in lone:
         b = g["box"]
-        lone_cells.setdefault((int(b[0] // _LONE_CELL_PT), int(b[1] // _LONE_CELL_PT)), []).append(b)
+        lone_cells.add(b, b[0], b[1])
     for g in lone:
         b = g["box"]
         h = b[3] - b[1]
         if h <= 0:
             continue
-        i, j = int(b[0] // _LONE_CELL_PT), int(b[1] // _LONE_CELL_PT)
         if any(o is not b and abs((o[3] - o[1]) - h) <= _LONE_LEVEL * h and
                abs(o[0] - b[0]) <= _LONE_CROWD * h and abs(o[1] - b[1]) <= _LONE_CROWD * h
-               for di in (-1, 0, 1) for dj in (-1, 0, 1) for o in lone_cells.get((i + di, j + dj), ())):
+               for o in lone_cells.near(b[0], b[1])):
             continue
         for c in (int(b[2] // _LONE_CELL_PT), int(b[2] // _LONE_CELL_PT) + 1):
             if any(0 < w0 - b[2] < h and abs(b[1] - bottom) <= _LONE_LEVEL * h and abs(b[3] - top) <= _LONE_LEVEL * h
@@ -216,7 +219,7 @@ _LONE_CROWD = 3      # and no other of its size within 3 heights
 _LONE_CELL_PT = 10   # (filed in cells of 10 pt)
 
 
-def group_words(glyphs, reach=0.45):
+def group_words(glyphs: list[dict], reach: float = 0.45) -> list[list[dict]]:
     """Words = glyphs of one colour closer to each other than 0.45 times
     the bigger glyph's size.
 
@@ -313,7 +316,7 @@ _LINES_HEIGHT_FRAC = 0.4  # rows as tall as each other within 40%
 _LINES_GAP_FRAC = 0.2  # and apart by a fifth of their height or more
 
 
-def split_lines(words):
+def split_lines(words: list[list[dict]]) -> list[list[dict]]:
     """Words that are several lines of upright text set close (lines under
     half a glyph apart join by group_words' reach) cut into their lines,
     each grouped into words again.  2028-36058-001-007's 40 category names

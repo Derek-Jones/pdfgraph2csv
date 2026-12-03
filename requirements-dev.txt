@@ -1,0 +1,5 @@
+# For developers only: static and run-time type checks.  Not needed to run pdfgraph2csv.
+-r requirements.txt
+mypy>=1.10
+typeguard>=4.1
+ruff>=0.4

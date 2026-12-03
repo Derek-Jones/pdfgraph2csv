@@ -2,6 +2,10 @@
 (upright or slanted) mark the places.
 """
 
+from __future__ import annotations
+
+from typing import Callable, TYPE_CHECKING, cast
+
 import math
 
 from ..geometry import median
@@ -20,9 +24,15 @@ from .build import (
     is_slanted,
     axes_from_group)
 from .categories import category_label_ticks_axis, number_category_ticks_axis, small_multiple_lines
+from ..model import Axis, Line, Path, Text
+from ..geometry import path_bbox
+
+if TYPE_CHECKING:
+    from . import AxisSearch
+    from ..page import Page
 
 
-def detect_tickless_axes(s):
+def detect_tickless_axes(s: AxisSearch) -> None:
     """Axis lines without tick marks: numbers beside the line mark their
     places, else category labels (words, unread outlines, numbers that fit
     no scale)."""
@@ -35,24 +45,71 @@ def detect_tickless_axes(s):
         for lo, hi, pos in lines:
             if hi - lo < _FRAME_MIN_PT and (lo, hi, pos) not in small:
                 continue
-            there = axes_on(axes, orient, (lo, hi, pos), max(1.0, _LINE_TOL_FRAC * (hi - lo)))
+            there = axes_on(axes, orient, Line(lo, hi, pos), max(1.0, _LINE_TOL_FRAC * (hi - lo)))
             # (an axis made of two "ticks" - the frame's side lines - and
             # two labels near them gives way to a longer row of labels)
             if any(b["map"]["kind"] == "nominal" or b["map"].get("n", 0) > 2 for b in there):
                 continue
             others = [b for b in axes if not any(b is t for t in there)]
             trial = list(others)
-            if label_ticks_axis(orient, (lo, hi, pos), numeric, trial, debug, page=page) and \
+            if label_ticks_axis(orient, Line(lo, hi, pos), numeric, trial, debug, page=page) and \
                     trial[-1]["map"].get("n", 0) > max([b["map"].get("n", 0) for b in there] or [0]):
                 axes[:] = trial
             elif not there:
                 # category labels (words, or outlines that cannot be read)
-                if not category_label_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page,
+                n0 = len(axes)
+                if not category_label_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page,
                                                   small=(lo, hi, pos) in small):
-                    number_category_ticks_axis(orient, (lo, hi, pos), axes, debug, page=page)
+                    number_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page)
+                elif (rival := _rival_line(orient, Line(lo, hi, pos), axes[n0:], lines, s.texts, s.paths)) is not None:
+                    trial = axes[:n0]
+                    if category_label_ticks_axis(orient, rival, trial, debug, page=page,
+                                                 small=rival in small):
+                        axes[:] = trial
 
 
-def label_ticks_axis(orient, line, numeric, axes, debug, *, page):
+_RIVAL_GAP_EMS = 0.5  # a rival line: as near the labels as the axis line, within half a label size
+
+
+def _rival_line(orient: str, line: Line, made: list[Axis],
+                lines: list[Line], texts: list[Text], paths: list[Path]) -> Line | None:
+    """A longer line across the far side of a category axis's labels, as
+    near them, spanning them all: theirs rather than this one's
+    (2411.16433v1-050's panel B: its x labels between the frame's bottom
+    and the top of the legend box under it, the box's line no longer than
+    the row of labels - the frame's bottom is the axis)."""
+    if len(made) != 1 or not made[0].get("labels"):
+        return None
+    lo, hi, pos = line
+    k = 1 if orient == "x" else 0
+    labs = [tx for _, tx in made[0]["labels"] if tx.get("bbox")]
+    if not labs:
+        return None
+    size = median(tx.get("size") or 1.0 for tx in labs)
+    near = min(tx["bbox"][k] for tx in labs)
+    far = max(tx["bbox"][k + 2] for tx in labs)
+    cs = [c for (c, _), _ in made[0]["labels"]]
+    side = 1 if near >= pos else -1
+    gap = near - pos if side > 0 else pos - far
+    # (only the side of a box with words in it, away from the labels: a
+    # legend's frame - not 2411.16433v1-066's zero lines above the plots'
+    # feet, the labels under them)
+    j = 2 + k if side > 0 else k      # (the box's side facing the line)
+    # (its frame may have rounded corners: matplotlib's legend box)
+    boxes = [b for p in paths if p.get("fill") and p.get("fill_rgb") is not None
+             for b in (path_bbox(p),) if abs(b[j] - pos) <= 1.0 and b[1 - k] <= lo + 1.0 and b[3 - k] >= hi - 1.0]
+    if not any(b[k] < (t["bbox"][k] + t["bbox"][k + 2]) / 2 < b[k + 2] and b[1 - k] < t["center"][1 - k] < b[3 - k]
+               for b in boxes for t in texts):
+        return None
+    for rlo, rhi, rpos in lines:
+        rgap = rpos - far if side > 0 else near - rpos
+        if 0 <= rgap <= gap + _RIVAL_GAP_EMS * size and rhi - rlo > hi - lo and \
+                rlo <= min(cs) and max(cs) <= rhi:
+            return Line(rlo, rhi, rpos)
+    return None
+
+
+def label_ticks_axis(orient: str, line: Line, numeric: list[Text], axes: list[Axis], debug: bool, *, page: Page) -> bool:
     """An axis line without tick marks whose labels mark the positions
     (Excel's category axis of a line chart: 1, 101, 201, ... evenly along the
     line, no ticks): a row of at least three numbers beside the line, within
@@ -98,6 +155,7 @@ def label_ticks_axis(orient, line, numeric, axes, debug, *, page):
     side = max((-1, 1), key=lambda k: sum(1 for r in row if r[2] == k))
     row = sorted((r for r in row if r[2] == side), key=lambda r: r[0])
     slanted = sum(1 for _, t, _ in row if is_slanted(t, orient)) > 0.5 * len(row)
+    key: Callable[[Text], float]
     if slanted:
         # (slanted labels end level at the line, their other ends ragged)
         key = (lambda t: t["bbox"][3]) if side < 0 else (lambda t: t["bbox"][1])
@@ -116,7 +174,7 @@ def label_ticks_axis(orient, line, numeric, axes, debug, *, page):
         cs = _snap_to_columns(fitted, orient, line, median(t["size"] or 1.0 for _, t, _ in row), page=page)
     elif not evenly_spaced(cs):
         return False
-    vals = [t["value"] for _, t, _ in row]
+    vals = cast("list[float]", [t["value"] for _, t, _ in row])   # (labels in `numeric` only)
     steps = [q - p for p, q in zip(vals, vals[1:])]
     if any(abs(d - steps[0]) > 1e-9 * max(1.0, abs(steps[0])) for d in steps) or steps[0] == 0:
         # or a log axis: a constant ratio (1E-21, 1E-19, ... 1E-03)
@@ -141,7 +199,7 @@ def label_ticks_axis(orient, line, numeric, axes, debug, *, page):
 _BEYOND_ENDS = 0.05  # a line beyond a label: its ends those of the axis line, within 5%
 
 
-def _nearer_line_beyond(orient, line, c, near, far, gap, *, page):
+def _nearer_line_beyond(orient: str, line: Line, c: float, near: float, far: float, gap: float, *, page: Page) -> bool:
     """Does a label (spanning near ... far across the line, at c along it)
     stand between this line and a nearer parallel line with the same ends
     (within 5% of its length: the side of a plot beside it, not a bar's
@@ -167,7 +225,7 @@ _SNAP_COLS_MIN = 2      # columns: two or more per label
 _SNAP_STEP_FRAC = 0.05  # labels every k columns: their step k column steps within 5%
 
 
-def _snap_to_columns(cs, orient, line, size, *, page):
+def _snap_to_columns(cs: list[float], orient: str, line: Line, size: float, *, page: Page) -> list[float]:
     """Places of slanted labels (where their ends point) put on the columns
     of the plot when the labels name every k-th column: programs anchor
     turned text differently, and some set it loosely (Energy-Efficient_
@@ -229,7 +287,7 @@ def _snap_to_columns(cs, orient, line, size, *, page):
 _CORNER_PT = 1.5  # an axis at a corner: within 1.5 pt
 
 
-def _at_corner(orient, line, axes):
+def _at_corner(orient: str, line: Line, axes: list[Axis]) -> bool:
     """Does an axis of the other direction, fitted to three labels or more,
     have its line end where `line` (lo, hi, pos) runs, near one of its ends?"""
     lo, hi, pos = line

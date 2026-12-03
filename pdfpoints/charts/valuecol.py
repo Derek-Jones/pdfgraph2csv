@@ -2,10 +2,17 @@
 of each category, written rather than drawn.
 """
 
+from __future__ import annotations
+
 import sys
 
 from ..context import SETTINGS
 from ..geometry import median
+from ..model import Graph, Symbol, Text
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 _VALCOL_MIN = 3           # three numbers or more
 _VALCOL_COVER = 0.8       # level with 80% of the categories or more
@@ -15,7 +22,7 @@ _VALCOL_ALIGN_EMS = 1.0   # one column: their left or right edges within a size
 _VALCOL_HEAD_EMS = 1.5    # a heading over it within 1.5 sizes
 
 
-def value_column(graphs, texts, *, page, debug=False):
+def value_column(graphs: list[Graph], texts: list[Text], *, page: Page, debug: bool = False) -> list[Symbol]:
     """Points for a column of numbers right of a horizontal bar chart, one
     level with each category up its y axis (2028-36058-001-007: each
     social group's mean stereotype valence, 0.47 ... -1.55, printed beside
@@ -27,7 +34,7 @@ def value_column(graphs, texts, *, page, debug=False):
     its category, its x the printed number (x_value), named by the option
     --value-name, else by the text just over the column (a heading), else
     unnamed.  Returns the new symbols."""
-    out = []
+    out: list[Symbol] = []
     numeric = [t for t in texts if t.get("value") is not None and not t.get("rotated")]
     for g in graphs:
         if g.get("rot") or g["y"]["map"]["kind"] != "nominal" or \

@@ -9,6 +9,8 @@ parsed by pdfminer.six, whose content-stream interpreter and font handling
 the rest of the program uses (see interpreter.py).
 """
 
+from __future__ import annotations
+
 import io
 import logging
 import re
@@ -24,6 +26,7 @@ from pdfminer.pdftypes import PDFStream, resolve1
 from .fonts import forget_fonts
 from .interpreter import forget_forms
 from .tools import is_plotting_program, tool_name, xmp_creator_tool
+from typing import Any, Iterator
 
 # pdfminer reports every oddity of a file through logging; the program
 # reports what matters itself
@@ -38,12 +41,12 @@ class PasswordError(ValueError):
     pass
 
 
-def _reason(e):
+def _reason(e: Any) -> str:
     """qpdf's message without the name of the in-memory stream."""
     return re.sub(r"^stream <[^>]*>: ", "", str(e).strip())
 
 
-def _salvage_flate(obj, names):
+def _salvage_flate(obj: Any, names: list[str]) -> bytes:
     """The part of a damaged Flate stream that does decompress, or b""."""
     if names not in (["/FlateDecode"], ["/Fl"]) or "/DecodeParms" in obj:
         return b""                         # (predictors would need undoing too)
@@ -53,7 +56,7 @@ def _salvage_flate(obj, names):
         return b""
 
 
-def _predicted_image(obj):
+def _predicted_image(obj: Any) -> bool:
     """Is stream obj an image whose data carry a predictor (/DecodeParms
     with /Predictor 2 or more)?"""
     try:
@@ -73,7 +76,7 @@ class Document:
     being read (forget_page lets them go) and `warnings` collects problems
     worth telling the user about."""
 
-    def __init__(self, data, password=b""):
+    def __init__(self, data: bytes, password: bytes = b"") -> None:
         if not data.startswith(b"%PDF") and b"%PDF" not in data[:1024]:
             raise ValueError("not a PDF file")
         self.warnings = []
@@ -92,7 +95,7 @@ class Document:
             raise ValueError("no pages found (damaged file?)")
 
     @staticmethod
-    def _open(data, password):
+    def _open(data: bytes, password: bytes) -> Any:
         """Open with pikepdf.  A password that fails is retried as empty
         (it may be the owner password of a file anyone may open)."""
         try:
@@ -108,7 +111,7 @@ class Document:
         except pikepdf.PdfError as e:
             raise ValueError("the file is damaged beyond repair (%s)" % _reason(e)) from None
 
-    def _empty_corrupt_streams(self, pdf):
+    def _empty_corrupt_streams(self, pdf: Any) -> None:
         """Decode every stream once; one that fails is replaced by an empty
         stream and reported."""
         for obj in pdf.objects:
@@ -143,7 +146,7 @@ class Document:
                 obj.write(b"")
 
     @staticmethod
-    def _document_tool(pdf):
+    def _document_tool(pdf: Any) -> str:
         """The plotting program that wrote the file itself (a PDF that is a
         plot), from its document information or XMP metadata; "" when the
         file names no plotting program (a LaTeX or Word document, say)."""
@@ -165,7 +168,7 @@ class Document:
         name = tool_name(creator, producer, xmp)
         return name if is_plotting_program(name) else ""
 
-    def forget_page(self):
+    def forget_page(self) -> None:
         """Let the fonts read for a page go once it is done: pdfminer's
         cache kept every page's fonts to the end of the file, each with its
         character map (Phister_DataProcessingTechEcon_2ed_1979-265-272's
@@ -177,12 +180,12 @@ class Document:
         forget_fonts()
         forget_forms()
 
-    def warn(self, msg):
+    def warn(self, msg: str) -> None:
         """Record a warning (once) for the user."""
         if msg not in self.warnings:
             self.warnings.append(msg)
 
-    def pages(self):
+    def pages(self) -> list[Any]:
         return self._pages
 
 
@@ -192,7 +195,7 @@ class Document:
 _PAINT_RE = re.compile(rb"(?<![^\s\]\)>}])(?:S|s|f\*?|F|B\*?|b\*?)(?![^\s\[\(<{/%])")
 
 
-def has_vector_graphics(page):
+def has_vector_graphics(page: Any) -> bool:
     """Does the page paint any path - in its content, in the Form XObjects
     of its resources (and theirs) or in the glyphs of its Type 3 fonts?
     A fast look at the decoded streams for a path-painting operator, before
@@ -211,12 +214,12 @@ def has_vector_graphics(page):
             seen.add(id(res))
             for xo in (resolve1(res.get("XObject")) or {}).values():
                 xo = resolve1(xo)
-                if isinstance(xo, PDFStream) and _name(xo.attrs.get("Subtype")) == "Form":
+                if isinstance(xo, PDFStream) and _name_value(xo.attrs.get("Subtype")) == "Form":
                     streams.append(xo)
                     todo.append(xo.attrs.get("Resources"))
             for font in (resolve1(res.get("Font")) or {}).values():
                 font = resolve1(font)
-                if isinstance(font, dict) and _name(font.get("Subtype")) == "Type3":
+                if isinstance(font, dict) and _name_value(font.get("Subtype")) == "Type3":
                     streams += [resolve1(cp) for cp in (resolve1(font.get("CharProcs")) or {}).values()]
                     todo.append(font.get("Resources"))
             for pat in (resolve1(res.get("Pattern")) or {}).values():
@@ -241,7 +244,7 @@ def has_vector_graphics(page):
         return True
 
 
-def _streams(contents):
+def _streams(contents: Any) -> Iterator[Any]:
     """The content streams of a page (pdfminer's page.contents)."""
     for c in contents or ():
         c = resolve1(c)
@@ -251,7 +254,7 @@ def _streams(contents):
             yield from _streams(c)
 
 
-def _name(v):
+def _name_value(v: Any) -> Any:
     """A PDF name as text."""
     v = resolve1(v)
     return getattr(v, "name", v)

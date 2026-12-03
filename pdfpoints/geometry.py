@@ -4,8 +4,12 @@ rectangles, areas, distances and frame rotations (PDF matrices: see
 pdfminer.utils.mult_matrix and apply_matrix_pt).
 """
 
+from __future__ import annotations
+
 import math
 import statistics
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence, overload
+from .model import Box, Line, Path, Point, Subpath
 
 
 # A subpath is {"start": (x, y), "segs": [("l", p) | ("c", p1, p2, p3)],
@@ -13,32 +17,32 @@ import statistics
 # corners (where each segment ends) or every point including the Bezier
 # control points, whose bounding box always contains the curve.
 
-def vertices(sp):
+def vertices(sp: Subpath) -> list[Point]:
     """The start of a subpath and the end of each segment: the corners of a
     polygon (of a curved outline, the points where its curves meet)."""
-    return [sp["start"]] + [seg[-1] for seg in sp["segs"]]
+    return [sp["start"]] + sp["segs"].ends()
 
 
-def control_points(sp):
+def control_points(sp: Subpath) -> list[Point]:
     """Every point that defines a subpath, Bezier control points included:
     their bounding box contains the whole outline."""
-    return [sp["start"]] + [q for seg in sp["segs"] for q in seg[1:]]
+    return [sp["start"]] + sp["segs"].points()
 
 
-def subpath_bbox(sp):
+def subpath_bbox(sp: Subpath) -> Box:
     """(x0, y0, x1, y1) enclosing a subpath (from its control points)."""
     return bbox_of(control_points(sp))
 
 
-def is_polygon(sp):
+def is_polygon(sp: Subpath) -> bool:
     """A subpath of straight segments only (and at least one)."""
-    return bool(sp["segs"]) and all(seg[0] == "l" for seg in sp["segs"])
+    return sp["segs"].straight()
 
 
 _BOX_TOL_PT = 0.5  # a rectangle's corners on its box within 0.5 pt
 
 
-def box_of(sp, tol=_BOX_TOL_PT):
+def box_of(sp: Subpath, tol: float = _BOX_TOL_PT) -> Box | None:
     """An axis-aligned box drawn as a 4- or 5-point polygon whose corners
     lie within `tol` of its bounding box's corners -> (x0, y0, x1, y1), else
     None.  Looser than rect_of: boxes round notes and table rules come from
@@ -55,16 +59,25 @@ def box_of(sp, tol=_BOX_TOL_PT):
     return x0, y0, x1, y1
 
 
-def median(values, default=None):
+@overload
+def median(values: Iterable[float]) -> float: ...
+@overload
+def median(values: Iterable[float], default: float) -> float: ...
+@overload
+def median(values: Iterable[float], default: None) -> float | None: ...
+
+
+def median(values: Iterable[float], default: float | None = None) -> float | None:
     """The middle value (the upper one of an even count:
-    statistics.median_high), or `default` for none.  Medians, not means, are
+    statistics.median_high), or `default` for none (typed float when no
+    default is given: callers pass at least one value).  Medians, not means, are
     used throughout for sizes and gaps: one stray glyph or a missing tick
     must not move the typical value."""
     vs = list(values)
     return statistics.median_high(vs) if vs else default
 
 
-def inside_rect(rect, x, y, slack=0.0):
+def inside_rect(rect: Box, x: float, y: float, slack: float = 0.0) -> bool:
     """Whether (x, y) lies in rect, widened by `slack` on every side."""
     return rect[0] - slack <= x <= rect[2] + slack and rect[1] - slack <= y <= rect[3] + slack
 
@@ -72,13 +85,13 @@ def inside_rect(rect, x, y, slack=0.0):
 _ENCLOSE_SLACK_PT = 0.5  # a box inside another with 0.5 pt to spare
 
 
-def encloses(outer, inner, slack=_ENCLOSE_SLACK_PT):
+def encloses(outer: Box, inner: Box, slack: float = _ENCLOSE_SLACK_PT) -> bool:
     """Whether box `outer` (widened by `slack`) contains box `inner`."""
     return (outer[0] - slack <= inner[0] and inner[2] <= outer[2] + slack and
             outer[1] - slack <= inner[1] and inner[3] <= outer[3] + slack)
 
 
-def polygon_area(poly):
+def polygon_area(poly: Sequence[Point]) -> float:
     """Signed area of a polygon given by its vertices (shoelace formula;
     positive when anticlockwise)."""
     n = len(poly)
@@ -86,16 +99,16 @@ def polygon_area(poly):
                      for i in range(n))
 
 
-def rect_area(rect):
+def rect_area(rect: Box) -> float:
     return (rect[2] - rect[0]) * (rect[3] - rect[1])
 
 
-def overlap_area(a, b):
+def overlap_area(a: Box, b: Box) -> float:
     """Area common to two rectangles (0 if they do not overlap)."""
     return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
 
 
-def fmt_rect(rect):
+def fmt_rect(rect: Box) -> tuple[float, ...]:
     """A rectangle for debug output (2 decimals)."""
     return tuple(round(v, 2) for v in rect)
 
@@ -103,7 +116,7 @@ def fmt_rect(rect):
 _RECT_CLOSE_PT = 0.01  # a rectangle's outline closed, and its sides axis-aligned, within 0.01 pt
 
 
-def on_box_outline(pts, tol=_RECT_CLOSE_PT):
+def on_box_outline(pts: list[Point], tol: float = _RECT_CLOSE_PT) -> bool:
     """Whether every point lies on the outline of the points' bounding box:
     needed for a polygon to be an upright rectangle once the points partway
     along its sides are left out (outline_corners), and quick to test - a
@@ -114,7 +127,7 @@ def on_box_outline(pts, tol=_RECT_CLOSE_PT):
                abs(q[1] - y1) <= tol for q in pts)
 
 
-def outline_corners(pts, tol=_RECT_CLOSE_PT):
+def outline_corners(pts: list[Point], tol: float = _RECT_CLOSE_PT) -> list[Point]:
     """The corners of a closed polygon's outline: points repeated (within
     tol) and points partway along a straight upright or level side left
     out - an outline may start in the middle of a side (madsk-mysql-on-
@@ -138,12 +151,12 @@ def outline_corners(pts, tol=_RECT_CLOSE_PT):
     return out
 
 
-def rect_of(sp):
+def rect_of(sp: Subpath) -> Box | None:
     """Axis-aligned rectangle (x0, y0, x1, y1) traced by a subpath, or None.
     Strict (coordinates to 0.01): used where a box must be exact, such as
     plot frames and covers."""
     pts = vertices(sp)
-    if any(seg[0] != "l" for seg in sp["segs"]):
+    if sp["segs"].has_curves():
         return None
     if len(pts) > 5:
         if not on_box_outline(pts):
@@ -164,9 +177,10 @@ def rect_of(sp):
     return (xs[0], ys[0], xs[1], ys[1])
 
 
-def straight_segments(paint, open_only=False):
+def straight_segments(paint: Mapping[str, Any], open_only: bool = False) -> Iterator[tuple[Point, Point]]:
     """The straight segments (p, q) of a painted path, including the
-    closing segment of closed subpaths."""
+    closing segment of closed subpaths.  (Any mapping holding "subpaths"
+    will do: a Path, or {"subpaths": [...]} made for the purpose.)"""
     for sp in paint["subpaths"]:
         if open_only and sp["closed"]:
             continue
@@ -185,7 +199,7 @@ _ALIGNED_FRAC = 0.02  # an axis-aligned segment: off by 2% of its length
 _ALIGNED_PT = 0.01    # plus 0.01 pt
 
 
-def axis_aligned(p, q):
+def axis_aligned(p: Point, q: Point) -> tuple[str, float, float, float] | None:
     """Return ('h', lo, hi, y) / ('v', lo, hi, x) or None."""
     dx, dy = q[0] - p[0], q[1] - p[1]
     L = math.hypot(dx, dy)
@@ -202,38 +216,38 @@ def axis_aligned(p, q):
 _COLLINEAR_PT = 0.05  # pieces of one line: position and gap within 0.05 pt
 
 
-def merge_collinear(segs):
+def merge_collinear(segs: Sequence[tuple[float, float, float]]) -> list[Line]:
     """segs: list of (lo, hi, pos). Merge pieces of the same line."""
     out = []
     for lo, hi, pos in sorted(segs, key=lambda s: (round(s[2], 1), s[0])):
         if out and abs(out[-1][2] - pos) <= _COLLINEAR_PT and lo <= out[-1][1] + _COLLINEAR_PT:
             o = out[-1]
-            out[-1] = (o[0], max(o[1], hi), o[2])
+            out[-1] = Line(o[0], max(o[1], hi), o[2])
         else:
-            out.append((lo, hi, pos))
+            out.append(Line(lo, hi, pos))
     return out
 
 
-def bbox_of(pts):
+def bbox_of(pts: Sequence[Point]) -> Box:
     """(x0, y0, x1, y1) of a list of points."""
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def union_box(boxes):
+def union_box(boxes: Iterator[Any] | list[Box]) -> Box:
     """The box (x0, y0, x1, y1) holding all the boxes given."""
     boxes = list(boxes)
     return (min(b[0] for b in boxes), min(b[1] for b in boxes),
             max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
-def path_bbox(p):
+def path_bbox(p: Path) -> Box:
     """The box of all a path's subpaths."""
     return union_box(subpath_bbox(sp) for sp in p["subpaths"])
 
 
-def circumcircle(a, b, c):
+def circumcircle(a: Point, b: Point, c: Point) -> tuple[float, float, float] | None:
     """Centre and radius of the circle through three points (None if they
     are collinear)."""
     ax, ay = a
@@ -248,20 +262,27 @@ def circumcircle(a, b, c):
     return ux, uy, math.hypot(ax - ux, ay - uy)
 
 
-def bezier_point(p0, p1, p2, p3, t):
+def bezier_point(p0: Point, p1: Point, p2: Point, p3: Point, t: float) -> Point:
     """Point at parameter t of a cubic Bezier curve."""
     mt = 1 - t
     return (mt ** 3 * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t ** 3 * p3[0],
             mt ** 3 * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t ** 3 * p3[1])
 
 
-def point_in_polys(polys, x, y):
+def point_in_polys(polys: list[list[tuple]], x: float, y: float) -> bool:
     """Even-odd rule: is (x, y) inside the polygons?"""
     n = 0
     for poly in polys:
-        for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if not poly:
+            continue
+        # (each edge from the vertex before: no rotated copy of the polygon
+        # per call - 444 000 calls on cumulative-evol-hollywood-film-
+        # crews-007)
+        x0, y0 = poly[-1]
+        for x1, y1 in poly:
             if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
                 n += 1
+            x0, y0 = x1, y1
     return n % 2 == 1
 
 
@@ -274,8 +295,10 @@ def point_in_polys(polys, x, y):
 _MISSING = object()
 
 
-def memoized(kind, sp, compute):
-    """compute(sp), worked out once per subpath."""
+def memoized(kind: str, sp: Any, compute: Callable[..., Any]) -> Any:
+    """compute(sp), worked out once per subpath (sp: a Subpath, typed Any
+    here because its key, "_" + kind, is one of its memo keys made at run
+    time)."""
     key = "_" + kind
     value = sp.get(key, _MISSING)
     if value is _MISSING:
@@ -286,19 +309,22 @@ def memoized(kind, sp, compute):
 _FLATTEN_STEPS = 6  # Bezier curves flattened in 6 steps by default
 
 
-def flatten_subpath(sp, steps=_FLATTEN_STEPS):
-    """Subpath -> polygon (list of points), Beziers flattened (a new list
-    each time; the work is done once per subpath)."""
+def flatten_subpath(sp: Subpath, steps: int = _FLATTEN_STEPS) -> tuple[Point, ...]:
+    """Subpath -> polygon (its points), Beziers flattened; the work is done
+    once per subpath.  The polygon is shared, kept on the subpath, and so
+    immutable: a copy for every caller doubled the memory of 460-201's
+    150 000 outlined circles (+690 MB while reading outlined text)."""
     if steps == _FLATTEN_STEPS:
-        return list(memoized("flat", sp, _flatten6))
-    return _flatten(sp, steps)
+        flat: tuple[Point, ...] = memoized("flat", sp, _flatten6)
+        return flat
+    return tuple(_flatten(sp, steps))
 
 
-def _flatten6(sp):
-    return _flatten(sp, _FLATTEN_STEPS)
+def _flatten6(sp: Subpath) -> tuple[Point, ...]:
+    return tuple(_flatten(sp, _FLATTEN_STEPS))
 
 
-def _flatten(sp, steps):
+def _flatten(sp: Subpath, steps: int) -> list[Point]:
     pts = [sp["start"]]
     cur = sp["start"]
     for seg in sp["segs"]:
@@ -313,7 +339,7 @@ def _flatten(sp, steps):
     return pts
 
 
-def thin_rect_line(sp):
+def thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:
     """A thin axis-aligned filled shape - a straight stroke converted to an
     outline, with butt ends (a rectangle) or round/square caps - -> its
     centre line ((x0, y0), (x1, y1)), else None."""
@@ -325,7 +351,7 @@ _THIN_FRAC = 0.4    # and 0.4 of its length
 _THIN_FILL = 0.8    # filling 80% of its box
 
 
-def _thin_rect_line(sp):
+def _thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:
     if not sp["segs"]:
         return None
     x0, y0, x1, y1 = subpath_bbox(sp)
@@ -349,7 +375,7 @@ def _thin_rect_line(sp):
     return ((xm, y0), (xm, y1))
 
 
-def to_frame(pt, rot):
+def to_frame(pt: Point, rot: float) -> Point:
     """Page point -> the graph's own frame, for a graph turned by `rot`
     degrees (the reading direction of its labels): -90 = turned clockwise,
     90 = counter-clockwise, 180 = upside down."""
@@ -363,14 +389,14 @@ def to_frame(pt, rot):
     return (x, y)
 
 
-def frame_rect(rect, rot):
+def frame_rect(rect: Box, rot: int) -> Box:
     """A rectangle seen from a frame turned by `rot` degrees."""
     x0, y0, x1, y1 = rect
     a, b = to_frame((x0, y0), rot), to_frame((x1, y1), rot)
     return (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
 
 
-def line_intersection(p1, d1, p2, d2):
+def line_intersection(p1: Point, d1: Point, p2: Point, d2: Point) -> Point | None:
     """Intersection of the lines p1 + t*d1 and p2 + s*d2 (None if parallel)."""
     den = d1[0] * d2[1] - d1[1] * d2[0]
     if abs(den) < 1e-12:
@@ -379,7 +405,7 @@ def line_intersection(p1, d1, p2, d2):
     return (p1[0] + t * d1[0], p1[1] + t * d1[1])
 
 
-def rect_distance(rect, x, y):
+def rect_distance(rect: Box, x: float, y: float) -> float:
     """Distance from (x, y) to a rectangle (0 inside it)."""
     x0, y0, x1, y1 = rect
     dx = max(x0 - x, 0, x - x1)
@@ -387,7 +413,7 @@ def rect_distance(rect, x, y):
     return math.hypot(dx, dy)
 
 
-def rects_gap(a, b):
+def rects_gap(a: Box, b: Box) -> float:
     """Distance between two rectangles (0 when they meet)."""
     dx = max(a[0] - b[2], 0, b[0] - a[2])
     dy = max(a[1] - b[3], 0, b[1] - a[3])

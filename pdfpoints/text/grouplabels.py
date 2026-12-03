@@ -8,7 +8,10 @@ the GCC and BZIP charts; "1 x 8-bit x 100 Mhz", slanted above the bars
 inside the PERL chart).  Each bar is given its group's name ("x_group").
 """
 
+from __future__ import annotations
+
 from ..geometry import median
+from ..model import Graph, Symbol, Text
 
 # the end of a slanted label that points at its group: 0.35 em up from the
 # baseline (as for slanted category labels, labels.label_anchor)
@@ -19,7 +22,7 @@ _GROUP_GAP = 1.5       # bars of one group: gaps under 1.5 median gaps
 _GROUP_EDGE_PT = 0.01  # a bar in its group within 0.01 pt
 
 
-def bar_groups(bars):
+def bar_groups(bars: list[Symbol]) -> list[tuple]:
     """Bars side by side in groups: [(left edge, right edge, [bars])], left
     to right.  Bars whose centres lie closer than twice a bar's width (and
     than 1.5 times the usual spacing between neighbours) belong together;
@@ -47,7 +50,7 @@ def bar_groups(bars):
     return out
 
 
-def _anchor(t, below):
+def _anchor(t: Text, below: bool) -> float:
     """Where along x a label points at its group: the middle of a level
     label; for a slanted or turned one, the middle of the end nearest the
     bars (its upper end under the axis, its lower end above the bars)."""
@@ -68,7 +71,7 @@ _GROUP_REACH = 0.5          # a label within half the spacing of its group
 _GROUP_FOUND = 0.6          # labels for 60% of the groups
 
 
-def label_bar_groups(g, bars, texts):
+def label_bar_groups(g: Graph, bars: list[Symbol], texts: list[Text]) -> int:
     """Name the groups of bars of graph g from a row of labels along its x
     axis that are not the axis's own labels: three or more texts (words,
     not bare numbers) of one kind - all level, or all slanted alike (within
@@ -79,6 +82,15 @@ def label_bar_groups(g, bars, texts):
     groups = [gr for gr in bar_groups(bars) if len({round(b["cx"], 2) for b in gr[2]}) >= 2]
     if len(groups) < _GROUPS_MIN:
         return 0
+    m = g["x"]["map"]
+    ncx = len({round(b["cx"], 2) for b in bars})
+    if m["kind"] == "nominal" and 2 * len(m["ticks"]) < ncx:
+        # (categories naming groups of bars, not bars, each group holding
+        # one or more: the words under them are a legend - 2411.16433v1-
+        # 050's "Core", "Main Verb" under ACT, PASS, PO, DO)
+        gap = min((b[0] - a[1] for a, b in zip(groups, groups[1:])), default=0.0)
+        if all(any(lo - gap / 2 <= c <= hi + gap / 2 for c, _ in m["ticks"]) for lo, hi, _bs in groups):
+            return 0
     x0, y0, x1, y1 = g["rect"]
     own = {id(tx) for a in ("x", "y") for _, tx in g[a].get("labels", ())}
     size = median([tx.get("size") or 1.0 for a in ("x", "y") for _, tx in g[a].get("labels", ())]
@@ -98,6 +110,11 @@ def label_bar_groups(g, bars, texts):
         if below and cy < y0 - _GROUP_LABEL_BELOW_EMS * size:
             continue
         if not below and (cy > y1 or t["bbox"][1] < min(b["base"] for b in bars if "base" in b)):
+            continue
+        if not below and g["x"]["map"].get("kind") in ("linear", "log"):
+            # (inside the plot of a histogram on a scale, words are its
+            # legend and notes - 2607.25333v1-009's "median 9", "BFS (187)",
+            # "Simulation (13)" - not names of groups of bars)
             continue
         a = _anchor(t, below)
         if not x0 - ts <= a <= x1 + ts:
@@ -142,7 +159,7 @@ def label_bar_groups(g, bars, texts):
     return len(got)
 
 
-def group_categories(g, bars):
+def group_categories(g: Graph, bars: list[Symbol]) -> None:
     """On a category x axis whose labels each stand for a set of groups of
     bars (Memory_systems_cacheDRAMdisk-051: a bandwidth centred under the
     one to eight channel configurations that give it), a group belongs to
@@ -153,7 +170,7 @@ def group_categories(g, bars):
     bar of such groups.  Only when there are more
     groups (of two or more bars) than categories."""
     m = g["x"]["map"]
-    if m.get("kind") != "nominal":
+    if m["kind"] != "nominal":
         return
     ticks = sorted(m["ticks"])
     groups = [gr for gr in bar_groups(bars) if len({round(b["cx"], 2) for b in gr[2]}) >= 2]
@@ -178,7 +195,7 @@ _SKIP_WHOLE_FRAC = 0.15  # the labels' spacing a whole number (2 or more) of ste
 _SKIP_ON_FRAC = 0.25     # each label within a quarter step of a bar
 
 
-def unlabelled_categories(g, bars):
+def unlabelled_categories(g: Graph, bars: list[Symbol]) -> None:
     """A category axis that names only every k-th bar (k = 2, 3, ...):
     bars of one colour, evenly spaced, the labels k steps apart with a bar
     at each.  Google Sheets leaves out the names of the bars between when
@@ -188,7 +205,7 @@ def unlabelled_categories(g, bars):
     empty rather than given the nearest name.  Sets b["x_category"] (the
     name, or "") and b["x_rank"] (the place along the axis) on every bar."""
     m = g["x"]["map"]
-    if m.get("kind") != "nominal" or g["rot"] or not bars or \
+    if m["kind"] != "nominal" or g["rot"] or not bars or \
             any(b.get("x_category") is not None for b in bars):
         return
     ticks = sorted(m["ticks"])

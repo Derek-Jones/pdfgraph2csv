@@ -23,6 +23,8 @@ them.  lookup.py answers questions about the graphs once built: reading
 order, turned graphs, plot backgrounds, the graph of a symbol.
 """
 
+from __future__ import annotations
+
 import sys
 
 from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs
@@ -41,6 +43,11 @@ from .lookup import (  # noqa: F401 (the interface)
     nearest_to_frame,
     order_graphs,
     set_graph_backgrounds)
+from ..model import Axis, Box, CHECKING, Graph, Path, Text, check_step
+from typing import Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..page import Page
 
 
 class GraphSearch:
@@ -49,7 +56,7 @@ class GraphSearch:
     (`pairs`: (index into xs, index into ys)), and the graphs made from them
     (`graphs`: {'x': axis, 'y': axis, 'rect': plot box})."""
 
-    def __init__(self, axes, paths, texts, boxes, debug, *, page):
+    def __init__(self, axes: list[Axis], paths: list[Path], texts: list[Text], boxes: list[Box], debug: bool, *, page: Page) -> None:
         self.axes, self.paths, self.texts, self.boxes, self.debug, self.page = \
             axes, paths, texts, boxes, debug, page
         self.xs = [a for a in axes if a["orient"] == "x"]
@@ -59,7 +66,7 @@ class GraphSearch:
         self.graphs = []
 
 
-def no_table_graphs(s):
+def no_table_graphs(s: GraphSearch) -> None:
     """Candidates that are tables or text, not graphs, go
     (nongraphs.drop_tables)."""
     from .nongraphs import drop_tables
@@ -70,7 +77,7 @@ class GraphStep:
     """One step of building graphs: a name, a function that changes the
     search's pairs or graphs, and why it exists."""
 
-    def __init__(self, name, run, why):
+    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
         self.name, self.run, self.why = name, run, why
 
 
@@ -80,7 +87,8 @@ GRAPH_STEPS = [GraphStep(f.__name__, f, f.__doc__) for f in (
     panel_graphs, same_plot_graphs, facet_graphs, row_scale_graphs, no_table_graphs)]
 
 
-def build_page_graphs(axes, paths, texts, boxes, debug=False, *, page):
+def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], boxes: list[Box], debug: bool = False, *,
+                      page: Page) -> list[Graph]:
     """The graphs of a page from its axes: the steps of GRAPH_STEPS run in
     order on one search (GraphSearch).  `--debug` reports the pairs and
     graphs after each step that changes them."""
@@ -90,6 +98,8 @@ def build_page_graphs(axes, paths, texts, boxes, debug=False, *, page):
         pairs = set(s.pairs)
         graphs = {id(g) for g in s.graphs}
         step.run(s)
+        if CHECKING:
+            check_step("graph step " + step.name, graphs=s.graphs)
         # (the record of why each graph exists: the step that chose each
         # pair, then those that made or remade each graph)
         for p in s.pairs - pairs:

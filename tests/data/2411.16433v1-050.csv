@@ -1,0 +1,56 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,Core,0,"ACT,Core,A. Semantic Similarity (§7.1.1)",0.3863452918193,unknown,
+1,1,bar,All Nouns,0,"ACT,All Nouns,A. Semantic Similarity (§7.1.1)",0.4596902861724,gainsboro,#d0d1e6
+1,1,bar,Main Verb,0,"ACT,Main Verb,A. Semantic Similarity (§7.1.1)",0.7522949232622,cornflowerblue,#73a9cf
+1,1,bar,Main Verb + All Nouns,0,"ACT,Main Verb + All Nouns,A. Semantic Similarity (§7.1.1)",0.5931730876315,darkcyan,#056faf
+1,1,filled-square,Core,1,"ACT,A. Semantic Similarity (§7.1.1)",-1.36265,unknown,
+1,1,filled-square,Main Verb,1,"ACT,A. Semantic Similarity (§7.1.1)",-2.18178,cornflowerblue,#73a9cf
+1,1,bar,Core,0,"PASS,Core,A. Semantic Similarity (§7.1.1)",1.4969057479359,unknown,
+1,1,bar,All Nouns,0,"PASS,All Nouns,A. Semantic Similarity (§7.1.1)",2.2160450457961,gainsboro,#d0d1e6
+1,1,bar,Main Verb,0,"PASS,Main Verb,A. Semantic Similarity (§7.1.1)",2.2547675724025,cornflowerblue,#73a9cf
+1,1,bar,Main Verb + All Nouns,0,"PASS,Main Verb + All Nouns,A. Semantic Similarity (§7.1.1)",2.2861434056809,darkcyan,#056faf
+1,1,bar,Core,0,"PO,Core,A. Semantic Similarity (§7.1.1)",0.5949354478197,unknown,
+1,1,bar,All Nouns,0,"PO,All Nouns,A. Semantic Similarity (§7.1.1)",0.9326136959419,gainsboro,#d0d1e6
+1,1,bar,Main Verb,0,"PO,Main Verb,A. Semantic Similarity (§7.1.1)",0.4482052218069,cornflowerblue,#73a9cf
+1,1,bar,Main Verb + All Nouns,0,"PO,Main Verb + All Nouns,A. Semantic Similarity (§7.1.1)",0.6580048029339,darkcyan,#056faf
+1,1,filled-square,All Nouns,1,"PO,A. Semantic Similarity (§7.1.1)",-1.36265,gainsboro,#d0d1e6
+1,1,filled-square,Main Verb + All Nouns,1,"PO,A. Semantic Similarity (§7.1.1)",-2.18178,darkcyan,#056faf
+1,1,bar,Core,0,"DO,Core,A. Semantic Similarity (§7.1.1)",0.6623078888352,unknown,
+1,1,bar,All Nouns,0,"DO,All Nouns,A. Semantic Similarity (§7.1.1)",0.8349510884967,gainsboro,#d0d1e6
+1,1,bar,Main Verb,0,"DO,Main Verb,A. Semantic Similarity (§7.1.1)",1.2859441294672,cornflowerblue,#73a9cf
+1,1,bar,Main Verb + All Nouns,0,"DO,Main Verb + All Nouns,A. Semantic Similarity (§7.1.1)",1.7800796869186,darkcyan,#056faf
+1,1,bar,Core,0,"ACT,Core,B. Lexical Overlap (§7.1.2)",0.3863452918193,unknown,
+1,1,bar,Random Noun,0,"ACT,Random Noun,B. Lexical Overlap (§7.1.2)",0.1028254220057,navajowhite,#feeba2
+1,1,bar,All Nouns,0,"ACT,All Nouns,B. Lexical Overlap (§7.1.2)",0.3223526153307,sandybrown,#febb47
+1,1,bar,Main Verb,0,"ACT,Main Verb,B. Lexical Overlap (§7.1.2)",2.0601776720803,chocolate,#f07818
+1,1,bar,All Function Words,0,"ACT,All Function Words,B. Lexical Overlap (§7.1.2)",2.2597457649986,firebrick,#b84203
+1,1,filled-square,Core,1,"ACT,B. Lexical Overlap (§7.1.2)",-1.36265,unknown,
+1,1,filled-square,Main Verb,1,"ACT,B. Lexical Overlap (§7.1.2)",-2.18178,chocolate,#f07818
+1,1,bar,Core,0,"PASS,Core,B. Lexical Overlap (§7.1.2)",1.4969057479359,unknown,
+1,1,bar,Random Noun,0,"PASS,Random Noun,B. Lexical Overlap (§7.1.2)",2.1892300329658,navajowhite,#feeba2
+1,1,bar,All Nouns,0,"PASS,All Nouns,B. Lexical Overlap (§7.1.2)",2.9528742038167,sandybrown,#febb47
+1,1,bar,Main Verb,0,"PASS,Main Verb,B. Lexical Overlap (§7.1.2)",3.9538413313905,chocolate,#f07818
+1,1,bar,All Function Words,0,"PASS,All Function Words,B. Lexical Overlap (§7.1.2)",3.2825245592009,firebrick,#b84203
+1,1,filled-square,Random Noun,1,"PASS,B. Lexical Overlap (§7.1.2)",-1.36265,navajowhite,#feeba2
+1,1,filled-square,All Function Words,1,"PASS,B. Lexical Overlap (§7.1.2)",-2.18178,firebrick,#b84203
+1,1,bar,Core,0,"PO,Core,B. Lexical Overlap (§7.1.2)",0.5949354478197,unknown,
+1,1,bar,Random Noun,0,"PO,Random Noun,B. Lexical Overlap (§7.1.2)",0.8370770230036,navajowhite,#feeba2
+1,1,bar,All Nouns,0,"PO,All Nouns,B. Lexical Overlap (§7.1.2)",1.436516785569,sandybrown,#febb47
+1,1,bar,Main Verb,0,"PO,Main Verb,B. Lexical Overlap (§7.1.2)",3.1828313217004,chocolate,#f07818
+1,1,bar,All Function Words,0,"PO,All Function Words,B. Lexical Overlap (§7.1.2)",2.6011979213187,firebrick,#b84203
+1,1,filled-square,All Nouns,1,"PO,B. Lexical Overlap (§7.1.2)",-1.36265,sandybrown,#febb47
+1,1,bar,Core,0,"DO,Core,B. Lexical Overlap (§7.1.2)",0.6623078888352,unknown,
+1,1,bar,Random Noun,0,"DO,Random Noun,B. Lexical Overlap (§7.1.2)",0.7416110509483,navajowhite,#feeba2
+1,1,bar,All Nouns,0,"DO,All Nouns,B. Lexical Overlap (§7.1.2)",1.0341893497379,sandybrown,#febb47
+1,1,bar,Main Verb,0,"DO,Main Verb,B. Lexical Overlap (§7.1.2)",2.0893089744576,chocolate,#f07818
+1,1,bar,All Function Words,0,"DO,All Function Words,B. Lexical Overlap (§7.1.2)",2.703593616504,firebrick,#b84203
+1,1,bar,Core,0,"ACT,Core,C. Implausible Prime (§7.2)",0.3863452918193,unknown,
+1,1,bar,Implausible Prime,0,"ACT,Implausible Prime,C. Implausible Prime (§7.2)",-0.0625155103764,mediumorchid,#b977b9
+1,1,filled-square,Core,1,"ACT,C. Implausible Prime (§7.2)",-1.36265,unknown,
+1,1,bar,Core,0,"PASS,Core,C. Implausible Prime (§7.2)",1.4969057479359,unknown,
+1,1,bar,Implausible Prime,0,"PASS,Implausible Prime,C. Implausible Prime (§7.2)",1.3893711859457,mediumorchid,#b977b9
+1,1,filled-square,Implausible Prime,1,"PASS,C. Implausible Prime (§7.2)",-1.36265,mediumorchid,#b977b9
+1,1,bar,Core,0,"PO,Core,C. Implausible Prime (§7.2)",0.5949354478197,unknown,
+1,1,bar,Implausible Prime,0,"PO,Implausible Prime,C. Implausible Prime (§7.2)",-0.1879624858746,mediumorchid,#b977b9
+1,1,bar,Core,0,"DO,Core,C. Implausible Prime (§7.2)",0.6623078888352,unknown,
+1,1,bar,Implausible Prime,0,"DO,Implausible Prime,C. Implausible Prime (§7.2)",0.4161055189564,mediumorchid,#b977b9

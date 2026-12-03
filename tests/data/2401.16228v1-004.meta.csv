@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,Causes of parsing errors. The left chart categorizes all 123 parsing errors of the,R 4.3.1,,27,encoding error,syntax error,0,80

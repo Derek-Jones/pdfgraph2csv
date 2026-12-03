@@ -35,6 +35,15 @@
 #   tests/run_tests.sh --update      regenerate the expected CSVs from the
 #                                    current program (after an intended
 #                                    change; review the differences)
+#   tests/run_tests.sh --quick       only the cases that took under 5 s when
+#                                    last run (tests/.times; untimed cases
+#                                    included): a few minutes for most of
+#                                    the suite, the slow cases left for a
+#                                    full run before delivery
+#   tests/run_tests.sh --failed      only the cases that failed when last run
+#                                    (tests/.failed); the longest cases start
+#                                    first, by their times last run
+#                                    (tests/.times)
 #   tests/run_tests.sh --generate    first re-create the synthetic test PDFs
 #                                    with the Python generators, then run
 #                                    the cases
@@ -80,7 +89,8 @@
 #                    number of points per graph and symbol (instead of CSV)
 #   --meta CSV       also write the meta file (-meta) and compare it with
 #                    CSV; "--meta -": no meta file may be created
-#   --max-time N     the program must finish within N seconds
+#   --max-time N     the program must finish within N seconds (not checked
+#                    when PDFPOINTS_CHECK_MODEL or PDFPOINTS_TYPEGUARD is set)
 #   --max-memory MB  the program may use at most MB megabytes of address
 #                    space (ulimit -v; checked only where ulimit can set it)
 #
@@ -97,6 +107,9 @@ verbose=0
 update=0
 generate=0
 filter=
+only_failed=0
+quick=0
+QUICK_LIMIT=5                         # --quick: cases under 5 s when last run
 jobs=
 run_case=                            # (internal) run only case number N
 while [ $# -gt 0 ]; do
@@ -106,9 +119,11 @@ while [ $# -gt 0 ]; do
         -j|--jobs) shift; jobs=$1 ;;
         --update) update=1 ;;
         --generate) generate=1 ;;
+        --failed) only_failed=1 ;;
+        --quick) quick=1 ;;
         --run-case) shift; run_case=$1 ;;
         -h|--help) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
-        *) echo "usage: $0 [-v] [-k TEXT] [-j N] [--update] [--generate]" >&2; exit 2 ;;
+        *) echo "usage: $0 [-v] [-k TEXT] [-j N] [--quick] [--failed] [--update] [--generate]" >&2; exit 2 ;;
     esac
     shift
 done
@@ -291,7 +306,10 @@ run_program() {
     fi
     PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
     status=$?
-    if [ -n "$c_maxtime" ] && [ $((SECONDS - began)) -gt "$c_maxtime" ]; then
+    # (no time limit while the program checks itself: PDFPOINTS_CHECK_MODEL
+    # or PDFPOINTS_TYPEGUARD make it slower)
+    if [ -n "$c_maxtime" ] && [ -z "${PDFPOINTS_CHECK_MODEL}${PDFPOINTS_TYPEGUARD}" ] &&
+            [ $((SECONDS - began)) -gt "$c_maxtime" ]; then
         echo "took $((SECONDS - began)) s, more than the $c_maxtime s allowed" >"$TMP/why"
         return 1
     fi
@@ -469,8 +487,11 @@ write_expected() {
 take_case() {
     case_no=$((case_no + 1))
     if [ "$mode" = list ]; then
-        if [ -z "$filter" ] || printf '%s\n' "$1" | grep -qiF -- "$filter"; then
+        if { [ -z "$filter" ] || printf '%s\n' "$1" | grep -qiF -- "$filter"; } &&
+                { [ "$only_failed" -eq 0 ] || grep -qxF -- "$1" "$FAILED" 2>/dev/null; } &&
+                { [ "$quick" -eq 0 ] || ! slow_case "$1"; }; then
             echo "$case_no" >>"$TMP/selected"
+            printf '%s\t%s\n' "$case_no" "$1" >>"$TMP/names"
         fi
         return 1
     fi
@@ -650,6 +671,112 @@ t_output_options() {
     fi
 }
 
+# t_types: mypy over pdfpoints/ with the settings in mypy.ini (record keys
+# against pdfpoints/model.py, --check-untyped-defs).  mypy is a developer
+# tool (requirements-dev.txt): without it the case is skipped and counted
+# as passed, so the suite needs nothing beyond requirements.txt.
+t_types() {
+    local name='static types: mypy finds no error in pdfpoints, record keys included (skipped when mypy is not installed)'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local root t0
+    root=$(dirname "$PROGRAM")
+    if ! "$PYTHON" -m mypy --version >/dev/null 2>&1; then
+        passed=$((passed + 1))
+        printf 'skip  %4ds  %s\n' 0 "$name: mypy is not installed"
+        return
+    fi
+    t0=$(date +%s)
+    if (cd "$root" && "$PYTHON" -m mypy --config-file mypy.ini --cache-dir "$TMP/mypy_cache") >"$TMP/mypy.out" 2>&1; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+        sed 's/^/      /' "$TMP/mypy.out"
+    fi
+}
+
+# t_model_checks: PDFPOINTS_CHECK_MODEL checks the records after every step
+# against pdfpoints/model.py: bad records are refused with the step named,
+# and two small cases run with the checks on give their usual output
+t_model_checks() {
+    local name='record checks (PDFPOINTS_CHECK_MODEL): a box held as a list, an undeclared key and a missing core key are refused with the step named; two small cases checked after every step give their usual output'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local t0 why="" f got
+    t0=$(date +%s)
+    got=$(cd "$(dirname "$PROGRAM")" && PDFPOINTS_CHECK_MODEL=1 "$PYTHON" -I -c '
+import sys
+sys.path.insert(0, ".")
+from pdfpoints.model import check_step
+base = {"text": "a", "idx": 1, "p0": (0, 0), "p1": (1, 0), "size": 9}
+for bad in (dict(base, bbox=[0, 0, 1, 1]), dict(base, colour=1), {k: v for k, v in base.items() if k != "p1"}):
+    try:
+        check_step("normaliser demo", texts=[bad])
+        print("accepted")
+    except (TypeError, KeyError) as e:
+        print(type(e).__name__, e)
+' 2>&1)
+    case "$got" in *"TypeError normaliser demo: text record key 'bbox' holds list"*) ;; *) why="$why bbox list not refused;" ;; esac
+    case "$got" in *"undeclared keys ['colour']"*) ;; *) why="$why undeclared key not refused;" ;; esac
+    case "$got" in *"without its keys ['p1']"*) ;; *) why="$why missing p1 not refused;" ;; esac
+    for f in month-axis mpl-twin-axes; do
+        if ! PDFPOINTS_CHECK_MODEL=1 "$PYTHON" -I "$PROGRAM" -o "$TMP/ck.csv" "$DATA/$f.pdf" 2>"$TMP/ck.err"; then
+            why="$why $f: $(tail -1 "$TMP/ck.err");"
+        elif ! cmp -s "$TMP/ck.csv" "$DATA/$f.csv"; then
+            why="$why $f: output differs;"
+        fi
+    done
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' $(( $(date +%s) - t0 )) "$name" "$why"
+    fi
+}
+
+# t_typeguard: a few small cases run with every annotated call checked as it
+# runs (PDFPOINTS_TYPEGUARD: typeguard's import hook on pdfpoints).  typeguard
+# is a developer tool (requirements-dev.txt): without it the case is
+# skipped and counted as passed.  (The whole suite can be run that way:
+# PDFPOINTS_TYPEGUARD=1 tests/run_tests.sh.)
+t_typeguard() {
+    local name='run-time types: typeguard finds no call against its annotations in five small cases, whose output is unchanged (skipped when typeguard is not installed)'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local t0 why="" f
+    if ! "$PYTHON" -c "import typeguard" >/dev/null 2>&1; then
+        passed=$((passed + 1))
+        printf 'skip  %4ds  %s\n' 0 "$name: typeguard is not installed"
+        return
+    fi
+    t0=$(date +%s)
+    for f in month-axis mpl-twin-axes 418878main_FSWC_Final_Report-031 Sovinsky-paper-017 jordan-teh-026; do
+        if ! PDFPOINTS_TYPEGUARD=1 "$PYTHON" -I "$PROGRAM" -o "$TMP/tg.csv" "$DATA/$f.pdf" 2>"$TMP/tg.err"; then
+            why="$why $f: exit status $?;"
+        elif grep -q "TypeCheckError" "$TMP/tg.err"; then
+            why="$why $f: $(grep -m1 "TypeCheckError" "$TMP/tg.err");"
+        elif ! cmp -s "$TMP/tg.csv" "$DATA/$f.csv"; then
+            why="$why $f: output differs;"
+        fi
+    done
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' $(( $(date +%s) - t0 )) "$name" "$why"
+    fi
+}
+
 # t_no_vectors: a page painting no path is not drawn; the fast look at its
 # streams finds no path-painting operator (2407.03385v3: 14 of 28 pages)
 t_no_vectors() {
@@ -743,8 +870,9 @@ run_selected() {
     mkdir "$res"
     [ "$verbose" -eq 1 ] && flags+=(-v)
     [ "$update" -eq 1 ] && flags+=(--update)
+    schedule
     PDFGRAPH2CSV_TEST_RESULTS=$res xargs -P "$jobs" -n 1 \
-        "${BASH:-bash}" "$0" ${flags[@]+"${flags[@]}"} --run-case <"$TMP/selected" &
+        "${BASH:-bash}" "$0" ${flags[@]+"${flags[@]}"} --run-case <"$TMP/schedule" &
     local pid=$!
     while read -r n; do
         # wait for this case's report (or for xargs to have given up)
@@ -766,6 +894,54 @@ run_selected() {
 "
     done <"$TMP/selected"
     wait "$pid"
+    record_times "$res"
+}
+
+# Case times from earlier runs (tests/.times: seconds, a tab, the case's
+# name), so that the longest cases start first: run in the order listed,
+# a long case near the end kept the last job running alone for minutes.
+# Reports still come in the listed order.
+TIMES=$(cd "$(dirname "$0")" && pwd)/.times
+
+# schedule: $TMP/schedule, the selected cases longest first (cases not
+# timed yet first of all: they may be long)
+schedule() {
+    [ -e "$TIMES" ] || : >"$TIMES" 2>/dev/null
+    awk -F'\t' -v times="$TIMES" '
+        FILENAME == times { t[$2] = $1; next }
+        { printf "%s\t%s\n", ($2 in t ? t[$2] : 1e9), $1 }' \
+        "$TIMES" "$TMP/names" 2>/dev/null |
+        sort -t "$(printf '\t')" -k1,1gr -k2,2n | cut -f2 >"$TMP/schedule"
+    [ -s "$TMP/schedule" ] || cp "$TMP/selected" "$TMP/schedule"
+}
+
+# slow_case NAME: true when the case took QUICK_LIMIT seconds or more when
+# last run (for --quick)
+slow_case() {
+    awk -F'\t' -v n="$1" -v lim="$QUICK_LIMIT" '$2 == n { found = 1; slow = ($1 >= lim) }
+        END { exit !(found && slow) }' "$TIMES" 2>/dev/null
+}
+
+# record_failed: tests/.failed, the names of the cases that failed: those
+# run now replace their earlier entries (for --failed)
+FAILED=$(cd "$(dirname "$0")" && pwd)/.failed
+record_failed() {
+    printf '%s' "$failed_names" | sed 's/^  //' >"$TMP/failed.now"
+    { cut -f2- "$TMP/names" | grep -vxF -f - "$FAILED" 2>/dev/null; cat "$TMP/failed.now"; } |
+        awk 'NF' >"$TMP/failed.new"
+    mv -f "$TMP/failed.new" "$FAILED" 2>/dev/null || true
+}
+
+# record_times DIR: the cases run now replace their times in tests/.times
+record_times() {
+    local res=$1
+    [ -e "$TIMES" ] || return 0
+    awk -F'\t' -v res="$res" -v names="$TMP/names" '
+        FILENAME == names { f = res "/" $1 ".secs"; if ((getline s < f) > 0) now[$2] = s; close(f); next }
+        !($2 in now) { print }
+        END { for (n in now) printf "%s\t%s\n", now[n], n }' \
+        "$TMP/names" "$TIMES" >"$TMP/times.new" &&
+        mv -f "$TMP/times.new" "$TIMES" 2>/dev/null || true
 }
 
 # summary: called after the last case
@@ -773,6 +949,7 @@ summary() {
     if [ "$mode" = case ]; then
         # one case of a parallel run: its counts for the listing run
         printf '%s' "$failed_names" >"$RESULTS/$run_case.names"
+        echo "$SECONDS" >"$RESULTS/$run_case.secs"
         echo "$passed $failed" >"$RESULTS/$run_case.status.tmp"
         mv -f "$RESULTS/$run_case.status.tmp" "$RESULTS/$run_case.status"
         exit 0
@@ -782,6 +959,7 @@ summary() {
         exit 1
     fi
     run_selected
+    record_failed
     if [ "$update" -eq 1 ]; then
         [ "$failed" -eq 0 ]
         exit $?
@@ -2184,7 +2362,7 @@ t 'Phister_DataProcessingTechEcon_2ed_1979-265-272: eight pages of scans (Acroba
 
 t '640000.640010-007, with meta file: two HSPICE waveform plots, x labels 0, 1n, 2n, 3n (bare SI prefixes, in seconds) and y labels 0, 200m ... 800m, 1 ... 1.6 (milli where the page writes other bare prefixes, in volts); the curve start markers piled at 0, 0 leave the lines to be read; solid and dotted (dash pattern) curves named by a legend whose samples are set as text (underscores, full stops); captions of the two columns kept apart' \
   --pdf 640000.640010-007.pdf \
-  --counts '1 line=56207|1 cross=2|1 open-circle=2|1 open-triangle=2|1 open-square=2|1 asterisk=2|1 open-diamond=1|2 line=56098|2 cross=2|2 open-circle=2|2 open-triangle=2|2 open-square=2|2 asterisk=2|2 open-diamond=1' \
+  --counts '1 line=56207|1 cross=2|1 open-circle=2|1 open-triangle=2|1 open-square=2|1 asterisk=2|1 open-diamond=1|2 line=56279|2 cross=2|2 open-circle=2|2 open-triangle=2|2 open-square=2|2 asterisk=2|2 open-diamond=1' \
   --meta 640000.640010-007.meta.csv
 
 t 'workload-icse-2023-007, with meta file: three matplotlib panels of horizontal bars drawn as thick level strokes, red ranges of negative and green ranges of positive influences either side of 0 (x_coord min,max; the zero end left out), black ticks across the rows for each workload (one tick point each)' \
@@ -2256,6 +2434,91 @@ t 'pgag090_supplementary_data-003: two heat maps that are pictures, framed by ar
   --pdf pgag090_supplementary_data-003.pdf \
   --stderr 'no data points'
 
+t '0307278v2-004, with meta file: two log-log scatter panels of 29 circles each, tick marks mirrored on the right and top edges; A has a linear y axis (0 to 10), B a log one (10^-3 to 10^-1) whose minor ticks also reach two of its labels a tick off (the major ticks fitting all three take them); the bottom row of a table above A (1488, 3526) is no top axis on the mirrored log ticks' \
+  --pdf 0307278v2-004.pdf \
+  --expect 0307278v2-004.csv \
+  --meta 0307278v2-004.meta.csv \
+  --counts '1 filled-circle=29|2 filled-circle=29' \
+  --no-stderr 'scale on both sides'
+
+t 'SensitizationDegenChanges-010, with meta file: an Excel scatter of 21 bins in three series (filled circles, open squares, open triangles), legend on the right; each triangle repeats a corner 0.05 pt off and turns back 0.1 pt at its apex (one triangle); the triangles at 0, their middles 0.04 pt under the x axis with the page as their clip, are points; x axis without tick marks (label positions give each x a range)' \
+  --pdf SensitizationDegenChanges-010.pdf \
+  --expect SensitizationDegenChanges-010.csv \
+  --meta SensitizationDegenChanges-010.meta.csv \
+  --counts '1 filled-circle=22|1 open-square=22|1 open-triangle=22'
+
+t '2604.19400v1-015, with meta file: two matplotlib line charts of four series, 9 points each; x labels on every other tick pair a share and a total amount, 50% (71) ... 90% (639): x read on the share scale and written percentage,total_amount, the totals between labelled ticks interpolated' \
+  --pdf 2604.19400v1-015.pdf \
+  --expect 2604.19400v1-015.csv \
+  --meta 2604.19400v1-015.meta.csv \
+  --counts '1 filled-circle=10|1 filled-square=10|1 filled-thin-diamond=10|1 filled-triangle=10|2 filled-circle=10|2 filled-square=10|2 filled-thin-diamond=10|2 filled-triangle=10'
+
+t '2003.04755v1-024, with meta file: an R box plot of five languages at four dates, legend close on the right; the legend names beside the plot (each after its key swatch) are no category scale on the right' \
+  --pdf 2003.04755v1-024.pdf \
+  --expect 2003.04755v1-024.csv \
+  --meta 2003.04755v1-024.meta.csv \
+  --no-stderr 'scale on both sides'
+
+t '2401.16228v1-004, with meta file: two ggplot facets of stacked bars without strips, the y scale beside the first only (one graph, x written category,panel); bars 98 percent of the category spacing wide; words in the bars of the left panel are no category axis of the right one; the caption is no title' \
+  --pdf 2401.16228v1-004.pdf \
+  --expect 2401.16228v1-004.csv \
+  --meta 2401.16228v1-004.meta.csv \
+  --counts '1 bar=27'
+
+t 'pgag090_supplementary_data-003: the warning for graphs without points names the page' \
+  --pdf pgag090_supplementary_data-003.pdf \
+  --stderr 'warning: page 1: graphs found, but no data points in them'
+
+t '2204.06531-006, with meta file: an R line chart of two series and four ggplot histograms; the legend background box does not unmake the links key (no stray point)' \
+  --pdf 2204.06531-006.pdf \
+  --expect 2204.06531-006.csv \
+  --meta 2204.06531-006.meta.csv \
+  --counts '1 line=20|2 bar=12|3 bar=5|4 bar=15|5 bar=9'
+
+t '2406.11717v3-011, with meta file: two matplotlib line charts of five series with legends inside; legend samples of two segments name the lines; the table cells above the left plot, beyond its title, are no top axis; the dashed line under the legend takes no legend label for a name, and the line passing behind the legend gives no keys' \
+  --pdf 2406.11717v3-011.pdf \
+  --expect 2406.11717v3-011.csv \
+  --meta 2406.11717v3-011.meta.csv \
+  --counts '1 line=160|2 line=160' \
+  --no-stderr 'scale on both sides'
+
+t '2403.16218v4-016, with meta file: two matplotlib grouped bar charts of five series with legends inside and titles above (a zero bar not drawn)' \
+  --pdf 2403.16218v4-016.pdf \
+  --expect 2403.16218v4-016.csv \
+  --meta 2403.16218v4-016.meta.csv
+
+t '2605.17119v1-005, with meta file: a matplotlib bar chart on a log scale whose x labels, turned a quarter, are size bins 8, 16 ... 4096 (numbers fitting no scale: categories), two line charts with a second scale each, and two diagrams' \
+  --pdf 2605.17119v1-005.pdf \
+  --expect 2605.17119v1-005.csv \
+  --meta 2605.17119v1-005.meta.csv \
+  --counts '1 bar=29|2 filled-circle=11|2 filled-square=11|3 filled-circle=11|3 filled-square=11'
+
+t 's10664-022-10192-9-024, with meta file: a ggplot facet row of seven bar panels named by strips above them only, one y scale left of the first; x written category,panel; the percentages in the bars are labels, no scales; a panel of two categories (UG) is read too' \
+  --pdf s10664-022-10192-9-024.pdf \
+  --expect s10664-022-10192-9-024.csv \
+  --meta s10664-022-10192-9-024.meta.csv \
+  --counts '1 bar=24'
+
+t '2604.20779v1-029, with meta file: four seaborn box plots side by side with no x axis labels, each box a colour of its own named by the one legend under the row (x Human-only, Collaborative, Vibe coding); the y axis lines of equal height are no grid of an x axis along the tops named by the titles' \
+  --pdf 2604.20779v1-029.pdf \
+  --expect 2604.20779v1-029.csv \
+  --meta 2604.20779v1-029.meta.csv
+
+t '2607.25333v1-009, with meta file: a matplotlib histogram of two series on the left scale with an orange cumulative line read against the orange right scale; words inside the plot (median 9, the legend) name no groups of bars' \
+  --pdf 2607.25333v1-009.pdf \
+  --expect 2607.25333v1-009.csv \
+  --meta 2607.25333v1-009.meta.csv
+
+t '2609.01527v1-004, with meta file: two stacked horizontal bar charts of 26 benchmarks with a percent scale below and an IPC scale above, every point written percent,IPC; the two legends on one baseline name all seven series, SMT included' \
+  --pdf 2609.01527v1-004.pdf \
+  --expect 2609.01527v1-004.csv \
+  --meta 2609.01527v1-004.meta.csv
+
+t '2411.16433v1-050, with meta file: three titled bar panels on one y scale labelled beside the first only, one graph with x written category,legend name,panel title; upright legend patches under each panel, one hatched, some names on two lines; the x axes are the frames feet, not the legend boxes tops under the labels' \
+  --pdf 2411.16433v1-050.pdf \
+  --expect 2411.16433v1-050.csv \
+  --meta 2411.16433v1-050.meta.csv
+
 t_help
 t_progress
 t_thresholds
@@ -2264,5 +2527,8 @@ t_no_vectors
 t_ruled_form
 t_range_zero
 t_output_options
+t_types
+t_model_checks
+t_typeguard
 
 summary

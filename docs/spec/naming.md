@@ -33,6 +33,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   space) takes the rest of its line only, never another caption beyond
   it (640000.640010-007's two columns: "Figure 6: ..." was joined to
   Figure 5's first line, and both graphs took one caption).
+* A stroked line sample is a level open stroke of up to three straight
+  segments (matplotlib draws each as two, through its middle:
+  2406.11717v3-011's five samples were missed, its lines unnamed, and
+  2602.03839v2-029's lines are now named by their legends too).
 * A line sample with no label just to its right takes a label ending just
   to its left (within two ems, on its level): gnuplot sets the names flush
   right before their samples (RAPL_in_Action_Experiences-013's "Power" and
@@ -97,7 +101,15 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * A legend key is a marker (or line sample) with a non-numeric label just
   to its right on the same line (gap −0.2 … 3 font sizes, measured from the
   end of the line sample the marker sits on; vertical offset ≤ 0.6 font
-  size). Use binary search over labels and over line samples sorted by
+  size). A vertex of a line that its own legend sample names is no key of
+  another label: a data line passing behind a legend (2406.11717v3-011's
+  orange line through the "pos -3" entry; 640000.640010-007's curves gave
+  134 such keys, their stacked copies left out, J41-010 and
+  2610.30307v1-003 a few); a line named by a word beside one of its
+  vertices, with no sample, keeps that key (ESEUR-intro). A key's
+  neighbours along a dense curve are shapes at most twice its size: not
+  the legend's own background box (2204.06531-006's 41 pt box behind its
+  10 pt "links" key, which made that key a point of "projects"). Use binary search over labels and over line samples sorted by
   height (boxplots have hundreds of short horizontal lines; comparing every
   marker with every line was quadratic). Markers stacked on one spot, and
   repeated line samples, are searched once and every copy takes the
@@ -105,6 +117,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   with its own horizontal stroke, cost 10^9 comparisons in one grid cell).
   When stacked keys are counted for the alignment test below, every copy
   counts.
+* Two numbers side by side - whole, decimal or percentages - are two
+  labels, however close (s10664-022-10192-9-024's "11%" "12%" "14%" over
+  neighbouring bars, nearly touching, and VaskeBeaman2006-Lessonslearned-003's
+  206 210 211 over three bars were each read as one label).
 * A label that ends in a colon with a number just after it ("RMSE: 2.14",
   a fit annotation beside a stray data point, ThomasBockPhD-073) reads
   out a value: it names no series.

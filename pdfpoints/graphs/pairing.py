@@ -3,13 +3,21 @@ corners (an axis borrowed along a row or column when it shares the
 scale), axes crossing inside the plot, plot boxes.
 """
 
+from __future__ import annotations
+
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
+from ..model import Axis, Graph, Point
+from typing import Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import GraphSearch
+    from ..page import Page
 
 
 _BORROW_TOL_FRAC = 0.08  # a borrowed axis lines up within 8% of the longer span
 
 
-def borrows_axis(shared, other, *, page):
+def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     """May a graph whose axis `other` lies away from the labelled axis
     `shared` (stacked graphs with the x labels under the bottom one only,
     or side-by-side graphs with the y labels left of the first only) use
@@ -28,7 +36,7 @@ def borrows_axis(shared, other, *, page):
     # its own axis line is at the end facing the labelled axis (a left axis
     # serves the plots to its right through their left sides)
     if shared["pos"] < other["lo"]:
-        edges = (other["lo"],)
+        edges: tuple = (other["lo"],)
     elif shared["pos"] > other["hi"]:
         edges = (other["hi"],)
     else:
@@ -63,7 +71,7 @@ _INSET_LO = 0.05         # an inset lies from 5%
 _INSET_HI = 0.95         # to 95% of its host
 
 
-def lined_axes(s):
+def lined_axes(s: GraphSearch) -> None:
     """Axes with an axis line are preferred to those without, when both
     directions have lined axes: an x axis of ticks only that no lined x
     axis covers stays (the heat map of 2020.01.30.927558.full-048, its
@@ -85,7 +93,7 @@ def lined_axes(s):
                     abs(x["pos"] - a["lo"]) <= _CORNER_FOOT_FRAC * (a["hi"] - a["lo"]) for x in lined)]
 
 
-def _corner(xa, ya):
+def _corner(xa: Axis, ya: Axis) -> Point:
     """How far the two axis lines are from meeting at a corner: (dx, dy) =
     gap along x between the y axis and the ends of the x axis, and gap
     along y between the x axis and the ends of the y axis.  An x axis
@@ -99,11 +107,11 @@ def _corner(xa, ya):
     return dx, dy
 
 
-def _pair_tol(xa, ya):
+def _pair_tol(xa: Axis, ya: Axis) -> float:
     return _PAIR_GAP_FRAC * max(xa["hi"] - xa["lo"], ya["hi"] - ya["lo"])
 
 
-def _wrong_side(a, b):
+def _wrong_side(a: Axis, b: Axis) -> bool:
     """Is axis `a` beyond an end of axis `b` with its labels in the gap
     between them?  Such an axis is the left (lower) axis of a plot on the
     far side, not the right (upper) axis of b's plot."""
@@ -120,7 +128,7 @@ def _wrong_side(a, b):
     return False
 
 
-def _partner(a, others, gaps, *, page):
+def _partner(a: Axis, others: list[Axis], gaps: Callable[..., Any], *, page: Page) -> int | None:
     """The index of the axis among `others` closest to forming a corner
     with `a`, or None.  gaps(a, b) = (gap along a, gap along b)."""
     cands = []
@@ -132,7 +140,7 @@ def _partner(a, others, gaps, *, page):
     return min(cands)[1] if cands else None
 
 
-def corner_pairs(s):
+def corner_pairs(s: GraphSearch) -> None:
     """Every x axis takes the y axis that comes closest to forming a corner
     with it, and every y axis the closest x axis; each choice is a graph
     (an axis shared by side-by-side panels takes part in several).  The gap
@@ -144,12 +152,12 @@ def corner_pairs(s):
         if j is not None:
             s.pairs.add((i, j))
     for j, ya in enumerate(s.ys):
-        i = _partner(ya, s.xs, lambda a, b: _corner(b, a)[::-1], page=s.page)
-        if i is not None:
-            s.pairs.add((i, j))
+        pi = _partner(ya, s.xs, lambda a, b: _corner(b, a)[::-1], page=s.page)
+        if pi is not None:
+            s.pairs.add((pi, j))
 
 
-def crossing_pairs(s):
+def crossing_pairs(s: GraphSearch) -> None:
     """Axes that cross inside the plot (Excel's log axes crossing at 1, axes
     through the origin): each line runs across the other one, well inside
     its ends, with the crossing point inside both; only for axes that found
@@ -178,20 +186,21 @@ def crossing_pairs(s):
             used_y.add(best[1])
 
 
-def pair_graphs(s):
+def pair_graphs(s: GraphSearch) -> None:
     """Each pair of axes is a graph, its plot box from the y axis (or the
     x axis's start) to the x axis's end, the y axis's foot to its top."""
     for i, j in s.pairs:
         xa, ya = s.xs[i], s.ys[j]
         x0 = ya["pos"] if _foot_of(xa, ya) else xa["lo"]
-        s.graphs.append({"x": xa, "y": ya, "rect": (x0, ya["lo"], xa["hi"], ya["hi"]),
-                         "made_by": s.pair_by.get((i, j), "pair_graphs")})
+        g: Graph = {"x": xa, "y": ya, "rect": (x0, ya["lo"], xa["hi"], ya["hi"]),
+                    "made_by": s.pair_by.get((i, j), "pair_graphs")}
+        s.graphs.append(g)
 
 
 _FOOT_FRAC = 0.5  # a y axis standing at the foot within half the x axis's length
 
 
-def _foot_of(xa, ya):
+def _foot_of(xa: Axis, ya: Axis) -> bool:
     """An x axis of ticks only (no line) at the foot of a y axis (within
     2 pt), the y axis left of its first tick by at most half its length:
     ticks hanging from a frame whose bottom edge the axis builder did not

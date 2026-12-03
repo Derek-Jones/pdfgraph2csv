@@ -3,8 +3,13 @@
 width and dash pattern.
 """
 
-from ..geometry import bbox_of, vertices
+from __future__ import annotations
+
+from typing import Any, Sequence
+
+from ..geometry import bbox_of, path_bbox, vertices
 from ..text.items import is_number
+from ..model import Box, Graph, Path, Text
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
 _REF_LEVEL_PT = 0.01      # level (or upright) within 0.01 pt
@@ -19,13 +24,13 @@ _REF_LEVEL_EMS = 0.6      # level with it within 0.6 of a font size
 _OWN_LABEL_EMS = 1.0      # words along a line: within a font size over or under it
 
 
-def _straight(p):
+def _straight(p: Path) -> tuple[str, Box] | None:
     """The ends of a stroked path that is one straight level or upright
     line, and which ("h" or "v"); else None."""
     if not p["stroke"] or p["fill"] or len(p["subpaths"]) != 1:
         return None
     sp = p["subpaths"][0]
-    if not sp["segs"] or any(s[0] != "l" for s in sp["segs"]):
+    if not sp["segs"] or sp["segs"].has_curves():
         return None
     pts = vertices(sp)
     b = bbox_of(pts)
@@ -36,7 +41,7 @@ def _straight(p):
     return None
 
 
-def _alike(p, q):
+def _alike(p: Path, q: Path) -> bool:
     """Same colour, line width and dash pattern."""
     if p["stroke_rgb"] != q["stroke_rgb"]:
         return False
@@ -44,14 +49,17 @@ def _alike(p, q):
     if wp is None or wq is None or abs(wp - wq) > _REF_WIDTH_PT:
         return False
     dp, dq = p.get("dash"), q.get("dash")
-    return bool(dp) and bool(dq) and len(dp) == len(dq) and all(abs(a - b) <= _REF_DASH_PT for a, b in zip(dp, dq))
+    return bool(dp and dq and len(dp) == len(dq) and all(abs(a - b) <= _REF_DASH_PT for a, b in zip(dp, dq)))
 
 
-def _own_label(kind, b, texts, rect):
+def _own_label(kind: str, b: Box, texts: list[Text], rect: Box, covers: Sequence[Box] = ()) -> str | None:
     """The words written along a level reference line inside the plot: a
     text that is no number, within the line's span, on it or just over or
     under it (within a font size) - "Noise ceiling" over a dashed line,
-    "Ref. 38" on one (s41586-025-09215-4-005's panel c)."""
+    "Ref. 38" on one (s41586-025-09215-4-005's panel c).  Not a text inside
+    a filled box painted over the line (`covers`): a legend's frame hides
+    the line there (2406.11717v3-011's "pos -1: '\\n\\n'", the last legend
+    entry, level with the dashed line under the legend)."""
     if kind != "h":
         return None
     y = b[1]
@@ -68,13 +76,15 @@ def _own_label(kind, b, texts, rect):
             continue
         if tb[0] < b[0] - 0.5 * size or tb[2] > b[2] + 0.5 * size:
             continue
+        if any(c[0] <= tb[0] and c[1] <= tb[1] and tb[2] <= c[2] and tb[3] <= c[3] for c in covers):
+            continue
         gap = max(tb[1] - y, y - tb[3], 0.0)
         if gap <= _OWN_LABEL_EMS * size and (best is None or gap < best[0]):
             best = (gap, t["text"].strip())
     return best[1] if best else None
 
 
-def reference_lines(graph, paths, texts):
+def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[dict]:
     """Dashed straight lines across a graph named by a legend
     (agentic-compiler-auto-tuning-reinforcement-learning-008: three
     GRPO baselines, blue, red and green dashed lines across a plot of
@@ -124,14 +134,16 @@ def reference_lines(graph, paths, texts):
                 best = (gap, t["text"].strip())
         if best:
             named.append((p, best[1]))
-    out = []
+    out: list[dict[str, Any]] = []
     for p, kind, b in lines:
         names = {n for q, n in named if _alike(p, q)}
         if len(names) != 1 and sum(1 for q, _k, _b in lines if _alike(p, q)) == 1:
             # (only a line unlike any other across the plot: grid lines
             # come in sets - 10.5445IR1000121285-038's dashed decades, with
             # "L = 10.0" written beside one)
-            names = {_own_label(kind, b, texts, graph["rect"])} - {None}
+            # (translucent too: matplotlib's legend frame, alpha 0.8)
+            covers = [path_bbox(q) for q in paths if q["fill"] and q["idx"] > p["idx"]]
+            names = {n for n in (_own_label(kind, b, texts, graph["rect"], covers),) if n is not None}
         if len(names) != 1:
             continue
         pts = vertices(p["subpaths"][0])

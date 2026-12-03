@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,15,Historical LMA values by programming language.,R 3.5.2,,105,2018.08,2018.83,0,100

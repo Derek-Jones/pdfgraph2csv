@@ -1,15 +1,23 @@
 """Log axes labelled once or twice, scaled by their minor ticks.
 """
 
+from __future__ import annotations
+
 import math
 import re
 import sys
 
 from ..scales import LabelPairs
 from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
+from ..model import Axis, Line, LogMap, Text
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import AxisSearch
+    from ..page import Page
 
 
-def detect_log_axes(s):
+def detect_log_axes(s: AxisSearch) -> None:
     """Log axes labelled once or twice, scaled by their minor ticks."""
     axes, debug, page = s.axes, s.debug, s.page
     hs_open, vs_open, numeric = s.hs_open, s.vs_open, s.numeric
@@ -22,7 +30,7 @@ _LOG_MIN = 3            # a two-label log axis: 3 values or more
 _LOG_REACH_STEP = 0.25  # a label's reach: a quarter step
 
 
-def _two_label_log_axes(axes, debug=False):
+def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
     """An axis of two ticks, labelled v and 2v or v and 10^k v (both
     positive; more ticks mean labels left unread: jordan-teh-026), whose line runs on past where 0 would stand on a linear
     scale, by a label spacing or more, with no label there: a log scale
@@ -75,7 +83,9 @@ def _two_label_log_axes(axes, debug=False):
         if not powers and ((end - c1) * down < reach or abs(c0 - c1) > abs(c0 - c2)):
             continue                          # 0 not beyond the smaller value
         la = (math.log10(v2) - math.log10(v1)) / (c2 - c1)
-        a["map"] = dict(m, kind="log", a=la, b=math.log10(v1) - la * c1)
+        # (the linear fit's other fields kept)
+        lm: LogMap = {**m, "kind": "log", "a": la, "b": math.log10(v1) - la * c1}
+        a["map"] = lm
         if debug:
             print("[debug] %s-axis at %.2f: labels %g, %g only, 0 inside the line: log scale"
                   % (a["orient"], a["pos"], v1, v2), file=sys.stderr)
@@ -90,7 +100,8 @@ _ONE_LOG_HITS = 4         # 4 minor ticks or more on the log pattern
 _ONE_LOG_HIT_FRAC = 0.8   # 80% of them
 
 
-def _one_label_log_axes(axes, numeric, hs_open, vs_open, debug=False, *, page):
+def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Line], vs_open: list[Line], debug: bool = False, *,
+                        page: Page) -> list[Axis]:
     """Log axes with a single label, scaled by their minor ticks.
 
     2401.16279-023 (matplotlib): the y axes of the two lower right graphs
@@ -110,10 +121,10 @@ def _one_label_log_axes(axes, numeric, hs_open, vs_open, debug=False, *, page):
     m (evenly spaced ticks place few at once), then it is refitted to
     those ticks by least squares.  Values grow along the page's
     coordinate (up, right)."""
-    out = []
+    out: list[Axis] = []
     for b in list(page.bare_axes):
         orient, X, lo, hi = b["orient"], b["pos"], b["lo"], b["hi"]
-        line = (lo, hi, X)
+        line = Line(lo, hi, X)
         if any(a["map"] and a["map"]["kind"] != "nominal" for a in axes_on(axes + out, orient, line, 1.0)):
             continue
         ax = 1 if orient == "y" else 0         # coordinate along the axis
@@ -176,14 +187,17 @@ def _one_label_log_axes(axes, numeric, hs_open, vs_open, debug=False, *, page):
         D = sum((q - p0) * Lq for q, Lq in hits) / sum(Lq * Lq for _, Lq in hits)
         resid = max(abs((q - p0) / D - Lq) for q, Lq in hits)
         a = 1.0 / D
-        mp = {"kind": "log", "a": a, "b": k - a * p0, "n": 1, "resid": resid,
-              "range": 9.0 * 10.0 ** k, "one_label": True}
+        mp: LogMap = {"kind": "log", "a": a, "b": k - a * p0, "n": 1, "resid": resid,
+                      "range": 9.0 * 10.0 ** k, "one_label": True}
         pairs = LabelPairs([(p0, 10.0 ** k)], [0.0], [t])
         if debug:
             print("[debug] %s-axis at %.2f: one label %s at %.2f, %d minor ticks on a log scale, "
                   "decade %.2f pt" % (orient, X, t["text"], p0, n_hit, D), file=sys.stderr)
-        out.append({"orient": orient, "lo": lo, "hi": hi, "pos": X, "has_line": True,
+        log_axis: Axis = {"orient": orient, "lo": lo, "hi": hi, "pos": X, "has_line": True,
                     "map": mp, "ticks": pairs, "labels": list(zip(pairs, pairs.items)),
-                    "tick_len": b["tick_len"], "tick_pos": list(ticks), "label_ticks": False,
-                    "label_angle": 0})
+                    "tick_pos": list(ticks), "label_ticks": False, "label_angle": 0,
+                    # (a run past a panel border without a tick length of
+                    # its own: none to compare by)
+                    "tick_len": b["tick_len"] if b["tick_len"] is not None else 0.0}
+        out.append(log_axis)
     return out

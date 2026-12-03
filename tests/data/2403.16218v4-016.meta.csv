@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Overall Coverage Obtained on the MT Suite (more is better),15,"[RQ1] CoverUp yields higher overall and per-module coverage: CoverUp yields higher or equal coverage than MuTAP, whether measured over the entire suite or on a module-by-module basis.",Matplotlib v3.7.0,matplotlib,19,line,line + branch,0,140
+1,2,Median Per-module Coverage on the MT Suite (more is better),15,"[RQ1] CoverUp yields higher overall and per-module coverage: CoverUp yields higher or equal coverage than MuTAP, whether measured over the entire suite or on a module-by-module basis.",Matplotlib v3.8.0,matplotlib,19,line,line + branch,0,140
