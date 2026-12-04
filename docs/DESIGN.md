@@ -34,6 +34,7 @@
 | 1. Draw the page | `Interpreter.run_page` (interpreter) | painted paths, text items, Dingbats markers, image boxes — all in page coordinates and drawing order |
 | 2. Read the text | `read_page_text` (stages.text) → `drop_hidden_glyphs` (occlusion), `outlined_text` (outlined_text), `merge_texts`, `attach_vector_minus` (text) | labels and words, including text drawn as outlines; text painted over by white boxes removed |
 | 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (graphs), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
+| 3a. Charts without axes | `find_radial`, `drop_covered_graphs`, later `take_symbols`, `radial_rows` (graphs.radial) | polar plots, radar charts and ternary plots (rings, spokes or a triangle, and their labels); their markers taken from the page's symbols; their rows (angle and radius, category and value, or three components), merged with the other graphs' in reading order |
 | 4. Find the markers | `find_page_symbols` (stages.symbols) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles`, `rebuild_strip_discs` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
 | 5. Describe graphs | `describe_graphs` (stages.titles) → `graph_rotation` (graphs), `find_title`, `find_figure_caption` (titles) | number, title, figure number and caption, 90° turns |
 | 6. Bars and lines | `add_bars_and_lines` (charts.assemble) → `find_bars`, `find_line_series` (charts) | data points of charts without markers |
@@ -94,8 +95,13 @@ in one variable: an axis map is one of four types told apart by `kind`
   memory: 460-201's 1 060 000 segments took 325 MB as tuples); `ends()`,
   `points()` and `has_curves()` read it without making the tuples, and it
   cannot be changed once drawn; `fill`, `stroke` (bool);
-  `fill_rgb`, `stroke_rgb`; `opaque` (fill opacity ≥ 0.99); `clip`
-  (clipping box or None); `idx` (drawing step).
+  `fill_rgb`, `stroke_rgb`; `style`; `idx` (drawing step); `draw`, a
+  `Drawn` tuple (`res`, `scale`, `tool`, `form_box`, `form_key`) shared by
+  every path drawn in the same state; and, only when not at their
+  defaults (read them with `get`), `opaque` (False: fill opacity under
+  0.99), `clip` (clipping box) and `dash`. A path stays a dict of ten
+  keys or fewer, the size Python gives 272 bytes rather than 464:
+  61676858-107's 1.5 million strokes took 2.3 GB with fifteen.
 
 **Text item** (`Interpreter.texts`, then `merge_texts`)
 : `text`; `p0`, `p1` (baseline start/end); `up` (vector to the top of
@@ -257,7 +263,7 @@ that compares shapes with each other uses an index, and work that several
 steps need is done once:
 
 * **Glyph words** (`outlined_text._group_words`): glyphs filed by size
-  class (powers of two) in grids (`grouping.BoxGrid`) of cells as big as
+  class (powers of two) in grids (`spatial.BoxGrid`) of cells as big as
   the class; each glyph looks only in its own and bigger classes (a pair
   joins within the bigger glyph's reach), each pair once, union-find.
   `BoxGrid.near` walks the occupied cells instead when a query would touch
@@ -270,7 +276,26 @@ steps need is done once:
 * **Per-subpath results** (`geometry.memoized`): flattening,
   `classify_subpath` and `thin_rect_line` are stored on the subpath dict
   under "_flat", "_cls", "_thin"; `symbols.as_closed` makes a copy without
-  them.
+  them.  The classification is kept packed, a shared tuple of its keys and
+  a tuple of its values (100 bytes, not a dict of 270: 1-s2.0-S1383762124002030's
+  470 000 circles); `classify_subpath` hands out a new dict.
+* **Box grids** (`spatial.BoxGrid`): a box touching over 64 cells is kept
+  aside with its cell ranges and found by those ranges meeting the
+  query's - the same items as filing it in every cell
+  (PhysRevResearch.3.033169's page 16 filed half a million boxes in 142
+  million cells: +520 MB, 160 s).
+* **Pages of a million strokes** (61676858-107, a curve drawn as 1.5
+  million one-segment strokes): marker finding classifies path by path
+  (no table of every path's classification), crossing strokes are
+  matched as tuples (`symbols._Stroke`), not dicts of seven keys, and the
+  resolution of each symbol is looked up from the paths that drew the
+  symbols only, kept beside them (`make_rows`'s `drawn`) rather than as
+  two more keys on each symbol (discrate-041-43's 720 000 bars: dicts of
+  ten keys, not twelve). A row's `x_base` is a slot.
+* **Parts catalogue**: a rectangle part keeps its subpath, not a copy of
+  its corners (Estimating_ANS_Acuity's page 9, 230 000 framed boxes, 500
+  bytes each); `image_symbols` builds its table of stroke corners only on
+  a page with picture markers.
 * **Graphs** (`graphs._cache_for`): the graph of each clipping box and a
   grid of graph boxes, kept for the page's list of graphs and dropped by
   `graphs.forget_graphs` after each page; `tools.PathsByX` hands each graph the paths in
@@ -325,9 +350,13 @@ numbers are written with (the 95th percentile, so one odd number does not
 count); the interpreter turns that into a resolution in page units for each
 path and Dingbats glyph (`res`: one unit of the last decimal, scaled by the
 transformation matrix).  `rows.value_digits` carries it through the axis
-mapping (|a| for a linear axis; |v| ln 10 |a| for a log axis) and writes each
+mapping (|a| for a linear axis; |v| ln 10 |a| for a log axis; for the other
+scales of `scales.func_fit`, the change of value over one unit of
+resolution where the value lies) and writes each
 x/y value down to that resolution plus one guard digit, so that rounding the
-output adds at most a tenth of the coordinates' own rounding; never fewer
+output adds at most a tenth of the coordinates' own rounding (a value so
+near the float limit that the change over one step overflows gets the
+fewest digits: dm-book-433's 9×10^307); never fewer
 than 6 digits.  `--digits N` fixes the number instead.  For the random test
 plots this puts every point within the rounding of the PDF's coordinates:
 0.000125 data units with 3 decimals, 1.25e-8 with 10 significant digits.

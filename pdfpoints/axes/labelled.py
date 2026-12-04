@@ -241,38 +241,51 @@ def _snap_to_columns(cs: list[float], orient: str, line: Line, size: float, *, p
     if orient != "x" or len(cs) < _RUN_MIN_TICKS:
         return cs
     lo, hi, pos = line
-    count = {}
+    # (only the plot standing on the line, up to the top of its frame side
+    # when it has one: Energy-Efficient_GPU_AllocFreqMan-002 stacks two box
+    # plots, and the sides of the upper plot's boxes, one stroke each, made
+    # two strokes at each place with the lower plot's)
+    top = min((phi for plo, phi, p in page.all_lines[1]
+               if abs(plo - pos) <= 1.0 and (abs(p - lo) <= 1.0 or abs(p - hi) <= 1.0) and phi > pos + 1.0),
+              default=None)
+    count: dict[float, int] = {}
     for plo, phi, p in page.all_lines[1]:
-        if lo + 1.0 < p < hi - 1.0 and plo >= pos - 1.0:
+        if lo + 1.0 < p < hi - 1.0 and plo >= pos - 1.0 and (top is None or phi <= top + 1.0):
             count[round(p, 2)] = count.get(round(p, 2), 0) + 1
-    cols = sorted(p for p, n in count.items() if n >= 2)
+    out = _snap_on(cs, sorted(p for p, n in count.items() if n >= 2), size)
+    return cs if out is None else out
+
+
+def _snap_on(cs: list[float], cols: list[float], size: float) -> list[float] | None:
+    """_snap_to_columns on these columns; None if they are no evenly spaced
+    lattice the labels fit."""
     if len(cols) < _SNAP_COLS_MIN * len(cs):
-        return cs
+        return None
     step = median([b - a for a, b in zip(cols, cols[1:])])
     if step <= 0:
-        return cs
+        return None
     # (numbered gap by gap: steps rounded alternately, 3.44 and 3.67 pt,
     # drift from any one step over sixty columns)
     idx = [0]
     for p0, p1 in zip(cols, cols[1:]):
         g = round((p1 - p0) / step)
         if g < 1:
-            return cs
+            return None
         idx.append(idx[-1] + g)
     # the lattice: least squares of place on column number
     n = len(cols)
     mi, mx = sum(idx) / n, sum(cols) / n
     sxx = sum((k - mi) ** 2 for k in idx)
     if sxx <= 0:
-        return cs
+        return None
     b = sum((k - mi) * (x - mx) for k, x in zip(idx, cols)) / sxx
     a = mx - b * mi
     if any(abs(a + b * k - x) > 0.25 * step for k, x in zip(idx, cols)):
-        return cs                     # not evenly spaced
+        return None                   # not evenly spaced
     lab = (cs[-1] - cs[0]) / (len(cs) - 1)
     k = round(lab / b)
     if k < 2 or abs(lab - k * b) > _SNAP_STEP_FRAC * lab:
-        return cs
+        return None
     top = max(idx)
     best = None
     for n0 in range(0, top - k * (len(cs) - 1) + 1):
@@ -280,7 +293,7 @@ def _snap_to_columns(cs: list[float], orient: str, line: Line, size: float, *, p
         if best is None or err < best[0]:
             best = (err, n0)
     if best is None or best[0] > _SNAP_REACH_EMS * size:
-        return cs
+        return None
     return [a + b * (best[1] + k * j) for j in range(len(cs))]
 
 

@@ -9,16 +9,17 @@ from typing import AbstractSet, Any, Iterable, Literal, Mapping, TYPE_CHECKING
 
 import bisect
 import math
+import re
 
 from ..colours import color_name
 from ..geometry import overlap_area, rect_area
 from ..graphs import clip_graph, graph_for_symbol
-from ..scales import axis_reading, category_slot_number, map_value, nominal_rank
+from ..scales import axis_reading, category_slot_number, func_transform, func_value, map_value, nominal_rank
 from ..charts import BOX_SHAPES
 from ..marks.symbols import LINE_SHAPES
 from ..graphs.twin_axes import twin_key, twin_view
 from ..read.tools import tool_accuracy
-from ..model import Axis, AxisMap, Graph, LinearMap, Symbol
+from ..model import Axis, AxisMap, Drawn, Graph, LinearMap, Symbol
 
 if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
@@ -42,12 +43,35 @@ def value_digits(m: AxisMap, v: float | str, res: float | None, least: int = 6, 
         rv = max(abs(m["a"]), abs(m["a2"])) * res
     elif kind == "linear":
         rv = abs(m["a"]) * res
+    elif m["kind"] == "func":
+        # (the change of value over one unit of resolution where v lies)
+        t = func_transform(m, v)
+        if t is None:
+            return least
+        rv = abs(func_value(m, t + abs(m["a"]) * res) - v)
     else:
         return least
-    if not rv > 0:
-        return least
+    if not rv > 0 or not math.isfinite(rv):
+        return least                      # (a value near the float limit: its step overflows)
     sig = math.floor(math.log10(abs(v))) - math.floor(math.log10(rv)) + 1 + guard
     return max(least, min(most, sig))
+
+
+_EXP_TEXT = re.compile(r"(?:^[+-]?|[x\u00d7*])10\^|\d[eE][+-]?\d")
+_EXP_SHARE = 0.5   # an axis in exponent form: half its labels or more written so
+
+
+def exponent_labels(a: Axis) -> bool:
+    """Whether an axis's labels are written in exponent form ("10^154",
+    "2x10^3", "1e-5"): half of them or more (a log axis may write "1" and
+    "10" plainly).  Its values are then written in exponent form too
+    (dm-book-433, at the user's request).  Memoised on the axis."""
+    got = a.get("exp_labels")
+    if got is None:
+        texts = [(t["text"] or "").replace(" ", "").replace("\u2212", "-") for _, t in a.get("labels") or ()]
+        got = bool(texts) and sum(1 for x in texts if _EXP_TEXT.search(x)) >= _EXP_SHARE * len(texts)
+        a["exp_labels"] = got
+    return got
 
 
 def legend_looks(symbols: list[Symbol], legend: dict[int, str]) -> set[tuple[str, str]]:
@@ -121,10 +145,12 @@ def symbol_size(s: Symbol) -> float:
     return (w + h) / 2
 
 
-def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict[int, str], namer: SeriesNamer, opts: Options, bars: dict | None = None, *, page: Page) -> list[Row]:
+def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict[int, str], namer: SeriesNamer, opts: Options, bars: dict | None = None, drawn: dict[int, Drawn] | None = None, *, page: Page) -> list[Row]:
     """One output row per reported symbol (with the ends of its error bars,
     `bars` from find_error_bars, when --errbars is given), graph by graph
-    and, within a graph, in increasing order of x."""
+    and, within a graph, in increasing order of x.  `drawn`: the Drawn of
+    the path of each drawing step, for a symbol's resolution and scale when
+    it has none of its own."""
     rows: list = []
     keys_seen = set()
     keyed = legend_looks(symbols, legend)
@@ -155,15 +181,19 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         # the colour it is painted in - the grey "Atomic" legend key of
         # 1-s2.0-S2001037021003627-main)
         name, hexs = color_name(s["rgb"] if s["rgb"] is not None or not s.get("paint_rgb") else s["paint_rgb"])
-        if s["shape"] in LINE_SHAPES or s["shape"] in ("bar", "line", "stem", "tick", "tile", "errorbar", "area") or \
+        if s["shape"] in LINE_SHAPES or s["shape"] in ("bar", "line", "stem", "tick", "tile", "errorbar", "area",
+                                                      "band-upper", "band-lower") or \
                 s["shape"] in BOX_SHAPES:
             sym_name = s["shape"]
         else:
             sym_name = ("filled-" if s["filled"] else "open-") + s["shape"]
         series = namer.name(si, s, g) if s.get("x_value") is None else s.get("series_name", "")
         both = both_x_scales(g)
+        # (a series whose scale is not known, in a graph with a scale on
+        # each side: read on both, written "left,right" - 2605.01575v1-024)
+        unsure = "" if both else unsure_pair(g, twin_key(series, s))
         # (a graph with a scale on each side: the view with the series' own)
-        g, side = twin_view(g, twin_key(series, s), s) if "twin" in g and not both else (g, "")
+        g, side = twin_view(g, twin_key(series, s), s) if "twin" in g and not both and not unsure else (g, "")
         # page positions along the data axes (swapped in a turned graph)
         xc, yc = (s["cy"], s["cx"]) if g["rot"] else (s["cx"], s["cy"])
         # each value a number or a category, held apart until written
@@ -202,9 +232,14 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         y: float | str = y_cat if y_cat is not None else y_num if y_num is not None else math.nan
         # digits: those the drawing program's accuracy resolves when it is
         # known, else those of the PDF's numbers and a guard digit
-        dig: dict[str, Any] = dict(res=s.get("res"))
-        sc = s.get("scale")
+        d = drawn.get(s["idx"]) if drawn else None
         res = s.get("res")
+        if res is None and d is not None:
+            res = d.res
+        sc = s.get("scale")
+        if sc is None and d is not None and not s.get("image"):
+            sc = d.scale
+        dig: dict[str, Any] = dict(res=res)
         acc = tool_accuracy(g, res / sc if res else None) if sc else None
         if acc and sc:
             dig = dict(res=acc * sc, least=1, guard=0)
@@ -231,6 +266,12 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
             "pdf_y": unturn((s["cx"], s["cy"]))[1] if unturn else s["cy"],
             "x_order": (1, s["x_rank"]) if s.get("x_category") is not None and not g["rot"]
             else x_order(g["x"]["map"], xc, x)})
+        # (an axis labelled in exponent form, "10^154" or "2e5": its values
+        # written so too - the user asked for this; cli.cell)
+        if exponent_labels(g["x"]):
+            rows[-1]["x_exp"] = True
+        if exponent_labels(g["y"]):
+            rows[-1]["y_exp"] = True
         if s.get("base_y") is not None and not g["rot"]:
             # a band of a stacked area chart: the value at its bottom
             rows[-1]["y_base"] = map_value(g["y"]["map"], s["base_y"])
@@ -238,7 +279,10 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
             # a segment of a floating stack of horizontal bars: its near end
             rows[-1]["x_base"] = map_value(g["x"]["map"], s["base_x"])
         rows[-1].update(label_tick_ranges(g, xc, yc))
-        if both and x_num is not None:
+        if unsure == "y" and y_num is not None:
+            rows[-1]["y_pair"] = map_value(g["y2"]["map"], yc)
+            rows[-1]["y_pair_digits"] = value_digits(g["y2"]["map"], rows[-1]["y_pair"], **dig)
+        if (both or unsure == "x") and x_num is not None:
             # (both scales' readings, bottom first: "38.5,2.31")
             rows[-1]["x_pair"] = map_value(g["x2"]["map"], xc)
             rows[-1]["x_pair_digits"] = value_digits(g["x2"]["map"], rows[-1]["x_pair"], **dig)
@@ -261,7 +305,7 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
 # columns a row leaves out when empty (the CSV writes "" for a missing
 # one): most rows have none of them
 OPTIONAL_COLUMNS = frozenset((
-    "label", "confidence", "x_group", "value", "axis", "y_base", "x_base",
+    "z_coord", "y_pair", "label", "confidence", "x_group", "value", "axis", "y_base",
     "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high",
     "x_low", "x_high", "y_low", "y_high"))
 
@@ -271,11 +315,13 @@ class Row:
     has are slots, the others (empty optional columns left out) in a small
     dict made only when needed: a dict of 27 keys took 800 bytes a row, a
     row of slots 170 (Eljabri-PhD-155: 78 000 vertices of R curves, 62 MB
-    of rows)."""
+    of rows).  x_base is a slot too, though optional: every bar of a chart
+    of horizontal bars has one, and a dict for it alone took 200 bytes a
+    row (discrate-041-43: 720 000 bars)."""
 
     FIELDS = ("page", "graph", "symbol", "x_coord", "y_coord", "x_digits", "y_digits",
               "color", "color_hex", "series", "rotation", "symbol_size", "legend_key",
-              "pdf_x", "pdf_y", "x_order")
+              "pdf_x", "pdf_y", "x_order", "x_base")
     __slots__ = FIELDS + ("_extra",)
     _SLOT = frozenset(FIELDS)
 
@@ -376,6 +422,26 @@ def both_x_scales(g: Graph) -> bool:
     one marker per row, the two read alike across the rows."""
     return "x2" in g and not g["rot"] and g["y"]["map"]["kind"] == "nominal" and \
         g["x"]["map"]["kind"] in ("linear", "log") and g["x2"]["map"]["kind"] in ("linear", "log")
+
+
+def unsure_pair(g: Graph, series: str) -> str:
+    """"y" (or "x") when a graph has a second y (x) scale, both numeric,
+    and the series' scale is not known (graphs.twin_axes: no legend label
+    or axis title tells): its points are read on both scales and written
+    "left,right" ("bottom,top"), as both_x_scales writes x - the user asked
+    so for 2605.01575v1-024's thirteen IPC (left) and percent (right)
+    plots.  "" otherwise."""
+    if "twin" not in g or g.get("rot") or series not in g.get("twin_unsure", ()):
+        return ""
+    if "y2" in g:
+        first, second, k = g["y"], g["y2"], "y"
+    elif "x2" in g:
+        first, second, k = g["x"], g["x2"], "x"
+    else:
+        return ""
+    if first["map"]["kind"] == "nominal" or second["map"]["kind"] == "nominal":
+        return ""
+    return k
 
 
 def pair_value(a: Axis, c: float) -> tuple[float, float] | None:

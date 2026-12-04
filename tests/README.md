@@ -220,6 +220,17 @@ identical text columns, numeric columns within the case's tolerance.
 | 1953-02_#03-096.pdf | Scanned report page (JBIG2) with four graphs, invisible OCR text and strokes traced from the scan by Acrobat Paper Capture: no graph |
 | 2000_005_001_13754-051.pdf | Report documentation page (Standard Form 298), filled in: a ruled form of numbered cells, no graph |
 | 2000_005_001_13754-051.pdf (PDFPOINTS_SET) | with the two-names rule off, the cell taken for a plot is dropped as a box of a ruled form full of text |
+| ESEUR-013.pdf | Book page with two R graphs in the margin: plus markers under a fitted curve; six line series named by a legend of filled squares; also run under typeguard |
+| Energy-Efficient_GPU_AllocFreqMan-002.pdf | Conference page (Fig. 1, Fig. 2): two rows of 61 box plots stacked 9 pt apart, y labels in one column, sharing the lower row's x labels 500MHz ... 1700MHz slanted 74 degrees (no ticks); two scatter plots |
+| mpl-scale-symlog.pdf, mpl-scale-logit.pdf, mpl-scale-logit-labels.pdf, mpl-scale-probit.pdf, mpl-scale-sqrt.pdf, mpl-scale-reciprocal.pdf | made by `tests/make_chart_kinds_pdfs.py`: axes on symlog, logit (plain labels, and matplotlib's own 10^-1, 1/2, 1-10^-1 labels), normal probability (percent), square-root and reciprocal scales; compared with the known values |
+| mpl-bands.pdf, mpl-band-scatter.pdf | made by `tests/make_chart_kinds_pdfs.py`: lines inside translucent confidence bands, named by a legend; markers with a fitted line and its band; compared with the known values |
+| mpl-hexbin.pdf | made by `tests/make_chart_kinds_pdfs.py`: a hexbin plot with a colour bar (`--heatmap`); the hexagons' centres compared with the known values |
+| mpl-polar.pdf, mpl-radar.pdf, mpl-radar-polygon.pdf | made by `tests/make_chart_kinds_pdfs.py`: a polar plot of markers and a line; a matplotlib radar chart of two named series; an Excel-like radar chart with a polygon grid; compared with the known values |
+| mpl-ternary.pdf | made by `tests/make_chart_kinds_pdfs.py`: a ternary plot with ticks and labels on its three sides (x, y, z the bottom, right and left components); compared with the known values |
+| mpl-rasterised.pdf | made by `tests/make_chart_kinds_pdfs.py`: a dense scatter drawn rasterised beside a panel of vector markers; the picture in the plot must be warned of |
+| dm-book-433.pdf | Book page: a log y axis labelled up to 10^338, beyond the range of a float; points up to 9×10^307 |
+| 2605.01575v1-024.pdf | Paper page (Fig. 6): 13 perf plots with an IPC scale on the left and a percent scale on the right, legend names in outlines; y written value,percentage |
+| ssrn-1029383-026.pdf | Paper page: an Excel stacked area chart (Imports over Net US production) on a grey background; must be read as stacked areas, not a confidence band |
 | damaged.pdf (beyond qpdf's repair), not-a-pdf.pdf, no-graph.pdf, many-shapes.pdf, zero-width-glyph.pdf, doubtful-axes.pdf | must fail cleanly or report that no graph was found (cases without `--expect` check only the exit status and the message) |
 
 `schumpeter-001.reference.csv` is the reference supplied with the PDF

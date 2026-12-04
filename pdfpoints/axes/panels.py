@@ -120,7 +120,7 @@ def _titled(a: Axis, b_lo: float, b_hi: float, meet: list[Line], *, page: Page) 
     plo, phi = min(s[0] for s in span), max(s[1] for s in span)
     for t in page.nominal_labels:
         c = t.get("center")
-        if c and b_lo < c[k] < b_hi and plo <= c[1 - k] <= phi and t.get("text", "").strip():
+        if c and b_lo < c[k] < b_hi and plo <= c[1 - k] <= phi and (t.get("text") or "").strip():
             return True
     return False
 

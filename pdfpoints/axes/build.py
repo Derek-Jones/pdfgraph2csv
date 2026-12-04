@@ -176,7 +176,7 @@ def advance_centre(t: Text) -> float:
     (real text), estimated from the ink box with standard digit metrics for
     a label drawn as outlines."""
     b = t["bbox"]
-    s = t.get("text", "").strip()
+    s = (t.get("text") or "").strip()
     if not t.get("outlined") or not s or any(ch not in _DIGIT_INK for ch in s):
         return 0.5 * (b[0] + b[2])
     adv = sum(_DIGIT_INK[ch][0] for ch in s)
@@ -237,6 +237,23 @@ _LABEL_REACH_EMS = 6      # labels within 6 font sizes across the axis
 _FEW_LABELS_TICKS = 6     # a two-label scale with 6 ticks or more
 
 
+def _line_between(g: TickGroup, orient: str, tx: Text, t_lo: float, t_hi: float, *, page: Page) -> bool:
+    """Does a line across the ticks of a group with no axis line, spanning
+    all of them, stand between their ends and a label?  Then the label is
+    that line's: Energy-Efficient_GPU_AllocFreqMan-002's lower box plot has
+    six whiskers of one extent, 25 pt above its foot, that took the
+    1400MHz ... 1600MHz labels below the foot for an axis of their own."""
+    b = tx["bbox"]
+    near_lo, near_hi = (b[1], b[3]) if orient == "x" else (b[0], b[2])
+    lines = page.all_lines[0] if orient == "x" else page.all_lines[1]
+    for lo, hi, pos in lines:
+        if lo > t_lo or hi < t_hi:
+            continue
+        if near_hi <= pos <= g["lo"] or g["hi"] <= pos <= near_lo:
+            return True
+    return False
+
+
 def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[Text], axes: list[Axis], debug: bool, *, page: Page) -> bool:
     """Turn one group of ticks (and the axis line it touches, if any) into
     an axis with a value mapping; appends to `axes`."""
@@ -295,6 +312,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             outers = [apos, far] if g.get("grid") else [far, apos]
     else:
         alo, ahi, apos = tmin, tmax, None
+        far = g["hi"]                    # (not used without a line)
         outers = [g["lo"], g["hi"]]
     best = None
     # (only labels that can pair with these ticks: along the axis by the
@@ -309,6 +327,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             tx["bbox"][ka] <= t_hi + 2 * (tx["size"] or 1.0) + 0.5 * (t_hi - t_lo) and
             tx["bbox"][3 - ka] >= o_lo - _LABEL_REACH_EMS * (tx["size"] or 1.0) and
             tx["bbox"][1 - ka] <= o_hi + _LABEL_REACH_EMS * (tx["size"] or 1.0)]
+    if line is None:
+        near = [tx for tx in near if not _line_between(g, orient, tx, t_lo, t_hi, page=page)]
     if g.get("grid"):
         # (grid lines reach labels at either end: not those a stronger
         # axis with no line of its own - a colour bar's - already reads:
@@ -342,6 +362,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
     pairs = fix_short_year_centuries(pairs)
     pairs = compose_month_axis(pairs, numeric, orient, apos if apos is not None else outer)
     dur = duration_axis(pairs)
+    work = None
     if dur is not None:
         pairs, work = dur
     m: AxisMap | None = fit_axis(pairs, rescue=line is not None)

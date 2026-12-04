@@ -5,9 +5,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high
 1,1,filled-circle,,0,4,8,navy,#000080,3.75,4.25,,
 1,1,filled-circle,,0,5,5.5,navy,#000080,4.84999999,5.59999999,4.25,6.75
 1,1,filled-circle,,0,5,7.5,navy,#000080,,,7,8
-1,2,filled-square,,0,1,40,darkred,#8b0000,,,34.9999999,49.9999999
-1,2,filled-square,,0,1.99999999,65.0000001,darkred,#8b0000,,,49.9999999,72.5000002
-1,2,filled-square,,0,2.99999999,32.5,darkred,#8b0000,,,30,52.5000001
-1,2,filled-square,,0,3.99999999,80.0000001,darkred,#8b0000,,,,
-1,2,filled-square,,0,4.99999999,55,darkred,#8b0000,,,42.5000001,67.5
-1,2,filled-square,,0,4.99999999,75.0000001,darkred,#8b0000,,,70.0000003,80.0000001
+1,2,filled-square,,0,1,4e+01,darkred,#8b0000,,,3.49999999e+01,4.99999999e+01
+1,2,filled-square,,0,1.99999999,6.50000001e+01,darkred,#8b0000,,,4.99999999e+01,7.25000002e+01
+1,2,filled-square,,0,2.99999999,3.25e+01,darkred,#8b0000,,,3e+01,5.25000001e+01
+1,2,filled-square,,0,3.99999999,8.00000001e+01,darkred,#8b0000,,,,
+1,2,filled-square,,0,4.99999999,5.5e+01,darkred,#8b0000,,,4.25000001e+01,6.75e+01
+1,2,filled-square,,0,4.99999999,7.50000001e+01,darkred,#8b0000,,,7.00000003e+01,8.00000001e+01

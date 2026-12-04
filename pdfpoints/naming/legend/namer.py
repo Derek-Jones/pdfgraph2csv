@@ -8,7 +8,7 @@ from ...colours import color_name
 from ...geometry import rect_distance
 from ...marks.symbols import symbol_signature
 from ...text.items import parse_number
-from ...model import Graph, Symbol
+from ...model import BAND_SHAPES, Graph, Symbol
 
 
 def _claim(table: dict, key: str | tuple, label: str) -> None:
@@ -170,7 +170,7 @@ class SeriesNamer:
             return self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or \
                 self._by_form(g, s) or self._by_near_swatch(g, s)
         if s.get("label") and g["no"] not in self.keyed and parse_number(s["label"]) is None and \
-                s["shape"] not in ("bar", "tile", "line", "area", "stem", "tick", "errorbar"):
+                s["shape"] not in ("bar", "tile", "line", "area", "stem", "tick", "errorbar", *BAND_SHAPES):
             # (a marker named by its own data label - a word, not a value -
             # in a graph with no keys
             # of its own, takes no name from other graphs' keys by colour:

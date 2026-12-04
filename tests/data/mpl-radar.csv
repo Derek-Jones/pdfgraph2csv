@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,Model A,0,Power,3.000000001,steelblue,#1f77b4
+1,1,line,Model B,0,Power,4.500000007,darkorange,#ff7f0e
+1,1,line,Model A,0,Speed,4,steelblue,#1f77b4
+1,1,line,Model B,0,Speed,2.5,darkorange,#ff7f0e
+1,1,line,Model A,0,Price,3.499999995,steelblue,#1f77b4
+1,1,line,Model B,0,Price,1.500000006,darkorange,#ff7f0e
+1,1,line,Model A,0,Comfort,4.999999988,steelblue,#1f77b4
+1,1,line,Model B,0,Comfort,1.999999987,darkorange,#ff7f0e
+1,1,line,Model A,0,Range,1.999999987,steelblue,#1f77b4
+1,1,line,Model B,0,Range,3.999999995,darkorange,#ff7f0e

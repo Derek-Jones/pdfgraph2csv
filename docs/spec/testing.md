@@ -17,7 +17,11 @@ unchanged / UPDATED; hand-made references are kept), `--generate`
 matplotlib one if matplotlib is missing, then run the cases), `--failed`
 (only the cases that failed when last run, listed by name in
 `tests/.failed`; each run replaces the entries of the cases it ran),
-`--quick` (only the cases that took under 5 s when last run, by
+`--no-cache` (draw every page afresh: by default the tests keep drawn
+pages in `tests/.cache`, `PDFPOINTS_PAGE_CACHE`, and read them back while
+the drawing code is unchanged; cases with a time or memory limit never use
+it, so the limit is the whole program's), `--quick` (only the cases that
+took under 5 s when last run, by
 `tests/.times`, untimed cases included: about 250 of the 299 in a minute
 or so on two processors, the slow ones left for a full run before
 delivery), `-h`.
@@ -37,7 +41,13 @@ available, so the output reads as a serial run's; only the times shrink
 start longest first, by their times when last run (`tests/.times`: seconds,
 a tab, the case name; cases not timed yet first of all), so that no long
 case starts last and runs alone: taken in the listed order, a 200 s case
-near the end kept one job busy minutes after the rest. More jobs than
+near the end kept one job busy minutes after the rest. Cases with the same
+PDF and program arguments share one run of the program within a run of the
+suite (the first to come runs it, always writing a meta file, which changes
+nothing else; the others take its output, messages, meta file and record),
+the later ones scheduled last so that they find the run done; cases with a
+time or memory limit, a named output file or a check that no meta file is
+written run alone. More jobs than
 processors gain nothing and push the slowest cases past their time
 limits. With
 `--update`, an expected file is replaced in one step (copy, then rename),
@@ -82,6 +92,10 @@ expected files in a copy.
 * `make_random_symbols_pdf.py` (standard library): see 19.4.
 * `make_synthetic_pdfs.py` (matplotlib): two-panel log plot, multi-page
   markers.
+* `make_chart_kinds_pdfs.py` (matplotlib, numpy): axes on symlog, logit,
+  probit, square-root and reciprocal scales; confidence bands; a hexbin
+  plot; polar, radar and ternary charts; each with its true values
+  (`*.truth.csv`, compared with `--keep`); a rasterised scatter.
 * `make_digit_templates.py` (Pillow + fonts): prints the digit templates
   embedded in the outlined-text reader, and the 'e' and '+' templates.
 * Generators must be deterministic (fixed seeds); re-running the standard-

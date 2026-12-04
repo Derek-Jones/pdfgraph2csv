@@ -139,8 +139,19 @@ def comma_kind(s: str) -> str | None:
     return "decimal"
 
 
-_FLOAT_MAX_EXP = 300  # exponents beyond 10^300 are beyond the range of a float
 _CENTURY_PIVOT = 50   # '50 to '99 are 1950 to 1999, '00 to '49 2000 to 2049
+
+
+_ONE_MINUS_RE = re.compile(r"1-10\^(-\d{1,3})")
+
+
+def _in_float_range(v: float, mantissa: str) -> float | None:
+    """v, or None when the number it was read from is beyond the range of
+    a float: infinite (over 1.8e308: "10^602" in body text, dm-book-433's
+    10^338) or 0 from a mantissa that is not ("1e-400")."""
+    if not math.isfinite(v) or (v == 0 and re.search(r"[1-9]", mantissa)):
+        return None
+    return v
 
 
 def parse_number(s: str, decimal_comma: bool = False) -> float | None:
@@ -150,7 +161,7 @@ def parse_number(s: str, decimal_comma: bool = False) -> float | None:
     quantities with SI units (in the base unit, see parse_quantity),
     '95-style years and dates (as decimal years, see parse_date); None if
     not a number, or not one a float can hold (such as 10^602 in body
-    text).  A comma is a decimal point where comma_kind says so, and in an
+    text; 10^308 and 10^-320 are held).  A comma is a decimal point where comma_kind says so, and in an
     ambiguous "1,500" when decimal_comma is set (the page writes decimal
     commas elsewhere): Korotayev_Doomsday_preprint-005's axis 4,0 ... 0,0
     read 40 ... 0."""
@@ -171,19 +182,28 @@ def parse_number(s: str, decimal_comma: bool = False) -> float | None:
     t = t.replace(",", "").replace("$", "").replace("%", "")
     # (fractional exponents too: 2355585.2355594-006's "10^+0.2",
     # "10^-1.0")
-    m = re.fullmatch(r"([+-]?[\d.]+)?[x\u00d7\*]?10\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))", t)
-    if m:  # 10^3  or 2x10^3
-        exp = float(m.group(2))
-        if abs(exp) > _FLOAT_MAX_EXP:                 # beyond the range of a float
-            return None
+    m = _ONE_MINUS_RE.fullmatch(t)
+    if m:  # 1-10^-2: matplotlib's logit labels near 1
+        return 1.0 - 10.0 ** float(m.group(1))
+    m = re.fullmatch(r"([+-]?[\d.]+|[+-])?[x\u00d7\*]?10\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))", t)
+    if m:  # 10^3, 2x10^3 or -10^3
+        mant_s, exp_s = m.group(1) or "1", m.group(2)
+        if mant_s in "+-":
+            if t[1:2] in "x\u00d7*":
+                return None               # ("-x10^2")
+            mant_s += "1"
         try:
-            mant = float(m.group(1)) if m.group(1) else 1.0
-        except ValueError:                 # e.g. "1.2.3"
+            if re.fullmatch(r"[+-]?\d+", exp_s):
+                # (read as "2e308": exact over the float's whole range,
+                # down to its smallest subnormal - the user asked for this)
+                v = float(mant_s + "e" + exp_s)
+            else:
+                v = float(mant_s) * 10.0 ** float(exp_s)
+        except (ValueError, OverflowError):   # e.g. "1.2.3"
             return None
-        return mant * 10.0 ** exp
+        return _in_float_range(v, mant_s)
     if _NUMTXT_RE.match(t):
-        v = float(t)
-        return v if math.isfinite(v) else None
+        return _in_float_range(float(t), re.split(r"[eE]", t)[0])
     m = _BARE_PREFIX_RE.fullmatch(t)
     if m:  # 3n, 10p, 2u: SPICE's numbers, a prefix and no unit
         return float(m.group(1)) * _SI_PREFIX[m.group(2)]
@@ -526,6 +546,10 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             # log-axis labels)
             times = (t["text"].strip() == "\u00d7" and o["text"].strip()[-1:].isdigit()) or \
                 (o["text"].strip().endswith("\u00d7") and t["text"].strip()[:1].isdigit())
+            # and a minus: "1 \u2212 10^-2" (matplotlib's logit labels)
+            times = times or (t["text"].strip() == "\u2212" and o["text"].strip() == "1") or \
+                (o["text"].strip() == "1" and t["text"].strip() == "\u22121") or \
+                (o["text"].strip() == "1\u2212" and t["text"].strip()[:1] == "1")
             # (R's plotmath spaces ":" and "=" as operators too:
             # Seongmin-PhD-036's slanted "VSM(γ : 0.6)" labels, 1.2 pt gaps
             # at 6.6 pt)

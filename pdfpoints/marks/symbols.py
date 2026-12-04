@@ -14,7 +14,7 @@ shapes alone, filters/placed.py from where they sit on the page).
 
 from __future__ import annotations
 
-from typing import AbstractSet, Any, Callable, Iterator, Sequence, cast
+from typing import AbstractSet, Any, Callable, Iterator, NamedTuple, Sequence, cast
 
 import bisect
 import collections
@@ -33,7 +33,7 @@ from ..geometry import (
     subpath_bbox,
     vertices)
 from ..spatial import DisjointSets
-from ..model import Box, Path, Point, Subpath, Symbol
+from ..model import Box, Path, Point, RGB, Subpath, Symbol
 
 
 _TURNED_EQUAL = 0.92  # a turned square: sides and diagonals equal within 8%
@@ -144,8 +144,22 @@ def classify_subpath(sp: Subpath) -> Symbol | None:
     polygon), centre 'cx', 'cy', 'size' (larger side of its box) and
     'ring' when it is the outline ring of an open circle.  (Crosses and
     plus signs are open strokes: see match_crossing_strokes.)"""
-    c = memoized("cls", sp, _classify_subpath)
-    return c.copy() if c is not None else None     # (callers add to it)
+    c = memoized("cls", sp, _classify_packed)
+    return cast(Symbol, dict(zip(c[0], c[1:]))) if c is not None else None     # (a new dict: callers add to it)
+
+
+_KEYSETS: dict[tuple, tuple] = {}
+
+
+def _classify_packed(sp: Subpath) -> tuple | None:
+    """_classify_subpath's dict kept as (keys, value, ...), the keys shared:
+    100 bytes on the subpath, not a dict of 270 (1-s2.0-S1383762124002030's
+    page 9: 470 000 circles, 80 MB of kept dicts)."""
+    c = _classify_subpath(sp)
+    if c is None:
+        return None
+    keys = tuple(c)
+    return (_KEYSETS.setdefault(keys, keys),) + tuple(c.values())
 
 
 def as_closed(sp: Subpath) -> Subpath:
@@ -405,9 +419,6 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
     syms = [g.copy() for g in glyph_symbols]
     open_lines = []
     marker_edges = set()    # the edges of polygon markers
-    # filling closes every outline implicitly
-    cls_of = {p["idx"]: [classify_subpath(as_closed(sp) if p["fill"] else sp)
-                         for sp in p["subpaths"]] for p in paths}
     for p in paths:
         holes = set()
         hole_of = {}        # outer contour -> its holes
@@ -426,7 +437,10 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
                     continue
                 holes.add(k)
                 hole_of.setdefault(m, []).append(k)
-        cls = cls_of[p["idx"]]
+        # (filling closes every outline implicitly; classified path by path:
+        # a table of every path's took 250 MB on 61676858-107's 1.5 million
+        # strokes)
+        cls = [classify_subpath(as_closed(sp) if p["fill"] else sp) for sp in p["subpaths"]]
         if p["fill"]:
             outer = [k for k in range(len(cls)) if k not in holes and k not in inner]
             if len(outer) >= _WORD_OUTLINES and sum(1 for k in outer if cls[k]) < _WORD_FRAC * len(outer):
@@ -587,6 +601,19 @@ _DIRECTION_DEG = 10      # strokes of one direction: within 10 degrees
 _PERPENDICULAR_DEG = 25  # a plus or cross: arms within 25 degrees of square
 
 
+class _Stroke(NamedTuple):
+    """A straight stroke being matched (match_crossing_strokes): a tuple,
+    not a dict of seven keys - 61676858-107's 1.5 million strokes of a
+    curve drawn piece by piece took 750 MB as dicts."""
+    idx: int
+    a: Point
+    b: Point
+    rgb: RGB | None
+    L: float
+    mid: Point
+    ang: float
+
+
 def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
     """Plus signs, crosses and asterisks drawn as separate straight strokes.
 
@@ -610,14 +637,14 @@ def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
     one stroke first.  Dashes of a dashed line leave gaps and are not
     joined."""
     lines = _join_stroke_halves(lines)
-    segs: list[dict[str, Any]] = []
+    segs: list[_Stroke] = []
     for idx, a, b, rgb in lines:
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         if L <= 1e-9:
             continue
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180.0
-        segs.append({"idx": idx, "a": a, "b": b, "rgb": rgb, "L": L, "mid": mid, "ang": ang})
+        segs.append(_Stroke(idx, a, b, rgb, L, mid, ang))
     if not segs:
         return []
     sets = DisjointSets(len(segs))
@@ -626,7 +653,7 @@ def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
     first = {}
     reps = []
     for i, s in enumerate(segs):
-        key = (s["mid"], s["L"], s["rgb"])
+        key = (s.mid, s.L, s.rgb)
         j = first.get(key)
         if j is None:
             first[key] = i
@@ -641,18 +668,21 @@ def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
     # drawn as thousands of 0.01 pt strokes beside 300 pt axes once made a
     # single grid scan 10^8 cells per long stroke)
     step = math.log(_CROSS_CLASS)
-    klass = {i: math.floor(math.log(max(segs[i]["L"], 1e-9)) / step) for i in reps}
+    # (a list by stroke number, not a dict: 61676858-107's 1.5 million strokes)
+    klass = [0] * len(segs)
+    for i in reps:
+        klass[i] = math.floor(math.log(max(segs[i].L, 1e-9)) / step)
     grids = {}
     for i in reps:
         k = klass[i]
         cell = _CROSS_MID * _CROSS_CLASS ** (k + 1)
-        m = segs[i]["mid"]
+        m = segs[i].mid
         grids.setdefault(k, (cell, {}))[1].setdefault(
             (int(m[0] // cell), int(m[1] // cell)), []).append(i)
     for i in reps:
         s = segs[i]
-        mx, my = s["mid"]
-        r = _CROSS_MID * s["L"]                       # >= the reach of any pair with s
+        mx, my = s.mid
+        r = _CROSS_MID * s.L                       # >= the reach of any pair with s
         for k in range(klass[i] - 2, klass[i] + _CROSS_CLASSES):
             got = grids.get(k)
             if got is None:
@@ -664,9 +694,9 @@ def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
                         if j <= i:
                             continue
                         t = segs[j]
-                        if (t["rgb"] == s["rgb"] and abs(t["L"] / s["L"] - 1) < _CROSS_LENGTH and
-                                math.hypot(t["mid"][0] - mx, t["mid"][1] - my)
-                                < _CROSS_MID * min(s["L"], t["L"])):
+                        if (t.rgb == s.rgb and abs(t.L / s.L - 1) < _CROSS_LENGTH and
+                                math.hypot(t.mid[0] - mx, t.mid[1] - my)
+                                < _CROSS_MID * min(s.L, t.L)):
                             sets.union(i, j)
     out: list[Symbol] = []
     for g in ([segs[i] for i in members] for members in sets.groups()):
@@ -674,9 +704,9 @@ def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
             continue
         # bucket by direction (within 10 degrees, wrapping at 180)
         buckets = []
-        for s in sorted(g, key=lambda s: s["idx"]):
+        for s in sorted(g, key=lambda s: s.idx):
             for bk in buckets:
-                d = abs(bk[0]["ang"] - s["ang"])
+                d = abs(bk[0].ang - s.ang)
                 if min(d, 180 - d) < _DIRECTION_DEG:
                     bk.append(s)
                     break
@@ -685,21 +715,21 @@ def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
         if len(buckets) < 2:
             continue
         if len(buckets) == 2:
-            d = abs(buckets[0][0]["ang"] - buckets[1][0]["ang"])
+            d = abs(buckets[0][0].ang - buckets[1][0].ang)
             if min(d, 180 - d) < _PERPENDICULAR_DEG:
                 continue
-            aligned = all(axis_aligned(bk[0]["a"], bk[0]["b"]) for bk in buckets)
+            aligned = all(axis_aligned(bk[0].a, bk[0].b) for bk in buckets)
             shape = "plus" if aligned else "cross"
         else:
             shape = "asterisk"
         for k in range(min(len(bk) for bk in buckets)):
             parts = [bk[k] for bk in buckets]
-            pts = [p for s in parts for p in (s["a"], s["b"])]
+            pts = [p for s in parts for p in (s.a, s.b)]
             x0, y0, x1, y1 = bbox_of(pts)
             out.append({"shape": shape, "cx": (x0 + x1) / 2, "cy": (y0 + y1) / 2,
                         "size": max(x1 - x0, y1 - y0), "filled": False,
-                        "rgb": parts[0]["rgb"], "idx": min(s["idx"] for s in parts),
-                        "last": max(s["idx"] for s in parts)})
+                        "rgb": parts[0].rgb, "idx": min(s.idx for s in parts),
+                        "last": max(s.idx for s in parts)})
     return _join_asterisks(out)
 
 

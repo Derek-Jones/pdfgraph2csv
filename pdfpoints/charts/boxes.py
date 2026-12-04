@@ -295,7 +295,7 @@ def find_boxes(graph: Graph, paths: list[Path]) -> list[tuple]:
     # over category ticks, with hidden strokes across them, were taken for
     # horizontal boxes)
     def numeric(orient: Literal["x", "y"]) -> bool:
-        m = ((graph[orient] if orient in graph else None) or {}).get("map")
+        m = graph[orient].get("map")
         return m is None or m.get("kind") != "nominal"
     out = _boxes_upright(allr, hs, vs, x1 - x0, tol) if numeric("y") else []
     # (boxes that all end on the line of value 0 are bars hanging from (or

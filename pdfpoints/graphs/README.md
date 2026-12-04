@@ -58,6 +58,7 @@ each step that changes them, and the reason a graph was dropped.
 - `graphs/nongraphs.py` rejects "graphs" that are not graphs: running text, ruled tables, grids of numbers and boxes of filled-in forms.
 - `text/titles.py` finds titles and figure captions.
 - `graphs/twin_axes.py` decides which scale each series of a two-scale graph uses.
+- `graphs/radial.py` finds and reads the charts with no x and y axes: polar plots, radar charts and ternary plots (called from the pipeline, not a graph step).
 
 ## Adding a step
 

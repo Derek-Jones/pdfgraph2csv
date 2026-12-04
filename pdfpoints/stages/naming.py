@@ -19,7 +19,7 @@ from ..graphs import (
 from ..graphs.lookup import clip_graph
 from ..read.interpreter import Interpreter
 from ..naming.legend import SeriesNamer, find_page_legend, patch_swatches
-from ..model import Box, Graph, Symbol, Text
+from ..model import BAND_SHAPES, Box, Graph, Symbol, Text
 from ..page import Page
 from ..parts import parts_of
 from ..output.rows import legend_looks, marker_sized
@@ -158,7 +158,7 @@ def _labellable(graphs: list[Graph], symbols: list[Symbol], legend: dict[int, st
     def test(s: Symbol) -> bool:
         if s["shape"] == "tile":
             return True                   # a heat map's cell (its printed value)
-        return s["shape"] != "line" and marker_sized(
+        return s["shape"] != "line" and s["shape"] not in BAND_SHAPES and marker_sized(
             s, graph_for_symbol(graphs, s)[1], opts, keyed if id(s) not in keys else ())
     return test
 

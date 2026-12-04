@@ -75,7 +75,17 @@ vertically):
 * Significant digits = floor(log10|v|) − floor(log10 rv) + 2 (the digits the
   coordinates resolve plus one guard digit, so rounding the output adds at
   most a tenth of the coordinates' own rounding), at least 6, at most 15.
-  Unknown resolution, 0, non-finite → 6. Category values are labels.
+  Unknown resolution, 0, non-finite → 6 (and when rv itself overflows: a
+  value near the float limit, dm-book-433's 9×10^307). Category values
+  are labels.
+* **Exponent form** (asked for by the user): the values of an axis whose
+  labels are written in exponent form - half of them or more like
+  "10^154", "2×10^3", "−10^1" or "1e-05" - are written in exponent form
+  too, with the same significant digits and trailing zeros of the
+  mantissa dropped (`8.99243e+307`, `2e+00`, `0e+00`), in every value
+  column of that axis (x_coord, y_coord, their low/high and base
+  columns).  Other axes keep plain numbers (a whole number longer than
+  its digits rounded, not written with an exponent).
 * **The drawing program's accuracy** (asked for by the user: when the
   program that drew a graph is known and so is the accuracy of the x/y
   coordinates it writes, values carry the digits that accuracy justifies,

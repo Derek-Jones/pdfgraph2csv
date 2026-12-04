@@ -1,5 +1,6 @@
 """Labels into a map: fitting label values against tick positions (linear
-or logarithmic), month/year and '95-style year axes, durations, category
+or logarithmic; failing both, symlog, logit, probit, square-root or
+reciprocal: func_fit), month/year and '95-style year axes, durations, category
 (nominal) axes, and broken axes that are mapped piecewise on either side
 of a wiggle line; reading values through a map (map_value).
 """
@@ -8,12 +9,13 @@ from __future__ import annotations
 
 import bisect
 import math
+from statistics import NormalDist
 from typing import Any, Callable, Sequence, TYPE_CHECKING, cast
 
 from .geometry import bbox_of, control_points, median
 from .text.items import SHORT_YEAR_RE, duration_parts
 from . import model as _model
-from .model import AxisMap, Box, LinearMap, LogMap, NominalMap, Path, PiecewiseMap, Point, Text
+from .model import AxisMap, Box, FuncMap, LinearMap, LogMap, NominalMap, Path, PiecewiseMap, Point, Text
 
 if TYPE_CHECKING:
     from .page import Page
@@ -44,7 +46,7 @@ class LabelPairs(list):
 # annotations at run time - typeguard)
 setattr(_model, "LabelPairs", LabelPairs)
 
-def fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMap | LogMap | None:
+def fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMap | LogMap | FuncMap | None:
     """See _fit_axis; when no scale fits, labels whose unit's SI prefix
     steps up along the axis are tried (_prefix_steps)."""
     m = _fit_axis(pairs, rescue)
@@ -101,7 +103,7 @@ _RESCUE_RESID = 0.002  # the rest fitting within 0.002
 _MISREAD_OFF = 0.1     # a misread label off its fit by 0.1 of the range
 
 
-def _fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMap | LogMap | None:
+def _fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMap | LogMap | FuncMap | None:
     """Fit tick positions to label values: [(coord, value)] -> mapping dict
     (see map_value) or None.
 
@@ -143,6 +145,15 @@ def _fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMa
     rounded = _rounded_log_steps(pairs, lsq)
     if rounded is not None:
         return rounded
+    if len(pairs) >= _FUNC_MIN and not _linear_or_log_fits(pairs, lsq):
+        # (linear and log scales are by far the most common: another
+        # scale is tried only when neither fits every label, and must fit
+        # every label closely - before labels are dropped one by one, which
+        # would read a square-root scale's ticks as a linear one through
+        # three of them)
+        func = func_fit(pairs)
+        if func is not None:
+            return func
     while len(pairs) >= max(2, n0 // 2 + 1):
         if len({v for _, v in pairs}) < 2:
             return None
@@ -189,6 +200,240 @@ def _fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMa
                 misread = m
         return misread
     return None
+
+
+def _linear_or_log_fits(pairs: list[Point], lsq: Callable[..., Any]) -> bool:
+    """Whether a linear scale, or a log one, fits every label within
+    _FIT_RESID."""
+    if len({v for _, v in pairs}) < 2:
+        return True
+    lin = lsq(pairs)
+    if lin is None or max(lin[2]) <= _FIT_RESID:
+        return True
+    if all(v > 0 for _, v in pairs):
+        lg = lsq(pairs, True)
+        if lg is None or max(lg[2]) <= _FIT_RESID:
+            return True
+    return False
+
+
+_FUNC_MIN = 4          # another scale judged with 4 labels or more
+_FUNC_RESID = 0.003    # fitting every label within 0.003 of the range
+_FUNC_BETTER = 5       # and 5 times better than the next other scale
+_SYMLOG_MIN = 4        # a symlog scale judged with 4 labels or more
+_SYMLOG_MIN_PLAIN = 5  # (5 unless they are 0 and decades)
+_SYMLOG_REFINE = 60    # golden-section steps narrowing its threshold
+_SYMLOG_EXACT = 1e-6   # (not narrowed when the grid fits within 1e-6
+_SYMLOG_GAIN = 0.5     # and only to halve the residual)
+_SYMLOG_GRID = 120     # linear-part thresholds tried between the labels
+_SYMLOG_ZERO = 1e-6    # a symlog value within 1e-6 of lt of 0 is 0
+_NORMAL = NormalDist()
+
+
+def _transform(fn: str, p: float) -> float | None:
+    """The transformed value t of p on scale fn (symlog apart), or None
+    outside its domain."""
+    if fn == "sqrt":
+        return math.sqrt(p) if p >= 0 else None
+    if fn == "reciprocal":
+        return 1.0 / p if p != 0 else None
+    if not 0 < p < 1:
+        return None
+    if fn == "logit":
+        return math.log(p / (1 - p))
+    return _NORMAL.inv_cdf(p)            # probit
+
+
+def _symlog_t(v: float, lt: float, k: float) -> float:
+    """symlog transform: sign(v) * (k + log10(|v| / lt)) beyond lt, k * v /
+    lt within (matplotlib's SymmetricalLogScale, scaled)."""
+    if abs(v) >= lt:
+        return math.copysign(k + math.log10(abs(v) / lt), v)
+    return k * v / lt
+
+
+def _lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | None:
+    """t = a * c + b by least squares: (a, b, largest residual as a share
+    of the range of t), or None."""
+    n = len(cs)
+    mc, mt = sum(cs) / n, sum(ts) / n
+    scc = sum((c - mc) ** 2 for c in cs)
+    rng = max(ts) - min(ts)
+    if scc <= 0 or rng <= 0:
+        return None
+    a = sum((c - mc) * (t - mt) for c, t in zip(cs, ts)) / scc
+    b = mt - a * mc
+    return a, b, max(abs(a * c + b - t) for c, t in zip(cs, ts)) / rng
+
+
+def _nice_magnitude(v: float) -> bool:
+    """1, 2 or 5 times a power of ten (symlog labels)."""
+    e = math.floor(math.log10(v) + 1e-9)
+    m = v / 10 ** e
+    return any(abs(m - k) < 1e-6 for k in (1, 2, 5, 10))
+
+
+def _symlog_fit(pairs: list[Point]) -> tuple[float, float, float, float, float] | None:
+    """(a, b, resid, lt, k) of the best symlog fit, or None when the labels
+    cannot be a symlog scale's: 5 or more (4 when they are 0 and decades), 1, 2 or 5 times a power of ten
+    or 0, some negative or 0 (else a log scale serves), spanning 2 decades
+    or more.  For each threshold lt tried, c = p * u + q * w + r is linear
+    in (p, q, r) with u = sign(v) log10(|v| / lt) (0 within lt) and w =
+    sign(v) beyond lt, v / lt within: then t = u + k w with k = q / p."""
+    vals = [v for _, v in pairs]
+    mags = sorted({abs(v) for v in vals if v != 0})
+    if len(pairs) < _SYMLOG_MIN or len(mags) < 2 or all(v > 0 for v in vals) or \
+            not all(_nice_magnitude(m) for m in mags) or mags[-1] < 100 * mags[0]:
+        return None
+    if len(pairs) < _SYMLOG_MIN_PLAIN and not all(
+            abs(math.log10(m) - round(math.log10(m))) < 1e-9 for m in mags):
+        return None                       # (four labels: 0 and decades only)
+
+    def trial(lt: float) -> tuple[float, float, float, float, float] | None:
+        rows = []
+        for c, v in pairs:
+            if abs(v) >= lt:
+                rows.append((math.copysign(math.log10(abs(v) / lt), v), math.copysign(1.0, v), c))
+            else:
+                rows.append((0.0, v / lt, c))
+        sol = _solve3(rows)
+        if sol is None:
+            return None
+        p, q, _r = sol
+        if p == 0 or q / p <= 0:
+            return None
+        k = q / p
+        fit = _lsq_fit([c for c, _ in pairs], [_symlog_t(v, lt, k) for v in vals])
+        return None if fit is None else (fit[0], fit[1], fit[2], lt, k)
+
+    lo, hi = math.log10(mags[0]) - 2, math.log10(mags[-1])
+    grid = sorted(set(math.log10(m) for m in mags) |
+                  {lo + (hi - lo) * i / _SYMLOG_GRID for i in range(_SYMLOG_GRID + 1)}, reverse=True)
+    best, at = None, 0
+    # (largest first: when every label lies beyond lt, all lt up to the
+    # smallest label fit alike - matplotlib puts a tick at lt itself)
+    for i, e in enumerate(grid):
+        f = trial(10 ** e)
+        if f is not None and (best is None or f[2] < best[2] - 1e-12):
+            best, at = f, i
+    if best is None or best[2] <= _SYMLOG_EXACT:
+        return best
+    # a label within lt (matplotlib's default lt 2 holds the label 1)
+    # places lt between grid points: narrowed by golden section
+    a_e, b_e = grid[min(at + 1, len(grid) - 1)], grid[max(at - 1, 0)]
+    g = (math.sqrt(5) - 1) / 2
+    for _ in range(_SYMLOG_REFINE):
+        m1, m2 = b_e - g * (b_e - a_e), a_e + g * (b_e - a_e)
+        f1, f2 = trial(10 ** m1), trial(10 ** m2)
+        r1 = f1[2] if f1 else math.inf
+        r2 = f2[2] if f2 else math.inf
+        for f in (f1, f2):
+            # (a real gain only: where every lt fits alike, rounding noise
+            # would pull lt off the label it stands on)
+            if f is not None and f[2] < _SYMLOG_GAIN * best[2]:
+                best = f
+        if r1 < r2:
+            b_e = m2
+        else:
+            a_e = m1
+    return best
+
+
+def _solve3(rows: list[tuple[float, float, float]]) -> tuple[float, float, float] | None:
+    """Least squares c = p u + q w + r over rows (u, w, c): (p, q, r), or
+    None when singular."""
+    m = [[0.0] * 4 for _ in range(3)]
+    for u, w, c in rows:
+        f = (u, w, 1.0)
+        for i in range(3):
+            for j in range(3):
+                m[i][j] += f[i] * f[j]
+            m[i][3] += f[i] * c
+    for i in range(3):                    # Gauss-Jordan with partial pivoting
+        piv = max(range(i, 3), key=lambda r: abs(m[r][i]))
+        if abs(m[piv][i]) < 1e-12:
+            return None
+        m[i], m[piv] = m[piv], m[i]
+        for r in range(3):
+            if r != i:
+                k = m[r][i] / m[i][i]
+                m[r] = [x - k * y for x, y in zip(m[r], m[i])]
+    return m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]
+
+
+def func_fit(pairs: LabelPairs | list[Point]) -> FuncMap | None:
+    """A scale other than linear or log fitted to every label: symlog
+    (matplotlib's symlog: 0 and decades either side), logit or probit
+    (probabilities: labels between 0 and 1, or in percent between 0 and
+    100, packed towards both ends - normal probability paper), square
+    root (ggplot2's scale_*_sqrt: ticks crowding towards 0) or reciprocal
+    (1/T: an Arrhenius plot's temperatures).  Accepted when the best one
+    fits every label within 0.3% of the range and 5 times better than the
+    next (logit and probit look alike over a few labels), with 4 labels or
+    more (symlog 4, 0 and decades; else 5).  Made for mpl-scale-symlog, -logit, -probit, -sqrt and
+    -reciprocal; None otherwise."""
+    pairs = list(pairs)
+    if len(pairs) < _FUNC_MIN or len({v for _, v in pairs}) < len(pairs):
+        return None
+    cs = [c for c, _ in pairs]
+    vals = [v for _, v in pairs]
+    fits: list[tuple[float, FuncMap]] = []
+    rng = max(vals) - min(vals)
+    for fn in ("sqrt", "reciprocal", "logit", "probit"):
+        mults = [1.0]
+        if fn in ("logit", "probit") and max(vals) > 1:
+            mults = [100.0]                # labels in percent
+        for mult in mults:
+            ts = [_transform(fn, v / mult) for v in vals]
+            if any(t is None for t in ts):
+                continue
+            fit = _lsq_fit(cs, [t for t in ts if t is not None])
+            if fit is not None:
+                fits.append((fit[2], FuncMap(kind="func", fn=fn, mult=mult, a=fit[0], b=fit[1],
+                                             n=len(pairs), resid=fit[2], range=rng)))
+    sym = _symlog_fit(pairs)
+    if sym is not None:
+        a, b, res, lt, k = sym
+        fits.append((res, FuncMap(kind="func", fn="symlog", mult=1.0, a=a, b=b, n=len(pairs),
+                                  resid=res, range=rng, lt=lt, k=k)))
+    if not fits:
+        return None
+    fits.sort(key=lambda f: f[0])
+    best = fits[0]
+    if best[0] > _FUNC_RESID or (len(fits) > 1 and fits[1][0] < _FUNC_BETTER * best[0]):
+        return None
+    return best[1]
+
+
+def func_value(m: FuncMap, t: float) -> float:
+    """The label value at transformed value t of a FuncMap."""
+    fn = m["fn"]
+    if fn == "symlog":
+        lt, k = m.get("lt", 1.0), m.get("k", 1.0)
+        if abs(t) >= k:
+            try:
+                return math.copysign(lt * 10 ** (abs(t) - k), t)
+            except OverflowError:
+                return math.copysign(math.inf, t)
+        v = t * lt / k
+        return 0.0 if abs(v) < _SYMLOG_ZERO * lt else v     # (fitting noise at 0)
+    if fn == "sqrt":
+        p = math.copysign(t * t, t)
+    elif fn == "reciprocal":
+        p = 1.0 / t if t != 0 else math.inf
+    elif fn == "logit":
+        p = 1.0 / (1.0 + math.exp(-t)) if t > -700 else 0.0
+    else:
+        p = _NORMAL.cdf(t)
+    return p * m["mult"]
+
+
+def func_transform(m: FuncMap, v: float) -> float | None:
+    """The transformed value t of label value v on a FuncMap (None outside
+    its domain)."""
+    if m["fn"] == "symlog":
+        return _symlog_t(v, m.get("lt", 1.0), m.get("k", 1.0))
+    return _transform(m["fn"], v / m["mult"])
 
 
 _ROUNDED_MIN = 4    # rounded log steps judged with 4 labels or more
@@ -257,6 +502,8 @@ def map_value(m: AxisMap, c: float) -> float | str:
     if m["kind"] == "piecewise" and c > m["cut"]:
         return m["a2"] * c + m["b2"]
     v = m["a"] * c + m["b"]
+    if m["kind"] == "func":
+        return func_value(m, v)
     if m["kind"] == "log":
         try:
             return 10 ** v
@@ -362,7 +609,7 @@ def piecewise_axis(pairs: LabelPairs, orient: str, apos: float, *, page: Page) -
         if max(len(lo), len(hi)) < _BREAK_SIDE_MIN:
             continue
         m1 = fit_axis(lo)
-        m2: LinearMap | LogMap | None
+        m2: LinearMap | LogMap | FuncMap | None
         if len(hi) == 1 and m1:
             # one label beyond the break: the same scale continues there
             c, v = hi[0]

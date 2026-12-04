@@ -207,13 +207,27 @@ class Subpath(TypedDict, total=False):
     start: Required[Point]  # (x, y) of its first point
     segs: Required[Segs]    # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
     closed: Required[bool]  # closed with h (or by being filled)
-    _cls: Any               # memo: classify_subpath's result (symbols.py)
+    _cls: Any               # memo: classify_subpath's result, packed (symbols._classify_packed)
     _flat: Any              # memo: the subpath's vertices with curves flattened
     _thin: Any              # memo: thin_rect_line's result (a stroke drawn as an outline)
 
 
+class Drawn(NamedTuple):
+    """How a path was drawn: one tuple shared by every path drawn in the
+    same state (interpreter.py), which keeps a path's dict to the smaller
+    size Python gives up to ten keys - 61676858-107's 1.5 million strokes
+    took 2 GB, 290 MB of it in dicts of fifteen keys."""
+    res: float | None       # coordinate resolution in page points (digits written)
+    scale: float | None     # page points per unit of the drawing's own space
+    tool: str | None        # the program recorded for the form or document that drew it
+    form_box: Box | None    # /BBox of the form drawing it, in page coordinates
+    form_key: str | None    # hash of the form's content (a form drawn through several windows)
+
+
 class Path(TypedDict, total=False):
-    """A painted path (interpreter.py), in drawing order."""
+    """A painted path (interpreter.py), in drawing order.  Keys at their
+    defaults are left out (read them with get): opaque (True), clip and
+    dash (None)."""
     idx: Required[int]      # drawing step (shared numbering with texts and images)
     subpaths: Required[list[Subpath]]
     fill: Required[bool]
@@ -222,12 +236,8 @@ class Path(TypedDict, total=False):
     stroke_rgb: Required[RGB | None]
     opaque: bool            # fill alpha >= 0.99 (can hide what is under it)
     clip: Box | None        # (x0, y0, x1, y1) of the clipping path's box, or None
-    res: float | None       # coordinate resolution in page points (digits written)
-    scale: float | None     # page points per unit of the drawing's own space
+    draw: Required[Drawn]   # resolution, scale, tool and form (shared)
     style: tuple | None     # (dash kind, line width) of a stroke
-    tool: str | None        # the program recorded for the form or document that drew it
-    form_box: Box | None    # /BBox of the form drawing it, in page coordinates
-    form_key: str | None    # hash of the form's content (a form drawn through several windows)
     rebuilt: str            # made by the normalisation stage ("strip disc": a fan of triangles)
     painted: str            # "fill and stroke": two paths of one outline joined (normalise.py)
     dash: tuple[float, ...] | None # a stroke's dash pattern, in page points (None: solid)
@@ -284,6 +294,11 @@ class TickGroup(TypedDict, total=False):
     two_known: bool         # two known labels make a category axis
     small_multiple: bool    # a facet cell's axis: may be short
     flush_left: Any         # labels set flush left in a column (axes.categories)
+
+
+# a confidence band's points (charts.areas): no legend keys, data labels
+# or end names of their own
+BAND_SHAPES = ("band-upper", "band-lower")
 
 
 class Symbol(TypedDict, total=False):
@@ -370,7 +385,21 @@ class PiecewiseMap(_ScaleFit, total=False):
     cut: Required[float]
 
 
-AxisMap = LinearMap | LogMap | NominalMap | PiecewiseMap
+class FuncMap(_ScaleFit, total=False):
+    """A scale other than linear or log (scales.func_fit): t = a * position
+    + b is the label value v transformed by `fn` - "symlog" (log of |v|
+    beyond `lt`, linear within, t = K at lt, K = `k`), "logit" (ln(p / (1 -
+    p))), "probit" (the standard normal quantile of p), "sqrt" (square
+    root) or "reciprocal" (1 / v); p = v / `mult` (100 for labels in
+    percent)."""
+    kind: Required[Literal["func"]]
+    fn: Required[str]
+    mult: Required[float]
+    lt: float
+    k: float
+
+
+AxisMap = LinearMap | LogMap | NominalMap | PiecewiseMap | FuncMap
 
 
 class LinePiece(TypedDict, total=False):
@@ -439,7 +468,8 @@ class RectPart(TypedDict):
     """An upright rectangle among the page's drawing (parts.Parts.rects):
     a subpath that is one, with its path."""
     box: Box
-    pts: list[Point]        # its drawn corners
+    sp: Subpath             # the subpath (its drawn corners: not kept, 500 bytes each for
+                            # Estimating_ANS_Acuity's 230 000 framed boxes on page 9)
     w: float
     h: float
     cx: float
@@ -484,6 +514,7 @@ class Axis(TypedDict, total=False):
     label_angle: int | None # the labels' angle, degrees
     from_labels: bool       # placed by its labels
     multiplier: float       # a "x 10^3" written by the axis
+    exp_labels: bool        # its labels are in exponent form: values written so (output.rows.exponent_labels)
     number_categories: bool # categories named by numbers
     shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.sharing.share_row_scales)
     made_by: str            # the axis detectors that made and reworked it, in order ("ticks > panels")
@@ -513,6 +544,8 @@ class Graph(TypedDict, total=False):
     value_name: str         # the colour-bar column's name (--heatmap)
     facet: FacetInfo        # a cell of a facet grid
     made_by: str            # the graph steps that made and remade it, in order ("corner_pairs > twin_graphs")
+    radial: str             # a polar, radar or ternary chart (graphs.radial): its kind
+    third: Axis             # a ternary chart's left side (its z scale)
 
 
 _DECLARED: dict = {"path": set(Path.__annotations__), "subpath": set(Subpath.__annotations__),
@@ -644,12 +677,15 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, tuple) and (
             (line and len(v) == 2 and v[0] == "l" and pt(v[1])) or
             (curve and len(v) == 4 and v[0] == "c" and all(pt(q) for q in v[1:])))
-    if name in ("AxisMap", "LinearMap", "LogMap", "NominalMap", "PiecewiseMap"):
-        map_kinds = {"AxisMap": ("linear", "log", "nominal", "piecewise"), "LinearMap": ("linear",),
-                     "LogMap": ("log",), "NominalMap": ("nominal",), "PiecewiseMap": ("piecewise",)}[name]
+    if name in ("AxisMap", "LinearMap", "LogMap", "NominalMap", "PiecewiseMap", "FuncMap"):
+        map_kinds = {"AxisMap": ("linear", "log", "nominal", "piecewise", "func"), "LinearMap": ("linear",),
+                     "LogMap": ("log",), "NominalMap": ("nominal",), "PiecewiseMap": ("piecewise",),
+                     "FuncMap": ("func",)}[name]
         return lambda v: isinstance(v, dict) and v.get("kind") in map_kinds and num(v.get("a")) and num(v.get("b"))
     if name == "Segs":
         return lambda v: isinstance(v, Segs)
+    if name == "Drawn":
+        return lambda v: isinstance(v, Drawn)
     if name in ("Path", "Subpath", "Text", "Symbol", "Axis", "Graph", "TickGroup", "TwinInfo", "FacetInfo",
                 "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis"):
         return lambda v: isinstance(v, dict)   # (checked as records of their own)

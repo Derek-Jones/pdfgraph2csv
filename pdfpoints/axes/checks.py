@@ -15,6 +15,61 @@ if TYPE_CHECKING:
     from . import AxisSearch
 
 
+_ROW_LEVEL_EMS = 0.6  # an x scale's two labels level within 0.6 of their size
+_ROW_SIZE_FRAC = 0.15  # and of one size within 15%
+
+
+def _labels_out_of_row(a: Axis) -> bool:
+    """An x scale fitted to two upright numbers that do not stand level
+    (middles apart by over 0.6 of their size) or are of different sizes
+    (by over 15%) is no axis: x labels stand in a row, in one font.
+    2605.01575v1-024: the "809." starting a plot title (5.6 pt) and a
+    letter of it in outlines read as "5" (4.2 pt), taken for a top x axis
+    on the frame side under them, took the plot's left y axis from its x
+    axis."""
+    m = a["map"]
+    labels = a.get("labels") or []
+    if a["orient"] != "x" or m["kind"] == "nominal" or len(labels) != 2 or \
+            any(t.get("rotated") for _, t in labels):
+        return False
+    (_, t1), (_, t2) = labels
+    size = max(t1.get("size") or 1.0, t2.get("size") or 1.0)
+    return abs(t1["center"][1] - t2["center"][1]) > _ROW_LEVEL_EMS * size or \
+        abs((t1.get("size") or 1.0) - (t2.get("size") or 1.0)) > _ROW_SIZE_FRAC * size
+
+
+_IN_SPAN_FRAC = 0.02   # a line well inside an x axis: 2% of its length from both ends
+_ON_AXIS_PT = 3.0      # starting on the x axis line (within 3 pt)
+_NEAR_END_FRAC = 0.1   # (the plot's y axes: within a tenth of its length past its ends)
+
+
+def _category_line_in_plot(a: Axis, axes: list[Axis]) -> bool:
+    """A category y axis made from a line without ticks (the tickless
+    detector) that rises from an x axis line well inside its span (2% of
+    its length from either end), or from inside the plot over it, is no
+    axis: the line is a stroke of the
+    data and its "categories" words beside it - 2605.01575v1-024's spikes
+    of a jagged line up into the legend, its three unread names taken for
+    categories."""
+    if a["orient"] != "y" or a["map"]["kind"] != "nominal" or "tickless" not in a.get("made_by", ""):
+        return False
+    for b in axes:
+        if b["orient"] != "x" or not b["has_line"] or b["map"]["kind"] == "nominal":
+            continue
+        span = b["hi"] - b["lo"]
+        if not b["lo"] + _IN_SPAN_FRAC * span < a["pos"] < b["hi"] - _IN_SPAN_FRAC * span:
+            continue
+        # (its foot on the x axis line, or inside the plot over it: below
+        # the top of a numeric y axis standing on that line at its end)
+        top = max((c["hi"] for c in axes if c["orient"] == "y" and c["map"]["kind"] != "nominal" and
+                   abs(c["lo"] - b["pos"]) <= _ON_AXIS_PT and
+                   b["lo"] - _NEAR_END_FRAC * span <= c["pos"] <= b["hi"] + _NEAR_END_FRAC * span),
+                  default=b["pos"])
+        if b["pos"] - _ON_AXIS_PT <= a["lo"] <= top + _ON_AXIS_PT:
+            return True
+    return False
+
+
 def finish_axes(s: AxisSearch) -> list[Axis]:
     """The axes found, checked: each axis's inside side, axes whose labels
     stand inside the plot (values printed in bars: kept as bare axes),
@@ -42,6 +97,8 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
                a["map"]["kind"] != "nominal" and a["map"].get("n", 3) <= 2 for c in numcats):
             continue
         if _shadowed(a, axes):
+            continue
+        if _labels_out_of_row(a) or _category_line_in_plot(a, axes):
             continue
         if _labels_nearer_other(a, axes):
             continue

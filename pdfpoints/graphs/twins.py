@@ -85,10 +85,7 @@ def _agree(ma: AxisMap, mb: AxisMap, p: float, tol: float) -> bool:
     of position mean there?  (w21074-042's right labels stand 0.2 pt above
     the left ones.)"""
     va, vb = map_number(ma, p), map_number(mb, p)
-    if va is None or vb is None:
-        return False
-    vt = map_number(ma, p + tol)
-    slack = abs(vt - va) if vt is not None else 0.0
+    slack = abs(map_number(ma, p + tol) - va)
     return abs(va - vb) <= max(slack, _AGREE_FRAC * max(abs(va), abs(vb), 1e-12))
 
 

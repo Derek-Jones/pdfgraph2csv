@@ -6,6 +6,7 @@ pipeline.extract_page calls add_bars_and_lines once per page)."""
 from __future__ import annotations
 
 import bisect
+import math
 import sys
 from typing import Any, Callable, Iterator, Literal, TYPE_CHECKING
 
@@ -14,8 +15,8 @@ from ..graphs import graph_for_symbol
 from ..text.grouplabels import group_categories, label_bar_groups, unlabelled_categories
 from ..naming.legend import legend_for_lines
 from ..parts import untiled
-from ..spatial import SortedIndex
-from . import find_bars, find_boxes, find_line_series, find_stacked_areas, find_stems, find_violins
+from ..spatial import PointGrid, SortedIndex
+from . import find_bars, find_boxes, find_confidence_bands, find_line_series, find_stacked_areas, find_stems, find_violins
 from .reflines import reference_lines
 from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step
 
@@ -217,6 +218,7 @@ class _Chart:
         self.bars: list[Symbol] | None = None
         self.near = a.paths_near(g)
         self.series: list[LineSeries] = []      # its line series (the line_chart step)
+        self.bands: list[list[Symbol]] = []     # its confidence bands' points
 
 
 def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
@@ -227,6 +229,40 @@ def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
         return False
     a.symbols += [s for s in areas if graph_for_symbol(a.graphs, s)[1] is c.g]
     return True
+
+
+def _confidence_bands(a: _Assembly, c: _Chart) -> bool:
+    """Confidence bands round lines (or among markers): the two edges of
+    each lone filled band, reported beside the graph's other points, named
+    once the lines are (_name_bands).  Never finishes a graph."""
+    for _p, pts in find_confidence_bands(c.g, c.near):
+        mine = [s for s in pts if graph_for_symbol(a.graphs, s)[1] is c.g]
+        if mine:
+            a.symbols += mine
+            c.bands.append(mine)
+    return False
+
+
+def _name_bands(a: _Assembly, c: _Chart) -> None:
+    """A confidence band takes the legend name of the line of its colour in
+    its graph (the band is that line's: mpl-bands); a grey band, the name
+    of the one named line inside it (schumpeter-001's grey ribbons round
+    ggplot2's coloured curves)."""
+    lines = [s for s in a.symbols if s["shape"] == "line" and id(s) in a.line_names and
+             graph_for_symbol(a.graphs, s)[1] is c.g] if c.bands else []
+    for pts in c.bands:
+        rgb = pts[0]["rgb"]
+        names = {a.line_names[id(s)] for s in lines if s["rgb"] == rgb}
+        if not names and rgb is not None and max(rgb) - min(rgb) <= _GREY_SPREAD:
+            by_name: dict[str, list[Point]] = {}
+            for s in lines:
+                by_name.setdefault(a.line_names[id(s)], []).append((s["cx"], s["cy"]))
+            names = {nm for nm, q in by_name.items()
+                     if _in_band({"points": q, "rgb": rgb, "idx": -1, "pts": q, "style": ("solid", 1.0)}, [pts])}
+        if len(names) == 1:
+            name = names.pop()
+            for s in pts:
+                a.line_names[id(s)] = name
 
 
 def _violins(a: _Assembly, c: _Chart) -> bool:
@@ -367,6 +403,15 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
     # beside the marker series (agentic-compiler-auto-tuning-reinforcement-
     # learning-008's GRPO baselines)
     _add_reference_lines(g, a.paths, a.texts, a.line_names, a.symbols)
+    if c.bands:
+        # a line inside a confidence band among the markers is the fitted
+        # line the band surrounds (mpl-band-scatter: seaborn's regplot)
+        # (not a line joining the markers: 2604.19400v1-015's lines through
+        # their markers, inside bands of min and max)
+        fitted = [ln for ln in find_line_series(g, a.paths) if _in_band(ln, c.bands) and not _joins(ln, marks)]
+        if fitted:
+            _add_line_points(g, fitted, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols,
+                             page=a.page)
     if len(marks) > _LONE_MARKS:
         # markers all piled on one spot (their middles within three marker
         # sizes) mark where the curves start - HSPICE's symbol for each
@@ -387,11 +432,68 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
     # a mark or two among many lines of other colours is a note on them
     # (J41-010's survival curves: a black dot where the overall curve
     # crosses 0.5); the lines are the data too
-    series = [ln for ln in find_line_series(g, a.paths)
-              if ln["rgb"] not in {s.get("rgb") for s in marks}]
+    every = find_line_series(g, a.paths)
+    series = [ln for ln in every if ln["rgb"] not in {s.get("rgb") for s in marks} and
+              not _in_band(ln, c.bands)]
     if len(series) >= _LONE_MARKS_LINES:
         _add_line_points(g, series, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols, page=a.page)
     return True
+
+
+_JOIN_SHARE = 0.8      # a line joining markers: 80% of its vertices on one
+_JOIN_PT = 0.25        # (a marker's middle within 0.25 pt: drawn there)
+
+
+def _joins(ln: LineSeries, marks: list[Symbol]) -> bool:
+    """Whether 80% of a line's vertices or more are the middles of markers
+    (it joins them: the markers are the points) - not a curve through a
+    dense cloud of dots, whose vertices few dots fall on so exactly
+    (monotonicity-025's lowess curves)."""
+    if not marks:
+        return False
+    grid = PointGrid(1.0)
+    for m in marks:
+        grid.add(m, m["cx"], m["cy"])
+    on = sum(1 for x, y in ln["points"] if any(
+        math.hypot(m["cx"] - x, m["cy"] - y) <= _JOIN_PT for m in grid.near(x, y)))
+    return on >= _JOIN_SHARE * len(ln["points"])
+
+
+_GREY_SPREAD = 0.02    # a grey band: its red, green and blue within 0.02
+_OUTLINE_PT = 0.05     # a band's outline: its vertices on its edges within 0.05 pt
+_IN_BAND_SHARE = 0.8   # a band's line: 80% of its vertices within the band
+_IN_BAND_PT = 0.5      # (within 0.5 pt of its edges)
+
+
+def _in_band(ln: LineSeries, bands: list[list[Symbol]]) -> bool:
+    """Whether a line runs inside a confidence band of its colour (or a
+    grey one): 80% of its vertices (3 or more) over the band's x positions
+    and between its edges there (interpolated)."""
+    pts = ln["points"]
+    if len(pts) < 3 or any(ln["idx"] == b[0]["idx"] or ln.get("last") == b[0]["idx"] for b in bands):
+        return False                       # (traced from a band's own outline)
+    for band in bands:
+        rgb = band[0]["rgb"]
+        # (of the line's colour, or grey: Stata's and ggplot2's grey bands
+        # round coloured curves - monotonicity-025)
+        if rgb != ln["rgb"] and not (rgb is not None and max(rgb) - min(rgb) <= _GREY_SPREAD):
+            continue
+        up = sorted((s["cx"], s["cy"]) for s in band if s["shape"] == "band-upper")
+        lo = sorted((s["cx"], s["cy"]) for s in band if s["shape"] == "band-lower")
+        xs = [q[0] for q in up]
+
+        def at(edge: list[Point], x: float) -> float:
+            k = min(max(bisect.bisect_left(xs, x), 1), len(xs) - 1)
+            (xa, ya), (xb, yb) = edge[k - 1], edge[k]
+            return ya if xb == xa else ya + (yb - ya) * (x - xa) / (xb - xa)
+        over = [(x, y) for x, y in pts if xs[0] - _IN_BAND_PT <= x <= xs[-1] + _IN_BAND_PT]
+        inside = [(x, y) for x, y in over if at(lo, x) - _IN_BAND_PT <= y <= at(up, x) + _IN_BAND_PT]
+        # (not the band's own outline, stroked over it: on its edges -
+        # wp_21_1036-019's grey ribbon)
+        edge = sum(1 for x, y in inside if min(abs(y - at(lo, x)), abs(y - at(up, x))) <= _OUTLINE_PT)
+        if len(inside) >= _IN_BAND_SHARE * len(pts) and edge < _IN_BAND_SHARE * len(inside):
+            return True
+    return False
 
 
 def _bar_chart(a: _Assembly, c: _Chart) -> bool:
@@ -470,7 +572,7 @@ def _line_chart(a: _Assembly, c: _Chart) -> bool:
 
 
 CHART_STEPS = [ChartStep(name, fn, fn.__doc__) for name, fn in (
-    ("stacked_areas", _stacked_areas), ("violins", _violins), ("box_plots", _box_plots),
+    ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("violins", _violins), ("box_plots", _box_plots),
     ("stem_dots", _stem_dots), ("short_bars", _short_bars), ("marks_outside", _marks_outside),
     ("marker_chart", _marker_chart), ("bar_chart", _bar_chart), ("stem_chart", _stem_chart),
     ("line_chart", _line_chart))]
@@ -502,6 +604,7 @@ def add_bars_and_lines(graphs: list[Graph], symbols: list[Symbol], paths: list[P
             if done:
                 done_by[step.name] = done_by.get(step.name, 0) + 1
                 break
+        _name_bands(a, c)
     _share_line_names(a.line_sets, a.sym_of, a.line_names)
     if getattr(page, "debug", False) and done_by:
         print("[debug] page %s chart steps: %s" % (

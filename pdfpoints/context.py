@@ -6,7 +6,7 @@ class Settings:
     """Options that change how markers are read (set from the command line)."""
     glyph_centre = "marker"       # "marker" or "bbox", see DINGBAT_ANCHOR
     max_words = 20                # --max-words: running text allowed in a graph
-    value_name = None             # --value-name: series of a printed value column
+    value_name: str | None = None  # --value-name: series of a printed value column
 
 
 SETTINGS = Settings()

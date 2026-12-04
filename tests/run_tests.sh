@@ -40,6 +40,11 @@
 #                                    included): a few minutes for most of
 #                                    the suite, the slow cases left for a
 #                                    full run before delivery
+#   tests/run_tests.sh --no-cache    draw every page afresh (by default drawn
+#                                    pages are kept in tests/.cache and read
+#                                    back while the drawing code is unchanged:
+#                                    pdfpoints/read/page_cache.py; cases with
+#                                    a time or memory limit never use it)
 #   tests/run_tests.sh --failed      only the cases that failed when last run
 #                                    (tests/.failed); the longest cases start
 #                                    first, by their times last run
@@ -61,7 +66,11 @@
 #                            points drawn with each kind of marker, and
 #                            their true values
 #   make_synthetic_pdfs.py   mpl-*.pdf (needs matplotlib)
-# All but the last need only the standard library.  make_digit_templates.py
+#   make_chart_kinds_pdfs.py mpl-scale-*, mpl-band*, mpl-hexbin, mpl-polar,
+#                            mpl-radar*, mpl-ternary and their true values,
+#                            mpl-rasterised
+#                            (needs matplotlib and numpy)
+# All but the last two need only the standard library.  make_digit_templates.py
 # prints the digit templates embedded in pdfpoints/text/outlined_text/digits.py (needs
 # Pillow and the Liberation and DejaVu fonts).
 #
@@ -109,6 +118,7 @@ generate=0
 filter=
 only_failed=0
 quick=0
+use_cache=1
 QUICK_LIMIT=5                         # --quick: cases under 5 s when last run
 jobs=
 run_case=                            # (internal) run only case number N
@@ -121,12 +131,22 @@ while [ $# -gt 0 ]; do
         --generate) generate=1 ;;
         --failed) only_failed=1 ;;
         --quick) quick=1 ;;
+        --no-cache) use_cache=0 ;;
         --run-case) shift; run_case=$1 ;;
         -h|--help) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
-        *) echo "usage: $0 [-v] [-k TEXT] [-j N] [--quick] [--failed] [--update] [--generate]" >&2; exit 2 ;;
+        *) echo "usage: $0 [-v] [-k TEXT] [-j N] [--quick] [--failed] [--no-cache] [--update] [--generate]" >&2; exit 2 ;;
     esac
     shift
 done
+# the cache of drawn pages (pdfpoints/read/page_cache.py): tests/.cache,
+# unless --no-cache or PDFPOINTS_PAGE_CACHE says otherwise (set empty: none;
+# the parallel case runs inherit the choice)
+if [ "$use_cache" -eq 0 ]; then
+    export PDFPOINTS_PAGE_CACHE=
+elif [ -z "${PDFPOINTS_PAGE_CACHE+x}" ]; then
+    PDFPOINTS_PAGE_CACHE=$(cd "$(dirname "$0")" && pwd)/.cache
+    export PDFPOINTS_PAGE_CACHE
+fi
 if [ -z "$jobs" ]; then
     jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1)
 fi
@@ -161,8 +181,9 @@ failed_names=
 # --generate: re-create the synthetic PDFs before running the cases
 if [ "$generate" -eq 1 ] && [ "$mode" = list ]; then
     for gen in make_line_plus_pdf.py make_date_axis_pdf.py make_random_symbols_pdf.py \
-               make_synthetic_pdfs.py; do
-        if [ "$gen" = make_synthetic_pdfs.py ] && ! "$PYTHON" -c "import matplotlib" 2>/dev/null; then
+               make_synthetic_pdfs.py make_chart_kinds_pdfs.py; do
+        if { [ "$gen" = make_synthetic_pdfs.py ] || [ "$gen" = make_chart_kinds_pdfs.py ]; } && \
+                ! "$PYTHON" -c "import matplotlib, numpy" 2>/dev/null; then
             echo "skipped   $gen (matplotlib is not installed)"
             continue
         fi
@@ -279,6 +300,47 @@ point_counts() {
 
 # -- running the program ----------------------------------------------------------
 
+# shared_run CACHE: run the case's program once for every case of this run
+# with the same PDF and program arguments (and settings): the first case to
+# come runs it into $RESULTS/shared/KEY - always writing a meta file, which
+# changes nothing else - and the others wait for it to finish and take its
+# stdout, stderr, meta file, record of why and exit status
+# (LogicProbPragSyllogistic_Reasoning-013 and MSR23_Anisha-003 were each
+# run twice to check two things).  Returns the exit status.
+shared_run() {
+    local cache=$1 key dir st waited=0
+    key=$(printf '%s\n' "$c_pdf" ${c_args[@]+"${c_args[@]}"} "${PDFPOINTS_SET:-}" "${PDFPOINTS_CHECK_MODEL:-}" \
+          "${PDFPOINTS_TYPEGUARD:-}" "$PDFGRAPH2CSV" | cksum | tr ' ' '-')
+    dir=$RESULTS/shared/$key
+    mkdir -p "$RESULTS/shared"
+    if mkdir "$dir" 2>/dev/null; then
+        local run=("${cmd[@]}")
+        [ -z "$c_meta" ] && run+=(-meta "$dir/meta.csv")
+        PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$dir/record" $TIMEOUT "${run[@]}" >"$dir/stdout" 2>"$dir/stderr"
+        st=$?
+        [ -n "$c_meta" ] && [ -e "$TMP/m/meta.csv" ] && cp "$TMP/m/meta.csv" "$dir/meta.csv"
+        echo "$st" >"$dir/status.tmp" && mv -f "$dir/status.tmp" "$dir/status"
+    else
+        # (the producer may have died: run alone after its time limit)
+        while [ ! -e "$dir/status" ]; do
+            sleep 0.2
+            waited=$((waited + 1))
+            if [ "$waited" -gt $(( (TIME_LIMIT + 60) * 5 )) ]; then
+                PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
+                return $?
+            fi
+        done
+        read -r st <"$dir/status"
+        if [ -n "$c_meta" ] && [ -e "$dir/meta.csv" ]; then
+            mkdir -p "$TMP/m" && cp "$dir/meta.csv" "$TMP/m/meta.csv"
+        fi
+    fi
+    cp "$dir/stdout" "$TMP/stdout"
+    cp "$dir/stderr" "$TMP/stderr"
+    [ -e "$dir/record" ] && cp "$dir/record" "$TMP/record"
+    return "$st"
+}
+
 # run_program: run the current case; its CSV ends up in $TMP/result (empty
 # when there are no points).  Returns 1, with the reason in $TMP/why, when
 # the exit status, a message or the output file is wrong.
@@ -304,7 +366,16 @@ run_program() {
     if [ -n "$c_maxmem" ]; then
         cmd=(bash -c 'ulimit -v "$1" 2>/dev/null; shift; exec "$@"' memory $((c_maxmem * 1024)) "${cmd[@]}")
     fi
-    PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
+    # (a case with a time or memory limit draws its pages afresh: the limit
+    # is the whole program's - out-of-memory-two-pages runs out while
+    # drawing)
+    local cache=${PDFPOINTS_PAGE_CACHE:-}
+    [ -n "$c_maxtime$c_maxmem" ] && cache=
+    if [ -n "${RESULTS:-}" ] && [ -z "$c_out$c_maxtime$c_maxmem" ] && [ "$c_meta" != "-" ]; then
+        shared_run "$cache"
+    else
+        PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
+    fi
     status=$?
     # (no time limit while the program checks itself: PDFPOINTS_CHECK_MODEL
     # or PDFPOINTS_TYPEGUARD make it slower)
@@ -492,6 +563,10 @@ take_case() {
                 { [ "$quick" -eq 0 ] || ! slow_case "$1"; }; then
             echo "$case_no" >>"$TMP/selected"
             printf '%s\t%s\n' "$case_no" "$1" >>"$TMP/names"
+            # (cases that may share one run of the program: shared_run)
+            if [ -n "${c_pdf:-}" ] && [ -z "${c_out:-}${c_maxtime:-}${c_maxmem:-}" ] && [ "${c_meta:-}" != "-" ]; then
+                printf '%s\t%s\n' "$case_no" "$(printf '%s ' "$c_pdf" ${c_args[@]+"${c_args[@]}"})" >>"$TMP/sharekeys"
+            fi
         fi
         return 1
     fi
@@ -747,7 +822,7 @@ for bad in (dict(base, bbox=[0, 0, 1, 1]), dict(base, colour=1), {k: v for k, v 
 # skipped and counted as passed.  (The whole suite can be run that way:
 # PDFPOINTS_TYPEGUARD=1 tests/run_tests.sh.)
 t_typeguard() {
-    local name='run-time types: typeguard finds no call against its annotations in five small cases, whose output is unchanged (skipped when typeguard is not installed)'
+    local name='run-time types: typeguard finds no call against its annotations in six small cases, whose output is unchanged (skipped when typeguard is not installed)'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
     local t0 why="" f
@@ -757,7 +832,7 @@ t_typeguard() {
         return
     fi
     t0=$(date +%s)
-    for f in month-axis mpl-twin-axes 418878main_FSWC_Final_Report-031 Sovinsky-paper-017 jordan-teh-026; do
+    for f in month-axis mpl-twin-axes 418878main_FSWC_Final_Report-031 Sovinsky-paper-017 jordan-teh-026 ESEUR-013; do
         if ! PDFPOINTS_TYPEGUARD=1 "$PYTHON" -I "$PROGRAM" -o "$TMP/tg.csv" "$DATA/$f.pdf" 2>"$TMP/tg.err"; then
             why="$why $f: exit status $?;"
         elif grep -q "TypeCheckError" "$TMP/tg.err"; then
@@ -913,6 +988,16 @@ schedule() {
         "$TIMES" "$TMP/names" 2>/dev/null |
         sort -t "$(printf '\t')" -k1,1gr -k2,2n | cut -f2 >"$TMP/schedule"
     [ -s "$TMP/schedule" ] || cp "$TMP/selected" "$TMP/schedule"
+    # (a case sharing its run with one before it goes last: the run is done
+    # by then, and its job slot is not spent waiting for it - shared_run)
+    if [ -s "$TMP/sharekeys" ]; then
+        awk -F'\t' -v keys="$TMP/sharekeys" '
+            FILENAME == keys { key[$1] = $2; next }
+            { if (($1 in key) && (key[$1] in seen)) later[++n] = $1
+              else { if ($1 in key) seen[key[$1]] = 1; print $1 } }
+            END { for (i = 1; i <= n; i++) print later[i] }' "$TMP/sharekeys" "$TMP/schedule" >"$TMP/schedule.new" &&
+            mv -f "$TMP/schedule.new" "$TMP/schedule"
+    fi
 }
 
 # slow_case NAME: true when the case took QUICK_LIMIT seconds or more when
@@ -976,7 +1061,7 @@ summary() {
 
 # -- the cases (PDFs and expected CSVs are in tests/data) ---------------------------
 
-t 'schumpeter-001 matches the supplied reference CSV' \
+t 'schumpeter-001 matches the supplied reference CSV (with the confidence bands and the curves inside them added at the user request)' \
   --pdf schumpeter-001.pdf \
   --expect schumpeter-001.reference.csv \
   --tol 0.001 \
@@ -1392,7 +1477,7 @@ t 'BehavioralNetworkScience-121 (--errbars), with meta file: seven R strip chart
 t 'monotonicity-025, with meta file: six Stata scatter plots of 1 628 to 1 729 dots (9 928 in all, many at the same place) under a lowess curve and confidence band; dots that happen to lie under the curve of their colour are data, no longer taken for its vertices' \
   --pdf monotonicity-025.pdf \
   --meta monotonicity-025.meta.csv \
-  --counts '1 filled-circle=1638|2 filled-circle=1729|3 filled-circle=1630|4 filled-circle=1637|5 filled-circle=1666|6 filled-circle=1628'
+  --counts '1 band-lower=50|1 band-upper=50|1 filled-circle=1638|1 line=50|2 band-lower=50|2 band-upper=50|2 filled-circle=1729|2 line=50|3 band-lower=50|3 band-upper=50|3 filled-circle=1630|3 line=50|4 band-lower=50|4 band-upper=50|4 filled-circle=1637|4 line=50|5 band-lower=50|5 band-upper=50|5 filled-circle=1666|5 line=50|6 band-lower=50|6 band-upper=50|6 filled-circle=1628|6 line=50'
 
 t 'horowitz2014-004 (--heatmap), with meta file: the bottom two graphs colour their points along unlabelled jet colour bars (1986 ... 2002) beside the right axis; each point gets the year its colour stands for in a column named year (the bar labels are all whole years); the grey comparison points and the legend keys get none; the middle row is not given the bars below it' \
   --pdf horowitz2014-004.pdf \
@@ -1732,11 +1817,16 @@ t '2001.10488v4-121: two 3-D cube plots (not processed) and a degenerate box 3x1
   --pdf 2001.10488v4-121.pdf \
   --stderr 'No vector graphics found'
 
-t 'S1383762124002030 page 9: box plots with 472 000 outlier circles in a 92 MB Form XObject (2.3 million operators) - must finish in well under a minute without exhausting memory; only the point counts are checked; 21 boxes in graphs 2 and 3 (a box filled and outlined across a rounding edge is one box), none in graph 1 where they are squashed flat' \
+t 'S1383762124002030 page 9: box plots with 472 000 outlier circles in a 92 MB Form XObject (2.3 million operators) - must finish in well under a minute without exhausting memory; only the point counts are checked; 21 boxes in graphs 2 and 3 (a box filled and outlined across a rounding edge is one box), none in graph 1 where they are squashed flat; within 1300 MB of address space (it needed 1380 MB: a corner table built for picture markers on a page of none, and a marker classification kept on each subpath as a dict)' \
   --pdf S1383762124002030.pdf \
   --stderr 'MB of drawing instructions' \
   --counts '1 open-circle=240613|2 box-max=21|2 box-median=21|2 box-min=21|2 box-q1=21|2 box-q3=21|2 open-circle=218658|3 box-max=21|3 box-median=21|3 box-min=21|3 box-q1=21|3 box-q3=21|3 open-circle=13121' \
+  --max-memory 1300 \
   -- --pages 9
+
+t 'ESEUR-013: book page with two R graphs in the margin: plus markers under a fitted curve, and six coloured line series named by a legend of filled squares; also run under typeguard (the run-time types case), where the line legend once failed the page' \
+  --pdf ESEUR-013.pdf \
+  --expect ESEUR-013.csv
 
 t 'meta file: figure numbers and captions set apart from their label ("Figure 1."), category and numeric axes, several pages' \
   --pdf swed-bank.pdf \
@@ -1807,7 +1897,7 @@ t 'w21074-042, with meta file: Excel line chart whose y labels 0% to 100% are re
 t 'wp_21_1036-019, with meta file: ggplot2 scatter of three series, each of 17 points drawn 175 to 525 times over (duplicates reported); squares with a plus (pch 12) are one marker, not box plots; the line samples on the grey legend key squares and the names beside them are no second scale' \
   --pdf wp_21_1036-019.pdf \
   --meta wp_21_1036-019.meta.csv \
-  --counts '1 filled-square=4029|1 open-square-plus=3851|1 open-triangle=3676'
+  --counts '1 band-lower=240|1 band-upper=240|1 filled-square=4029|1 line=240|1 open-square-plus=3851|1 open-triangle=3676'
 
 t 'Seongmin-PhD-044, with --rotation and meta file: a thesis page set sideways (content turned 90 degrees anticlockwise, page not rotated) holding four ggplot figures of two box-plot panels each; the page is read turned; panel ticks with no axis lines run together across panels and are split into even runs; turned y labels end at their ticks; a two-label time axis (1000, 2000) running past zero is log; legend key medians are no ticks; panels without a legend named by the page colours; flat ORBS boxes named by their dodge slot; outliers named by their box and filled by a dot glyph' \
   --pdf Seongmin-PhD-044.pdf \
@@ -2160,6 +2250,11 @@ t 'Energy-Efficient_GPU_AllocFreqMan-008 (--heatmap), with meta file: a matplotl
   --meta Energy-Efficient_GPU_AllocFreqMan-008.meta.csv \
   -- --heatmap
 
+t 'Energy-Efficient_GPU_AllocFreqMan-002, with meta file: two rows of 61 box plots stacked 9 pt apart, wide and flat, their y labels in one column (each plot a scale of its own, its frame side shorter than its grid lines), the lower row under labels 500MHz ... 1700MHz slanted 74 degrees (read in hertz), shared by the upper row; each label put on its box among whiskers and box sides drawn twice; whiskers of one extent inside the lower plot make no axis with the labels beyond its foot; two scatter plots beside them' \
+  --pdf Energy-Efficient_GPU_AllocFreqMan-002.pdf \
+  --meta Energy-Efficient_GPU_AllocFreqMan-002.meta.csv \
+  --expect Energy-Efficient_GPU_AllocFreqMan-002.csv
+
 t 'emse-20-perf-bugs-033 (--errbars), with meta file: three plots of survival times, the x axis above each plot; the y categories marked by brackets (an upright stroke with a tick into the plot at each end, no axis line, no tick marks), named by the lines of text beside each, one bracket round two names giving two categories; one column of brackets parted into an axis per plot; each estimate a square with its 95% interval as x_low and x_high' \
   --pdf emse-20-perf-bugs-033.pdf \
   --expect emse-20-perf-bugs-033.csv \
@@ -2451,7 +2546,7 @@ t '2604.19400v1-015, with meta file: two matplotlib line charts of four series, 
   --pdf 2604.19400v1-015.pdf \
   --expect 2604.19400v1-015.csv \
   --meta 2604.19400v1-015.meta.csv \
-  --counts '1 filled-circle=10|1 filled-square=10|1 filled-thin-diamond=10|1 filled-triangle=10|2 filled-circle=10|2 filled-square=10|2 filled-thin-diamond=10|2 filled-triangle=10'
+  --counts '1 band-lower=36|1 band-upper=36|1 filled-circle=10|1 filled-square=10|1 filled-thin-diamond=10|1 filled-triangle=10|2 band-lower=36|2 band-upper=36|2 filled-circle=10|2 filled-square=10|2 filled-thin-diamond=10|2 filled-triangle=10'
 
 t '2003.04755v1-024, with meta file: an R box plot of five languages at four dates, legend close on the right; the legend names beside the plot (each after its key swatch) are no category scale on the right' \
   --pdf 2003.04755v1-024.pdf \
@@ -2518,6 +2613,147 @@ t '2411.16433v1-050, with meta file: three titled bar panels on one y scale labe
   --pdf 2411.16433v1-050.pdf \
   --expect 2411.16433v1-050.csv \
   --meta 2411.16433v1-050.meta.csv
+
+t 'mpl-scale-symlog: a matplotlib symlog y axis (0 and decades either side, linear within 1) is fitted as symlog, not log; known values' \
+  --pdf mpl-scale-symlog.pdf \
+  --expect mpl-scale-symlog.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-scale-symlog, with meta file: full output' \
+  --pdf mpl-scale-symlog.pdf \
+  --expect mpl-scale-symlog.csv \
+  --meta mpl-scale-symlog.meta.csv
+
+t 'mpl-scale-logit: a logit y axis labelled 0.01 to 0.99; known values' \
+  --pdf mpl-scale-logit.pdf \
+  --expect mpl-scale-logit.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-scale-logit-labels: the default matplotlib logit labels 10^-1, 1/2 (a stacked fraction), 1-10^-1 and 1-10^-2 are read; known values' \
+  --pdf mpl-scale-logit-labels.pdf \
+  --expect mpl-scale-logit-labels.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-scale-probit: a normal probability x axis labelled in percent (1 to 99); known values' \
+  --pdf mpl-scale-probit.pdf \
+  --expect mpl-scale-probit.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-scale-sqrt: a square-root y axis with ticks every 100; known values' \
+  --pdf mpl-scale-sqrt.pdf \
+  --expect mpl-scale-sqrt.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-scale-reciprocal: an Arrhenius plot, temperatures on a reciprocal x axis, log y axis; known values' \
+  --pdf mpl-scale-reciprocal.pdf \
+  --expect mpl-scale-reciprocal.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-bands: two lines each inside a translucent confidence band of its colour, both edges of each band reported; known values' \
+  --pdf mpl-bands.pdf \
+  --expect mpl-bands.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
+t 'mpl-bands, with meta file: full output, band edges named by the line legend' \
+  --pdf mpl-bands.pdf \
+  --expect mpl-bands.csv \
+  --meta mpl-bands.meta.csv
+
+t 'mpl-band-scatter, with meta file: markers, a fitted line of their colour and its confidence band; the line inside the band is reported with the markers' \
+  --pdf mpl-band-scatter.pdf \
+  --expect mpl-band-scatter.csv \
+  --meta mpl-band-scatter.meta.csv
+
+t 'mpl-hexbin: the hexagons of a hexbin plot are tiles at their centres; known positions' \
+  --pdf mpl-hexbin.pdf \
+  --expect mpl-hexbin.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord \
+  -- --heatmap
+
+t 'mpl-hexbin, with meta file: full output with --heatmap, each hexagon valued by the colour bar (count)' \
+  --pdf mpl-hexbin.pdf \
+  --expect mpl-hexbin.csv \
+  --meta mpl-hexbin.meta.csv \
+  -- --heatmap
+
+t 'mpl-polar: a polar plot of markers and a line, angles in degrees round the ring, radii along a spoke; x is the angle, y the radius; known values' \
+  --pdf mpl-polar.pdf \
+  --expect mpl-polar.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
+t 'mpl-polar, with meta file: full output' \
+  --pdf mpl-polar.pdf \
+  --expect mpl-polar.csv \
+  --meta mpl-polar.meta.csv
+
+t 'mpl-radar: a matplotlib radar chart of five categories, two series drawn as closed lines and fills, named by the legend; rows spoke by spoke clockwise from the top; known values' \
+  --pdf mpl-radar.pdf \
+  --expect mpl-radar.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord
+
+t 'mpl-radar, with meta file: full output' \
+  --pdf mpl-radar.pdf \
+  --expect mpl-radar.csv \
+  --meta mpl-radar.meta.csv
+
+t 'mpl-radar-polygon: a radar chart drawn as Excel draws one (polygon grid, spokes, values up the top spoke), markers on a closed line; known values' \
+  --pdf mpl-radar-polygon.pdf \
+  --expect mpl-radar-polygon.truth.csv \
+  --keep \
+  --tol 0.01 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-ternary: a ternary plot with ticks and labels on all three sides; x, y and z are the bottom, right and left components; known values' \
+  --pdf mpl-ternary.pdf \
+  --expect mpl-ternary.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord,z_coord
+
+t 'mpl-ternary, with meta file: full output, the left side as axis2 z' \
+  --pdf mpl-ternary.pdf \
+  --expect mpl-ternary.csv \
+  --meta mpl-ternary.meta.csv
+
+t 'dm-book-433, with meta file: a log y axis labelled 10^0, 10^154 and 10^338 (beyond a float: that label is left out); points up to 9x10^307, whose step at the coordinates resolution overflows, are written with the least digits instead of failing the page, in exponent form as the labels are' \
+  --pdf dm-book-433.pdf \
+  --expect dm-book-433.csv \
+  --meta dm-book-433.meta.csv
+
+t '2605.01575v1-024, with meta file: 13 perf plots in two columns, each an IPC scale on the left and a percent scale on the right; the legend names are outlines (unread), so no series has a known scale: every y is read on both, written value,percentage; a plot title read as a top x axis (809. and an outlined s taken for 5) and the spikes of a jagged line up into its legend read as category axes are no axes' \
+  --pdf 2605.01575v1-024.pdf \
+  --expect 2605.01575v1-024.csv \
+  --meta 2605.01575v1-024.meta.csv
+
+t 'ssrn-1029383-026, with meta file: an Excel stacked area chart of two series on a grey plot background; the lower band runs back along a straight baseline drawn as a curve, from its last corner to its first, so both bands are a stack (area, y_base), not a confidence band' \
+  --pdf ssrn-1029383-026.pdf \
+  --expect ssrn-1029383-026.csv \
+  --meta ssrn-1029383-026.meta.csv
+
+t 'mpl-rasterised: markers drawn as shapes beside a dense scatter drawn rasterised (one picture in the plot); the picture is warned of, the markers read' \
+  --pdf mpl-rasterised.pdf \
+  --expect mpl-rasterised.csv \
+  --stderr 'warning: page 1, a graph with no points: a picture covers 78% of its plot, most likely many data points drawn as one image (rasterised); they are not read'
 
 t_help
 t_progress

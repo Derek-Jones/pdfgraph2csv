@@ -24,7 +24,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   max(0.05, min(0.1·L, 1)) pt); a group needs ≥ 2 distinct positions.
   A group whose length exceeds a quarter of its span is a set of **grid
   lines**: used only when an axis has no real ticks (plots without tick
-  marks), and then only grid lines that start on the axis line. A group of
+  marks), and then only grid lines that start on the axis line. A grid's
+  axis line runs at least 0.3 of the grid lines' length - or is a plot's
+  frame side, shorter: where the grid lines start or end, holding three or
+  more of them, from the first to the last within 1 pt
+  (Energy-Efficient_GPU_AllocFreqMan-002's two stacked box plots, 227 pt
+  wide and 49 pt high, their y labels in one column, made one axis of
+  labels 99 ... 106, 70 ... 140, which is no scale). A group of
   long segments is a row of grid lines when they are longer than a quarter
   of the group's span or than three times their median spacing (one row
   of grid lines may run through several side-by-side panels, making the
@@ -412,9 +418,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   displaced the panel's own) or line samples on ggplot's grey key squares
   (wp_21_1036-019: a second scale on the right).
 * Category labels beside a line without ticks are never inside a plot
-  (the box of a numeric x axis and a numeric y axis): wp_21_1036-019's
-  legend names, in the plot's top right corner, made a category scale on
-  its right side. (The frames are checked last, for names near the line
+  (the box of a numeric x axis and a numeric y axis; for a y axis, of any
+  x axis and a numeric y axis): wp_21_1036-019's legend names, in the
+  plot's top right corner, made a category scale on its right side;
+  Memory_systems_cacheDRAMdisk-051's notes "32-Byte Burst" ... by the
+  GCC plot's right side stand over bandwidths that fit no scale. (The frames are checked last, for names near the line
   only: rationality-handbook-579's ternary plot made 905 million
   comparisons first, 69 s to reject, now 15 s.) Nor inside a framed box
   shorter than 0.9 of the line
@@ -426,6 +434,23 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   justified): either end may pair with a tick, at a cost of 0.3 of its
   size over the centre - used only when it pairs two or more labels more
   than centring does.
+
+* **Two labels out of a row**: an x scale fitted to two upright numbers
+  that do not stand level (middles apart by over 0.6 of their size) or
+  differ in size by over 15% is no axis: x labels stand in a row, in one
+  font (2605.01575v1-024: a title's "809." and an outlined letter of it
+  read as "5" made a top x axis that took the plot's left y axis).
+* **Category lines in a plot**: a category y axis made by the tickless
+  detector whose line stands well inside an x axis's span (2% of its
+  length from either end) with its foot on that x axis line or inside
+  the plot over it (below the top of the plot's numeric y axes) is a
+  stroke of the data, and its categories the words beside it
+  (2605.01575v1-024: the spikes of a jagged line up into the legend).
+* Text that could not be read (outlined words, text None) is no label
+  anywhere (it failed 2605.01575v1-024's page in the panels detector),
+  and an unread category name takes no second line of words
+  (Memory_systems_cacheDRAMdisk-095, a diagram of boxes: not a test, at
+  the user's request).
 
 ### 9.3 Value mapping
 
@@ -444,6 +469,31 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 
 * Least squares fit `value = a·c + b`, or `log10(value) = a·c + b` when the
   labels are successive powers of ten or the log fit is ten times better.
+* **Other scales.** Linear and log scales are by far the most common, so
+  another scale is tried only when neither fits *every* label within 2%,
+  before any label is dropped (dropping labels one by one would read a
+  square-root axis as linear through three of them). With 4 labels or
+  more (all different), `t = a·c + b` is fitted to the labels transformed
+  by each of: square root (ggplot2's `scale_*_sqrt`); reciprocal `1/v`
+  (an Arrhenius plot's temperatures); logit `ln(p/(1−p))` and probit
+  (the standard normal quantile of p) for labels between 0 and 1, or in
+  percent between 0 and 100 (normal probability paper); and symlog
+  (matplotlib's: `sign(v)·(k + log10(|v|/lt))` beyond the threshold `lt`,
+  `k·v/lt` within). The best one is accepted when it fits every label
+  within 0.3% of the range and five times better than the next (logit and
+  probit look alike over a few labels). Symlog needs labels that are 0
+  or 1, 2 or 5 times a power of ten, some negative or 0, spanning two
+  decades or more, five or more of them (four when they are 0 and
+  decades); `lt` is searched on a grid between the labels (largest
+  first, so that when every label lies beyond it - all `lt` up to the
+  smallest label fit alike - it stands on the smallest label, where
+  matplotlib puts a tick), then narrowed by golden section when a label
+  lies within it (matplotlib's default `lt` 2 holds the label 1), taking
+  only steps that halve the residual. Values within 10^-6 lt of 0 are 0.
+  The map's kind is `func`, its transform `fn`, `mult` 100 for labels in
+  percent; an axis multiplier (×10^k) scales `mult` (and `lt`). Made for
+  the generated mpl-scale-symlog, -logit, -logit-labels, -probit, -sqrt
+  and -reciprocal (`tests/make_chart_kinds_pdfs.py`).
 * Accept a fit when every label lies within 2% of the value range of the
   line; otherwise drop the worst label (a misread or misassigned one) and
   refit while more than half the labels remain. Record `n` labels used and
@@ -549,7 +599,15 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (within 0.8 of a font size on average). Programs anchor turned text
   differently and some set it loosely: Energy-Efficient_GPU_AllocFreqMan-
   008's "500MHz" ... "1700MHz", at 74 degrees under 61 box plots one every
-  20 MHz, are up to 2.5 pt - a whole box - off their boxes.
+  20 MHz, are up to 2.5 pt - a whole box - off their boxes. The strokes
+  counted are those of the plot standing on the line, up to the top of its
+  frame side when it has one (Energy-Efficient_GPU_AllocFreqMan-002 stacks
+  two rows of box plots: each box side, one stroke, met its twin in the
+  other row).
+* Ticks with no axis line do not take a label that a line spanning all of
+  them separates from their ends: it is that line's (Energy-Efficient_
+  GPU_AllocFreqMan-002's six whiskers of one extent, 25 pt up inside the
+  lower box plot, took 1400MHz ... 1600MHz below its foot).
 * A label standing between an axis line and a nearer parallel line with
   the same ends (within 5% of the length: the side of the plot beside it)
   is that line's, not this one's: 2411.16433v1-066's y labels in the

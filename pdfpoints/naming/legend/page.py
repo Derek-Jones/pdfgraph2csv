@@ -10,7 +10,7 @@ from ...geometry import rect_distance
 from ...graphs import frame_symbols, frame_texts
 from ...marks.symbols import symbol_signature
 from .keys import clean_label, clipped_out, find_legend, legend_line_samples, numbered_legend, numeric_legend
-from ...model import Box, Graph, Line, Path, Symbol, Text
+from ...model import BAND_SHAPES, Box, Graph, Line, Path, Symbol, Text
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -127,7 +127,7 @@ def _unreadable_legend_keys(symbols: list[Symbol], texts: list[Text], blobs: lis
                          max([r[2]] + [b[2] for b in bs]), max([r[3]] + [b[3] for b in bs])))
     for i, label in find_legend(symbols, texts + unread, hlines, page=page).items():
         s = symbols[i]
-        if label != "\x00" or i in legend or s["shape"] in ("line", "bar", "stem", "tick") or s["shape"].startswith("box-"):
+        if label != "\x00" or i in legend or s["shape"] in ("line", "bar", "stem", "tick", *BAND_SHAPES) or s["shape"].startswith("box-"):
             continue
         d, gi = min(((rect_distance(graphs[k]["rect"], s["cx"], s["cy"]), k)
                      for k in range(len(graphs))))

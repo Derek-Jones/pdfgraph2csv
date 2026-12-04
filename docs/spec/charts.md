@@ -469,6 +469,41 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   the thin bands were traced as outlined lines (8 minutes, unnamed). An
   area takes the name of a filled legend key of its colour in its graph,
   whatever the key's shape (circles here), and is never a legend key.
+  An edge that passes x positions without a corner there - the lowest
+  band's straight baseline, drawn from its last corner back to its first
+  (Excel, ssrn-1029383-026) - gives its height at each of them; a curve
+  whose control points lie on its chord (within 0.01 pt) is straight
+  (Excel draws that baseline as one).  Before, the lowest band was no
+  band, and the one above it was read as a confidence band.
+* **Confidence bands** (mpl-bands, mpl-band-scatter: matplotlib's
+  `fill_between`, seaborn's regplot, ggplot2's `geom_ribbon` and
+  `geom_smooth`). A lone band - the polygon read as for stacked areas
+  (a corner repeated within 0.01 pt counts once: matplotlib doubles the
+  last), with 5 x positions or more spanning a fifth of the plot, half
+  its corners or more inside the plot (it may run past it, clipped),
+  sharing no edge with another band - whose edges are not level (an
+  area filled down to a baseline) and stand apart (0.01 pt) at half its
+  x positions or more, gives two points at each x position, symbols
+  `band-upper` and `band-lower`, at its edges.  The bands are read for
+  every graph (the step `confidence_bands`, after `stacked_areas`, never
+  finishes a graph), beside its markers, bars or lines.  A band takes the
+  legend name of the line of its colour in its graph; a grey band (red,
+  green and blue within 0.02) the name of the one named line inside it
+  (schumpeter-001's and wp_21_1036-019's grey ribbons round ggplot2's
+  coloured curves).  In a graph with markers, a line inside a band of
+  its colour or a grey one (80% of its corners or more over the band's x
+  positions and between its edges, within 0.5 pt) is the fitted curve
+  the band surrounds and is reported too, whatever the markers' colour
+  (in mpl-band-scatter the markers, line and band are all green;
+  monotonicity-025's lowess curves among 1 600 dots) - not the band's own
+  outline (80% of its corners on the edges within 0.05 pt, or traced from
+  the band's path), nor a line joining the markers (80% of its corners
+  the middles of markers within 0.25 pt: 2604.19400v1-015's median lines
+  through their markers, inside bands of min and max).  The expectations
+  of schumpeter-001, 2308.04748-008, monotonicity-025, wp_21_1036-019,
+  2602.03839v2-029 and 2604.19400v1-015 gained these points, and so did
+  the user's reference CSV of schumpeter-001 (at the user's request; its
+  other rows unchanged).
 
 ### 12.1 Error bars (`--errbars`)
 
@@ -555,6 +590,17 @@ its own value for the other side.
   `--errbars` its ends give y_low and y_high.
 
 ### 12.2 Heat maps
+
+* **Hexbin plots** (mpl-hexbin: matplotlib's `hexbin`, counts on a colour
+  bar). Five or more filled hexagons (six corners, no curves, convex,
+  sides equal within 15%) of one size (within 5%) centred in the plot (or
+  within 5% of its size past it), half of them or more one hexagon width
+  or height away from another (within 10%; or diagonally, three quarters
+  of the larger extent across and half the smaller up), are the tiles of
+  a heat map (when no tiles of rectangles are found): each a `tile` at
+  its centre, valued by the colour bar like any tile.  The values are as
+  close as the colour bar's colours allow (matplotlib's 256 colours over
+  counts 1 to 50 read 1 as 1.42 and 50 as 50.18).
 
 * **Framed cells with no colour bar** (rationality-handbook-244, at the
   user's request: "if there is a colour bar, extract the data; if there is
@@ -689,6 +735,11 @@ belongs to the axis). An axis running along a colour bar's long side (within 1.5
 pt, over 80% of it) is the bar's scale, not a graph's axis (it was the
 bar chart's y axis beside it); it is dropped after it has claimed its
 labels, which would otherwise go to another axis (2308.04785-006). JPEG colour bars are read too.
+A long thin picture is first sampled at 64 rows across it (first, last
+and evenly between); one uneven by over 0.02 is no strip, and it is not
+read whole - JPEGs included, decoded to bytes for the look
+(3624062.3624200's page 8, its 14 400 x 1 200 screenshot took 3.4 GB read as a
+colour tuple per pixel).
 Only a strip drawn thin - at most a quarter as wide as it is long - is a
 colour bar here: a strip stretched over a plot is its shaded background
 (418878main_FSWC_Final_Report-031's 1 x 2600 image under its 293 x 156

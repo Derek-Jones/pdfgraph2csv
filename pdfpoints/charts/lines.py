@@ -133,8 +133,6 @@ def _straight_segs(sp: Subpath) -> bool:
                 if d > _STRAIGHT_PT:
                     bent += 1
                     break
-        elif s[0] != "l":
-            return False
         q = s[-1]
     n = len(sp["segs"])
     return bent == 0 or (n >= _MOSTLY_STRAIGHT_MIN and bent * _MOSTLY_STRAIGHT_RATIO <= n)
@@ -402,7 +400,7 @@ def _stroked_lines(paths: list[Path], inside: Callable[..., Any], rect: Box | No
             # solid ones of its colour: 640000.640010-007's dotted "Actual
             # Output" curves, dash 0.646 0.646, beside the solid "Model
             # Output" ones)
-            dash = [d for d in (p.get("dash") or ()) if isinstance(d, (int, float))]
+            dash = list(p.get("dash") or ())          # (floats: Interpreter._dash)
             piece: LinePiece = {"pts": pts, "rgb": p["stroke_rgb"], "style": ("dashed",), "idx": p["idx"],
                                 "clip": p.get("clip") if clipped else None, "seen": n_in >= 2, "flat": flat,
                                 "pieces": 1}
@@ -724,7 +722,7 @@ def _dashed_lines(graph: Graph, paths: list[Path], inside: Callable[..., Any]) -
             continue
         # gaps between dashes are short; the chain must run left to right
         gap = median(ds[i + 1][0][0] - ds[i][1][0] for i in range(len(ds) - 1))
-        if gap is None or gap > _DASHED_GAP_FRAC * w:
+        if gap > _DASHED_GAP_FRAC * w:
             continue
         pts = [ds[0][0]]
         for (a1, b1, _), (a2, b2, _) in zip(ds, ds[1:]):

@@ -188,10 +188,11 @@ def glyph_parts(paths: list[Path], covers: Sequence[tuple], *, page: Page | None
     # ProbPragSyllogistic_Reasoning-013)
     tall = [bar for bar in bars if bar[3][3] - bar[3][1] >= _BAR_TALL * (bar[3][2] - bar[3][0])]
     others = parts + markerlike
-    if tall and others:
-        index = BoxGrid(max(1.0, median(bar[3][3] - bar[3][1] for bar in tall)))
-        for k, g in enumerate(others):
-            index.add(k, g[3])
+    # (made even with nothing to file: tall bars with no glyph or marker to
+    # stand by found no index and failed the page - mypy's possibly-undefined)
+    index = BoxGrid(max(1.0, median(bar[3][3] - bar[3][1] for bar in tall)) if tall else 1.0)
+    for k, g in enumerate(others):
+        index.add(k, g[3])
     for bar in tall:
         b = bar[3]
         h = b[3] - b[1]

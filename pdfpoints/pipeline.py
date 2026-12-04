@@ -5,7 +5,9 @@ series from the legends and map each point through its graph's axes.
 
 from __future__ import annotations
 
+import os
 import sys
+import traceback
 import time
 
 from .read import memory
@@ -17,24 +19,22 @@ from .graphs import (
     forget_graphs,
     graph_for_symbol)
 from .graphs.facets import titled_facet_rows, unnamed_facet_grids
+from .graphs.lookup import order_graphs
+from .graphs.radial import Chart, chart_graph, drop_covered_graphs, find_radial, radial_rows, take_symbols
 from .read.interpreter import Interpreter
 from .output.meta import graph_meta
-from .model import CHECKING, check_step
+from .model import CHECKING, Graph, check_step
 from .graphs.nongraphs import text_boxes
 from .page import Page
 from .parts import parts_of, untiled
-from .output.rows import make_rows, name_box_slots, reportable
+from .output.rows import Row, make_rows, name_box_slots, reportable
 from .rules import Context, Tracer, run_rules
 from .read.styles import guess_tool
 from .marks.filters import (
     forget_dashes)
 from .read.tools import PathsByX, graph_tool
 from .graphs.twin_axes import warn_twin_unsure
-from typing import Any, TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from .output.rows import Row
-
+from typing import Any
 
 from .options import Options
 from .stages.setup import page_turn, scanned_page, turn_matrix  # noqa: F401
@@ -43,7 +43,7 @@ from .stages.graphs import find_page_graphs  # noqa: F401
 from .stages.symbols import FIND_RULES, GRAPH_RULES, find_page_symbols  # noqa: F401
 from .stages.titles import describe_graphs, share_pair_titles  # noqa: F401
 from .stages.naming import NAMING_STEPS, NamingStep, _Naming  # noqa: F401
-from .stages.report import axis_names, renumber_graphs, why_lines  # noqa: F401
+from .stages.report import axis_names, renumber_graphs, warn_pictures, why_lines  # noqa: F401
 
 
 def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1, debug: bool = False,
@@ -88,6 +88,11 @@ def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = Fa
                 if opts.debug:
                     raise
                 pdf.warn("page %d could not be analysed (%s: %s)" % (pno, type(e).__name__, e))
+                if os.environ.get("PDFPOINTS_TRACEBACK"):
+                    # (a developer option: where it failed, for a report;
+                    # ESEUR-013's typeguard error named no function)
+                    print("page %d:" % pno, file=sys.stderr)
+                    traceback.print_exc(file=sys.stderr)
             finally:
                 # graph lookups cached for the page hold on to its graphs (and
                 # results cached on its subpaths): let them go
@@ -143,11 +148,20 @@ def extract_page(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: di
     # of a graph and their dashed borders from being points
     boxes = text_boxes(it.paths)
     graphs = find_page_graphs(it, texts, boxes, pno, opts.debug, page=page)
+    # polar, radar and ternary charts: no x and y axes (graphs/radial.py);
+    # graphs of axes read in them are misreadings
+    charts = find_radial(it.paths, texts)
+    if charts:
+        graphs = drop_covered_graphs(graphs, charts)
+        if opts.debug:
+            for c in charts:
+                print("[debug] page %d %s chart at %s" % (pno, c.kind, tuple(round(v, 2) for v in c.box)),
+                      file=sys.stderr)
     if CHECKING:
         check_step("page text and paths", texts=texts, paths=it.paths)
-    if not graphs:
+    if not graphs and not charts:
         return []
-    info["graphs"] += len(graphs)
+    info["graphs"] += len(graphs) + len(charts)
     info.setdefault("graph_pages", []).append(pno)   # (named when no page gives points: cli)
     # graphs are numbered through the document: info carries the count
     first_no = info.setdefault("graph_no", 0) + 1
@@ -156,6 +170,54 @@ def extract_page(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: di
     # markers, less the shapes that only look like markers once the
     # graphs are known (filters/placed.py)
     symbols = find_page_symbols(pdf, it, text_parts, page=page, tracer=tracer)
+    if charts:
+        symbols = take_symbols(charts, symbols)
+    rows = _graph_rows(pdf, pno, it, page, opts, tracer, graphs, symbols, texts, blobs, boxes, first_no) \
+        if graphs else []
+    if charts:
+        rows, graphs = _chart_rows(pno, it, page, opts, info, charts, graphs, symbols, texts, rows)
+    renumber_graphs(graphs, rows, info)
+    # (data points drawn as a picture in a plot: not read, but told of)
+    warn_pictures(pno, graphs, it.pictures, opts.heatmap, pdf.warn)
+    axis_names(pno, graphs, texts, info)
+    info.setdefault("why", []).extend(why_lines(pno, graphs))
+    warn_twin_unsure(graphs, rows, pdf.warnings)
+    info.setdefault("meta", []).extend(graph_meta(pno, graphs, rows))
+    return rows
+
+
+def _chart_rows(pno: int, it: Any, page: Page, opts: Options, info: dict, charts: list[Chart], graphs: list[Graph],
+                symbols: list, texts: list, rows: list[Row]) -> tuple[list[Row], list[Graph]]:
+    """The rows of a page's polar, radar and ternary charts added to the
+    other graphs' rows, and the charts' graph records put among the graphs
+    in reading order (the graphs' own order kept)."""
+    cgraphs = [chart_graph(c) for c in charts]
+    first = info.setdefault("graph_no", 0) + 1
+    info["graph_no"] += len(cgraphs)
+    # (a chart's own labels are no title: the "90°" over a polar plot)
+    own = set().union(*(c.labels for c in charts))
+    describe_graphs(cgraphs, [t for t in texts if id(t) not in own], symbols, first, opts.debug, page=page)
+    for g in cgraphs:
+        g["rot"] = 0                       # (the charts are read as drawn)
+        g["tool"] = it.paths[0]["draw"].tool if it.paths and it.paths[0]["draw"].tool else ""
+    out = list(rows) + [Row(r) for r in radial_rows(pno, charts, cgraphs, it.paths, texts)]
+    ordered = order_graphs(graphs + cgraphs)
+    merged = list(graphs)
+    for g in cgraphs:
+        k = next(i for i, h in enumerate(ordered) if h is g)
+        before = [h for h in ordered[:k] if any(h is m for m in merged)]
+        at = max((i for i, m in enumerate(merged) if before and m is before[-1]), default=-1) + 1
+        merged.insert(at, g)
+    rank = {id(g): i for i, g in enumerate(merged)}
+    by_no = {g["no"]: rank[id(g)] for g in merged}
+    out.sort(key=lambda r: by_no.get(r["graph"], 0))      # (stable: each graph's rows in order)
+    return out, merged
+
+
+def _graph_rows(pdf: Document, pno: int, it: Any, page: Page, opts: Options, tracer: Tracer, graphs: list[Graph],
+                symbols: list, texts: list, blobs: Any, boxes: Any, first_no: int) -> list[Row]:
+    """The rows of a page's graphs of x and y axes: the steps from the
+    graph rules to the rows (see extract_page)."""
     # (heat map tiles make no dash markers: gopinath2014mutations-004's
     # tile edges gave 13 364)
     ctx = Context(page=page, it=it, paths=untiled(it.paths, page), graphs=graphs, texts=texts, boxes=boxes)
@@ -190,13 +252,13 @@ def extract_page(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: di
                                 lambda s: graph_for_symbol(graphs, s)[1], page=page)
     # the resolution of each symbol's coordinates (from the path drawing
     # it) decides how many digits its values are written with
-    res_of = {p["idx"]: (p.get("res"), p.get("scale")) for p in it.paths}
-    for s in symbols:
-        r, sc = res_of.get(s["idx"], (None, None))
-        if s.get("res") is None:
-            s["res"] = r
-        if s.get("scale") is None and not s.get("image"):
-            s["scale"] = sc
+    # (only the paths that drew a symbol, their shared Drawn: a table of
+    # every path took 230 MB on 61676858-107's 1.5 million strokes.  Kept
+    # beside the symbols, not as two more keys of each - which made
+    # discrate-041-43's 720 000 bars dicts of twelve keys, 190 bytes more
+    # than ten - for the drawing steps of the symbols there now)
+    wanted = {s["idx"] for s in symbols}
+    drawn = {p["idx"]: p["draw"] for p in it.paths if p["idx"] in wanted}
     n = _Naming(graphs, symbols, texts, blobs, boxes, it, line_names, opts, page)
     for step in NAMING_STEPS:
         before = len(symbols)
@@ -207,11 +269,6 @@ def extract_page(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: di
         if CHECKING:
             check_step("naming step " + step.name, symbols=symbols, graphs=graphs)
     assert n.namer is not None              # (the series_namer step always runs)
-    rows = make_rows(pno, graphs, symbols, n.legend, n.namer, opts, n.errbars, page=page)
+    rows = make_rows(pno, graphs, symbols, n.legend, n.namer, opts, n.errbars, drawn, page=page)
     name_box_slots(rows)
-    renumber_graphs(graphs, rows, info)
-    axis_names(pno, graphs, texts, info)
-    info.setdefault("why", []).extend(why_lines(pno, graphs))
-    warn_twin_unsure(graphs, rows, pdf.warnings)
-    info.setdefault("meta", []).extend(graph_meta(pno, graphs, rows))
     return rows

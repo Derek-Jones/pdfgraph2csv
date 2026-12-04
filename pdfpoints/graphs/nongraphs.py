@@ -450,7 +450,7 @@ def drop_tables(graphs: list[Graph], texts: list[Text], debug: bool = False, box
             why = "is a box of a ruled form full of text"
         elif numeric_grid(g, texts) and not _cell_numbers_boxed(g, texts, paths):
             why = "holds a grid of numbers: a table"
-        elif mx and my and mx["kind"] == "nominal" and my["kind"] == "nominal":
+        elif mx["kind"] == "nominal" and my["kind"] == "nominal":
             held, n = _text_in_cells(g, texts)
             if n >= _TABLE_NUMS_MIN and held >= _TABLE_NUMS_HELD * n:
                 why = "is a table: text in %d of its %d cells" % (held, n)

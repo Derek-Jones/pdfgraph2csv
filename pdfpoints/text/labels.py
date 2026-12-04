@@ -141,6 +141,11 @@ def _join_second_lines(pairs: list[tuple], orient: str, apos: float | None, *, p
     out = []
     taken = set()
     for place, tx, d in pairs:
+        if not (tx.get("text") or "").strip():
+            # (an unread name, outlines: no line of words to join to it -
+            # Memory_systems_cacheDRAMdisk-095's diagram failed the page)
+            out.append((place, tx, d))
+            continue
         b, size = tx["bbox"], tx.get("size") or 1.0
         best = None
         for t in others:
@@ -371,7 +376,7 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
     # taken for grid lines standing in for ticks, reached the names of the
     # categories under the plot - 2602.04824v1-008's panel (b), where the
     # names are of four categories and the axis has no tick marks)
-    two = (len(pairs) == 2 and best[3] == 2 and line is not None and (_NOM_TWO_GRID or not g.get("grid")) and
+    two = (len(pairs) == 2 and best[3] == 2 and (_NOM_TWO_GRID or not g.get("grid")) and
            (best[2] == "between" or (best[2] == "on" and len(ticks) == 2 and level and centred))
            and all(tx.get("text") and not tx.get("outlined") and
                    any(ch.isalpha() for ch in tx["text"]) for _, tx, _ in pairs))
@@ -698,7 +703,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
             claims.setdefault(id(tx), []).append(ai)
     def scale_n(a: Axis) -> int:
         m = a["map"]
-        return 0 if not m or m["kind"] == "nominal" else m.get("n", 0)
+        return 0 if m["kind"] == "nominal" else m.get("n", 0)
 
     def weak(a: Axis, k: int) -> bool:
         """Fitted to two labels where another claimant of the label, its
@@ -714,7 +719,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
             axes[aj]["lo"] - 1.0 <= a["lo"] and a["hi"] <= axes[aj]["hi"] + 1.0 for aj in claims[k])
     owner = {}
     for ai, a in enumerate(axes):
-        cat = 1 if a["map"] and a["map"]["kind"] == "nominal" else 0
+        cat = 1 if a["map"]["kind"] == "nominal" else 0
         for _, tx in a.get("labels", ()):
             k = id(tx)
             wk = 1 if weak(a, k) else 0
@@ -798,6 +803,11 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
             mp = a["map"].copy()
             if mp["kind"] == "log":
                 mp["b"] += e
+            elif mp["kind"] == "func":
+                mp["mult"] *= 10.0 ** e
+                if mp["fn"] == "symlog":
+                    mp["lt"] = mp.get("lt", 1.0) * 10.0 ** e
+                mp["range"] = mp.get("range", 1.0) * 10.0 ** e
             else:
                 mp["a"] *= 10.0 ** e
                 mp["b"] *= 10.0 ** e

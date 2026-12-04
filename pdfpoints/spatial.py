@@ -60,11 +60,18 @@ class DisjointSets:
 class BoxGrid:
     """Boxes (x0, y0, x1, y1) filed in square cells of side `cell`, so that
     the boxes near a point or box are found without looking at all of
-    them.  A box is filed in every cell it touches."""
+    them.  A box is filed in every cell it touches, unless it touches
+    over _BIG_CELLS of them: such a box is kept aside with its cell
+    ranges, and found by those ranges meeting the query's (the same items
+    as filing it everywhere).  PhysRevResearch.3.033169's page 16 filed
+    half a million boxes in 142 million cells (+520 MB, 160 s)."""
+
+    _BIG_CELLS = 64
 
     def __init__(self, cell: float) -> None:
         self.cell = max(cell, 1e-6)
         self.cells = {}
+        self.big: list[tuple] = []     # (item, gx0, gx1, gy0, gy1), ranges inclusive
 
     def _span(self, x0: float, y0: float, x1: float, y1: float) -> tuple:
         c = self.cell
@@ -73,6 +80,9 @@ class BoxGrid:
 
     def add(self, item: int | tuple, box: Box) -> None:
         xs, ys = self._span(*box)
+        if len(xs) * len(ys) > self._BIG_CELLS:
+            self.big.append((item, xs.start, xs.stop - 1, ys.start, ys.stop - 1))
+            return
         cells = self.cells
         for gx in xs:
             for gy in ys:
@@ -84,6 +94,9 @@ class BoxGrid:
         xs, ys = self._span(box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
         cells = self.cells
         out = set()
+        if self.big:
+            x0, x1, y0, y1 = xs.start, xs.stop - 1, ys.start, ys.stop - 1
+            out.update(it for it, a0, a1, b0, b1 in self.big if a0 <= x1 and x0 <= a1 and b0 <= y1 and y0 <= b1)
         if len(xs) * len(ys) > len(cells):
             # a big area over a sparse grid: walk the occupied cells instead
             x0, x1, y0, y1 = xs.start, xs.stop, ys.start, ys.stop

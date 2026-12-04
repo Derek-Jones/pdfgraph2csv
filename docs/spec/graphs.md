@@ -294,6 +294,12 @@ order:
 The graph is reported once; its rows carry `axis` (section 4.1), and the
 meta file the second scale's range.
 
+A series none of these rules places (2605.01575v1-024: the legend
+names drawn as outlines, unread) is read on both scales and written
+`"left,right"` (`rows.unsure_pair`), not guessed to be the left one; the
+warning names only series still guessed.  (Seongmin-PhD-036's bars,
+whose scale nothing tells, changed so: their y is written left,right.)
+
 ### 10.2 Facet grids
 
 A facet grid (ggplot2's `facet_grid`) is a grid of panels with a strip
@@ -362,3 +368,82 @@ title; a bar's category is written with its series between:
 `"ACT,Core,A. Semantic Similarity (§7.1.1)"` (2411.16433v1-050: the user
 called the figure one bar graph). Panels with scales of their own stay
 apart (2020.01.30.927558.full-030).
+
+### 10.3 Polar, radar and ternary charts
+
+Charts with no x and y axes are found apart from the other graphs, before
+the page's markers are read (`graphs/radial.py`; made for the generated
+mpl-polar, mpl-radar, mpl-radar-polygon and mpl-ternary). A graph of
+axes lying half or more inside such a chart is a misreading of it and
+goes.
+
+* **Rings**: a stroked path of one closed subpath whose corners all lie at
+  one distance from their middle (within 2%), 10 pt across or more: a
+  circle (of curves, or of 24 lines or more) or a regular polygon of 3 to
+  16 corners (spread evenly within 3°, a radar chart's grid).  Two rings
+  or more of one kind round one centre (within 1.5 pt or 1% of the
+  radius) are a chart's grid; the largest is its outer ring.  Spokes are
+  straight strokes from the centre (within 5% of the outer radius) out
+  to half the outer radius or more.
+* **Labels**: numbers (not ending in "°") inside the outer ring, or past
+  it by under a font size (the outer ring's own label), are radius
+  labels; other texts from 0.9 of the outer radius to 4 font sizes past
+  it stand round the ring.
+* **Polar plot**: three or more labels round the ring ending in "°".
+  Their directions fit value = ±direction + offset (mod 360; counter-
+  clockwise or clockwise, whichever fits within 3°); where every label
+  has a spoke within 5°, the spokes' directions are fitted instead (a
+  label's middle stands only near its angle).  x is the angle (degrees as
+  the labels count them, 0 to 360; within 10^-5 of 0 or 360 written 0),
+  y the radius.
+* **Radar chart**: three or more word labels round the ring.  The spokes'
+  directions are the polygon rings' corners, else the spokes drawn, else
+  the labels' own; each spoke takes the label nearest its direction
+  (within half the spacing), and the names must differ.  x is the
+  category of the spoke nearest a point's direction, y the value.  Rows
+  go spoke by spoke clockwise from the top, each spoke's points in
+  drawing order.
+* **Radial scale**: the radius labels are paired with the rings: every
+  label stands off its ring by one shift (within 0.3 font size), the
+  shift tried from each label and ring within a font size (or 6% of the
+  outer radius) of each other, the pairing with most labels and the best
+  linear fit kept - not each label's nearest ring, which may be the frame
+  just past the last grid ring (matplotlib's rmax beyond the last tick).
+  The values must fit `value = a·radius + b` within 2% of their range;
+  without two pairs, three labels or more by their own distances.
+* **Ternary plot**: an equilateral triangle (sides within 6%, 40 pt or
+  more) drawn as one stroked closed polygon or as three straight strokes
+  meeting at their ends (within 1 pt; looked for among 300 long strokes at
+  most), every side of which has two numbers or more outside it (within 4
+  font sizes or a tenth of the side, along it to 15% past its ends; a
+  number near two sides goes to the nearer).  A number is placed at its
+  tick mark where it has one - a straight stroke under a tenth of the
+  side with one end on it (0.6 pt) and the other outside, the one whose
+  outer end is nearest the number (within 3 font sizes), one number to a
+  tick - since a label stands off its tick along the tick's slant; else
+  at its own place along the side.  Each side's numbers fit a linear
+  scale along it (`fit_axis`, misfits dropped); the corner its values
+  rise towards names its component, whose value at a point is v0 + (top
+  − v0) · the point's barycentric weight of that corner (v0 and top the
+  scale's values at the side's two ends).  The most level side gives x,
+  of the other two the one further right y, the third z (the `z_coord`
+  column).  Rows go in increasing x.
+* **Points**: the marker-sized symbols inside a chart (under 15% of its
+  radius or side, within 3% past its edge) are its points; in polar and
+  radar charts so are the corners of the data lines and filled polygons
+  inside it (spanning 5% of the radius or more; not its grid, not a white
+  background, not a ring of another kind), a polygon's closing corner
+  left out, a polygon drawn filled and as its outline taken once (the
+  outline), and a line with 80% of its corners on markers (within 1 pt or
+  half the marker) left out: it joins them.  Series take the name of the
+  text just right of a legend sample of their colour outside the chart
+  (a level stroke or a patch under 40 pt; within 1.5 font sizes, level
+  within 0.7), when one name is found.
+* **Graph record**: the chart's box with its labels (the box of the
+  title search, which leaves the chart's own labels out: the "90°" over
+  a polar plot is no title), stand-in axes holding its labels for the
+  meta file (polar: the angles and the radii; radar: the categories and
+  the radii; ternary: the bottom and right sides, the left one as
+  `axis2` "z left"), `made_by` "radial (polar)" and so on.  The charts'
+  graphs are put among the page's other graphs in reading order and
+  numbered with them.

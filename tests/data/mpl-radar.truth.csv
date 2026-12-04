@@ -1,0 +1,11 @@
+page,graph,series,x_coord,y_coord
+1,1,Model A,Power,3.0
+1,1,Model B,Power,4.5
+1,1,Model A,Speed,4.0
+1,1,Model B,Speed,2.5
+1,1,Model A,Price,3.5
+1,1,Model B,Price,1.5
+1,1,Model A,Comfort,5.0
+1,1,Model B,Comfort,2.0
+1,1,Model A,Range,2.0
+1,1,Model B,Range,4.0

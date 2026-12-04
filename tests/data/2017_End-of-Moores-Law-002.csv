@@ -1,9 +1,9 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
-1,1,filled-diamond,Landauer 1988,0,1941.011153,0.001455995,black,#000000,,,0.0008410303,0.002520624
-1,1,filled-diamond,Landauer 1988,0,1941.99811,0.001455995,black,#000000,,,0.0008410303,0.002520624
-1,1,filled-diamond,Landauer 1988,0,1944.992137,6.62073e-05,black,#000000,,,3.82435e-05,0.000114618
-1,1,filled-diamond,Landauer 1988,0,1949.005032,0.000712617,black,#000000,,,0.000411631,0.00123369
-1,1,filled-diamond,Landauer 1988,0,1949.99199,0.0002460626,black,#000000,,,0.0001421338,0.0004259846
+1,1,filled-diamond,Landauer 1988,0,1941.011153,1.455995e-03,black,#000000,,,8.410303e-04,2.520624e-03
+1,1,filled-diamond,Landauer 1988,0,1941.99811,1.455995e-03,black,#000000,,,8.410303e-04,2.520624e-03
+1,1,filled-diamond,Landauer 1988,0,1944.992137,6.62073e-05,black,#000000,,,3.82435e-05,1.14618e-04
+1,1,filled-diamond,Landauer 1988,0,1949.005032,7.12617e-04,black,#000000,,,4.11631e-04,1.23369e-03
+1,1,filled-diamond,Landauer 1988,0,1949.99199,2.460626e-04,black,#000000,,,1.421338e-04,4.259846e-04
 1,1,filled-diamond,Landauer 1988,0,1953.0176,6.76548e-09,black,#000000,,,3.90797e-09,1.17124e-08
 1,1,filled-diamond,Landauer 1988,0,1953.0176,1.877039e-07,black,#000000,,,1.084239e-07,3.249536e-07
 1,1,filled-diamond,Landauer 1988,0,1956.998911,2.919601e-08,black,#000000,,,1.686457e-08,5.054424e-08
@@ -48,7 +48,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,
 1,1,open-triangle,IBM,0,1997.985476,4.77433e-16,royalblue,#1f3cff,,,2.75781e-16,8.26533e-16
 1,1,cross,Intel,0,1997.985476,1.231159e-15,limegreen,#3bff2b,,,7.111577e-16,2.131387e-15
 1,1,open-triangle,IBM,0,1999.005261,8.97801e-16,royalblue,#1f3cff,,,5.18599e-16,1.55428e-15
-1,1,filled-diamond,Landauer 1988,1,1999.695471,0.000455805,white,#ffffff,,,0.000263288,0.000789092
+1,1,filled-diamond,Landauer 1988,1,1999.695471,4.55805e-04,white,#ffffff,,,2.63288e-04,7.89092e-04
 1,1,filled-square,ITRS,1,1999.696059,2.109525e-09,white,#ffffff,,,1.218531e-09,3.652018e-09
 1,1,filled-triangle,IBM,1,1999.696125,9.90176e-07,white,#ffffff,,,5.71958e-07,1.7142e-06
 1,1,cross,Intel,1,1999.696125,4.57081e-08,limegreen,#3bff2b,,,2.64025e-08,7.913e-08

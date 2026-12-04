@@ -14,7 +14,7 @@ import math
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
 from ..text.items import is_number
-from ..model import Box, Graph, Symbol, Text
+from ..model import BAND_SHAPES, Box, Graph, Symbol, Text
 
 _SERIES_MIN = 2         # two marker series or more
 _POINTS_MIN = 3         # of three points or more each
@@ -23,7 +23,7 @@ _LINE_OVERLAP_EMS = 0.4  # (their boxes may overlap by 0.4 of one)
 _LINE_ALIGN_EMS = 1.0   # their left ends or middles within a font size
 _REACH_EMS = 4.0        # a description within 4 font sizes of its series' end
 _LETTERS_MIN = 2        # a description has two letters or more
-_SKIP = ("bar", "line", "tile", "area", "stem", "tick", "errorbar")
+_SKIP = ("bar", "line", "tile", "area", "stem", "tick", "errorbar", *BAND_SHAPES)
 
 
 def _text_blocks(texts: list[Text]) -> list[tuple]:

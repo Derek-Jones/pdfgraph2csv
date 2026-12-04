@@ -13,7 +13,7 @@ from ...geometry import median, thin_rect_line
 from ...spatial import BoxGrid, SortedIndex
 from ...text.items import is_number
 from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...model import Line, Path, Symbol, Text
+from ...model import BAND_SHAPES, Line, Path, Symbol, Text
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -140,7 +140,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         # Memory_systems_cacheDRAMdisk-051 reach the subtitle beside them.
         # A box plot's legend key is read as a little box plot, and must be
         # found as a key: Seongmin-PhD-044)
-        if s["shape"] in ("bar", "stem", "tick", "tile", "errorbar", "area"):
+        if s["shape"] in ("bar", "stem", "tick", "tile", "errorbar", "area") or s["shape"] in BAND_SHAPES:
             continue
         right = s["cx"] + s["size"] / 2
         tol = _SAMPLE_LEVEL_SIZES * max(s["size"], 1.0)
@@ -251,7 +251,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                         # (nor the legend's own background, a box several
                         # times the key's size: 2204.06531-006's 41 pt box
                         # behind its 10 pt "links" key)
-                        if j != i and o["shape"] not in ("tile", "line") and \
+                        if j != i and o["shape"] not in ("tile", "line", *BAND_SHAPES) and \
                                 o["size"] <= _CURVE_SIZE_RATIO * s["size"] and \
                                 abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
                                 _CURVE_MIN_GAP * s["size"] < ddx < reach:
@@ -424,7 +424,8 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
                        key=lambda kt: kt[1]["center"][1])
     reach = _NUMERIC_LEVEL_EMS * max((t["size"] or 1.0 for _, t in nums.items), default=1.0)
     for i, s in enumerate(symbols):
-        if s["shape"] in ("bar", "stem", "tick", "tile", "line") or s["size"] > _NUMERIC_MAX_PT or not s.get("rgb"):
+        if s["shape"] in ("bar", "stem", "tick", "tile", "line", *BAND_SHAPES) or s["size"] > _NUMERIC_MAX_PT or \
+                not s.get("rgb"):
             continue
         right = s["cx"] + s["size"] / 2
         best = None
@@ -437,7 +438,7 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
         if best:
             found[i] = best[1]
     cols = {}
-    named = {i for i in known if i not in found and symbols[i]["shape"] not in ("bar", "stem", "tick", "tile", "line")
+    named = {i for i in known if i not in found and symbols[i]["shape"] not in ("bar", "stem", "tick", "tile", "line", *BAND_SHAPES)
              and symbols[i]["size"] <= _NUMERIC_MAX_PT}
     for i in list(found) + sorted(named):
         cols.setdefault(round(symbols[i]["cx"] * 2) / 2, []).append(i)

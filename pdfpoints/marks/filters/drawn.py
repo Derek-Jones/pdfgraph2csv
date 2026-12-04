@@ -418,7 +418,7 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
             if b.get("face_of"):
                 out.append(b)          # the face stands for its marker
             continue
-        if s["shape"] == "circle" and centres and id(s) not in base_ids and piece(s):
+        if s["shape"] == "circle" and centres.cells and id(s) not in base_ids and piece(s):
             continue
         if id(s) in white_faced and s["filled"]:
             s = {**s, "filled": False}

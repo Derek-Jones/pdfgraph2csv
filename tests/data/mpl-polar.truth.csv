@@ -1,0 +1,10 @@
+page,graph,symbol,x_coord,y_coord
+1,1,line,0.0,1.0
+1,1,filled-circle,30.0,2.0
+1,1,line,45.0,1.5
+1,1,line,90.0,2.0
+1,1,filled-circle,100.0,3.5
+1,1,line,135.0,2.5
+1,1,line,180.0,3.0
+1,1,filled-circle,200.0,1.25
+1,1,filled-circle,300.0,2.75

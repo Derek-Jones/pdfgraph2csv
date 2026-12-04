@@ -30,7 +30,9 @@ is a table (section 10).
 * Any number of graphs per page and per file; multi-page files.
 * Graphs embedded in documents (LaTeX `\includegraphics`, Word, InDesign),
   graphs that are the whole file (written by R, matplotlib, ...).
-* Linear, logarithmic, category (nominal), date/month and broken axes.
+* Linear, logarithmic, category (nominal), date/month and broken axes;
+  symlog, logit, probit (normal probability), square-root and reciprocal
+  axes (section 9.3).
 * Graphs turned by 90 degrees on the page.
 * Text drawn as fonts or as filled glyph outlines.
 * Encrypted and damaged files that qpdf can repair.
@@ -41,7 +43,8 @@ is a table (section 10).
 * 3-dimensional graphs — not required; must not hang or crash (a file with
   two 3-D cubes must finish in about a second and report no graphs).
 * Pie charts, maps, contour maps. (Heat maps of tiles are read: the user
-  asked for them, Maj-Petr_PhD-077; section 12.2.)
+  asked for them, Maj-Petr_PhD-077; section 12.2; and hexbin plots.
+  Polar, radar and ternary charts are read: section 10.3.)
 
 **Guiding principles** (they came from the user's instructions and from
 experience):
@@ -143,12 +146,13 @@ error (message `error: ...` on stderr); 2 for usage errors.
 |---|---|
 | no graph found | `No vector graphics found` (no "warning:" before it, at the user's request) |
 | graphs found, no points | `warning: page N: graphs found, but no data points in them` (`pages N, M:` for several) |
+| a picture in a plot | `warning: page N graph G: a picture covers P% of its plot, most likely many data points drawn as one image (rasterised); they are not read` (`page N, a graph with no points:` when the graph gives none; ` (--heatmap reads a picture filling the plot as a heat map)` added when it fills 90% of the plot and `--heatmap` is not given). A picture covering a fifth of a plot or more, half of it or more inside the plot box grown by 5%; not one read as a heat map with `--heatmap`. Asked for by the user: matplotlib's `rasterized=True` (mpl-rasterised) |
 | not a PDF | `error: not a PDF file` |
 | beyond repair | `error: the file is damaged beyond repair (<qpdf reason>)` |
 | encrypted, no/empty password fails | `error: the file is encrypted and needs a password (use --password)` |
 | wrong password | `error: the password is not correct for this file` |
 | corrupt stream skipped | `warning: a corrupt <Filter> stream was skipped (<qpdf reason>)` e.g. `ASCII85Decode` |
-| a page failed (a bug) | `warning: page N could not be analysed (<ExceptionType>: <message>)` |
+| a page failed (a bug) | `warning: page N could not be analysed (<ExceptionType>: <message>)`; with `PDFPOINTS_TRACEBACK=1` set, `page N:` and the traceback follow at once (the other pages are still read; `--debug` stops at the first) |
 | a page ran out of memory | `warning: page N ran out of memory and was skipped` (printed at once, not with the other warnings at the end; the next page is tried) |
 | out of memory reading the file | `error: out of memory reading <file>` |
 | huge content | `note: page N has M MB of drawing instructions; this may take a minute or two` (when the page's content exceeds 15 MB) |
@@ -183,7 +187,8 @@ Columns, in this order:
 ```
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 ```
-plus, after `y_coord`, `y_base` when a graph is a
+plus, after `y_coord`, `z_coord` when a graph is a ternary plot (the
+left side's component: section 10.3), `y_base` when a graph is a
 stacked area chart (the bottom of each point's band: its own share is
 `y_coord` - `y_base`; section 12), plus a colour-bar value column with `--heatmap` when a
 point (a heat map's tile or a coloured marker) has a value (named after
@@ -207,7 +212,9 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   `cross`, `asterisk`, `bar`, `stem`, `tick` (a value marked across a
   row of horizontal bars, 12), `box-min`, `box-q1`, `box-median`,
   `box-q3`, `box-max`, `line`, `tile` (heat maps, 12.2), `errorbar` (a
-  capped error bar with no marker: its middle, 12.1).
+  capped error bar with no marker: its middle, 12.1), `area` (a stacked
+  area chart's band, 12), `band-upper` and `band-lower` (a confidence
+  band's edges, 12).
 * `series` — series name from a legend (section 13), else empty.
 * `symbol_size` (`--sizesymbol`) — the marker's size in PDF points, for
   data shown by marker size (bubble charts): the diameter of a circle (an
@@ -241,7 +248,12 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   numeric scale along the bottom and another along the top writes every
   point's x as `"bottom,top"`, each read on its own scale, and no twin
   warning (2609.01527v1-004: `"1.5,0.09"`, percent of pipeline slots and
-  IPC; the user asked for this). Category
+  IPC; the user asked for this). Likewise, in a graph with a scale on
+  each side, a series whose scale is not known (no legend label or axis
+  title tells: section 10.1) is read on both and its y written
+  `"left,right"` (x `"bottom,top"` for a second x scale), with no twin
+  warning: 2605.01575v1-024's IPC and percent scales, `"0.869552,16.28445"`
+  (the user asked for "value,percentage"). Category
   axes give the category label (unreadable outlined labels: `#1`, `#2`,
   ... in axis order; on an axis that names only every k-th bar of an
   evenly spaced row, the bars between are left empty). In a facet grid
@@ -354,6 +366,9 @@ page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_t
 * `axis2`, `axis2_tick_min`, `axis2_tick_max` — only when some graph has a
   second scale (section 10.1): which (`y right`, `x top`) and its lowest
   and highest labelled ticks; empty for graphs with one scale per axis.
+  A ternary plot's third scale (its left side) is `z left` (10.3).  For
+  polar and radar charts the x ticks are the angles (or the first and
+  last categories clockwise from the top) and the y ticks the radii.
 * Not created when no graph is found.
 
 
@@ -408,6 +423,20 @@ so that marks/symbols.py only finds marker shapes; and turning labels into a
 map is scales.py's alone (the month and year axes, '95-style years,
 durations and LabelPairs moved there from text/labels.py, which pairs ticks
 with labels). The splits changed no output.
+
+**A cache of drawn pages** (`read/page_cache.py`). With
+`PDFPOINTS_PAGE_CACHE` naming a directory, the record of each drawn page
+(the interpreter's paths, texts, glyph markers, images, colour strips and
+counts, and the size note it printed) is pickled there and read back when
+the same page is drawn again by the same code: drawing is the slowest step
+on pages of many megabytes of drawing instructions (2305.15675v1-015: 18 s
+of 33; read back in under 2 s).  A file is named by a hash of the drawing
+code (`read/`, `model`, `context`, `geometry`, the image and colour strip
+readers, the pdfminer and pikepdf versions) and one of the page (the PDF's
+bytes, the page number, the matrix it is drawn with, `--glyph-centre`); a
+change to that code misses, and the first new file deletes those of other
+code.  Without the variable nothing is cached; the regression tests set
+it to `tests/.cache`.
 
 **A record of why each graph exists.** Each axis carries the detectors
 that made and reworked it (`made_by`: "ticks > panels"), each graph the

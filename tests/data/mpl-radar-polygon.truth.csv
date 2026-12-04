@@ -1,0 +1,7 @@
+page,graph,x_coord,y_coord
+1,1,North,80.0
+1,1,East,40.0
+1,1,South,60.0
+1,1,West,20.0
+1,1,Up,100.0
+1,1,Down,50.0

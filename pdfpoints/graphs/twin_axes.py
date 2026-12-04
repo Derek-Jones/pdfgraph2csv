@@ -129,8 +129,7 @@ def _category_sides(g: Graph, key: str, n1: str, n2: str) -> dict[float, str] | 
     plots, "Number" read on "Number of developers" at the left, "Ratio" on
     "Ratio of developers" at the right); else None."""
     across: Literal["x", "y"] = "x" if key == "y" else "y"
-    ax = g.get(across)
-    m = ax.get("map") if ax else None
+    m = g[across].get("map")
     if m is None or m["kind"] != "nominal" or not m["ticks"]:
         return None
     w1, w2 = _word_set(n1), _word_set(n2)
@@ -238,8 +237,10 @@ def warn_twin_unsure(graphs: list[Graph], rows: list[Row], warnings: list[str]) 
             continue                    # (every point read on both)
         unsure = g.get("twin_unsure", ())
         # (the key of an unnamed series is its colour, as in twin_key)
+        # (rows read on both scales, "left,right", are no guess: rows.unsure_pair)
         names = sorted({r["series"] or r["color_hex"] for r in rows if r["graph"] == g["no"]
-                           and (r["series"] or "#colour " + r["color_hex"]) in unsure})
+                           and (r["series"] or "#colour " + r["color_hex"]) in unsure
+                           and r.get("y_pair", "") == "" and r.get("x_pair", "") == ""})
         if names:
             warnings.append("graph %s has a scale on both sides; not known which one "
                             "series %s use%s: read against the %s one" % (

@@ -35,6 +35,7 @@ round letters from markers - stay in the symbol rules of pipeline.py.)
 from __future__ import annotations
 
 import math
+import re
 
 from ..marks.fragments import strip_discs_as_paths
 from ..geometry import path_bbox
@@ -146,7 +147,7 @@ def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
         x0, y0, x1, y1 = path_bbox(p)
         cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
         st = p.get("style")
-        lw = st[0] * (p.get("scale") or 1.0) if st else 0.0
+        lw = st[0] * (p["draw"].scale or 1.0) if st else 0.0
         halo = False
         for b, size in boxes:
             r = _HALO_REACH_EMS * size + lw
@@ -245,6 +246,73 @@ def _merge_words(d: Drawing) -> None:
     d.words = merge_texts(d.it.texts) + merge_texts(d.outlined)
 
 
+_FRAC_ALIGN_EMS = 0.25  # a fraction's numbers centred within 0.25 of their size
+_FRAC_STEP_LO = 0.7     # baselines 0.7 to 1.4 sizes apart
+_FRAC_STEP_HI = 1.4
+_FRAC_BAR_EMS = 0.12    # its bar under 0.12 of their size thick,
+_FRAC_GAP_EMS = 0.25    # in the gap between them (within 0.25 of their size)
+_FRAC_RE = re.compile(r"\d{1,3}")
+
+
+def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
+    """A whole number over another, centred one above the other with a
+    level bar between them as wide as either (filled or stroked, thin),
+    is a fraction, joined into one text "1\u20442" of value 1/2: mathtext's
+    \\frac, the label 1/2 of matplotlib's logit axes (mpl-scale-logit).
+    Returns the words."""
+    nums = [t for t in words if not t.get("rotated") and _FRAC_RE.fullmatch(t["text"].strip())]
+    if len(nums) < 2:
+        return words
+    bars = []
+    for p in paths:
+        b = path_bbox(p)
+        # (filled: mathtext and TeX fill their fraction bars; the strokes
+        # of '+' markers between stacked legend numbers are no bars -
+        # plus-symbols-log-axes)
+        if p["fill"] and b[2] - b[0] > 0 and b[3] - b[1] < 2.0 and len(p["subpaths"]) == 1:
+            bars.append(b)
+    if not bars:
+        return words
+    gone: set[int] = set()
+    new: list[Text] = []
+    for top in nums:
+        for bot in nums:
+            if top is bot or id(top) in gone or id(bot) in gone:
+                continue
+            sz = top["size"]
+            if abs(bot["size"] - sz) > 0.05 * sz:
+                continue
+            step = top["p0"][1] - bot["p0"][1]
+            if not _FRAC_STEP_LO * sz <= step <= _FRAC_STEP_HI * sz or \
+                    abs(top["center"][0] - bot["center"][0]) > _FRAC_ALIGN_EMS * sz:
+                continue
+            w = max(top["bbox"][2] - top["bbox"][0], bot["bbox"][2] - bot["bbox"][0])
+            cx = 0.5 * (top["center"][0] + bot["center"][0])
+            if not any(b[1] >= bot["bbox"][3] - _FRAC_GAP_EMS * sz and b[3] <= top["bbox"][1] + _FRAC_GAP_EMS * sz and
+                       b[3] - b[1] <= _FRAC_BAR_EMS * sz and b[2] - b[0] >= 0.8 * w and
+                       b[0] <= cx <= b[2] and b[2] - b[0] <= 3 * w for b in bars):
+                continue
+            den = float(bot["text"].strip())
+            if den == 0:
+                continue
+            box = (min(top["bbox"][0], bot["bbox"][0]), bot["bbox"][1],
+                   max(top["bbox"][2], bot["bbox"][2]), top["bbox"][3])
+            mid = (0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3]))
+            text = top["text"].strip() + "\u2044" + bot["text"].strip()
+            new.append({**bot, "text": text, "bbox": box, "center": mid,
+                        "p0": (box[0], bot["p0"][1]), "p1": (box[2], bot["p0"][1]),
+                        "value": float(top["text"].strip()) / den, "date": False})
+            gone.update((id(top), id(bot)))
+    if not new:
+        return words
+    return [t for t in words if id(t) not in gone] + new
+
+
+def _fractions(d: Drawing) -> None:
+    if d.words:
+        d.words = stacked_fractions(d.words, d.it.paths)
+
+
 def _billions(d: Drawing) -> None:
     billions_not_bytes(d.words)
     milli_labels(d.words)
@@ -278,6 +346,7 @@ NORMALISERS = [
     Normaliser("fill_stroke", _fill_stroke,
                "a shape filled, then stroked as a separate path of the same outline, is one path"),
     Normaliser("words", _merge_words, "glyph runs merged into words and labels"),
+    Normaliser("fractions", _fractions, "a number over another with a bar between is a fraction (1/2)"),
     Normaliser("billions", _billions, "'2.00B' among millions is billions, not bytes"),
     Normaliser("vector_minus", _vector_minus, "a drawn bar just before a number is its minus sign"),
     Normaliser("dashed_dates", _dashed_dates, "numbers joined by drawn dashes into a date (2019-05-13)"),

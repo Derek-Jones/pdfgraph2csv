@@ -1,0 +1,67 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
+1,1,area,Net US production,0,1946.994991,183.208,-6.6459,lightskyblue,#9a9aff
+1,1,area,Imports,0,1946.994991,183.208,183.208,brown,#9a3365
+1,1,area,Net US production,0,1947.969843,942.624,-6.6459,lightskyblue,#9a9aff
+1,1,area,Imports,0,1947.969843,942.624,942.624,brown,#9a3365
+1,1,area,Net US production,0,1949.019683,2974.764,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1949.019683,2974.764,2974.764,brown,#9a3365
+1,1,area,Net US production,0,1949.994535,7467.975,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1949.994535,7467.975,7467.975,brown,#9a3365
+1,1,area,Net US production,0,1950.969386,3291.188,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1950.969386,3291.188,3291.188,brown,#9a3365
+1,1,area,Net US production,0,1952.019227,6012.428,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1952.019227,6012.428,6012.428,brown,#9a3365
+1,1,area,Net US production,0,1953.00241,7088.267,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1953.00241,7088.267,7088.267,brown,#9a3365
+1,1,area,Net US production,0,1953.977262,7278.121,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1953.977262,7278.121,7278.121,brown,#9a3365
+1,1,area,Net US production,0,1955.027102,7721.113,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1955.027102,7721.113,7721.113,brown,#9a3365
+1,1,area,Net US production,0,1956.001954,7594.544,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1956.001954,7594.544,7594.544,brown,#9a3365
+1,1,area,Net US production,0,1956.976806,6202.282,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1956.976806,6202.282,6202.282,brown,#9a3365
+1,1,area,Net US production,0,1958.026646,5126.443,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1958.026646,5126.443,5126.443,brown,#9a3365
+1,1,area,Net US production,0,1959.00983,5822.574,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1959.00983,5822.574,5822.574,brown,#9a3365
+1,1,area,Net US production,0,1959.984682,5506.15,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1959.984682,5506.15,5506.15,brown,#9a3365
+1,1,area,Net US production,0,1961.034522,5885.858,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1961.034522,5885.858,5885.858,brown,#9a3365
+1,1,area,Net US production,0,1962.009374,6518.705,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1962.009374,6518.705,6518.705,brown,#9a3365
+1,1,area,Net US production,0,1962.984225,7594.544,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1962.984225,7974.252,7594.544,brown,#9a3365
+1,1,area,Net US production,0,1963.959077,8480.529,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1963.959077,9239.945,8480.529,brown,#9a3365
+1,1,area,Net US production,0,1965.008917,9682.938,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1965.008917,10758.777,9682.9375,brown,#9a3365
+1,1,area,Net US production,0,1965.992101,11518.192,-6.6459026,lightskyblue,#9a9aff
+1,1,area,Imports,0,1965.992101,13037.024,11518.192,brown,#9a3365
+1,1,area,Net US production,0,1966.966953,9556.368,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1966.966953,11201.769,9556.3682,brown,#9a3365
+1,1,area,Net US production,0,1968.016793,10189.215,-6.6459026,lightskyblue,#9a9aff
+1,1,area,Imports,0,1968.016793,12910.455,10189.215,brown,#9a3365
+1,1,area,Net US production,0,1968.991645,8543.814,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1968.991645,12594.031,8543.8138,brown,#9a3365
+1,1,area,Net US production,0,1969.966496,8100.821,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1969.966496,12657.316,8100.8212,brown,#9a3365
+1,1,area,Net US production,0,1971.016337,8607.098,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1971.016337,14049.578,8607.0984,brown,#9a3365
+1,1,area,Net US production,0,1971.991188,9999.361,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1971.991188,16398.142,9999.3608,brown,#9a3365
+1,1,area,Net US production,0,1972.974372,10505.638,-6.6459026,lightskyblue,#9a9aff
+1,1,area,Imports,0,1972.974372,16967.704,10505.638,brown,#9a3365
+1,1,area,Net US production,0,1974.024212,8860.237,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1974.024212,14808.994,8860.237,brown,#9a3365
+1,1,area,Net US production,0,1974.999064,7278.121,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1974.999064,11454.908,7278.1207,brown,#9a3365
+1,1,area,Net US production,0,1975.973916,7531.259,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1975.973916,14682.425,7531.2593,brown,#9a3365
+1,1,area,Net US production,0,1977.023756,7657.829,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1977.023756,15062.133,7657.8286,brown,#9a3365
+1,1,area,Net US production,0,1977.998608,8670.383,-6.645903,lightskyblue,#9a9aff
+1,1,area,Imports,0,1977.998608,17473.981,8670.3831,brown,#9a3365
+1,1,filled-square,Imports,1,1979.502546,10572.438,,brown,#9a3365
+1,1,filled-square,Net US production,1,1979.502546,9243.461,,lightskyblue,#9a9aff

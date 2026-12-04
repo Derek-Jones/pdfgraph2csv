@@ -40,8 +40,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
 1,4,bar,,0,0.9998,139.9981,silver,#bebebe,140
 1,4,bar,,0,1.999721,42.9922,silver,#bebebe,43
 1,4,bar,,0,2.999643,16.9937,silver,#bebebe,
-1,4,bar,,0,3.999564,13.0185,silver,#bebebe,
-1,4,bar,,0,5.000233,9.01135,silver,#bebebe,
+1,4,bar,,0,3.999564,13.0185,silver,#bebebe,13
+1,4,bar,,0,5.000233,9.01135,silver,#bebebe,9
 1,4,bar,,0,6.000154,5.00417,silver,#bebebe,5
 1,4,bar,,0,7.000076,0.996987,silver,#bebebe,1
 1,4,bar,,0,7.999997,0.996987,silver,#bebebe,1

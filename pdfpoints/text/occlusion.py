@@ -34,7 +34,7 @@ def cover_rects(paths: list[Path], images: list[tuple]) -> list[tuple]:
                 b = rect_of(sp)
                 # (and within its form's box: 3832783.3834484-004's white
                 # page boxes, each in a form showing one chart of three)
-                for clip in (p.get("clip"), p.get("form_box")):
+                for clip in (p.get("clip"), p["draw"].form_box):
                     if b and clip:
                         b = (max(b[0], clip[0]), max(b[1], clip[1]), min(b[2], clip[2]), min(b[3], clip[3]))
                 if b and b[2] - b[0] > _COVER_MIN_PT and b[3] - b[1] > _COVER_MIN_PT:
@@ -138,7 +138,7 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
     axes, ESEUR-intro)."""
     boxes = {}
     for p in paths:
-        fk, fb = p.get("form_key"), p.get("form_box")
+        fk, fb = p["draw"].form_key, p["draw"].form_box
         if fk and fb:
             boxes.setdefault(fk, set()).add(tuple(round(v, 1) for v in fb))
     windowed = {k for k, v in boxes.items() if len(v) >= 2}
@@ -146,8 +146,8 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
         return paths
     out = []
     for p in paths:
-        f = p.get("form_box")
-        if p.get("form_key") in windowed and f and p["subpaths"]:
+        f = p["draw"].form_box
+        if p["draw"].form_key in windowed and f and p["subpaths"]:
             b = path_bbox(p)
             if b[0] > f[2] + _WINDOW_SLACK_PT or b[2] < f[0] - _WINDOW_SLACK_PT or b[1] > f[3] + _WINDOW_SLACK_PT or b[3] < f[1] - _WINDOW_SLACK_PT:
                 continue

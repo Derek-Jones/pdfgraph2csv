@@ -115,9 +115,13 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     k = 0 if orient == "x" else 1
     # labels inside a plot (the box of a numeric x axis and a numeric y
     # axis) are no axis labels: wp_21_1036-019's legend names, in the plot's
-    # top right corner, beside its right side
+    # top right corner, beside its right side.  (For a y axis the x axis
+    # may be nominal: Memory_systems_cacheDRAMdisk-051's notes "32-Byte
+    # Burst" ... inside the GCC plot by its right side, over bandwidths
+    # that fit no scale, made a second y axis once a misread log axis
+    # among its slanted labels was gone - Energy-Efficient_GPU_AllocFreqMan-002)
     boxes = [(xa["lo"], ya["lo"], xa["hi"], ya["hi"])
-             for xa in axes if xa["orient"] == "x" and xa["map"]["kind"] != "nominal"
+             for xa in axes if xa["orient"] == "x" and (xa["map"]["kind"] != "nominal" or orient == "y")
              for ya in axes if ya["orient"] == "y" and ya["map"]["kind"] != "nominal"]
     # names inside a framed box shorter than the line (a legend standing on
     # the axis line) are no category labels: heuristics-improve-precision-

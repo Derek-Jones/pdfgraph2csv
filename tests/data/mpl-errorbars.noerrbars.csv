@@ -5,9 +5,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-circle,,0,4,8,navy,#000080
 1,1,filled-circle,,0,5,5.5,navy,#000080
 1,1,filled-circle,,0,5,7.5,navy,#000080
-1,2,filled-square,,0,1,40,darkred,#8b0000
-1,2,filled-square,,0,1.99999999,65.0000001,darkred,#8b0000
-1,2,filled-square,,0,2.99999999,32.5,darkred,#8b0000
-1,2,filled-square,,0,3.99999999,80.0000001,darkred,#8b0000
-1,2,filled-square,,0,4.99999999,55,darkred,#8b0000
-1,2,filled-square,,0,4.99999999,75.0000001,darkred,#8b0000
+1,2,filled-square,,0,1,4e+01,darkred,#8b0000
+1,2,filled-square,,0,1.99999999,6.50000001e+01,darkred,#8b0000
+1,2,filled-square,,0,2.99999999,3.25e+01,darkred,#8b0000
+1,2,filled-square,,0,3.99999999,8.00000001e+01,darkred,#8b0000
+1,2,filled-square,,0,4.99999999,5.5e+01,darkred,#8b0000
+1,2,filled-square,,0,4.99999999,7.50000001e+01,darkred,#8b0000

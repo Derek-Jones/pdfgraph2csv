@@ -159,7 +159,7 @@ def drop_corner_ticks(symbols: list[Symbol], graphs: list[Graph]) -> list[Symbol
     corners = []
     edges = []              # (corner x, corner y, tick length) of other corners
     for g in graphs:
-        ax = {a.get("orient"): a for a in (g.get("x"), g.get("y")) if a}
+        ax = {a.get("orient"): a for a in (g["x"], g["y"])}
         if set(ax) != {"x", "y"} or ax["x"].get("pos") is None or ax["y"].get("pos") is None:
             continue
         cx, cy = ax["y"]["pos"], ax["x"]["pos"]
@@ -703,8 +703,8 @@ def add_dash_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
             for _, _, rgb, b, p in loose:
                 out.append({"shape": "rectangle", "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2,
                             "size": max(b[2] - b[0], b[3] - b[1]), "filled": True, "rgb": rgb,
-                            "idx": p["idx"], "clip": p.get("clip"), "res": p.get("res"),
-                            "tool": p.get("tool"), "marker": True})
+                            "idx": p["idx"], "clip": p.get("clip"), "res": p["draw"].res,
+                            "tool": p["draw"].tool, "marker": True})
     return out
 
 

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,value_name
+1,1,,,,Matplotlib v3.11.2,matplotlib,40,0,10,0,6,count

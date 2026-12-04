@@ -128,8 +128,9 @@ class Parts:
                     r["path"]["idx"] not in self.tile_paths:
                 light.add(r["path"]["idx"])
                 # (to 0.01 pt from the drawn corners, as axes reads them)
-                xs = sorted({round(q[0], 2) for q in r["pts"]})
-                ys = sorted({round(q[1], 2) for q in r["pts"]})
+                pts = [r["sp"]["start"]] + r["sp"]["segs"].ends()
+                xs = sorted({round(q[0], 2) for q in pts})
+                ys = sorted({round(q[1], 2) for q in pts})
                 if len(xs) != 2 or len(ys) != 2:
                     continue
                 b2 = (xs[0], ys[0], xs[1], ys[1])
@@ -425,8 +426,8 @@ def tile_symbol(r: RectPart) -> Symbol:
     """The point of a heat map tile (rectangle record r)."""
     p = r["path"]
     return {"shape": "tile", "cx": r["cx"], "cy": r["cy"], "size": r["w"], "w": r["w"], "h": r["h"],
-            "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "res": p.get("res"),
-            "tool": p.get("tool"), "clip": p.get("clip")}
+            "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "res": p["draw"].res,
+            "tool": p["draw"].tool, "clip": p.get("clip")}
 
 
 def _shown(r: RectPart) -> bool:
@@ -615,10 +616,9 @@ def _path_parts(p: Path) -> tuple[Box | None, Sequence[RectPart]]:
         b = upright_rect(sp)
         if b is None:
             continue
-        pts = [sp["start"]] + [sg[-1] for sg in sp["segs"]]
         if rects is None:
             rects = []
-        rects.append({"box": b, "pts": pts, "w": b[2] - b[0], "h": b[3] - b[1],
+        rects.append({"box": b, "sp": sp, "w": b[2] - b[0], "h": b[3] - b[1],
                       "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2, "path": p,
                       "filled": bool(p["fill"]) and p.get("fill_rgb") is not None,
                       "fill": p.get("fill_rgb") if p["fill"] else None,

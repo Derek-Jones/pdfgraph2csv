@@ -420,6 +420,26 @@ def _axis_lines(axes: list[Axis], orient: str, g0: TickGroup, sub: list[float], 
     return -1 in sides
 
 
+_FRAME_SIDE_MIN = 3      # a frame side shorter than its grid lines: 3 of them or more
+_FRAME_CORNER_PT = 1.0   # running from the first to the last within 1 pt
+
+
+def _frame_side(line: Line, g0: TickGroup, tol: float) -> bool:
+    """Is a line too short for a grid's axis line (under 0.3 of the grid
+    lines' length) the side of a plot's frame all the same: where the grid
+    lines start or end, holding three or more of them, from the first to
+    the last (within 1 pt)?  Energy-Efficient_GPU_AllocFreqMan-002 stacks
+    two box plots 227 pt wide and 49 pt high, their y labels in one column:
+    with no line, the two grids made one axis from 632.9 to 739.8 whose
+    labels 99 ... 106, 70 ... 140 were no scale."""
+    lo, hi, pos = line
+    if min(abs(pos - g0["lo"]), abs(pos - g0["hi"])) > tol:
+        return False
+    sub = [t for t in g0["pos"] if lo - tol <= t <= hi + tol]
+    return len(sub) >= _FRAME_SIDE_MIN and abs(sub[0] - lo) <= _FRAME_CORNER_PT and \
+        abs(sub[-1] - hi) <= _FRAME_CORNER_PT
+
+
 def detect_tick_axes(s: AxisSearch) -> None:
     """Groups of tick marks (or grid lines) touching an axis line, split by
     the lines they touch and at panel borders along a shared line."""
@@ -458,7 +478,8 @@ def detect_tick_axes(s: AxisSearch) -> None:
             if g0["grid"]:
                 tol = max(_GRID_TOL_PT, _GRID_TOL_TICKS * L)
             for lo, hi, pos in filed.between(g0["lo"] - tol, g0["hi"] + tol):
-                if hi - lo < (_GRID_LINE_MIN_TICKS * L if g0["grid"] else _AXIS_LINE_MIN_TICKS * L):
+                if hi - lo < (_GRID_LINE_MIN_TICKS * L if g0["grid"] else _AXIS_LINE_MIN_TICKS * L) and \
+                        not (g0["grid"] and _frame_side(Line(lo, hi, pos), g0, tol)):
                     continue
                 sub = [t for t in g0["pos"] if lo - tol <= t <= hi + tol]
                 if sub and _text_between(texts, orient, pos, g0, sub):

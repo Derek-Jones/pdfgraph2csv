@@ -52,7 +52,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 3759548.3763370-007 | ggplot2 theme_minimal (major and minor grid lines only): two log-log scatter plots (one labelled 10kB ... 1MB) and a bar chart of speedups from 1x (labels 1x ... 2.5x, bars below 1x, 57 upright category labels); running header |
 | 2001.10488v4-56 | 69 MB stream (counts only) |
 | 2001.10488v4-121 | 3-D cubes and a degenerate box: no graph, fast |
-| S1383762124002030 | 92 MB form on page 9 (counts only); two-column journal pages 6–7 with captions (points and meta); four autocorrelation stem plots with stems up and down from the 0 line (every lag, checked against the maxima and minima in the text) |
+| S1383762124002030 | 92 MB form on page 9 (counts only, within 1300 MB of address space); two-column journal pages 6–7 with captions (points and meta); four autocorrelation stem plots with stems up and down from the 0 line (every lag, checked against the maxima and minima in the text) |
 | jordan-teh-026 | MATLAB stem plots: one point per atom, atoms of no height as strokes of no length or dots; stems on the axis line making groups of fake ticks |
 | cumulative-evol-hollywood-film-crews-007 | outlined tick labels drawn up to four times over in the same place (repeated glyphs merged); three log panels (points and meta) |
 | 2401.16279-023 | log axes with one label scaled by their minor ticks; 10^-n with drawn minus signs; clipped error bars (points and meta) |
@@ -179,8 +179,19 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | Energy-Efficient_GPU_AllocFreqMan-008 | heat map tiles past the labelled range joined on; colour bar "1e7"; markers bigger than a tile kept over a heat map; legend keys over tiles; labels-only y axis at a lined x axis's corner; slanted labels put on box columns; boxes of strokes only; bars on the axis line above the plot foot; outlined and side-by-side legend patches; one reading per colour (96 s to under 1 s) |
 | ArianeWuerbach-Phd-083 | Adobe Pi Std glyphs as ZapfDingbats markers; one plot in titled sections: the section titles joined |
 | 2411.16433v1-066 | 20 graphs: a row of small bar charts sharing one y scale (zero-line x axes, sides under 30 pt); scatter plots on backgrounds clipped to each (no tiled grid), y labels to the nearer plot side; subscripted category names; band edge no category axis; markers as big as the one under them are points, not highlights; stacked legend scripts |
+| mpl-scale-symlog, -logit, -logit-labels, -probit, -sqrt, -reciprocal | generated (`tests/make_chart_kinds_pdfs.py`): scales other than linear and log, fitted only when neither fits every label; logit labels "1 − 10^−2" and a stacked fraction ½; known values |
+| mpl-bands, mpl-band-scatter | generated: confidence bands (lone `fill_between` polygons) give `band-upper` and `band-lower` points named after their line; a fitted line inside a band among markers of its colour is reported; known values |
+| mpl-hexbin | generated: hexbin hexagons are heat-map tiles valued by the colour bar; known centres |
+| mpl-polar, mpl-radar, mpl-radar-polygon | generated: polar plot (angles snapped to the spokes), radar charts with circle and polygon grids, radial labels paired with rings by one shift, legend names, closing corners and fill-outline pairs taken once; known values |
+| mpl-ternary | generated: ternary plot, labels placed at their slanted ticks, components by barycentric weights, `z_coord`; known values |
+| mpl-rasterised | generated: a picture covering a plot (matplotlib's rasterized=True) is warned of as data points drawn as an image |
+| dm-book-433 | log axis labelled 10^0, 10^154, 10^338 (the last beyond a float, left out); values near 10^308 whose resolution step overflows get the least digits (was: the page failed with OverflowError); values written in exponent form like the labels |
+| 2605.01575v1-024 | two y scales, no series' scale known: y written left,right (value,percentage); unread label text (None) no longer fails a page; a plot title's "809." and an outlined letter read as 5 are no top x axis (two labels of different sizes); data line spikes into a legend are no category axis |
+| ssrn-1029383-026 | Excel stacked areas: the lowest band's baseline a straight edge (drawn as a curve) from its last corner back to its first, its height taken at every x position; a band sharing an edge with it is a stack, not a confidence band |
 | overflow-exponent | "10^602" in body text |
 | encrypted*, enc-* | RC4-40/128, AES-128/256, user password |
 | 1953-02_#03-096 | a scanned page with OCR text and traced strokes: no graph |
 | 2000_005_001_13754-051 | a filled-in ruled form: no graph (two cell headings are no category axis; a box of a ruled form full of text is no plot) |
+| ESEUR-013 | line legend under typeguard: `legend_for_lines` takes the series with their `points` (LineSeries), as typeguard checks a TypedDict's keys exactly |
+| Energy-Efficient_GPU_AllocFreqMan-002 | stacked box plots: a frame side shorter than its grid lines is the y axis line; slanted labels put on whisker columns of the lower plot only; whiskers inside a plot leave the labels beyond its foot alone |
 | bad-stream, damaged, not-a-pdf, no-graph, many-shapes, zero-width-glyph, doubtful-axes | clean failures and "no graph" |

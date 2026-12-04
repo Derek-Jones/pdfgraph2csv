@@ -21,7 +21,7 @@ from typing import Any, Callable, Sequence
 import math
 import re
 
-from ..geometry import median
+from ..geometry import median, vertices
 from .. import parts as partsmod
 from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol
 from ..spatial import PointGrid
@@ -436,6 +436,86 @@ def heat_tiles(g: Graph, paths: list[Path], parts: Parts | None = None) -> list[
     return [tile_symbol(r) for r in tiles]
 
 
+_HEX_MIN = 5           # a hexbin plot has 5 hexagons or more
+_HEX_SIDES = 0.15      # a hexagon's sides equal within 15%
+_HEX_SAME = 0.05       # hexagons of one size within 5%
+_HEX_TOUCH = 0.5       # half of them beside another
+_HEX_NEXT = 0.1        # (centres one hexagon width apart, within 10%)
+_HEX_MERGE_PT = 0.01   # (a vertex repeated within 0.01 pt is one)
+
+
+def _hexagon(p: Path) -> tuple[float, float, float, float] | None:
+    """(centre x, centre y, width, height) of a filled path that is one
+    hexagon - six corners, no curves, its sides equal within 15% and
+    convex - or None."""
+    if not p["fill"] or len(p["subpaths"]) != 1:
+        return None
+    sp = p["subpaths"][0]
+    if sp["segs"].has_curves() or not 5 <= len(sp["segs"]) <= 8:
+        return None
+    pts = vertices(sp)
+    q: list[Point] = []
+    for v in pts:
+        if not q or math.dist(v, q[-1]) >= _HEX_MERGE_PT:
+            q.append(v)
+    if len(q) > 1 and math.dist(q[0], q[-1]) < _HEX_MERGE_PT:
+        q.pop()
+    if len(q) != 6:
+        return None
+    sides = [math.dist(q[k], q[(k + 1) % 6]) for k in range(6)]
+    if min(sides) <= 0 or max(sides) > (1 + _HEX_SIDES) * min(sides):
+        return None
+    turns = [(q[(k + 1) % 6][0] - q[k][0]) * (q[(k + 2) % 6][1] - q[(k + 1) % 6][1]) -
+             (q[(k + 1) % 6][1] - q[k][1]) * (q[(k + 2) % 6][0] - q[(k + 1) % 6][0]) for k in range(6)]
+    if not (all(t > 0 for t in turns) or all(t < 0 for t in turns)):
+        return None
+    xs, ys = [v[0] for v in q], [v[1] for v in q]
+    return sum(xs) / 6, sum(ys) / 6, max(xs) - min(xs), max(ys) - min(ys)
+
+
+def hex_tiles(g: Graph, paths: list[Path]) -> list[Symbol]:
+    """The hexagons of a hexbin plot in graph g (mpl-hexbin: matplotlib's
+    hexbin, a hexagon per bin, coloured by its count): five or more filled
+    hexagons of one size (within 5%) centred in the plot (or within 5% of
+    its size past it), half of them or more one hexagon width or height
+    (within 10%) from another.  Each is a tile (a heat map's: valued by a
+    colour bar) at its centre.  Returns [tile symbol] or []."""
+    x0, y0, x1, y1 = g["rect"]
+    mx, my = _TILE_EDGE_FRAC * (x1 - x0), _TILE_EDGE_FRAC * (y1 - y0)
+    cands = []
+    for p in paths:
+        h = _hexagon(p)
+        if h is not None and x0 - mx < h[0] < x1 + mx and y0 - my < h[1] < y1 + my and \
+                h[2] <= _TILE_MAX_FRAC * 2 * (x1 - x0):
+            cands.append((p, h))
+    if len(cands) < _HEX_MIN:
+        return []
+    hw = median(h[2] for _, h in cands)
+    hh = median(h[3] for _, h in cands)
+    hexes = [(p, h) for p, h in cands if abs(h[2] - hw) <= _HEX_SAME * hw and abs(h[3] - hh) <= _HEX_SAME * hh]
+    if len(hexes) < _HEX_MIN:
+        return []
+    grid = PointGrid(max(hw, hh))
+    for _p, h in hexes:
+        grid.add(h, h[0], h[1])
+    # (neighbours: across a side - pointed-top hexagons side by side one
+    # width apart, flat-topped ones one height apart - or diagonally, at
+    # three quarters of the larger extent across and half the smaller up)
+    steps = (hw, hh, math.hypot(0.75 * hh, 0.5 * hw), math.hypot(0.75 * hw, 0.5 * hh))
+
+    def beside(h: tuple) -> bool:
+        return any(o is not h and any(abs(math.dist(o[:2], h[:2]) - d) <= _HEX_NEXT * d for d in steps)
+                   for o in grid.near(h[0], h[1]))
+    if sum(1 for _p, h in hexes if beside(h)) < _HEX_TOUCH * len(hexes):
+        return []
+    out: list[Symbol] = []
+    for p, (cx, cy, w, hgt) in hexes:
+        out.append({"shape": "tile", "cx": cx, "cy": cy, "size": w, "w": w, "h": hgt, "filled": True,
+                    "rgb": p["fill_rgb"], "idx": p["idx"], "res": p["draw"].res, "tool": p["draw"].tool,
+                    "clip": p.get("clip")})
+    return out
+
+
 _BAR_OVERLAP = 0.5  # a bar beside a graph overlaps it by half
 
 
@@ -697,7 +777,7 @@ def add_heat_tiles(graphs: list[Graph], symbols: list[Symbol], paths: list[Path]
     value name."""
     bars = colour_bars(strips, texts) if strips else []
     for g in graphs:
-        tiles = heat_tiles(g, paths, parts)
+        tiles = heat_tiles(g, paths, parts) or hex_tiles(g, paths)
         if not tiles and heatmap:
             tiles = image_tiles(g, pictures)
         if not tiles:

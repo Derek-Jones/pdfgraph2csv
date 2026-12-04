@@ -102,7 +102,24 @@ quadratic).
   label: that page's tick labels 1000 ... 3500, one run 0.84 em apart.
   A text ending in a comma joins the next on its line across a word
   space, with a space: "M-Avg," and "ε=|Δ|" in two fonts
-  (2020.01.30.927558.full-026)
+  (2020.01.30.927558.full-026).  A lone "1" joins a "−" (or a "−1", the
+  minus already joined to the 1 of "10") 0.45 em away, and "1−" the
+  "1" of "10": matplotlib's logit labels "1 − 10^−2" are read as 1 −
+  10^−2 = 0.99 (`1-10^k` in parse_number; mpl-scale-logit-labels)
+* **The range of a float** (asked for by the user): a number written as a
+  power of ten ("10^308", "1.7976931348623157×10^308", "−10^5") or in
+  e-notation is read over a float's whole range, down to its smallest
+  subnormal (10^−323): "10^n" is read as the text "1en", exactly.  A
+  number beyond it - overflowing to infinity ("10^602" in body text,
+  dm-book-433's 10^338) or to 0 from a mantissa that is not ("1e-400") -
+  is no number.
+* **Stacked fractions**: a whole number over another (same size,
+  centred within 0.25 em, baselines 0.7 to 1.4 em apart) with a filled
+  level bar in the gap between them (under 0.12 em thick, as wide as
+  either number or up to three times) is a fraction, one text "1⁄2" of
+  value 0.5: mathtext's `\frac`, the label ½ of matplotlib's logit axes.
+  The bar must be filled: the strokes of '+' markers between stacked
+  legend numbers are none (plus-symbols-log-axes)
   (VaskeBeaman2006-Lessonslearned-003's equal values over neighbouring
   bars, "4 4", now label both bars: 22 more of its bars labelled). A
   small raised number directly after

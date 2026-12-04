@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,1,"Power and execution time distribution when executing the same application (FWI) across 1,000 identical AMD MI250X with distinct GPU frequency levels.",,,305,5e+08,1.7e+09,70,140
+1,2,a) FWI – 1360 MHz,2,Average power difference when executing FWI and SW4CK with the same GPU frequency level on 1000 nodes with AMD MI250X. Values are normalized to the lowest power consumption in each scenario.,Inkscape 1.3.1,,1000,0,1000,0,25
+1,3,b) SW4CK – 1360 MHz,2,Average power difference when executing FWI and SW4CK with the same GPU frequency level on 1000 nodes with AMD MI250X. Values are normalized to the lowest power consumption in each scenario.,Inkscape 1.3.1,,999,0,1000,0,25
+1,4,,1,"Power and execution time distribution when executing the same application (FWI) across 1,000 identical AMD MI250X with distinct GPU frequency levels.",,,305,5e+08,1.7e+09,99,106

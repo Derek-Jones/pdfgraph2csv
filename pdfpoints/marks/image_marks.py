@@ -112,21 +112,30 @@ def rows_uneven(xobj: Any, samples: int = _ROW_SAMPLES) -> bool:
     one of a few rows across it (first, last and evenly between) holds
     pixels further apart than 0.02 in some component - then it is no
     colour strip (colourbar.colour_strip).  False when it may be one, or
-    when the image is not plain 8-bit grey or RGB data (palettes, CMYK,
-    JPEG: read whole).  2407.03385v3's ten 15 016 x 1 252 pictures were
-    each turned into 19 million colour tuples to learn that (and their PNG
-    predictors undone in Python: document.py now has qpdf undo them)."""
+    when the image is not plain 8-bit grey or RGB data (palettes, CMYK:
+    read whole).  2407.03385v3's ten 15 016 x 1 252 pictures were each
+    turned into 19 million colour tuples to learn that (and their PNG
+    predictors undone in Python: document.py now has qpdf undo them).  A
+    JPEG is looked at decoded to bytes (as read_image decodes it):
+    3624062.3624200's 14 400 x 1 200 screenshot on page 8 was read whole,
+    17 million tuples, 3.3 GB."""
     filters = _filters(xobj)
-    if any(f in ("JPXDecode", "JBIG2Decode", "CCITTFaxDecode", "DCTDecode") for f in filters):
+    if any(f in ("JPXDecode", "JBIG2Decode", "CCITTFaxDecode") for f in filters):
         return False
     w, h = resolve1(xobj.get("Width")), resolve1(xobj.get("Height"))
     if resolve1(xobj.get("BitsPerComponent")) != 8 or not isinstance(w, int) or not isinstance(h, int) or \
             _palette(xobj.get("ColorSpace")):
         return False
-    n = _components(xobj.get("ColorSpace"))
-    if n not in (1, 3):
-        return False            # (CMYK: near components may differ in RGB)
-    data = _decoded(xobj)
+    data: bytes | None
+    if "DCTDecode" in filters:
+        if filters[-1] != "DCTDecode":
+            return False
+        data, n = _jpeg_pixels(_decoded(xobj), w, h)
+    else:
+        n = _components(xobj.get("ColorSpace"))
+        if n not in (1, 3):
+            return False            # (CMYK: near components may differ in RGB)
+        data = _decoded(xobj)
     if data is None or n is None or len(data) < w * h * n:
         return False
     lim = _ROW_UNEVEN * 255
@@ -267,6 +276,10 @@ _MATCH_SIZES = 0.15  # an image marker matches a shape within 0.15 of its size
 
 def image_symbols(marks: list[dict], paths: list[Path]) -> list[Symbol]:
     """Symbol dicts for the images among `marks` that are markers."""
+    if not marks:
+        # (the corner table below took 330 MB on 1-s2.0-S1383762124002030's
+        # page 9, a page of no pictures and half a million stroked circles)
+        return []
     # corners of stroked data lines: they give a marker its exact colour
     corners = collections.defaultdict(list)      # rounded corner -> stroke colours
     for p in paths:

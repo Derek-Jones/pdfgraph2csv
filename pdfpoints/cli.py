@@ -293,7 +293,8 @@ def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int,
             xn, yn = (short_name(n) for n in names.get(key, ("", "")))
             w.writerow([xn or c if c == "x_coord" else yn or c if c == "y_coord" else c for c in cols])
         for r in part:
-            w.writerow([x_cell(r, num, digits) if c == "x_coord" else cell(r, c, num, digits)
+            w.writerow([x_cell(r, num, digits) if c == "x_coord" else
+                        y_cell(r, num, digits) if c == "y_coord" else cell(r, c, num, digits)
                         for c in cols])
 
 
@@ -308,6 +309,9 @@ def _columns(rows: list[Row], args: argparse.Namespace, info: dict) -> list[str]
         for r in rows:
             r[name] = r.get("value", "")
         cols.insert(cols.index("y_coord") + 1, name)
+    if any(r.get("z_coord", "") != "" for r in rows):
+        # ternary plots: the third component (bottom, right, left sides)
+        cols.insert(cols.index("y_coord") + 1, "z_coord")
     if any(r.get("y_base", "") != "" for r in rows):
         # stacked areas: each band's bottom (its own share is y_coord - y_base)
         cols.insert(cols.index("y_coord") + 1, "y_base")
@@ -363,7 +367,7 @@ def round_values(rows: list[Row], col: str) -> None:
 
 # columns holding data values: written with the digits the PDF's precision
 # justifies for that axis (x_digits / y_digits, see rows.value_digits)
-VALUE_COLUMNS = {"x_coord", "x_pair", "x_base", "y_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
+VALUE_COLUMNS = {"x_coord", "x_pair", "x_base", "y_coord", "y_pair", "z_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
                  "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"}
 
 
@@ -388,6 +392,15 @@ def x_cell(row: Row, num: str, digits: int | None) -> int | str:
     return cell(row, "x_coord", num, digits)
 
 
+def y_cell(row: Row, num: str, digits: int | None) -> int | str:
+    """The y_coord cell: a point's y, or for a series whose scale is not
+    known in a graph with a scale on each side both readings, "left,right"
+    (the user asked for "value,percentage": 2605.01575v1-024)."""
+    if row.get("y_pair", "") != "" and isinstance(row.get("y_coord"), float):
+        return "%s,%s" % (cell(row, "y_coord", num, digits), cell(row, "y_pair", num, digits))
+    return cell(row, "y_coord", num, digits)
+
+
 def _is_zero(text: int | str) -> bool:
     """Whether a written number is zero ("0", "-0", "0.000")."""
     try:
@@ -402,14 +415,31 @@ def cell(row: Row, col: str, num: str, digits: int | None) -> int | str:
     v = row.get(col, "")
     if not isinstance(v, float):
         return v
+    # (a value of an axis labelled in exponent form: written so too)
+    exp = col in VALUE_COLUMNS and row.get(col[0] + "_exp", False)
     if digits is None and col in VALUE_COLUMNS:
         n = row.get(col + "_digits", row.get(col[0] + "_digits", 6))   # (x_pair: its own)
+        if exp:
+            return exp_text(v, n)
         if math.isfinite(v) and abs(v) >= 10 ** n:
             # (a whole number longer than its digits: rounded, not written
             # with an exponent - 39876 to 4 digits is 39880, not 3.988e+04)
             return "%.0f" % round(v, n - 1 - math.floor(math.log10(abs(v))))
         return "%%.%dg" % n % v
+    if exp:
+        return exp_text(v, digits or 6)
     return num % v
+
+
+def exp_text(v: float, n: int) -> str:
+    """v in exponent form with n significant digits, trailing zeros of the
+    mantissa dropped: 8.99243e+307, 2e+00."""
+    if not math.isfinite(v):
+        return "%g" % v
+    mant, _, e = ("%.*e" % (max(n, 1) - 1, v)).partition("e")
+    if "." in mant:
+        mant = mant.rstrip("0").rstrip(".")
+    return mant + "e" + e
 
 
 META_COLUMNS = ["page", "graph", "title", "figure", "caption", "tool", "tool_guess", "points",

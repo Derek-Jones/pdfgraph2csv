@@ -10,7 +10,7 @@ import re
 from ..model import Axis, Box, Graph, Text
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
-from typing import TYPE_CHECKING
+from typing import Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..output.rows import Row
@@ -75,8 +75,8 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> 
             grids.setdefault(g["facet"]["grid"], []).append(g)
     done = set()
     for g in graphs:
-        if g["no"] == "" or (pno, g["no"]) in done:
-            continue
+        if g["no"] == "" or (pno, g["no"]) in done or g.get("radial"):
+            continue                      # (polar, radar, ternary: no x and y axis titles)
         done.add((pno, g["no"]))
         cells = grids.get(facet_grid(g), [g])
         x0 = min(c["rect"][0] for c in cells)
@@ -140,3 +140,45 @@ def renumber_graphs(graphs: list[Graph], rows: list[Row], info: dict) -> None:
         r["graph"] = new[r["graph"]]
     if grid_no:
         rows.sort(key=lambda r: r["graph"])       # (stable: each cell's rows in order)
+
+
+_PIC_COVER = 0.2      # a picture over a fifth of a plot or more
+_PIC_INSIDE = 0.5     # half of it or more inside the plot (grown by 5%)
+_PIC_GROW = 0.05
+_PIC_HEAT = 0.9       # (filling 90% of it: --heatmap reads it as a heat map)
+
+
+def warn_pictures(pno: int, graphs: list[Graph], pictures: list[dict], heatmap: bool, warn: Callable[[str], None]) -> None:
+    """Warn of a picture inside a plot: most likely many data points
+    drawn as one image (matplotlib's rasterized=True, a dense scatter or
+    density plot exported as a bitmap), whose points are not read - a
+    picture covering a fifth of the plot or more, half of it or more
+    inside the plot box (grown by 5% each way).  Not a picture read as a
+    heat map with --heatmap (filling 90% of the plot: colourbar.image_tiles).
+    Made for mpl-rasterised."""
+    for g in graphs:
+        x0, y0, x1, y1 = g["rect"]
+        pw, ph = x1 - x0, y1 - y0
+        area = pw * ph
+        if area <= 0:
+            continue
+        gx0, gy0, gx1, gy1 = x0 - _PIC_GROW * pw, y0 - _PIC_GROW * ph, x1 + _PIC_GROW * pw, y1 + _PIC_GROW * ph
+        for pic in pictures:
+            bx0, by0, bx1, by1 = pic["box"]
+            pa = (bx1 - bx0) * (by1 - by0)
+            w = min(bx1, gx1) - max(bx0, gx0)
+            h = min(by1, gy1) - max(by0, gy0)
+            if pa <= 0 or w <= 0 or h <= 0 or w * h < _PIC_INSIDE * pa:
+                continue
+            cover = min(1.0, (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) / area) \
+                if min(bx1, x1) > max(bx0, x0) and min(by1, y1) > max(by0, y0) else 0.0
+            if cover < _PIC_COVER:
+                continue
+            if heatmap and cover >= _PIC_HEAT and not g.get("radial"):
+                continue                  # (read as a heat map's tiles)
+            which = "page %d graph %s" % (pno, g["no"]) if g["no"] != "" else "page %d, a graph with no points" % pno
+            hint = " (--heatmap reads a picture filling the plot as a heat map)" \
+                if cover >= _PIC_HEAT and not heatmap else ""
+            warn("%s: a picture covers %d%% of its plot, most likely many data points drawn as "
+                 "one image (rasterised); they are not read%s" % (which, round(100 * cover), hint))
+            break

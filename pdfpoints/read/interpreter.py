@@ -57,9 +57,10 @@ from .tokenizer import (
     has_inline_image,
     inline_images_found,
     operators)
+from . import page_cache
 from .tools import is_diagram_program, tool_name, xmp_creator_tool
 from array import array
-from ..model import Box, ColourStrip, Matrix, Path, Point, RGB, Segs, Subpath, Symbol, Text
+from ..model import Box, ColourStrip, Drawn, Matrix, Path, Point, RGB, Segs, Subpath, Symbol, Text
 
 ColourSpace = tuple[str, Any]   # (kind, details): see colour_space()
 
@@ -94,14 +95,21 @@ class Interpreter:
         self._font_infos = {}
         self.order = 0
         self.fonts = {}          # id(pdfminer font) -> FontInfo
+        self.notes: list[str] = []  # messages printed while drawing (again on a cache hit)
+        self.drawn: dict[tuple, Drawn] = {}  # one Drawn per drawing state (model.Drawn)
 
     def run_page(self, page: Any, ctm: Matrix | None = None) -> None:
         """Execute a pdfminer PDFPage.  Page coordinates are the PDF's own
         user space (the page's /Rotate and media box offset are not applied),
         or that space mapped by `ctm` (a page drawn turned: see
         stages.setup.page_turn)."""
+        # (a page drawn before by the same code: read back - page_cache.py)
+        if page_cache.cache_dir() is not None and page_cache.load(self, ctm):
+            return
         interp = ContentInterpreter(self.doc.rsrcmgr, PDFDevice(self.doc.rsrcmgr), self)
         interp.render_contents(page.resources, page.contents, ctm=ctm or IDENTITY)
+        if page_cache.cache_dir() is not None:
+            page_cache.save(self, ctm)
 
     def step(self) -> int:
         """The next drawing step number (paths, texts, glyph markers and
@@ -232,8 +240,10 @@ class ContentInterpreter(PDFPageInterpreter):
         self.decimals = coordinate_decimals(data)
         self.unit = 10.0 ** -self.decimals
         if len(data) > _BIG_STREAM:          # say why the program is busy
-            print("note: page %d has %d MB of drawing instructions; this may take a minute or two"
-                  % (self.page.number, len(data) // 1000000), file=sys.stderr, flush=True)
+            note = "note: page %d has %d MB of drawing instructions; this may take a minute or two" % (
+                self.page.number, len(data) // 1000000)
+            self.page.notes.append(note)
+            print(note, file=sys.stderr, flush=True)
         # (inline images are read here too when every image's end is found:
         # qpdf's objects for Keynote_LuigiLavazza_EmpiricalSoftEng-003's
         # 18 700 inline background tiles took half the page's time)
@@ -255,7 +265,9 @@ class ContentInterpreter(PDFPageInterpreter):
                 pass                      # (an image's end lost: the rest unread)
             return
         try:                              # inline images: qpdf knows where they end
-            instructions = pikepdf.parse_content_stream(pikepdf.Stream(_scratch_pdf(), data))
+            # (declared as objects: the check below stays whatever pikepdf's
+            # annotations promise)
+            instructions: Sequence[object] = pikepdf.parse_content_stream(pikepdf.Stream(_scratch_pdf(), data))
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
         except Exception:
@@ -399,16 +411,23 @@ class ContentInterpreter(PDFPageInterpreter):
             self._pattern_strip(self.extra.fill_pattern)
         if (fill or stroke) and subpaths:
             e = self.extra
+            key = (_resolution(self.unit, self.ctm), _resolution(1.0, self.ctm), self.tool,
+                   getattr(e, "form_box", None), getattr(e, "form_key", None))
+            draw = self.page.drawn.get(key)
+            if draw is None:
+                draw = self.page.drawn[key] = Drawn(*key)
             path: Path = {
                 "subpaths": subpaths, "fill": fill, "stroke": stroke,
-                "fill_rgb": e.fill, "stroke_rgb": e.stroke,
-                "opaque": e.ca >= _OPAQUE_ALPHA, "clip": e.clip,
-                "res": _resolution(self.unit, self.ctm), "tool": self.tool,
-                "scale": _resolution(1.0, self.ctm),
-                "form_box": getattr(e, "form_box", None),
-                "form_key": getattr(e, "form_key", None),
-                "style": self._style(), "dash": self._dash() if stroke else None,
-                "idx": self.page.step()}
+                "fill_rgb": e.fill, "stroke_rgb": e.stroke, "draw": draw,
+                "style": self._style(), "idx": self.page.step()}
+            # (keys at their defaults left out: model.Path)
+            if e.ca < _OPAQUE_ALPHA:
+                path["opaque"] = False
+            if e.clip is not None:
+                path["clip"] = e.clip
+            dash = self._dash() if stroke else None
+            if dash is not None:
+                path["dash"] = dash
             self.page.paths.append(path)
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
@@ -560,7 +579,7 @@ class ContentInterpreter(PDFPageInterpreter):
         if self.textstate.font is not None and self.extra.font is not None:
             self.show(seq if isinstance(seq, list) else [seq])
 
-    def show(self, items: list[bytes]) -> None:
+    def show(self, items: Sequence[object]) -> None:
         """Show text.  Glyphs are positioned one by one (Tc, Tw, Tz, TJ
         adjustments) and the string is split into separate text items
         wherever the visible gap between consecutive glyphs exceeds the font
@@ -886,7 +905,9 @@ def _from_pikepdf(o: Any) -> Any:
     if isinstance(o, pikepdf.String):
         return bytes(o)
     if isinstance(o, pikepdf.Array):
-        return [_from_pikepdf(x) for x in o]
+        # (by index: newer pikepdf annotates Array.__iter__ as returning an
+        # Iterable, which mypy will not loop over)
+        return [_from_pikepdf(o[i]) for i in range(len(o))]
     if isinstance(o, pikepdf.Dictionary):
         return {str(k)[1:]: _from_pikepdf(v) for k, v in o.items()}
     return None
@@ -1024,5 +1045,6 @@ def to_rgb(cs: ColourSpace, comps: list) -> RGB | None:
     return None
 
 
-def _num(x: float) -> float:
+def _num(x: object) -> float:
+    """A number of the file's, else 0 (what it holds may be anything)."""
     return float(x) if isinstance(x, (int, float)) else 0.0

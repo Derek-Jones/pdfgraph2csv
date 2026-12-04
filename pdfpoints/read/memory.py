@@ -17,10 +17,12 @@ from __future__ import annotations
 import gc
 from typing import Any
 
+# (a flag, not resource = None: mypy takes the module as always there)
 try:
     import resource
+    _HAVE_RESOURCE = True
 except ImportError:              # (not on Windows: no limit, MemoryError still caught)
-    resource = None              # type: ignore[assignment]
+    _HAVE_RESOURCE = False
 
 _FREE_SHARE = 0.9       # the limit: what is in use plus 90% of what is free
 _RESERVE_BYTES = 16 << 20  # 16 MB held back for reporting and cleaning up
@@ -67,6 +69,8 @@ def _cgroup_free() -> Any:
 
 def _address_space() -> int:
     """The bytes of address space this process uses now (Linux), or 0."""
+    if not _HAVE_RESOURCE:
+        return 0
     try:
         with open("/proc/self/statm") as f:
             pages = int(f.read().split()[0])
@@ -80,7 +84,7 @@ def set_memory_limit(mb: Any = None) -> int | None:
     of ours), else to what is in use plus 90% of the memory and swap free
     now.  An existing lower limit is kept.  Returns the limit set in bytes,
     or None if none was set."""
-    if resource is None or mb == 0:
+    if not _HAVE_RESOURCE or mb == 0:
         return None
     if mb is None:
         info = _meminfo()

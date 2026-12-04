@@ -414,6 +414,7 @@ _DISC_AREA_MAX = 0.92         # (a square of two triangles fills its box)
 
 
 _DISC_POLYGON = 24             # a strip disc is redrawn as a 24-gon
+_DISC_KEYS = ("shape", "cx", "cy", "size")   # (its classify_subpath memo: symbols._classify_packed)
 
 
 def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
@@ -439,7 +440,7 @@ def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
         segs: list[Seg] = [("l", q) for q in pts[1:]]
         segs.append(("l", pts[0]))
         sp: Subpath = {"start": pts[0], "segs": Segs(segs), "closed": True,
-                       "_cls": {"shape": "circle", "cx": cx, "cy": cy, "size": size}}
+                       "_cls": (_DISC_KEYS, "circle", cx, cy, size)}
         disc: Path = {**first, "subpaths": [sp], "fill": True, "stroke": False, "rebuilt": "strip disc"}
         first_of[first["idx"]] = disc
         gone.update(p["idx"] for p, _, _ in run)

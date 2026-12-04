@@ -10,10 +10,10 @@ symbols are then named, labelled and mapped like any marker.
 
 The readers are called from `assemble.add_bars_and_lines`, graph by graph,
 through the named steps of `assemble.CHART_STEPS` (`stacked_areas`,
-`violins`, `box_plots`, `stem_dots`, `short_bars`, `marks_outside`,
+`confidence_bands`, `violins`, `box_plots`, `stem_dots`, `short_bars`, `marks_outside`,
 `marker_chart`, `bar_chart`, `stem_chart`, `line_chart`), each graph until
 one finishes it (`short_bars` and `marks_outside` only clear a graph's
-marks); `--debug` reports how many graphs each step finished. In this
+marks; `confidence_bands` only adds the bands' edges); `--debug` reports how many graphs each step finished. In this
 order:
 
 ```mermaid
@@ -48,7 +48,7 @@ bars and markers may share one plot.)
 | `lines.py` | The vertices of data lines: stroked polylines, lines drawn as filled outlines or as chains of dashes, joined across gaps and put on a common grid; arrowheads and smoothing. Each vertex is a point; series take their names from line legends. |
 | `boxes.py` | Box plots: boxes, medians and whiskers (each box gives five points: minimum, lower quartile, median, upper quartile and maximum), boxes of no length, and violins. Candidate boxes look up their strokes by sorted position. |
 | `stems.py` | Stem (lollipop) plots: upright strokes from the baseline to a marker. |
-| `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). |
+| `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). Confidence bands (a lone band round a line): both edges, `band-upper` and `band-lower`. |
 | `valuecol.py` | A column of numbers right of a horizontal bar chart, one level with each category: a point per category whose x is the printed number, named by `--value-name` or the column's heading. |
 | `reflines.py` | Dashed level or upright lines across a plot named by a legend sample of their colour, width and dash pattern, or (a line unlike any other) by the words written along it: reference levels, two points each. |
 | `common.py` | Thresholds the chart readers share. |
@@ -57,5 +57,5 @@ bars and markers may share one plot.)
 ## Related modules outside this directory
 
 - `text/grouplabels.py`: a second row of labels naming groups of bars; categories standing for sets of groups; axes that name only every k-th bar, whose other bars get an empty x.
-- `charts/colourbar.py`: heat maps (tiles or pictures) read against a colour bar.
+- `charts/colourbar.py`: heat maps (tiles, hexbin hexagons or pictures) read against a colour bar.
 - `charts/errbars.py`: error bars and capped bars drawn without a marker.

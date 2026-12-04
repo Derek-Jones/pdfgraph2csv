@@ -83,8 +83,16 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
         if not powers and ((end - c1) * down < reach or abs(c0 - c1) > abs(c0 - c2)):
             continue                          # 0 not beyond the smaller value
         la = (math.log10(v2) - math.log10(v1)) / (c2 - c1)
-        # (the linear fit's other fields kept)
-        lm: LogMap = {**m, "kind": "log", "a": la, "b": math.log10(v1) - la * c1}
+        # (the linear fit's other fields kept, by name: mypy's extra_checks
+        # will not have a LinearMap spread into a LogMap)
+        lm: LogMap = {"kind": "log", "a": la, "b": math.log10(v1) - la * c1,
+                      "n": m["n"], "resid": m["resid"], "range": m["range"]}
+        if "prefix_steps" in m:
+            lm["prefix_steps"] = m["prefix_steps"]
+        if "between_step" in m:
+            lm["between_step"] = m["between_step"]
+        if "between_at" in m:
+            lm["between_at"] = m["between_at"]
         a["map"] = lm
         if debug:
             print("[debug] %s-axis at %.2f: labels %g, %g only, 0 inside the line: log scale"
@@ -125,7 +133,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
     for b in list(page.bare_axes):
         orient, X, lo, hi = b["orient"], b["pos"], b["lo"], b["hi"]
         line = Line(lo, hi, X)
-        if any(a["map"] and a["map"]["kind"] != "nominal" for a in axes_on(axes + out, orient, line, 1.0)):
+        if any(a["map"]["kind"] != "nominal" for a in axes_on(axes + out, orient, line, 1.0)):
             continue
         ax = 1 if orient == "y" else 0         # coordinate along the axis
         near = []

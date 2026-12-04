@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,z_coord,color,color_hex
+1,1,filled-circle,,0,10,70,20,mediumpurple,#9467bd
+1,1,filled-circle,,0,20,30,50,mediumpurple,#9467bd
+1,1,filled-circle,,0,33,33,34,mediumpurple,#9467bd
+1,1,filled-circle,,0,45,5,50,mediumpurple,#9467bd
+1,1,filled-circle,,0,60,20,20,mediumpurple,#9467bd

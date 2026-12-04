@@ -11,12 +11,15 @@ the rest of the program uses (see interpreter.py).
 
 from __future__ import annotations
 
+import hashlib
 import io
 import logging
 import re
 import zlib
 
 import pikepdf
+
+from .page_cache import cache_dir as page_cache_dir
 from pdfminer.pdfdocument import PDFDocument
 from pdfminer.pdfinterp import PDFResourceManager
 from pdfminer.pdfpage import PDFPage
@@ -65,7 +68,11 @@ def _predicted_image(obj: Any) -> bool:
         parms = obj.get("/DecodeParms")
         if isinstance(parms, pikepdf.Array):
             parms = parms[0] if len(parms) else None
-        return isinstance(parms, pikepdf.Dictionary) and int(parms.get("/Predictor", 1)) >= 2
+        if not isinstance(parms, pikepdf.Dictionary):
+            return False
+        # (no plain default: newer pikepdf annotates get's default as an Object)
+        pred = parms.get("/Predictor")
+        return pred is not None and int(pred) >= 2
     except (TypeError, ValueError, pikepdf.PdfError):
         return False
 
@@ -80,6 +87,8 @@ class Document:
         if not data.startswith(b"%PDF") and b"%PDF" not in data[:1024]:
             raise ValueError("not a PDF file")
         self.warnings = []
+        # (the file's identity, for the cache of drawn pages: page_cache.py)
+        self.digest = hashlib.sha256(data).hexdigest() if page_cache_dir() else None
         pdf = self._open(data, password)
         self.tool = self._document_tool(pdf)
         self._empty_corrupt_streams(pdf)
@@ -120,7 +129,10 @@ class Document:
             filters = obj.get("/Filter")
             if filters is None:
                 continue
-            names = [str(f) for f in (filters if isinstance(filters, pikepdf.Array) else [filters])]
+            # (an Array by index: newer pikepdf annotates its __iter__ as
+            # returning an Iterable, which mypy will not loop over)
+            names = [str(filters[i]) for i in range(len(filters))] if isinstance(filters, pikepdf.Array) \
+                else [str(filters)]
             if not all(n in _DECODABLE for n in names):
                 continue
             try:

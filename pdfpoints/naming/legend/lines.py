@@ -7,7 +7,7 @@ from __future__ import annotations
 from ...geometry import bbox_of, median, rect_distance, rect_of, vertices
 from ...text.items import is_number
 from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...model import Box, LinePiece, Path, Point, Text
+from ...model import Box, LineSeries, Path, Point, Text
 from typing import Any, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -31,10 +31,13 @@ _LINE_LABEL_AFTER_EMS = 0.2  # a line's label from 0.2 of a font size before its
 _LINE_LABEL_LEVEL_EMS = 0.6  # level within 0.6 of a font size
 
 
-def legend_for_lines(series: Sequence[LinePiece], paths: list[Path], texts: list[Text], rect: Box | None = None, *, page: Page) -> dict[int, str]:
+def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: list[Text], rect: Box | None = None, *, page: Page) -> dict[int, str]:
     """Legend entries of line series: a short horizontal line sample (or a
     row of dashes) in the series' style with a label just to its right (or,
     with none there, just to its left).
+    `series` are find_line_series' (each with its `points`: typeguard
+    checks a TypedDict's keys exactly, and ESEUR-013's page failed when this
+    said LinePiece).
     With the graph's box `rect`, only samples within it or beside it (a
     quarter of its size off, or half when no other graph is nearer) count:
     logpaper5Rediscoveries-007's right graph took the names of the left

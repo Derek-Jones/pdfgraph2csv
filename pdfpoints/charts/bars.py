@@ -237,6 +237,7 @@ def _find_hbars(graph: Graph, paths: list[Path]) -> list[Symbol]:
                 # hlines 3.6 pt wide either side of 0)
                 bx0, by0, bx1, by1 = sp
                 p = {**p, "fill_rgb": p["stroke_rgb"]}
+                pts = []                    # (no corners: not looked at)
             else:
                 if sp["segs"].has_curves() or not sp["segs"]:
                     continue

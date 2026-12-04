@@ -34,8 +34,9 @@ flowchart TD
     F -->|no| G[normalise the drawing<br/>text/normalise.py]
     G --> H[find axes<br/>axes/]
     H --> I[build graphs<br/>graphs/]
-    I -->|no graph| SKIP
-    I --> J[find marker symbols<br/>marks/symbols.py + FIND_RULES]
+    I --> R[polar, radar, ternary charts<br/>graphs/radial.py]
+    R -->|no graph, no chart| SKIP
+    R --> J[find marker symbols<br/>marks/symbols.py + FIND_RULES]
     J --> K[filter by graph<br/>GRAPH_RULES, marks/filters/]
     K --> L[bars, lines, boxes, stems, areas<br/>charts/]
     L --> M[heat maps, error bars,<br/>swatches, legends, data labels]
@@ -136,7 +137,7 @@ analysis meets each thing one way. They run in the order of the list
 flowchart LR
     a[drop_clipped_texts] --> b[drop_repeated_texts] --> c[drop_hidden_glyphs] --> d[drop_hidden_paths]
     d --> d2[drop_text_halos] --> e[strip_discs] --> f[break_marks] --> g[outlined_text] --> h[fill_stroke]
-    h --> i[words] --> j[billions] --> k[vector_minus]
+    h --> i[words] --> i2[fractions] --> j[billions] --> k[vector_minus]
 ```
 
 Hidden text and paths are found by `text/occlusion.py` (text painted over by a
@@ -159,7 +160,11 @@ plot, stacked panels, rows of panels, two scales on one plot and small
 multiples. Things that only look like graphs are then dropped by
 `graphs/nongraphs.py`: tables, pages of text and the boxes of filled-in forms.
 `text/titles.py` finds each graph's title and figure caption. See
-`graphs/README.md`.
+`graphs/README.md`.  Polar plots, radar charts and ternary plots, which have
+no x and y axes, are found apart (`graphs/radial.py`): their grid rings,
+spokes or triangle and labels; the markers inside them are taken from the
+page's symbols, and they give their rows themselves (angle and radius,
+category and value, or three components) once the other graphs are done.
 
 **6. Finding marker symbols** (`marks/symbols.py`, `marks/fragments.py`, `marks/image_marks.py`).
 Closed subpaths are classified as circles, squares, triangles, diamonds or
@@ -240,7 +245,7 @@ shares stays at the top of the package:
 
 | Package | Holds |
 |---|---|
-| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; what the file records about the program that drew it (`tools`) and a guess from the drawing style (`styles`); `memory`. |
+| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; what the file records about the program that drew it (`tools`) and a guess from the drawing style (`styles`); `memory`; `page_cache`, drawn pages kept for running the same PDFs again (`PDFPOINTS_PAGE_CACHE`). |
 | `text/` | Text items and words (`items`), tick labels (`labels`), glyph outlines read as text (`outlined_text/`: the stage, with `glyphs`, `words`, `digits`, `blobs`), titles and captions (`titles`), group labels (`grouplabels`), and the normalisation stage (`normalise`, with `occlusion`). |
 | `axes/` | Finding axes (see `axes/README.md`). |
 | `graphs/` | Building graphs from axes, rejecting non-graphs (`nongraphs`), two scales (`twin_axes`) (see `graphs/README.md`). |
@@ -297,10 +302,11 @@ shares stays at the top of the package:
 |---|---|
 | `axes/` | Finding axes: tick marks, panels, brackets, tickless lines, legend-named categories, bare bar charts, log axes (see `axes/README.md`). |
 | `text/labels.py` | Tick labels: pairing ticks with labels, splitting strings that hold several labels, category labels, labels shared by neighbouring axes, axis multipliers such as "×10^-9". |
-| `scales.py` | Labels into a map: linear and log fits, months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
+| `scales.py` | Labels into a map: linear and log fits (failing both, symlog, logit, probit, square-root or reciprocal: `func_fit`), months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
 | `graphs/` | Building graphs from axes (see `graphs/README.md`). |
 | `graphs/nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
 | `graphs/twin_axes.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
+| `graphs/radial.py` | Polar plots, radar charts and ternary plots: found apart from the graphs of axes, their markers and lines read, their rows made. |
 | `text/titles.py` | Graph titles and figure captions, for the `-meta` file. |
 | `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `charts/colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles and pattern pieces). |
 
@@ -371,4 +377,5 @@ flowchart TD
 - `--debug` reports each normaliser, detector, graph step and rule as it runs, and why graphs were dropped.
 - `PDFPOINTS_WHY=FILE` writes one line per graph: the step that made it and, for each axis, the detector that made it, its kind of scale and its number of labels. The regression tests keep these records next to their expected outputs.
 - `PDFPOINTS_TRACE=x,y[,r]` follows every symbol near one point through the rules.
+- `PDFPOINTS_TRACEBACK=1` prints the traceback of a page that could not be analysed (with `PDFPOINTS_TYPEGUARD=1`, the call that broke an annotation), and goes on to the next page.
 - `PDFPOINTS_SET="name=value"` changes a threshold for one run; `tests/sensitivity.sh` uses it to show how far a threshold can move before a test case changes.

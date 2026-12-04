@@ -141,7 +141,7 @@ def graph_tool(g: Graph, paths: list[Path], glyph_symbols: list[Symbol]) -> str:
     mx, my = _GRAPH_MARGIN * (x1 - x0), _GRAPH_MARGIN * (y1 - y0)
     count = {}
     for p in paths:
-        t = p.get("tool")
+        t = p["draw"].tool
         if not t:
             continue
         sp = p["subpaths"][0]
