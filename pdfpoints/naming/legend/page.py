@@ -10,7 +10,7 @@ from ...geometry import rect_distance
 from ...graphs import frame_symbols, frame_texts
 from ...marks.symbols import symbol_signature
 from .keys import clean_label, clipped_out, find_legend, legend_line_samples, numbered_legend, numeric_legend
-from ...model import BAND_SHAPES, Box, Graph, Line, Path, Symbol, Text
+from ...model import BAND_SHAPES, Box, Graph, Line, Path, Symbol, Text, text_of
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -57,8 +57,8 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list | list[di
     # (Seongmin-PhD-044's outliers are "\u25cf" in the plot's own font: one
     # beside another was a legend key named "\u25cf")
     from ...read.fonts import DINGBAT_BY_UNICODE
-    texts = [t for t in texts if not (t["text"].strip() and
-                                      set(t["text"].strip()) <= set(DINGBAT_BY_UNICODE))]
+    texts = [t for t in texts if not (text_of(t).strip() and
+                                      set(text_of(t).strip()) <= set(DINGBAT_BY_UNICODE))]
     hlines = legend_line_samples(paths)
     legend = find_legend(symbols, texts, hlines, page=page)
     for i, label in numbered_legend(symbols, texts).items():
@@ -73,7 +73,7 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list | list[di
     # 2.11's diagram, under Figure 2.10's caption, keyed "ITO")
     caps = []
     for t in texts:
-        if not t["rotated"] and _CAPTION_START.match(t["text"].strip()):
+        if not t["rotated"] and _CAPTION_START.match(text_of(t).strip()):
             # (the caption's whole first line)
             s = t["size"] or 1.0
             line = [o for o in texts if not o["rotated"] and abs(o["p0"][1] - t["p0"][1]) < _PAGE_LINE_EMS * s]

@@ -37,7 +37,7 @@ def _cluster_centres(arcs: list[tuple], rr: float) -> list[list[float]]:
     cent, grid = [], PointGrid(max(_CLUSTER_CELL_R * rr, _CLUSTER_CELL_PT))
     for c in arcs:
         hit = None
-        for k in grid.near(c[0], c[1]):
+        for k in grid.near_within(c[0], c[1], _CLUSTER_R * rr):
             if math.hypot(k[0] - c[0], k[1] - c[1]) < _CLUSTER_R * rr:
                 hit = k                           # (the last one found)
         if hit:
@@ -53,11 +53,11 @@ _GREY_SPREAD = 0.08  # a colour whose channels differ by under 0.08 is grey
 _HUE_STEPS = 24      # hues compared in 24 steps round the circle
 
 
-def _hue_family(c: RGB) -> int | str:
+def _hue_family(c: RGB) -> int:
     """Colours of one series blended into darker shades share a hue: the
-    hue in 24 steps, or 'grey' for colours without one."""
+    hue in 24 steps (0 to 23), or 24 for greys, which have none."""
     if max(c) - min(c) < _GREY_SPREAD:
-        return "grey"
+        return _HUE_STEPS
     return round(colorsys.rgb_to_hls(*c)[0] * _HUE_STEPS) % _HUE_STEPS
 
 
@@ -226,13 +226,13 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     intact, opaque = [], []
     keep_idx = set()                     # paths of opaque whole markers
     for k in cents:
-        hits = [s for s in wgrid.near(k[0], k[1])
+        hits = [s for s in wgrid.near_within(k[0], k[1], _ON_CENTRE_R * r_out)
                 if math.hypot(s["cx"] - k[0], s["cy"] - k[1]) < _ON_CENTRE_R * r_out]
         intact.append(bool(hits))
         # all the arcs there drawn by those circles themselves: whole
         # markers, not the top of a stack of fragments
         own = {s["idx"] for s in hits}
-        arc_paths = {a[3] for a in agrid.near(k[0], k[1])
+        arc_paths = {a[3] for a in agrid.near_within(k[0], k[1], _ON_CENTRE_R * r_out)
                      if math.hypot(a[0] - k[0], a[1] - k[1]) < _ON_CENTRE_R * r_out}
         op = bool(hits) and arc_paths <= own
         opaque.append(op)
@@ -296,7 +296,7 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
 
     def covering(x: float, y: float) -> list[int]:
         """Indexes of the marker centres whose circle covers (x, y)."""
-        return [j for j in cgrid.near(x, y) if math.hypot(cents[j][0] - x, cents[j][1] - y) < r_out - _CENTRE_INSIDE_PT]
+        return [j for j in cgrid.near_within(x, y, r_out) if math.hypot(cents[j][0] - x, cents[j][1] - y) < r_out - _CENTRE_INSIDE_PT]
 
     # sample each marker where it overlaps as few others as possible
     samples = []         # (overlap key, covering markers, layers seen, colour) or None
@@ -339,7 +339,7 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     # in a graph that was not flattened, stay)
     def at_rebuilt(s: Symbol) -> bool:
         return any(math.hypot(cents[j][0] - s["cx"], cents[j][1] - s["cy"]) < 2 * r_out
-                   for j in cgrid.near(s["cx"], s["cy"], 2))
+                   for j in cgrid.near_within(s["cx"], s["cy"], 2 * r_out, 2))
     out = [s for s in symbols if s["idx"] not in frag_paths or not at_rebuilt(s)]
     default = max(fam_cols, key=sum)
     rebuilt_idx = min(frags[0][2], 0) - 1      # drawn "before" everything
@@ -382,7 +382,7 @@ def _outline_found(cents: list[list[float]], arcs: list[tuple], r: float) -> lis
     out = []
     for k in cents:
         bins = set()
-        for a in grid.near(k[0], k[1]):
+        for a in grid.near_within(k[0], k[1], _SAME_CENTRE_PT):
             if math.hypot(a[0] - k[0], a[1] - k[1]) < _SAME_CENTRE_PT:
                 start, sweep = a[5]
                 bins.update(b for b in range(_OUTLINE_BINS) if (b * 5 + 2.5 - start) % 360 <= sweep)
@@ -401,7 +401,7 @@ def _centre_cells(cents: list[list[float]] | tuple) -> PointGrid:
 def _near_centre(cells: PointGrid, k: list[float]) -> bool:
     """Is a filed centre within 0.12 pt of k?  (A scan of every centre
     took minutes on 460-201's 150 000 open circles.)"""
-    return any(math.hypot(k[0] - j[0], k[1] - j[1]) < _SAME_CENTRE_PT for j in cells.near(k[0], k[1]))
+    return any(math.hypot(k[0] - j[0], k[1] - j[1]) < _SAME_CENTRE_PT for j in cells.near_within(k[0], k[1], _SAME_CENTRE_PT))
 
 
 _STRIP_PIECE_MIN_CORNERS = 3  # a strip piece has 3 to 5 corners

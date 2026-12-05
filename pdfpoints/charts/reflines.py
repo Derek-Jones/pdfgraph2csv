@@ -9,7 +9,7 @@ from typing import Any, Sequence
 
 from ..geometry import bbox_of, path_bbox, vertices
 from ..text.items import is_number
-from ..model import Box, Graph, Path, Text
+from ..model import Box, Graph, Path, Text, text_of
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
 _REF_LEVEL_PT = 0.01      # level (or upright) within 0.01 pt
@@ -80,7 +80,7 @@ def _own_label(kind: str, b: Box, texts: list[Text], rect: Box, covers: Sequence
             continue
         gap = max(tb[1] - y, y - tb[3], 0.0)
         if gap <= _OWN_LABEL_EMS * size and (best is None or gap < best[0]):
-            best = (gap, t["text"].strip())
+            best = (gap, text_of(t).strip())
     return best[1] if best else None
 
 
@@ -131,7 +131,7 @@ def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[
             gap = t["bbox"][0] - b[2]
             if -_REF_LABEL_BEFORE_EMS * size <= gap <= _REF_LABEL_AFTER_EMS * size and \
                     abs(t["center"][1] - cy) <= _REF_LEVEL_EMS * size and (best is None or gap < best[0]):
-                best = (gap, t["text"].strip())
+                best = (gap, text_of(t).strip())
         if best:
             named.append((p, best[1]))
     out: list[dict[str, Any]] = []

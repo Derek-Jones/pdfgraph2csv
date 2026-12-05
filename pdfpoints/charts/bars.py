@@ -49,6 +49,7 @@ _CATEGORY_WIDTH_FRAC = 0.9  # a bar is at most 90% of the category spacing wide
 _CATEGORY_WIDTH_SLACK = 0.01  # ... and 1% more (a bar exactly 90% wide, rounded)
 _CATEGORY_CENTRED_FRAC = 0.05  # or nearly the whole spacing, centred on its category within 5% of it
 _BARS_MIN = 3               # 3 bars or more (outlined, hanging)
+_LAYER_PT = 0.3             # a second layer of a bar (a frame): every side within 0.3 pt
 _BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
 _BAR_MAX_FRAC = 0.25        # and at most a quarter of the plot wide (or past the top)
 _BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
@@ -110,6 +111,7 @@ def find_bars(graph: Graph, paths: list[Path]) -> list[Symbol]:
         cat_w = _CATEGORY_WIDTH_FRAC * (1 + _CATEGORY_WIDTH_SLACK) * min(b - a for a, b in zip(cs, cs[1:]))
     bars: list[Symbol] = []
     hanging = []                    # bars going down from the lowest line
+    wide_bars: list[Symbol] = []    # bars over a quarter of the plot wide
     loose = []                      # rectangles off the baseline: stacked segments?
     seen = set()
     # (outlined bars after all others: a filled bar's own outline, drawn
@@ -142,7 +144,11 @@ def find_bars(graph: Graph, paths: list[Path]) -> list[Symbol]:
             # 2401.16228v1-004's bars, 34.8 pt of a 35.65 pt spacing)
             wide = bool(cs) and bw < step and \
                 min(abs(c - (bx0 + bx1) / 2) for c in cs) <= _CATEGORY_CENTRED_FRAC * step
-            if bw <= _BAR_MIN_PT or (bw > max(_BAR_MAX_FRAC * w, cat_w) and not wide) or bh <= 0 or \
+            # (wider bars are kept aside: each joins the bars if it abuts
+            # one - the widest columns of a Marimekko chart or a histogram
+            # of unequal bins, mpl-marimekko and mpl-varwidth)
+            too_wide = bw > max(_BAR_MAX_FRAC * w, cat_w) and not wide
+            if bw <= _BAR_MIN_PT or (too_wide and (cs or bw > _WIDE_MAX_FRAC * w)) or bh <= 0 or \
                     not x0 - tol <= (bx0 + bx1) / 2 <= x1 + tol:
                 continue
             for base in (() if thick else bases):
@@ -171,15 +177,22 @@ def find_bars(graph: Graph, paths: list[Path]) -> list[Symbol]:
                 key = (round(bx0, 2), round(bx1, 2), round(top, 2))
                 if key in seen:
                     continue                 # fill and outline of one bar
+                # (or a frame drawn as a filled band a little bigger: boxer
+                # 3's grey frames, 0.17 pt out from the bars' fills)
+                if any(abs(b["cx"] - b["size"] / 2 - bx0) <= _LAYER_PT and abs(b["cx"] + b["size"] / 2 - bx1) <= _LAYER_PT and
+                       abs(b["cy"] - top) <= _LAYER_PT and abs(b.get("base", by0) - (by0 if top == by1 else by1)) <= _LAYER_PT and
+                       abs(b["size"] - bw) <= 2 * _LAYER_PT for b in bars):
+                    continue
                 if opened and any(abs(b["cx"] - (bx0 + bx1) / 2) <= tol + 0.5 * bw and
                                   abs(b["cy"] - top) <= tol + 2.0 for b in bars):
                     continue                 # (a filled bar's outline, a stroke's width out)
                 seen.add(key)
-                bars.append({"shape": "bar", "cx": (bx0 + bx1) / 2, "cy": top, "size": bw,
-                             "filled": not opened, "rgb": _bar_paint(p, thick or opened), "idx": p["idx"],
-                             "base": by0 if top == by1 else by1})
+                bar: Symbol = {"shape": "bar", "cx": (bx0 + bx1) / 2, "cy": top, "size": bw,
+                               "filled": not opened, "rgb": _bar_paint(p, thick or opened), "idx": p["idx"],
+                               "base": by0 if top == by1 else by1}
                 if opened:
-                    bars[-1]["outline"] = True
+                    bar["outline"] = True
+                (wide_bars if too_wide else bars).append(bar)
                 break
             else:
                 if by1 <= y1 + tol:
@@ -187,7 +200,9 @@ def find_bars(graph: Graph, paths: list[Path]) -> list[Symbol]:
                         loose.append((bx0, by0, bx1, by1, p, _bar_paint(p, thick)))
     if sum(1 for b in bars if b.get("outline")) < _BARS_MIN:
         bars = [b for b in bars if not b.get("outline")]     # (a box or two: no bars)
+    _abutting_wide_bars(bars, wide_bars)
     _stack(bars, loose, tol, seen)
+    _spans(graph, bars)
     if hanging and len(bars) >= _BARS_MIN:
         wm = median(b["size"] for b in bars)
         for cx, top, bw, p in hanging:
@@ -201,7 +216,15 @@ def find_bars(graph: Graph, paths: list[Path]) -> list[Symbol]:
     # dashes standing on the x axis (21 "bars" of 0.17)
     if bars and all(abs(b["cy"] - b.get("base", y0)) <= _FLAT_BARS_PT for b in bars):
         return []
-    return _drop_bands(bars, y1, tol)
+    bars = _drop_bands(bars, y1, tol)
+    if not bars and loose and cs:
+        floating = _floating_columns(loose, cs, step, graph["rect"], tol)
+        if floating:
+            return floating
+    if not bars and not graph.get("rot") and graph["x"]["map"]["kind"] in ("linear", "log") and \
+            graph["y"]["map"]["kind"] in ("linear", "log"):
+        return _numeric_hbars(graph, paths)
+    return bars
 
 
 _HBAR_END_PT = 0.1  # a horizontal bar's end beyond a marker's centre: by 0.1 pt
@@ -338,6 +361,59 @@ def _find_hbars(graph: Graph, paths: list[Path]) -> list[Symbol]:
         if ranges:
             return ranges
     return bars
+
+
+_COLUMNS_MIN = 3        # floating columns: three or more,
+_COLUMNS_UNEVEN = 1.2   # their heights uneven (the tallest 1.2 times the lowest or more)
+_COLUMNS_LONG = 2.0     # or typically twice as tall as wide
+
+
+def _floating_columns(loose: list[tuple], cs: list[float], step: float, rect: Box, tol: float) -> list[Symbol]:
+    """Upright bars that each span a stretch of the scale, standing on
+    nothing, in a chart with no bar on its baseline: matplotlib's
+    bar(bottom=...) - the user's matplotlib-pdf-styles page 28, five
+    ranges from low to low + v2.  Three or more rectangles of one width
+    (within 5%), one to a column, within the plot, of uneven heights or
+    tall (square markers in a row are neither), each centred on a category
+    of the x axis (only on a category axis: thin rectangles of a line
+    chart's legend or frame are none - Statistical_Test_Coverage_for_Linux
+    page 11).  Each is a point at its top with its bottom
+    in floor_y (y_coord "min,max", like a floating horizontal bar's x)."""
+    x0, y0, x1, y1 = rect
+    rs = []
+    seen = set()
+    for bx0, by0, bx1, by1, p, paint in loose:
+        if not (x0 - tol <= bx0 and bx1 <= x1 + tol and y0 - tol <= by0 and by1 <= y1 + tol):
+            continue
+        key = (round(bx0, 2), round(by0, 2), round(bx1, 2), round(by1, 2))
+        if key not in seen:                 # (a fill and its outline: one bar)
+            seen.add(key)
+            rs.append((bx0, by0, bx1, by1, p, paint))
+    if len(rs) < _COLUMNS_MIN:
+        return []
+    groups: list[tuple[float, list[tuple]]] = []
+    for r in sorted(rs, key=lambda r: r[2] - r[0]):
+        wd = r[2] - r[0]
+        if groups and wd - groups[-1][0] <= _BAR_WIDTH_SAME * groups[-1][0]:
+            groups[-1][1].append(r)
+        else:
+            groups.append((wd, [r]))
+    cols = max((g for _, g in groups), key=lambda g: sum(r[3] - r[1] for r in g))
+    if len(cols) < _COLUMNS_MIN:
+        return []
+    cols.sort(key=lambda r: r[0])
+    if any(b[0] < a[2] - tol for a, b in zip(cols, cols[1:])):
+        return []                           # (two in one column: a stack, or markers)
+    wd = median(r[2] - r[0] for r in cols)
+    hs = [r[3] - r[1] for r in cols]
+    if min(hs) <= 0 or (max(hs) < _COLUMNS_UNEVEN * min(hs) and median(hs) < _COLUMNS_LONG * wd):
+        return []
+    if cs and step > 0 and any(min(abs(c - (r[0] + r[2]) / 2) for c in cs) > _CATEGORY_CENTRED_FRAC * step
+                               for r in cols):
+        return []
+    return [{"shape": "bar", "cx": (bx0 + bx1) / 2, "cy": by1, "size": bx1 - bx0, "filled": True,
+             "rgb": paint, "idx": p["idx"], "base": by0, "floor_y": by0}
+            for bx0, by0, bx1, by1, p, paint in sorted(cols, key=lambda r: r[4]["idx"])]
 
 
 _RANGES_MIN = 2   # signed ranges: two bars or more off 0
@@ -554,6 +630,7 @@ def _bar_paint(p: Path, thick: list[Box]) -> RGB | None:
 _ROUNDED_MAX_SEGS = 16   # a rounded bar has at most 16 segments
 _ROUNDED_MAX_CURVES = 4  # and 1 to 4 curves
 _ROUNDED_EPS_PT = 0.01   # corner arcs found within 0.01 pt
+_ROUNDED_STRAIGHT = 0.3  # its straight sides 30% of its outline or more
 
 
 def _rounded_bar_box(sp: Subpath) -> Box | None:
@@ -598,9 +675,11 @@ def _rounded_bar_box(sp: Subpath) -> Box | None:
                 abs(q[0] - prev[0]) <= e or abs(q[1] - prev[1]) <= e:
             return None
         prev = q
-    # mostly straight sides: a circle's four arcs also end on its box
-    # (jordan-teh-026's dots of atoms of no mass are no bars)
-    if straight < 0.5 * 2 * (w + h):
+    # straight sides: a circle's four arcs also end on its box
+    # (jordan-teh-026's dots of atoms of no mass are no bars) - 30% of the
+    # outline or more (the user's matplotlib-pdf-styles page 29: bar C,
+    # rounded at all four corners, is 48% straight)
+    if straight < _ROUNDED_STRAIGHT * 2 * (w + h):
         return None
     return (x0, y0, x1, y1)
 
@@ -663,6 +742,98 @@ def _stack(bars: list[Symbol], loose: list[tuple], tol: float, seen: set[tuple[f
 
 
 _BAND_LIGHT = 0.6  # a band of one light colour (channels 0.6 or more) is no bar
+
+
+_WIDE_MAX_FRAC = 0.9    # a wide bar is under 90% of the plot wide
+_ABUT_PT = 0.75         # bars abut: an edge on another's within 0.75 pt
+_SPAN_WIDTHS = 0.05     # bars of widths apart by over 5% ...
+
+
+def _abutting_wide_bars(bars: list[Symbol], wide: list[Symbol]) -> None:
+    """A bar over a quarter of the plot wide (under 90%) is a bar when it
+    abuts another (its edge on the other's within 0.75 pt) and overlaps
+    none: the widest columns of a Marimekko chart (mpl-marimekko: North,
+    40% of the market) or a histogram of unequal bins (mpl-varwidth's
+    30-50).  A plot's background box overlaps the bars.  Adds to `bars`."""
+    def edges(b: Symbol) -> Point:
+        return b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2
+    changed = True
+    while wide and changed:
+        changed = False
+        for wb in list(wide):
+            lo, hi = edges(wb)
+            if any(min(hi, e[1]) - max(lo, e[0]) > _ABUT_PT for e in map(edges, bars)):
+                wide.remove(wb)            # (overlapping a bar: a background)
+                continue
+            if any(abs(lo - e[1]) <= _ABUT_PT or abs(hi - e[0]) <= _ABUT_PT for e in map(edges, bars)):
+                bars.append(wb)
+                wide.remove(wb)
+                changed = True
+
+
+def _spans(graph: Graph, bars: list[Symbol]) -> None:
+    """Bars of different widths (over 5% apart) on a numeric x axis, that
+    abut one another, carry a value in their width: each records its span
+    (`span_x`, its left and right edges), written as x "min,max" (rows),
+    and its foot (y_base): a histogram of unequal bins, a Marimekko
+    chart's columns as wide as their share (mpl-varwidth, mpl-marimekko)."""
+    if graph["x"]["map"]["kind"] not in ("linear", "log") or graph.get("rot") or len(bars) < 2:
+        return
+    ws = [b["size"] for b in bars]
+    if max(ws) <= (1 + _SPAN_WIDTHS) * min(ws):
+        return
+    lefts = sorted(b["cx"] - b["size"] / 2 for b in bars)
+    rights = [b["cx"] + b["size"] / 2 for b in bars]
+    if not all(any(abs(r - lft) <= _ABUT_PT for lft in lefts) or r >= max(rights) - _ABUT_PT for r in rights):
+        return                             # (bars standing apart)
+    for b in bars:
+        b["span_x"] = (b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2)
+
+
+_HBINS_MIN = 3      # horizontal bins: three bars or more
+
+
+def _numeric_hbars(graph: Graph, paths: list[Path]) -> list[Symbol]:
+    """Horizontal bars on two number scales: a histogram turned on its
+    side, its bins up the y axis (mpl-varwidth-horizontal: unequal bins of
+    age, the widest 40% of the plot's height).  Filled axis-aligned
+    rectangles standing on the plot's left side (or the line of value 0),
+    three or more stacked edge to edge up the plot, none overlapping
+    another.  Each is a point at the middle of its far end, with its bin
+    (`span_y`, its bottom and top) written as y with y_base, and its foot
+    as x "min,max" (rows).  Tried only when no upright bars are found."""
+    x0, y0, x1, y1 = graph["rect"]
+    w, h = x1 - x0, y1 - y0
+    m = graph["x"]["map"]
+    bases = [x0]
+    if m["kind"] == "linear" and m.get("a"):
+        xz = -m["b"] / m["a"]
+        if x0 < xz < x1:
+            bases.append(xz)
+    tol = max(_BAR_BASE_PT, _BAR_BASE_FRAC * w)
+    found: dict[tuple, tuple] = {}
+    for p in paths:
+        if not p["fill"]:
+            continue
+        for sp in p["subpaths"]:
+            pts = _rect_corners(sp)
+            if pts is None or not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
+                                      for a, b in zip(pts, pts[1:] + pts[:1])):
+                continue
+            bx0, by0, bx1, by1 = bbox_of(pts)
+            if by1 - by0 <= _BAR_MIN_PT or by1 - by0 > _WIDE_MAX_FRAC * h or bx1 - bx0 <= _BAR_MIN_PT or \
+                    by0 < y0 - tol or by1 > y1 + tol or bx1 > x1 + tol:
+                continue
+            base = next((b for b in bases if abs(bx0 - b) <= tol), None)
+            if base is None:
+                continue
+            found.setdefault((round(by0, 1), round(by1, 1)), (bx0, by0, bx1, by1, p))
+    rects = sorted(found.values(), key=lambda r: r[1])
+    if len(rects) < _HBINS_MIN or any(abs(b[1] - a[3]) > _ABUT_PT for a, b in zip(rects, rects[1:])):
+        return []                           # (not one column of bins edge to edge)
+    return [{"shape": "bar", "cx": bx1, "cy": (by0 + by1) / 2, "size": by1 - by0, "filled": True,
+             "rgb": p["fill_rgb"], "idx": p["idx"], "base": bx0, "horizontal": True, "span_y": (by0, by1)}
+            for bx0, by0, bx1, by1, p in rects]
 
 
 def _drop_bands(bars: list[Symbol], y1: float, tol: float) -> list[Symbol]:

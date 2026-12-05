@@ -95,7 +95,9 @@ expected files in a copy.
 * `make_chart_kinds_pdfs.py` (matplotlib, numpy): axes on symlog, logit,
   probit, square-root and reciprocal scales; confidence bands; a hexbin
   plot; polar, radar and ternary charts; each with its true values
-  (`*.truth.csv`, compared with `--keep`); a rasterised scatter.
+  (`*.truth.csv`, compared with `--keep`); a rasterised scatter;
+  variable-width and Marimekko bars, parallel coordinates, slope and
+  dumbbell charts, a ridgeline plot.
 * `make_digit_templates.py` (Pillow + fonts): prints the digit templates
   embedded in the outlined-text reader, and the 'e' and '+' templates.
 * Generators must be deterministic (fixed seeds); re-running the standard-

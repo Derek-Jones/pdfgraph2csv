@@ -1,0 +1,7 @@
+page,graph,series,x_coord,y_coord
+1,1,X,before,10.0
+1,1,Y,before,25.0
+1,1,Z,before,18.0
+1,1,X,after,20.0
+1,1,Y,after,15.0
+1,1,Z,after,24.0

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence, overload
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence, TypeVar, overload
 from .model import Box, Line, Path, Point, Subpath
 
 
@@ -269,8 +269,11 @@ def bezier_point(p0: Point, p1: Point, p2: Point, p3: Point, t: float) -> Point:
             mt ** 3 * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t ** 3 * p3[1])
 
 
-def point_in_polys(polys: list[list[tuple]], x: float, y: float) -> bool:
-    """Even-odd rule: is (x, y) inside the polygons?"""
+def point_in_polys(polys: Sequence[Sequence[Point]], x: float, y: float) -> bool:
+    """Even-odd rule: is (x, y) inside the polygons?  (Any sequences of
+    points: flatten_subpath's tuples too - a list[list] annotation failed
+    typeguard on ArianeWuerbach-Phd page 170 and on the user's
+    Complexity_time pages 13, 15, 16 and 19, via fragments.colour_at.)"""
     n = 0
     for poly in polys:
         if not poly:
@@ -295,15 +298,20 @@ def point_in_polys(polys: list[list[tuple]], x: float, y: float) -> bool:
 _MISSING = object()
 
 
-def memoized(kind: str, sp: Any, compute: Callable[..., Any]) -> Any:
+_T = TypeVar("_T")
+
+
+def memoized(kind: str, sp: Any, compute: Callable[[Any], _T]) -> _T:
     """compute(sp), worked out once per subpath (sp: a Subpath, typed Any
     here because its key, "_" + kind, is one of its memo keys made at run
     time)."""
     key = "_" + kind
     value = sp.get(key, _MISSING)
     if value is _MISSING:
-        value = sp[key] = compute(sp)
-    return value
+        made = sp[key] = compute(sp)
+        return made
+    kept: _T = value
+    return kept
 
 
 _FLATTEN_STEPS = 6  # Bezier curves flattened in 6 steps by default

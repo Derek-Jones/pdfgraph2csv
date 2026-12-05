@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 from ..geometry import path_bbox, rect_of
-from ..model import Path, Text
+from ..model import Box, Path, Text
 from typing import Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -163,11 +163,22 @@ def drop_clipped_texts(texts: list[Text]) -> list[Text]:
     form drawing it (by more than 0.5 pt) is not seen: a figure included
     with its edges trimmed off keeps them in the file (Sovinsky-paper-017: the Stata figure, printed to PDF
     with its first caption "Figure 4: ...", clipped to the graph in the
-    paper, whose caption reads "Figure 5: ...")."""
+    paper, whose caption reads "Figure 5: ...").  A raw text is seen when
+    its start or the middle of its run of glyphs (from its start to its
+    end, half its height up) is inside: boxer 45 draws each label in a form
+    whose box, in whole points, starts up to 0.6 pt after the text does -
+    its start outside, all its glyphs seen; a full stop clipped to its own
+    dot keeps its start inside (978-3-031-36060-2_2-006's "2.00B")."""
     out = []
+
+    def inside(x: float, y: float, c: Box | None) -> bool:
+        return c is None or (c[0] - _CLIP_SLACK_PT <= x <= c[2] + _CLIP_SLACK_PT and
+                             c[1] - _CLIP_SLACK_PT <= y <= c[3] + _CLIP_SLACK_PT)
     for t in texts:
-        x, y = t["center"] if "center" in t else t["p0"]
-        if all(c is None or c[0] - _CLIP_SLACK_PT <= x <= c[2] + _CLIP_SLACK_PT and c[1] - _CLIP_SLACK_PT <= y <= c[3] + _CLIP_SLACK_PT
-               for c in (t.get("clip"), t.get("form_box"))):
+        places = [t["center"]] if "center" in t else [t["p0"]]
+        if "center" not in t and t.get("p1") is not None and t.get("up") is not None:
+            places.append(((t["p0"][0] + t["p1"][0] + t["up"][0]) / 2, (t["p0"][1] + t["p1"][1] + t["up"][1]) / 2))
+        clips = (t.get("clip"), t.get("form_box"))
+        if any(all(inside(x, y, c) for c in clips) for x, y in places):
             out.append(t)
     return out

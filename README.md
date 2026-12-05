@@ -10,14 +10,14 @@ specifying an output file:
 
     python3 pdfgraph2csv.py interesting.pdf -o interesting.csv
 
-By default the message ``No vector graphics found`` is output when no data points are detected.
+By default the message ``No vector graphics found`` is output, when no data points are detected.
 
 `python3 pdfgraph2csv.py --help` lists the options.
 
-    usage: pdfgraph2csv.py [--debug] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}] [-h]
-                       [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal] [--max-symbol-frac MAX_SYMBOL_FRAC]
-                       [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
-                       [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
+    usage: pdfgraph2csv.py [--debug] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend]
+                       [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal]
+                       [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT]
+                       [--pages PAGES] [--password PASSWORD] [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                        pdf
 
     positional arguments:
@@ -25,6 +25,7 @@ By default the message ``No vector graphics found`` is output when no data point
 
     options:
       --debug               print axis detection details
+      --decimal-comma       treat comma in numbers as a decimal point; default comma separates thousands
       --digits N            significant digits output (default: based on the accuracy of the program that drew the graph, if known, else the precision of the PDF's coordinates, at least 6)
       --dir DIR             write csv files to directory DIR
       --errbars             output location of ends of error bars
@@ -32,7 +33,7 @@ By default the message ``No vector graphics found`` is output when no data point
       --glyph-centre {marker,bbox} data point of a ZapfDingbats marker glyph: the plotting convention (0.396, 0.347) em (default) or the centre of the glyph's bounding box
       --heatmap             attempt to match symbol colors against a legend colour/grey scale
       -h, --help            show this help message and exit
-      --individual          write graphs to individual file, named INPUT_PAGE_GRAPH.csv
+      --individual          write each graph to it's own file, pdf-filename_pagenum_graphnum.csv
       --inside-only         only report symbols inside the axis rectangle
       --integer AXIS        round axis values (x or y) to whole numbers
       --internal            output the symbol centres in PDF page coordinates
@@ -76,12 +77,30 @@ A myriad of different ways are used to display symbols denoting data values, e.g
 
 ![Example of mapping pdf coordinates to graph axis values](point-mapping.png "")
 
-To find out which graphs are in raster format use the [pdfcpu tool](https://github.com/pdfcpu/pdfcpu).  The following command will extract most rasther images contained in `interesting.pdf`, and write them in their image format to the directory `im_dir`:
+To find out which graphs are in raster format, use the [pdfcpu tool](https://github.com/pdfcpu/pdfcpu).  The following command extracts most rasther images contained in `interesting.pdf`, and writes them in their image format to the directory `im_dir`:
 
     pdfcpu extract -m image interesting.pdf im_dir
 
 If a graph is not extracted as an image, and you suspect it has a vector form that is not being detected, then the checking process is somewhat involved.  First extract the page containing the graph, then [uncompressing the pdf, and looking at the sequences of internal pdf instructions](https://shape-of-code.com/2025/07/27/a-process-to-find-and-extract-data-points-from-graphs-in-pdf-files/).
 
-## Regression tests
+## Warnings and notes
 
-See [tests/README.md](tests/README.md): how to run the suite, what each test.
+Messages are written to standard error; the csv output is not affected by them.  Those starting `warning:` say that something could not be read, or was read with less certainty than usual; a `note:` is for information only.
+
+* `a picture covers 71% of its plot, most likely many data points drawn as one image (rasterised); they are not read`: the plot holds a raster image, usually because the plotting program drew a large number of points as a picture (e.g., matplotlib's `rasterized=True`, or a scatter plot exported as an image).  Only vector graphics are read, so the points in the picture are not output.
+* `a corrupt ASCII85Decode stream was skipped (...)`, `a corrupt FlateDecode stream was skipped (...)`: a compressed stream in the file cannot be decoded (the file is damaged, or was written by a faulty program).  What it draws is ignored, and the rest of the page is still read; any graph drawn in that stream is lost.
+* `pages 19, 20, 21, 22: graphs found, but no data points in them`: axes were found, but nothing inside them was recognised as a data point, e.g., a line chart with no markers, a picture with axes drawn around it, or a chart kind that is not supported.
+* `page 108 ran out of memory and was skipped`: the page needed more memory than is available; the other pages are still processed.
+* `page 13 could not be analysed (...)`: an unexpected error occurred while processing the page; the page is skipped and processing continues with the next page.
+* `graph 11 has a scale on both sides; not known which one series '', 'FIGURE 9.7' use: read against the left one`: the graph has a y axis on its left and another on its right, and nothing (e.g., a legend, or axis titles in the series' colours) says which series belong to which axis.  The values of those series are read against the left axis; when the right axis applies, use the right axis's values in the -meta file to rescale them.
+* `page 10: 144 marker positions are stacked so deep that the blended colour saturates (8+ layers): their counts are lower bounds`: semi-transparent markers drawn on top of each other are counted from how dark their blended colour is; beyond about eight layers the colour stops changing, so the number of points output for those positions may be too low.
+* `note: page 107 has 93 MB of drawing instructions; this may take a minute or two`: the page is very large (often a scatter plot of hundreds of thousands of points); processing it will take a while.
+
+Some messages are written by the packages used to read the PDF, not by pdfgraph2csv, and can be ignored:
+
+* `'created' timestamp seems very low; regarding as unix timestamp` and `'modified' timestamp seems very low; regarding as unix timestamp`: written by fontTools when an embedded font records its creation or modification date in the wrong form (as a Unix timestamp rather than seconds since 1904); see [WeasyPrint issue 1585](https://github.com/Kozea/WeasyPrint/issues/1585).  The font is read correctly.
+* `extra bytes in post.stringData array`: written by fontTools; it appears to be caused by an embedded font file that contains extra data after its list of glyph names.  The extra data is ignored.
+
+## Testing
+
+See [tests/README.md](tests/README.md) for details on how to run the regression test suite.

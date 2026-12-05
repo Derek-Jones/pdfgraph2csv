@@ -70,8 +70,16 @@ _DIGIT_TEMPLATES = [  # (char, aspect w/h, 12x16 bitmap rows top->bottom as hex)
 # stands on the baseline, 0.77 of a digit's height; '+' is centred, 0.69
 # of it
 _SHORT_TEMPLATES = [
+    # LiberationSans-Regular.ttf
     ("e", 0.866, "0f83fc70e606e07c03e07ffffffc00e00e0060670e3fc0f8"),
     ("+", 0.993, "060060060060060060060ffffff060060060060060060060"),
+    ("\u00d7", 1.000, "402c0360770e39c1980f80f00f00f01d839c70e606c03402"),
+    # DejaVuSans.ttf (matplotlib's "1e-6" multipliers drawn as outlines:
+    # the user's matplotlib-svg-* sigdigits page 4; its "×10^−5", the
+    # matplotlib-svg-rsvg-styles page 45)
+    ("e", 0.890, "0f83fc38e606607c03e07ffffffc00e006007003863fe0fc"),
+    ("+", 1.000, "060060060060060060060ffffff060060060060060060060"),
+    ("\u00d7", 1.000, "402c0360670e39c1980f00f00f00f019839c70e606c03402"),
 ]
 
 
@@ -94,7 +102,7 @@ _popcount = int.bit_count if hasattr(int, "bit_count") else (lambda v: bin(v).co
 _SUPERSAMPLE = 3  # samples per raster cell each way
 
 
-def _raster(polys: list[list[tuple]], box: Box) -> int:
+def _raster(polys: Sequence[Sequence[Point]], box: Box) -> int:
     """Even-odd fill of polygons inside box onto the template grid with 3x3
     supersampling; returns the cells as an integer (cell i, row-major from
     the top row, is bit _NCELLS - 1 - i; set when most samples are inside)."""
@@ -102,7 +110,7 @@ def _raster(polys: list[list[tuple]], box: Box) -> int:
     w, h = max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)
     edges = []
     for poly in polys:
-        for a, b in zip(poly, poly[1:] + poly[:1]):
+        for a, b in zip(poly, [*poly[1:], *poly[:1]]):
             if a[1] != b[1]:
                 edges.append((a, b))
     S = _SUPERSAMPLE
@@ -144,6 +152,7 @@ _SMALL_GLYPH_FRAC = 0.4   # a glyph under 0.4 of the word's height is '.' or '-'
 _DASH_ASPECT = 1.5        # a '-' is 1.5 times as wide as tall
 _DASH_MID_FRAC = 0.25     # its middle above a quarter of the word's height
 _DOT_MID_FRAC = 0.3       # a '.' has its middle below 0.3 of the word's height
+_COMMA_ASPECT = 1.3       # a ',' there is 1.3 times as tall as wide or more
 _ONE_ASPECT = 0.45        # only '1' is narrower than 0.45 (width / height)
 _SOLID_BAR_FRAC = 0.85    # a narrow glyph filling 85% of its box is a solid bar, no '1'
 _ONE_QUALITY = 0.95       # the quality given to a '1' read from its shape
@@ -160,7 +169,7 @@ _ASPECT_PENALTY = 0.5     # quality lost per unit of aspect difference from a te
 _PLUS_QUALITY = 0.9       # the quality of a '+' recognised from its outline
 
 
-def _read_glyph(polys: list[list[tuple]], box: Box, word_box: Box, speck: bool = False) -> tuple[str, float]:
+def _read_glyph(polys: Sequence[Sequence[Point]], box: Box, word_box: Box, speck: bool = False) -> tuple[str, float]:
     """Classify one glyph (polygons in reading orientation): returns
     (char, quality 0..1).  A glyph of a `speck` is only a '1', '.' or '-'."""
     x0, y0, x1, y1 = box
@@ -172,12 +181,17 @@ def _read_glyph(polys: list[list[tuple]], box: Box, word_box: Box, speck: bool =
         mid = (y0 + y1) / 2 - word_box[1]
         if w > _DASH_ASPECT * h and mid > _DASH_MID_FRAC * H:
             return "-", 1.0
+        # (a comma is a low glyph clearly taller than wide, its tail below
+        # the baseline; a full stop about square: matplotlib's outlined
+        # "12,500" read 12.5 - the user's matplotlib-svg-rsvg-styles page 47)
+        if mid < _DOT_MID_FRAC * H and h > _COMMA_ASPECT * w:
+            return ",", 1.0
         if mid < _DOT_MID_FRAC * H and w < 2.0 * h:
             return ".", 1.0
         return "?", 0.0
     asp = w / h
     if asp < _ONE_ASPECT:                                 # only '1' is this narrow
-        area = sum(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])))
+        area = sum(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, [*poly[1:], *poly[:1]])))
                    for poly in polys) / 2
         if area > _SOLID_BAR_FRAC * w * h:
             return "?", 0.0                        # a solid bar (tick, error bar), not a '1'
@@ -193,7 +207,8 @@ def _read_glyph(polys: list[list[tuple]], box: Box, word_box: Box, speck: bool =
         bottom = (y0 - word_box[1]) / H
         mid = ((y0 + y1) / 2 - word_box[1]) / H
         short = [t for t in _SHORT if (t[0] == "e" and bottom < _E_BOTTOM_FRAC and h > _E_MIN_FRAC * H) or
-                 (t[0] == "+" and _PLUS_MID_LO < mid < _PLUS_MID_HI and bottom > _PLUS_BOTTOM_FRAC and h > _PLUS_MIN_FRAC * H)]
+                 (t[0] in "+\u00d7" and _PLUS_MID_LO < mid < _PLUS_MID_HI and bottom > _PLUS_BOTTOM_FRAC and
+                  h > _PLUS_MIN_FRAC * H)]
     if _SQUARE_LO <= asp <= _SQUARE_HI and not any(t[0] == "+" for t in short):
         # a '+' as tall as the digits: no digit is square (2355585.2355594-006's
         # exponents "+4.0", the plus 3.15 x 3.14 pt like its digits)
@@ -213,7 +228,7 @@ _PLUS_ARM_FRAC = 0.2   # its corners within a fifth of the size of a centre line
 _PLUS_END_FRAC = 0.1   # reaching each side within a tenth
 
 
-def _is_plus(polys: list[list[tuple]], box: Box) -> bool:
+def _is_plus(polys: Sequence[Sequence[Point]], box: Box) -> bool:
     """Is the glyph a '+': one contour whose every corner lies near the
     horizontal or the vertical centre line (within a fifth of the size),
     reaching the middle of all four sides?  (Tested on the outline: the
@@ -276,6 +291,7 @@ _EXP_MIN_FRAC = 0.4       # a split exponent 0.4 to 0.85 of the base's height
 _EXP_MAX_FRAC = 0.85      # (the tallest exponent)
 _EXP_GAP_FRAC = 1.6       # within 1.6 heights of the base
 _EXP_HIGH_FRAC = 0.6      # its middle above 0.6 of the base's height
+_EXP_TOP_FRAC = 0.5       # and no more than half its height over its top
 _EXP_DASH_FRAC = 0.1      # a minus between them within 0.1 of the height
 _EXP_DASH_LOW_FRAC = 0.2  # and no lower than 0.2 of it below the exponent
 
@@ -291,6 +307,11 @@ def join_split_exponents(readings: list[tuple], read: Callable[..., Any], dashes
         if q < _READ_QUALITY or not text.endswith("10") or "^" in text:
             continue
         H = wb[3] - wb[1]
+        # (the nearest exponent beside the base, raised but no more than half
+        # its height over its top: one well above is the next label's - the
+        # user's matplotlib-svg-rsvg-sigdigits, its y labels 10^-8, 10^-6,
+        # 10^-4 each given the exponent of the label above)
+        found = []
         for j, (w2, _) in enumerate(out):
             if j == i or j in used:
                 continue
@@ -298,9 +319,11 @@ def join_split_exponents(readings: list[tuple], read: Callable[..., Any], dashes
             if q2 < _READ_QUALITY or not re.fullmatch(r"\d+", t2):
                 continue
             h2 = eb[3] - eb[1]
-            if not (_EXP_MIN_FRAC * H <= h2 <= _EXP_MAX_FRAC * H and wb[2] <= eb[0] <= wb[2] + _EXP_GAP_FRAC * H
-                    and (eb[1] + eb[3]) / 2 > wb[1] + _EXP_HIGH_FRAC * H):
-                continue
+            mid = (eb[1] + eb[3]) / 2
+            if _EXP_MIN_FRAC * H <= h2 <= _EXP_MAX_FRAC * H and wb[2] <= eb[0] <= wb[2] + _EXP_GAP_FRAC * H \
+                    and wb[1] + _EXP_HIGH_FRAC * H < mid <= wb[3] + _EXP_TOP_FRAC * H:
+                found.append((eb[0] - wb[2] + abs(mid - wb[3]), j, w2, t2, q2, eb))
+        for _d, j, w2, t2, q2, eb in sorted(found, key=lambda f: f[:2])[:1]:
             sign = ""
             for d in dashes:
                 db = bbox_of([to_frame(p, rot) for p in d])
@@ -312,7 +335,49 @@ def join_split_exponents(readings: list[tuple], read: Callable[..., Any], dashes
             out[i] = (merged, (rot, min(q, q2), text + "^" + sign + t2,
                                (wb[0], wb[1], eb[2], max(wb[3], eb[3]))))
             used.add(j)
-            break
+    return [r for k, r in enumerate(out) if k not in used]
+
+
+_ENOT_GAP_FRAC = 2.0    # e-notation's exponent starts within 2 heights of the "e"
+_ENOT_LEVEL_FRAC = 0.2  # its bottom level with the mantissa's within 0.2 of its height
+_ENOT_DASH_LO = 0.2     # the minus between them: its middle 0.2 to 0.7 of the height up
+_ENOT_DASH_HI = 0.7
+
+
+def join_e_notation(readings: list[tuple], read: Callable[..., Any], dashes: list[Dash], page_rot: int | None,
+                    *, page: Page) -> list[tuple]:
+    """A word read "1e" followed on its line by a number, a dash between
+    them, is one label in e-notation "1e-6" (matplotlib's multiplier drawn
+    as outlines, its minus a separate dash: the user's matplotlib-svg-*
+    sigdigits page 4); without a dash "1e6"."""
+    out = list(readings)
+    used = set()
+    for i, (word, best) in enumerate(out):
+        rot = page_rot if page_rot is not None else best[0]
+        text, q, wb = read(word, rot)
+        if q < _READ_QUALITY or not re.fullmatch(r"[+-]?\d+(?:\.\d+)?e", text):
+            continue
+        H = wb[3] - wb[1]
+        found = []
+        for j, (w2, _) in enumerate(out):
+            if j == i or j in used:
+                continue
+            t2, q2, eb = read(w2, rot)
+            if q2 < _READ_QUALITY or not re.fullmatch(r"\d+", t2):
+                continue
+            if wb[2] <= eb[0] <= wb[2] + _ENOT_GAP_FRAC * H and abs(eb[1] - wb[1]) <= _ENOT_LEVEL_FRAC * H:
+                found.append((eb[0] - wb[2], j, w2, t2, q2, eb))
+        for _d, j, w2, t2, q2, eb in sorted(found, key=lambda f: f[:2])[:1]:
+            sign = ""
+            for d in dashes:
+                db = bbox_of([to_frame(p, rot) for p in d])
+                mid = (db[1] + db[3]) / 2
+                if wb[2] - 0.1 * H <= db[0] and db[2] <= eb[0] + 0.1 * H and \
+                        wb[1] + _ENOT_DASH_LO * H <= mid <= wb[1] + _ENOT_DASH_HI * H:
+                    sign = "-"
+                    page.minus_paths.add(d.idx)
+            out[i] = (word + w2, (rot, min(q, q2), text + sign + t2, (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3]))))
+            used.add(j)
     return [r for k, r in enumerate(out) if k not in used]
 
 

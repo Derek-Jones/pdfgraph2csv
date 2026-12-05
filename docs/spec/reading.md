@@ -100,7 +100,12 @@ killed). Write a **streaming tokenizer** that yields one
   the visible gap between consecutive glyphs exceeds the font size, so that
   several labels packed into one TJ with wide spacing come apart (e.g.
   Distiller's `[(-)6404(1)83(13)-55(57)]TJ`). Inside a piece, a space
-  character or a gap wider than 0.15 em becomes one space. Each text item:
+  character or a gap wider than 0.15 em becomes one space. Two strings of
+  digits in one TJ moved apart by 0.1 em or more (but under a space) are
+  two numbers, kept apart when words are joined - unless the second is a
+  group of three digits (a thin-space thousands separator): cairo's copy
+  of reportlab's touching log labels, `[(1000000) -125 (1000000000)]TJ`
+  (the user's reportlab-svg-rsvg-sigdigits). Each text item:
   `text`, `p0`/`p1` (baseline ends), `up` (vector to the top of the glyphs),
   `size`, `font` (name without subset prefix; Type 3 fonts from /BaseFont
   or /Name), `glyphs` [(char, start, end)], `idx`. An undefined font shows no
@@ -157,7 +162,20 @@ killed). Write a **streaming tokenizer** that yields one
   high bytes are zero and the font program is a CID one, read them as
   two-byte codes, with widths from the descendant's /W and /DW. Control
   characters left over are dropped, never output: an unreadable label is
-  no label.
+  no label - but a ToUnicode entry of white space by a control code (a
+  tab, newline or return) is a space (wkhtmltopdf: QtWebKit sets the tabs
+  round matplotlib's superscript in a fallback font whose only glyph maps
+  to U+0009; dropped, they were empty labels between "10", "−" and "8").
+* **Private-use codes**: a ToUnicode entry in the private-use area
+  (U+E000 ... U+F8FF) is replaced by the font program's own character
+  when that is printable and not private-use, else by the glyph's shape:
+  one closed outline of 12 corners, every edge level or upright, the same
+  turned a quarter (within 5% of its size) is "+", one rectangle 2.5
+  times as wide as tall or more is "-". Read from a CID-keyed CFF
+  descendant (XeTeX's Inter subset, glyphs named cid00141 ...) or from a
+  Type 3 glyph procedure (Chrome's and cairo's copies: m/l/h or re,
+  filled, cairo's q ... Q and stray move allowed) - matplotlib's offset
+  "+1e6" in the user's pgf/XeLaTeX and Chrome sigdigits PDFs.
 * **Form XObjects**: run with their own matrix and resources, **inheriting
   the caller's graphics state** (pdfminer starts them afresh, which loses
   colours). Guard against a form drawing itself (track stream ids) and limit

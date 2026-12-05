@@ -87,6 +87,10 @@ in one variable: an axis map is one of four types told apart by `kind`
 (below); a point's value on an axis is read as a number or as a category
 (`scales.axis_reading`), joined only when written (`x_coord`); a colour is
 `RGB`, an axis-parallel line `Line(lo, hi, pos)`, never a bare triple.
+The NamedTuples (`Line`, `Drawn`, `symbols._Stroke`) carry their
+annotations as types, not strings (`model.resolve_named_tuple`): typeguard
+read "Box | None" in the module of the function it checked, where Box was
+not imported, and warned that it could not resolve it.
 
 **Path** (`Interpreter.paths`)
 : `subpaths` — list of `{start, segs, closed}` where `segs` (a `Segs`)
@@ -104,7 +108,14 @@ in one variable: an axis map is one of four types told apart by `kind`
   61676858-107's 1.5 million strokes took 2.3 GB with fifteen.
 
 **Text item** (`Interpreter.texts`, then `merge_texts`)
-: `text`; `p0`, `p1` (baseline start/end); `up` (vector to the top of
+: `text` (None for an unread outlined word, a blob: declared `str |
+  None`, so mypy makes every use of it allow for that - string work goes
+  through `model.text_of`, which reads such a word as ""; three pages
+  failed before on `.strip()` of None); `p0`, `p1` (baseline start/end;
+  a blob's and a numbered unread category name's are its box's foot, so
+  that every text record carries the keys declared Required - typeguard
+  checks them exactly, and 0108_LibraryOfCongress_2026_Trantham_Seagate's
+  blobs lacked them); `up` (vector to the top of
   the glyphs); `size`; `idx`; `glyphs` — `(char, start, end)` per glyph.
   After `merge_texts`: `bbox`, `center`, `angle`, `rotated`, `value`
   (number or None).  Outlined words add `outlined: True`; unreadable
@@ -151,6 +162,18 @@ dark axis line spanning the labelled axis (`PAGE.dark_lines`).
 Axes left without a corner are paired when their lines cross inside both
 (axes through the origin, Excel's log axes crossing at 1).
 
+**Static typing** (`mypy.ini`): besides the records, the caches are
+typed - `PageIndex.get(name, source, build)` returns what `build`
+returns, `PageIndex.last(name, kind)` checks the class it hands back,
+`geometry.memoized` returns what its function does, and module-level
+caches declare their key and value types - so no value turns Any by
+passing through one (`warn_return_any`).  Values from pdfminer and
+fontTools are checked (`isinstance`) or annotated where they come in.
+A variable holds one kind of value: a distance and a drawing record, or
+a program and a "not yet read" flag, are two variables, not one of a
+union type.  Packages export the names others use explicitly ("import x
+as x", `no_implicit_reexport`).
+
 **Graph** (`build_graphs`)
 : `x`, `y` (axes); `rect` (plot box); later `no`, `title`, `figure`, `caption`, `rot`, `bg`
   (drawing step of its background box, for insets).
@@ -160,8 +183,9 @@ Axes left without a corner are paired when their lines cross inside both
 `context.PAGE` holds what several steps need to know about the current
 page (graph boxes, typical label size, category-label candidates, wiggle
 marks, boxes that hide text).  It is reset at the start of each page.
-`context.SETTINGS` holds command-line settings that change how markers are
-read.
+`context.SETTINGS` holds command-line settings that change how markers and
+numbers are read (`decimal_comma`: whether text.items.parse_number takes a
+comma for the decimal point or a thousands separator).
 
 ## Tolerances
 
@@ -279,6 +303,11 @@ steps need is done once:
   them.  The classification is kept packed, a shared tuple of its keys and
   a tuple of its values (100 bytes, not a dict of 270: 1-s2.0-S1383762124002030's
   470 000 circles); `classify_subpath` hands out a new dict.
+* **Point grids** (`spatial.PointGrid.near_within`): a query that then
+  tests a distance under r looks only at the cells the square of side 2r
+  about the point meets (one to four, not nine), in the same order - the
+  circle rebuilder's 20 million cell visits on 460-201, the panel test
+  of BehavioralNetworkScience-319's hundreds of panels.
 * **Box grids** (`spatial.BoxGrid`): a box touching over 64 cells is kept
   aside with its cell ranges and found by those ranges meeting the
   query's - the same items as filing it in every cell

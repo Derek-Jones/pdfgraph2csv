@@ -12,7 +12,7 @@ import sys
 
 from ..geometry import merge_collinear
 from ..text.items import month_index
-from .segments import background_grid, page_segments
+from .segments import background_grid, page_segments as page_segments
 from .logs import detect_log_axes
 from .panels import detect_panel_axes
 from .ticks import detect_tick_axes
@@ -20,9 +20,10 @@ from .labelled import detect_tickless_axes
 from .brackets import detect_bracket_axes
 from .legend_categories import detect_legend_category_axes
 from .bare_bars import detect_bare_bar_axes
+from .bar_feet import detect_bar_feet_axes
 from .checks import finish_axes
-from .checks import drop_duplicate_axes, drop_scattered_tick_axes  # noqa: F401 (the interface)
-from ..model import Axis, CHECKING, Path, Text, check_step
+from .checks import drop_duplicate_axes as drop_duplicate_axes, drop_scattered_tick_axes as drop_scattered_tick_axes  # noqa: F401 (the interface)
+from ..model import Axis, CHECKING, Path, Text, check_step, text_of
 from typing import Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -51,7 +52,7 @@ class AxisSearch:
         # (a subscript is no tick number: the "2" of "N2")
         self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.subscripts]
         for t in texts:
-            mi = month_index(t["text"]) if t["value"] is None else None
+            mi = month_index(text_of(t)) if t["value"] is None else None
             if mi is not None:
                 self.numeric.append({**t, "value": float(mi), "month": mi})
         self.axes = []
@@ -72,6 +73,7 @@ DETECTORS = [
     Detector("brackets", detect_bracket_axes, detect_bracket_axes.__doc__),
     Detector("tickless", detect_tickless_axes, detect_tickless_axes.__doc__),
     Detector("legend_categories", detect_legend_category_axes, detect_legend_category_axes.__doc__),
+    Detector("bar_feet", detect_bar_feet_axes, detect_bar_feet_axes.__doc__),
     Detector("bare_bars", detect_bare_bar_axes, detect_bare_bar_axes.__doc__),
     Detector("logs", detect_log_axes, detect_log_axes.__doc__),
 ]

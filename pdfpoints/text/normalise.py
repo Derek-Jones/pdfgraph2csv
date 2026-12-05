@@ -50,7 +50,7 @@ from .items import (
     milli_labels,
     drop_repeated_texts,
     merge_texts)
-from ..model import CHECKING, Path, Point, Text, check_step
+from ..model import CHECKING, Path, Point, Text, check_step, text_of
 from typing import AbstractSet, Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -260,7 +260,7 @@ def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
     is a fraction, joined into one text "1\u20442" of value 1/2: mathtext's
     \\frac, the label 1/2 of matplotlib's logit axes (mpl-scale-logit).
     Returns the words."""
-    nums = [t for t in words if not t.get("rotated") and _FRAC_RE.fullmatch(t["text"].strip())]
+    nums = [t for t in words if not t.get("rotated") and _FRAC_RE.fullmatch(text_of(t).strip())]
     if len(nums) < 2:
         return words
     bars = []
@@ -292,16 +292,16 @@ def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
                        b[3] - b[1] <= _FRAC_BAR_EMS * sz and b[2] - b[0] >= 0.8 * w and
                        b[0] <= cx <= b[2] and b[2] - b[0] <= 3 * w for b in bars):
                 continue
-            den = float(bot["text"].strip())
+            den = float(text_of(bot).strip())
             if den == 0:
                 continue
             box = (min(top["bbox"][0], bot["bbox"][0]), bot["bbox"][1],
                    max(top["bbox"][2], bot["bbox"][2]), top["bbox"][3])
             mid = (0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3]))
-            text = top["text"].strip() + "\u2044" + bot["text"].strip()
+            text = text_of(top).strip() + "\u2044" + text_of(bot).strip()
             new.append({**bot, "text": text, "bbox": box, "center": mid,
                         "p0": (box[0], bot["p0"][1]), "p1": (box[2], bot["p0"][1]),
-                        "value": float(top["text"].strip()) / den, "date": False})
+                        "value": float(text_of(top).strip()) / den, "date": False})
             gone.update((id(top), id(bot)))
     if not new:
         return words

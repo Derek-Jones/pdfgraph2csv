@@ -1,0 +1,17 @@
+page,graph,series,x_coord,y_coord
+1,1,car A,speed,120.0
+1,1,car B,speed,180.0
+1,1,car C,speed,90.0
+1,1,car D,speed,150.0
+1,1,car A,weight,1500.0
+1,1,car B,weight,1200.0
+1,1,car C,weight,2200.0
+1,1,car D,weight,900.0
+1,1,car A,price,25.0
+1,1,car B,price,55.0
+1,1,car C,price,15.0
+1,1,car D,price,40.0
+1,1,car A,range,400.0
+1,1,car B,range,300.0
+1,1,car C,range,550.0
+1,1,car D,range,200.0

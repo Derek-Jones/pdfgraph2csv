@@ -24,8 +24,8 @@ from __future__ import annotations
 
 import bisect
 import math
-from .model import Box, Path, Point
-from typing import Any, Callable, Iterator, Sequence, TYPE_CHECKING
+from .model import Box, Point
+from typing import Any, Callable, Iterator, Sequence, TYPE_CHECKING, TypeVar
 
 if TYPE_CHECKING:
     from .page import Page
@@ -140,6 +140,22 @@ class PointGrid:
                     yield from got
 
 
+    def near_within(self, x: float, y: float, r: float, rings: int = 1) -> Iterator[Any]:
+        """near(x, y, rings) less the cells that cannot hold an item within
+        r of (x, y) (outside the square of side 2r about it), in the same
+        order: for callers that then test a distance under r, the same
+        items found, faster (460-201: 20 million cells looked at by the
+        circle rebuilder)."""
+        c = self.cell
+        gx, gy = int(x // c), int(y // c)
+        cells = self.cells
+        for kx in range(max(gx - rings, int((x - r) // c)), min(gx + rings, int((x + r) // c)) + 1):
+            for ky in range(max(gy - rings, int((y - r) // c)), min(gy + rings, int((y + r) // c)) + 1):
+                got = cells.get((kx, ky))
+                if got:
+                    yield from got
+
+
 class BucketIndex:
     """Items filed by one coordinate in buckets of width `reach`, so that
     near(v) gives those whose coordinate may lie within `reach` of v (the
@@ -194,6 +210,9 @@ class SortedIndex:
         return self.items[a:b]
 
 
+_T = TypeVar("_T")
+
+
 class PageIndex:
     """The spatial indexes of one page (page.index), each built once, on
     first use, and shared by the steps that need it.  An index is named
@@ -206,18 +225,20 @@ class PageIndex:
         self.page = page
         self._built = {}                 # name -> (collection, its length, index)
 
-    def get(self, name: str, source: Sequence[Path], build: Callable[..., Any]) -> Any:
+    def get(self, name: str, source: Sequence[Any], build: Callable[[], _T]) -> _T:
         """The index `name` of `source`, made by `build()` when not yet made
         for this very collection."""
         got = self._built.get(name)
         if got is not None and got[0] is source and got[1] == len(source):
-            return got[2]
+            kept: _T = got[2]
+            return kept
         index = build()
         self._built[name] = (source, len(source), index)
         return index
 
-    def last(self, name: str) -> Any:
+    def last(self, name: str, kind: type[_T]) -> _T | None:
         """The index `name` built last, whatever collection it was built
-        from (None if none): what a new one may take over from."""
+        from (None if none, or not of class `kind`): what a new one may
+        take over from."""
         got = self._built.get(name)
-        return got[2] if got is not None else None
+        return got[2] if got is not None and isinstance(got[2], kind) else None

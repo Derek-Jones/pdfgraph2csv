@@ -10,8 +10,11 @@ inside the PERL chart).  Each bar is given its group's name ("x_group").
 
 from __future__ import annotations
 
+import math
+
 from ..geometry import median
-from ..model import Graph, Symbol, Text
+from ..model import Graph, Symbol, Text, text_of
+from .items import parse_range, shift_range_label
 
 # the end of a slanted label that points at its group: 0.35 em up from the
 # baseline (as for slanted category labels, labels.label_anchor)
@@ -153,7 +156,7 @@ def label_bar_groups(g: Graph, bars: list[Symbol], texts: list[Text]) -> int:
     if len(got) < _GROUPS_MIN or len(got) < _GROUP_FOUND * len(best):
         return 0
     for k, t in got.items():
-        name = " ".join(t["text"].split())
+        name = " ".join(text_of(t).split())
         for b in groups[k][2]:
             b["x_group"] = name
     return len(got)
@@ -237,4 +240,112 @@ def unlabelled_categories(g: Graph, bars: list[Symbol]) -> None:
         b["x_rank"] = rank[x]
 
 
-__all__ = ["bar_groups", "group_categories", "label_bar_groups", "unlabelled_categories"]
+_SLOT_TOUCH_FRAC = 0.25  # bars of a group: apart by under a quarter of a bar width
+_SLOT_ON_FRAC = 0.25     # a label within a quarter of a slot of a group's middle
+_SLOT_WHOLE_FRAC = 0.15  # groups' spacings whole numbers of slots, within 0.15
+
+
+def unlabelled_groups(g: Graph, bars: list[Symbol]) -> None:
+    """A category axis that names only every k-th group of bars (k = 2,
+    3, ...): R leaves out labels that would overlap (boxer 29: ten pairs
+    of bars, "[-Inf,0]", "(2,4]" ... "(14,16]" under every second pair).
+    Groups are bars side by side, touching, each whole group the same
+    colours in the same order; the groups stand on a grid of
+    slots (the narrowest spacing of whole groups), each label at a slot's
+    middle, the labels every k-th slot (one k of 2 or more).  Bars in a labelled slot take its label.  Bars in another slot
+    take the range of its neighbour moved by whole bins when the labels
+    are ranges stepping by their own width per slot ("(8,10]" between
+    "(6,8]" and "(10,12]"), else no name (unlabelled_categories).  Sets
+    b["x_category"] and b["x_rank"] (the slot)."""
+    m = g["x"]["map"]
+    if m["kind"] != "nominal" or g["rot"] or len(bars) < 2 or \
+            any(b.get("x_category") is not None for b in bars):
+        return
+    ticks = sorted(m["ticks"])
+    if len(ticks) < 2:
+        return
+    bs = sorted(bars, key=lambda b: b["cx"])
+    groups = [[bs[0]]]
+    for b in bs[1:]:
+        p = groups[-1][-1]
+        w = min(b.get("w", b["size"]), p.get("w", p["size"]))
+        if abs(b["cx"] - p["cx"]) <= 0.01 or \
+                (b["cx"] - b.get("w", b["size"]) / 2) - (p["cx"] + p.get("w", p["size"]) / 2) <= _SLOT_TOUCH_FRAC * w:
+            groups[-1].append(b)
+        else:
+            groups.append([b])
+    full = [gr for gr in groups if len({round(b["cx"], 2) for b in gr}) >= 2]
+    if len(full) < 2:
+        return
+    # (one bar of each series in every whole group, in one order: the
+    # parts of a group of eight colours, three to a category, are no
+    # groups - 2407.03385v3's page 16)
+    if len({tuple(b["rgb"] for b in gr) for gr in full}) != 1:
+        return
+    cs = [(min(b["cx"] - b.get("w", b["size"]) / 2 for b in gr) + max(b["cx"] + b.get("w", b["size"]) / 2 for b in gr)) / 2
+          for gr in full]
+    step = min(q - p for p, q in zip(cs, cs[1:]))
+    if step <= 0 or any(abs((q - p) / step - round((q - p) / step)) > _SLOT_WHOLE_FRAC for p, q in zip(cs, cs[1:])):
+        return
+    origin = cs[0]
+
+    def slot(x: float) -> float:
+        return (x - origin) / step
+    named: dict[int, str] = {}
+    for c, name in ticks:
+        j = slot(c)
+        if abs(j - round(j)) > _SLOT_ON_FRAC or round(j) in named:
+            return
+        named[round(j)] = name
+    # (the labels every k-th slot, one k of 2 or more: groups of uneven
+    # sizes all named - 2407.03385v3's page 16 - stand on no such grid)
+    js = sorted(named)
+    ks = {b - a for a, b in zip(js, js[1:])}
+    if len(ks) != 1 or min(ks) < 2:
+        return
+    slots = {}
+    for b in bars:
+        j = slot(b["cx"])
+        if abs(j - round(j)) >= 0.5:
+            return
+        slots[id(b)] = round(j)
+    if set(slots.values()) <= set(named):
+        return                        # (every group named: no slot unlabelled)
+    names = _slot_ranges(named, set(slots.values()))
+    first = min(min(slots.values()), min(named))
+    for b in bars:
+        j = slots[id(b)]
+        b["x_category"] = named.get(j, names.get(j, ""))
+        b["x_rank"] = j - first
+
+
+def _slot_ranges(named: dict[int, str], slots: set[int]) -> dict[int, str]:
+    """Names for the unlabelled slots when the labels are ranges whose
+    finite ends step evenly by their own width per slot: the nearest
+    finite label moved by the bins between."""
+    finite = {}
+    for j, name in named.items():
+        r = parse_range(name)
+        if r is not None and math.isfinite(r[0]) and math.isfinite(r[1]):
+            finite[j] = r
+    if len(finite) < 2:
+        return {}
+    js = sorted(finite)
+    width = finite[js[0]][1] - finite[js[0]][0]
+    per = (finite[js[-1]][0] - finite[js[0]][0]) / (js[-1] - js[0])
+    if width <= 0 or abs(per - width) > 1e-9 * max(1.0, abs(width)) or any(
+            abs(finite[j][0] - (finite[js[0]][0] + per * (j - js[0]))) > 1e-9 * max(1.0, abs(per)) or
+            abs(finite[j][1] - finite[j][0] - width) > 1e-9 * max(1.0, abs(width)) for j in js):
+        return {}
+    out = {}
+    for j in slots:
+        if j in named:
+            continue
+        near = min(js, key=lambda q: abs(q - j))
+        moved = shift_range_label(named[near], per * (j - near))
+        if moved is not None:
+            out[j] = moved
+    return out
+
+
+__all__ = ["bar_groups", "group_categories", "label_bar_groups", "unlabelled_categories", "unlabelled_groups"]

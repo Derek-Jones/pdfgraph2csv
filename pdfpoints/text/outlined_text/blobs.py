@@ -75,11 +75,14 @@ def blob_items(word: list[dict], dashes: Sequence[Dash] = ()) -> list[dict]:
                         boxes.append(db)
                         grown = True
         return [{"text": None, "value": None, "rotated": True, "angle": 0.0,
+                 "p0": (b[0], b[1]), "p1": (b[2], b[1]),
                  "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
                  "bbox": b, "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
                  "size": hmed / _CAP_HEIGHT, "idx": idx, "glyph": True}
                 for b in boxes]
+    ub = union_box(gb)
     return [{"text": None, "value": None, "rotated": True, "angle": 0.0,
+             "p0": (ub[0], ub[1]), "p1": (ub[2], ub[1]),
              "center": (sum((b[0] + b[2]) / 2 for b in gb) / len(gb),
                         sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),
              "bbox": union_box(gb),

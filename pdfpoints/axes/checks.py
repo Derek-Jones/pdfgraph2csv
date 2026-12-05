@@ -98,6 +98,11 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
             continue
         if _shadowed(a, axes):
             continue
+        if a.get("legend_names"):
+            # (its names are the legend's, wherever it stands - beside the
+            # chart, above the line: boxer 28 - not labels by the line)
+            out.append(a)
+            continue
         if _labels_out_of_row(a) or _category_line_in_plot(a, axes):
             continue
         if _labels_nearer_other(a, axes):

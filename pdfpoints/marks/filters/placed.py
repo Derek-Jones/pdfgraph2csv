@@ -29,7 +29,7 @@ from ...geometry import (
     vertices)
 from ...spatial import BoxGrid, DisjointSets, PointGrid, SortedIndex
 from ...text.items import WORD_RE
-from ...model import Box, Graph, Path, Symbol, Text
+from ...model import Box, Graph, Path, Symbol, Text, text_of
 
 
 _ICON_GRID_PT = 20                # (boxes filed in cells of 20 pt)
@@ -98,14 +98,14 @@ def _text_lines(texts: list[Text]) -> list[tuple]:
     whether the line has three words or more)."""
     rows = collections.defaultdict(list)
     for t in texts:
-        if t.get("up", (0, 1))[0] != 0 or not t["text"].strip():
+        if t.get("up", (0, 1))[0] != 0 or not text_of(t).strip():
             continue
         rows[round(t["p0"][1])].append(t)
     out = []
     for items in rows.values():
         items.sort(key=lambda t: t["p0"][0])
         size = median(t.get("size") or 1.0 for t in items)
-        prose = len(WORD_RE.findall(" ".join(t["text"] for t in items))) >= _PROSE_WORDS
+        prose = len(WORD_RE.findall(" ".join(text_of(t) for t in items))) >= _PROSE_WORDS
         out.append((items[0]["p0"][1], size, [(t["p0"][0], t["p1"][0]) for t in items], prose))
     return out
 
@@ -236,7 +236,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     # (words filed by height, each box judged once: 2204.07073-010's
     # thousands of shapes outside its graphs, each against every word of
     # the page for every box round it - 103 s)
-    words = SortedIndex([t for t in texts if t["text"].strip()], key=lambda t: t["center"][1])
+    words = SortedIndex([t for t in texts if text_of(t).strip()], key=lambda t: t["center"][1])
     judged: dict[int, bool] = {}
 
     def wordless(idx: int, b: Box, w: float, h: float) -> bool:
@@ -284,7 +284,7 @@ def drop_box_dashes(symbols: list[Symbol], texts: list[Text], boxes: list[Box], 
         return symbols
     big = max(rect_area(g["rect"]) for g in graphs)
     notes = [b for b in boxes if rect_area(b) <= _NOTE_MAX_GRAPH_FRAC * big        # (else a plot frame)
-             and any(encloses(b, t["bbox"]) for t in texts if t["text"].strip())]
+             and any(encloses(b, t["bbox"]) for t in texts if text_of(t).strip())]
     if not notes:
         return symbols
     edges = collections.defaultdict(list)       # (box, side, size) -> squares on it
@@ -470,21 +470,21 @@ _CROWD_CELL_MAX = 12    # more than 12 pieces in a cell is a crowd, no dotted li
 _RUN_END_PT = 8.0       # a piece within 8 pt of a run's dash is a dash too
 
 
-_dash_memo: list = [None, None]     # (paths, their dashes): asked twice per page
+_dash_memo: list[tuple[list[Path], set[int]]] = []   # [(paths, their dashes)] for the paths last asked about
 
 
 def pattern_dash_paths(paths: list[Path]) -> set[int]:
     """pattern_dash_paths_of(paths), worked out once for the paths last
     asked about (drop_pattern_dashes and add_dash_markers ask for the same
     page: 1.3 s each in 460-201).  Returns a set not to be changed."""
-    if _dash_memo[0] is not paths:
-        _dash_memo[0], _dash_memo[1] = paths, _pattern_dash_paths(paths)
-    return _dash_memo[1]
+    if not _dash_memo or _dash_memo[0][0] is not paths:
+        _dash_memo[:] = [(paths, _pattern_dash_paths(paths))]
+    return _dash_memo[0][1]
 
 
 def forget_dashes() -> None:
     """Let the last page's paths go (pipeline.extract, after each page)."""
-    _dash_memo[0] = _dash_memo[1] = None
+    _dash_memo.clear()
 
 
 def _pattern_dash_paths(paths: list[Path]) -> set[int]:
@@ -777,7 +777,7 @@ def fill_circles_under_dots(symbols: list[Symbol], texts: list[Text]) -> list[Sy
     (within 0.3 of the circle's size)."""
     dots = []
     for t in texts:
-        if t["text"].strip() != "\u25cf" or not t.get("up"):
+        if text_of(t).strip() != "\u25cf" or not t.get("up"):
             continue
         (x0, y0), (x1, y1), (ux, uy) = t["p0"], t["p1"], t["up"]
         dots.append(((x0 + x1) / 2 + 0.5 * ux, (y0 + y1) / 2 + 0.5 * uy, t.get("rgb")))

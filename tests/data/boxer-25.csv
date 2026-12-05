@@ -1,0 +1,21 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,W/O Alcohol,0,10,0.5843263072,darkblue,#00008b
+1,1,bar,Alcohol,0,10,0.1914552928,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,20,0.2228999545,darkblue,#00008b
+1,1,bar,Alcohol,0,20,0.1516886177,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,30,0.0994024439,darkblue,#00008b
+1,1,bar,Alcohol,0,30,0.1855651945,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,40,0.0301123199,darkblue,#00008b
+1,1,bar,Alcohol,0,40,0.1458033832,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,50,0.0271113367,darkblue,#00008b
+1,1,bar,Alcohol,0,50,0.123707003,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,60,0.0180694765,darkblue,#00008b
+1,1,bar,Alcohol,0,60,0.0898498815,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,70,0.0090422078,darkblue,#00008b
+1,1,bar,Alcohol,0,70,0.0559733047,darkred,#8b0000
+1,1,filled-square,W/O Alcohol,1,80,0.5708145872,darkblue,#00008b
+1,1,filled-square,Alcohol,1,80,0.5416316064,darkred,#8b0000
+1,1,bar,W/O Alcohol,0,80,0.0090422078,darkblue,#00008b
+1,1,bar,Alcohol,0,80,0.0353409373,darkred,#8b0000
+1,1,bar,Alcohol,0,90,0.0147231614,darkred,#8b0000
+1,1,bar,Alcohol,0,100,0.0058904459,darkred,#8b0000

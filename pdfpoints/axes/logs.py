@@ -9,7 +9,7 @@ import sys
 
 from ..scales import LabelPairs
 from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
-from ..model import Axis, Line, LogMap, Text
+from ..model import Axis, Line, LogMap, Text, text_of
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -60,16 +60,17 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
             continue
         if len(a.get("ticks") or ()) != 2:
             continue                          # unlabelled ticks: labels left unread
-        if not all(isinstance(p[1], (int, float)) for p, _ in labs):
+        nums = [(c, float(v)) for (c, v), _ in labs if isinstance(v, (int, float))]
+        if len(nums) != len(labs):
             continue
-        (c1, v1), (c2, v2) = sorted((p for p, _ in labs), key=lambda p: p[1])
+        (c1, v1), (c2, v2) = sorted(nums, key=lambda p: p[1])
         if v1 <= 0 or c1 == c2:
             continue
         ratio = v2 / v1
         # (labels written as powers of ten, 10^2 and 10^4, mark a log
         # axis by themselves: 2305.15675v1-015's log-log histogram, alone
         # on its page)
-        powers = all(_POWER_LABEL.match(tx["text"].strip()) for _, tx in labs)
+        powers = all(_POWER_LABEL.match(text_of(tx).strip()) for _, tx in labs)
         if not powers and not any(abs(ratio - r) <= 1e-9 * r for r in ratios):
             continue
         c0 = -m["b"] / m["a"]                 # where 0 would stand
@@ -150,7 +151,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         if len(near) != 1:
             continue
         t = near[0]
-        m = re.fullmatch(r"\s*10\^([+-]?\d+)\s*", t["text"].replace("−", "-"))
+        m = re.fullmatch(r"\s*10\^([+-]?\d+)\s*", text_of(t).replace("−", "-"))
         if not m:
             continue
         k = int(m.group(1))

@@ -1,7 +1,9 @@
 """Charts with no x and y axes: polar plots (angles labelled in degrees
 round a ring, radii along a spoke), radar (spider) charts (categories at
-the ends of spokes, values out from the centre) and ternary plots (three
-scales on the sides of a triangle, each point a composition).
+the ends of spokes, values out from the centre), ternary plots (three
+scales on the sides of a triangle, each point a composition) and parallel
+coordinates (upright axes side by side, each with a scale of its own and
+a name, records drawn as lines across them).
 
 They are found apart from the graphs of the graphs package
 (find_radial), before the page's markers are read; the markers inside
@@ -13,7 +15,9 @@ other graphs are done each chart gives its rows (radial_rows):
 * radar: x_coord the category of the nearest spoke, y_coord the value;
 * ternary: x_coord, y_coord and z_coord the components read on the
   bottom, right and left sides (each point's barycentric weight of the
-  corner its side's labels rise towards, on that side's scale).
+  corner its side's labels rise towards, on that side's scale);
+* parallel coordinates: x_coord the name of the axis a point stands on,
+  y_coord its value on that axis's scale.
 
 Markers are points; so are the corners of data lines and filled
 polygons (the polygon's closing corner, a repeat of its first, is not;
@@ -29,8 +33,8 @@ import re
 from typing import Any, Iterable, Sequence
 
 from ..colours import color_name
-from ..geometry import path_bbox, vertices
-from ..model import Axis, Box, Graph, LinearMap, NominalMap, Path, Point, Symbol, Text
+from ..geometry import median, path_bbox, vertices
+from ..model import Axis, Box, Graph, LinearMap, NominalMap, Path, Point, Symbol, Text, text_of
 from ..scales import LabelPairs, fit_axis, map_number
 
 
@@ -234,11 +238,16 @@ class Chart:
         self.corners: list[Point] = []                      # ternary: A, B, C
         self.sides: list[dict[str, Any]] = []               # ternary: per side (bottom, right, left)
         self.symbols: list[Symbol] = []
+        self.parallel: list[tuple[float, str, Axis]] = []  # parallel: (x of each axis, its name, the axis)
         self.label_box: Box = box                           # its box and labels (its graph's box)
         self.labels: set[int] = set()                       # ids of its scales' labels (no titles)
 
     # polar and radar
     def inside(self, x: float, y: float, slack: float = 0.0) -> bool:
+        if self.kind == "parallel":
+            x0, y0, x1, y1 = self.box
+            mx, my = slack * (x1 - x0) + _ON_AXIS_PT, slack * (y1 - y0) + _ON_AXIS_PT
+            return x0 - mx <= x <= x1 + mx and y0 - my <= y <= y1 + my
         if self.kind == "ternary":
             w = self.weights(x, y)
             return min(w) >= -slack
@@ -252,6 +261,13 @@ class Chart:
         phi = math.degrees(math.atan2(y - self.cy, x - self.cx))
         v = (self.turn[0] * phi + self.turn[1]) % 360
         return 0.0 if abs(v - 360) < _ANGLE_ZERO or abs(v) < _ANGLE_ZERO else v
+
+    def axis_at(self, x: float) -> int | None:
+        """The parallel axis a point at x stands on (within 1 pt)."""
+        for k, (ax, _name, _a) in enumerate(self.parallel):
+            if abs(x - ax) <= _ON_AXIS_PT:
+                return k
+        return None
 
     def spoke_of(self, x: float, y: float) -> tuple[int, str]:
         """(rank clockwise from the top, category) of the spoke nearest the
@@ -280,12 +296,12 @@ def _outer_and_inner(texts: list[Text], cx: float, cy: float, big: float) -> tup
     it ([(distance, text)])."""
     outer, inner = [], []
     for t in texts:
-        if not t["text"].strip():
+        if not text_of(t).strip():
             continue
         x, y = t["center"]
         d = math.hypot(x - cx, y - cy)
         s = t.get("size") or 1.0
-        number = t.get("value") is not None and not _DEGREE_RE.fullmatch(t["text"])
+        number = t.get("value") is not None and not _DEGREE_RE.fullmatch(text_of(t))
         if number and d < big + _RADIAL_PAIR_EMS * s:
             inner.append((d, t))           # (the outer ring's own label stands just past it)
         elif _OUTER_IN * big <= d <= big + _OUTER_EMS * s:
@@ -515,10 +531,72 @@ def _union(box: Box, more: Iterable[Box]) -> Box:
     return x0, y0, x1, y1
 
 
-def find_radial(paths: list[Path], texts: list[Text]) -> list[Chart]:
-    """The polar, radar and ternary charts of a page (see the module's
-    docstring)."""
+_ON_AXIS_PT = 1.0        # a point on a parallel axis: within 1 pt of its line
+_PAR_MIN = 3             # parallel coordinates: 3 axes or more
+_PAR_SAME = 0.03         # of one extent within 3% of their length
+_PAR_EVEN = 0.1          # evenly spaced within 10%
+_PAR_NAME_EMS = 2.5      # each named by a word centred within 2.5 font sizes past an end
+_PAR_LABELS_MIN = 3      # each with a scale of 3 labels or more
+
+
+def _parallel_chart(axes: Sequence[Axis], used: set[int], texts: list[Text]) -> Chart | None:
+    """Parallel coordinates: three or more upright axes that no graph
+    pairs, each with a line, a numeric scale of 3 labels or more and a
+    name (a text with letters centred on it within 2.5 font sizes past
+    its foot or its top), of one extent (within 3% of their length) and
+    evenly spaced (within 10%).  None otherwise.  mpl-parallel."""
+    cands = [a for a in axes if a["orient"] == "y" and id(a) not in used and a.get("has_line") and
+             a["map"]["kind"] in ("linear", "log", "func") and len(a.get("labels") or ()) >= _PAR_LABELS_MIN]
+    best: list[tuple[float, str, Axis]] = []
+    for a in cands:
+        length = a["hi"] - a["lo"]
+        row = [b for b in cands if abs(b["lo"] - a["lo"]) <= _PAR_SAME * length and
+               abs(b["hi"] - a["hi"]) <= _PAR_SAME * length]
+        row.sort(key=lambda b: b["pos"])
+        named = []
+        for b in row:
+            name = None
+            for t in texts:
+                s = t.get("size") or 1.0
+                if not re.search(r"[^\W\d_]", t.get("text") or "") or abs(t["center"][0] - b["pos"]) > _PAR_NAME_EMS * s:
+                    continue
+                if 0 < b["lo"] - t["center"][1] <= _PAR_NAME_EMS * s or 0 < t["center"][1] - b["hi"] <= _PAR_NAME_EMS * s:
+                    name = (t.get("text") or "").strip()
+                    break
+            if name:
+                named.append((b["pos"], name, b))
+        if len(named) < _PAR_MIN or len(named) <= len(best):
+            continue
+        gaps = [q[0] - p[0] for p, q in zip(named, named[1:])]
+        g = median(gaps)
+        if g <= 0 or any(abs(d - g) > _PAR_EVEN * g for d in gaps) or len({n for _, n, _ in named}) < len(named):
+            continue
+        best = named
+    if not best:
+        return None
+    xs = [x for x, _, _ in best]
+    box = (min(xs), min(b["lo"] for _, _, b in best), max(xs), max(b["hi"] for _, _, b in best))
+    c = Chart("parallel", box)
+    c.parallel = best
+    used_ids = {id(t) for _, _, b in best for _, t in b.get("labels") or ()}
+    names = {n for _, n, _ in best}
+    c.labels = used_ids | {id(t) for t in texts if (t.get("text") or "").strip() in names}
+    c.label_box = _union(box, [t["bbox"] for _, _, b in best for _, t in b.get("labels") or ()] +
+                         [t["bbox"] for t in texts if (t.get("text") or "").strip() in names])
+    c.grid = set()
+    return c
+
+
+def find_radial(paths: list[Path], texts: list[Text], axes: Sequence[Axis] = (),
+                graphs: Sequence[Graph] = ()) -> list[Chart]:
+    """The polar, radar, ternary and parallel-coordinates charts of a page
+    (see the module's docstring); `axes` the page's axes and `graphs` its
+    graphs of axes (whose axes parallel coordinates do not take)."""
     charts: list[Chart] = []
+    used = {id(g[k]) for g in graphs for k in ("x", "y", "x2", "y2") if k in g}
+    par = _parallel_chart(axes, used, texts)
+    if par is not None:
+        charts.append(par)
     for group in _ring_groups(paths):
         c = _round_chart(group, paths, texts)
         if c is not None and not any(_overlap(c.box, o.box) for o in charts):
@@ -569,7 +647,8 @@ def take_symbols(charts: list[Chart], symbols: list[Symbol]) -> list[Symbol]:
     rest = []
     for s in symbols:
         for c in charts:
-            size = c.big if c.kind != "ternary" else c.sides[0]["length"]
+            size = c.big if c.kind not in ("ternary", "parallel") else \
+                c.sides[0]["length"] if c.kind == "ternary" else c.box[3] - c.box[1]
             if s["idx"] not in c.grid and s.get("size", 0.0) <= _MARK_MAX_FRAC * size and \
                     c.inside(s["cx"], s["cy"], _EDGE_SLACK):
                 c.symbols.append(s)
@@ -628,6 +707,21 @@ def _data_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]]]:
     return out
 
 
+def _parallel_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]]]:
+    """The records of parallel coordinates: stroked lines with corners on
+    two axes or more ([(path, its corners on the axes)]); a line along an
+    axis, or a tick, stands on one."""
+    out = []
+    for p in paths:
+        if not p["stroke"] or len(p["subpaths"]) != 1:
+            continue
+        pts = _corners(vertices(p["subpaths"][0]))
+        on = [q for q in pts if c.axis_at(q[0]) is not None and c.inside(q[0], q[1])]
+        if len({c.axis_at(q[0]) for q in on}) >= 2 and len(on) == len(pts):
+            out.append((p, on))
+    return out
+
+
 def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Iterable[tuple]) -> dict[tuple, str]:
     """Series names: for each colour, the text just right of a legend
     sample of that colour outside the chart (a level stroke or a small
@@ -653,7 +747,7 @@ def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Itera
         for t in texts:
             s = t.get("size") or 1.0
             if 0 <= t["bbox"][0] - b[2] <= _SAMPLE_TEXT_EMS * s and abs(t["center"][1] - mid) <= _SAMPLE_LEVEL_EMS * s:
-                found.setdefault(key, set()).add(t["text"].strip())
+                found.setdefault(key, set()).add(text_of(t).strip())
     for key, got in found.items():
         if len(got) == 1:
             names[key] = got.pop()
@@ -680,7 +774,13 @@ def chart_graph(c: Chart) -> Graph:
     the angles and the radii; radar: the categories and the radii;
     ternary: the bottom and right sides (the left one as `third`)."""
     g: Graph
-    if c.kind == "ternary":
+    if c.kind == "parallel":
+        ticks0: list[tuple[float, float | str]] = [(float(k), name) for k, (_, name, _) in enumerate(c.parallel)]
+        nom0: NominalMap = {"kind": "nominal", "ticks": list(ticks0), "a": 0.0, "b": 0.0, "n": len(ticks0),
+                            "resid": 0.0, "range": 1.0}
+        first = c.parallel[0][2]
+        g = {"rect": c.label_box, "x": _axis("x", c.box, ticks0, nom0), "y": first}
+    elif c.kind == "ternary":
         axes = []
         for f in c.sides:
             axes.append(_axis("x", c.box, [(u, v) for u, v in f["ticks"]], f["map"]))
@@ -716,7 +816,12 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[
                 ("filled-" if s.get("filled") else "open-") + s["shape"]
             rgb = s.get("rgb") if s.get("rgb") is not None or not s.get("paint_rgb") else s.get("paint_rgb")
             points.append((name, s, (s["cx"], s["cy"]), rgb, s.get("res"), s["idx"]))
-        if c.kind != "ternary":
+        if c.kind == "parallel":
+            for p, pts in _parallel_lines(c, paths):
+                rgb = p.get("stroke_rgb")
+                for q in pts:
+                    points.append(("line", None, q, rgb, p["draw"].res, p["idx"]))
+        elif c.kind != "ternary":
             for p, pts in _data_lines(c, paths):
                 rgb = p.get("stroke_rgb") if p["stroke"] else p.get("fill_rgb")
                 for q in pts:
@@ -733,13 +838,24 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[
                          if sym is not None else 0.0,
                          "legend_key": 0, "pdf_x": x, "pdf_y": y}
             d = math.hypot(x - c.cx, y - c.cy)
-            if c.kind == "ternary":
+            order: tuple
+            if c.kind == "parallel":
+                k = c.axis_at(x)
+                if k is None:
+                    continue
+                _ax, name, a = c.parallel[k]
+                v = map_number(a["map"], y)
+                row["x_coord"], row["x_digits"] = name, 6
+                row["y_coord"] = v
+                row["y_digits"] = _digits(a["map"]["a"] if a["map"]["kind"] == "linear" else 0.0, v, res)
+                order = (k, n)
+            elif c.kind == "ternary":
                 vals = c.components(x, y)
                 height = c.sides[0]["length"] * math.sqrt(3) / 2
                 for col, v, f in zip(("x", "y", "z"), vals, c.sides):
                     row[col + "_coord"] = v
                     row[col + "_digits"] = _digits((f["top"] - f["v0"]) / height, v, res)
-                order: tuple = (vals[0], n)
+                order = (vals[0], n)
             else:
                 assert c.rmap is not None
                 rv = c.radius_value(x, y)

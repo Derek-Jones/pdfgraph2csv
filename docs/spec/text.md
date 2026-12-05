@@ -32,6 +32,10 @@ says: text whose middle lies outside its clipping box or its form's box is
 not seen (Sovinsky-paper-017: the included Stata graph is a whole A4 page
 in a form whose box holds just the graph; the page's old caption "Figure
 4: ..." lies outside it, and the paper's caption reads "Figure 5: ...").
+A text's middle is that of its run of glyphs, from its start to its end
+and half its height up (boxer 45: each label in a form whose box, in
+whole points, starts up to 0.6 pt after the text does - its start point
+outside, every glyph seen; seven labels were lost).
 The form's box is not made the clip of the paths and markers it draws:
 every mark of a figure then carried the figure's box, and the markers of
 log-inset's insets went to the main graph.
@@ -100,6 +104,11 @@ quadratic).
   "VSM(γ : 0.6)", gaps of 1.2 pt at 6.6 pt).  Within one text run, digits
   more than 0.6 em after a number (a space is about 0.28 em) start a new
   label: that page's tick labels 1000 ... 3500, one run 0.84 em apart.
+  So do digits more than 0.6 em after a short label of a number and a
+  unit (8 characters or fewer, holding a digit): boxer 31's "2 d" and
+  "8 w" in one run, 0.87 em apart.  Texts drawn in forms whose boxes do
+  not overlap are never merged (boxer 45: Excel's labels, one form each,
+  "75-106 um" ending where "106-250 um" starts).
   A text ending in a comma joins the next on its line across a word
   space, with a space: "M-Avg," and "ε=|Δ|" in two fonts
   (2020.01.30.927558.full-026).  A lone "1" joins a "−" (or a "−1", the
@@ -150,13 +159,12 @@ quadratic).
   of 0.6-0.85 of the size touching (< 0.15 em) a capital joins it; the
   item keeps the bigger size.
 * Each merged item gets `bbox`, `center`, `angle`, `rotated`, `value`.
-* Decimal commas: one comma not followed by exactly three digits ("4,0",
-  "0,9991", "1,E-01") or after a lone 0 ("0,250") is a decimal point, and
-  so is a comma after the last dot ("1.234,5"); several groups of three
-  ("1,000,000") or a dot after the comma ("1,234.5") are thousands. One
-  comma before three digits ("1,500") is thousands, unless the page
-  writes a decimal comma elsewhere: one convention to a page
-  (Korotayev_Doomsday_preprint-005: x axis 4,0 … 0,0 read 40 … 0).
+* Commas in numbers (the user asked for this): by default a comma
+  separates thousands - "2,000" is 2000, "1,000,000" is 1000000, "4,0"
+  is 40 - whatever else the page writes. With `--decimal-comma` a comma
+  is the decimal point and dots separate thousands: "4,0" is 4, "1,500"
+  is 1.5, "1.234,5" is 1234.5 (Korotayev_Doomsday_preprint-005: x axis
+  4,0 … 0,0, y axis 1,E-10 … 1,E-01, read with the option).
 * A label of two numbers, the second in brackets (`50% (71)`), takes the
   first as its value and keeps the second as `pair` (2604.19400v1-015's x
   labels: a share of the samples and their total amount); see section 16
@@ -293,10 +301,14 @@ Some PDF writers convert every character into a filled path. Then:
   the word reads as one line with the best quality. A glyph shorter than
   0.88 of the word may also be an 'e' (on the baseline, taller than 0.6 of
   the word) or a '+' (centred between 0.35 and 0.65 of the word's height,
-  clear of the baseline, taller than 0.45 of it), from Liberation Sans
-  templates: R's e-notation labels "1e+00" and "5e-04"
-  (Statistical_Test_Coverage_for_Linux page 10, where no label was read
-  and the graph was lost). Full-height glyphs are compared with digits
+  clear of the baseline, taller than 0.45 of it) or, placed so too, a
+  '×', from Liberation Sans and DejaVu Sans templates: R's e-notation
+  labels "1e+00" and "5e-04" (Statistical_Test_Coverage_for_Linux page 10,
+  where no label was read and the graph was lost), matplotlib's outlined
+  "1e-6" and "×10^−5" multipliers (the user's matplotlib-svg-* PDFs). A
+  glyph under 0.4 of the word's height, its middle below 0.3 of it, is a
+  ',' when 1.3 times as tall as wide or more (its tail below the
+  baseline), else a '.' (matplotlib's outlined "12,500" read 12.5). Full-height glyphs are compared with digits
   only - and with the '+' when about square (aspect 0.8 to 1.25: no digit
   is), which is a '+' at quality 0.9 when its single contour keeps every
   corner near the horizontal or vertical centre line (within a fifth of
@@ -307,7 +319,12 @@ Some PDF writers convert every character into a filled path. Then:
   recognised and dropped. "10" followed by a small raised number is 10^n;
   an exponent's minus sign drawn as a separate thin dash makes it 10^-n.
   Such dashes must **not** be taken for tick marks (record them as minus
-  paths and exclude them from tick detection).
+  paths and exclude them from tick detection). The raised number is the
+  nearest one above the base's middle, up to half the word's height above
+  its top (the base below must not take the exponent of the label above
+  it). A word ending in "e" ("1e", "2.5e") followed on its line, within
+  two word heights, by a number is one e-notation label, a dash between
+  them its minus ("1e−6": matplotlib's outlined multipliers).
 * **Labels run into a nearby word**: big glyphs reach far (a sideways
   axis title in 8 pt letters joins a y label "0.50" 3.5 pt away; a y label
   and an x label touching at the corner, "10^-4" and "10^-4"). A word of up
@@ -390,6 +407,13 @@ Some PDF writers convert every character into a filled path. Then:
 ## 14. Titles and figure captions
 
 ### 14.1 Title (meta file, `--debug`; not in the points CSV)
+
+* A title holds a letter or digit: stars of significance over bars are
+  none (boxer 3's "***"). Bars rising past the plot's top tick (filled
+  rectangles standing in the plot's lowest 5%) move its top up for the
+  title's reach: boxer 16's "Mean Ozone by month" over R bars up to 60 on
+  a scale labelled to 50. A panel letter before a title, one letter in a
+  bigger font ("h"), does not crowd it (boxer 28).
 
 * A plot divided into sections by lines from its foot to its top (95% of
   its height or more), each section with a title inside the top set like

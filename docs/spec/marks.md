@@ -32,11 +32,24 @@ size from its start; a filled subpath counts as closed):
   edge its size, reported only when 20 or more of one colour and edge
   length are on the page (the nodes of 2204.07073-010's networks, each
   network turned by its own angle; a lone one is a dash or a scrap of a
-  drawing); 5–12 vertices, aspect > 0.7,
+  drawing); 4 corners at the box's corners joined across it, two sides
+  along it and two diagonals crossing at the middle, in a box about
+  square (aspect over 0.85) → bowtie (the two sides upright:
+  triangles pointing at the middle from left and right) or hourglass
+  (the sides level) - LibreOffice's and PowerPoint's bow-tie markers in
+  the user's sigdigits PDFs; 5–24 vertices, aspect > 0.7,
   mapping onto themselves when turned by 360/k (k = 2..8) → polygon
-  (pentagons, hexagons, stars, filled plus signs; letters such as 'v', 'A'
-  do not); but a regular octagon with corners at the compass points is a
-  circle drawn coarsely (Memory systems_cacheDRAMdisk-062's markers).
+  (pentagons, hexagons, stars, filled plus signs, an asterisk drawn as one
+  outline of 18 corners; letters such as 'v', 'A' do not); 13 vertices or
+  more that are round (every one within 6% of the radius from the centre)
+  are a circle drawn coarsely, as is a regular octagon with corners at the
+  compass points (Memory systems_cacheDRAMdisk-062's markers).
+* **Rays from a hub**: one closed subpath of straight rays out from a
+  point and back ("tip, middle, tip, middle ...", matplotlib's asterisk
+  marker (6, 2, 0)): every other vertex that point (within 1% of the
+  size), three tips or more as far from it as each other (within 10%) →
+  asterisk; four level and upright rays → plus, four diagonal → cross.
+  The point is the hub.
 * **Tiny dots**: a polygon of 8 corners or more under 1 pt, about round
   (aspect > 0.85), whose corners stray from one circle by 6-30% of the
   radius (rounded to a 0.05 pt grid) is a circle (2308.16729-015's ggplot
@@ -113,6 +126,34 @@ files with known true values slightly worse.
   one contour of a dozen corners and is no stroke.
 
 ### 11.4 Duplicates and things that are not data points
+
+* **Erased shapes**: a shape wholly under a later opaque white box (every
+  channel 0.97 or more) at least four times its area is erased: no point
+  (boxer 32: an Excel chart's old legend under a white box, its swatches
+  read as two square markers that took the chart from its bars).  A
+  coloured box over a plot hides points that are still data
+  (ITRS_2011ExecSum-031's grey cross under its green note), and a later
+  shape of about a mark's own size is its face or outline: neither is a
+  cover.  Circles rebuilt from fragments have no drawing step of their own
+  and are not tested.
+
+* **Letters of outlined text**: a grey or black shape outside every plot
+  with a read outlined word on its baseline on each side within half
+  their font size, no taller than they are, is a one-letter word ("x" in
+  matplotlib's outlined title "Graph 1: linear 0..1 x 0..1", 0.4 of a
+  size from each "0..1"; a legend key is 0.8 of a size or more from its
+  name).
+
+* **Hatch dots**: twenty or more shapes of one kind, size (within 5%; 3 pt
+  or less) and
+  colour, each clipped to a box within a filled rectangle drawn inside a
+  plot (within 0.5 pt) that is not the plot's box, tiled (their rows and
+  columns evenly spaced within 10%: 2609.01527v1-004's IPC diamonds, one
+  to a row at values of their own, are data), are a bar's hatch
+  pattern, no points: matplotlib's pgf backend tiles a ".." hatch as small
+  circles placed by cm, each tile clipped to the bar (the user's
+  matplotlib-pgfpdflatex-styles page 32). Data markers are clipped to the
+  plot.
 
 * **Fill + outline**: a filled shape directly followed by a stroke of the
   same outline (or vice versa) is one point (Excel), reported as filled.

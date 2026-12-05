@@ -12,11 +12,13 @@ from typing import Any, Callable, Iterator, Literal, TYPE_CHECKING
 
 from ..geometry import subpath_bbox
 from ..graphs import graph_for_symbol
-from ..text.grouplabels import group_categories, label_bar_groups, unlabelled_categories
+from ..text.grouplabels import group_categories, label_bar_groups, unlabelled_categories, unlabelled_groups
 from ..naming.legend import legend_for_lines
 from ..parts import untiled
 from ..spatial import PointGrid, SortedIndex
-from . import find_bars, find_boxes, find_confidence_bands, find_line_series, find_stacked_areas, find_stems, find_violins
+from .lines import slope_lines
+from . import (find_bars, find_boxes, find_confidence_bands, find_line_series, find_ridges, find_stacked_areas,
+               find_stems, find_violins)
 from .reflines import reference_lines
 from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step
 
@@ -221,6 +223,16 @@ class _Chart:
         self.bands: list[list[Symbol]] = []     # its confidence bands' points
 
 
+def _ridgelines(a: _Assembly, c: _Chart) -> bool:
+    """A ridgeline plot: each ridge's corners, its category and height
+    over its baseline (charts.ridges), whatever marks there are."""
+    ridges = find_ridges(c.g, c.near)
+    if not ridges:
+        return False
+    a.symbols += [s for s in ridges if graph_for_symbol(a.graphs, s)[1] is c.g]
+    return True
+
+
 def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
     """A stacked area chart: the bands' tops, whatever marks there are
     (economies-open-intelligence-005's legend circles stay keys)."""
@@ -398,6 +410,7 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
         a.symbols += bars
         label_bar_groups(g, bars, a.texts)
         group_categories(g, bars)
+        unlabelled_groups(g, bars)
         unlabelled_categories(g, bars)
     # dashed lines across the plot named by the legend: reference levels
     # beside the marker series (agentic-compiler-auto-tuning-reinforcement-
@@ -517,6 +530,7 @@ def _bar_chart(a: _Assembly, c: _Chart) -> bool:
     # stand for a set of groups
     label_bar_groups(g, bars, a.texts)
     group_categories(g, bars)
+    unlabelled_groups(g, bars)
     unlabelled_categories(g, bars)
     _line_over_bars(a, c, bars)
     return True
@@ -530,7 +544,7 @@ def _line_over_bars(a: _Assembly, c: _Chart, bars: list[Symbol]) -> None:
     g = c.g
     if "y2" not in g:
         return
-    cols = {tuple(round(v, 3) for v in tx["rgb"]) for _, tx in g["y2"].get("labels", ()) if tx.get("rgb")}
+    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := tx.get("rgb"))}
     barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.get("rgb"))}
     series = [ln for ln in find_line_series(g, a.paths)
               if (rgb := ln["rgb"]) is not None and
@@ -562,17 +576,50 @@ def _stem_chart(a: _Assembly, c: _Chart) -> bool:
     return True
 
 
+_SLOPE_NAME_EMS = 1.5   # a slope line's name within 1.5 font sizes past an end
+_SLOPE_LEVEL_EMS = 0.5  # level with it within half a font size
+
+
+def _name_slope_lines(g: Graph, series: list[LineSeries], texts: list[Text], sym_of: dict, line_names: dict[int, str]) -> None:
+    """A slope chart's line takes the word just past either end (left of
+    its left end, right of its right end), both ends saying the same when
+    both have one: its name, for both its points (and no legend key)."""
+    for k, ln in enumerate(series):
+        (lx, ly), (rx, ry) = ln["points"][0], ln["points"][-1]
+        found = set()
+        for t in texts:
+            words = (t.get("text") or "").strip()
+            if not words or t.get("value") is not None:
+                continue
+            s = t.get("size") or 1.0
+            b = t["bbox"]
+            if (0 <= lx - b[2] <= _SLOPE_NAME_EMS * s and abs(t["center"][1] - ly) <= _SLOPE_LEVEL_EMS * s) or \
+                    (0 <= b[0] - rx <= _SLOPE_NAME_EMS * s and abs(t["center"][1] - ry) <= _SLOPE_LEVEL_EMS * s):
+                found.add(words)
+        if len(found) == 1:
+            name = found.pop()
+            for sym in sym_of.get((id(g), k), ()):
+                line_names[id(sym)] = name
+                sym["series_name"] = name
+
+
 def _line_chart(a: _Assembly, c: _Chart) -> bool:
     """The vertices of the graph's data lines, named by their legend, and
-    its named reference lines."""
+    its named reference lines; failing lines, the straight strokes from
+    one category to another of a slope chart (charts.lines.slope_lines)."""
+    slopes = not c.series
+    if slopes:
+        c.series = slope_lines(c.g, a.paths)
     _add_line_points(c.g, c.series, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols,
                      page=a.page)
+    if slopes and c.series:
+        _name_slope_lines(c.g, c.series, a.texts, a.sym_of, a.line_names)
     _add_reference_lines(c.g, a.paths, a.texts, a.line_names, a.symbols)
     return True
 
 
 CHART_STEPS = [ChartStep(name, fn, fn.__doc__) for name, fn in (
-    ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("violins", _violins), ("box_plots", _box_plots),
+    ("ridgelines", _ridgelines), ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("violins", _violins), ("box_plots", _box_plots),
     ("stem_dots", _stem_dots), ("short_bars", _short_bars), ("marks_outside", _marks_outside),
     ("marker_chart", _marker_chart), ("bar_chart", _bar_chart), ("stem_chart", _stem_chart),
     ("line_chart", _line_chart))]

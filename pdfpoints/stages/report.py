@@ -7,9 +7,10 @@ from __future__ import annotations
 import math
 import re
 
-from ..model import Axis, Box, Graph, Text
+from ..model import Axis, Box, Graph, Text, text_of
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
+from ..marks.image_marks import one_value
 from typing import Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -95,7 +96,7 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> 
                 a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
             else:
                 a["lo"], a["hi"], mid = y0, y1, 0.5 * (x0 + x1)
-            words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if t["text"].strip() and
+            words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if text_of(t).strip() and
                      not any(_gap_to(r, t) < _gap_to(box, t) for r in others)]
             j = 0 if a["orient"] == "x" else 1          # along the axis
             span = a["hi"] - a["lo"]
@@ -105,7 +106,7 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> 
                 if abs(0.5 * (lo + hi) - 0.5 * (a["lo"] + a["hi"])) > _NAME_CENTRE_FRAC * span or \
                         hi - lo > _NAME_WIDTH_FRAC * span:
                     words = []
-            name = " ".join(t["text"].strip() for t in words)
+            name = " ".join(text_of(t).strip() for t in words)
             if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
                 name = ""
             got.append(name)
@@ -176,6 +177,8 @@ def warn_pictures(pno: int, graphs: list[Graph], pictures: list[dict], heatmap: 
                 continue
             if heatmap and cover >= _PIC_HEAT and not g.get("radial"):
                 continue                  # (read as a heat map's tiles)
+            if one_value(pic["xobj"]):
+                continue                  # (a plain box, no points: boxer 45)
             which = "page %d graph %s" % (pno, g["no"]) if g["no"] != "" else "page %d, a graph with no points" % pno
             hint = " (--heatmap reads a picture filling the plot as a heat map)" \
                 if cover >= _PIC_HEAT and not heatmap else ""

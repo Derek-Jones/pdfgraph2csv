@@ -26,9 +26,6 @@ each path a role that later steps ask about instead of looking again:
                of touching crosses (_pattern_crosses), dots on a lattice
                over a legend swatch (_swatch_patterns)
 
-  role(idx)    "tile", "pattern", "background", "frame", "rect" or None
-               for the path drawn at step idx
-
 A heat map's tiles are neither tick marks nor axis lines
 (axes.segments._page_segments leaves them out): Energy-Efficient_GPU_AllocFreqMan-
 008's 24 400 tiles, 3 pt wide and 0.36 pt high, were read as strokes
@@ -137,31 +134,15 @@ class Parts:
                 if b2[2] - b2[0] >= 2 and b2[3] - b2[1] >= 2:
                     self.light_rects.setdefault(tuple(round(c, 2) for c in rgb), []).append(b2)
         self.frames = [r for r in self.rects if r["stroked"] and len(r["path"]["subpaths"]) == 1]
-        self._roles = {}
-        for r in self.rects:
-            self._roles.setdefault(r["path"]["idx"], "rect")
-        for r in self.frames:
-            self._roles[r["path"]["idx"]] = "frame"
-        for idx in light:
-            self._roles[idx] = "background"
-        for idx in self.tile_paths:
-            self._roles[idx] = "tile"
         shapes = [(r["box"], fill) for r in self.rects
                   if (fill := r["fill"]) is not None and r["path"]["idx"] not in light and
                   r["path"]["idx"] not in self.tile_paths and min(fill) < _WHITE_MIN]
         self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths)
-        for idx in self.pattern_paths:
-            self._roles[idx] = "pattern"
 
     def same_paths(self, paths: list[Path]) -> bool:
         """Whether `paths` holds this catalogue's paths, the same objects in
         the same order (paths are not changed in place once drawn)."""
         return len(paths) == len(self.paths) and all(a is b for a, b in zip(paths, self.paths))
-
-    def role(self, idx: int) -> str | None:
-        """The role of the path drawn at step idx: "tile", "pattern",
-        "background", "frame", "rect" or None."""
-        return self._roles.get(idx)
 
     def describe(self) -> str:
         """One line for --debug."""
@@ -635,7 +616,7 @@ def parts_of(page: Page, debug: bool = False) -> Parts:
         # (the same paths in a new list - the normalisation stage's steps
         # return new lists - keep the catalogue made for them: 460-201's
         # 150 000 paths were catalogued twice, 2.9 s)
-        prev = page.index.last("parts")
+        prev = page.index.last("parts", Parts)
         if prev is not None and prev.same_paths(paths):
             prev.paths = paths
             return prev

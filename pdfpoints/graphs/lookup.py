@@ -183,24 +183,36 @@ def set_graph_backgrounds(graphs: list[Graph], paths: list[Path], *, page: Page)
                 g["bg"] = idx
 
 
-_CACHE: dict = {"graphs": None, "n": 0}
+class _GraphAnswers:
+    """Answers worked out for one list of graphs: which graph each clipping
+    box belongs to (`clip`), and the grid of graph boxes (`at`: its cell
+    size and cell -> indexes of the graphs there)."""
+
+    __slots__ = ("graphs", "n", "clip", "at")
+
+    def __init__(self, graphs: list[Graph] | None) -> None:
+        self.graphs = graphs
+        self.n = len(graphs) if graphs is not None else 0
+        self.clip: dict[tuple, Graph | None] = {}
+        self.at: tuple[float, dict[tuple[int, int], list[int]]] | None = None
 
 
-def _cache_for(graphs: list[Graph]) -> dict:
-    """Answers worked out for the page's list of graphs (which graph a
-    clipping box belongs to, the grid of graph boxes):
-    kept while the same list is asked about, dropped when another list (or
-    the same one grown) comes."""
-    if _CACHE["graphs"] is not graphs or _CACHE["n"] != len(graphs):
-        _CACHE.clear()
-        _CACHE.update(graphs=graphs, n=len(graphs), clip={}, at=None)
-    return _CACHE
+_CACHE = [_GraphAnswers(None)]        # (the answers for the last list asked about)
+
+
+def _cache_for(graphs: list[Graph]) -> _GraphAnswers:
+    """The answers for the page's list of graphs: kept while the same list
+    is asked about, dropped when another list (or the same one grown)
+    comes."""
+    got = _CACHE[0]
+    if got.graphs is not graphs or got.n != len(graphs):
+        got = _CACHE[0] = _GraphAnswers(graphs)
+    return got
 
 
 def forget_graphs() -> None:
     """Drop the cached answers about the last list of graphs."""
-    _CACHE.clear()
-    _CACHE.update(graphs=None, n=0)
+    _CACHE[0] = _GraphAnswers(None)
 
 
 def clip_graph(graphs: list[Graph], s: Symbol) -> Graph | None:
@@ -210,7 +222,7 @@ def clip_graph(graphs: list[Graph], s: Symbol) -> Graph | None:
     c = s.get("clip")
     if not c:
         return None
-    memo = _cache_for(graphs)["clip"]
+    memo = _cache_for(graphs).clip
     key = tuple(c)
     if key not in memo:
         memo[key] = _clip_graph(graphs, c)
@@ -240,7 +252,7 @@ def graphs_at(graphs: list[Graph], x: float, y: float) -> list[Graph]:
     order.  The boxes are filed in a grid once per list of graphs (pages of
     small multiples have hundreds of panels and thousands of points)."""
     cache = _cache_for(graphs)
-    if cache["at"] is None:
+    if cache.at is None:
         cell = max(median((max(g["rect"][2] - g["rect"][0], g["rect"][3] - g["rect"][1])
                            for g in graphs), 1.0), 1.0)
         grid = {}
@@ -249,10 +261,12 @@ def graphs_at(graphs: list[Graph], x: float, y: float) -> list[Graph]:
             for gx in range(math.floor(x0 / cell), math.floor(x1 / cell) + 1):
                 for gy in range(math.floor(y0 / cell), math.floor(y1 / cell) + 1):
                     grid.setdefault((gx, gy), []).append(k)
-        cache["at"] = (cell, grid)
-    cell, grid = cache["at"]
+        cache.at = (cell, grid)
+    cell, grid = cache.at
     ks = grid.get((math.floor(x / cell), math.floor(y / cell)), ())
-    return [graphs[k] for k in ks if rect_distance(graphs[k]["rect"], x, y) == 0]
+    # (inside, edges included: rect_distance 0, tested directly - millions
+    # of points on pages of box plots, S1383762124002030)
+    return [g for k in ks if (r := (g := graphs[k])["rect"])[0] <= x <= r[2] and r[1] <= y <= r[3]]
 
 
 def nearest_to_frame(graphs: list[Graph], frame: Box) -> Graph:
@@ -260,7 +274,7 @@ def nearest_to_frame(graphs: list[Graph], frame: Box) -> Graph:
     return min(graphs, key=lambda g: rects_gap(g["rect"], frame))
 
 
-def graph_for_symbol(graphs: list[Graph], s: Symbol) -> tuple:
+def graph_for_symbol(graphs: list[Graph], s: Symbol) -> tuple[float, Graph]:
     """The graph a symbol belongs to: the graph it was clipped to; else,
     among the graphs whose box contains it, the innermost one painted before
     the symbol; else, for a key in a legend frame outside all graphs, the
@@ -270,6 +284,8 @@ def graph_for_symbol(graphs: list[Graph], s: Symbol) -> tuple:
     if g is not None:
         return rect_distance(g["rect"], s["cx"], s["cy"]), g
     inside = graphs_at(graphs, s["cx"], s["cy"])
+    if len(inside) == 1:
+        return 0.0, inside[0]
     if inside:
         before = [g for g in inside if g.get("bg", -1) < s["idx"]] or inside
         g = max(before, key=lambda g: (g.get("bg", -1), -rect_area(g["rect"])))

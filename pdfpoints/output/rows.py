@@ -20,6 +20,7 @@ from ..marks.symbols import LINE_SHAPES
 from ..graphs.twin_axes import twin_key, twin_view
 from ..read.tools import tool_accuracy
 from ..model import Axis, AxisMap, Drawn, Graph, LinearMap, Symbol
+from ..text.items import category_ranges, parse_range, range_text, range_unit
 
 if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
@@ -145,6 +146,31 @@ def symbol_size(s: Symbol) -> float:
     return (w + h) / 2
 
 
+_RANGE_CACHE: dict[int, tuple[AxisMap, dict[str, tuple[float, float]] | None, str | None]] = {}
+
+
+def range_category(m: AxisMap, cat: str) -> str:
+    """A category of a nominal axis whose labels all name ranges of values
+    (text.items.category_ranges) written "min,max"; any other category as
+    it is.  A category that is no label (a group between labels named by
+    text.grouplabels.unlabelled_groups) is read with the labels' unit."""
+    if m["kind"] != "nominal" or not cat:
+        return cat
+    hit = _RANGE_CACHE.get(id(m))
+    if hit is None or hit[0] is not m:
+        names = [str(n) for _, n in m["ticks"]]
+        units = {u for u in (range_unit(n) for n in names) if u}
+        if len(_RANGE_CACHE) > 64:
+            _RANGE_CACHE.clear()
+        hit = (m, category_ranges(names), units.pop() if len(units) == 1 else None)
+        _RANGE_CACHE[id(m)] = hit
+    ranges, unit = hit[1], hit[2]
+    if ranges is None:
+        return cat
+    r = ranges.get(cat) or parse_range(cat, unit)
+    return range_text(r) if r is not None else cat
+
+
 def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict[int, str], namer: SeriesNamer, opts: Options, bars: dict | None = None, drawn: dict[int, Drawn] | None = None, *, page: Page) -> list[Row]:
     """One output row per reported symbol (with the ends of its error bars,
     `bars` from find_error_bars, when --errbars is given), graph by graph
@@ -187,7 +213,10 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
             sym_name = s["shape"]
         else:
             sym_name = ("filled-" if s["filled"] else "open-") + s["shape"]
-        series = namer.name(si, s, g) if s.get("x_value") is None else s.get("series_name", "")
+        # (a printed value column's series, or a line's named by the word
+        # beside its end point: stages.naming._drop_joined_keys)
+        series = s.get("series_name", "") if s.get("x_value") is not None or s.get("series_name") \
+            else namer.name(si, s, g)
         both = both_x_scales(g)
         # (a series whose scale is not known, in a graph with a scale on
         # each side: read on both, written "left,right" - 2605.01575v1-024)
@@ -199,6 +228,10 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         # each value a number or a category, held apart until written
         x_num, x_cat = axis_reading(g["x"]["map"], xc)
         y_num, y_cat = axis_reading(g["y"]["map"], yc)
+        if (rd := s.get("ridge")) is not None:
+            # a ridge's corner: its category and its height over the
+            # baseline, in units of the baselines' spacing (charts.ridges)
+            y_num, y_cat = None, "%s,%s" % (rd[0], ridge_height(rd[1]))
         if s.get("x_category") is not None and not g["rot"]:
             x_num, x_cat = None, s["x_category"]     # a whole group of bars in one category
         if (xv := s.get("x_value")) is not None:
@@ -212,6 +245,13 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
                 x_num = category_slot_number(g["x"]["map"], x_num)
             if y_num is not None:
                 y_num = category_slot_number(g["y"]["map"], y_num)
+        # a category that names a range of values ("30-39", "(2,4]",
+        # "0-75 um"): written "min,max" (the user asked for this: boxer 29,
+        # 32 and 45)
+        if x_cat is not None and g["x"]["map"]["kind"] == "nominal":
+            x_cat = range_category(g["x"]["map"], x_cat)
+        if y_cat is not None and g["y"]["map"]["kind"] == "nominal":
+            y_cat = range_category(g["y"]["map"], y_cat)
         if g.get("facet"):
             # a cell of a facet grid: its category joined to the names of
             # its column and row ("win,all,cooperative"; graphs/facets.py)
@@ -232,13 +272,14 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         y: float | str = y_cat if y_cat is not None else y_num if y_num is not None else math.nan
         # digits: those the drawing program's accuracy resolves when it is
         # known, else those of the PDF's numbers and a guard digit
-        d = drawn.get(s["idx"]) if drawn else None
+        # (`dr`, not `d`: d is the symbol's distance from its graph)
+        dr = drawn.get(s["idx"]) if drawn else None
         res = s.get("res")
-        if res is None and d is not None:
-            res = d.res
+        if res is None and dr is not None:
+            res = dr.res
         sc = s.get("scale")
-        if sc is None and d is not None and not s.get("image"):
-            sc = d.scale
+        if sc is None and dr is not None and not s.get("image"):
+            sc = dr.scale
         dig: dict[str, Any] = dict(res=res)
         acc = tool_accuracy(g, res / sc if res else None) if sc else None
         if acc and sc:
@@ -275,6 +316,23 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         if s.get("base_y") is not None and not g["rot"]:
             # a band of a stacked area chart: the value at its bottom
             rows[-1]["y_base"] = map_value(g["y"]["map"], s["base_y"])
+        if s.get("floor_y") is not None and not g["rot"]:
+            # an upright bar standing on nothing: its bottom (y "min,max": cli.y_cell)
+            rows[-1]["y_floor"] = map_value(g["y"]["map"], s["floor_y"])
+        if (span := s.get("span_x")) is not None and not g["rot"] and x_num is not None:
+            # a bar whose width carries a value: x its span "min,max"
+            # (cli.x_cell), y its foot as well (a Marimekko segment)
+            rows[-1]["x_coord"] = map_value(g["x"]["map"], span[1])
+            rows[-1]["x_base"] = map_value(g["x"]["map"], span[0])
+            if s.get("base") is not None:
+                rows[-1]["y_base"] = map_value(g["y"]["map"], s["base"])
+        if (span := s.get("span_y")) is not None and not g["rot"] and y_num is not None:
+            # a horizontal bin: y its top with its bottom in y_base, x its
+            # foot and far end "min,max" (cli.x_cell)
+            rows[-1]["y_coord"] = map_value(g["y"]["map"], span[1])
+            rows[-1]["y_base"] = map_value(g["y"]["map"], span[0])
+            if s.get("base") is not None:
+                rows[-1]["x_base"] = map_value(g["x"]["map"], s["base"])
         if s.get("base_x") is not None and not g["rot"]:
             # a segment of a floating stack of horizontal bars: its near end
             rows[-1]["x_base"] = map_value(g["x"]["map"], s["base_x"])
@@ -404,13 +462,15 @@ def label_tick_ranges(g: Graph, xc: float, yc: float) -> dict:
     for axis, c in (("x", xc), ("y", yc)):
         a = g[axis]
         unc = a.get("tick_unc")
-        lo: float | str = ""
-        hi: float | str = ""
+        lo: float | None = None
+        hi: float | None = None
         if unc is not None:
-            ends = [map_value(a["map"], c - unc), map_value(a["map"], c + unc)]
-            if all(isinstance(v, float) for v in ends):
+            ends = [v for v in (map_value(a["map"], c - unc), map_value(a["map"], c + unc)) if isinstance(v, float)]
+            if len(ends) == 2:
                 lo, hi = min(ends), max(ends)
-        out[axis + "_coord_low"], out[axis + "_coord_high"] = lo, hi
+        # ("" for an axis with tick marks: an empty cell)
+        out[axis + "_coord_low"] = "" if lo is None else lo
+        out[axis + "_coord_high"] = "" if hi is None else hi
     return out
 
 
@@ -422,6 +482,18 @@ def both_x_scales(g: Graph) -> bool:
     one marker per row, the two read alike across the rows."""
     return "x2" in g and not g["rot"] and g["y"]["map"]["kind"] == "nominal" and \
         g["x"]["map"]["kind"] in ("linear", "log") and g["x2"]["map"]["kind"] in ("linear", "log")
+
+
+_RIDGE_DECIMALS = 4  # a ridge's height written to 1e-4 of the baselines' spacing
+
+
+def ridge_height(h: float) -> str:
+    """A ridge's height (in units of the baselines' spacing) as written:
+    to 1e-4 of the spacing (a fraction of a point at most: a relative
+    height, its tails as near 0 as the coordinates' rounding), trailing
+    zeros dropped."""
+    t = ("%.*f" % (_RIDGE_DECIMALS, h)).rstrip("0").rstrip(".")
+    return "0" if t in ("", "-0") else t
 
 
 def unsure_pair(g: Graph, series: str) -> str:

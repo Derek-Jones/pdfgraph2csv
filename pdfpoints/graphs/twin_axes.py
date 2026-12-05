@@ -26,7 +26,7 @@ import sys
 
 from ..colours import color_name
 from . import graph_for_symbol
-from ..model import Axis, Graph, Symbol, Text
+from ..model import Axis, Graph, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
@@ -158,8 +158,8 @@ def assign_twin_axes(g: Graph, texts: list[Text], series_info: dict[str, set[str
     mid = (rect[0] + rect[2]) / 2 if key == "y" else (rect[1] + rect[3]) / 2
     t1 = axis_title(first, texts, -1 if first["pos"] < mid else 1)
     t2 = axis_title(second, texts, -1 if second["pos"] < mid else 1)
-    n1 = _norm(" ".join(t["text"] for t in t1))
-    n2 = _norm(" ".join(t["text"] for t in t2))
+    n1 = _norm(" ".join(text_of(t) for t in t1))
+    n2 = _norm(" ".join(text_of(t) for t in t2))
     c1, c2 = _axis_colours(first, t1), _axis_colours(second, t2)
     names = ("left", "right") if key == "y" else ("bottom", "top")
     g["twin"] = {"axis": key, "sides": names, "titles": (n1, n2)}
@@ -218,7 +218,7 @@ def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, te
     info = {}
     for si, s in enumerate(symbols):
         _, g = graph_for_symbol(graphs, s)
-        if g is not None and ("y2" in g or "x2" in g):
+        if "y2" in g or "x2" in g:
             info.setdefault(g["no"], {}).setdefault(twin_key(namer.name(si, s, g), s), set()).add(
                 color_name(s["rgb"])[1])
     for g in twins:

@@ -8,7 +8,7 @@ import collections
 import math
 
 from ..read.interpreter import Interpreter
-from ..model import Text
+from ..model import Text, text_of
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -59,7 +59,7 @@ def page_turn(texts: list[Text]) -> int:
     upside down), the page is read in that frame."""
     count = collections.Counter()
     for t in texts:
-        n = len(t["text"].strip())
+        n = len(text_of(t).strip())
         ux, uy = t["up"]
         if not n or not (ux or uy):
             continue

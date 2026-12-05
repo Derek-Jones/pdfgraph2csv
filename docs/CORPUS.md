@@ -188,6 +188,12 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | dm-book-433 | log axis labelled 10^0, 10^154, 10^338 (the last beyond a float, left out); values near 10^308 whose resolution step overflows get the least digits (was: the page failed with OverflowError); values written in exponent form like the labels |
 | 2605.01575v1-024 | two y scales, no series' scale known: y written left,right (value,percentage); unread label text (None) no longer fails a page; a plot title's "809." and an outlined letter read as 5 are no top x axis (two labels of different sizes); data line spikes into a legend are no category axis |
 | ssrn-1029383-026 | Excel stacked areas: the lowest band's baseline a straight edge (drawn as a curve) from its last corner back to its first, its height taken at every x position; a band sharing an edge with it is a stack, not a confidence band |
+| mpl-varwidth, mpl-marimekko | generated: bars over a quarter of the plot kept when they abut others; bars of different widths that abut write x min,max and y_base; legend patches up to 8 pt tall; known values |
+| mpl-varwidth-horizontal, mpl-dumbbell-upright | generated: unequal bins up a numeric y axis (bars from the left side, three or more edge to edge) write y top with y_base; a dumbbell chart with categories along x; known values |
+| mpl-parallel, mpl-slope, mpl-dumbbell | generated: parallel coordinates (axes no graph pairs, each named); slope chart markers joined by lines are no legend keys and take the names beside them; two numeric legend keys standing for series; known values |
+| mpl-slope-lines, mpl-ridgeline-polygons | generated: two-corner lines between categories (a slope chart without markers), named by the words at their ends, no legend keys; ridges as polygons (their tops); known values |
+| mpl-ridgeline | generated: ridges over category baselines, y category,height; known values |
+| boxer-1, -3, -15, -16, -22, -25, -28, -29, -31, -32, -45 | small bar charts with their drawing values: x axes at the bars' feet (no line, two names, unread outlines one per bar); numbers under pairs of bars name the pairs; ranges written min,max (bins between labels filled in, um in metres); the axis title under a row of names; legend beside the chart; a hidden old legend; a bar's frame layer; labels in forms of their own; "2 d", "8 w" in one run |
 | overflow-exponent | "10^602" in body text |
 | encrypted*, enc-* | RC4-40/128, AES-128/256, user password |
 | 1953-02_#03-096 | a scanned page with OCR text and traced strokes: no graph |

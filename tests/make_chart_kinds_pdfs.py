@@ -10,6 +10,7 @@ next to the PDFs, in the order the program writes its rows (graph by
 graph, in increasing x), so these cases test true values, not snapshots.
 Only needed if the files are lost; the committed PDFs are the test inputs.
 """
+import csv
 import math
 import os
 from statistics import NormalDist
@@ -32,10 +33,11 @@ def save(fig, name):
 
 def truth(name, rows, cols=("page", "graph", "x_coord", "y_coord")):
     """rows: tuples of the columns' values, in the program's row order."""
-    with open(os.path.join(DATA, name + ".truth.csv"), "w") as f:
-        f.write(",".join(cols) + "\n")
+    with open(os.path.join(DATA, name + ".truth.csv"), "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(cols)
         for r in rows:
-            f.write(",".join(repr(v) if isinstance(v, float) else str(v) for v in r) + "\n")
+            w.writerow([repr(v) if isinstance(v, float) else str(v) for v in r])
 
 
 def plain(v, _pos=None):
@@ -311,3 +313,212 @@ axs[1].set_xlim(-4, 4)
 axs[1].set_ylim(-4, 4)
 fig.savefig(os.path.join(DATA, "mpl-rasterised.pdf"), metadata=META, dpi=100)
 plt.close(fig)
+
+
+# --- bars whose width carries a value -------------------------------------------
+
+# a histogram of unequal bins (each bar spans its bin on a numeric x axis)
+BINS = [(0.0, 10.0, 4.0), (10.0, 15.0, 9.0), (15.0, 20.0, 12.0), (20.0, 30.0, 7.5), (30.0, 50.0, 2.5)]
+fig, ax = plt.subplots(figsize=(5, 4))
+ax.bar([a for a, _, _ in BINS], [h for _, _, h in BINS], width=[b - a for a, b, _ in BINS], align="edge",
+       color="tab:blue", edgecolor="white")
+ax.set_xlim(0, 50)
+ax.set_ylim(0, 14)
+ax.set_xlabel("age")
+ax.set_ylabel("density")
+save(fig, "mpl-varwidth")
+truth("mpl-varwidth", [(1, 1, "%g,%g" % (a, b) if a else "%g" % b, h) for a, b, h in BINS])
+
+# the same bins turned on their side: bars along x from the left side, the
+# bins up a numeric y axis
+fig, ax = plt.subplots(figsize=(5, 4))
+ax.barh([a for a, _, _ in BINS], [h for _, _, h in BINS], height=[b - a for a, b, _ in BINS], align="edge",
+        color="tab:green", edgecolor="white")
+ax.set_ylim(0, 50)
+ax.set_xlim(0, 14)
+ax.set_ylabel("age")
+ax.set_xlabel("density")
+save(fig, "mpl-varwidth-horizontal")
+truth("mpl-varwidth-horizontal", sorted([(1, 1, h, b, a) for a, b, h in BINS]),
+      ("page", "graph", "x_coord", "y_coord", "y_base"))
+
+# a Marimekko chart: columns as wide as their market's share (x 0-100%),
+# each stacked to 100% of its segments' shares
+MEKKO = [("North", 40.0, [50.0, 30.0, 20.0]), ("South", 25.0, [20.0, 50.0, 30.0]),
+         ("East", 20.0, [35.0, 35.0, 30.0]), ("West", 15.0, [60.0, 25.0, 15.0])]
+SEGS = ["Alpha", "Beta", "Gamma"]
+SEG_COLOURS = ["tab:blue", "tab:orange", "tab:green"]
+fig, ax = plt.subplots(figsize=(6, 4))
+left = 0.0
+rows = []
+for name, width, shares in MEKKO:
+    bottom = 0.0
+    for seg, colour, share in zip(SEGS, SEG_COLOURS, shares):
+        ax.bar(left, share, width=width, bottom=bottom, align="edge", color=colour, edgecolor="white",
+               label=seg if name == "North" else None)
+        rows.append((left, left + width, bottom + share, bottom, seg))
+        bottom += share
+    ax.text(left + width / 2, 102, name, ha="center", fontsize=8)
+    left += width
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 100)
+ax.set_xlabel("share of market (%)")
+ax.set_ylabel("share of segment (%)")
+ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
+fig.subplots_adjust(right=0.78)
+save(fig, "mpl-marimekko")
+truth("mpl-marimekko", [(1, 1, s, "%g,%g" % (a, b) if a else "%g" % b, top, base) for a, b, top, base, s in rows],
+      ("page", "graph", "series", "x_coord", "y_coord", "y_base"))
+
+
+# --- parallel coordinates, slope and dumbbell charts -------------------------------
+
+# parallel coordinates: four upright axes, each with a scale of its own,
+# named under it; five records drawn as lines across them, a legend
+PAR_AXES = [("speed", 0.0, 200.0), ("weight", 500.0, 2500.0), ("price", 10.0, 60.0), ("range", 100.0, 600.0)]
+PAR_ROWS = {"car A": [120.0, 1500.0, 25.0, 400.0], "car B": [180.0, 1200.0, 55.0, 300.0],
+            "car C": [90.0, 2200.0, 15.0, 550.0], "car D": [150.0, 900.0, 40.0, 200.0]}
+PAR_COLOURS = ["tab:blue", "tab:orange", "tab:green", "tab:red"]
+fig, ax = plt.subplots(figsize=(6.5, 4))
+ax.axis("off")
+for k, (name, lo, hi) in enumerate(PAR_AXES):
+    ax.plot([k, k], [0, 1], "-", color="k", lw=1)
+    for j in range(5):
+        v = lo + (hi - lo) * j / 4
+        ax.plot([k - 0.03, k], [j / 4, j / 4], "-", color="k", lw=0.8)
+        ax.text(k - 0.05, j / 4, "%g" % v, ha="right", va="center", fontsize=8)
+    ax.text(k, -0.08, name, ha="center", va="top", fontsize=9)
+for (row, vals), colour in zip(PAR_ROWS.items(), PAR_COLOURS):
+    ys = [(v - lo) / (hi - lo) for v, (_, lo, hi) in zip(vals, PAR_AXES)]
+    ax.plot(range(len(PAR_AXES)), ys, "-", color=colour, lw=1.5, label=row)
+ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=8)
+ax.set_xlim(-0.4, 3.3)
+ax.set_ylim(-0.2, 1.05)
+fig.subplots_adjust(right=0.82)
+save(fig, "mpl-parallel")
+truth("mpl-parallel", [(1, 1, row, name, v) for name_k, (name, _, _) in enumerate(PAR_AXES)
+                       for row, vals in PAR_ROWS.items() for v in [vals[name_k]]],
+      ("page", "graph", "series", "x_coord", "y_coord"))
+
+# a slope chart: two years on a category x axis, one y scale, a line per
+# country from its first year's value to its second's, markers at the ends
+SLOPE = {"Austria": (62.0, 71.0), "Belgium": (55.0, 49.0), "Chile": (40.0, 58.0), "Denmark": (75.0, 77.0)}
+fig, ax = plt.subplots(figsize=(4, 4.5))
+for (name, (a, b)), colour in zip(SLOPE.items(), PAR_COLOURS):
+    ax.plot([0, 1], [a, b], "o-", color=colour)
+    ax.text(1.05, b, name, va="center", fontsize=8)
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["2010", "2020"])
+ax.set_xlim(-0.3, 1.4)
+ax.set_ylim(30, 85)
+ax.set_ylabel("score")
+save(fig, "mpl-slope")
+truth("mpl-slope", [(1, 1, n, "2010", a) for n, (a, _) in SLOPE.items()] +
+      [(1, 1, n, "2020", b) for n, (_, b) in SLOPE.items()], ("page", "graph", "series", "x_coord", "y_coord"))
+
+# a dumbbell chart: a category y axis, two markers per row joined by a
+# grey line
+DUMB = [("Ghana", 3.0, 7.5), ("Kenya", 4.5, 6.0), ("Peru", 2.0, 8.0), ("Spain", 6.5, 9.0)]
+fig, ax = plt.subplots(figsize=(5, 3.5))
+for k, (name, a, b) in enumerate(DUMB):
+    ax.plot([a, b], [k, k], "-", color="#bbbbbb", lw=2, zorder=1)
+ax.scatter([a for _, a, _ in DUMB], range(len(DUMB)), color="tab:blue", zorder=2, label="2000")
+ax.scatter([b for _, _, b in DUMB], range(len(DUMB)), color="tab:red", zorder=2, label="2020")
+ax.set_yticks(range(len(DUMB)))
+ax.set_yticklabels([n for n, _, _ in DUMB])
+ax.set_xlim(0, 10)
+ax.legend(loc="lower right")
+save(fig, "mpl-dumbbell")
+truth("mpl-dumbbell", sorted([(1, 1, "2000", a, n) for n, a, _ in DUMB] + [(1, 1, "2020", b, n) for n, _, b in DUMB],
+                             key=lambda r: r[3]), ("page", "graph", "series", "x_coord", "y_coord"))
+
+# a dumbbell chart standing up: categories along x, two markers per column
+# joined by a grey line, a legend of two names
+fig, ax = plt.subplots(figsize=(5, 3.5))
+for k, (name, a, b) in enumerate(DUMB):
+    ax.plot([k, k], [a, b], "-", color="#bbbbbb", lw=2, zorder=1)
+ax.scatter(range(len(DUMB)), [a for _, a, _ in DUMB], color="tab:blue", zorder=2, label="before")
+ax.scatter(range(len(DUMB)), [b for _, _, b in DUMB], color="tab:red", zorder=2, label="after")
+ax.set_xticks(range(len(DUMB)))
+ax.set_xticklabels([n for n, _, _ in DUMB])
+ax.set_ylim(0, 10)
+ax.legend(loc="lower right")
+save(fig, "mpl-dumbbell-upright")
+truth("mpl-dumbbell-upright", [r for n, a, b in DUMB for r in ((1, 1, "before", n, a), (1, 1, "after", n, b))],
+      ("page", "graph", "series", "x_coord", "y_coord"))
+
+
+# --- a ridgeline (joy) plot ----------------------------------------------------------
+
+# five density curves, each filled over its own baseline at a category
+# up the y axis (no y scale), overlapping the one above; heights in units
+# of the baselines' spacing
+RIDGE = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+RX = [0.5 * i for i in range(41)]                 # 0 ... 20
+
+
+def ridge_h(k, x):
+    """Height of ridge k at x, in units of the baselines' spacing."""
+    mu = 6.0 + 2.0 * k
+    return round(1.4 * math.exp(-0.5 * ((x - mu) / 1.8) ** 2), 6)
+
+
+fig, ax = plt.subplots(figsize=(5, 4.5))
+for k, name in enumerate(RIDGE):
+    base = len(RIDGE) - 1 - k                     # Mon at the top
+    hs = [ridge_h(k, x) for x in RX]
+    ax.fill_between(RX, base, [base + h for h in hs], color="tab:purple", alpha=0.6, lw=0, zorder=2 * k)
+    ax.plot(RX, [base + h for h in hs], "-", color="k", lw=0.8, zorder=2 * k + 1)
+ax.set_yticks(range(len(RIDGE)))
+ax.set_yticklabels(list(reversed(RIDGE)))
+ax.set_xlim(0, 20)
+ax.set_ylim(-0.1, len(RIDGE) + 0.6)
+ax.set_xlabel("hour")
+save(fig, "mpl-ridgeline")
+def ridge_text(h):
+    """A height as the program writes it: to 1e-4, trailing zeros dropped."""
+    t = ("%.4f" % h).rstrip("0").rstrip(".")
+    return "0" if t in ("", "-0") else t
+
+
+truth("mpl-ridgeline", [(1, 1, x, "%s,%s" % (name, ridge_text(ridge_h(k, x))))
+                        for x in RX for k, name in enumerate(RIDGE)],
+      ("page", "graph", "x_coord", "y_coord"))
+
+# a slope chart of lines only (no markers), each named at both ends
+SLOPE2 = {"X": (10.0, 20.0), "Y": (25.0, 15.0), "Z": (18.0, 24.0)}
+fig, ax = plt.subplots(figsize=(4, 4))
+for name, (a, b) in SLOPE2.items():
+    ax.plot([0, 1], [a, b], "-", color="gray")
+    ax.text(-0.05, a, name, ha="right", va="center")
+    ax.text(1.05, b, name, va="center")
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["before", "after"])
+ax.set_xlim(-0.3, 1.3)
+save(fig, "mpl-slope-lines")
+truth("mpl-slope-lines", [(1, 1, n, "before", a) for n, (a, _) in SLOPE2.items()] +
+      [(1, 1, n, "after", b) for n, (_, b) in SLOPE2.items()], ("page", "graph", "series", "x_coord", "y_coord"))
+
+# a ridgeline plot of ridges each drawn as one polygon, filled and
+# outlined (ggridges' way)
+RX2 = [10.0 * i / 29 for i in range(30)]
+RIDGE2 = ["A", "B", "C", "D"]
+
+
+def ridge2_h(k, x):
+    return round(0.9 * math.exp(-0.5 * ((x - 3.0 - 1.5 * k) / 1.2) ** 2), 6)
+
+
+fig, ax = plt.subplots(figsize=(5, 4))
+for k, name in enumerate(RIDGE2):
+    base = len(RIDGE2) - 1 - k
+    poly = [(x, base + ridge2_h(k, x)) for x in RX2] + [(x, base) for x in reversed(RX2)]
+    ax.add_patch(plt.Polygon(poly, closed=True, facecolor="#88aadd", edgecolor="k", zorder=k))
+ax.set_yticks(range(len(RIDGE2)))
+ax.set_yticklabels(list(reversed(RIDGE2)))
+ax.set_xlim(0, 10)
+ax.set_ylim(-0.2, len(RIDGE2) + 0.2)
+save(fig, "mpl-ridgeline-polygons")
+truth("mpl-ridgeline-polygons", [(1, 1, x, "%s,%s" % (name, ridge_text(ridge2_h(k, x))))
+                                 for x in RX2 for k, name in enumerate(RIDGE2)],
+      ("page", "graph", "x_coord", "y_coord"))

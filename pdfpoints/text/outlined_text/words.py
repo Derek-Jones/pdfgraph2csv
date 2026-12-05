@@ -11,7 +11,7 @@ from ..items import parse_number
 from .common import _READ_QUALITY, _WORD_MAX
 from .glyphs import overlap_test
 from typing import Any, Callable
-from ...model import Point
+from ...model import Box, Point
 
 
 _CROWDED = 3  # a word overlapped by 3 other shapes is crowded
@@ -100,7 +100,7 @@ def near_real(glyphs: list[dict], markerlike_keys: set[Point], reach: float = 6.
     if not real:
         return []
     def size(g: dict) -> float:
-        b = g["box"]
+        b: Box = g["box"]
         return max(b[2] - b[0], b[3] - b[1], 1e-6)
     # each real glyph's box grown by its reach, filed by cell: a marker-like
     # shape looks only at the cells it lies in (searching every real glyph
@@ -139,7 +139,8 @@ def words_with_markerlike(words: list[list[dict]], markerlike_keys: set[Point]) 
     shapes alone is markers (stacked open circles, say), not text.
     "No bigger" allows a capital among small letters ('N' of "New")."""
     def size(g: dict) -> float:
-        return max(g["box"][2] - g["box"][0], g["box"][3] - g["box"][1])
+        b: Box = g["box"]
+        return max(b[2] - b[0], b[3] - b[1])
 
     out = []
     lone = []

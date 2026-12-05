@@ -243,12 +243,17 @@ class Path(TypedDict, total=False):
     dash: tuple[float, ...] | None # a stroke's dash pattern, in page points (None: solid)
 
 
+def text_of(t: Mapping[str, Any]) -> str:
+    """A text record's words: "" for an unread outlined word (text None)."""
+    return t.get("text") or ""
+
+
 class Text(TypedDict, total=False):
     """A text item: a run of glyphs set together (interpreter.py), merged
     into words and labels (text.merge_texts), or read from outlines
     (outlined_text.py; a text of None is an unread outlined word)."""
     parts: list             # the words of a name set over several lines (axes.brackets)
-    text: Required[str]
+    text: Required[str | None]   # None: an unread outlined word (a blob; text_of reads it as "")
     value: float | None     # its number (text.parse_number), or None
     idx: Required[int]      # drawing step
     p0: Required[Point]     # baseline start and end, page coordinates
@@ -267,8 +272,10 @@ class Text(TypedDict, total=False):
     date: bool              # the value was read as a date (decimal year)
     pair: float             # the number in brackets after the value: "50% (71)" (text.parse_pair)
     outlined: bool          # read from glyph outlines
+    apart: bool             # a number set apart from the one before it in its TJ (interpreter.py): not merged
     month: int              # a month name's number, 1 to 12, on the copy read as a number (axes)
     centres: list[Point]    # an unread outlined word (a blob: text None): its glyphs' middles
+    unread: bool            # an unread category name, numbered (axes.build)
     glyph: bool             # a blob that is one glyph
     _sub: bool              # while joining subscripts: a word ending with one (text.items.join_subscripts)
     _minus_x0: float        # while joining minus signs: where the sign began (text.items)
@@ -293,7 +300,7 @@ class TickGroup(TypedDict, total=False):
     label_side: int         # names on this side of the line only (-1, +1)
     two_known: bool         # two known labels make a category axis
     small_multiple: bool    # a facet cell's axis: may be short
-    flush_left: Any         # labels set flush left in a column (axes.categories)
+    flush_left: tuple[float, float]  # labels set flush left in a column: (their left edge, the column's gap) (axes.categories)
 
 
 # a confidence band's points (charts.areas): no legend keys, data labels
@@ -336,6 +343,10 @@ class Symbol(TypedDict, total=False):
     base: float             # a bar's foot (the end opposite its value)
     base_y: float           # the foot of a stacked area band
     base_x: float           # the near end of a floating horizontal stack segment
+    floor_y: float          # the bottom of an upright bar standing on nothing (charts.bars._floating_columns)
+    ridge: tuple[str, float] # a ridgeline plot's corner: its category and height over its baseline (charts.ridges)
+    span_x: Point           # a bar whose width carries a value: its left and right edges (charts.bars._spans)
+    span_y: Point           # a horizontal bin's bottom and top edges (charts.bars._numeric_hbars)
     vbar: Point             # (low, high) of a lone capped error bar
     label: str              # its data label (datalabels.py)
     value: float | str | None# its colour-bar value (colourbar.py)
@@ -344,7 +355,7 @@ class Symbol(TypedDict, total=False):
     x_rank: int             # its place in that group
     x_value: float | None   # a printed value, its x as written (charts.valuecol)
     x_text: str             # that value's text
-    series_name: str        # that value column's series (--value-name or its heading)
+    series_name: str        # that value column's series (--value-name or its heading); a joined line's name (stages.naming)
     value_column: bool      # a point of a printed value column
 
 
@@ -505,7 +516,7 @@ class Axis(TypedDict, total=False):
     tick_pos: list[float]   # tick positions of the labelled ticks
     tick_len: float
     tick_unc: float         # uncertainty of the tick positions
-    labels: list[tuple]     # [(tick position, Text)]
+    labels: list[tuple[tuple[float, float | str], Text]]  # [((tick position, its value or name), label Text)]
     map: AxisMap            # page position -> value
     has_line: bool          # an axis line runs along the ticks
     inside: int             # the ticks point into the plot
@@ -514,6 +525,7 @@ class Axis(TypedDict, total=False):
     label_angle: int | None # the labels' angle, degrees
     from_labels: bool       # placed by its labels
     multiplier: float       # a "x 10^3" written by the axis
+    offset: float           # an offset written by the axis, added to its values (matplotlib's "+1e6")
     exp_labels: bool        # its labels are in exponent form: values written so (output.rows.exponent_labels)
     number_categories: bool # categories named by numbers
     shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.sharing.share_row_scales)
@@ -757,3 +769,22 @@ def check_step(where: str, *, paths: Iterable[Path] | None = None, texts: Iterab
         graphs = list(graphs)
         check_records("graph", graphs, where)
         check_records("axis", (g[k] for g in graphs for k in ("x", "y", "x2", "y2") if k in g), where)
+
+
+def resolve_named_tuple(cls: type, namespace: Mapping[str, Any] | None = None) -> None:
+    """Replace a NamedTuple's annotations (strings: this package writes
+    `from __future__ import annotations`) by the types they name, read in
+    this module's names (or `namespace`): readers of annotations at run
+    time - typeguard - read a string in the module of the function they
+    check, where "Box" or "Point" may not be imported ("Cannot resolve
+    forward reference 'Box | None'": Drawn's form_box, the user's
+    typeguard run on 0108_LibraryOfCongress_2026_Trantham_Seagate)."""
+    ns = dict(globals()) if namespace is None else {**globals(), **namespace}
+    def resolved(v: Any) -> Any:
+        text = v if isinstance(v, str) else getattr(v, "__forward_arg__", None)
+        return v if text is None else eval(text, ns)
+    cls.__annotations__ = {k: resolved(v) for k, v in cls.__annotations__.items()}
+
+
+for _nt in (Line, Drawn):
+    resolve_named_tuple(_nt)

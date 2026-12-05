@@ -20,13 +20,14 @@ from ..scales import (
     LabelPairs,
     compose_month_axis,
     duration_axis,
+    mixed_unit_durations,
     fit_axis,
     fix_short_year_centuries,
     nominal_map,
     piecewise_axis)
 from ..text.items import month_index
 from ..model import Axis, AxisMap, Box, Line, Path, Text, TickGroup
-from typing import Any, TYPE_CHECKING
+from typing import Any, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -290,7 +291,9 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
     L = g["len"]
     tol = max(_GROUP_TOL_PT, _GROUP_TOL_TICKS * L)
     tmin, tmax = g["pos"][0], g["pos"][-1]
-    if tmax - tmin < _LONG_TICKS_PT:
+    # (not for places of labels already found: boxer 3's two slanted
+    # names under a chart 20 pt wide, 6.9 pt apart)
+    if tmax - tmin < _LONG_TICKS_PT and not g.get("label_pairs"):
         # ticks within a few points of each other: strokes of markers or
         # error bars (with misread "labels" among them), not an axis
         if debug:
@@ -380,6 +383,11 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         pw = piecewise_axis(pairs, orient, apos, page=page)
         if pw is not None:
             m = pw
+    if dur is not None and len(pairs) == 2 and mixed_unit_durations(pairs):
+        # two durations in different units ("2 d", "8 w") are no scale of
+        # two points but the names of two times: boxer 31's two groups of
+        # bars
+        m = None
     if line is None and m is not None and m["kind"] != "nominal" and (
             m["n"] < _FIT_MIN_TICKS):
         # without an axis line, short parallel strokes (e.g. of '+'
@@ -472,6 +480,18 @@ _NAMED_REACH_EMS = 2.0  # every one of 3 ticks or more, within 2 label sizes of 
 _NAMED_OVER_EMS = 0.5   # (a name may cross it by half a size)
 
 
+def nearest_index(pos: Sequence[float], c: float) -> int:
+    """The index of the value of `pos` (rising) nearest c, the first on a
+    tie, by bisection (BehavioralNetworkScience-319: 31 million distances
+    to every tick)."""
+    i = bisect.bisect_left(pos, c)
+    if i == 0:
+        return 0
+    if i == len(pos):
+        return len(pos) - 1
+    return i - 1 if abs(pos[i - 1] - c) <= abs(pos[i] - c) else i
+
+
 def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[tuple] | None:
     """Category labels that cannot be read at all: an evenly spaced row of
     ticks on an axis line with no text by them, but under each tick (on the
@@ -505,7 +525,7 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
             if not 0 < gap <= reach:
                 continue
             c = 0.5 * (b[k] + b[k + 2])
-            i = min(range(len(pos)), key=lambda j: abs(pos[j] - c))
+            i = nearest_index(pos, c)
             if abs(pos[i] - c) <= 0.5 * sp:
                 marks[i].append(b)
         if all(marks) and max(map(len, marks)) <= _UNREAD_MAX_SHAPES:
@@ -520,7 +540,8 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
         b = (min(x[0] for x in bs), min(x[1] for x in bs), max(x[2] for x in bs), max(x[3] for x in bs))
         size = max(min(b[2] - b[0], b[3] - b[1]), 1.0)
         tx: dict[str, Any] = {"text": None, "bbox": b, "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "size": size,
-              "value": None, "rotated": True, "angle": 0.0, "unread": True}
+              "value": None, "rotated": True, "angle": 0.0, "unread": True, "idx": -1,
+              "p0": (b[0], b[1]), "p1": (b[2], b[1])}
         lab.append(((t, "#%d" % n), tx))
     return lab
 
@@ -555,7 +576,7 @@ def _named_outside(g: TickGroup, orient: str, apos: float, far: float, *, page: 
     return all(hit)
 
 
-def _small_fills(page: Page) -> tuple:
+def _small_fills(page: Page) -> tuple[SortedIndex, SortedIndex]:
     """The boxes of the page's small filled shapes, filed by their middle
     along x and along y (made once per drawing, kept on the page)."""
     drawn = page.drawn

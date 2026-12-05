@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,car A,0,speed,120,steelblue,#1f77b4
+1,1,line,car B,0,speed,180,darkorange,#ff7f0e
+1,1,line,car C,0,speed,90,forestgreen,#2ca02c
+1,1,line,car D,0,speed,150,crimson,#d62728
+1,1,line,car A,0,weight,1500,steelblue,#1f77b4
+1,1,line,car B,0,weight,1200,darkorange,#ff7f0e
+1,1,line,car C,0,weight,2200,forestgreen,#2ca02c
+1,1,line,car D,0,weight,900,crimson,#d62728
+1,1,line,car A,0,price,25,steelblue,#1f77b4
+1,1,line,car B,0,price,55,darkorange,#ff7f0e
+1,1,line,car C,0,price,15,forestgreen,#2ca02c
+1,1,line,car D,0,price,40,crimson,#d62728
+1,1,line,car A,0,range,400,steelblue,#1f77b4
+1,1,line,car B,0,range,300,darkorange,#ff7f0e
+1,1,line,car C,0,range,550,forestgreen,#2ca02c
+1,1,line,car D,0,range,200,crimson,#d62728

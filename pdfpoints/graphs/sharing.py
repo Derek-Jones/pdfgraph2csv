@@ -81,6 +81,74 @@ def row_scale_graphs(s: GraphSearch) -> None:
     s.graphs = share_row_scales(s.graphs, s.axes, page=s.page)
 
 
+def grid_cell_graphs(s: GraphSearch) -> None:
+    """The cell of a grid of panels with no labels of its own (fill_grid_cells)."""
+    s.graphs = fill_grid_cells(s.graphs, page=s.page)
+
+
+_CELL_PT = 1.0  # the panels of a grid's row or column line up within 1 pt
+_CELL_EDGE_FRAC = 0.05  # a cell's tick rows along its edges within 5% of it across
+
+
+def fill_grid_cells(graphs: list[Graph], *, page: Page) -> list[Graph]:
+    """A grid of panels sharing their scales, labelled only along its left
+    column and bottom row, can leave a cell with no labelled axis at all:
+    matplotlib's subplots(2, 2, sharex=True, sharey=True) - the user's
+    matplotlib-pdf-styles page 62, the top-right panel.  A cell missing
+    where the row of one graph meets the column of another (their plot
+    boxes lined up within 1 pt) is a graph with the column's x scale and
+    the row's y scale, if its own unlabelled tick rows lie along its
+    bottom and left edges where those scales' ticks lie (80% of three or
+    more within 1 pt: a panel ticked elsewhere has a scale of its own).
+    Returns the graphs with the new ones added (their axes "shared")."""
+    if len(graphs) < 3:
+        return graphs
+
+    def same(a: float, b: float) -> bool:
+        return abs(a - b) <= _CELL_PT
+    rows: list[tuple[float, float]] = []
+    cols: list[tuple[float, float]] = []
+    for g in graphs:
+        x0, y0, x1, y1 = g["rect"]
+        if not any(same(r[0], y0) and same(r[1], y1) for r in rows):
+            rows.append((y0, y1))
+        if not any(same(c[0], x0) and same(c[1], x1) for c in cols):
+            cols.append((x0, x1))
+    if len(rows) < 2 or len(cols) < 2:
+        return graphs
+
+    def agrees(row: Sequence[float], want: Sequence[float]) -> bool:
+        n = sum(1 for t in row if any(abs(t - u) <= 1.0 for u in want))
+        return n >= _COPY_MIN_TICKS and n >= _COPY_AGREE * len(row)
+
+    def ticked(orient: str, pos: float, lo: float, hi: float, want: Sequence[float], across: float) -> bool:
+        # (the row along its edge, within 5% of the cell across: matplotlib
+        # files the tick rows 3.5 pt inside the frame of page 62's cells)
+        return any(b["orient"] == orient and abs(b["pos"] - pos) <= max(_CELL_PT, _CELL_EDGE_FRAC * across) and
+                   b["lo"] >= lo - _CELL_PT and b["hi"] <= hi + _CELL_PT and agrees(b["tick_pos"], want)
+                   for b in page.bare_axes)
+    out = list(graphs)
+    for y0, y1 in rows:
+        for x0, x1 in cols:
+            if any(same(g["rect"][0], x0) and same(g["rect"][2], x1) and same(g["rect"][1], y0) and
+                   same(g["rect"][3], y1) for g in out):
+                continue
+            in_row = [g for g in graphs if same(g["rect"][1], y0) and same(g["rect"][3], y1)
+                      and g["y"]["map"]["kind"] != "nominal"]
+            in_col = [g for g in graphs if same(g["rect"][0], x0) and same(g["rect"][2], x1)
+                      and g["x"]["map"]["kind"] != "nominal"]
+            if not in_row or not in_col:
+                continue
+            ya0, xa0 = in_row[0]["y"], in_col[0]["x"]
+            if not ticked("x", y0, x0, x1, xa0.get("tick_pos") or (), y1 - y0) or \
+                    not ticked("y", x0, y0, y1, ya0.get("tick_pos") or (), x1 - x0):
+                continue
+            xa: Axis = {**xa0, "pos": y0, "labels": [], "shared": True}
+            ya: Axis = {**ya0, "pos": x0, "labels": [], "shared": True}
+            out.append({"x": xa, "y": ya, "rect": (x0, y0, x1, y1)})
+    return order_graphs(out) if len(out) > len(graphs) else graphs
+
+
 _ROW_GAP_FRAC = 0.25  # panels of a row within a quarter of the span
 
 

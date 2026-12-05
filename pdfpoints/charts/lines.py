@@ -808,3 +808,34 @@ def _sample_chain(ds: list[tuple], xs: list[float]) -> list[Point]:
                 samp.append((xv, u[1] + f * (v[1] - u[1])))
                 break
     return samp
+
+
+_SLOPE_END_PT = 1.0   # a slope line's ends on two categories' places within 1 pt
+_SLOPE_MIN = 2        # a slope chart has 2 such lines or more
+
+
+def slope_lines(graph: Graph, paths: list[Path]) -> list[LineSeries]:
+    """The lines of a slope chart drawn without markers (each a straight
+    stroke of two corners, under the 3 corners a line series needs): on a
+    category x axis, two or more strokes each from one category's place to
+    another's (within 1 pt), inside the plot - slope_lines.pdf of the
+    variations tried for mpl-slope.  Each is a series of its two ends."""
+    mx = graph["x"]["map"]
+    if graph.get("rot") or mx["kind"] != "nominal" or len(mx["ticks"]) < 2:
+        return []
+    places = sorted({p for p, _ in mx["ticks"]})
+    x0, y0, x1, y1 = graph["rect"]
+    out: list[LineSeries] = []
+    for p in paths:
+        if not p["stroke"] or len(p["subpaths"]) != 1 or p["subpaths"][0]["segs"].has_curves():
+            continue
+        pts = vertices(p["subpaths"][0])
+        if len(pts) != 2 or not all(y0 - 1 <= q[1] <= y1 + 1 for q in pts):
+            continue
+        at = [min(places, key=lambda c: abs(c - q[0])) for q in pts]
+        if at[0] == at[1] or any(abs(c - q[0]) > _SLOPE_END_PT for c, q in zip(at, pts)):
+            continue
+        a, b = sorted(pts)
+        out.append({"pts": [a, b], "points": [a, b], "rgb": p.get("stroke_rgb"), "style": ("solid", 1.0),
+                    "idx": p["idx"]})
+    return out if len(out) >= _SLOPE_MIN else []

@@ -7,7 +7,7 @@ too), and `namer` names each series from them.
 """
 
 from .keys import find_legend  # noqa: F401 (the interface)
-from .lines import legend_for_lines  # noqa: F401 (the interface)
-from .namer import SeriesNamer  # noqa: F401 (the interface)
-from .page import find_page_legend  # noqa: F401 (the interface)
-from .swatches import patch_swatches  # noqa: F401 (the interface)
+from .lines import legend_for_lines as legend_for_lines  # noqa: F401 (the interface)
+from .namer import SeriesNamer as SeriesNamer  # noqa: F401 (the interface)
+from .page import find_page_legend as find_page_legend  # noqa: F401 (the interface)
+from .swatches import patch_swatches as patch_swatches  # noqa: F401 (the interface)

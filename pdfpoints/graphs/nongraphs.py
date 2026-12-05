@@ -14,7 +14,7 @@ numbers.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Sequence, TYPE_CHECKING, cast
+from typing import Any, Callable, Sequence, TYPE_CHECKING
 
 import re
 import sys
@@ -22,7 +22,7 @@ import sys
 from ..context import SETTINGS
 from ..geometry import box_of, encloses, fmt_rect, median, overlap_area, rect_area
 from ..text.items import WORD_RE
-from ..model import Box, Graph, NominalMap, Path, Point, Text
+from ..model import Box, Graph, NominalMap, Path, Point, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -75,8 +75,15 @@ _PROSE_WORDS = 3        # a line of 3 words or more
 
 
 def prose_inside(g: Graph, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
-    """The words (of three letters or more) of running text inside a graph's
-    plot box, its own axis labels apart.  The text items on one baseline
+    """prose_in_box over the texts inside a graph's plot box, its own axis
+    labels apart (texts_inside)."""
+    return prose_in_box(g["rect"], texts_inside(g, texts), boxes)
+
+
+def prose_in_box(rect: Box, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
+    """The words (of three letters or more) of running text among `texts`
+    centred inside a box (a graph's plot box: prose_inside; a ruled form's
+    frame: ruled_form_words).  The text items on one baseline
     are joined into lines, and only lines of three words or more count:
     the names beside points, legend entries and short notes are shorter.
     Text enclosed by a border or a filled box smaller than half the plot box
@@ -86,9 +93,11 @@ def prose_inside(g: Graph, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
     turned when its text is), while category names may stand at a slant
     over their bars (Memory_systems_cacheDRAMdisk-051's PERL chart: 48
     names such as "1 x 8-bit x 100 Mhz" at 45 degrees inside the plot)."""
-    half = _PROSE_AREA * rect_area(g["rect"])
+    half = _PROSE_AREA * rect_area(rect)
+    x0, y0, x1, y1 = rect
     notes = [b for b in boxes if rect_area(b) < half]
-    items = sorted((t for t in texts_inside(g, texts) if t["text"].strip() and not t.get("rotated")
+    items = sorted((t for t in texts if x0 <= t["center"][0] <= x1 and y0 <= t["center"][1] <= y1 and
+                    text_of(t).strip() and not t.get("rotated")
                     and not any(encloses(b, t["bbox"]) for b in notes)),
                    key=lambda t: (-round(t["p0"][1], 1), t["p0"][0]))
     lines: list[list[Any]] = []           # [baseline y, right end, text]
@@ -98,10 +107,10 @@ def prose_inside(g: Graph, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
         for ln in lines[-8:]:
             if abs(ln[0] - t["p0"][1]) <= _PROSE_LEVEL_EMS * size and -_PROSE_BACK_EMS * size <= t["p0"][0] - ln[1] <= _PROSE_GAP_EMS * size:
                 ln[1] = max(ln[1], t["p1"][0])
-                ln[2] += " " + t["text"]
+                ln[2] += " " + text_of(t)
                 break
         else:
-            lines.append([t["p0"][1], t["p1"][0], t["text"]])
+            lines.append([t["p0"][1], t["p1"][0], text_of(t)])
     return sum(len(WORD_RE.findall(ln[2])) for ln in lines if len(ln[2].split()) >= _PROSE_WORDS)
 
 
@@ -345,7 +354,9 @@ def ruled_form_words(rect: Box, paths: Sequence[Path], texts: list[Text], boxes:
                 any(p <= bx0 + t and lo - t <= cy <= hi + t for lo, hi, p in rv) and
                 any(p >= bx1 - t and lo - t <= cy <= hi + t for lo, hi, p in rv))
     inside = [tx for tx in texts if fx0 <= tx["center"][0] <= fx1 and fy0 <= tx["center"][1] <= fy1]
-    return prose_inside(cast(Graph, {"rect": frame, "x": {}, "y": {}}), [tx for tx in inside if boxed(tx)], boxes)
+    # (a box, not a graph: no axis labels of its own - a Graph of empty
+    # axes made for it failed typeguard on ab-testing-p-hacking)
+    return prose_in_box(frame, [tx for tx in inside if boxed(tx)], boxes)
 
 
 def _across_tables(rect: Box, tables: list[Box]) -> bool:

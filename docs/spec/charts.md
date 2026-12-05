@@ -36,6 +36,22 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   category: a point of symbol `bar` in its category whose x is the
   printed number (no x_coord_low/high: it is exact), its series named by
   `--value-name`, else by the text just over the column, else empty.
+* **Bars whose width carries a value** (mpl-varwidth: a histogram of
+  unequal bins; mpl-marimekko: columns as wide as their market's share,
+  stacked to 100%). A bar over a quarter of the plot wide (under 90%) is
+  kept when it abuts another bar (an edge on the other's within 0.75 pt)
+  and overlaps none (a background box overlaps the bars). On a numeric x
+  axis, bars of widths over 5% apart that abut one another each record
+  their span: x is written "min,max" (as floating bar segments are; one
+  end 0: the other alone) and y_base holds the bar's foot (a Marimekko
+  segment's share is y_coord − y_base).
+  Turned on its side (mpl-varwidth-horizontal: the bins up a numeric y
+  axis), when no upright bars are found on two number scales: filled
+  rectangles standing on the plot's left side (or the line of value 0),
+  three or more stacked edge to edge up the plot (each within 0.75 pt of
+  the next), none over 90% of the height. Each is a point at the middle of
+  its far end; y is written as the bin's top with its bottom in y_base,
+  and x "min,max" from its foot (its far end alone when the foot is 0).
 * **Horizontal bars**: in a graph with categories up the y axis and a
   number scale along x, filled axis-aligned rectangles at most a quarter
   of the plot's height thick, one end on the plot's left side or on the
@@ -108,7 +124,9 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   it). Bars with rounded corners count: a closed outline of horizontal and
   vertical lines and one to four quarter arcs, each within half the
   shorter side of one corner, every end on the outline's box and the
-  straight sides half its length or more (a circle's arcs end on its box
+  straight sides 30% of its length or more (a circle's arcs end on its box;
+  matplotlib's FancyBboxPatch rounds all four corners of a short bar,
+  48% straight
   too; the soft shadows round 3485513-020's Google Sheets bars have corner
   points inside their box). Short bars
   that look like squares are bars too, when every square of the graph is
@@ -160,6 +178,14 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   its left end in base_x (x_coord "start,end"). A white bar framed by a
   band drawn as a filled outline (within 2 pt) has the band's colour (the
   atomic and molecular media, framed in grey and black).
+* **Floating upright bars** (matplotlib's bar(bottom=...): the user's
+  matplotlib-pdf-styles page 28, five ranges): in a chart on a category
+  axis where no bar stands on the baseline, three or more rectangles of
+  one width (within 5%), one to a column, within the plot, each centred
+  on a category, of uneven heights (the tallest 1.2 times the lowest) or
+  typically twice as tall as wide (a row of square markers is neither):
+  each is a point at its top, y written "min,max" (its bottom and top;
+  one end zero, only the other).
 * **Floating stacks of horizontal bars** (3368089.3417046-009: a
   diverging chart of Likert answers, the neutral share centred on 0): in
   a row, two or more filled rectangles of one thickness, each starting
@@ -219,7 +245,23 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   than categories, each category stands for a set of groups: between two
   neighbouring category labels the sets part at the widest gap between
   groups, and a whole group takes its set's category (the first group of a
-  set may lie nearer the previous label).
+  set may lie nearer the previous label). A category axis that names only
+  every k-th group (boxer 29: R left out the labels of every second pair
+  of bars, "[-Inf,0]", "(2,4]" ... "(14,16]"): groups are bars side by
+  side touching (gaps under a quarter of a bar's width), every group of
+  two or more the same colours in the same order (not the parts of a
+  category's group of eight colours: 2407.03385v3's page 16); they stand
+  on a grid of slots (the narrowest spacing between them, every other
+  spacing a whole number of it within 0.15), each label at a slot's
+  middle (within a quarter slot), the labels every k-th slot for one k of
+  2 or more. Bars in a labelled slot take its
+  label; bars in another take the range of the nearest finite label moved
+  by the bins between, when the labels are ranges stepping by their own
+  width per slot ("(8,10]" between "(6,8]" and "(10,12]"), else no name.
+* **Layers of one bar**: a filled rectangle on the baseline whose every
+  side lies within 0.3 pt of a bar already found is that bar's frame
+  drawn as a filled band, not another bar (boxer 3: grey frames 0.17 pt
+  out from the bars' fills).
 * **Stems** (no bars either): stem plots, symbol `stem`, one point per
   stem at its free end (jordan-teh-026: the atoms of Dirichlet process
   draws, their masses on the y axis; S1383762124002030: autocorrelations,
@@ -504,6 +546,24 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   2602.03839v2-029 and 2604.19400v1-015 gained these points, and so did
   the user's reference CSV of schumpeter-001 (at the user's request; its
   other rows unchanged).
+
+* **Ridgeline (joy) plots** (mpl-ridgeline: five densities, each a
+  filled area and a black line, over the days up a category axis). In a
+  graph with a category y axis of 3 categories or more, evenly spaced
+  (within 10%), and a numeric x axis, the stroked lines running left to
+  right (5 corners or more, over 30% of the plot) whose lowest corner
+  lies within a quarter of the spacing above a category's place are that
+  category's ridges; failing lines, the tops of filled areas over a
+  level bottom at a category's place.  Ridges at half the categories or
+  more (three at least) make a ridgeline plot (the chart step
+  `ridgelines`, before every other): each corner is a point, symbol
+  `line`, its y written `"category,height"`, the height over the ridge's
+  baseline in units of the baselines' spacing, to 1e-4 (a relative
+  height: there is no y scale).
+* **Slope charts without markers** (mpl-slope-lines): on a category x
+  axis, when no line series is found (a series needs 3 corners), two or
+  more straight strokes of two corners each from one category's place to
+  another's (within 1 pt) are the lines: each end a point.
 
 ### 12.1 Error bars (`--errbars`)
 

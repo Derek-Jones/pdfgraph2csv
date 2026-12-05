@@ -13,7 +13,7 @@ from ...marks.symbols import classify_subpath
 from ..items import parse_number
 from .blobs import blob_items
 from .common import _READ_QUALITY, _WORD_MAX
-from .digits import exponent_minus, join_split_exponents, read_word, text_item
+from .digits import exponent_minus, join_e_notation, join_split_exponents, read_word, text_item
 from .glyphs import glyph_parts, group_glyphs, letter_dots, merge_repeated, is_upright_poly
 from .words import crowded_words, group_words, near_real, split_lines, split_unread, words_with_markerlike
 from ...model import Box, Path
@@ -85,6 +85,7 @@ def outlined_text(paths: list[Path], blobs: list | None = None, covers: Sequence
     page_rot = max(votes, key=lambda r: votes[r]) if votes else None
     readings = [exponent_minus(word, best, dashes, page=page) for word, best in readings]
     readings = join_split_exponents(readings, read, dashes, page_rot, page=page)
+    readings = join_e_notation(readings, read, dashes, page_rot, page=page)
     texts, used = [], set()
     # an unreadable "word" made only of plain upright rectangles is the
     # segments of bars standing side by side, not a label

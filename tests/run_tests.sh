@@ -67,8 +67,11 @@
 #                            their true values
 #   make_synthetic_pdfs.py   mpl-*.pdf (needs matplotlib)
 #   make_chart_kinds_pdfs.py mpl-scale-*, mpl-band*, mpl-hexbin, mpl-polar,
-#                            mpl-radar*, mpl-ternary and their true values,
-#                            mpl-rasterised
+#                            mpl-radar*, mpl-ternary, mpl-varwidth,
+#                            mpl-marimekko, mpl-parallel, mpl-slope,
+#                            mpl-dumbbell*, mpl-ridgeline*, mpl-slope-lines,
+#                            mpl-varwidth-horizontal
+#                            and their true values, mpl-rasterised
 #                            (needs matplotlib and numpy)
 # All but the last two need only the standard library.  make_digit_templates.py
 # prints the digit templates embedded in pdfpoints/text/outlined_text/digits.py (needs
@@ -1879,10 +1882,15 @@ t '3485513-020, with meta file: three Google Sheets charts without frames or x t
   --expect 3485513-020.csv \
   --meta 3485513-020.meta.csv
 
-t 'Korotayev_Doomsday_preprint-005, with meta file: Excel scatter plot with decimal commas (x axis 4,0 ... 0,0 falling to the right, log y axis 1,E-10 ... 1,E-01 on the right)' \
+t 'Korotayev_Doomsday_preprint-005 (--decimal-comma), with meta file: Excel scatter plot with decimal commas (x axis 4,0 ... 0,0 falling to the right, log y axis 1,E-10 ... 1,E-01 on the right)' \
   --pdf Korotayev_Doomsday_preprint-005.pdf \
   --expect Korotayev_Doomsday_preprint-005.csv \
-  --meta Korotayev_Doomsday_preprint-005.meta.csv
+  --meta Korotayev_Doomsday_preprint-005.meta.csv \
+  -- --decimal-comma
+
+t 'Korotayev_Doomsday_preprint-005 without --decimal-comma: by default a comma separates thousands, so the x labels 4,0 ... 0,0 read 40 ... 0 and the y labels 1,E-10 ... 1,E-01 as 1E-10 ... 1E-01' \
+  --pdf Korotayev_Doomsday_preprint-005.pdf \
+  --expect Korotayev_Doomsday_preprint-005-thousands.csv
 
 t 'Statistical_Test_Coverage_for_Linux, with meta file: 14-page IEEE paper; page 10 left: outlined R labels in e-notation (1e+00 ... 1e+06, 5e-04 ... 5e-01) on log axes, 238 open circles; pages 6 and 11: line charts whose curves are no longer hidden by circles of a diagram in the other column; page 8: horizontal interval boxes without whiskers (estimate and 95 percent interval per estimator)' \
   --pdf Statistical_Test_Coverage_for_Linux.pdf \
@@ -2301,7 +2309,7 @@ t 'J41-010, with meta file: four matplotlib survival plots on log x axes (days a
   --expect J41-010.csv \
   --meta J41-010.meta.csv
 
-t 'issta21-004, with meta file: two pgfplots bar charts of builds by number of dependencies, ticks pointing in, the counts written over the bars inside the plot and the ranges 1-5, 6-10 ... >100 slanted under the axis line; the ranges taken as category names (the counts no tick labels, though they are numbers at the ticks), each bar read by its height with its count as label (15 bars)' \
+t 'issta21-004, with meta file: two pgfplots bar charts of builds by number of dependencies, ticks pointing in, the counts written over the bars inside the plot and the ranges 1-5, 6-10 ... >100 slanted under the axis line; the ranges taken as category names, written min,max (the counts no tick labels, though they are numbers at the ticks), each bar read by its height with its count as label (15 bars)' \
   --pdf issta21-004.pdf \
   --expect issta21-004.csv \
   --meta issta21-004.meta.csv
@@ -2754,6 +2762,171 @@ t 'mpl-rasterised: markers drawn as shapes beside a dense scatter drawn rasteris
   --pdf mpl-rasterised.pdf \
   --expect mpl-rasterised.csv \
   --stderr 'warning: page 1, a graph with no points: a picture covers 78% of its plot, most likely many data points drawn as one image (rasterised); they are not read'
+
+t 'mpl-varwidth: a histogram of unequal bins on a numeric x axis, the widest bar over a quarter of the plot; each bar written x min,max (its bin) with its foot in y_base; known values' \
+  --pdf mpl-varwidth.pdf \
+  --expect mpl-varwidth.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-varwidth, with meta file: full output' \
+  --pdf mpl-varwidth.pdf \
+  --expect mpl-varwidth.csv \
+  --meta mpl-varwidth.meta.csv
+
+t 'mpl-varwidth-horizontal: the unequal bins turned on their side, bars along x from the left side with the bins up a numeric y axis (the widest 40% of the height); each bar written y its top with its bottom in y_base; known values' \
+  --pdf mpl-varwidth-horizontal.pdf \
+  --expect mpl-varwidth-horizontal.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord,y_base
+
+t 'mpl-varwidth-horizontal, with meta file: full output' \
+  --pdf mpl-varwidth-horizontal.pdf \
+  --expect mpl-varwidth-horizontal.csv \
+  --meta mpl-varwidth-horizontal.meta.csv
+
+t 'mpl-marimekko: a Marimekko chart, columns as wide as their market share (the widest 40%) stacked to 100%; each segment x min,max, its top and its foot (y_base), named by the legend patches (20 x 7 pt); known values' \
+  --pdf mpl-marimekko.pdf \
+  --expect mpl-marimekko.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord,y_base \
+  -- --exclude-legend
+
+t 'mpl-marimekko, with meta file: full output, the column names over the plot as labels of the top segments' \
+  --pdf mpl-marimekko.pdf \
+  --expect mpl-marimekko.csv \
+  --meta mpl-marimekko.meta.csv
+
+t 'mpl-parallel: parallel coordinates, four upright axes each with a scale and a name under it, four records drawn as lines named by a legend; x the axis name, y the value on its scale; known values' \
+  --pdf mpl-parallel.pdf \
+  --expect mpl-parallel.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord
+
+t 'mpl-parallel, with meta file: full output' \
+  --pdf mpl-parallel.pdf \
+  --expect mpl-parallel.csv \
+  --meta mpl-parallel.meta.csv
+
+t 'mpl-slope: a slope chart, two years and one scale, each country a line between two markers with its name beside the right one: the markers are data (no legend keys) and the name is the series of both; known values' \
+  --pdf mpl-slope.pdf \
+  --expect mpl-slope.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord
+
+t 'mpl-dumbbell: a dumbbell chart, two markers per category row joined by a grey line, named by a legend of two years (numbers as names, two keys); known values' \
+  --pdf mpl-dumbbell.pdf \
+  --expect mpl-dumbbell.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord \
+  -- --exclude-legend
+
+t 'mpl-dumbbell, with meta file: full output, legend keys included' \
+  --pdf mpl-dumbbell.pdf \
+  --expect mpl-dumbbell.csv \
+  --meta mpl-dumbbell.meta.csv
+
+t 'mpl-dumbbell-upright: a dumbbell chart standing up, categories along x, two markers per column joined by a grey line, a legend of two names; known values' \
+  --pdf mpl-dumbbell-upright.pdf \
+  --expect mpl-dumbbell-upright.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord \
+  -- --exclude-legend
+
+t 'mpl-dumbbell-upright, with meta file: full output, legend keys included' \
+  --pdf mpl-dumbbell-upright.pdf \
+  --expect mpl-dumbbell-upright.csv \
+  --meta mpl-dumbbell-upright.meta.csv
+
+t 'mpl-ridgeline: a ridgeline plot of five densities over the days up a category axis; each corner y written day,height (the height over its baseline in units of the spacing); known values' \
+  --pdf mpl-ridgeline.pdf \
+  --expect mpl-ridgeline.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-ridgeline, with meta file: full output' \
+  --pdf mpl-ridgeline.pdf \
+  --expect mpl-ridgeline.csv \
+  --meta mpl-ridgeline.meta.csv
+
+t 'mpl-slope-lines: a slope chart of lines only (two corners each, no markers) between two categories, each named by the word at either end; the line ends are no legend keys; known values' \
+  --pdf mpl-slope-lines.pdf \
+  --expect mpl-slope-lines.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,series,x_coord,y_coord
+
+t 'mpl-ridgeline-polygons: a ridgeline plot whose ridges are each one polygon, filled and outlined; y written category,height; known values' \
+  --pdf mpl-ridgeline-polygons.pdf \
+  --expect mpl-ridgeline-polygons.truth.csv \
+  --keep \
+  --tol 0.000001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'boxer-1, with meta file: an R-like bar chart of two groups, two bars each, no y axis line; the two category names (outlines, numbered) stand under the groups' \
+  --pdf boxer-1.pdf \
+  --expect boxer-1.csv \
+  --meta boxer-1.meta.csv \
+  -- --errbars
+
+t 'boxer-3, with meta file: a tiny bar chart, two slanted names 6.9 pt apart, each bar drawn as a fill and a frame a little bigger (one bar each); large error bars with a bracket and stars above them' \
+  --pdf boxer-3.pdf \
+  --expect boxer-3.csv \
+  --meta boxer-3.meta.csv \
+  -- --errbars
+
+t 'boxer-15, with meta file: a bar chart on a grid whose lines stand for the ticks of both axes; the axis title Colour, a line below the names, is no category' \
+  --pdf boxer-15.pdf \
+  --expect boxer-15.csv \
+  --meta boxer-15.meta.csv
+
+t 'boxer-16, with meta file: an R barplot with no x axis line, the months 5 to 9 under the bars' \
+  --pdf boxer-16.pdf \
+  --expect boxer-16.csv \
+  --meta boxer-16.meta.csv
+
+t 'boxer-22, with meta file: a LibreOffice bar chart, the slanted species names drawn as outlines in a form each and no tick marks; one numbered category under each bar' \
+  --pdf boxer-22.pdf \
+  --expect boxer-22.csv \
+  --meta boxer-22.meta.csv
+
+t 'boxer-25, with meta file: an R barplot of pairs of bars with no x axis line, the numbers 10 to 100 under the pairs name them (both bars of a pair in one category)' \
+  --pdf boxer-25.pdf \
+  --expect boxer-25.csv \
+  --meta boxer-25.meta.csv
+
+t 'boxer-28, with meta file: two bars named by a legend left of the y axis title, its names of two lines left of the swatches; no x labels' \
+  --pdf boxer-28.pdf \
+  --expect boxer-28.csv \
+  --meta boxer-28.meta.csv
+
+t 'boxer-29, with meta file: an R barplot of pairs of bars with no x axis line, ranges under every second pair; x written min,max, the pairs between named by the bins between' \
+  --pdf boxer-29.pdf \
+  --expect boxer-29.csv \
+  --meta boxer-29.meta.csv
+
+t 'boxer-31, with meta file: two groups of bars named 2 d and 8 w in one string, 0.87 em apart; two durations in different units are categories, not a scale' \
+  --pdf boxer-31.pdf \
+  --expect boxer-31.csv \
+  --meta boxer-31.meta.csv
+
+t 'boxer-32, with meta file: an Excel clustered bar chart whose old legend lies under a white box (no markers), ranges such as 30-39 and open ends below 29 and above 60 written min,max' \
+  --pdf boxer-32.pdf \
+  --expect boxer-32.csv \
+  --meta boxer-32.meta.csv
+
+t 'boxer-45, with meta file: an Excel bar chart with no x axis line, each label in a form of its own (start just outside its box, labels touching kept apart), ranges in um written min,max in metres, the unit of a label on a line of its own taken from the others; a plain black picture under the plot is no rasterised data' \
+  --pdf boxer-45.pdf \
+  --expect boxer-45.csv \
+  --meta boxer-45.meta.csv
 
 t_help
 t_progress

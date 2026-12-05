@@ -158,6 +158,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   at two or more of the row's y ticks, not over half covered by a graph
   (2020.01.30.927558.full-012's upper right panel; a twin-scale plot's
   right axis with its own x axis, PhysRevResearch.3.033169-009, is none).
+  A cell still missing where the row of one graph meets the column of
+  another (their plot boxes lined up within 1 pt), whose own unlabelled
+  tick rows lie along its bottom and left edges (within 5% of it across)
+  at the column's x ticks and the row's y ticks (80% of three or more
+  within 1 pt), is a graph with those scales: matplotlib's
+  subplots(2, 2, sharex=True, sharey=True), its top right panel (the
+  user's matplotlib-pdf-styles page 62; grid_cell_graphs).
 * **Panels stacked on one axis line, each with its own scale**
   (2355585.2355594-006: four violin panels, no space between them, the top
   of one the bottom of the next, a thick border with ticks on both sides;
@@ -428,6 +435,18 @@ goes.
   scale's values at the side's two ends).  The most level side gives x,
   of the other two the one further right y, the third z (the `z_coord`
   column).  Rows go in increasing x.
+* **Parallel coordinates** (mpl-parallel): three or more upright axes
+  that no graph pairs, each with an axis line, a numeric scale of 3
+  labels or more and a name (a text with letters centred on it within
+  2.5 font sizes past its foot or its top), of one extent (within 3% of
+  their length) and evenly spaced (within 10%).  The records are the
+  stroked lines whose corners all stand on the axes (within 1 pt), on
+  two or more of them; each corner is a point, x the axis's name, y its
+  value on that axis's scale; rows go axis by axis, left to right, each
+  in drawing order.  The meta file's x ticks are the first and last
+  axis names, its y ticks the first axis's.  Slope charts with one scale
+  and dumbbell charts are graphs of axes: their markers are read as
+  usual (see 13 for their names).
 * **Points**: the marker-sized symbols inside a chart (under 15% of its
   radius or side, within 3% past its edge) are its points; in polar and
   radar charts so are the corners of the data lines and filled polygons

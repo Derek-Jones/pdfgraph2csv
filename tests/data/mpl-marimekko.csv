@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex,label
+1,1,bar,Alpha,0,40,50,0,steelblue,#1f77b4,
+1,1,bar,Beta,0,40,80,50,darkorange,#ff7f0e,
+1,1,bar,Gamma,0,40,100,80,forestgreen,#2ca02c,North
+1,1,bar,Alpha,0,"40,65",20,0,steelblue,#1f77b4,
+1,1,bar,Beta,0,"40,65",70,20,darkorange,#ff7f0e,
+1,1,bar,Gamma,0,"40,65",100,70,forestgreen,#2ca02c,South
+1,1,bar,Alpha,0,"65,85",35,0,steelblue,#1f77b4,
+1,1,bar,Beta,0,"65,85",70,35,darkorange,#ff7f0e,
+1,1,bar,Gamma,0,"65,85",100,70,forestgreen,#2ca02c,East
+1,1,bar,Alpha,0,"85,100",60,0,steelblue,#1f77b4,
+1,1,bar,Beta,0,"85,100",85,60,darkorange,#ff7f0e,
+1,1,bar,Gamma,0,"85,100",100,85,forestgreen,#2ca02c,West
+1,1,filled-square,Alpha,1,107.715,93.1512,,steelblue,#1f77b4,
+1,1,filled-square,Beta,1,107.715,85.4406,,darkorange,#ff7f0e,
+1,1,filled-square,Gamma,1,107.715,77.7295,,forestgreen,#2ca02c,

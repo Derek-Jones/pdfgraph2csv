@@ -83,6 +83,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   clipped to (within 0.5 pt): those are plots side by side, each on its own
   background (2411.16433v1-066's six scatter plots, 5.5 pt apart, their y
   labels in the gaps).
+* A tick may be drawn as a closed subpath of one line, out and back
+  (reportlab's SVG ticks "M x y L x y Z", drawn by cairo as "m l h S":
+  the user's reportlab-svg-rsvg-sigdigits had no ticks, its labels standing
+  in for them, 3 digits).
 * A tick may be drawn as a tiny closed rectangle that is stroked (and maybe
   also filled), as InDesign does (0.3 × 1.5 pt): a thin rectangle up to
   12 pt long counts as its centre line, and its edges are not lines (the
@@ -217,6 +221,41 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   each with a whisker (a vertical stroke at its middle leaving its top or
   bottom, within 0.75 pt); the legend squares are sought within the width
   of the row of charts whose y axes have the same extent (within 1 pt).
+  The legend may stand beside the chart instead (boxer 28: two bars, the
+  legend left of the y axis title, each name two lines left of its
+  swatch): a filled box of the bar's colour left of the y axis or right
+  of the bars, within the y axis's height, no larger than twice the bar's
+  width, with lines of words level with it (their middles within its
+  height, 0.6 font sizes slack) ending (or starting) within 1.5 font
+  sizes of it, no more than 1.6 font sizes apart, read top to bottom as
+  one name. Two bars are enough, and the line may be shorter than 30 pt.
+  An axis named so is kept whatever side of its line the legend stands on
+  (its names are no labels beside the line).
+* **Categories at the feet of bars** (boxer 16, 25, 29 and 45: R's
+  barplot() and Excel charts drawn with no x axis line; boxer 1, 3 and
+  31: two categories): for a y axis with a linear scale whose zero level
+  lies on it, and no x axis at that level, the filled rectangles standing
+  on it to its right (within 0.75 pt) are the bars: one chart's run, gaps
+  under four bar widths, the first no further from the axis than the run
+  is wide, none wider than half the run, two or more taller than 0.1 pt
+  (bars of height 0 count for the run). A box over the middles of two
+  others or more is the plot's background, and layers of one bar (fill,
+  frame, outline: sides within 1 pt) count as one. A line along their
+  feet, from the y axis to the last bar, is the x axis; its labels are
+  read as on a drawn line without ticks: category labels, numbers that
+  fit no scale, or evenly spaced numbers. Where the bars stand in groups
+  of two or more side by side (touching, gaps under a quarter of a bar's
+  width, over half the groups), numbers under them are the groups'
+  names (boxer 25's 10, 20 ... 100). Failing three labels, two do when
+  each stands over a part of the bars (parted at the widest gap between
+  their middles), within its span. Failing that, unread names (outlines)
+  under every group of bars, the nearest glyph within 1.5 font sizes of
+  the feet and within a font size of the group's span, and none
+  elsewhere, make one category each at the group's middle, numbered #1,
+  #2 ... (boxer 22's slanted species names, an outline each). Detector
+  `bar_feet`, after `legend_categories`.
+* **Two durations in different units** ("2 d", "8 w": boxer 31) on an
+  axis of two labels are no scale of two points but two category names.
 * **Bar charts drawn with bars and labels only** (2028-36058-001-007:
   ggplot's 40 stacked bars of stereotype valence, no axis lines, ticks
   or grid, the percentages under them and the group names to their left,
@@ -278,6 +317,12 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   half the narrower's width or more); unread outlined names are not
   judged (2406.11717v3-011's table cells above the left plot, beyond its
   title "Bypass score", made categories of its top grid line).
+* An axis title in the labels' own font, under a row of four or more
+  category labels at one level (their gaps to the line within half a font
+  size, second lines of labels apart), a line further off than all of
+  them and over none of them, is no category (boxer 15: "Colour" under
+  white, black, red and yellow, between two of them, broke the even
+  spacing; boxer 45: "Particle diameter").
 * A name with a small filled box (1 to 20 pt) just before it, ending
   within a font size of its start, at its height and at most 2.5 font
   sizes tall, is a legend entry: no category label of a line without
@@ -334,7 +379,12 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   within min(0.8 × font size, half the tick spacing) (1.5 × size for oblique
   labels, which point at their tick with the end nearest the axis); its gap
   beyond the tick end between −0.5 and 5 font sizes. Greedy matching, best
-  centred and closest first; each label and tick used once.
+  centred and closest first; each label and tick used once. When that
+  leaves ticks without labels, labels reaching up to a font size inside
+  the tick ends (their middles still beyond them) are paired too, if that
+  pairs two more: reportlab places its labels by Helvetica's widths, and
+  the SVG renderers draw them in a wider font, up to 5.5 pt over the ticks
+  (the user's reportlab-svg-libreoffice-sigdigits page 4).
 * Try labels beyond the outer tick end and (for inward ticks, as Excel draws
   them) beyond the axis line on the other side; keep whichever pairs more
   labels.
@@ -392,8 +442,18 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (one per run of months) give year + month/12.
 * '95-style years next to full years: give each the century that keeps the
   labels in axis order.
-* "×10^n" (often just "10^n", the × being a symbol glyph or a drawing)
-  written at the end of an axis scales its values.
+* "×10^n" (often just "10^n", the × being a symbol glyph or a drawing;
+  "·10^n" with a centred dot, pgfplots; "1e-6", matplotlib) written at
+  the end of an axis scales its values. Beside a y axis it starts from
+  half a label size below the axis's top to 3 sizes above it; along an x
+  axis its span reaches within 3 sizes of the axis's end (pgfplots sets
+  it under the end, ending there), level with the labels within 2.5
+  sizes.
+* matplotlib's offset text, "+1e6" or "−2.5e3" (a "+", or a sign and an
+  exponent: a plain "−1.55" beside an axis's end is a value, 2028-36058-
+  001-007), written there on a linear axis is added to every value, in
+  the axis's own units: with a multiplier too, value × 10^n + offset.
+  Multipliers and offsets used are no labels or names of anything else.
 
 * **Rows of ticks across panels**: ticks of panels side by side (or one
   above another) with no axis lines (at most the edges of the panels'

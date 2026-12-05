@@ -7,7 +7,7 @@ from __future__ import annotations
 from ...geometry import bbox_of, median, rect_distance, rect_of, vertices
 from ...text.items import is_number
 from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...model import Box, LineSeries, Path, Point, Text
+from ...model import Box, LineSeries, Path, Point, Text, text_of
 from typing import Any, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -128,7 +128,7 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
     # beside "Model Output", ". . . . . . . ." beside "Actual Output")
     sample_texts = set()
     for t in texts:
-        squeezed = t["text"].replace(" ", "")
+        squeezed = text_of(t).replace(" ", "")
         if t["rotated"] or len(squeezed) < _TEXT_SAMPLE_MIN:
             continue
         b = t["bbox"]
@@ -149,24 +149,24 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
         cy = (b[1] + b[3]) / 2
         best = None
         for t in texts:
-            if t["rotated"] or not t["text"].strip() or is_number(t) or id(t) in sample_texts:
+            if t["rotated"] or not text_of(t).strip() or is_number(t) or id(t) in sample_texts:
                 continue
             gap = t["bbox"][0] - b[2]
             if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"]:
                 if best is None or gap < best[0]:
-                    best = (gap, t["text"].strip())
+                    best = (gap, text_of(t).strip())
         if not best:
             # (or, with none to its right, a label ending just before it:
             # gnuplot sets the names flush right, left of their samples -
             # RAPL_in_Action_Experiences-013's "Power" and "Temperature")
             for t in texts:
-                if t["rotated"] or not t["text"].strip() or is_number(t) or id(t) in sample_texts:
+                if t["rotated"] or not text_of(t).strip() or is_number(t) or id(t) in sample_texts:
                     continue
                 gap = b[0] - t["bbox"][2]
                 if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and \
                         abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"]:
                     if best is None or gap < best[0]:
-                        best = (gap, t["text"].strip())
+                        best = (gap, text_of(t).strip())
         if not best:
             continue
         found.append((st, rgb, dl, best[1]))

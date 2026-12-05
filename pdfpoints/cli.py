@@ -24,10 +24,10 @@ if TYPE_CHECKING:
 # two agree): written out rather than laid out by argparse, whose layout
 # depends on the Python version and the terminal's width.
 HELP = """\
-usage: pdfgraph2csv.py [--debug] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}] [-h]
-                   [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal] [--max-symbol-frac MAX_SYMBOL_FRAC]
-                   [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
-                   [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
+usage: pdfgraph2csv.py [--debug] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend]
+                   [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal]
+                   [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT]
+                   [--pages PAGES] [--password PASSWORD] [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                    pdf
 
 positional arguments:
@@ -35,6 +35,7 @@ positional arguments:
 
 options:
   --debug               print axis detection details
+  --decimal-comma       treat comma in numbers as a decimal point; default comma separates thousands
   --digits N            significant digits output (default: based on the accuracy of the program that drew the graph, if known, else the precision of the PDF's coordinates, at least 6)
   --dir DIR             write csv files to directory DIR
   --errbars             output location of ends of error bars
@@ -42,7 +43,7 @@ options:
   --glyph-centre {marker,bbox} data point of a ZapfDingbats marker glyph: the plotting convention (0.396, 0.347) em (default) or the centre of the glyph's bounding box
   --heatmap             attempt to match symbol colors against a legend colour/grey scale
   -h, --help            show this help message and exit
-  --individual          write graphs to individual file, named INPUT_PAGE_GRAPH.csv
+  --individual          write each graph to it's own file, pdf-filename_pagenum_graphnum.csv
   --inside-only         only report symbols inside the axis rectangle
   --integer AXIS        round axis values (x or y) to whole numbers
   --internal            output the symbol centres in PDF page coordinates
@@ -83,7 +84,9 @@ def main() -> None:
     ap.add_argument("pdf", help="input PDF file")
     ap.add_argument("-o", "--output", help="write to file OUTPUT (default: stdout)")
     ap.add_argument("--dir", metavar="DIR", help="write every csv file generated to directory DIR")
-    ap.add_argument("--individual", action="store_true", help="a csv file for each graph with data points")
+    ap.add_argument("--individual", action="store_true", help="write each graph to it's own file, pdf-filename_pagenum_graphnum.csv")
+    ap.add_argument("--decimal-comma", "--decimal_comma", action="store_true", dest="decimal_comma",
+                    help="treat comma in numbers as a decimal point; default comma separates thousands")
     ap.add_argument("--namecol", action="store_true",
                     help="name the x_coord and y_coord columns after the axis descriptions")
     ap.add_argument("-meta", "--meta", metavar="FILE", help="write graph meta data")
@@ -166,6 +169,7 @@ def main() -> None:
     SETTINGS.glyph_centre = args.glyph_centre
     SETTINGS.max_words = args.max_words
     SETTINGS.value_name = args.value_name
+    SETTINGS.decimal_comma = args.decimal_comma
     # (thresholds changed for this run: PDFPOINTS_SET="name=value,...")
     if os.environ.get("PDFPOINTS_SET"):
         try:
@@ -350,7 +354,7 @@ def value_column(rows: list[Row], records: list[dict], cols: list[str]) -> str:
     valued = {(r["page"], r["graph"]) for r in rows if r.get("value", "") != ""}
     names = {m.get("value_name", "") for m in records if (m.get("page"), m.get("graph")) in valued}
     if len(names) == 1:
-        name = names.pop().strip()
+        name = str(names.pop()).strip()
         if name and name not in cols and name not in rows[0]:
             return name
     return "value"
@@ -367,7 +371,7 @@ def round_values(rows: list[Row], col: str) -> None:
 
 # columns holding data values: written with the digits the PDF's precision
 # justifies for that axis (x_digits / y_digits, see rows.value_digits)
-VALUE_COLUMNS = {"x_coord", "x_pair", "x_base", "y_coord", "y_pair", "z_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
+VALUE_COLUMNS = {"x_coord", "x_pair", "x_base", "y_coord", "y_pair", "y_floor", "z_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
                  "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"}
 
 
@@ -398,6 +402,15 @@ def y_cell(row: Row, num: str, digits: int | None) -> int | str:
     (the user asked for "value,percentage": 2605.01575v1-024)."""
     if row.get("y_pair", "") != "" and isinstance(row.get("y_coord"), float):
         return "%s,%s" % (cell(row, "y_coord", num, digits), cell(row, "y_pair", num, digits))
+    if row.get("y_floor", "") != "" and isinstance(row.get("y_coord"), float):
+        # an upright bar standing on nothing: "min,max", as a floating
+        # horizontal bar's x (x_cell); one end zero, only the other
+        lo, hi = cell(row, "y_floor", num, digits), cell(row, "y_coord", num, digits)
+        if _is_zero(lo):
+            return hi
+        if _is_zero(hi):
+            return lo
+        return "%s,%s" % (lo, hi)
     return cell(row, "y_coord", num, digits)
 
 
@@ -414,7 +427,8 @@ def cell(row: Row, col: str, num: str, digits: int | None) -> int | str:
     (unless --digits fixes them), other numbers with `num`."""
     v = row.get(col, "")
     if not isinstance(v, float):
-        return v
+        other: int | str = v
+        return other
     # (a value of an axis labelled in exponent form: written so too)
     exp = col in VALUE_COLUMNS and row.get(col[0] + "_exp", False)
     if digits is None and col in VALUE_COLUMNS:

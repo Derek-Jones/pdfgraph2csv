@@ -8,7 +8,7 @@ import sys
 
 from ..context import SETTINGS
 from ..geometry import median
-from ..model import Graph, Symbol, Text
+from ..model import Graph, Symbol, Text, text_of
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -71,12 +71,12 @@ def value_column(graphs: list[Graph], texts: list[Text], *, page: Page, debug: b
         head = [t for t in texts if t.get("value") is None and (t.get("text") or "").strip() and
                 0 <= t["bbox"][1] - top <= _VALCOL_HEAD_EMS * size and
                 t["bbox"][0] <= cx1 and t["bbox"][2] >= cx0]
-        name = SETTINGS.value_name or (min(head, key=lambda t: t["bbox"][1])["text"].strip() if head else "")
+        name = SETTINGS.value_name or (text_of(min(head, key=lambda t: t["bbox"][1])).strip() if head else "")
         for k in sorted(got):
             t = got[k][1]
             out.append({"shape": "bar", "cx": x1, "cy": ticks[k][0], "size": 0.0, "filled": True,
                         "rgb": t.get("rgb") or (0.0, 0.0, 0.0), "idx": t.get("idx", -1),
-                        "x_value": t["value"], "x_text": t["text"], "series_name": name,
+                        "x_value": t["value"], "x_text": text_of(t), "series_name": name,
                         "value_column": True})
         if debug:
             print("[debug] graph %s value column: %d numbers, named %r" % (g.get("no"), len(got), name),

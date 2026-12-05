@@ -1,0 +1,5 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,Luminal,0,2 d,45.4247436,black,#231f20
+1,1,bar,Basal,0,2 d,0.7916963,white,#ffffff
+1,1,bar,Luminal,0,8 w,51.413352,black,#231f20
+1,1,bar,Basal,0,8 w,0.7916963,white,#ffffff

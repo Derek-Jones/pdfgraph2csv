@@ -44,7 +44,8 @@ is a table (section 10).
   two 3-D cubes must finish in about a second and report no graphs).
 * Pie charts, maps, contour maps. (Heat maps of tiles are read: the user
   asked for them, Maj-Petr_PhD-077; section 12.2; and hexbin plots.
-  Polar, radar and ternary charts are read: section 10.3.)
+  Polar, radar, ternary and parallel-coordinates charts are read: section
+  10.3; Marimekko and variable-width bars, ridgeline plots: section 12.)
 
 **Guiding principles** (they came from the user's instructions and from
 experience):
@@ -132,6 +133,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `--progress` | before each page is processed, print to standard output "page N: S.S s": its number and the seconds, to one decimal, since processing of the PDF began (opening and repairing the file included). Added at the user's request. With no `-o` the CSV goes to standard output too, after the progress lines. |
 | `--value-name NAME` | series name of a column of numbers printed beside a horizontal bar chart's categories, one per category (section 12); default: the text just over the column, else none. Added at the user's request (2028-36058-001-007: mean_stereo_valence). |
 | `--debug` | print axis candidates, graph boxes, titles, legends to stderr. |
+| `--decimal-comma` | read a comma in a number as the decimal point, dots then separating thousands ("4,5" is 4.5, "1.234,5" is 1234.5); by default a comma separates thousands ("2,000", "1,000,000"). Added at the user's request (`--decimal_comma` is accepted too). |
 
 `--help` prints the usage text of README.md word for word (written out in
 `cli.HELP`, not laid out by argparse, whose layout varies with the Python
@@ -146,7 +148,7 @@ error (message `error: ...` on stderr); 2 for usage errors.
 |---|---|
 | no graph found | `No vector graphics found` (no "warning:" before it, at the user's request) |
 | graphs found, no points | `warning: page N: graphs found, but no data points in them` (`pages N, M:` for several) |
-| a picture in a plot | `warning: page N graph G: a picture covers P% of its plot, most likely many data points drawn as one image (rasterised); they are not read` (`page N, a graph with no points:` when the graph gives none; ` (--heatmap reads a picture filling the plot as a heat map)` added when it fills 90% of the plot and `--heatmap` is not given). A picture covering a fifth of a plot or more, half of it or more inside the plot box grown by 5%; not one read as a heat map with `--heatmap`. Asked for by the user: matplotlib's `rasterized=True` (mpl-rasterised) |
+| a picture in a plot | `warning: page N graph G: a picture covers P% of its plot, most likely many data points drawn as one image (rasterised); they are not read` (`page N, a graph with no points:` when the graph gives none; ` (--heatmap reads a picture filling the plot as a heat map)` added when it fills 90% of the plot and `--heatmap` is not given). A picture covering a fifth of a plot or more, half of it or more inside the plot box grown by 5%; not one read as a heat map with `--heatmap`, nor one of a single value throughout (its decoded samples all alike, not a JPEG, up to 4 MB: boxer 45's black stencil under the plot). Asked for by the user: matplotlib's `rasterized=True` (mpl-rasterised) |
 | not a PDF | `error: not a PDF file` |
 | beyond repair | `error: the file is damaged beyond repair (<qpdf reason>)` |
 | encrypted, no/empty password fails | `error: the file is encrypted and needs a password (use --password)` |
@@ -208,13 +210,15 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   before its pages 6, 8 and 11 gave points: the CSV's graphs were 2, 4
   and 5). Debug output numbers every graph found.
 * `symbol` — `filled-` or `open-` + shape for closed shapes (`circle`,
-  `square`, `triangle`, `diamond`, `thin-diamond`, `polygon`, `rectangle`), or `plus`,
+  `square`, `triangle`, `diamond`, `thin-diamond`, `polygon`, `rectangle`,
+  `bowtie`, `hourglass`), or `plus`,
   `cross`, `asterisk`, `bar`, `stem`, `tick` (a value marked across a
   row of horizontal bars, 12), `box-min`, `box-q1`, `box-median`,
   `box-q3`, `box-max`, `line`, `tile` (heat maps, 12.2), `errorbar` (a
   capped error bar with no marker: its middle, 12.1), `area` (a stacked
   area chart's band, 12), `band-upper` and `band-lower` (a confidence
-  band's edges, 12).
+  band's edges, 12).  A ridgeline plot's corners are `line` points whose
+  y is `"category,height"` (12).
 * `series` — series name from a legend (section 13), else empty.
 * `symbol_size` (`--sizesymbol`) — the marker's size in PDF points, for
   data shown by marker size (bubble charts): the diameter of a circle (an
@@ -237,7 +241,17 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   of x, written `"min,max"` in `x_coord` (its left and right ends, each
   with the digits of x; its share is max - min); when one end is zero,
   only the other is written (`12.5` for 0 to 12.5: the user asked for
-  this). On an x axis whose labels pair their value with a second number
+  this). So is y for an upright bar standing on nothing in a chart whose
+  bars none stands on the baseline, on a category axis (matplotlib's
+  bar(bottom=...), section 12: `1,5` for a bar from 1 to 5). A category whose label names a range of values, on an axis whose
+  labels all do (boxer 29, 32 and 45; the user asked for this), is
+  written `"min,max"`: "30-39" `30,39`, "(2,4]" `2,4`, "[-Inf,0]"
+  `-inf,0`, "< 29" `-inf,29`, "> 60" and "60+" `60,inf`, both ends always
+  (an end at zero is kept). Letters after a number are its unit: an SI
+  unit gives base units ("0-75 um" `0,7.5e-05`, metres), any other is
+  dropped; a label with no unit takes the one its axis's other labels
+  share (boxer 45's "425-2000" with "um" on a line of its own). On an x
+  axis whose labels pair their value with a second number
   in brackets (`50% (71)`) x is written `"percentage,total_amount"`
   (`50,71`; the user asked for this): the value on the axis's scale, then
   the bracketed numbers interpolated linearly between the two nearest
@@ -522,6 +536,7 @@ reworking those found before:
 | panels | `axes/panels.py` | lines clipped at panel borders, axes between facing panels, frame sides; axes whose ticks fall in their labels go |
 | tickless | `axes/labelled.py`, `axes/categories.py` | axis lines without ticks: numbers (upright or slanted) beside the line, else category labels (words, unread outlines, numbers that fit no scale) |
 | legend_categories | `axes/legend_categories.py` | bar charts without an x axis line or x labels: each bar on the zero grid line a category named by the legend entry of its colour |
+| bar_feet | `axes/bar_feet.py` | upright bar charts with no x axis at the bars' zero level: a line along the bars' feet takes the labels under them (words, numbers, two names over two groups, unread outlines one per group) |
 | bare_bars | `axes/bare_bars.py` | horizontal bar charts with no axis lines, ticks or grid: the numbers under the bars and the bars' feet make the axes |
 | logs | `axes/logs.py` | log axes labelled once or twice, scaled by their minor ticks |
 
@@ -581,7 +596,6 @@ use, through the page's index: `parts_of(page)`):
 | rings | rectangle outlines drawn as filled bands (a stroke turned into a fill, InDesign): every vertex within 2 pt of the box's edge and three or more 0.1 to 2 pt inside it, or two boxes the inner sharing sides with the outer, or one contour enclosing a quarter of its box at most - no rectangles, no tiles, no glyphs (rationality-handbook-244's cell frames were black tiles and unread words) | heat maps' framed cells |
 | pattern_paths | fill patterns drawn piece by piece: lattices of crosses ("+" or "x", two straight strokes of one length, 0.5 to 6 pt, at right angles, meeting at their middles, each with two neighbours one stroke length away), seeded by twelve or more on filled rectangles in a colour (not white, no light background) that they fill (eight or more inside a shape with room for sixteen, at least half as many as there is room for; every shape of such a shape's colour counts too), grown to every cross and single stroke of the length one step from the lattice within two stroke lengths of a coloured shape; and dots over a legend swatch (four or more filled shapes of one colour and size, no larger than 0.4 of the swatch, on even steps of up to three shapes both ways, covering it, some crossing the outline of the outlined 3 to 15 pt rectangle) - heuristics-improve-precision-erroneous-010's grid and cross-hatch tiles, 1 900 strokes that made tick groups, false graphs and "x" markers, and its dotted "Framework" key; markers of scatter plots on whole numbers (ESEUR-102, plus-symbols-log-axes) and squares overlapping square markers (2204.07073-010) are none | page segments, symbol and bar finding |
 
-Each path has a role (`role(idx)`: tile, pattern, background, frame, rect).
 Pattern pieces are left out wherever tiles are (no ticks, lines, markers
 or bars).
 Tiles are no tick marks and no lines; the box of each block gives its

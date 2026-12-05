@@ -11,7 +11,7 @@ import sys
 from ..geometry import median
 from .build import label_tick_group, axes_from_group
 from typing import Any, TYPE_CHECKING
-from ..model import Box, Line, Text
+from ..model import Box, Line, Text, text_of
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -124,7 +124,7 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
             b = tx["bbox"]
             size = tx.get("size") or 1.0
             cy = (b[1] + b[3]) / 2
-            if not tx["text"].strip() or tx.get("value") is not None or not lo - t <= cy <= hi + t:
+            if not text_of(tx).strip() or tx.get("value") is not None or not lo - t <= cy <= hi + t:
                 continue                  # (numbers are tick labels, no names)
             gap = x - b[2] if side == 1 else b[0] - x
             if 0 <= gap <= _BRACKET_LABEL_EMS * size:

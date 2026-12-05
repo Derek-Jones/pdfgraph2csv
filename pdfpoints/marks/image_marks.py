@@ -32,11 +32,38 @@ from ..model import RGB, Path, Symbol
 
 def _decoded(st: Any) -> bytes | None:
     try:
-        return st.get_data()
+        data: bytes | None = st.get_data()
+        return data
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
     except Exception:
         return None
+
+
+_ONE_VALUE_MAX_BYTES = 4 << 20  # pictures of up to 4 MB decoded are looked at
+
+
+def one_value(xobj: Any) -> bool:
+    """Is a picture one value throughout (every byte of its decoded samples
+    alike, not a JPEG, at most 4 MB)?  Such a picture is a plain box or
+    shadow, no data (boxer 45: Excel's all-black stencil and its shadow
+    under the plot)."""
+    w, h = resolve1(xobj.get("Width")), resolve1(xobj.get("Height"))
+    bpc = resolve1(xobj.get("BitsPerComponent")) or 1
+    if not isinstance(w, int) or not isinstance(h, int) or not isinstance(bpc, int) or \
+            w * h * max(bpc, 8) // 8 * 4 > _ONE_VALUE_MAX_BYTES or \
+            any(f in ("DCTDecode", "JPXDecode") for f in _filters(xobj)):
+        return False
+    data = _decoded(xobj)
+    if not data:
+        return False
+    if bpc < 8:
+        # (the bits padding each row may differ: the rows' whole bytes)
+        row = (w * bpc + 7) // 8
+        full = (w * bpc) // 8
+        return full > 0 and len({data[i:i + full] for i in range(0, len(data) - row + 1, row)}) == 1 and \
+            len(set(data[:full])) == 1
+    return len(set(data)) == 1
 
 
 def _components(cs: Any) -> int | None:

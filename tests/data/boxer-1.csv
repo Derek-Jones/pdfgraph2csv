@@ -1,0 +1,5 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,bar,,0,#1,16.5777,darkorchid,#9c27b0,,,13.90556,19.24984
+1,1,bar,,0,#1,17.3532,white,#ffffff,,,14.80171,19.90449
+1,1,bar,,0,#2,15.25063,darkorchid,#9c27b0,,,10.48184,20.02026
+1,1,bar,,0,#2,18.81658,white,#ffffff,,,16.9555,20.67681

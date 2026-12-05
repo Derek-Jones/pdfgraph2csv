@@ -28,7 +28,7 @@ from .build import (
     small_filled_boxes)
 from ..model import Axis, Box, Line, Text, TickGroup
 from ..parts import parts_of
-from typing import Any, Iterator, Sequence, TYPE_CHECKING
+from typing import Any, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -235,9 +235,22 @@ class _KeyBoxes:
         for b in boxes:
             self.grid.add(b, b[0], b[1])
 
-    def near(self, orient: str, t: float, lo: float, hi: float) -> Iterator[Any]:
-        """Candidate boxes for a tick at `t` of a group spanning lo..hi."""
-        return self.grid.near(lo, t) if orient == "y" else self.grid.near(t, lo)
+    def across(self, orient: str, lo: float, hi: float, t0: float, t1: float) -> list[Box]:
+        """The boxes whose low corner lies within a cell before the group's
+        low end along (lo) and within a cell before its ticks' range across
+        (t0 .. t1): every box that may hold one of its ticks.  The boxes'
+        sides along are (a, c) across the strokes and (lo, hi) along them."""
+        c = _KEY_CELL_PT
+        u0, u1 = lo - c, lo + c           # (the group's low end: within a cell, as near() looked)
+        v0, v1 = t0 - c, t1 + c
+        out = []
+        cells = self.grid.cells
+        for gu in range(int(u0 // c), int(u1 // c) + 1):
+            for gv in range(int(v0 // c), int(v1 // c) + 1):
+                got = cells.get((gu, gv) if orient == "y" else (gv, gu))
+                if got:
+                    out.extend(got)
+        return out
 
 
 _KEY_TICKS_FRAC = 0.6    # a key's median: 60% of a group's ticks in boxes, over 60% of the box
@@ -257,27 +270,37 @@ def _key_medians(g0: TickGroup, orient: str, boxes: _KeyBoxes) -> bool:
     # (`boxes`: a _KeyBoxes, so that a tick looks only at the boxes across
     # it - BehavioralNetworkScience-319's nine grids of thousands of
     # coloured squares, every tick against every square, took 8 minutes)
+    # (the boxes that may hold a stroke of the group, whatever the tick:
+    # the group's span within them along, over 60% of their width, thick
+    # enough across to hold a stroke well inside - a tick drawn as a thin
+    # filled rectangle runs across its own outline, 2510.19281v2-013; each
+    # tick then looks only at those reaching across it, found by their
+    # low side - BehavioralNetworkScience-319 looked at hundreds per tick)
+    pos = g0["pos"]
+    if not pos:
+        return False
+    glo, ghi = g0["lo"], g0["hi"]
+    spans = []
+    for b in boxes.across(orient, glo, ghi, min(pos), max(pos)):
+        lo, hi, a, c = (b[0], b[2], b[1], b[3]) if orient == "y" else (b[1], b[3], b[0], b[2])
+        if lo - _KEY_SPAN_PT <= glo and ghi <= hi + _KEY_SPAN_PT and \
+                ghi - glo >= _KEY_TICKS_FRAC * (hi - lo) and c - a >= _KEY_MIN_DEPTH_PT:
+            spans.append((a, c))
+    spans.sort()
+    lows = [a for a, _ in spans]
     hits, misses = 0, 0
-    need = _KEY_TICKS_FRAC * len(g0["pos"])
-    for t in g0["pos"]:
+    need = _KEY_TICKS_FRAC * len(pos)
+    for t in pos:
         # (decided as soon as the count is reached or can no longer be)
         if hits >= need:
             return True
-        if len(g0["pos"]) - misses < need:
+        if len(pos) - misses < need:
             return False
-        for b in boxes.near(orient, t, g0["lo"], g0["hi"]):
-            if orient == "y":
-                lo, hi, a, c = b[0], b[2], b[1], b[3]
-            else:
-                lo, hi, a, c = b[1], b[3], b[0], b[2]
-            # (a box thick enough to hold a stroke well inside it: a tick
-            # drawn as a thin filled rectangle runs across its own outline,
-            # 2510.19281v2-013)
-            if lo - _KEY_SPAN_PT <= g0["lo"] and g0["hi"] <= hi + _KEY_SPAN_PT and \
-                    g0["hi"] - g0["lo"] >= _KEY_TICKS_FRAC * (hi - lo) and c - a >= _KEY_MIN_DEPTH_PT and \
-                    a + _KEY_INSIDE_PT < t < c - _KEY_INSIDE_PT:
-                hits += 1
-                break
+        # (the boxes starting more than 0.8 pt before t, within a cell)
+        j = bisect.bisect_left(lows, t - _KEY_INSIDE_PT)
+        if any(a + _KEY_INSIDE_PT < t < c - _KEY_INSIDE_PT
+               for a, c in spans[bisect.bisect_left(lows, t - _KEY_CELL_PT):j]):
+            hits += 1
         else:
             misses += 1
     return hits >= need

@@ -15,7 +15,7 @@ import sys
 from ..geometry import median
 from ..scales import LabelPairs, fit_axis, nominal_map
 from .items import parse_number
-from ..model import Axis, AxisMap, Line, Point, Text, TickGroup
+from ..model import Axis, AxisMap, Line, Point, Text, TickGroup, text_of
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -185,7 +185,7 @@ def _join_second_lines(pairs: list[tuple], orient: str, apos: float | None, *, p
         taken.add(id(t))
         top, low = (t, tx) if t["bbox"][3] > b[3] else (tx, t)
         c = t["bbox"]
-        joined = dict(tx, text="%s %s" % (top["text"].strip(), low["text"].strip()),
+        joined = dict(tx, text="%s %s" % (text_of(top).strip(), text_of(low).strip()),
                       bbox=(min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3])))
         out.append((place, joined, d))
     return out
@@ -446,7 +446,7 @@ def split_labels_at_ticks(ticks: list[float], orient: str, numeric: list[Text]) 
             out.append(tx)
             continue
         n = len(gl)
-        def centre(i: int, j: int, gl: list[tuple] = gl) -> float:
+        def centre(i: int, j: int, gl: list[tuple[str, Point, Point]] = gl) -> float:
             return (gl[i][1][k] + gl[j - 1][2][k]) / 2
         # dynamic programme: best[i][m] = (cost, number of groups, previous
         # state) for glyphs[:i] cut into groups, the last one centred on
@@ -515,6 +515,14 @@ def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, nume
     between = _between_ticks(ticks, orient, outer, sign, numeric, centred)
     if between is not None:
         return between
+    if len(centred) < len(ticks):
+        # (labels reaching over the tick ends: reportlab places them by
+        # Helvetica's widths, an SVG renderer draws them in a wider font -
+        # the user's reportlab-svg-libreoffice-sigdigits page 4, its y
+        # labels up to 5.5 pt into the ticks and over the axis line)
+        loose = _assign_labels(ticks, orient, outer, sign, numeric, False, loose=True)
+        if len(loose) >= len(centred) + 2:
+            centred = loose
     if orient != "y":
         return centred
     ends = _assign_labels(ticks, orient, outer, sign, numeric, True)
@@ -551,7 +559,8 @@ def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, num
     k = 0 if orient == "x" else 1
 
     def off(pairs: LabelPairs) -> float:
-        return sum(abs(tx["center"][k] - t) for (t, _), tx in zip(pairs, pairs.items)) / len(pairs)
+        total: float = sum(abs(tx["center"][k] - t) for (t, _), tx in zip(pairs, pairs.items))
+        return total / len(pairs)
     if centred and off(halves) >= _BETWEEN_NEARER * off(centred):
         return None
     # (the value of one slot: the labels' values over the slots between
@@ -567,12 +576,14 @@ _PAIR_REACH_EMS = 0.8   # a label within 0.8 font sizes along
 _PAIR_ENDS_EMS = 0.3    # a turned label's ends within 0.3 of a font size
 _PAIR_FAR_EMS = 1.5     # 1.5 font sizes for turned labels
 _PAIR_BEFORE_EMS = 0.5  # a label from half a font size inside
+_PAIR_LOOSE_EMS = 1.0   # (a font size when that pairs more: assign_labels, its middle still outside)
 _PAIR_AFTER_EMS = 5     # to 5 font sizes outside its axis
 _PAIR_LIMIT = 0.5       # at most half a spacing from its tick
 _PAIR_GAP_COST = 0.2    # cost of a label's distance from the axis
 
 
-def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], by_ends: bool) -> LabelPairs:
+def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], by_ends: bool,
+                   loose: bool = False) -> LabelPairs:
     spacing = min((b - a for a, b in zip(ticks, ticks[1:])), default=0) or 1e9
     ordered = all(a <= b for a, b in zip(ticks, ticks[1:]))
     cands = []
@@ -604,8 +615,10 @@ def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, num
                 ref = cx
                 ptol = _PAIR_REACH_EMS * size
             gap = (outer - y1) if sign < 0 else (y0 - outer)
-        if gap < -_PAIR_BEFORE_EMS * size or gap > _PAIR_AFTER_EMS * size:
+        if gap < -(_PAIR_LOOSE_EMS if loose else _PAIR_BEFORE_EMS) * size or gap > _PAIR_AFTER_EMS * size:
             continue                          # on the wrong side, or too far
+        if loose and ((cx if orient == "y" else cy) - outer) * sign <= 0:
+            continue                          # (its middle on the label side)
         lim = min(ptol, _PAIR_LIMIT * spacing + 1e-9)
         for at, cost in refs or [(ref, 0.0)]:
             # the ticks it may be centred on (by bisection: rows of ticks
@@ -760,7 +773,12 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
     return out
 
 
-_MULT_RE = re.compile(r"^(?:[x\u00d7*]\s*)?10\^([+-]?\d+)$")
+_MULT_RE = re.compile(r"^(?:[x\u00d7*\u00b7\u22c5]\s*)?(?:10\^|1e)([+-]?\d+)$")
+# matplotlib's offset at an axis's end, added to every value: "+1e6",
+# "-2.5e3", "+1000000" (unicode minus read as "-")
+# (a "+" or an exponent: a plain negative number beside an axis's end is a
+# value - 2028-36058-001-007's mean valence "-1.55" printed beside its last bar)
+_OFFSET_RE = re.compile(r"^(?:(\+)\s*(\d+(?:\.\d*)?)(?:e([+-]?\d+))?|([+-])\s*(\d+(?:\.\d*)?)e([+-]?\d+))$")
 
 
 _MULT_BELOW_EMS = 0.5  # a multiplier from half a font size below the axis's end
@@ -772,18 +790,26 @@ _MULT_LEVEL_EMS = 2.5  # level with its labels within 2.5 font sizes
 def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
     """Scale factors written once at the end of an axis, e.g. 'x10^-9' above
     the top of a y axis or at the right end of an x axis.  (The 'x' itself
-    is often a symbol glyph or a drawing, so only '10^n' may remain.)"""
+    is often a symbol glyph or a drawing, so only '10^n' may remain.)
+    matplotlib writes them "1e-6", and an offset added to every value
+    "+1e6" (the user's matplotlib-pdf-sigdigits pages 3 and 4).  The
+    texts used so are taken out of `texts`: notes of their axes."""
     used = {id(tx) for a in axes for _, tx in a.get("labels", ())}
+    notes: set[int] = set()          # the multipliers and offsets used
     for a in axes:
         labels = a.get("labels") or []
         if a["map"]["kind"] == "nominal" or not labels:
             continue
-        if any(_MULT_RE.match(tx["text"].strip()) for _, tx in labels):
+        if any(_MULT_RE.match(_plain(tx)) for _, tx in labels):
             continue                 # labels are powers of ten themselves
         best = None
+        offset = None
         for t in texts:
-            m = _MULT_RE.match(t["text"].strip())
-            if not m or id(t) in used or t["rotated"]:
+            if id(t) in used or t["rotated"]:
+                continue
+            m = _MULT_RE.match(_plain(t))
+            o = _OFFSET_RE.match(_plain(t)) if m is None and a["map"]["kind"] == "linear" else None
+            if not m and not o:
                 continue
             s = t["size"] or 1.0
             b = t["bbox"]
@@ -793,11 +819,28 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
                 d = abs(b[1] - a["hi"])
             else:
                 lab_c = sum(tx["center"][1] for _, tx in labels) / len(labels)
-                ok = (a["hi"] - _MULT_REACH_EMS * s <= b[0] <= a["hi"] + _MULT_REACH_EMS * s and
-                      abs(t["center"][1] - lab_c) <= _MULT_LEVEL_EMS * s)
-                d = abs(b[0] - a["hi"])
-            if ok and (best is None or d < best[0]):
+                # (its span reaching the axis's end: pgfplots sets "·10^-6"
+                # under the end, ending there, 2.3 font sizes long)
+                d = max(b[0] - a["hi"], a["hi"] - b[2], 0.0)
+                ok = d <= _MULT_REACH_EMS * s and abs(t["center"][1] - lab_c) <= _MULT_LEVEL_EMS * s
+            if ok and m and (best is None or d < best[0]):
                 best = (d, int(m.group(1)), t)
+            elif ok and o and (offset is None or d < offset[0]):
+                # (matplotlib's offset text: the user's matplotlib-pdf-
+                # sigdigits page 3, x 1000000 .. 1000001 labelled 0 ... 1
+                # and "+1e6")
+                sign, mant, ex = (o.group(1), o.group(2), o.group(3)) if o.group(1) else \
+                    (o.group(4), o.group(5), o.group(6))
+                v = float(mant) * 10.0 ** int(ex or 0)
+                offset = (d, -v if sign == "-" else v, t)
+        if offset:
+            mp = a["map"].copy()
+            if mp["kind"] == "linear":
+                mp["b"] += offset[1]
+                a["map"] = mp
+                a["offset"] = offset[1]
+                used.add(id(offset[2]))
+                notes.add(id(offset[2]))
         if best:
             e = best[1]
             mp = a["map"].copy()
@@ -817,5 +860,19 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
                 mp["range"] = mp.get("range", 1.0) * 10.0 ** e
             a["map"] = mp
             a["multiplier"] = e
+            if "offset" in a and mp["kind"] == "linear":
+                # (an offset is in the axis's own units, not multiplied:
+                # "1e-6" and "+1e6" together read value * 1e-6 + 1e6)
+                mp["b"] += a["offset"] - a["offset"] * 10.0 ** e
             used.add(id(best[2]))
+            notes.add(id(best[2]))
+    # (the multipliers and offsets are notes of their axes: no data labels,
+    # titles or legend names)
+    if notes:
+        texts[:] = [t for t in texts if id(t) not in notes]
     return axes
+
+
+def _plain(t: Text) -> str:
+    """A text stripped, with a unicode minus as "-" (matplotlib's "1e\u22126")."""
+    return text_of(t).strip().replace("\u2212", "-")

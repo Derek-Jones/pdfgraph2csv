@@ -5,10 +5,15 @@
   stems.py   stem plots (find_stems)
   boxes.py   box plots and violins (find_boxes, find_violins, BOX_SHAPES)
   areas.py   stacked area charts (find_stacked_areas), confidence bands (find_confidence_bands)
+  ridges.py  ridgeline plots (find_ridges)
 """
 
-from .bars import find_bars  # noqa: F401 (the interface)
-from .lines import find_line_series  # noqa: F401
-from .stems import find_stems  # noqa: F401
-from .boxes import BOX_SHAPES, find_boxes, find_violins  # noqa: F401
-from .areas import find_confidence_bands, find_stacked_areas  # noqa: F401
+from .bars import find_bars as find_bars  # noqa: F401 (the interface)
+from .lines import find_line_series as find_line_series  # noqa: F401
+from .stems import find_stems as find_stems  # noqa: F401
+from .boxes import (
+    BOX_SHAPES as BOX_SHAPES,
+    find_boxes as find_boxes,
+    find_violins as find_violins)  # noqa: F401
+from .areas import find_confidence_bands as find_confidence_bands, find_stacked_areas as find_stacked_areas  # noqa: F401
+from .ridges import find_ridges as find_ridges  # noqa: F401

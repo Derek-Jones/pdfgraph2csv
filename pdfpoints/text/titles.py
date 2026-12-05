@@ -15,8 +15,9 @@ import re
 from typing import Any, Literal, TYPE_CHECKING, overload
 
 from ..geometry import encloses
+from ..parts import parts_of
 from .items import is_number
-from ..model import Box, Symbol, Text
+from ..model import Box, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -50,7 +51,7 @@ def _continues_caption(t: Text, texts: list[Text], depth: int = _CAPTION_DEPTH) 
     for _ in range(depth):
         up = None
         for o in texts:
-            if o is line or o["rotated"] or abs(o["size"] - s) > _LINE_SIZE_FRAC * s or not o["text"].strip():
+            if o is line or o["rotated"] or abs(o["size"] - s) > _LINE_SIZE_FRAC * s or not text_of(o).strip():
                 continue
             gap = o["bbox"][1] - line["bbox"][3]
             if -_LINE_BACK_EMS * s <= gap <= _LINE_GAP_EMS * s and o["bbox"][0] < line["bbox"][2] and \
@@ -60,8 +61,8 @@ def _continues_caption(t: Text, texts: list[Text], depth: int = _CAPTION_DEPTH) 
         if up is None:
             return False
         line = up[1]
-        if _CAPTION_RE.match(line["text"].strip()) and \
-                re.match(r"(?i)fig(ure|\.)", line["text"].strip()):
+        if _CAPTION_RE.match(text_of(line).strip()) and \
+                re.match(r"(?i)fig(ure|\.)", text_of(line).strip()):
             return True
     return False
 
@@ -78,7 +79,7 @@ def _line_centre(t: Text, texts: list[Text], lo_x: float, hi_x: float) -> float:
     tenth either side: the words over the next panel belong to its title -
     histogram's "(s: 107.1 p: 0.00)" ends just before "f4")."""
     s = t["size"] or 1.0
-    same = [o for o in texts if not o["rotated"] and o["text"].strip() and
+    same = [o for o in texts if not o["rotated"] and text_of(o).strip() and
             abs(o["p0"][1] - t["p0"][1]) < _LEVEL_EMS * s and abs(o["size"] - s) <= _SIZE_SAME * s and
             o["bbox"][0] >= lo_x and o["bbox"][2] <= hi_x]
     lo, hi = t["bbox"][0], t["bbox"][2]
@@ -107,7 +108,7 @@ def _running_headers(texts: list[Text]) -> set[int]:
     "VMIL '25, October ..., Singapore" at the right), its parts set apart
     by a quarter of the block's width or four text sizes (3832783.3834484-
     004: "ASE '26, ..., Germany" and the authors' names, 56 pt apart)."""
-    flat = [t for t in texts if not t["rotated"] and t["text"].strip()]
+    flat = [t for t in texts if not t["rotated"] and text_of(t).strip()]
     if len(flat) < _HEADER_MIN:
         return set()
     tx0 = min(t["bbox"][0] for t in flat)
@@ -192,7 +193,22 @@ def _section_titles(rect: Box, texts: list[Text], t: Text, *, page: Page) -> str
     for o, (a, b) in zip(row, zip(edges, edges[1:])):
         if not (a <= o["bbox"][0] and o["bbox"][2] <= b):
             return None
-    return " | ".join(o["text"].strip() for o in row)
+    return " | ".join(text_of(o).strip() for o in row)
+
+
+_BAR_FOOT_FRAC = 0.05  # a bar rising past the plot: its foot in the plot's lowest 5%
+
+
+def _bar_tops(rect: Box, page: Page) -> list[float]:
+    """The tops of filled rectangles standing in the plot's foot (within 5%
+    of its height) that rise past its top: bars taller than the scale's
+    last label (boxer 16)."""
+    if page.drawn is None:
+        return []
+    x0, y0, x1, y1 = rect
+    foot = y0 + _BAR_FOOT_FRAC * (y1 - y0)
+    return [r["box"][3] for r in parts_of(page).rects if r["filled"] and x0 <= r["cx"] <= x1 and
+            y0 - 1 <= r["box"][1] <= foot and r["box"][3] > y1 and r["w"] < x1 - x0]
 
 
 def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[str, float]:
@@ -204,10 +220,13 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
     best: Any = None
     headers = _running_headers(texts)
     frame = page.chart_frames.get(tuple(rect))
+    tops: list[float] | None = None
     for t in texts:
-        txt = t["text"].strip()
+        txt = text_of(t).strip()
         if not txt or is_number(t) or t["rotated"] or id(t) in headers:
             continue
+        if not any(ch.isalnum() for ch in txt):
+            continue                  # (stars of significance over bars: boxer 3's "***")
         if frame and not encloses(frame, t["bbox"], 1):
             continue                  # outside the box drawn round the chart
         cx = (t["bbox"][0] + t["bbox"][2]) / 2
@@ -215,7 +234,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             # a line between the labels above and t (that graph's own axis
             # title: "# of duplicate files" over "Python",
             # Maj-Petr_PhD-077)
-            return o is not t and o["text"].strip() and not o["rotated"] and \
+            return o is not t and text_of(o).strip() and not o["rotated"] and \
                 o["bbox"][0] < t["bbox"][2] and t["bbox"][0] < o["bbox"][2] and \
                 t["bbox"][3] <= o["bbox"][1] + _ZONE_SLACK_PT and o["bbox"][3] <= zb + _ZONE_EMS * t["size"]
         # (text inside this graph's box is not the axis title of the
@@ -236,6 +255,14 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             continue            # a subscript, e.g. the "DS" of "V_DS"
         bx0, by0, bx1, by1 = t["bbox"]
         gap = by0 - y1
+        # (bars rising past the plot's top tick: from the tallest, below
+        # the title - boxer 16, R's barplot of months up to 60 on a scale
+        # labelled to 50)
+        if gap > _TITLE_REACH_EMS * t["size"] and tops is None:
+            tops = _bar_tops(rect, page)
+        over = [v for v in tops or () if v <= by0]
+        if over and gap > _TITLE_REACH_EMS * t["size"]:
+            gap = by0 - max(over)
         # (centred as the whole line it is a word of, words a word space
         # apart: 2020.01.30.927558.full-012's "C1: naive" and
         # "participants, high effort", "Step" and "width", set as separate
@@ -292,9 +319,12 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         # 2020.01.30.927558.full-048)
         # (a turned word beside it is an axis title, no key label: -012's
         # turned "p" left of "C3: naive")
+        # (a panel letter before it, a single letter in a bigger font, is
+        # no neighbour: boxer 28's "h" before "Genomic distance")
         crowded = any(
             o is not t and not o["rotated"] and o["size"] >= _CROWD_SIZE * s and abs(o["p0"][1] - t["p0"][1]) < _CROWD_LEVEL_EMS * s and
             _CROWD_GAP_EMS * s <= max(o["bbox"][0] - bx1, bx0 - o["bbox"][2]) < _CROWD_REACH_EMS * s and not over_other_graph(o)
+            and not (o["bbox"][2] <= bx0 and o["size"] > s and re.fullmatch(r"\(?[A-Za-z][.)]?", text_of(o).strip()))
             for o in texts) or any(
             abs(sy["cy"] - t["center"][1]) < s and abs(sy["idx"] - t["idx"]) <= _DRAWN_STEPS and
             0 <= max(sy["cx"] - bx1, bx0 - sy["cx"]) < _CROWD_REACH_EMS * s and sy["shape"] != "bar"
@@ -315,7 +345,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                 break
             head = max(prev, key=lambda o: o["bbox"][2])
             words.append(head)
-        lead = " ".join(o["text"].strip() for o in reversed(words[1:]))
+        lead = " ".join(text_of(o).strip() for o in reversed(words[1:]))
         if lead and _CAPTION_RE.match(lead + " " + txt):
             continue
         key = (-round(s, 1), gap)          # biggest font first, then closest
@@ -335,7 +365,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             if o is not line and o["size"] < _SUB_SIZE * s and \
                     -_SUB_BACK_EMS * s <= o["bbox"][0] - line["bbox"][2] < _SUB_GAP_EMS * s and \
                     abs(o["center"][1] - line["center"][1]) < _SUB_LEVEL_EMS * s:
-                title += o["text"].strip()
+                title += text_of(o).strip()
         title += _rest_of_line(line, texts, s)
         if lead:
             title = lead + " " + title
@@ -345,17 +375,17 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             prv = None
             for t in texts:
                 if t is top or t["rotated"] or abs(t["size"] - s) > _TITLE_SIZE_SAME * s or \
-                        not t["text"].strip() or is_number(t):
+                        not text_of(t).strip() or is_number(t):
                     continue
                 gap = t["bbox"][1] - top["bbox"][3]
                 if 0 <= gap <= _TITLE_LINE_GAP_EMS * s and abs(t["center"][0] - (x0 + x1) / 2) <= _TITLE_LINE_CENTRE_FRAC * w and \
-                        not _CAPTION_RE.match(t["text"].strip()):
+                        not _CAPTION_RE.match(text_of(t).strip()):
                     if prv is None or gap < prv[0]:
                         prv = (gap, t)
             if prv is None:
                 break
             top = prv[1]
-            title = top["text"].strip() + " " + title
+            title = text_of(top).strip() + " " + title
         while True:
             nxt = None
             for t in texts:
@@ -363,13 +393,13 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                     continue
                 gap = line["bbox"][1] - t["bbox"][3]
                 if 0 <= gap <= _TITLE_LINE_GAP_EMS * s and abs(t["center"][0] - line["center"][0]) <= _TITLE_LINE_ALIGN_FRAC * w \
-                        and t["text"].strip() and t["value"] is None:
+                        and text_of(t).strip() and t["value"] is None:
                     if nxt is None or gap < nxt[0]:
                         nxt = (gap, t)
             if nxt is None:
                 break
             line = nxt[1]
-            title += " " + line["text"].strip()
+            title += " " + text_of(line).strip()
         sections = _section_titles(rect, texts, best[3], page=page)
         if sections:
             title = sections
@@ -377,7 +407,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
     # no title above: use a sub-caption below the plot such as
     # "(a). log(Effort) against log(Size)" or "Fig. 3 ..."
     for t in texts:
-        txt = t["text"].strip()
+        txt = text_of(t).strip()
         if t["rotated"] or not _CAPTION_RE.match(txt):
             continue
         gap = y0 - t["bbox"][3]
@@ -386,7 +416,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         # text just before it, is part of that caption)
         sz = t["size"] or 1.0
         if not re.match(r"(?i)fig(ure|\.)", txt) and (any(
-                o is not t and o["text"].strip() and not o["rotated"] and
+                o is not t and text_of(o).strip() and not o["rotated"] and
                 abs(o["center"][1] - t["center"][1]) < _LEVEL_EMS * sz and
                 0 <= t["bbox"][0] - o["bbox"][2] <= sz for o in texts) or _continues_caption(t, texts)):
             continue                # (figure captions may stand side by side: 3485513-020)
@@ -416,8 +446,8 @@ def _rest_of_line(line: Text, texts: list[Text], s: float) -> str:
     for o in sorted(texts, key=lambda o: o["bbox"][0]):
         if o is not line and not o["rotated"] and abs(o["size"] - s) <= _REST_SIZE * s and \
                 abs(o["p0"][1] - line["p0"][1]) < _REST_LEVEL_EMS * s and \
-                0 <= o["bbox"][0] - end < _REST_GAP_EMS * s and o["text"].strip():
-            out += " " + o["text"].strip()
+                0 <= o["bbox"][0] - end < _REST_GAP_EMS * s and text_of(o).strip():
+            out += " " + text_of(o).strip()
             end = o["bbox"][2]
     return out
 
@@ -447,7 +477,7 @@ def text_lines(texts: list[Text]) -> list[dict]:
     joined left to right, but not across a gap of more than one em (the
     gap between two columns of a page).  Each line: {text, bbox, size, y},
     where size is that of most of its text and y its baseline."""
-    items = sorted((t for t in texts if not t["rotated"] and t["text"].strip()),
+    items = sorted((t for t in texts if not t["rotated"] and text_of(t).strip()),
                    key=lambda t: -t["p0"][1])
     rows, cur = [], []
     for t in items:

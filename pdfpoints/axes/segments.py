@@ -130,7 +130,10 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
             # (the pieces of a long chain are a curve's steps, no ticks:
             # RAPL_in_Action_Experiences-023's line of 157 000 pieces gave
             # as many tick candidates)
-            ticks_too = not sp["closed"] and len(sp["segs"]) <= _CHAIN_TICKS_MAX
+            # (a closed subpath of one line is a line drawn out and back:
+            # reportlab's SVG ticks "M x y L x y Z", drawn by cairo as
+            # "m l h S" - the user's reportlab-svg-rsvg-sigdigits)
+            ticks_too = (not sp["closed"] or len(sp["segs"]) == 1) and len(sp["segs"]) <= _CHAIN_TICKS_MAX
             for a, b in straight_segments({"subpaths": [sp]}):
                 aa = axis_aligned(a, b)
                 if not aa:

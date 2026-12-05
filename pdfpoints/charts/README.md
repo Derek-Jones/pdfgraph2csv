@@ -9,7 +9,7 @@ centre that becomes the reported position, a size and a colour. Those
 symbols are then named, labelled and mapped like any marker.
 
 The readers are called from `assemble.add_bars_and_lines`, graph by graph,
-through the named steps of `assemble.CHART_STEPS` (`stacked_areas`,
+through the named steps of `assemble.CHART_STEPS` (`ridgelines`, `stacked_areas`,
 `confidence_bands`, `violins`, `box_plots`, `stem_dots`, `short_bars`, `marks_outside`,
 `marker_chart`, `bar_chart`, `stem_chart`, `line_chart`), each graph until
 one finishes it (`short_bars` and `marks_outside` only clear a graph's
@@ -48,6 +48,7 @@ bars and markers may share one plot.)
 | `lines.py` | The vertices of data lines: stroked polylines, lines drawn as filled outlines or as chains of dashes, joined across gaps and put on a common grid; arrowheads and smoothing. Each vertex is a point; series take their names from line legends. |
 | `boxes.py` | Box plots: boxes, medians and whiskers (each box gives five points: minimum, lower quartile, median, upper quartile and maximum), boxes of no length, and violins. Candidate boxes look up their strokes by sorted position. |
 | `stems.py` | Stem (lollipop) plots: upright strokes from the baseline to a marker. |
+| `ridges.py` | Ridgeline (joy) plots: a curve per category over its own baseline up a category axis; each corner's height over its baseline in units of the spacing (`ridge`). |
 | `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). Confidence bands (a lone band round a line): both edges, `band-upper` and `band-lower`. |
 | `valuecol.py` | A column of numbers right of a horizontal bar chart, one level with each category: a point per category whose x is the printed number, named by `--value-name` or the column's heading. |
 | `reflines.py` | Dashed level or upright lines across a plot named by a legend sample of their colour, width and dash pattern, or (a line unlike any other) by the words written along it: reference levels, two points each. |

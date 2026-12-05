@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
+1,1,bar,Wheat straw,0,"0,7.5e-05",2.26384,black,#000000,,,0.484338,4.04335
+1,1,bar,MSW,0,"0,7.5e-05",47.27687,white,#ffffff,,,45.49737,49.05638
+1,1,filled-square,Wheat straw,1,"7.5e-05,0.000106",83.09393,black,#000000,,,81.31442,84.87343
+1,1,bar,Wheat straw,0,"7.5e-05,0.000106",3.6545,black,#000000,,,1.875,5.43401
+1,1,bar,MSW,0,"7.5e-05,0.000106",20.5463,white,#ffffff,,,18.76679,22.3258
+1,1,filled-square,MSW,1,"0.000106,0.00025",83.09392513,white,#ffffff,,,81.31441904,84.87343121
+1,1,bar,Wheat straw,0,"0.000106,0.00025",7.8247,black,#000000,,,6.0452,9.60421
+1,1,bar,MSW,0,"0.000106,0.00025",19.58655,white,#ffffff,,,17.80704,21.36605
+1,1,bar,Wheat straw,0,"0.00025,0.000425",14.34531,black,#000000,,,12.5658,16.12482
+1,1,bar,MSW,0,"0.00025,0.000425",6.86139,white,#ffffff,,,5.08188,8.6409
+1,1,bar,Wheat straw,0,"0.000425,0.002",70.47649,black,#000000,,,68.69699,72.256
+1,1,bar,MSW,0,"0.000425,0.002",4.18691,white,#ffffff,,,2.4074,5.96641

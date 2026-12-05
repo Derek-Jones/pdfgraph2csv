@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, AbstractSet, Callable
 
-from .model import BareAxis, Box, Line, Point, Text
-from .spatial import PageIndex
+from .model import Axis, BareAxis, Box, Line, Point, Text
+from .spatial import PageIndex, SortedIndex
 
 if TYPE_CHECKING:
     from .read.interpreter import Interpreter
@@ -39,7 +39,8 @@ class Page:
         self.drawn: Interpreter | None = None
         # the small filled shapes of the drawing filed by position, with the
         # drawing and path count they were made from (axes.build._small_fills)
-        self.small_fills: tuple | None = None
+        # ((drawing, its path count), (by middle along x, by middle along y))
+        self.small_fills: tuple[tuple[object, int], tuple[SortedIndex, SortedIndex]] | None = None
         # degrees the page's content was turned to be read upright
         # (stages.setup.page_turn), and the map from that frame back to PDF page
         # points; read by rows.make_rows
@@ -80,6 +81,10 @@ class Page:
         # rectangles of all graphs found on the page; read by legend, titles,
         # pipeline (captions, rebuilt circles)
         self.graph_rects: list[Box] = []
+        # the axes found (stages.graphs), for the charts of upright axes
+        # side by side that no graph pairs (graphs.radial: parallel
+        # coordinates)
+        self.axes: list[Axis] = []
         # (x0, x1, bottom of the x tick labels, graph rect) of each graph;
         # read by titles._find_title
         self.xlabel_zones: list[tuple] = []

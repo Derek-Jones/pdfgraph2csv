@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate the digit templates embedded in pdfpoints/text/outlined_text/digits.py (_DIGIT_TEMPLATES),
 and the templates of the shorter glyphs 'e' and '+' of e-notation labels
-(_SHORT_TEMPLATES, Liberation Sans only).
+and the multiplication sign of "×10^n" multipliers (_SHORT_TEMPLATES,
+Liberation Sans and DejaVu Sans).
 
 Needs Pillow and the fonts below; the pdfpoints package itself does not.  Each digit
 is rendered large, cropped to its ink, resampled to GW x GH cells (cell is
@@ -43,10 +44,14 @@ def main():
     print("]")
     print()
     print("_SHORT_TEMPLATES = [")
-    font = ImageFont.truetype(FONTS[0], 300)
-    for ch in "e+":
-        hx, asp = template(font, ch)
-        print('    ("%s", %.3f, "%s"),' % (ch, asp, hx))
+    # (Liberation Sans for R's labels; DejaVu Sans for matplotlib's "1e-6"
+    # multipliers drawn as outlines)
+    for path in FONTS[:2]:
+        font = ImageFont.truetype(path, 300)
+        print("    # " + path.rsplit("/", 1)[-1])
+        for ch in "e+\u00d7":
+            hx, asp = template(font, ch)
+            print('    ("%s", %.3f, "%s"),' % (ch if ch.isascii() else "\\u%04x" % ord(ch), asp, hx))
     print("]")
 
 

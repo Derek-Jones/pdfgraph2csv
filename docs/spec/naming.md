@@ -141,7 +141,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * A key stands apart on its line: markers with neighbours just left and
   right of them along a dense data curve are not keys. The corners of
   lines passing a key are no such neighbours (ESEUR-213: its curves run
-  through both legends, and their corners took the squares' keys away).
+  through both legends, and their corners took the squares' keys away),
+  nor, for a key farther than its size outside every plot, a point in a
+  plot or on its edge (within half its size): the user's reportlab-svg
+  sigdigits PDFs, their "anchor" key 11 pt right of the data point at
+  the plot's corner (a point on a plot's edge is no key: 0307278v2-003).
 * A label with a marker for its key is not named also by corners of
   lines passing beside it: those corners are no keys (ESEUR-213's
   curves through its legends; ESEUR-intro's red canals line, five of
@@ -187,7 +191,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   on only while its keys lie within 3 label sizes of each other - panels
   one above the other share their legends' x), the columns' rows level,
   all in different colours and with different numbers, are keys named by
-  the numbers as printed. Keys already found with names that are no
+  the numbers as printed (two keys suffice inside a legend's frame, or
+  when each stands for a series - three or more other markers of its
+  shape and colour: mpl-dumbbell's "2000" and "2020" over the plot).
+  Keys already found with names that are no
   numbers stand in the columns too, keeping their names (ESEUR-213's
   Python versions: "2.0", "2.2" ... read as numbers, "2.4.3", "3.3.0"
   not - the numbers alone left gaps and the column was uneven). A text in the keys' block that is no key's label
@@ -198,6 +205,22 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   keyed "ITO").
 * Colour swatches labelled 1, 2, 3, ... in a column (runs of consecutive
   numbers): a numbered legend.
+* Bar-legend patches up to 8 pt tall (matplotlib's 20 x 7 pt patches at
+  its default 10 pt legend font: mpl-marimekko).
+* **Joined points are no keys**: a key joined to another marker of its
+  shape and colour by a straight stroke of its colour (from its middle,
+  over three marker sizes long, both ends on the markers within 0.5 pt)
+  is a data point, not a legend key (a key's line sample runs through
+  its marker, short): mpl-slope's right-hand markers, each with its
+  country beside it.  Its label names the line: the series of the point
+  and of the markers joined to it.  So does a word printed beside a
+  marker as its data label when the marker is joined so (the naming step
+  `joined_labels`, after `data_labels`): the label becomes the series.
+  Two or more lines so named, each by a different word: one note beside
+  one line's end (2610.30307v1-003's "Actual: 986") names nothing.  A
+  slope chart's line without markers takes the word just past either
+  end, the same at both when both have one (mpl-slope-lines), and its
+  end is no legend key.
 * Turned graphs: look for keys in the turned frame too.
 * **Naming**: each point gets, in order of preference: the name of its line
   (line charts), the label of a key with the same marker (shape, filled,

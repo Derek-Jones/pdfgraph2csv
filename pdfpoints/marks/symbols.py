@@ -33,7 +33,7 @@ from ..geometry import (
     subpath_bbox,
     vertices)
 from ..spatial import DisjointSets
-from ..model import Box, Path, Point, RGB, Subpath, Symbol
+from ..model import Box, Path, Point, RGB, Subpath, Symbol, resolve_named_tuple
 
 
 _TURNED_EQUAL = 0.92  # a turned square: sides and diagonals equal within 8%
@@ -60,6 +60,65 @@ def _cardinal_octagon(uniq: list[Point], x0: float, y0: float, x1: float, y1: fl
         elif abs(v[0] - cx) < tx and abs(v[1] - y1) < ty:
             sides.add("t")
     return sides == {"l", "r", "t", "b"}
+
+
+def _round_polygon(uniq: list[Point], x0: float, y0: float, x1: float, y1: float) -> bool:
+    """Do the corners all lie on one circle about the box's middle (within
+    the diamond tolerance of its radius)?"""
+    cx0, cy0 = (x0 + x1) / 2, (y0 + y1) / 2
+    rs = [math.hypot(v[0] - cx0, v[1] - cy0) for v in uniq]
+    r = sum(rs) / len(rs)
+    return r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs)
+
+
+_RAYS_MIN = 3          # rays from a hub: three or more,
+_RAYS_EVEN = 0.1       # as long as each other within 10%
+
+
+def _rays_from_hub(sp: Subpath, size: float) -> tuple[str, Point] | None:
+    """A subpath of straight rays out from one point and back: every other
+    vertex that point (within 1% of the size), the others tips as far from
+    it as each other (within 10%), three or more.  Returns ("plus" for
+    four level and upright rays, "cross" for four diagonal ones, else
+    "asterisk", the hub) or None."""
+    verts = vertices(sp)
+    if len(verts) > 1 and math.dist(verts[0], verts[-1]) <= _VERTEX_SAME_FRAC * size:
+        verts = verts[:-1]
+    if len(verts) < 2 * _RAYS_MIN or len(verts) % 2:
+        return None
+    for start in (0, 1):
+        hubs, tips = verts[start::2], verts[1 - start::2]
+        hub = hubs[0]
+        if all(math.dist(q, hub) <= _VERTEX_SAME_FRAC * size for q in hubs):
+            break
+    else:
+        return None
+    rs = [math.dist(q, hub) for q in tips]
+    if min(rs) <= 0 or max(rs) > (1 + _RAYS_EVEN) * min(rs):
+        return None
+    if len(tips) == 4:
+        level = all(abs(q[0] - hub[0]) <= _VERTEX_SAME_FRAC * size or abs(q[1] - hub[1]) <= _VERTEX_SAME_FRAC * size
+                    for q in tips)
+        return ("plus" if level else "cross"), hub
+    return "asterisk", hub
+
+
+_TIE_CORNER_FRAC = 0.05  # a bow tie's corners: within 5% of the box's size of its corners
+
+
+def _bow_tie(uniq: list[Point], x0: float, y0: float, x1: float, y1: float,
+             edges: list[tuple[str, float, float, float] | None]) -> str | None:
+    """Four corners of the box joined across it, two sides along it and two
+    diagonals crossing at its middle: "bowtie" (the sides upright:
+    triangles pointing left and right to the middle), "hourglass" (the
+    sides level), or None."""
+    t = _TIE_CORNER_FRAC * max(x1 - x0, y1 - y0)
+    corners = {(round((v[0] - x0) / max(x1 - x0, 1e-9)), round((v[1] - y0) / max(y1 - y0, 1e-9))) for v in uniq
+               if min(abs(v[0] - x0), abs(v[0] - x1)) <= t and min(abs(v[1] - y0), abs(v[1] - y1)) <= t}
+    kinds = [e[0] for e in edges if e is not None]
+    if len(corners) != 4 or len(kinds) != 2 or kinds[0] != kinds[1]:
+        return None
+    return "bowtie" if kinds[0] == "v" else "hourglass"
 
 
 def _turned_square(v: list[Point]) -> bool:
@@ -200,8 +259,9 @@ _DOT_MAX_PT = 1.0         # a polygon under 1 pt of 8 corners or more, about rou
 _DOT_CORNERS = 8
 _DOT_ROUGH_LO = 0.06      # its radii spread over 6% of their mean (rounded corners:
 _DOT_ROUGH_HI = 0.3       # a true polygon that small is a decimal point) but under 30%
-_SYMMETRIC_MIN = 5        # a symmetric polygon (star, hexagon): 5 to 12 corners
-_SYMMETRIC_MAX = 12       # (the most corners)
+_SYMMETRIC_MIN = 5        # a symmetric polygon (star, hexagon): 5 to 24 corners
+_SYMMETRIC_MAX = 24       # (the most corners: a six-armed asterisk drawn as one thick outline has 18 -
+                          # the user's powerpoint-libreoffice-sigdigits, its duplicate series)
 _ELONGATED = 1.8          # polygons more elongated than 1.8 are no markers
 _THIN_ELONGATED = 2.2     # thin diamonds than 2.2
 
@@ -265,6 +325,11 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
         if inner and outer and max(inner) - min(inner) < _RING_EVEN * r_out and \
                 min(outer) > _RING_OUTER * r_out and min(inner) > _RING_MIN_INNER * r_out:
             shape, ring = "circle", True
+    elif curves == 0 and (hub := _rays_from_hub(sp, size)) is not None:
+        # rays out from the middle and back, one subpath: matplotlib's
+        # asterisk marker (6, 2, 0) - the user's matplotlib-pdf-styles pages
+        # 1 to 9 - drawn "tip, middle, tip, middle ..."
+        shape, centre = hub
     elif curves == 0:                       # a polygon: count its corners
         # (vertices within 1% of the size are one; failing a shape, within
         # 5%: SensitizationDegenChanges-010's triangles each repeat a corner
@@ -294,7 +359,13 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
                     centre = (sum(v[0] for v in uniq) / 3, sum(v[1] for v in uniq) / 3)
             elif n == 4:
                 edges = [axis_aligned(uniq[k], uniq[(k + 1) % 4]) for k in range(4)]
-                if all(edges):
+                tie = _bow_tie(uniq, x0, y0, x1, y1, edges)
+                if tie is not None and aspect > _SQUARE_ASPECT:
+                    # (LibreOffice's "bow tie" and "hourglass" symbols: the
+                    # user's libreoffice-calc-sigdigits, its near-duplicate
+                    # series - two triangles meeting at the point)
+                    shape = tie
+                elif all(edges):
                     # oblong boxes are only ever used as legend keys (colour swatches)
                     shape = "square" if aspect > _SQUARE_ASPECT else ("rectangle" if aspect >= _RECT_ASPECT else None)
                 elif aspect >= _RECT_ASPECT:
@@ -327,13 +398,12 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
                         side = sum(math.hypot(uniq[k][0] - uniq[k - 1][0], uniq[k][1] - uniq[k - 1][1])
                                    for k in range(4)) / 4
                         turned = side
-            elif n >= _ROUND_POLYGON and aspect > _SQUARE_ASPECT:
+            elif n >= _ROUND_POLYGON and aspect > _SQUARE_ASPECT and _round_polygon(uniq, x0, y0, x1, y1):
                 # a circle drawn as a polygon of many short sides (a 20-gon)
-                cx0, cy0 = (x0 + x1) / 2, (y0 + y1) / 2
-                rs = [math.hypot(v[0] - cx0, v[1] - cy0) for v in uniq]
-                r = sum(rs) / n
-                if r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs):
-                    shape = "circle"
+                # (one that is not round goes on to the tests below: the
+                # user's powerpoint-libreoffice-sigdigits draws an asterisk
+                # as one outline of 18 corners)
+                shape = "circle"
             elif size <= _DOT_MAX_PT and n >= _DOT_CORNERS and aspect > _SQUARE_ASPECT and \
                     _DOT_ROUGH_LO <= _radius_spread(uniq, x0, y0, x1, y1) <= _DOT_ROUGH_HI:
                 # a dot too small for its corners to be placed truly: a circle
@@ -612,6 +682,9 @@ class _Stroke(NamedTuple):
     L: float
     mid: Point
     ang: float
+
+
+resolve_named_tuple(_Stroke)   # (its annotations as types: model.resolve_named_tuple)
 
 
 def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:

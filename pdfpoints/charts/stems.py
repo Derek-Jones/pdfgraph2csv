@@ -52,7 +52,7 @@ def find_stems(graph: Graph, paths: list[Path], marks: list[Symbol] | tuple) -> 
     edge = max(_STEM_EDGE_PT, _STEM_EDGE_FRAC * w)
     xa = graph["x"]
     tick_len = xa.get("tick_len") or 0.0
-    labelled = sorted(p for p, _ in xa.get("ticks", ()))
+    labelled: list[float] = sorted(p for p, _ in xa.get("ticks", ()))
     step = median([b - a for a, b in zip(labelled, labelled[1:])]) if len(labelled) >= 2 else None
 
     def on_tick_run(x: float) -> bool:

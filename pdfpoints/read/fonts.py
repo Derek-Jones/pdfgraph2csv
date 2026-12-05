@@ -167,7 +167,8 @@ class FontInfo:
         self.metrics = _standard_metrics(self.base) if not self.widths else None
         self._unicode_cache = {}
         self._spec = spec
-        self._program: GlyphProgram | bool | None = None  # GlyphProgram, read when first needed (False: none)
+        self._program: GlyphProgram | None = None  # the font program, read when first needed
+        self._program_read = False        # (whether it was looked for: None may mean none)
         self.pairs = False                # two-byte strings read as one-byte (see decode)
 
     def decode(self, data: bytes) -> list[tuple[float, str]]:
@@ -188,9 +189,10 @@ class FontInfo:
 
     def program(self) -> GlyphProgram | None:
         """The embedded font program's glyph names and Unicode map, or None."""
-        if self._program is None:
-            self._program = GlyphProgram.load(self._spec) or False
-        return self._program if isinstance(self._program, GlyphProgram) else None
+        if not self._program_read:
+            self._program = GlyphProgram.load(self._spec)
+            self._program_read = True
+        return self._program
 
     def _pair_unicode(self, code: int) -> str:
         key = ("pair", code)
@@ -220,7 +222,7 @@ class FontInfo:
                 return self._checked(c, u, umap)
         if c in self.diffs:
             u = toUnicode(self.diffs[c])
-            if u and not _controls(u):
+            if isinstance(u, str) and u and not _controls(u):
                 return u
             # a name that is no character name: "uni00000013" spells glyph
             # number 0x13 (Type 3 copies of TrueType fonts), which the Adobe
@@ -252,7 +254,7 @@ class FontInfo:
             return "-"                       # en dash, em dash, soft hyphen
         if not self.two_byte:
             u = getattr(self.font, "cid2unicode", {}).get(c)
-            if u and not _controls(u):
+            if isinstance(u, str) and u and not _controls(u):
                 return u
         # no map to Unicode in the PDF: the font program's own (its cmap
         # table, or its glyph names: "zero", "uni0036")
@@ -296,6 +298,12 @@ class FontInfo:
         suspect in a renumbered subset (most codes map elsewhere): it is a
         space if its glyph has no outline, and a lost ligature if another
         code of a different width already maps to that character."""
+        # white space by a control code (wkhtmltopdf: QtWebKit sets the
+        # tabs around matplotlib's superscript <tspan> in a fallback font
+        # whose only glyph maps to U+0009; dropped as a control, the tab
+        # was an empty label between "10", "−" and "8" of 10^-8)
+        if u and all(ch in "\t\n\r\f\v" for ch in u):
+            return " "
         # a space in the ToUnicode map that the embedded TrueType program
         # gives a visible character (2020.01.30.927558.full-023 and -026:
         # Word's Arial subset maps glyph 0xEE, its "multiply", to U+0020 as
@@ -307,6 +315,25 @@ class FontInfo:
             # space U+F007)
             if pu and pu.strip() and not any(0xE000 <= ord(ch) <= 0xF8FF for ch in pu):
                 return pu
+        # a private-use code in the ToUnicode map for a glyph the embedded
+        # program knows as a character (the user's matplotlib-pgfxelatex-
+        # sigdigits: an Inter subset maps its "+" to U+EE47, and the offset
+        # "+1e6" read as no number)
+        if u and all(0xE000 <= ord(ch) <= 0xF8FF for ch in u):
+            prog = self.program()
+            pu = _printable(prog.unicode(c)) if prog is not None else ""
+            if pu and pu.strip() and not any(0xE000 <= ord(ch) <= 0xF8FF for ch in pu):
+                return pu
+            # (or known by its shape, its program naming no glyphs: XeTeX's
+            # CID-keyed Inter subset of matplotlib's pgf output)
+            if self.two_byte:
+                sh = shape_char(self._spec, c)
+            elif c in self.diffs:
+                sh = type3_shape_char(self._spec, self.diffs[c])
+            else:
+                sh = ""
+            if sh:
+                return sh
         if u != chr(c) or self.two_byte or not self._renumbered(umap):
             return u
         glyphs = self._simple_glyphs()
@@ -336,7 +363,7 @@ class FontInfo:
     def width(self, code: int, u: str) -> float:
         """Advance width of a glyph in 1/1000 em."""
         if self.two_byte:                    # CID fonts: /W and /DW (pdfminer)
-            return self.font.char_width(code) * 1000.0
+            return float(self.font.char_width(code)) * 1000.0
         if self.pairs:                       # byte pairs: the descendant's /W
             prog = self.program()
             return prog.width(code) if prog else 500.0
@@ -514,7 +541,8 @@ def _mac_order_cids(top: Any, names: list[str]) -> dict[int, str]:
     def bounds(cid: int) -> Box | None:
         pen = BoundsPen(None)
         cs[cids[cid]].draw(pen)
-        return pen.bounds
+        got: Box | None = pen.bounds
+        return got
     digits = [c for c in range(19, 29) if c in cids]
     if len(digits) < _DIGITS_MIN:
         return {}
@@ -548,7 +576,7 @@ def _mac_order_cids(top: Any, names: list[str]) -> dict[int, str]:
 # resource dictionary it meets (register_fonts), so that a subset met
 # before its sibling can still use it.
 _SIBLINGS = {}          # base name without the subset prefix -> [font spec]
-_OUTLINES = {}          # id(font spec) -> {glyph name: (ops, coords, width)}
+_OUTLINES: dict[int, dict[str, Any]] = {}  # id(font spec) -> {glyph name: (ops, coords, width)}
 
 
 def forget_fonts() -> None:
@@ -615,6 +643,103 @@ def _outlines(spec: dict) -> dict[str, Any]:
         out = {}
     _OUTLINES[key] = out
     return out
+
+
+_PLUS_CORNERS = 12        # a plus sign: one outline of 12 corners
+_MINUS_ASPECT_MIN = 2.5   # a minus sign: one rectangle 2.5 times as wide as tall or more
+_PLUS_TURN_FRAC = 0.05    # a plus sign turned a quarter onto itself within 5% of its size
+
+
+def shape_char(spec: dict, cid: int) -> str:
+    """The character a glyph of a CID-keyed CFF font draws, known by its
+    outline alone (_shape_of).  For a composite font whose ToUnicode map
+    gives a private-use code (XeTeX: the "+" of matplotlib's offset
+    "+1e6" in the user's matplotlib-pgfxelatex-sigdigits)."""
+    try:
+        desc = resolve1(spec.get("DescendantFonts"))
+        d = resolve1(desc[0]) if isinstance(desc, list) and desc else None
+        if not isinstance(d, dict):
+            return ""
+        got = _outlines(d).get("cid%05d" % cid)
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
+    except Exception:
+        return ""
+    if not got:
+        return ""
+    ops, coords, _width = got
+    if any(op not in ("moveTo", "lineTo", "closePath") for op in ops) or ops.count("moveTo") != 1:
+        return ""
+    return _shape_of([(coords[k], coords[k + 1]) for k in range(0, len(coords), 2)])
+
+
+_T3_NUM = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
+
+
+def type3_shape_char(spec: dict, name: Any) -> str:
+    """The character Type 3 glyph `name` draws, known by its procedure's
+    outline alone (_shape_of): one path of m, l and h, filled.  For a
+    Type 3 font whose ToUnicode map gives a private-use code (Chrome: the
+    "+" of matplotlib's offset "+1e6" in the user's
+    matplotlib-svgtext-chrome-sigdigits, glyph g601)."""
+    try:
+        procs = resolve1(spec.get("CharProcs")) or {}
+        st = resolve1(procs.get(name))
+        if not isinstance(st, PDFStream):
+            return ""
+        data = st.get_data()
+        d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
+        toks = re.findall(rb"(" + _T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
+    except MemoryError:
+        raise
+    except Exception:
+        return ""
+    # (cairo's copies - pdftocairo - wrap each glyph in q ... Q, end it with
+    # a bare move before the fill and draw a bar with re)
+    subs: list[list[tuple[float, float]]] = []
+    nums: list[float] = []
+    for num, op in toks:
+        if num:
+            nums.append(float(num))
+            continue
+        if op == b"m" and len(nums) == 2:
+            subs.append([(nums[0], nums[1])])
+        elif op == b"l" and len(nums) == 2 and subs:
+            subs[-1].append((nums[0], nums[1]))
+        elif op == b"re" and len(nums) == 4:
+            x, y, w, h = nums
+            subs.append([(x, y), (x + w, y), (x + w, y + h), (x, y + h)])
+        elif op not in (b"h", b"f", b"f*", b"F", b"q", b"Q") or nums:
+            return ""
+        nums = []
+    drawn = [sp for sp in subs if len(sp) > 1]
+    return _shape_of(drawn[0]) if len(drawn) == 1 else ""
+
+
+def _shape_of(pts: list[tuple[float, float]]) -> str:
+    """The character one closed outline of lines draws: "+" (12 corners,
+    every edge level or upright, the same turned a quarter), "-" (one
+    rectangle much wider than tall); "" for any other."""
+    if len(pts) > 1 and pts[-1] == pts[0]:
+        pts = pts[:-1]
+    if len(pts) < 4:
+        return ""
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    w, h = max(xs) - min(xs), max(ys) - min(ys)
+    if w <= 0 or h <= 0:
+        return ""
+    if not all(a[0] == b[0] or a[1] == b[1] for a, b in zip(pts, pts[1:] + pts[:1])):
+        return ""
+    if len(pts) == 4 and w >= _MINUS_ASPECT_MIN * h:
+        return "-"
+    if len(pts) == _PLUS_CORNERS and abs(w - h) <= _PLUS_TURN_FRAC * max(w, h):
+        # (the same turned a quarter, within 5% of its size: Inter's
+        # upright stem is 169 units, its level one 159)
+        cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+        tol = _PLUS_TURN_FRAC * max(w, h)
+        if all(min(abs(cx - (y - cy) - u) + abs(cy + (x - cx) - v) for u, v in pts) <= tol for x, y in pts):
+            return "+"
+    return ""
 
 
 def outline_twin(spec: dict, base: str, name: str) -> str:

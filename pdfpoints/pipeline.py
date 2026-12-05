@@ -36,7 +36,7 @@ from .read.tools import PathsByX, graph_tool
 from .graphs.twin_axes import warn_twin_unsure
 from typing import Any
 
-from .options import Options
+from .options import Options as Options
 from .stages.setup import page_turn, scanned_page, turn_matrix  # noqa: F401
 from .stages.text import read_page_text  # noqa: F401
 from .stages.graphs import find_page_graphs  # noqa: F401
@@ -150,7 +150,7 @@ def extract_page(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: di
     graphs = find_page_graphs(it, texts, boxes, pno, opts.debug, page=page)
     # polar, radar and ternary charts: no x and y axes (graphs/radial.py);
     # graphs of axes read in them are misreadings
-    charts = find_radial(it.paths, texts)
+    charts = find_radial(it.paths, texts, page.axes, graphs)
     if charts:
         graphs = drop_covered_graphs(graphs, charts)
         if opts.debug:

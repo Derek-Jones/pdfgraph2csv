@@ -26,7 +26,7 @@ from .. import parts as partsmod
 from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol
 from ..spatial import PointGrid
 from ..scales import LabelPairs, fit_axis, map_number, map_value
-from ..model import RGB, AxisMap, Box, ColourBar, ColourStrip, Graph, Matrix, Path, Point, Symbol, Text
+from ..model import AxisMap, Box, ColourBar, ColourStrip, Graph, Matrix, Path, Point, RGB, Symbol, Text, text_of
 
 # a tile colour farther than this (RGB, 0..1) from the bar's colours has no value
 _FAR = 0.08
@@ -237,20 +237,20 @@ def _bar_title(box: Box, texts: list[Text], labels: Sequence[Text] = ()) -> str:
     two sizes past its bar's years, is the axis's)."""
     best = None
     for t in texts:
-        if t.get("value") is not None or t.get("rotated") or not t["text"].strip():
+        if t.get("value") is not None or t.get("rotated") or not text_of(t).strip():
             continue
         s = t["size"] or 1.0
         gap = t["bbox"][1] - box[3]
         if -_BAR_LABEL_BEFORE_EMS * s <= gap <= _BAR_LABEL_AFTER_EMS * s and t["bbox"][0] <= box[2] + s and t["bbox"][2] >= box[0] - s:
             if best is None or gap < best[0]:
-                best = (gap, t["text"].strip())
+                best = (gap, text_of(t).strip())
     if best:
         return best[1]
     # (none: words turned along an upright bar's right side, past its
     # labels, level with it - 2020.01.30.927558.full-048's "Log likelihood
     # difference", three words read top to bottom)
     bx0, by0, bx1, by1 = box
-    col = [t for t in texts if t.get("rotated") and t["text"].strip() and
+    col = [t for t in texts if t.get("rotated") and text_of(t).strip() and
            bx1 < t["center"][0] <= bx1 + _TITLE_REACH_PT and by0 - 2 <= t["center"][1] <= by1 + 2]
     if not col:
         return ""
@@ -261,7 +261,7 @@ def _bar_title(box: Box, texts: list[Text], labels: Sequence[Text] = ()) -> str:
         return ""
     down = (col[0].get("angle") or 0) < 0
     col.sort(key=lambda t: -t["center"][1] if down else t["center"][1])
-    return " ".join(t["text"].strip() for t in col)
+    return " ".join(text_of(t).strip() for t in col)
 
 
 # readings of colours on colour bars, by bar (the stops' identity: the
@@ -271,7 +271,7 @@ def _bar_title(box: Box, texts: list[Text], labels: Sequence[Text] = ()) -> str:
 _READINGS = {}
 
 
-def _memo(bar: ColourBar, kind: str) -> dict[tuple, Any]:
+def _memo(bar: ColourBar, kind: str) -> dict[tuple, float | str | None]:
     """The readings of `kind` already made on `bar`: a dict colour -> value."""
     key = (id(bar["stops"]), kind)
     hit = _READINGS.get(key)

@@ -43,7 +43,7 @@ from ..geometry import encloses, median, rect_area
 from ..spatial import BoxGrid
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
-from ..model import Box, Graph, Symbol, Text
+from ..model import Box, Graph, Symbol, Text, text_of
 from typing import AbstractSet, Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -115,7 +115,8 @@ def _gap_to_symbol(box: Box, s: Symbol) -> float:
     x0, y0, x1, y1 = box
     dx = max(x0 - (s["cx"] + half), (s["cx"] - half) - x1, 0.0)
     dy = max(y0 - (s["cy"] + half), (s["cy"] - half) - y1, 0.0)
-    return (dx * dx + dy * dy) ** 0.5
+    d: float = (dx * dx + dy * dy) ** 0.5
+    return d
 
 
 def _score(box: Box, s: Symbol) -> float:
@@ -214,20 +215,20 @@ def _lines(texts: list[Text], apart: AbstractSet[int] = frozenset()) -> list[dic
             if hi - lo > 0 and \
                     -_LINE_BACK_EMS * big <= t["bbox"][0] - o["bbox"][2] <= _LINE_GAP_EMS * big and \
                     (id(t) in apart) == (id(o["items"][-1]) in apart) and \
-                    not (_SIDE_VALUE.fullmatch(t["text"].strip()) and
+                    not (_SIDE_VALUE.fullmatch(text_of(t).strip()) and
                          _SIDE_VALUE.fullmatch(o["items"][-1]["text"].strip())):
                 ln = o
                 break
         if ln is not None:
-            ln["text"] += " " + t["text"].strip()
+            ln["text"] += " " + text_of(t).strip()
             ln["bbox"] = (ln["bbox"][0], min(ln["bbox"][1], t["bbox"][1]),
                           max(ln["bbox"][2], t["bbox"][2]), max(ln["bbox"][3], t["bbox"][3]))
             ln["items"].append(t)
             ln["size"] = max(ln["size"], em)
         else:
-            out.append({"text": t["text"].strip(), "bbox": t["bbox"], "size": em,
+            out.append({"text": text_of(t).strip(), "bbox": t["bbox"], "size": em,
                         "base": t["p0"][1], "items": [t]})
-    out += [{"text": t["text"].strip(), "bbox": t["bbox"], "size": t.get("size") or 1.0,
+    out += [{"text": text_of(t).strip(), "bbox": t["bbox"], "size": t.get("size") or 1.0,
              "items": [t]} for t in texts
             if (t.get("text") or "").strip() and t.get("up", (0, 1))[0] != 0]
     return out

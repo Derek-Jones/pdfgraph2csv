@@ -8,12 +8,15 @@ for a run with PDFPOINTS_SET="name=value"; tests/sensitivity.sh NAME lists the
 tests that fail when it is 10% lower or higher.  *fixed*: worked out when the
 module is loaded, so not changed by PDFPOINTS_SET.
 
-1350 thresholds in 79 modules.
+1427 thresholds in 82 modules.
 
-## Distances in points (271)
+## Distances in points (282)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
+| _FEET_MIN_PT | axes.bar_feet | 0.1 | a bar taller than 0.1 pt |  |
+| _FEET_PT | axes.bar_feet | 0.75 | bars stand on the zero level within 0.75 pt |  |
+| _SAME_BOX_PT | axes.bar_feet | 1.0 | layers of one bar: sides within 1 pt |  |
 | _BARE_FOOT_PT | axes.bare_bars | 0.5 | their left ends level within 0.5 pt | 2028-36058-001-007 |
 | _BRACKET_COLUMN_PT | axes.brackets | 0.6 | the brackets of one axis in a column within 0.6 pt | emse-20-perf-bugs-033 |
 | _BRACKET_TOL_PT | axes.brackets | 0.6 | a bracket's ticks meet its ends within 0.6 pt | emse-20-perf-bugs-033 |
@@ -58,7 +61,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _AXIS_LINE_END_PT | axes.ticks | 1.0 | a labelled axis's line: its ends within 1 pt of the "grid line"'s | 2411.16433v1-050, 2604.20779v1-029 |
 | _CLIP_TOL_PT | axes.ticks | 0.5 | ticks on a line's run: within 0.5 pt |  |
 | _FRAME_CORNER_PT | axes.ticks | 1.0 | running from the first to the last within 1 pt | Energy-Efficient_GPU_AllocFreqMan-002 |
-| _KEY_CELL_PT | axes.ticks | 21.0 | key boxes filed in cells just over their largest size |  |
+| _KEY_CELL_PT | axes.ticks | 21.0 | key boxes filed in cells just over their largest size | Seongmin-PhD-044, wp_21_1036-019 |
 | _KEY_INSIDE_PT | axes.ticks | 0.8 | the tick more than 0.8 pt inside it | Seongmin-PhD-044, wp_21_1036-019 |
 | _KEY_MIN_DEPTH_PT | axes.ticks | 2.5 | the box at least 2.5 pt across | Seongmin-PhD-044, wp_21_1036-019 |
 | _KEY_SPAN_PT | axes.ticks | 0.3 | the tick group within the box, 0.3 pt to spare | Seongmin-PhD-044, wp_21_1036-019 |
@@ -76,12 +79,14 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _ON_BAR_PT | charts.assemble | 0.5 | between its foot and end within 0.5 pt | 2020.01.30.927558.full-026 |
 | _OUTLINE_PT | charts.assemble | 0.05 | a band's outline: its vertices on its edges within 0.05 pt |  |
 | _STEM_ON_LINE_PT | charts.assemble | 0.5 | a stem at a line's vertex (within 0.5 pt) is its error bar | s41586-025-09215-4-005 |
-| _BAR_BASE_PT | charts.bars | 0.75 | a bar stands on the baseline: within 0.75 pt | 2020.01.30.927558.full-026 |
-| _BAR_MIN_PT | charts.bars | 0.3 | a bar is over 0.3 pt wide | 2020.01.30.927558.full-026, 3485513-020 |
+| _ABUT_PT | charts.bars | 0.75 | bars abut: an edge on another's within 0.75 pt | mpl-marimekko, mpl-varwidth, histogram, mpl-varwidth-horizontal |
+| _BAR_BASE_PT | charts.bars | 0.75 | a bar stands on the baseline: within 0.75 pt | 2020.01.30.927558.full-026, mpl-varwidth-horizontal, histogram |
+| _BAR_MIN_PT | charts.bars | 0.3 | a bar is over 0.3 pt wide | 2020.01.30.927558.full-026, 3485513-020, mpl-varwidth-horizontal, histogram |
 | _FLAT_BARS_PT | charts.bars | 1.0 | bars all within 1 pt of the baseline are a line on it |  |
 | _HBAR_END_PT | charts.bars | 0.1 | a horizontal bar's end beyond a marker's centre: by 0.1 pt | 2020.01.30.927558.full-026 |
 | _INNER_FRAME_MIN_PT | charts.bars | 5 | and 5 pt or more across |  |
 | _INNER_FRAME_PT | charts.bars | 0.5 | inside the plot box within 0.5 pt |  |
+| _LAYER_PT | charts.bars | 0.3 | a second layer of a bar (a frame): every side within 0.3 pt |  |
 | _ROUNDED_EPS_PT | charts.bars | 0.01 | corner arcs found within 0.01 pt | 3485513-020 |
 | _SPAN_FRAME_PT | charts.bars | 2.0 | framed by a band within 2 pt of its edges |  |
 | _STACK_CELL_PT | charts.bars | 0.5 | stacked segments' corners filed in cells of at least 0.5 pt | 2204.07073-010 |
@@ -129,6 +134,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _OUTLINE_MIN_W_PT | charts.lines | 0.05 | and at least 0.05 pt | 978-3-031-36060-2_2-006 |
 | _RIGHTWARD_PT | charts.lines | 0.1 | points running rightward, back by 0.1 pt at most |  |
 | _SAME_POINT_PT | charts.lines | 0.05 | consecutive vertices this close (pt) are one point | 2204.07073-010, J41-010, ESEUR-intro, 978-3-031-36060-2_2-006 |
+| _SLOPE_END_PT | charts.lines | 1.0 | a slope line's ends on two categories' places within 1 pt | mpl-slope |
 | _STRAIGHT_PT | charts.lines | 0.02 | a vertex this far (pt) from the chord makes a bend | ArianeWuerbach-Phd-219, 2308.00088v1-005 |
 | _REF_DASH_PT | charts.reflines | 0.05 | dash patterns alike within 0.05 pt |  |
 | _REF_LEVEL_PT | charts.reflines | 0.01 | level (or upright) within 0.01 pt |  |
@@ -163,11 +169,13 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _PANEL_COVER_PT | graphs.panels | 0.6 | a panel side covered by a line within 0.6 pt |  |
 | _CENTRE_PT | graphs.radial | 1.5 | rings share a centre within 1.5 pt (or 1% of their radius) |  |
 | _MERGE_PT | graphs.radial | 0.01 | corners within 0.01 pt are one |  |
+| _ON_AXIS_PT | graphs.radial | 1.0 | a point on a parallel axis: within 1 pt of its line |  |
 | _ON_MARK_PT | graphs.radial | 1.0 | (within 1 pt, or half the marker's size) |  |
 | _RING_MIN_PT | graphs.radial | 10 | a ring (grid circle or polygon) is 10 pt across or more |  |
 | _SAMPLE_MAX_PT | graphs.radial | 40 | a legend sample is under 40 pt long |  |
 | _TICK_ON_PT | graphs.radial | 0.6 | one end on the side within 0.6 pt |  |
 | _TRI_MIN_PT | graphs.radial | 40 | and 40 pt or more long |  |
+| _CELL_PT | graphs.sharing | 1.0 | the panels of a grid's row or column line up within 1 pt |  |
 | _ROW_CORNER_PT | graphs.sharing | 2.0 | a bare axis at the end of an x axis: within 2 pt | 2411.16433v1-066 |
 | _TITLE_ALONG_PT | graphs.twin_axes | 5 | along the axis within 5 pt of its ends |  |
 | _TITLE_BAND_PT | graphs.twin_axes | 40 | an axis title within 40 pt outside the axis |  |
@@ -255,6 +263,9 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _TRACE_RADIUS_PT | rules | 3.0 | PDFPOINTS_TRACE's default radius |  |
 | _BREAK_MAX_PT | scales | 20 | an axis-break wiggle is under 20 pt |  |
 | _STRIP_AXIS_PT | stages.graphs | 1.5 | an axis along a colour bar: within 1.5 pt | 2020.01.30.927558.full-048 |
+| _JOIN_END_PT | stages.naming | 0.5 | a line's end on a marker's middle within 0.5 pt |  |
+| _HATCH_BOX_PT | stages.symbols | 0.5 | clipped to a drawn rectangle's box within 0.5 pt |  |
+| _HATCH_DOT_MAX_PT | stages.symbols | 3.0 | each 3 pt across or less |  |
 | _GROUP_EDGE_PT | text.grouplabels | 0.01 | a bar in its group within 0.01 pt |  |
 | _CLIP_SLACK_PT | text.items | 0.5 | inside its clip within 0.5 pt |  |
 | _DASH_ALIKE_PT | text.items | 0.05 | dashes alike within 0.05 pt |  |
@@ -271,7 +282,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SHARED_SLACK_PT | text.labels | 0.5 | a label within an axis's extent: 0.5 pt | Memory_systems_cacheDRAMdisk-051 |
 | _WEAK_NEAR_PT | text.labels | 4.0 | a two-label axis within 4 pt of a stronger one yields | Memory_systems_cacheDRAMdisk-051 |
 | _MARKER_MAX_PT | text.normalise | 20 | only marker-sized shapes (bars and frames are left as drawn) | S1383762124002030 |
-| _CLIP_SLACK_PT | text.occlusion | 0.5 | text inside its clip within 0.5 pt | Sovinsky-paper-017 |
+| _CLIP_SLACK_PT | text.occlusion | 0.5 | text inside its clip within 0.5 pt | 978-3-031-36060-2_2-006, Sovinsky-paper-017 |
 | _COVER_CELL_PT | text.occlusion | 20.0 | covers filed in cells of 20 pt |  |
 | _COVER_MIN_PT | text.occlusion | 0.5 | a cover is over 0.5 pt each way | 2305.15675v1-015, histogram |
 | _WINDOW_SLACK_PT | text.occlusion | 0.5 | a path outside its form window by 0.5 pt is not seen | 3832783.3834484-004, ESEUR-intro |
@@ -294,10 +305,12 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SOFT_MIN_PX | marks.image_marks | 5 | an anti-aliased disc is 5 pixels or more | Teaching-disciplined-softdev-008 |
 | _PICTURE_MIN_PX | read.interpreter | 4 | and 4 pixels or more |  |
 
-## Distances in font sizes (180)
+## Distances in font sizes (190)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
+| _UNREAD_GAP_EMS | axes.bar_feet | 1.5 | an unread name's nearest glyph within 1.5 font sizes below the bars' feet |  |
+| _UNREAD_SIDE_EMS | axes.bar_feet | 1.0 | and within a font size of its group's span |  |
 | _BARE_BELOW_EMS | axes.bare_bars | 3.0 | under the bars within 3 label sizes | 2028-36058-001-007 |
 | _BARE_LEVEL_EMS | axes.bare_bars | 0.5 | level within half a label size | 2028-36058-001-007 |
 | _BARE_ZERO_EMS | axes.bare_bars | 0.5 | one number centred on the bars' feet within half a size | 2028-36058-001-007 |
@@ -319,6 +332,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _KEY_GAP_EMS | axes.categories | 1.0 | a legend key: a small filled box ending within a font size before a name, |  |
 | _NUMCAT_GAP_EMS | axes.categories | 4 | number categories within 4 font sizes of the axis | VaskeBeaman2006-Lessonslearned-003, Memory_systems_cacheDRAMdisk-051 |
 | _SECOND_ROW_EMS | axes.categories | 1.8 | a second row within 1.8 font sizes | VaskeBeaman2006-Lessonslearned-003, Memory_systems_cacheDRAMdisk-051 |
+| _TITLE_ROW_EMS | axes.categories | 0.5 | a row of labels at one level: their gaps to the line within half a font size |  |
 | _WORD_GAP_EMS | axes.categories | 0.6 | and 0.6 of a font size apart |  |
 | _WORD_LEVEL_EMS | axes.categories | 0.4 | words of one label: level within 0.4 of a font size |  |
 | _NEARER_EMS | axes.checks | 3 | labels nearer another axis: within 3 font sizes |  |
@@ -329,9 +343,13 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _LEGCAT_LEVEL_EMS | axes.legend_categories | 0.6 | level with it within 0.6 of a font size |  |
 | _LEGCAT_SWATCH_EMS | axes.legend_categories | 2.2 | a legend swatch no larger than 2.2 font sizes |  |
 | _LEGCAT_WORD_EMS | axes.legend_categories | 1.0 | words of one entry no more than a font size apart |  |
+| _SIDE_GAP_EMS | axes.legend_categories | 1.5 | ending (or starting) within 1.5 font sizes of the swatch |  |
+| _SIDE_LINE_EMS | axes.legend_categories | 0.6 | a line of a side entry: its middle within the swatch's height, 0.6 font sizes slack |  |
 | _ONE_LOG_ALIGN_EMS | axes.logs | 0.4 | the label centred on its tick within 0.4 of a font size | 2401.16279-023 |
 | _ONE_LOG_EMS | axes.logs | 0.5 | a 10^k label within half a font size of the axis's ends | 2401.16279-023 |
 | _ONE_LOG_GAP_EMS | axes.logs | 4 | and 4 font sizes of it | 2401.16279-023 |
+| _SLOPE_LEVEL_EMS | charts.assemble | 0.5 | level with it within half a font size |  |
+| _SLOPE_NAME_EMS | charts.assemble | 1.5 | a slope line's name within 1.5 font sizes past an end |  |
 | _BAR_LABEL_AFTER_EMS | charts.colourbar | 3 | to 3 font sizes beside it | horowitz2014-004 |
 | _BAR_LABEL_BEFORE_EMS | charts.colourbar | 0.2 | from 0.2 of a font size inside | horowitz2014-004 |
 | _BAR_LABEL_REACH_EMS | charts.colourbar | 0.6 | bar labels within its extent plus 0.6 of a font size |  |
@@ -352,6 +370,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _PROSE_GAP_EMS | graphs.nongraphs | 1.5 | to 1.5 font sizes apart | Memory_systems_cacheDRAMdisk-051 |
 | _PROSE_LEVEL_EMS | graphs.nongraphs | 0.3 | words of a line: level within 0.3 of a font size | Memory_systems_cacheDRAMdisk-051 |
 | _OUTER_EMS | graphs.radial | 4.0 | labels round a ring within 4 font sizes past it |  |
+| _PAR_NAME_EMS | graphs.radial | 2.5 | each named by a word centred within 2.5 font sizes past an end | mpl-parallel |
 | _RADIAL_PAIR_EMS | graphs.radial | 1.0 | a radius label within a font size of its ring |  |
 | _RADIAL_SHIFT_EMS | graphs.radial | 0.3 | (each off its ring by one shift within 0.3 of a font size) |  |
 | _SAMPLE_LEVEL_EMS | graphs.radial | 0.7 | level with it within 0.7 of a font size |  |
@@ -406,6 +425,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _MINUS_BAR_LO_EM | read.fonts | 0.15 | from 0.15 em |  |
 | _NUMBER_GAP_EMS | read.interpreter | 0.6 | a gap over 0.6 em splits numbers set in one string |  |
 | _SPACE_EMS | read.interpreter | 0.15 | a gap over 0.15 em is a space |  |
+| _TJ_SPLIT_EMS | read.interpreter | 0.1 | a TJ move right of 0.1 em up to a space between digit strings splits numbers |  |
 | _GROUP_LABEL_BELOW_EMS | text.grouplabels | 8 | within 8 font sizes below the axis |  |
 | _ACROSS_EMS | text.items | 0.1 | texts on one baseline: within 0.1 of a font size across | Memory_systems_cacheDRAMdisk-051 |
 | _DATE_DASH_EMS | text.items | 0.8 | a date's dash: a drawn bar at most 0.8 of the size long, |  |
@@ -439,6 +459,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _PAIR_BEFORE_EMS | text.labels | 0.5 | a label from half a font size inside |  |
 | _PAIR_ENDS_EMS | text.labels | 0.3 | a turned label's ends within 0.3 of a font size |  |
 | _PAIR_FAR_EMS | text.labels | 1.5 | 1.5 font sizes for turned labels |  |
+| _PAIR_LOOSE_EMS | text.labels | 1.0 | (a font size when that pairs more: assign_labels, its middle still outside) |  |
 | _PAIR_REACH_EMS | text.labels | 0.8 | a label within 0.8 font sizes along |  |
 | _FRAC_ALIGN_EMS | text.normalise | 0.25 | a fraction's numbers centred within 0.25 of their size | mpl-scale-logit |
 | _FRAC_BAR_EMS | text.normalise | 0.12 | its bar under 0.12 of their size thick, | mpl-scale-logit |
@@ -479,7 +500,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _WORD_GAP_EMS | text.titles | 0.5 | words of a line: within half a font size | histogram |
 | _ZONE_EMS | text.titles | 0.1 | within 0.1 of a font size of the zone |  |
 
-## Multiples of a marker's, line's or tick's size (83)
+## Multiples of a marker's, line's or tick's size (86)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -501,6 +522,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SPLIT_MIN_TICKS | axes.ticks | 6 | a tick group is split into even runs only with 6 ticks or more | Seongmin-PhD-044 |
 | _TICK_GROUP_TOL_TICKS | axes.ticks | 0.1 | ticks of a group share their extent within 0.1 tick length |  |
 | _PILED_SIZES | charts.assemble | 3 | markers piled on one spot: middles within 3 marker sizes |  |
+| _SPAN_WIDTHS | charts.bars | 0.05 | bars of widths apart by over 5% ... | mpl-marimekko, mpl-varwidth, histogram |
 | _BAR_BOTH_SIZES | charts.errbars | 0.55 | a bar on both sides: 0.55 of its size each way |  |
 | _BAR_REACH_SIZES | charts.errbars | 0.6 | a bar reaches within 0.6 of the marker's size of it |  |
 | _BAR_TOL_SIZES | charts.errbars | 0.15 | a bar through a marker: within 0.15 of its size |  |
@@ -557,10 +579,12 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _UNREAD_RUN_SIZES | naming.legend.page | 6 | keys stacked inside a graph: each within 6 sizes of the next | cheyette2024limited-011 |
 | _EDGE_SIZES | output.rows | 0.25 | (unless it holds the graph, the marker's middle within a quarter of its size) |  |
 | _MINUS_BAR_LENGTHS | read.fonts | 3 | a Type 3 minus bar is 3 times as wide as tall |  |
+| _PLUS_CORNERS | read.fonts | 12 | a plus sign: one outline of 12 corners |  |
 | _BREAK_MIN_TICKS | scales | 4 | a broken axis has 4 ticks or more |  |
 | _LETTER_MAX_SIZES | stages.symbols | 2.0 | (the tallest letter box beside a mark) | ITRS_2011ExecSum-031 |
 | _LETTER_MIN_SIZES | stages.symbols | 0.67 | letter boxes 0.67 to 2 times the mark's size tall | ITRS_2011ExecSum-031 |
 | _TOUCHES_SIZES | stages.symbols | 0.5 | a symbol touches a box when its centre is within half its size of it | PhysRevResearch.3.033169-009, 2355585.2355594-006 |
+| _WORD_SPACE_SIZES | stages.symbols | 0.5 | a word on each side within half its font size |  |
 | _PLUS_MIN_CORNERS | text.outlined_text.digits | 8 | a '+' outline has 8 corners or more | 2355585.2355594-006 |
 | _DOT_CENTRE_SIZES | text.outlined_text.glyphs | 0.6 | centred on it within 0.6 of its size |  |
 | _DOT_GAP_SIZES | text.outlined_text.glyphs | 0.2 | overlapping it by at most 0.2 of its size |  |
@@ -593,10 +617,14 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SLANT_DEG | text.labels | 15 | turned labels within 15 degrees of upright |  |
 | _SNAP_DEG | text.labels | 15 | angles snapped to 0, 90, 180 within 15 degrees |  |
 
-## Fractions and ratios (334)
+## Fractions and ratios (359)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
+| _FEET_AXIS_GAP_FRAC | axes.bar_feet | 1.0 | the first bar within the row's width of the y axis (bars of height 0 before it may be drawn as lines: boxer 29) |  |
+| _FEET_GROUPS_FRAC | axes.bar_feet | 0.5 | bars in groups: over half the groups hold two bars or more |  |
+| _FEET_TOUCH_FRAC | axes.bar_feet | 0.25 | bars of one group: apart by under a quarter of a bar width |  |
+| _FEET_WIDE_FRAC | axes.bar_feet | 0.5 | a bar no wider than half the row of bars |  |
 | _BARE_GAP_FRAC | axes.bare_bars | 0.5 | rows apart by half their thickness at most | 2028-36058-001-007 |
 | _BARE_THICK_FRAC | axes.bare_bars | 0.1 | all as thick as each other within 10% | 2028-36058-001-007 |
 | _BRACKET_TICK_SAME | axes.brackets | 0.1 | all of one length within 10% | emse-20-perf-bugs-033 |
@@ -647,14 +675,15 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _TICK_LEN_HI | charts.assemble | 2.5 |  | workload-icse-2023-007 |
 | _TICK_LEN_LO | charts.assemble | 0.8 | and 0.8 to 2.5 times as long as the row is thick | workload-icse-2023-007 |
 | _TICK_ROW_FRAC | charts.assemble | 0.5 | a tick centred on its row within half the row's thickness | workload-icse-2023-007 |
-| _BAR_BASE_FRAC | charts.bars | 0.005 | or 0.5% of the plot's height | 2020.01.30.927558.full-026 |
+| _BAR_BASE_FRAC | charts.bars | 0.005 | or 0.5% of the plot's height | 2020.01.30.927558.full-026, mpl-varwidth-horizontal, histogram |
 | _BAR_FOOT_FRAC | charts.bars | 0.1 | an x axis line above the plot box's foot: within 10% of its height |  |
 | _BAR_MAX_FRAC | charts.bars | 0.25 | and at most a quarter of the plot wide (or past the top) | 2020.01.30.927558.full-026 |
-| _BAR_WIDTH_SAME | charts.bars | 0.05 | bars of one width: within 5% |  |
-| _CATEGORY_CENTRED_FRAC | charts.bars | 0.05 | or nearly the whole spacing, centred on its category within 5% of it |  |
+| _BAR_WIDTH_SAME | charts.bars | 0.05 | bars of one width: within 5% | Statistical_Test_Coverage_for_Linux |
+| _CATEGORY_CENTRED_FRAC | charts.bars | 0.05 | or nearly the whole spacing, centred on its category within 5% of it | Statistical_Test_Coverage_for_Linux |
 | _CATEGORY_WIDTH_FRAC | charts.bars | 0.9 | a bar is at most 90% of the category spacing wide |  |
 | _INNER_FRAME_AREA | charts.bars | 3 | an inner frame is under a third of the plot |  |
 | _SPANS_SAME | charts.bars | 0.05 | all of one thickness within 5%, most standing on nothing |  |
+| _WIDE_MAX_FRAC | charts.bars | 0.9 | a wide bar is under 90% of the plot wide | mpl-varwidth-horizontal, histogram |
 | _BOX_BASE_FRAC | charts.boxes | 0.005 | or 0.5% of the plot's height | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
 | _BOX_EDGE_FRAC | charts.boxes | 0.1 | box parts line up within 10% of its width | ESEUR-102 |
 | _BOX_GRID_FRAC | charts.boxes | 0.98 | an upright stroke across 98% of the plot is a grid line | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
@@ -696,6 +725,8 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _OUTLINE_SPAN_FRAC | charts.lines | 0.2 | small outlines span under 20% of the plot both ways | 978-3-031-36060-2_2-006 |
 | _SHORT_DASH_ASPECT | charts.lines | 1.8 | (1.8 when one colour draws several dashed lines) |  |
 | _REF_NEAR_FRAC | charts.reflines | 0.25 | the sample within a quarter of the graph's size of it | agentic-compiler-auto-tuning-reinforcement-learning-008 |
+| _RIDGE_EVEN | charts.ridges | 0.1 | its baselines evenly spaced within 10% | mpl-ridgeline |
+| _RIDGE_SHARE | charts.ridges | 0.5 | ridges at half the categories or more | mpl-ridgeline |
 | _STEM_EDGE_FRAC | charts.stems | 0.003 | or 0.3% of its width | jordan-teh-026 |
 | _STEM_MAX_FRAC | charts.stems | 0.99 | under 99% of the plot's height | jordan-teh-026 |
 | _VALCOL_COVER | charts.valuecol | 0.8 | level with 80% of the categories or more | 2028-36058-001-007 |
@@ -731,9 +762,12 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _LINE_MIN_FRAC | graphs.radial | 0.05 | a data line spans 5% of the radius or more |  |
 | _MARK_MAX_FRAC | graphs.radial | 0.15 | a chart's marker is under 15% of its radius (or side) |  |
 | _ON_MARK_SHARE | graphs.radial | 0.8 | a line joining markers: 80% of its corners on one |  |
+| _PAR_EVEN | graphs.radial | 0.1 | evenly spaced within 10% | mpl-parallel |
+| _PAR_SAME | graphs.radial | 0.03 | of one extent within 3% of their length | mpl-parallel |
 | _RADIAL_PAIR_FRAC | graphs.radial | 0.06 | (or 6% of the outer radius) |  |
 | _TICK_MAX_FRAC | graphs.radial | 0.1 | a side's tick is under a tenth of the side long, |  |
 | _TRI_LABEL_FRAC | graphs.radial | 0.1 | (or a tenth of the side) |  |
+| _CELL_EDGE_FRAC | graphs.sharing | 0.05 | a cell's tick rows along its edges within 5% of it across |  |
 | _COPY_AGREE | graphs.sharing | 0.8 | 80% of them agreeing | mpl-shared-axes |
 | _OWN_LINE_COVER | graphs.sharing | 0.5 | covering half its length | 2020.01.30.927558.full-012 |
 | _OWN_LINE_FRAC | graphs.sharing | 0.05 | a graph's own x line within 5% of its height | 2020.01.30.927558.full-012 |
@@ -793,11 +827,13 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _EQUILATERAL_HI | marks.symbols | 0.93 | (sqrt(3)/2 is 0.866) |  |
 | _EQUILATERAL_LO | marks.symbols | 0.8 | an equilateral triangle: box aspect 0.8 to 0.93 |  |
 | _HOLE_CENTRE | marks.symbols | 0.15 | a marker's hole is centred within 0.15 of its size | 1356058.1356080-007 |
+| _RAYS_EVEN | marks.symbols | 0.1 | as long as each other within 10% |  |
 | _RECT_ASPECT | marks.symbols | 0.5 | a rectangle (or diamond) has aspect 0.5 or more |  |
 | _RING_EVEN | marks.symbols | 0.1 | inner radii alike within 10% of the outer |  |
 | _RING_INNER_FRAC | marks.symbols | 0.9 | a ring's inner radii are under 0.9 of the outer |  |
 | _SQUARE_ASPECT | marks.symbols | 0.85 | square (or round) shapes: aspect over 0.85 |  |
 | _SQUASHED_ASPECT | marks.symbols | 0.7 | a circle squashed up to 0.7 (unequal x and y scales) |  |
+| _TIE_CORNER_FRAC | marks.symbols | 0.05 | a bow tie's corners: within 5% of the box's size of its corners |  |
 | _VERTEX_SAME_FRAC | marks.symbols | 0.01 | vertices within 1% of the size are one |  |
 | _VERTEX_TIDY_FILL | marks.symbols | 0.4 | what is left covering 40% of the box) |  |
 | _VERTEX_TIDY_FRAC | marks.symbols | 0.05 | (failing a shape, within 5%) |  |
@@ -824,6 +860,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _COLUMN_FRAC | pipeline | 0.1 | a graph's paths: those within its width plus 10% |  |
 | _MATRIX_HI | read.fonts | 0.0011 | (the largest such scale) | 2407.03385v3, short-years |
 | _MATRIX_LO | read.fonts | 0.0009 | a matrix scaling by about 0.001 (1000 units to the em) | 2407.03385v3, short-years |
+| _PLUS_TURN_FRAC | read.fonts | 0.05 | a plus sign turned a quarter onto itself within 5% of its size |  |
 | _RENUMBERED_SAME | read.fonts | 0.25 | a subset is renumbered when at most a quarter of its codes map to themselves |  |
 | _STRIP_ASPECT | read.interpreter | 5 | and 5 times as long as wide |  |
 | _FREE_SHARE | read.memory | 0.9 | the limit: what is in use plus 90% of what is free |  |
@@ -846,12 +883,17 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SCAN_COVER | stages.setup | 0.9 | a scan: one picture over 90% of the page or more | 1953-02_#03-096 |
 | _TURN_OVER | stages.setup | 3 | three times as many as any other way | Seongmin-PhD-044 |
 | _TURN_SHARE | stages.setup | 0.6 | 60% of them | Seongmin-PhD-044 |
+| _HATCH_EVEN | stages.symbols | 0.1 | tiled: their rows and columns evenly spaced within 10% |  |
+| _HATCH_SIZE_FRAC | stages.symbols | 0.05 | of one size within 5% |  |
 | _LEFT_PAIR_GAP_FRAC | stages.titles | 0.5 | a pair under a flush-left title: a gap under half their width | Seongmin-PhD-044 |
 | _PAIR_GAP_FRAC | stages.titles | 0.1 | a pair of graphs side by side within a tenth of their width | Seongmin-PhD-044 |
 | _ROW_LEVEL_FRAC | stages.titles | 0.8 | graphs in a row: overlapping up the page by 80% of the smaller | s41586-025-09215-4-005 |
 | _SKIP_ON_FRAC | text.grouplabels | 0.25 | each label within a quarter step of a bar | Peruma_PhD-096 |
 | _SKIP_STEP_FRAC | text.grouplabels | 0.2 | bars evenly spaced: steps within 20% of the mean | Peruma_PhD-096 |
 | _SKIP_WHOLE_FRAC | text.grouplabels | 0.15 | the labels' spacing a whole number (2 or more) of steps, within 0.15 | Peruma_PhD-096 |
+| _SLOT_ON_FRAC | text.grouplabels | 0.25 | a label within a quarter of a slot of a group's middle |  |
+| _SLOT_TOUCH_FRAC | text.grouplabels | 0.25 | bars of a group: apart by under a quarter of a bar width |  |
+| _SLOT_WHOLE_FRAC | text.grouplabels | 0.15 | groups' spacings whole numbers of slots, within 0.15 |  |
 | _DATE_LEVEL_FRAC | text.items | 0.2 | the numbers level within 20% of their height |  |
 | _DATE_MID_FRAC | text.items | 0.35 | at their mid-height (within 35% of their height) |  |
 | _MINUS_ASPECT | text.items | 2.5 | a minus is 2.5 times as long as thick |  |
@@ -872,9 +914,14 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _FRAC_STEP_LO | text.normalise | 0.7 | baselines 0.7 to 1.4 sizes apart | mpl-scale-logit |
 | _BLOB_GLYPH_FRAC | text.outlined_text.blobs | 0.5 | its glyph boxes: those half the median height or more |  |
 | _BASE_FRAC | text.outlined_text.digits | 0.75 | the baseline from glyphs 0.75 of the tallest or more |  |
+| _COMMA_ASPECT | text.outlined_text.digits | 1.3 | a ',' there is 1.3 times as tall as wide or more |  |
 | _DASH_ASPECT | text.outlined_text.digits | 1.5 | a '-' is 1.5 times as wide as tall |  |
 | _DASH_MID_FRAC | text.outlined_text.digits | 0.25 | its middle above a quarter of the word's height |  |
 | _DOT_MID_FRAC | text.outlined_text.digits | 0.3 | a '.' has its middle below 0.3 of the word's height |  |
+| _ENOT_DASH_HI | text.outlined_text.digits | 0.7 |  |  |
+| _ENOT_DASH_LO | text.outlined_text.digits | 0.2 | the minus between them: its middle 0.2 to 0.7 of the height up |  |
+| _ENOT_GAP_FRAC | text.outlined_text.digits | 2.0 | e-notation's exponent starts within 2 heights of the "e" |  |
+| _ENOT_LEVEL_FRAC | text.outlined_text.digits | 0.2 | its bottom level with the mantissa's within 0.2 of its height |  |
 | _EXP_DASH_FRAC | text.outlined_text.digits | 0.1 | a minus between them within 0.1 of the height |  |
 | _EXP_DASH_LOW_FRAC | text.outlined_text.digits | 0.2 | and no lower than 0.2 of it below the exponent |  |
 | _EXP_GAP_FRAC | text.outlined_text.digits | 1.6 | within 1.6 heights of the base |  |
@@ -884,6 +931,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _EXP_MINUS_MID_FRAC | text.outlined_text.digits | 0.45 | an exponent's minus: above 0.45 of the word's height |  |
 | _EXP_MIN_FRAC | text.outlined_text.digits | 0.4 | a split exponent 0.4 to 0.85 of the base's height |  |
 | _EXP_RAISE_FRAC | text.outlined_text.digits | 0.2 | exponent glyphs raised by 0.2 of the height |  |
+| _EXP_TOP_FRAC | text.outlined_text.digits | 0.5 | and no more than half its height over its top |  |
 | _E_BOTTOM_FRAC | text.outlined_text.digits | 0.1 | an 'e' sits on the baseline (within 0.1 of the height) |  |
 | _E_MIN_FRAC | text.outlined_text.digits | 0.6 | and is taller than 0.6 of it |  |
 | _GLYPH_OVERLAP | text.outlined_text.digits | 0.3 | successive glyphs overlap by under 0.3 of the narrower |  |
@@ -914,6 +962,7 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _LINES_GAP_FRAC | text.outlined_text.words | 0.2 | and apart by a fifth of their height or more | cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
 | _LINES_HEIGHT_FRAC | text.outlined_text.words | 0.4 | rows as tall as each other within 40% | cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
 | _LINES_OVERLAP | text.outlined_text.words | 0.5 | a glyph joins a row overlapping it up by half its height | cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
+| _BAR_FOOT_FRAC | text.titles | 0.05 | a bar rising past the plot: its foot in the plot's lowest 5% |  |
 | _CAPTION_OVERLAP | text.titles | 0.5 | graphs over one another by half their width |  |
 | _HEADER_EDGE_FRAC | text.titles | 0.05 | it reaches both edges of the text block within 5% of its width |  |
 | _HEADER_GAP_FRAC | text.titles | 0.25 | a gap in it of a quarter of the width |  |
@@ -932,10 +981,11 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _TITLE_SIZE_SAME | text.titles | 0.05 | lines of one title: sizes within 5% |  |
 | _TITLE_WIDTH_FRAC | text.titles | 0.1 | a title within the graph's width plus 10% |  |
 
-## Counts and limits (176)
+## Counts and limits (188)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
+| _FEET_BARS_MIN | axes.bar_feet | 2 | two bars or more |  |
 | _BARE_LABELS_MIN | axes.bare_bars | 3 | a row of three numbers or more | 2028-36058-001-007 |
 | _BARE_ROWS_MIN | axes.bare_bars | 3 | three rows of bars or more | 2028-36058-001-007 |
 | _BRACKETS_MIN | axes.brackets | 2 | two brackets or more |  |
@@ -965,9 +1015,11 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _TICKS_MIN | charts.assemble | 3 | three or more of them in the graph | workload-icse-2023-007 |
 | _TWIN_BARS_MIN | charts.assemble | 3 | 3 bars or more under line series |  |
 | _BARS_MIN | charts.bars | 3 | 3 bars or more (outlined, hanging) |  |
+| _COLUMNS_MIN | charts.bars | 3 | floating columns: three or more, | Statistical_Test_Coverage_for_Linux |
 | _DARK_SUM | charts.bars | 1.5 | a dark frame: its colour's channels sum under 1.5 |  |
 | _FLOAT_ROWS_MIN | charts.bars | 2 | floating stacks: two rows or more | 3368089.3417046-009 |
 | _FLOAT_SEGS_MIN *fixed* | charts.bars | 2 | each of two segments or more, edge to edge | 3368089.3417046-009 |
+| _HBINS_MIN | charts.bars | 3 | horizontal bins: three bars or more | mpl-varwidth-horizontal, histogram |
 | _RANGES_MIN | charts.bars | 2 | signed ranges: two bars or more off 0 | workload-icse-2023-007 |
 | _ROUNDED_MAX_SEGS | charts.bars | 16 | a rounded bar has at most 16 segments | 3485513-020 |
 | _SPANS_MIN | charts.bars | 3 | a chart of spans (a timeline): three bars or more, |  |
@@ -990,9 +1042,11 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _MOSTLY_STRAIGHT_MIN | charts.lines | 20 | a line of 20 segments or more | ArianeWuerbach-Phd-219, 2308.00088v1-005 |
 | _OUTLINE_MIN_SEGS | charts.lines | 40 | an outlined line has 40 segments or more | 978-3-031-36060-2_2-006 |
 | _SERIES_MIN | charts.lines | 3 | a line series has 3 points or more | 2204.07073-010 |
+| _SLOPE_MIN | charts.lines | 2 | a slope chart has 2 such lines or more | mpl-slope |
 | _STAIR_MIN_STEPS | charts.lines | 8 | a staircase line has 8 axis-parallel steps or more | J41-010 |
 | _REF_SAMPLE_MAX | charts.reflines | 30.0 |  | agentic-compiler-auto-tuning-reinforcement-learning-008 |
 | _REF_SAMPLE_MIN | charts.reflines | 3.0 | a legend sample 3 to 30 pt long | agentic-compiler-auto-tuning-reinforcement-learning-008 |
+| _RIDGE_MIN | charts.ridges | 3 | a ridgeline plot has 3 ridges or more | mpl-ridgeline |
 | _STEMS_EVEN_MIN | charts.stems | 4 | evenly spaced stems: 4 or more | jordan-teh-026 |
 | _STEM_HEIGHTS_MIN | charts.stems | 3 | 3 heights or more | jordan-teh-026 |
 | _VALCOL_MIN | charts.valuecol | 3 | three numbers or more | 2028-36058-001-007 |
@@ -1013,6 +1067,8 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _PANELS_MIN | graphs.panels | 4 | a lattice has 4 panels or more |  |
 | _ANGLE_MIN | graphs.radial | 3 | a polar plot has 3 angle labels or more |  |
 | _CATEGORY_MIN | graphs.radial | 3 | a radar chart has 3 categories or more |  |
+| _PAR_LABELS_MIN | graphs.radial | 3 | each with a scale of 3 labels or more | mpl-parallel |
+| _PAR_MIN | graphs.radial | 3 | parallel coordinates: 3 axes or more | mpl-parallel |
 | _POLY_MAX | graphs.radial | 16 | a polygon ring has 3 to 16 corners |  |
 | _TRI_LABELS_MIN | graphs.radial | 2 | two or more labels on every side |  |
 | _TRI_SEG_MAX | graphs.radial | 300 | (triangles of separate lines looked for among 300 long strokes at most) |  |
@@ -1046,8 +1102,9 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _STRIP_PIECES_MIN | marks.fragments | 6 | a disc is a run of 6 or more pieces |  |
 | _BIG_CELLS | marks.symbols | 400 | boxes spanning over 400 cells are tested directly |  |
 | _FLAT_STEPS | marks.symbols | 12 | Bezier curves flattened in 12 steps |  |
-| _SYMMETRIC_MAX | marks.symbols | 12 | (the most corners) |  |
-| _SYMMETRIC_MIN | marks.symbols | 5 | a symmetric polygon (star, hexagon): 5 to 12 corners |  |
+| _RAYS_MIN | marks.symbols | 3 | rays from a hub: three or more, |  |
+| _SYMMETRIC_MAX | marks.symbols | 24 | (the most corners: a six-armed asterisk drawn as one thick outline has 18 - |  |
+| _SYMMETRIC_MIN | marks.symbols | 5 | a symmetric polygon (star, hexagon): 5 to 24 corners |  |
 | _VERTEX_TIDY_MAX | marks.symbols | 8 | (for 8 vertices or fewer, box aspect 0.8 or more, |  |
 | _LIST_MIN | naming.barlist | 3 | a list of three lines or more |  |
 | _KIND_MIN | naming.datalabels | 3 | a kind of marker counts with 3 of it or more |  |
@@ -1075,6 +1132,8 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _TILE_GRID | parts | 0.25 | tile places to a quarter of a tile |  |
 | _WHITE_MIN | parts | 0.98 | white: every channel 0.98 or more |  |
 | _DIGITS_MIN | read.fonts | 3 | a font's digits checked with 3 or more | ArianeWuerbach-Phd-219 |
+| _MINUS_ASPECT_MIN | read.fonts | 2.5 | a minus sign: one rectangle 2.5 times as wide as tall or more |  |
+| _UNIT_LABEL_CHARS | read.interpreter | 8 | a label of a number and a unit: 8 characters or fewer |  |
 | _DIAMONDS_MIN | read.styles | 3 | 3 diamonds or more |  |
 | _DECIMALS_MAX | read.tokenizer | 12 | at most 12 decimals |  |
 | _BREAK_SIDE_MIN | scales | 3 | 3 on one side of the break |  |
@@ -1087,8 +1146,10 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SYMLOG_MIN | scales | 4 | a symlog scale judged with 4 labels or more |  |
 | _YEAR_MAX | scales | 2999 | (the latest year) |  |
 | _YEAR_MIN | scales | 1000 | a four-digit year: 1000 to 2999 |  |
+| _JOINED_NAMES_MIN | stages.naming | 2 | lines named by their end labels: two or more | mpl-slope |
 | _NAME_WORDS_MAX | stages.report | 12 | an axis title has at most 12 words | 2610.30307v1-003, 2308.08991-009 |
 | _TURN_MIN_CHARS | stages.setup | 60 | a page is turned with 60 characters or more read one way | Seongmin-PhD-044 |
+| _HATCH_MIN | stages.symbols | 20 | a hatch: twenty shapes or more in one clip |  |
 | _NOMINAL_MAX_CHARS | stages.text | 40 | category label candidates are at most 40 characters |  |
 | _GROUPS_MIN | text.grouplabels | 3 | group labels need 3 groups or more |  |
 | _GROUP_LABEL_MAX | text.grouplabels | 40 | a group label is at most 40 characters |  |
@@ -1113,14 +1174,17 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _DRAWN_STEPS | text.titles | 100 | symbols drawn within 100 steps of the text |  |
 | _HEADER_MIN | text.titles | 3 | running headers judged with 3 texts or more |  |
 
-## Other (282)
+## Other (298)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
+| _FEET_GAP_BARS | axes.bar_feet | 4.0 | bars of one chart: gaps between them under 4 bar widths |  |
+| _FEET_TALL | axes.bar_feet | 2.0 | nor reaching more than twice the axis's span above its foot |  |
 | _RESID_SLACK | axes.build | 0.0001 | residual allowance when comparing fits |  |
 | _UNREAD_MAX_SHAPES | axes.build | 40 | and a name is at most 40 of them (not a bitmap traced in slivers) | 2308.16729-015 |
 | _UNREAD_REACH_LEN | axes.build | 4.0 | each mark within 4 tick lengths beyond the axis line and its ticks | 2308.16729-015 |
 | _BEYOND_ENDS | axes.labelled | 0.05 | a line beyond a label: its ends those of the axis line, within 5% | 2411.16433v1-066 |
+| _SIDE_LEADING | axes.legend_categories | 1.6 | lines of one name no more than 1.6 font sizes apart |  |
 | _ONE_LOG_HITS | axes.logs | 4 | 4 minor ticks or more on the log pattern | 2401.16279-023 |
 | _CLIPPED_BLOCKS | axes.segments | 2 | blocks that are the clipping boxes of drawing: 2 or more | 2411.16433v1-066 |
 | _SAMPLE_COLOUR | axes.ticks | 0.2 | each clearly coloured (channels differ by over 0.2) | 2204.07073-010 |
@@ -1133,7 +1197,10 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _OUTSIDE_CROWD | charts.assemble | 100 | markers outside a box are its own unless 100 or more |  |
 | _BAND_LIGHT | charts.bars | 0.6 | a band of one light colour (channels 0.6 or more) is no bar | 2204.07073-010 |
 | _CATEGORY_WIDTH_SLACK | charts.bars | 0.01 | ... and 1% more (a bar exactly 90% wide, rounded) |  |
+| _COLUMNS_LONG | charts.bars | 2.0 | or typically twice as tall as wide | Statistical_Test_Coverage_for_Linux |
+| _COLUMNS_UNEVEN | charts.bars | 1.2 | their heights uneven (the tallest 1.2 times the lowest or more) | Statistical_Test_Coverage_for_Linux |
 | _ROUNDED_MAX_CURVES | charts.bars | 4 | and 1 to 4 curves | 3485513-020 |
+| _ROUNDED_STRAIGHT | charts.bars | 0.3 | its straight sides 30% of its outline or more | 3485513-020 |
 | _SPAN_LONG | charts.bars | 2.0 | spans typically twice as long as thick or more |  |
 | _SPAN_WHITE | charts.bars | 0.98 | a white bar: every channel 0.98 or more |  |
 | _BOX_GREY | charts.boxes | 0.05 | (grey: its channels within 0.05) | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
@@ -1161,6 +1228,9 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _OUTLINE_MAX_SLICES | charts.lines | 100000 | slices across one shape, each way, at most | 978-3-031-36060-2_2-006 |
 | _REGRID_PIECES | charts.lines | 0.8 | pieces of a series stroked one by one: 80% of its segments | Sovinsky-paper-017 |
 | _REF_SPAN | charts.reflines | 0.9 | across 90% of the plot or more | agentic-compiler-auto-tuning-reinforcement-learning-008 |
+| _RIDGE_BASE | charts.ridges | 0.25 | its lowest corner within a quarter of the spacing above its baseline | mpl-ridgeline |
+| _RIDGE_POINTS | charts.ridges | 5 | a ridge has 5 corners or more | mpl-ridgeline |
+| _RIDGE_SPAN | charts.ridges | 0.3 | spanning 30% of the plot or more | mpl-ridgeline |
 | _VALCOL_LEVEL | charts.valuecol | 0.3 | each within 0.3 of the categories' spacing of its own | 2028-36058-001-007 |
 | _COLUMN_GAP | graphs.facets | 2.0 | the columns of a grid within 2 strip thicknesses of each other |  |
 | _STRIP_THIN | graphs.facets | 0.35 | a strip is at most 0.35 as thick as it is long |  |
@@ -1269,6 +1339,8 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _NEXT_WORD_SIZE | naming.legend.keys | 0.05 | the next word of a label: its size within 5% |  |
 | _NUMERIC_COLS_LEVEL | naming.legend.keys | 0.3 | columns' rows level within 0.3 of a step | 10.5445IR1000121285-038, ESEUR-213 |
 | _NUMERIC_COLS_REACH | naming.legend.keys | 12 | columns within 12 steps | 10.5445IR1000121285-038, ESEUR-213 |
+| _SERIES_MARKS | naming.legend.keys | 3 | (2 framed, or each with 3 more markers of its look) | 10.5445IR1000121285-038, ESEUR-213 |
+| _SMALL_COUNT | naming.legend.keys | 100 | (and not whole numbers under 100) | 10.5445IR1000121285-038, ESEUR-213 |
 | _SWATCH_COLOUR | naming.legend.namer | 0.03 | a colour matching a swatch within 0.03 |  |
 | _WHITE | naming.legend.namer | 0.97 | channels over 0.97: white |  |
 | _UNREAD_FAR | naming.legend.page | 2 | or twice that, continuing a column of such keys | cheyette2024limited-011 |
@@ -1282,10 +1354,12 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SWATCH_MAX_W | naming.legend.swatches | 24 | (the widest: Excel's 21.8 pt patches, 418878main_FSWC_Final_Report-031) | 418878main_FSWC_Final_Report-031, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_MIN_H | naming.legend.swatches | 1.5 | 1.5 to 5 pt tall | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_MIN_W | naming.legend.swatches | 4 | a bar swatch is 4 to 24 pt wide | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_OUT_MAX_H | naming.legend.swatches | 8 | (outside every plot: matplotlib's 20 x 7 pt patches at its default 10 pt font, mpl-marimekko) | mpl-marimekko, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_PAST | naming.legend.swatches | 0.1 | patches inside a graph or within 10% of its size past it | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _KEY_MAX_SIDE | output.rows | 0.25 | a bigger legend-like marker up to a quarter of the side | 2602.04824v1-010 |
 | _MARKER_MAX_SIDE | output.rows | 0.4 | (or 0.4 of a small plot's side) | 2602.04824v1-010 |
 | _OUTSIDE_SIDES | output.rows | 0.5 | a point outside its graph by half its size is not reported |  |
+| _RIDGE_DECIMALS | output.rows | 4 | a ridge's height written to 1e-4 of the baselines' spacing |  |
 | _SLOTS_FILLED | output.rows | 3 | a blank slot among 3 or more | Seongmin-PhD-044 |
 | _SLOT_TOL | output.rows | 0.03 | slots match within 0.03 | Seongmin-PhD-044 |
 | _CROSS_NEIGHBOURS | parts | 2 | a lattice cross has two such neighbours or more | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
@@ -1325,9 +1399,12 @@ module is loaded, so not changed by PDFPOINTS_SET.
 | _SYMLOG_REFINE | scales | 60 | golden-section steps narrowing its threshold |  |
 | _SYMLOG_ZERO | scales | 1e-06 | a symlog value within 1e-6 of lt of 0 is 0 |  |
 | _STRIP_BAR_THIN | stages.graphs | 0.25 | a colour bar drawn at most a quarter as wide as it is long | 2020.01.30.927558.full-048 |
+| _JOIN_LONG | stages.naming | 3 | the line over 3 marker sizes long |  |
 | _PIC_GROW | stages.report | 0.05 |  | mpl-rasterised |
 | _PIC_HEAT | stages.report | 0.9 | (filling 90% of it: --heatmap reads it as a heat map) | mpl-rasterised |
 | _PIC_INSIDE | stages.report | 0.5 | half of it or more inside the plot (grown by 5%) | mpl-rasterised |
+| _COVER_AREAS | stages.symbols | 4.0 | a cover hiding a shape is at least 4 times its area |  |
+| _COVER_WHITE | stages.symbols | 0.97 | a cover that erases is white: every channel 0.97 or more |  |
 | _LETTER_GAP_HEIGHTS | stages.symbols | 0.35 | within 0.35 of their height of it | ITRS_2011ExecSum-031 |
 | _TEXT_GREY | stages.symbols | 0.1 | grey or black like text: channels within 0.1 | ITRS_2011ExecSum-031 |
 | _GROUP_FOUND | text.grouplabels | 0.6 | labels for 60% of the groups |  |

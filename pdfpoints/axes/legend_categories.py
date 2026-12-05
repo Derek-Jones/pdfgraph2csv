@@ -10,7 +10,7 @@ import sys
 from ..geometry import median
 from ..parts import parts_of
 from .build import label_tick_group, axes_from_group
-from ..model import Axis, Line, RGB, RectPart, Text
+from ..model import Axis, Line, RGB, RectPart, Text, text_of
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -70,7 +70,8 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
             continue
         pairs = []
         for b in bars:
-            entry = _legend_entry(s, rects, b["fill"] or (0.0, 0.0, 0.0), y0, lo, hi)
+            entry = _legend_entry(s, rects, b["fill"] or (0.0, 0.0, 0.0), y0, lo, hi) or \
+                _side_entry(s, rects, b, ya)
             if entry is None:
                 break
             pairs.append((b["cx"], entry))
@@ -79,6 +80,11 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
             size = median(e["size"] for _, e in pairs)
             g = label_tick_group(line, [c for c, _ in pairs], size, extended=True)
             g["label_pairs"] = pairs
+            if len(pairs) == 2:
+                # (two bars named by the legend beside a small chart: boxer
+                # 28, 22 pt wide)
+                g["two_known"] = True
+                g["small_multiple"] = True
             n0 = len(axes)
             if axes_from_group(g, "x", line, [], axes, debug, page=page):
                 for a in axes[n0:]:
@@ -145,6 +151,55 @@ def _legend_boxes(s: AxisSearch, ya: Axis, rects: list[RectPart]) -> bool:
     return True
 
 
+_SIDE_LINE_EMS = 0.6   # a line of a side entry: its middle within the swatch's height, 0.6 font sizes slack
+_SIDE_GAP_EMS = 1.5    # ending (or starting) within 1.5 font sizes of the swatch
+_SIDE_LEADING = 1.6    # lines of one name no more than 1.6 font sizes apart
+
+
+def _side_entry(s: AxisSearch, rects: list[RectPart], bar: RectPart, ya: Axis) -> Text | None:
+    """The legend entry of a bar's colour beside its chart, left of the y
+    axis or right of the bars: a filled box of that colour (not the bar),
+    within the y axis's height, no larger than the bar is wide twice over,
+    and the lines of words just left (or right) of it, level with it, read
+    top to bottom as one name (boxer 28: two bars, the legend left of the
+    y axis title, "Intra-domain" over "Hoxb cluster" left of each swatch)."""
+    rgb = bar["path"]["fill_rgb"]
+    found: list[tuple[float, Text]] = []
+    for r in rects:
+        if r is bar or r["path"]["fill_rgb"] != rgb or not (ya["lo"] - 1 <= r["cy"] <= ya["hi"] + 1):
+            continue
+        if not (r["box"][2] <= ya["pos"] or r["box"][0] >= bar["box"][2]) or \
+                max(r["w"], r["h"]) > 2 * max(bar["w"], 1.0):
+            continue
+        for side in (-1, 1):
+            lines = []
+            for tx in s.texts:
+                b = tx["bbox"]
+                size = tx.get("size") or 1.0
+                if not text_of(tx).strip() or tx.get("rotated"):
+                    continue
+                mid = (b[1] + b[3]) / 2
+                if not r["box"][1] - _SIDE_LINE_EMS * size <= mid <= r["box"][3] + _SIDE_LINE_EMS * size:
+                    continue
+                gap = r["box"][0] - b[2] if side < 0 else b[0] - r["box"][2]
+                if -0.5 <= gap <= _SIDE_GAP_EMS * size:
+                    lines.append(tx)
+            if not lines:
+                continue
+            lines.sort(key=lambda t: -t["bbox"][3])
+            size = median(t.get("size") or 1.0 for t in lines)
+            if any(a["bbox"][1] - b["bbox"][3] > _SIDE_LEADING * size for a, b in zip(lines, lines[1:])):
+                continue
+            box = (min(t["bbox"][0] for t in lines), min(t["bbox"][1] for t in lines),
+                   max(t["bbox"][2] for t in lines), max(t["bbox"][3] for t in lines))
+            name = " ".join(text_of(t).strip() for t in lines)
+            found.append((abs(r["cy"] - bar["cy"]),
+                          {**lines[0], "text": name, "bbox": box, "value": None, "size": size,
+                           "center": ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), "parts": lines}))
+            break
+    return min(found, key=lambda f: f[0])[1] if found else None
+
+
 def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo: float, hi: float) -> Text | None:
     """The legend entry of a colour under a chart: a small filled square of
     that colour below the zero line, within the chart's width, and the line
@@ -162,7 +217,7 @@ def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo:
         for tx in s.texts:
             b = tx["bbox"]
             size = tx.get("size") or 1.0
-            if max(r["w"], r["h"]) > _LEGCAT_SWATCH_EMS * size or not tx["text"].strip():
+            if max(r["w"], r["h"]) > _LEGCAT_SWATCH_EMS * size or not text_of(tx).strip():
                 continue
             if abs((b[1] + b[3]) / 2 - r["cy"]) <= _LEGCAT_LEVEL_EMS * size and b[0] >= r["box"][2] - 0.5:
                 words.append(tx)
@@ -175,7 +230,7 @@ def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo:
                 break
             line.append(w)
         b = (line[0]["bbox"][0], min(w["bbox"][1] for w in line), line[-1]["bbox"][2], max(w["bbox"][3] for w in line))
-        name = " ".join(w["text"].strip() for w in line)
+        name = " ".join(text_of(w).strip() for w in line)
         # (the entry lying most under the chart, then the nearest below it:
         # 2408.10327v1-008's legends start left of their grids, the next
         # chart's legend as far to the right)

@@ -39,11 +39,13 @@ def drop_part_category_axes(axes: list[Axis]) -> list[Axis]:
     the last categories of chart B, nearer the labels than the axis line,
     took four of its eight names)."""
     noms = [a for a in axes if a["map"]["kind"] == "nominal"]
+    # (each axis's labels as a set once: BehavioralNetworkScience-319 made
+    # them again for every pair, a million times)
+    labs = [frozenset(id(tx) for _, tx in a.get("labels", ())) for a in noms]
     drop = set()
-    for a in noms:
-        mine = {id(tx) for _, tx in a.get("labels", ())}
-        if mine and any(b is not a and b["orient"] == a["orient"] and id(b) not in drop and
-                        mine < {id(tx) for _, tx in b.get("labels", ())} for b in noms):
+    for a, mine in zip(noms, labs):
+        if mine and any(b is not a and b["orient"] == a["orient"] and id(b) not in drop and mine < theirs
+                        for b, theirs in zip(noms, labs)):
             drop.add(id(a))
     return [a for a in axes if id(a) not in drop] if drop else axes
 
@@ -84,6 +86,7 @@ _CAPTION_SIZES = 1.3   # a caption under the labels: in a font 1.3 times theirs 
 _WORD_LEVEL_EMS = 0.4  # words of one label: level within 0.4 of a font size
 _WORD_GAP_EMS = 0.6    # and 0.6 of a font size apart
 _CAT_SAME_EMS = 0.3    # labels at one place within 0.3 of a font size
+_TITLE_ROW_EMS = 0.5   # a row of labels at one level: their gaps to the line within half a font size
 _CAT_LEVEL_EMS = 1.0   # a label level with a text inside the plot: baselines within a font size,
 _CAT_NEAR_FRAC = 1 / 3 # that text in the third of the plot nearest the side
 _FRAME_SIDE_PT = 1.0   # an axis line within 1 pt of a side of a frame round its labels is no line through it
@@ -100,7 +103,7 @@ _KEY_SIZES = 2.5    # at its height, at most 2.5 font sizes tall
 
 
 def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: bool, *, page: Page, small: bool = False,
-                              least: int = _CATS_MIN) -> bool:
+                              least: int = _CATS_MIN, numbers: bool = False) -> bool:
     """An axis line without tick marks whose category labels mark the
     positions: a row of at least three labels (words, or outlined words that
     cannot be read) beside the line, within its span, evenly spaced; the
@@ -108,7 +111,8 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     category positions.  `small`: the line is a side of small multiples
     (small_multiple_lines), which may be shorter than an axis otherwise.
     `least`: the fewest labels (two for a facet cell whose neighbours show
-    the layout: graphs/facets.py)."""
+    the layout: graphs/facets.py).  `numbers`: numbers are names too (one
+    under each group of bars: axes/bar_feet.py)."""
     lo, hi, pos = line
     tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
     taken = labels_in_use(axes)
@@ -134,7 +138,7 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     for t in page.nominal_labels:
         # (a name that reads as a quantity with a unit, "2mm", is a word
         # among words: 3485513-020's benchmark names)
-        if id(t) in taken or (t.get("value") is not None and
+        if id(t) in taken or (t.get("value") is not None and not numbers and
                               not re.search(r"[A-Za-z]", t.get("text") or "")):
             continue
         b, size = t["bbox"], t.get("size") or 1.0
@@ -220,6 +224,18 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
             rest = [q for q in near if q is not r]
             if r[2] >= _CAPTION_SIZES * median(q[2] for q in rest) and \
                     r[1] > max(q[1] for q in rest) + median(q[2] for q in rest):
+                near = rest
+            # the axis title in the labels' font, a line further off than
+            # every label of a row at one level, over none of them (no
+            # second line of a label): boxer 15's "Colour" under white,
+            # black, red and yellow, between two of them
+            # (a label's second line, under its first, is not of the row:
+            # boxer 45's "um" under "425-2000")
+            elif (row := [q for q in rest if not any(
+                    o is not q and o[1] < q[1] and o[3]["bbox"][k] <= q[0] <= o[3]["bbox"][k + 2] for o in rest)]) and \
+                    max(q[1] for q in row) - min(q[1] for q in row) <= _TITLE_ROW_EMS * median(q[2] for q in row) and \
+                    r[1] > max(q[1] for q in row) + median(q[2] for q in row) and \
+                    not any(q[3]["bbox"][k] <= r[0] <= q[3]["bbox"][k + 2] for q in rest):
                 near = rest
     flush = None
     if orient == "y":

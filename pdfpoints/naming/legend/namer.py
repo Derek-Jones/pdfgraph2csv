@@ -47,19 +47,19 @@ class SeriesNamer:
     def __init__(self, symbols: list[Symbol], legend: dict[int, str], graphs: list[Graph], line_names: dict[int, str], end_names: dict[tuple, str] | None = None) -> None:
         self.legend = legend
         self.line_names = line_names
-        self.by_marker = {}       # (graph no, marker signature) -> label / None
-        self.by_colour = {}       # (graph no, colour) -> label / None (swatches)
-        self.key_colour = {}      # (graph no, colour) -> label / None (any filled key)
-        self.by_shape = {}        # (graph no, shape, colour) -> label / None (image markers)
+        self.by_marker: dict[tuple, str | None] = {}       # (graph no, marker signature) -> label / None
+        self.by_colour: dict[tuple, str | None] = {}       # (graph no, colour) -> label / None (swatches)
+        self.key_colour: dict[tuple, str | None] = {}      # (graph no, colour) -> label / None (any filled key)
+        self.by_shape: dict[tuple, str | None] = {}        # (graph no, shape, colour) -> label / None (image markers)
         self.form_keys = {}       # graph no -> {(shape, filled): label} when the keys' shapes differ
         self.figure = []          # (rgb, signature, label) of keys outside all graphs
-        self.by_outline = {}      # (graph no, shape, outline colour) -> label (white keys)
+        self.by_outline: dict[tuple, str] = {}      # (graph no, shape, outline colour) -> label (white keys)
         self.swatches = {}        # graph no -> [(rgb, label)] of its colour swatches
         self.page_colour = {}     # colour -> label / None, of every graph's swatches
         self.keyed = set()        # numbers of the graphs with legend keys of their own
-        self._figure_cache = {}
-        self._near_cache = {}
-        self._shared = {}         # graph no -> shares two page swatch colours
+        self._figure_cache: dict[tuple, str] = {}
+        self._near_cache: dict[tuple, str] = {}
+        self._shared: dict[object, bool] = {}         # graph no -> shares two page swatch colours
         self.symbols = symbols
         for i, label in legend.items():
             s = symbols[i]

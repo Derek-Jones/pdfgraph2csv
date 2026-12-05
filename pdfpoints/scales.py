@@ -29,7 +29,7 @@ class LabelPairs(list):
     def __init__(self, pairs: list[tuple], angles: list[float], items: Sequence = ()) -> None:
         list.__init__(self, pairs)
         self.angles = angles
-        self.items = list(items)
+        self.items: list[Text] = list(items)
         self.between: float = 0.0         # labels set between the ticks: the value step (labels._between_ticks)
 
     @classmethod
@@ -524,14 +524,15 @@ def map_number(m: AxisMap, c: float) -> float:
 # id(mapping) -> (mapping, positions, ticks): every point of a category axis
 # is looked up, and graphs may hold 100 000 points.  The mapping is kept in
 # the entry so that a reused id (a mapping freed and another made) is noticed.
-_NOMINAL = {}
+_NOMINAL: dict[int, tuple[NominalMap, list[float], list[tuple[int, Any]]]] = {}
 
 
 def _nearest_tick(m: NominalMap, c: float) -> str:
     """The label of the tick nearest c (the first such tick on a tie), by
     binary search over the distinct tick positions."""
     ticks, best = _nearest(m, c)
-    return ticks[best][1]
+    name: str = ticks[best][1]
+    return name
 
 
 def nominal_rank(m: NominalMap, c: float) -> int:
@@ -540,11 +541,11 @@ def nominal_rank(m: NominalMap, c: float) -> int:
     return _nearest(m, c)[1]
 
 
-def _nearest(m: NominalMap, c: float) -> tuple:
+def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, Any]], int]:
     """(distinct ticks in position order, index of the one nearest c)."""
     entry = _NOMINAL.get(id(m))
     if entry is None or entry[0] is not m:
-        first = {}
+        first: dict[float, tuple[int, Any]] = {}
         for k, (p, label) in enumerate(m["ticks"]):
             first.setdefault(p, (k, label))
         places = sorted(first)
@@ -670,6 +671,15 @@ def duration_axis(pairs: LabelPairs) -> tuple | None:
     work = LabelPairs([(c, n * w / unit) for (c, _), (n, _, w) in zip(pairs, parts)],
                       pairs.angles, items)
     return calendar, work
+
+
+def mixed_unit_durations(pairs: LabelPairs) -> bool:
+    """Are the labels durations in more than one unit ("2 d", "8 w")?"""
+    items = getattr(pairs, "items", None)
+    if not items:
+        return False
+    parts = [duration_parts(tx["text"]) for tx in items]
+    return all(p is not None for p in parts) and len({p[1] for p in parts if p is not None}) > 1
 
 
 _YEAR_MIN = 1000        # a four-digit year: 1000 to 2999

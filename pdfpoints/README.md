@@ -306,7 +306,7 @@ shares stays at the top of the package:
 | `graphs/` | Building graphs from axes (see `graphs/README.md`). |
 | `graphs/nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
 | `graphs/twin_axes.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
-| `graphs/radial.py` | Polar plots, radar charts and ternary plots: found apart from the graphs of axes, their markers and lines read, their rows made. |
+| `graphs/radial.py` | Polar plots, radar charts, ternary plots and parallel coordinates: found apart from the graphs of axes, their markers and lines read, their rows made. |
 | `text/titles.py` | Graph titles and figure captions, for the `-meta` file. |
 | `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `charts/colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles and pattern pieces). |
 

@@ -74,6 +74,7 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
     axes = drop_duplicate_axes(_off_colour_bars(resolve_shared_labels(drop_scattered_tick_axes(
         find_axes(it.paths, texts, debug, page=page))), it.colour_strips))
     apply_axis_multipliers(axes, texts)
+    page.axes = axes
     graphs = build_page_graphs(axes, it.paths, texts, boxes, debug, page=page)
     if debug:
         for g in graphs:

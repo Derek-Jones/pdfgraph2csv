@@ -231,6 +231,12 @@ identical text columns, numeric columns within the case's tolerance.
 | dm-book-433.pdf | Book page: a log y axis labelled up to 10^338, beyond the range of a float; points up to 9×10^307 |
 | 2605.01575v1-024.pdf | Paper page (Fig. 6): 13 perf plots with an IPC scale on the left and a percent scale on the right, legend names in outlines; y written value,percentage |
 | ssrn-1029383-026.pdf | Paper page: an Excel stacked area chart (Imports over Net US production) on a grey background; must be read as stacked areas, not a confidence band |
+| mpl-varwidth.pdf, mpl-marimekko.pdf | made by `tests/make_chart_kinds_pdfs.py`: a histogram of unequal bins and a Marimekko chart, bars whose width carries a value (x written min,max); compared with the known values |
+| mpl-varwidth-horizontal.pdf, mpl-dumbbell-upright.pdf | made by `tests/make_chart_kinds_pdfs.py`: the unequal bins turned on their side (y written as the bin top with y_base) and a dumbbell chart standing up; compared with the known values |
+| mpl-parallel.pdf, mpl-slope.pdf, mpl-dumbbell.pdf | made by `tests/make_chart_kinds_pdfs.py`: parallel coordinates (four axes with scales of their own), a slope chart with names beside the line ends, a dumbbell chart with a legend of two years; compared with the known values |
+| mpl-slope-lines.pdf, mpl-ridgeline-polygons.pdf | made by `tests/make_chart_kinds_pdfs.py`: a slope chart of lines only named at their ends; ridges drawn as filled and outlined polygons; compared with the known values |
+| mpl-ridgeline.pdf | made by `tests/make_chart_kinds_pdfs.py`: a ridgeline plot of five densities over a category axis (y written category,height); compared with the known values |
+| boxer-1.pdf ... boxer-45.pdf | eleven small bar charts (cairo, R, Excel, LibreOffice) supplied with the values used to draw them: no x axis line (16, 25, 29, 45) or no y axis line (1), two categories (1, 3, 31), rotated names drawn as outlines (22), grid lines for ticks (15), a legend left of the y axis title (28), large error bars (3), ranges as labels written min,max (29, 32, 45, in um) |
 | damaged.pdf (beyond qpdf's repair), not-a-pdf.pdf, no-graph.pdf, many-shapes.pdf, zero-width-glyph.pdf, doubtful-axes.pdf | must fail cleanly or report that no graph was found (cases without `--expect` check only the exit status and the message) |
 
 `schumpeter-001.reference.csv` is the reference supplied with the PDF

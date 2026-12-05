@@ -14,7 +14,7 @@ import re
 
 from ..parts import parts_of
 from .lookup import order_graphs
-from ..model import Axis, Box, Graph, Line, Text
+from ..model import Axis, Box, Graph, Line, Text, text_of
 from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
@@ -49,7 +49,7 @@ def _strip_name(b: Box, texts: list[Text]) -> str:
         words.sort(key=lambda t: -t["bbox"][3])
     else:
         words.sort(key=lambda t: t["bbox"][0])
-    return " ".join(t["text"].strip() for t in words)
+    return " ".join(text_of(t).strip() for t in words)
 
 
 def _lines_of(blocks: list[Box], k: int) -> list[list[tuple]]:
@@ -156,13 +156,13 @@ def _grid_title(cols: list[Box], rows: list[Box], texts: list[Text]) -> str:
     cand = [t for t in texts if (t.get("text") or "").strip() and not t.get("rotated") and
             top - 0.5 <= t["bbox"][1] <= top + _TITLE_REACH * thick and
             x0 <= 0.5 * (t["bbox"][0] + t["bbox"][2]) <= x1 and
-            not _PANEL_LETTER.match(t["text"].strip())]
+            not _PANEL_LETTER.match(text_of(t).strip())]
     if not cand:
         return ""
     low = min(t["bbox"][1] for t in cand)
     line = sorted((t for t in cand if t["bbox"][1] - low <= 0.5 * (t.get("size") or thick)),
                   key=lambda t: t["bbox"][0])
-    return " ".join(t["text"].strip() for t in line)
+    return " ".join(text_of(t).strip() for t in line)
 
 
 def add_facet_graphs(graphs: list[Graph], axes: list[Axis], texts: list[Text], *, page: Page) -> list[Graph]:

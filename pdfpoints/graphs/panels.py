@@ -7,7 +7,7 @@ from __future__ import annotations
 from ..geometry import axis_aligned, merge_collinear, overlap_area, rect_area, straight_segments
 from .lookup import order_graphs
 from ..model import Axis, Box, Graph, Line, Path
-from ..spatial import BucketIndex, SortedIndex
+from ..spatial import PointGrid, SortedIndex
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -90,14 +90,18 @@ def add_panel_graphs(graphs: list[Graph], axes: list[Axis], paths: list[Path], *
         return any(l0 <= lo + tol and l1 >= hi - tol for l0, l1, _pp in lines.between(pos - tol, pos + tol))
 
     have = [g["rect"] for g in graphs]
-    by_left = BucketIndex(1.0)
+    # (the graphs found by their lower left corner: those within 1 pt of a
+    # panel's corner each way are the only ones it may repeat -
+    # BehavioralNetworkScience-319's hundreds of panels sharing a left side
+    # were all compared, 17 million times)
+    by_corner = PointGrid(1.0)
     for h in have:
-        by_left.add(h, h[0])
+        by_corner.add(h, h[0], h[1])
     out = list(graphs)
     for xa in xs:
         for ya in ys:
             r = (xa["lo"], ya["lo"], xa["hi"], ya["hi"])
-            if any(all(abs(u - v) < 1.0 for u, v in zip(r, h)) for h in by_left.near(r[0])):
+            if any(all(abs(u - v) < 1.0 for u, v in zip(r, h)) for h in by_corner.near_within(r[0], r[1], 1.0)):
                 continue                      # already a graph
             if r[2] - r[0] <= 0 or r[3] - r[1] <= 0:
                 continue
@@ -108,7 +112,7 @@ def add_panel_graphs(graphs: list[Graph], axes: list[Axis], paths: list[Path], *
                         overlap_area(r, h) > _PANEL_OVERLAP * min(rect_area(r), rect_area(h)) for h in have)):
                 out.append({"x": xa, "y": ya, "rect": r})
                 have.append(r)
-                by_left.add(r, r[0])
+                by_corner.add(r, r[0], r[1])
     return order_graphs(out) if len(out) > len(graphs) else graphs
 
 

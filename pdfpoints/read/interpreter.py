@@ -33,7 +33,7 @@ import hashlib
 import math
 import re
 import sys
-from typing import Any, Sequence, TYPE_CHECKING, cast
+from typing import Any, Optional, Sequence, TYPE_CHECKING, Tuple, cast
 
 import zlib
 
@@ -94,7 +94,7 @@ class Interpreter:
         # and font, kept so that their ids stay theirs): do_Tf
         self._font_infos = {}
         self.order = 0
-        self.fonts = {}          # id(pdfminer font) -> FontInfo
+        self.fonts: dict[int, FontInfo] = {}          # id(pdfminer font) -> FontInfo
         self.notes: list[str] = []  # messages printed while drawing (again on a cache hit)
         self.drawn: dict[tuple, Drawn] = {}  # one Drawn per drawing state (model.Drawn)
 
@@ -156,10 +156,16 @@ class ExtraState:
         return c
 
 
+# how a path is drawn (line width in page units, line cap, line join,
+# decimals of the stream's numbers, form name, ExtGState name)
+DrawStyle = Tuple[Optional[float], object, object, Optional[int], str, str]   # (Optional: runs on Python 3.9)
 _BIG_STREAM = 15000000     # a stream over 15 MB gets a note that it may take a while
 _OPAQUE_ALPHA = 0.99       # fill alpha 0.99 or more is opaque
 _NUMBER_GAP_EMS = 0.6      # a gap over 0.6 em splits numbers set in one string
 _SPACE_EMS = 0.15          # a gap over 0.15 em is a space
+_TJ_SPLIT_EMS = 0.1        # a TJ move right of 0.1 em up to a space between digit strings splits numbers
+_DIGIT_GROUP = re.compile(r"\d{3}(?!\d)")   # a string that starts with a group of three digits
+_UNIT_LABEL_CHARS = 8      # a label of a number and a unit: 8 characters or fewer
 _CAP_HEIGHT = 0.7          # a glyph's top: 0.7 em above the baseline
 _STRIP_MIN_PT = 20         # a colour strip is 20 pt long or more
 _STRIP_ASPECT = 5          # and 5 times as long as wide
@@ -453,7 +459,7 @@ class ContentInterpreter(PDFPageInterpreter):
         except (TypeError, ValueError, IndexError):
             return None
 
-    def _style(self) -> tuple[float, float | None, float | None, float, str, str]:
+    def _style(self) -> DrawStyle:
         """How the current path is drawn, for guessing the program that drew
         it (styles.py): (line width in page units, line cap, line join,
         decimals of the numbers, Form XObject name, ExtGState name).  Equal
@@ -464,7 +470,7 @@ class ContentInterpreter(PDFPageInterpreter):
                                                             self.ctm[1] * self.ctm[2])), 3)
         except (TypeError, ValueError):
             lw = None
-        t = (lw, gs.linecap, gs.linejoin, self.decimals, self.form_name, self.extra.gs_name)
+        t: DrawStyle = (lw, gs.linecap, gs.linejoin, self.decimals, self.form_name, self.extra.gs_name)
         return _STYLES.setdefault(t, t)
 
     def do_S(self) -> None:
@@ -604,13 +610,28 @@ class ContentInterpreter(PDFPageInterpreter):
         # (a Type 3 font's em in text space units: fonts._type3_em)
         efs = fs * getattr(font, "em", 1.0)
         em = abs(efs * th) or 1.0
+        tj_move = 0.0                         # TJ moves since the last string, em
         for item in items:
             if isinstance(item, (int, float)):        # TJ adjustment, 1/1000 em
                 pen += -item / 1000.0 * fs * th
+                tj_move += -item / 1000.0
                 continue
             if not isinstance(item, bytes):
                 continue
-            for code, u in font.decode(item):
+            decoded = list(font.decode(item))
+            # two numbers in one TJ, moved apart (cairo: reportlab's
+            # touching log labels "(1000000) -125 (1000000000)" in the
+            # user's reportlab-svg-rsvg-sigdigits; digits are never kerned
+            # apart, and a string of three digits after a thin space is a
+            # thousands group)
+            first = "".join(u for _, u in decoded)
+            # (a move of a space or more makes a space, as before: "1990
+            # 1995 ..." in one run is cut at its ticks later - 2017_End-of-
+            # Moores-Law-004)
+            split_tj = _TJ_SPLIT_EMS <= tj_move < _SPACE_EMS and bool(pieces) and pieces[-1][0][-1:].isdigit() and \
+                first[:1].isdigit() and not _DIGIT_GROUP.match(first)
+            tj_move = 0.0
+            for code, u in decoded:
                 w = font.width(code, u) / 1000.0
                 if font.dingbats and (dc := dingbat_code(code, u)) is not None and ts.render not in (3, 7):
                     self.dingbat_marker(dc, base, pen, th)
@@ -622,10 +643,14 @@ class ContentInterpreter(PDFPageInterpreter):
                     # (numbers set wider apart than a space, 0.6 em, are
                     # separate labels: Seongmin-PhD-036's tick labels 1000
                     # ... 3500 in one run, 0.84 em apart)
+                    # (and short labels of a number and a unit: boxer 31's
+                    # "2 d" and "8 w" in one run, 0.87 em apart)
                     numgap = pieces and last_end is not None and pen - last_end > _NUMBER_GAP_EMS * em and \
-                        pieces[-1][0][-1:].isdigit() and (u.isdigit() or u in "-\u2212.")
-                    if last_end is None or not pieces or abs(pen - last_end) > em or numgap:
-                        pieces.append([u, pen, gend, [(u, pen, gend)]])
+                        (pieces[-1][0][-1:].isdigit() or (len(pieces[-1][0]) <= _UNIT_LABEL_CHARS and
+                                                          any(c.isdigit() for c in pieces[-1][0]))) and \
+                        (u.isdigit() or u in "-\u2212.")
+                    if last_end is None or not pieces or abs(pen - last_end) > em or numgap or split_tj:
+                        pieces.append([u, pen, gend, [(u, pen, gend)], split_tj])
                     else:
                         if saw_space or pen - last_end > _SPACE_EMS * em:
                             pieces[-1][0] += " "
@@ -634,9 +659,10 @@ class ContentInterpreter(PDFPageInterpreter):
                         pieces[-1][3].append((u, pen, gend))
                     last_end = gend
                     saw_space = False
+                    split_tj = False
                 pen += (w * fs + tc + (tw if (code == 32 and not font.two_byte) else 0)) * th
         size = math.hypot(base[2] * efs, base[3] * efs)
-        for txt, s0, s1, gl in pieces:
+        for txt, s0, s1, gl, apart in pieces:
             p0 = apply_matrix_pt(base, (s0, rise))
             top = apply_matrix_pt(base, (s0, rise + _CAP_HEIGHT * efs))
             text: Text = {
@@ -648,6 +674,8 @@ class ContentInterpreter(PDFPageInterpreter):
                 "glyphs": [(c, apply_matrix_pt(base, (a, rise)), apply_matrix_pt(base, (b, rise)))
                            for c, a, b in gl],
                 "idx": self.page.step()}
+            if apart:                         # (moved apart from the number before it)
+                text["apart"] = True
             self.page.texts.append(text)
         ts.linematrix = (lx + pen, ly)
 
@@ -832,7 +860,7 @@ def _crop_strip(strip: ColourStrip, ctm: Matrix, clip: Box | None) -> Matrix:
     return (a * (i1 - i0) / n, 0.0, 0.0, cy1 - cy0, e + a * i0 / n, cy0)
 
 
-_FORM_TOOLS = {}                          # id(XObject stream) -> tool name
+_FORM_TOOLS: dict[int, tuple[Any, str]] = {}  # id(XObject stream) -> (the stream, its tool name)
 
 
 def forget_forms() -> None:
@@ -845,7 +873,7 @@ def forget_forms() -> None:
     _FORM_TOOLS.clear()
     while _SCRATCH:
         _SCRATCH.pop().close()
-_STYLES = {}                              # shared drawing-style tuples
+_STYLES: dict[DrawStyle, DrawStyle] = {}  # shared drawing-style tuples
 
 
 def form_tool(xobj: Any) -> str:

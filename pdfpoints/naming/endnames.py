@@ -14,7 +14,7 @@ import math
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
 from ..text.items import is_number
-from ..model import BAND_SHAPES, Box, Graph, Symbol, Text
+from ..model import BAND_SHAPES, Box, Graph, Symbol, Text, text_of
 
 _SERIES_MIN = 2         # two marker series or more
 _POINTS_MIN = 3         # of three points or more each
@@ -40,12 +40,12 @@ def _text_blocks(texts: list[Text]) -> list[tuple]:
             if -_LINE_OVERLAP_EMS * s <= bb[1] - b[3] <= _LINE_GAP_EMS * s and \
                     (abs(bb[0] - b[0]) <= _LINE_ALIGN_EMS * s or
                      abs((bb[0] + bb[2]) / 2 - (b[0] + b[2]) / 2) <= _LINE_ALIGN_EMS * s):
-                blk[0] += " " + t["text"].strip()
+                blk[0] += " " + text_of(t).strip()
                 blk[1] = (min(bb[0], b[0]), b[1], max(bb[2], b[2]), bb[3])
                 blk[3].append(t)
                 break
         else:
-            out.append([t["text"].strip(), tuple(b), s, [t]])
+            out.append([text_of(t).strip(), tuple(b), s, [t]])
     return [tuple(blk) for blk in out]
 
 
@@ -86,7 +86,7 @@ def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Tex
             continue
         own = {id(t) for t in axis_labels(g)}
         words = [t for t in texts if id(t) not in own and id(t) not in used and not t["rotated"] and
-                 t["text"].strip() and not is_number(t) and
+                 text_of(t).strip() and not is_number(t) and
                  x0 <= (t["bbox"][0] + t["bbox"][2]) / 2 <= x1 and y0 <= (t["bbox"][1] + t["bbox"][3]) / 2 <= y1]
         # (descriptions are words: "● ●" set as text is no name -
         # Seongmin-PhD-044's ggplot outliers)

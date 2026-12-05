@@ -6,13 +6,14 @@ from __future__ import annotations
 from typing import Sequence
 
 from ...parts import Parts
-from ...model import RGB, Graph, Path, Symbol, Text
+from ...model import Graph, Path, RGB, Symbol, Text, text_of
 
 
 _SWATCH_MIN_W = 4        # a bar swatch is 4 to 24 pt wide
 _SWATCH_MAX_W = 24       # (the widest: Excel's 21.8 pt patches, 418878main_FSWC_Final_Report-031)
 _SWATCH_MIN_H = 1.5      # 1.5 to 5 pt tall
 _SWATCH_MAX_H = 5        # (the tallest)
+_SWATCH_OUT_MAX_H = 8    # (outside every plot: matplotlib's 20 x 7 pt patches at its default 10 pt font, mpl-marimekko)
 _SWATCH_ASPECT = 1.8     # and 1.8 times as wide as tall (or as tall as wide)
 _SWATCH_BELOW = 0.5      # upright patches: under a graph within half its height
 _SWATCH_LABEL_EMS = 1.5  # its label within 1.5 font sizes
@@ -56,10 +57,13 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
         w, h = r["w"], r["h"]
         # (or upright: 2411.16433v1-050's 4.1 x 10.5 pt patches, two lines
         # of words beside some)
-        if not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_MAX_H and w >= _SWATCH_ASPECT * h) \
-                and not (_SWATCH_MIN_W <= h <= _SWATCH_MAX_W and _SWATCH_MIN_H <= w <= _SWATCH_MAX_H and h >= _SWATCH_ASPECT * w):
-            continue
         cx, cy = (xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2
+        # (taller outside every plot: a legend beside it)
+        hmax = _SWATCH_OUT_MAX_H if not any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in rects) \
+            else _SWATCH_MAX_H
+        if not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= hmax and w >= _SWATCH_ASPECT * h) \
+                and not (_SWATCH_MIN_W <= h <= _SWATCH_MAX_W and _SWATCH_MIN_H <= w <= hmax and h >= _SWATCH_ASPECT * w):
+            continue
         # (or just past its box: the top patch of 2305.15675v1's legend,
         # its frame reaching above the plot)
         # (upright patches: or under it within half its height - 2411.
@@ -73,7 +77,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
             continue    # (upright patches lie outside the plots: not the bars of 1 of VaskeBeaman2006-Lessonslearned-003)
         label = any(0 <= t["bbox"][0] - xs[1] <= _SWATCH_LABEL_EMS * (t["size"] or 1.0) and
                     abs(t["center"][1] - cy) <= _SWATCH_LEVEL * max(t["size"] or 1.0, h)
-                    and t["text"].strip() and not t["rotated"] for t in texts)
+                    and text_of(t).strip() and not t["rotated"] for t in texts)
         if label:
             cands.append((round(xs[0], 1), cx, cy, w, h, p, inside and not p["stroke"]))
     out: list[Symbol] = []

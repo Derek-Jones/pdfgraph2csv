@@ -13,7 +13,7 @@ from ...geometry import median, thin_rect_line
 from ...spatial import BoxGrid, SortedIndex
 from ...text.items import is_number
 from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...model import BAND_SHAPES, Line, Path, Symbol, Text
+from ...model import BAND_SHAPES, Line, Path, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -79,7 +79,7 @@ _LEAD_GAP_EMS = 1.5    # within 1.5 font sizes after it
 
 def _reads_out_value(t: Text, texts: list[Text]) -> bool:
     """Text ending in a colon with a number just after it on its line."""
-    if not t["text"].strip().endswith(":"):
+    if not text_of(t).strip().endswith(":"):
         return False
     size = t["size"] or 1.0
     return any(is_number(o) and abs(o["center"][1] - t["center"][1]) < _LEAD_LEVEL_EMS * size and
@@ -123,8 +123,8 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
     # (a lead-in to a value - "RMSE: 2.14", in a fit annotation beside a
     # stray data point, ThomasBockPhD-073 - names no series)
     labels = SortedIndex([t for t in texts
-                          if not (is_number(t) or t["rotated"] or not t["text"].strip()
-                                  or len(t["text"].strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)],
+                          if not (is_number(t) or t["rotated"] or not text_of(t).strip()
+                                  or len(text_of(t).strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)],
                          key=lambda t: t["center"][1])
     reach = _LABEL_LEVEL_EMS * max((t["size"] or 1.0 for t in labels.items), default=1.0)
     # line samples (horizontal), so a marker looks only at the samples
@@ -196,7 +196,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                     stack = sorted((u for u in by_left if u is o or script(u, o["bbox"][0])),
                                    key=lambda u: u["center"][1])
                     for u in stack:
-                        label += u["text"].strip()
+                        label += text_of(u).strip()
                         joined.add(id(u))
                     end = max(u["bbox"][2] for u in stack)
                     whole = label
@@ -210,7 +210,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                     # ("FULL" in small capitals, then "higher"); a number
                     # only when a word follows it (economies-open-
                     # intelligence-005's "Top 20 (Inclusive)")
-                    label += " " + o["text"].strip()
+                    label += " " + text_of(o).strip()
                     end = o["bbox"][2]
                     if o["value"] is None:
                         whole = label
@@ -233,9 +233,24 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         cell = max(1.0, median(s["size"] for s in symbols))
         for j, s in enumerate(symbols):
             grid.setdefault((int(s["cx"] // cell), int(s["cy"] // cell)), []).append(j)
+        rects = page.graph_rects
+
+        def in_plot(u: Symbol) -> bool:
+            # (within half its size: a point on the plot's corner, its centre
+            # rounded a little outside - the cairo copy of the user's
+            # reportlab-svg-wkhtmltopdf-sigdigits)
+            h = u["size"] / 2
+            return any(r[0] - h <= u["cx"] <= r[2] + h and r[1] - h <= u["cy"] <= r[3] + h for r in rects)
         for i in list(keys):
             s = symbols[i]
             reach = 2.0 * s["size"]
+            # (a key well outside every plot - farther than its size - has no
+            # curve neighbour in one: the user's reportlab-svg-libreoffice-
+            # sigdigits, its "anchor" key 11 pt right of the data point at
+            # the plot's corner; a point on a plot's edge is no key -
+            # 0307278v2-003)
+            sz = s["size"]
+            outside = not any(r[0] - sz <= s["cx"] <= r[2] + sz and r[1] - sz <= s["cy"] <= r[3] + sz for r in rects)
             gx, gy = int(s["cx"] // cell), int(s["cy"] // cell)
             n = int(reach // cell) + 1
             for dx in range(-n, n + 1):
@@ -254,7 +269,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                         if j != i and o["shape"] not in ("tile", "line", *BAND_SHAPES) and \
                                 o["size"] <= _CURVE_SIZE_RATIO * s["size"] and \
                                 abs(o["cy"] - s["cy"]) < _CURVE_NEIGHBOUR * s["size"] and \
-                                _CURVE_MIN_GAP * s["size"] < ddx < reach:
+                                _CURVE_MIN_GAP * s["size"] < ddx < reach and not (outside and in_plot(o)):
                             keys.pop(i, None)
     # legend entries line up with each other (stacked or side by side); an
     # annotation next to a data point does not.  When a page has an aligned
@@ -352,7 +367,7 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
         best = None
         for t in texts:
             v = t["value"]
-            if v is None or t["rotated"] or v != int(v) or not t["text"].strip().isdigit():
+            if v is None or t["rotated"] or v != int(v) or not text_of(t).strip().isdigit():
                 continue
             size = t["size"] or 1.0
             gap = t["bbox"][0] - right
@@ -381,7 +396,7 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
         for run in runs:
             if len(run) >= _NUMBERED_RUN:
                 for j, u in run:
-                    keys[j] = u["text"].strip()
+                    keys[j] = text_of(u).strip()
         used.update(j for j, _ in col)
     return keys
 
@@ -397,6 +412,8 @@ _NUMERIC_MAX_PT = 8        # numeric legend keys are at most 8 pt
 _NUMERIC_GAP_EMS = 1.5     # the label within 1.5 font sizes
 _NUMERIC_ROW_EMS = 3       # keys of a column within 3 font sizes
 _NUMERIC_MIN = 3           # 3 keys or more
+_SERIES_MARKS = 3          # (2 framed, or each with 3 more markers of its look)
+_SMALL_COUNT = 100         # (and not whole numbers under 100)
 _NUMERIC_EVEN = 0.15       # evenly spaced within 15%
 _NUMERIC_COLS_LEVEL = 0.3  # columns' rows level within 0.3 of a step
 _NUMERIC_COLS_REACH = 12   # columns within 12 steps
@@ -484,7 +501,19 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
         members = [i for i in allm if i in found]
         colours = {symbols[i]["rgb"] for i in allm}
         values = {found[i]["text"].strip() for i in members}
-        if len(members) < _NUMERIC_MIN or len(colours) != len(allm) or len(values) != len(members):
+        # (two keys suffice inside a legend's frame, or when each stands
+        # for a series - three or more other markers of its shape and
+        # colour: mpl-dumbbell's "2000" and "2020" over the plot)
+        def stands_for(i: int) -> bool:
+            look = (symbols[i]["shape"], symbols[i]["rgb"])
+            return sum(1 for j, o in enumerate(symbols) if j != i and (o["shape"], o["rgb"]) == look) >= _SERIES_MARKS
+        # (not small whole numbers: numbered legends have their own reader,
+        # and plus-symbols-log-axes's "1" ... "8" beside its markers stay so)
+        counts = all(float(found[i]["value"] or 0) == int(float(found[i]["value"] or 0)) and
+                     abs(float(found[i]["value"] or 0)) < _SMALL_COUNT for i in members)
+        framed = len(members) >= 2 and not counts and \
+            all(symbols[i].get("frame") or stands_for(i) for i in members)
+        if (len(members) < _NUMERIC_MIN and not framed) or len(colours) != len(allm) or len(values) != len(members):
             continue
         for _, _, _, b in block:
             used.add(id(b))
@@ -500,16 +529,16 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
         labels = {id(found[i]) for i in members}
         names = {known[i] for i in allm if i in known}
         head = sorted((t for t in texts
-                       if t["text"].strip() and not t["rotated"] and id(t) not in labels
-                       and t["text"].strip() not in names
+                       if text_of(t).strip() and not t["rotated"] and id(t) not in labels
+                       and text_of(t).strip() not in names
                        and bottom - _HEADING_BELOW * g <= t["center"][1] <= top + _HEADING_ABOVE * g
                        and x0 <= t["center"][0] <= x1 and not is_number(t)), key=lambda t: t["bbox"][0])
         for t in head:
-            heads.add(t["text"].strip())
+            heads.add(text_of(t).strip())
         if head:
             # (as one label reads it: "V" and subscript "DS" -> "VDS")
-            heads.add("".join(t["text"].strip() for t in head))
-            heads.add(" ".join(t["text"].strip() for t in head))
+            heads.add("".join(text_of(t).strip() for t in head))
+            heads.add(" ".join(text_of(t).strip() for t in head))
     return keys, heads
 
 
