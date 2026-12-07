@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, TYPE_CHECKING
+from typing import Literal, TYPE_CHECKING, TypedDict
 
 from ..scales import map_number
 from ..model import Axis, Graph
@@ -12,33 +12,79 @@ if TYPE_CHECKING:
     from .rows import Row
 
 
-def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[dict]:
+class MetaRecord(TypedDict, total=False):
+    """One graph's row of the --meta file (graph_meta)."""
+    page: int
+    graph: int | str
+    title: str
+    figure: str
+    caption: str
+    tool: str
+    tool_guess: str
+    points: int
+    x_tick_min: float | str   # the lowest and highest labelled tick ("" if unknown)
+    x_tick_max: float | str
+    y_tick_min: float | str
+    y_tick_max: float | str
+    axis2: str
+    axis2_tick_min: float | str
+    axis2_tick_max: float | str
+    value_name: str
+
+
+class RunInfo:
+    """What a run tells its caller beside the rows (pipeline.extract):
+    the number of graphs found, the pages with graphs, the reader's
+    warnings, the pages skipped when memory ran out, the --meta records,
+    the --namecol axis names, the PDFPOINTS_WHY lines, and the running
+    graph numbers (the numbers given while reading, and those of the
+    graphs with points, both counted through the document)."""
+    __slots__ = ("graphs", "graph_pages", "warnings", "out_of_memory", "meta", "axis_names", "why",
+                 "graph_no", "out_no")
+
+    def __init__(self) -> None:
+        self.graphs = 0
+        self.graph_pages: list[int] = []
+        self.warnings: list[str] = []
+        self.out_of_memory: list[int] = []
+        self.meta: list[MetaRecord] = []
+        self.axis_names: dict[tuple[int, int | str], tuple[str, str]] = {}
+        self.why: list[str] = []
+        self.graph_no = 0
+        self.out_no = 0
+
+
+def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[MetaRecord]:
     """One record per graph for the --meta file: page and graph number,
     title, figure number and caption, the number of data points reported,
     and the values at the lowest and highest labelled tick of each axis."""
-    counts = {}
+    counts: dict[int | str, int] = {}
     for r in rows:
         counts[r["graph"]] = counts.get(r["graph"], 0) + 1
-    out = []
-    seen = {}
+    out: list[MetaRecord] = []
+    seen: dict[tuple[str, int | str], MetaRecord] = {}
+    m: MetaRecord
     for g in graphs:
         grid = facet_grid(g)
         if grid is not None and g["no"] != "" and (grid, g["no"]) in seen:
             # (the cells of a facet grid are one graph: the lowest and
             # highest ticks over its cells)
             m = seen[(grid, g["no"])]
-            for k in ("x", "y"):
-                lo, hi = tick_range(g[k])
-                if isinstance(lo, (int, float)) and isinstance(m[k + "_tick_min"], (int, float)):
-                    m[k + "_tick_min"] = min(m[k + "_tick_min"], lo)
-                    m[k + "_tick_max"] = max(m[k + "_tick_max"], hi)
+            lo, hi = tick_range(g["x"])
+            old_lo, old_hi = m["x_tick_min"], m["x_tick_max"]
+            if isinstance(lo, (int, float)) and isinstance(old_lo, (int, float)):
+                m["x_tick_min"], m["x_tick_max"] = min(old_lo, lo), max(old_hi, hi)
+            lo, hi = tick_range(g["y"])
+            old_lo, old_hi = m["y_tick_min"], m["y_tick_max"]
+            if isinstance(lo, (int, float)) and isinstance(old_lo, (int, float)):
+                m["y_tick_min"], m["y_tick_max"] = min(old_lo, lo), max(old_hi, hi)
             continue
         m = {"page": pno, "graph": g["no"], "title": g["title"],
              "figure": g.get("figure", ""), "caption": g.get("caption", ""),
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
              "points": counts.get(g["no"], 0)}
-        for ax in ("x", "y"):
-            m[ax + "_tick_min"], m[ax + "_tick_max"] = tick_range(g[ax])
+        m["x_tick_min"], m["x_tick_max"] = tick_range(g["x"])
+        m["y_tick_min"], m["y_tick_max"] = tick_range(g["y"])
         k2: Literal["x2", "y2"] | None = "y2" if "y2" in g else "x2" if "x2" in g else None
         m["axis2"] = ("%s %s" % (k2[0], g["twin"]["sides"][1])) if k2 and g.get("twin") else ""
         m["axis2_tick_min"], m["axis2_tick_max"] = tick_range(g[k2]) if k2 else ("", "")
@@ -57,7 +103,7 @@ def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[dict]:
 _TICK_AGREE = 0.02  # a labelled tick agrees with its value within 2% of the range
 
 
-def tick_range(axis: Axis) -> tuple:
+def tick_range(axis: Axis) -> tuple[float | str, float | str]:
     """The values of an axis's lowest and highest labelled ticks (for a
     category axis the first and last category along it), with the axis
     multiplier (e.g. x10^-9) applied.  ("", "") if unknown."""

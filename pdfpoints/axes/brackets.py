@@ -188,5 +188,5 @@ def _lines_joined(words: list[Text]) -> str:
                 break
         else:
             rows.append([w["p0"][1], [w]])
-    return " ".join(" ".join(w["text"].strip() for w in sorted(r[1], key=lambda w: w["bbox"][0]))
+    return " ".join(" ".join(text_of(w).strip() for w in sorted(r[1], key=lambda w: w["bbox"][0]))
                     for r in rows)

@@ -15,7 +15,7 @@ from ..text.labels import (
     label_anchor,
     nominal_axis,
     snapped_angle,
-    split_labels_at_ticks)
+    split_labels_at_ticks, join_digits_at_ticks, join_label_pieces)
 from ..scales import (
     LabelPairs,
     compose_month_axis,
@@ -26,8 +26,8 @@ from ..scales import (
     nominal_map,
     piecewise_axis)
 from ..text.items import month_index
-from ..model import Axis, AxisMap, Box, Line, Path, Text, TickGroup
-from typing import Any, Sequence, TYPE_CHECKING
+from ..model import Axis, AxisMap, Blob, Box, Label, Labelled, Line, Path, Text, TickGroup, text_of
+from typing import Sequence, TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -94,10 +94,10 @@ def small_filled_boxes(paths: list[Path]) -> list[Box]:
     name, at its height, is the name's legend key (categories)."""
     out = []
     for p in paths:
-        if not p["fill"]:
+        if not p.fill:
             continue
-        for sp in p["subpaths"]:
-            if len(sp["segs"]) not in (3, 4):
+        for sp in p.subpaths:
+            if len(sp.segs) not in (3, 4):
                 continue
             vs = vertices(sp)
             xs, ys = [q[0] for q in vs], [q[1] for q in vs]
@@ -137,7 +137,7 @@ _LOW_LABEL_LINE_PT = 1.5  # labels set low: the y axis starts within 1.5 pt of t
 _LOW_LABEL_DROP_PT = 3.0  # and runs 3 pt below it
 
 
-def _low_category_labels(g: TickGroup, orient: str, line: Line | None, m: AxisMap | None, axes: list[Axis], debug: bool, *, page: Page) -> list[tuple] | None:
+def _low_category_labels(g: TickGroup, orient: str, line: Line | None, m: AxisMap | None, axes: list[Axis], debug: bool, *, page: Page) -> list[Labelled] | None:
     """Category labels of an x axis drawn at a zero line inside the plot
     and set below the plot, at the foot of its y axis (Excel's "label
     position: low" - 3832783.3834484-004: the ticks at 0.00%, the names
@@ -195,7 +195,7 @@ _SLANT_MAX_DEG = 175  # (not upright)
 _SLANT_OFF_DEG = 15   # and over 15 degrees from vertical
 
 
-def is_slanted(t: Text, orient: str) -> bool:
+def is_slanted(t: Label, orient: str) -> bool:
     """A label turned at a slant to an x axis (not upright, not level)."""
     if orient != "x" or not t.get("rotated"):
         return False
@@ -246,13 +246,27 @@ def _line_between(g: TickGroup, orient: str, tx: Text, t_lo: float, t_hi: float,
     1400MHz ... 1600MHz labels below the foot for an axis of their own."""
     b = tx["bbox"]
     near_lo, near_hi = (b[1], b[3]) if orient == "x" else (b[0], b[2])
-    lines = page.all_lines[0] if orient == "x" else page.all_lines[1]
-    for lo, hi, pos in lines:
-        if lo > t_lo or hi < t_hi:
-            continue
-        if near_hi <= pos <= g["lo"] or g["hi"] <= pos <= near_lo:
-            return True
+    lines, poss = _lines_by_pos(orient, page)
+    # (only the lines whose position lies in one of the two gaps: the
+    # page's lines sorted by position once - 10 600 calls scanning every
+    # line took 12 s over the slowest test files)
+    for p_lo, p_hi in ((near_hi, g["lo"]), (g["hi"], near_lo)):
+        for k in range(bisect.bisect_left(poss, p_lo), bisect.bisect_right(poss, p_hi)):
+            lo, hi, _pos = lines[k]
+            if lo <= t_lo and hi >= t_hi:
+                return True
     return False
+
+
+def _lines_by_pos(orient: str, page: Page) -> tuple[list[Line], list[float]]:
+    """The page's lines of one orientation (Page.all_lines) sorted by their
+    position, with the positions: made once per list of lines."""
+    lines = page.axis_facts.all_lines[0] if orient == "x" else page.axis_facts.all_lines[1]
+
+    def build() -> tuple[list[Line], list[float]]:
+        ordered = sorted(lines, key=lambda ln: ln[2])
+        return ordered, [ln[2] for ln in ordered]
+    return page.index.get("lines by position " + orient, lines, build)
 
 
 def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[Text], axes: list[Axis], debug: bool, *, page: Page) -> bool:
@@ -270,13 +284,13 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         extra = [e for e, t in ((line[0], pos[0]), (line[1], pos[-1]))
                  if abs(abs(t - e) - sp) <= _EXT_SPACING_FRAC * sp]
         if extra and all(abs(d - sp) <= _EXTRA_GAPS_FRAC * sp for d in gaps):
-            nb = len(page.bare_axes)
+            nb = len(page.axis_facts.bare_axes)
             trial = []
             axes_from_group({**g, "pos": sorted(pos + extra), "extended": True}, orient, line,
                             numeric, trial, False, page=page)
             base = []
             axes_from_group({**g, "extended": True}, orient, line, numeric, base, False, page=page)
-            del page.bare_axes[nb:]
+            del page.axis_facts.bare_axes[nb:]
             mt = trial[0]["map"] if trial and trial[0]["map"]["kind"] != "nominal" else None
             mb = base[0]["map"] if base and base[0]["map"]["kind"] != "nominal" else None
             n_ext = mt["n"] if mt else 0
@@ -348,7 +362,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         else:
             sign = 1 if outer == g["hi"] else -1
         pairs = assign_labels(g["pos"], orient, outer, sign,
-                              split_labels_at_ticks(g["pos"], orient, near))
+                              split_labels_at_ticks(g["pos"], orient,
+                                                    join_digits_at_ticks(g["pos"], orient, join_label_pieces(near))))
         if best is None or len(pairs) > len(best[0]):
             best = (pairs, outer)
     assert best is not None              # (outers is never empty)
@@ -408,11 +423,11 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         if lab is None and m is None and not pairs and line is not None:
             lab = _unread_tick_labels(g, orient, line, page=page)
     if lab is not None:
-        mi = [month_index(tx["text"]) if tx.get("text") else None for _, tx in lab]
+        mi = [month_index(w) if (w := text_of(tx)) else None for _, tx in lab]
         dated = None
         if all(v is not None for v in mi):
             # category labels that are month names: a date axis after all
-            items = [dict(tx, value=float(v or 0), month=v) for (_, tx), v in zip(lab, mi)]
+            items: list[Label] = [cast(Text, {**tx, "value": float(v or 0), "month": v}) for (_, tx), v in zip(lab, mi)]
             mp = LabelPairs([(t, float(v or 0)) for ((t, _), _), v in zip(lab, mi)],
                             [0.0] * len(lab), items)
             mp = compose_month_axis(mp, numeric, orient, apos if apos is not None else outer)
@@ -421,8 +436,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
                 dated = (mm, mp)
         if dated:
             m, pairs = dated
-        elif len({(tx.get("text") or "").strip().lower() for _, tx in lab}) == 1 and \
-                (lab[0][1].get("text") or "").strip():
+        elif len({text_of(tx).strip().lower() for _, tx in lab}) == 1 and \
+                text_of(lab[0][1]).strip():
             # (one name at every tick is no category axis: categories
             # differ - Seongmin-PhD-036's "W-ORBS" under each of two charts,
             # at the feet of their left axes, taken for ticks)
@@ -436,10 +451,10 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         if line is not None and not g.get("frame_ends"):
             # a graph sharing another graph's labelled axis (stacked panels
             # with the labels under the bottom one only) keeps its own ticks
-            page.bare_axes.append({"orient": orient, "pos": line.pos, "lo": alo, "hi": ahi,
+            page.axis_facts.bare_axes.append({"orient": orient, "pos": line.pos, "lo": alo, "hi": ahi,
                                    "tick_pos": list(g["pos"]), "tick_len": L})
         return False
-    labels = list(zip(pairs, pairs.items))
+    labels: list[Labelled] = list(zip(pairs, pairs.items))
     if g.get("implicit") and labels and m["kind"] == "nominal":
         # (a category axis with no line of its own, grid lines standing
         # in: at the end of the grid its names stand beyond -
@@ -492,7 +507,7 @@ def nearest_index(pos: Sequence[float], c: float) -> int:
     return i - 1 if abs(pos[i - 1] - c) <= abs(pos[i] - c) else i
 
 
-def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[tuple] | None:
+def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[Labelled] | None:
     """Category labels that cannot be read at all: an evenly spaced row of
     ticks on an axis line with no text by them, but under each tick (on the
     side away from the plot) a cluster of small filled shapes - glyph
@@ -535,13 +550,13 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
             break
     if found is None:
         return None
-    lab = []
+    lab: list[Labelled] = []
     for n, (t, bs) in enumerate(zip(pos, found), 1):
         b = (min(x[0] for x in bs), min(x[1] for x in bs), max(x[2] for x in bs), max(x[3] for x in bs))
         size = max(min(b[2] - b[0], b[3] - b[1]), 1.0)
-        tx: dict[str, Any] = {"text": None, "bbox": b, "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "size": size,
-              "value": None, "rotated": True, "angle": 0.0, "unread": True, "idx": -1,
-              "p0": (b[0], b[1]), "p1": (b[2], b[1])}
+        tx: Blob = {"bbox": b, "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "size": size,
+                    "value": None, "rotated": True, "angle": 0.0, "unread": True, "idx": -1,
+                    "p0": (b[0], b[1]), "p1": (b[2], b[1])}
         lab.append(((t, "#%d" % n), tx))
     return lab
 
@@ -560,8 +575,8 @@ def _named_outside(g: TickGroup, orient: str, apos: float, far: float, *, page: 
     k = 0 if orient == "x" else 1
     out = -1 if far > apos else 1
     hit = [False] * len(pos)
-    for tx in page.nominal_labels:
-        if tx.get("value") is not None or not (tx.get("text") or "").strip():
+    for tx in page.text_facts.nominal_labels:
+        if tx.get("value") is not None or not text_of(tx).strip():
             continue
         b = tx["bbox"]
         lo, hi = b[1 - k], b[3 - k]
@@ -576,32 +591,32 @@ def _named_outside(g: TickGroup, orient: str, apos: float, far: float, *, page: 
     return all(hit)
 
 
-def _small_fills(page: Page) -> tuple[SortedIndex, SortedIndex]:
+def _small_fills(page: Page) -> tuple[SortedIndex[Box], SortedIndex[Box]]:
     """The boxes of the page's small filled shapes, filed by their middle
     along x and along y (made once per drawing, kept on the page)."""
     drawn = page.drawn
     assert drawn is not None, "the page is drawn before its axes are read"
-    key = (drawn, len(drawn.paths))
-    sf = page.small_fills
-    if sf is None or sf[0][0] is not key[0] or sf[0][1] != key[1]:
+    paths = drawn.paths
+
+    def build() -> tuple[SortedIndex[Box], SortedIndex[Box]]:
         boxes = []
-        for p in drawn.paths:
-            if not p["fill"] or p["stroke"]:
+        for p in paths:
+            if not p.fill or p.stroke:
                 continue
-            pts = [q for sp in p["subpaths"] for q in vertices(sp)]
+            pts = [q for sp in p.subpaths for q in vertices(sp)]
             if pts:
                 b = bbox_of(pts)
                 if max(b[2] - b[0], b[3] - b[1]) <= _UNREAD_BIG_PT:
                     boxes.append(b)
-        sf = page.small_fills = (key, (SortedIndex(boxes, key=lambda b: 0.5 * (b[0] + b[2])),
-                                       SortedIndex(boxes, key=lambda b: 0.5 * (b[1] + b[3]))))
-    return sf[1]
+        return (SortedIndex(boxes, key=lambda b: 0.5 * (b[0] + b[2])),
+                SortedIndex(boxes, key=lambda b: 0.5 * (b[1] + b[3])))
+    return page.index.get("small fills by middle", paths, build)
 
 
 _UNC_EMS = 0.2  # tick uncertainty: 0.2 of the label size
 
 
-def label_tick_uncertainty(m: AxisMap | None, labels: list[tuple]) -> float | None:
+def label_tick_uncertainty(m: AxisMap | None, labels: list[Labelled]) -> float | None:
     """How far (page points) the true positions may be from an axis whose
     ticks are its label centres: programs centre a label on its cap height,
     its em box or its ink - up to 0.2 of the font size apart (an R plot's
@@ -613,6 +628,8 @@ def label_tick_uncertainty(m: AxisMap | None, labels: list[tuple]) -> float | No
         return None
     dev = 0.0
     for (c, v), _t in labels:
+        if isinstance(v, str):
+            continue                     # (a linear or log scale's labels are numbers)
         if m["kind"] == "log":
             if v <= 0:
                 continue

@@ -15,25 +15,25 @@ from typing import Any, Callable, Sequence, TYPE_CHECKING, cast
 from .geometry import bbox_of, control_points, median
 from .text.items import SHORT_YEAR_RE, duration_parts
 from . import model as _model
-from .model import AxisMap, Box, FuncMap, LinearMap, LogMap, NominalMap, Path, PiecewiseMap, Point, Text
+from .model import AxisMap, Box, FuncMap, Label, Labelled, LinearMap, LogMap, NominalMap, Path, PiecewiseMap, Point, Text, text_of
 
 if TYPE_CHECKING:
     from .page import Page
 
 
-class LabelPairs(list):
+class LabelPairs(list[tuple[float, Any]]):
     """List of (tick position, label value) that also remembers the reading
     direction (degrees) and the text items of the labels used: the reading
     direction tells whether a graph is turned, and the items are needed to
     find month/year rows and to give each label to one axis only."""
-    def __init__(self, pairs: list[tuple], angles: list[float], items: Sequence = ()) -> None:
+    def __init__(self, pairs: list[tuple[float, Any]], angles: list[float], items: Sequence[Label] = ()) -> None:
         list.__init__(self, pairs)
         self.angles = angles
-        self.items: list[Text] = list(items)
+        self.items: list[Label] = list(items)
         self.between: float = 0.0         # labels set between the ticks: the value step (labels._between_ticks)
 
     @classmethod
-    def of(cls, labelled: list[tuple]) -> LabelPairs:
+    def of(cls, labelled: list[Labelled]) -> LabelPairs:
         """From [((tick, value), text item)]."""
         return cls([tv for tv, _ in labelled], [tx.get("angle", 0.0) for _, tx in labelled],
                    [tx for _, tx in labelled])
@@ -124,7 +124,7 @@ def _fit_axis(pairs: LabelPairs | list[Point], rescue: bool = False) -> LinearMa
     pairs = list(pairs)
     original = list(pairs)
 
-    def lsq(pp: list[Point], logv: bool = False) -> tuple | None:
+    def lsq(pp: list[Point], logv: bool = False) -> tuple[float, float, list[float]] | None:
         """(a, b, relative residual of each pair) or None."""
         xs = [c for c, _ in pp]
         ys = [math.log10(v) if logv else v for _, v in pp]
@@ -557,7 +557,7 @@ def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, Any]], int]:
     return ticks, best
 
 
-def nominal_map(labelled: list[tuple]) -> NominalMap:
+def nominal_map(labelled: list[Labelled]) -> NominalMap:
     """Mapping of a category axis: [((position, label), text item)]."""
     return {"kind": "nominal", "ticks": [tv for tv, _ in labelled], "a": 0.0, "b": 0.0,
             "n": len(labelled), "resid": 0.0, "range": 1.0}
@@ -573,10 +573,10 @@ def find_break_marks(paths: list[Path]) -> list[Box]:
     keep the wiggles from being read as outlined glyphs."""
     out = []
     for p in paths:
-        if not p["stroke"] or p["fill"]:
+        if not p.stroke or p.fill:
             continue
-        for sp in p["subpaths"]:
-            if sp["closed"] or not sp["segs"] or any(seg[0] != "c" for seg in sp["segs"]):
+        for sp in p.subpaths:
+            if sp.closed or not sp.segs or any(seg[0] != "c" for seg in sp.segs):
                 continue
             pts = control_points(sp)
             b = bbox_of(pts)
@@ -629,7 +629,7 @@ def piecewise_axis(pairs: LabelPairs, orient: str, apos: float, *, page: Page) -
         if gap * m1["a"] <= 0 or abs(gap) < _BREAK_GAP * abs(m1["a"]) * (c1 - c0):
             continue
         # a wiggle crossing the axis line between the two runs
-        marks = [b for b in page.break_marks
+        marks = [b for b in page.text_facts.break_marks
                  if c0 < (b[k] + b[k + 2]) / 2 < c1
                  and b[1 - k] - 2 <= apos <= b[3 - k] + 2]
         if not marks:
@@ -646,7 +646,7 @@ def piecewise_axis(pairs: LabelPairs, orient: str, apos: float, *, page: Page) -
             "range": max(vals) - min(vals)}
 
 
-def duration_axis(pairs: LabelPairs) -> tuple | None:
+def duration_axis(pairs: LabelPairs) -> tuple[LabelPairs, LabelPairs | None] | None:
     """Labels that are all durations ('1 min', '1 hour', '1 day') are read
     in the smallest unit among them (the user's rule: an axis labelled in
     minutes, hours and days gives values in minutes; one labelled 1 s ...
@@ -751,7 +751,7 @@ def fix_short_year_centuries(pairs: LabelPairs) -> LabelPairs:
     items = getattr(pairs, "items", None)
     if not items:
         return pairs
-    short = [k for k, tx in enumerate(items) if SHORT_YEAR_RE.fullmatch(tx["text"].strip())]
+    short = [k for k, tx in enumerate(items) if SHORT_YEAR_RE.fullmatch(text_of(tx).strip())]
     full = [k for k, tx in enumerate(items) if k not in short and _YEAR_MIN <= pairs[k][1] <= _YEAR_MAX]
     if not short or not full:
         return pairs

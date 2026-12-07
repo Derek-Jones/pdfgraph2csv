@@ -33,7 +33,7 @@ import hashlib
 import math
 import re
 import sys
-from typing import Any, Optional, Sequence, TYPE_CHECKING, Tuple, cast
+from typing import Any, Sequence, TYPE_CHECKING, cast
 
 import zlib
 
@@ -44,7 +44,7 @@ from pdfminer.pdftypes import PDFStream, resolve1, stream_value
 from pdfminer.psparser import LIT, PSEOF, PSKeyword, PSLiteral, keyword_name, literal_name
 
 from ..context import SETTINGS
-from .fonts import DINGBAT_ANCHOR, DINGBAT_SYMBOLS, FontInfo, dingbat_code, register_fonts
+from .fonts import DINGBAT_ANCHOR, DINGBAT_SYMBOLS, FontInfo, FontSpec, dingbat_code, register_fonts
 from pdfminer.utils import apply_matrix_pt, mult_matrix
 
 from ..charts.colourbar import colour_strip, strip_pixels
@@ -60,7 +60,7 @@ from .tokenizer import (
 from . import page_cache
 from .tools import is_diagram_program, tool_name, xmp_creator_tool
 from array import array
-from ..model import Box, ColourStrip, Drawn, Matrix, Path, Point, RGB, Segs, Subpath, Symbol, Text
+from ..model import Box, ColourStrip, DrawStyle, Drawn, ImageMark, Matrix, Path, Picture, Point, RGB, Segs, Subpath, Symbol, Text
 
 ColourSpace = tuple[str, Any]   # (kind, details): see colour_space()
 
@@ -80,23 +80,23 @@ class Interpreter:
     def __init__(self, doc: Document, number: int = 0) -> None:
         self.doc = doc
         self.number = number     # the page's number (for messages)
-        self.paths = []
-        self.texts = []
-        self.glyph_symbols = []
-        self.image_marks = []
-        self.colour_strips = []  # one-pixel images: colour bars (colourbar.py)
-        self.pictures = []       # big images: heat maps drawn as pictures (colourbar.py)
-        self.images = []
+        self.paths: list[Path] = []
+        self.texts: list[Text] = []
+        self.glyph_symbols: list[Symbol] = []
+        self.image_marks: list[ImageMark] = []
+        self.colour_strips: list[ColourStrip] = []  # one-pixel images: colour bars (colourbar.py)
+        self.pictures: list[Picture] = []       # big images: heat maps drawn as pictures (colourbar.py)
+        self.images: list[tuple[Box, int]] = []
         self.text_shown = [0, 0]  # strings shown visible, invisible (Tr 3: OCR text over a scan)
         self.op_errors = {}      # (operator, exception type) -> [count, first message]
-        self.skipped_forms = []  # programs of the embedded diagrams left unread (do_Do)
+        self.skipped_forms: list[str] = []  # programs of the embedded diagrams left unread (do_Do)
         # (resources id, font name, font id) -> (font details, the resources
         # and font, kept so that their ids stay theirs): do_Tf
         self._font_infos = {}
         self.order = 0
         self.fonts: dict[int, FontInfo] = {}          # id(pdfminer font) -> FontInfo
         self.notes: list[str] = []  # messages printed while drawing (again on a cache hit)
-        self.drawn: dict[tuple, Drawn] = {}  # one Drawn per drawing state (model.Drawn)
+        self.drawn: dict[tuple[float | None, float | None, str | None, Box | None, str | None], Drawn] = {}  # one Drawn per drawing state (model.Drawn)
 
     def run_page(self, page: Any, ctm: Matrix | None = None) -> None:
         """Execute a pdfminer PDFPage.  Page coordinates are the PDF's own
@@ -118,14 +118,14 @@ class Interpreter:
         self.order += 1
         return n
 
-    def record(self, kind: str, item: ColourStrip | dict[str, Any]) -> None:
+    def record(self, kind: str, item: ColourStrip | ImageMark) -> None:
         """Store a drawn object (not one of the records of model.py: those
         are made complete, with their step number, where they are drawn)
         with the next drawing step number."""
         item["idx"] = self.step()
         getattr(self, kind).append(item)
 
-    def font_info(self, font: Any, spec: dict) -> FontInfo:
+    def font_info(self, font: Any, spec: FontSpec) -> FontInfo:
         """FontInfo for a pdfminer font (cached)."""
         key = id(font)
         if key not in self.fonts:
@@ -156,9 +156,6 @@ class ExtraState:
         return c
 
 
-# how a path is drawn (line width in page units, line cap, line join,
-# decimals of the stream's numbers, form name, ExtGState name)
-DrawStyle = Tuple[Optional[float], object, object, Optional[int], str, str]   # (Optional: runs on Python 3.9)
 _BIG_STREAM = 15000000     # a stream over 15 MB gets a note that it may take a while
 _OPAQUE_ALPHA = 0.99       # fill alpha 0.99 or more is opaque
 _NUMBER_GAP_EMS = 0.6      # a gap over 0.6 em splits numbers set in one string
@@ -178,7 +175,7 @@ class ContentInterpreter(PDFPageInterpreter):
     """pdfminer's interpreter, extended to record paths, colours, clipping,
     opacity, text, markers and images (see the module description)."""
 
-    def init_resources(self, resources: dict) -> Any:
+    def init_resources(self, resources: dict[object, object]) -> Any:
         # (fonts of every resource dictionary are noted: a subset whose
         # glyph names are made up is read through its sibling subsets)
         if resources:
@@ -189,7 +186,7 @@ class ContentInterpreter(PDFPageInterpreter):
 
     MAX_DEPTH = 25                        # Form XObject nesting
 
-    def __init__(self, rsrcmgr: Any, device: Any, page: Interpreter | None = None, depth: int = 0, inherit: tuple | None = None) -> None:
+    def __init__(self, rsrcmgr: Any, device: Any, page: Interpreter | None = None, depth: int = 0, inherit: tuple[Any, Any, ExtraState] | None = None) -> None:
         super().__init__(rsrcmgr, device)
         # (older pdfminer.six versions do not track nested streams)
         self.stream_ids = getattr(self, "stream_ids", set())
@@ -262,7 +259,7 @@ class ContentInterpreter(PDFPageInterpreter):
                     # as pdfminer would record it
                     n = _PATH_OPERANDS.get(name)
                     if n is not None and type(operands) is Floats and len(operands) >= n:
-                        self.curpath.append((name, *operands[len(operands) - n:]))
+                        self.curpath.append((name, *operands[len(operands) - n:]))  # type: ignore[arg-type]  # (a pdfminer path op; no cast in this loop)
                     elif name == "BI":
                         self._inline_image_raw(*operands)
                     else:
@@ -356,7 +353,7 @@ class ContentInterpreter(PDFPageInterpreter):
             else:
                 operands.append(obj)
 
-    def _run_operator(self, name: str, operands: Floats | list) -> None:
+    def _run_operator(self, name: str, operands: list[Any]) -> None:  # (a Floats, or PDF objects)
         """Call do_<operator> with its operands (those given since the
         previous operator; colour operators use them all)."""
         handler = _HANDLERS.get((type(self), name))
@@ -422,19 +419,10 @@ class ContentInterpreter(PDFPageInterpreter):
             draw = self.page.drawn.get(key)
             if draw is None:
                 draw = self.page.drawn[key] = Drawn(*key)
-            path: Path = {
-                "subpaths": subpaths, "fill": fill, "stroke": stroke,
-                "fill_rgb": e.fill, "stroke_rgb": e.stroke, "draw": draw,
-                "style": self._style(), "idx": self.page.step()}
-            # (keys at their defaults left out: model.Path)
-            if e.ca < _OPAQUE_ALPHA:
-                path["opaque"] = False
-            if e.clip is not None:
-                path["clip"] = e.clip
-            dash = self._dash() if stroke else None
-            if dash is not None:
-                path["dash"] = dash
-            self.page.paths.append(path)
+            style = self._style()
+            self.page.paths.append(Path(self.page.step(), subpaths, fill, stroke, e.fill, e.stroke, draw,
+                                        style=style, opaque=e.ca >= _OPAQUE_ALPHA, clip=e.clip,
+                                        dash=self._dash() if stroke else None))
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
             # plot a marker belongs to, and to keep markers clipped out of
@@ -941,7 +929,7 @@ def _from_pikepdf(o: Any) -> Any:
     return None
 
 
-def build_subpaths(curpath: list[tuple], ctm: Matrix) -> list[Subpath]:
+def build_subpaths(curpath: list[tuple[Any, ...]], ctm: Matrix) -> list[Subpath]:
     """pdfminer's path segments (user space) -> subpaths in page
     coordinates: [{start, segs: [("l", p) | ("c", p1, p2, p3)], closed}].
     A segment after a close-path starts a new subpath at the current point.
@@ -1000,7 +988,7 @@ def build_subpaths(curpath: list[tuple], ctm: Matrix) -> list[Subpath]:
             sub[1] = True
             cur = sub[0]
             sub = None
-    return [{"start": b[0], "segs": Segs.raw(b[2], b[3]), "closed": b[1]} for b in built if b[2]]
+    return [Subpath(b[0], Segs.raw(b[2], b[3]), b[1]) for b in built if b[2]]
 
 
 _L_SEG, _C_SEG = ord("l"), ord("c")
@@ -1050,7 +1038,7 @@ def _colour_space_obj(cs: list[Any] | None) -> ColourSpace:
     return ("unknown", None)
 
 
-def to_rgb(cs: ColourSpace, comps: list) -> RGB | None:
+def to_rgb(cs: ColourSpace, comps: Sequence[object]) -> RGB | None:  # (operands: numbers, or a pattern name)
     """Colour operands in a colour space -> (r, g, b) in 0..1, or None."""
     kind, extra = cs
     c = [_num(x) for x in comps if isinstance(x, (int, float))]

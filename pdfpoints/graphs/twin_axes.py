@@ -26,10 +26,11 @@ import sys
 
 from ..colours import color_name
 from . import graph_for_symbol
-from ..model import Axis, Graph, Symbol, Text, text_of
+from ..model import Axis, Graph, Symbol, Text, label_rgb, text_of
 
 if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
+    from ..page import Page
     from ..output.rows import Row
 
 _SIDE_WORDS = {
@@ -94,7 +95,7 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
 def _axis_colours(axis: Axis, title_items: list[Text]) -> set[str]:
     """The colours (hex) of an axis's labels and title, black apart: an axis
     drawn in its series' colour says which series it carries."""
-    cols = [tx.get("rgb") for _, tx in axis.get("labels", ())] + \
+    cols = [label_rgb(tx) for _, tx in axis.get("labels", ())] + \
         [t.get("rgb") for t in title_items]
     return {color_name(c)[1] for c in cols if c} - {"#000000"}
 
@@ -208,7 +209,7 @@ def assign_twin_axes(g: Graph, texts: list[Text], series_info: dict[str, set[str
     return out, unsure
 
 
-def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, texts: list[Text], debug: bool) -> None:
+def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, texts: list[Text], debug: bool, *, page: Page) -> None:
     """For each graph with a scale on both sides, which scale each of its
     series is read against (g["twin_map"]: series name -> "first" /
     "second")."""
@@ -217,7 +218,7 @@ def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, te
         return
     info = {}
     for si, s in enumerate(symbols):
-        _, g = graph_for_symbol(graphs, s)
+        _, g = graph_for_symbol(graphs, s, page=page)
         if "y2" in g or "x2" in g:
             info.setdefault(g["no"], {}).setdefault(twin_key(namer.name(si, s, g), s), set()).add(
                 color_name(s["rgb"])[1])
@@ -254,7 +255,7 @@ def twin_key(series: str, s: Symbol) -> str:
     return series if series else "#colour " + color_name(s["rgb"])[1]
 
 
-def twin_view(g: Graph, series: str, s: Symbol | None = None) -> tuple:
+def twin_view(g: Graph, series: str, s: Symbol | None = None) -> tuple[Graph, str]:
     """The graph as seen by one series (and point s): with its own scale as
     the data axis when the graph has two, and the name of that scale's
     side.  A series read by category takes the scale of the category

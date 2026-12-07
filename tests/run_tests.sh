@@ -658,7 +658,7 @@ t_help() {
 # t_thresholds: docs/THRESHOLDS.md is the catalogue of thresholds as the
 # program has it now, and PDFPOINTS_SET changes one for a run
 t_thresholds() {
-    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); PDFPOINTS_SET changes a threshold for one run (noted on stderr), and refuses an unknown or ambiguous name'
+    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); the constants keep every ordering; PDFPOINTS_SET changes a threshold for one run (noted on stderr), clamps one that would break an ordering to its partner, and refuses an unknown or ambiguous name'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
     local root ok=1
@@ -671,6 +671,11 @@ t_thresholds() {
     grep -qF 'note: pdfpoints.text.items._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
         { echo "no note of the change:"; cat "$TMP/set_err"; } >>"$TMP/why"
     grep -qF 'note: pdfpoints.text.items._SUB_MAX' "$TMP/set_err" || ok=0
+    "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import broken_orderings; b = broken_orderings(); print(b) if b else None; sys.exit(1 if b else 0)' \
+        "$root" >>"$TMP/why" 2>&1 || { ok=0; echo "the constants break an ordering"; } >>"$TMP/why"
+    PDFPOINTS_SET="marks.symbols._RECT_ASPECT=0.9" "$PYTHON" -I "$PROGRAM" -o "$TMP/set4.csv" "$DATA/month-axis.pdf" 2>"$TMP/set_err4"
+    grep -qF 'note: pdfpoints.marks.symbols._RECT_ASPECT = 0.85 (was 0.9) (kept at or below marks.symbols._SQUARE_ASPECT)' "$TMP/set_err4" ||
+        { ok=0; echo "ordering not kept:"; cat "$TMP/set_err4"; } >>"$TMP/why"
     PDFPOINTS_SET="_NO_SUCH_PT=1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set2.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err2"
     grep -qF 'error: PDFPOINTS_SET: no threshold _NO_SUCH_PT' "$TMP/set_err2" ||
         { ok=0; echo "unknown name not refused:"; cat "$TMP/set_err2"; } >>"$TMP/why"
@@ -844,6 +849,118 @@ t_typeguard() {
             why="$why $f: output differs;"
         fi
     done
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' $(( $(date +%s) - t0 )) "$name" "$why"
+    fi
+}
+
+# t_margins: the margin recorder (PDFPOINTS_MARGINS, tests/margins.sh), a
+# developer tool: two copies of one PDF in different directories get
+# names of their own and are matched as routes of one source; recording
+# leaves the output unchanged; the margins file holds pages, page
+# properties, histograms and a threshold followed into a function it is
+# passed to; --verify and the summary write their files
+t_margins() {
+    local name='margin recorder: tests/margins.sh on two copies of month-axis records pages, page properties, measured values and thresholds passed as arguments, leaves the output unchanged, and writes the verify file and the summary tables'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local t0 why="" d="$TMP/mg" m
+    t0=$(date +%s)
+    mkdir -p "$TMP/mgpdf/a" "$TMP/mgpdf/b"
+    cp "$DATA/month-axis.pdf" "$TMP/mgpdf/a/"
+    cp "$DATA/month-axis.pdf" "$TMP/mgpdf/b/"
+    PYTHON="$PYTHON" "$HERE/margins.sh" -j 1 -d "$d" -o "$TMP/mg.md" --verify -n 1 \
+        "$TMP/mgpdf/a/month-axis.pdf" "$TMP/mgpdf/b/month-axis.pdf" 2>"$TMP/mg.err" || why="$why exit status $?;"
+    for m in a@month-axis b@month-axis; do
+        [ -f "$d/$m.margins.csv" ] || { why="$why no $m.margins.csv;"; continue; }
+        cmp -s "$d/$m.csv" "$DATA/month-axis.csv" || why="$why $m: output differs;"
+        grep -q '^feature,1,res,' "$d/$m.margins.csv" || why="$why $m: no page resolution;"
+        grep -q '^feature,1,tick,' "$d/$m.margins.csv" || why="$why $m: no tick length;"
+        grep -q '^margin,1,.*,argument,' "$d/$m.margins.csv" || why="$why $m: no threshold passed as an argument;"
+        grep -q '^margin,1,.*,-*[0-9]*:[0-9]*$' "$d/$m.margins.csv" || why="$why $m: no histogram;"
+        [ "$(wc -l <"$d/$m.verify.csv" 2>/dev/null || echo 0)" -ge 2 ] || why="$why $m: no verify rows;"
+    done
+    grep -q '^## 4. Routes of one source' "$TMP/mg.md" || why="$why no summary;"
+    grep -q '1 of them drawn by more than one route' "$TMP/mg.md" || why="$why copies not matched;"
+    [ -f "$d/tables/scaling.tsv" ] || why="$why no tables;"
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' $(( $(date +%s) - t0 )) "$name" "$why"
+    fi
+}
+
+# t_roles: the role record (PDFPOINTS_ROLES, pdfpoints/roles.py), a
+# developer tool: recording leaves the output unchanged, the axes stage
+# claims its axis lines, ticks and tick labels, the title is claimed, the
+# line legend labels are matched, and the summary is written
+# t_scaled: thresholds worked out page by page (PDFPOINTS_SCALED,
+# pdfpoints/scaled.py), a developer tool: a form that gives each threshold
+# its own value, an ordering already kept and a derived count already equal
+# leave the output unchanged; the log holds the page values and the
+# thresholds set; a form scaling a tolerance with the page's line width
+# sets it to that width; an unknown threshold or an expression that is not
+# allowed is an error.
+t_scaled() {
+    local name='scaled thresholds: PDFPOINTS_SCALED on month-axis leaves the output unchanged when the forms give the constants, logs page values and thresholds, scales a tolerance with the line width, and refuses unknown names and calls'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local t0 why="" log="$TMP/scaled.log"
+    t0=$(date +%s)
+    rm -f "$TMP/sc.csv" "$log"
+    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=base,charts.lines._DASH_GAPS_MIN=charts.lines._DASHES_MIN-1,read.interpreter._TJ_SPLIT_EMS<read.interpreter._SPACE_EMS' \
+        "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1 || why="$why exit status $?;"
+    cmp -s "$TMP/sc.csv" "$DATA/month-axis.csv" || why="$why output differs;"
+    grep -q '^1,read,width,' "$log" 2>/dev/null || why="$why no line width logged;"
+    grep -q '^1,graphs,tick,' "$log" 2>/dev/null || why="$why no tick length logged;"
+    grep -q '^1,start,charts.lines._DASH_GAPS_MIN,5$' "$log" 2>/dev/null || why="$why derived count not set at the start;"
+    rm -f "$log"
+    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=width' \
+        "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1
+    [ "$(grep '^1,read,width,' "$log" | head -1 | cut -d, -f4)" = "$(grep '^1,read,charts.bars._THICK_STROKE_PT,' "$log" | head -1 | cut -d, -f4)" ] \
+        || why="$why tolerance not set to the line width;"
+    PDFPOINTS_SCALED='_NO_SUCH_PT=1' "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1 \
+        && why="$why unknown name accepted;"
+    PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=open(1)' "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" \
+        >/dev/null 2>&1 && why="$why call accepted;"
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' $(( $(date +%s) - t0 )) "$name" "$why"
+    fi
+}
+
+t_roles() {
+    local name='role record: PDFPOINTS_ROLES on month-axis leaves the output unchanged, claims axis lines, ticks, tick labels, the title and the line legend labels, logs the data line pieces also taken for outlined text, and summarises'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local t0 why="" f="$TMP/roles.csv"
+    t0=$(date +%s)
+    PDFPOINTS_ROLES="$f" "$PYTHON" -I "$PROGRAM" -o "$TMP/roles.out.csv" "$DATA/month-axis.pdf" 2>"$TMP/roles.err" ||
+        why="$why exit status $?;"
+    cmp -s "$TMP/roles.out.csv" "$DATA/month-axis.csv" || why="$why output differs;"
+    grep -q '^item,1,6,0,path,axis line,certain,axes,' "$f" || why="$why no axis line;"
+    grep -q '^item,1,6,1-11,path,tick,certain,axes,' "$f" || why="$why no ticks;"
+    grep -q '^item,1,67-101,,text,tick label,certain,axes,' "$f" || why="$why no tick labels;"
+    grep -q ',text,title,firm,find_title,' "$f" || why="$why no title;"
+    grep -q ',text,legend label,likely,legend_for_lines (label matched),' "$f" || why="$why no legend labels;"
+    grep -q '^conflict,1,.*,text,likely,outlined_text (unread),.*,data,' "$f" || why="$why no conflict;"
+    (cd "$HERE/.." && "$PYTHON" -m pdfpoints.roles_report "$f" >"$TMP/roles.md" 2>/dev/null) || why="$why no summary;"
+    grep -q '^| data / text |' "$TMP/roles.md" || why="$why summary without the conflict;"
     if [ -z "$why" ]; then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
@@ -2939,5 +3056,8 @@ t_output_options
 t_types
 t_model_checks
 t_typeguard
+t_margins
+t_roles
+t_scaled
 
 summary

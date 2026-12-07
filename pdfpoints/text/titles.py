@@ -12,12 +12,12 @@ the later lines of another graph's caption.
 from __future__ import annotations
 
 import re
-from typing import Any, Literal, TYPE_CHECKING, overload
+from typing import Any, Literal, TYPE_CHECKING, TypedDict, overload
 
 from ..geometry import encloses
 from ..parts import parts_of
 from .items import is_number
-from ..model import Box, Symbol, Text, text_of
+from ..model import Box, Graph, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -35,6 +35,22 @@ def find_title(rect: Box, texts: list[Text], symbols: list[Symbol], with_size: b
                page: Page) -> str | tuple[str, float]:
     title, size = _find_title(rect, texts, symbols, page=page)
     return (title, size) if with_size else title
+
+
+def title_texts(g: Graph, texts: list[Text], symbols: list[Symbol], *, page: Page) -> list[Text]:
+    """The texts graph g's title was made of (its title found again in the
+    frame it was read in: roles.py records them).  Turned graphs' texts are
+    copies in the turned frame, with the same drawing steps."""
+    from ..geometry import frame_rect
+    from ..graphs.lookup import frame_symbols, frame_texts
+    used: list[Text] = []
+    rot = g.get("rot") or 0
+    if rot:
+        _find_title(frame_rect(g["rect"], rot), frame_texts(texts, rot), frame_symbols(symbols, rot), page=page,
+                    used=used)
+    else:
+        _find_title(g["rect"], texts, symbols, page=page, used=used)
+    return used
 
 
 _CAPTION_DEPTH = 12    # caption lines followed down at most 12 lines
@@ -166,7 +182,7 @@ _SECTION_SIZE = 0.05       # sizes within 5%
 _SECTION_SPAN_FRAC = 0.95  # a section divider spans 95% of the plot's height
 
 
-def _section_titles(rect: Box, texts: list[Text], t: Text, *, page: Page) -> str | None:
+def _section_titles(rect: Box, texts: list[Text], t: Text, *, page: Page, used: list[Text] | None = None) -> str | None:
     """A plot divided into sections by lines running from its foot to its
     top, each section with its own title inside the top, set like the
     title found (`t`: same size and baseline): the section titles, left to
@@ -184,7 +200,7 @@ def _section_titles(rect: Box, texts: list[Text], t: Text, *, page: Page) -> str
                  key=lambda o: o["bbox"][0])
     if len(row) < 2:
         return None
-    cuts = sorted(pos for lo, hi, pos in page.all_lines[1]
+    cuts = sorted(pos for lo, hi, pos in page.axis_facts.all_lines[1]
                   if x0 + 1.0 < pos < x1 - 1.0 and min(hi, y1) - max(lo, y0) >= _SECTION_SPAN_FRAC * (y1 - y0))
     edges = [x0, *cuts, x1]
     if len(edges) - 1 != len(row):
@@ -193,6 +209,8 @@ def _section_titles(rect: Box, texts: list[Text], t: Text, *, page: Page) -> str
     for o, (a, b) in zip(row, zip(edges, edges[1:])):
         if not (a <= o["bbox"][0] and o["bbox"][2] <= b):
             return None
+    if used is not None:
+        used[:] = row
     return " | ".join(text_of(o).strip() for o in row)
 
 
@@ -211,15 +229,19 @@ def _bar_tops(rect: Box, page: Page) -> list[float]:
             y0 - 1 <= r["box"][1] <= foot and r["box"][3] > y1 and r["w"] < x1 - x0]
 
 
-def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[str, float]:
+def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Page,
+                used: list[Text] | None = None) -> tuple[str, float]:
     """Text centred above a plot, alone on its line (so legend headings such
     as "Post-TOF  [key] FALSE [key] TRUE" are not mistaken for titles), and
-    not a running header of the page."""
+    not a running header of the page.  `used`, if given, gets the texts the
+    title is made of (roles.py)."""
+    if used is None:
+        used = []
     x0, y0, x1, y1 = rect
     w, h = x1 - x0, y1 - y0
     best: Any = None
     headers = _running_headers(texts)
-    frame = page.chart_frames.get(tuple(rect))
+    frame = page.graph_facts.chart_frames.get(tuple(rect))
     tops: list[float] | None = None
     for t in texts:
         txt = text_of(t).strip()
@@ -242,12 +264,12 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         if t["bbox"][1] >= rect[3] - _AXIS_TITLE_EMS * t["size"] and any(zx0 <= cx <= zx1 and zx1 - zx0 > 0 and
                -0.2 * t["size"] <= zb - t["bbox"][3] <= 2.5 * t["size"] and
                zr != tuple(rect) and not any(under(o, zb) for o in texts)
-               for zx0, zx1, zb, zr in page.xlabel_zones):
+               for zx0, zx1, zb, zr in page.graph_facts.xlabel_zones):
             continue                  # the axis title of the graph above ("Hours")
             # (zones are told apart by their graph, not by their width: the
             # "x" under the upper of two same-width panels of ESEUR-intro
             # page 16 was the lower panel's title)
-        if t["size"] < _TITLE_LABEL_SIZE * page.label_size:
+        if t["size"] < _TITLE_LABEL_SIZE * page.graph_facts.label_size:
             continue            # sub/superscripts and small print are no titles
         if any(o["size"] > 1.15 * t["size"] and not o["rotated"] and
                0 <= t["bbox"][0] - o["bbox"][2] < _LEAD_EMS * o["size"] and
@@ -299,7 +321,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         if _CAPTION_RE.match(txt) and any(
                 r != rect and r[1] >= by1 and r[1] - by1 < _NEXT_GRAPH_FRAC * (r[3] - r[1]) and
                 not (gap <= t["size"] and _NEXT_GRAPH_GAPS * gap <= r[1] - by1) and
-                min(r[2], x1) - max(r[0], x0) > 0 for r in page.graph_rects):
+                min(r[2], x1) - max(r[0], x0) > 0 for r in page.graph_facts.graph_rects):
             continue            # sub-captions go below: this is the graph above's
         if _continues_caption(t, texts):
             continue            # a later line of the caption of a graph above
@@ -311,7 +333,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             ob = o["bbox"]
             return any(r != rect and (abs(o["center"][0] - (r[0] + r[2]) / 2) < _OTHER_CENTRE_FRAC * (r[2] - r[0]) or
                                       (r[0] <= ob[0] and ob[2] <= r[2] and (ob[2] <= x0 or ob[0] >= x1)))
-                       and 0 <= ob[1] - r[3] <= _OTHER_ABOVE_EMS * o["size"] for r in page.graph_rects)
+                       and 0 <= ob[1] - r[3] <= _OTHER_ABOVE_EMS * o["size"] for r in page.graph_facts.graph_rects)
         # legend headings share their line with legend keys (drawn right
         # next to the text) and key labels; titles stand alone
         # (a neighbour less than half a size off is the next word of the
@@ -350,7 +372,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             continue
         key = (-round(s, 1), gap)          # biggest font first, then closest
         if best is None or key < best[0]:
-            best = (key, txt, s, t, lead)
+            best = (key, txt, s, t, lead, words[1:])
     if best:
         # a title may continue on further lines just below the first one
         title, s = best[1], best[2]
@@ -358,6 +380,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         # (the words before it on its line, a word space apart, open the
         # title: ThomasBockPhD-073's "QEMU" before "(message-based, ...)")
         lead = best[4]
+        used.extend([line, *best[5]])
         # subscripts / superscripts directly after the text (e.g. "f" + "4";
         # one starting exactly at the text's end may lie a rounding error
         # before it: ArianeWuerbach-Phd-219's "rho" + "11" in a turned frame)
@@ -366,7 +389,8 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                     -_SUB_BACK_EMS * s <= o["bbox"][0] - line["bbox"][2] < _SUB_GAP_EMS * s and \
                     abs(o["center"][1] - line["center"][1]) < _SUB_LEVEL_EMS * s:
                 title += text_of(o).strip()
-        title += _rest_of_line(line, texts, s)
+                used.append(o)
+        title += _rest_of_line(line, texts, s, used)
         if lead:
             title = lead + " " + title
         # ... or start on a line just above it ("Vth" over "(s: 6.9 p: 0.03)")
@@ -386,6 +410,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                 break
             top = prv[1]
             title = text_of(top).strip() + " " + title
+            used.append(top)
         while True:
             nxt = None
             for t in texts:
@@ -400,7 +425,8 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                 break
             line = nxt[1]
             title += " " + text_of(line).strip()
-        sections = _section_titles(rect, texts, best[3], page=page)
+            used.append(line)
+        sections = _section_titles(rect, texts, best[3], page=page, used=used)
         if sections:
             title = sections
         return title, s
@@ -423,13 +449,14 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         if 0 <= gap <= _TITLE_LINE_GAP_EMS * h and abs(t["center"][0] - (x0 + x1) / 2) <= _TITLE_LINE_ALIGN_FRAC * w:
             if any(r != tuple(rect) and 0 <= t["bbox"][1] - r[3] < min(gap, 2 * t["size"]) and
                    r[0] - _SIDE_TITLE_EMS * t["size"] <= t["bbox"][0] and t["bbox"][2] <= r[0] + 2 * t["size"]
-                   for r in map(tuple, page.graph_rects)):
+                   for r in map(tuple, page.graph_facts.graph_rects)):
                 continue        # the panel label at the top left corner of the graph below
             if best is None or gap < best[0]:
                 best = (gap, txt, t["size"], t)
     if not best:
         return "", 0.0
-    return best[1] + _rest_of_line(best[3], texts, best[2] or 1.0), best[2]
+    used.append(best[3])
+    return best[1] + _rest_of_line(best[3], texts, best[2] or 1.0, used), best[2]
 
 
 _REST_SIZE = 0.15      # the rest of a line: sizes within 15% (2411.16433v1-066: "(s-PE: 1.32)" set 13% smaller than "w-PE(DO)")
@@ -437,7 +464,7 @@ _REST_LEVEL_EMS = 0.2  # level within 0.2 of a font size
 _REST_GAP_EMS = 0.6    # within 0.6 of a font size after
 
 
-def _rest_of_line(line: Text, texts: list[Text], s: float) -> str:
+def _rest_of_line(line: Text, texts: list[Text], s: float, used: list[Text] | None = None) -> str:
     """The words drawn as separate texts further along the line of `line`
     (" LLVM" after "a)"), each starting within 0.6 em of the one before;
     "" if none."""
@@ -449,6 +476,8 @@ def _rest_of_line(line: Text, texts: list[Text], s: float) -> str:
                 0 <= o["bbox"][0] - end < _REST_GAP_EMS * s and text_of(o).strip():
             out += " " + text_of(o).strip()
             end = o["bbox"][2]
+            if used is not None:
+                used.append(o)
     return out
 
 
@@ -472,14 +501,31 @@ _LINES_LEVEL_EMS = 0.3  # text lines: baselines within 0.3 of a font size
 _SPACE_EMS = 0.15       # a gap over 0.15 of a font size is a space
 
 
-def text_lines(texts: list[Text]) -> list[dict]:
+class PageLine(TypedDict, total=False):
+    """A line of the page's horizontal text (text_lines)."""
+    text: str
+    bbox: Box
+    y: float                     # the baseline
+    size: float                  # the size of most of its text
+    parts: list[PageLine]        # a caption's head: the lines joined into it (_caption_head)
+
+
+class CaptionPlace(TypedDict, total=False):
+    """Where find_figure_caption found a caption: its first line's box and
+    the boxes of all its lines."""
+    box: Box
+    boxes: list[Box]
+
+
+def text_lines(texts: list[Text]) -> list[PageLine]:
     """The page's horizontal text as lines: items sharing a baseline are
     joined left to right, but not across a gap of more than one em (the
     gap between two columns of a page).  Each line: {text, bbox, size, y},
     where size is that of most of its text and y its baseline."""
     items = sorted((t for t in texts if not t["rotated"] and text_of(t).strip()),
                    key=lambda t: -t["p0"][1])
-    rows, cur = [], []
+    rows: list[list[Text]] = []
+    cur: list[Text] = []
     for t in items:
         if cur and abs(cur[0]["p0"][1] - t["p0"][1]) > _LINES_LEVEL_EMS * max(cur[0]["size"], 1e-6):
             rows.append(cur)
@@ -487,33 +533,35 @@ def text_lines(texts: list[Text]) -> list[dict]:
         cur.append(t)
     if cur:
         rows.append(cur)
-    lines = []
+    lines: list[PageLine] = []
+    sizes: list[list[tuple[int, float]]] = []   # each line's (characters, size) of its items
     for row in rows:
         row.sort(key=lambda t: t["bbox"][0])
-        line = None
+        line: PageLine | None = None
+        big = 0.0        # the line's largest size (kept as it grows: a max over
+        #                  all its items made a line of many items quadratic)
         for t in row:
             s = max(t["size"], 1e-6)
-            # (the line's largest size kept as it grows: a max over all its
-            # items made a line of many items quadratic)
-            if line is not None and t["bbox"][0] - line["bbox"][2] <= 1.0 * max(s, line["big"]):
+            if line is not None and t["bbox"][0] - line["bbox"][2] <= 1.0 * max(s, big):
                 gap = t["bbox"][0] - line["bbox"][2]
                 line["text"] += (" " if gap > _SPACE_EMS * s and not line["text"].endswith(" ")
-                                 else "") + t["text"].strip()
+                                 else "") + text_of(t).strip()
                 b = line["bbox"]
                 line["bbox"] = (b[0], min(b[1], t["bbox"][1]), max(b[2], t["bbox"][2]),
                                 max(b[3], t["bbox"][3]))
-                line["sizes"].append((len(t["text"].strip()), t["size"]))
-                line["big"] = max(line["big"], t["size"])
+                sizes[-1].append((len(text_of(t).strip()), t["size"]))
+                big = max(big, t["size"])
                 continue
-            line = {"text": t["text"].strip(), "bbox": tuple(t["bbox"]), "y": t["p0"][1],
-                    "sizes": [(len(t["text"].strip()), t["size"])], "big": t["size"]}
+            x0, y0, x1, y1 = t["bbox"]
+            line = {"text": text_of(t).strip(), "bbox": (x0, y0, x1, y1), "y": t["p0"][1]}
             lines.append(line)
-    for line in lines:
+            sizes.append([(len(text_of(t).strip()), t["size"])])
+            big = t["size"]
+    for line, its in zip(lines, sizes):
         # the size of most of the line's text (a word in another font, such
         # as a monospaced name, may be set larger)
-        weight = {}
-        line.pop("big")
-        for n, sz in line.pop("sizes"):
+        weight: dict[float, int] = {}
+        for n, sz in its:
             weight[round(sz, 1)] = weight.get(round(sz, 1), 0) + n
         line["size"] = max(weight, key=lambda sz: (weight[sz], -sz))
     return lines
@@ -523,12 +571,12 @@ _HEAD_LEVEL_EMS = 0.3  # a caption's head on its line within 0.3 of a font size
 _HEAD_GAP_EMS = 4      # within 4 font sizes after it
 
 
-def _caption_head(ln: dict, m: Any, lines: list[dict]) -> dict:
+def _caption_head(ln: PageLine, m: Any, lines: list[PageLine]) -> PageLine:
     """The first line of a caption.  A label set apart from its text ("Figure
     1." in bold, a wide space, then the caption) forms a line of its own;
     when nothing follows the number, the text further along the same
     baseline is joined to it."""
-    head = dict(ln, parts=[ln])
+    head: PageLine = {**ln, "parts": [ln]}
     if m.group(2).strip():
         return head
     s = max(ln["size"], 1e-6)
@@ -563,7 +611,7 @@ _SPACING_MIN_EMS = 0.5         # or half a font size
 _SPACING_MAX_EMS = 2.6         # to 2.6 font sizes apart
 
 
-def find_figure_caption(rect: Box, lines: list[dict], graph_rects: list[Box], where: dict | None = None) -> tuple[str, str]:
+def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box], where: CaptionPlace | None = None) -> tuple[str, str]:
     """(figure number, caption text) of the figure a graph belongs to: the
     nearest caption paragraph starting "Fig. N" / "Figure N" below the
     graph and across its width.  Other graphs of the same figure may lie in
@@ -600,7 +648,8 @@ def find_figure_caption(rect: Box, lines: list[dict], graph_rects: list[Box], wh
         return "", ""
     _, first, m = best
     if where is not None:
-        where["box"] = tuple(first["bbox"])
+        where["box"] = first["bbox"]
+        where["boxes"] = [ln["bbox"] for ln in first.get("parts", [first])]
     s = max(first["size"], 1e-6)
     fm = _FIGURE_RE.match(first["text"])
     assert fm is not None                # (first was chosen because it matches)
@@ -640,6 +689,8 @@ def find_figure_caption(rect: Box, lines: list[dict], graph_rects: list[Box], wh
         prev = nxt[1]
         spacing = spacing or nxt[0]
         parts.append(prev["text"].strip())
+        if where is not None:
+            where["boxes"].append(prev["bbox"])
     caption = ""
     for p in parts:
         if caption.endswith("-") and p[:1].islower():

@@ -401,7 +401,8 @@ goes.
   clockwise or clockwise, whichever fits within 3°); where every label
   has a spoke within 5°, the spokes' directions are fitted instead (a
   label's middle stands only near its angle).  x is the angle (degrees as
-  the labels count them, 0 to 360; within 10^-5 of 0 or 360 written 0),
+  the labels count them, 0 to 360; within 10^-5 of 0 or 360, or within
+  0.002 pt of that direction, written 0),
   y the radius.
 * **Radar chart**: three or more word labels round the ring.  The spokes'
   directions are the polygon rings' corners, else the spokes drawn, else
@@ -427,8 +428,12 @@ goes.
   tick mark where it has one - a straight stroke under a tenth of the
   side with one end on it (0.6 pt) and the other outside, the one whose
   outer end is nearest the number (within 3 font sizes), one number to a
-  tick - since a label stands off its tick along the tick's slant; else
-  at its own place along the side.  Each side's numbers fit a linear
+  tick - since a label stands off its tick along the tick's slant; on a
+  side with no tick marks, at the nearest end of a grid line on the side
+  (a straight stroke from the side into the triangle or across it: a
+  label set level with its line's end, mpl-ternary drawn by hand, reads
+  0.026 off along a slanted side otherwise); else at its own place along
+  the side.  Each side's numbers fit a linear
   scale along it (`fit_axis`, misfits dropped); the corner its values
   rise towards names its component, whose value at a point is v0 + (top
   − v0) · the point's barycentric weight of that corner (v0 and top the

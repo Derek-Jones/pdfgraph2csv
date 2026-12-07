@@ -7,10 +7,11 @@ from __future__ import annotations
 from ...parts import parts_of
 from ...geometry import bbox_of, encloses, flatten_subpath, median, polygon_area, subpath_bbox, thin_rect_line
 from ...spatial import BoxGrid
-from ..occlusion import CoverIndex
-from ...marks.symbols import classify_subpath
+from ..occlusion import Cover, CoverIndex
+from ...marks.symbols import is_marker_subpath, subpath_shape
 from .digits import Dash
 from ...model import Box, Path, Point, Subpath
+from .records import Disc, Glyph, Part, PartKey
 from typing import Any, Callable, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -33,7 +34,7 @@ _OVERLAP_MAX_WORD = 64    # words tested glyph by glyph up to 64 glyphs
 _OVERLAP_REACH_PT = 0.05  # the least reach of the overlap grid (pt)
 
 
-def overlap_test(word: list[dict]) -> Callable[..., Any]:
+def overlap_test(word: list[Glyph]) -> Callable[[Glyph, list[Glyph]], bool]:
     """overlaps_any(g, word): does glyph g overlap (by more than a tenth of
     the smaller box) another glyph of its word?  Big words (runs of
     overlapping marker fragments: thousands of shapes) use a grid."""
@@ -53,7 +54,7 @@ def overlap_test(word: list[dict]) -> Callable[..., Any]:
         grid.add(k, o["box"])
     index = {id(o): k for k, o in enumerate(word)}
 
-    def test(g: dict, _w: list[dict]) -> bool:
+    def test(g: Glyph, _w: list[Glyph]) -> bool:
         me = index[id(g)]
         return any(k != me and overlap(g["box"], word[k]["box"]) for k in grid.near(g["box"]))
     return test
@@ -70,19 +71,21 @@ _STEM_TALL = 1.8        # a stem is over 1.8 median heights tall
 _STEM_THIN = 4          # and over 4 times as tall as wide
 
 
-def glyph_parts(paths: list[Path], covers: Sequence[tuple], *, page: Page | None) -> tuple:
+def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
+                ) -> tuple[list[Part], list[Dash], list[Part], list[Box]]:
     """Contours of filled paths that may be characters:
     [(path idx, subpath no, polygon, bbox, rgb)], the short thin shapes
     that may be minus signs, and the contours of paths made only of
     marker-like shapes (letters such as 'o' and '.' look like markers;
     see words_with_markerlike)."""
     cover_ix = CoverIndex(covers) if covers else None
-    parts = []
-    dashes = []            # short thin shapes: tick marks or minus signs
-    markerlike: list = []        # contours of paths made only of marker shapes (or
-                           # round letters): text only beside real letters
-    stems = []             # thin straight bars: stems of 'i' and 'j' (boxes)
-    bars = []              # the same as glyph parts (see the end)
+    parts: list[Part] = []
+    dashes: list[Dash] = []      # short thin shapes: tick marks or minus signs
+    markerlike: list[Part] = []  # contours of paths made only of marker shapes (or
+                                 # round letters): text only beside real letters
+    discs: list[Disc] = []       # single round contours in a marker colour (flattened at the end)
+    stems: list[Box] = []        # thin straight bars: stems of 'i' and 'j' (boxes)
+    bars: list[Part] = []        # the same as glyph parts (see the end)
     # colours of marker circles: a single round shape of such a colour is a
     # marker (or its converted outline ring), never a character - characters
     # like 'o' or '0' come with a hole, i.e. two contours
@@ -94,26 +97,28 @@ def glyph_parts(paths: list[Path], covers: Sequence[tuple], *, page: Page | None
     if page is not None and page.drawn is not None and page.drawn.paths is paths:
         pt = parts_of(page)
         skip = pt.tile_paths | pt.ring_paths
-    paths = [p for p in paths if not p.get("rebuilt") and p["idx"] not in skip]
+    paths = [p for p in paths if not p.rebuilt and p.idx not in skip]
     for p in paths:
-        if p["fill"] and len(p["subpaths"]) == 1:
-            c = classify_subpath(p["subpaths"][0])
-            if c and c["shape"] == "circle":
-                marker_rgb.add(p["fill_rgb"])
-    for p in paths:
-        if not p["fill"] or p["stroke"]:
+        if p.fill and len(p.subpaths) == 1:
+            if subpath_shape(p.subpaths[0]) == "circle":
+                marker_rgb.add(p.fill_rgb)
+    ml_at: list[int] = []        # the position in `paths` of each marker-like contour's path
+    disc_at: list[int] = []      # and of each disc's
+    for at, p in enumerate(paths):
+        if not p.fill or p.stroke:
             continue
-        subs = p["subpaths"]
-        if len(subs) == 1 and p["fill_rgb"] in marker_rgb and _round_blob(subs[0]):
+        subs = p.subpaths
+        if len(subs) == 1 and p.fill_rgb in marker_rgb and _round_blob(subs[0]):
             # a marker disc - or a round letter ('c', 'o', '.') beside other
             # letters: decided by words_with_markerlike (flattened only if
             # the page has characters at all: see the end)
-            if subs[0]["segs"]:
-                markerlike.append(("disc", p["idx"], subs[0], p["fill_rgb"]))
+            if subs[0].segs:
+                discs.append(Disc(p.idx, subs[0], p.fill_rgb))
+                disc_at.append(at)
             continue
         info = []
         for k, sp in enumerate(subs):
-            if sp["segs"]:
+            if sp.segs:
                 poly = flatten_subpath(sp)
                 info.append((k, poly, bbox_of(poly), sp))
         if not info:
@@ -123,7 +128,7 @@ def glyph_parts(paths: list[Path], covers: Sequence[tuple], *, page: Page | None
         # contour joined the label below it into one unreadable word (tiny
         # curved specks of no area are kept: the glyph fragments of
         # cumulative-evol-hollywood-film-crews-007)
-        if len(info) == 1 and not info[0][3]["segs"].has_curves():
+        if len(info) == 1 and not info[0][3].segs.has_curves():
             b = info[0][2]
             if max(b[2] - b[0], b[3] - b[1]) >= _EMPTY_MIN_PT and abs(polygon_area(info[0][1])) < 1e-4:
                 continue
@@ -139,45 +144,48 @@ def glyph_parts(paths: list[Path], covers: Sequence[tuple], *, page: Page | None
                 # thick, the darkest as black as the outlined names beside
                 # them, joined every row's name and value into one "word"
                 continue
-        if all(classify_subpath(sp) is not None or thin_rect_line(sp) is not None
+        if all(is_marker_subpath(sp) or thin_rect_line(sp) is not None
                for _, _, _, sp in info):
             is_bar = len(info) == 1 and thin_rect_line(info[0][3]) is not None
             if is_bar:
                 stems.append(info[0][2])
-                bars.append((p["idx"], info[0][0], info[0][1], info[0][2], p["fill_rgb"]))
+                bars.append(Part(p.idx, info[0][0], info[0][1], info[0][2], p.fill_rgb))
             if is_bar and big < _BAR_LETTER_MAX_PT:
-                dashes.append(Dash(info[0][1], p["idx"]))  # maybe a minus sign
-            elif all(classify_subpath(sp) is not None for _, _, _, sp in info):
+                dashes.append(Dash(info[0][1], p.idx))  # maybe a minus sign
+            elif all(is_marker_subpath(sp) for _, _, _, sp in info):
                 # markers - or letters that look like them ('o', '.'): text
                 # only if they join a word of real characters
-                markerlike.extend((p["idx"], k, poly, b, p["fill_rgb"]) for k, poly, b, _ in info)
+                markerlike.extend(Part(p.idx, k, poly, b, p.fill_rgb) for k, poly, b, _ in info)
+                ml_at.extend(at for _ in info)
             elif len(info) >= 2:
                 # marker shapes and thin bars in one path: a letter such as
                 # 'i', 'j', '!' (a dot and a stem)
-                markerlike.extend((p["idx"], k, poly, b, p["fill_rgb"]) for k, poly, b, _ in info)
+                markerlike.extend(Part(p.idx, k, poly, b, p.fill_rgb) for k, poly, b, _ in info)
+                ml_at.extend(at for _ in info)
                 stems.extend(b for _, _, b, sp in info if thin_rect_line(sp) is not None)
             continue                               # markers / lines only
         for k, poly, b, _sp in info:
             if cover_ix is not None:
-                hid = cover_ix.over((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, p["idx"])
+                hid = cover_ix.over((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, p.idx)
                 if hid:                            # painted over: not visible
                     if page is not None:
-                        page.hiding_paths.update(hid)
+                        page.text_facts.hiding_paths.update(hid)
                     continue
-            parts.append((p["idx"], k, poly, b, p["fill_rgb"]))
+            parts.append(Part(p.idx, k, poly, b, p.fill_rgb))
     if not parts:
         return parts, dashes, [], stems           # (outlined_text stops here)
-    full = []
-    for m in markerlike:
-        if m[0] == "disc":
-            _, idx, sp, rgb = m
-            poly = flatten_subpath(sp)
-            b = bbox_of(poly)
-            if max(b[2] - b[0], b[3] - b[1]) <= _GLYPH_MAX_PT:
-                full.append((idx, 0, poly, b, rgb))
-        else:
-            full.append(m)
-    markerlike = full
+    # (the discs first, where they stood in the drawing order among the
+    # other marker-like contours)
+    full: list[tuple[int, Part]] = []
+    for d, at in zip(discs, disc_at):
+        disc_poly = flatten_subpath(d.sp)
+        db = bbox_of(disc_poly)
+        if max(db[2] - db[0], db[3] - db[1]) <= _GLYPH_MAX_PT:
+            full.append((at, Part(d.path, 0, disc_poly, db, d.rgb)))
+    if full:
+        full.extend(zip(ml_at, markerlike))
+        full.sort(key=lambda am: am[0])       # (stable: a path's contours keep their order)
+        markerlike = [m for _, m in full]
     # an upright bar between two glyphs of its colour and height is a
     # letter ('I', 'l', '1'): 3576042-018's outlined legend name "HINDBR"
     # fell apart at its 'I', and the 'H' alone was taken for a marker (a
@@ -227,7 +235,7 @@ _DOT_CENTRE_SIZES = 0.6  # centred on it within 0.6 of its size
 _DOT_GAP_SIZES = 0.2     # overlapping it by at most 0.2 of its size
 
 
-def letter_dots(markerlike: list[tuple], stems: list[Box], in_words: set[Point]) -> set[Point]:
+def letter_dots(markerlike: list[Part], stems: list[Box], in_words: set[PartKey]) -> set[PartKey]:
     """The dots of 'i' and 'j': a small marker-like shape (a tiny square or
     disc) just beyond one end of a thin bar, centred on it and smaller than
     it.  The bar is set aside as a possible minus sign or tick, so the dot
@@ -273,16 +281,16 @@ def _round_blob(sp: Subpath) -> bool:
     x0, y0, x1, y1 = subpath_bbox(sp)
     w, h = x1 - x0, y1 - y0
     return (w > 0 and h > 0 and min(w, h) / max(w, h) > _ROUND_ASPECT and
-            sum(1 for s in sp["segs"] if s[0] == "c") >= _ROUND_CURVES)
+            sum(1 for s in sp.segs if s[0] == "c") >= _ROUND_CURVES)
 
 
-def group_glyphs(parts: list[tuple]) -> list[dict]:
+def group_glyphs(parts: list[Part]) -> list[Glyph]:
     """Glyphs = an outer contour plus the contours of the same path that lie
     inside it (holes such as the inside of '0').  Each glyph is a dict with
     its path, box, polygons, members (path idx, subpath no) and colour."""
     parts = sorted(parts, key=lambda g: -((g[3][2] - g[3][0]) * (g[3][3] - g[3][1])))
-    glyphs = []
-    by_path: dict[int, list[dict[str, Any]]] = {}
+    glyphs: list[Glyph] = []
+    by_path: dict[int, list[Glyph]] = {}
     for path_idx, k, poly, b, rgb in parts:
         for gl in by_path.get(path_idx, ()):
             if encloses(gl["box"], b, 1e-6):
@@ -290,25 +298,24 @@ def group_glyphs(parts: list[tuple]) -> list[dict]:
                 gl["members"].append((path_idx, k))
                 break
         else:
-            gl = {"path": path_idx, "box": b, "polys": [poly],
-                  "members": [(path_idx, k)], "rgb": rgb}
+            gl = Glyph(path=path_idx, box=b, polys=[poly], members=[(path_idx, k)], rgb=rgb)
             glyphs.append(gl)
             by_path.setdefault(path_idx, []).append(gl)
     return glyphs
 
 
-def merge_repeated(glyphs: list[dict]) -> list[dict]:
+def merge_repeated(glyphs: list[Glyph]) -> list[Glyph]:
     """A glyph drawn again in the same place (same colour, box and outline,
     to 0.01 pt) is one glyph: its repeats join its members (they are text,
     not markers) but add no outline.  cumulative-evol-hollywood-film-crews-007
     draws its axes and tick labels up to four times over; each "1910" was
     eight overlapping glyphs, no line of text, and no label was read."""
-    def shape(gl: dict) -> tuple:
+    def shape(gl: Glyph) -> tuple[tuple[Point, ...], ...]:
         return tuple(tuple((round(q[0], 2), round(q[1], 2)) for q in poly)
                      for poly in sorted(gl["polys"], key=len))
     # (outlines compared only between glyphs of one colour and box: their
     # keys for every glyph cost 460-201 seconds)
-    out: list[dict] = []
+    out: list[Glyph] = []
     seen: dict[tuple, list[list[Any]]] = {}     # (colour, box) -> [[glyph, its outline or None]]
     for gl in glyphs:
         key = (gl["rgb"], tuple(round(v, 2) for v in gl["box"]))

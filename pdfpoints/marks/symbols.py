@@ -14,7 +14,7 @@ shapes alone, filters/placed.py from where they sit on the page).
 
 from __future__ import annotations
 
-from typing import AbstractSet, Any, Callable, Iterator, NamedTuple, Sequence, cast
+from typing import AbstractSet, Any, Callable, Iterator, NamedTuple, Optional, Sequence, cast
 
 import bisect
 import collections
@@ -33,7 +33,10 @@ from ..geometry import (
     subpath_bbox,
     vertices)
 from ..spatial import DisjointSets
-from ..model import Box, Path, Point, RGB, Subpath, Symbol, resolve_named_tuple
+from ..model import Box, PartKey, Path, Point, RGB, Subpath, Symbol, resolve_named_tuple
+
+# a straight stroke that may be an arm of a '+', 'x' or '*': (path idx, one end, the other, colour)
+OpenLine = tuple[int, Point, Point, Optional[RGB]]   # (Optional: a quoted "RGB | None" here was a string typeguard could not resolve, dyn6)
 
 
 _TURNED_EQUAL = 0.92  # a turned square: sides and diagonals equal within 8%
@@ -207,6 +210,23 @@ def classify_subpath(sp: Subpath) -> Symbol | None:
     return cast(Symbol, dict(zip(c[0], c[1:]))) if c is not None else None     # (a new dict: callers add to it)
 
 
+def subpath_shape(sp: Subpath) -> str | None:
+    """classify_subpath's shape alone ("circle", "diamond", ...), or None
+    for no marker shape: read from the kept result, no dict made (most
+    callers ask only this - over 4 million calls on the slowest test
+    files)."""
+    c = memoized("cls", sp, _classify_packed)
+    if c is None:
+        return None
+    shape: str = c[1 + c[0].index("shape")]
+    return shape
+
+
+def is_marker_subpath(sp: Subpath) -> bool:
+    """Whether classify_subpath finds a marker shape (no dict made)."""
+    return memoized("cls", sp, _classify_packed) is not None
+
+
 _KEYSETS: dict[tuple, tuple] = {}
 
 
@@ -225,12 +245,10 @@ def as_closed(sp: Subpath) -> Subpath:
     """A filled subpath is closed implicitly: the subpath marked closed (the
     subpath itself when it is, so that its cached results serve; else a
     copy)."""
-    if sp["closed"]:
+    if sp.closed:
         return sp
-    # (results cached on the subpath, under "_..." keys, are not the copy's)
-    out = cast(Subpath, {k: v for k, v in sp.items() if not k.startswith("_")})
-    out["closed"] = True
-    return out
+    # (results cached on the subpath, its memos, are not the copy's)
+    return Subpath(sp.start, sp.segs, True)
 
 
 _CLOSED_FRAC = 0.02       # a subpath ending within 2% of its size of its start is closed
@@ -276,9 +294,9 @@ def _radius_spread(uniq: list[Point], x0: float, y0: float, x1: float, y1: float
 
 
 def _classify_subpath(sp: Subpath) -> Symbol | None:
-    pts = [sp["start"]]
+    pts = [sp.start]
     curves = lines = 0
-    for seg in sp["segs"]:
+    for seg in sp.segs:
         pts.extend(seg[1:])
         if seg[0] == "c":
             curves += 1
@@ -290,7 +308,7 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
     size = max(w, h)
     if size <= 1e-9:
         return None
-    closed = sp["closed"] or math.hypot(end[0] - pts[0][0], end[1] - pts[0][1]) < _CLOSED_FRAC * size
+    closed = sp.closed or math.hypot(end[0] - pts[0][0], end[1] - pts[0][1]) < _CLOSED_FRAC * size
     if not closed or min(w, h) <= 1e-9:
         return None
     aspect = min(w, h) / max(w, h)
@@ -319,7 +337,7 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
         # converted to a filled shape)
         cx0, cy0 = (x0 + x1) / 2, (y0 + y1) / 2
         r_out = size / 2
-        rs = [math.hypot(q[0] - cx0, q[1] - cy0) for s in sp["segs"] if s[0] == "c" for q in (s[3],)]
+        rs = [math.hypot(q[0] - cx0, q[1] - cy0) for s in sp.segs if s[0] == "c" for q in (s[3],)]
         inner = [r for r in rs if r < _RING_INNER_FRAC * r_out]
         outer = [r for r in rs if r >= _RING_INNER_FRAC * r_out]
         if inner and outer and max(inner) - min(inner) < _RING_EVEN * r_out and \
@@ -479,26 +497,26 @@ _HOLE_CENTRE = 0.15  # a marker's hole is centred within 0.15 of its size
 _RING_HOLE = 0.1     # a ring's hole within 0.1 of its size
 
 
-def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_parts: AbstractSet[Point] = frozenset(),
-                 blob_parts: AbstractSet[Point] = frozenset()) -> list[Symbol]:
+def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_parts: AbstractSet[PartKey] = frozenset(),
+                 blob_parts: AbstractSet[PartKey] = frozenset()) -> list[Symbol]:
     """All marker symbols of the page: vector shapes (filled, outlined or
     both), crossing strokes (+, x) and ZapfDingbats glyphs.  Outline parts
     that belong to text (`text_parts`) are ignored - except that a part of
     an unread "word" (`blob_parts`) that is a stroke drawn as its filled
     outline may still be an arm of a '+' or 'x' (1356058.1356080-007)."""
     syms = [g.copy() for g in glyph_symbols]
-    open_lines = []
+    open_lines: list[OpenLine] = []
     marker_edges = set()    # the edges of polygon markers
     for p in paths:
         holes = set()
         hole_of = {}        # outer contour -> its holes
         inner = set()       # strokes inside a contour (no holes, no letters)
-        if p["fill"] and len(p["subpaths"]) > 1:
+        if p.fill and len(p.subpaths) > 1:
             # a contour inside another contour of the same path is a hole
-            boxes = [subpath_bbox(sp) for sp in p["subpaths"]]
+            boxes = [subpath_bbox(sp) for sp in p.subpaths]
             for k, m in _containers(boxes):
-                sp = p["subpaths"][k]
-                if p["stroke"] and not sp["closed"] and len(sp["segs"]) == 1 and sp["segs"][0][0] == "l":
+                sp = p.subpaths[k]
+                if p.stroke and not sp.closed and len(sp.segs) == 1 and sp.segs[0][0] == "l":
                     # (a single stroke inside paints no hole: pgfplots'
                     # oplus* marks, a circle filled and stroked with a
                     # cross in it - agentic-compiler-auto-tuning-
@@ -510,20 +528,20 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
         # (filling closes every outline implicitly; classified path by path:
         # a table of every path's took 250 MB on 61676858-107's 1.5 million
         # strokes)
-        cls = [classify_subpath(as_closed(sp) if p["fill"] else sp) for sp in p["subpaths"]]
-        if p["fill"]:
+        cls = [classify_subpath(as_closed(sp) if p.fill else sp) for sp in p.subpaths]
+        if p.fill:
             outer = [k for k in range(len(cls)) if k not in holes and k not in inner]
             if len(outer) >= _WORD_OUTLINES and sum(1 for k in outer if cls[k]) < _WORD_FRAC * len(outer):
                 continue            # a word of outlined letters, not markers
-        for k, sp in enumerate(p["subpaths"]):
+        for k, sp in enumerate(p.subpaths):
             if k in inner:
                 continue            # (part of its marker: no '+' of its own)
-            if (p["idx"], k) in text_parts or k in holes:
-                if (p["idx"], k) in blob_parts and p["fill"] and not p["stroke"] and \
-                        len(p["subpaths"]) == 1:
+            if (p.idx, k) in text_parts or k in holes:
+                if (p.idx, k) in blob_parts and p.fill and not p.stroke and \
+                        len(p.subpaths) == 1:
                     ln = _outlined_stroke(sp)
                     if ln:
-                        open_lines.append((p["idx"], ln[0], ln[1], p["fill_rgb"]))
+                        open_lines.append((p.idx, ln[0], ln[1], p.fill_rgb))
                 continue
             c = cls[k]
             if c and k in hole_of:
@@ -537,35 +555,35 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
                         c = None
                         break
             if c:
-                filled = p["fill"]
+                filled = p.fill
                 if filled and c["shape"] == "circle" and any(
                         h != k and abs(hc["cx"] - c["cx"]) < _RING_HOLE * c["size"]
-                        for h in holes if (hc := classify_subpath(p["subpaths"][h]))):
+                        for h in holes if (hc := classify_subpath(p.subpaths[h]))):
                     filled = False      # a ring: an open circle drawn as outline
                     # (the colour it is painted in, for telling a marker's
                     # face: cheyette2024limited-011's pale annuli)
-                    c["paint_rgb"] = p["fill_rgb"]
+                    c["paint_rgb"] = p.fill_rgb
                 if c.get("ring"):
                     filled = False          # only the outline is painted
-                    c["rgb"] = p["fill_rgb"] if p["fill"] else p["stroke_rgb"]
+                    c["rgb"] = p.fill_rgb if p.fill else p.stroke_rgb
                 else:
-                    c["rgb"] = p["fill_rgb"] if filled else p["stroke_rgb"]
+                    c["rgb"] = p.fill_rgb if filled else p.stroke_rgb
                 c["filled"] = filled
-                c["idx"] = p["idx"]
-                if filled and p["stroke"] and p["stroke_rgb"] is not None:
-                    c["outline_rgb"] = p["stroke_rgb"]      # (filled and stroked at once)
+                c["idx"] = p.idx
+                if filled and p.stroke and p.stroke_rgb is not None:
+                    c["outline_rgb"] = p.stroke_rgb      # (filled and stroked at once)
                 syms.append(c)
-                if not sp["segs"].has_curves():
+                if not sp.segs.has_curves():
                     verts = vertices(sp)
                     for a, b in zip(verts, verts[1:] + verts[:1]):
                         marker_edges.add(_edge_key(a, b))
-            elif (p["stroke"] and not sp["closed"] and len(sp["segs"]) == 1
-                  and sp["segs"][0][0] == "l"):
-                open_lines.append((p["idx"], sp["start"], sp["segs"][0][1], p["stroke_rgb"]))
-            elif p["fill"] and not p["stroke"] and len(p["subpaths"]) == 1:
+            elif (p.stroke and not sp.closed and len(sp.segs) == 1
+                  and sp.segs[0][0] == "l"):
+                open_lines.append((p.idx, sp.start, sp.segs[0][1], p.stroke_rgb))
+            elif p.fill and not p.stroke and len(p.subpaths) == 1:
                 ln = _outlined_stroke(sp)
                 if ln:
-                    open_lines.append((p["idx"], ln[0], ln[1], p["fill_rgb"]))
+                    open_lines.append((p.idx, ln[0], ln[1], p.fill_rgb))
     # a marker's outline stroked as separate edges (seen with Excel via
     # Distiller: each filled diamond, then its four edges) is no '+' or 'x':
     # crossing edges of overlapping diamonds would read as such
@@ -588,7 +606,7 @@ def _outlined_stroke(sp: Subpath) -> tuple[Point, Point] | None:
     (along the line through its two farthest corners) at least 3 times its
     width and at most 30 pt - or None (1356058.1356080-007: Excel's 'x'
     marker drawn as four filled half-arms, thin hexagons 2.8 pt long)."""
-    if sp["segs"].has_curves():
+    if sp.segs.has_curves():
         return None
     pts = vertices(sp)
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6:
@@ -627,7 +645,7 @@ _HALF_INLINE = 0.05  # in line within 0.05 (pt across, of the shorter as a gap)
 _HALF_REACH = 1.5    # together 1.5 times the longer or more
 
 
-def _join_stroke_halves(lines: list[tuple]) -> list[tuple]:
+def _join_stroke_halves(lines: list[OpenLine]) -> list[OpenLine]:
     """Consecutive collinear halves of one stroke joined (match_crossing_strokes)."""
     out = []
     lines = sorted(lines, key=lambda ln: ln[0])
@@ -687,7 +705,7 @@ class _Stroke(NamedTuple):
 resolve_named_tuple(_Stroke)   # (its annotations as types: model.resolve_named_tuple)
 
 
-def match_crossing_strokes(lines: list[tuple]) -> list[Symbol]:
+def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
     """Plus signs, crosses and asterisks drawn as separate straight strokes.
 
     The strokes of one symbol need not be drawn together: R, for example,

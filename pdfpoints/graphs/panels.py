@@ -51,13 +51,13 @@ def drop_same_plot_graphs(graphs: list[Graph]) -> list[Graph]:
 _DARK_SUM = 1.5  # a dark line: channels sum under 1.5
 
 
-def dark_frame_lines(paths: list[Path]) -> tuple:
+def dark_frame_lines(paths: list[Path]) -> tuple[list[Line], list[Line]]:
     """Merged dark horizontal and vertical stroked lines (frames, borders)."""
     hs, vs = [], []
     for p in paths:
-        if not p["stroke"] or sum(p["stroke_rgb"] or (0, 0, 0)) >= _DARK_SUM:
+        if not p.stroke or sum(p.stroke_rgb or (0, 0, 0)) >= _DARK_SUM:
             continue
-        for a, b in straight_segments(p):
+        for a, b in straight_segments(p.subpaths):
             aa = axis_aligned(a, b)
             if aa:
                 (hs if aa[0] == "h" else vs).append(aa[1:])
@@ -85,7 +85,7 @@ def add_panel_graphs(graphs: list[Graph], axes: list[Axis], paths: list[Path], *
     hl_at = SortedIndex(hl, key=lambda ln: ln[2])
     vl_at = SortedIndex(vl, key=lambda ln: ln[2])
 
-    def covered(lines: SortedIndex, pos: float, lo: float, hi: float, tol: float = _PANEL_COVER_PT) -> bool:
+    def covered(lines: SortedIndex[Line], pos: float, lo: float, hi: float, tol: float = _PANEL_COVER_PT) -> bool:
         """Is there a frame line at `pos` running at least from lo to hi?"""
         return any(l0 <= lo + tol and l1 >= hi - tol for l0, l1, _pp in lines.between(pos - tol, pos + tol))
 
@@ -133,4 +133,4 @@ def _open_panel(r: Box, ya: Axis, hl: list[Line], vl: list[Line], *, page: Page)
     ticks = list(ya.get("tick_pos") or ())
     return any(b["orient"] == "y" and any(abs(b["pos"] - pp) <= 1.0 for pp in side) and
                sum(1 for t in b.get("tick_pos") or () if any(abs(t - u) <= 1.0 for u in ticks)) >= 2
-               for b in page.bare_axes)
+               for b in page.axis_facts.bare_axes)

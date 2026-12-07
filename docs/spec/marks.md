@@ -146,14 +146,17 @@ files with known true values slightly worse.
 
 * **Hatch dots**: twenty or more shapes of one kind, size (within 5%; 3 pt
   or less) and
-  colour, each clipped to a box within a filled rectangle drawn inside a
-  plot (within 0.5 pt) that is not the plot's box, tiled (their rows and
+  colour, each clipped to a box within a filled or outlined (stroked,
+  closed) rectangle drawn inside a plot (within 0.5 pt) that is not the
+  plot's box, tiled (their rows and
   columns evenly spaced within 10%: 2609.01527v1-004's IPC diamonds, one
   to a row at values of their own, are data), are a bar's hatch
   pattern, no points: matplotlib's pgf backend tiles a ".." hatch as small
   circles placed by cm, each tile clipped to the bar (the user's
   matplotlib-pgfpdflatex-styles page 32). Data markers are clipped to the
-  plot.
+  plot. A rectangle so hatched is a bar even when outlined and alone or
+  wider than a quarter of the plot (make-test-pdfs.sh's
+  thr-stages.symbols._HATCH_MIN: one outlined bar filled with dots).
 
 * **Fill + outline**: a filled shape directly followed by a stroke of the
   same outline (or vice versa) is one point (Excel), reported as filled.

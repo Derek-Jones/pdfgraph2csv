@@ -19,7 +19,7 @@ from .build import (
 from .categories import category_label_ticks_axis, number_category_ticks_axis
 from .labelled import label_ticks_axis
 from .checks import ticks_in_labels
-from ..model import Axis, Line, Text, TickGroup
+from ..model import Axis, Line, Text, TickGroup, text_of
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -99,7 +99,7 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
         if uneven or not (beyond or strip):
             continue
         for b_lo, b_hi, rest in beyond:
-            page.bare_axes.append({"orient": a["orient"], "pos": pos, "lo": b_lo, "hi": b_hi,
+            page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": pos, "lo": b_lo, "hi": b_hi,
                                    "tick_pos": rest, "tick_len": a.get("tick_len")})
         a["lo"], a["hi"] = new_lo, new_hi
         if a.get("tick_pos"):
@@ -118,9 +118,9 @@ def _titled(a: Axis, b_lo: float, b_hi: float, meet: list[Line], *, page: Page) 
     if not span:
         return False
     plo, phi = min(s[0] for s in span), max(s[1] for s in span)
-    for t in page.nominal_labels:
+    for t in page.text_facts.nominal_labels:
         c = t.get("center")
-        if c and b_lo < c[k] < b_hi and plo <= c[1 - k] <= phi and (t.get("text") or "").strip():
+        if c and b_lo < c[k] < b_hi and plo <= c[1 - k] <= phi and text_of(t).strip():
             return True
     return False
 

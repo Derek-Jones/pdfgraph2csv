@@ -17,10 +17,14 @@ from ..naming.legend import legend_for_lines
 from ..parts import untiled
 from ..spatial import PointGrid, SortedIndex
 from .lines import slope_lines
-from . import (find_bars, find_boxes, find_confidence_bands, find_line_series, find_ridges, find_stacked_areas,
+from . import (find_bars, find_boxes, find_confidence_bands, find_line_series, find_price_days, find_ridges, find_stacked_areas,
                find_stems, find_violins)
 from .reflines import reference_lines
-from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step
+from ..roles import claim_line_series
+from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step, label_rgb
+
+# a graph's line series and the names its legend gives them ({series number: name})
+LineSet = tuple[Graph, list[LineSeries], dict[int, str]]
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -38,11 +42,12 @@ class _BarsAcross:
     every bar took ten minutes on gopinath2014mutations-004's 9 000 bars."""
 
     def __init__(self, bars: list[Symbol]) -> None:
-        self.sides: list[tuple[Across, SortedIndex, float]] = []
+        self.sides: list[tuple[Across, SortedIndex[Symbol], float]] = []
         for horizontal in (False, True):
             j: Across = "cy" if horizontal else "cx"
+            # (the key used at once, while j is this side's)
             mine = SortedIndex([b for b in bars if bool(b.get("horizontal")) == horizontal],
-                               key=lambda b, j=j: b[j])
+                               key=lambda b: b[j])
             if mine:
                 reach = _ON_BAR_FRAC * max(b["size"] for b in mine.items)
                 self.sides.append((j, mine, reach))
@@ -91,12 +96,12 @@ def _row_ticks(g: Graph, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
     ys = [r[0] for r in rows]
     out: list[Symbol] = []
     for p in paths:
-        if not p["stroke"] or p["fill"] or tuple(p.get("stroke_rgb") or ()) in colours:
+        if not p.stroke or p.fill or tuple(p.stroke_rgb or ()) in colours:
             continue
-        for sp in p["subpaths"]:
-            if len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+        for sp in p.subpaths:
+            if len(sp.segs) != 1 or sp.segs[0][0] != "l":
                 continue
-            a, b = sp["start"], sp["segs"][0][-1]
+            a, b = sp.start, sp.segs[0][-1]
             if abs(a[0] - b[0]) > 0.01 or not x0 <= a[0] <= x1:
                 continue
             mid, ln = (a[1] + b[1]) / 2, abs(a[1] - b[1])
@@ -104,7 +109,7 @@ def _row_ticks(g: Graph, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
             for cy, th in rows[max(0, k - 1):k + 1]:
                 if abs(mid - cy) <= _TICK_ROW_FRAC * th and _TICK_LEN_LO * th <= ln <= _TICK_LEN_HI * th:
                     out.append({"shape": "tick", "cx": a[0], "cy": cy, "size": ln, "filled": True,
-                                "rgb": p["stroke_rgb"], "idx": p["idx"]})
+                                "rgb": p.stroke_rgb, "idx": p.idx})
                     break
     return out if len(out) >= _TICKS_MIN else []
 
@@ -162,12 +167,13 @@ class _Assembly:
                  reportable: Callable[..., Any] | None, page: Page) -> None:
         self.graphs, self.symbols, self.paths, self.texts, self.page = graphs, symbols, paths, texts, page
         self.line_names = {}
-        self.line_sets, self.sym_of = [], {}   # (graph, series, names) and the symbols of each line
+        self.line_sets: list[LineSet] = []            # the line series of each graph and their names
+        self.sym_of: dict[tuple[int, int], list[Symbol]] = {}  # the symbols of each line
         self.owner = {}
         outside = {}
         for s in symbols:
             if s["shape"] != "rectangle" or s.get("marker"):
-                d, g = graph_for_symbol(graphs, s)
+                d, g = graph_for_symbol(graphs, s, page=page)
                 if reportable is not None and not reportable(s, g, d):
                     continue
                 (outside if d > 0 else self.owner).setdefault(id(g), []).append(s)
@@ -186,14 +192,14 @@ class _Assembly:
         # of 117 000 dots each read every dot ten times - 12 s)
         self.boxes_of = []
         for p in paths:
-            bs = [subpath_bbox(sp) for sp in p["subpaths"]]
+            bs = [subpath_bbox(sp) for sp in p.subpaths]
             if bs:
                 self.boxes_of.append((p, (min(b[0] for b in bs), min(b[1] for b in bs),
                                           max(b[2] for b in bs), max(b[3] for b in bs))))
 
     def bars_of(self, g: Graph) -> list[Symbol]:
         if id(g) not in self.found:
-            self.found[id(g)] = [b for b in find_bars(g, self.plain) if graph_for_symbol(self.graphs, b)[1] is g]
+            self.found[id(g)] = [b for b in find_bars(g, self.plain) if graph_for_symbol(self.graphs, b, page=self.page)[1] is g]
         return [b.copy() for b in self.found[id(g)]]
 
     def paths_near(self, g: Graph) -> list[Path]:
@@ -201,9 +207,9 @@ class _Assembly:
         m = _NEAR_PLOT_FRAC * max(x1 - x0, y1 - y0) + _NEAR_PLOT_PT
         return [p for p, b in self.boxes_of if b[0] <= x1 + m and b[2] >= x0 - m and b[1] <= y1 + m and b[3] >= y0 - m]
 
-    def stems_of(self, g: Graph, marks: list[Symbol] | tuple) -> tuple:
+    def stems_of(self, g: Graph, marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
         stems, dots = find_stems(g, self.paths, marks)
-        return [s for s in stems if graph_for_symbol(self.graphs, s)[1] is g], dots
+        return [s for s in stems if graph_for_symbol(self.graphs, s, page=self.page)[1] is g], dots
 
     def drop(self, gone: set[int]) -> None:
         """Take the symbols whose ids are in `gone` out (in place)."""
@@ -229,7 +235,26 @@ def _ridgelines(a: _Assembly, c: _Chart) -> bool:
     ridges = find_ridges(c.g, c.near)
     if not ridges:
         return False
-    a.symbols += [s for s in ridges if graph_for_symbol(a.graphs, s)[1] is c.g]
+    a.symbols += [s for s in ridges if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
+    return True
+
+
+def _price_days(a: _Assembly, c: _Chart) -> bool:
+    """A candlestick or OHLC chart: each day's prices (charts.finance),
+    instead of the square "markers" short bodies made; other markers stay."""
+    # (not in a heat map: its tiles with lines through them -
+    # Energy-Efficient_GPU_AllocFreqMan-008)
+    if any(s["shape"] == "tile" for s in c.marks):
+        return False
+    days, bodies = find_price_days(c.g, c.near)
+    if not days:
+        return False
+
+    def on_body(s: Symbol) -> bool:
+        return any(r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
+                   for r in bodies)
+    a.drop({id(s) for s in c.marks if s["shape"] in ("square", "rectangle") and on_body(s)})
+    a.symbols += [s for s in days if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
     return True
 
 
@@ -239,7 +264,7 @@ def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
     areas = find_stacked_areas(c.g, c.near)
     if not areas:
         return False
-    a.symbols += [s for s in areas if graph_for_symbol(a.graphs, s)[1] is c.g]
+    a.symbols += [s for s in areas if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
     return True
 
 
@@ -248,7 +273,7 @@ def _confidence_bands(a: _Assembly, c: _Chart) -> bool:
     each lone filled band, reported beside the graph's other points, named
     once the lines are (_name_bands).  Never finishes a graph."""
     for _p, pts in find_confidence_bands(c.g, c.near):
-        mine = [s for s in pts if graph_for_symbol(a.graphs, s)[1] is c.g]
+        mine = [s for s in pts if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
         if mine:
             a.symbols += mine
             c.bands.append(mine)
@@ -261,7 +286,7 @@ def _name_bands(a: _Assembly, c: _Chart) -> None:
     of the one named line inside it (schumpeter-001's grey ribbons round
     ggplot2's coloured curves)."""
     lines = [s for s in a.symbols if s["shape"] == "line" and id(s) in a.line_names and
-             graph_for_symbol(a.graphs, s)[1] is c.g] if c.bands else []
+             graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g] if c.bands else []
     for pts in c.bands:
         rgb = pts[0]["rgb"]
         names = {a.line_names[id(s)] for s in lines if s["rgb"] == rgb}
@@ -366,7 +391,7 @@ def _short_bars(a: _Assembly, c: _Chart) -> bool:
         # tall as wide)
         a.drop(short_ids | {
             id(s) for s in a.symbols if s["shape"] in ("square", "rectangle") and s["idx"] in bar_paths
-            and graph_for_symbol(a.graphs, s)[1] is g})
+            and graph_for_symbol(a.graphs, s, page=a.page)[1] is g})
         c.marks = []
     return False
 
@@ -544,7 +569,7 @@ def _line_over_bars(a: _Assembly, c: _Chart, bars: list[Symbol]) -> None:
     g = c.g
     if "y2" not in g:
         return
-    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := tx.get("rgb"))}
+    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))}
     barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.get("rgb"))}
     series = [ln for ln in find_line_series(g, a.paths)
               if (rgb := ln["rgb"]) is not None and
@@ -580,7 +605,7 @@ _SLOPE_NAME_EMS = 1.5   # a slope line's name within 1.5 font sizes past an end
 _SLOPE_LEVEL_EMS = 0.5  # level with it within half a font size
 
 
-def _name_slope_lines(g: Graph, series: list[LineSeries], texts: list[Text], sym_of: dict, line_names: dict[int, str]) -> None:
+def _name_slope_lines(g: Graph, series: list[LineSeries], texts: list[Text], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str]) -> None:
     """A slope chart's line takes the word just past either end (left of
     its left end, right of its right end), both ends saying the same when
     both have one: its name, for both its points (and no legend key)."""
@@ -620,6 +645,7 @@ def _line_chart(a: _Assembly, c: _Chart) -> bool:
 
 CHART_STEPS = [ChartStep(name, fn, fn.__doc__) for name, fn in (
     ("ridgelines", _ridgelines), ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("violins", _violins), ("box_plots", _box_plots),
+    ("price_days", _price_days),
     ("stem_dots", _stem_dots), ("short_bars", _short_bars), ("marks_outside", _marks_outside),
     ("marker_chart", _marker_chart), ("bar_chart", _bar_chart), ("stem_chart", _stem_chart),
     ("line_chart", _line_chart))]
@@ -644,7 +670,10 @@ def add_bars_and_lines(graphs: list[Graph], symbols: list[Symbol], paths: list[P
         c = _Chart(a, g)
         for step in CHART_STEPS:
             n_before = len(a.symbols)
+            was = list(a.symbols) if page.roles is not None else []
             done = step.run(a, c)
+            if page.roles is not None:
+                page.roles.symbols_changed(was, a.symbols, "chart step " + step.name)
             if CHECKING:
                 # (the symbols the step added, and its graph)
                 check_step("chart step " + step.name, symbols=a.symbols[n_before:], graphs=[g])
@@ -673,12 +702,14 @@ def _add_reference_lines(g: Graph, paths: list[Path], texts: list[Text], line_na
             symbols.append(sym)
 
 
-def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], texts: list[Text], line_sets: list[tuple], sym_of: dict[Point, list[Symbol]], line_names: dict[int, str],
+def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], texts: list[Text], line_sets: list[LineSet], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str],
                      symbols: list[Symbol], *, page: Page) -> None:
     """A graph's line series named by its legend, their vertices added to
     `symbols` as points of shape "line"."""
     names = legend_for_lines(series, paths, texts, g["rect"], page=page)
     line_sets.append((g, series, names))
+    if page.roles is not None:
+        claim_line_series(page.roles, series, names, texts, g["rect"])
     for k, line in enumerate(series):
         for q in line["points"]:
             sym: Symbol = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
@@ -692,7 +723,7 @@ def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], text
             symbols.append(sym)
 
 
-def _share_line_names(line_sets: list[tuple], sym_of: dict[Point, list[Symbol]], line_names: dict[int, str]) -> None:
+def _share_line_names(line_sets: list[LineSet], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str]) -> None:
     """Panels of one lattice share a legend: a graph whose lines found no
     legend of their own takes the names that a graph it shares an axis
     with (directly or through others: the same x or y axis, borrowed)
@@ -722,7 +753,7 @@ def _share_line_names(line_sets: list[tuple], sym_of: dict[Point, list[Symbol]],
             for k, n in nm.items():
                 keys.setdefault((ser[k]["style"][0], ser[k]["rgb"]), set()).add(n)
         for k, line in enumerate(series):
-            n = keys.get((line["style"][0], line["rgb"]))
-            if n and len(n) == 1:
+            found = keys.get((line["style"][0], line["rgb"]))
+            if found and len(found) == 1:
                 for sym in sym_of.get((id(g), k), ()):
-                    line_names[id(sym)] = next(iter(n))
+                    line_names[id(sym)] = next(iter(found))

@@ -74,21 +74,21 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
     axes = drop_duplicate_axes(_off_colour_bars(resolve_shared_labels(drop_scattered_tick_axes(
         find_axes(it.paths, texts, debug, page=page))), it.colour_strips))
     apply_axis_multipliers(axes, texts)
-    page.axes = axes
+    page.graph_facts.axes = axes
     graphs = build_page_graphs(axes, it.paths, texts, boxes, debug, page=page)
     if debug:
         for g in graphs:
             print("[debug] page %d graph rect %s  x:%s  y:%s" % (
                 pno, fmt_rect(g["rect"]), g["x"]["map"], g["y"]["map"]), file=sys.stderr)
     if graphs:
-        page.graph_rects = [g["rect"] for g in graphs]
+        page.graph_facts.graph_rects = [g["rect"] for g in graphs]
         # where each graph's x tick labels end: text just below them is its
         # axis title, not the title of a graph further down
-        page.xlabel_zones = [(g["rect"][0], g["rect"][2],
+        page.graph_facts.xlabel_zones = [(g["rect"][0], g["rect"][2],
                               min(tx["bbox"][1] for _, tx in g["x"]["labels"]), tuple(g["rect"]))
                              for g in graphs if g["x"].get("labels") and g["x"]["orient"] == "x"]
         # the page's typical tick-label size: a graph's title is set no
         # smaller than its labels (titles.py)
-        page.label_size = median((t["size"] for g in graphs for t in axis_labels(g)), 0.0)
+        page.graph_facts.label_size = median((t["size"] for g in graphs for t in axis_labels(g)), 0.0)
         set_graph_backgrounds(graphs, it.paths, page=page)
     return graphs

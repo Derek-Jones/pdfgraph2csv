@@ -469,7 +469,7 @@ def _subscript_of(t: Text, o: Text) -> bool:
             -_SUB_GAP_EMS * o["size"] < along < _SUB_GAP_EMS * o["size"])
 
 
-def join_subscripts(words: list[Text]) -> tuple:
+def join_subscripts(words: list[Text]) -> tuple[list[Text], set[int]]:
     """Words with the subscripts set right after them joined on ("N" and
     "2" -> "N2", "DT" and "3" -> "DT3": 2411.16433v1-066's category labels,
     whose subscripts were read as tick numbers 1, 2, 3), for reading
@@ -477,7 +477,7 @@ def join_subscripts(words: list[Text]) -> tuple:
     close are two labels).  Returns (the words, the ids of the subscripts
     joined)."""
     out: list[Text] = []
-    subs = set()
+    subs: set[int] = set()
     for t in words:
         o = out[-1] if out else None
         if o is not None and not o.get("_sub") and _subscript_of(t, o):
@@ -797,8 +797,8 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     bar just left of a numeric label and make the label negative."""
     bars, uprights, axis_lines = [], set(), []
     for p in paths:
-        clip = p.get("clip")
-        for a, e in straight_segments(p):
+        clip = p.clip
+        for a, e in straight_segments(p.subpaths):
             if abs(a[0] - e[0]) < _RULE_AXIS_PT and abs(a[1] - e[1]) >= _RULE_MIN_PT:
                 ly0, ly1 = min(a[1], e[1]), max(a[1], e[1])
                 if clip is not None:
@@ -811,7 +811,7 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
                     if ly1 - ly0 < _RULE_MIN_PT:
                         continue
                 axis_lines.append((a[0], ly0, ly1))
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             x0, y0, x1, y1 = subpath_bbox(sp)
             w, h = x1 - x0, y1 - y0
             if w > 0 and w > _MINUS_ASPECT * h:
@@ -958,9 +958,9 @@ def join_dashed_dates(texts: list[Text], paths: list[Path]) -> list[Text]:
         return texts
     bars = []
     for p in paths:
-        if not p["fill"]:
+        if not p.fill:
             continue
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             x0, y0, x1, y1 = subpath_bbox(sp)
             if x1 - x0 > _MINUS_ASPECT * (y1 - y0) > 0:
                 bars.append((x0, y0, x1, y1))

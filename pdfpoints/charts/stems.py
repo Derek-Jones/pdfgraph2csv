@@ -19,7 +19,7 @@ _STEMS_EVEN_PT = 0.05    # gaps equal within 0.05 pt
 _STEM_HEIGHTS_MIN = 3    # 3 heights or more
 
 
-def find_stems(graph: Graph, paths: list[Path], marks: list[Symbol] | tuple) -> tuple:
+def find_stems(graph: Graph, paths: list[Path], marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
     """Stems of a stem plot: thin vertical strokes standing on the graph's
     baseline (its x axis line, or the line of value 0), each one data point
     at its free end (jordan-teh-026: the atoms of a Dirichlet process
@@ -63,12 +63,12 @@ def find_stems(graph: Graph, paths: list[Path], marks: list[Symbol] | tuple) -> 
 
     found: dict[tuple, Symbol] = {}                # (x, base, top) -> stem
     for p in paths:
-        if not p["stroke"] or p["fill"]:
+        if not p.stroke or p.fill:
             continue
-        for sp in p["subpaths"]:
-            if sp["closed"] or len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+        for sp in p.subpaths:
+            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
                 continue
-            a, b = sp["start"], sp["segs"][0][-1]
+            a, b = sp.start, sp.segs[0][-1]
             if abs(a[0] - b[0]) > _STEM_UPRIGHT_PT:
                 continue
             x = (a[0] + b[0]) / 2
@@ -88,8 +88,8 @@ def find_stems(graph: Graph, paths: list[Path], marks: list[Symbol] | tuple) -> 
                     break                          # a tick mark of the x axis
                 key = (round(x, 2), round(base, 2), round(top, 2))
                 found.setdefault(key, {"shape": "stem", "cx": x, "cy": top, "size": 0.0,
-                                       "filled": False, "rgb": p["stroke_rgb"],
-                                       "idx": p["idx"], "base": base})
+                                       "filled": False, "rgb": p.stroke_rgb,
+                                       "idx": p.idx, "base": base})
                 break
     stems = list(found.values())
     # rows of equal, evenly spaced strokes on the axis line: (minor) tick

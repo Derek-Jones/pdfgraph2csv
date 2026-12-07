@@ -25,8 +25,8 @@ def _curves_straight(sp: Subpath) -> bool:
     """Whether every curve of a subpath is a straight line drawn as a
     curve (its control points on the chord): Excel draws a stacked area's
     baseline so (ssrn-1029383-026)."""
-    q = sp["start"]
-    for seg in sp["segs"]:
+    q = sp.start
+    for seg in sp.segs:
         if seg[0] == "c":
             a, b, end = seg[1], seg[2], seg[3]
             dx, dy = end[0] - q[0], end[1] - q[1]
@@ -50,11 +50,11 @@ def _band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POI
     series not yet started, economies-open-intelligence-005) the two edges
     share a vertex.  Returns (xs, top ys, bottom ys) left to right, or
     None."""
-    if not p["fill"] or len(p["subpaths"]) != 1:
+    if not p.fill or len(p.subpaths) != 1:
         return None
-    sp = p["subpaths"][0]
-    if len(sp["segs"]) < min(_BAND_MIN_SEGS, 2 * min_points) or \
-            (sp["segs"].has_curves() and not _curves_straight(sp)):
+    sp = p.subpaths[0]
+    if len(sp.segs) < min(_BAND_MIN_SEGS, 2 * min_points) or \
+            (sp.segs.has_curves() and not _curves_straight(sp)):
         return None
     pts = vertices(sp)
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < _BAND_STEP_PT:
@@ -134,7 +134,7 @@ def find_stacked_areas(graph: Graph, paths: list[Path]) -> list[Symbol]:
     for p, (xs, top, bot) in stacked:
         for x, t, b in zip(xs, top, bot):
             out.append({"shape": "area", "cx": x, "cy": t, "size": 0.0, "filled": True,
-                        "rgb": p["fill_rgb"], "idx": p["idx"], "base_y": b})
+                        "rgb": p.fill_rgb, "idx": p.idx, "base_y": b})
     return out
 
 
@@ -181,6 +181,6 @@ def find_confidence_bands(graph: Graph, paths: list[Path]) -> list[tuple[Path, l
         for x, t, b in zip(xs, top, bot):
             for shape, y in (("band-upper", t), ("band-lower", b)):
                 pts.append({"shape": shape, "cx": x, "cy": y, "size": 0.0, "filled": True,
-                            "rgb": p["fill_rgb"], "idx": p["idx"]})
+                            "rgb": p.fill_rgb, "idx": p.idx})
         out.append((p, pts))
     return out

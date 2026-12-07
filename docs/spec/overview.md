@@ -217,8 +217,11 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   `box-q3`, `box-max`, `line`, `tile` (heat maps, 12.2), `errorbar` (a
   capped error bar with no marker: its middle, 12.1), `area` (a stacked
   area chart's band, 12), `band-upper` and `band-lower` (a confidence
-  band's edges, 12).  A ridgeline plot's corners are `line` points whose
-  y is `"category,height"` (12).
+  band's edges, 12), `candle-high`, `candle-body`, `candle-low` (a
+  candlestick chart's day, the body's y "min,max", 12), `ohlc-open`,
+  `ohlc-high`, `ohlc-low`, `ohlc-close` (an OHLC chart's day, 12).  A
+  ridgeline plot's corners are `line` points whose y is
+  `"category,height"` (12).
 * `series` — series name from a legend (section 13), else empty.
 * `symbol_size` (`--sizesymbol`) — the marker's size in PDF points, for
   data shown by marker size (bubble charts): the diameter of a circle (an

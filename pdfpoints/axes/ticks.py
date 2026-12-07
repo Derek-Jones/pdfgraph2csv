@@ -170,16 +170,16 @@ def _split_even_runs(g: TickGroup, orient: str, line: Line | None, numeric: list
     if not runs or max(len(r) for r in runs) < _RUN_MIN_TICKS:
         return False
     whole = []
-    nb = len(page.bare_axes)
+    nb = len(page.axis_facts.bare_axes)
     axes_from_group({**g}, orient, line, numeric, whole, False, page=page)
-    del page.bare_axes[nb:]
+    del page.axis_facts.bare_axes[nb:]
     n_whole = whole[-1]["map"].get("n", 0) if whole and whole[-1]["map"]["kind"] != "nominal" else 0
     trial = []
     for r in runs:
-        nb = len(page.bare_axes)
+        nb = len(page.axis_facts.bare_axes)
         before = len(trial)
         axes_from_group({**g, "pos": r}, orient, _clip_line(line, runs, r, segs), numeric, trial, False, page=page)
-        del page.bare_axes[nb:]
+        del page.axis_facts.bare_axes[nb:]
         if len(trial) != before + 1 or trial[-1]["map"]["kind"] == "nominal" or \
                 trial[-1]["map"].get("n", 0) < min(_RUN_MIN_TICKS, len(r)):
             return False
@@ -471,7 +471,7 @@ def detect_tick_axes(s: AxisSearch) -> None:
     hs_lines, vs_lines, hs_dark, vs_dark = s.hs_lines, s.vs_lines, s.hs_dark, s.vs_dark
     numeric = s.numeric
     axes = s.axes
-    key_boxes = _KeyBoxes(small_filled_boxes(paths))
+    key_boxes = _KeyBoxes(page.index.get("small filled boxes", paths, lambda: small_filled_boxes(paths)))
     # horizontal ticks -> y axis (lines are vertical), vertical ticks -> x axis
     for orient, ticksegs, lines in (("y", hs_open, vs_lines), ("x", vs_open, hs_lines)):
         # (lines sorted by position, so that each tick group visits only

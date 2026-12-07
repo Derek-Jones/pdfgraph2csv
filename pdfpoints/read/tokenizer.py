@@ -65,7 +65,7 @@ _STRING_ESC = {ord("n"): b"\n", ord("r"): b"\r", ord("t"): b"\t", ord("b"): b"\b
 _LITERALS = {}                       # name -> PSLiteral (cached: names repeat)
 
 
-class Floats(list):
+class Floats(list[float]):
     """Operands that are all floats (the coordinates of a path operator)."""
     __slots__ = ()
 
@@ -110,7 +110,7 @@ _II_KEYS = {"W": "Width", "H": "Height", "BPC": "BitsPerComponent", "CS": "Color
 _II_FILTERS = {"AHx": "ASCIIHexDecode", "A85": "ASCII85Decode", "LZW": "LZWDecode",
                "Fl": "FlateDecode", "RL": "RunLengthDecode", "CCF": "CCITTFaxDecode",
                "DCT": "DCTDecode"}
-_II_COMPONENTS: dict = {"G": 1, "DeviceGray": 1, "RGB": 3, "DeviceRGB": 3, "CMYK": 4,
+_II_COMPONENTS: dict[str, int] = {"G": 1, "DeviceGray": 1, "RGB": 3, "DeviceRGB": 3, "CMYK": 4,
                   "DeviceCMYK": 4, "I": 1, "Indexed": 1}
 _EI = re.compile(rb"[ \t\r\n\f\x00]EI(?=[ \t\r\n\f\x00()<>\[\]{}/%]|\Z)")
 _ID = re.compile(rb"(?<=[ \t\r\n\f\x00\]>)])ID(?=[ \t\r\n\f\x00])")
@@ -121,7 +121,7 @@ _FLATE_FIRST = 512  # Flate data fed in pieces from 512 bytes
 _FLATE_GROWTH = 4   # each piece 4 times the last
 
 
-def _inline_image(data: bytes, pos: int) -> tuple:
+def _inline_image(data: bytes, pos: int) -> tuple[dict[str, Any], bytes, int]:
     """The inline image whose dictionary starts at `pos` (just after BI):
     (dict with full key and filter names, raw data, position after EI)."""
     ops = operators_until_id(data, pos)
@@ -142,7 +142,7 @@ def _inline_image(data: bytes, pos: int) -> tuple:
             if d.get("ImageMask"):
                 comps, bpc = 1, 1
             else:
-                comps = _II_COMPONENTS.get(getattr(cs, "name", None)) if cs is not None else None
+                comps = _II_COMPONENTS.get(getattr(cs, "name", "")) if cs is not None else None
                 if isinstance(cs, list) and cs and getattr(cs[0], "name", None) in ("I", "Indexed"):
                     comps = 1
             if comps:
@@ -185,7 +185,7 @@ def inline_images_found(data: bytes) -> bool:
             return False
 
 
-def operators_until_id(data: bytes, pos: int) -> tuple | None:
+def operators_until_id(data: bytes, pos: int) -> tuple[dict[str, Any], int] | None:
     """The inline image dictionary from `pos` to its ID keyword: ({full key:
     value}, position of the end of ID), or None."""
     items = []
@@ -224,7 +224,7 @@ def _hex(tok: bytes) -> bytes:
     return bytes.fromhex(digits.decode("ascii"))
 
 
-def _literal_string(data: bytes, pos: int) -> tuple:
+def _literal_string(data: bytes, pos: int) -> tuple[bytes, int]:
     """The literal string starting after the '(' at pos - 1; returns
     (bytes, position after the closing ')')."""
     out = bytearray()
@@ -269,7 +269,7 @@ def _literal_string(data: bytes, pos: int) -> tuple:
     return bytes(out), n
 
 
-def operators(data: bytes, images: Any = True) -> Iterator[tuple]:
+def operators(data: bytes, images: Any = True) -> Iterator[tuple[str, Any]]:  # (operator, operands)
     """Yield (operator name, operands) for each operator of the content
     stream `data` (bytes); an inline image as ("BI", (dict, raw data))."""
     operands = []

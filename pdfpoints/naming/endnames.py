@@ -7,14 +7,14 @@ Power" by the first square, "Phy. Gate Length" by the last circle,
 
 from __future__ import annotations
 
-from typing import Any
+from typing import NamedTuple
 
 import math
 
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
 from ..text.items import is_number
-from ..model import BAND_SHAPES, Box, Graph, Symbol, Text, text_of
+from ..model import BAND_SHAPES, Box, Graph, Symbol, Text, resolve_named_tuple, text_of
 
 _SERIES_MIN = 2         # two marker series or more
 _POINTS_MIN = 3         # of three points or more each
@@ -26,27 +26,44 @@ _LETTERS_MIN = 2        # a description has two letters or more
 _SKIP = ("bar", "line", "tile", "area", "stem", "tick", "errorbar", *BAND_SHAPES)
 
 
-def _text_blocks(texts: list[Text]) -> list[tuple]:
+class TextBlock(NamedTuple):
+    """Lines of words stacked into one description (_text_blocks)."""
+    text: str               # the lines' words, joined by spaces
+    bbox: Box
+    size: float             # the first (top) line's font size
+    texts: list[Text]       # the lines
+
+
+resolve_named_tuple(TextBlock, globals())   # (its annotations as types, for typeguard: model.resolve_named_tuple)
+
+
+def _text_blocks(texts: list[Text]) -> list[TextBlock]:
     """Lines of words stacked into descriptions: a line joins the one above
     it when the gap is at most a font size (or the boxes overlap by
     0.4 of one at most) and their left ends or
     middles lie within a font size.  Returns [(text, bbox, size, [texts])]."""
     lines = sorted(texts, key=lambda t: -t["bbox"][3])
-    out: list[list[Any]] = []
+    # (the blocks being built, field by field: words, box, size, lines)
+    words: list[str] = []
+    boxes: list[Box] = []
+    sizes: list[float] = []
+    members: list[list[Text]] = []
     for t in lines:
         b, s = t["bbox"], t.get("size") or 1.0
-        for blk in out:
-            bb = blk[1]
+        for n, bb in enumerate(boxes):
             if -_LINE_OVERLAP_EMS * s <= bb[1] - b[3] <= _LINE_GAP_EMS * s and \
                     (abs(bb[0] - b[0]) <= _LINE_ALIGN_EMS * s or
                      abs((bb[0] + bb[2]) / 2 - (b[0] + b[2]) / 2) <= _LINE_ALIGN_EMS * s):
-                blk[0] += " " + text_of(t).strip()
-                blk[1] = (min(bb[0], b[0]), b[1], max(bb[2], b[2]), bb[3])
-                blk[3].append(t)
+                words[n] += " " + text_of(t).strip()
+                boxes[n] = (min(bb[0], b[0]), b[1], max(bb[2], b[2]), bb[3])
+                members[n].append(t)
                 break
         else:
-            out.append([text_of(t).strip(), tuple(b), s, [t]])
-    return [tuple(blk) for blk in out]
+            words.append(text_of(t).strip())
+            boxes.append((b[0], b[1], b[2], b[3]))
+            sizes.append(s)
+            members.append([t])
+    return [TextBlock(*blk) for blk in zip(words, boxes, sizes, members)]
 
 
 def _gap_to_point(b: Box, x: float, y: float) -> float:
@@ -56,14 +73,16 @@ def _gap_to_point(b: Box, x: float, y: float) -> float:
     return math.hypot(dx, dy)
 
 
-def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str]) -> tuple:
+def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str]
+                     ) -> tuple[dict[tuple[int | str, tuple[str, bool, str]], str], set[int]]:
     """{(graph no, marker signature): name} for the marker series of graphs
     with no legend keys of their own, each named by the description (words,
     in lines stacked) nearest one of its ends - its first or last point
     along x - within 4 font sizes; as many
     descriptions by the points as series and every series named, or none.
     Also returns the ids of the texts used."""
-    out, used = {}, set()
+    out: dict[tuple[int | str, tuple[str, bool, str]], str] = {}
+    used: set[int] = set()
     keyed = set()
     for i in legend:
         s = symbols[i]
@@ -75,7 +94,7 @@ def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Tex
         if g["no"] in keyed:
             continue
         x0, y0, x1, y1 = g["rect"]
-        series = {}
+        series: dict[tuple[str, bool, str], list[Symbol]] = {}
         for i, s in enumerate(symbols):
             if i in legend or s["shape"] in _SKIP or s["shape"].startswith("box-") or \
                     not (x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1):

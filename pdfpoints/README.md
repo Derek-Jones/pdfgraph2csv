@@ -8,7 +8,7 @@ GitHub and in most Markdown viewers.
 From Python:
 
     from pdfpoints import extract
-    rows = extract("plot.pdf")          # list of dicts, one per point
+    rows = extract("plot.pdf")          # list of rows (read like dicts), one per point
 
 or `python3 -m pdfpoints plot.pdf` (the same as `pdfgraph2csv.py`).
 The output columns and every rule the program follows are in
@@ -61,9 +61,11 @@ the whole suite that way.
 Every function is annotated: its parameters and what it returns, with the
 record types (`paths: list[Path]`, `-> list[Symbol]`, `g: Graph`), the
 tuple shapes of `model.py` (`Point`, `Box`, `RGB`, `Matrix`) and the page's
-objects (`page: Page`); records made as literals are annotated where they
-are made (`sym: Symbol = {...}`), and copies with a change are written
-`{**s, "size": ...}` or `s.copy()`, which keep the type.  `Any` is left only
+objects (`page: Page`).  Subpaths and paths are classes of slots read as
+attributes (`p.fill`, `sp.segs`) and copied with a change by
+`p.replace(fill_rgb=...)`; the dict records made as literals are annotated
+where they are made (`sym: Symbol = {...}`), and copies with a change are
+written `{**s, "size": ...}` or `s.copy()`, which keep the type.  `Any` is left only
 for the PDF library's objects and a few dicts of mixed values.
 For developers, mypy checks the code statically (`python3 -m mypy` from the
 top directory; settings in `mypy.ini`, packages in `requirements-dev.txt`):
@@ -233,7 +235,7 @@ passed to every step as `page=`. It holds:
 - the drawing (`page.drawn`) and whether and how the page was turned;
 - the spatial indexes built once and shared by the steps (`page.index`, `spatial.PageIndex`);
 - the parts catalogue (`parts.parts_of(page)`): rectangles, heat-map tiles, light blocks and frames, each given its role once;
-- facts found along the way: dark lines, label sizes, chart frames, arrows, minus signs drawn as paths, subscripts and others.
+- the facts each stage finds, kept together in a typed, slotted object per stage: `page.text_facts` (minus signs drawn as paths, boxes hiding text, category-label candidates, subscripts ...), `page.axis_facts` (axis lines without labels, dark lines), `page.graph_facts` (graph boxes, axes, label size, chart frames) and `page.symbol_facts` (arrows).
 
 Command-line settings that change how markers are read live in
 `context.SETTINGS`.
@@ -246,7 +248,7 @@ shares stays at the top of the package:
 | Package | Holds |
 |---|---|
 | `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; what the file records about the program that drew it (`tools`) and a guess from the drawing style (`styles`); `memory`; `page_cache`, drawn pages kept for running the same PDFs again (`PDFPOINTS_PAGE_CACHE`). |
-| `text/` | Text items and words (`items`), tick labels (`labels`), glyph outlines read as text (`outlined_text/`: the stage, with `glyphs`, `words`, `digits`, `blobs`), titles and captions (`titles`), group labels (`grouplabels`), and the normalisation stage (`normalise`, with `occlusion`). |
+| `text/` | Text items and words (`items`), tick labels (`labels`), glyph outlines read as text (`outlined_text/`: the stage, with `glyphs`, `words`, `digits`, `blobs`, and `records`, the parts, glyphs and readings they pass), titles and captions (`titles`), group labels (`grouplabels`), and the normalisation stage (`normalise`, with `occlusion`). |
 | `axes/` | Finding axes (see `axes/README.md`). |
 | `graphs/` | Building graphs from axes, rejecting non-graphs (`nongraphs`), two scales (`twin_axes`) (see `graphs/README.md`). |
 | `marks/` | Marker symbols (`symbols`), fragments, image markers, and the filters the symbol rules run (`marks/filters/`). |
@@ -276,6 +278,11 @@ shares stays at the top of the package:
 | `read/memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |
 | `model.py` | The records that pass between the steps (paths, texts, symbols, axes, graphs, rows) and the keys each may carry; `PDFPOINTS_CHECK_MODEL=1` checks them. |
 | `thresholds.py` | The program's thresholds as data: the catalogue behind `docs/THRESHOLDS.md` (`python3 -m pdfpoints.thresholds --markdown`) and the overrides of `PDFPOINTS_SET`. |
+| `roles.py` | The role record: what each step decided each drawn item is, how sure, and by which step (`page.roles`, only with `PDFPOINTS_ROLES`; three bytes an item, subpaths only where they differ). Steps record; none reads it yet. |
+| `roles_report.py` | Summary of role files: items by role and level, items claimed for two roles, points on firm furniture, items nothing claims (`tests/roles.sh`). |
+| `margins.py` | Developer tool, loaded only with `PDFPOINTS_MARGINS`: rewrites the modules as they load so that comparisons with thresholds record their margins, measured values and the pages' properties. |
+| `margins_report.py` | Summaries of the margins files (ranges, scaling with page properties, pairs, routes or sizes of one source: exponents on res, scale, line width, text, marker, tick and plot size), `--verify`, the search for where a file's output changes (`tests/margins.sh`; `-k` named thresholds, `--scaled` with per-page forms), and `--verify-form`, a per-page form tried on copies of a chart drawn at other sizes. |
+| `scaled.py` | Thresholds worked out page by page from other thresholds and the page's sizes, and orderings kept between thresholds (`PDFPOINTS_SCALED`, a developer tool for trying forms without editing code). |
 
 ### Reading the PDF
 
@@ -378,4 +385,7 @@ flowchart TD
 - `PDFPOINTS_WHY=FILE` writes one line per graph: the step that made it and, for each axis, the detector that made it, its kind of scale and its number of labels. The regression tests keep these records next to their expected outputs.
 - `PDFPOINTS_TRACE=x,y[,r]` follows every symbol near one point through the rules.
 - `PDFPOINTS_TRACEBACK=1` prints the traceback of a page that could not be analysed (with `PDFPOINTS_TYPEGUARD=1`, the call that broke an annotation), and goes on to the next page.
-- `PDFPOINTS_SET="name=value"` changes a threshold for one run; `tests/sensitivity.sh` uses it to show how far a threshold can move before a test case changes.
+- `PDFPOINTS_SET="name=value"` changes a threshold for one run (one that would break an ordering of `thresholds.ORDERINGS` is clamped to its partner, with a note); `tests/sensitivity.sh` uses it to show how far a threshold can move before a test case changes.
+- `PDFPOINTS_ROLES=FILE` records, per page, the role each step gives each drawn item (grid line, frame, tick, tick label, axis title, legend key or label, colour bar, title, caption, data ...), how sure it was (guess, likely, firm, certain) and which step said so, with the items claimed for two roles and the points written on items firmly claimed as furniture (`roles.py`, a developer tool: recorded, never read, so the output is unchanged). `tests/roles.sh` runs it over PDFs and summarises (`roles_report.py`).
+- `PDFPOINTS_SCALED="module._NAME=EXPR,module._A<module._B"` sets thresholds again on every page from an expression of numbers, other thresholds, `base` (its own value) and the page's sizes (`text`, `width`, `res`, `scale`, `tick`, `plot`, `marker`, `mindot`), and keeps orderings between thresholds (`scaled.py`, a developer tool); `PDFPOINTS_SCALED_LOG=FILE` writes each page's sizes and the values set. `margins_report --verify-form` and `--verify --scaled` use it.
+- `PDFPOINTS_MARGINS=FILE` records, per page, how far each threshold could move before a decision it takes flips, the values it is compared with, and the page's properties (`margins.py`, a developer tool; the run is several times slower, its output unchanged). `tests/margins.sh` runs it over PDFs and summarises (`margins_report.py`); `--verify` also searches where the output itself changes.

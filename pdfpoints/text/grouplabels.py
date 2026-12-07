@@ -25,7 +25,7 @@ _GROUP_GAP = 1.5       # bars of one group: gaps under 1.5 median gaps
 _GROUP_EDGE_PT = 0.01  # a bar in its group within 0.01 pt
 
 
-def bar_groups(bars: list[Symbol]) -> list[tuple]:
+def bar_groups(bars: list[Symbol]) -> list[tuple[float, float, list[Symbol]]]:
     """Bars side by side in groups: [(left edge, right edge, [bars])], left
     to right.  Bars whose centres lie closer than twice a bar's width (and
     than 1.5 times the usual spacing between neighbours) belong together;

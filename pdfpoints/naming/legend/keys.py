@@ -24,18 +24,18 @@ def legend_line_samples(paths: list[Path]) -> list[Line]:
     such strokes converted to thin filled rectangles (Inkscape, cairo)."""
     out = []
     for p in paths:
-        if not p["stroke"]:
-            if p["fill"] and len(p["subpaths"]) == 1:
-                ln = thin_rect_line(p["subpaths"][0])
+        if not p.stroke:
+            if p.fill and len(p.subpaths) == 1:
+                ln = thin_rect_line(p.subpaths[0])
                 if ln is not None:
                     (ax, ay), (bx, by) = ln
                     if abs(ay - by) < _SAMPLE_LEVEL_PT and 2 < abs(ax - bx) < _SAMPLE_MAX_PT:
                         out.append(Line(min(ax, bx), max(ax, bx), (ay + by) / 2))
             continue
-        for sp in p["subpaths"]:
-            if sp["closed"] or len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+        for sp in p.subpaths:
+            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
                 continue
-            a, b = sp["start"], sp["segs"][0][1]
+            a, b = sp.start, sp.segs[0][1]
             if abs(a[1] - b[1]) < _SAMPLE_LEVEL_PT and 2 < abs(a[0] - b[0]) < _SAMPLE_MAX_PT:
                 out.append(Line(min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2))
     return out
@@ -159,13 +159,13 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
             # the edge of the plot next to the body text) is no legend label
             if any(r[0] < s["cx"] < r[2] and r[1] < s["cy"] < r[3] and
                    not (r[0] <= t["center"][0] <= r[2] and r[1] <= t["center"][1] <= r[3])
-                   for r in page.graph_rects):
+                   for r in page.graph_facts.graph_rects):
                 continue
             if best is None or gap < best[0]:
                 best = (gap, t)
         if best:
             t = best[1]
-            label = t["text"].strip()
+            label = text_of(t).strip()
             # (markers: not the legend's frame box; the markers at the label's
             # height found once per label, by bisection: thousands of points
             # beside a label took minutes on ESEUR-slowpages)
@@ -233,7 +233,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         cell = max(1.0, median(s["size"] for s in symbols))
         for j, s in enumerate(symbols):
             grid.setdefault((int(s["cx"] // cell), int(s["cy"] // cell)), []).append(j)
-        rects = page.graph_rects
+        rects = page.graph_facts.graph_rects
 
         def in_plot(u: Symbol) -> bool:
             # (within half its size: a point on the plot's corner, its centre
@@ -327,7 +327,7 @@ _STACK_LEFT_EMS = 0.5   # lines of a label beside an upright patch: flush left w
 _STACK_STEP_EMS = 1.6   # each within 1.6 sizes of the next
 
 
-def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex) -> str:
+def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
     """The label of an upright legend patch set on two lines or more
     beside it (2411.16433v1-050: "Main Verb +" over "All Nouns" beside a
     patch 10.5 pt tall): lines flush left with the one found, of its size,
@@ -348,7 +348,7 @@ def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex) -> str:
         b += 1
     if a == b:
         return label
-    return " ".join(label if o is t else o["text"].strip() for o in lines[a:b + 1])
+    return " ".join(label if o is t else text_of(o).strip() for o in lines[a:b + 1])
 
 
 _NUMBERED_RUN = 3  # a numbered legend: runs of 3 or more
@@ -421,7 +421,8 @@ _HEADING_BELOW = 0.5       # a heading from half a step below the top
 _HEADING_ABOVE = 1.6       # to 1.6 steps above
 
 
-def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, str] | None = None) -> tuple:
+def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, str] | None = None
+                   ) -> tuple[dict[int, str], set[str]]:
     """Legend keys named by numbers (10.5445IR1000121285-038: V_DS 0.01,
     0.1, 0.2 | 0.4, 0.6, 0.8, 1 in two columns): three or more markers, each
     with a number just to its right on its line (within 1.5 of the number's
@@ -500,7 +501,7 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
         allm = [i for _, _, _, b in block for i in b]
         members = [i for i in allm if i in found]
         colours = {symbols[i]["rgb"] for i in allm}
-        values = {found[i]["text"].strip() for i in members}
+        values = {text_of(found[i]).strip() for i in members}
         # (two keys suffice inside a legend's frame, or when each stands
         # for a series - three or more other markers of its shape and
         # colour: mpl-dumbbell's "2000" and "2020" over the plot)
@@ -518,7 +519,7 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
         for _, _, _, b in block:
             used.add(id(b))
         for i in members:
-            keys[i] = found[i]["text"].strip()
+            keys[i] = text_of(found[i]).strip()
         # the heading: a text just above the top row, over the block
         top = max(symbols[i]["cy"] for i in members)
         x0 = min(symbols[i]["cx"] for i in members) - g

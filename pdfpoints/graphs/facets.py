@@ -268,7 +268,7 @@ def _cell_category_axis(cell: Box, axes: list[Axis], tol: float, *, page: Page) 
     more (axes.categories.category_label_ticks_axis with least=2); [] if
     none is found."""
     from ..axes.categories import category_label_ticks_axis
-    lines = page.all_lines[0]
+    lines = page.axis_facts.all_lines[0]
     foot = [ln for ln in lines if abs(ln[2] - cell[1]) <= tol and ln[0] <= cell[0] + tol and ln[1] >= cell[2] - tol]
     if not foot:
         return []

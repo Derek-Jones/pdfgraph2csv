@@ -216,6 +216,9 @@ identical text columns, numeric columns within the case's tolerance.
 | (no PDF: mypy over pdfpoints/) | static types, record keys checked against pdfpoints/model.py; skipped when mypy is not installed (requirements-dev.txt) |
 | (record checks: month-axis, mpl-twin-axes) | PDFPOINTS_CHECK_MODEL: bad records refused with the step named; two cases checked after every step give their usual output |
 | (typeguard: five small cases) | PDFPOINTS_TYPEGUARD: every annotated call checked as it runs, output unchanged; skipped when typeguard is not installed (requirements-dev.txt) |
+| (role record: month-axis.pdf) | PDFPOINTS_ROLES: output unchanged; axis lines, ticks, tick labels, title and line legend labels claimed; the data line pieces also taken for outlined text logged as a conflict; summary written |
+| (margin recorder: month-axis.pdf twice) | PDFPOINTS_MARGINS via tests/margins.sh: two copies in different directories get their own names and are matched as routes of one source; output unchanged; pages, page properties, histograms and a threshold passed as an argument recorded; verify file and summary tables written |
+| (scaled thresholds: month-axis.pdf) | PDFPOINTS_SCALED: forms giving the constants (a threshold set to its own value, a derived count, an ordering already kept) leave the output unchanged; page sizes and thresholds logged; a tolerance set to the line width; unknown names and calls refused |
 | 2407.03385v3.pdf (--debug) | 14 of its 28 pages paint no path and are skipped before drawing; the points are unchanged |
 | 1953-02_#03-096.pdf | Scanned report page (JBIG2) with four graphs, invisible OCR text and strokes traced from the scan by Acrobat Paper Capture: no graph |
 | 2000_005_001_13754-051.pdf | Report documentation page (Standard Form 298), filled in: a ruled form of numbered cells, no graph |

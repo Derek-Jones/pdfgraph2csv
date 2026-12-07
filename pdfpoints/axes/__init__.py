@@ -46,11 +46,11 @@ class AxisSearch:
         self.hs_lines = merge_collinear(self.hs_all)
         self.vs_lines = merge_collinear(self.vs_all)
         self.hs_dark, self.vs_dark = merge_collinear(dark_["h"]), merge_collinear(dark_["v"])
-        page.dark_lines = (self.hs_dark, self.vs_dark)
-        page.all_lines = (self.hs_lines, self.vs_lines)
-        page.bare_axes = []
+        page.axis_facts.dark_lines = (self.hs_dark, self.vs_dark)
+        page.axis_facts.all_lines = (self.hs_lines, self.vs_lines)
+        page.axis_facts.bare_axes = []
         # (a subscript is no tick number: the "2" of "N2")
-        self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.subscripts]
+        self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.text_facts.subscripts]
         for t in texts:
             mi = month_index(text_of(t)) if t["value"] is None else None
             if mi is not None:

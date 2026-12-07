@@ -7,6 +7,8 @@ from __future__ import annotations
 from ...geometry import bbox_of, median, union_box
 from .common import _CAP_HEIGHT
 from typing import Sequence, TYPE_CHECKING
+from .records import Glyph
+from ...model import Blob
 
 if TYPE_CHECKING:
     from .digits import Dash
@@ -21,7 +23,7 @@ _BLOB_ROW_GAP = 0.8     # merged lines: glyph middles in rows over 0.8 glyph hei
 _BLOB_ROW_ALIGN = 0.5   # starting within half a glyph height of each other (a column of names)
 
 
-def blob_items(word: list[dict], dashes: Sequence[Dash] = ()) -> list[dict]:
+def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
     """Unreadable words as text items without text, usable as category
     labels and legend labels.  Slanted (or merged) words are offered letter
     by letter (flag 'glyph')."""
@@ -74,14 +76,14 @@ def blob_items(word: list[dict], dashes: Sequence[Dash] = ()) -> list[dict]:
                         box = (min(box[0], db[0]), min(box[1], db[1]), max(box[2], db[2]), max(box[3], db[3]))
                         boxes.append(db)
                         grown = True
-        return [{"text": None, "value": None, "rotated": True, "angle": 0.0,
+        return [{"value": None, "rotated": True, "angle": 0.0,
                  "p0": (b[0], b[1]), "p1": (b[2], b[1]),
                  "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
                  "bbox": b, "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
                  "size": hmed / _CAP_HEIGHT, "idx": idx, "glyph": True}
                 for b in boxes]
     ub = union_box(gb)
-    return [{"text": None, "value": None, "rotated": True, "angle": 0.0,
+    return [{"value": None, "rotated": True, "angle": 0.0,
              "p0": (ub[0], ub[1]), "p1": (ub[2], ub[1]),
              "center": (sum((b[0] + b[2]) / 2 for b in gb) / len(gb),
                         sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),

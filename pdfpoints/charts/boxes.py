@@ -23,7 +23,7 @@ def _box_rect(sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of an axis-aligned rectangle traced by a subpath of
     straight segments (closed, or ending where it began), allowing one of
     no height (a box whose quartiles coincide), or None."""
-    if not sp["segs"] or sp["segs"].has_curves():
+    if not sp.segs or sp.segs.has_curves():
         return None
     pts = vertices(sp)
     if len(pts) == 5 and math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) <= _BOX_CLOSE_PT:
@@ -43,6 +43,9 @@ def _box_rect(sp: Subpath) -> Box | None:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+# a box (or a violin's box) and its five points: box-min, box-q1, box-median, box-q3, box-max
+BoxPoints = tuple[Box, list[Symbol]]
+
 _VIOLIN_EDGE_PT = 0.3      # violin pieces at one x, colours and edges within 0.3
 _VIOLIN_MIN_SEGS = 20      # a violin outline has 20 segments or more
 _VIOLIN_MIN_PT = 0.5       # pieces 0.5 pt or more
@@ -59,7 +62,7 @@ _VIOLINS_MIN = 3           # 3 violins or more
 _VIOLIN_REF_FRAC = 0.8     # a reference level in 80% of the violins
 
 
-def find_violins(graph: Graph, paths: list[Path]) -> list[tuple]:
+def find_violins(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
     """Violin plots with an inner box (2355585.2355594-006: matplotlib
     violins of 31 benchmarks in four stacked panels, every stroke written
     as a filled outline): [(outline box, [points])] like find_boxes, the
@@ -87,8 +90,8 @@ def find_violins(graph: Graph, paths: list[Path]) -> list[tuple]:
     x0, y0, x1, y1 = graph["rect"]
     ups, levels, outlines = [], [], []
     for p in paths:
-        for sp in p["subpaths"]:
-            if not sp["segs"]:
+        for sp in p.subpaths:
+            if not sp.segs:
                 continue
             b = subpath_bbox(sp)
             w, h = b[2] - b[0], b[3] - b[1]
@@ -98,19 +101,19 @@ def find_violins(graph: Graph, paths: list[Path]) -> list[tuple]:
             # (tick marks start on the plot's edge: no part of a violin)
             on_edge = b[1] <= y0 + _VIOLIN_EDGE_PT or b[3] >= y1 - _VIOLIN_EDGE_PT
             # (a flat violin may be under 2 pt tall: the bottom panel's #26)
-            if p["fill"] and len(sp["segs"]) >= _VIOLIN_MIN_SEGS and w > 2 and h > _VIOLIN_MIN_PT and \
-                    sp["segs"].has_curves():
+            if p.fill and len(sp.segs) >= _VIOLIN_MIN_SEGS and w > 2 and h > _VIOLIN_MIN_PT and \
+                    sp.segs.has_curves():
                 outlines.append(b)
-            if p["fill"] and not p["stroke"]:
+            if p.fill and not p.stroke:
                 # (pieces of any height: a flat violin's whisker and box are
                 # specks - not the dots of a dotted grid line, wider than tall)
                 if w <= _VIOLIN_STROKE_PT and h >= _VIOLIN_MIN_H_PT and not on_edge and not (w >= _VIOLIN_SQUAT_PT and h < w):
                     ups.append((cx, b[1], b[3], w, p))
                 elif h <= _VIOLIN_STROKE_PT and w >= _VIOLIN_STROKE_PT * h and w <= _VIOLIN_LEVEL_MAX_PT:
                     levels.append((cx, cy, w, h, p))
-            elif p["stroke"] and not p["fill"] and len(sp["segs"]) == 1 and \
-                    sp["segs"][0][0] == "l":
-                lw = (p.get("style") or (1.0,))[0] or 0.1
+            elif p.stroke and not p.fill and len(sp.segs) == 1 and \
+                    sp.segs[0][0] == "l":
+                lw = (p.style or (1.0,))[0] or 0.1
                 if w <= _VIOLIN_THIN_PT and h > _VIOLIN_MIN_PT and not on_edge:
                     ups.append((cx, b[1], b[3], lw, p))
                 elif h <= _VIOLIN_THIN_PT and _VIOLIN_STROKE_PT * lw <= w <= _VIOLIN_LEVEL_MAX_PT:
@@ -132,7 +135,7 @@ def find_violins(graph: Graph, paths: list[Path]) -> list[tuple]:
 
     def colour(u: tuple) -> RGB:
         p = u[4]
-        return (p.get("fill_rgb") if p["fill"] else p.get("stroke_rgb")) or (0.0, 0.0, 0.0)
+        return (p.fill_rgb if p.fill else p.stroke_rgb) or (0.0, 0.0, 0.0)
     for grp in groups:
         # (one colour family, the widest piece's: slivers of a reference
         # line laid over the violins - dark red where it crosses them - are
@@ -175,17 +178,17 @@ def find_violins(graph: Graph, paths: list[Path]) -> list[tuple]:
         if meds:
             # (the darkest, drawn first: a reference line laid over it is
             # another colour)
-            m = min(meds, key=lambda lv: (sum(lv[4].get("fill_rgb") or lv[4].get("stroke_rgb")
-                                              or (0, 0, 0)), lv[4]["idx"]))
+            m = min(meds, key=lambda lv: (sum(lv[4].fill_rgb or lv[4].stroke_rgb
+                                              or (0, 0, 0)), lv[4].idx))
             ys[2] = m[1]
         elif not thick:
             continue                    # a bare line in an outline: no violin known
         if not thick:
             ys[1] = ys[3] = None
         p0 = (thick or grp)[0][4]
-        rgb = p0.get("fill_rgb") if p0["fill"] else p0.get("stroke_rgb")
+        rgb = p0.fill_rgb if p0.fill else p0.stroke_rgb
         pts: list[Symbol] = [{"shape": name, "cx": x, "cy": y, "size": tw, "filled": True, "rgb": rgb,
-                              "idx": p0["idx"], "clip": p0.get("clip")}
+                              "idx": p0.idx, "clip": p0.clip}
                              for name, y in zip(BOX_SHAPES, ys) if y is not None]
         out.append((box, pts))
     # level marks at one height in most violins are a reference, not their
@@ -211,7 +214,7 @@ _BOX_BASE_PT = 0.75     # boxes on the baseline: within 0.75 pt
 _BOX_BASE_FRAC = 0.005  # or 0.5% of the plot's height
 
 
-def find_boxes(graph: Graph, paths: list[Path]) -> list[tuple]:
+def find_boxes(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
     """Box plots: [(box, [five points])], each point a symbol dict of shape
     box-min, box-q1, box-median, box-q3 or box-max at the box's centre
     line (sarroRE15-008: R's boxplot()).  Vertical boxes first; failing
@@ -243,9 +246,9 @@ def find_boxes(graph: Graph, paths: list[Path]) -> list[tuple]:
     hs, vs = [], []
     h_paths = {}
     for p in paths:
-        for sp in p["subpaths"]:
-            r = _box_rect(sp) if (p["fill"] or p["stroke"]) else None
-            if r is None and (p["fill"] or p["stroke"]):
+        for sp in p.subpaths:
+            r = _box_rect(sp) if (p.fill or p.stroke) else None
+            if r is None and (p.fill or p.stroke):
                 r = _box_rect_flat(sp)
             if r is not None:
                 if x0 - tol <= r[0] and r[2] <= x1 + tol and y0 - tol <= r[1] and r[3] <= y1 + tol:
@@ -259,17 +262,17 @@ def find_boxes(graph: Graph, paths: list[Path]) -> list[tuple]:
                                 same = (kk, n)
                     if same is None:
                         rects.setdefault(key, []).append((r, p))
-                    elif p["fill"]:
+                    elif p.fill:
                         rects[same[0]][same[1]] = (r, p)
                 continue
-            if not p["stroke"] or len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+            if not p.stroke or len(sp.segs) != 1 or sp.segs[0][0] != "l":
                 continue
-            a, b = sp["start"], sp["segs"][0][-1]
+            a, b = sp.start, sp.segs[0][-1]
             if abs(a[1] - b[1]) <= _BOX_AXIS_PT and abs(a[0] - b[0]) > _BOX_AXIS_PT:
                 hs.append((min(a[0], b[0]), max(a[0], b[0]), a[1]))
                 h_paths.setdefault((round(hs[-1][0], 2), round(hs[-1][1], 2), round(a[1], 2)), []).append(p)
             elif abs(a[0] - b[0]) <= _BOX_AXIS_PT and abs(a[1] - b[1]) > _BOX_AXIS_PT:
-                rgb = p.get("stroke_rgb") or (0.0, 0.0, 0.0)
+                rgb = p.stroke_rgb or (0.0, 0.0, 0.0)
                 lo, hi = min(a[1], b[1]), max(a[1], b[1])
                 if (hi - lo >= _BOX_GRID_FRAC * (y1 - y0) and
                         lo >= y0 - _BOX_EDGE_PT and hi <= y1 + _BOX_EDGE_PT) or (
@@ -329,7 +332,7 @@ _FLAT_BOX_STROKES = 3  # a box of no length as strokes: one stroke three times o
 def _box_rect_flat(sp: Subpath) -> Box | None:
     """A box of no length drawn as a closed outline of two coinciding
     lines (a rectangle of no height or width), or None."""
-    if not sp["segs"] or sp["segs"].has_curves() or len(sp["segs"]) > 4:
+    if not sp.segs or sp.segs.has_curves() or len(sp.segs) > 4:
         return None
     pts = vertices(sp)
     xs = [q[0] for q in pts]
@@ -337,7 +340,7 @@ def _box_rect_flat(sp: Subpath) -> Box | None:
     w, h = max(xs) - min(xs), max(ys) - min(ys)
     if (w <= _BOX_FLAT_PT) == (h <= _BOX_FLAT_PT):
         return None
-    if not sp.get("closed") and math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]) > _BOX_FLAT_PT:
+    if not sp.closed and math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]) > _BOX_FLAT_PT:
         return None
     return (min(xs), min(ys), max(xs), max(ys))
 
@@ -349,7 +352,7 @@ _BOX_WHISKER_FRAC = 0.9  # a box side spans 90% of it
 _BOXES_MIN = 3           # 3 boxes or more
 
 
-def _boxes_upright(rects: list[tuple], hs: list[tuple[float, float, float]], vs: list[tuple[float, float, float]], span: float, tol: float) -> list[tuple]:
+def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, float]], vs: list[tuple[float, float, float]], span: float, tol: float) -> list[BoxPoints]:
     """The upright boxes among rects [(rect, path)] with the horizontal
     strokes hs [(lo, hi, y)] and vertical ones vs [(x, lo, hi)]; span is
     the plot's width (boxes are narrower than a third of it).
@@ -388,8 +391,8 @@ def _boxes_upright(rects: list[tuple], hs: list[tuple[float, float, float]], vs:
                       "min": min(low) if low else by0, "max": max(high) if high else by1,
                       "whisker": bool(low or high),
                       "inside": by0 + tol < med < by1 - tol,
-                      "rgb": p["fill_rgb"] if p["fill"] else p["stroke_rgb"], "idx": p["idx"],
-                      "clip": p.get("clip")})
+                      "rgb": p.fill_rgb if p.fill else p.stroke_rgb, "idx": p.idx,
+                      "clip": p.clip})
     sure = [b for b in found if b["whisker"] and b["inside"]]
     if len(sure) < 2:
         inside = [b for b in found if b["inside"]]

@@ -9,7 +9,7 @@ from __future__ import annotations
 import collections
 import colorsys
 import math
-from typing import Any
+from typing import Any, Optional
 
 from ..geometry import (
     bbox_of,
@@ -23,7 +23,10 @@ from ..geometry import (
     union_box,
     vertices)
 from ..spatial import PointGrid
-from ..model import RGB, Box, Path, Point, Seg, Segs, Subpath, Symbol
+from ..model import RGB, Box, PartKey, Path, Point, Seg, Segs, Subpath, Symbol
+
+# an arc of a circle fitted to a curve: (cx, cy, r, path idx, colour, (start angle, sweep) in degrees)
+Arc = tuple[float, float, float, int, Optional[RGB], Point]   # (Optional: not a quoted "RGB | None", which typeguard cannot resolve - dyn6)
 
 
 _CLUSTER_CELL_R = 0.2    # arc centres filed in cells of 0.2 radii
@@ -31,7 +34,7 @@ _CLUSTER_CELL_PT = 0.05  # at least 0.05 pt
 _CLUSTER_R = 0.08        # arc centres within 0.08 radii are one centre
 
 
-def _cluster_centres(arcs: list[tuple], rr: float) -> list[list[float]]:
+def _cluster_centres(arcs: list[Arc], rr: float) -> list[list[float]]:
     """Merge circle centres closer than 8% of the radius `rr` (the arcs of
     one circle give nearly the same centre); returns [[x, y, count]]."""
     cent, grid = [], PointGrid(max(_CLUSTER_CELL_R * rr, _CLUSTER_CELL_PT))
@@ -120,7 +123,7 @@ _SAMPLE_STEP_DEG = 30     # every 30 degrees
 _LADDER_MIN = 3           # a shade ladder of 3 steps or more
 
 
-def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_parts: set[Point],
+def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_parts: set[PartKey],
                                warnings: list[str], page_number: int = 0) -> list[Symbol]:
     """Return the symbol list with flattened-marker fragments replaced by
     rebuilt circles (one entry per marker, stacked markers repeated).
@@ -137,31 +140,31 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     # 0. fragments are filled curved shapes that are not markers themselves;
     #    without (enough of) them there is nothing to rebuild
     marker_paths = {s["idx"] for s in symbols}
-    pieces = sum(1 for p in paths if p["fill"] and p["idx"] not in marker_paths and
-                 any(seg[0] == "c" for sp in p["subpaths"] for seg in sp["segs"]))
+    pieces = sum(1 for p in paths if p.fill and p.idx not in marker_paths and
+                 any(seg[0] == "c" for sp in p.subpaths for seg in sp.segs))
     if pieces < _FRAGMENTS_MIN:
         return symbols
     # 1. every Bezier segment that is a good circular arc gives a centre
     #    and radius
-    arcs = []            # (cx, cy, r, path idx, colour, (start angle, sweep) in degrees)
+    arcs: list[Arc] = []
     for p in paths:
-        if not p["fill"] or p["fill_rgb"] is None:
+        if not p.fill or p.fill_rgb is None:
             continue
-        rgb = p["fill_rgb"]
+        rgb = p.fill_rgb
         chromatic = max(rgb) - min(rgb) > _CHROMATIC
-        for spi, sp in enumerate(p["subpaths"]):
+        for spi, sp in enumerate(p.subpaths):
             # outlined letters are black or grey; coloured pieces the text
             # reader claimed may still be marker fragments
-            if (p["idx"], spi) in text_parts and not chromatic:
+            if (p.idx, spi) in text_parts and not chromatic:
                 continue
-            cur = sp["start"]
+            cur = sp.start
             # (round joins of a thick line drawn as an outline are arcs too;
             # their subpath runs far beyond the circle)
             sb = subpath_bbox(sp)
             extent = max(sb[2] - sb[0], sb[3] - sb[1])
             if extent > _FRAGMENT_MAX_PT:
                 continue                     # (no arc of radius under 8 qualifies)
-            for seg in sp["segs"]:
+            for seg in sp.segs:
                 if seg[0] == "c":
                     p0, p1, p2, p3 = cur, seg[1], seg[2], seg[3]
                     chord = math.hypot(p3[0] - p0[0], p3[1] - p0[1])
@@ -171,7 +174,7 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
                             q1, q3 = bezier_point(p0, p1, p2, p3, .25), bezier_point(p0, p1, p2, p3, .75)
                             e = max(abs(math.hypot(q[0] - c[0], q[1] - c[1]) - c[2]) for q in (q1, q3))
                             if e < _ARC_FIT_R * c[2] + _ARC_FIT_PT and chord > _ARC_MIN_CHORD_R * c[2]:
-                                arcs.append((c[0], c[1], c[2], p["idx"], p["fill_rgb"],
+                                arcs.append((c[0], c[1], c[2], p.idx, p.fill_rgb,
                                              _arc_span(c, p0, bezier_point(p0, p1, p2, p3, .5), p3)))
                 cur = seg[-1]
     if len(arcs) < _ARCS_MIN:
@@ -247,16 +250,18 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     #    markers blend into darker colours where they overlap, so the colour
     #    seen at a point tells how many markers cover it.
     #    Fragments in the marker colours, indexed for point queries:
-    fam_cols = set(cols)
+    # (an arc of no known colour is in no family: its None reached
+    # _hue_family and failed the page)
+    fam_cols: set[RGB] = {c for c in cols if c is not None}
     frags, grid = [], {}
     for p in paths:
-        if p["fill"] and p["fill_rgb"] in fam_cols:
-            polys = [flatten_subpath(sp) for sp in p["subpaths"] if sp["segs"]]
+        if p.fill and p.fill_rgb in fam_cols:
+            polys = [flatten_subpath(sp) for sp in p.subpaths if sp.segs]
             pts = [q for poly in polys for q in poly]
             if pts:
                 b = bbox_of(pts)
                 i = len(frags)
-                frags.append((b, polys, p["idx"], p["fill_rgb"]))
+                frags.append((b, polys, p.idx, p.fill_rgb))
                 if (int(b[2]) - int(b[0]) + 1) * (int(b[3]) - int(b[1]) + 1) > _FRAGMENT_MAX_CELLS:
                     continue                  # far larger than a marker fragment
                 for gx in range(int(b[0]), int(b[2]) + 1):
@@ -373,7 +378,7 @@ _SAME_CENTRE_PT = 0.12  # arcs and centres within 0.12 pt are at one centre
 _OUTLINE_BINS = 72      # an outline found in 72 bins of 5 degrees
 
 
-def _outline_found(cents: list[list[float]], arcs: list[tuple], r: float) -> list[float]:
+def _outline_found(cents: list[list[float]], arcs: list[Arc], r: float) -> list[float]:
     """For each centre, the fraction of its circle's outline covered by the
     arcs fitted there (centres within 0.12 pt; 72 steps of 5 degrees)."""
     grid = PointGrid(r)
@@ -390,15 +395,15 @@ def _outline_found(cents: list[list[float]], arcs: list[tuple], r: float) -> lis
     return out
 
 
-def _centre_cells(cents: list[list[float]] | tuple) -> PointGrid:
+def _centre_cells(cents: list[list[float]] | tuple) -> PointGrid[list[float]]:
     """Centres filed in cells of 0.12 pt, for _near_centre."""
-    cells = PointGrid(_SAME_CENTRE_PT)
+    cells: PointGrid[list[float]] = PointGrid(_SAME_CENTRE_PT)
     for k in cents:
         cells.add(k, k[0], k[1])
     return cells
 
 
-def _near_centre(cells: PointGrid, k: list[float]) -> bool:
+def _near_centre(cells: PointGrid[list[float]], k: list[float]) -> bool:
     """Is a filed centre within 0.12 pt of k?  (A scan of every centre
     took minutes on 460-201's 150 000 open circles.)"""
     return any(math.hypot(k[0] - j[0], k[1] - j[1]) < _SAME_CENTRE_PT for j in cells.near_within(k[0], k[1], _SAME_CENTRE_PT))
@@ -439,30 +444,30 @@ def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
                 cy + 0.5 * h * math.sin(2 * math.pi * k / _DISC_POLYGON)) for k in range(_DISC_POLYGON)]
         segs: list[Seg] = [("l", q) for q in pts[1:]]
         segs.append(("l", pts[0]))
-        sp: Subpath = {"start": pts[0], "segs": Segs(segs), "closed": True,
-                       "_cls": (_DISC_KEYS, "circle", cx, cy, size)}
-        disc: Path = {**first, "subpaths": [sp], "fill": True, "stroke": False, "rebuilt": "strip disc"}
-        first_of[first["idx"]] = disc
-        gone.update(p["idx"] for p, _, _ in run)
-    return [first_of.get(p["idx"], p) for p in paths if p["idx"] not in gone or p["idx"] in first_of]
+        sp = Subpath(pts[0], Segs(segs), True)
+        sp._cls = (_DISC_KEYS, "circle", cx, cy, size)
+        disc = first.replace(subpaths=[sp], fill=True, stroke=False, rebuilt="strip disc")
+        first_of[first.idx] = disc
+        gone.update(p.idx for p, _, _ in run)
+    return [first_of.get(p.idx, p) for p in paths if p.idx not in gone or p.idx in first_of]
 
 
-def _strip_disc_runs(paths: list[Path]) -> list[tuple]:
+def _strip_disc_runs(paths: list[Path]) -> list[tuple[list[tuple[Path, list[Point], Box]], tuple[float, float, float, float, float]]]:
     """[(run of (path, vertices, box), (cx, cy, size, width, height))] of
     the strip discs (strip_discs_as_paths)."""
     runs, cur = [], []
     box: Any = None                    # (the run's union so far)
     for p in paths:
         piece = None
-        if p["fill"] and not p["stroke"] and len(p["subpaths"]) == 1:
-            sp = p["subpaths"][0]
+        if p.fill and not p.stroke and len(p.subpaths) == 1:
+            sp = p.subpaths[0]
             if is_polygon(sp):
                 v = vertices(sp)
                 b = bbox_of(v)
                 if _STRIP_PIECE_MIN_CORNERS <= len(v) <= _STRIP_PIECE_MAX_CORNERS and max(b[2] - b[0], b[3] - b[1]) <= _STRIP_PIECE_MAX_PT:
                     piece = (p, v, b)
-        if piece and cur and cur[-1][0]["idx"] == piece[0]["idx"] - 1 and \
-                cur[-1][0]["fill_rgb"] == piece[0]["fill_rgb"] and _touch(box, piece[2]):
+        if piece and cur and cur[-1][0].idx == piece[0].idx - 1 and \
+                cur[-1][0].fill_rgb == piece[0].fill_rgb and _touch(box, piece[2]):
             cur.append(piece)
             pb = piece[2]
             box = (min(box[0], pb[0]), min(box[1], pb[1]), max(box[2], pb[2]), max(box[3], pb[3]))

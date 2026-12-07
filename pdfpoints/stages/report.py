@@ -7,14 +7,17 @@ from __future__ import annotations
 import math
 import re
 
-from ..model import Axis, Box, Graph, Text, text_of
+from ..model import Axis, Box, Graph, Picture, Text, text_of
+from ..output.meta import RunInfo
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
 from ..marks.image_marks import one_value
+from ..roles import FIRM
 from typing import Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..output.rows import Row
+    from ..page import Page
 
 
 
@@ -56,9 +59,9 @@ def _gap_to(r: Box, t: Text) -> float:
     return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
 
 
-def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> None:
+def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: RunInfo, *, page: Page | None = None) -> None:
     """The description (title) of each numbered graph's x and y axes, for
-    --namecol: info["axis_names"][(page, graph)] = (x name, y name), ""
+    --namecol: info.axis_names[(page, graph)] = (x name, y name), ""
     where there is none.  The words beside the axis beyond its tick labels
     (twin.axis_title), centred on the axis (within 25% of its length) and
     at most 1.5 times as long: not the tag of the panel below
@@ -69,7 +72,7 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> 
     nearer another graph than this one are that graph's (the next grid's
     title and strips); a figure caption ("Fig. 5. ...", 2308.08991-009)
     or a line of more than 12 words ("Source: ...") is no title."""
-    names = info.setdefault("axis_names", {})
+    names = info.axis_names
     grids = {}
     for g in graphs:
         if g["no"] != "" and g.get("facet"):
@@ -87,7 +90,7 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> 
         own = {id(c) for c in cells}
         others = [h["rect"] for h in graphs if id(h) not in own]
         box = (x0, y0, x1, y1)
-        got = []
+        got: list[str] = []
         for k in ("x", "y"):
             axes: list[Axis] = [c[k] for c in cells]
             a: Axis = {**min(axes, key=lambda a: a["pos"]),
@@ -109,11 +112,13 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: dict) -> 
             name = " ".join(text_of(t).strip() for t in words)
             if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
                 name = ""
+            if name and page is not None and page.roles is not None:
+                page.roles.claim_texts(words, "axis title", FIRM, "axis_names")
             got.append(name)
-        names[(pno, g["no"])] = tuple(got)
+        names[(pno, g["no"])] = (got[0], got[1])
 
 
-def renumber_graphs(graphs: list[Graph], rows: list[Row], info: dict) -> None:
+def renumber_graphs(graphs: list[Graph], rows: list[Row], info: RunInfo) -> None:
     """Number the graphs that have rows 1, 2, 3 ... through the document,
     in the order found; a graph without points gets no number (its meta
     record shows none).  The numbers given while reading the page (and
@@ -130,10 +135,10 @@ def renumber_graphs(graphs: list[Graph], rows: list[Row], info: dict) -> None:
             if grid is not None and grid in grid_no:
                 new[g["no"]] = grid_no[grid]
             else:
-                info["out_no"] = info.get("out_no", 0) + 1
-                new[g["no"]] = info["out_no"]
+                info.out_no += 1
+                new[g["no"]] = info.out_no
                 if grid is not None:
-                    grid_no[grid] = info["out_no"]
+                    grid_no[grid] = info.out_no
             g["no"] = new[g["no"]]
         else:
             g["no"] = ""
@@ -149,7 +154,7 @@ _PIC_GROW = 0.05
 _PIC_HEAT = 0.9       # (filling 90% of it: --heatmap reads it as a heat map)
 
 
-def warn_pictures(pno: int, graphs: list[Graph], pictures: list[dict], heatmap: bool, warn: Callable[[str], None]) -> None:
+def warn_pictures(pno: int, graphs: list[Graph], pictures: list[Picture], heatmap: bool, warn: Callable[[str], None]) -> None:
     """Warn of a picture inside a plot: most likely many data points
     drawn as one image (matplotlib's rasterized=True, a dense scatter or
     density plot exported as a bitmap), whose points are not read - a

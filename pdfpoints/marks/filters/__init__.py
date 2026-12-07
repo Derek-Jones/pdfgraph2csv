@@ -33,6 +33,5 @@ from .placed import (
     drop_rule_joints as drop_rule_joints,
     drop_symbols_in_prose as drop_symbols_in_prose,
     fill_circles_under_dots as fill_circles_under_dots,
-    forget_dashes as forget_dashes,
     mark_legend_frames as mark_legend_frames,
     merge_crossed_squares as merge_crossed_squares)

@@ -205,6 +205,17 @@ if _os.environ.get("PDFPOINTS_TYPEGUARD"):
                          "(pip install -r requirements-dev.txt)") from None
     _install_import_hook("pdfpoints")
 
+if _os.environ.get("PDFPOINTS_MARGINS"):
+    # (a developer tool: every comparison with a threshold records how far
+    # the threshold could move before it comes out the other way - the
+    # modules imported from here on are rewritten: margins.py)
+    from .margins import install as _margins_install
+    _margins_install(_os.environ["PDFPOINTS_MARGINS"])
+
 from .pipeline import extract  # noqa: E402  (after the hook)
+
+if _os.environ.get("PDFPOINTS_MARGINS"):
+    from .margins import attach as _margins_attach
+    _margins_attach()
 
 __all__ = ["extract"]

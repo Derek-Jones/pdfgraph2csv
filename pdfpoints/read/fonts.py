@@ -23,6 +23,9 @@ from pdfminer.psparser import literal_name
 from typing import Any, Iterable
 from ..model import Box
 
+# a PDF font dictionary: PDF names -> PDF objects (pdfminer's reading)
+FontSpec = dict[str, Any]
+
 # Symbol glyphs of the ZapfDingbats font that plotting programs use as
 # markers (R's pdf() device draws every circle as character 108, "a71").
 # code -> (shape, glyph bounding box in 1/1000 em from the Adobe AFM file).
@@ -78,7 +81,7 @@ _CMAP_RANGE = re.compile(_CMAP_HEX + rb"\s*" + _CMAP_HEX + rb"\s*(\d+)")
 _CMAP_CHAR = re.compile(_CMAP_HEX + rb"\s*(\d+)")
 
 
-def _embedded_cmap(font: Any, spec: dict) -> None:
+def _embedded_cmap(font: Any, spec: FontSpec) -> None:
     """A Type 0 font whose /Encoding is an embedded CMap stream (PDFTron
     writes one-byte "Identity" CMaps this way): pdfminer looks CMaps up by
     name only and decodes such strings to nothing, so the codes -> CIDs of
@@ -133,7 +136,7 @@ class FontInfo:
     """What the text reader needs of a font: character codes -> Unicode and
     glyph advance widths.  Wraps a pdfminer font and its font dictionary."""
 
-    def __init__(self, font: Any, spec: dict) -> None:
+    def __init__(self, font: Any, spec: FontSpec) -> None:
         self.font = font
         spec = resolve1(spec) if spec else {}
         spec = spec if isinstance(spec, dict) else {}
@@ -398,7 +401,7 @@ class GlyphProgram:
     explain.  TrueType and OpenType (FontFile2, FontFile3/OpenType) and bare
     CFF (FontFile3/Type1C, CIDFontType0C) programs are read."""
 
-    def __init__(self, gid_unicode: dict[int, str], cid_to_gid: dict[int, int] | None, two_byte: bool, widths: dict, dw: int) -> None:
+    def __init__(self, gid_unicode: dict[int, str], cid_to_gid: dict[int, int] | None, two_byte: bool, widths: dict[int, float], dw: int) -> None:
         self.gid_unicode = gid_unicode
         self.cid_to_gid = cid_to_gid       # None = identity
         self.two_byte = two_byte
@@ -413,7 +416,7 @@ class GlyphProgram:
         return float(self.widths.get(code, self.dw))
 
     @staticmethod
-    def load(spec: dict) -> GlyphProgram | None:
+    def load(spec: FontSpec) -> GlyphProgram | None:
         try:
             return GlyphProgram._load(spec)
         except MemoryError:            # (running out is no fault of the file: memory.py)
@@ -422,7 +425,7 @@ class GlyphProgram:
             return None
 
     @staticmethod
-    def _load(spec: dict) -> GlyphProgram | None:
+    def _load(spec: FontSpec) -> GlyphProgram | None:
         spec = resolve1(spec) if spec else {}
         if not isinstance(spec, dict):
             return None
@@ -603,7 +606,7 @@ def register_fonts(specs: Iterable[Any]) -> None:
                 fam.append(spec)
 
 
-def _outlines(spec: dict) -> dict[str, Any]:
+def _outlines(spec: FontSpec) -> dict[str, Any]:
     """{glyph name: (drawing ops, coordinates, advance)} of a simple font's
     embedded CFF (FontFile3) or TrueType (FontFile2) program, or {}."""
     key = id(spec)
@@ -650,7 +653,7 @@ _MINUS_ASPECT_MIN = 2.5   # a minus sign: one rectangle 2.5 times as wide as tal
 _PLUS_TURN_FRAC = 0.05    # a plus sign turned a quarter onto itself within 5% of its size
 
 
-def shape_char(spec: dict, cid: int) -> str:
+def shape_char(spec: FontSpec, cid: int) -> str:
     """The character a glyph of a CID-keyed CFF font draws, known by its
     outline alone (_shape_of).  For a composite font whose ToUnicode map
     gives a private-use code (XeTeX: the "+" of matplotlib's offset
@@ -676,7 +679,7 @@ def shape_char(spec: dict, cid: int) -> str:
 _T3_NUM = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
 
 
-def type3_shape_char(spec: dict, name: Any) -> str:
+def type3_shape_char(spec: FontSpec, name: Any) -> str:
     """The character Type 3 glyph `name` draws, known by its procedure's
     outline alone (_shape_of): one path of m, l and h, filled.  For a
     Type 3 font whose ToUnicode map gives a private-use code (Chrome: the
@@ -742,7 +745,7 @@ def _shape_of(pts: list[tuple[float, float]]) -> str:
     return ""
 
 
-def outline_twin(spec: dict, base: str, name: str) -> str:
+def outline_twin(spec: FontSpec, base: str, name: str) -> str:
     """The character of glyph `name` (a name that is no character name) of
     the font `spec`: a blank glyph with an advance is a space; otherwise
     the character of the one named glyph, in this font or a sibling subset,
@@ -794,8 +797,9 @@ def _ligature(c: int, glyphs: dict[int, dict[str, Any]], umap: Any) -> str:
     tol = _LIGATURE_TOL * g["upem"]
     fits = []
     for seq in _LIGATURE_SEQS:
-        ms: list = [letters.get(ch) for ch in seq]
-        if None in ms:
+        found = [letters.get(ch) for ch in seq]
+        ms = [m for m in found if m is not None]
+        if len(ms) < len(found):
             continue
         if abs(g["xmin"] - ms[0]["xmin"]) <= tol and \
                 abs(g["ymax"] - max(m["ymax"] for m in ms)) <= tol and \
@@ -805,7 +809,7 @@ def _ligature(c: int, glyphs: dict[int, dict[str, Any]], umap: Any) -> str:
     return fits[0] if len(fits) == 1 else ""
 
 
-def _simple_glyph_metrics(spec: dict) -> dict[int, dict[str, Any]] | None:
+def _simple_glyph_metrics(spec: FontSpec) -> dict[int, dict[str, Any]] | None:
     """{code: {"contours", "advance", "xmin", "ymin", "xmax", "ymax",
     "upem"}} of a simple TrueType font's embedded program (codes through
     its (1, 0) or (3, 0) cmap), or None."""
@@ -843,7 +847,7 @@ _MINUS_BAR_LO_EM = 0.15  # from 0.15 em
 _MINUS_BAR_HI_EM = 0.6   # to 0.6 em above the baseline
 
 
-def _type3_bar(spec: dict, name: Any) -> Any:
+def _type3_bar(spec: FontSpec, name: Any) -> Any:
     """Is Type 3 glyph `name` a single filled bar about the middle of the em:
     its box (from d0/d1) at least 3 times as wide as tall, between 0.15 and
     0.6 em above the baseline, and its outline one rectangle (one m, then
@@ -876,7 +880,7 @@ _MATRIX_HI = 0.0011  # (the largest such scale)
 _BBOX_EMS = 1.3      # a font's box is taken for 1.3 em tall
 
 
-def _type3_em(spec: dict, diffs: dict[int, str]) -> float:
+def _type3_em(spec: FontSpec, diffs: dict[int, str]) -> float:
     """How many text space units a Type 3 font's em is: its glyph space
     has no em, so its /FontBBox height is taken for 1.3 em (most fonts'
     boxes are 1.2 to 1.4 em tall), through its /FontMatrix.  2407.03385v3's
@@ -903,7 +907,7 @@ def _type3_em(spec: dict, diffs: dict[int, str]) -> float:
         return 1.0
 
 
-def _differences(spec: dict) -> dict[int, str]:
+def _differences(spec: FontSpec) -> dict[int, str]:
     """{code: glyph name} from the /Differences of the font's encoding."""
     enc = resolve1(spec.get("Encoding"))
     out = {}

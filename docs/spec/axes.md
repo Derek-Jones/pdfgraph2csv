@@ -390,6 +390,14 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   labels.
 * A numeric string covering two or more ticks ("510 20") is cut into digit
   groups centred on the ticks.
+* Upright x digit strings in one size on one baseline, under half a size
+  apart, are joined into one number when the join is centred on a tick
+  (within 0.12 of the spacing), every part is nearest that tick and the
+  join is at most half as far from it as each part: the digits of one
+  label set as separate numbers, drawn one by one or moved apart in a TJ
+  by more than a space (make-test-pdfs.sh's thr-read.interpreter._SPACE_EMS
+  and _TJ_SPLIT_EMS above their thresholds: 2 and 0 for 20 read alone
+  fit a scale ten times too small as well).
 * A tick label belongs to one axis only: resolve labels reached by mirrored
   tick rows or neighbouring panels to the nearest axis line; drop axes left
   with too few labels. When two tick rows of one axis (one line, the same
@@ -493,7 +501,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   end at its tick instead of centring on it (ggplot's turned y labels,
   justified): either end may pair with a tick, at a cost of 0.3 of its
   size over the centre - used only when it pairs two or more labels more
-  than centring does.
+  than centring does.  X labels turned by 1 to 75 degrees may pair so
+  too (make-test-pdfs.sh's thr-axes.build._SLANT_MIN_DEG: labels turned
+  about 5 degrees, right ends at their ticks); upright or quarter-turned
+  x labels never do.
 
 * **Two labels out of a row**: an x scale fitted to two upright numbers
   that do not stand level (middles apart by over 0.6 of their size) or

@@ -38,7 +38,7 @@ from typing import Sequence
 import re
 
 from ..colours import color_name
-from ..marks.symbols import as_closed, classify_subpath
+from ..marks.symbols import as_closed, subpath_shape
 from ..model import Box, Path, Symbol, Text
 
 _PALETTES = {
@@ -99,7 +99,7 @@ def guess_tool(rect: Box, paths: list[Path], texts: list[Text], glyph_symbols: l
     def near(x: float, y: float) -> bool:
         return x0 - mx <= x <= x1 + mx and y0 - my <= y <= y1 + my
 
-    mine = [p for p in paths if near(*p["subpaths"][0]["start"])]
+    mine = [p for p in paths if near(*p.subpaths[0].start)]
     words = [t for t in texts if near(*t["p0"])]
     dingbats = sum(1 for s in glyph_symbols if near(s["cx"], s["cy"]))
     if not mine and not dingbats:
@@ -107,7 +107,7 @@ def guess_tool(rect: Box, paths: list[Path], texts: list[Text], glyph_symbols: l
 
     colours = {}
     for p in mine:
-        for on, rgb in ((p["fill"], p["fill_rgb"]), (p["stroke"], p["stroke_rgb"])):
+        for on, rgb in ((p.fill, p.fill_rgb), (p.stroke, p.stroke_rgb)):
             if on and rgb:
                 h = color_name(rgb)[1][1:]
                 colours[h] = colours.get(h, 0) + 1
@@ -115,8 +115,8 @@ def guess_tool(rect: Box, paths: list[Path], texts: list[Text], glyph_symbols: l
     for t in words:
         f = (t.get("font") or "").lower()
         fonts[f] = fonts.get(f, 0) + 1
-    styles = [p.get("style") or (None,) * 6 for p in mine]
-    strokes = [st for p, st in zip(mine, styles) if p["stroke"]]
+    styles = [p.style or (None,) * 6 for p in mine]
+    strokes = [st for p, st in zip(mine, styles) if p.stroke]
 
     score = {}
 
@@ -169,10 +169,9 @@ def guess_tool(rect: Box, paths: list[Path], texts: list[Text], glyph_symbols: l
                 add(tool, _WEAK)
 
     # filled diamonds: the first default marker of Excel's charts
-    if score.get("Excel") and any(p["fill"] for p in mine):
-        diamonds = sum(1 for p in mine[:400] if p["fill"] and
-                       (mark := classify_subpath(as_closed(p["subpaths"][0]))) is not None and
-                       mark["shape"] == "diamond")
+    if score.get("Excel") and any(p.fill for p in mine):
+        diamonds = sum(1 for p in mine[:400] if p.fill and
+                       subpath_shape(as_closed(p.subpaths[0])) == "diamond")
         if diamonds >= _DIAMONDS_MIN:
             add("Excel", 1.0)
 

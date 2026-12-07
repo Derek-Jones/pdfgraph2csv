@@ -10,11 +10,15 @@ import re
 from ...geometry import bbox_of, to_frame
 from .common import _CAP_HEIGHT, _READ_QUALITY
 from ...model import Box, Point, Text
-from typing import Any, Callable, Sequence, TYPE_CHECKING
+from .records import Best, Glyph, ReadWord, Reading
+from typing import Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ...page import Page
 
+
+# a glyph turned into a word's reading frame: (its outlines, their box)
+FramedGlyph = tuple[list[list[Point]], Box]
 
 _DIGIT_TEMPLATES = [  # (char, aspect w/h, 12x16 bitmap rows top->bottom as hex)
     # LiberationSans-Regular.ttf
@@ -166,6 +170,8 @@ _PLUS_MIN_FRAC = 0.45     # and taller than 0.45 of it
 _SQUARE_LO = 0.8          # an about square glyph (aspect 0.8 to 1.25) may be a '+'
 _SQUARE_HI = 1.25         # (no digit is square)
 _ASPECT_PENALTY = 0.5     # quality lost per unit of aspect difference from a template
+_DEGREE_ASPECT_LO = 0.8   # a degree sign about as wide as tall (0.8 to 1.4: a 0 is narrower)
+_DEGREE_ASPECT_HI = 1.4
 _PLUS_QUALITY = 0.9       # the quality of a '+' recognised from its outline
 
 
@@ -263,7 +269,7 @@ _EXP_MINUS_MAX_FRAC = 0.6   # and under 0.6 of it wide
 _EXP_RAISE_FRAC = 0.2       # exponent glyphs raised by 0.2 of the height
 
 
-def exponent_minus(word: list[dict], best: tuple[float, float, str, Box], dashes: list[Dash], *, page: Page) -> tuple:
+def exponent_minus(word: list[Glyph], best: Best, dashes: list[Dash], *, page: Page) -> Reading:
     """'10^2' whose exponent's minus sign was drawn as a separate thin dash
     (between the 10 and the exponent, raised to the exponent's height) is
     10^-2.  Returns the (word, reading) pair, corrected if so."""
@@ -282,7 +288,7 @@ def exponent_minus(word: list[dict], best: tuple[float, float, str, Box], dashes
         right = [b for b in boxes if b[0] >= cx]
         # the dash sits between the mantissa and the (smaller, raised) exponent
         if left and right and min(b[1] for b in right) > min(b[1] for b in left) + _EXP_RAISE_FRAC * H:
-            page.minus_paths.add(d.idx)        # text, not a tick mark
+            page.text_facts.minus_paths.add(d.idx)        # text, not a tick mark
             return word, (rot, q, "%s^-%s" % (m.group(1), m.group(2)), wb)
     return word, best
 
@@ -296,7 +302,7 @@ _EXP_DASH_FRAC = 0.1      # a minus between them within 0.1 of the height
 _EXP_DASH_LOW_FRAC = 0.2  # and no lower than 0.2 of it below the exponent
 
 
-def join_split_exponents(readings: list[tuple], read: Callable[..., Any], dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[tuple]:
+def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[Reading]:
     """'10' followed by a small raised number (a superscript whose minus
     sign was drawn as a separate thin dash) is one label 10^n."""
     out = list(readings)
@@ -330,7 +336,7 @@ def join_split_exponents(readings: list[tuple], read: Callable[..., Any], dashes
                 if (wb[2] - _EXP_DASH_FRAC * H <= db[0] and db[2] <= eb[0] + _EXP_DASH_FRAC * H and
                         eb[1] - _EXP_DASH_LOW_FRAC * H <= (db[1] + db[3]) / 2 <= eb[3]):
                     sign = "-"
-                    page.minus_paths.add(d.idx)
+                    page.text_facts.minus_paths.add(d.idx)
             merged = word + w2
             out[i] = (merged, (rot, min(q, q2), text + "^" + sign + t2,
                                (wb[0], wb[1], eb[2], max(wb[3], eb[3]))))
@@ -344,8 +350,8 @@ _ENOT_DASH_LO = 0.2     # the minus between them: its middle 0.2 to 0.7 of the h
 _ENOT_DASH_HI = 0.7
 
 
-def join_e_notation(readings: list[tuple], read: Callable[..., Any], dashes: list[Dash], page_rot: int | None,
-                    *, page: Page) -> list[tuple]:
+def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None,
+                    *, page: Page) -> list[Reading]:
     """A word read "1e" followed on its line by a number, a dash between
     them, is one label in e-notation "1e-6" (matplotlib's multiplier drawn
     as outlines, its minus a separate dash: the user's matplotlib-svg-*
@@ -375,7 +381,7 @@ def join_e_notation(readings: list[tuple], read: Callable[..., Any], dashes: lis
                 if wb[2] - 0.1 * H <= db[0] and db[2] <= eb[0] + 0.1 * H and \
                         wb[1] + _ENOT_DASH_LO * H <= mid <= wb[1] + _ENOT_DASH_HI * H:
                     sign = "-"
-                    page.minus_paths.add(d.idx)
+                    page.text_facts.minus_paths.add(d.idx)
             out[i] = (word + w2, (rot, min(q, q2), text + sign + t2, (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3]))))
             used.add(j)
     return [r for k, r in enumerate(out) if k not in used]
@@ -387,7 +393,7 @@ _RING_LO = 0.3     # its rings 0.3 to 0.65 of it
 _RING_HI = 0.65    # (the biggest ring)
 
 
-def _strip_percent(fr: list[tuple]) -> tuple:
+def _strip_percent(fr: list[FramedGlyph]) -> tuple[list[FramedGlyph], bool]:
     """A trailing '%' drawn as three separate shapes (two small rings and a
     slash): drop it from the glyph list [(polys, bbox)], sorted along the
     line.  Returns (glyphs, found)."""
@@ -421,11 +427,23 @@ _LINE_PLAIN = 1.25       # a plain word at most 1.25 times
 _GLYPH_OVERLAP = 0.3     # successive glyphs overlap by under 0.3 of the narrower
 
 
-def read_word(word: list[dict], rot: int) -> tuple[str, float, Box]:
+def _ring(polys: Sequence[Sequence[Point]], b: Box) -> bool:
+    """A glyph that is a ring: two outlines, one inside the other, about
+    as wide as tall."""
+    w, h = b[2] - b[0], b[3] - b[1]
+    if len(polys) != 2 or h <= 0 or not _DEGREE_ASPECT_LO <= w / h <= _DEGREE_ASPECT_HI:
+        return False
+    inner, outer = sorted(polys, key=lambda q: max(v[0] for v in q) - min(v[0] for v in q))
+    ox0, ox1 = min(v[0] for v in outer), max(v[0] for v in outer)
+    oy0, oy1 = min(v[1] for v in outer), max(v[1] for v in outer)
+    return all(ox0 < v[0] < ox1 and oy0 < v[1] < oy1 for v in inner)
+
+
+def read_word(word: list[Glyph], rot: int) -> tuple[str, float, Box]:
     """Read a word in the frame turned by `rot` degrees.  Returns (text,
     quality 0..1, word box in that frame).  The quality is 0 when the glyphs
     do not form one line of text in that direction."""
-    fr = []
+    fr: list[FramedGlyph] = []
     for gl in word:
         polys = [[to_frame(q, rot) for q in poly] for poly in gl["polys"]]
         fr.append((polys, bbox_of([q for poly in polys for q in poly])))
@@ -434,7 +452,7 @@ def read_word(word: list[dict], rot: int) -> tuple[str, float, Box]:
     if not fr:
         return "", 0.0, (0, 0, 0, 0)
 
-    def box_of(glyphs: list[tuple]) -> Box:
+    def box_of(glyphs: list[FramedGlyph]) -> Box:
         return bbox_of([q for _, b in glyphs for q in ((b[0], b[1]), (b[2], b[3]))])
 
     wb = box_of(fr)
@@ -465,7 +483,13 @@ def read_word(word: list[dict], rot: int) -> tuple[str, float, Box]:
         for (_, b1), (_, b2) in zip(fr, fr[1:]))
     if not line_ok:
         return "", 0.0, wb
-    if split:
+    if n_main == len(fr) - 1 and _ring(*fr[-1]):
+        # a lone raised ring is a degree sign, no exponent (matplotlib's
+        # outlined polar labels "45°": the user's matplotlib-svg-rsvg-kinds
+        # page 6)
+        chars = [_read_glyph(polys, b, box_of(fr[:-1]), speck) for polys, b in fr[:-1]]
+        text = "".join(c for c, _ in chars) + "\u00b0"
+    elif split:
         main, expo = fr[:n_main], fr[n_main:]
         mb, eb = box_of(main), box_of(expo)
         chars = [_read_glyph(polys, b, mb, speck) for polys, b in main]
@@ -480,10 +504,11 @@ def read_word(word: list[dict], rot: int) -> tuple[str, float, Box]:
         line_ok = False                    # punctuation alone is no number
     if pct:
         text += "%"
+    text = text.replace("^\u00b0", "\u00b0")     # (a degree sign is no exponent)
     return text, qual if line_ok else 0.0, wb
 
 
-def text_item(word: list[dict], rot: int, text: str, wb: Box) -> Text:
+def text_item(word: list[Glyph], rot: int, text: str, wb: Box) -> Text:
     """A text item (as made by the interpreter) for a word read in the
     frame turned by `rot`; its points are mapped back to the page."""
     inv = {0: 0, 90: -90, -90: 90, 180: 180}[rot]

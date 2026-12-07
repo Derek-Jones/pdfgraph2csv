@@ -31,7 +31,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     # as far from the end of `other` as a corner may be (some programs
     # leave a gap between the axes)
     tol = _BORROW_TOL_FRAC * max(span, other["hi"] - other["lo"])
-    lines = page.dark_lines[0 if k == "x" else 1]
+    lines = page.axis_facts.dark_lines[0 if k == "x" else 1]
     want = sorted(shared.get("tick_pos") or [])
     # its own axis line is at the end facing the labelled axis (a left axis
     # serves the plots to its right through their left sides)
@@ -42,7 +42,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     else:
         edges = (other["lo"], other["hi"])
     # its own ticks decide (rows of two are the frame's side lines)
-    bare = [b for b in page.bare_axes if b["orient"] == k and len(b["tick_pos"]) >= _BARE_MIN_TICKS
+    bare = [b for b in page.axis_facts.bare_axes if b["orient"] == k and len(b["tick_pos"]) >= _BARE_MIN_TICKS
             and any(abs(b["pos"] - e) <= tol for e in edges)
             and b["lo"] < shared["hi"] and shared["lo"] < b["hi"]]
     if bare:
@@ -54,7 +54,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     # grey panel borders - a line of any shade)
     etol = max(1.0, _END_TOL_FRAC * span)
     if not shared.get("tick_len") or shared.get("label_ticks"):
-        lines = list(lines) + list(page.all_lines[0 if k == "x" else 1])
+        lines = list(lines) + list(page.axis_facts.all_lines[0 if k == "x" else 1])
     return any(abs(pp - e) <= tol and lo <= shared["lo"] + etol and hi >= shared["hi"] - etol
                for lo, hi, pp in lines for e in edges)
 

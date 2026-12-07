@@ -34,7 +34,7 @@ from typing import Any, Iterable, Sequence
 
 from ..colours import color_name
 from ..geometry import median, path_bbox, vertices
-from ..model import Axis, Box, Graph, LinearMap, NominalMap, Path, Point, Symbol, Text, text_of
+from ..model import Axis, Box, Graph, LinearMap, NominalMap, Path, Point, RGB, Symbol, Text, text_of
 from ..scales import LabelPairs, fit_axis, map_number
 
 
@@ -77,14 +77,14 @@ def _ring(p: Path) -> Ring | None:
     """The ring a stroked path draws (one closed subpath whose corners all
     lie at one distance from their middle: a circle of curves or of 24 or
     more lines, or a regular polygon of 3 to 16 corners), or None."""
-    if not p["stroke"] or len(p["subpaths"]) != 1:
+    if not p.stroke or len(p.subpaths) != 1:
         return None
-    sp = p["subpaths"][0]
-    if len(sp["segs"]) < 3:
+    sp = p.subpaths[0]
+    if len(sp.segs) < 3:
         return None                       # (most strokes: a quick no)
     raw = vertices(sp)
     pts = _corners(raw)
-    curves = sp["segs"].has_curves()
+    curves = sp.segs.has_curves()
     n = len(pts)
     if n < 3 or (not curves and _POLY_MAX < n < _CIRCLE_LINES) or (curves and n < 4):
         return None
@@ -93,16 +93,16 @@ def _ring(p: Path) -> Ring | None:
     r = sum(ds) / n
     if 2 * r < _RING_MIN_PT or max(abs(d - r) for d in ds) > _RING_ROUND * r:
         return None
-    if math.dist(raw[0], raw[-1]) > _RING_CLOSE * r and not sp["closed"]:
+    if math.dist(raw[0], raw[-1]) > _RING_CLOSE * r and not sp.closed:
         return None
     angles = sorted(math.degrees(math.atan2(q[1] - cy, q[0] - cx)) % 360 for q in pts)
     if curves or n >= _CIRCLE_LINES:
-        return Ring(p["idx"], cx, cy, r, 0, [])
+        return Ring(p.idx, cx, cy, r, 0, [])
     step = 360.0 / n
     gaps = [(b - a) for a, b in zip(angles, angles[1:] + [angles[0] + 360])]
     if any(abs(g - step) > _RING_EVEN_DEG for g in gaps):
         return None
-    return Ring(p["idx"], cx, cy, r, n, angles)
+    return Ring(p.idx, cx, cy, r, n, angles)
 
 
 def _ring_groups(paths: list[Path]) -> list[list[Ring]]:
@@ -126,30 +126,34 @@ def _spokes(paths: list[Path], cx: float, cy: float, big: float) -> list[tuple[f
     the centre out to half the outer radius or more."""
     out = []
     for p in paths:
-        if not p["stroke"] or len(p["subpaths"]) != 1:
+        if not p.stroke or len(p.subpaths) != 1:
             continue
-        sp = p["subpaths"][0]
+        sp = p.subpaths[0]
         pts = _corners(vertices(sp))
-        if len(pts) != 2 or sp["segs"].has_curves():
+        if len(pts) != 2 or sp.segs.has_curves():
             continue
         a, b = sorted(pts, key=lambda q: math.hypot(q[0] - cx, q[1] - cy))
         if math.hypot(a[0] - cx, a[1] - cy) > _SPOKE_END * big:
             continue
         length = math.hypot(b[0] - cx, b[1] - cy)
         if _SPOKE_REACH * big <= length <= (1 + _SPOKE_END) * big:
-            out.append((math.degrees(math.atan2(b[1] - cy, b[0] - cx)) % 360, p["idx"]))
+            out.append((math.degrees(math.atan2(b[1] - cy, b[0] - cx)) % 360, p.idx))
     return out
 
 
 # --- the scales -------------------------------------------------------------
 
-_DEGREE_RE = re.compile(r"\s*([+\-−]?\d+(?:\.\d+)?)\s*°\s*")
+# (a degree sign, or the ring operator or the "?" of an unmapped glyph
+# in its place: matplotlib's pgf backend sets $^\\circ$ in a TeX font with
+# no Unicode map - the user's matplotlib-pgfpdflatex-kinds page 6)
+_DEGREE_RE = re.compile(r"\s*([+\-−]?\d+(?:\.\d+)?)\s*[°∘◦?]\s*")
 _OUTER_EMS = 4.0         # labels round a ring within 4 font sizes past it
 _OUTER_IN = 0.9          # (from 0.9 of its radius)
 _ANGLE_FIT_DEG = 3.0     # angle labels agree with one turn within 3 degrees
 _ANGLE_MIN = 3           # a polar plot has 3 angle labels or more
 _SPOKE_SNAP_DEG = 5.0    # an angle label's spoke within 5 degrees of it
 _ANGLE_ZERO = 1e-5       # an angle within 1e-5 degrees of 0 (or 360) is 0
+_ANGLE_ZERO_PT = 0.002   # (or within 0.002 pt of its direction)
 _CATEGORY_MIN = 3        # a radar chart has 3 categories or more
 _RADIAL_PAIR_EMS = 1.0   # a radius label within a font size of its ring
 _RADIAL_PAIR_FRAC = 0.06  # (or 6% of the outer radius)
@@ -189,7 +193,7 @@ def _radial_map(rings: list[Ring], inner: list[tuple[float, Text]], big: float
     # shift that pairs every label with a ring of its own and fits one
     # scale best - not each label's nearest ring, which may be the frame
     # just past the last grid ring, radar3)
-    best: tuple | None = None
+    best: tuple[tuple[int, float, float], list[tuple[float, float]]] | None = None
     for d0, _v0, s0 in nums:
         for r0 in radii:
             if abs(d0 - r0) > max(_RADIAL_PAIR_EMS * s0, _RADIAL_PAIR_FRAC * big):
@@ -260,7 +264,12 @@ class Chart:
     def angle_value(self, x: float, y: float) -> float:
         phi = math.degrees(math.atan2(y - self.cy, x - self.cx))
         v = (self.turn[0] * phi + self.turn[1]) % 360
-        return 0.0 if abs(v - 360) < _ANGLE_ZERO or abs(v) < _ANGLE_ZERO else v
+        # (within 1e-5 degrees of 0, or 0.002 pt of its direction at this
+        # radius: rsvg rounds coordinates, its 0 degree points read 359.9998
+        # at 125 pt - the user's matplotlib-svg-rsvg-kinds page 6)
+        r = math.hypot(x - self.cx, y - self.cy)
+        zero = max(_ANGLE_ZERO, math.degrees(_ANGLE_ZERO_PT / r)) if r > 0 else _ANGLE_ZERO
+        return 0.0 if abs(v - 360) < zero or abs(v) < zero else v
 
     def axis_at(self, x: float) -> int | None:
         """The parallel axis a point at x stands on (within 1 pt)."""
@@ -291,10 +300,11 @@ class Chart:
         return [sd["v0"] + (sd["top"] - sd["v0"]) * w[sd["corner"]] for sd in self.sides]
 
 
-def _outer_and_inner(texts: list[Text], cx: float, cy: float, big: float) -> tuple[list, list]:
+def _outer_and_inner(texts: list[Text], cx: float, cy: float, big: float) -> tuple[list[tuple[float, Text]], list[tuple[float, Text]]]:
     """Texts round the outer ring ([(direction, text)]) and numbers inside
     it ([(distance, text)])."""
-    outer, inner = [], []
+    outer: list[tuple[float, Text]] = []
+    inner: list[tuple[float, Text]] = []
     for t in texts:
         if not text_of(t).strip():
             continue
@@ -356,7 +366,7 @@ def _round_chart(group: list[Ring], paths: list[Path], texts: list[Text]) -> Cha
             cands = [(abs((phi - a + 180) % 360 - 180), t) for phi, t in words]
             cands = [(d, t) for d, t in cands if d <= half]
             if cands:
-                named.append((a, min(cands, key=lambda dt: dt[0])[1]["text"].strip()))
+                named.append((a, text_of(min(cands, key=lambda dt: dt[0])[1]).strip()))
         if len(named) < _CATEGORY_MIN or len({n for _, n in named}) < len(named):
             return None
         chart = Chart("radar", box)
@@ -392,20 +402,20 @@ def _triangles(paths: list[Path]) -> list[tuple[list[Point], set[int]]]:
     out: list[tuple[list[Point], set[int]]] = []
     segs: list[tuple[Point, Point, int]] = []
     for p in paths:
-        if not p["stroke"] or len(p["subpaths"]) != 1:
+        if not p.stroke or len(p.subpaths) != 1:
             continue
-        sp = p["subpaths"][0]
-        n = len(sp["segs"])
-        if not (n == 1 or 3 <= n <= 4) or sp["segs"].has_curves():
+        sp = p.subpaths[0]
+        n = len(sp.segs)
+        if not (n == 1 or 3 <= n <= 4) or sp.segs.has_curves():
             continue
         if n == 1:
-            end = sp["segs"].ends()[0]
-            if math.dist(sp["start"], end) >= _TRI_MIN_PT:
-                segs.append((sp["start"], end, p["idx"]))
+            end = sp.segs.ends()[0]
+            if math.dist(sp.start, end) >= _TRI_MIN_PT:
+                segs.append((sp.start, end, p.idx))
             continue
         pts = _corners(vertices(sp))
         if len(pts) == 3 and _equilateral(pts):
-            out.append((pts, {p["idx"]}))
+            out.append((pts, {p.idx}))
     if len(segs) <= _TRI_SEG_MAX:
         def meet(a: Point, b: Point) -> bool:
             return math.dist(a, b) <= 1.0
@@ -451,9 +461,9 @@ def _ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], text
     # along it, outer end)])
     ticks: list[tuple[int, float, Point]] = []
     for p in paths:
-        if not p["stroke"] or len(p["subpaths"]) != 1 or p["subpaths"][0]["segs"].has_curves():
+        if not p.stroke or len(p.subpaths) != 1 or p.subpaths[0].segs.has_curves():
             continue
-        pts = _corners(vertices(p["subpaths"][0]))
+        pts = _corners(vertices(p.subpaths[0]))
         if len(pts) != 2:
             continue
         for k, a, _b, length, (ux, uy), (nx, ny) in sides:
@@ -465,6 +475,31 @@ def _ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], text
                 u = ((pts[on][0] - a[0]) * ux + (pts[on][1] - a[1]) * uy)
                 if -_TICK_ON_PT <= u <= length + _TICK_ON_PT:
                     ticks.append((k, u, pts[off]))
+    # grid lines' ends on a side, where a side has no tick marks: a label
+    # set off from its line's end level with it, not across the side
+    # (mpl-ternary drawn by hand: the slanted sides' labels 13 pt to the
+    # side of the place, read 0.026 off along the side)
+    def inside(q: Point) -> bool:
+        # (in the triangle or on its edge: a grid line runs side to side)
+        return all((q[0] - a[0]) * nx + (q[1] - a[1]) * ny <= _TICK_ON_PT for _k, a, _b, _l, _u, (nx, ny) in sides)
+    ticked = {k for k, _u, _q in ticks}
+    for p in paths:
+        if not p.stroke or p.subpaths[0].segs.has_curves() if p.subpaths else True:
+            continue
+        for sp in p.subpaths:
+            pts = _corners(vertices(sp))
+            if len(pts) != 2:
+                continue
+            for k, a, _b, length, (ux, uy), (nx, ny) in sides:
+                if k in ticked:
+                    continue
+                for on, off in ((0, 1), (1, 0)):
+                    d = (pts[on][0] - a[0]) * nx + (pts[on][1] - a[1]) * ny
+                    u = (pts[on][0] - a[0]) * ux + (pts[on][1] - a[1]) * uy
+                    d2 = (pts[off][0] - a[0]) * nx + (pts[off][1] - a[1]) * ny
+                    if abs(d) <= _TICK_ON_PT and _TICK_ON_PT < u < length - _TICK_ON_PT and inside(pts[off]) and \
+                            d2 < -_TICK_ON_PT:
+                        ticks.append((k, u, pts[on]))
     labels: dict[int, list[tuple[float, float]]] = {k: [] for k in range(3)}
     used: list[Box] = []
     used_ids: set[int] = set()
@@ -661,6 +696,7 @@ def take_symbols(charts: list[Chart], symbols: list[Symbol]) -> list[Symbol]:
 # --- rows -------------------------------------------------------------------
 
 _LINE_MIN_FRAC = 0.05   # a data line spans 5% of the radius or more
+_OUTLINE_SIZE = 1.5     # a marker's outline at most 1.5 times its size
 _ON_MARK_SHARE = 0.8    # a line joining markers: 80% of its corners on one
 _ON_MARK_PT = 1.0       # (within 1 pt, or half the marker's size)
 _SAMPLE_MAX_PT = 40     # a legend sample is under 40 pt long
@@ -668,25 +704,30 @@ _SAMPLE_TEXT_EMS = 1.5  # its text starts within 1.5 font sizes past it
 _SAMPLE_LEVEL_EMS = 0.7  # level with it within 0.7 of a font size
 
 
-def _data_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]]]:
+def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list[tuple[Path, list[Point]]]:
     """The data lines and filled polygons inside a polar or radar chart:
     [(path, corners)], a polygon drawn both filled and as its outline
-    once (the outline), its closing corner left out."""
+    once (the outline), its closing corner left out.  Paths within a
+    text's box are its glyphs (labels drawn as outlines: the user's
+    matplotlib-svg-rsvg-kinds page 6, its radius labels)."""
     marks = {s["idx"] for s in c.symbols}
+    boxes = [t["bbox"] for t in texts if t.get("outlined") and "bbox" in t]
     out: list[tuple[Path, list[Point]]] = []
-    seen: dict[tuple, int] = {}
+    seen: dict[tuple[tuple[Point, ...], tuple[float, ...]], int] = {}
     for p in paths:
-        if p["idx"] in c.grid or p["idx"] in marks or len(p["subpaths"]) != 1:
+        if p.idx in c.grid or p.idx in marks or len(p.subpaths) != 1:
             continue
-        sp = p["subpaths"][0]
+        sp = p.subpaths[0]
         pts = _corners(vertices(sp))
         if len(pts) < 2 or not all(c.inside(x, y, _EDGE_SLACK) for x, y in pts):
             continue
         b = path_bbox(p)
         if math.hypot(b[2] - b[0], b[3] - b[1]) < _LINE_MIN_FRAC * c.big:
             continue
-        rgb = p.get("stroke_rgb") if p["stroke"] else p.get("fill_rgb")
-        if rgb is None or (not p["stroke"] and all(v > 0.97 for v in rgb)):
+        if any(t[0] - 0.5 <= b[0] and b[2] <= t[2] + 0.5 and t[1] - 0.5 <= b[1] and b[3] <= t[3] + 0.5 for t in boxes):
+            continue
+        rgb = p.stroke_rgb if p.stroke else p.fill_rgb
+        if rgb is None or (not p.stroke and all(v > 0.97 for v in rgb)):
             continue                       # (a white background)
         ds = [math.hypot(x - c.cx, y - c.cy) for x, y in pts]
         if len(pts) > 2 and max(ds) - min(ds) <= _RING_ROUND * max(ds):
@@ -694,7 +735,7 @@ def _data_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]]]:
         key = (tuple(sorted((round(x, 1), round(y, 1)) for x, y in pts)), tuple(round(v, 3) for v in rgb))
         if key in seen:
             k = seen[key]
-            if p["stroke"] and not out[k][0]["stroke"]:
+            if p.stroke and not out[k][0].stroke:
                 out[k] = (p, pts)          # (the outline kept)
             continue
         seen[key] = len(out)
@@ -703,7 +744,16 @@ def _data_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]]]:
         def on_mark(q: Point) -> bool:
             return any(math.dist(q, (s["cx"], s["cy"])) <= max(_ON_MARK_PT, 0.5 * s.get("size", 0.0))
                        for s in c.symbols)
-        out = [(p, pts) for p, pts in out if sum(1 for q in pts if on_mark(q)) < _ON_MARK_SHARE * len(pts)]
+        # (nor a marker's own outline, drawn apart from its fill: centred
+        # on it, no bigger - pdftocairo's copies, the user's
+        # pdftocairo-outlines matplotlib-pdf-kinds page 6)
+        def outline(p: Path) -> bool:
+            b = path_bbox(p)
+            mx, my, d = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, max(b[2] - b[0], b[3] - b[1])
+            return any(math.dist((mx, my), (s["cx"], s["cy"])) <= max(_ON_MARK_PT, 0.25 * s.get("size", 0.0)) and
+                       d <= _OUTLINE_SIZE * max(s.get("size", 0.0), _ON_MARK_PT) for s in c.symbols)
+        out = [(p, pts) for p, pts in out
+               if sum(1 for q in pts if on_mark(q)) < _ON_MARK_SHARE * len(pts) and not outline(p)]
     return out
 
 
@@ -713,23 +763,23 @@ def _parallel_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]
     axis, or a tick, stands on one."""
     out = []
     for p in paths:
-        if not p["stroke"] or len(p["subpaths"]) != 1:
+        if not p.stroke or len(p.subpaths) != 1:
             continue
-        pts = _corners(vertices(p["subpaths"][0]))
+        pts = _corners(vertices(p.subpaths[0]))
         on = [q for q in pts if c.axis_at(q[0]) is not None and c.inside(q[0], q[1])]
         if len({c.axis_at(q[0]) for q in on}) >= 2 and len(on) == len(pts):
             out.append((p, on))
     return out
 
 
-def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Iterable[tuple]) -> dict[tuple, str]:
+def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Iterable[RGB]) -> dict[tuple[float, ...], str]:
     """Series names: for each colour, the text just right of a legend
     sample of that colour outside the chart (a level stroke or a small
     filled patch, under 40 pt), when one text is found."""
-    names: dict[tuple, str] = {}
+    names: dict[tuple[float, ...], str] = {}
     want = {tuple(round(v, 3) for v in rgb) for rgb in colours}
     x0, y0, x1, y1 = c.box
-    found: dict[tuple, set[str]] = {}
+    found: dict[tuple[float, ...], set[str]] = {}
     for p in paths:
         b = path_bbox(p)
         if b[2] - b[0] > _SAMPLE_MAX_PT or b[3] - b[1] > _SAMPLE_MAX_PT / 2 or b[2] - b[0] <= 0:
@@ -737,7 +787,7 @@ def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Itera
         if x0 <= 0.5 * (b[0] + b[2]) <= x1 and y0 <= 0.5 * (b[1] + b[3]) <= y1 and c.kind != "ternary" and \
                 c.inside(0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])):
             continue
-        rgb = p.get("stroke_rgb") if p["stroke"] else p.get("fill_rgb")
+        rgb = p.stroke_rgb if p.stroke else p.fill_rgb
         if rgb is None:
             continue
         key = tuple(round(v, 3) for v in rgb)
@@ -805,12 +855,12 @@ def chart_graph(c: Chart) -> Graph:
     return g
 
 
-def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[Path], texts: list[Text]) -> list[dict]:
+def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[Path], texts: list[Text]) -> list[dict[str, Any]]:
     """The rows of each chart (graphs[i] is charts[i]'s graph record, its
     number in "no"), as dicts of output.rows.Row's columns."""
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     for c, g in zip(charts, graphs):
-        points: list[tuple[str, Symbol | None, Point, tuple | None, float | None, int]] = []
+        points: list[tuple[str, Symbol | None, Point, RGB | None, float | None, int]] = []
         for s in c.symbols:
             name = s["shape"] if s["shape"] in ("bar", "line", "tile") else \
                 ("filled-" if s.get("filled") else "open-") + s["shape"]
@@ -818,27 +868,27 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[
             points.append((name, s, (s["cx"], s["cy"]), rgb, s.get("res"), s["idx"]))
         if c.kind == "parallel":
             for p, pts in _parallel_lines(c, paths):
-                rgb = p.get("stroke_rgb")
+                rgb = p.stroke_rgb
                 for q in pts:
-                    points.append(("line", None, q, rgb, p["draw"].res, p["idx"]))
+                    points.append(("line", None, q, rgb, p.draw.res, p.idx))
         elif c.kind != "ternary":
-            for p, pts in _data_lines(c, paths):
-                rgb = p.get("stroke_rgb") if p["stroke"] else p.get("fill_rgb")
+            for p, pts in _data_lines(c, paths, texts):
+                rgb = p.stroke_rgb if p.stroke else p.fill_rgb
                 for q in pts:
-                    points.append(("line", None, q, rgb, p["draw"].res, p["idx"]))
+                    points.append(("line", None, q, rgb, p.draw.res, p.idx))
         names = _legend_names(c, paths, texts, [rgb for *_, rgb, _r, _i in points if rgb is not None])
-        out: list[tuple[tuple, dict]] = []
+        out: list[tuple[tuple[float, int], dict[str, Any]]] = []
         for n, (name, sym, (x, y), rgb, res, _idx) in enumerate(points):
             cname, hexs = color_name(rgb)
             key = tuple(round(v, 3) for v in rgb) if rgb is not None else None
-            row: dict = {"page": pno, "graph": g["no"], "symbol": name,
+            row: dict[str, Any] = {"page": pno, "graph": g["no"], "symbol": name,
                          "series": names.get(key, "") if key is not None else "",
                          "color": cname, "color_hex": hexs, "rotation": 0,
                          "symbol_size": (sym.get("w", sym.get("size", 0.0)) + sym.get("h", sym.get("size", 0.0))) / 2
                          if sym is not None else 0.0,
                          "legend_key": 0, "pdf_x": x, "pdf_y": y}
             d = math.hypot(x - c.cx, y - c.cy)
-            order: tuple
+            order: tuple[float, int]
             if c.kind == "parallel":
                 k = c.axis_at(x)
                 if k is None:

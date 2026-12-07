@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import math
 import statistics
-from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence, TypeVar, overload
-from .model import Box, Line, Path, Point, Subpath
+from typing import Any, Callable, Iterable, Iterator, Sequence, TypeVar, cast, overload
+from .model import Box, Line, Path, Point, Poly, Subpath
+
+_SEG_L = ord("l")  # the kind byte of a straight segment (model.Segs)
 
 
 # A subpath is {"start": (x, y), "segs": [("l", p) | ("c", p1, p2, p3)],
@@ -20,23 +22,23 @@ from .model import Box, Line, Path, Point, Subpath
 def vertices(sp: Subpath) -> list[Point]:
     """The start of a subpath and the end of each segment: the corners of a
     polygon (of a curved outline, the points where its curves meet)."""
-    return [sp["start"]] + sp["segs"].ends()
+    return [sp.start] + sp.segs.ends()
 
 
 def control_points(sp: Subpath) -> list[Point]:
     """Every point that defines a subpath, Bezier control points included:
     their bounding box contains the whole outline."""
-    return [sp["start"]] + sp["segs"].points()
+    return [sp.start] + sp.segs.points()
 
 
 def subpath_bbox(sp: Subpath) -> Box:
     """(x0, y0, x1, y1) enclosing a subpath (from its control points)."""
-    return bbox_of(control_points(sp))
+    return sp.segs.box_from(sp.start)
 
 
 def is_polygon(sp: Subpath) -> bool:
     """A subpath of straight segments only (and at least one)."""
-    return sp["segs"].straight()
+    return sp.segs.straight()
 
 
 _BOX_TOL_PT = 0.5  # a rectangle's corners on its box within 0.5 pt
@@ -94,6 +96,11 @@ def encloses(outer: Box, inner: Box, slack: float = _ENCLOSE_SLACK_PT) -> bool:
 def polygon_area(poly: Sequence[Point]) -> float:
     """Signed area of a polygon given by its vertices (shoelace formula;
     positive when anticlockwise)."""
+    if isinstance(poly, Poly):            # (its coordinates read directly, in the same order)
+        c = poly.coords
+        xs, ys = c[0::2], c[1::2]
+        m = len(xs)
+        return 0.5 * sum(xs[i] * ys[(i + 1) % m] - xs[(i + 1) % m] * ys[i] for i in range(m))
     n = len(poly)
     return 0.5 * sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1]
                      for i in range(n))
@@ -156,7 +163,7 @@ def rect_of(sp: Subpath) -> Box | None:
     Strict (coordinates to 0.01): used where a box must be exact, such as
     plot frames and covers."""
     pts = vertices(sp)
-    if sp["segs"].has_curves():
+    if sp.segs.has_curves():
         return None
     if len(pts) > 5:
         if not on_box_outline(pts):
@@ -177,21 +184,28 @@ def rect_of(sp: Subpath) -> Box | None:
     return (xs[0], ys[0], xs[1], ys[1])
 
 
-def straight_segments(paint: Mapping[str, Any], open_only: bool = False) -> Iterator[tuple[Point, Point]]:
-    """The straight segments (p, q) of a painted path, including the
-    closing segment of closed subpaths.  (Any mapping holding "subpaths"
-    will do: a Path, or {"subpaths": [...]} made for the purpose.)"""
-    for sp in paint["subpaths"]:
-        if open_only and sp["closed"]:
+def straight_segments(subpaths: Sequence[Subpath], open_only: bool = False) -> Iterator[tuple[Point, Point]]:
+    """The straight segments (p, q) of subpaths (a path's, or some made for
+    the purpose), including the closing segment of closed subpaths."""
+    for sp in subpaths:
+        if open_only and sp.closed:
             continue
-        start = cur = sp["start"]
-        for seg in sp["segs"]:
-            if seg[0] == "l":
-                yield cur, seg[1]
-                cur = seg[1]
+        start = cur = sp.start
+        # (read from the segments' kinds and coordinates, making no segment
+        # tuples: 13 million calls over the slowest test files)
+        segs = sp.segs
+        c = segs.coords
+        j = 0
+        for t in segs.kinds:
+            if t == _SEG_L:
+                q = (c[j], c[j + 1])
+                yield cur, q
+                cur = q
+                j += 2
             else:
-                cur = seg[-1]
-        if sp["closed"] and cur != start:
+                cur = (c[j + 4], c[j + 5])
+                j += 6
+        if sp.closed and cur != start:
             yield cur, start
 
 
@@ -230,6 +244,8 @@ def merge_collinear(segs: Sequence[tuple[float, float, float]]) -> list[Line]:
 
 def bbox_of(pts: Sequence[Point]) -> Box:
     """(x0, y0, x1, y1) of a list of points."""
+    if isinstance(pts, Poly):
+        return pts.box()
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
     return min(xs), min(ys), max(xs), max(ys)
@@ -244,7 +260,10 @@ def union_box(boxes: Iterator[Any] | list[Box]) -> Box:
 
 def path_bbox(p: Path) -> Box:
     """The box of all a path's subpaths."""
-    return union_box(subpath_bbox(sp) for sp in p["subpaths"])
+    sps = p.subpaths
+    if len(sps) == 1:                     # (most paths: no union to take)
+        return subpath_bbox(sps[0])
+    return union_box([subpath_bbox(sp) for sp in sps])
 
 
 def circumcircle(a: Point, b: Point, c: Point) -> tuple[float, float, float] | None:
@@ -276,13 +295,23 @@ def point_in_polys(polys: Sequence[Sequence[Point]], x: float, y: float) -> bool
     Complexity_time pages 13, 15, 16 and 19, via fragments.colour_at.)"""
     n = 0
     for poly in polys:
-        if not poly:
-            continue
+        pts: Iterable[Point]
+        if isinstance(poly, Poly):        # (read from its array: no method call per point)
+            c = poly.coords
+            if not c:
+                continue
+            x0, y0 = c[-2], c[-1]
+            it = iter(c)
+            pts = zip(it, it)
+        else:
+            if not poly:
+                continue
+            x0, y0 = poly[-1]
+            pts = poly
         # (each edge from the vertex before: no rotated copy of the polygon
         # per call - 444 000 calls on cumulative-evol-hollywood-film-
         # crews-007)
-        x0, y0 = poly[-1]
-        for x1, y1 in poly:
+        for x1, y1 in pts:
             if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
                 n += 1
             x0, y0 = x1, y1
@@ -299,43 +328,47 @@ _MISSING = object()
 
 
 _T = TypeVar("_T")
+# (one key string per kind of memo, shared by every subpath: a key made
+# for each one took 14 MB for 460-201's 300 000 memos)
+_MEMO_KEYS: dict[str, str] = {}
 
 
-def memoized(kind: str, sp: Any, compute: Callable[[Any], _T]) -> _T:
-    """compute(sp), worked out once per subpath (sp: a Subpath, typed Any
-    here because its key, "_" + kind, is one of its memo keys made at run
-    time)."""
-    key = "_" + kind
-    value = sp.get(key, _MISSING)
+def memoized(kind: str, sp: Subpath, compute: Callable[[Subpath], _T]) -> _T:
+    """compute(sp), worked out once per subpath and kept in its memo slot
+    "_" + kind ("cls", "flat" or "thin": model.Subpath)."""
+    key = _MEMO_KEYS.get(kind)
+    if key is None:
+        key = _MEMO_KEYS[kind] = "_" + kind
+    value = getattr(sp, key, _MISSING)
     if value is _MISSING:
-        made = sp[key] = compute(sp)
+        made = compute(sp)
+        setattr(sp, key, made)
         return made
-    kept: _T = value
-    return kept
+    return cast(_T, value)                # (the memo slot's value: what compute gave)
 
 
 _FLATTEN_STEPS = 6  # Bezier curves flattened in 6 steps by default
 
 
-def flatten_subpath(sp: Subpath, steps: int = _FLATTEN_STEPS) -> tuple[Point, ...]:
+def flatten_subpath(sp: Subpath, steps: int = _FLATTEN_STEPS) -> Poly:
     """Subpath -> polygon (its points), Beziers flattened; the work is done
     once per subpath.  The polygon is shared, kept on the subpath, and so
     immutable: a copy for every caller doubled the memory of 460-201's
     150 000 outlined circles (+690 MB while reading outlined text)."""
     if steps == _FLATTEN_STEPS:
-        flat: tuple[Point, ...] = memoized("flat", sp, _flatten6)
+        flat: Poly = memoized("flat", sp, _flatten6)
         return flat
-    return tuple(_flatten(sp, steps))
+    return Poly(_flatten(sp, steps))
 
 
-def _flatten6(sp: Subpath) -> tuple[Point, ...]:
-    return tuple(_flatten(sp, _FLATTEN_STEPS))
+def _flatten6(sp: Subpath) -> Poly:
+    return Poly(_flatten(sp, _FLATTEN_STEPS))
 
 
 def _flatten(sp: Subpath, steps: int) -> list[Point]:
-    pts = [sp["start"]]
-    cur = sp["start"]
-    for seg in sp["segs"]:
+    pts = [sp.start]
+    cur = sp.start
+    for seg in sp.segs:
         if seg[0] == "l":
             pts.append(seg[1])
             cur = seg[1]
@@ -360,7 +393,7 @@ _THIN_FILL = 0.8    # filling 80% of its box
 
 
 def _thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:
-    if not sp["segs"]:
+    if not sp.segs:
         return None
     x0, y0, x1, y1 = subpath_bbox(sp)
     w, h = x1 - x0, y1 - y0
@@ -369,11 +402,11 @@ def _thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:
         return None
     # the long sides must be straight, and the shape must fill its bounding
     # box like a stroke does (a capsule fills > 85 %; a digit '1' ~40 %)
-    straight = sum(1 for s in sp["segs"] if s[0] == "l")
+    straight = sum(1 for s in sp.segs if s[0] == "l")
     if straight < 2:
         return None
-    poly = flatten_subpath(sp)
-    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))) / 2
+    pts = list(flatten_subpath(sp))       # (its points once: a Poly's slices each make them all)
+    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
     if area < _THIN_FILL * w * h:
         return None
     if w >= h:

@@ -35,12 +35,17 @@ import math
 from ..geometry import thin_rect_line
 from ..spatial import SortedIndex
 from ..model import Graph, Path, Point, Symbol
-from typing import Any, Callable, Iterator, TYPE_CHECKING
+from typing import Any, Callable, Iterator, Optional, TYPE_CHECKING, Tuple
 
 if TYPE_CHECKING:
     from ..page import Page
 
 _BUCKET = 0.5                     # pt: bucket size of the segment index
+
+# a marker's error bars: {"v": (low, high) | None, "h": (low, high) | None}
+# in page coordinates, an end None where the bar does not pass the marker
+BarEnds = Tuple[Optional[float], Optional[float]]   # (Optional: runs on Python 3.9)
+ErrorBars = dict[str, Optional[BarEnds]]
 
 
 _ALIGNED_PT = 0.3    # a nearly axis-aligned stroke: off by 0.3 pt
@@ -64,45 +69,63 @@ def _segments(paths: list[Path]) -> Iterator[tuple[str, float, float, float]]:
     ("h" | "v", lo, hi, pos) (pos = the y of a horizontal segment, the x
     of a vertical one)."""
     for p in paths:
-        if p["stroke"]:
-            for sp in p["subpaths"]:
-                if sp["closed"]:
+        if p.stroke:
+            for sp in p.subpaths:
+                if sp.closed:
                     continue                      # marker outlines, boxes
-                a = sp["start"]
-                for seg in sp["segs"]:
+                a = sp.start
+                for seg in sp.segs:
                     b = seg[-1]
                     if seg[0] == "l":
                         aa = _nearly_aligned(a, b)
                         if aa:
                             yield aa
                     a = b
-        elif p["fill"] and len(p["subpaths"]) == 1:
-            ln = thin_rect_line(p["subpaths"][0])     # a stroke converted to an outline
+        elif p.fill and len(p.subpaths) == 1:
+            ln = thin_rect_line(p.subpaths[0])     # a stroke converted to an outline
             if ln is not None:
                 aa = _nearly_aligned(*ln)
                 if aa:
                     yield aa
 
 
-def _bar_index(paths: list[Path], page: Page) -> dict:
-    """The page's possible error-bar segments filed by position across
-    ({"h": _index, "v": _index}), made once for lone_capped_bars and
-    find_error_bars (page.index)."""
+def _bar_index(paths: list[Path], page: Page) -> SegmentIndex:
+    """The page's possible error-bar segments filed by position across,
+    made once for lone_capped_bars and find_error_bars (page.index)."""
     return page.index.get("errbar segments", paths, lambda: _index(_segments(paths)))
 
 
-def _index(segs: Iterator[Any]) -> dict:
+class SegmentIndex:
+    """Horizontal (`h`) and vertical (`v`) segments filed by their position
+    across, in buckets of _BUCKET pt: {bucket: packed lo, hi, pos}; and,
+    made on first use by _cap_at, each horizontal bucket's segments sorted
+    by their middles (`h_mid`: {bucket: (middles, packed segments)})."""
+
+    __slots__ = ("h", "v", "h_mid")
+
+    def __init__(self) -> None:
+        self.h: dict[int, array.array[float]] = {}
+        self.v: dict[int, array.array[float]] = {}
+        self.h_mid: dict[int, tuple[array.array[float], array.array[float]]] | None = None
+
+    def by(self, k: str) -> dict[int, array.array[float]]:
+        """The buckets of one direction ("h" or "v")."""
+        return self.h if k == "h" else self.v
+
+
+def _index(segs: Iterator[tuple[str, float, float, float]]) -> SegmentIndex:
     """Segments filed by their position across (buckets of _BUCKET pt): a
     page may hold tens of thousands of strokes and markers.  Each bucket
     is a packed array of lo, hi, pos, three numbers a segment (read with
     _triples): a tuple of three floats each took 136 bytes a segment,
     Eljabri-PhD-155's 78 000 pieces of R curves 10 MB, and more in the
     memory left behind."""
-    idx: dict[str, Any] = {"h": {}, "v": {}}
+    idx = SegmentIndex()
     for k, lo, hi, pos in segs:
-        b = idx[k].get(math.floor(pos / _BUCKET))
+        buckets = idx.by(k)
+        b = buckets.get(math.floor(pos / _BUCKET))
         if b is None:
-            b = idx[k][math.floor(pos / _BUCKET)] = array.array("d")
+            b = buckets[math.floor(pos / _BUCKET)] = array.array("d")
         b.append(lo)
         b.append(hi)
         b.append(pos)
@@ -112,32 +135,38 @@ def _index(segs: Iterator[Any]) -> dict:
 _NO_SEGMENTS = array.array("d")
 
 
-def _triples(packed: Any, i: int = 0, j: int | None = None) -> Iterator[tuple]:
+def _triples(packed: array.array[float], i: int = 0, j: int | None = None) -> Iterator[tuple[float, float, float]]:
     """The segments (lo, hi, pos) i to j - 1 of a packed bucket."""
     it = iter(packed[3 * i:] if j is None else packed[3 * i:3 * j])
     return zip(it, it, it)
 
 
-def _chains(pieces: list[Point], join: float) -> list[tuple]:
+def _chains(pieces: list[Point], join: float) -> list[tuple[float, float, list[float]]]:
     """Chain pieces (lo, hi) that continue each other end to end (within
     `join`); overlapping pieces start a separate chain.  Returns
     [(lo, hi, knots)] where knots are the pieces' end points."""
-    chains: list[list[Any]] = []
+    # (each chain's ends and knots in three lists side by side, not a
+    # list of mixed numbers and a list)
+    los: list[float] = []
+    his: list[float] = []
+    knots: list[list[float]] = []
     for lo, hi in sorted(pieces):
-        for c in chains:
-            if abs(lo - c[1]) <= join and hi > c[1]:
-                c[1] = hi
-                c[2].extend((lo, hi))
+        for n in range(len(los)):
+            if abs(lo - his[n]) <= join and hi > his[n]:
+                his[n] = hi
+                knots[n].extend((lo, hi))
                 break
-            if abs(hi - c[0]) <= join and lo < c[0]:
-                c[0] = lo
-                c[2].extend((lo, hi))
+            if abs(hi - los[n]) <= join and lo < los[n]:
+                los[n] = lo
+                knots[n].extend((lo, hi))
                 break
-            if abs(lo - c[0]) <= join and abs(hi - c[1]) <= join:
+            if abs(lo - los[n]) <= join and abs(hi - his[n]) <= join:
                 break                             # the same piece drawn twice
         else:
-            chains.append([lo, hi, [lo, hi]])
-    return [tuple(c) for c in chains]
+            los.append(lo)
+            his.append(hi)
+            knots.append([lo, hi])
+    return list(zip(los, his, knots))
 
 
 # a lone bar's caps may be long: a strip chart of two groups is narrow
@@ -180,12 +209,12 @@ def lone_capped_bars(graphs: list[Graph], symbols: list[Symbol], paths: list[Pat
     out: list[Symbol] = []
     seen = set()
     for p in paths:
-        if not p["stroke"] or p["fill"]:
+        if not p.stroke or p.fill:
             continue                      # (filled and stroked: 2401.16279-023's arrows)
-        for sp in p["subpaths"]:
-            if sp["closed"] or len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+        for sp in p.subpaths:
+            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
                 continue
-            aa = _nearly_aligned(sp["start"], sp["segs"][0][-1])
+            aa = _nearly_aligned(sp.start, sp.segs[0][-1])
             if not aa or aa[0] != "v":
                 continue
             _, lo, hi, x = aa
@@ -193,7 +222,7 @@ def lone_capped_bars(graphs: list[Graph], symbols: list[Symbol], paths: list[Pat
             if key in seen:
                 continue
             seen.add(key)
-            probe: Symbol = {"cx": x, "cy": (lo + hi) / 2, "size": 0.0, "shape": "errorbar", "idx": p["idx"]}
+            probe: Symbol = {"cx": x, "cy": (lo + hi) / 2, "size": 0.0, "shape": "errorbar", "idx": p.idx}
             g = graph_of(probe)
             if g is None or id(g) in boxed:
                 continue
@@ -216,8 +245,8 @@ def lone_capped_bars(graphs: list[Graph], symbols: list[Symbol], paths: list[Pat
                 continue                          # a marker's (or vertex's, bar's) error bar
             out.append({"shape": "errorbar", "cx": x, "cy": (lo + hi) / 2,
                         "size": max(c_lo, c_hi), "filled": False,
-                        "rgb": p.get("stroke_rgb") or (0.0, 0.0, 0.0), "idx": p["idx"],
-                        "clip": p.get("clip"), "vbar": (lo, hi)})
+                        "rgb": p.stroke_rgb or (0.0, 0.0, 0.0), "idx": p.idx,
+                        "clip": p.clip, "vbar": (lo, hi)})
     return out
 
 
@@ -230,14 +259,14 @@ _BAR_REACH_SIZES = 0.6  # a bar reaches within 0.6 of the marker's size of it
 _BAR_BOTH_SIZES = 0.55  # a bar on both sides: 0.55 of its size each way
 
 
-def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[..., Any], *, page: Page) -> dict[int, dict[str, tuple | None]]:
+def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], Graph | None], *, page: Page) -> dict[int, ErrorBars]:
     """{symbol index: {"v": (low, high) | None, "h": (low, high) | None}} in
     page coordinates, for the markers that have error bars.  `graph_of(s)`
     gives a symbol's graph.  A side without a bar ends at the marker's
     centre."""
     index = _bar_index(paths, page)
     claims = {}                    # (direction, chain) -> [(score, symbol index, ends)]
-    out = {}
+    out: dict[int, ErrorBars] = {}
     for si, s in enumerate(symbols):
         if s["shape"] == "errorbar":
             out[si] = {"v": s["vbar"], "h": None}     # a lone capped bar: its own ends
@@ -263,7 +292,7 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
             pieces = []
             for b in range(math.floor((centre - tol) / _BUCKET),
                            math.floor((centre + tol) / _BUCKET) + 1):
-                for lo, hi, pos in _triples(index[k].get(b, _NO_SEGMENTS)):
+                for lo, hi, pos in _triples(index.by(k).get(b, _NO_SEGMENTS)):
                     if abs(pos - centre) > tol:
                         continue
                     # wholly outside the plot box: a tick mark, not a bar
@@ -290,7 +319,7 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
                 score = min(*(abs(q - along) for q in knots[1:-1] or [math.inf]), abs((lo + hi) / 2 - along))
                 key = (k, round(centre / tol), round(lo, 2), round(hi, 2))
                 claims.setdefault(key, []).append((score, si, (low, high)))
-    taken = set()                  # (x, low, high) of the markers' vertical bars
+    taken: set[tuple[float, float | None, float | None]] = set()   # (x, low, high) of the markers' vertical bars
     for (k, *_), cands in claims.items():
         score, si, ends = min(cands)
         bars = out.setdefault(si, {"v": None, "h": None})
@@ -312,20 +341,19 @@ _CAP_CENTRE_FRAC = 0.1  # a cap centred within a tenth of its length
 _CAP_MIN_PT = 0.5       # a cap is 0.5 pt long or more
 
 
-def _cap_at(index: dict[str, Any], x: float, y: float, width: float, frac: float = _CAP_FRAC) -> float | None:
+def _cap_at(index: SegmentIndex, x: float, y: float, width: float, frac: float = _CAP_FRAC) -> float | None:
     """Length of the short horizontal stroke centred on (x, y) - an error
     bar's cap, at most `frac` of the plot's `width` - or None."""
     # (each bucket's strokes sorted by their middles, made on first use, so
     # that only those that may be centred on x are tried: a bucket holds
     # thousands of strokes on ESEUR-slowpages' dense plots)
-    mids: "dict | None" = index.get("h_mid")
+    mids = index.h_mid
     if mids is None:
-        mids = {}
-        index["h_mid"] = mids
-        for b, packed in index["h"].items():
-            segs = sorted(_triples(packed), key=lambda q: (q[0] + q[1]) / 2)
-            mids[b] = (array.array("d", [(lo + hi) / 2 for lo, hi, _ in segs]),
-                       array.array("d", [v for q in segs for v in q]))
+        mids = index.h_mid = {}
+        for b, packed in index.h.items():
+            ordered = sorted(_triples(packed), key=lambda q: (q[0] + q[1]) / 2)
+            mids[b] = (array.array("d", [(lo + hi) / 2 for lo, hi, _ in ordered]),
+                       array.array("d", [v for q in ordered for v in q]))
     reach = max(_TOL, _CAP_CENTRE_FRAC * frac * width)
     best = None
     for b in range(math.floor((y - _TOL) / _BUCKET), math.floor((y + _TOL) / _BUCKET) + 1):
@@ -338,7 +366,7 @@ def _cap_at(index: dict[str, Any], x: float, y: float, width: float, frac: float
     return best
 
 
-def _capped_runs(pieces: list[Point], cx: float, cy: float, index: dict, width: float, height: float) -> list[Point]:
+def _capped_runs(pieces: list[Point], cx: float, cy: float, index: SegmentIndex, width: float, height: float) -> list[Point]:
     """(lo, hi) of the capped error bars through a vertex at (cx, cy) made
     of `pieces` (vertical (lo, hi) at its x).  Pieces that continue each
     other end to end are chained as for markers, but a bar is any run of
@@ -373,7 +401,8 @@ def _capped_runs(pieces: list[Point], cx: float, cy: float, index: dict, width: 
 _VERTEX_PT = 0.5  # a bar on a line vertex: within 0.5 pt
 
 
-def _vertex_bars(symbols: list[Symbol], graph_of: Callable[..., Any], index: dict, taken: set) -> dict[int, Point]:
+def _vertex_bars(symbols: list[Symbol], graph_of: Callable[[Symbol], Graph | None], index: SegmentIndex,
+                 taken: set[tuple[float, float | None, float | None]]) -> dict[int, Point]:
     """{symbol index: (low, high)}: vertical error bars at the vertices of
     line charts, which have no marker to measure a bar against.  The bars
     of 2204.07073-010's polarisation lines (graphs 2 and 3) are a vertical
@@ -399,7 +428,7 @@ def _vertex_bars(symbols: list[Symbol], graph_of: Callable[..., Any], index: dic
         cx, cy = s["cx"], s["cy"]
         pieces = []
         for b in range(math.floor((cx - _TOL) / _BUCKET), math.floor((cx + _TOL) / _BUCKET) + 1):
-            for lo, hi, pos in _triples(index["v"].get(b, _NO_SEGMENTS)):
+            for lo, hi, pos in _triples(index.v.get(b, _NO_SEGMENTS)):
                 if abs(pos - cx) <= _TOL and hi >= y0 - _VERTEX_PT and lo <= y1 + _VERTEX_PT:
                     pieces.append((lo, hi))
         runs = _capped_runs(pieces, cx, cy, index, x1 - x0, y1 - y0)

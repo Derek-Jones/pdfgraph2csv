@@ -44,17 +44,17 @@ def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
             smallest[s["rgb"]] = min(smallest.get(s["rgb"], s["size"]), s["size"])
     segs = {}                            # (colour, cell) -> [(p, q, half width)]
     for p in paths:
-        lw = (p.get("style") or (None,))[0]
-        if not p["stroke"] or not lw or lw < _HIDDEN_MIN_LINE_PT or p["stroke_rgb"] is None:
+        lw = (p.style or (None,))[0]
+        if not p.stroke or not lw or lw < _HIDDEN_MIN_LINE_PT or p.stroke_rgb is None:
             continue
-        if p["stroke_rgb"] not in smallest or smallest[p["stroke_rgb"]] > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
+        if p.stroke_rgb not in smallest or smallest[p.stroke_rgb] > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
             continue
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             pts = flatten_subpath(sp)
             for a, b in zip(pts, pts[1:]):
                 for gx in range(int(min(a[0], b[0]) // cell), int(max(a[0], b[0]) // cell) + 1):
                     for gy in range(int(min(a[1], b[1]) // cell), int(max(a[1], b[1]) // cell) + 1):
-                        segs.setdefault((p["stroke_rgb"], gx, gy), []).append((a, b, lw))
+                        segs.setdefault((p.stroke_rgb, gx, gy), []).append((a, b, lw))
     if not segs:
         return symbols
 
@@ -100,7 +100,7 @@ def drop_covered_bits(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     drawn over them) are not seen and are no data points.  Only shapes at
     most 0.4 times the covering marker's size count: a duplicate point
     under an equal marker is still reported."""
-    opaque = {p["idx"] for p in paths if p.get("opaque", True)}
+    opaque = {p.idx for p in paths if p.opaque}
     covers = [s for s in symbols if s["filled"] and s.get("idx") in opaque and 0 < s["size"] <= _COVER_MAX_PT]
     if not covers:
         return symbols
@@ -447,18 +447,18 @@ def _ring_colour(face: Symbol, size: float, paths: Sequence[Path]) -> RGB | None
     r = 0.5 * size
     area: dict[RGB, float] = {}
     for p in paths:
-        if p["idx"] >= face["idx"] or not p["fill"] or p.get("fill_rgb") is None:
+        if p.idx >= face["idx"] or not p.fill or p.fill_rgb is None:
             continue
-        for sp in p["subpaths"]:
-            if not sp["segs"]:
+        for sp in p.subpaths:
+            if not sp.segs:
                 continue
             x0, y0, x1, y1 = subpath_bbox(sp)
             if x1 - x0 > _RING_PIECE_MAX_SIZES * size or y1 - y0 > _RING_PIECE_MAX_SIZES * size:
                 continue
             if math.hypot((x0 + x1) / 2 - face["cx"], (y0 + y1) / 2 - face["cy"]) > r:
                 continue
-            fc = p["fill_rgb"]
-            if fc is not None and fc != _symbol_paint(face):
+            fc = p.fill_rgb                    # (not None: tested above)
+            if fc != _symbol_paint(face):
                 area[fc] = area.get(fc, 0.0) + (x1 - x0) * (y1 - y0)
     pure = [c for c in area
             if not any(d != c and all(a <= b + _TINT_TOL for a, b in zip(c, d)) for d in area)]
@@ -545,7 +545,7 @@ _SHAFT_END_PT = 5         # (symbols looked for within 5 pt of the end)
 _SHAFT_THIN = 4           # a shaft filled as a rectangle: 4 times as long as wide or more
 
 
-def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list | None = None) -> list[Symbol]:
+def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple[Point, Point, Point, float]] | None = None) -> list[Symbol]:
     """Triangles that are the heads of arrows pointing at points
     (1356058.1356080-007: arrows from the labels "-O1" ... "-Os" to the '+'
     markers, each a 6 pt shaft and an open triangle) are no points: a
@@ -557,7 +557,7 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list | Non
     the shaft's other end (a line joining markers leads to another one).
     Each arrow (tip, unit direction, free end, head size) is added to
     `arrows`, for labelling the point it points at."""
-    by_idx = {p["idx"]: p for p in paths}
+    by_idx = {p.idx: p for p in paths}
     tri = [s for s in symbols if s["shape"] == "triangle"]
     if not tri:
         return symbols
@@ -572,16 +572,16 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list | Non
         maps, a 1 pt bar and a triangle), as (end, end)."""
         for d in (-2, -1, 1, 2):
             p = by_idx.get(s["idx"] + d)
-            if p is None or not p["stroke"] or p["fill"] or len(p["subpaths"]) != 1:
+            if p is None or not p.stroke or p.fill or len(p.subpaths) != 1:
                 continue
-            sp = p["subpaths"][0]
-            if sp["closed"] or len(sp["segs"]) != 1 or sp["segs"][0][0] != "l":
+            sp = p.subpaths[0]
+            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
                 continue
-            yield sp["start"], sp["segs"][0][1]
+            yield sp.start, sp.segs[0][1]
         p = by_idx.get(s["idx"])
-        if p is not None and p["fill"] and len(p["subpaths"]) > 1:
-            for sp in p["subpaths"]:
-                if sp["segs"].has_curves() or len(sp["segs"]) not in (3, 4):
+        if p is not None and p.fill and len(p.subpaths) > 1:
+            for sp in p.subpaths:
+                if sp.segs.has_curves() or len(sp.segs) not in (3, 4):
                     continue
                 q = vertices(sp)
                 # (upright or level: a slanted bar ending at a marker is a
@@ -609,7 +609,7 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list | Non
             if math.dist(a, (s["cx"], s["cy"])) > _SHAFT_REACH_SIZES * size:
                 continue
             p_head = by_idx.get(s["idx"])
-            corners = vertices(p_head["subpaths"][0]) if p_head else []
+            corners = vertices(p_head.subpaths[0]) if p_head else []
             tip = a
             if corners:
                 tip = max(corners, key=lambda q: math.dist(q, b))

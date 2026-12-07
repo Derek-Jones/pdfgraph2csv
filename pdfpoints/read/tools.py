@@ -121,7 +121,7 @@ class PathsByX:
     hundreds of graphs and tens of thousands of paths)."""
 
     def __init__(self, paths: list[Path]) -> None:
-        self.index = SortedIndex(list(enumerate(paths)), key=lambda kp: kp[1]["subpaths"][0]["start"][0])
+        self.index = SortedIndex(list(enumerate(paths)), key=lambda kp: kp[1].subpaths[0].start[0])
 
     def between(self, lo: float, hi: float) -> list[Path]:
         """The paths whose first point has lo <= x <= hi, in drawing order."""
@@ -141,11 +141,11 @@ def graph_tool(g: Graph, paths: list[Path], glyph_symbols: list[Symbol]) -> str:
     mx, my = _GRAPH_MARGIN * (x1 - x0), _GRAPH_MARGIN * (y1 - y0)
     count = {}
     for p in paths:
-        t = p["draw"].tool
+        t = p.draw.tool
         if not t:
             continue
-        sp = p["subpaths"][0]
-        x, y = sp["start"]
+        sp = p.subpaths[0]
+        x, y = sp.start
         if x0 - mx <= x <= x1 + mx and y0 - my <= y <= y1 + my:
             count[t] = count.get(t, 0) + 1
     for s in glyph_symbols:

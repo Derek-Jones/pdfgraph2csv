@@ -7,17 +7,17 @@ from __future__ import annotations
 import math
 from ...geometry import median
 from ...spatial import BoxGrid, DisjointSets, PointGrid
-from ..items import parse_number
-from .common import _READ_QUALITY, _WORD_MAX
+from .common import _READ_QUALITY, _WORD_MAX, readable
 from .glyphs import overlap_test
-from typing import Any, Callable
-from ...model import Box, Point
+from typing import Callable, Sequence
+from ...model import Box
+from .records import Glyph, Part, PartKey, ReadWord, Reading
 
 
 _CROWDED = 3  # a word overlapped by 3 other shapes is crowded
 
 
-def crowded_words(shapes: list[tuple]) -> Callable[..., Any]:
+def crowded_words(shapes: Sequence[Part]) -> Callable[[list[Glyph]], bool]:
     """A test for words overlapped by three or more other filled shapes: a
     label stands clear (one shape may touch it, such as an axis-break
     wiggle), but slivers of error bars and markers traced from a bitmap
@@ -28,7 +28,7 @@ def crowded_words(shapes: list[tuple]) -> Callable[..., Any]:
     for g in shapes:
         grid.add(((g[0], g[1]), g[3]), g[3])
 
-    def crowded(word: list[dict]) -> bool:
+    def crowded(word: list[Glyph]) -> bool:
         mine = {m for gl in word for m in gl["members"]}
         x0 = min(gl["box"][0] for gl in word)
         y0 = min(gl["box"][1] for gl in word)
@@ -48,7 +48,7 @@ _SPLIT_MAX = 40      # words over 40 glyphs are not split
 _SPLIT_REACH = 0.25  # split with a tighter reach: 0.25 of the bigger glyph
 
 
-def split_unread(readings: list[tuple], read: Callable[..., Any], markerlike_keys: set[Point]) -> list[tuple]:
+def split_unread(readings: list[Reading], read: ReadWord, markerlike_keys: set[PartKey]) -> list[Reading]:
     """A word that reads as no number may be a label run into a nearby word
     of big glyphs (a y tick label "0.50" 3.5 pt from the sideways axis title,
     whose 8 pt letters reach that far): regroup its glyphs with a tighter
@@ -57,7 +57,7 @@ def split_unread(readings: list[tuple], read: Callable[..., Any], markerlike_key
     out = []
     for word, best in readings:
         _rot, q, text, _wb = best
-        if (q >= _READ_QUALITY and parse_number(text) is not None) or len(word) > _SPLIT_MAX or len(word) < 2:
+        if (q >= _READ_QUALITY and readable(text)) or len(word) > _SPLIT_MAX or len(word) < 2:
             out.append((word, best))
             continue
         pieces = words_with_markerlike(group_words(word, reach=_SPLIT_REACH), markerlike_keys)
@@ -77,14 +77,14 @@ def split_unread(readings: list[tuple], read: Callable[..., Any], markerlike_key
             got.append((piece, pb or (0, 0.0, "", (0, 0, 0, 0))))
         # only a split that frees a number counts (a word of letters stays
         # whole: it may be a category label)
-        if any(b[1] >= _READ_QUALITY and parse_number(b[2]) is not None for _, b in got):
+        if any(b[1] >= _READ_QUALITY and readable(b[2]) for _, b in got):
             out.extend(got)
         else:
             out.append((word, best))
     return out
 
 
-def near_real(glyphs: list[dict], markerlike_keys: set[Point], reach: float = 6.0) -> list[dict]:
+def near_real(glyphs: list[Glyph], markerlike_keys: set[PartKey], reach: float = 6.0) -> list[Glyph]:
     """The glyphs that may be part of a word: the real ones, and marker-
     like ones ('o', '.') within `reach` sizes of a real one - a word of
     marker-like shapes alone is no text (words_with_markerlike), so the
@@ -99,7 +99,7 @@ def near_real(glyphs: list[dict], markerlike_keys: set[Point], reach: float = 6.
         return glyphs
     if not real:
         return []
-    def size(g: dict) -> float:
+    def size(g: Glyph) -> float:
         b: Box = g["box"]
         return max(b[2] - b[0], b[3] - b[1], 1e-6)
     # each real glyph's box grown by its reach, filed by cell: a marker-like
@@ -130,7 +130,7 @@ _SINGLE_SPAN = 1.5     # a word of one glyph spans under 1.5 glyphs
 _MARKERLIKE_MAX = 1.6  # marker-like glyphs join words when no bigger than 1.6 glyphs
 
 
-def words_with_markerlike(words: list[list[dict]], markerlike_keys: set[Point]) -> list[list[dict]]:
+def words_with_markerlike(words: list[list[Glyph]], markerlike_keys: set[PartKey]) -> list[list[Glyph]]:
     """Shapes that look like markers - an 'o' (a circle with a round hole),
     a full stop (a small square) - are characters only inside a word of
     real characters: no bigger than they are, not overlapping another
@@ -138,7 +138,7 @@ def words_with_markerlike(words: list[list[dict]], markerlike_keys: set[Point]) 
     within the line of the word's real characters.  A word of marker-like
     shapes alone is markers (stacked open circles, say), not text.
     "No bigger" allows a capital among small letters ('N' of "New")."""
-    def size(g: dict) -> float:
+    def size(g: Glyph) -> float:
         b: Box = g["box"]
         return max(b[2] - b[0], b[3] - b[1])
 
@@ -220,7 +220,7 @@ _LONE_CROWD = 3      # and no other of its size within 3 heights
 _LONE_CELL_PT = 10   # (filed in cells of 10 pt)
 
 
-def group_words(glyphs: list[dict], reach: float = 0.45) -> list[list[dict]]:
+def group_words(glyphs: list[Glyph], reach: float = 0.45) -> list[list[Glyph]]:
     """Words = glyphs of one colour closer to each other than 0.45 times
     the bigger glyph's size.
 
@@ -317,7 +317,19 @@ _LINES_HEIGHT_FRAC = 0.4  # rows as tall as each other within 40%
 _LINES_GAP_FRAC = 0.2  # and apart by a fifth of their height or more
 
 
-def split_lines(words: list[list[dict]]) -> list[list[dict]]:
+class _LineRow:
+    """A row of glyphs in a word (split_lines): the bottom and top of its
+    first (tallest) glyph and the glyphs that overlap them."""
+
+    __slots__ = ("lo", "hi", "glyphs")
+
+    def __init__(self, lo: float, hi: float, glyphs: list[Glyph]) -> None:
+        self.lo = lo
+        self.hi = hi
+        self.glyphs = glyphs
+
+
+def split_lines(words: list[list[Glyph]]) -> list[list[Glyph]]:
     """Words that are several lines of upright text set close (lines under
     half a glyph apart join by group_words' reach) cut into their lines,
     each grouped into words again.  2028-36058-001-007's 40 category names
@@ -327,7 +339,7 @@ def split_lines(words: list[list[dict]]) -> list[list[dict]]:
     (cumulative-evol-hollywood-film-crews-007's specks stay whole), the rows are alike in height (within 40%) and
     a fifth of it or more apart (a word set sideways is a column of single
     glyphs, and stays whole)."""
-    out = []
+    out: list[list[Glyph]] = []
     for word in words:
         if len(word) < 2 * _LINES_MIN:
             out.append(word)
@@ -337,28 +349,28 @@ def split_lines(words: list[list[dict]]) -> list[list[dict]]:
         if max(b[3] for b in boxes) - min(b[1] for b in boxes) <= 2.0 * tall:
             out.append(word)
             continue
-        rows = []                  # [lo, hi, [glyphs]], by height of glyph, tallest first
+        rows: list[_LineRow] = []  # by height of glyph, tallest first
         for g in sorted(word, key=lambda g: g["box"][1] - g["box"][3]):
             b = g["box"]
             h = max(b[3] - b[1], 1e-6)
             for r in rows:
-                if min(r[1], b[3]) - max(r[0], b[1]) >= _LINES_OVERLAP * min(h, r[1] - r[0]):
-                    r[2].append(g)
+                if min(r.hi, b[3]) - max(r.lo, b[1]) >= _LINES_OVERLAP * min(h, r.hi - r.lo):
+                    r.glyphs.append(g)
                     break
             else:
-                rows.append([b[1], b[3], [g]])
-        rows.sort(key=lambda r: r[0])
-        hs = sorted(r[1] - r[0] for r in rows)
+                rows.append(_LineRow(b[1], b[3], [g]))
+        rows.sort(key=lambda r: r.lo)
+        hs = sorted(r.hi - r.lo for r in rows)
         hm = hs[len(hs) // 2]
         # (lines of text: rows alike in height, apart by a fifth of it or
         # more - not the touching halves of a marker drawn in pieces,
         # cheyette2024limited-008, nor a label set close over another,
         # horowitz2014-004's "10 mW")
-        if sum(1 for r in rows if len(r[2]) >= 2) < _LINES_MIN or hm < _LINES_MIN_PT or \
-                any(abs((r[1] - r[0]) - hm) > _LINES_HEIGHT_FRAC * hm for r in rows) or \
-                any(b[0] - a[1] < _LINES_GAP_FRAC * hm for a, b in zip(rows, rows[1:])):
+        if sum(1 for r in rows if len(r.glyphs) >= 2) < _LINES_MIN or hm < _LINES_MIN_PT or \
+                any(abs((r.hi - r.lo) - hm) > _LINES_HEIGHT_FRAC * hm for r in rows) or \
+                any(b.lo - a.hi < _LINES_GAP_FRAC * hm for a, b in zip(rows, rows[1:])):
             out.append(word)
             continue
         for r in rows:
-            out.extend(group_words(r[2]))
+            out.extend(group_words(r.glyphs))
     return out

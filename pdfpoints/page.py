@@ -17,37 +17,19 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, AbstractSet, Callable
 
-from .model import Axis, BareAxis, Box, Line, Point, Text
-from .spatial import PageIndex, SortedIndex
+from .model import Axis, BareAxis, Box, Label, Line, PartKey, Point
+from .spatial import PageIndex
 
 if TYPE_CHECKING:
     from .read.interpreter import Interpreter
+    from .roles import Roles
 
 
-class Page:
-    """Facts about one page, set and read by the steps of the pipeline."""
+class TextFacts:
+    """The page facts set while reading the page's text (stages.text.read_page_text)."""
+    __slots__ = ("break_marks", "hiding_paths", "minus_paths", "blob_parts", "nominal_labels", "subscripts")
 
-    def __init__(self, number: int) -> None:
-        # page number in the document, from 1 (progress and debug messages)
-        self.number = number
-        # --debug: steps that report what they found (parts.parts_of)
-        self.debug = False
-
-        # -- set by pipeline.extract_page ------------------------------------
-        # the interpreter that drew the page (paths, texts, glyph_symbols,
-        # colour_strips, pictures, images, image_marks), once drawn
-        self.drawn: Interpreter | None = None
-        # the small filled shapes of the drawing filed by position, with the
-        # drawing and path count they were made from (axes.build._small_fills)
-        # ((drawing, its path count), (by middle along x, by middle along y))
-        self.small_fills: tuple[tuple[object, int], tuple[SortedIndex, SortedIndex]] | None = None
-        # degrees the page's content was turned to be read upright
-        # (stages.setup.page_turn), and the map from that frame back to PDF page
-        # points; read by rows.make_rows
-        self.turn = 0
-        self.unturn: Callable[[Point], Point] | None = None
-
-        # -- set while reading the page's text (stages.text.read_page_text) -----
+    def __init__(self) -> None:
         # bboxes of small curved strokes, axis-break wiggles
         # (scales.find_break_marks); read by scales.piecewise_axis
         self.break_marks: list[Box] = []
@@ -59,16 +41,21 @@ class Page:
         self.minus_paths: set[int] = set()
         # outline parts of unread outlined "words" (outlined_text); read by
         # symbols.find_symbols (a filled stroke may still be a marker's arm)
-        self.blob_parts: AbstractSet[tuple] = frozenset()
+        self.blob_parts: AbstractSet[PartKey] = frozenset()
         # non-numeric label candidates: short texts and unread words; read
         # by axes (category axes, titles), labels.nominal_axis
-        self.nominal_labels: list[Text] = []
+        self.nominal_labels: list[Label] = []
         # ids of the small numbers joined as subscripts to the words before
         # them in nominal_labels ("N" + "2": text.join_subscripts); read by
         # axes.find_axes (no tick numbers)
         self.subscripts: set[int] = set()
 
-        # -- set by axes.find_axes -------------------------------------------
+
+class AxisFacts:
+    """The page facts set by axes.find_axes."""
+    __slots__ = ("bare_axes", "dark_lines", "all_lines")
+
+    def __init__(self) -> None:
         # axis lines with ticks but no labels: {orient, pos, lo, hi, tick_pos};
         # read by axes and graphs (shared and borrowed axes, open panels)
         self.bare_axes: list[BareAxis] = []
@@ -77,7 +64,12 @@ class Page:
         self.dark_lines: tuple[list[Line], list[Line]] = ([], [])
         self.all_lines: tuple[list[Line], list[Line]] = ([], [])
 
-        # -- set by stages.graphs.find_page_graphs --------------------------------
+
+class GraphFacts:
+    """The page facts set by stages.graphs.find_page_graphs."""
+    __slots__ = ("graph_rects", "axes", "xlabel_zones", "label_size", "chart_frames")
+
+    def __init__(self) -> None:
         # rectangles of all graphs found on the page; read by legend, titles,
         # pipeline (captions, rebuilt circles)
         self.graph_rects: list[Box] = []
@@ -87,17 +79,59 @@ class Page:
         self.axes: list[Axis] = []
         # (x0, x1, bottom of the x tick labels, graph rect) of each graph;
         # read by titles._find_title
-        self.xlabel_zones: list[tuple] = []
+        self.xlabel_zones: list[tuple[float, float, float, tuple[float, ...]]] = []
         # the typical tick-label font size; read by titles._find_title
         self.label_size = 0.0
         # graph rect -> the box drawn round the whole chart
         # (graphs.set_graph_backgrounds); read by titles._find_title
-        self.chart_frames: dict[tuple, Box] = {}
+        self.chart_frames: dict[tuple[float, ...], Box] = {}
 
-        # -- set by stages.symbols.find_page_symbols -------------------------------
-        # arrows pointing from labels at points (filters.drawn.drop_arrowheads);
-        # read by datalabels
-        self.arrows: list[tuple] = []
+
+class SymbolFacts:
+    """The page facts set by stages.symbols.find_page_symbols."""
+    __slots__ = ("arrows",)
+
+    def __init__(self) -> None:
+        # arrows pointing from labels at points (filters.drawn.drop_arrowheads):
+        # (tip, unit direction, free end, head size); read by datalabels
+        self.arrows: list[tuple[Point, Point, Point, float]] = []
+
+
+class Page:
+    """Facts about one page, set and read by the steps of the pipeline: the
+    facts each stage finds kept together (text_facts, axis_facts,
+    graph_facts, symbol_facts), each typed and slotted."""
+
+    __slots__ = ("number", "debug", "drawn", "turn", "unturn", "text_facts", "axis_facts", "graph_facts",
+                 "symbol_facts", "index", "roles")
+
+    def __init__(self, number: int) -> None:
+        # page number in the document, from 1 (progress and debug messages)
+        self.number = number
+        # --debug: steps that report what they found (parts.parts_of)
+        self.debug = False
+
+        # -- set by pipeline.extract_page ------------------------------------
+        # the interpreter that drew the page (paths, texts, glyph_symbols,
+        # colour_strips, pictures, images, image_marks), once drawn
+        self.drawn: Interpreter | None = None
+        # degrees the page's content was turned to be read upright
+        # (stages.setup.page_turn), and the map from that frame back to PDF page
+        # points; read by rows.make_rows
+        self.turn = 0
+        self.unturn: Callable[[Point], Point] | None = None
+
+        # -- set while reading the page's text (stages.text.read_page_text)
+        self.text_facts = TextFacts()
+        # -- set by axes.find_axes
+        self.axis_facts = AxisFacts()
+        # -- set by stages.graphs.find_page_graphs
+        self.graph_facts = GraphFacts()
+        # -- set by stages.symbols.find_page_symbols
+        self.symbol_facts = SymbolFacts()
 
         # spatial indexes of the drawn content, built on first use
         self.index = PageIndex(self)
+        # the role of each drawn item, as the steps decide them (roles.py):
+        # only with PDFPOINTS_ROLES set, else None; recorded, never read
+        self.roles: Roles | None = None

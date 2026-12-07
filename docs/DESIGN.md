@@ -63,7 +63,63 @@ naming/     legend  endnames  barlist  datalabels
 output/     rows  meta
 top         pipeline  →  cli  →  pdfgraph2csv.py
 shared      geometry  spatial  colours  context  model  page  parts  rules  scales  thresholds
+dev tools   margins  margins_report (PDFPOINTS_MARGINS, tests/margins.sh)
+            roles  roles_report (PDFPOINTS_ROLES, tests/roles.sh)
+            scaled (PDFPOINTS_SCALED)
 ```
+
+`margins` is a developer tool, loaded only with PDFPOINTS_MARGINS set: it
+rewrites the package's modules as they load so that every comparison
+with a threshold reports how far the threshold could move before it comes
+out the other way (the comparison worked out again with the threshold
+changed by 0.1%; comparisons inside it are not recorded then) and where
+the values it is compared with lie (a histogram of the flip factors, which
+for "d <= _TOL" are d / _TOL), per page, with each page's coordinate
+resolution, drawing scale, line width, text, marker and tick sizes.  A
+threshold passed to a function of the package (alone or times other
+values, or as a parameter's default) is followed into it: the value
+passed is a float or int subclass carrying the threshold's name, only
+while recording.  Counts move in whole steps.  Nothing of this is loaded
+in a normal run.  tests/margins.sh runs it over PDFs and summarises
+(`margins_report`): per threshold the range no page's decisions flip
+within, its scaling with the page properties, thresholds used in one
+function or compared with one value, and - for copies of one PDF drawn
+by different routes or at different sizes (same name, different
+directories; the scales suite of make-test-pdfs.sh) - the exponent with
+which each threshold's measured values follow res, scale, line width,
+text, marker, tick and plot size, each copy against its "base" copy,
+with sizes as recorded or as drawn (DIR/sizes.tsv, from the PDFs'
+.meta files); with --verify it searches, per PDF, the factors at which the
+output itself changes, for the thresholds nearest to flipping.
+
+`scaled` is a developer tool, loaded only with PDFPOINTS_SCALED (or
+PDFPOINTS_SCALED_LOG) set: it sets named thresholds again on every page
+from an expression of other thresholds and the page's sizes (line width,
+font size, resolution and scale once the page is drawn; tick length and
+plot size after the graph stage; marker size and the smallest filled
+circle before the hidden-dot rule), and keeps orderings between
+thresholds, so that a scaled or derived form can be tried without
+editing code (margins_report --verify-form, --verify --scaled).
+
+`roles` is the start of a shared record of what each drawn item is (a
+grid line, a tick label, a legend key, a data point ...), so that later
+steps can leave alone what earlier ones have firmly claimed.  For now it
+is recorded only, with PDFPOINTS_ROLES set, and no step reads it: the
+output is unchanged, and the record shows where steps disagree.  Each
+item (drawing step) has three bytes - role, level and the step that set
+it - in bytearrays per page; a path whose subpaths differ gets bytes per
+subpath.  Levels are named and ordinal (guess, likely, firm, certain), not
+probabilities.  A higher level replaces a claim; at the same level the
+first claim stays; a claim of another role is logged as a conflict either
+way ("excluded" says what an item is not, and conflicts with nothing).
+Steps claim in bulk at their decisions: the text stage (outline pieces
+read as text), the axes (axis lines, ticks, grid lines and frame sides
+matched to the axes' geometry; tick labels), titles and captions, the
+rules (symbols added are data guesses, dropped ones excluded), the chart
+and naming steps (likewise, by step), line series (their strokes),
+legends (keys; labels matched to the names), colour bars, axis titles,
+and the rows (points written: data, firm).  A symbol's item is the
+subpath under its point (a line vertex: the piece under it).
 
 Small helpers that several steps need live in `geometry`: a subpath's
 corners (`vertices`), its points with the Bezier control points
@@ -77,10 +133,17 @@ graphs are known, are not data points.
 
 ## The records passed between steps
 
-Plain dicts are used throughout (they are cheap and print well in a
-debugger), each declared as a TypedDict in `model.py` so that mypy checks
-every key read and written, and `PDFPOINTS_CHECK_MODEL=1` checks them at
-run time.  Coordinates are PDF page points (1/72 inch, y upwards).
+Subpaths and paths are classes of slots in `model.py`, read as
+attributes (`p.fill`, `sp.segs`): every field is always set, they are made
+by the hundred thousand and seldom copied, and a dict per record took
+twice the memory.  Texts, unread words (`Blob`), symbols, axes and graphs
+are dicts declared as TypedDicts.  (Symbols were tried as objects of
+slots with an instance dict for their rarer fields: on pages of hundreds
+of thousands of bars, which are copied and given keys over and over, a
+copy took 3.6 us against 0.06 us for a dict, a missing field cost an
+exception where a dict's get costs nothing, and discrate-023 took 30%
+longer.)  mypy checks every field and key read and written, and
+`PDFPOINTS_CHECK_MODEL=1` checks the records at run time.  Coordinates are PDF page points (1/72 inch, y upwards).
 
 Where one value may be of two kinds, the kinds are kept apart rather than
 in one variable: an axis map is one of four types told apart by `kind`
@@ -92,40 +155,52 @@ annotations as types, not strings (`model.resolve_named_tuple`): typeguard
 read "Box | None" in the module of the function it checked, where Box was
 not imported, and warned that it could not resolve it.
 
-**Path** (`Interpreter.paths`)
-: `subpaths` — list of `{start, segs, closed}` where `segs` (a `Segs`)
+**Path** (`Interpreter.paths`, a `model.Path`)
+: `subpaths` — list of `Subpath(start, segs, closed)` where `segs` (a `Segs`)
   reads as `("l", p)` and `("c", p1, p2, p3)` tuples but keeps a byte per
   segment and its coordinates in one array of floats (a tenth of the
   memory: 460-201's 1 060 000 segments took 325 MB as tuples); `ends()`,
-  `points()` and `has_curves()` read it without making the tuples, and it
-  cannot be changed once drawn; `fill`, `stroke` (bool);
+  `points()`, `box_from()` and `has_curves()` read it without making the
+  tuples, and it cannot be changed once drawn. A subpath flattened
+  (`geometry.flatten_subpath`) is a `Poly`, its points kept the same way
+  in one array of floats (a flattened circle 460 bytes, not 2 800 as
+  tuples: 460-201's peak fell from 1.15 GB to 0.76 GB); `polygon_area`,
+  `point_in_polys` and `bbox_of` read its array directly; `fill`, `stroke` (bool);
   `fill_rgb`, `stroke_rgb`; `style`; `idx` (drawing step); `draw`, a
   `Drawn` tuple (`res`, `scale`, `tool`, `form_box`, `form_key`) shared by
-  every path drawn in the same state; and, only when not at their
-  defaults (read them with `get`), `opaque` (False: fill opacity under
-  0.99), `clip` (clipping box) and `dash`. A path stays a dict of ten
-  keys or fewer, the size Python gives 272 bytes rather than 464:
-  61676858-107's 1.5 million strokes took 2.3 GB with fifteen.
+  every path drawn in the same state; `opaque` (False: fill opacity under
+  0.99), `clip` (clipping box) and `dash` (None when solid). A path is
+  an object of 14 slots, 136 bytes; as a dict of ten keys it took 272.
 
 **Text item** (`Interpreter.texts`, then `merge_texts`)
-: `text` (None for an unread outlined word, a blob: declared `str |
-  None`, so mypy makes every use of it allow for that - string work goes
-  through `model.text_of`, which reads such a word as ""; three pages
-  failed before on `.strip()` of None); `p0`, `p1` (baseline start/end;
-  a blob's and a numbered unread category name's are its box's foot, so
-  that every text record carries the keys declared Required - typeguard
-  checks them exactly, and 0108_LibraryOfCongress_2026_Trantham_Seagate's
-  blobs lacked them); `up` (vector to the top of
-  the glyphs); `size`; `idx`; `glyphs` — `(char, start, end)` per glyph.
-  After `merge_texts`: `bbox`, `center`, `angle`, `rotated`, `value`
-  (number or None).  Outlined words add `outlined: True`; unreadable
-  outlined words ("blobs") have `text: None` and `centres` of their glyphs.
+: `text` (always a string); `p0`, `p1` (baseline start/end); `up`
+  (vector to the top of the glyphs); `size`; `idx`; `glyphs` —
+  `(char, start, end)` per glyph.  After `merge_texts`: `bbox`, `center`,
+  `angle`, `rotated`, `value` (number or None).  Outlined words add
+  `outlined: True`.
+
+**Blob** (`outlined_text.blobs`; `axes.build` for the marks under a tick)
+: a word drawn as outlines that could not be read: `p0`, `p1` (its
+  box's foot), `size`, `idx`, `bbox`, `center`, `rotated`, `angle`,
+  `value` (None) and the `centres` of its glyphs - no `text`.  It was a
+  text item of text None, and eleven places that called `.strip()` on a
+  text missed the case; a separate record makes mypy find every one.
+  Where any label will do (category axes number unread names "#1",
+  "#2"...; legends name series by them) the type is `Label`, a Text or a
+  Blob, read with `model.text_of` ("" for a Blob), `centres_of` and
+  `label_rgb`.
 
 **Symbol** (`find_symbols`, `find_bars`, line vertices)
 : `shape` (circle, square, triangle, diamond, polygon, plus, cross,
   asterisk, rectangle, bar, line, …); `cx`, `cy` (centre); `size`;
   `filled`; `rgb`; `idx`; `clip` (the clipping box it was drawn with, which
   decides its graph; markers outside the axis ranges are still reported).
+
+**Row** (`output.rows.make_rows`)
+: an output row: slots for the columns every row has, x and y each as a
+  number (`x_num`) or a category's name (`x_cat`) - `row["x_coord"]`
+  reads whichever is set, as the CSV writer does - and a small dict for
+  the optional columns that are not empty.
 
 **Axis** (`find_axes`)
 : `orient` ("x"/"y"); `lo`, `hi` (extent along the axis); `pos` (position
@@ -180,9 +255,17 @@ as x", `no_implicit_reexport`).
 
 ## Page state
 
-`context.PAGE` holds what several steps need to know about the current
-page (graph boxes, typical label size, category-label candidates, wiggle
-marks, boxes that hide text).  It is reset at the start of each page.
+One `page.Page` is made for each page and passed, as the keyword
+argument `page`, to every step that reads or adds a fact about the page as
+a whole.  The facts each stage finds are kept together in a typed,
+slotted object of their own: `page.text_facts` (reading the text: wiggle
+marks, boxes that hide text, minus dashes, unread words' outline parts,
+category-label candidates), `page.axis_facts` (axis lines without labels,
+merged dark and any-shade lines), `page.graph_facts` (graph boxes, the
+axes, typical label size, chart frames) and `page.symbol_facts` (arrows
+from labels to points).  `page.index` holds the spatial indexes and other
+per-page caches (graph lookups, pattern dashes), built on first use and
+dropped with the page.
 `context.SETTINGS` holds command-line settings that change how markers and
 numbers are read (`decimal_comma`: whether text.items.parse_number takes a
 comma for the decimal point or a thousands separator).
@@ -298,11 +381,12 @@ steps need is done once:
   templates are integers compared by popcount; round marker discs are
   flattened as possible letters only when the page has real glyphs.
 * **Per-subpath results** (`geometry.memoized`): flattening,
-  `classify_subpath` and `thin_rect_line` are stored on the subpath dict
-  under "_flat", "_cls", "_thin"; `symbols.as_closed` makes a copy without
-  them.  The classification is kept packed, a shared tuple of its keys and
+  `classify_subpath` and `thin_rect_line` are stored in the subpath's memo
+  slots `_flat`, `_cls`, `_thin`, set only once worked out;
+  `symbols.as_closed` makes a copy without them.  The classification is kept packed, a shared tuple of its keys and
   a tuple of its values (100 bytes, not a dict of 270: 1-s2.0-S1383762124002030's
-  470 000 circles); `classify_subpath` hands out a new dict.
+  470 000 circles); `classify_subpath` hands out a new dict, and
+  `subpath_shape` the shape alone.
 * **Point grids** (`spatial.PointGrid.near_within`): a query that then
   tests a distance under r looks only at the cells the square of side 2r
   about the point meets (one to four, not nine), in the same order - the
@@ -351,7 +435,7 @@ lie in between; the paragraph is followed down the column at the spacing of
 its first two lines), the program that drew it (`tool`, see below), the number of points output for the graph, and the
 values of the lowest and highest labelled ticks of each axis
 (`meta.tick_range`, with any ×10^n axis multiplier applied).
-`extract()` returns these in `info["meta"]`; `cli.write_meta` writes them.
+`extract()` returns these, as `meta.MetaRecord`s, in `info.meta` (`info` a `meta.RunInfo`); `cli.write_meta` writes them.
 
 ## Where a marker's data point is
 

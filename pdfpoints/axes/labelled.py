@@ -96,7 +96,7 @@ def _rival_line(orient: str, line: Line, made: list[Axis],
     # feet, the labels under them)
     j = 2 + k if side > 0 else k      # (the box's side facing the line)
     # (its frame may have rounded corners: matplotlib's legend box)
-    boxes = [b for p in paths if p.get("fill") and p.get("fill_rgb") is not None
+    boxes = [b for p in paths if p.fill and p.fill_rgb is not None
              for b in (path_bbox(p),) if abs(b[j] - pos) <= 1.0 and b[1 - k] <= lo + 1.0 and b[3 - k] >= hi - 1.0]
     if not any(b[k] < (t["bbox"][k] + t["bbox"][k + 2]) / 2 < b[k + 2] and b[1 - k] < t["center"][1 - k] < b[3 - k]
                for b in boxes for t in texts):
@@ -208,7 +208,7 @@ def _nearer_line_beyond(orient: str, line: Line, c: float, near: float, far: flo
     between side-by-side scatter plots, 0.8 pt from the plot they belong
     to, 3 pt from the right side of the one before."""
     lo, hi, pos = line
-    lines = page.all_lines[0] if orient == "x" else page.all_lines[1]
+    lines = page.axis_facts.all_lines[0] if orient == "x" else page.axis_facts.all_lines[1]
     for olo, ohi, opos in lines:
         if abs(opos - pos) < 1e-6 or not olo <= c <= ohi or \
                 abs(olo - lo) > _BEYOND_ENDS * (hi - lo) or abs(ohi - hi) > _BEYOND_ENDS * (hi - lo):
@@ -245,11 +245,11 @@ def _snap_to_columns(cs: list[float], orient: str, line: Line, size: float, *, p
     # when it has one: Energy-Efficient_GPU_AllocFreqMan-002 stacks two box
     # plots, and the sides of the upper plot's boxes, one stroke each, made
     # two strokes at each place with the lower plot's)
-    top = min((phi for plo, phi, p in page.all_lines[1]
+    top = min((phi for plo, phi, p in page.axis_facts.all_lines[1]
                if abs(plo - pos) <= 1.0 and (abs(p - lo) <= 1.0 or abs(p - hi) <= 1.0) and phi > pos + 1.0),
               default=None)
     count: dict[float, int] = {}
-    for plo, phi, p in page.all_lines[1]:
+    for plo, phi, p in page.axis_facts.all_lines[1]:
         if lo + 1.0 < p < hi - 1.0 and plo >= pos - 1.0 and (top is None or phi <= top + 1.0):
             count[round(p, 2)] = count.get(round(p, 2), 0) + 1
     out = _snap_on(cs, sorted(p for p, n in count.items() if n >= 2), size)

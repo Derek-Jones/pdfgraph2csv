@@ -63,10 +63,10 @@ _LIGHT_MAX = 0.995     # and not white
 def upright_rect(sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of a subpath that is an upright rectangle (3 or 4
     straight segments, two x and two y values to 0.001 pt), else None."""
-    segs = sp["segs"]
+    segs = sp.segs
     if len(segs) < 3 or any(s[0] != "l" for s in segs):
         return None
-    pts = [sp["start"]] + [s[-1] for s in segs]
+    pts = [sp.start] + [s[-1] for s in segs]
     if len(segs) > 4:
         # (started partway along a side: madsk-mysql-on-itanium-020)
         if not on_box_outline(pts, 0.001):
@@ -97,7 +97,7 @@ class Parts:
         known = reuse.by_path if reuse is not None else {}
         self.by_path: dict[int, tuple[Path, Box | None, Sequence[RectPart]]] = {}
         for p in paths:
-            if not (p["fill"] or p["stroke"]):
+            if not (p.fill or p.stroke):
                 continue
             got = known.get(id(p))
             if got is not None and got[0] is p:
@@ -108,12 +108,12 @@ class Parts:
                 self.by_path[id(p)] = (p, ring, rects)
             if ring is not None:
                 self.rings.append(ring)
-                self.ring_paths.add(p["idx"])
+                self.ring_paths.add(p.idx)
                 continue
             if rects:
                 self.rects += rects
         self.tiles = _tile_blocks([r for r in self.rects if r["filled"] and not r["stroked"] and _shown(r)])
-        self.tile_paths = {r["path"]["idx"] for block in self.tiles for r in block}
+        self.tile_paths = {r["path"].idx for block in self.tiles for r in block}
         # each heat map's outline: the box of its tiles (its frame's sides)
         self.tile_boxes = [(min(r["box"][0] for r in b), min(r["box"][1] for r in b),
                             max(r["box"][2] for r in b), max(r["box"][3] for r in b)) for b in self.tiles]
@@ -122,10 +122,10 @@ class Parts:
         for r in self.rects:
             rgb = r["fill"]
             if rgb is not None and not r["stroked"] and _LIGHT_MIN <= min(rgb) <= _LIGHT_MAX and \
-                    r["path"]["idx"] not in self.tile_paths:
-                light.add(r["path"]["idx"])
+                    r["path"].idx not in self.tile_paths:
+                light.add(r["path"].idx)
                 # (to 0.01 pt from the drawn corners, as axes reads them)
-                pts = [r["sp"]["start"]] + r["sp"]["segs"].ends()
+                pts = [r["sp"].start] + r["sp"].segs.ends()
                 xs = sorted({round(q[0], 2) for q in pts})
                 ys = sorted({round(q[1], 2) for q in pts})
                 if len(xs) != 2 or len(ys) != 2:
@@ -133,10 +133,10 @@ class Parts:
                 b2 = (xs[0], ys[0], xs[1], ys[1])
                 if b2[2] - b2[0] >= 2 and b2[3] - b2[1] >= 2:
                     self.light_rects.setdefault(tuple(round(c, 2) for c in rgb), []).append(b2)
-        self.frames = [r for r in self.rects if r["stroked"] and len(r["path"]["subpaths"]) == 1]
+        self.frames = [r for r in self.rects if r["stroked"] and len(r["path"].subpaths) == 1]
         shapes = [(r["box"], fill) for r in self.rects
-                  if (fill := r["fill"]) is not None and r["path"]["idx"] not in light and
-                  r["path"]["idx"] not in self.tile_paths and min(fill) < _WHITE_MIN]
+                  if (fill := r["fill"]) is not None and r["path"].idx not in light and
+                  r["path"].idx not in self.tile_paths and min(fill) < _WHITE_MIN]
         self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths)
 
     def same_paths(self, paths: list[Path]) -> bool:
@@ -197,12 +197,12 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set:
                 cells.setdefault((i, j), []).append(b)
     over = {}                        # swatch box -> [(dot box, colour, idx)]
     for p in paths:
-        if not p["fill"] or p["stroke"] or len(p["subpaths"]) != 1:
+        if not p.fill or p.stroke or len(p.subpaths) != 1:
             continue
-        sp = p["subpaths"][0]
-        if not sp["closed"] or not sp["segs"]:
+        sp = p.subpaths[0]
+        if not sp.closed or not sp.segs:
             continue
-        pts = [sp["start"]] + [g[-1] for g in sp["segs"]]
+        pts = [sp.start] + [g[-1] for g in sp.segs]
         db = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
         if db[2] - db[0] > _DOT_MAX_PT or db[3] - db[1] > _DOT_MAX_PT:
             continue
@@ -210,7 +210,7 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set:
         for b in cells.get((int(cx // _SWATCH_MAX_PT), int(cy // _SWATCH_MAX_PT)), ()):
             if db[0] < b[2] and db[2] > b[0] and db[1] < b[3] and db[3] > b[1] and \
                     max(db[2] - db[0], db[3] - db[1]) <= _DOT_SWATCH_FRAC * min(b[2] - b[0], b[3] - b[1]):
-                over.setdefault(b, []).append((db, p.get("fill_rgb"), p["idx"]))
+                over.setdefault(b, []).append((db, p.fill_rgb, p.idx))
     out = set()
     for b, dots in over.items():
         groups = {}
@@ -277,13 +277,13 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set:
     strokes = []                     # (cx, cy, length, ux, uy, key)
     seen = {}                        # key -> idx (a stroke drawn over and over once: ThomasBockPhD-073)
     for p in paths:
-        if not (p["fill"] or p["stroke"]):
+        if not (p.fill or p.stroke):
             continue
-        for sp in p["subpaths"]:
-            segs = sp["segs"]
+        for sp in p.subpaths:
+            segs = sp.segs
             if not segs or len(segs) > 2 or any(g[0] != "l" for g in segs):
                 continue
-            pts = [sp["start"]] + [g[-1] for g in segs]
+            pts = [sp.start] + [g[-1] for g in segs]
             (ax, ay), (bx, by) = pts[0], pts[-1]
             dx, dy = bx - ax, by - ay
             ln = (dx * dx + dy * dy) ** 0.5
@@ -296,9 +296,9 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set:
             key = (round(mx / _CROSS_TOL_PT), round(my / _CROSS_TOL_PT), round(ln / _CROSS_TOL_PT),
                    round(ux / _CROSS_SQUARE), round(uy / _CROSS_SQUARE))
             if key in seen:
-                seen[key].add(p["idx"])
+                seen[key].add(p.idx)
                 continue
-            seen[key] = {p["idx"]}
+            seen[key] = {p.idx}
             strokes.append((mx, my, ln, ux, uy, key))
 
     def crosses_of(sts: list[tuple]) -> dict[tuple[float, float, float], set[int]]:
@@ -318,14 +318,14 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set:
                     out.setdefault(k, set()).update(seen[a[5]] | seen[c[5]])
         return out
 
-    def filed(keys: Iterable[tuple[float, float, float]]) -> PointGrid:
-        grid = PointGrid(_CROSS_MAX_PT)
+    def filed(keys: Iterable[tuple[float, float, float]]) -> PointGrid[tuple[float, float, float, tuple[float, float, float]]]:
+        grid: PointGrid[tuple[float, float, float, tuple[float, float, float]]] = PointGrid(_CROSS_MAX_PT)
         for k in keys:
             x, y, ln = (v * _CROSS_TOL_PT for v in k)
             grid.add((x, y, ln, k), x, y)
         return grid
 
-    def step_away(grid: PointGrid, x: float, y: float, ln: float) -> list[tuple[float, float, float]]:
+    def step_away(grid: PointGrid[tuple[float, float, float, tuple[float, float, float]]], x: float, y: float, ln: float) -> list[tuple[float, float, float]]:
         return [k for u, v, l2, k in grid.near(x, y)
                 if abs(l2 - ln) <= _CROSS_STEP_PT and abs(((u - x) ** 2 + (v - y) ** 2) ** 0.5 - ln) <= _CROSS_STEP_PT]
     # seeds: lattice crosses over the shapes
@@ -407,15 +407,15 @@ def tile_symbol(r: RectPart) -> Symbol:
     """The point of a heat map tile (rectangle record r)."""
     p = r["path"]
     return {"shape": "tile", "cx": r["cx"], "cy": r["cy"], "size": r["w"], "w": r["w"], "h": r["h"],
-            "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"], "res": p["draw"].res,
-            "tool": p["draw"].tool, "clip": p.get("clip")}
+            "filled": True, "rgb": p.fill_rgb, "idx": p.idx, "res": p.draw.res,
+            "tool": p.draw.tool, "clip": p.clip}
 
 
 def _shown(r: RectPart) -> bool:
     """Is the rectangle's middle inside its clipping box?  (The bars of a
     log chart reach far below the plot, their feet at 0, clipped at its
     foot: 2401.16279-023's 74 bars, nearly of one size, are no tiles.)"""
-    c = r["path"].get("clip")
+    c = r["path"].clip
     return not c or (c[0] <= r["cx"] <= c[2] and c[1] <= r["cy"] <= c[3])
 
 
@@ -434,10 +434,10 @@ def ring_box(p: Path) -> Box | None:
     with an inner box: the outer box was a black tile and the hole another,
     and the frames were unread words and markers."""
     pts = []
-    for sp in p["subpaths"]:
-        if sp["segs"].has_curves():
+    for sp in p.subpaths:
+        if sp.segs.has_curves():
             return None
-        pts += [sp["start"]] + [g[-1] for g in sp["segs"]]
+        pts += [sp.start] + [g[-1] for g in sp.segs]
     if len(pts) < 6:
         return None
     o = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
@@ -454,17 +454,17 @@ def ring_box(p: Path) -> Box | None:
         return o
     # (or one contour enclosing a quarter of its box at most: a band traced
     # round part of the cell)
-    if len(p["subpaths"]) == 1:
+    if len(p.subpaths) == 1:
         q = pts
         area = abs(sum(q[k][0] * q[k + 1][1] - q[k + 1][0] * q[k][1] for k in range(-1, len(q) - 1))) / 2
         if area <= _RING_AREA_FRAC * (o[2] - o[0]) * (o[3] - o[1]):
             return o
     # (or two boxes, the inner one sharing sides with the outer one: a
     # band down two sides of a cell)
-    if len(p["subpaths"]) == 2:
+    if len(p.subpaths) == 2:
         boxes = []
-        for sp in p["subpaths"]:
-            q = [sp["start"]] + [g[-1] for g in sp["segs"]]
+        for sp in p.subpaths:
+            q = [sp.start] + [g[-1] for g in sp.segs]
             boxes.append((min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q)))
         big, small = sorted(boxes, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))
         gaps = (small[0] - big[0], small[1] - big[1], big[2] - small[2], big[3] - small[3])
@@ -505,7 +505,7 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
             w0s.append(r["w"])
     out = []
     for g in groups:
-        if len(g) < _GRID_SIDE_MIN ** 2 or len({r["path"]["fill_rgb"] for r in g}) < _TILE_COLOURS_MIN:
+        if len(g) < _GRID_SIDE_MIN ** 2 or len({r["path"].fill_rgb for r in g}) < _TILE_COLOURS_MIN:
             continue
         tw, th = median(r["w"] for r in g), median(r["h"] for r in g)
         if tw <= 0 or th <= 0:
@@ -517,7 +517,7 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
         # side by side, 2308.04785-006, are two maps, each in its own axes)
         blocks = {}
         for r in g:
-            c = r["path"].get("clip")
+            c = r["path"].clip
             blocks.setdefault(tuple(round(v, 1) for v in c) if c else None, []).append(r)
         # (and by touching: tiles more than half a tile apart are two maps,
         # rationality-handbook-244's tables side by side, not clipped)
@@ -573,7 +573,7 @@ def _full_grid(block: list[RectPart], tw: float, th: float) -> bool:
     if len(xs) < _GRID_SIDE_MIN or len(ys) < _GRID_SIDE_MIN or len(xs) * len(ys) != len(block) or \
             len(places) != len(block):
         return False
-    if len({r["path"]["fill_rgb"] for r in block}) < _TILE_COLOURS_MIN:
+    if len({r["path"].fill_rgb for r in block}) < _TILE_COLOURS_MIN:
         return False
     cx = sorted({round(r["cx"], 2) for r in block})
     cy = sorted({round(r["cy"], 2) for r in block})
@@ -589,11 +589,11 @@ def _path_parts(p: Path) -> tuple[Box | None, Sequence[RectPart]]:
     """One path's own parts: the box of the rectangle outline it draws as
     a filled band (a ring), or else its upright rectangles (one shared
     empty tuple for none: most paths of a big page have none)."""
-    ring = ring_box(p) if p["fill"] and not p["stroke"] else None
+    ring = ring_box(p) if p.fill and not p.stroke else None
     if ring is not None:
         return ring, _NO_RECTS
     rects: list[RectPart] | None = None
-    for sp in p["subpaths"]:
+    for sp in p.subpaths:
         b = upright_rect(sp)
         if b is None:
             continue
@@ -601,9 +601,9 @@ def _path_parts(p: Path) -> tuple[Box | None, Sequence[RectPart]]:
             rects = []
         rects.append({"box": b, "sp": sp, "w": b[2] - b[0], "h": b[3] - b[1],
                       "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2, "path": p,
-                      "filled": bool(p["fill"]) and p.get("fill_rgb") is not None,
-                      "fill": p.get("fill_rgb") if p["fill"] else None,
-                      "stroked": bool(p["stroke"])})
+                      "filled": bool(p.fill) and p.fill_rgb is not None,
+                      "fill": p.fill_rgb if p.fill else None,
+                      "stroked": bool(p.stroke)})
     return None, rects if rects is not None else _NO_RECTS
 
 
@@ -637,4 +637,4 @@ def untiled(paths: list[Path], page: Page) -> list[Path]:
     if page.drawn is not None and page.drawn.paths is paths:
         pt = parts_of(page)
         tiles = pt.tile_paths | pt.pattern_paths
-    return [p for p in paths if p["idx"] not in tiles] if tiles else paths
+    return [p for p in paths if p.idx not in tiles] if tiles else paths

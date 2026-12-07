@@ -14,10 +14,12 @@ from .context import SETTINGS
 from .read.memory import release, set_memory_limit
 from .thresholds import apply_overrides
 from .pipeline import extract
-from typing import Any, TYPE_CHECKING
+from .output.meta import RunInfo
+from typing import Any, Mapping, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .output.rows import Row
+    from .output.meta import MetaRecord
 
 
 # The --help text, as README.md gives it (tests/run_tests.sh checks that the
@@ -173,17 +175,26 @@ def main() -> None:
     # (thresholds changed for this run: PDFPOINTS_SET="name=value,...")
     if os.environ.get("PDFPOINTS_SET"):
         try:
-            for mod, name, old, new in apply_overrides():
-                print("note: %s.%s = %r (was %r)" % (mod, name, new, old), file=sys.stderr)
+            for mod, name, old, new, *clamped in apply_overrides():
+                print("note: %s.%s = %r (was %r)%s" % (mod, name, new, old, " (%s)" % clamped[0] if clamped else ""),
+                      file=sys.stderr)
         except ValueError as e:
             sys.exit("error: PDFPOINTS_SET: %s" % e)
+    # (thresholds worked out page by page: PDFPOINTS_SCALED, a developer tool)
+    if os.environ.get("PDFPOINTS_SCALED") or os.environ.get("PDFPOINTS_SCALED_LOG"):
+        from . import scaled
+        try:
+            for note in scaled.install():
+                print(note, file=sys.stderr)
+        except ValueError as e:
+            sys.exit("error: PDFPOINTS_SCALED: %s" % e)
     # (a limit makes running out of memory an error that can be caught -
     # the page is reported and skipped - instead of the kernel killing
     # the process: memory.py)
     if args.max_memory is not None and args.max_memory < 0:
         ap.error("--max-memory must be 0 or more")
     set_memory_limit(args.max_memory)
-    info = {}
+    info = RunInfo()
     try:
         rows = extract(args.pdf, pages, args.inside_only, args.max_symbol_frac, args.debug,
                        args.exclude_legend, args.password.encode("utf-8"), info,
@@ -195,32 +206,32 @@ def main() -> None:
         # (out of memory outside a page: reading the file itself)
         release()
         sys.exit("error: out of memory reading %s" % args.pdf)
-    for wmsg in info.get("warnings", []):
+    for wmsg in info.warnings:
         print("warning: %s" % wmsg, file=sys.stderr)
     # (the record of why each graph exists: stages.report.why_lines)
     why = os.environ.get("PDFPOINTS_WHY")
     if why:
         with open(why, "w", encoding="utf-8") as f:
-            f.writelines(line + "\n" for line in info.get("why", []))
+            f.writelines(line + "\n" for line in info.why)
     for axis in set(args.integer):
         round_values(rows, axis + "_coord")
-    if args.meta and info.get("meta"):
-        write_meta(args.meta, info["meta"], num, args.heatmap)
+    if args.meta and info.meta:
+        write_meta(args.meta, info.meta, num, args.heatmap)
     if args.meta_only:
-        if not info.get("graphs"):
+        if not info.graphs:
             print("No vector graphics found", file=sys.stderr)
         return
     if not rows:
         # no points: no output at all - not even the header, and no -o file
         # (the user asked for no "warning:" before "No vector graphics found")
         # (the pages with graphs named: the user asked for the page number)
-        pages = info.get("graph_pages", [])
-        where = ("page %d: " % pages[0] if len(pages) == 1 else
-                 "pages %s: " % ", ".join(str(p) for p in pages) if pages else "")
-        print("No vector graphics found" if not info.get("graphs")
+        found = info.graph_pages
+        where = ("page %d: " % found[0] if len(found) == 1 else
+                 "pages %s: " % ", ".join(str(p) for p in found) if found else "")
+        print("No vector graphics found" if not info.graphs
               else "warning: %sgraphs found, but no data points in them" % where, file=sys.stderr)
         return
-    names = info.get("axis_names", {}) if args.namecol else None
+    names = info.axis_names if args.namecol else None
     if args.individual:
         # a file per graph: INPUT_PAGE_GRAPH.csv, GRAPH counting the graphs
         # with points on that page from 1 (the user asked for this)
@@ -259,9 +270,9 @@ def _csv_name(pdf: str) -> str:
     return (base[:-4] if base.lower().endswith(".pdf") else base) + ".csv"
 
 
-def _by_graph(rows: list[Row]) -> list[tuple]:
+def _by_graph(rows: list[Row]) -> list[tuple[tuple[int, int | str], list[Row]]]:
     """The rows in runs of one graph: [((page, graph), rows)], in order."""
-    out = []
+    out: list[tuple[tuple[int, int | str], list[Row]]] = []
     for r in rows:
         key = (r["page"], r["graph"])
         if not out or out[-1][0] != key:
@@ -286,13 +297,14 @@ def short_name(text: str) -> str:
     return " ".join(words[:_NAME_WORDS])
 
 
-def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int], tuple[str, str]] | None, num: str, digits: Any) -> None:
+def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int | str], tuple[str, str]] | None, num: str, digits: Any) -> None:
     """The header and rows; with --namecol (`names`: (page, graph) -> (x
     name, y name)) a header before each graph's rows, x_coord and y_coord
     named after its axes' descriptions (short_name; or left as they are)."""
     if names is None:
         w.writerow(cols)
-    for key, part in _by_graph(rows) if names is not None else [(None, rows)]:
+    # (without --namecol one run of every row, its key unused)
+    for key, part in _by_graph(rows) if names is not None else [((0, ""), rows)]:
         if names is not None:
             xn, yn = (short_name(n) for n in names.get(key, ("", "")))
             w.writerow([xn or c if c == "x_coord" else yn or c if c == "y_coord" else c for c in cols])
@@ -302,14 +314,14 @@ def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int,
                         for c in cols])
 
 
-def _columns(rows: list[Row], args: argparse.Namespace, info: dict) -> list[str]:
+def _columns(rows: list[Row], args: argparse.Namespace, info: RunInfo) -> list[str]:
     """The columns written for these rows."""
     cols = ["page", "graph", "symbol", "series", "legend_key",
             "x_coord", "y_coord", "color", "color_hex"]
     if args.heatmap and any(r.get("value", "") != "" for r in rows):
         # heat maps: the value of each tile's (or, with --heatmap, each
         # point's) colour on the colour bar, the column named after it
-        name = value_column(rows, info.get("meta", []), cols)
+        name = value_column(rows, info.meta, cols)
         for r in rows:
             r[name] = r.get("value", "")
         cols.insert(cols.index("y_coord") + 1, name)
@@ -346,7 +358,7 @@ def _columns(rows: list[Row], args: argparse.Namespace, info: dict) -> list[str]
     return cols
 
 
-def value_column(rows: list[Row], records: list[dict], cols: list[str]) -> str:
+def value_column(rows: list[Row], records: list[MetaRecord], cols: list[str]) -> str:
     """The name of the colour-bar value column: the value name (meta.py's
     value_name: the bar's title, or what the caption says colour shows) of
     the graphs with values, if they share one and it is no other column's
@@ -462,7 +474,7 @@ META_COLUMNS = ["page", "graph", "title", "figure", "caption", "tool", "tool_gue
 META_TWIN = ["axis2", "axis2_tick_min", "axis2_tick_max"]
 
 
-def write_meta(path: str, records: list[dict], num: str = "%g", heatmap: bool = False) -> None:
+def write_meta(path: str, records: list[MetaRecord], num: str = "%g", heatmap: bool = False) -> None:
     """The --meta file: one row per graph (value_name with --heatmap)."""
     try:
         with open(path, "w", newline="") as f:
@@ -470,7 +482,8 @@ def write_meta(path: str, records: list[dict], num: str = "%g", heatmap: bool = 
             cols = META_COLUMNS + (META_TWIN if any(r.get("axis2") for r in records) else []) + \
                 (["value_name"] if heatmap and any(r.get("value_name") for r in records) else [])
             w.writerow(cols)
-            for r in records:
+            for record in records:
+                r: Mapping[str, object] = record
                 w.writerow([num % r[c] if isinstance(r[c], float) else r[c]
                             for c in cols])
     except OSError as e:

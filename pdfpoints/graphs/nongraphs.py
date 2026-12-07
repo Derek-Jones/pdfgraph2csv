@@ -22,7 +22,7 @@ import sys
 from ..context import SETTINGS
 from ..geometry import box_of, encloses, fmt_rect, median, overlap_area, rect_area
 from ..text.items import WORD_RE
-from ..model import Box, Graph, NominalMap, Path, Point, Text, text_of
+from ..model import Box, Graph, Label, NominalMap, Path, Point, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -35,7 +35,7 @@ _CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?\.?\d[\d ]*%?[*\u2020\u2021]*|"
                        r"[(\[][+-]?(\d[\d ]*)?\.?\d[\d ]*%?[)\]][*\u2020\u2021]*)$")
 
 
-def axis_labels(g: Graph) -> list[Text]:
+def axis_labels(g: Graph) -> list[Label]:
     """The text items labelling a graph's x and y axes."""
     return [t for k in ("x", "y") for _, t in g[k].get("labels", ())]
 
@@ -58,9 +58,9 @@ def text_boxes(paths: list[Path]) -> list[Box]:
     Boxes under 3 pt across are rules or markers, not boxes."""
     out = []
     for p in paths:
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             b = box_of(sp)
-            if b is None or not (p["fill"] or sp.get("closed") or len(sp["segs"]) == 4):
+            if b is None or not (p.fill or sp.closed or len(sp.segs) == 4):
                 continue        # (an open 4-point outline is no box: 3 sides)
             if min(b[2] - b[0], b[3] - b[1]) >= _NOTE_BOX_MIN_PT:
                 out.append(b)
@@ -139,7 +139,7 @@ def numeric_grid(g: Graph, texts: list[Text]) -> bool:
              if x0 + _CELL_INSIDE_EMS * t["size"] < t["center"][0] < x1 - _CELL_INSIDE_EMS * t["size"] and
              y0 + _CELL_INSIDE_EMS * t["size"] < t["center"][1] < y1 - _CELL_INSIDE_EMS * t["size"]]
     nums = [t for t in texts_inside(g, texts) + inner
-            if t["size"] >= least and _CELL_NUM.match((t.get("text") or "").strip())]
+            if t["size"] >= least and _CELL_NUM.match(text_of(t).strip())]
     if len(nums) < _GRID_MIN_NUMS:
         return False
 
@@ -198,14 +198,14 @@ def _cell_numbers_boxed(g: Graph, texts: list[Text], paths: Sequence[Path]) -> b
     its coefficient at each crossing of the category grid).  Rectangles
     are filed in a grid: plots can hold thousands."""
     x0, y0, x1, y1 = g["rect"]
-    nums = [t for t in texts_inside(g, texts) if _CELL_NUM.match((t.get("text") or "").strip())]
+    nums = [t for t in texts_inside(g, texts) if _CELL_NUM.match(text_of(t).strip())]
     if len(nums) < _GRID_MIN_NUMS:
         return False
     cells = {}
     for p in paths:
-        if not p["fill"] or not (fc := p.get("fill_rgb")) or min(fc) > _WHITE:
+        if not p.fill or not (fc := p.fill_rgb) or min(fc) > _WHITE:
             continue
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             r = box_of(sp)
             if r is None or not (x0 - 1 <= r[0] and r[2] <= x1 + 1 and y0 - 1 <= r[1] and r[3] <= y1 + 1):
                 continue
@@ -398,7 +398,7 @@ def _names_inside(g: Graph) -> bool:
         labs = [t for _, t in g[k].get("labels") or ()]
         if len(labs) < _NAMES_MIN:
             continue
-        def inside(t: Text) -> bool:
+        def inside(t: Label) -> bool:
             s = _NAME_INSIDE_EMS * (t.get("size") or 1.0)
             if k == "y":
                 return t["bbox"][0] > x0 + s and t["bbox"][2] < x1 - s

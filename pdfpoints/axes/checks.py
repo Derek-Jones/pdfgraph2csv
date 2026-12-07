@@ -111,14 +111,14 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
             continue
         if _labels_in_other_plot(a, axes):
             if a["has_line"]:             # (its ticks may share another graph's scale)
-                page.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
+                page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
                                        "hi": a["hi"], "tick_pos": list(a["tick_pos"]),
                                        "tick_len": a["tick_len"]})
             continue
         if not _labels_inside(a):
             out.append(a)
         elif a["has_line"]:
-            page.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
+            page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
                                    "hi": a["hi"], "tick_pos": list(a["tick_pos"]),
                                    "tick_len": a["tick_len"]})
     out = _drop_mirror_misfits(out)

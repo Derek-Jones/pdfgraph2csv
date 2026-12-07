@@ -36,7 +36,6 @@ from .twins import twin_graphs
 from .lookup import (
     graphs_at as graphs_at,
     clip_graph as clip_graph,
-    forget_graphs as forget_graphs,
     frame_symbols as frame_symbols,
     frame_texts as frame_texts,
     graph_for_symbol as graph_for_symbol,

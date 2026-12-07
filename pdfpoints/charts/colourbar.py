@@ -26,7 +26,7 @@ from .. import parts as partsmod
 from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol
 from ..spatial import PointGrid
 from ..scales import LabelPairs, fit_axis, map_number, map_value
-from ..model import AxisMap, Box, ColourBar, ColourStrip, Graph, Matrix, Path, Point, RGB, Symbol, Text, text_of
+from ..model import AxisMap, Box, ColourBar, ColourStrip, Graph, Matrix, Path, Picture, Point, RGB, Symbol, Text, text_of
 
 # a tile colour farther than this (RGB, 0..1) from the bar's colours has no value
 _FAR = 0.08
@@ -158,7 +158,7 @@ def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]
         stops.sort(key=lambda s: s[0])
         # labels: numbers beside one long side, within the bar's length
         lo, hi = (box[1], box[3]) if orient == "y" else (box[0], box[2])
-        side = []
+        side: list[tuple[float, Text]] = []
         for t in texts:
             if t.get("value") is None or t.get("rotated") or t.get("date"):
                 continue
@@ -197,7 +197,7 @@ _BAR_MULT_RE = re.compile(r"^(?:[x\u00d7*]\s*)?(?:10\^|1e)([+-]?\d+)$")
 _BAR_MULT_EMS = 3  # a colour bar's multiplier within 3 font sizes past its end
 
 
-def _bar_multiplier(box: Box, orient: str, texts: list[Text], side: list[tuple]) -> tuple:
+def _bar_multiplier(box: Box, orient: str, texts: list[Text], side: list[tuple[float, Text]]) -> tuple[int, Text | None]:
     """The power of ten written once past the top (right) end of a colour
     bar - matplotlib's offset text "1e7", or "x10^7" - not one of its
     labels: (exponent, text) or (0, None) (Energy-Efficient_GPU_AllocFreqMan-
@@ -357,7 +357,7 @@ def _bar_value_luma(bar: ColourBar, rgb: Sequence[float]) -> float | str | None:
 _ON_TILE = 0.25  # a mark on a tile: within a quarter of the tile
 
 
-def _on_tile(s: Symbol, grid: PointGrid) -> bool:
+def _on_tile(s: Symbol, grid: PointGrid[Symbol]) -> bool:
     """Does mark s lie on a tile's place (within a quarter of its size),
     fitting inside it?  (A marker bigger than the tile across it is a point
     over the heat map: Energy-Efficient_GPU_AllocFreqMan-008's red and
@@ -411,7 +411,7 @@ def heat_tiles(g: Graph, paths: list[Path], parts: Parts | None = None) -> list[
     if tw <= 0 or th <= 0 or tw > _TILE_MAX_FRAC * (x1 - x0) or th > _TILE_MAX_FRAC * (y1 - y0):
         return []
     tiles = [r for r in cands if tile_sized(r, tw, th)]
-    if len(tiles) < partsmod._TILES_MIN or len({r["path"]["fill_rgb"] for r in tiles}) < partsmod._TILE_COLOURS_MIN:
+    if len(tiles) < partsmod._TILES_MIN or len({r["path"].fill_rgb for r in tiles}) < partsmod._TILE_COLOURS_MIN:
         return []
     # tiles abut: half of them or more have a neighbour one tile across or
     # up (the dots of dotted grid lines, 2355585.2355594-006, stand apart)
@@ -448,10 +448,10 @@ def _hexagon(p: Path) -> tuple[float, float, float, float] | None:
     """(centre x, centre y, width, height) of a filled path that is one
     hexagon - six corners, no curves, its sides equal within 15% and
     convex - or None."""
-    if not p["fill"] or len(p["subpaths"]) != 1:
+    if not p.fill or len(p.subpaths) != 1:
         return None
-    sp = p["subpaths"][0]
-    if sp["segs"].has_curves() or not 5 <= len(sp["segs"]) <= 8:
+    sp = p.subpaths[0]
+    if sp.segs.has_curves() or not 5 <= len(sp.segs) <= 8:
         return None
     pts = vertices(sp)
     q: list[Point] = []
@@ -511,8 +511,8 @@ def hex_tiles(g: Graph, paths: list[Path]) -> list[Symbol]:
     out: list[Symbol] = []
     for p, (cx, cy, w, hgt) in hexes:
         out.append({"shape": "tile", "cx": cx, "cy": cy, "size": w, "w": w, "h": hgt, "filled": True,
-                    "rgb": p["fill_rgb"], "idx": p["idx"], "res": p["draw"].res, "tool": p["draw"].tool,
-                    "clip": p.get("clip")})
+                    "rgb": p.fill_rgb, "idx": p.idx, "res": p.draw.res, "tool": p.draw.tool,
+                    "clip": p.clip})
     return out
 
 
@@ -666,7 +666,7 @@ _PICTURE_COVER = 0.9        # a heat-map picture fills 90% of its graph
 _PICTURE_MAX_CELLS = 50000  # and has at most 50 000 cells
 
 
-def image_tiles(g: Graph, pictures: Sequence[dict]) -> list[Symbol]:
+def image_tiles(g: Graph, pictures: Sequence[Picture]) -> list[Symbol]:
     """The cells of a heat map drawn as a picture (2020.01.30.927558.full-
     048: MATLAB's image of 12 models by 408 datasets, a 556 x 319 pixel
     JPEG): a picture placed upright that fills the plot (90% of it or
@@ -701,7 +701,7 @@ def image_tiles(g: Graph, pictures: Sequence[dict]) -> list[Symbol]:
             for cx in xs:
                 col = min(w - 1, max(0, int((cx - bx0) / (bx1 - bx0) * w)))
                 tiles.append({"shape": "tile", "cx": cx, "cy": cy, "size": min(cw, ch), "w": cw,
-                              "h": ch, "filled": True, "rgb": rgb[r * w + col], "idx": pic.get("idx", 0),
+                              "h": ch, "filled": True, "rgb": rgb[r * w + col], "idx": 0,   # (pictures get no step number)
                               "picture": True})
         return tiles
     return []
@@ -767,7 +767,7 @@ def _framed_cells(tiles: list[Symbol], paths: list[Path], parts: Parts | None) -
 
 
 def add_heat_tiles(graphs: list[Graph], symbols: list[Symbol], paths: list[Path], strips: list[ColourStrip], texts: list[Text],
-                   pictures: Sequence[dict] = (), heatmap: bool = False, parts: Parts | None = None) -> None:
+                   pictures: Sequence[Picture] = (), heatmap: bool = False, parts: Parts | None = None) -> None:
     """Heat maps: for each graph with heat tiles, its other marks on the
     tiles' places go and each tile becomes a point, with the value its
     colour stands for on the nearest colour bar outside the plot (within
@@ -801,7 +801,7 @@ def add_heat_tiles(graphs: list[Graph], symbols: list[Symbol], paths: list[Path]
                 t["cell"] = True
         # (marks on a tile's place, within a quarter of its size: the cell
         # squares of 2308.04785-006's correlation matrices)
-        grid = PointGrid(max(tiles[0]["w"], tiles[0]["h"]))
+        grid: PointGrid[Symbol] = PointGrid(max(tiles[0]["w"], tiles[0]["h"]))
         for t in tiles:
             grid.add(t, t["cx"], t["cy"])
         # (and bars made of the tiles' paths, or of the cut cells at the

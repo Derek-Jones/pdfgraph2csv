@@ -41,7 +41,7 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
     axis already runs along the bars."""
     axes, debug, page = s.axes, s.debug, s.page
     parts = parts_of(page)
-    rects = [r for r in parts.rects if r["filled"] and r["path"].get("fill_rgb") is not None and
+    rects = [r for r in parts.rects if r["filled"] and r["path"].fill_rgb is not None and
              r["w"] > 0 and r["h"] > 0]
     # (by height on the page, so that a row looks only at the rectangles
     # level with it: ESEUR-161's thousands of rectangles against every row

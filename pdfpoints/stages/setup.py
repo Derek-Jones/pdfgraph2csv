@@ -8,8 +8,8 @@ import collections
 import math
 
 from ..read.interpreter import Interpreter
-from ..model import Text, text_of
-from typing import Any, TYPE_CHECKING
+from ..model import Matrix, Point, Text, text_of
+from typing import Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
     pass
@@ -74,7 +74,7 @@ def page_turn(texts: list[Text]) -> int:
     return r if r and n >= _TURN_SHARE * total and all(n >= _TURN_OVER * m for _, m in rest) else 0
 
 
-def turn_matrix(page: Any, rot: int) -> tuple:
+def turn_matrix(page: Any, rot: int) -> tuple[Matrix, Callable[[Point], Point]]:
     """(ctm drawing the page turned upright, the map from that frame back to
     PDF page points), for content turned by `rot` (geometry.to_frame)."""
     x0, y0, x1, y1 = page.mediabox

@@ -8,10 +8,16 @@ from ...colours import color_name
 from ...geometry import rect_distance
 from ...marks.symbols import symbol_signature
 from ...text.items import parse_number
-from ...model import BAND_SHAPES, Graph, Symbol
+from ...model import BAND_SHAPES, RGB, Graph, Symbol
+from typing import TypeVar, Union
 
 
-def _claim(table: dict, key: str | tuple, label: str) -> None:
+_K = TypeVar("_K")
+GNo = Union[int, str]                    # a graph number (model.Graph's "no")
+Signature = tuple[str, bool, str]        # marker signature (shape, filled, colour: symbol_signature)
+
+
+def _claim(table: dict[_K, str | None], key: _K, label: str) -> None:
     """Record that `key` is named `label`; a key claimed by two different
     labels is ambiguous (None) and names nothing."""
     table[key] = label if table.get(key, label) == label else None
@@ -44,21 +50,23 @@ class SeriesNamer:
     legend outside every graph (small multiples) matched by marker or by
     colour.  Legend keys are named by their own label."""
 
-    def __init__(self, symbols: list[Symbol], legend: dict[int, str], graphs: list[Graph], line_names: dict[int, str], end_names: dict[tuple, str] | None = None) -> None:
+    def __init__(self, symbols: list[Symbol], legend: dict[int, str], graphs: list[Graph], line_names: dict[int, str], end_names: dict[tuple[GNo, Signature], str] | None = None) -> None:
         self.legend = legend
         self.line_names = line_names
-        self.by_marker: dict[tuple, str | None] = {}       # (graph no, marker signature) -> label / None
-        self.by_colour: dict[tuple, str | None] = {}       # (graph no, colour) -> label / None (swatches)
-        self.key_colour: dict[tuple, str | None] = {}      # (graph no, colour) -> label / None (any filled key)
-        self.by_shape: dict[tuple, str | None] = {}        # (graph no, shape, colour) -> label / None (image markers)
-        self.form_keys = {}       # graph no -> {(shape, filled): label} when the keys' shapes differ
-        self.figure = []          # (rgb, signature, label) of keys outside all graphs
-        self.by_outline: dict[tuple, str] = {}      # (graph no, shape, outline colour) -> label (white keys)
-        self.swatches = {}        # graph no -> [(rgb, label)] of its colour swatches
-        self.page_colour = {}     # colour -> label / None, of every graph's swatches
-        self.keyed = set()        # numbers of the graphs with legend keys of their own
-        self._figure_cache: dict[tuple, str] = {}
-        self._near_cache: dict[tuple, str] = {}
+        self.by_marker: dict[tuple[GNo, Signature], str | None] = {}  # (graph no, marker signature) -> label / None
+        self.by_colour: dict[tuple[GNo, str], str | None] = {}       # (graph no, colour) -> label / None (swatches)
+        self.key_colour: dict[tuple[GNo, str], str | None] = {}      # (graph no, colour) -> label / None (any filled key)
+        self.by_shape: dict[tuple[GNo, str, str], str | None] = {}   # (graph no, shape, colour) -> label / None (image markers)
+        # graph no -> {(shape, filled): label} when the keys' shapes differ
+        self.form_keys: dict[GNo, dict[tuple[str, bool], str]] = {}
+        self.figure: list[tuple[RGB, Signature, str]] = []  # (rgb, signature, label) of keys outside all graphs
+        self.by_outline: dict[tuple[GNo, str, str], str | None] = {}  # (graph no, shape, outline colour) -> label (white keys)
+        self.swatches: dict[GNo, list[tuple[RGB, str]]] = {}  # graph no -> [(rgb, label)] of its colour swatches
+        self.page_colour: dict[str, str | None] = {}  # colour -> label / None, of every graph's swatches
+        self.keyed: set[GNo] = set()  # numbers of the graphs with legend keys of their own
+        self._figure_cache: dict[tuple[RGB, Signature, str], str] = {}
+        self._near_cache: dict[tuple[GNo, tuple[float, ...]], str] = {}
+        form_labels: dict[GNo, dict[tuple[str, bool], list[str]]] = {}  # (form_keys, before the check)
         self._shared: dict[object, bool] = {}         # graph no -> shares two page swatch colours
         self.symbols = symbols
         for i, label in legend.items():
@@ -70,7 +78,7 @@ class SeriesNamer:
             # been exported as an outline: shape and colour must do)
             _claim(self.by_shape, (g["no"], s["shape"], color_name(s["rgb"])[1]), label)
             if label:
-                self.form_keys.setdefault(g["no"], {}).setdefault(
+                form_labels.setdefault(g["no"], {}).setdefault(
                     (s["shape"], bool(s.get("filled"))), []).append(label)
             self.keyed.add(g["no"])
             if s["filled"] and s["rgb"]:
@@ -83,7 +91,7 @@ class SeriesNamer:
                 if label:
                     _claim(self.page_colour, color_name(s["rgb"])[1], label)
                 if label and s["rgb"]:
-                    self.swatches.setdefault(g["no"], []).append((tuple(s["rgb"]), label))
+                    self.swatches.setdefault(g["no"], []).append((s["rgb"], label))
             # (wholly outside: the top key of Memory_systems_cacheDRAMdisk-051's
             # legend, inside a plot, reaches 0.01 pt past its top edge)
             if s["rgb"] and all(rect_distance(g["rect"], s["cx"], s["cy"]) > _OUTSIDE_SIZES * s["size"]
@@ -118,11 +126,9 @@ class SeriesNamer:
                 del self.swatches[gno]
         # (a shape names a series only if every key of the graph has its own
         # shape, each naming one series)
-        for gno, keys in list(self.form_keys.items()):
-            if len(keys) >= 2 and all(len(set(v)) == 1 and len(v) == 1 for v in keys.values()):
-                self.form_keys[gno] = {k: v[0] for k, v in keys.items()}
-            else:
-                del self.form_keys[gno]
+        for gno, labels in form_labels.items():
+            if len(labels) >= 2 and all(len(v) == 1 for v in labels.values()):
+                self.form_keys[gno] = {k: v[0] for k, v in labels.items()}
         # a key filled white with a coloured outline (on a white legend box)
         # looks like an open marker of the outline's colour: it also names
         # the markers of its shape in that colour, open or filled, and those

@@ -21,7 +21,7 @@ _SWATCH_LEVEL = 0.5      # level within half its size
 
 
 def _fill_rgb(p: Path) -> RGB | None:
-    rgb = p.get("fill_rgb")
+    rgb = p.fill_rgb
     return None if rgb is None else (rgb[0], rgb[1], rgb[2])
 
 
@@ -50,8 +50,8 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
     for r in parts.rects:
         p = r["path"]
         # (or filled with a pattern, hatched: 2411.16433v1-050's "Core")
-        hatched = bool(p["fill"]) and p.get("fill_rgb") is None
-        if not (r["filled"] or hatched) or len(p["subpaths"]) != 1:
+        hatched = bool(p.fill) and p.fill_rgb is None
+        if not (r["filled"] or hatched) or len(p.subpaths) != 1:
             continue
         xs, ys = (r["box"][0], r["box"][2]), (r["box"][1], r["box"][3])
         w, h = r["w"], r["h"]
@@ -79,7 +79,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
                     abs(t["center"][1] - cy) <= _SWATCH_LEVEL * max(t["size"] or 1.0, h)
                     and text_of(t).strip() and not t["rotated"] for t in texts)
         if label:
-            cands.append((round(xs[0], 1), cx, cy, w, h, p, inside and not p["stroke"]))
+            cands.append((round(xs[0], 1), cx, cy, w, h, p, inside and not p.stroke))
     out: list[Symbol] = []
     taken = set()
     cols, rows = {}, {}
@@ -95,7 +95,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
     bar_idx = {b.get("idx") for b in bars}
     # (a lone patch that is itself a bar is no key: 2020.01.30.927558.full-
     # 023's short bars with a "*" beside them)
-    cands = [c for c in cands if c[5]["idx"] not in bar_idx]
+    cands = [c for c in cands if c[5].idx not in bar_idx]
 
     def bar_colour(rgb: RGB | None) -> bool:
         if rgb is None:
@@ -115,7 +115,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
     for col in groups:
         if len(col) == 1 and id(col[0]) not in lone_ids:
             continue
-        if len({c[5]["fill_rgb"] for c in col}) != len(col):
+        if len({c[5].fill_rgb for c in col}) != len(col):
             continue
         # (outlined patches, patches past the plot and rows of them name
         # bars of their colours: not the band line samples of 2020.01.30.
@@ -127,8 +127,8 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
                 continue
             taken.add(id(p))
             out.append({"shape": "square", "cx": cx, "cy": cy, "size": min(w, h), "w": w, "h": h,
-                        "filled": True, "rgb": p["fill_rgb"], "idx": p["idx"],
-                        "clip": p.get("clip"), "patch": True})
+                        "filled": True, "rgb": p.fill_rgb, "idx": p.idx,
+                        "clip": p.clip, "patch": True})
     return out
 
 

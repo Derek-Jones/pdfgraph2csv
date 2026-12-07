@@ -22,7 +22,7 @@ def share_row_scales(graphs: list[Graph], axes: list[Axis], *, page: Page) -> li
     """Small multiples in a row with the y scale written beside the first
     only, each panel with an axis line and ticks (or grid lines) of its own
     but no labels: an x axis left without a graph whose low end meets a bare
-    y axis (page.bare_axes: ticks with no labels; within 2 pt), whose ticks
+    y axis (page.axis_facts.bare_axes: ticks with no labels; within 2 pt), whose ticks
     lie where the ticks of a graph's labelled y axis lie (as many, within
     0.5 pt or 0.5% of the span) and which spans the same stretch (within
     1%), the panels stepping along the row from that axis (each at most
@@ -47,7 +47,7 @@ def share_row_scales(graphs: list[Graph], axes: list[Axis], *, page: Page) -> li
         want = sorted(a.get("tick_pos") or [])
         if len(want) < _BARE_MIN_TICKS:
             continue
-        same = [b for b in page.bare_axes if b["orient"] == "y" and b["pos"] > a["pos"] and
+        same = [b for b in page.axis_facts.bare_axes if b["orient"] == "y" and b["pos"] > a["pos"] and
                 abs(b["lo"] - a["lo"]) <= etol and abs(b["hi"] - a["hi"]) <= etol and
                 len(b["tick_pos"]) == len(want) and
                 all(abs(u - v) <= ttol for u, v in zip(sorted(b["tick_pos"]), want))]
@@ -126,7 +126,7 @@ def fill_grid_cells(graphs: list[Graph], *, page: Page) -> list[Graph]:
         # files the tick rows 3.5 pt inside the frame of page 62's cells)
         return any(b["orient"] == orient and abs(b["pos"] - pos) <= max(_CELL_PT, _CELL_EDGE_FRAC * across) and
                    b["lo"] >= lo - _CELL_PT and b["hi"] <= hi + _CELL_PT and agrees(b["tick_pos"], want)
-                   for b in page.bare_axes)
+                   for b in page.axis_facts.bare_axes)
     out = list(graphs)
     for y0, y1 in rows:
         for x0, x1 in cols:
@@ -222,7 +222,7 @@ def _own_x_line(xa: Axis, ya: Axis, *, page: Page) -> bool:
     panel whose y axis already has a graph borrows nothing anyway)."""
     tol = _OWN_LINE_FRAC * (ya["hi"] - ya["lo"])
     need = _OWN_LINE_COVER * (xa["hi"] - xa["lo"])
-    for lo, hi, pp in list(page.dark_lines[0]) + list(page.all_lines[0]):
+    for lo, hi, pp in list(page.axis_facts.dark_lines[0]) + list(page.axis_facts.all_lines[0]):
         if min(hi, xa["hi"]) - max(lo, xa["lo"]) >= need and \
                 min(abs(pp - ya["lo"]), abs(pp - ya["hi"])) <= tol and not _copy_of_axis_line(lo, hi, pp, xa, page=page):
             return True
@@ -244,7 +244,7 @@ def _copy_of_axis_line(lo: float, hi: float, pp: float, xa: Axis, *, page: Page)
     with other unlabelled ticks takes no scale)."""
     ticks = list(xa.get("tick_pos") or ())
     # (rows of three ticks or more: the frame's two corners are no row)
-    rows = [b.get("tick_pos") or () for b in page.bare_axes
+    rows = [b.get("tick_pos") or () for b in page.axis_facts.bare_axes
             if b["orient"] == "x" and abs(b["pos"] - pp) <= 1.0 and len(b.get("tick_pos") or ()) >= _COPY_MIN_TICKS]
 
     def agrees(row: Sequence[float]) -> bool:
@@ -253,4 +253,4 @@ def _copy_of_axis_line(lo: float, hi: float, pp: float, xa: Axis, *, page: Page)
     if rows and not any(agrees(r) for r in rows):
         return False
     return any(abs(l2 - lo) <= 2.0 and abs(h2 - hi) <= 2.0 and abs(p2 - xa["pos"]) <= 2.0
-               for l2, h2, p2 in list(page.dark_lines[0]) + list(page.all_lines[0]))
+               for l2, h2, p2 in list(page.axis_facts.dark_lines[0]) + list(page.axis_facts.all_lines[0]))

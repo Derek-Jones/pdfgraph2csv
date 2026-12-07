@@ -61,30 +61,30 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
         if not (far[0] <= cx <= far[2] and far[1] <= cy <= far[3]):
             return False
         d = rect_distance(box, cx, cy)
-        return all(rect_distance(r, cx, cy) > d for r in page.graph_rects if tuple(r) != tuple(box))
+        return all(rect_distance(r, cx, cy) > d for r in page.graph_facts.graph_rects if tuple(r) != tuple(box))
     for p in paths:
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             pts = vertices(sp)
             b = bbox_of(pts)
             if rect is not None and not near_graph((b[0] + b[2]) / 2, (b[1] + b[3]) / 2):
                 continue
             # (a level stroke of up to three straight segments: matplotlib
             # draws each sample as two, through its middle - 2406.11717v3-011)
-            if p["stroke"] and not sp["closed"] and len(sp["segs"]) <= _SAMPLE_SEGS and \
-                    not sp["segs"].has_curves() and \
+            if p.stroke and not sp.closed and len(sp.segs) <= _SAMPLE_SEGS and \
+                    not sp.segs.has_curves() and \
                     abs(b[3] - b[1]) < _SAMPLE_LEVEL_PT and 1 < b[2] - b[0] < _SAMPLE_MAX_PT:
                 # (strokes of 1 to 3 pt only as dashes of a row: a dash
                 # pattern may end on a short one)
-                samples.append((("solid",), p["stroke_rgb"], b))
-            elif p["fill"] and len(sp["segs"]) in (3, 4) and abs(b[3] - b[1]) < _DASH_FILL_PT and 1 < b[2] - b[0] < _DASH_MAX_PT:
-                samples.append((("dashed",), p["fill_rgb"], b))
-            elif p["fill"] and not p["stroke"] and len(sp["segs"]) in (3, 4) and \
+                samples.append((("solid",), p.stroke_rgb, b))
+            elif p.fill and len(sp.segs) in (3, 4) and abs(b[3] - b[1]) < _DASH_FILL_PT and 1 < b[2] - b[0] < _DASH_MAX_PT:
+                samples.append((("dashed",), p.fill_rgb, b))
+            elif p.fill and not p.stroke and len(sp.segs) in (3, 4) and \
                     0 < b[3] - b[1] < _BAND_MAX_PT and _BAND_MIN_PT <= b[2] - b[0] < _SAMPLE_MAX_PT and b[2] - b[0] >= _BAND_ASPECT * (b[3] - b[1]) and \
                     rect_of(sp):
                 # a line sample filled as a thin band, its height the line's
                 # width (2020.01.30.927558.full-012's "True value" and
                 # "Slider value", 12.8 x 1.7 pt, for 0.7 pt strokes)
-                samples.append((("solid",), p["fill_rgb"], b))
+                samples.append((("solid",), p.fill_rgb, b))
     # rows of dashes form one sample; so do short strokes in a row with gaps
     # between them, dashes stroked one by one (Sovinsky-paper-017's
     # "- - - - -" key, five strokes 2.5 pt apart)

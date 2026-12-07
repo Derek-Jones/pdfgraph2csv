@@ -5,11 +5,11 @@ width and dash pattern.
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from typing import Sequence, TypedDict
 
 from ..geometry import bbox_of, path_bbox, vertices
 from ..text.items import is_number
-from ..model import Box, Graph, Path, Text, text_of
+from ..model import RGB, Box, Graph, Path, Point, Text, text_of
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
 _REF_LEVEL_PT = 0.01      # level (or upright) within 0.01 pt
@@ -27,10 +27,10 @@ _OWN_LABEL_EMS = 1.0      # words along a line: within a font size over or under
 def _straight(p: Path) -> tuple[str, Box] | None:
     """The ends of a stroked path that is one straight level or upright
     line, and which ("h" or "v"); else None."""
-    if not p["stroke"] or p["fill"] or len(p["subpaths"]) != 1:
+    if not p.stroke or p.fill or len(p.subpaths) != 1:
         return None
-    sp = p["subpaths"][0]
-    if not sp["segs"] or sp["segs"].has_curves():
+    sp = p.subpaths[0]
+    if not sp.segs or sp.segs.has_curves():
         return None
     pts = vertices(sp)
     b = bbox_of(pts)
@@ -43,12 +43,12 @@ def _straight(p: Path) -> tuple[str, Box] | None:
 
 def _alike(p: Path, q: Path) -> bool:
     """Same colour, line width and dash pattern."""
-    if p["stroke_rgb"] != q["stroke_rgb"]:
+    if p.stroke_rgb != q.stroke_rgb:
         return False
-    wp, wq = (p.get("style") or (None,))[0], (q.get("style") or (None,))[0]
+    wp, wq = (p.style or (None,))[0], (q.style or (None,))[0]
     if wp is None or wq is None or abs(wp - wq) > _REF_WIDTH_PT:
         return False
-    dp, dq = p.get("dash"), q.get("dash")
+    dp, dq = p.dash, q.dash
     return bool(dp and dq and len(dp) == len(dq) and all(abs(a - b) <= _REF_DASH_PT for a, b in zip(dp, dq)))
 
 
@@ -84,7 +84,16 @@ def _own_label(kind: str, b: Box, texts: list[Text], rect: Box, covers: Sequence
     return best[1] if best else None
 
 
-def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[dict]:
+class RefLine(TypedDict):
+    """A named reference line across a graph (reference_lines)."""
+    points: list[Point]     # its two ends
+    rgb: RGB | None
+    idx: int                # its path's drawing step
+    name: str
+    clip: Box | None
+
+
+def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[RefLine]:
     """Dashed straight lines across a graph named by a legend
     (agentic-compiler-auto-tuning-reinforcement-learning-008: three
     GRPO baselines, blue, red and green dashed lines across a plot of
@@ -103,7 +112,7 @@ def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[
     mx, my = _REF_NEAR_FRAC * w, _REF_NEAR_FRAC * h
     lines, samples = [], []
     for p in paths:
-        if not p.get("dash"):
+        if not p.dash:
             continue
         st = _straight(p)
         if st is None:
@@ -134,7 +143,7 @@ def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[
                 best = (gap, text_of(t).strip())
         if best:
             named.append((p, best[1]))
-    out: list[dict[str, Any]] = []
+    out: list[RefLine] = []
     for p, kind, b in lines:
         names = {n for q, n in named if _alike(p, q)}
         if len(names) != 1 and sum(1 for q, _k, _b in lines if _alike(p, q)) == 1:
@@ -142,11 +151,11 @@ def reference_lines(graph: Graph, paths: list[Path], texts: list[Text]) -> list[
             # come in sets - 10.5445IR1000121285-038's dashed decades, with
             # "L = 10.0" written beside one)
             # (translucent too: matplotlib's legend frame, alpha 0.8)
-            covers = [path_bbox(q) for q in paths if q["fill"] and q["idx"] > p["idx"]]
+            covers = [path_bbox(q) for q in paths if q.fill and q.idx > p.idx]
             names = {n for n in (_own_label(kind, b, texts, graph["rect"], covers),) if n is not None}
         if len(names) != 1:
             continue
-        pts = vertices(p["subpaths"][0])
-        out.append({"points": [pts[0], pts[-1]], "rgb": p["stroke_rgb"], "idx": p["idx"],
-                    "name": names.pop(), "clip": p.get("clip")})
+        pts = vertices(p.subpaths[0])
+        out.append({"points": [pts[0], pts[-1]], "rgb": p.stroke_rgb, "idx": p.idx,
+                    "name": names.pop(), "clip": p.clip})
     return out

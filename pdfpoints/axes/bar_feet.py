@@ -14,7 +14,7 @@ from .build import _LINE_TOL_FRAC, axes_from_group, axes_on, label_tick_group
 from .categories import category_label_ticks_axis, number_category_ticks_axis
 from .labelled import label_ticks_axis
 from ..geometry import median
-from ..model import Axis, Line, RectPart, Text
+from ..model import Axis, Label, Line, RectPart
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -41,7 +41,7 @@ def detect_bar_feet_axes(s: AxisSearch) -> None:
     no x axis line); boxer 1 and 31 (two categories)."""
     axes, debug, page = s.axes, s.debug, s.page
     parts = parts_of(page)
-    rects = [r for r in parts.rects if r["filled"] and r["path"].get("fill_rgb") is not None]
+    rects = [r for r in parts.rects if r["filled"] and r["path"].fill_rgb is not None]
     for ya in [a for a in axes if a["orient"] == "y" and a["map"]["kind"] == "linear"]:
         m = ya["map"]
         if not m.get("a"):
@@ -200,12 +200,12 @@ def _unread_names_axis(s: AxisSearch, line: Line, bars: list[RectPart]) -> bool:
     its own, under bars with no tick marks)."""
     page, axes = s.page, s.axes
     pos = line[2]
-    blobs = [t for t in page.nominal_labels if t.get("text") is None and t["bbox"][3] <= pos + 0.5 and
+    blobs = [t for t in page.text_facts.nominal_labels if "text" not in t and t["bbox"][3] <= pos + 0.5 and
              pos - t["bbox"][3] <= _UNREAD_GAP_EMS * (t.get("size") or 1.0) and line[0] <= t["center"][0] <= line[1] + 2 * (t.get("size") or 1.0)]
     groups = _bar_groups(bars)
     if len(groups) < 2 or not blobs:
         return False
-    pairs: list[tuple[float, Text]] = []
+    pairs: list[tuple[float, Label]] = []
     used = set()
     for gr in groups:
         lo, hi = min(b["box"][0] for b in gr), max(b["box"][2] for b in gr)

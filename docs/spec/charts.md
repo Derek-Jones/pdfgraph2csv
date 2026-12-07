@@ -186,6 +186,31 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   typically twice as tall as wide (a row of square markers is neither):
   each is a point at its top, y written "min,max" (its bottom and top;
   one end zero, only the other).
+* **Waterfall steps** (mpl-waterfall: start and end totals on the
+  baseline, six changes between them): on a category axis with bars on
+  the baseline, rectangles standing on nothing, as wide as those bars
+  (within 5%), each centred alone on a category no bar stands on, two or
+  more, read left to right with the bars, each starting where the bar
+  before it ends (its bottom at that level, rising, or its top, falling,
+  within the tolerance), are steps: each a point at its top, y written
+  "min,max" like a floating column's.
+* **Candlestick and OHLC charts** (mpl-candlestick, mpl-ohlc; the chart
+  step `price_days`, after `box_plots`: a box plot's boxes and whiskers
+  look like candles): five or more upright strokes
+  in a plot (the high-low lines), 80% of them each with a filled
+  rectangle centred on it (within 0.5 pt) inside its span - a candle's
+  body - or with a level stroke leaving it to the left and one to the
+  right, each at most 0.6 of the spacing between days long - the open
+  and close ticks.  A candle gives `candle-high` and `candle-low` at the
+  stroke's ends and `candle-body` at the body's top with y written
+  "min,max" (which end is the open only its colour says); an OHLC day
+  gives `ohlc-open`, `ohlc-high`, `ohlc-low` and `ohlc-close`.  Square
+  "markers" made by short bodies go.  An upright stroke reaching from the
+  plot's bottom edge to its top (within 1% of its height) is a grid line,
+  not a high-low stroke: a scatter plot's squares on vertical grid lines
+  are no candles (osdi23-berger page 8).  Bodies of one height (80% of
+  them, not zero) are markers on error bars, not candles (mpl-errorbars
+  graph 2): a day's open and close differ.
 * **Floating stacks of horizontal bars** (3368089.3417046-009: a
   diverging chart of Likert answers, the neutral share centred on 0): in
   a row, two or more filled rectangles of one thickness, each starting
@@ -208,7 +233,8 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   segments) on the baseline are bars too, when three or more stand there
   (460-201's histogram, R's hist() with no fill colour); they come after
   filled bars, and one within a stroke's width of a filled bar is its
-  outline, no bar of its own. They never make stacked segments.
+  outline, no bar of its own. They never make stacked segments. One that
+  holds a hatch (see marks) is a bar alone too.
 * A number
   (with or without %) within 1.5 of its size of one bar only whose value,
   read on the graph's scale, it states (to its last decimal, or within
@@ -549,7 +575,9 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
 
 * **Ridgeline (joy) plots** (mpl-ridgeline: five densities, each a
   filled area and a black line, over the days up a category axis). In a
-  graph with a category y axis of 3 categories or more, evenly spaced
+  graph with a category y axis of 3 categories or more (or a y axis whose
+  labels are all words without digits, read as dates: rows named Jan,
+  Apr, Jul, make-test-pdfs.sh's thr-charts.ridges._RIDGE_MIN), evenly spaced
   (within 10%), and a numeric x axis, the stroked lines running left to
   right (5 corners or more, over 30% of the plot) whose lowest corner
   lies within a quarter of the spacing above a category's place are that

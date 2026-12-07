@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from ..geometry import median, vertices
 from .areas import _band_chains
-from ..model import Graph, Path, Point, RGB, Symbol
+from ..model import Graph, Path, Point, RGB, Symbol, text_of
 
 
 _RIDGE_MIN = 3          # a ridgeline plot has 3 ridges or more
@@ -21,9 +21,9 @@ _RIDGE_SHARE = 0.5      # ridges at half the categories or more
 def _curve(p: Path) -> list[Point] | None:
     """The corners of a stroked line running left to right (or right to
     left) with no curves, or None."""
-    if not p["stroke"] or len(p["subpaths"]) != 1 or p["subpaths"][0]["segs"].has_curves():
+    if not p.stroke or len(p.subpaths) != 1 or p.subpaths[0].segs.has_curves():
         return None
-    pts = vertices(p["subpaths"][0])
+    pts = vertices(p.subpaths[0])
     if len(pts) < _RIDGE_POINTS:
         return None
     xs = [q[0] for q in pts]
@@ -46,9 +46,20 @@ def find_ridges(graph: Graph, paths: list[Path]) -> list[Symbol]:
     over the baseline in units of the spacing (`ridge`: written y
     "category,height").  [] otherwise."""
     my, mx = graph["y"]["map"], graph["x"]["map"]
-    if graph.get("rot") or my["kind"] != "nominal" or mx["kind"] == "nominal" or len(my["ticks"]) < _RIDGE_MIN:
+    if graph.get("rot") or mx["kind"] == "nominal":
         return []
-    ticks = sorted(my["ticks"], key=lambda t: t[0])
+    if my["kind"] == "nominal":
+        ticks = sorted(my["ticks"], key=lambda t: t[0])
+    else:
+        # (names read as dates make a date scale, not categories: rows
+        # labelled Jan, Apr, Jul - make-test-pdfs.sh's
+        # thr-charts.ridges._RIDGE_MIN; every label a word, they name the rows)
+        labs = [(t, text_of(tx).strip()) for (t, _v), tx in (graph["y"].get("labels") or ())]
+        if not labs or not all(any(c.isalpha() for c in n) and not any(c.isdigit() for c in n) for _, n in labs):
+            return []
+        ticks = sorted(labs)
+    if len(ticks) < _RIDGE_MIN:
+        return []
     places = [p for p, _ in ticks]
     gaps = [b - a for a, b in zip(places, places[1:])]
     step = median(gaps)
@@ -69,7 +80,7 @@ def find_ridges(graph: Graph, paths: list[Path]) -> list[Symbol]:
             continue
         k = category(min(q[1] for q in pts))
         if k is not None:
-            ridges.append((k, pts, p.get("stroke_rgb"), p["idx"]))
+            ridges.append((k, pts, p.stroke_rgb, p.idx))
     if len({k for k, *_ in ridges}) < max(_RIDGE_MIN, _RIDGE_SHARE * len(places)):
         ridges = []
         tol = max(1.0, 0.01 * w)
@@ -79,7 +90,7 @@ def find_ridges(graph: Graph, paths: list[Path]) -> list[Symbol]:
                 continue
             k = category(min(ch[2]))
             if k is not None:
-                ridges.append((k, list(zip(ch[0], ch[1])), p.get("fill_rgb"), p["idx"]))
+                ridges.append((k, list(zip(ch[0], ch[1])), p.fill_rgb, p.idx))
         if len({k for k, *_ in ridges}) < max(_RIDGE_MIN, _RIDGE_SHARE * len(places)):
             return []
     out: list[Symbol] = []

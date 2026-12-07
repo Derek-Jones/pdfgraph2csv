@@ -20,7 +20,11 @@ if TYPE_CHECKING:
 _COVER_MIN_PT = 0.5  # a cover is over 0.5 pt each way
 
 
-def cover_rects(paths: list[Path], images: list[tuple]) -> list[tuple]:
+# an opaque rectangle or image painted over what was drawn before it: (bbox, its drawing step)
+Cover = tuple[Box, int]
+
+
+def cover_rects(paths: list[Path], images: list[tuple]) -> list[Cover]:
     """Opaque rectangles and images: [(bbox, drawing step)].  Images drawn
     with a mask (a translucent watermark) are not in `images`: they hide
     nothing.  Boxes under 0.5 pt across are rules, not covers.  A box hides
@@ -29,16 +33,16 @@ def cover_rects(paths: list[Path], images: list[tuple]) -> list[tuple]:
     the x tick labels below it)."""
     covers = [(b, i) for b, i in images]
     for p in paths:
-        if p["fill"] and p.get("opaque", True):
-            for sp in p["subpaths"]:
+        if p.fill and p.opaque:
+            for sp in p.subpaths:
                 b = rect_of(sp)
                 # (and within its form's box: 3832783.3834484-004's white
                 # page boxes, each in a form showing one chart of three)
-                for clip in (p.get("clip"), p["draw"].form_box):
+                for clip in (p.clip, p.draw.form_box):
                     if b and clip:
                         b = (max(b[0], clip[0]), max(b[1], clip[1]), min(b[2], clip[2]), min(b[3], clip[3]))
                 if b and b[2] - b[0] > _COVER_MIN_PT and b[3] - b[1] > _COVER_MIN_PT:
-                    covers.append((b, p["idx"]))
+                    covers.append((b, p.idx))
     return covers
 
 
@@ -50,7 +54,7 @@ class CoverIndex:
     of 20 pt cells, since a page may hold thousands of glyphs and boxes."""
     MAX_CELLS = 10000                 # bigger covers are checked one by one
 
-    def __init__(self, covers: Sequence[tuple], cell: float = _COVER_CELL_PT) -> None:
+    def __init__(self, covers: Sequence[Cover], cell: float = _COVER_CELL_PT) -> None:
         self.cell, self.grid, self.big = cell, {}, []
         for b, i in covers:
             nx = int(b[2] // cell) - int(b[0] // cell) + 1
@@ -73,7 +77,7 @@ _GLYPH_GAP_EMS = 0.15  # glyphs of one run within 0.15 em
 
 def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page) -> list[Text]:
     """Remove glyphs painted over by a later cover (see cover_rects).  The
-    covers that hide text are noted in page.hiding_paths: they are boxes,
+    covers that hide text are noted in page.text_facts.hiding_paths: they are boxes,
     not square markers.  A text partly hidden keeps its visible runs of
     glyphs, split into words."""
     if not covers:
@@ -91,7 +95,7 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page) ->
             cx = (a[0] + e[0]) / 2 + 0.5 * ux
             cy = (a[1] + e[1]) / 2 + 0.5 * uy
             hid = ix.over(cx, cy, t["idx"])
-            page.hiding_paths.update(hid)
+            page.text_facts.hiding_paths.update(hid)
             keep.append(not hid)
         if all(keep):
             out.append(t)
@@ -138,7 +142,7 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
     axes, ESEUR-intro)."""
     boxes = {}
     for p in paths:
-        fk, fb = p["draw"].form_key, p["draw"].form_box
+        fk, fb = p.draw.form_key, p.draw.form_box
         if fk and fb:
             boxes.setdefault(fk, set()).add(tuple(round(v, 1) for v in fb))
     windowed = {k for k, v in boxes.items() if len(v) >= 2}
@@ -146,8 +150,8 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
         return paths
     out = []
     for p in paths:
-        f = p["draw"].form_box
-        if p["draw"].form_key in windowed and f and p["subpaths"]:
+        f = p.draw.form_box
+        if p.draw.form_key in windowed and f and p.subpaths:
             b = path_bbox(p)
             if b[0] > f[2] + _WINDOW_SLACK_PT or b[2] < f[0] - _WINDOW_SLACK_PT or b[1] > f[3] + _WINDOW_SLACK_PT or b[3] < f[1] - _WINDOW_SLACK_PT:
                 continue

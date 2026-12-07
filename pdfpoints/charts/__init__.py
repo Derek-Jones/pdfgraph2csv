@@ -6,6 +6,7 @@
   boxes.py   box plots and violins (find_boxes, find_violins, BOX_SHAPES)
   areas.py   stacked area charts (find_stacked_areas), confidence bands (find_confidence_bands)
   ridges.py  ridgeline plots (find_ridges)
+  finance.py candlestick and OHLC charts (find_price_days)
 """
 
 from .bars import find_bars as find_bars  # noqa: F401 (the interface)
@@ -17,3 +18,4 @@ from .boxes import (
     find_violins as find_violins)  # noqa: F401
 from .areas import find_confidence_bands as find_confidence_bands, find_stacked_areas as find_stacked_areas  # noqa: F401
 from .ridges import find_ridges as find_ridges  # noqa: F401
+from .finance import find_price_days as find_price_days  # noqa: F401

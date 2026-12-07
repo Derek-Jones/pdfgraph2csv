@@ -100,6 +100,7 @@ Some messages are written by the packages used to read the PDF, not by pdfgraph2
 
 * `'created' timestamp seems very low; regarding as unix timestamp` and `'modified' timestamp seems very low; regarding as unix timestamp`: written by fontTools when an embedded font records its creation or modification date in the wrong form (as a Unix timestamp rather than seconds since 1904); see [WeasyPrint issue 1585](https://github.com/Kozea/WeasyPrint/issues/1585).  The font is read correctly.
 * `extra bytes in post.stringData array`: written by fontTools; it appears to be caused by an embedded font file that contains extra data after its list of glyph names.  The extra data is ignored.
+* `too much 'glyf' table data: expected 10712, received 10724 bytes`: written by fontTools when an embedded TrueType font has padding (4 bytes or more) after its last glyph, which is common in subset fonts.  The font is read correctly.  It appears when a composite font's ToUnicode map gives a character a private-use code: pdfgraph2csv then reads the glyph's outline to find the character (e.g., the "+" of matplotlib's offset label in XeTeX output), which loads the whole embedded font.  The cover page that the ACM Digital Library adds to downloaded papers uses such fonts (its "tt" ligature has a private-use code, so "https" is extracted as "hps"), so the message appears for most ACM papers, once per font.
 
 ## Testing
 

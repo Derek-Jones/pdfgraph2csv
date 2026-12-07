@@ -28,7 +28,7 @@ def outlined_stroke_lines(subpaths: list[Subpath], min_len: float = 20.0, max_wi
     each at least `min_len` long and overlapping along most of their
     length, are the two sides of one stroke."""
     edges: dict[str, Any] = {"h": [], "v": []}
-    for a, b in straight_segments({"subpaths": subpaths}):
+    for a, b in straight_segments(subpaths):
         aa = axis_aligned(a, b)
         if aa and aa[2] - aa[1] >= min_len:
             edges[aa[0]].append(aa[1:])
@@ -72,7 +72,7 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
             rectangles), the candidates for tick marks and grid lines;
       all:  every straight piece, of which axis lines are made;
       dark: the dark ones, frames and panel borders.
-    The minus signs of outlined labels (page.minus_paths) are no ticks, and
+    The minus signs of outlined labels (page.text_facts.minus_paths) are no ticks, and
     the tiles of heat maps (parts.py) are neither ticks nor lines: the box
     of each map's tiles gives its frame's four sides instead."""
     open_: dict[str, list[Line]] = {"h": [], "v": []}
@@ -90,13 +90,13 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
     _TICK_COLOURS["h"].clear()
     _TICK_COLOURS["v"].clear()
     for p in paths:
-        if p["idx"] in skip:
+        if p.idx in skip:
             continue
-        if not p["stroke"]:
-            if p["fill"] and p["idx"] not in page.minus_paths:
+        if not p.stroke:
+            if p.fill and p.idx not in page.text_facts.minus_paths:
                 # strokes converted to thin filled rectangles
                 wide = []
-                for sp in p["subpaths"]:
+                for sp in p.subpaths:
                     ln = thin_rect_line(sp)
                     aa = axis_aligned(*ln) if ln else None
                     if aa:
@@ -106,16 +106,16 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
                     else:
                         wide.append(sp)
                 if wide:
-                    dark = sum(p["fill_rgb"] or (0, 0, 0)) < _DARK_SUM
+                    dark = sum(p.fill_rgb or (0, 0, 0)) < _DARK_SUM
                     for k, lo, hi, pos in outlined_stroke_lines(wide):
                         piece = Line(lo, hi, pos)
                         all_[k].append(piece)
                         if dark:
                             dark_[k].append(piece)
             continue
-        dark = sum(p["stroke_rgb"] or (0, 0, 0)) < _DARK_SUM
-        for sp in p["subpaths"]:
-            if sp["closed"] and p["idx"] not in page.minus_paths:
+        dark = sum(p.stroke_rgb or (0, 0, 0)) < _DARK_SUM
+        for sp in p.subpaths:
+            if sp.closed and p.idx not in page.text_facts.minus_paths:
                 # a tick drawn as a tiny outlined (and maybe filled)
                 # rectangle (InDesign): its centre line is the tick
                 ln = thin_rect_line(sp)
@@ -133,8 +133,8 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
             # (a closed subpath of one line is a line drawn out and back:
             # reportlab's SVG ticks "M x y L x y Z", drawn by cairo as
             # "m l h S" - the user's reportlab-svg-rsvg-sigdigits)
-            ticks_too = (not sp["closed"] or len(sp["segs"]) == 1) and len(sp["segs"]) <= _CHAIN_TICKS_MAX
-            for a, b in straight_segments({"subpaths": [sp]}):
+            ticks_too = (not sp.closed or len(sp.segs) == 1) and len(sp.segs) <= _CHAIN_TICKS_MAX
+            for a, b in straight_segments([sp]):
                 aa = axis_aligned(a, b)
                 if not aa:
                     continue
@@ -144,7 +144,7 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
                     dark_[aa[0]].append(piece)
                 if ticks_too:
                     open_[aa[0]].append(piece)
-                    rgb = p["stroke_rgb"]
+                    rgb = p.stroke_rgb
                     _TICK_COLOURS[aa[0]].setdefault(round(aa[3], 1), set()).add(
                         tuple(round(c, 2) for c in rgb) if rgb else None)
     # (a heat map's tiles are no lines, but the box they fill is its frame)
@@ -163,22 +163,22 @@ def _light_rects(paths: Any) -> Any:
     catalogue holds those)."""
     rects = {}
     for p in paths:
-        if p["stroke"]:
+        if p.stroke:
             continue
-        for sp in p["subpaths"]:
+        for sp in p.subpaths:
             r = _light_rect(p, sp)
             if r is not None and r[2] - r[0] >= 2 and r[3] - r[1] >= 2:
-                rects.setdefault(tuple(round(c, 2) for c in p["fill_rgb"]), []).append(r)
+                rects.setdefault(tuple(round(c, 2) for c in p.fill_rgb), []).append(r)
     return rects
 
 
 def _light_rect(p: Any, sp: Any) -> Any:
     """(x0, y0, x1, y1) of a filled axis-aligned rectangle in a light,
     not white, colour (a plot background: seaborn, ggplot2), else None."""
-    rgb = p.get("fill_rgb")
-    if not p["fill"] or rgb is None or min(rgb) < _LIGHT_MIN or min(rgb) > _LIGHT_MAX:
+    rgb = p.fill_rgb
+    if not p.fill or rgb is None or min(rgb) < _LIGHT_MIN or min(rgb) > _LIGHT_MAX:
         return None
-    if sp["segs"].has_curves() or not 3 <= len(sp["segs"]) <= 4:
+    if sp.segs.has_curves() or not 3 <= len(sp.segs) <= 4:
         return None
     pts = vertices(sp)
     xs = sorted({round(x, 2) for x, _ in pts})
@@ -217,7 +217,7 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
     # (the light blocks of the page's catalogue: parts.py)
     rects = parts_of(page).light_rects if page.drawn is not None and page.drawn.paths is paths else \
         _light_rects(paths)
-    clips = {tuple(pc) for p in paths if (pc := p.get("clip"))}
+    clips = {tuple(pc) for p in paths if (pc := p.clip)}
 
     def edges(box: Box) -> None:
         x0, y0, x1, y1 = box

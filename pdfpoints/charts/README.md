@@ -49,6 +49,7 @@ bars and markers may share one plot.)
 | `boxes.py` | Box plots: boxes, medians and whiskers (each box gives five points: minimum, lower quartile, median, upper quartile and maximum), boxes of no length, and violins. Candidate boxes look up their strokes by sorted position. |
 | `stems.py` | Stem (lollipop) plots: upright strokes from the baseline to a marker. |
 | `ridges.py` | Ridgeline (joy) plots: a curve per category over its own baseline up a category axis; each corner's height over its baseline in units of the spacing (`ridge`). |
+| `finance.py` | Candlestick and OHLC charts: a day's high-low stroke with a body (open to close) or with open and close ticks; `candle-*` and `ohlc-*` points. |
 | `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). Confidence bands (a lone band round a line): both edges, `band-upper` and `band-lower`. |
 | `valuecol.py` | A column of numbers right of a horizontal bar chart, one level with each category: a point per category whose x is the printed number, named by `--value-name` or the column's heading. |
 | `reflines.py` | Dashed level or upright lines across a plot named by a legend sample of their colour, width and dash pattern, or (a line unlike any other) by the words written along it: reference levels, two points each. |

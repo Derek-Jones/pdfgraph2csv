@@ -12,7 +12,7 @@ from ..graphs import (
     graph_rotation)
 from ..model import Graph, Symbol, Text
 from ..page import Page
-from ..text.titles import find_figure_caption, text_lines
+from ..text.titles import CaptionPlace, find_figure_caption, text_lines
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -102,8 +102,8 @@ def describe_graphs(graphs: list[Graph], texts: list[Text], symbols: list[Symbol
         g["rot"], g["title"] = graph_rotation(g, texts, symbols, page=page)
         if lines is None:
             lines = text_lines(texts)
-        where = {}
-        g["figure"], g["caption"] = find_figure_caption(g["rect"], lines, page.graph_rects, where)
+        where: CaptionPlace = {}
+        g["figure"], g["caption"] = find_figure_caption(g["rect"], lines, page.graph_facts.graph_rects, where)
         if "box" in where:
             g["caption_box"] = where["box"]
         if g["figure"] and g["title"] and re.match(

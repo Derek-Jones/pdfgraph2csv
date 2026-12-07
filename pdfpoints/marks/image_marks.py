@@ -27,7 +27,7 @@ from typing import Any
 from pdfminer.pdftypes import resolve1
 
 from ..geometry import vertices
-from ..model import RGB, Path, Symbol
+from ..model import RGB, ImageMark, Path, Symbol
 
 
 def _decoded(st: Any) -> bytes | None:
@@ -301,7 +301,7 @@ _OPAQUE = 0.5        # a pixel 50% opaque or more is part of the marker
 _MATCH_SIZES = 0.15  # an image marker matches a shape within 0.15 of its size
 
 
-def image_symbols(marks: list[dict], paths: list[Path]) -> list[Symbol]:
+def image_symbols(marks: list[ImageMark], paths: list[Path]) -> list[Symbol]:
     """Symbol dicts for the images among `marks` that are markers."""
     if not marks:
         # (the corner table below took 330 MB on 1-s2.0-S1383762124002030's
@@ -310,19 +310,19 @@ def image_symbols(marks: list[dict], paths: list[Path]) -> list[Symbol]:
     # corners of stroked data lines: they give a marker its exact colour
     corners = collections.defaultdict(list)      # rounded corner -> stroke colours
     for p in paths:
-        if p["stroke"] and not p["fill"]:
-            for sp in p["subpaths"]:
-                if len(sp["segs"]) >= 1:
+        if p.stroke and not p.fill:
+            for sp in p.subpaths:
+                if len(sp.segs) >= 1:
                     vs = vertices(sp)
                     # the dots and lines of a grid are no data line:
                     # Teaching-disciplined-softdev-008's dotted grid runs
                     # through every marker, and its silver dots gave the
                     # blue markers their colour
                     xs, ys = [q[0] for q in vs], [q[1] for q in vs]
-                    if len(sp["segs"]) == 1 and (max(xs) - min(xs) < _SHADOW_PT or max(ys) - min(ys) < _SHADOW_PT):
+                    if len(sp.segs) == 1 and (max(xs) - min(xs) < _SHADOW_PT or max(ys) - min(ys) < _SHADOW_PT):
                         continue
                     for q in vs:
-                        corners[(round(q[0]), round(q[1]))].append((q, p["stroke_rgb"]))
+                        corners[(round(q[0]), round(q[1]))].append((q, p.stroke_rgb))
     out: list[Symbol] = []
     cache = {}
     for m in marks:

@@ -109,6 +109,16 @@ def set_memory_limit(mb: Any = None) -> int | None:
     return limit
 
 
+def ran_out(e: BaseException) -> bool:
+    """Whether an exception is running out of memory: a MemoryError, or
+    the SystemError ("error return without exception set") that CPython
+    raises when it cannot allocate a function's frame under the address
+    space limit - out-of-memory-two-pages ran out so in the axis detectors
+    once in three runs."""
+    return isinstance(e, MemoryError) or (
+        isinstance(e, SystemError) and "without exception set" in str(e))
+
+
 def reserve() -> None:
     """Hold the reserve (again), if it can be had."""
     global _reserve

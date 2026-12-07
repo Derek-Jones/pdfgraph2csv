@@ -50,7 +50,7 @@ from .items import (
     milli_labels,
     drop_repeated_texts,
     merge_texts)
-from ..model import CHECKING, Path, Point, Text, check_step, text_of
+from ..model import CHECKING, Blob, PartKey, Path, Text, check_step, text_of
 from typing import AbstractSet, Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -73,9 +73,9 @@ class Drawing:
         self.covers = cover_rects(it.paths, it.images)
         self.words: list[Text] = []
         self.outlined: list[Text] = []
-        self.text_parts: set[tuple] = set()
-        self.read_parts: set[tuple] = set()
-        self.blobs: list[Any] = []      # (text-like dicts with no baseline: outlined_text.blobs)
+        self.text_parts: set[PartKey] = set()
+        self.read_parts: set[PartKey] = set()
+        self.blobs: list[Blob] = []     # (unread outlined words: outlined_text.blobs)
 
 
 class Normaliser:
@@ -141,13 +141,13 @@ def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
         return paths
     out = []
     for p in paths:
-        if p["fill"] or not p["stroke"] or not p["subpaths"]:
+        if p.fill or not p.stroke or not p.subpaths:
             out.append(p)
             continue
         x0, y0, x1, y1 = path_bbox(p)
         cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-        st = p.get("style")
-        lw = st[0] * (p["draw"].scale or 1.0) if st else 0.0
+        st = p.style
+        lw = (st[0] or 0.0) * (p.draw.scale or 1.0) if st else 0.0
         halo = False
         for b, size in boxes:
             r = _HALO_REACH_EMS * size + lw
@@ -172,23 +172,24 @@ def _strip_discs(d: Drawing) -> None:
 
 
 def _break_marks(d: Drawing) -> None:
-    d.page.break_marks = find_break_marks(d.it.paths)
+    d.page.text_facts.break_marks = find_break_marks(d.it.paths)
 
 
 def _outlined_text(d: Drawing) -> None:
     d.outlined, d.text_parts = outlined_text(d.it.paths, d.blobs, d.covers, d.read_parts, page=d.page)
     # (parts of unread "words": a marker drawn as filled strokes may be
     # grouped as one - 1356058.1356080-007's 'x' of four filled half-arms)
-    d.page.blob_parts = d.text_parts - d.read_parts
+    d.page.text_facts.blob_parts = d.text_parts - d.read_parts
     # (the flattened outlines kept while reading glyphs go: the later
     # steps flatten the few they need again - 460-201's 150 000 outlined
     # circles held 700 MB to the end)
     for p in d.it.paths:
-        for sp in p["subpaths"]:
-            sp.pop("_flat", None)
+        for sp in p.subpaths:
+            if hasattr(sp, "_flat"):
+                del sp._flat
 
 
-def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[Point] = frozenset()) -> list[Path]:
+def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[PartKey] = frozenset()) -> list[Path]:
     """A shape filled, then stroked as a separate path of the very same
     outline (or stroked, then filled), drawn one right after the other, is
     one path painted both ways, when it is a marker shape (_marker_outline):
@@ -203,12 +204,12 @@ def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[Point] = frozen
         a = paths[i]
         if i + 1 < n:
             b = paths[i + 1]
-            if (b["idx"] == a["idx"] + 1 and a["fill"] != b["fill"] and a["stroke"] != b["stroke"]
-                    and a["fill"] != a["stroke"] and _same_outline(a, b) and _marker_outline(a)
-                    and not any((p["idx"], k) in text_parts for p in (a, b) for k in range(len(p["subpaths"])))):
-                f, st = (a, b) if a["fill"] else (b, a)
-                out.append({**f, "idx": a["idx"], "stroke": True, "stroke_rgb": st["stroke_rgb"],
-                            "style": st.get("style"), "painted": "fill and stroke"})
+            if (b.idx == a.idx + 1 and a.fill != b.fill and a.stroke != b.stroke
+                    and a.fill != a.stroke and _same_outline(a, b) and _marker_outline(a)
+                    and not any((p.idx, k) in text_parts for p in (a, b) for k in range(len(p.subpaths)))):
+                f, st = (a, b) if a.fill else (b, a)
+                out.append(f.replace(idx=a.idx, stroke=True, stroke_rgb=st.stroke_rgb,
+                                     style=st.style, painted="fill and stroke"))
                 i += 2
                 continue
         out.append(a)
@@ -224,18 +225,18 @@ def _marker_outline(p: Path) -> bool:
     triangle, diamond ...: classify_subpath)?  A bar, a frame or a tick's
     rectangle filled and stroked apart is left as drawn: the analysis of
     axes and bars reads such pairs as they are (S1383762124002030-p6-7)."""
-    if len(p["subpaths"]) != 1:
+    if len(p.subpaths) != 1:
         return False
-    c = classify_subpath(p["subpaths"][0])
+    c = classify_subpath(p.subpaths[0])
     return c is not None and c["shape"] not in ("rectangle",) and c["size"] <= _MARKER_MAX_PT
 
 
 def _same_outline(a: Path, b: Path) -> bool:
     """Do paths a and b have the very same subpaths (not counting results
     cached on them)?"""
-    return len(a["subpaths"]) == len(b["subpaths"]) and all(
-        p["start"] == q["start"] and p["segs"] == q["segs"] and p["closed"] == q["closed"]
-        for p, q in zip(a["subpaths"], b["subpaths"]))
+    return len(a.subpaths) == len(b.subpaths) and all(
+        p.start == q.start and p.segs == q.segs and p.closed == q.closed
+        for p, q in zip(a.subpaths, b.subpaths))
 
 
 def _fill_stroke(d: Drawing) -> None:
@@ -269,7 +270,7 @@ def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
         # (filled: mathtext and TeX fill their fraction bars; the strokes
         # of '+' markers between stacked legend numbers are no bars -
         # plus-symbols-log-axes)
-        if p["fill"] and b[2] - b[0] > 0 and b[3] - b[1] < 2.0 and len(p["subpaths"]) == 1:
+        if p.fill and b[2] - b[0] > 0 and b[3] - b[1] < 2.0 and len(p.subpaths) == 1:
             bars.append(b)
     if not bars:
         return words

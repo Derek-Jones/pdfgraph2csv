@@ -221,6 +221,14 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   slope chart's line without markers takes the word just past either
   end, the same at both when both have one (mpl-slope-lines), and its
   end is no legend key.
+* **Size legends** (mpl-bubble's "size" box): markers outside every
+  plot, centred in one column (within 1 pt), each with a number to its
+  right (starting right of its middle, within 4 of the number's sizes past
+  it, level with it within 0.6 of a size) and growing with the numbers -
+  three or more - are legend keys named by their numbers.
+* A line named by a marker's data label that ends in the marker's own
+  value, to that number's decimals ("Austria 41.2" at 41.2: mpl-slope's
+  left-hand labels), is named without the value.
 * Turned graphs: look for keys in the turned frame too.
 * **Naming**: each point gets, in order of preference: the name of its line
   (line charts), the label of a key with the same marker (shape, filled,

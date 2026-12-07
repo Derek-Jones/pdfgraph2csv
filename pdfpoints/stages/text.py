@@ -10,6 +10,8 @@ from ..page import Page
 from ..text.normalise import normalise_page
 from ..rules import Tracer
 from ..text.items import join_subscripts, split_numbers
+from ..model import Blob, Text, text_of
+from ..text.outlined_text.records import PartKey
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -21,7 +23,7 @@ if TYPE_CHECKING:
 _NOMINAL_MAX_CHARS = 40  # category label candidates are at most 40 characters
 
 
-def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None) -> tuple:
+def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None) -> tuple[list[Text], set[PartKey], list[Blob]]:
     """All text of the page, as the analysis needs it: the normalisation
     stage (normalise.py) run on the drawing - text as it is seen, discs
     of strips, break marks, outlined text read by shape, words, minus signs
@@ -35,7 +37,7 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
     # short texts and unreadable words: the candidates for category labels
     # (several numbers set as one string, "12.8 25.6", one label each)
     # (subscripts joined to their words: "N2", "DT3")
-    labels, page.subscripts = join_subscripts(texts)
-    page.nominal_labels = [u for t in labels if t["text"].strip()
-                           and len(t["text"].strip()) <= _NOMINAL_MAX_CHARS for u in split_numbers(t)] + d.blobs
+    labels, page.text_facts.subscripts = join_subscripts(texts)
+    page.text_facts.nominal_labels = [u for t in labels if text_of(t).strip()
+                           and len(text_of(t).strip()) <= _NOMINAL_MAX_CHARS for u in split_numbers(t)] + d.blobs
     return texts, d.text_parts, d.blobs

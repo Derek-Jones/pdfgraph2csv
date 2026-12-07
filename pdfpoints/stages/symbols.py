@@ -9,7 +9,7 @@ from ..read.document import Document
 from ..marks.fragments import rebuild_fragmented_circles
 from ..marks.image_marks import image_symbols
 from ..read.interpreter import Interpreter
-from ..model import Box, Point, Symbol, Text
+from ..model import Box, PartKey, Path, Symbol, Text
 from ..geometry import vertices
 from ..page import Page
 from ..parts import untiled
@@ -74,16 +74,16 @@ def _flanked_by_letters(s: Symbol, boxes: list[Box]) -> bool:
     return any(u[0] * v[0] + u[1] * v[1] < 0 for i, u in enumerate(near) for v in near[i + 1:])
 
 
-def find_page_symbols(pdf: Document, it: Interpreter, text_parts: set[Point], *, page: Page, tracer: Tracer | None = None) -> list[Symbol]:
+def find_page_symbols(pdf: Document, it: Interpreter, text_parts: set[PartKey], *, page: Page, tracer: Tracer | None = None) -> list[Symbol]:
     """The marker symbols of the page.  Markers outside the axis ranges are
     kept, even when the plot clips them out of view (the user asked for
     them); each symbol notes the clipping box it was drawn with ('clip'),
     which tells which graph it belongs to.  The steps are the rules of
     FIND_RULES, in order."""
-    page.arrows = []
+    page.symbol_facts.arrows = []
     ctx = Context(page=page, it=it, paths=it.paths, text_parts=text_parts, pdf=pdf)
     symbols = run_rules(FIND_RULES, [], ctx, tracer)
-    clip_of = {p["idx"]: p.get("clip") for p in it.paths}
+    clip_of = {p.idx: p.clip for p in it.paths}
     for s in symbols:
         # (glyph markers carry their own clipping box)
         s["clip"] = clip_of[s["idx"]] if s["idx"] in clip_of else s.get("clip")
@@ -99,7 +99,7 @@ def _drop_rebuilt_outside(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
     markers: PhysRevResearch.3.033169-009's blue and red tick labels -
     coloured, so the circle rebuilder may use their pieces - and its
     unread epsilon gave circles of the markers' size beside the axes."""
-    rects = ctx.page.graph_rects
+    rects = ctx.page.graph_facts.graph_rects
     return [s for s in symbols if not s.get("rebuilt") or any(
         r[0] - _TOUCHES_SIZES * s["size"] <= s["cx"] <= r[2] + _TOUCHES_SIZES * s["size"] and
         r[1] - _TOUCHES_SIZES * s["size"] <= s["cy"] <= r[3] + _TOUCHES_SIZES * s["size"] for r in rects)]
@@ -108,7 +108,7 @@ def _drop_rebuilt_outside(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
 def _drop_painted_over(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
     """Shapes painted over by a later opaque box that hides text (the
     page's hiding paths, occlusion.py) are no points."""
-    hidden = ctx.page.hiding_paths
+    hidden = ctx.page.text_facts.hiding_paths
     return [s for s in symbols if s["idx"] not in hidden]
 
 
@@ -139,7 +139,7 @@ def _drop_covered(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
     # erased: a coloured note box over a plot hides points of its series,
     # which are still data - ITRS_2011ExecSum-031's grey cross under the
     # green "Design H'room" box)
-    white = {p["idx"] for p in ctx.paths if p["fill"] and (rgb := p.get("fill_rgb")) is not None and
+    white = {p.idx for p in ctx.paths if p.fill and (rgb := p.fill_rgb) is not None and
              min(rgb) >= _COVER_WHITE}
     covers = [c for c in cover_rects(ctx.paths, [])
               if c[1] in white and c[1] > first and (c[0][2] - c[0][0]) * (c[0][3] - c[0][1]) >= least]
@@ -171,7 +171,7 @@ def _drop_unread_name_letters(symbols: list[Symbol], ctx: Context) -> list[Symbo
     (2355585.2355594-006's slanted benchmark names; a legend key has its
     name on one side only, and markers inside a plot may crowd into unread
     "words" of marker shapes)."""
-    blob_boxes = [t["bbox"] for t in ctx.page.nominal_labels if t.get("text") is None]
+    blob_boxes = [t["bbox"] for t in ctx.page.text_facts.nominal_labels if "text" not in t]
     words = [t for t in ctx.texts if t.get("outlined") and not t["rotated"]]
     if not blob_boxes and not words:
         return symbols
@@ -217,12 +217,14 @@ _HATCH_SIZE_FRAC = 0.05  # of one size within 5%
 _HATCH_BOX_PT = 0.5     # clipped to a drawn rectangle's box within 0.5 pt
 _HATCH_DOT_MAX_PT = 3.0  # each 3 pt across or less
 _HATCH_EVEN = 0.1       # tiled: their rows and columns evenly spaced within 10%
+_HATCH_LOOSE_MAX = 2000  # unclipped dots looked at on pages of 2000 symbols or fewer
 
 
 def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
     """Shapes tiled inside a bar as its hatch pattern are no points: twenty
     or more of one shape, size (within 5%, 3 pt or less) and colour, each clipped to a
-    box within a filled rectangle drawn on the page (within 0.5 pt) that
+    box (or, on a page of no clipped symbols and 2000 symbols at most,
+    lying wholly) within a filled or outlined rectangle drawn on the page (within 0.5 pt) that
     lies inside a plot and is not the plot's box - data markers are clipped
     to the plot - and tiled, their rows and columns evenly spaced.  matplotlib's pgf backend draws a hatch so, its dots ".."
     as small circles tiled by cm, each tile clipped to the bar (the user's
@@ -240,20 +242,29 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
         c = s.get("clip")
         if c and c not in clips:
             clips[c] = inner(c)
-    if not any(clips.values()):
+    # (dots with no clip of their own, wholly inside their bar: pdftocairo
+    # drops a clip that cuts nothing - the user's pdftocairo-outlines
+    # thr-stages.symbols._HATCH_MIN; looked at on small pages only)
+    loose = not any(clips.values()) and len(symbols) <= _HATCH_LOOSE_MAX
+    if not any(clips.values()) and not loose:
         return symbols
     rects = []
+    owner: dict[Box, Path] = {}
     for p in ctx.paths:
-        if not p["fill"]:
+        # (a bar drawn as an outline holds a hatch too: matplotlib's
+        # fill=False hatched bars, make-test-pdfs.sh's
+        # thr-stages.symbols._HATCH_MIN)
+        if not p.fill and not p.stroke:
             continue
-        for sp in p["subpaths"]:
-            if len(sp["segs"]) in (3, 4) and not sp["segs"].has_curves():
+        for sp in p.subpaths:
+            if len(sp.segs) in (3, 4) and not sp.segs.has_curves() and (p.fill or sp.closed):
                 q = vertices(sp)
                 r = (min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q))
                 if any(g["rect"][0] - 1 <= r[0] and r[2] <= g["rect"][2] + 1 and g["rect"][1] - 1 <= r[1] and
                        r[3] <= g["rect"][3] + 1 and max(abs(a - b) for a, b in zip(r, g["rect"])) > 1
                        for g in ctx.graphs):
                     rects.append(r)
+                    owner[r] = p
     if not rects:
         return symbols
     t = _HATCH_BOX_PT
@@ -264,6 +275,13 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
                      key=lambda r: (r[2] - r[0]) * (r[3] - r[1]), default=None)
               for c, ok in clips.items() if ok}
     groups: dict[tuple, list[int]] = {}
+    bar_key: dict[int, Box] = {}
+
+    def holder(s: Symbol) -> Box | None:
+        r0 = s["size"] / 2
+        return min((r for r in rects if r[0] - t <= s["cx"] - r0 and s["cx"] + r0 <= r[2] + t and
+                    r[1] - t <= s["cy"] - r0 and s["cy"] + r0 <= r[3] + t),
+                   key=lambda r: (r[2] - r[0]) * (r[3] - r[1]), default=None)
     for k, s in enumerate(symbols):
         clip = s.get("clip")
         # (small marks only: the segments and swatches of a bar chart are
@@ -271,8 +289,11 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
         if s["size"] > _HATCH_DOT_MAX_PT or s["shape"] in ("bar", "line", "stem", "tick", "tile", "rectangle"):
             continue
         bar = bar_of.get(clip) if clip else None
+        if bar is None and loose:
+            bar = holder(s)
         if bar is not None:
             groups.setdefault((bar, s["shape"], s.get("rgb")), []).append(k)
+            bar_key[id(s)] = bar
     def lattice(vals: list[float]) -> bool:
         # (evenly spaced: a hatch is tiled; data markers in rows have
         # values of their own along them - 2609.01527v1-004's IPC diamonds)
@@ -290,6 +311,8 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
         if len(ks) >= _HATCH_MIN and max(sizes) <= (1 + _HATCH_SIZE_FRAC) * min(sizes) and \
                 lattice([symbols[k]["cx"] for k in ks]) and lattice([symbols[k]["cy"] for k in ks]):
             drop.update(ks)
+            # (the rectangle is a bar, outlined though it be alone)
+            owner[bar_key[id(symbols[ks[0]])]].hatched = True
     return [s for k, s in enumerate(symbols) if k not in drop] if drop else symbols
 
 
@@ -301,7 +324,7 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
 # them a point of its own; and markers drawn as small pictures.
 FIND_RULES = [
     Rule("find_symbols", lambda s, c: find_symbols(untiled(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
-                                                   c.page.blob_parts),
+                                                   c.page.text_facts.blob_parts),
          "the shapes that may be markers (not heat map tiles): vector shapes, crossing strokes, Dingbats glyphs"),
     Rule("drop_lone_turned", lambda s, c: drop_lone_turned(s), drop_lone_turned.__doc__),
     Rule("rebuild_fragmented_circles",
@@ -316,7 +339,7 @@ FIND_RULES = [
     Rule("drop_hidden_dots", lambda s, c: drop_hidden_dots(s, c.paths), drop_hidden_dots.__doc__),
     Rule("drop_covered_bits", lambda s, c: drop_covered_bits(s, c.paths), drop_covered_bits.__doc__),
     Rule("drop_specks", lambda s, c: drop_specks(s), drop_specks.__doc__),
-    Rule("drop_arrowheads", lambda s, c: drop_arrowheads(s, c.paths, c.page.arrows), drop_arrowheads.__doc__),
+    Rule("drop_arrowheads", lambda s, c: drop_arrowheads(s, c.paths, c.page.symbol_facts.arrows), drop_arrowheads.__doc__),
     Rule("add_image_symbols", lambda s, c: s + image_symbols(c.it.image_marks, c.paths),
          "markers drawn as small pictures (shadows dropped)"),
 ]
@@ -331,11 +354,11 @@ GRAPH_RULES = [
          drop_symbols_in_prose.__doc__),
     Rule("drop_box_dashes", lambda s, c: drop_box_dashes(s, c.texts, c.boxes, c.graphs), drop_box_dashes.__doc__),
     Rule("drop_rule_joints", lambda s, c: drop_rule_joints(s, c.paths), drop_rule_joints.__doc__),
-    Rule("drop_pattern_dashes", lambda s, c: drop_pattern_dashes(s, c.paths), drop_pattern_dashes.__doc__),
+    Rule("drop_pattern_dashes", lambda s, c: drop_pattern_dashes(s, c.paths, page=c.page), drop_pattern_dashes.__doc__),
     Rule("drop_hatch_dots", _drop_hatch_dots),
-    Rule("add_dash_markers", lambda s, c: add_dash_markers(s, c.paths, c.graphs), add_dash_markers.__doc__),
-    Rule("drop_foreign_crowds", lambda s, c: drop_foreign_crowds(s, c.graphs), drop_foreign_crowds.__doc__),
-    Rule("mark_legend_frames", lambda s, c: mark_legend_frames(s, c.paths, c.graphs), mark_legend_frames.__doc__),
+    Rule("add_dash_markers", lambda s, c: add_dash_markers(s, c.paths, c.graphs, page=c.page), add_dash_markers.__doc__),
+    Rule("drop_foreign_crowds", lambda s, c: drop_foreign_crowds(s, c.graphs, page=c.page), drop_foreign_crowds.__doc__),
+    Rule("mark_legend_frames", lambda s, c: mark_legend_frames(s, c.paths, c.graphs, page=c.page), mark_legend_frames.__doc__),
     Rule("fill_circles_under_dots", lambda s, c: fill_circles_under_dots(s, c.it.texts),
          fill_circles_under_dots.__doc__),
     Rule("merge_crossed_squares", lambda s, c: merge_crossed_squares(s), merge_crossed_squares.__doc__),

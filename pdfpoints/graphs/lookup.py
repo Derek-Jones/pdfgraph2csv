@@ -126,20 +126,20 @@ def set_graph_backgrounds(graphs: list[Graph], paths: list[Path], *, page: Page)
     rects = []                       # boxes of single rectangles, filled or stroked
     papers = []                      # boxes of opaque filled single rectangles
     for p in paths:
-        if len(p["subpaths"]) != 1:
+        if len(p.subpaths) != 1:
             continue
-        sp = p["subpaths"][0]
-        if len(sp["segs"]) < 3:
+        sp = p.subpaths[0]
+        if len(sp.segs) < 3:
             continue
         pts = vertices(sp)
         b = bbox_of(pts)
-        if p["fill"]:
-            boxes.append((b, p["idx"]))
-        if not sp["segs"].has_curves() and len(sp["segs"]) <= _BG_MAX_SEGS and all(
+        if p.fill:
+            boxes.append((b, p.idx))
+        if not sp.segs.has_curves() and len(sp.segs) <= _BG_MAX_SEGS and all(
                 min(abs(x - b[0]), abs(x - b[2])) < _BG_CORNER_PT and min(abs(y - b[1]), abs(y - b[3])) < _BG_CORNER_PT
                 for x, y in pts):
             rects.append(b)
-            if p["fill"] and p.get("opaque", True):
+            if p.fill and p.opaque:
                 papers.append(b)
     # the paper a chart is drawn on (plotly: an opaque rectangle round the
     # plot, its labels and its legend): the smallest such rectangle holding
@@ -172,7 +172,7 @@ def set_graph_backgrounds(graphs: list[Graph], paths: list[Path], *, page: Page)
                     best is None or rect_area(b) < rect_area(best)):
                 best = b
         if best:
-            page.chart_frames[tuple(g["rect"])] = best
+            page.graph_facts.chart_frames[tuple(g["rect"])] = best
     for g in graphs:
         g["bg"] = -1
         x0, y0, x1, y1 = g["rect"]
@@ -188,42 +188,29 @@ class _GraphAnswers:
     box belongs to (`clip`), and the grid of graph boxes (`at`: its cell
     size and cell -> indexes of the graphs there)."""
 
-    __slots__ = ("graphs", "n", "clip", "at")
+    __slots__ = ("clip", "at")
 
-    def __init__(self, graphs: list[Graph] | None) -> None:
-        self.graphs = graphs
-        self.n = len(graphs) if graphs is not None else 0
-        self.clip: dict[tuple, Graph | None] = {}
+    def __init__(self) -> None:
+        self.clip: dict[Box, Graph | None] = {}
         self.at: tuple[float, dict[tuple[int, int], list[int]]] | None = None
 
 
-_CACHE = [_GraphAnswers(None)]        # (the answers for the last list asked about)
+def _cache_for(graphs: list[Graph], page: Page) -> _GraphAnswers:
+    """The answers for a list of the page's graphs, kept in the page's
+    index while the same list is asked about (made again for another list,
+    or the same one grown); they go with the page."""
+    return page.index.get("graph answers", graphs, _GraphAnswers)
 
 
-def _cache_for(graphs: list[Graph]) -> _GraphAnswers:
-    """The answers for the page's list of graphs: kept while the same list
-    is asked about, dropped when another list (or the same one grown)
-    comes."""
-    got = _CACHE[0]
-    if got.graphs is not graphs or got.n != len(graphs):
-        got = _CACHE[0] = _GraphAnswers(graphs)
-    return got
-
-
-def forget_graphs() -> None:
-    """Drop the cached answers about the last list of graphs."""
-    _CACHE[0] = _GraphAnswers(None)
-
-
-def clip_graph(graphs: list[Graph], s: Symbol) -> Graph | None:
+def clip_graph(graphs: list[Graph], s: Symbol, *, page: Page) -> Graph | None:
     """The graph whose plot box the symbol was clipped to when drawn (the
     clipping box is about the graph's box), or None.  Worked out once per
     clipping box (thousands of markers share one) and list of graphs."""
     c = s.get("clip")
     if not c:
         return None
-    memo = _cache_for(graphs).clip
-    key = tuple(c)
+    memo = _cache_for(graphs, page).clip
+    key = (c[0], c[1], c[2], c[3])
     if key not in memo:
         memo[key] = _clip_graph(graphs, c)
     return memo[key]
@@ -247,11 +234,11 @@ def _clip_graph(graphs: list[Graph], c: Box) -> Graph | None:
     return best[1] if best else None
 
 
-def graphs_at(graphs: list[Graph], x: float, y: float) -> list[Graph]:
+def graphs_at(graphs: list[Graph], x: float, y: float, *, page: Page) -> list[Graph]:
     """The graphs whose box contains (x, y) (edges included), in list
     order.  The boxes are filed in a grid once per list of graphs (pages of
     small multiples have hundreds of panels and thousands of points)."""
-    cache = _cache_for(graphs)
+    cache = _cache_for(graphs, page)
     if cache.at is None:
         cell = max(median((max(g["rect"][2] - g["rect"][0], g["rect"][3] - g["rect"][1])
                            for g in graphs), 1.0), 1.0)
@@ -274,16 +261,16 @@ def nearest_to_frame(graphs: list[Graph], frame: Box) -> Graph:
     return min(graphs, key=lambda g: rects_gap(g["rect"], frame))
 
 
-def graph_for_symbol(graphs: list[Graph], s: Symbol) -> tuple[float, Graph]:
+def graph_for_symbol(graphs: list[Graph], s: Symbol, *, page: Page) -> tuple[float, Graph]:
     """The graph a symbol belongs to: the graph it was clipped to; else,
     among the graphs whose box contains it, the innermost one painted before
     the symbol; else, for a key in a legend frame outside all graphs, the
     graph nearest the frame (see filters.placed.mark_legend_frames); otherwise the
     nearest graph.  Returns (distance, graph)."""
-    g = clip_graph(graphs, s)
+    g = clip_graph(graphs, s, page=page)
     if g is not None:
         return rect_distance(g["rect"], s["cx"], s["cy"]), g
-    inside = graphs_at(graphs, s["cx"], s["cy"])
+    inside = graphs_at(graphs, s["cx"], s["cy"], page=page)
     if len(inside) == 1:
         return 0.0, inside[0]
     if inside:

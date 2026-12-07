@@ -131,7 +131,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
     those ticks by least squares.  Values grow along the page's
     coordinate (up, right)."""
     out: list[Axis] = []
-    for b in list(page.bare_axes):
+    for b in list(page.axis_facts.bare_axes):
         orient, X, lo, hi = b["orient"], b["pos"], b["lo"], b["hi"]
         line = Line(lo, hi, X)
         if any(a["map"]["kind"] != "nominal" for a in axes_on(axes + out, orient, line, 1.0)):

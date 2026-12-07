@@ -1,10 +1,15 @@
 """The records that pass between the steps, and the keys each may carry.
 
-Paths, texts, symbols, axes and graphs are plain dicts (fast to make by
-the hundred thousand, and cheap to copy with a change: {**s, "size": ...},
-or s.copy(), which keep the record's type for a checker where dict(s, ...)
-would not).
-The TypedDicts below say which keys each kind of record may hold and what
+Subpaths and paths are classes of slots (Subpath, Path), read and
+written as attributes (p.fill, sp.segs) and copied with a change by
+p.replace(...): every field is always set, they are made by the hundred
+thousand and seldom copied, and a dict per record took twice the memory.
+Texts, unread words (Blob), symbols, axes and graphs are plain dicts (fast
+to make, and cheap to copy with a change: {**s, "size": ...}, or s.copy(),
+which keep the record's type for a checker where dict(s, ...) would not;
+symbols, copied and given keys all the time, were tried as objects too
+and were slower).
+The TypedDicts below say which keys each dict record may hold and what
 they mean, for readers and for static checkers; they change nothing at run
 time.  Keys are optional (total=False): steps add keys as they learn more.
 The few marked Required are the core of each kind, present from the moment
@@ -44,7 +49,7 @@ from __future__ import annotations
 
 import os
 import re
-from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator, Literal, Mapping, NamedTuple, TypedDict, overload
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator, Literal, Mapping, NamedTuple, Optional, Tuple, TypedDict, Union, overload
 from array import array as _array
 import collections.abc as _abc
 
@@ -67,7 +72,11 @@ else:
 # Shapes of the tuples the records and the steps pass around (page points)
 Point = tuple[float, float]                         # (x, y)
 Box = tuple[float, float, float, float]             # (x0, y0, x1, y1)
+PartKey = tuple[int, int]                           # a contour: (its path's drawing step, subpath number)
 RGB = tuple[float, float, float]                    # (r, g, b), each 0..1
+# how a path is drawn (line width in page units, line cap, line join,
+# decimals of the stream's numbers, form name, ExtGState name)
+DrawStyle = Tuple[Optional[float], object, object, Optional[int], str, str]   # (Optional: runs on Python 3.9)
 Matrix = tuple[float, float, float, float, float, float]    # a PDF transformation (a, b, c, d, e, f)
 
 
@@ -83,13 +92,13 @@ class Line(NamedTuple):
 # control points to a point.
 LineSeg = tuple[Literal["l"], Point]
 CurveSeg = tuple[Literal["c"], Point, Point, Point]
-Seg = LineSeg | CurveSeg
+Seg = Union[LineSeg, CurveSeg]                     # (Union: runs on Python 3.9)
 
 
 _L, _C = ord("l"), ord("c")
 
 
-class Segs(_abc.Sequence):
+class Segs(_abc.Sequence[Seg]):
     """A subpath's segments, stored compactly: a byte per segment ("l" or
     "c") and its coordinates in one array of floats (2 for a line, 6 for a
     curve).  Read as a sequence of Seg tuples, made as they are read; it
@@ -153,6 +162,19 @@ class Segs(_abc.Sequence):
         c = self.coords
         return [(c[j], c[j + 1]) for j in range(0, len(c), 2)]
 
+    def box_from(self, start: Point) -> tuple[float, float, float, float]:
+        """(x0, y0, x1, y1) of `start` and every point of the segments,
+        control points included, read from the coordinates without making
+        point tuples (geometry.subpath_bbox: 25 million calls over the
+        slowest test files)."""
+        x, y = start
+        c = self.coords
+        if not c:
+            return x, y, x, y
+        xs = c[0::2]
+        ys = c[1::2]
+        return min(x, min(xs)), min(y, min(ys)), max(x, max(xs)), max(y, max(ys))
+
     def has_curves(self) -> bool:
         """Whether any segment is a curve."""
         return _C in self.kinds
@@ -202,14 +224,106 @@ class Segs(_abc.Sequence):
         return "Segs(%r)" % list(self)
 
 
-class Subpath(TypedDict, total=False):
-    """One subpath of a painted path, in page coordinates."""
-    start: Required[Point]  # (x, y) of its first point
-    segs: Required[Segs]    # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
-    closed: Required[bool]  # closed with h (or by being filled)
-    _cls: Any               # memo: classify_subpath's result, packed (symbols._classify_packed)
-    _flat: Any              # memo: the subpath's vertices with curves flattened
-    _thin: Any              # memo: thin_rect_line's result (a stroke drawn as an outline)
+class Poly(_abc.Sequence[Point]):
+    """A polygon's points (a subpath flattened: geometry.flatten_subpath),
+    stored compactly as x, y pairs in one array of floats and read as a
+    sequence of Point tuples, made as they are read; it cannot be changed.
+    A tuple of point tuples took 2 800 bytes for a flattened circle, the
+    array 460: 460-201's 150 000 outlined circles, two contours each, raised
+    the page's peak from 270 MB to 990 MB while their outlines were read as
+    possible glyphs."""
+
+    __slots__ = ("coords",)
+
+    def __init__(self, pts: Iterable[Point] = ()) -> None:
+        coords = _array("d")
+        for x, y in pts:
+            coords.append(x)
+            coords.append(y)
+        self.coords = coords
+
+    def __len__(self) -> int:
+        return len(self.coords) // 2
+
+    def __bool__(self) -> bool:
+        return bool(self.coords)
+
+    def __iter__(self) -> Iterator[Point]:
+        it = iter(self.coords)
+        return zip(it, it)
+
+    @overload
+    def __getitem__(self, i: int) -> Point: ...
+
+    @overload
+    def __getitem__(self, i: slice) -> tuple[Point, ...]: ...
+
+    def __getitem__(self, i: int | slice) -> Point | tuple[Point, ...]:
+        if isinstance(i, slice):
+            return tuple(self)[i]
+        n = len(self.coords) // 2
+        if i < 0:
+            i += n
+        if not 0 <= i < n:
+            raise IndexError("polygon index out of range")
+        c = self.coords
+        return (c[2 * i], c[2 * i + 1])
+
+    def box(self) -> tuple[float, float, float, float]:
+        """(x0, y0, x1, y1) of the points (geometry.bbox_of, read from the
+        array)."""
+        c = self.coords
+        xs = c[0::2]
+        ys = c[1::2]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Poly):
+            return self.coords == other.coords
+        if isinstance(other, (list, tuple)):
+            return tuple(self) == tuple(other)
+        return NotImplemented
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def __repr__(self) -> str:
+        return "Poly(%r)" % list(self)
+
+
+class Subpath:
+    """One subpath of a painted path, in page coordinates: an object of
+    slots, not a dict - a dict of three keys and its memos took 184 to 272
+    bytes, the slots 80 (460-201's 600 000 subpaths).  The memos are set
+    only once worked out (geometry.memoized: getattr with a default)."""
+
+    __slots__ = ("start", "segs", "closed", "_cls", "_flat", "_thin")
+
+    start: Point            # (x, y) of its first point
+    segs: Segs              # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
+    closed: bool            # closed with h (or by being filled)
+    _cls: tuple[Any, ...] | None  # memo: classify_subpath's result, packed (symbols._classify_packed)
+    _flat: Poly             # memo: the subpath's vertices with curves flattened
+    _thin: tuple[Point, Point] | None  # memo: thin_rect_line's result (a stroke drawn as an outline)
+
+    def __init__(self, start: Point, segs: Segs, closed: bool) -> None:
+        self.start = start
+        self.segs = segs
+        self.closed = closed
+
+    def record(self) -> dict[str, Any]:
+        """Its fields as a dict, the memos made so far included (for the
+        record checks: check_records)."""
+        return {k: getattr(self, k) for k in Subpath.__slots__ if hasattr(self, k)}
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Subpath):
+            return NotImplemented
+        return self.start == other.start and self.segs == other.segs and self.closed == other.closed
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def __repr__(self) -> str:
+        return "Subpath(%r, %r, %r)" % (self.start, self.segs, self.closed)
 
 
 class Drawn(NamedTuple):
@@ -224,36 +338,109 @@ class Drawn(NamedTuple):
     form_key: str | None    # hash of the form's content (a form drawn through several windows)
 
 
-class Path(TypedDict, total=False):
-    """A painted path (interpreter.py), in drawing order.  Keys at their
-    defaults are left out (read them with get): opaque (True), clip and
-    dash (None)."""
-    idx: Required[int]      # drawing step (shared numbering with texts and images)
-    subpaths: Required[list[Subpath]]
-    fill: Required[bool]
-    stroke: Required[bool]
-    fill_rgb: Required[RGB | None] # (r, g, b), 0..1
-    stroke_rgb: Required[RGB | None]
+class Path:
+    """A painted path (interpreter.py), in drawing order: an object of
+    slots, not a dict - a path dict of ten keys took 272 bytes, the slots
+    136 (460-201's 300 000 paths).  Read its fields as attributes.  (Read
+    as a dict too - p["fill"], p.get("clip") - for code that holds a path
+    without knowing it: slower, and not visible to mypy, which reports
+    every such use so that it is written as an attribute.)"""
+
+    __slots__ = ("idx", "subpaths", "fill", "stroke", "fill_rgb", "stroke_rgb", "draw", "style",
+                 "opaque", "clip", "dash", "rebuilt", "painted", "hatched")
+
+    idx: int                # drawing step (shared numbering with texts and images)
+    subpaths: list[Subpath]
+    fill: bool
+    stroke: bool
+    fill_rgb: RGB | None    # (r, g, b), 0..1
+    stroke_rgb: RGB | None
+    draw: Drawn             # resolution, scale, tool and form (shared)
+    style: DrawStyle | None  # (line width, cap, join, decimals, form, ExtGState) of a stroke
     opaque: bool            # fill alpha >= 0.99 (can hide what is under it)
     clip: Box | None        # (x0, y0, x1, y1) of the clipping path's box, or None
-    draw: Required[Drawn]   # resolution, scale, tool and form (shared)
-    style: tuple | None     # (dash kind, line width) of a stroke
-    rebuilt: str            # made by the normalisation stage ("strip disc": a fan of triangles)
-    painted: str            # "fill and stroke": two paths of one outline joined (normalise.py)
-    dash: tuple[float, ...] | None # a stroke's dash pattern, in page points (None: solid)
+    dash: tuple[float, ...] | None  # a stroke's dash pattern, in page points (None: solid)
+    rebuilt: str | None     # made by the normalisation stage ("strip disc": a fan of triangles)
+    painted: str | None     # "fill and stroke": two paths of one outline joined (normalise.py)
+    hatched: bool           # a rectangle holding a hatch pattern (stages.symbols._drop_hatch_dots)
+
+    def __init__(self, idx: int, subpaths: list[Subpath], fill: bool, stroke: bool, fill_rgb: RGB | None,
+                 stroke_rgb: RGB | None, draw: Drawn, style: DrawStyle | None = None, opaque: bool = True,
+                 clip: Box | None = None, dash: tuple[float, ...] | None = None, rebuilt: str | None = None,
+                 painted: str | None = None, hatched: bool = False) -> None:
+        self.idx = idx
+        self.subpaths = subpaths
+        self.fill = fill
+        self.stroke = stroke
+        self.fill_rgb = fill_rgb
+        self.stroke_rgb = stroke_rgb
+        self.draw = draw
+        self.style = style
+        self.opaque = opaque
+        self.clip = clip
+        self.dash = dash
+        self.rebuilt = rebuilt
+        self.painted = painted
+        self.hatched = hatched
+
+    def replace(self, **changes: Any) -> Path:
+        """A copy with some fields changed (the path itself is left as it is)."""
+        out = Path.__new__(Path)
+        for k in Path.__slots__:
+            setattr(out, k, changes[k] if k in changes else getattr(self, k))
+        return out
+
+    # fields left out of record() at these values: what a path dict left out
+    _DEFAULTS = {"opaque": True, "hatched": False}
+
+    def record(self) -> dict[str, Any]:
+        """Its fields as the dict a path used to be: those at their defaults
+        (None, opaque True, hatched False) left out (the record checks)."""
+        out = {}
+        for k in Path.__slots__:
+            v = getattr(self, k)
+            if v is None and k not in ("fill_rgb", "stroke_rgb", "style"):
+                continue
+            if k in Path._DEFAULTS and v == Path._DEFAULTS[k]:
+                continue
+            out[k] = v
+        return out
+
+    if not TYPE_CHECKING:
+        # (dict-style reading, for holders that do not know they hold a
+        # path; mypy does not see these, so typed code uses attributes)
+        def __getitem__(self, k):
+            try:
+                return getattr(self, k)
+            except AttributeError:
+                raise KeyError(k) from None
+
+        def get(self, k, default=None):
+            v = getattr(self, k, None)
+            return default if v is None else v
+
+        def __setitem__(self, k, v):
+            setattr(self, k, v)
+
+        def __contains__(self, k):
+            return getattr(self, k, None) is not None
+
+    def __repr__(self) -> str:
+        return "Path(%r)" % self.record()
 
 
 def text_of(t: Mapping[str, Any]) -> str:
-    """A text record's words: "" for an unread outlined word (text None)."""
+    """A label's words: "" for an unread word (a Blob, which has none)."""
     return t.get("text") or ""
 
 
 class Text(TypedDict, total=False):
     """A text item: a run of glyphs set together (interpreter.py), merged
     into words and labels (text.merge_texts), or read from outlines
-    (outlined_text.py; a text of None is an unread outlined word)."""
-    parts: list             # the words of a name set over several lines (axes.brackets)
-    text: Required[str | None]   # None: an unread outlined word (a blob; text_of reads it as "")
+    (outlined_text.py).  A word drawn as outlines that could not be read
+    is a Blob, not a Text."""
+    parts: list[Text]       # the words of a name set over several lines (axes.brackets)
+    text: Required[str]     # its characters
     value: float | None     # its number (text.parse_number), or None
     idx: Required[int]      # drawing step
     p0: Required[Point]     # baseline start and end, page coordinates
@@ -268,18 +455,53 @@ class Text(TypedDict, total=False):
     rgb: RGB | None
     clip: Box | None
     form_box: Box | None
-    glyphs: list            # [(char, start, end)] along the baseline (occlusion.py)
+    glyphs: list[tuple[str, Point, Point]]  # [(char, start, end)] along the baseline (occlusion.py)
     date: bool              # the value was read as a date (decimal year)
     pair: float             # the number in brackets after the value: "50% (71)" (text.parse_pair)
     outlined: bool          # read from glyph outlines
     apart: bool             # a number set apart from the one before it in its TJ (interpreter.py): not merged
     month: int              # a month name's number, 1 to 12, on the copy read as a number (axes)
-    centres: list[Point]    # an unread outlined word (a blob: text None): its glyphs' middles
-    unread: bool            # an unread category name, numbered (axes.build)
-    glyph: bool             # a blob that is one glyph
     _sub: bool              # while joining subscripts: a word ending with one (text.items.join_subscripts)
     _minus_x0: float        # while joining minus signs: where the sign began (text.items)
 
+
+
+class Blob(TypedDict, total=False):
+    """A word drawn as filled outlines that could not be read
+    (outlined_text.blobs), or the marks under a tick that stand for an
+    unread category name (axes.build): its place and size, no text.  Used
+    as a label where any label will do: category axes number them
+    ("#1", "#2", ...), legends name series by them."""
+    idx: Required[int]      # drawing step (-1: marks under a tick)
+    p0: Required[Point]     # its foot, left and right, page coordinates
+    p1: Required[Point]
+    size: Required[float]   # its height as a font size
+    bbox: Required[Box]
+    center: Required[Point]
+    rotated: Required[bool] # (always: an unread word has no reading direction)
+    angle: Required[float]
+    value: Required[None]   # (no number: read as a Text's value)
+    centres: list[Point]    # its glyphs' middles
+    glyph: bool             # one glyph of a slanted or merged word
+    unread: bool            # marks under a tick (axes.build)
+
+
+# a text or an unread word: whatever may serve as a category or legend label
+Label = Union[Text, Blob]   # (Union: the program runs on Python 3.9 too)
+# a labelled tick: ((tick position, its value or category name), its label)
+Labelled = tuple[tuple[float, Union[float, str]], Label]
+
+
+def label_rgb(t: Label) -> RGB | None:
+    """A label's colour: a Text's, None for a Blob (which has none)."""
+    c = t.get("rgb")
+    return c if isinstance(c, tuple) else None
+
+
+def centres_of(t: Label) -> list[Point]:
+    """The glyph middles of an unread word (a Blob), [] for a Text."""
+    c = t.get("centres")
+    return c if isinstance(c, list) else []
 
 class TickGroup(TypedDict, total=False):
     """A group of tick marks (or grid lines, or labels standing in for
@@ -296,7 +518,7 @@ class TickGroup(TypedDict, total=False):
     extended: bool          # the line need not reach past the end ticks
     frame_ends: bool        # the frame's ends count as ticks
     label_ticks: bool       # label centres stand in for the ticks
-    label_pairs: list[tuple[float, Text]]  # the labels already known, by place
+    label_pairs: list[tuple[float, Label]]  # the labels already known, by place
     label_side: int         # names on this side of the line only (-1, +1)
     two_known: bool         # two known labels make a category axis
     small_multiple: bool    # a facet cell's axis: may be short
@@ -320,6 +542,7 @@ class Symbol(TypedDict, total=False):
     filled: bool
     rgb: RGB | None         # the colour reported
     outline: bool           # an unfilled stroked rectangle taken for a bar (charts.py)
+    hatched: bool           # an outlined bar holding a hatch pattern: a bar even alone (charts.bars)
     paint_rgb: RGB | None   # fill colour of a filled-and-stroked marker
     outline_rgb: RGB | None  # its outline colour
     idx: int                # drawing step of its path
@@ -418,7 +641,7 @@ class LinePiece(TypedDict, total=False):
     corners in drawing order, colour and style."""
     pts: Required[list[Point]]
     rgb: Required[RGB | None]
-    style: Required[tuple]  # ("solid", width) or ("dashed",)
+    style: Required[tuple[str] | tuple[str, float]]  # ("solid", width) or ("dashed",)
     idx: Required[int]      # drawing step of its first piece
     clip: Box | None        # the clip box when it runs out of it
     seen: bool              # two corners or more inside the plot
@@ -451,6 +674,21 @@ class FacetInfo(TypedDict, total=False):
     names: Required[list[str]]
     title: Required[str]
     series: bool            # a bar's series is written between (titled_facet_rows)
+
+
+class Picture(TypedDict):
+    """An image drawn on the page (interpreter.py): where it lies, its
+    pdfminer image XObject, and the matrix placing it."""
+    box: Box
+    xobj: Any
+    ctm: Matrix
+
+
+class ImageMark(Picture, total=False):
+    """A small image that may be a marker (marks/image_marks.py)."""
+    clip: Box | None        # the clip box it was drawn in
+    tool: str | None        # the program that drew it
+    idx: int                # its drawing step
 
 
 class ColourStrip(TypedDict, total=False):
@@ -492,7 +730,7 @@ class RectPart(TypedDict):
 
 
 class BareAxis(TypedDict):
-    """Ticks without labels that may lend a scale (page.bare_axes): a
+    """Ticks without labels that may lend a scale (page.axis_facts.bare_axes): a
     run of an axis past a panel border, or an axis sharing another's
     labels."""
     orient: str
@@ -516,7 +754,7 @@ class Axis(TypedDict, total=False):
     tick_pos: list[float]   # tick positions of the labelled ticks
     tick_len: float
     tick_unc: float         # uncertainty of the tick positions
-    labels: list[tuple[tuple[float, float | str], Text]]  # [((tick position, its value or name), label Text)]
+    labels: list[Labelled]  # [((tick position, its value or name), its label)]
     map: AxisMap            # page position -> value
     has_line: bool          # an axis line runs along the ticks
     inside: int             # the ticks point into the plot
@@ -560,19 +798,19 @@ class Graph(TypedDict, total=False):
     third: Axis             # a ternary chart's left side (its z scale)
 
 
-_DECLARED: dict = {"path": set(Path.__annotations__), "subpath": set(Subpath.__annotations__),
+_DECLARED: dict[str, set[str]] = {"path": set(Path.__slots__), "subpath": set(Subpath.__slots__),
              "text": set(Text.__annotations__), "symbol": set(Symbol.__annotations__),
              "axis": set(Axis.__annotations__), "graph": set(Graph.__annotations__)}
 
 
 
-def _required(record_type: type) -> set:
+def _required(record_type: type) -> set[str]:
     """The keys of a record type marked "Required[...]" (the annotations are
     strings, kept unevaluated, so this reads their text)."""
     return {k for k, a in record_type.__annotations__.items() if "Required[" in str(a)}
 
 
-_REQUIRED: dict = {"path": _required(Path), "subpath": _required(Subpath), "text": _required(Text),
+_REQUIRED: dict[str, set[str]] = {"path": {"idx", "subpaths", "fill", "stroke", "fill_rgb", "stroke_rgb", "draw"}, "subpath": {"start", "segs", "closed"}, "text": _required(Text),
              "symbol": _required(Symbol), "axis": _required(Axis), "graph": _required(Graph)}
 
 CHECKING = bool(os.environ.get("PDFPOINTS_CHECK_MODEL"))
@@ -679,6 +917,11 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         kc, vc = args[0], args[1]
         assert kc is not None and vc is not None
         return lambda v: isinstance(v, dict) and all(kc(k) and vc(x) for k, x in _items(list(v.items())))
+    if name == "DrawStyle":
+        return lambda v: isinstance(v, tuple) and len(v) == 6
+    if name == "Labelled":
+        return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
+            and isinstance(v[1], dict)
     if name == "LabelPairs":
         from .scales import LabelPairs         # (scales imports this module)
         return lambda v: isinstance(v, LabelPairs)
@@ -696,9 +939,15 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, dict) and v.get("kind") in map_kinds and num(v.get("a")) and num(v.get("b"))
     if name == "Segs":
         return lambda v: isinstance(v, Segs)
+    if name == "Poly":
+        return lambda v: isinstance(v, Poly)
     if name == "Drawn":
         return lambda v: isinstance(v, Drawn)
-    if name in ("Path", "Subpath", "Text", "Symbol", "Axis", "Graph", "TickGroup", "TwinInfo", "FacetInfo",
+    if name == "Subpath":
+        return lambda v: isinstance(v, Subpath)
+    if name == "Path":
+        return lambda v: isinstance(v, Path)
+    if name in ("Text", "Blob", "Label", "Symbol", "Axis", "Graph", "TickGroup", "TwinInfo", "FacetInfo",
                 "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis"):
         return lambda v: isinstance(v, dict)   # (checked as records of their own)
     raise ValueError("model.py: cannot check the type %r in %r" % (name, text))
@@ -757,8 +1006,8 @@ def check_step(where: str, *, paths: Iterable[Path] | None = None, texts: Iterab
         return
     if paths is not None:
         paths = list(paths)
-        check_records("path", paths, where)
-        check_records("subpath", (sp for p in paths for sp in p["subpaths"]), where)
+        check_records("path", [p.record() for p in paths], where)
+        check_records("subpath", (sp.record() for p in paths for sp in p.subpaths), where)
     if texts is not None:
         check_records("text", texts, where)
     if symbols is not None:

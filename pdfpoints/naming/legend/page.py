@@ -10,14 +10,14 @@ from ...geometry import rect_distance
 from ...graphs import frame_symbols, frame_texts
 from ...marks.symbols import symbol_signature
 from .keys import clean_label, clipped_out, find_legend, legend_line_samples, numbered_legend, numeric_legend
-from ...model import BAND_SHAPES, Box, Graph, Line, Path, Symbol, Text, text_of
+from ...model import BAND_SHAPES, Blob, Box, Graph, Line, Path, Symbol, Text, text_of
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ...page import Page
 
 
-def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list | list[dict], graphs: list[Graph], paths: list[Path],
+def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], graphs: list[Graph], paths: list[Path],
                      *, page: Page) -> dict[int, str]:
     """Legend keys of the page: {symbol index: series name}.  Combines
     keys with text labels (also in turned graphs), colour swatches labelled
@@ -51,7 +51,7 @@ def _caption_between(s: Symbol, rect: Box, caps: list[dict[str, Any]]) -> bool:
 _PAGE_LINE_EMS = 0.3  # texts of one line within 0.3 of a font size
 
 
-def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list | list[dict], graphs: list[Graph], paths: list[Path], *,
+def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], graphs: list[Graph], paths: list[Path], *,
                  page: Page) -> dict[int, str]:
     # a text of marker characters only is a marker, not a label
     # (Seongmin-PhD-044's outliers are "\u25cf" in the plot's own font: one
@@ -101,7 +101,7 @@ _UNREAD_LEVEL = 0.3        # a key on a sample level within 0.3 of its size
 _UNREAD_SPACING = 0.8      # keys spaced 0.8 of the biggest or more
 
 
-def _unreadable_legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list | list[dict], graphs: list[Graph], hlines: list[Line],
+def _unreadable_legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], graphs: list[Graph], hlines: list[Line],
                             legend: dict[int, str], *, page: Page) -> list[int]:
     """Markers each followed by a word drawn as outlines that could not be
     read: legend keys, when they line up with each other just outside a

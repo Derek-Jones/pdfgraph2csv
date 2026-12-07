@@ -35,7 +35,7 @@ import re
 import sys
 from typing import AbstractSet, Any, Callable, TYPE_CHECKING
 
-from .model import Box, CHECKING, Graph, Path, Symbol, Text, check_step
+from .model import Box, CHECKING, Graph, PartKey, Path, Symbol, Text, check_step
 
 if TYPE_CHECKING:
     from .page import Page
@@ -74,7 +74,7 @@ class Context:
     graphs: list[Graph]
     texts: list[Text]
     boxes: list[Box]
-    text_parts: AbstractSet[tuple]
+    text_parts: AbstractSet[PartKey]
     pdf: Document
 
     def __init__(self, **kw: Any) -> None:
@@ -152,8 +152,11 @@ def signature(s: Symbol) -> tuple:
 
 
 def run_rules(rules: list[Rule], symbols: list[Symbol], ctx: Context, tracer: Tracer | None = None) -> list[Symbol]:
-    """Run the rules in order on `symbols`; returns the symbols kept."""
-    if tracer is None or not tracer.active:
+    """Run the rules in order on `symbols`; returns the symbols kept.  With
+    roles recorded (roles.py), the symbols each rule adds are data at the
+    lowest level and those it drops excluded."""
+    roles = getattr(getattr(ctx, "page", None), "roles", None)
+    if (tracer is None or not tracer.active) and roles is None:
         for rule in rules:
             symbols = rule.run(symbols, ctx)
             if CHECKING:
@@ -161,9 +164,12 @@ def run_rules(rules: list[Rule], symbols: list[Symbol], ctx: Context, tracer: Tr
         return symbols
     for rule in rules:
         before = list(symbols)
-        signatures = {id(s): signature(s) for s in before}
+        signatures = {id(s): signature(s) for s in before} if tracer is not None and tracer.active else {}
         symbols = rule.run(symbols, ctx)
-        tracer.note(rule, before, signatures, symbols)
+        if roles is not None:
+            roles.symbols_changed(before, symbols, "rule " + rule.name, 1)
+        if tracer is not None and tracer.active:
+            tracer.note(rule, before, signatures, symbols)
         if CHECKING:
             check_step("rule " + rule.name, symbols=symbols)
     return symbols

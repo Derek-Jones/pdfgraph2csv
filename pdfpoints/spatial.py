@@ -24,11 +24,15 @@ from __future__ import annotations
 
 import bisect
 import math
-from .model import Box, Point
-from typing import Any, Callable, Iterator, Sequence, TYPE_CHECKING, TypeVar
+from .model import Box
+from typing import Any, Callable, Generic, Hashable, Iterable, Iterator, Sequence, TYPE_CHECKING, TypeVar
 
 if TYPE_CHECKING:
     from .page import Page
+
+
+_I = TypeVar("_I")               # the items an index holds
+_H = TypeVar("_H", bound=Hashable)  # items of a BoxGrid (gathered in a set)
 
 
 class DisjointSets:
@@ -57,7 +61,7 @@ class DisjointSets:
         return list(out.values())
 
 
-class BoxGrid:
+class BoxGrid(Generic[_H]):
     """Boxes (x0, y0, x1, y1) filed in square cells of side `cell`, so that
     the boxes near a point or box are found without looking at all of
     them.  A box is filed in every cell it touches, unless it touches
@@ -70,15 +74,15 @@ class BoxGrid:
 
     def __init__(self, cell: float) -> None:
         self.cell = max(cell, 1e-6)
-        self.cells = {}
-        self.big: list[tuple] = []     # (item, gx0, gx1, gy0, gy1), ranges inclusive
+        self.cells: dict[tuple[int, int], list[_H]] = {}
+        self.big: list[tuple[_H, int, int, int, int]] = []  # (item, gx0, gx1, gy0, gy1), ranges inclusive
 
-    def _span(self, x0: float, y0: float, x1: float, y1: float) -> tuple:
+    def _span(self, x0: float, y0: float, x1: float, y1: float) -> tuple[range, range]:
         c = self.cell
         return (range(math.floor(x0 / c), math.floor(x1 / c) + 1),
                 range(math.floor(y0 / c), math.floor(y1 / c) + 1))
 
-    def add(self, item: int | tuple, box: Box) -> None:
+    def add(self, item: _H, box: Box) -> None:
         xs, ys = self._span(*box)
         if len(xs) * len(ys) > self._BIG_CELLS:
             self.big.append((item, xs.start, xs.stop - 1, ys.start, ys.stop - 1))
@@ -88,12 +92,12 @@ class BoxGrid:
             for gy in ys:
                 cells.setdefault((gx, gy), []).append(item)
 
-    def near(self, box: Box, reach: float = 0.0) -> set:
+    def near(self, box: Box, reach: float = 0.0) -> set[_H]:
         """The items filed in the cells that `box` grown by `reach` touches
         (a superset of those within `reach`; each item once)."""
         xs, ys = self._span(box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
         cells = self.cells
-        out = set()
+        out: set[_H] = set()
         if self.big:
             x0, x1, y0, y1 = xs.start, xs.stop - 1, ys.start, ys.stop - 1
             out.update(it for it, a0, a1, b0, b1 in self.big if a0 <= x1 and x0 <= a1 and b0 <= y1 and y0 <= b1)
@@ -106,13 +110,13 @@ class BoxGrid:
             return out
         for gx in xs:
             for gy in ys:
-                got = cells.get((gx, gy))
-                if got:
-                    out.update(got)
+                hit = cells.get((gx, gy))
+                if hit:
+                    out.update(hit)
         return out
 
 
-class PointGrid:
+class PointGrid(Generic[_I]):
     """Items at points filed in square cells of side `cell`: near(x, y)
     gives those in the cells around (x, y) - the 3 x 3 block, or more
     rings of cells - cell by cell, column by column (dx outer, dy inner),
@@ -121,16 +125,16 @@ class PointGrid:
 
     def __init__(self, cell: float) -> None:
         self.cell = cell
-        self.cells = {}
+        self.cells: dict[tuple[int, int], list[_I]] = {}
 
-    def key(self, x: float, y: float) -> Point:
+    def key(self, x: float, y: float) -> tuple[int, int]:
         c = self.cell
         return int(x // c), int(y // c)
 
-    def add(self, item: Any, x: float, y: float) -> None:
+    def add(self, item: _I, x: float, y: float) -> None:
         self.cells.setdefault(self.key(x, y), []).append(item)
 
-    def near(self, x: float, y: float, rings: Any = 1) -> Iterator[Any]:
+    def near(self, x: float, y: float, rings: int = 1) -> Iterator[_I]:
         gx, gy = self.key(x, y)
         cells = self.cells
         for dx in range(-rings, rings + 1):
@@ -140,7 +144,7 @@ class PointGrid:
                     yield from got
 
 
-    def near_within(self, x: float, y: float, r: float, rings: int = 1) -> Iterator[Any]:
+    def near_within(self, x: float, y: float, r: float, rings: int = 1) -> Iterator[_I]:
         """near(x, y, rings) less the cells that cannot hold an item within
         r of (x, y) (outside the square of side 2r about it), in the same
         order: for callers that then test a distance under r, the same
@@ -156,7 +160,7 @@ class PointGrid:
                     yield from got
 
 
-class BucketIndex:
+class BucketIndex(Generic[_I]):
     """Items filed by one coordinate in buckets of width `reach`, so that
     near(v) gives those whose coordinate may lie within `reach` of v (the
     bucket of v and its two neighbours, in filing order bucket by bucket).
@@ -166,12 +170,12 @@ class BucketIndex:
 
     def __init__(self, reach: float) -> None:
         self.reach = max(reach, 1e-9)
-        self.buckets: dict[int, list[Any]] = {}
+        self.buckets: dict[int, list[_I]] = {}
 
-    def add(self, item: Any, v: float) -> None:
+    def add(self, item: _I, v: float) -> None:
         self.buckets.setdefault(math.floor(v / self.reach), []).append(item)
 
-    def near(self, v: float) -> Iterator[Any]:
+    def near(self, v: float) -> Iterator[_I]:
         k = math.floor(v / self.reach)
         for kk in (k - 1, k, k + 1):
             got = self.buckets.get(kk)
@@ -182,7 +186,7 @@ class BucketIndex:
         return bool(self.buckets)
 
 
-class SortedIndex:
+class SortedIndex(Generic[_I]):
     """`items` sorted by `key(item)` (a stable sort: items with equal keys
     keep their order).  `between(lo, hi)` gives, in that order, the items
     whose key k has lo <= k <= hi (lo < k with lo_open, k < hi with
@@ -190,11 +194,11 @@ class SortedIndex:
 
     __slots__ = ("keys", "items")
 
-    def __init__(self, items: list | range, key: Callable[..., Any]) -> None:
-        pairs = sorted(((key(it), n) for n, it in enumerate(items)), key=lambda p: p[0])
-        items = list(items)
+    def __init__(self, items: Iterable[_I], key: Callable[[_I], float]) -> None:
+        listed = list(items)
+        pairs = sorted(((key(it), n) for n, it in enumerate(listed)), key=lambda p: p[0])
         self.keys = [k for k, _ in pairs]
-        self.items = [items[n] for _, n in pairs]
+        self.items = [listed[n] for _, n in pairs]
 
     def __len__(self) -> int:
         return len(self.items)
@@ -205,7 +209,7 @@ class SortedIndex:
         b = (bisect.bisect_left if hi_open else bisect.bisect_right)(self.keys, hi)
         return a, b
 
-    def between(self, lo: float, hi: float, lo_open: bool = False, hi_open: bool = False) -> list:
+    def between(self, lo: float, hi: float, lo_open: bool = False, hi_open: bool = False) -> list[_I]:
         a, b = self.span(lo, hi, lo_open, hi_open)
         return self.items[a:b]
 

@@ -18,10 +18,17 @@ This module reads them all from the source and treats them as one table:
                      set in several modules needs its module); constants
                      fixed when the module is loaded (used to work out
                      other constants or as default arguments) refuse
+  ORDERINGS          pairs bounding one measured value from below and above:
+                     the constants keep them, and a threshold changed for a
+                     run that would break one is clamped to its partner
+                     (keep_orderings; the switch of scaled.py keeps them too)
 
 tests/sensitivity.sh runs the regression tests with one threshold 10%
 lower and 10% higher and lists the cases that fail: which numbers are
-fragile, and which are free.
+fragile, and which are free.  tests/margins.sh records, for every PDF,
+how far each threshold can move before a decision it takes flips, and
+how that room follows the file's properties (pdfpoints/margins.py,
+PDFPOINTS_MARGINS).
 
     python3 -m pdfpoints.thresholds [--markdown] [name ...]
 """
@@ -30,13 +37,19 @@ from __future__ import annotations
 
 import ast
 import importlib
+import math
 import os
 import re
 import sys
-from typing import Any, TypedDict
+from typing import Any, Tuple, TypedDict
 
 _PKG = os.path.dirname(os.path.abspath(__file__))
 _NAME_RE = re.compile(r"_?[A-Z][A-Z0-9_]*$")
+
+# a threshold changed for one run: (module, name, old value, new value);
+# one clamped to keep an ordering adds why
+Change = Tuple[str, str, float, float]            # (Tuple: runs on Python 3.9)
+Clamp = Tuple[str, str, float, float, str]
 
 # kinds of threshold by the suffix of their names
 _KINDS = [
@@ -68,6 +81,8 @@ def _modules() -> Any:
         for f in sorted(files):
             if not f.endswith(".py") or f == "__main__.py":
                 continue                      # (__main__ runs the program when loaded)
+            if f in ("margins.py", "margins_report.py", "roles.py", "roles_report.py", "scaled.py") and root == _PKG:
+                continue                      # (developer tools' own constants: no thresholds)
             path = os.path.join(root, f)
             rel = os.path.relpath(path, os.path.dirname(_PKG))[:-3].replace(os.sep, ".")
             if rel.endswith(".__init__"):
@@ -178,9 +193,16 @@ def markdown() -> str:
            "value, what it measures (the comment where it is set) and the test PDFs named",
            "where it is set or in the docstrings of the functions that use it.  Change one",
            "for a run with PDFPOINTS_SET=\"name=value\"; tests/sensitivity.sh NAME lists the",
-           "tests that fail when it is 10% lower or higher.  *fixed*: worked out when the",
-           "module is loaded, so not changed by PDFPOINTS_SET.", ""]
+           "tests that fail when it is 10% lower or higher; tests/margins.sh, how far each",
+           "can move before a decision it takes on a file flips (pdfpoints/margins.py).",
+           "*fixed*: worked out when the module is loaded, so not changed by PDFPOINTS_SET.", ""]
     out.append("%d thresholds in %d modules." % (len(cat), len({c["module"] for c in cat})))
+    out += ["", "## Orderings (%d)" % len(ORDERINGS), "",
+            "Pairs bounding one measured value from below and above: the first must not exceed the second.",
+            "A threshold changed for a run that would break one is clamped to its partner's value.", "",
+            "| lower | upper | why |", "|---|---|---|"]
+    for lo, hi, why in ORDERINGS:
+        out.append("| %s | %s | %s |" % (lo, hi, why))
     for kind in kinds:
         rows = [c for c in cat if c["kind"] == kind]
         if not rows:
@@ -195,7 +217,81 @@ def markdown() -> str:
     return "\n".join(out) + "\n"
 
 
-def _resolve(key: Any, cat: Any) -> Any:
+# Orderings: (lower, upper, why).  Each pair bounds one measured value from
+# below and above, so the lower must not exceed the upper (the band between
+# them would be empty).  The constants keep them (the regression tests check
+# it); a threshold changed for a run (PDFPOINTS_SET, PDFPOINTS_SCALED) that
+# would break one is clamped to its partner's value - the threshold changed
+# moves, never its partner (moving the partner changed the output sooner:
+# claude/scaled-forms.md).
+ORDERINGS: tuple[tuple[str, str, str], ...] = (
+    ("read.interpreter._TJ_SPLIT_EMS", "read.interpreter._SPACE_EMS",
+     "a TJ move from _TJ_SPLIT_EMS up to a space (_SPACE_EMS) splits digit strings"),
+    ("text.labels._PAIR_BEFORE_EMS", "text.labels._PAIR_LOOSE_EMS",
+     "the loose pass allows a label further inside than the strict one"),
+    ("text.items._SMALLCAP_LO", "text.items._SMALLCAP_HI", "small capitals: a size band"),
+    ("text.items._SUB_DROP_LO", "text.items._SUB_DROP_HI", "subscripts: a drop band"),
+    ("text.titles._TITLE_ABOVE_EMS", "text.titles._TITLE_INSIDE_EMS",
+     "a title inside the plot's top lies between the two below its edge"),
+    ("marks.symbols._RECT_ASPECT", "marks.symbols._SQUARE_ASPECT",
+     "rectangles have aspects from _RECT_ASPECT up to square ones"),
+    ("marks.symbols._OUTLINED_MIN_CORNERS", "marks.symbols._OUTLINED_MAX_CORNERS", "outlined strokes: a corner band"),
+    ("charts.reflines._REF_SAMPLE_MIN", "charts.reflines._REF_SAMPLE_MAX", "legend samples: a length band"),
+    ("charts.assemble._TICK_LEN_LO", "charts.assemble._TICK_LEN_HI", "row ticks: a length band"),
+)
+
+
+def broken_orderings() -> list[tuple[str, str, Any, Any]]:
+    """The orderings the current values break: [(lower, upper, its value,
+    the upper's value)] (empty with the constants)."""
+    out = []
+    for lo, hi, _why in ORDERINGS:
+        a, b = _value(lo), _value(hi)
+        if a > b:
+            out.append((lo, hi, a, b))
+    return out
+
+
+def _value(key: str) -> Any:
+    mod, name = key.rsplit(".", 1)
+    return getattr(importlib.import_module("pdfpoints." + mod), name)
+
+
+def keep_orderings(changed: set[str]) -> list[Clamp]:
+    """Clamp thresholds changed for this run (`changed`: module.NAME without
+    the package prefix, their constants known) that break an ordering to
+    their partner's value: the lower one down to the upper, or the upper up
+    to the lower.  When both of a pair were changed, the one moved further
+    from its constant (by ratio) is clamped.  Returns [(module, name, old,
+    new, why)] for the clamps."""
+    cat = catalogue()
+    const = {"%s.%s" % (c["module"][len("pdfpoints."):], c["name"]): c["value"] for c in cat}
+    done: list[Clamp] = []
+    for lo, hi, _why in ORDERINGS:
+        a, b = _value(lo), _value(hi)
+        if a <= b:
+            continue
+
+        def moved(k: str, v: Any) -> float:
+            c0 = const.get(k)
+            return abs(math.log(v / c0)) if c0 and v and (v / c0) > 0 else 0.0
+        if lo in changed and (hi not in changed or moved(lo, a) >= moved(hi, b)):
+            key, new, partner = lo, b, hi
+        else:
+            key, new, partner = hi, a, lo
+        c = resolve(key, cat)
+        mods = holders(c)
+        old = getattr(mods[0], c["name"])
+        if isinstance(c["value"], int) and float(new).is_integer():
+            new = int(new)
+        for m in mods:
+            setattr(m, c["name"], new)
+        done.append((c["module"], c["name"], old, new, "kept %s %s" % ("at or below" if key == lo else "at or above",
+                                                                          partner)))
+    return done
+
+
+def resolve(key: Any, cat: Any) -> Any:
     """The catalogue entry for "name" or "module.name" (None when unknown;
     ValueError when a bare name is set in several modules)."""
     if "." in key:
@@ -209,21 +305,23 @@ def _resolve(key: Any, cat: Any) -> Any:
     return hits[0] if hits else None
 
 
-def apply_overrides(spec: str | None = None) -> list[tuple]:
+def apply_overrides(spec: str | None = None) -> list[Change | Clamp]:
     """Change thresholds for this run: `spec` (or PDFPOINTS_SET) is
     "name=value,module.name=value".  The value is set in its module and in
     every module of the package that imports it from there.  Returns the
-    [(module, name, old, new)] changed; raises ValueError for an unknown,
-    ambiguous or fixed name or a value that is no number."""
+    [(module, name, old, new)] changed, then (module, name, old, new, why)
+    for each threshold set that broke an ordering and was clamped
+    (keep_orderings); raises ValueError for an unknown, ambiguous or fixed
+    name or a value that is no number."""
     spec = os.environ.get("PDFPOINTS_SET", "") if spec is None else spec
     items = [s.strip() for s in spec.split(",") if s.strip()]
     if not items:
         return []
     cat = catalogue()
-    done = []
+    done: list[Change] = []
     for item in items:
         key, _, val = item.partition("=")
-        c = _resolve(key.strip(), cat)
+        c = resolve(key.strip(), cat)
         if c is None:
             raise ValueError("no threshold %s" % key)
         if c["fixed"]:
@@ -233,17 +331,29 @@ def apply_overrides(spec: str | None = None) -> list[tuple]:
                 else float(val)
         except ValueError:
             raise ValueError("%s: %r is no number" % (key, val)) from None
-        home = importlib.import_module(c["module"])
-        old = getattr(home, c["name"])
-        setattr(home, c["name"], new)
-        for mod, path in _modules():
-            if mod == c["module"]:
-                continue
-            m = sys.modules.get(mod) or importlib.import_module(mod)
-            if getattr(m, c["name"], None) is old and _imports(path, c["module"], c["name"]):
-                setattr(m, c["name"], new)
+        mods = holders(c)
+        old = getattr(mods[0], c["name"])
+        for m in mods:
+            setattr(m, c["name"], new)
         done.append((c["module"], c["name"], old, new))
-    return done
+    clamps = keep_orderings({"%s.%s" % (m[len("pdfpoints."):], n) for m, n, _o, _n in done})
+    return [*done, *clamps]
+
+
+def holders(c: Any) -> list[Any]:
+    """The modules holding the catalogue entry `c`'s constant: its own
+    module first, then every module of the package that imports it from
+    there (setting a threshold sets it in all of them)."""
+    home = importlib.import_module(c["module"])
+    value = getattr(home, c["name"])
+    out = [home]
+    for mod, path in _modules():
+        if mod == c["module"]:
+            continue
+        m = sys.modules.get(mod) or importlib.import_module(mod)
+        if getattr(m, c["name"], None) is value and _imports(path, c["module"], c["name"]):
+            out.append(m)
+    return out
 
 
 def _imports(path: Any, home: Any, name: Any) -> Any:

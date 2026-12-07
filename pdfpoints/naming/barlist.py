@@ -69,7 +69,7 @@ def bar_list_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
             rgb = t.get("rgb") or (0.0, 0.0, 0.0)
             cands = []
             for s in bars:
-                g = graph_for_symbol(graphs, s)[1]
+                g = graph_for_symbol(graphs, s, page=page)[1]
                 x, y = category_of(g, s)
                 cat, val = (y, x) if g["rot"] else (x, y)
                 if not isinstance(cat, (int, float)) or abs(cat - num) > _SAME_VALUE * max(1.0, abs(num)):
