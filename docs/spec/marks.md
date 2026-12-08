@@ -125,6 +125,13 @@ files with known true values slightly worse.
   "word" (not when it read them as text). An outlined letter (x, X, +) is
   one contour of a dozen corners and is no stroke.
 
+* Three or more strokes of one painting operation out from one point
+  (their inner ends within 0.01 pt), of lengths within 10%, at least 20
+  degrees apart and 20 pt across at most, are one marker centred on that
+  point: pgfplots' "star" mark draws five rays "m hub l tip" that do not
+  cross at their middles (the user's pgfplots styles page 1). Four rays
+  level and upright are a plus, four diagonal a cross, others an asterisk.
+
 ### 11.4 Duplicates and things that are not data points
 
 * **Erased shapes**: a shape wholly under a later opaque white box (every
@@ -247,6 +254,17 @@ files with known true values slightly worse.
   looked for among bigger circles only (2001.10488v4-56).
 * A ring painted by a fill (an annulus) has the fill's colour, not the
   stroke colour left over in the graphics state.
+
+* On a page with no text in fonts (all text outlines: Ghostscript
+  `-dNoOutputFonts` copies), a grey or black symbol outside every plot
+  whose shape, colour and size (within 25%) no marker inside a plot shares
+  is a letter, not a point, when it stands right beside an unread outlined
+  word on its line (within 0.3 of the word's height) or alone at the middle
+  of a plot's side, beyond it (an axis title): the "x" of "step-x" and of
+  the x axis title in the user's test copies.
+* A hatch's tiles may leave gaps of whole steps (tiles that run past the
+  bar, clipped, some taken out as covered: matplotlib-pgf-pdflatex-styles
+  page 26), and a legend swatch outside every plot holds a hatch too.
 
 ### 11.5 Flattened markers
 

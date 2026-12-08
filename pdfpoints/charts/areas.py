@@ -16,6 +16,7 @@ _BAND_MIN_SEGS = 20    # a band's outline has 20 segments or more
 _BAND_STEP_PT = 0.01   # band vertices apart by 0.01 pt
 _BAND_MIN_POINTS = 10  # a band has 10 x positions or more
 _BAND_SPAN_FRAC = 0.5  # spanning half the plot or more
+_BAND_THIN_PT = 1.0    # a band with a corner given twice: 1 pt thick somewhere
 
 
 _STRAIGHT_PT = 0.01     # a curve whose control points lie on its chord within 0.01 pt is straight
@@ -53,8 +54,13 @@ def _band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POI
     if not p.fill or len(p.subpaths) != 1:
         return None
     sp = p.subpaths[0]
-    if len(sp.segs) < min(_BAND_MIN_SEGS, 2 * min_points) or \
-            (sp.segs.has_curves() and not _curves_straight(sp)):
+    # (the lowest band of a stack may run back along a straight baseline
+    # of two corners: ggplot2 through cairo, gnuplot and pgfplots in the
+    # user's styles pages "Stacked area chart" - a top of 10 x positions
+    # or more is still asked for below, and a stack of two bands sharing
+    # an edge)
+    least = min(_BAND_MIN_SEGS, 2 * min_points) if not inside else min_points + 1
+    if len(sp.segs) < least or (sp.segs.has_curves() and not _curves_straight(sp)):
         return None
     pts = vertices(sp)
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < _BAND_STEP_PT:
@@ -93,6 +99,18 @@ def _band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POI
         for j in range(a0 + 1, a1):
             if x1 != x0:
                 ys[j].append(y0 + (y1 - y0) * (xs[j] - x0) / (x1 - x0))
+    # (a corner given twice adds no height: matplotlib's stackplot repeats
+    # the right-hand corner where the band turns back - the user's
+    # matplotlib-pdf-styles page 54, whose bands had three heights there)
+    if inside and any(len(v) > 2 for v in ys):
+        for k, v in enumerate(ys):
+            if len(v) > 2:
+                v.sort()
+                ys[k] = [y for j, y in enumerate(v) if j == 0 or y != v[j - 1]]
+        # (only bands of some thickness: flat slivers along the foot of a
+        # plot, the shaded bands of 2602.03839v2-029's lines, are no stack)
+        if max(max(v) - min(v) for v in ys) < _BAND_THIN_PT:
+            return None
     if any(not 1 <= len(v) <= 2 for v in ys):
         return None
     x0, y0, x1, y1 = rect

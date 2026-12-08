@@ -27,7 +27,8 @@ if TYPE_CHECKING:
 
 class TextFacts:
     """The page facts set while reading the page's text (stages.text.read_page_text)."""
-    __slots__ = ("break_marks", "hiding_paths", "minus_paths", "blob_parts", "nominal_labels", "subscripts")
+    __slots__ = ("break_marks", "hiding_paths", "minus_paths", "blob_parts", "nominal_labels", "subscripts",
+                 "clock_times")
 
     def __init__(self) -> None:
         # bboxes of small curved strokes, axis-break wiggles
@@ -49,6 +50,9 @@ class TextFacts:
         # them in nominal_labels ("N" + "2": text.join_subscripts); read by
         # axes.find_axes (no tick numbers)
         self.subscripts: set[int] = set()
+        # whether any nominal label holds a clock time ("00:00"), worked out
+        # on first use; read by axes.build (date-time category labels)
+        self.clock_times: bool | None = None
 
 
 class AxisFacts:

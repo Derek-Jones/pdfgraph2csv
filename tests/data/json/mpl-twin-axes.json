@@ -1,0 +1,1322 @@
+{
+ "extractor": {
+  "name": "pdfgraph2csv",
+  "options": {
+   "decimal_comma": false,
+   "digits": null,
+   "errbars": false,
+   "exclude_legend": false,
+   "glyph_centre": "marker",
+   "heatmap": false,
+   "inside_only": false,
+   "integer": [],
+   "internal": false,
+   "max_symbol_frac": 0.1,
+   "max_words": 20,
+   "namecol": false,
+   "pages": null,
+   "rotation": false,
+   "sizesymbol": false,
+   "value_name": null
+  }
+ },
+ "format": "pdfgraph2csv-json",
+ "graphs": [
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 2e-08
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "2000.0",
+       "2002.5",
+       "2005.0",
+       "2007.5",
+       "2010.0",
+       "2012.5",
+       "2015.0"
+      ],
+      "values": [
+       2000.0,
+       2002.5,
+       2005.0,
+       2007.5,
+       2010.0,
+       2012.5,
+       2015.0
+      ]
+     },
+     "position": "bottom",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 2015.0,
+     "tick_min": 2000.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "value_max": 2016.8,
+     "value_min": 1999.2
+    },
+    "y": {
+     "fit": {
+      "labels_used": 9,
+      "method": "labels",
+      "residual": 7.1e-15
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "10",
+       "15",
+       "20",
+       "25",
+       "30",
+       "35",
+       "40",
+       "45",
+       "50"
+      ],
+      "values": [
+       10.0,
+       15.0,
+       20.0,
+       25.0,
+       30.0,
+       35.0,
+       40.0,
+       45.0,
+       50.0
+      ]
+     },
+     "position": "left",
+     "quantity": "Density",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 50.0,
+     "tick_min": 10.0,
+     "ticks": {
+      "count": 9,
+      "implicit": false,
+      "labelled": 9
+     },
+     "title": "Density (per mm)",
+     "unit": "per mm",
+     "unit_source": "title",
+     "value_max": 52.0,
+     "value_min": 8.0
+    },
+    "y_right": {
+     "fit": {
+      "labels_used": 9,
+      "method": "labels",
+      "residual": 1.1e-16
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "0.10",
+       "0.15",
+       "0.20",
+       "0.25",
+       "0.30",
+       "0.35",
+       "0.40",
+       "0.45",
+       "0.50"
+      ],
+      "values": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ]
+     },
+     "position": "right",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 0.5,
+     "tick_min": 0.1,
+     "ticks": {
+      "count": 9,
+      "implicit": false,
+      "labelled": 9
+     },
+     "value_max": 0.52,
+     "value_min": 0.08
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 2e-08
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "axis",
+    "color",
+    "color_hex",
+    "x_unc",
+    "y_unc",
+    "outline_hex"
+   ],
+   "coordinate_resolution": 1e-10,
+   "data": {
+    "axis": [
+     "left",
+     "right",
+     "right",
+     "left",
+     "right",
+     "right",
+     "left",
+     "right",
+     "right",
+     "left",
+     "right",
+     "right",
+     "left",
+     "right",
+     "right",
+     "left",
+     "right",
+     "right"
+    ],
+    "color": [
+     "steelblue",
+     "crimson",
+     "forestgreen",
+     "steelblue",
+     "crimson",
+     "forestgreen",
+     "steelblue",
+     "crimson",
+     "forestgreen",
+     "steelblue",
+     "crimson",
+     "forestgreen",
+     "steelblue",
+     "crimson",
+     "forestgreen",
+     "steelblue",
+     "crimson",
+     "forestgreen"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c"
+    ],
+    "filled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "outline_hex": [
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c",
+     "#1f77b4",
+     "#d62728",
+     "#2ca02c"
+    ],
+    "series": [
+     "Density",
+     "Pitch",
+     "Gate",
+     "Density",
+     "Pitch",
+     "Gate",
+     "Density",
+     "Pitch",
+     "Gate",
+     "Density",
+     "Pitch",
+     "Gate",
+     "Density",
+     "Pitch",
+     "Gate",
+     "Density",
+     "Pitch",
+     "Gate"
+    ],
+    "symbol": [
+     "circle",
+     "square",
+     "triangle",
+     "circle",
+     "square",
+     "triangle",
+     "circle",
+     "square",
+     "triangle",
+     "circle",
+     "square",
+     "triangle",
+     "circle",
+     "square",
+     "triangle",
+     "circle",
+     "square",
+     "triangle"
+    ],
+    "x_coord": [
+     1999.99999999,
+     1999.99999999,
+     1999.99999999,
+     2004,
+     2004,
+     2004,
+     2006.81136233431,
+     2006.81136233431,
+     2006.81136233431,
+     2008,
+     2008,
+     2008,
+     2012,
+     2012,
+     2012,
+     2016.00000001,
+     2016.00000001,
+     2016.00000001
+    ],
+    "x_unc": [
+     8.8e-08,
+     0.068,
+     0.068,
+     8.8e-08,
+     0.068,
+     0.068,
+     null,
+     null,
+     null,
+     8.8e-08,
+     0.068,
+     0.068,
+     8.8e-08,
+     0.068,
+     0.068,
+     8.8e-08,
+     0.068,
+     0.068
+    ],
+    "y_coord": [
+     9.9999999,
+     0.5,
+     0.45,
+     29.9999999,
+     0.399999999,
+     0.349999999,
+     51.086371736301,
+     0.47525645726398,
+     0.4396491950826,
+     19.9999999,
+     0.299999999,
+     0.249999999,
+     50,
+     0.199999999,
+     0.149999999,
+     39.9999999,
+     0.099999999,
+     0.119999999
+    ],
+    "y_unc": [
+     2.1e-07,
+     0.0021,
+     0.0021,
+     2.1e-07,
+     0.0021,
+     0.0021,
+     null,
+     null,
+     null,
+     2.1e-07,
+     0.0021,
+     0.0021,
+     2.1e-07,
+     0.0021,
+     0.0021,
+     2.1e-07,
+     0.0021,
+     0.0021
+    ]
+   },
+   "digits": {
+    "x_coord": 15,
+    "y_coord": 14
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 1,
+   "graph_on_page": 1,
+   "kind": "scatter",
+   "legend": {
+    "columns": 1,
+    "count": 3,
+    "entries": [
+     {
+      "color": "#1f77b4",
+      "filled": true,
+      "label": "Density",
+      "points": 5,
+      "symbol": "circle"
+     },
+     {
+      "color": "#d62728",
+      "filled": true,
+      "label": "Pitch",
+      "points": 5,
+      "symbol": "square"
+     },
+     {
+      "color": "#2ca02c",
+      "filled": true,
+      "label": "Gate",
+      "points": 5,
+      "symbol": "triangle"
+     }
+    ],
+    "found": true,
+    "kind": "keys",
+    "position": "inside upper left"
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 6
+     },
+     {
+      "color": "#d62728",
+      "count": 6
+     },
+     {
+      "color": "#2ca02c",
+      "count": 6
+     }
+    ],
+    "inside_plot": 18,
+    "legend_keys": 3,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 5,
+      "name": "Density"
+     },
+     {
+      "count": 5,
+      "name": "Pitch"
+     },
+     {
+      "count": 5,
+      "name": "Gate"
+     }
+    ],
+    "symbol_counts": {
+     "circle": 6,
+     "square": 6,
+     "triangle": 6
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 6,
+      "filled": true,
+      "symbol": "circle"
+     },
+     {
+      "color": "#d62728",
+      "color_name": "crimson",
+      "count": 6,
+      "filled": true,
+      "symbol": "square"
+     },
+     {
+      "color": "#2ca02c",
+      "color_name": "forestgreen",
+      "count": 6,
+      "filled": true,
+      "symbol": "triangle"
+     }
+    ],
+    "total": 18
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 9 labels; y2: ticks, linear, 9 labels"
+   ]
+  },
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 5.5e-09
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "1.0",
+       "1.5",
+       "2.0",
+       "2.5",
+       "3.0",
+       "3.5",
+       "4.0"
+      ],
+      "values": [
+       1.0,
+       1.5,
+       2.0,
+       2.5,
+       3.0,
+       3.5,
+       4.0
+      ]
+     },
+     "position": "bottom",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 4.0,
+     "tick_min": 1.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "value_max": 4.15,
+     "value_min": 0.85
+    },
+    "y": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 6.1e-07
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "100",
+       "150",
+       "200",
+       "250",
+       "300",
+       "350",
+       "400"
+      ],
+      "values": [
+       100.0,
+       150.0,
+       200.0,
+       250.0,
+       300.0,
+       350.0,
+       400.0
+      ]
+     },
+     "position": "left",
+     "quantity": "value",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 400.0,
+     "tick_min": 100.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "title": "value",
+     "value_max": 415.0,
+     "value_min": 85.0
+    },
+    "y_right": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 6.1e-09
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "5.0",
+       "5.5",
+       "6.0",
+       "6.5",
+       "7.0",
+       "7.5",
+       "8.0"
+      ],
+      "values": [
+       5.0,
+       5.5,
+       6.0,
+       6.5,
+       7.0,
+       7.5,
+       8.0
+      ]
+     },
+     "position": "right",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 8.0,
+     "tick_min": 5.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "value_max": 8.15,
+     "value_min": 4.85
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 6.1e-07
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "axis",
+    "color",
+    "color_hex",
+    "x_unc",
+    "y_unc",
+    "outline_hex"
+   ],
+   "coordinate_resolution": 1e-10,
+   "data": {
+    "axis": [
+     "left",
+     "right",
+     "left",
+     "right",
+     "left",
+     "right",
+     "left",
+     "right",
+     "left",
+     "right"
+    ],
+    "color": [
+     "black",
+     "darkorange",
+     "black",
+     "darkorange",
+     "black",
+     "darkorange",
+     "black",
+     "darkorange",
+     "black",
+     "darkorange"
+    ],
+    "color_hex": [
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e"
+    ],
+    "filled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "legend_key": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "outline_hex": [
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e",
+     "#000000",
+     "#ff7f0e"
+    ],
+    "series": [
+     "Cost (left axis)",
+     "Speed (right axis)",
+     "Cost (left axis)",
+     "Speed (right axis)",
+     "Cost (left axis)",
+     "Speed (right axis)",
+     "Cost (left axis)",
+     "Speed (right axis)",
+     "Cost (left axis)",
+     "Speed (right axis)"
+    ],
+    "symbol": [
+     "diamond",
+     "circle",
+     "diamond",
+     "circle",
+     "diamond",
+     "circle",
+     "diamond",
+     "circle",
+     "diamond",
+     "circle"
+    ],
+    "x_coord": [
+     1,
+     1,
+     1.8876593325738,
+     1.8876593325738,
+     2,
+     2,
+     3,
+     3,
+     4.00000001,
+     4.00000001
+    ],
+    "x_unc": [
+     1.8e-08,
+     1.8e-08,
+     null,
+     null,
+     1.8e-08,
+     1.8e-08,
+     1.8e-08,
+     1.8e-08,
+     1.8e-08,
+     1.8e-08
+    ],
+    "y_coord": [
+     100,
+     5,
+     408.14778840967,
+     7.8144234334533,
+     300,
+     7,
+     200,
+     6,
+     400,
+     8
+    ],
+    "y_unc": [
+     2.2e-06,
+     2.2e-08,
+     null,
+     null,
+     2.2e-06,
+     2.2e-08,
+     2.2e-06,
+     2.2e-08,
+     2.2e-06,
+     2.2e-08
+    ]
+   },
+   "digits": {
+    "x_coord": 14,
+    "y_coord": 14
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 2,
+   "graph_on_page": 1,
+   "kind": "scatter",
+   "legend": {
+    "columns": 1,
+    "count": 2,
+    "entries": [
+     {
+      "color": "#000000",
+      "filled": true,
+      "label": "Cost (left axis)",
+      "points": 4,
+      "symbol": "diamond"
+     },
+     {
+      "color": "#ff7f0e",
+      "filled": true,
+      "label": "Speed (right axis)",
+      "points": 4,
+      "symbol": "circle"
+     }
+    ],
+    "found": true,
+    "kind": "keys",
+    "position": "inside upper left"
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 2,
+   "points": {
+    "coincident": 8,
+    "colors": [
+     {
+      "color": "#000000",
+      "count": 5
+     },
+     {
+      "color": "#ff7f0e",
+      "count": 5
+     }
+    ],
+    "inside_plot": 10,
+    "legend_keys": 2,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 4,
+      "name": "Cost (left axis)"
+     },
+     {
+      "count": 4,
+      "name": "Speed (right axis)"
+     }
+    ],
+    "symbol_counts": {
+     "circle": 5,
+     "diamond": 5
+    },
+    "symbols": [
+     {
+      "color": "#000000",
+      "color_name": "black",
+      "count": 5,
+      "filled": true,
+      "symbol": "diamond"
+     },
+     {
+      "color": "#ff7f0e",
+      "color_name": "darkorange",
+      "count": 5,
+      "filled": true,
+      "symbol": "circle"
+     }
+    ],
+    "total": 10
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 2 graph 2: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 7 labels"
+   ]
+  },
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 4.9e-08
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "0",
+       "5",
+       "10",
+       "15",
+       "20",
+       "25",
+       "30"
+      ],
+      "values": [
+       0.0,
+       5.0,
+       10.0,
+       15.0,
+       20.0,
+       25.0,
+       30.0
+      ]
+     },
+     "position": "bottom",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 30.0,
+     "tick_min": 0.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "value_max": 31.5,
+     "value_min": -1.5
+    },
+    "y": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 6.1e-09
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "1.0",
+       "1.5",
+       "2.0",
+       "2.5",
+       "3.0",
+       "3.5",
+       "4.0"
+      ],
+      "values": [
+       1.0,
+       1.5,
+       2.0,
+       2.5,
+       3.0,
+       3.5,
+       4.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 4.0,
+     "tick_min": 1.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "value_max": 4.15,
+     "value_min": 0.85
+    },
+    "y_right": {
+     "fit": {
+      "labels_used": 5,
+      "method": "labels",
+      "residual": 2.1e-07
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "\u221240",
+       "\u221220",
+       "0",
+       "20",
+       "40"
+      ],
+      "values": [
+       -40.0,
+       -20.0,
+       0.0,
+       20.0,
+       40.0
+      ]
+     },
+     "position": "right",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 40.0,
+     "tick_min": -40.0,
+     "ticks": {
+      "count": 5,
+      "implicit": false,
+      "labelled": 5
+     },
+     "value_max": 55.0,
+     "value_min": -55.0
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 4.9e-08
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "axis",
+    "color",
+    "color_hex",
+    "x_unc",
+    "y_unc",
+    "outline_hex"
+   ],
+   "coordinate_resolution": 1e-06,
+   "data": {
+    "axis": [
+     "left",
+     "right",
+     "left",
+     "right",
+     "left",
+     "right",
+     "left",
+     "right"
+    ],
+    "color": [
+     "steelblue",
+     "crimson",
+     "steelblue",
+     "crimson",
+     "steelblue",
+     "crimson",
+     "steelblue",
+     "crimson"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#d62728",
+     "#1f77b4",
+     "#d62728",
+     "#1f77b4",
+     "#d62728",
+     "#1f77b4",
+     "#d62728"
+    ],
+    "filled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "outline_hex": [
+     "#1f77b4",
+     "#d62728",
+     "#1f77b4",
+     "#d62728",
+     "#1f77b4",
+     "#d62728",
+     "#1f77b4",
+     "#d62728"
+    ],
+    "series": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "symbol": [
+     "circle",
+     "square",
+     "circle",
+     "square",
+     "circle",
+     "square",
+     "circle",
+     "square"
+    ],
+    "x_coord": [
+     0,
+     0,
+     10,
+     10,
+     20,
+     20,
+     30,
+     30
+    ],
+    "x_unc": [
+     1.6e-07,
+     0.11,
+     1.6e-07,
+     0.11,
+     1.6e-07,
+     0.11,
+     1.6e-07,
+     0.11
+    ],
+    "y_coord": [
+     1,
+     -50.0000001,
+     4,
+     0,
+     2,
+     50,
+     3,
+     25
+    ],
+    "y_unc": [
+     2.2e-08,
+     0.52,
+     2.2e-08,
+     0.52,
+     2.2e-08,
+     0.52,
+     2.2e-08,
+     0.52
+    ]
+   },
+   "digits": {
+    "x_coord": 9,
+    "y_coord": 9
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 3,
+   "graph_on_page": 1,
+   "kind": "scatter",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 3,
+   "points": {
+    "coincident": 2,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 4
+     },
+     {
+      "color": "#d62728",
+      "count": 4
+     }
+    ],
+    "inside_plot": 8,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 8,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "circle": 4,
+     "square": 4
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 4,
+      "filled": true,
+      "symbol": "circle"
+     },
+     {
+      "color": "#d62728",
+      "color_name": "crimson",
+      "count": 4,
+      "filled": true,
+      "symbol": "square"
+     }
+    ],
+    "total": 8
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 3 graph 3: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 5 labels"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "graphs": 1,
+   "page": 1,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 9 labels; y2: ticks, linear, 9 labels"
+   ]
+  },
+  {
+   "graphs": 1,
+   "page": 2,
+   "status": "read",
+   "why": [
+    "page 2 graph 2: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 7 labels"
+   ]
+  },
+  {
+   "graphs": 1,
+   "page": 3,
+   "status": "read",
+   "why": [
+    "page 3 graph 3: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 5 labels"
+   ]
+  }
+ ],
+ "schema_version": 2,
+ "source": {
+  "creator": "Matplotlib v3.11.2, https://matplotlib.org",
+  "encrypted": false,
+  "pages": 3,
+  "pages_read": [
+   1,
+   2,
+   3
+  ],
+  "producer": "Matplotlib pdf backend v3.11.2"
+ },
+ "warnings": []
+}

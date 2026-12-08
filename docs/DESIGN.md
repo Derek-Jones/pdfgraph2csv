@@ -41,7 +41,7 @@
 | 7. Legends | `find_page_legend`, `SeriesNamer` (legend) | series name of every point |
 | 7b. Data labels | `add_data_labels` (datalabels) | the text printed beside points (`label` column) |
 | 7a. Error bars (`--errbars`) | `find_error_bars` (errbars) | each marker's bar ends, and the capped vertical bars of line vertices, page coordinates |
-| 8. Rows | `make_rows` (rows) → `map_value` (scales), `error_bar_values`, `value_digits` (rows), `twin_view` (twin) | the CSV rows, graph by graph in increasing x (`x_order`) |
+| 8. Rows | `make_rows` (rows) → `map_value` (scales), `error_bar_values`, `value_digits` (rows), `twin_view` (twin) | the CSV rows, graph by graph in increasing x (`x_order`, kept beside the rows) |
 | 9. Meta records | `graph_meta` (meta) → `tick_range` (meta) | one record per graph for the -meta file |
 
 ## Modules and their dependencies

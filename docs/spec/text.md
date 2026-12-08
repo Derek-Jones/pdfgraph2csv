@@ -61,6 +61,12 @@ character that is not a private-use code (Word's Arial subsets in
 as well as glyph 3; 61676858-74's program calls its space U+F007, which
 stays a space).
 
+* The standard Symbol font with no `/Encoding` is read in its own
+  encoding: Greek letters for the Latin ones, and the mathematical signs of
+  its upper half ("×" at 0xB4, "−" at 0x2D, "±", "°", "≤" ...). R's pdf()
+  writes "2.5 × 10^-5" so (the user's ggplot2-pdf styles page axis-sci,
+  whose "×" had read "´" and the labels "10^-5" as categories).
+
 ### 8.1b Glyphs known by their outlines
 
 Some producers rename the glyphs of a subset ("s0" ... "s9" in PostScript
@@ -197,6 +203,20 @@ quadratic).
   month of 167 and a year of 2000 hours (charts of task length place
   "1 day" at 8 hours: 2610.30307v1-003); the reading that fits more labels
   is kept.
+  Labels in units of their own are numbers too (`unit_number`; once read
+  as categories, each point given its nearest label): clock times
+  (`08:45` = 8.75, the first field plus the others in sixtieths; `6pm` =
+  18, 1 to 12 only, so `50pm` stays picometres), degrees (`50°`, `20°C`,
+  `10°W` = -10: south and west negative), decibels (`-20 dB`, `dBm`),
+  currencies besides the dollar (`€`, `£`, `¥`, `₹`, `₩`, `₽`, `₺`, `₪`,
+  before or after the number), fractions (`3/10`, numerator and
+  denominator of up to three digits, so `2020/21` stays a word; `½`) and
+  multiples of pi (`π/2`, `3π/4`, in radians); powers of 2 and e (`2^3`,
+  `e^-1`, e also written `2.718281828459045`: log axes of base 2 and e,
+  their raised exponents joined to the base as to 10); and dates with a
+  clock time (`2024-03-01 06:00` as a decimal year, a day a twelfth of
+  its month's share; with no year, `01 Mar 06:00`, the day of the year
+  plus the fraction of the day).
   Return None for values a float cannot hold or exponents above 300 (body
   text "2^2000 ≈ 10^602" once raised OverflowError) and for non-finite
   values.
@@ -403,6 +423,18 @@ Some PDF writers convert every character into a filled path. Then:
   the lone 'H' was reported as a polygon marker. Tick marks have no such
   neighbours.
 
+
+* Exponents split from their base ("10" and a raised number) and
+  e-notation pieces ("1e" and "06") are joined in the page's reading
+  direction or, failing that, in the word's own when it is a quarter turn
+  from it (R writes y labels sideways and x labels upright: the user's
+  base-svg-* sigdigits page 4).
+* A number whose minus sign is a separate dash, not grouped with its
+  digits, is negative: the dash lies just before the word (within half its
+  height), level with the middle of the digits, 0.2 to 1 height long, with
+  no other word just before it (else it is the minus of a split exponent:
+  2355585.2355594-006's 10^-1.0). S1383762124002030's outlined "-0.5" had
+  read 0.5.
 
 ## 14. Titles and figure captions
 

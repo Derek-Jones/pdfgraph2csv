@@ -33,7 +33,7 @@ def why_lines(pno: int, graphs: list[Graph]) -> list[str]:
     that a change in a graph names the step behind it."""
     out = []
     for g in graphs:
-        parts = ["page %d graph %s: %s" % (pno, g["no"] if g["no"] != "" else "-", g.get("made_by", "?"))]
+        parts = ["page %d graph %s: %s" % (pno, g["no"] if g["no"] else "-", g.get("made_by", "?"))]
         for k in ("x", "y", "x2", "y2"):
             a = g[k] if k in g else None
             if not a:
@@ -75,11 +75,11 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: RunInfo, 
     names = info.axis_names
     grids = {}
     for g in graphs:
-        if g["no"] != "" and g.get("facet"):
+        if g["no"] and g.get("facet"):
             grids.setdefault(g["facet"]["grid"], []).append(g)
     done = set()
     for g in graphs:
-        if g["no"] == "" or (pno, g["no"]) in done or g.get("radial"):
+        if not g["no"] or (pno, g["no"]) in done or g.get("radial"):
             continue                      # (polar, radar, ternary: no x and y axis titles)
         done.add((pno, g["no"]))
         cells = grids.get(facet_grid(g), [g])
@@ -141,7 +141,7 @@ def renumber_graphs(graphs: list[Graph], rows: list[Row], info: RunInfo) -> None
                     grid_no[grid] = info.out_no
             g["no"] = new[g["no"]]
         else:
-            g["no"] = ""
+            g["no"] = 0                 # (no rows: no number, written "")
     for r in rows:
         r["graph"] = new[r["graph"]]
     if grid_no:
@@ -184,7 +184,7 @@ def warn_pictures(pno: int, graphs: list[Graph], pictures: list[Picture], heatma
                 continue                  # (read as a heat map's tiles)
             if one_value(pic["xobj"]):
                 continue                  # (a plain box, no points: boxer 45)
-            which = "page %d graph %s" % (pno, g["no"]) if g["no"] != "" else "page %d, a graph with no points" % pno
+            which = "page %d graph %s" % (pno, g["no"]) if g["no"] else "page %d, a graph with no points" % pno
             hint = " (--heatmap reads a picture filling the plot as a heat map)" \
                 if cover >= _PIC_HEAT and not heatmap else ""
             warn("%s: a picture covers %d%% of its plot, most likely many data points drawn as "

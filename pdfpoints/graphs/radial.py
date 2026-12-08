@@ -757,6 +757,48 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
     return out
 
 
+_WEDGE_CENTRE_PT = 0.5   # a polar bar reaches the centre within 0.5 pt (or starts from an inner arc)
+_WEDGE_ROUND = 0.02      # its outer arc round the centre within 2% of its radius
+_WEDGE_MAX_DEG = 180.0   # and less than half a turn
+_WEDGE_DEPTH = 0.2       # a bar from a bottom value: 20% of its outer radius deep or more
+
+
+def _wedge_top(c: Chart, p: Path) -> Point | None:
+    """The data point of a polar bar (a rose or wind-rose sector: matplotlib's
+    bar() on polar axes): a filled sector whose corners lie at the centre
+    (or on an inner arc round it, a bar from a bottom value, 20% of the
+    outer radius deep or more: not a marker far out) and on an outer
+    arc round it (within 2% of its radius), spanning less than half a turn.
+    The point is the outer arc's middle - the bar's angle and its value - in
+    place of the sector's corners; None if `p` is no such sector."""
+    if not p.fill or len(p.subpaths) != 1:
+        return None
+    pts = vertices(p.subpaths[0])
+    if len(pts) < 3:
+        return None
+    ds = [math.hypot(x - c.cx, y - c.cy) for x, y in pts]
+    r_out = max(ds)
+    if r_out <= _WEDGE_CENTRE_PT:
+        return None
+    outer = [(q, d) for q, d in zip(pts, ds) if d >= (1 - _WEDGE_ROUND) * r_out]
+    rest = [d for d in ds if d < (1 - _WEDGE_ROUND) * r_out]
+    if len(outer) < 2 or not rest:
+        return None
+    r_in = max(rest)
+    if any(abs(d - r_in) > max(_WEDGE_CENTRE_PT, _WEDGE_ROUND * r_out) for d in rest):
+        return None                        # (corners at more than two radii: no sector)
+    if r_in > _WEDGE_CENTRE_PT and r_out - r_in < _WEDGE_DEPTH * r_out:
+        return None                        # (a marker far out: no bar from the centre or a bottom)
+    angs = [math.atan2(q[1] - c.cy, q[0] - c.cx) for q, _ in outer]
+    ref = angs[0]
+    rel = [(a - ref + math.pi) % (2 * math.pi) - math.pi for a in angs]
+    lo, hi = min(rel), max(rel)
+    if math.degrees(hi - lo) >= _WEDGE_MAX_DEG or hi - lo <= 1e-6:
+        return None
+    mid = ref + (lo + hi) / 2
+    return (c.cx + r_out * math.cos(mid), c.cy + r_out * math.sin(mid))
+
+
 def _parallel_lines(c: Chart, paths: list[Path]) -> list[tuple[Path, list[Point]]]:
     """The records of parallel coordinates: stroked lines with corners on
     two axes or more ([(path, its corners on the axes)]); a line along an
@@ -810,7 +852,7 @@ def _digits(per_pt: float, v: float, res: float | None) -> int:
     return value_digits(LinearMap(kind="linear", a=per_pt, b=0.0, n=0, resid=0.0, range=0.0), v, res)
 
 
-def _axis(orient: str, box: Box, ticks: list[tuple[float, float | str]], m: LinearMap | NominalMap) -> Axis:
+def _axis(orient: str, box: Box, ticks: Sequence[tuple[float, float | str]], m: LinearMap | NominalMap) -> Axis:
     """A stand-in axis record for the meta file: the chart's labels."""
     lo, hi = (box[0], box[2]) if orient == "x" else (box[1], box[3])
     return {"orient": orient, "pos": box[1] if orient == "x" else box[0], "lo": lo, "hi": hi,
@@ -825,7 +867,7 @@ def chart_graph(c: Chart) -> Graph:
     ternary: the bottom and right sides (the left one as `third`)."""
     g: Graph
     if c.kind == "parallel":
-        ticks0: list[tuple[float, float | str]] = [(float(k), name) for k, (_, name, _) in enumerate(c.parallel)]
+        ticks0: list[tuple[float, str]] = [(float(k), name) for k, (_, name, _) in enumerate(c.parallel)]
         nom0: NominalMap = {"kind": "nominal", "ticks": list(ticks0), "a": 0.0, "b": 0.0, "n": len(ticks0),
                             "resid": 0.0, "range": 1.0}
         first = c.parallel[0][2]
@@ -844,7 +886,7 @@ def chart_graph(c: Chart) -> Graph:
                           range=max(c.angle_ticks) - min(c.angle_ticks))
             ang = _axis("x", c.box, [(v, v) for v in c.angle_ticks], m)
         else:
-            ticks: list[tuple[float, float | str]] = [(float(k), name) for k, (_, name) in enumerate(c.spokes)]
+            ticks: list[tuple[float, str]] = [(float(k), name) for k, (_, name) in enumerate(c.spokes)]
             nom: NominalMap = {"kind": "nominal", "ticks": list(ticks), "a": 0.0, "b": 0.0, "n": len(ticks),
                                "resid": 0.0, "range": 1.0}
             ang = _axis("x", c.box, ticks, nom)
@@ -861,10 +903,17 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[
     rows: list[dict[str, Any]] = []
     for c, g in zip(charts, graphs):
         points: list[tuple[str, Symbol | None, Point, RGB | None, float | None, int]] = []
+        by_idx = {p.idx: p for p in paths} if c.kind == "polar" else {}
         for s in c.symbols:
             name = s["shape"] if s["shape"] in ("bar", "line", "tile") else \
                 ("filled-" if s.get("filled") else "open-") + s["shape"]
             rgb = s.get("rgb") if s.get("rgb") is not None or not s.get("paint_rgb") else s.get("paint_rgb")
+            # (a short polar bar is small enough to pass for a marker)
+            sp = by_idx.get(s["idx"])
+            top = _wedge_top(c, sp) if sp is not None else None
+            if top is not None:
+                points.append(("bar", None, top, rgb, sp.draw.res if sp is not None else None, s["idx"]))
+                continue
             points.append((name, s, (s["cx"], s["cy"]), rgb, s.get("res"), s["idx"]))
         if c.kind == "parallel":
             for p, pts in _parallel_lines(c, paths):
@@ -874,6 +923,10 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[
         elif c.kind != "ternary":
             for p, pts in _data_lines(c, paths, texts):
                 rgb = p.stroke_rgb if p.stroke else p.fill_rgb
+                top = _wedge_top(c, p) if c.kind == "polar" else None
+                if top is not None:
+                    points.append(("bar", None, top, rgb, p.draw.res, p.idx))
+                    continue
                 for q in pts:
                     points.append(("line", None, q, rgb, p.draw.res, p.idx))
         names = _legend_names(c, paths, texts, [rgb for *_, rgb, _r, _i in points if rgb is not None])
@@ -921,7 +974,6 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[
                     row["x_coord"] = cat
                     row["x_digits"] = 6
                     order = (k, n)
-            row["x_order"] = order
             out.append((order, row))
         out.sort(key=lambda o: o[0])
         rows += [r for _, r in out]

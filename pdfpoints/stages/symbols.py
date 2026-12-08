@@ -9,11 +9,11 @@ from ..read.document import Document
 from ..marks.fragments import rebuild_fragmented_circles
 from ..marks.image_marks import image_symbols
 from ..read.interpreter import Interpreter
-from ..model import Box, PartKey, Path, Symbol, Text
+from ..model import Box, PartKey, Path, Symbol, Text, text_of
 from ..geometry import vertices
 from ..page import Page
 from ..parts import untiled
-from ..rules import Context, Rule, Tracer, run_rules
+from ..rules import FindContext, GraphContext, Rule, Tracer, run_rules
 from ..marks.filters import (
     add_dash_markers,
     drop_arrowheads,
@@ -81,7 +81,7 @@ def find_page_symbols(pdf: Document, it: Interpreter, text_parts: set[PartKey], 
     which tells which graph it belongs to.  The steps are the rules of
     FIND_RULES, in order."""
     page.symbol_facts.arrows = []
-    ctx = Context(page=page, it=it, paths=it.paths, text_parts=text_parts, pdf=pdf)
+    ctx = FindContext(page, it, it.paths, text_parts, pdf)
     symbols = run_rules(FIND_RULES, [], ctx, tracer)
     clip_of = {p.idx: p.clip for p in it.paths}
     for s in symbols:
@@ -93,7 +93,7 @@ def find_page_symbols(pdf: Document, it: Interpreter, text_parts: set[PartKey], 
 _TOUCHES_SIZES = 0.5  # a symbol touches a box when its centre is within half its size of it
 
 
-def _drop_rebuilt_outside(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
+def _drop_rebuilt_outside(symbols: list[Symbol], ctx: FindContext) -> list[Symbol]:
     """Circles rebuilt from curved pieces outside every plot box are the
     round letters of axis labels and titles drawn as outlines, not
     markers: PhysRevResearch.3.033169-009's blue and red tick labels -
@@ -105,7 +105,7 @@ def _drop_rebuilt_outside(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
         r[1] - _TOUCHES_SIZES * s["size"] <= s["cy"] <= r[3] + _TOUCHES_SIZES * s["size"] for r in rects)]
 
 
-def _drop_painted_over(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
+def _drop_painted_over(symbols: list[Symbol], ctx: FindContext) -> list[Symbol]:
     """Shapes painted over by a later opaque box that hides text (the
     page's hiding paths, occlusion.py) are no points."""
     hidden = ctx.page.text_facts.hiding_paths
@@ -116,7 +116,7 @@ _COVER_AREAS = 4.0  # a cover hiding a shape is at least 4 times its area
 _COVER_WHITE = 0.97  # a cover that erases is white: every channel 0.97 or more
 
 
-def _drop_covered(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
+def _drop_covered(symbols: list[Symbol], ctx: FindContext) -> list[Symbol]:
     """Shapes wholly under a later opaque white box at least four times
     their area are erased: no points.  An author
     who moved a legend painted a white box over the old one and drew it
@@ -165,7 +165,7 @@ def _drop_covered(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
     return [s for s in symbols if id(s) not in gone] if gone else symbols
 
 
-def _drop_unread_name_letters(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
+def _drop_unread_name_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
     """Round letters of unread outlined names ("o", "e") outside every
     plot: flanked by letters of those names on both sides, close
     (2355585.2355594-006's slanted benchmark names; a legend key has its
@@ -180,6 +180,77 @@ def _drop_unread_name_letters(symbols: list[Symbol], ctx: Context) -> list[Symbo
         g["rect"][0] - _TOUCHES_SIZES * s["size"] <= s["cx"] <= g["rect"][2] + _TOUCHES_SIZES * s["size"] and
         g["rect"][1] - _TOUCHES_SIZES * s["size"] <= s["cy"] <= g["rect"][3] + _TOUCHES_SIZES * s["size"]
         for g in graphs) or not (_flanked_by_letters(s, blob_boxes) or _between_words(s, words))]
+
+
+_LONE_SIZE_FRAC = 0.25   # a marker inside a plot of one shape: size within 25%
+_LONE_GAP_FRAC = 0.3     # a letter beside an unread word: within 0.3 of its height
+_LONE_MID_FRAC = 0.05    # an axis title letter: within 5% of the plot's middle
+_LONE_BEYOND_FRAC = 0.2  # and beyond its edge by 0.2 of the plot's size at most
+
+
+def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
+    """Letters of outlined text taken for markers outside every plot, on a
+    page whose text is all drawn as outlines (none in fonts): grey or black like text, with no
+    marker of their shape, colour and size (within 25%) inside any plot,
+    and either right beside an unread outlined word on its line (within 0.3
+    of its height: a legend key stands 0.8 of a font size or more from its
+    name) or alone at the middle of a plot's side, beyond it, where an axis
+    title stands.  (Ghostscript -dNoOutputFonts copies of the user's test
+    PDFs: the "x" of the axis title and of the legend name "step-x" each
+    came out as a point.)"""
+    # (pages with no text in fonts at all: on others a legend's grey key
+    # beside an unread word is a key - 1356058.1356080-007's Figure 6)
+    if any(text_of(t).strip() for t in ctx.it.texts):
+        return symbols
+    blob_boxes = [t["bbox"] for t in ctx.page.text_facts.nominal_labels if "text" not in t]
+    blob_boxes += [t["bbox"] for t in ctx.texts if t.get("outlined")]
+    graphs = ctx.graphs
+    if not blob_boxes or not graphs:
+        return symbols
+
+    def inside(s: Symbol) -> bool:
+        m = _TOUCHES_SIZES * s["size"]
+        return any(g["rect"][0] - m <= s["cx"] <= g["rect"][2] + m and g["rect"][1] - m <= s["cy"] <= g["rect"][3] + m
+                   for g in graphs)
+
+    def texty(s: Symbol) -> bool:
+        rgb = s.get("rgb") or (0.0, 0.0, 0.0)
+        return max(rgb) - min(rgb) <= _TEXT_GREY and s["size"] > 0 and \
+            s["shape"] not in ("line", "bar", "stem", "tick", "tile", "area")
+
+    def beside_word(s: Symbol) -> bool:
+        x0, x1 = s["cx"] - s["size"] / 2, s["cx"] + s["size"] / 2
+        for b in blob_boxes:
+            h = b[3] - b[1]
+            if h <= 0 or not b[1] <= s["cy"] <= b[3] or s["size"] > h + 0.5:
+                continue
+            if 0 <= x0 - b[2] <= _LONE_GAP_FRAC * h or 0 <= b[0] - x1 <= _LONE_GAP_FRAC * h:
+                return True
+        return False
+
+    def axis_title(s: Symbol) -> bool:
+        for g in graphs:
+            x0, y0, x1, y1 = g["rect"]
+            w, h = x1 - x0, y1 - y0
+            if abs(s["cx"] - (x0 + x1) / 2) <= _LONE_MID_FRAC * w and (
+                    0 < y0 - s["cy"] <= _LONE_BEYOND_FRAC * h or 0 < s["cy"] - y1 <= _LONE_BEYOND_FRAC * h):
+                return True
+            if abs(s["cy"] - (y0 + y1) / 2) <= _LONE_MID_FRAC * h and (
+                    0 < x0 - s["cx"] <= _LONE_BEYOND_FRAC * w or 0 < s["cx"] - x1 <= _LONE_BEYOND_FRAC * w):
+                return True
+        return False
+    cands = [k for k, s in enumerate(symbols) if texty(s) and not inside(s)]
+    if not cands:
+        return symbols
+    kinds = [(s["shape"], s.get("rgb") or (0.0, 0.0, 0.0), s["size"]) for s in symbols if inside(s)]
+
+    def has_twin(s: Symbol) -> bool:
+        rgb = s.get("rgb") or (0.0, 0.0, 0.0)
+        return any(sh == s["shape"] and max(abs(a - b) for a, b in zip(c, rgb)) <= _TEXT_GREY and
+                   abs(sz - s["size"]) <= _LONE_SIZE_FRAC * max(sz, s["size"]) for sh, c, sz in kinds)
+    drop = {k for k in cands if not has_twin(symbols[k]) and
+            (beside_word(symbols[k]) or axis_title(symbols[k]))}
+    return [s for k, s in enumerate(symbols) if k not in drop] if drop else symbols
 
 
 _WORD_SPACE_SIZES = 0.5   # a word on each side within half its font size
@@ -220,7 +291,7 @@ _HATCH_EVEN = 0.1       # tiled: their rows and columns evenly spaced within 10%
 _HATCH_LOOSE_MAX = 2000  # unclipped dots looked at on pages of 2000 symbols or fewer
 
 
-def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
+def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
     """Shapes tiled inside a bar as its hatch pattern are no points: twenty
     or more of one shape, size (within 5%, 3 pt or less) and colour, each clipped to a
     box (or, on a page of no clipped symbols and 2000 symbols at most,
@@ -234,9 +305,14 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
     # markers are clipped to the plot: ESEUR-161's 52 000 squares took
     # minutes against every rectangle)
     def inner(c: Box) -> bool:
+        # (or wholly outside every plot: the swatches of a legend beside
+        # the plot hold the hatch too - matplotlib-pgf-pdflatex-styles page
+        # 26, whose legend's dotted swatch gave five points)
         return any(g["rect"][0] - 1 <= c[0] and c[2] <= g["rect"][2] + 1 and g["rect"][1] - 1 <= c[1] and
                    c[3] <= g["rect"][3] + 1 and max(abs(a - b) for a, b in zip(c, g["rect"])) > 1
-                   for g in ctx.graphs)
+                   for g in ctx.graphs) or \
+            (bool(ctx.graphs) and all(c[0] >= g["rect"][2] or c[2] <= g["rect"][0] or
+                                      c[1] >= g["rect"][3] or c[3] <= g["rect"][1] for g in ctx.graphs))
     clips: dict[tuple, bool] = {}
     for s in symbols:
         c = s.get("clip")
@@ -260,9 +336,7 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
             if len(sp.segs) in (3, 4) and not sp.segs.has_curves() and (p.fill or sp.closed):
                 q = vertices(sp)
                 r = (min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q))
-                if any(g["rect"][0] - 1 <= r[0] and r[2] <= g["rect"][2] + 1 and g["rect"][1] - 1 <= r[1] and
-                       r[3] <= g["rect"][3] + 1 and max(abs(a - b) for a, b in zip(r, g["rect"])) > 1
-                       for g in ctx.graphs):
+                if inner(r):
                     rects.append(r)
                     owner[r] = p
     if not rects:
@@ -304,7 +378,11 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
         if len(u) < 3:
             return len(u) >= 1
         d = [b - a for a, b in zip(u, u[1:])]
-        return max(d) <= (1 + _HATCH_EVEN) * min(d) + 0.2
+        # (a tile missing here and there leaves a gap of two or three
+        # steps: matplotlib-pgf-pdflatex-styles page 26, whose dot tiles
+        # run past their bars, clipped, some taken out by drop_covered)
+        step = min(d)
+        return all(abs(g - round(g / step) * step) <= _HATCH_EVEN * step + 0.2 for g in d)
     drop: set[int] = set()
     for ks in groups.values():
         sizes = [symbols[k]["size"] for k in ks]
@@ -322,7 +400,7 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: Context) -> list[Symbol]:
 # pieces for specks); then shapes that are painted over, highlight boxes
 # and rings round a marker, specks, stray bits and arrowheads, none of
 # them a point of its own; and markers drawn as small pictures.
-FIND_RULES = [
+FIND_RULES: list[Rule[FindContext]] = [
     Rule("find_symbols", lambda s, c: find_symbols(untiled(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
                                                    c.page.text_facts.blob_parts),
          "the shapes that may be markers (not heat map tiles): vector shapes, crossing strokes, Dingbats glyphs"),
@@ -346,9 +424,10 @@ FIND_RULES = [
 
 # The shapes that only look like markers once the graphs are known
 # (filters/placed.py), run on the page's symbols after FIND_RULES.
-GRAPH_RULES = [
+GRAPH_RULES: list[Rule[GraphContext]] = [
     Rule("drop_plot_backgrounds", lambda s, c: drop_plot_backgrounds(s, c.graphs), drop_plot_backgrounds.__doc__),
     Rule("drop_unread_name_letters", _drop_unread_name_letters),
+    Rule("drop_lone_letters", _drop_lone_letters),
     Rule("drop_corner_ticks", lambda s, c: drop_corner_ticks(s, c.graphs), drop_corner_ticks.__doc__),
     Rule("drop_symbols_in_prose", lambda s, c: drop_symbols_in_prose(s, c.texts, c.graphs),
          drop_symbols_in_prose.__doc__),

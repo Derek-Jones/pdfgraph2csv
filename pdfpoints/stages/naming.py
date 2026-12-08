@@ -63,7 +63,7 @@ class _Naming:
         self.graphs, self.symbols, self.texts, self.blobs, self.boxes = graphs, symbols, texts, blobs, boxes
         self.it, self.line_names, self.opts, self.page = it, line_names, opts, page
         self.legend: dict[int, str] = {}
-        self.end_names: dict[tuple[int | str, tuple[str, bool, str]], str] = {}
+        self.end_names: dict[tuple[int, tuple[str, bool, str]], str] = {}
         self.errbars: dict[int, ErrorBars] = {}
         self.namer: SeriesNamer | None = None     # (made by the series_namer step)
         self.end_texts: set[int] = set()          # ids of the texts naming series at their ends (roles.py)

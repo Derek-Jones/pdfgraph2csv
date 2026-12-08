@@ -128,7 +128,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   matplotlib's FancyBboxPatch rounds all four corners of a short bar,
   48% straight
   too; the soft shadows round 3485513-020's Google Sheets bars have corner
-  points inside their box). Short bars
+  points inside their box); so do corners rounded by short straight
+  pieces (ggplot2 and gnuplot, the user's styles pages "Bars: rounded
+  corners"): two square corners or more, every slanted piece within half
+  the shorter side of one rounded corner, each corner's pieces bending one
+  way, straight sides 30% of the outline or more. Short bars
   that look like squares are bars too, when every square of the graph is
   one of the bars (its path, or the path drawn right after a bar's fill
   at the bar's place: VaskeBeaman2006-Lessonslearned-003's bars of 1,
@@ -522,6 +526,7 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   the other column of Statistical_Test_Coverage_for_Linux's pages 6 and
   11, nearest to the page's only graph, hid its curve; the drawings of
   song2025rigorous-002's panel e hid the phase plot's path.
+
 * **Stacked area charts** (economies-open-intelligence-005: plotly through
   svg2pdf, download shares by developer and by country, 16 and 13
   translucent bands). A band is one filled closed polygon of straight
@@ -572,6 +577,13 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   2602.03839v2-029 and 2604.19400v1-015 gained these points, and so did
   the user's reference CSV of schumpeter-001 (at the user's request; its
   other rows unchanged).
+  A corner given twice (matplotlib's stackplot repeats the right-hand
+  corner where a band turns back: the user's styles page 54) adds no height;
+  a band that needed this is read only when it is 1 pt thick somewhere
+  (flat slivers along a plot's foot are no stack: 2602.03839v2-029).
+  The lowest band may run back along a straight baseline of two corners
+  (ggplot2 through cairo, gnuplot, pgfplots): a band then needs only one
+  segment more than its 10 x positions.
 
 * **Ridgeline (joy) plots** (mpl-ridgeline: five densities, each a
   filled area and a black line, over the days up a category axis). In a

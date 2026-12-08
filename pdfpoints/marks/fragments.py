@@ -9,7 +9,7 @@ from __future__ import annotations
 import collections
 import colorsys
 import math
-from typing import Any, Optional
+from typing import AbstractSet, Any, Optional
 
 from ..geometry import (
     bbox_of,
@@ -23,7 +23,7 @@ from ..geometry import (
     union_box,
     vertices)
 from ..spatial import PointGrid
-from ..model import RGB, Box, PartKey, Path, Point, Seg, Segs, Subpath, Symbol
+from ..model import RGB, Box, PartKey, Path, Point, Poly, Seg, Segs, Subpath, Symbol
 
 # an arc of a circle fitted to a curve: (cx, cy, r, path idx, colour, (start angle, sweep) in degrees)
 Arc = tuple[float, float, float, int, Optional[RGB], Point]   # (Optional: not a quoted "RGB | None", which typeguard cannot resolve - dyn6)
@@ -37,18 +37,31 @@ _CLUSTER_R = 0.08        # arc centres within 0.08 radii are one centre
 def _cluster_centres(arcs: list[Arc], rr: float) -> list[list[float]]:
     """Merge circle centres closer than 8% of the radius `rr` (the arcs of
     one circle give nearly the same centre); returns [[x, y, count]]."""
-    cent, grid = [], PointGrid(max(_CLUSTER_CELL_R * rr, _CLUSTER_CELL_PT))
+    # (the grid of spatial.PointGrid, looked up inline as near_within
+    # does - same cells, same order: 5 million lookups through the
+    # generator were a third of 460-201's circle rebuilding)
+    cent: list[list[float]] = []
+    cell = max(_CLUSTER_CELL_R * rr, _CLUSTER_CELL_PT)
+    reach = _CLUSTER_R * rr
+    cells: dict[tuple[int, int], list[list[float]]] = {}
+    hypot = math.hypot
     for c in arcs:
+        x, y = c[0], c[1]
+        gx, gy = int(x // cell), int(y // cell)
         hit = None
-        for k in grid.near_within(c[0], c[1], _CLUSTER_R * rr):
-            if math.hypot(k[0] - c[0], k[1] - c[1]) < _CLUSTER_R * rr:
-                hit = k                           # (the last one found)
+        for kx in range(max(gx - 1, int((x - reach) // cell)), min(gx + 1, int((x + reach) // cell)) + 1):
+            for ky in range(max(gy - 1, int((y - reach) // cell)), min(gy + 1, int((y + reach) // cell)) + 1):
+                got = cells.get((kx, ky))
+                if got:
+                    for k in got:
+                        if hypot(k[0] - x, k[1] - y) < reach:
+                            hit = k               # (the last one found)
         if hit:
             hit[2] += 1
         else:
-            k = [c[0], c[1], 1]
+            k = [x, y, 1]
             cent.append(k)
-            grid.add(k, c[0], c[1])
+            cells.setdefault((gx, gy), []).append(k)
     return cent
 
 
@@ -123,7 +136,7 @@ _SAMPLE_STEP_DEG = 30     # every 30 degrees
 _LADDER_MIN = 3           # a shade ladder of 3 steps or more
 
 
-def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_parts: set[PartKey],
+def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_parts: AbstractSet[PartKey],
                                warnings: list[str], page_number: int = 0) -> list[Symbol]:
     """Return the symbol list with flattened-marker fragments replaced by
     rebuilt circles (one entry per marker, stacked markers repeated).
@@ -253,7 +266,8 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     # (an arc of no known colour is in no family: its None reached
     # _hue_family and failed the page)
     fam_cols: set[RGB] = {c for c in cols if c is not None}
-    frags, grid = [], {}
+    frags: list[tuple[Box, list[Poly], int, RGB | None]] = []   # (box, outlines, drawing step, colour)
+    grid: dict[tuple[int, int], list[int]] = {}
     for p in paths:
         if p.fill and p.fill_rgb in fam_cols:
             polys = [flatten_subpath(sp) for sp in p.subpaths if sp.segs]
@@ -268,15 +282,20 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
                     for gy in range(int(b[1]), int(b[3]) + 1):
                         grid.setdefault((gx, gy), []).append(i)
 
+    # (each cell's fragments topmost first - the last drawn, the first
+    # filed among equals - so that the first one holding a point is the
+    # answer: the even-odd test of every fragment under each sample was
+    # most of cumulative-evol-hollywood-film-crews-007's time)
+    for cell_frags in grid.values():
+        cell_frags.sort(key=lambda i: (-frags[i][2], i))
+
     def colour_at(x: float, y: float) -> RGB | None:
         """Colour of the topmost fragment at (x, y)."""
-        best = None
         for i in grid.get((int(x), int(y)), ()):
-            b, polys, idx, col = frags[i]
+            b, polys, _idx, col = frags[i]
             if b[0] <= x <= b[2] and b[1] <= y <= b[3] and point_in_polys(polys, x, y):
-                if best is None or idx > best[0]:
-                    best = (idx, col)
-        return best[1] if best else None
+                return col
+        return None
 
     # layer ladder: lightest colour = 1 marker, next = 2 stacked, ...; one
     # ladder per hue (several series in different colours)

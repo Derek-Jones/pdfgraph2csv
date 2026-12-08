@@ -608,7 +608,7 @@ class LogMap(_ScaleFit, total=False):
 class NominalMap(_ScaleFit, total=False):
     """A category axis: each tick named; a and b are 0."""
     kind: Required[Literal["nominal"]]
-    ticks: Required[list[tuple[float, Any]]]   # [(position, name)]
+    ticks: Required[list[tuple[float, str]]]   # [(position, name)]
 
 
 class PiecewiseMap(_ScaleFit, total=False):
@@ -778,7 +778,7 @@ class Graph(TypedDict, total=False):
     y: Required[Axis]
     x2: Axis                # a second scale on the other side
     y2: Axis
-    no: int | str           # graph number (renumbered; "" when it gives no rows)
+    no: int                 # graph number, from 1 (renumbered: 0 when it gives no rows, written "")
     rot: int                # 0, 90, -90 or 180: the graph is turned
     title: str
     figure: str

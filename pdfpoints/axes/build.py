@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import bisect
 import math
+import re
 import sys
 
 from ..geometry import bbox_of, median, vertices
@@ -25,8 +26,8 @@ from ..scales import (
     fix_short_year_centuries,
     nominal_map,
     piecewise_axis)
-from ..text.items import month_index
-from ..model import Axis, AxisMap, Blob, Box, Label, Labelled, Line, Path, Text, TickGroup, text_of
+from ..text.items import month_index, parse_date_time
+from ..model import Axis, AxisMap, Blob, Box, FuncMap, Label, Labelled, Line, LinearMap, LogMap, Path, Text, TickGroup, text_of
 from typing import Sequence, TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
@@ -269,6 +270,91 @@ def _lines_by_pos(orient: str, page: Page) -> tuple[list[Line], list[float]]:
     return page.index.get("lines by position " + orient, lines, build)
 
 
+_PATTERN_TICKS = 3       # a log axis by its ticks: 3 unlabelled ticks or more
+_PATTERN_HIT_FRAC = 0.8  # 80% of the ticks at d x 10^n
+_PATTERN_HIT = 0.01      # (within 1% of the value)
+_PATTERN_UNEVEN = 0.1    # their gaps varying by more than 10% (a linear axis's ticks are even)
+_PATTERN_END_PT = 0.5    # ticks within 0.5 pt of the axis's ends are its frame's corners
+
+
+def _has_clock_times(page: Page) -> bool:
+    """Whether any category label candidate of the page holds a clock time
+    ("00:00"), worked out once per page."""
+    tf = page.text_facts
+    if tf.clock_times is None:
+        tf.clock_times = any(_CLOCK_RE.search(text_of(t)) for t in tf.nominal_labels)
+    return tf.clock_times
+
+
+_CLOCK_RE = re.compile(r"\d:[0-5]\d")
+
+
+def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, LabelPairs] | None:
+    """Category labels that are a date and a clock time, in two lines joined
+    as words ("01 Mar" over "00:00": matplotlib's "%d %b\n%H:%M";
+    pgfplots' "01/03" over "00:00"): a date-time axis, read as day of the
+    year plus the fraction of the day.  The times alone, 00:00 12:00 00:00
+    ..., fit no scale (the styles suite's axis-datetime pages).  Dates of
+    two numbers are read day/month or month/day, whichever fits all the
+    labels as one scale."""
+    if len(lab) < 2:
+        return None
+    for order in (None, "dm", "md"):
+        dt = [parse_date_time(text_of(tx), order) for _, tx in lab]
+        vals = [v for v in dt if v is not None]
+        if len(vals) != len(lab) or not all(b > a for a, b in zip(vals, vals[1:])):
+            continue
+        items: list[Label] = [cast(Text, {**tx, "value": v, "date": True}) for (_, tx), v in zip(lab, vals)]
+        mp = LabelPairs([(t, v) for ((t, _), _), v in zip(lab, vals)], [0.0] * len(lab), items)
+        mm = fit_axis(mp)
+        if mm is not None and mm["n"] == len(lab):
+            return mm, mp
+    return None
+
+
+def _log_by_tick_pattern(m: AxisMap, pairs: LabelPairs, pos: list[float], lo: float, hi: float) -> LogMap | None:
+    """A linear fit to two labels whose other ticks are uneven and fall, on
+    a log scale through the two labels, on the values d x 10^n (d = 1 ...
+    9): a log axis spanning about one decade, labelled at one decade and
+    one minor tick (matplotlib's "6 x 10^-1" and "10^0": the odds-ratio
+    axis of a forest plot), along an axis line (the strokes of markers fall
+    on the pattern by chance).  80% of three or more unlabelled ticks must hit
+    (within 1%), and the gaps between ticks vary by more than 10%.  The log
+    map counts the ticks that hit as fitted, so the axis is kept."""
+    if m["kind"] != "linear" or len(pairs) < 2:
+        return None
+    nums = sorted((float(v), c) for c, v in pairs if isinstance(v, (int, float)) and v > 0)
+    if len(nums) != len(pairs):
+        return None
+    (v1, c1), (v2, c2) = nums[0], nums[-1]
+    if c1 == c2 or v1 == v2:
+        return None
+    at = [c for _, c in nums]
+    ticks = sorted(pos)
+    free = [t for t in ticks if all(abs(t - c) > _TICK_SAME_PT for c in at) and
+            lo + _PATTERN_END_PT < t < hi - _PATTERN_END_PT]
+    if len(free) < _PATTERN_TICKS:
+        return None
+    gaps = [b - x for x, b in zip(ticks, ticks[1:]) if b - x > _TICK_SAME_PT]
+    if not gaps:
+        return None
+    mean = sum(gaps) / len(gaps)
+    if math.sqrt(sum((g - mean) ** 2 for g in gaps) / len(gaps)) <= _PATTERN_UNEVEN * mean:
+        return None
+    la = (math.log10(v2) - math.log10(v1)) / (c2 - c1)
+    lb = math.log10(v1) - la * c1
+
+    def nice(t: float) -> bool:
+        v = 10.0 ** (la * t + lb)
+        d = v / 10.0 ** math.floor(math.log10(v) + 1e-12)
+        return bool(abs(d - round(d)) <= _PATTERN_HIT * d and 1 <= round(d) <= 10)
+    hits = sum(1 for t in free if nice(t))
+    if hits < _PATTERN_TICKS or hits < _PATTERN_HIT_FRAC * len(free):
+        return None
+    return {"kind": "log", "a": la, "b": lb, "n": len(nums) + hits, "resid": 0.0,
+            "range": math.log10(v2) - math.log10(v1)}
+
+
 def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[Text], axes: list[Axis], debug: bool, *, page: Page) -> bool:
     """Turn one group of ticks (and the axis line it touches, if any) into
     an axis with a value mapping; appends to `axes`."""
@@ -403,11 +489,28 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         # two points but the names of two times: boxer 31's two groups of
         # bars
         m = None
+    if line is not None and m is not None and m["kind"] == "linear" and m["n"] <= 2 and \
+            len(g["pos"]) >= _FEW_LABELS_TICKS:
+        lm = _log_by_tick_pattern(m, pairs, list(g["pos"]), alo, ahi)
+        if lm is not None:
+            if debug:
+                print("[debug] %s-axis: two labels and %d other ticks on d x 10^n: log scale"
+                      % (orient, lm["n"] - 2), file=sys.stderr)
+            m = lm
     if line is None and m is not None and m["kind"] != "nominal" and (
             m["n"] < _FIT_MIN_TICKS):
         # without an axis line, short parallel strokes (e.g. of '+'
         # markers) easily pass for ticks: demand a convincing labelling
         m = None
+    if m is not None and line is not None and m["kind"] == "linear" and m["n"] < len(g["pos"]) and \
+            _has_clock_times(page):
+        # numbers that fit only some ticks may be pieces of date-time labels
+        # read on their own ("01/03" as the fraction 1/3: pgfplots' styles
+        # axis-datetime page); the whole labels may fit every tick
+        nl = nominal_axis(g, orient, line, False, page=page)
+        dta = _date_time_axis(nl) if nl else None
+        if dta is not None and dta[0]["n"] > m["n"]:
+            m, pairs = dta
     if debug:
         print("[debug] %s-axis candidate: ticks at %s, line=%s, labels=%s, map=%s" % (
             orient, ["%.2f" % p for p in g["pos"]], line is not None,
@@ -434,6 +537,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             mm = fit_axis(mp)
             if mm is not None and mm["n"] == len(lab):
                 dated = (mm, mp)
+        if dated is None:
+            dated = _date_time_axis(lab)
         if dated:
             m, pairs = dated
         elif len({text_of(tx).strip().lower() for _, tx in lab}) == 1 and \

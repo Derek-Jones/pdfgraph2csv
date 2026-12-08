@@ -74,14 +74,14 @@ def _gap_to_point(b: Box, x: float, y: float) -> float:
 
 
 def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str]
-                     ) -> tuple[dict[tuple[int | str, tuple[str, bool, str]], str], set[int]]:
+                     ) -> tuple[dict[tuple[int, tuple[str, bool, str]], str], set[int]]:
     """{(graph no, marker signature): name} for the marker series of graphs
     with no legend keys of their own, each named by the description (words,
     in lines stacked) nearest one of its ends - its first or last point
     along x - within 4 font sizes; as many
     descriptions by the points as series and every series named, or none.
     Also returns the ids of the texts used."""
-    out: dict[tuple[int | str, tuple[str, bool, str]], str] = {}
+    out: dict[tuple[int, tuple[str, bool, str]], str] = {}
     used: set[int] = set()
     keyed = set()
     for i in legend:

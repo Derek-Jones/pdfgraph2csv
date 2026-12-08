@@ -1,0 +1,324 @@
+{
+ "extractor": {
+  "name": "pdfgraph2csv",
+  "options": {
+   "decimal_comma": false,
+   "digits": null,
+   "errbars": false,
+   "exclude_legend": false,
+   "glyph_centre": "marker",
+   "heatmap": false,
+   "inside_only": false,
+   "integer": [],
+   "internal": false,
+   "max_symbol_frac": 0.1,
+   "max_words": 20,
+   "namecol": false,
+   "pages": null,
+   "rotation": false,
+   "sizesymbol": false,
+   "value_name": null
+  }
+ },
+ "format": "pdfgraph2csv-json",
+ "graphs": [
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 7,
+      "method": "labels",
+      "residual": 1.8e-15
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "0",
+       "2",
+       "4",
+       "6",
+       "8",
+       "10",
+       "12"
+      ],
+      "values": [
+       0.0,
+       2.0,
+       4.0,
+       6.0,
+       8.0,
+       10.0,
+       12.0
+      ]
+     },
+     "position": "bottom",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 12.0,
+     "tick_min": 0.0,
+     "ticks": {
+      "count": 7,
+      "implicit": false,
+      "labelled": 7
+     },
+     "value_max": 12.6,
+     "value_min": -0.729368
+    },
+    "y": {
+     "fit": {
+      "labels_used": 6,
+      "method": "labels",
+      "residual": 1.7e-16
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "0.0",
+       "0.2",
+       "0.4",
+       "0.6",
+       "0.8",
+       "1.0"
+      ],
+      "values": [
+       0.0,
+       0.2,
+       0.4,
+       0.6,
+       0.8,
+       1.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 1.0,
+     "tick_min": 0.0,
+     "ticks": {
+      "count": 6,
+      "implicit": false,
+      "labelled": 6
+     },
+     "value_max": 1.05,
+     "value_min": 0.0
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 1.8e-15
+   },
+   "columns": [
+    "symbol",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "color",
+    "color_hex",
+    "x_unc",
+    "y_unc"
+   ],
+   "coordinate_resolution": 1e-10,
+   "data": {
+    "color": [
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "series": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "symbol": [
+     "line",
+     "line",
+     "tick",
+     "line",
+     "line",
+     "tick",
+     "line",
+     "line",
+     "tick",
+     "line"
+    ],
+    "x_coord": [
+     0,
+     2,
+     3.0000000184812,
+     4,
+     5.0000000184812,
+     6,
+     6.9999999815188,
+     8.9999999815188,
+     10.5000000092406,
+     12
+    ],
+    "x_unc": [
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12,
+     3.7e-12
+    ],
+    "y_coord": [
+     1,
+     0.9,
+     0.9,
+     0.8,
+     0.75,
+     0.75,
+     0.6,
+     0.5,
+     0.5,
+     0.4
+    ],
+    "y_unc": [
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13,
+     3.9e-13
+    ]
+   },
+   "digits": {
+    "x_coord": 15,
+    "y_coord": 15
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 1,
+   "graph_on_page": 1,
+   "kind": "line",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 10
+     }
+    ],
+    "inside_plot": 10,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 10,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "line": 7,
+     "tick": 3
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 7,
+      "symbol": "line"
+     },
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 3,
+      "symbol": "tick"
+     }
+    ],
+    "total": 10
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 6 labels"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "graphs": 1,
+   "page": 1,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 6 labels"
+   ]
+  }
+ ],
+ "schema_version": 2,
+ "source": {
+  "creator": "Matplotlib v3.11.2, https://matplotlib.org",
+  "encrypted": false,
+  "pages": 1,
+  "pages_read": [
+   1
+  ]
+ },
+ "warnings": []
+}

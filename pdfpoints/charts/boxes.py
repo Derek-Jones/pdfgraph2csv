@@ -410,3 +410,85 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
                               "rgb": b["rgb"], "idx": b["idx"], "clip": b["clip"]} for name, y in zip(BOX_SHAPES, ys)]
         out.append((b["rect"], pts))
     return out
+
+
+_PLAIN_BODY_SEGS = 20     # a violin's body: a filled outline of 20 edges or more
+_PLAIN_CENTRE_PT = 0.5    # its bar on its middle line, within 0.5 pt
+_PLAIN_BAR_FRAC = 0.5     # the bar spanning half the body's length or more
+_PLAIN_IN_PT = 1.0        # and inside it, within 1 pt
+_PLAIN_THIN_PT = 0.05     # bars and caps are straight strokes 0.05 pt across or less
+_PLAIN_END_PT = 0.5       # a cap at an end of the bar: within 0.5 pt
+_PLAIN_MIN = 2            # two violins or more
+
+
+def find_plain_violins(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
+    """Violins drawn as a filled body with a line along its middle from the
+    lowest to the highest value, and level marks across it (matplotlib's
+    violinplot: the bar, caps at its ends, a median line): upright or lying
+    down.  [(body box, points)] like find_violins: box-min and box-max at
+    the bar's ends and box-median at the one mark between them (none when
+    there are several: means and medians both drawn), on the violin's
+    middle line.  The body is a filled closed outline of 20 edges or more,
+    straight or curved; the bar a straight stroke on its middle (within 0.5
+    pt), half its length or more, inside it (within 1 pt); the marks are strokes across the bar,
+    centred on it, no longer than the body is wide.  Two violins or more,
+    all of one orientation; lying down only where none stand up."""
+    for horizontal in (False, True):
+        out = _plain_violins(graph, paths, horizontal)
+        if len(out) >= _PLAIN_MIN:
+            return out
+    return []
+
+
+def _plain_violins(graph: Graph, paths: list[Path], horizontal: bool) -> list[BoxPoints]:
+    """find_plain_violins in one orientation: lying violins are found as
+    upright ones with x and y swapped, and swapped back."""
+    def sw(b: Box) -> Box:
+        return (b[1], b[0], b[3], b[2]) if horizontal else b
+    x0, y0, x1, y1 = sw(graph["rect"])
+    bodies: list[tuple[Box, Path]] = []
+    bars: list[tuple[float, float, float, Path]] = []      # (x, lo, hi, path)
+    marks: list[tuple[float, float, float]] = []           # (x middle, y, length)
+    for p in paths:
+        for sp in p.subpaths:
+            n = len(sp.segs)
+            # (only a body or a one-line stroke can count: the box of
+            # others is never needed - S1383762124002030's 472 000 circles
+            # were each boxed four times over)
+            if not ((p.fill and n >= _PLAIN_BODY_SEGS) or (p.stroke and n == 1)):
+                continue
+            b = sw(subpath_bbox(sp))
+            w, h = b[2] - b[0], b[3] - b[1]
+            cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+                continue
+            if p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS and w > 2 and h > 2:
+                bodies.append((b, p))
+            elif p.stroke and len(sp.segs) == 1 and sp.segs[0][0] == "l":
+                if w <= _PLAIN_THIN_PT and h > _PLAIN_END_PT:
+                    bars.append((cx, b[1], b[3], p))
+                elif h <= _PLAIN_THIN_PT and w > _PLAIN_END_PT:
+                    marks.append((cx, cy, w))
+    out: list[BoxPoints] = []
+    for b, _body in bodies:
+        mid = (b[0] + b[2]) / 2
+        on = [bar for bar in bars if abs(bar[0] - mid) <= _PLAIN_CENTRE_PT and
+              bar[1] >= b[1] - _PLAIN_IN_PT and bar[2] <= b[3] + _PLAIN_IN_PT and
+              bar[2] - bar[1] >= _PLAIN_BAR_FRAC * (b[3] - b[1])]
+        if len(on) != 1:
+            continue
+        bx, lo, hi, bp = on[0]
+        across = [m for m in marks if abs(m[0] - bx) <= _PLAIN_CENTRE_PT and m[2] <= (b[2] - b[0]) + _PLAIN_IN_PT and
+                  lo - _PLAIN_END_PT <= m[1] <= hi + _PLAIN_END_PT]
+        inner = [m for m in across if m[1] - lo > _PLAIN_END_PT and hi - m[1] > _PLAIN_END_PT]
+        ys: list[tuple[str, float]] = [("box-min", lo)]
+        if len({round(m[1], 1) for m in inner}) == 1:
+            ys.append(("box-median", inner[0][1]))
+        ys.append(("box-max", hi))
+        pts: list[Symbol] = []
+        for name, y in ys:
+            cx, cy = (y, bx) if horizontal else (bx, y)
+            pts.append({"shape": name, "cx": cx, "cy": cy, "size": 0.0, "filled": True,
+                        "rgb": bp.stroke_rgb, "idx": bp.idx, "clip": bp.clip})
+        out.append((sw(b), pts))
+    return out

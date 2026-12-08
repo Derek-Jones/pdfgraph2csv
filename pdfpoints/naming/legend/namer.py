@@ -9,11 +9,11 @@ from ...geometry import rect_distance
 from ...marks.symbols import symbol_signature
 from ...text.items import parse_number
 from ...model import BAND_SHAPES, RGB, Graph, Symbol
-from typing import TypeVar, Union
+from typing import TypeVar
 
 
 _K = TypeVar("_K")
-GNo = Union[int, str]                    # a graph number (model.Graph's "no")
+GNo = int                                # a graph number (model.Graph's "no")
 Signature = tuple[str, bool, str]        # marker signature (shape, filled, colour: symbol_signature)
 
 

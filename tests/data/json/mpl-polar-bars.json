@@ -1,0 +1,243 @@
+{
+ "extractor": {
+  "name": "pdfgraph2csv",
+  "options": {
+   "decimal_comma": false,
+   "digits": null,
+   "errbars": false,
+   "exclude_legend": false,
+   "glyph_centre": "marker",
+   "heatmap": false,
+   "inside_only": false,
+   "integer": [],
+   "internal": false,
+   "max_symbol_frac": 0.1,
+   "max_words": 20,
+   "namecol": false,
+   "pages": null,
+   "rotation": false,
+   "sizesymbol": false,
+   "value_name": null
+  }
+ },
+ "format": "pdfgraph2csv-json",
+ "graphs": [
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 8,
+      "method": "labels",
+      "residual": 0.0
+     },
+     "labels": {
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "none",
+      "texts": [],
+      "values": []
+     },
+     "position": "inside",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 315.0,
+     "tick_min": 0.0,
+     "ticks": {
+      "count": 8,
+      "implicit": false,
+      "labelled": 0
+     },
+     "value_max": 369.216,
+     "value_min": 103.104
+    },
+    "y": {
+     "fit": {
+      "labels_used": 8,
+      "method": "labels",
+      "residual": 8.9e-16
+     },
+     "labels": {
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "none",
+      "texts": [],
+      "values": []
+     },
+     "position": "inside",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 8.0,
+     "tick_min": 1.0,
+     "ticks": {
+      "count": 8,
+      "implicit": false,
+      "labelled": 0
+     },
+     "value_max": 19.2,
+     "value_min": 2.4
+    }
+   },
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 8.9e-16
+   },
+   "columns": [
+    "symbol",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "color",
+    "color_hex"
+   ],
+   "data": {
+    "color": [
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "series": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "symbol": [
+     "bar",
+     "bar",
+     "bar",
+     "bar",
+     "bar",
+     "bar",
+     "bar",
+     "bar"
+    ],
+    "x_coord": [
+     0,
+     45,
+     90,
+     135,
+     180,
+     225,
+     270,
+     315
+    ],
+    "y_coord": [
+     3,
+     5.000000015,
+     2,
+     7.000000009,
+     4,
+     5.999999962,
+     8.000000014,
+     1.000000002
+    ]
+   },
+   "digits": {
+    "x_coord": 11,
+    "y_coord": 10
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 1,
+   "graph_on_page": 1,
+   "kind": "polar",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 8
+     }
+    ],
+    "inside_plot": 8,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 8,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "bar": 8
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 8,
+      "symbol": "bar"
+     }
+    ],
+    "total": 8
+   },
+   "radial": {
+    "kind": "polar"
+   },
+   "rotation": 0,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: radial (polar); x: radial, linear, 0 labels; y: radial, linear, 0 labels"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "graphs": 1,
+   "page": 1,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: radial (polar); x: radial, linear, 0 labels; y: radial, linear, 0 labels"
+   ]
+  }
+ ],
+ "schema_version": 2,
+ "source": {
+  "creator": "Matplotlib v3.11.2, https://matplotlib.org",
+  "encrypted": false,
+  "pages": 1,
+  "pages_read": [
+   1
+  ]
+ },
+ "warnings": []
+}

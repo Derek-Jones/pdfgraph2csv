@@ -9,13 +9,15 @@ import csv
 import math
 import os
 import sys
+import time
 
 from .context import SETTINGS
 from .read.memory import release, set_memory_limit
 from .thresholds import apply_overrides
 from .pipeline import extract
 from .output.meta import RunInfo
-from typing import Any, Mapping, TYPE_CHECKING
+from .output import jsonout
+from typing import Any, Callable, Mapping, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .output.rows import Row
@@ -27,7 +29,7 @@ if TYPE_CHECKING:
 # depends on the Python version and the terminal's width.
 HELP = """\
 usage: pdfgraph2csv.py [--debug] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend]
-                   [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal]
+                   [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal] [--json]
                    [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT]
                    [--pages PAGES] [--password PASSWORD] [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                    pdf
@@ -49,6 +51,7 @@ options:
   --inside-only         only report symbols inside the axis rectangle
   --integer AXIS        round axis values (x or y) to whole numbers
   --internal            output the symbol centres in PDF page coordinates
+  --json                write JSON (docs/json-output.txt) instead of csv, to the same place (.json in place of .csv)
   --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as a fraction of the plot area's smaller side (default 0.1)
   --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
   -meta FILE, --meta FILE  write graph meta data
@@ -140,8 +143,15 @@ def main() -> None:
     ap.add_argument("--max-memory", type=int, default=None, metavar="MB",
                     help="use at most MB megabytes of memory (default: a little under what is free "
                          "at the start; 0: no limit); a page that runs out is reported and skipped")
+    ap.add_argument("--json", action="store_true",
+                    help="write the points and what is known of each graph, its axes and legend as "
+                         "JSON (docs/json-output.txt) instead of CSV, to the same place the CSV would "
+                         "go (-o, --dir, --individual; .json in place of .csv)")
     ap.add_argument("--debug", action="store_true", help="print axis detection details")
+    start = time.monotonic()
     args = ap.parse_args()
+    if args.json and args.meta_only:
+        ap.error("--meta-only writes no data points: --json cannot be given with it")
     if args.digits is not None and not 1 <= args.digits <= 17:
         ap.error("--digits must be between 1 and 17")
     if args.max_words < 0:
@@ -165,7 +175,7 @@ def main() -> None:
         if args.output:
             args.output = os.path.join(args.dir, args.output)
         elif not args.individual and not args.meta_only:
-            args.output = os.path.join(args.dir, _csv_name(args.pdf))
+            args.output = os.path.join(args.dir, _out_name(args.pdf, args.json))
     num = "%%.%dg" % args.digits if args.digits else "%g"
     pages = {int(p) for p in args.pages.split(",")} if args.pages else None
     SETTINGS.glyph_centre = args.glyph_centre
@@ -195,6 +205,8 @@ def main() -> None:
         ap.error("--max-memory must be 0 or more")
     set_memory_limit(args.max_memory)
     info = RunInfo()
+    info.json = SETTINGS.json = args.json
+    info.json_internal = args.internal
     try:
         rows = extract(args.pdf, pages, args.inside_only, args.max_symbol_frac, args.debug,
                        args.exclude_legend, args.password.encode("utf-8"), info,
@@ -231,6 +243,9 @@ def main() -> None:
         print("No vector graphics found" if not info.graphs
               else "warning: %sgraphs found, but no data points in them" % where, file=sys.stderr)
         return
+    if args.json:
+        _write_json(args, info, rows, num, time.monotonic() - start)
+        return
     names = info.axis_names if args.namecol else None
     if args.individual:
         # a file per graph: INPUT_PAGE_GRAPH.csv, GRAPH counting the graphs
@@ -264,15 +279,91 @@ def main() -> None:
             sys.exit(0)
 
 
+def _out_name(pdf: str, json_out: bool) -> str:
+    """The output's file name: the input's with .pdf replaced by .csv, or
+    by .json with --json."""
+    name = _csv_name(pdf)
+    return name[:-len(".csv")] + ".json" if json_out else name
+
+
+# options that change what is written: recorded in the JSON's extractor section
+_JSON_OPTIONS = ("errbars", "sizesymbol", "rotation", "internal", "inside_only", "exclude_legend",
+                 "decimal_comma", "integer", "digits", "heatmap", "value_name", "max_symbol_frac",
+                 "glyph_centre", "max_words", "pages", "namecol")
+
+
+def _write_json(args: argparse.Namespace, info: RunInfo, rows: list[Row], num: str, seconds: float) -> None:
+    """--json: the JSON document (output/jsonout.py) where the CSV would go:
+    -o FILE, standard output, DIR/INPUT.json with --dir, or one document a
+    graph, INPUT_PAGE_GRAPH.json, with --individual."""
+    cols = _columns(rows, args, info)
+    base = ["page", "graph", "symbol", "series", "legend_key", "x_coord", "y_coord", "color", "color_hex"]
+    extra = [c for c in cols if c not in base]
+    std = {"z_coord", "y_base", "x_group", "label", "axis", "confidence", "rotation", "symbol_size",
+           "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high", "x_low", "x_high", "y_low", "y_high",
+           "pdf_x", "pdf_y"}
+    vnames = [c for c in extra if c not in std]
+    value_name = vnames[0] if vnames else None
+    options = {k: getattr(args, k) for k in _JSON_OPTIONS if hasattr(args, k)}
+    thresholds: dict[str, Any] = {}
+    for item in os.environ.get("PDFPOINTS_SET", "").split(","):
+        if "=" in item:
+            k, _, v = item.partition("=")
+            try:
+                thresholds[k.strip()] = float(v)
+            except ValueError:
+                thresholds[k.strip()] = v.strip()
+
+    def fmt(r: Row, c: str) -> Any:
+        return cell(r, c, num, args.digits)
+
+    def document(only: tuple[int, int] | None = None) -> str:
+        doc = jsonout.build_document(args.pdf, info, rows, cols, fmt, options, sys.argv[1:], thresholds,
+                                     seconds, value_name, only)
+        if value_name:
+            for g in doc["graphs"]:
+                if "z_coord" in g["data"]:
+                    g["value_name"] = value_name
+        return jsonout.dumps(doc) + "\n"
+
+    if args.individual:
+        stem = _csv_name(args.pdf)[:-len(".csv")]
+        count: dict[int, int] = {}
+        for key, _part in _by_graph(rows):
+            count[key[0]] = count.get(key[0], 0) + 1
+            path = "%s_%d_%d.json" % (stem, key[0], count[key[0]])
+            if args.dir:
+                path = os.path.join(args.dir, path)
+            try:
+                with open(path, "w", encoding="utf-8") as out:
+                    out.write(document(key))
+            except OSError as e:
+                sys.exit("error: %s" % e)
+        return
+    text = document()
+    try:
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as out:
+                out.write(text)
+        else:
+            sys.stdout.write(text)
+            sys.stdout.flush()
+    except BrokenPipeError:
+        sys.stderr.close()
+        sys.exit(0)
+    except OSError as e:
+        sys.exit("error: %s" % e)
+
+
 def _csv_name(pdf: str) -> str:
     """The input's file name with .pdf (any case) replaced by .csv."""
     base = os.path.basename(pdf)
     return (base[:-4] if base.lower().endswith(".pdf") else base) + ".csv"
 
 
-def _by_graph(rows: list[Row]) -> list[tuple[tuple[int, int | str], list[Row]]]:
+def _by_graph(rows: list[Row]) -> list[tuple[tuple[int, int], list[Row]]]:
     """The rows in runs of one graph: [((page, graph), rows)], in order."""
-    out: list[tuple[tuple[int, int | str], list[Row]]] = []
+    out: list[tuple[tuple[int, int], list[Row]]] = []
     for r in rows:
         key = (r["page"], r["graph"])
         if not out or out[-1][0] != key:
@@ -297,21 +388,30 @@ def short_name(text: str) -> str:
     return " ".join(words[:_NAME_WORDS])
 
 
-def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int | str], tuple[str, str]] | None, num: str, digits: Any) -> None:
+def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int], tuple[str, str]] | None, num: str, digits: int | None) -> None:
     """The header and rows; with --namecol (`names`: (page, graph) -> (x
     name, y name)) a header before each graph's rows, x_coord and y_coord
     named after its axes' descriptions (short_name; or left as they are)."""
     if names is None:
         w.writerow(cols)
     # (without --namecol one run of every row, its key unused)
-    for key, part in _by_graph(rows) if names is not None else [((0, ""), rows)]:
+    for key, part in _by_graph(rows) if names is not None else [((0, 0), rows)]:
         if names is not None:
             xn, yn = (short_name(n) for n in names.get(key, ("", "")))
             w.writerow([xn or c if c == "x_coord" else yn or c if c == "y_coord" else c for c in cols])
-        for r in part:
-            w.writerow([x_cell(r, num, digits) if c == "x_coord" else
-                        y_cell(r, num, digits) if c == "y_coord" else cell(r, c, num, digits)
-                        for c in cols])
+        # (the column tests once, not per cell: 4 million cells on
+        # S1383762124002030's page 9)
+        cells = [_cell_writer(c, num, digits) for c in cols]
+        w.writerows([f(r) for f in cells] for r in part)
+
+
+def _cell_writer(col: str, num: str, digits: int | None) -> Callable[[Row], int | str]:
+    """The function writing column `col`'s cell of a row."""
+    if col == "x_coord":
+        return lambda r: x_cell(r, num, digits)
+    if col == "y_coord":
+        return lambda r: y_cell(r, num, digits)
+    return lambda r: cell(r, col, num, digits)
 
 
 def _columns(rows: list[Row], args: argparse.Namespace, info: RunInfo) -> list[str]:

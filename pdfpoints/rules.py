@@ -33,7 +33,7 @@ from __future__ import annotations
 import os
 import re
 import sys
-from typing import AbstractSet, Any, Callable, TYPE_CHECKING
+from typing import AbstractSet, Callable, Generic, Sequence, TYPE_CHECKING, TypeVar, Union
 
 from .model import Box, CHECKING, Graph, PartKey, Path, Symbol, Text, check_step
 
@@ -44,14 +44,45 @@ if TYPE_CHECKING:
     from .text.normalise import Normaliser
 
 
-class Rule:
+class FindContext:
+    """What the marker-finding rules read (stages.symbols.FIND_RULES): the
+    page model, the drawing, its paths, the outline pieces read as text
+    and the document."""
+
+    __slots__ = ("page", "it", "paths", "text_parts", "pdf")
+
+    def __init__(self, page: Page, it: Interpreter, paths: list[Path], text_parts: AbstractSet[PartKey],
+                 pdf: Document) -> None:
+        self.page, self.it, self.paths, self.text_parts, self.pdf = page, it, paths, text_parts, pdf
+
+
+class GraphContext:
+    """What the rules run once the graphs are known read
+    (stages.symbols.GRAPH_RULES): the page model, the drawing, its paths
+    (heat-map tiles left out), the graphs, the page's text and the boxes
+    that may hold notes."""
+
+    __slots__ = ("page", "it", "paths", "graphs", "texts", "boxes")
+
+    def __init__(self, page: Page, it: Interpreter, paths: list[Path], graphs: list[Graph], texts: list[Text],
+                 boxes: list[Box]) -> None:
+        self.page, self.it, self.paths, self.graphs, self.texts, self.boxes = page, it, paths, graphs, texts, boxes
+
+
+# (a chain's context: each chain has its own, so that a rule cannot read
+# what its chain does not yet know - the graphs, before they are found)
+Context = Union[FindContext, GraphContext]
+C = TypeVar("C", FindContext, GraphContext)
+
+
+class Rule(Generic[C]):
     """One step of a filter chain: `run(symbols, ctx)` returns the symbols
     it keeps (and any it adds); `why` says what it does: the first sentence
     of `why` (given, or the function's docstring)."""
 
     __slots__ = ("name", "run", "why")
 
-    def __init__(self, name: str, run: Callable[..., Any], why: str | None = None) -> None:
+    def __init__(self, name: str, run: Callable[[list[Symbol], C], list[Symbol]], why: str | None = None) -> None:
         self.name = name
         self.run = run
         text = " ".join((why if why is not None else getattr(run, "__doc__", None) or "").split())
@@ -61,24 +92,6 @@ class Rule:
 
     def __repr__(self) -> str:
         return "Rule(%r)" % self.name
-
-
-class Context:
-    """What the steps of a chain read: set as attributes by the caller
-    (page, it, paths, graphs, texts, ...)."""
-    # (the attributes the callers set: stages.symbols.find_page_symbols and
-    # pipeline's graph filters)
-    page: Page
-    it: Interpreter
-    paths: list[Path]
-    graphs: list[Graph]
-    texts: list[Text]
-    boxes: list[Box]
-    text_parts: AbstractSet[PartKey]
-    pdf: Document
-
-    def __init__(self, **kw: Any) -> None:
-        self.__dict__.update(kw)
 
 
 _TRACE_RADIUS_PT = 3.0  # PDFPOINTS_TRACE's default radius
@@ -151,11 +164,11 @@ def signature(s: Symbol) -> tuple:
             s.get("rgb"), "frame" in s)
 
 
-def run_rules(rules: list[Rule], symbols: list[Symbol], ctx: Context, tracer: Tracer | None = None) -> list[Symbol]:
+def run_rules(rules: Sequence[Rule[C]], symbols: list[Symbol], ctx: C, tracer: Tracer | None = None) -> list[Symbol]:
     """Run the rules in order on `symbols`; returns the symbols kept.  With
     roles recorded (roles.py), the symbols each rule adds are data at the
     lowest level and those it drops excluded."""
-    roles = getattr(getattr(ctx, "page", None), "roles", None)
+    roles = ctx.page.roles
     if (tracer is None or not tracer.active) and roles is None:
         for rule in rules:
             symbols = rule.run(symbols, ctx)
@@ -175,6 +188,6 @@ def run_rules(rules: list[Rule], symbols: list[Symbol], ctx: Context, tracer: Tr
     return symbols
 
 
-def describe(rules: list[Rule]) -> str:
+def describe(rules: Sequence[Rule[FindContext]] | Sequence[Rule[GraphContext]]) -> str:
     """The rules of a chain, one line each: name and what it does."""
     return "\n".join("%-28s %s" % (r.name, r.why) for r in rules)

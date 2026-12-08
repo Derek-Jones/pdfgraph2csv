@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, TYPE_CHECKING, TypedDict
+from typing import Any, Literal, TYPE_CHECKING, TypedDict
 
 from ..scales import map_number
 from ..model import Axis, Graph
@@ -40,7 +40,7 @@ class RunInfo:
     graph numbers (the numbers given while reading, and those of the
     graphs with points, both counted through the document)."""
     __slots__ = ("graphs", "graph_pages", "warnings", "out_of_memory", "meta", "axis_names", "why",
-                 "graph_no", "out_no")
+                 "graph_no", "out_no", "json", "json_internal", "json_graphs", "pages_read", "page_why")
 
     def __init__(self) -> None:
         self.graphs = 0
@@ -48,25 +48,32 @@ class RunInfo:
         self.warnings: list[str] = []
         self.out_of_memory: list[int] = []
         self.meta: list[MetaRecord] = []
-        self.axis_names: dict[tuple[int, int | str], tuple[str, str]] = {}
+        self.axis_names: dict[tuple[int, int], tuple[str, str]] = {}
         self.why: list[str] = []
         self.graph_no = 0
         self.out_no = 0
+        # --json: each graph's record (output/jsonout.graph_records), the
+        # pages read, and each page's PDFPOINTS_WHY lines
+        self.json = False
+        self.json_internal = False      # (with --internal: the [internal] fields too)
+        self.json_graphs: list[dict[str, Any]] = []
+        self.pages_read: list[int] = []
+        self.page_why: dict[int, list[str]] = {}
 
 
 def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[MetaRecord]:
     """One record per graph for the --meta file: page and graph number,
     title, figure number and caption, the number of data points reported,
     and the values at the lowest and highest labelled tick of each axis."""
-    counts: dict[int | str, int] = {}
+    counts: dict[int, int] = {}
     for r in rows:
         counts[r["graph"]] = counts.get(r["graph"], 0) + 1
     out: list[MetaRecord] = []
-    seen: dict[tuple[str, int | str], MetaRecord] = {}
+    seen: dict[tuple[str, int], MetaRecord] = {}
     m: MetaRecord
     for g in graphs:
         grid = facet_grid(g)
-        if grid is not None and g["no"] != "" and (grid, g["no"]) in seen:
+        if grid is not None and g["no"] and (grid, g["no"]) in seen:
             # (the cells of a facet grid are one graph: the lowest and
             # highest ticks over its cells)
             m = seen[(grid, g["no"])]
@@ -79,7 +86,7 @@ def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[MetaRecor
             if isinstance(lo, (int, float)) and isinstance(old_lo, (int, float)):
                 m["y_tick_min"], m["y_tick_max"] = min(old_lo, lo), max(old_hi, hi)
             continue
-        m = {"page": pno, "graph": g["no"], "title": g["title"],
+        m = {"page": pno, "graph": g["no"] or "", "title": g["title"],
              "figure": g.get("figure", ""), "caption": g.get("caption", ""),
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
              "points": counts.get(g["no"], 0)}

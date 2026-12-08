@@ -49,9 +49,11 @@ A few rules are defined elsewhere:
 
 ## Adding a filter
 
-Write a function that takes the symbols and the rule context
-(`rules.Context`: page, drawing, paths, graphs, texts, boxes) and returns
-the new list. Give it a docstring naming the PDF that needed it, export it
-from `__init__.py`, and add a `Rule` for it at its place in `FIND_RULES`
-(if it needs only the drawing) or in `GRAPH_RULES` (if it needs the
-graphs).
+Write a function that takes the symbols and the rule context and returns
+the new list. Each chain has its own context: `rules.FindContext` (page,
+drawing, paths, text parts, document) for `FIND_RULES`, if it needs only
+the drawing; `rules.GraphContext` (page, drawing, paths, graphs, texts,
+boxes) for `GRAPH_RULES`, if it needs the graphs. mypy refuses a rule that
+reads what its chain does not have. Give it a docstring naming the PDF
+that needed it, export it from `__init__.py`, and add a `Rule` for it at
+its place in its list.

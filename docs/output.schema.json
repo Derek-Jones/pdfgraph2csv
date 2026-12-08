@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pdfgraph2csv/output.schema.json",
+  "title": "pdfgraph2csv JSON output (--json)",
+  "description": "One document per PDF: the source, the extractor, warnings, a record per page read and a record per graph with points, its points as column arrays. See docs/json-output.txt.",
+  "type": "object",
+  "required": ["format", "schema_version", "source", "extractor", "warnings", "pages", "graphs"],
+  "properties": {
+    "format": {"const": "pdfgraph2csv-json"},
+    "schema_version": {"const": 2},
+    "source": {
+      "type": "object",
+      "required": ["file", "pages_read"],
+      "properties": {
+        "file": {"type": "string"},
+        "pages": {"type": "integer", "minimum": 0},
+        "pages_read": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "encrypted": {"type": "boolean"},
+        "producer": {"type": "string"},
+        "creator": {"type": "string"},
+        "title": {"type": "string"},
+        "author": {"type": "string"},
+        "doi": {"type": "string"},
+        "created": {"type": "string"},
+        "page_sizes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/pair"}}
+      }
+    },
+    "extractor": {
+      "type": "object",
+      "required": ["name", "version", "command_line", "options"],
+      "properties": {
+        "name": {"const": "pdfgraph2csv"},
+        "version": {"type": "string"},
+        "command_line": {"type": "array", "items": {"type": "string"}},
+        "options": {"type": "object"},
+        "thresholds_changed": {"type": "object"},
+        "seconds": {"type": "number", "minimum": 0},
+        "peak_memory_mb": {"type": "number", "minimum": 0}
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "message"],
+        "properties": {
+          "page": {"type": "integer"},
+          "graph": {"type": ["integer", "string"]},
+          "kind": {"type": "string"},
+          "message": {"type": "string"},
+          "series": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["page", "graphs", "status"],
+        "properties": {
+          "page": {"type": "integer", "minimum": 1},
+          "graphs": {"type": "integer", "minimum": 0},
+          "status": {"enum": ["read", "no_graphs", "no_points", "out_of_memory", "failed"]},
+          "rotation": {"type": "integer"},
+          "why": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "graphs": {"type": "array", "items": {"$ref": "#/$defs/graph"}}
+  },
+  "$defs": {
+    "pair": {"type": "array", "items": {"type": ["number", "null"]}, "minItems": 2, "maxItems": 2},
+    "box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+    "column": {"type": "array"},
+    "graph": {
+      "type": "object",
+      "required": ["page", "graph"],
+      "if": {"not": {"required": ["error"]}},
+      "then": {"required": ["page", "graph", "kind", "axes", "points", "columns", "data", "status"]},
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "graph": {"type": ["integer", "string"]},
+        "graph_on_page": {"type": "integer", "minimum": 1},
+        "error": {"type": "string"},
+        "title": {"type": "string"},
+        "figure": {"type": "string"},
+        "caption": {"type": "string"},
+        "caption_box": {"$ref": "#/$defs/box"},
+        "panel_label": {"type": "string"},
+        "tool": {"type": "string"},
+        "tool_guess": {"type": "string"},
+        "tool_accuracy": {"type": "number"},
+        "coordinate_resolution": {"type": "number"},
+        "drawn_as": {"type": "array", "items": {"type": "string"}},
+        "kind": {"type": "string"},
+        "kinds": {"type": "array", "items": {"type": "string"}},
+        "made_by": {"type": "string"},
+        "plot_box": {"$ref": "#/$defs/box"},
+        "background": {"type": "string"},
+        "rotation": {"enum": [0, 90, -90, 180]},
+        "facet": {"type": "object"},
+        "inset_of": {"type": ["integer", "string"]},
+        "insets": {"type": "array"},
+        "radial": {"type": "object", "required": ["kind"]},
+        "axes": {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": {"$ref": "#/$defs/axis"}
+        },
+        "legend": {"$ref": "#/$defs/legend"},
+        "colour_bar": {"type": "object"},
+        "value_name": {"type": "string"},
+        "sample_size": {"type": "integer", "minimum": 0},
+        "err_kind": {"enum": ["sd", "se", "ci95", "range"]},
+        "points": {
+          "type": "object",
+          "required": ["total", "inside_plot", "outside_plot", "legend_keys"],
+          "properties": {
+            "total": {"type": "integer", "minimum": 0},
+            "inside_plot": {"type": "integer", "minimum": 0},
+            "on_edge": {"type": "integer", "minimum": 0},
+            "outside_plot": {"type": "integer", "minimum": 0},
+            "legend_keys": {"type": "integer", "minimum": 0},
+            "coincident": {"type": "integer", "minimum": 0},
+            "symbols": {"type": "array"},
+            "colors": {"type": "array"},
+            "symbol_counts": {"type": "object", "additionalProperties": {"type": "integer"}},
+            "series": {"type": "array"}
+          }
+        },
+        "columns": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "digits": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "order": {"type": "array", "items": {"type": "string"}},
+        "data": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/column"},
+          "properties": {
+            "symbol": {"type": "array", "items": {"type": "string"}},
+            "filled": {"type": "array", "items": {"type": ["boolean", "null"]}},
+            "series": {"type": "array", "items": {"type": ["string", "null"]}},
+            "legend_key": {"type": "array", "items": {"enum": [0, 1]}},
+            "x_coord": {"type": "array", "items": {"type": ["number", "null"]}},
+            "y_coord": {"type": "array", "items": {"type": ["number", "null"]}},
+            "x_cat": {"type": "array", "items": {"type": ["string", "null"]}},
+            "y_cat": {"type": "array", "items": {"type": ["string", "null"]}},
+            "x_range": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}},
+            "y_range": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}},
+            "x_err": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}},
+            "y_err": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}},
+            "x_bounds": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}},
+            "y_bounds": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}},
+            "x_unc": {"type": "array", "items": {"type": ["number", "null"], "minimum": 0}},
+            "y_unc": {"type": "array", "items": {"type": ["number", "null"], "minimum": 0}},
+            "color_hex": {"type": "array", "items": {"type": ["string", "null"]}}
+          }
+        },
+        "checks": {"type": "object"},
+        "status": {"enum": ["read", "partial", "unread"]},
+        "why": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "axis": {
+      "type": "object",
+      "properties": {
+        "position": {"enum": ["bottom", "top", "left", "right", "inside"]},
+        "line": {"type": "boolean"},
+        "line_at": {"type": "number"},
+        "extent_page": {"$ref": "#/$defs/pair"},
+        "scale": {"type": "string"},
+        "base": {"type": "number"},
+        "reversed": {"type": "boolean"},
+        "fit": {
+          "type": "object",
+          "properties": {
+            "a": {"type": "number"}, "b": {"type": "number"},
+            "labels_used": {"type": "integer", "minimum": 0},
+            "residual": {"type": "number", "minimum": 0},
+            "method": {"enum": ["labels", "tick_pattern", "shared", "one_label", "implicit"]}
+          }
+        },
+        "ticks": {
+          "type": "object",
+          "properties": {
+            "count": {"type": "integer", "minimum": 0},
+            "labelled": {"type": "integer", "minimum": 0},
+            "positions_page": {"type": "array", "items": {"type": "number"}},
+            "length": {"type": "number"},
+            "direction": {"enum": ["in", "out", "both", "none"]},
+            "uncertainty_page": {"type": "number", "minimum": 0},
+            "implicit": {"type": "boolean"},
+            "implicit_method": {"type": "string"}
+          }
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "kind": {"type": "string"},
+            "texts": {"type": "array", "items": {"type": "string"}},
+            "values": {"type": "array", "items": {"type": ["number", "null"]}},
+            "positions_page": {"type": "array", "items": {"type": "number"}},
+            "unit_text": {"type": "string"},
+            "multiplier": {"type": "number"},
+            "offset": {"type": "number"},
+            "exponent_form": {"type": "boolean"},
+            "angle": {"type": ["number", "null"]},
+            "font": {"type": "string"},
+            "size": {"type": "number"},
+            "outlined": {"type": "boolean"},
+            "decimal_comma": {"type": "boolean"}
+          }
+        },
+        "tick_min": {"type": ["number", "string"]},
+        "tick_max": {"type": ["number", "string"]},
+        "value_min": {"type": "number"},
+        "value_max": {"type": "number"},
+        "categories": {"type": "array", "items": {"type": "string"}},
+        "title": {"type": "string"},
+        "quantity": {"type": "string"},
+        "unit": {"type": "string"},
+        "unit_source": {"enum": ["title", "labels", "chosen"]}
+      }
+    },
+    "legend": {
+      "type": "object",
+      "required": ["found"],
+      "properties": {
+        "found": {"type": "boolean"},
+        "count": {"type": "integer", "minimum": 0},
+        "position": {"type": "string"},
+        "columns": {"type": "integer", "minimum": 1},
+        "kind": {"type": "string"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "symbol"],
+            "properties": {
+              "label": {"type": "string"},
+              "symbol": {"type": "string"},
+              "filled": {"type": "boolean"},
+              "color": {"type": ["string", "null"]},
+              "points": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      }
+    }
+  }
+}

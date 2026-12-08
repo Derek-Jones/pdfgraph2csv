@@ -302,15 +302,32 @@ _EXP_DASH_FRAC = 0.1      # a minus between them within 0.1 of the height
 _EXP_DASH_LOW_FRAC = 0.2  # and no lower than 0.2 of it below the exponent
 
 
+def _rotations(best: Best, page_rot: int | None) -> list[int]:
+    """The reading directions to try for a word in the joins below: the
+    page's, then the word's own when that is a quarter turn from it (R
+    writes y labels sideways and x labels upright on one plot: the user's
+    base-svg-* sigdigits page 4, its sideways y labels "-1e-06" ... read
+    "06", "07" while only the page's direction was tried)."""
+    if page_rot is None:
+        return [best[0]]
+    if best[0] != page_rot and abs(best[0] - page_rot) != 180:
+        return [page_rot, best[0]]
+    return [page_rot]
+
+
 def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[Reading]:
     """'10' followed by a small raised number (a superscript whose minus
     sign was drawn as a separate thin dash) is one label 10^n."""
     out = list(readings)
     used = set()
     for i, (word, best) in enumerate(out):
-        rot = page_rot if page_rot is not None else best[0]
-        text, q, wb = read(word, rot)
-        if q < _READ_QUALITY or not text.endswith("10") or "^" in text:
+        if i in used:
+            continue
+        for rot in _rotations(best, page_rot):
+            text, q, wb = read(word, rot)
+            if q >= _READ_QUALITY and text.endswith("10") and "^" not in text:
+                break
+        else:
             continue
         H = wb[3] - wb[1]
         # (the nearest exponent beside the base, raised but no more than half
@@ -359,9 +376,13 @@ def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash],
     out = list(readings)
     used = set()
     for i, (word, best) in enumerate(out):
-        rot = page_rot if page_rot is not None else best[0]
-        text, q, wb = read(word, rot)
-        if q < _READ_QUALITY or not re.fullmatch(r"[+-]?\d+(?:\.\d+)?e", text):
+        if i in used:
+            continue
+        for rot in _rotations(best, page_rot):
+            text, q, wb = read(word, rot)
+            if q >= _READ_QUALITY and re.fullmatch(r"[+-]?\d+(?:\.\d+)?e", text):
+                break
+        else:
             continue
         H = wb[3] - wb[1]
         found = []
@@ -385,6 +406,75 @@ def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash],
             out[i] = (word + w2, (rot, min(q, q2), text + sign + t2, (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3]))))
             used.add(j)
     return [r for k, r in enumerate(out) if k not in used]
+
+
+_LEAD_GAP_FRAC = 0.5      # a leading minus ends within 0.5 of the word's height before it
+_LEAD_LO_FRAC = 0.25      # its middle 0.25 to 0.7 of the height up
+_LEAD_HI_FRAC = 0.7
+_LEAD_MIN_W_FRAC = 0.2    # 0.2 to 1.0 of the height long
+_LEAD_MAX_W_FRAC = 1.0
+_LEAD_MAX_H_FRAC = 0.25   # and under 0.25 of it thick
+
+
+class _ByRightEdge:
+    """Boxes in one reading direction filed by their right edge, for the
+    range lookups of leading_minus (a page of thousands of outlined labels
+    and dashes compared each with each: cumulative-evol-hollywood-film-crews-007)."""
+
+    __slots__ = ("ends", "items")
+
+    def __init__(self, boxes: list[tuple[Box, int]]) -> None:
+        boxes.sort(key=lambda bk: bk[0][2])
+        self.ends = [b[2] for b, _ in boxes]
+        self.items = boxes
+
+    def between(self, lo: float, hi: float) -> list[tuple[Box, int]]:
+        """The boxes whose right edge lies in [lo, hi], in filing order (by
+        their number, as given)."""
+        got = self.items[bisect.bisect_left(self.ends, lo):bisect.bisect_right(self.ends, hi)]
+        return sorted(got, key=lambda bk: bk[1])
+
+
+def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None,
+                  *, page: Page) -> list[Reading]:
+    """A number whose minus sign was drawn as a separate dash, not grouped
+    with its digits, is negative: the dash lies just before the word on its
+    line, level with the middle of the digits (the user's base-svg-*
+    sigdigits page 4: R's sideways y labels "-1e-06", "-5e-07" read as
+    positive).  Dashes already taken as another sign are left alone, and
+    so is a dash with another word just before it on its line, within the
+    gap: it joins the two (the minus of a split exponent "10" "-" "1.0":
+    2355585.2355594-006's log labels 10^-1.0)."""
+    out = list(readings)
+    dash_boxes: dict[int, _ByRightEdge] = {}     # reading direction -> dashes in that frame
+    word_boxes: dict[int, _ByRightEdge] = {}     # reading direction -> words read that way
+    for i, (word, best) in enumerate(out):
+        rot, q, text, wb = best
+        if q < _READ_QUALITY or not re.fullmatch(r"\d[\d.]*(?:e[-+]?\d+|\^-?\d+)?", text):
+            continue
+        H = wb[3] - wb[1]
+        if H <= 0:
+            continue
+        if rot not in dash_boxes:
+            dash_boxes[rot] = _ByRightEdge([(bbox_of([to_frame(p, rot) for p in d]), k) for k, d in enumerate(dashes)])
+        for db, k in dash_boxes[rot].between(wb[0] - _LEAD_GAP_FRAC * H, wb[0] + 0.05 * H):
+            d = dashes[k]
+            if d.idx in page.text_facts.minus_paths:
+                continue
+            w, h = db[2] - db[0], db[3] - db[1]
+            mid = (db[1] + db[3]) / 2
+            if not (_LEAD_MIN_W_FRAC * H <= w <= _LEAD_MAX_W_FRAC * H and h < _LEAD_MAX_H_FRAC * H and
+                    wb[1] + _LEAD_LO_FRAC * H <= mid <= wb[1] + _LEAD_HI_FRAC * H):
+                continue
+            if rot not in word_boxes:
+                word_boxes[rot] = _ByRightEdge([(read(w2, rot)[2], j) for j, (w2, _b) in enumerate(readings)])
+            if any(j != i and b2[1] < db[3] + 0.5 * H and b2[3] > db[1] - 0.5 * H
+                   for b2, j in word_boxes[rot].between(db[0] - _LEAD_GAP_FRAC * H, db[0] + 0.05 * H)):
+                continue
+            page.text_facts.minus_paths.add(d.idx)
+            out[i] = (word, (rot, q, "-" + text, (db[0], wb[1], wb[2], wb[3])))
+            break
+    return out
 
 
 _PERCENT_MIN = 4   # a '%' is stripped from words of 4 glyphs or more

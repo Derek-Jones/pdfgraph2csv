@@ -65,6 +65,9 @@ def find_line_series(graph: Graph, paths: list[Path]) -> list[LineSeries]:
         # and are taken once
         if id(s) in drawn:
             pts = list(s["pts"])
+            if all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= _SAME_POINT_PT
+                   for a, b in zip(pts, pts[1:])) and _staircase(pts):
+                pts = step_points(pts)
         else:
             pts = []
             for q in s["pts"]:
@@ -338,6 +341,56 @@ def _staircase(pts: list[Point]) -> bool:
     dx = [b[0] - a[0] for a, b in zip(pts, pts[1:]) if abs(b[0] - a[0]) > _SAME_POINT_PT]
     return bool(dx) and (all(d > 0 for d in dx) or all(d < 0 for d in dx)) and \
         any(abs(b[1] - a[1]) > _SAME_POINT_PT for a, b in zip(pts, pts[1:]))
+
+
+def step_points(pts: list[Point]) -> list[Point]:
+    """The data points of a staircase (_staircase): one per level, not
+    both corners of every step.
+      * A histogram drawn as its outline (matplotlib's histtype="step"),
+        rising from a baseline, back on it at its end, and never below it:
+        each bin's middle and height, as a filled histogram's bars give
+        (empty bins too: levels along the baseline).
+      * A line that starts with an upright piece is drawn "pre" (each value
+        held up to its x): its first corner (the first value, before the
+        upright start) and the right end of each level.
+      * Otherwise "post" (each value held from its x: survival curves,
+        cumulative distributions, matplotlib's where="post"): the left end
+        of each level, and the line's last corner (the last value, after
+        an upright end, or where the curve stops).
+    Corners closer than _SAME_POINT_PT are one corner."""
+    q: list[Point] = []
+    for p in pts:
+        if not q or abs(p[0] - q[-1][0]) > _SAME_POINT_PT or abs(p[1] - q[-1][1]) > _SAME_POINT_PT:
+            q.append(p)
+    # runs of pieces along one direction are one piece
+    c: list[Point] = q[:2]
+    for p in q[2:]:
+        a, b = c[-2], c[-1]
+        if (abs(a[0] - b[0]) <= _SAME_POINT_PT and abs(b[0] - p[0]) <= _SAME_POINT_PT) or \
+                (abs(a[1] - b[1]) <= _SAME_POINT_PT and abs(b[1] - p[1]) <= _SAME_POINT_PT):
+            c[-1] = p
+        else:
+            c.append(p)
+    if len(c) < 2:
+        return pts
+
+    def level(a: Point, b: Point) -> bool:
+        return abs(a[1] - b[1]) <= _SAME_POINT_PT and abs(a[0] - b[0]) > _SAME_POINT_PT
+
+    levels = [(a, b) for a, b in zip(c, c[1:]) if level(a, b)]
+    if not levels:
+        return pts
+    up_first, up_last = not level(c[0], c[1]), not level(c[-2], c[-1])
+    base = c[0][1]
+    if up_first and abs(c[-1][1] - base) <= _SAME_POINT_PT and \
+            all(a[1] >= base - _SAME_POINT_PT for a, _ in levels):
+        return [((a[0] + b[0]) / 2, a[1]) for a, b in levels]          # an outlined histogram
+    if up_first and not up_last:
+        return [c[0]] + [b for _, b in levels]                         # "pre" (and its first value)
+    out = [a for a, _ in levels]                                       # "post"
+    if out[-1] != c[-1]:
+        out.append(c[-1])
+    return out
 
 
 _ENDS_OUT_IN = 0.8       # a line out of the plot at its ends only: 80% of its vertices in

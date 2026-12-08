@@ -1,0 +1,504 @@
+pdfgraph2csv JSON output (--json): specification (schema version 2, 2026-12-07)
+===============================================================================
+
+Implemented by pdfpoints/output/jsonout.py; JSON Schema: docs/output.schema.json.
+--json writes this document instead of the CSV, to the same place: -o FILE,
+standard output, DIR/INPUT.json with --dir, or one document a graph
+(INPUT_PAGE_GRAPH.json) with --individual.  As with the CSV, a PDF with no
+points writes nothing.  -meta FILE is still written when asked for;
+--meta-only cannot be given with --json.  Fields marked (not yet) below are
+specified but not extracted yet: the writer leaves them out, as it leaves
+out any field it has no value for.
+
+One JSON document per PDF. It holds everything the CSV and the -meta file
+hold today, the information pdfgraph2csv collects internally but does not
+write, and fields that could be extracted for people who use the points.
+
+Each field is tagged with where its value comes from:
+
+  [now]      written today, in the CSV, the -meta file or on stderr
+  [internal] collected by pdfgraph2csv but not written today, only written when the --internal option is specified
+  [derive]   computed from collected information (counts, summaries)
+  [new]      needs new extraction work, or collected today but not output.  Implement and output when --json specified.
+
+A writer leaves out a field it has no value for. It never writes "" or NaN
+(JSON has no NaN); null means "looked for and not found".
+
+
+1. Conventions
+--------------
+
+- Numbers are JSON numbers, rounded to the significant digits the drawing
+  program's accuracy allows. The digits are given per column (2.6), so a
+  reader can tell 0.5 from 0.50000. Where the exact written form matters,
+  the "x_text" and "y_text" columns hold it as a string.
+- Coordinates are in data units, in the unit the axis states (3.4 "unit").
+  Units that pdfgraph2csv chooses itself are named: clock times in hours,
+  dates as decimal years (or day of year when no year is given), angles in
+  degrees, multiples of pi in radians, durations in seconds or the smallest
+  unit on the axis, byte sizes in bytes.
+- Page coordinates are PDF points (1/72 inch), origin at the bottom left of
+  the page, x to the right, y upwards.
+- A value that is a category name, not a number, goes in a *_cat column,
+  never in the numeric column.
+- Points are stored as column arrays (2.6): parallel arrays of equal
+  length, one per column. Columns that would hold no value for any point of
+  a graph are left out.
+- Ranges and pairs are arrays, not comma-joined strings: [low, high].
+- Boxes are [x0, y0, x1, y1] in page coordinates.
+- Colours are "#rrggbb" plus a colour name where one is close.
+
+
+2. Document
+-----------
+
+{
+  "format": "pdfgraph2csv-json",                                   [new]
+  "schema_version": 2,                                             [new]
+
+  "source": {
+    "file": "plot.pdf",                                            [now]
+    "pages": 12,                       number of pages in the PDF  [now]
+    "pages_read": [1, 2, 5],           pages processed (--pages)   [now]
+    "sha256": "…",                     hash of the PDF bytes       [new]
+    "encrypted": false,                                            [now]
+    "producer": "pdfTeX-1.40.25",      PDF Producer entry          [new]
+    "creator": "LaTeX with hyperref",  PDF Creator entry           [new]
+    "title": "…", "author": "…",       PDF document information    [new]
+    "doi": "10.1145/…",                found in the document information,
+                                       else in the file's bytes   [new]
+    "created": "2024-03-01T10:00:00Z", PDF CreationDate            [new]
+    "page_sizes": {"1": [612, 792]}    MediaBox per page, points   [internal]
+  },
+
+  "extractor": {
+    "name": "pdfgraph2csv",                                        [now]
+    "version": "2026-12-07",                                       [new]
+    "command_line": ["--errbars", "--pages", "1,2,5"],             [now]
+    "options": {                       options that change the output
+      "errbars": true, "sizesymbol": false, "rotation": false,
+      "internal": false, "inside_only": false, "exclude_legend": false,
+      "decimal_comma": false, "integer": [], "digits": null,
+      "heatmap": false, "value_name": null, "max_symbol_frac": 0.1
+    },                                                             [now]
+    "thresholds_changed": {"charts.lines._JOIN_PT": 0.02},
+                                       PDFPOINTS_SET overrides     [now]
+    "seconds": 3.2,                    run time                    [derive]
+    "peak_memory_mb": 214                                          [derive]
+  },
+
+  "warnings": [                        what stderr reports today   [now]
+    {"page": 4, "kind": "out_of_memory",
+     "message": "page 4 skipped: out of memory"},
+    {"page": 5, "kind": "no_points",
+     "message": "graphs found, but no data points"},
+    {"page": 2, "graph": 3, "kind": "twin_scale_unknown",
+     "series": ["B"], "message": "…"}
+  ],
+
+  "pages": [                           one entry per page read
+    {"page": 1, "graphs": 2,           graphs found, with or without points
+     "rotation": 0,                    (not yet)                   [internal]
+     "status": "read",                 read | no_graphs | no_points |
+                                       out_of_memory | failed      [now]
+     "why": ["…"]}                     PDFPOINTS_WHY lines         [now]
+  ],
+
+  "graphs": [ … ]                      section 3
+}
+
+
+3. Graph
+--------
+
+3.1 Identity and description
+
+  "page": 1                            PDF page number             [now]
+  "graph": 1                           graph number within the PDF [now]
+  "graph_on_page": 1                   number within the page      [derive]
+  "title": "Effect of size"            title above the plot        [now]
+  "figure": "3b"                       figure number or letter     [now]
+  "caption": "Figure 3. …"             caption text                [now]
+  "caption_box": [72, 90, 540, 120]                                [internal]
+  "panel_label": "b"                   a facet panel's title; (a), (b) letters
+                                       beside the plot (not yet)   [new]
+
+3.2 Origin
+
+  "tool": "Matplotlib v3.4.2"          program recorded in the PDF [now]
+  "tool_guess": "matplotlib"           guessed from the drawing    [now]
+  "tool_accuracy": 1e-6                accuracy assumed for the tool,
+                                       which sets the digits       [new]
+  "coordinate_resolution": 0.001       smallest step in the page's
+                                       coordinates (points)        [new]
+  "drawn_as": ["paths", "text"]        paths, text, outlined text,
+                                       pictures                    [new]
+
+3.3 Kind and layout
+
+  "kind": "scatter"                    scatter | line | step | bar | bar_h |
+                                       stacked_bar | histogram | box | violin |
+                                       area | band | heatmap | hexbin | stem |
+                                       candlestick | ohlc | waterfall | rug |
+                                       forest | polar | radar | ternary |
+                                       parallel | slope | dumbbell | ridgeline |
+                                       marimekko | bubble …        [new]
+  "kinds": ["line", "band"]            when one plot holds several [new]
+  "made_by": "corner_pairs > twin_graphs"
+                                       graph steps that built it   [internal]
+  "plot_box": [90.2, 60.5, 520.0, 380.1]
+                                       the plot rectangle          [internal]
+  "background": "#eaeaf2"              plot background colour      [new]
+  "rotation": 0                        0, 90, -90 or 180: the graph
+                                       is turned on the page       [new]
+  "facet": {"row": 1, "column": 2, "strip": "Female"}
+                                       cell of a facet grid        [internal]
+  "panel_grid": {"rows": 2, "columns": 2, "position": [1, 2],
+                 "shared_x": [1, 3], "shared_y": [1, 2]}
+                                       subplot layout; graphs whose
+                                       axes are shared (not yet)   [new]
+  "inset_of": 2                        the graph this one enlarges [new]
+  "insets": [4]                        insets inside this one      [new]
+  "broken_axis": {"axis": "y", "gap": [12.5, 80.0]}
+                                       values on either side of a
+                                       break (not yet)             [new]
+  "radial": {"kind": "polar"}          polar, radar, ternary; centre, radius,
+                                       angle_unit, zero_at, direction
+                                       (not yet)                   [new]
+
+3.4 Axes
+
+"axes" holds one object per axis, keyed by position:
+"x", "y", "x_top", "y_right" (twin scales), "z" (a ternary chart's third
+side, a colour bar's scale).
+
+  "x": {
+    "position": "bottom"               bottom | top | left | right | inside
+                                       (an axis on a zero line)    [new]
+    "line": true                       an axis line is drawn       [internal]
+    "line_at": 60.5                    its page position across    [internal]
+    "extent_page": [90.2, 520.0]       its ends on the page        [internal]
+
+    "scale": "log"                     linear | log | symlog | logit |
+                                       probit | sqrt | reciprocal | date |
+                                       duration | category         [new]
+    "base": 10                         log base (2, e, 10)         [new]
+    "reversed": false                  values decrease along it    [derive]
+    "fit": {                           the page-to-value mapping
+      "a": 0.0123, "b": -1.11,         value = f(a * page + b)     [internal]
+      "labels_used": 7,                labels the fit passes through
+      "residual": 0.0004,              largest misfit, data units
+      "method": "labels"               labels | tick_pattern | shared |
+                                       one_label | implicit        [new]
+    },
+    "shared_from": 3,                  scale copied from graph 3 (not yet;
+                                       fit.method "shared" says so) [new]
+
+    "ticks": {
+      "count": 9,                      tick marks found on the axis [new]
+      "labelled": 5,                                               [derive]
+      "positions_page": [90.2, 143.9, …],                          [internal]
+      "length": 3.5,                   points                      [internal]
+      "direction": "out",              in | out | both | none      [internal]
+      "uncertainty_page": 0.02,        spread of tick positions    [new]
+      "implicit": false,               no tick marks: positions
+                                       taken from the labels       [new]
+      "implicit_method": "label_centres",
+      "implicit_accuracy": 0.4         points, estimated (not yet;
+                                       the x_bounds, y_bounds columns give
+                                       each value's range)         [new]
+    },
+
+    "labels": {
+      "kind": "numeric",               numeric | nominal | date | month |
+                                       time | angle | currency | fraction |
+                                       pi | duration | mixed       [new]
+      "texts": ["1", "10", "100"],     as written                  [new]
+      "values": [1, 10, 100],          numbers they stand for      [new]
+      "positions_page": [90.2, …],                                 [internal]
+      "unit_text": "ms",               unit written in the labels  [new]
+      "multiplier": 1000,              a "x10^3" written by the axis [new]
+      "offset": 1000000,               an offset such as "+1e6"    [new]
+      "exponent_form": true,           written as 10^n or 1e5      [new]
+      "angle": 45,                     label rotation, degrees     [new]
+      "font": "DejaVuSans", "size": 10.0,                          [internal]
+      "outlined": false,               read from glyph outlines    [internal]
+      "decimal_comma": false                                       [new]
+    },
+
+    "tick_min": 1, "tick_max": 1000,   lowest, highest label       [now]
+    "value_min": 0.8, "value_max": 1200,
+                                       values at the axis's ends   [derive]
+    "categories": ["A", "B", "C"],     a category axis's names in order [new]
+    "category_groups": [{"name": "2020", "categories": ["Q1", "Q2"]}]
+                                       two-level category labels (not yet;
+                                       the "group" column names each
+                                       point's group)              [new]
+
+    "title": "Project duration (days)" text beside the axis (as --namecol) [new]
+    "quantity": "Project duration",    title without its unit      [new]
+    "unit": "day",                     unit of the values written  [new]
+    "unit_source": "title"             title | labels | chosen     [new]
+  }
+
+3.5 Legend
+
+  "legend": {
+    "found": true,                                                 [now]
+    "box": [400, 300, 515, 370],       frame, or the keys' extent (not yet) [internal]
+    "framed": true,                    (not yet)                   [internal]
+    "position": "inside upper right",  inside upper left | inside upper right |
+                                       … | outside right | below | above [derive]
+    "columns": 1,                                                  [derive]
+    "title": "Treatment",              (not yet)                   [new]
+    "count": 3,                                                    [derive]
+    "entries": [
+      {"label": "Control", "symbol": "circle", "filled": true,
+       "color": "#1f77b4", "outline_color": "#000000",
+       "line": "solid", "line_width": 1.5,
+       "key_box": …, "label_box": …,  (not yet)
+       "points": 40}                   points named by this entry  [new]
+                                       The legend is described from the
+                                       points that are its samples (legend_key
+                                       1): their series, symbol, colour and
+                                       where they lie against the plot; no
+                                       samples, but named series (a legend of
+                                       line samples, names at the lines'
+                                       ends): kind "series_names", an entry
+                                       a series; neither: {"found": false}.
+    ],
+    "kind": "keys"                     keys | swatches | line_samples |
+                                       series_names |
+                                       colour_bar | size_legend | end_labels |
+                                       direct_labels               [new]
+  },
+  "colour_bar": {                      heat maps, hexbins          [new]
+    "name": "count",                   the scale's title (--heatmap)
+    "box": …, "scale": …, "min": …, "max": …, "stops": …   (not yet)
+  },
+  "value_name": "count"                with --heatmap: the name of the
+                                       colour value in z_coord (the CSV's
+                                       column name)                [now]
+  "size_legend": [{"value": 10, "size": 3.2}, {"value": 1000, "size": 12.0}]
+                                       bubble sizes (not yet)      [internal]
+
+3.6 Points
+
+  "points": {
+    "total": 126,                                                  [now]
+    "inside_plot": 124,                                            [derive]
+    "on_edge": 1,                      clipped at the plot edge    [derive]
+    "outside_plot": 1,                                             [derive]
+    "legend_keys": 3,                  points that are legend samples [now]
+    "coincident": 4,                   points at the same place as
+                                       another                     [derive]
+    "symbols": [                       each symbol kind and colour
+      {"symbol": "circle", "filled": true, "color": "#1f77b4",
+       "color_name": "steelblue", "count": 40}
+    ],                                                             [derive]
+    "colors": [{"color": "#1f77b4", "count": 40}],                 [derive]
+    "symbol_counts": {"circle": 80, "square": 46},                 [derive]
+    "series": [{"name": "Control", "count": 40}]                   [derive]
+  },
+
+  "columns": [ … ],                    names of the arrays in "data", in order
+  "digits": {"x_coord": 4, "y_coord": 3},
+                                       significant digits of each numeric
+                                       column (per point where it varies:
+                                       the x_digits, y_digits columns) [internal]
+  "order": ["series", "x_coord"],      how the rows are sorted     [now]
+
+  "data": {                            column arrays, one row per point
+
+  Identity
+    "symbol":        shape: circle | square | triangle | … | bar | line |
+                     tick | tile | box-min | box-median | … | band-upper …  [now]
+    "filled":        true | false                                  [new]
+    "series":        legend name, or the name chosen for the series [now]
+    "legend_key":    1 if the point is a legend sample             [now]
+    "group":         group label of a grouped bar (CSV x_group)    [now]
+    "category_rank": place within its group                        [internal]
+
+  Coordinates
+    "x_coord", "y_coord":   numeric value                          [now]
+    "x_cat", "y_cat":       category name                          [now]
+    "x_pair":               second number of an "x (n)" label, or the
+                            reading on the second x scale (CSV "a,b") [now]
+    "x_text", "y_text":     value as printed beside the point      [new]
+    "x_digits", "y_digits": significant digits                     [internal]
+    "y_right":              value read on the right-hand scale when
+                            the series' scale is not known (CSV "a,b") [now]
+    "axis":                 which scale the value is read against  [now]
+    "z_coord":              ternary third value, colour-bar value  [now]
+
+  Extent
+    "x_range", "y_range":   [low, high] of a floating bar or range (the
+                            CSV's "min,max")                       [now]
+    "x_bounds", "y_bounds": [low, high] a value may lie in on an axis
+                            without tick marks (CSV x_coord_low ...) [now]
+    "x_base", "y_base":     bar foot, stacked band bottom          [now]
+    "width", "height":      bar or tile size, data units           [new]
+    "x_span":               [left, right] of a variable-width bar (in
+                            x_range today)                         [new]
+    "x_err", "y_err":       [low, high] error bar ends (--errbars) [now]
+    "err_kind":             sd | se | ci95 | range, when the caption
+                            states it: written once for the graph   [new]
+
+  Uncertainty
+    "x_unc", "y_unc":       ± in data units: the tick positions'
+                            spread and the coordinate resolution (in
+                            quadrature) times the scale's slope at the
+                            point, plus the fit's largest residual;
+                            2 significant digits; none on category
+                            axes and for legend samples            [new]
+    "confidence":           0..1 for markers rebuilt from fragments [now]
+    "occluded":             0..1 share of the marker hidden by others
+                            (not yet)                              [new]
+    "clipped":              1 if the marker crosses the plot edge  [derive]
+
+  Appearance
+    "color", "color_hex":   reported colour                        [now]
+    "fill_hex", "outline_hex": fill and outline of a two-colour marker [new]
+    "symbol_size":          diameter or mean side, points (--sizesymbol) [now]
+    "rotation":             degrees (--rotation)                   [now]
+    "hatched":              1 for a hatched bar                    [new]
+    "picture":              1 if the marker or cell is an image    [new]
+
+  Text attached to the point
+    "label":                data label printed beside it           [now]
+    "annotation":           text an arrow points from (not yet)    [new]
+
+  Position on the page
+    "pdf_x", "pdf_y":       centre in page coordinates             [internal]
+    "x_digits", "y_digits": significant digits of each value       [internal]
+    "draw_order":           drawing step in the content stream     [internal]
+    "line_vertex":          for line charts: 1 a data vertex,
+                            0 a vertex added by smoothing or
+                            interpolation (not yet)                [new]
+  }
+
+3.7 Lines, fits and marks on the plot
+
+  Section 3.7 is not yet extracted: the line series appear as points of
+  symbol "line", reference lines as their points.
+
+  "lines": [                           drawn line series
+    {"series": "Control", "color": "#1f77b4", "width": 1.5,
+     "dash": [6, 3], "staircase": "post", "smoothed": false,
+     "points": 40}                                                 [new]
+  ],
+  "reference_lines": [                 levels and uprights across the plot
+    {"axis": "y", "value": 0.5, "label": "threshold", "dash": [4, 2]}
+  ],                                                               [new]
+  "fits": [                            trend lines and their text
+    {"series": "Control", "kind": "linear", "equation": "y = 2.1x + 3",
+     "r2": 0.94, "points_page": [[90, 70], [520, 360]]}
+  ],                                                               [new]
+  "significance": [                    brackets and stars between bars
+    {"text": "**", "between": [[1, "A"], [1, "B"]], "p": "< 0.01"}
+  ],                                                               [new]
+  "annotations": [                     free text inside the plot
+    {"text": "n = 42", "box": [200, 300, 240, 310], "points_to": null}
+  ],                                                               [new]
+  "sample_size": 42                    n stated in the plot or caption [new]
+
+3.8 Quality and diagnosis
+
+  "status": "read"                     read | partial | unread: graphs
+                                       without points are not listed (as in
+                                       the CSV); pages[].status and the
+                                       warnings tell of them       [derive]
+  "why": ["x axis: 7 labels, linear", "…"]
+                                       PDFPOINTS_WHY lines         [now]
+  "checks": {
+    "scale_residual_max": 0.0004,      worst axis fit, data units  [new]
+    "twin_unsure": ["B"],              series whose scale is unknown [new]
+    "points_outside": 1,                                           [derive]
+    "overplotted": 0.12                share of the plot area where
+                                       markers overlap (not yet)   [new]
+  },
+  "image": "plot-p1-g1.png"            picture of an unread graph, for
+                                       digitising by hand (not yet) [new]
+
+
+4. Example (abridged)
+---------------------
+
+{
+  "format": "pdfgraph2csv-json",
+  "schema_version": 2,
+  "source": {"file": "plot.pdf", "pages": 3, "sha256": "9f2c…",
+             "producer": "Matplotlib pdf backend v3.4.2"},
+  "extractor": {"name": "pdfgraph2csv", "version": "2026-12-07",
+                "command_line": ["--errbars"],
+                "options": {"errbars": true}},
+  "warnings": [],
+  "pages": [{"page": 1, "graphs": 1, "status": "read"}],
+  "graphs": [
+    {
+      "page": 1, "graph": 1,
+      "title": "", "figure": "2", "caption": "Figure 2. Survival by type",
+      "tool": "Matplotlib v3.4.2", "tool_guess": "matplotlib",
+      "tool_accuracy": 1e-6,
+      "kind": "step", "plot_box": [90.2, 60.5, 520.0, 380.1],
+      "axes": {
+        "x": {"position": "bottom", "scale": "log", "base": 10,
+              "fit": {"labels_used": 4, "residual": 0.0003, "method": "labels"},
+              "ticks": {"count": 4, "labelled": 4, "direction": "out"},
+              "labels": {"kind": "numeric", "texts": ["1", "10", "100", "1000"],
+                         "values": [1, 10, 100, 1000], "exponent_form": false},
+              "tick_min": 1, "tick_max": 1000,
+              "value_min": 0.8, "value_max": 1200,
+              "title": "Project duration (days)",
+              "quantity": "Project duration", "unit": "day"},
+        "y": {"position": "left", "scale": "linear",
+              "tick_min": 0, "tick_max": 1, "value_min": 0, "value_max": 1.05,
+              "title": "Survival"}
+      },
+      "legend": {"found": true, "position": "inside upper right", "count": 2,
+                 "entries": [{"label": "CWE-20", "symbol": "line",
+                              "color": "#ffbb78", "line": "solid", "points": 3}]},
+      "points": {"total": 3, "inside_plot": 3, "outside_plot": 0,
+                 "symbol_counts": {"line": 2, "tick": 1}},
+      "columns": ["symbol", "series", "legend_key", "x_coord", "y_coord",
+                  "x_unc", "y_unc", "color_hex"],
+      "digits": {"x_coord": 4, "y_coord": 4},
+      "data": {
+        "symbol":     ["line", "line", "tick"],
+        "series":     ["CWE-20", "CWE-20", "CWE-20"],
+        "legend_key": [0, 0, 0],
+        "x_coord":    [0.324, 1.0, 6.0],
+        "y_coord":    [0.9449, 0.9301, 0.75],
+        "x_unc":      [0.002, 0.006, 0.03],
+        "y_unc":      [0.001, 0.001, 0.001],
+        "color_hex":  ["#ffbb78", "#ffbb78", "#ffbb78"]
+      },
+      "lines": [{"series": "CWE-20", "staircase": "post", "points": 2}],
+      "status": "read",
+      "why": ["x axis: 4 labels, log", "y axis: 6 labels, linear"]
+    }
+  ]
+}
+
+
+5. Notes for the implementation
+-------------------------------
+
+- The JSON is built from the same rows and records as the CSV and the
+  -meta file: its numbers are the CSV's, with the same digits, so the
+  outputs always agree (tests/check_json.py checks this).
+- --json switches the CSV off and writes to the CSV's place (see the top).
+  A --jsonl variant (JSON Lines, written page by page) is not yet made.
+- docs/output.schema.json is the JSON Schema of this document;
+  tests/check_json.py validates the regression suite's JSON cases against
+  it (with the jsonschema module when installed).
+- First fields to add beyond today's output:
+    1. per-point uncertainty (x_unc, y_unc) and the axis fit quality;
+    2. axis quantity, unit and unit source;
+    3. symbol shape and filled/open as separate columns;
+    4. the plot box, and the inside/edge/outside counts;
+    5. warnings and the reasons a graph was not read.
+- The [new] fields are separate pieces of work, each needing its own tests:
+  fits and equations, significance marks, annotations, panel letters and
+  insets, error-bar kind, occlusion and overplotting, PDF metadata and DOI,
+  images of unread graphs.

@@ -115,6 +115,78 @@ def parse_duration(s: str) -> float | None:
 _CENTURY_PIVOT = 50   # '50 to '99 are 1950 to 1999, '00 to '49 2000 to 2049
 
 
+# tick labels in other units of their own, read as numbers in that unit:
+# clock times, angles, decibels, currencies, fractions and multiples of pi
+# (claude/unsupported-formats.md: these axes used to be read as categories,
+# each point given its nearest label)
+#
+# a clock time 08:00, 8:45, 13:15:30, 2:30 (a race time): the first field
+# plus the others in sixtieths, so 08:45 is 8.75 (hours, or minutes for a
+# race time: the first field's unit)
+_CLOCK_RE = re.compile(r"([+-]?)(\d{1,3}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?")
+# an hour of the clock: 6pm, 12 AM (1 to 12 only: "50pm" is picometres)
+_AM_PM_RE = re.compile(r"(1[0-2]|0?[1-9])(?::([0-5]\d))?([aApP])\.?[mM]\.?")
+# an angle or a temperature: 50°, -30°, 10°W, 56°N, 45°E, 20°C, 70°F
+# (W and S are negative, as on maps; the ordinal sign and ring above are
+# drawn for the degree sign by some fonts)
+_DEGREE_RE = re.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+))[\u00b0\u00ba\u02da]([NSEWCF]?)|"
+                        "([+-]?(?:\\d+\\.?\\d*|\\.\\d+))\u2103")
+# decibels: -20 dB, 3dBm, 10 dBi, 60 dBA
+_DB_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))dB[mivAcVW]?")
+# currencies besides the dollar (which parse_number drops): before the
+# number or after it
+_CURRENCY = "\u20ac\u00a3\u00a5\u20b9\u20a9\u20bd\u20ba\u20aa"   # euro pound yen rupee won rouble lira shekel
+# a fraction 1/10, -3/4 (numerator and denominator of 1 to 3 digits), and the
+# vulgar-fraction characters
+_FRACTION_RE = re.compile(r"([+-]?\d{1,3})/(\d{1,3})")   # (not "2020/21", a year)
+_VULGAR = {"\u00bd": 0.5, "\u00bc": 0.25, "\u00be": 0.75, "\u2153": 1 / 3, "\u2154": 2 / 3,
+           "\u215b": 0.125, "\u215c": 0.375, "\u215d": 0.625, "\u215e": 0.875}
+# a multiple of pi: pi, 2pi, -pi/2, 3pi/4 (pi as the Greek letter, its
+# mathematical italic, or "pi")
+_PI_RE = re.compile(r"([+-]?)(\d*(?:\.\d+)?)(?:\u03c0|\U0001d70b|\U0001d6d1|pi)(?:/(\d{1,3}))?")
+
+
+def unit_number(t: str) -> float | None:
+    """The value of a label in one of the units above (t without spaces,
+    its minus signs made ASCII): '08:45' -> 8.75, '6pm' -> 18.0, '10°W' ->
+    -10.0, '-20dB' -> -20.0, '€300' -> 300.0, '3/10' -> 0.3, '3π/2' ->
+    4.712...; None if it is none of them."""
+    m = _CLOCK_RE.fullmatch(t)
+    if m:
+        v = float(m.group(2)) + float(m.group(3)) / 60.0 + float(m.group(4) or 0) / 3600.0
+        return -v if m.group(1) == "-" else v
+    m = _AM_PM_RE.fullmatch(t)
+    if m:
+        h = int(m.group(1)) % 12 + (12 if m.group(3) in "pP" else 0)
+        return h + float(m.group(2) or 0) / 60.0
+    m = _DEGREE_RE.fullmatch(t)
+    if m:
+        if m.group(3) is not None:
+            return float(m.group(3))
+        v = float(m.group(1))
+        return -v if m.group(2) in ("W", "S") else v
+    m = _DB_RE.fullmatch(t)
+    if m:
+        return float(m.group(1))
+    if t and (t[0] in _CURRENCY or t[-1] in _CURRENCY or t[:2] in ("-" + c for c in _CURRENCY)):
+        rest = t.replace(t[0] if t[0] in _CURRENCY else t[-1] if t[-1] in _CURRENCY else t[1], "", 1)
+        if rest and not any(c in _CURRENCY for c in rest):
+            return parse_number(rest)
+        return None
+    m = _FRACTION_RE.fullmatch(t)
+    if m and int(m.group(2)) > 0:
+        return int(m.group(1)) / int(m.group(2))
+    if len(t) <= 2 and t[-1:] in _VULGAR and (len(t) == 1 or t[0] in "+-" or t[0].isdigit()):
+        whole = float(t[0]) if len(t) == 2 and t[0].isdigit() else 0.0
+        v = whole + _VULGAR[t[-1]]
+        return -v if t[0] == "-" else v
+    m = _PI_RE.fullmatch(t)
+    if m and m.group(2) != ".":
+        v = float(m.group(2) or 1) * math.pi / float(m.group(3) or 1)
+        return -v if m.group(1) == "-" else v
+    return None
+
+
 _ONE_MINUS_RE = re.compile(r"1-10\^(-\d{1,3})")
 
 
@@ -125,6 +197,19 @@ def _in_float_range(v: float, mantissa: str) -> float | None:
     if not math.isfinite(v) or (v == 0 and re.search(r"[1-9]", mantissa)):
         return None
     return v
+
+
+def _power_base(s: str) -> bool:
+    """Can s take a raised exponent as a power: it ends in 10 ("10",
+    "2x10"), or is the base 2 or e of a log axis labelled 2^n or e^n
+    (matplotlib's log axes with base=2 or base=e; it writes e as
+    2.718281828459045)."""
+    s = s.strip()
+    return s.endswith("10") or s in ("2", "e") or s.startswith("2.71828")
+
+
+# 2^3, e^-1: powers of 2 and e (log axes of base 2 or e)
+_OTHER_POWER_RE = re.compile(r"(2|e|2\.71828\d*)\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))")
 
 
 def parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
@@ -146,6 +231,8 @@ def parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
     d = parse_duration(s)
     if d is not None:
         return d
+    if _AM_PM_RE.fullmatch(s.strip().replace(" ", "")):
+        return unit_number(s.strip().replace(" ", ""))    # 6pm is a time, not 6 picometres
     q = parse_quantity(s)
     if q is not None:
         return q
@@ -153,9 +240,18 @@ def parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
     # to PDF by Microsoft)
     t = (s.strip().replace("\u2212", "-").replace("\u2013", "-")
          .replace("\u2014", "-").replace("\u00ad", "-").replace("\u00a0", "").replace(" ", ""))
+    u = unit_number(t)
+    if u is not None:
+        return u
     t = t.replace(",", "").replace("$", "").replace("%", "")
     # (fractional exponents too: 2355585.2355594-006's "10^+0.2",
     # "10^-1.0")
+    m = _OTHER_POWER_RE.fullmatch(t)
+    if m:  # 2^3, e^-1
+        try:
+            return _in_float_range((2.0 if m.group(1) == "2" else math.e) ** float(m.group(2)), "1")
+        except OverflowError:
+            return None
     m = _ONE_MINUS_RE.fullmatch(t)
     if m:  # 1-10^-2: matplotlib's logit labels near 1
         near_one: float = 1.0 - 10.0 ** float(m.group(1))
@@ -232,12 +328,91 @@ _DATE_RES = [re.compile(p) for p in (
 _MONTH_YY_RE = re.compile(r"(" + _MONTH_WORD + r")[\s\-]*['\u2019]?(\d\d)")
 
 
+# a date and a clock time: "2024-03-01 06:00", "01 Mar 2024 06:00", and
+# without a year "01 Mar 06:00" or "Mar 01 06:00" (matplotlib's "%d %b
+# %H:%M"); the time first is taken too ("06:00 01 Mar")
+_TIME_AT_END_RE = re.compile(r"(.*\S)[\sT,]+(\d{1,2}:[0-5]\d(?::[0-5]\d)?)")
+_TIME_AT_START_RE = re.compile(r"(\d{1,2}:[0-5]\d(?::[0-5]\d)?)[\s,]+(.*\S)")
+_DAY_MONTH_RE = re.compile(r"(\d{1,2})[\s\-.]*(" + _MONTH_WORD + r")")
+_MONTH_DAY_RE = re.compile(r"(" + _MONTH_WORD + r")[\s\-.]*(\d{1,2})")
+
+
+def _day_of_year(s: str, month_first: bool) -> float | None:
+    """'01 Mar' (or 'Mar 01' when `month_first`) -> its day of the year,
+    1 January being 1 (a year that is not a leap year); None if not one."""
+    m = (_MONTH_DAY_RE if month_first else _DAY_MONTH_RE).fullmatch(s)
+    if not m:
+        return None
+    day_s, month_s = (m.group(2), m.group(1)) if month_first else (m.group(1), m.group(2))
+    mi = month_index(month_s)
+    day = int(day_s)
+    if mi is None or not 1 <= day <= calendar.monthrange(2001, mi + 1)[1]:
+        return None
+    return float(datetime.date(2001, mi + 1, day).timetuple().tm_yday)
+
+
+_NUM_DAY_MONTH_RE = re.compile(r"(\d{1,2})[/.](\d{1,2})")
+
+
+def _numeric_day_of_year(s: str, order: str) -> float | None:
+    """'01/03' -> its day of the year, read as day/month when `order` is
+    "dm" (1 March: 60) or month/day when "md" (3 January: 3); None if not
+    one."""
+    m = _NUM_DAY_MONTH_RE.fullmatch(s)
+    if not m:
+        return None
+    a, b = int(m.group(1)), int(m.group(2))
+    day, month = (a, b) if order == "dm" else (b, a)
+    if not 1 <= month <= 12 or not 1 <= day <= calendar.monthrange(2001, month)[1]:
+        return None
+    return float(datetime.date(2001, month, day).timetuple().tm_yday)
+
+
+def parse_date_time(s: str, numeric_order: str | None = None) -> float | None:
+    """A date with a clock time: as a decimal year when the date has a year
+    (the time a fraction of its day, a day being 1/12 of its month's
+    share of the year as in parse_date), else as a day of the year plus the
+    fraction of the day ('01 Mar 06:00' -> 60.25); None if `s` is not
+    one.  With `numeric_order` "dm" or "md" a date of two numbers is
+    taken too, as day/month or month/day ('01/03 06:00': pgfplots'
+    dd/mm dates); the caller chooses the order that fits its axis."""
+    s = s.strip()
+    m = _TIME_AT_END_RE.fullmatch(s)
+    date_s, time_s = (m.group(1), m.group(2)) if m else (None, None)
+    if m is None:
+        m = _TIME_AT_START_RE.fullmatch(s)
+        if m is None:
+            return None
+        date_s, time_s = m.group(2), m.group(1)
+    assert date_s is not None and time_s is not None
+    hours = unit_number(time_s)
+    if hours is None or hours >= 24:
+        return None
+    day = _day_of_year(date_s, False)
+    if day is None:
+        day = _day_of_year(date_s, True)
+    if day is None and numeric_order is not None:
+        day = _numeric_day_of_year(date_s, numeric_order)
+    if day is not None:
+        return day + hours / 24.0
+    year = parse_date(date_s)
+    if year is None or not re.search(r"\d{4}", date_s):
+        return None
+    # (a day is 1/12 of its month's share of the year, as in parse_date)
+    month = min(int((year - math.floor(year)) * 12 + 1e-9), 11)
+    days = calendar.monthrange(int(math.floor(year)), month + 1)[1]
+    return year + hours / 24.0 / days / 12.0
+
+
 def parse_date(s: str) -> float | None:
     """A date label as a decimal year: year + month/12 (months counted 0..11,
     as on month axes) + the fraction of the month; None if `s` is not a
     date.  Only unambiguous forms with a month name or a full ISO date are
-    accepted (so ranges such as 2010-11 stay unparsed)."""
+    accepted (so ranges such as 2010-11 stay unparsed).  A date and a clock
+    time are read by parse_date_time."""
     s = s.strip()
+    if ":" in s:
+        return parse_date_time(s)
     m = _MONTH_YY_RE.fullmatch(s)
     if m and (mi := month_index(m.group(1))) is not None:
         yy = int(m.group(2))
@@ -579,7 +754,7 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             along = math.hypot(t["p0"][0] - o["p1"][0] - (o["up"][0] * raise_ / max(math.hypot(*o["up"]), 1e-9)),
                                t["p0"][1] - o["p1"][1] - (o["up"][1] * raise_ / max(math.hypot(*o["up"]), 1e-9)))
             if (t["size"] < _SUPER_MAX * o["size"] and _SUPER_RAISE_LO * o["size"] < raise_ < _SUPER_RAISE_HI * o["size"]
-                    and along < _SUPER_GAP_EMS * o["size"] and text_of(o).strip().endswith("10")
+                    and along < _SUPER_GAP_EMS * o["size"] and _power_base(text_of(o))
                     and re.fullmatch(r"\s*[-\u2212+]?\d+\s*", text_of(t))):
                 o = o.copy()
                 o["text"] = text_of(o).strip() + "^" + text_of(t).strip()
@@ -922,7 +1097,7 @@ def _join_vector_minus_exponents(texts: list[Text]) -> None:
             if o is t or id(o) in drop or o["rotated"] or o["value"] is None:
                 continue
             s = o["size"] or 1.0
-            if not text_of(o).strip().endswith("10") or t["size"] >= _EXP_BASE_MAX * s:
+            if not _power_base(text_of(o)) or t["size"] >= _EXP_BASE_MAX * s:
                 continue
             raise_ = t["p0"][1] - o["p0"][1]
             if (o["bbox"][2] - _EXP_BEFORE_EMS * s <= x0 <= o["bbox"][2] + _EXP_AFTER_EMS * s

@@ -45,7 +45,10 @@ is a table (section 10).
 * Pie charts, maps, contour maps. (Heat maps of tiles are read: the user
   asked for them, Maj-Petr_PhD-077; section 12.2; and hexbin plots.
   Polar, radar, ternary and parallel-coordinates charts are read: section
-  10.3; Marimekko and variable-width bars, ridgeline plots: section 12.)
+  10.3; Marimekko and variable-width bars, ridgeline plots: section 12.
+  Step lines and outlined histograms give one point per step or bin;
+  censor ticks on survival curves, rug and event plots, forest plots,
+  violins standing or lying, and polar bars are read too.)
 
 **Guiding principles** (they came from the user's instructions and from
 experience):
@@ -123,7 +126,8 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `--rotation` | add a `rotation` column (0, 90, -90, 180). |
 | `--sizesymbol` | add a `symbol_size` column: the size of each point's marker in PDF points (1/72 inch). Added at the user's request. |
 | `--digits N` | fixed number of significant digits (1..17) for numbers; default: as many as the accuracy of the program that drew the graph justifies when it is recorded and known, else the PDF's precision (section 16). |
-| `--internal` | add `pdf_x`, `pdf_y` columns (marker centre in page coordinates). |
+| `--internal` | add `pdf_x`, `pdf_y` columns (marker centre in page coordinates); with `--json`, the fields tagged [internal] in docs/json-output.txt as well. |
+| `--json` | write one JSON document (docs/json-output.txt, schema docs/output.schema.json) instead of the CSV, to the same place: `-o FILE`, standard output, `DIR/INPUT.json` with `--dir`, `INPUT_PAGE_GRAPH.json` a graph with `--individual`. Its points are the CSV's rows, with the same digits, as column arrays, beside each graph's description, axes, legend and counts. Cannot be given with `--meta-only`. Added at the user's request. |
 | `--errbars` | add `x_low,x_high,y_low,y_high` columns: the ends of each point's error bars (section 12.1). |
 | `--heatmap` | look for a graded grey or colour scale (a colour bar) beside each graph and add a column, after `y_coord`, of the value each point's (marker's or heat-map tile's) colour stands for on it, named after the scale; the meta file gains `value_name` (sections 12.2, 12.3). Without it heat-map tiles are points with no value. Added at the user's request. |
 | `--max-words N` | the most words of running text a graph's plot area may hold (default 20; section 10). Added at the user's request. |

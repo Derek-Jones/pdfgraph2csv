@@ -523,6 +523,16 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (Memory_systems_cacheDRAMdisk-095, a diagram of boxes: not a test, at
   the user's request).
 
+* Category labels that are a date and a clock time in two lines joined
+  as words ("01 Mar" over "00:00": matplotlib's "%d %b\n%H:%M"; pgfplots'
+  "01/03" over "00:00") make a date-time axis, read as the day of the year
+  plus the fraction of the day (01 Mar 06:00 = 60.25). Two-number dates
+  are read day/month or month/day, whichever fits every label as one
+  scale. The times alone (00:00 12:00 00:00 ...) fit no scale, and a fit of
+  only some of the ticks (pgfplots' "01/03" read as the fraction 1/3) gives
+  way to the date-time labels when they fit more. Values had come out as
+  the nearest tick label (06:00 as "01 Mar 00:00").
+
 ### 9.3 Value mapping
 
 * **Two labels, log**: an axis with an axis line and two ticks only,

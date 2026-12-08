@@ -1,0 +1,618 @@
+{
+ "extractor": {
+  "name": "pdfgraph2csv",
+  "options": {
+   "decimal_comma": false,
+   "digits": null,
+   "errbars": false,
+   "exclude_legend": false,
+   "glyph_centre": "marker",
+   "heatmap": false,
+   "inside_only": false,
+   "integer": [],
+   "internal": false,
+   "max_symbol_frac": 0.1,
+   "max_words": 20,
+   "namecol": false,
+   "pages": null,
+   "rotation": false,
+   "sizesymbol": false,
+   "value_name": null
+  }
+ },
+ "format": "pdfgraph2csv-json",
+ "graphs": [
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 8,
+      "method": "labels",
+      "residual": 8.9e-16
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "values": [
+       1.0,
+       2.0,
+       3.0,
+       4.0,
+       5.0,
+       6.0,
+       7.0,
+       8.0
+      ]
+     },
+     "position": "bottom",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 8.0,
+     "tick_min": 1.0,
+     "ticks": {
+      "count": 8,
+      "implicit": false,
+      "labelled": 8
+     },
+     "value_max": 8.35,
+     "value_min": 0.65
+    },
+    "y": {
+     "fit": {
+      "labels_used": 8,
+      "method": "labels",
+      "residual": 1.5e-06
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "currency",
+      "texts": [
+       "\u20ac100",
+       "\u20ac200",
+       "\u20ac300",
+       "\u20ac400",
+       "\u20ac500",
+       "\u20ac600",
+       "\u20ac700",
+       "\u20ac800"
+      ],
+      "unit_text": "\u20ac",
+      "values": [
+       100.0,
+       200.0,
+       300.0,
+       400.0,
+       500.0,
+       600.0,
+       700.0,
+       800.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 800.0,
+     "tick_min": 100.0,
+     "ticks": {
+      "count": 8,
+      "implicit": false,
+      "labelled": 8
+     },
+     "unit": "\u20ac",
+     "unit_source": "labels",
+     "value_max": 877.25,
+     "value_min": 57.75
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 1.5e-06
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "color",
+    "color_hex",
+    "x_unc",
+    "y_unc",
+    "outline_hex"
+   ],
+   "coordinate_resolution": 1e-06,
+   "data": {
+    "color": [
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "filled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "outline_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "series": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "symbol": [
+     "circle",
+     "circle",
+     "circle",
+     "circle",
+     "circle",
+     "circle",
+     "circle",
+     "circle"
+    ],
+    "x_coord": [
+     1,
+     2,
+     3,
+     4.00000001,
+     5.00000001,
+     6.00000001,
+     7.00000001,
+     8.00000001
+    ],
+    "x_unc": [
+     2.7e-08,
+     2.7e-08,
+     2.7e-08,
+     2.7e-08,
+     2.7e-08,
+     2.7e-08,
+     2.7e-08,
+     2.7e-08
+    ],
+    "y_coord": [
+     130.000001,
+     455,
+     210.000001,
+     725,
+     380.000001,
+     615,
+     839.999999,
+     95.000001
+    ],
+    "y_unc": [
+     5.1e-06,
+     5.1e-06,
+     5.1e-06,
+     5.1e-06,
+     5.1e-06,
+     5.1e-06,
+     5.1e-06,
+     5.1e-06
+    ]
+   },
+   "digits": {
+    "x_coord": 9,
+    "y_coord": 9
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 1,
+   "graph_on_page": 1,
+   "kind": "scatter",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 8
+     }
+    ],
+    "inside_plot": 8,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 8,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "circle": 8
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 8,
+      "filled": true,
+      "symbol": "circle"
+     }
+    ],
+    "total": 8
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, linear, 8 labels; y: ticks, linear, 8 labels"
+   ]
+  },
+  {
+   "axes": {
+    "x": {
+     "fit": {
+      "labels_used": 9,
+      "method": "labels",
+      "residual": 1.2e-05
+     },
+     "labels": {
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "currency",
+      "texts": [
+       "\u00a31000",
+       "\u00a32000",
+       "\u00a33000",
+       "\u00a34000",
+       "\u00a35000",
+       "\u00a36000",
+       "\u00a37000",
+       "\u00a38000",
+       "\u00a39000"
+      ],
+      "unit_text": "\u00a3",
+      "values": [
+       1000.0,
+       2000.0,
+       3000.0,
+       4000.0,
+       5000.0,
+       6000.0,
+       7000.0,
+       8000.0,
+       9000.0
+      ]
+     },
+     "position": "bottom",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 9000.0,
+     "tick_min": 1000.0,
+     "ticks": {
+      "count": 9,
+      "implicit": false,
+      "labelled": 9
+     },
+     "unit": "\u00a3",
+     "unit_source": "labels",
+     "value_max": 9177.5,
+     "value_min": 872.5
+    },
+    "y": {
+     "fit": {
+      "labels_used": 8,
+      "method": "labels",
+      "residual": 1.6e-08
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "values": [
+       1.0,
+       2.0,
+       3.0,
+       4.0,
+       5.0,
+       6.0,
+       7.0,
+       8.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 8.0,
+     "tick_min": 1.0,
+     "ticks": {
+      "count": 8,
+      "implicit": false,
+      "labelled": 8
+     },
+     "value_max": 8.35,
+     "value_min": 0.65
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 1.2e-05
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_coord",
+    "color",
+    "color_hex",
+    "x_unc",
+    "y_unc",
+    "outline_hex"
+   ],
+   "coordinate_resolution": 1.0,
+   "data": {
+    "color": [
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "filled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "outline_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "series": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "symbol": [
+     "square",
+     "square",
+     "square",
+     "square",
+     "square",
+     "square",
+     "square",
+     "square"
+    ],
+    "x_coord": [
+     1250,
+     2400,
+     3100,
+     4750,
+     5200,
+     6900,
+     7350,
+     8800
+    ],
+    "x_unc": [
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0
+    ],
+    "y_coord": [
+     3,
+     5,
+     2,
+     7.00000001,
+     4,
+     6,
+     8.00000001,
+     1
+    ],
+    "y_unc": [
+     0.034,
+     0.034,
+     0.034,
+     0.034,
+     0.034,
+     0.034,
+     0.034,
+     0.034
+    ]
+   },
+   "digits": {
+    "x_coord": 9,
+    "y_coord": 9
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 2,
+   "graph_on_page": 2,
+   "kind": "scatter",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 8
+     }
+    ],
+    "inside_plot": 8,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 8,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "square": 8
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 8,
+      "filled": true,
+      "symbol": "square"
+     }
+    ],
+    "total": 8
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 1 graph 2: corner_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 8 labels"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "graphs": 2,
+   "page": 1,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, linear, 8 labels; y: ticks, linear, 8 labels",
+    "page 1 graph 2: corner_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 8 labels"
+   ]
+  }
+ ],
+ "schema_version": 2,
+ "source": {
+  "creator": "Matplotlib v3.11.2, https://matplotlib.org",
+  "encrypted": false,
+  "pages": 1,
+  "pages_read": [
+   1
+  ]
+ },
+ "warnings": []
+}

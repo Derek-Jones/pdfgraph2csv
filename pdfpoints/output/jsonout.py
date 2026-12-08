@@ -1,0 +1,879 @@
+"""--json: the JSON output (docs/json-output.txt).
+
+One document per PDF: the source file, the extractor and its options, the
+warnings, a record per page read, and a record per graph with points - its
+description, axes, legend, a summary of its points, and its points as
+column arrays.  The points are the CSV's rows, their numbers written with
+the same digits (cli.cell), so the two outputs always agree.
+
+graph_records runs in the pipeline, page by page, while the graphs are at
+hand; build_document runs at the end, when the rows are final (--integer
+rounding, renumbering, the heat-map value column).  Fields tagged
+[internal] in the specification are written only with --internal.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import resource
+import sys
+from typing import TYPE_CHECKING, Any, Callable, Iterable
+
+from ..context import SETTINGS
+from ..colours import color_name
+from ..model import Axis, Graph, Text, text_of
+from ..read.tools import tool_accuracy
+from ..scales import map_value
+from .meta import tick_range
+
+if TYPE_CHECKING:
+    from ..page import Page
+    from .meta import RunInfo
+    from .rows import Row
+
+FORMAT = "pdfgraph2csv-json"
+VERSION = "2026-12-07"
+SCHEMA_VERSION = 2        # the version of docs/output.schema.json the output follows
+
+J = dict[str, Any]
+
+
+# ---------------------------------------------------------------- graphs
+
+
+def graph_records(pno: int, graphs: list[Graph], rows: list[Row], texts: list[Text], info: RunInfo,
+                  *, page: Page) -> list[J]:
+    """A record for each numbered graph of page `pno` (those with points):
+    everything about it but its points, which build_document adds once the
+    rows are final.  A graph that cannot be described is recorded with its
+    number and the error, never stopping the run."""
+    internal = info.json_internal
+    numbered = [g for g in graphs if g.get("no", 0)]
+    out: list[J] = []
+    for k, g in enumerate(numbered, 1):
+        try:
+            out.append(_graph_record(pno, k, g, numbered, texts, info, internal, page))
+        except Exception as e:      # (the JSON must not lose the points of a page)
+            out.append({"page": pno, "graph": g["no"], "error": "%s: %s" % (type(e).__name__, e)})
+    return out
+
+
+def _graph_record(pno: int, k: int, g: Graph, numbered: list[Graph], texts: list[Text], info: RunInfo,
+                  internal: bool, page: Page) -> J:
+    rec: J = {"page": pno, "graph": g["no"], "graph_on_page": k}
+    for key in ("title", "figure", "caption"):
+        if g.get(key):
+            rec[key] = g[key]
+    if internal and g.get("caption_box"):
+        rec["caption_box"] = _box(g["caption_box"])
+    if g.get("facet") and g["facet"].get("title"):
+        rec["panel_label"] = g["facet"]["title"]
+    if g.get("tool"):
+        rec["tool"] = g["tool"]
+    if g.get("tool_guess"):
+        rec["tool_guess"] = g["tool_guess"]
+    acc = tool_accuracy(g)
+    if acc:
+        rec["tool_accuracy"] = acc
+    # layout
+    rec["_plot_box"] = _box(g["rect"])
+    if internal:
+        if g.get("made_by"):
+            rec["made_by"] = g["made_by"]
+        rec["plot_box"] = _box(g["rect"])
+        if g.get("facet"):
+            f = g["facet"]
+            rec["facet"] = {"grid": f.get("grid"), "names": list(f.get("names") or [])}
+    bg = g.get("bg", -1)
+    if bg >= 0 and page.drawn is not None:
+        for p in page.drawn.paths:
+            if p.idx == bg and p.fill_rgb is not None:
+                rec["background"] = color_name(p.fill_rgb)[1]
+                break
+    rec["rotation"] = g.get("rot", 0)
+    # insets: graphs on the page lying inside this one, or holding it
+    inside_of = [o["no"] for o in numbered if o is not g and _contains(o["rect"], g["rect"])]
+    holds = [o["no"] for o in numbered if o is not g and _contains(g["rect"], o["rect"])]
+    if inside_of:
+        rec["inset_of"] = inside_of[-1]
+    if holds:
+        rec["insets"] = holds
+    if g.get("radial"):
+        rec["radial"] = {"kind": g["radial"]}
+    # axes
+    names = info.axis_names.get((pno, g["no"]), ("", ""))
+    axes: J = {}
+    xk, yk = "x", "y"
+    axes[xk] = axis_record(g["x"], g["rect"], "x", names[0], internal)
+    axes[yk] = axis_record(g["y"], g["rect"], "y", names[1], internal)
+    if "x2" in g:
+        axes["x_top"] = axis_record(g["x2"], g["rect"], "x", "", internal)
+    if "y2" in g:
+        axes["y_right"] = axis_record(g["y2"], g["rect"], "y", "", internal)
+    if g.get("third"):
+        axes["z"] = axis_record(g["third"], g["rect"], "x", "", internal)
+    rec["axes"] = axes
+    if g.get("value_name"):
+        rec["colour_bar"] = {"name": g["value_name"]}
+    # what the caption says of the points
+    text = " ".join(t for t in (g.get("caption", ""), g.get("title", "")) if t)
+    n = _sample_size(text)
+    if n is not None:
+        rec["sample_size"] = n
+    ek = _error_kind(text)
+    if ek:
+        rec["err_kind"] = ek
+    # checks
+    checks: J = {}
+    resid = [_residual(a) for a in (g["x"], g["y"])]
+    known = [r for r in resid if r is not None]
+    if known:
+        checks["scale_residual_max"] = max(known)
+    if g.get("twin_unsure"):
+        checks["twin_unsure"] = sorted(g["twin_unsure"])
+    rec["checks"] = checks
+    why = [w for w in info.page_why.get(pno, []) if w.startswith("page %d graph %s:" % (pno, g["no"]))]
+    if why:
+        rec["why"] = why
+    return rec
+
+
+# ---------------------------------------------------------------- axes
+
+
+_POSITION_FRAC = 0.02     # an axis line within 2% of the plot's side is at that side
+
+
+def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, title: str, internal: bool) -> J:
+    """One axis: where it is, its scale and the fit through its labels, its
+    ticks and labels, its range, and its title split into a quantity and a
+    unit."""
+    x0, y0, x1, y1 = rect
+    rec: J = {}
+    pos = a.get("pos")
+    if pos is not None:
+        if orient == "x":
+            span = y1 - y0
+            rec["position"] = "bottom" if abs(pos - y0) <= _POSITION_FRAC * span else \
+                "top" if abs(pos - y1) <= _POSITION_FRAC * span else "inside"
+        else:
+            span = x1 - x0
+            rec["position"] = "left" if abs(pos - x0) <= _POSITION_FRAC * span else \
+                "right" if abs(pos - x1) <= _POSITION_FRAC * span else "inside"
+    if internal:
+        rec["line"] = bool(a.get("has_line"))
+        if pos is not None:
+            rec["line_at"] = pos
+        rec["extent_page"] = [a.get("lo"), a.get("hi")]
+    m = a.get("map")
+    labels = list(a.get("labels") or ())
+    texts = [text_of(t) for _, t in labels]
+    lkind = label_kind(texts, labels)
+    if m:
+        kind = m["kind"]
+        scale = {"nominal": "category", "func": m.get("fn", "func"), "piecewise": "piecewise"}.get(kind, kind)
+        if lkind in ("date", "month") and kind == "linear":
+            scale = "date"
+        elif lkind == "duration" and kind in ("linear", "log"):
+            scale = "duration" if kind == "linear" else "log"
+        rec["scale"] = scale
+        if kind == "log":
+            rec["base"] = log_base(texts)
+        if kind in ("linear", "log", "func"):
+            rec["reversed"] = m["a"] < 0
+        fit: J = {}
+        if internal and kind != "nominal":
+            fit["a"] = m["a"]
+            fit["b"] = m["b"]
+        fit["labels_used"] = m.get("n", 0)
+        r = _residual(a)
+        if r is not None:
+            fit["residual"] = r
+        fit["method"] = fit_method(a)
+        rec["fit"] = fit
+    ticks: J = {}
+    tpos = sorted(_positions(a.get("ticks") or ()))
+    ticks["count"] = len(tpos)
+    ticks["labelled"] = len(labels)
+    if internal:
+        ticks["positions_page"] = tpos
+        if a.get("tick_len") is not None:
+            ticks["length"] = a.get("tick_len")
+        ticks["direction"] = "none" if a.get("label_ticks") else ("in" if a.get("inside") else "out")
+    if a.get("tick_unc") is not None:
+        ticks["uncertainty_page"] = a.get("tick_unc")
+    implicit = bool(a.get("label_ticks") or a.get("from_labels"))
+    ticks["implicit"] = implicit
+    if implicit:
+        ticks["implicit_method"] = "label_centres"
+    rec["ticks"] = ticks
+    lab: J = {"kind": lkind, "texts": texts,
+              "values": [v if isinstance(v, (int, float)) else None for (_, v), _ in labels]}
+    if internal:
+        lab["positions_page"] = [c for (c, _), _ in labels]
+    unit = unit_text(texts)
+    if unit:
+        lab["unit_text"] = unit
+    if a.get("multiplier"):
+        lab["multiplier"] = a.get("multiplier")
+    if a.get("offset"):
+        lab["offset"] = a.get("offset")
+    lab["exponent_form"] = bool(a.get("exp_labels"))
+    if a.get("label_angle") is not None:
+        lab["angle"] = a.get("label_angle")
+    if internal and labels:
+        t0 = labels[0][1]
+        if t0.get("font"):
+            lab["font"] = t0.get("font")
+        if t0.get("size"):
+            lab["size"] = t0.get("size")
+        lab["outlined"] = any(t.get("outlined") for _, t in labels)
+    lab["decimal_comma"] = bool(SETTINGS.decimal_comma)
+    rec["labels"] = lab
+    lo, hi = tick_range(a)
+    if lo != "":
+        rec["tick_min"], rec["tick_max"] = (float("%.12g" % lo) if isinstance(lo, float) else lo,
+                                            float("%.12g" % hi) if isinstance(hi, float) else hi)
+    if m and m["kind"] != "nominal" and a.get("lo") is not None:
+        try:
+            v0, v1 = map_value(m, a["lo"]), map_value(m, a["hi"])
+            if isinstance(v0, float) and isinstance(v1, float) and math.isfinite(v0) and math.isfinite(v1):
+                rec["value_min"], rec["value_max"] = (float("%.6g" % min(v0, v1)), float("%.6g" % max(v0, v1)))
+        except (ValueError, OverflowError, ZeroDivisionError):
+            pass
+    if m and m["kind"] == "nominal":
+        rec["categories"] = [str(n) for _, n in sorted(m["ticks"], key=lambda p: p[0])]
+    if title:
+        rec["title"] = title
+        quantity, unit_in_title = split_title(title)
+        if quantity:
+            rec["quantity"] = quantity
+        if unit_in_title:
+            rec["unit"], rec["unit_source"] = unit_in_title, "title"
+    if "unit" not in rec:
+        chosen = chosen_unit(lkind, rec.get("scale", ""), unit)
+        if chosen:
+            rec["unit"], rec["unit_source"] = chosen
+    return rec
+
+
+def _positions(ticks: Iterable[Any]) -> list[float]:
+    out = []
+    for t in ticks:
+        out.append(float(t[0]) if isinstance(t, tuple) else float(t))
+    return out
+
+
+def _residual(a: Axis) -> float | None:
+    """An axis fit's largest residual in data units (linear), or in log10
+    units (log); None for categories."""
+    m = a.get("map")
+    if not m or m["kind"] == "nominal":
+        return None
+    return float("%.2g" % (m["resid"] * m["range"]))
+
+
+def fit_method(a: Axis) -> str:
+    """How an axis's scale was found: from its labels, a log scale by the
+    pattern of its ticks, copied from a panel beside it, from one label and
+    the minor ticks, or with no tick marks (label centres taken as
+    ticks)."""
+    m = a.get("map")
+    made = a.get("made_by", "")
+    if a.get("shared"):
+        return "shared"
+    if m and m.get("one_label"):
+        return "one_label"
+    if a.get("label_ticks") or a.get("from_labels"):
+        return "implicit"
+    if m and m["kind"] == "log" and m.get("n", 0) > len(a.get("labels") or ()):
+        return "tick_pattern"
+    return "labels" if made else "labels"
+
+
+_TIME_RE = re.compile(r"^\d{1,2}:\d\d|^\d{1,2}\s*[ap]\.?m\.?$", re.I)
+_CURRENCY_RE = re.compile("[$€£¥₹₩₽₺₪]")
+_DURATION_RE = re.compile(r"^\d+(\.\d+)?\s*(ns|µs|us|ms|s|sec|min|h|hr|d|day|days|w|wk|week|weeks|mo|y|yr|year|years)$")
+
+
+def label_kind(texts: list[str], labels: list[Any]) -> str:
+    """What an axis's labels are: numeric, nominal (names), date, month,
+    time, angle, currency, fraction, pi, duration or mixed."""
+    if not texts:
+        return "none"
+    kinds = set()
+    for t, (_, label) in zip(texts, labels):
+        s = t.strip()
+        if label.get("date"):
+            kinds.add("date")
+        elif label.get("month"):
+            kinds.add("month")
+        elif _TIME_RE.match(s):
+            kinds.add("time")
+        elif "°" in s or "º" in s:
+            kinds.add("angle")
+        elif _CURRENCY_RE.search(s):
+            kinds.add("currency")
+        elif "π" in s:
+            kinds.add("pi")
+        elif re.fullmatch(r"[+-]?\d{1,3}/\d{1,3}", s):
+            kinds.add("fraction")
+        elif _DURATION_RE.match(s):
+            kinds.add("duration")
+        elif label.get("value") is not None:
+            kinds.add("numeric")
+        else:
+            kinds.add("nominal")
+    if len(kinds) == 1:
+        return kinds.pop()
+    kinds.discard("numeric")
+    return kinds.pop() if len(kinds) == 1 else "mixed"
+
+
+def log_base(texts: list[str]) -> float:
+    """The base of a log axis's labels: 2 (2^n), e (e^n, or e written
+    2.71828...) or 10."""
+    joined = " ".join(texts)
+    if re.search(r"(^|\s)2\^", joined):
+        return 2
+    if re.search(r"(^|\s)(e|2\.71828\d*)\^", joined):
+        return math.e
+    return 10
+
+
+_NUMBER_RE = re.compile(r"[+\-−]?\d[\d,.\s]*")
+
+
+def unit_text(texts: list[str]) -> str:
+    """The unit written in every label of an axis after (or before) its
+    number - "ms" for 10 ms, 20 ms; "%" for 25%; "" if they share none."""
+    units = set()
+    for t in texts:
+        s = t.strip()
+        if not s:
+            continue
+        rest = _NUMBER_RE.sub("", s, count=1).strip()
+        if not rest or rest == s:
+            return ""
+        units.add(rest)
+    return units.pop() if len(units) == 1 else ""
+
+
+_TITLE_UNIT_RE = re.compile(r"^(.*?)[\s,]*[(\[]([^()\[\]]{1,30})[)\]]\s*$")
+_TITLE_IN_RE = re.compile(r"^(.*?)\s+in\s+([A-Za-z%°µ/·^0-9\-]{1,20})\s*$")
+
+
+def split_title(title: str) -> tuple[str, str]:
+    """An axis title as (quantity, unit): "Project duration (days)" ->
+    ("Project duration", "days"), "Time [ms]" -> ("Time", "ms"), "Price in
+    USD" -> ("Price", "USD"); (title, "") when it names no unit."""
+    t = title.strip()
+    m = _TITLE_UNIT_RE.match(t) or _TITLE_IN_RE.match(t)
+    if m and m.group(1).strip():
+        return m.group(1).strip(), m.group(2).strip()
+    return t, ""
+
+
+def chosen_unit(lkind: str, scale: str, unit: str) -> tuple[str, str] | None:
+    """The unit of values pdfgraph2csv chose itself (clock times in hours,
+    dates in decimal years, angles in degrees, multiples of pi in radians,
+    durations in seconds), or the unit written in the labels."""
+    chosen = {"time": "hour", "date": "year", "month": "year", "angle": "degree", "pi": "radian"}.get(lkind)
+    if chosen:
+        return chosen, "chosen"
+    if unit:
+        return unit, "labels"
+    return None
+
+
+# ---------------------------------------------------------------- captions
+
+
+_N_RE = re.compile(r"\b[nN]\s*=\s*(\d[\d,]*)")
+
+
+def _sample_size(text: str) -> int | None:
+    """The sample size a caption states ("n = 42"); several: the largest."""
+    found = [int(m.group(1).replace(",", "")) for m in _N_RE.finditer(text)]
+    return max(found) if found else None
+
+
+_ERR_KINDS = (
+    ("ci95", re.compile(r"95\s*%\s*(confidence|CI)|\bCI\s*95|confidence interval", re.I)),
+    ("se", re.compile(r"\bstandard errors?\b|\bS\.?E\.?M?\b|\bs\.e\.m?\.?", re.I)),
+    ("sd", re.compile(r"\bstandard deviations?\b|\bS\.?D\.?\b|\bs\.d\.", re.I)),
+    ("range", re.compile(r"\b(min(imum)?\s*(and|to|-)\s*max(imum)?|full range)\b", re.I)),
+)
+
+
+def _error_kind(text: str) -> str:
+    """What the error bars show, when the caption says: sd, se, ci95 or
+    range; "" if it does not say (or says more than one)."""
+    if not re.search(r"(?i)error|bar|whisker|±|\+/-|interval", text):
+        return ""
+    found = [k for k, rx in _ERR_KINDS if rx.search(text)]
+    return found[0] if len(found) == 1 else ""
+
+
+# ---------------------------------------------------------------- geometry
+
+
+def _box(b: Any) -> list[float]:
+    return [round(float(v), 3) for v in b]
+
+
+def _contains(outer: Any, inner: Any) -> bool:
+    """Box outer holds box inner (and is not the same box)."""
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3] \
+        and tuple(outer) != tuple(inner)
+
+
+# ---------------------------------------------------------------- points
+
+
+def _number(text: Any) -> Any:
+    """A CSV cell as a JSON value: a number where it is one ("nan" and ""
+    as null), else the text."""
+    if isinstance(text, (int, float)) and not isinstance(text, bool):
+        return text if not (isinstance(text, float) and not math.isfinite(text)) else None
+    if text is None:
+        return None
+    s = str(text)
+    if s == "" or s.lower() in ("nan", "-nan"):
+        return None
+    try:
+        return int(s) if re.fullmatch(r"[+-]?\d+", s) else float(s)
+    except ValueError:
+        return s
+
+
+def _strip_none(cols: dict[str, list[Any]]) -> dict[str, list[Any]]:
+    """Columns holding no value for any point are left out."""
+    return {k: v for k, v in cols.items() if any(x is not None for x in v)}
+
+
+def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
+                   internal: bool, value_name: str | None) -> tuple[list[str], dict[str, list[Any]], J]:
+    """A graph's rows as column arrays named as in the specification, the
+    numbers those of the CSV (`cell`: cli.cell with the run's digits).
+    Returns (column order, arrays, per-column significant digits)."""
+    cols: dict[str, list[Any]] = {}
+
+    def put(name: str, i: int, v: Any) -> None:
+        arr = cols.setdefault(name, [None] * len(part))
+        arr[i] = v
+
+    for i, r in enumerate(part):
+        sym = str(r["symbol"])
+        filled: Any = None
+        for pre, f in (("filled-", True), ("open-", False)):
+            if sym.startswith(pre):
+                sym, filled = sym[len(pre):], f
+        put("symbol", i, sym)
+        j = r.get("_j") or {}
+        if filled is None and "filled" in j:
+            filled = j["filled"]
+        put("filled", i, filled)
+        put("series", i, r.get("series", ""))
+        put("legend_key", i, r.get("legend_key", 0))
+        if r.get("x_group"):
+            put("group", i, r["x_group"])
+        # x: a number or a category name; a floating bar's range; a second reading
+        xv = r.x_value()
+        if xv is not None and not math.isnan(xv):
+            put("x_coord", i, _number(cell(r, "x_coord")))
+            if r.get("x_base", "") != "":
+                put("x_range", i, [_number(cell(r, "x_base")), _number(cell(r, "x_coord"))])
+            if r.get("x_pair", "") != "":
+                put("x_pair", i, _number(cell(r, "x_pair")))
+        else:
+            xc = r.x_category()
+            put("x_cat", i, xc)
+        yv = r.get("y_coord")
+        if isinstance(yv, float):
+            put("y_coord", i, _number(cell(r, "y_coord")))
+            if r.get("y_floor", "") != "":
+                put("y_range", i, [_number(cell(r, "y_floor")), _number(cell(r, "y_coord"))])
+            if r.get("y_pair", "") != "":
+                put("y_right", i, _number(cell(r, "y_pair")))
+        else:
+            put("y_cat", i, yv if yv != "" else None)
+        if r.get("y_base", "") != "":
+            put("y_base", i, _number(cell(r, "y_base")))
+        if r.get("z_coord", "") != "":
+            put("z_coord", i, _number(cell(r, "z_coord")))
+        if value_name and r.get(value_name, "") != "":
+            put("z_coord", i, _number(r.get(value_name)))
+        for col in ("label", "axis"):
+            if r.get(col):
+                put(col, i, r[col])
+        if r.get("confidence", "") != "":
+            put("confidence", i, _number(r["confidence"]))
+        if "rotation" in csv_cols:
+            put("rotation", i, r.get("rotation"))
+        if "symbol_size" in csv_cols:
+            put("symbol_size", i, _number(cell(r, "symbol_size")))
+        if r.get("x_coord_low", "") != "":
+            put("x_bounds", i, [_number(cell(r, "x_coord_low")), _number(cell(r, "x_coord_high"))])
+        if r.get("y_coord_low", "") != "":
+            put("y_bounds", i, [_number(cell(r, "y_coord_low")), _number(cell(r, "y_coord_high"))])
+        if "x_low" in csv_cols:
+            if r.get("x_low", "") != "":
+                put("x_err", i, [_number(cell(r, "x_low")), _number(cell(r, "x_high"))])
+            if r.get("y_low", "") != "":
+                put("y_err", i, [_number(cell(r, "y_low")), _number(cell(r, "y_high"))])
+        put("color", i, r.get("color"))
+        put("color_hex", i, r.get("color_hex"))
+        for col in ("x_unc", "y_unc", "width", "height", "fill_hex", "outline_hex", "hatched", "picture",
+                    "x_text", "clipped"):
+            if j.get(col) is not None:
+                put(col, i, j[col])
+        if internal:
+            put("pdf_x", i, _number(cell(r, "pdf_x")))
+            put("pdf_y", i, _number(cell(r, "pdf_y")))
+            put("x_digits", i, r.get("x_digits"))
+            put("y_digits", i, r.get("y_digits"))
+            if j.get("idx") is not None:
+                put("draw_order", i, j["idx"])
+            if j.get("rank") is not None:
+                put("category_rank", i, j["rank"])
+    cols = _strip_none(cols)
+    digits: J = {}
+    for axis in ("x", "y"):
+        ds = [r.get(axis + "_digits") for r in part if isinstance(r.get(axis + "_digits"), int)]
+        if ds and (axis + "_coord") in cols:
+            digits[axis + "_coord"] = max(ds)
+    return list(cols), cols, digits
+
+
+def points_summary(part: list[Row], plot_box: Any) -> J:
+    """Counts of a graph's points: inside, on the edge and outside the
+    plot; legend samples; coincident; by symbol, colour and series."""
+    total = len(part)
+    keys = sum(1 for r in part if r.get("legend_key"))
+    outside = sum(1 for r in part if (r.get("_j") or {}).get("d", 0.0) > 1e-6)
+    edge = sum(1 for r in part if (r.get("_j") or {}).get("clipped"))
+    seen: dict[tuple[float, float], int] = {}
+    for r in part:
+        if not r.get("legend_key"):
+            at = (round(float(r.get("pdf_x") or 0.0), 2), round(float(r.get("pdf_y") or 0.0), 2))
+            seen[at] = seen.get(at, 0) + 1
+    coincident = sum(n for n in seen.values() if n > 1)
+    by_sym: dict[tuple[str, str, str], int] = {}
+    by_col: dict[str, int] = {}
+    sym_counts: dict[str, int] = {}
+    by_series: dict[str, int] = {}
+    for r in part:
+        sym = str(r["symbol"])
+        filled = "filled" if sym.startswith("filled-") else "open" if sym.startswith("open-") else ""
+        base = sym.split("-", 1)[1] if filled else sym
+        k = (base, filled, str(r.get("color_hex") or ""))
+        by_sym[k] = by_sym.get(k, 0) + 1
+        by_col[k[2]] = by_col.get(k[2], 0) + 1
+        sym_counts[base] = sym_counts.get(base, 0) + 1
+        if not r.get("legend_key"):
+            s = str(r.get("series") or "")
+            by_series[s] = by_series.get(s, 0) + 1
+    out: J = {"total": total, "inside_plot": total - outside, "on_edge": edge, "outside_plot": outside,
+              "legend_keys": keys, "coincident": coincident}
+    out["symbols"] = [dict({"symbol": s, "color": c, "color_name": color_name_of(c), "count": n},
+                           **({"filled": f == "filled"} if f else {}))
+                      for (s, f, c), n in sorted(by_sym.items(), key=lambda kv: -kv[1])]
+    out["colors"] = [{"color": c, "count": n} for c, n in sorted(by_col.items(), key=lambda kv: -kv[1])]
+    out["symbol_counts"] = dict(sorted(sym_counts.items(), key=lambda kv: -kv[1]))
+    out["series"] = [{"name": s, "count": n} for s, n in by_series.items()]
+    return out
+
+
+def color_name_of(hexs: str) -> str:
+    """The colour name the CSV gives a colour (cli: color column)."""
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", hexs or ""):
+        return ""
+    rgb = tuple(int(hexs[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+    return color_name((rgb[0], rgb[1], rgb[2]))[0]
+
+
+def legend_record(part: list[Row], plot_box: Any) -> J:
+    """The legend, from the points that are its samples: its entries (the
+    series each sample names, its symbol and colour), their extent and
+    where that lies against the plot."""
+    keys = [r for r in part if r.get("legend_key")]
+    if not keys:
+        # (series named by a legend of line samples, or by words at the
+        # lines' ends, leave no sample points: the named series)
+        named: dict[str, J] = {}
+        for r in part:
+            name = str(r.get("series") or "")
+            if name and name not in named:
+                sym = str(r["symbol"])
+                named[name] = {"label": name, "symbol": sym.split("-", 1)[1] if sym.startswith(("filled-", "open-"))
+                               else sym, "color": r.get("color_hex"), "points": 0}
+            if name:
+                named[name]["points"] += 1
+        if not named:
+            return {"found": False}
+        return {"found": True, "count": len(named), "entries": list(named.values()), "kind": "series_names"}
+    entries = []
+    counts: dict[str, int] = {}
+    for r in part:
+        if not r.get("legend_key"):
+            s = str(r.get("series") or "")
+            counts[s] = counts.get(s, 0) + 1
+    xs, ys = [], []
+    for r in keys:
+        sym = str(r["symbol"])
+        filled = sym.startswith("filled-")
+        base = sym.split("-", 1)[1] if sym.startswith(("filled-", "open-")) else sym
+        e: J = {"label": r.get("series", ""), "symbol": base, "color": r.get("color_hex")}
+        if sym.startswith(("filled-", "open-")):
+            e["filled"] = filled
+        e["points"] = counts.get(str(r.get("series") or ""), 0)
+        entries.append(e)
+        xs.append(float(r.get("pdf_x") or 0.0))
+        ys.append(float(r.get("pdf_y") or 0.0))
+    rec: J = {"found": True, "count": len(entries), "entries": entries}
+    kinds = {e["symbol"] for e in entries}
+    rec["kind"] = "line_samples" if kinds <= {"line"} else "swatches" if kinds <= {"bar", "tile", "area"} else "keys"
+    cols = len({round(x, 0) for x in xs})
+    rows_ = len({round(y, 0) for y in ys})
+    rec["columns"] = cols if rows_ > 1 or cols > 1 else 1
+    x0, y0, x1, y1 = plot_box
+    cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+    if x0 <= cx <= x1 and y0 <= cy <= y1:
+        v = "upper" if cy > (y0 + y1) / 2 else "lower"
+        h = "right" if cx > (x0 + x1) / 2 else "left"
+        rec["position"] = "inside %s %s" % (v, h)
+    elif cx > x1:
+        rec["position"] = "outside right"
+    elif cx < x0:
+        rec["position"] = "outside left"
+    elif cy < y0:
+        rec["position"] = "below"
+    else:
+        rec["position"] = "above"
+    return rec
+
+
+def graph_kind(part: list[Row], radial: str | None) -> tuple[str, list[str]]:
+    """A graph's kind, and every kind its points show: scatter, line, bar,
+    box, band, area, heatmap, stem, rug, candlestick ... (or the polar,
+    radar or ternary chart's kind)."""
+    if radial:
+        return radial, [radial]
+    kinds: list[str] = []
+    for r in part:
+        if r.get("legend_key"):
+            continue
+        sym = str(r["symbol"])
+        k = ("line" if sym == "line" else "bar" if sym == "bar" else
+             "box" if sym.startswith("box-") else "band" if sym.startswith("band-") else
+             "heatmap" if sym == "tile" else "area" if sym == "area" else "stem" if sym == "stem" else
+             "rug" if sym == "tick" else "errorbar" if sym == "errorbar" else
+             "candlestick" if sym.startswith("candle-") else "ohlc" if sym.startswith("ohlc-") else "scatter")
+        if k not in kinds:
+            kinds.append(k)
+    if not kinds:
+        return "none", []
+    if "tick" in [str(r["symbol"]) for r in part] and "line" in kinds:
+        kinds = [k for k in kinds if k != "rug"]
+    main = kinds[0] if len(kinds) == 1 else next((k for k in ("box", "heatmap", "candlestick", "ohlc", "bar", "line",
+                                                               "scatter") if k in kinds), kinds[0])
+    return main, kinds
+
+
+# ---------------------------------------------------------------- document
+
+
+def pdf_source(path: str, info: RunInfo, internal: bool) -> J:
+    """The source section: the file, its pages, its hash and its document
+    information (producer, creator, title, author, creation date, a DOI
+    found there or in the text read)."""
+    src: J = {"file": path}
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+        src["sha256"] = hashlib.sha256(data).hexdigest()
+    except OSError:
+        data = b""
+    src["pages_read"] = list(info.pages_read)
+    try:
+        from pdfminer.pdfdocument import PDFDocument
+        from pdfminer.pdfparser import PDFParser
+        from pdfminer.pdftypes import resolve1
+        from pdfminer.pdfpage import PDFPage
+        import io
+        parser = PDFParser(io.BytesIO(data))
+        doc = PDFDocument(parser)
+        src["pages"] = sum(1 for _ in PDFPage.create_pages(doc))
+        src["encrypted"] = bool(getattr(doc, "encryption", None))
+        meta = resolve1(doc.info[0]) if doc.info else {}
+        for key, name in (("Producer", "producer"), ("Creator", "creator"), ("Title", "title"),
+                          ("Author", "author"), ("CreationDate", "created")):
+            v = resolve1(meta.get(key)) if isinstance(meta, dict) else None
+            if v:
+                s = _pdf_text(v)
+                if s:
+                    src[name] = _pdf_date(s) if name == "created" else s
+        doi = _find_doi(" ".join(str(v) for v in src.values() if isinstance(v, str)))
+        if not doi:
+            doi = _find_doi(data[:2000000].decode("latin-1", "ignore"))
+        if doi:
+            src["doi"] = doi
+        if internal:
+            sizes: J = {}
+            for n, pg in enumerate(PDFPage.create_pages(doc), 1):
+                if n in info.pages_read:
+                    mb = pg.mediabox
+                    sizes[str(n)] = [round(float(mb[2]) - float(mb[0]), 3), round(float(mb[3]) - float(mb[1]), 3)]
+            src["page_sizes"] = sizes
+    except Exception:          # (an unusual document must not lose the points)
+        pass
+    return src
+
+
+def _pdf_text(v: Any) -> str:
+    if isinstance(v, bytes):
+        if v.startswith(b"\xfe\xff"):
+            return v[2:].decode("utf-16-be", "ignore").strip()
+        return v.decode("latin-1", "ignore").strip()
+    return str(v).strip()
+
+
+def _pdf_date(s: str) -> str:
+    """A PDF date "D:20240301100000+01'00'" in ISO form."""
+    m = re.match(r"D:(\d{4})(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?([Zz+\-])?(\d\d)?'?(\d\d)?", s)
+    if not m:
+        return s
+    y, mo, d, h, mi, sec = (m.group(i) or dflt for i, dflt in zip(range(1, 7), ("", "01", "01", "00", "00", "00")))
+    tz = m.group(7)
+    zone = "Z" if tz in ("Z", "z") or not tz else "%s%s:%s" % (tz, m.group(8) or "00", m.group(9) or "00")
+    return "%s-%s-%sT%s:%s:%s%s" % (y, mo, d, h, mi, sec, zone)
+
+
+_DOI_RE = re.compile(r"\b(10\.\d{4,9}/[^\s\"'<>()\[\]]+[^\s\"'<>()\[\].,;])")
+
+
+def _find_doi(text: str) -> str:
+    m = _DOI_RE.search(text)
+    return m.group(1) if m else ""
+
+
+def peak_memory_mb() -> float:
+    """The process's peak resident memory, megabytes."""
+    r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return round(r / (1024 * 1024) if sys.platform == "darwin" else r / 1024, 1)
+
+
+def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
+                   options: J, command_line: list[str], thresholds: J, seconds: float,
+                   value_name: str | None, only: tuple[int, int] | None = None) -> J:
+    """The JSON document of a run: `rows` the final rows, `csv_cols` the
+    CSV's columns for them (cli._columns: which optional columns the
+    options ask for), `cell` the CSV's number formatting.  `only`: a
+    document for one graph (--individual)."""
+    internal = info.json_internal
+    doc: J = {"format": FORMAT, "schema_version": SCHEMA_VERSION}
+    doc["source"] = pdf_source(pdf, info, internal)
+    doc["extractor"] = {"name": "pdfgraph2csv", "version": VERSION, "command_line": command_line,
+                        "options": options}
+    if thresholds:
+        doc["extractor"]["thresholds_changed"] = thresholds
+    doc["extractor"]["seconds"] = round(seconds, 2)
+    doc["extractor"]["peak_memory_mb"] = peak_memory_mb()
+    warnings: list[J] = []
+    for p in info.out_of_memory:
+        warnings.append({"page": p, "kind": "out_of_memory", "message": "page %d ran out of memory and was skipped" % p})
+    for w in info.warnings:
+        m = re.match(r"page (\d+)", w)
+        warnings.append(dict(({"page": int(m.group(1))} if m else {}), kind=_warning_kind(w), message=w))
+    by_graph: dict[tuple[int, int], list[Row]] = {}
+    for r in rows:
+        by_graph.setdefault((r["page"], r["graph"]), []).append(r)
+    pages_with_points = {k[0] for k in by_graph}
+    for p in info.graph_pages:
+        if p not in pages_with_points:
+            warnings.append({"page": p, "kind": "no_points", "message": "graphs found, but no data points"})
+    doc["warnings"] = warnings
+    found: dict[int, int] = {}
+    for p in info.graph_pages:
+        found[p] = found.get(p, 0) + 1
+    pages: list[J] = []
+    for p in info.pages_read:
+        if only is not None and p != only[0]:
+            continue
+        status = ("out_of_memory" if p in info.out_of_memory else "read" if p in pages_with_points else
+                  "no_points" if p in found else "no_graphs")
+        n = sum(1 for w in info.page_why.get(p, []))
+        pe: J = {"page": p, "graphs": n, "status": status}
+        if info.page_why.get(p):
+            pe["why"] = info.page_why[p]
+        pages.append(pe)
+    doc["pages"] = pages
+    graphs: list[J] = []
+    for rec in info.json_graphs:
+        key = (rec["page"], rec["graph"])
+        if key not in by_graph or (only is not None and key != only):
+            continue
+        part = by_graph[key]
+        g = dict(rec)
+        kind, kinds = graph_kind(part, (rec.get("radial") or {}).get("kind"))
+        g["kind"] = kind
+        if len(kinds) > 1:
+            g["kinds"] = kinds
+        box = rec.get("plot_box") or rec.get("_plot_box")
+        g.pop("_plot_box", None)
+        res = [(r.get("_j") or {}).get("res") for r in part]
+        known = [x for x in res if x]
+        if known:
+            g["coordinate_resolution"] = min(known)
+        drawn = ["paths"]
+        if any((r.get("_j") or {}).get("picture") for r in part):
+            drawn.append("pictures")
+        g["drawn_as"] = drawn
+        g["legend"] = legend_record(part, box) if box else legend_record(part, (0, 0, 0, 0))
+        g["points"] = points_summary(part, box)
+        cols, data, digits = points_columns(part, csv_cols, cell, internal, value_name)
+        g["columns"] = cols
+        g["digits"] = digits
+        g["order"] = ["x_coord"]
+        g["data"] = data
+        g["checks"] = dict(g.get("checks") or {}, points_outside=g["points"]["outside_plot"])
+        g["status"] = "read"
+        graphs.append(g)
+    doc["graphs"] = graphs
+    return doc
+
+
+def _warning_kind(w: str) -> str:
+    """A short name for a reader's warning."""
+    low = w.lower()
+    for word, kind in (("memory", "out_of_memory"), ("could not be analysed", "page_failed"),
+                       ("picture", "picture_points"), ("scale", "twin_scale_unknown"),
+                       ("password", "encrypted"), ("font", "font")):
+        if word in low:
+            return kind
+    return "reader"
+
+
+def dumps(doc: Any, indent: int = 0) -> str:
+    """JSON text with objects indented one key a line and arrays of plain
+    values (the column arrays, boxes, ranges) on one line."""
+    pad = "  " * indent
+    if isinstance(doc, dict):
+        if not doc:
+            return "{}"
+        items = ['%s  %s: %s' % (pad, json.dumps(str(k), ensure_ascii=False), dumps(v, indent + 1))
+                 for k, v in doc.items()]
+        return "{\n" + ",\n".join(items) + "\n" + pad + "}"
+    if isinstance(doc, (list, tuple)):
+        if all(not isinstance(v, (dict, list, tuple)) or
+               (isinstance(v, (list, tuple)) and all(not isinstance(u, (dict, list, tuple)) for u in v))
+               for v in doc):
+            return "[" + ", ".join(dumps(v, indent + 1) for v in doc) + "]"
+        return "[\n" + ",\n".join(pad + "  " + dumps(v, indent + 1) for v in doc) + "\n" + pad + "]"
+    if isinstance(doc, float) and not math.isfinite(doc):
+        return "null"
+    return json.dumps(doc, ensure_ascii=False)

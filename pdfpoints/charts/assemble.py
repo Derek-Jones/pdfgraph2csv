@@ -17,9 +17,10 @@ from ..naming.legend import legend_for_lines
 from ..parts import untiled
 from ..spatial import PointGrid, SortedIndex
 from .lines import slope_lines
-from . import (find_bars, find_boxes, find_confidence_bands, find_line_series, find_price_days, find_ridges, find_stacked_areas,
+from . import (find_bars, find_boxes, find_confidence_bands, find_plain_violins, find_line_series, find_price_days, find_ridges, find_stacked_areas,
                find_stems, find_violins)
 from .reflines import reference_lines
+from .strokemarks import censor_ticks, rug_ticks, short_strokes, tick_symbols
 from ..roles import claim_line_series
 from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step, label_rgb
 
@@ -271,7 +272,11 @@ def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
 def _confidence_bands(a: _Assembly, c: _Chart) -> bool:
     """Confidence bands round lines (or among markers): the two edges of
     each lone filled band, reported beside the graph's other points, named
-    once the lines are (_name_bands).  Never finishes a graph."""
+    once the lines are (_name_bands).  Never finishes a graph.  Not round
+    violins drawn with a bar along each (find_plain_violins: matplotlib's
+    lying violins read as bands)."""
+    if find_plain_violins(c.g, c.near):
+        return False
     for _p, pts in find_confidence_bands(c.g, c.near):
         mine = [s for s in pts if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
         if mine:
@@ -304,8 +309,9 @@ def _name_bands(a: _Assembly, c: _Chart) -> None:
 
 def _violins(a: _Assembly, c: _Chart) -> bool:
     """Violin plots with inner boxes: five points each, instead of the marks
-    their strokes made."""
-    violins = find_violins(c.g, c.near)
+    their strokes made; failing those, violins drawn as a body, a bar and
+    marks across it (charts.boxes.find_plain_violins), upright or lying."""
+    violins = find_violins(c.g, c.near) or find_plain_violins(c.g, c.near)
     if not violins:
         return False
     a.drop({id(s) for s in c.marks if any(
@@ -631,7 +637,9 @@ def _name_slope_lines(g: Graph, series: list[LineSeries], texts: list[Text], sym
 def _line_chart(a: _Assembly, c: _Chart) -> bool:
     """The vertices of the graph's data lines, named by their legend, and
     its named reference lines; failing lines, the straight strokes from
-    one category to another of a slope chart (charts.lines.slope_lines)."""
+    one category to another of a slope chart (charts.lines.slope_lines);
+    and the ticks of a rug or event plot (strokemarks.rug_ticks)."""
+    a.symbols += tick_symbols(rug_ticks(c.g, short_strokes(a.paths, c.g["rect"])))
     slopes = not c.series
     if slopes:
         c.series = slope_lines(c.g, a.paths)
@@ -705,12 +713,23 @@ def _add_reference_lines(g: Graph, paths: list[Path], texts: list[Text], line_na
 def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], texts: list[Text], line_sets: list[LineSet], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str],
                      symbols: list[Symbol], *, page: Page) -> None:
     """A graph's line series named by its legend, their vertices added to
-    `symbols` as points of shape "line"."""
+    `symbols` as points of shape "line", and the ticks across each line in
+    its colour (censored times on a survival curve: strokemarks.censor_ticks)
+    as points of shape "tick" in its series."""
     names = legend_for_lines(series, paths, texts, g["rect"], page=page)
     line_sets.append((g, series, names))
     if page.roles is not None:
         claim_line_series(page.roles, series, names, texts, g["rect"])
+    strokes = short_strokes(paths, g["rect"]) if series else []
     for k, line in enumerate(series):
+        ticks = tick_symbols(censor_ticks(line, strokes, g["rect"])) if strokes else []
+        for tick in ticks:
+            if line.get("clip"):
+                tick["clip"] = line["clip"]
+            if k in names:
+                line_names[id(tick)] = names[k]
+            sym_of.setdefault((id(g), k), []).append(tick)
+            symbols.append(tick)
         for q in line["points"]:
             sym: Symbol = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
                            "filled": False, "rgb": line["rgb"], "idx": line["idx"]}

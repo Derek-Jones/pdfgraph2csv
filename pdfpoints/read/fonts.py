@@ -59,6 +59,32 @@ DINGBAT_BY_UNICODE = {"\u271b": 59, "\u25cf": 108, "\u25a0": 110, "\u25b2": 115,
                       "\u25bc": 116, "\u25c6": 117}
 
 
+# the built-in encoding of the standard Symbol font: its letters are Greek,
+# and its upper half holds the mathematical signs (codes it shares with
+# ASCII - digits, brackets, punctuation - mean the same and are left out)
+_SYMBOL_GREEK = dict(zip("ABCDEFGHIKLMNOPQRSTUWXYZabcdefghijklmnopqrstuvwxyz",
+                         "\u0391\u0392\u03a7\u0394\u0395\u03a6\u0393\u0397\u0399\u039a"
+                         "\u039b\u039c\u039d\u039f\u03a0\u0398\u03a1\u03a3\u03a4\u03a5"
+                         "\u03a9\u039e\u03a8\u0396"
+                         "\u03b1\u03b2\u03c7\u03b4\u03b5\u03c6\u03b3\u03b7\u03b9\u03d5"
+                         "\u03ba\u03bb\u03bc\u03bd\u03bf\u03c0\u03b8\u03c1\u03c3\u03c4"
+                         "\u03c5\u03d6\u03c9\u03be\u03c8\u03b6"))
+SYMBOL_ENCODING: dict[int, str] = {
+    **{ord(k): v for k, v in _SYMBOL_GREEK.items()},
+    0x22: "\u2200", 0x24: "\u2203", 0x27: "\u220b", 0x2A: "\u2217", 0x2D: "\u2212",
+    0x40: "\u2245", 0x4A: "\u03d1", 0x56: "\u03c2", 0x5C: "\u2234", 0x5E: "\u22a5",
+    0x7E: "\u223c",
+    0xA1: "\u03d2", 0xA2: "\u2032", 0xA3: "\u2264", 0xA4: "\u2044", 0xA5: "\u221e",
+    0xA6: "\u0192", 0xAB: "\u2194", 0xAC: "\u2190", 0xAD: "\u2191", 0xAE: "\u2192",
+    0xAF: "\u2193", 0xB0: "\u00b0", 0xB1: "\u00b1", 0xB2: "\u2033", 0xB3: "\u2265",
+    0xB4: "\u00d7", 0xB5: "\u221d", 0xB6: "\u2202", 0xB7: "\u2022", 0xB8: "\u00f7",
+    0xB9: "\u2260", 0xBA: "\u2261", 0xBB: "\u2248", 0xBC: "\u2026", 0xC5: "\u2295",
+    0xC6: "\u2205", 0xC7: "\u2229", 0xC8: "\u222a", 0xD1: "\u2207", 0xD5: "\u220f",
+    0xD6: "\u221a", 0xD7: "\u22c5", 0xD8: "\u00ac", 0xD9: "\u2227", 0xDA: "\u2228",
+    0xE1: "\u2329", 0xE5: "\u2211", 0xF1: "\u232a", 0xF2: "\u222b",
+}
+
+
 def dingbat_code(code: int, u: str) -> int | None:
     """The standard ZapfDingbats code of a marker glyph shown with `code`
     decoding to `u`, or None: by the character when it is one of the
@@ -154,6 +180,10 @@ class FontInfo:
         # place of ZapfDingbats: ArianeWuerbach-Phd-083's R points, black
         # and grey circles drawn as glyphs of AdobePiStd)
         self.dingbats = "dingbat" in self.base.lower() or "adobepistd" in self.base.lower()
+        # the standard Symbol font with its own encoding (no /Encoding):
+        # R's pdf() writes "×", "−" and Greek letters in it (the ggplot2
+        # styles page axis-sci: "2.5 × 10^-5" had read "2.5 ´ 10^-5")
+        self.symbol = self.name == "Symbol" and resolve1(spec.get("Encoding")) is None
         _embedded_cmap(font, spec)
         self.two_byte = font.is_multibyte()
         self.diffs = _differences(spec)
@@ -255,6 +285,10 @@ class FontInfo:
             return "-"                       # TeX's minus sign
         if c in (0x96, 0x97, 0xAD):
             return "-"                       # en dash, em dash, soft hyphen
+        if not self.two_byte and self.symbol:
+            u = SYMBOL_ENCODING.get(c)
+            if u:
+                return u
         if not self.two_byte:
             u = getattr(self.font, "cid2unicode", {}).get(c)
             if isinstance(u, str) and u and not _controls(u):

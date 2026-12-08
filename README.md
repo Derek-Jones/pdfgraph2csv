@@ -15,7 +15,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
 `python3 pdfgraph2csv.py --help` lists the options.
 
     usage: pdfgraph2csv.py [--debug] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend]
-                       [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal]
+                       [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal] [--json]
                        [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT]
                        [--pages PAGES] [--password PASSWORD] [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                        pdf
@@ -37,6 +37,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
       --inside-only         only report symbols inside the axis rectangle
       --integer AXIS        round axis values (x or y) to whole numbers
       --internal            output the symbol centres in PDF page coordinates
+      --json                write JSON (docs/json-output.txt) instead of csv, to the same place (.json in place of .csv)
       --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as a fraction of the plot area's smaller side (default 0.1)
       --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
       -meta FILE, --meta FILE  write graph meta data

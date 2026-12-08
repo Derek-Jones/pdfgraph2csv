@@ -66,6 +66,10 @@
 #                            points drawn with each kind of marker, and
 #                            their true values
 #   make_synthetic_pdfs.py   mpl-*.pdf (needs matplotlib)
+#   make_tick_label_pdfs.py  mpl-tick-*, mpl-log2, mpl-loge, mpl-steps,
+#                            mpl-hist-step, mpl-kaplan-meier, mpl-rug,
+#                            mpl-forest, mpl-violin-*, mpl-polar-bars and
+#                            their true values (needs matplotlib and numpy)
 #   make_chart_kinds_pdfs.py mpl-scale-*, mpl-band*, mpl-hexbin, mpl-polar,
 #                            mpl-radar*, mpl-ternary, mpl-varwidth,
 #                            mpl-marimekko, mpl-parallel, mpl-slope,
@@ -73,7 +77,7 @@
 #                            mpl-varwidth-horizontal
 #                            and their true values, mpl-rasterised
 #                            (needs matplotlib and numpy)
-# All but the last two need only the standard library.  make_digit_templates.py
+# All but the last three need only the standard library.  make_digit_templates.py
 # prints the digit templates embedded in pdfpoints/text/outlined_text/digits.py (needs
 # Pillow and the Liberation and DejaVu fonts).
 #
@@ -184,8 +188,9 @@ failed_names=
 # --generate: re-create the synthetic PDFs before running the cases
 if [ "$generate" -eq 1 ] && [ "$mode" = list ]; then
     for gen in make_line_plus_pdf.py make_date_axis_pdf.py make_random_symbols_pdf.py \
-               make_synthetic_pdfs.py make_chart_kinds_pdfs.py; do
-        if { [ "$gen" = make_synthetic_pdfs.py ] || [ "$gen" = make_chart_kinds_pdfs.py ]; } && \
+               make_synthetic_pdfs.py make_chart_kinds_pdfs.py make_tick_label_pdfs.py; do
+        if { [ "$gen" = make_synthetic_pdfs.py ] || [ "$gen" = make_chart_kinds_pdfs.py ] ||
+             [ "$gen" = make_tick_label_pdfs.py ]; } && \
                 ! "$PYTHON" -c "import matplotlib, numpy" 2>/dev/null; then
             echo "skipped   $gen (matplotlib is not installed)"
             continue
@@ -751,6 +756,50 @@ t_output_options() {
 "
         printf 'FAIL  %4ds  %s\n' 0 "$name"
         printf '      %s\n' "$why"
+    fi
+}
+
+# t_json: --json on a few cases (tests/check_json.py): each document valid
+# against docs/output.schema.json, its points the same as the CSV of the
+# same run, and the document the same as its snapshot in tests/data/json/
+# (run time, memory and the command line left out); --update rewrites the
+# snapshots.  Also --dir and --individual name their files .json.
+t_json() {
+    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins with --heatmap); --dir and --individual write INPUT.json and INPUT_PAGE_GRAPH.json and no csv'
+    take_case "$name" || return
+    local t0 why="" spec f opts got d
+    t0=$(date +%s)
+    for spec in "mpl-kaplan-meier" "mpl-forest --errbars --internal" "RAPL_in_Action_Experiences-013" \
+                "mpl-twin-axes" "mpl-polar-bars" "mpl-tick-currency" "month-axis" "mpl-hexbin --heatmap"; do
+        f=${spec%% *}
+        opts=""
+        [ "$f" != "$spec" ] && opts=${spec#* }
+        # shellcheck disable=SC2086
+        if [ "$update" -eq 1 ]; then
+            "$PYTHON" -I "$HERE/check_json.py" "$PROGRAM" "$DATA/$f.pdf" "$DATA/json/$f.json" --update -- $opts >/dev/null
+        elif ! got=$("$PYTHON" -I "$HERE/check_json.py" "$PROGRAM" "$DATA/$f.pdf" "$DATA/json/$f.json" -- $opts); then
+            why="$why $f: $got;"
+        fi
+    done
+    [ "$update" -eq 1 ] && return
+    d="$TMP/jsondir"
+    rm -rf "$d"
+    "$PYTHON" -I "$PROGRAM" --json --dir "$d" "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null
+    [ -f "$d/RAPL_in_Action_Experiences-013.json" ] || why="$why --dir without INPUT.json;"
+    ls "$d"/*.csv >/dev/null 2>&1 && why="$why --json wrote a csv;"
+    "$PYTHON" -I "$PROGRAM" --json --dir "$d" --individual "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null
+    [ -f "$d/RAPL_in_Action_Experiences-013_1_1.json" ] && [ -f "$d/RAPL_in_Action_Experiences-013_1_2.json" ] ||
+        why="$why --individual files;"
+    "$PYTHON" -I "$PROGRAM" --json --meta-only -meta m.csv "$DATA/month-axis.pdf" >/dev/null 2>&1 &&
+        why="$why --meta-only with --json accepted;"
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' $(( $(date +%s) - t0 )) "$name" "$why"
     fi
 }
 
@@ -2421,7 +2470,7 @@ t '2308.16729-015, with meta file: four ggplot box plots of energy and load time
   --expect 2308.16729-015.csv \
   --meta 2308.16729-015.meta.csv
 
-t 'J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line (13067 points)' \
+t 'J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line; a curve drawn as one polyline gives one point per step (its value where each level starts, and its end), a curve drawn in separate pieces its corners (11380 points)' \
   --pdf J41-010.pdf \
   --expect J41-010.csv \
   --meta J41-010.meta.csv
@@ -3030,6 +3079,139 @@ t 'boxer-29, with meta file: an R barplot of pairs of bars with no x axis line, 
   --expect boxer-29.csv \
   --meta boxer-29.meta.csv
 
+t 'mpl-tick-clock: x labels as clock times 08:00 .. 13:00, points every 45 minutes between them; x is the time in hours (08:45 is 8.75), not the nearest label; known values' \
+  --pdf mpl-tick-clock.pdf \
+  --expect mpl-tick-clock.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-ampm: x labels as hours of the clock 6 AM .. 6 PM (12 PM is noon, 6 PM is 18, not 6 picometres); x in hours; known values' \
+  --pdf mpl-tick-ampm.pdf \
+  --expect mpl-tick-ampm.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-datetime: x labels as dates with times and no year (01 Mar 06:00, rotated); x is the day of the year plus the fraction of the day (1 March is day 60); known values' \
+  --pdf mpl-tick-datetime.pdf \
+  --expect mpl-tick-datetime.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-degrees: x labels in degrees 0 .. 360 with points between the ticks; read as numbers, not categories; known values' \
+  --pdf mpl-tick-degrees.pdf \
+  --expect mpl-tick-degrees.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-latlon: map coordinates: longitude 10W .. 10E (west negative) and latitude in degrees north, written with the degree sign; known values' \
+  --pdf mpl-tick-latlon.pdf \
+  --expect mpl-tick-latlon.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-decibels: y labels in decibels (-40 dB); read as numbers; known values' \
+  --pdf mpl-tick-decibels.pdf \
+  --expect mpl-tick-decibels.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-currency: two graphs: y labels in euros, x labels in pounds (rotated); read as numbers; known values' \
+  --pdf mpl-tick-currency.pdf \
+  --expect mpl-tick-currency.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-fractions: y labels as fractions 1/10, 1/5, 3/10 ..; read as numbers; known values' \
+  --pdf mpl-tick-fractions.pdf \
+  --expect mpl-tick-fractions.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-tick-pi: x labels as multiples of pi (0, pi/2, pi, 3pi/2, 2pi); x in radians; known values' \
+  --pdf mpl-tick-pi.pdf \
+  --expect mpl-tick-pi.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-log2: a log y axis of base 2 labelled 2^0 .. 2^7 (exponents raised); read as powers of 2; known values' \
+  --pdf mpl-log2.pdf \
+  --expect mpl-log2.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-loge: a log y axis of base e, labels e^n with e written out as 2.718281828459045; read as powers of e; known values' \
+  --pdf mpl-loge.pdf \
+  --expect mpl-loge.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-steps: two step lines without markers, drawn post (value held from its x) and pre (held up to it); one point per value, not both corners of every step; known values' \
+  --pdf mpl-steps.pdf \
+  --expect mpl-steps.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-hist-step: a histogram drawn as its outline only (histtype step), the last bin empty; each bin middle and count; known values' \
+  --pdf mpl-hist-step.pdf \
+  --expect mpl-hist-step.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-kaplan-meier: a Kaplan-Meier step curve with three censor ticks on its levels; one point per level and the curve end, and each censor tick (symbol tick) at its time; known values' \
+  --pdf mpl-kaplan-meier.pdf \
+  --expect mpl-kaplan-meier.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
+t 'mpl-rug: a rug (event) plot of 15 short upright ticks at uneven times, no axis tick among them; each tick a point; known values' \
+  --pdf mpl-rug.pdf \
+  --expect mpl-rug.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
+t 'mpl-forest: a forest plot: squares with horizontal intervals, study names on y, odds ratios on a narrow log x axis labelled only 6x10^-1 and 10^0 (minor ticks between: a log scale by their pattern); known values' \
+  --pdf mpl-forest.pdf \
+  --expect mpl-forest.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-violin-upright: three violins drawn as a body, a bar and marks across it (matplotlib violinplot with medians); each the minimum, median and maximum; known values' \
+  --pdf mpl-violin-upright.pdf \
+  --expect mpl-violin-upright.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
+t 'mpl-violin-lying: the same violins lying down (no confidence bands); each the minimum, median and maximum along x; known values' \
+  --pdf mpl-violin-lying.pdf \
+  --expect mpl-violin-lying.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
+t 'mpl-polar-bars: a rose of eight polar bars, the smallest the size of a marker; each bar one point, its angle in degrees and its value; known values' \
+  --pdf mpl-polar-bars.pdf \
+  --expect mpl-polar-bars.truth.csv \
+  --keep \
+  --tol 0.00001 \
+  --cols page,graph,symbol,x_coord,y_coord
+
 t 'boxer-31, with meta file: two groups of bars named 2 d and 8 w in one string, 0.87 em apart; two durations in different units are categories, not a scale' \
   --pdf boxer-31.pdf \
   --expect boxer-31.csv \
@@ -3053,6 +3235,7 @@ t_no_vectors
 t_ruled_form
 t_range_zero
 t_output_options
+t_json
 t_types
 t_model_checks
 t_typeguard

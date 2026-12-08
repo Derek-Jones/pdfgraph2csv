@@ -1,0 +1,394 @@
+{
+ "extractor": {
+  "name": "pdfgraph2csv",
+  "options": {
+   "decimal_comma": false,
+   "digits": null,
+   "errbars": true,
+   "exclude_legend": false,
+   "glyph_centre": "marker",
+   "heatmap": false,
+   "inside_only": false,
+   "integer": [],
+   "internal": true,
+   "max_symbol_frac": 0.1,
+   "max_words": 20,
+   "namecol": false,
+   "pages": null,
+   "rotation": false,
+   "sizesymbol": false,
+   "value_name": null
+  }
+ },
+ "format": "pdfgraph2csv-json",
+ "graphs": [
+  {
+   "axes": {
+    "x": {
+     "base": 10,
+     "extent_page": [
+      57.6,
+      414.72
+     ],
+     "fit": {
+      "a": 0.0015088594360551247,
+      "b": -0.3632151798399016,
+      "labels_used": 5,
+      "method": "tick_pattern",
+      "residual": 0.0
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": true,
+      "font": "Inter-Regular",
+      "kind": "numeric",
+      "outlined": false,
+      "positions_page": [
+       93.690921,
+       240.721681
+      ],
+      "size": 10.0,
+      "texts": [
+       "6\u00d710^\u22121",
+       "10^0"
+      ],
+      "values": [
+       0.6,
+       1.0
+      ]
+     },
+     "line": true,
+     "line_at": 38.016,
+     "position": "bottom",
+     "reversed": false,
+     "scale": "log",
+     "tick_max": 1.0,
+     "tick_min": 0.6,
+     "ticks": {
+      "count": 2,
+      "direction": "in",
+      "implicit": false,
+      "labelled": 2,
+      "length": 3.5,
+      "positions_page": [
+       93.690921,
+       240.721681
+      ]
+     },
+     "value_max": 1.83037,
+     "value_min": 0.529292
+    },
+    "y": {
+     "categories": [
+      "Study A",
+      "Study B",
+      "Study C",
+      "Study D",
+      "Pooled"
+     ],
+     "extent_page": [
+      38.016,
+      304.128
+     ],
+     "fit": {
+      "labels_used": 5,
+      "method": "labels"
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "font": "Inter-Regular",
+      "kind": "nominal",
+      "outlined": false,
+      "positions_page": [
+       50.112,
+       110.592,
+       171.072,
+       231.552,
+       292.032
+      ],
+      "size": 10.0,
+      "texts": [
+       "Study A",
+       "Study B",
+       "Study C",
+       "Study D",
+       "Pooled"
+      ],
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "line": true,
+     "line_at": 57.6,
+     "position": "left",
+     "scale": "category",
+     "tick_max": "Pooled",
+     "tick_min": "Study A",
+     "ticks": {
+      "count": 5,
+      "direction": "in",
+      "implicit": false,
+      "labelled": 5,
+      "length": 3.5,
+      "positions_page": [
+       50.112,
+       110.592,
+       171.072,
+       231.552,
+       292.032
+      ]
+     }
+    }
+   },
+   "background": "#ffffff",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 0.0
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_coord",
+    "y_cat",
+    "x_err",
+    "color",
+    "color_hex",
+    "x_unc",
+    "outline_hex",
+    "pdf_x",
+    "pdf_y",
+    "x_digits",
+    "y_digits",
+    "draw_order"
+   ],
+   "coordinate_resolution": 1.0,
+   "data": {
+    "color": [
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue",
+     "steelblue"
+    ],
+    "color_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "draw_order": [
+     46,
+     42,
+     44,
+     43,
+     45
+    ],
+    "filled": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "legend_key": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "outline_hex": [
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4",
+     "#1f77b4"
+    ],
+    "pdf_x": [
+     142.143,
+     183.602,
+     225.958,
+     295.588,
+     353.563
+    ],
+    "pdf_y": [
+     292.032,
+     50.112,
+     171.072,
+     110.592,
+     231.552
+    ],
+    "series": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "symbol": [
+     "square",
+     "square",
+     "square",
+     "square",
+     "square"
+    ],
+    "x_coord": [
+     0.71,
+     0.82,
+     0.949999999,
+     1.209999998,
+     1.479999996
+    ],
+    "x_digits": [
+     9,
+     9,
+     9,
+     10,
+     10
+    ],
+    "x_err": [
+     [
+      0.56,
+      0.959999998
+     ],
+     [
+      0.670000001,
+      1.07
+     ],
+     [
+      0.8,
+      1.2
+     ],
+     [
+      1.059999999,
+      1.459999998
+     ],
+     [
+      1.329999996,
+      1.729999996
+     ]
+    ],
+    "x_unc": [
+     0.0025,
+     0.0028,
+     0.0033,
+     0.0042,
+     0.0051
+    ],
+    "y_cat": [
+     "Pooled",
+     "Study A",
+     "Study C",
+     "Study B",
+     "Study D"
+    ],
+    "y_digits": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "digits": {
+    "x_coord": 10
+   },
+   "drawn_as": [
+    "paths"
+   ],
+   "graph": 1,
+   "graph_on_page": 1,
+   "kind": "scatter",
+   "legend": {
+    "found": false
+   },
+   "made_by": "corner_pairs",
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "plot_box": [
+    57.6,
+    38.016,
+    414.72,
+    304.128
+   ],
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#1f77b4",
+      "count": 5
+     }
+    ],
+    "inside_plot": 5,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 5,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "square": 5
+    },
+    "symbols": [
+     {
+      "color": "#1f77b4",
+      "color_name": "steelblue",
+      "count": 5,
+      "filled": true,
+      "symbol": "square"
+     }
+    ],
+    "total": 5
+   },
+   "rotation": 0,
+   "status": "read",
+   "tool": "Matplotlib v3.11.2",
+   "tool_accuracy": 1e-06,
+   "tool_guess": "matplotlib",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: panels, log, 2 labels; y: ticks, nominal, 5 labels"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "graphs": 1,
+   "page": 1,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: panels, log, 2 labels; y: ticks, nominal, 5 labels"
+   ]
+  }
+ ],
+ "schema_version": 2,
+ "source": {
+  "creator": "Matplotlib v3.11.2, https://matplotlib.org",
+  "encrypted": false,
+  "page_sizes": {
+   "1": [
+    460.8,
+    345.6
+   ]
+  },
+  "pages": 1,
+  "pages_read": [
+   1
+  ]
+ },
+ "warnings": []
+}

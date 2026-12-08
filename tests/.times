@@ -42,12 +42,10 @@
 1	matplotlib: two panels, log y axis, marker XObjects
 0	2411.16433v1-066 with --debug: the graphs package builds graphs by named steps run in order and reports those that change the pairs or graphs; nine graphs from axes meeting at corners, then the eleven small bar charts sharing the first one y scale
 3	no.ntnu_inspera_146721987_149459097-040, with meta file: a matplotlib scatter plot of 11 712 points coloured by library on a colour bar; its labels are a Type 3 font (glyphs zero, one, A ... in 2048 units to the em, a matrix of 0.004883) whose size was taken for 0.6 pt, so no label was read and no graph found
-1	mpl-bands: two lines each inside a translucent confidence band of its colour, both edges of each band reported; known values
 0	MSR23_Anisha-003: all 22463 + 11288 ZapfDingbats outliers, two legend boxes per graph, no circle hidden off the plot taken for a legend key
 1	random10 cross: the same points with 10-digit coordinates (x crosses of two strokes); every point within their precision (1.25e-8)
 0	random circle: 1000 uniform points, filled circles of four Bezier curves; coordinates with 3 decimals, every point within their precision
 2	Memory_systems_cacheDRAMdisk-051, with meta file: InDesign page of three bar charts whose x ticks are labelled twice: bandwidths 0.8 ... 25.6 (numbers that fit no scale: categories) and, for each group of bars, its channel configuration in the x_group column (slanted under the GCC and BZIP charts, set last letter first; slanted above the PERL bars, whose axis has no ticks and whose 12.8 and 25.6 come as one string); stacked bars of five segments, the black ones thick strokes, the grey ones 0.17 pt thin; BZIP legend inside its plot with a white swatch drawn as an outline only; GCC named by the page colours, PERL (one colour) not
-1	mpl-radar: a matplotlib radar chart of five categories, two series drawn as closed lines and fills, named by the legend; rows spoke by spoke clockwise from the top; known values
 1	2609.01527v1-004, with meta file: two stacked horizontal bar charts of 26 benchmarks with a percent scale below and an IPC scale above, every point written percent,IPC; the two legends on one baseline name all seven series, SMT included
 0	jordan-teh-026: four stem plots of Dirichlet process draws (one point per atom at the top of its stem; atoms of no mass drawn as strokes of no length or as dots on the axis); stems standing on the x axis like tick marks do not make axes
 0	matplotlib axes crossing inside the plot, tick labels in its body: spines through the origin (four quadrants), log axes crossing at 1 with grid lines at the y ends and a frame round the figure; known values (tolerance 1e-6)
@@ -57,10 +55,8 @@
 0	2308.04785-006 (--heatmap), with meta file: two seaborn correlation matrices with category axes both ways; each cell a coloured square with its coefficient printed in it (a label per square, values in neighbouring cells run together are split, a value just after a y label is not lost with it); the grid of numbers is no table; the colour bar is an image (indexed colours): each cell a heat-map tile whose colour-bar value agrees with its printed coefficient, in a column named correlation (Correlation matrices in the caption)
 0	background grids: seaborn darkgrid with thin diamonds; grey blocks tiled with white gaps and nothing else; known values
 1	matplotlib shared axes: stacked (sharex), side by side (sharey); a panel with other unlabelled ticks takes no scale
-1	mpl-rasterised: markers drawn as shapes beside a dense scatter drawn rasterised (one picture in the plot); the picture is warned of, the markers read
 0	0307278v2-003: two log-log panels whose left y ticks are repeated on the right axis (one scale, not two: the body text beside panel B is no label); each circle drawn as a white fill, a pattern fill and a black outline (one point); top-right corner where the mirrored minor ticks cross is no plus; panel B = L/(N(N-1)) of panel A
 0	no tick marks or axis lines: white grid lines on a grey background (seaborn darkgrid) give the ticks; thin diamonds; caption not a title
-0	mpl-bands, with meta file: full output, band edges named by the line legend
 3	prob-book-171, with meta file: two scatter plots of 1000 filled black circles each, every dot a strip of thin triangles that begins and ends with a sliver of no width, the dots 3.3 x 4.4 pt (printed to PDF at unequal scales) and crowded; minus signs written as soft hyphens; the samples have means near 0, standard deviations near 1 and correlations 0.0 and 0.49
 0	two y scales: SRAM on the left, CGP and M1 pitch on the right (named by the axis titles); InDesign ticks as tiny outlined boxes, end labels at the frame corners, small-caps caption
 1	matplotlib: multi-page, open circles, diamonds, x, vector minus signs
@@ -70,11 +66,9 @@
 1	Memory_systems_cacheDRAMdisk-602, with meta file: one y axis; three lines of a note beside the right side of the plot (60 ns, 8B wide channel, Burst Length 8), no tick marks, level with the legend lines just inside the plot, so they are no category axis and the graph has no second scale
 1	2408.10327v1-008, with meta file: four survey bar charts with no axis lines (grid lines and numbers up the side only), each bar a colour of its own named by the legend entry of that colour under its chart (the nearest such entry: neighbouring charts share colours), a count over each bar; the zero line made a category x axis of those names, the bars read by height, squares of a bar or of its legend keys no markers (24 bars)
 0	King p214: graph turned 90 deg clockwise, no tick marks (grid lines), Times-Roman labels in one TJ
-3	Statistical_Test_Coverage_for_Linux, with meta file: 14-page IEEE paper; page 10 left: outlined R labels in e-notation (1e+00 ... 1e+06, 5e-04 ... 5e-01) on log axes, 238 open circles; pages 6 and 11: line charts whose curves are no longer hidden by circles of a diagram in the other column; page 8: horizontal interval boxes without whiskers (estimate and 95 percent interval per estimator)
 1	random10 pentagon: the same points with 10-digit coordinates (regular pentagons, point at the centre (not the box middle)); every point within their precision (1.25e-8)
 1	three Excel scatter plots with log axes (0.1, 1, 10) crossing at 1 in the middle of the plot, grid lines at 0.1 and 10, a frame round each chart
 0	2610.30307v1-003: a log y axis labelled 1 min, 1 hour, 1 day (values in minutes, the smallest unit; "1 day" stands at 8 hours, a day of work), six small multiples and a line chart
-0	mpl-radar-polygon: a radar chart drawn as Excel draws one (polygon grid, spokes, values up the top spoke), markers on a closed line; known values
 59	2001.10488v4-56: a 69 MB content stream drawing 200 000 circle markers (2.9 million operators) must finish (about a minute) with every marker
 1	3297663.3310314-005: four ruled tables (column headings, row names, shaded cells, a number in each cell) are no graphs
 0	Main_causes_of_missing_errors_testing-006: a 3 x 3 table of percentages whose rules pass for axes, a column of it for y labels and words of its caption for categories; a grid of numbers is no graph
@@ -87,7 +81,6 @@
 1	MollickMooresLawIEEE-009: two Excel scatter plots (x 1978-1996 and 1965-2000), filled diamonds with corners on a coarse grid, outlines stroked as separate edges, a fitted curve of filled slivers through some diamonds, a wrong y label (0.4 for 0.2), ticks crossing at the axes corner
 1	madsk-mysql-on-itanium-020, with meta file: two stacked bar charts of eleven workloads (all text outlined: names with letters unread, #1 ... #11), each segment an outline started halfway along its bottom (five straight pieces), the last workload between the last tick and the frame; nine legend boxes, some hatched, under both charts, their names unread
 0	1408.3821v2-005: coloured drawings of wire stacks and transistors, no graphs; the stacks of layers over node labels (130nm, 90nm ...) are no bar chart, two labels fitting a scale
-3	J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line (13067 points)
 0	swed-bank: page selection (--pages 6) gives the page-6 scatter plots only
 1	two ggplot2 panels side by side sharing project-name categories, a light grey block for the positive side (a background, not ticks), grid lines only; means drawn over the per-generator markers (open circles not highlight boxes); legend labels in small capitals with two words ("FULL higher"); keys drawn once per layer
 2	1-s2.0-S2001037021003627-main page 4, with meta file: a timeline of 27 storage media (bars spanning the years each was used, written start,end; white bars framed in grey or black take the frame colour) and a log scatter of their capacities; every name and legend label drawn as outlines (unread: numbered from the top and from the left alike); the legends under both charts are keys, the lower rows too, a column of names in outlines split line by line; rings over white faces are open circles
@@ -97,9 +90,6 @@
 0	random10 dingbat-circle: the same points with 10-digit coordinates (ZapfDingbats a71 circles (R pdf())); every point within their precision (1.25e-8)
 1	3576042-018, with meta file: six matplotlib line charts, all text outlined; tick marks filled as single segments (no glyphs); x labels 1 to 10 read upright though 6 and 9 read as well upside down; each framed legend below its x axis goes whole to the graph above; the I of HINDBR bridges its word, so the H is no marker
 1	grid-line-axes: six graphs, axes from grid lines, all labels drawn as outlines (incl. '%'), x-axis breaks with one label beyond the wiggle, figure legend with unreadable names
-1	mpl-no-ticks: x_coord_low ... y_coord_high where label centres stand in for ticks (checked once to hold the known values)
-0	mpl-radar, with meta file: full output
-1	mpl-hexbin: the hexagons of a hexbin plot are tiles at their centres; known positions
 1	2406.11717v3-011, with meta file: two matplotlib line charts of five series with legends inside; legend samples of two segments name the lines; the table cells above the left plot, beyond its title, are no top axis; the dashed line under the legend takes no legend label for a name, and the line passing behind the legend gives no keys
 1	Korotayev_Doomsday_preprint-005, with meta file: Excel scatter plot with decimal commas (x axis 4,0 ... 0,0 falling to the right, log y axis 1,E-10 ... 1,E-01 on the right)
 0	the same, Type 0 font without /Subtype: strings read as byte pairs (once gave control characters as coordinates)
@@ -110,7 +100,6 @@
 1	dm-book-433, with meta file: a log y axis labelled 10^0, 10^154 and 10^338 (beyond a float: that label is left out); points up to 9x10^307, whose step at the coordinates resolution overflows, are written with the least digits instead of failing the page, in exponent form as the labels are
 0	no.ntnu_inspera_146721987_149459097-031: no graph, two LaTeX tables drawn cell by cell (white filled cells, rules in pieces); the second column of the first, beside a column rule, was a category axis whose names stand inside the box, its headings x categories, the cells bars
 0	synthetic-date-axis: date tick labels ('Jan 2010', python-dateutil) and glyph names in /Differences incl. the /fi ligature (fontTools); exact known values
-0	mpl-hexbin, with meta file: full output with --heatmap, each hexagon valued by the colour bar (count)
 1	no-graph: no graph with numbered axes
 0	s10664-022-10192-9-024, with meta file: a ggplot facet row of seven bar panels named by strips above them only, one y scale left of the first; x written category,panel; the percentages in the bars are labels, no scales; a panel of two categories (UG) is read too
 2	10.5445IR1000121285-038, with meta file: six matplotlib panels of transfer curves (log y axes from 10^-11 to 10^-3), each with a legend of seven V_DS values in two columns: the numbers name the series (0.01 ... 1) and are no right y axis (no scale on both sides), the heading V_DS names no key, panel (f) is not split by its 10^-11 grid line; a grey square of the next figure under the caption is no legend key
@@ -132,10 +121,8 @@
 0	synthetic encryption rc4-user gives the unencrypted output
 1	broken-axes: four Excel graphs with axis breaks (wiggle lines) on x and y; labels edited by white boxes; all points mapped piecewise
 5	wp_21_1036-019, with meta file: ggplot2 scatter of three series, each of 17 points drawn 175 to 525 times over (duplicates reported); squares with a plus (pch 12) are one marker, not box plots; the line samples on the grey legend key squares and the names beside them are no second scale
-0	mpl-ternary: a ternary plot with ticks and labels on all three sides; x, y and z are the bottom, right and left components; known values
 2	--progress: one line per page processed (pages 2 and 8 of 2407.03385v3), page number and seconds since the start to one decimal, on standard output
 0	agentic-compiler-auto-tuning-reinforcement-learning-008, with meta file: a pgfplots chart of three series of six markers joined by lines (blue squares, red triangles, green circles drawn as oplus marks, a cross stroked inside each filled circle) and three dashed reference lines across the plot, all named by one legend whose labels are centred; the circles found, the crosses no plus markers, every key named, each dashed line two points named by its sample (27 points)
-0	random10 mpl-triangle: the same points with 10-digit coordinates (matplotlib triangles filling a square box, point at the box centre); every point within their precision (1.25e-8)
 2	2308.16729-015, with meta file: four ggplot box plots of energy and load time (two figures, two facets each) whose category names are squashed slanted outlines that cannot be read; the evenly spaced ticks with a cluster of small shapes under each made categories #1 to #4, the slanted label images no colour bars, the light grey grid line through each category no whisker, outliers of 0.35 pt octagons with rounded corners read as circles (305 points)
 1	random down-triangle: 1000 uniform points, R downward equilateral triangles; coordinates with 3 decimals, every point within their precision
 4	Keynote_LuigiLavazza_EmpiricalSoftEng-003: no graph, a slide whose background of fine horizontal and vertical lines is 18 700 inline image tiles, printed turned; the inline images are read by the tokenizer, not qpdf (6 s, now 2 s)
@@ -147,7 +134,6 @@
 6	no.ntnu_inspera_146721987_149459097-040 (--heatmap), with meta file: each point valued on the colour bar, in a column named Library after its title; the 30 colours read 0.97 to 29.84 (libraries 1 to 30)
 1	Seongmin-PhD-044, with --rotation and meta file: a thesis page set sideways (content turned 90 degrees anticlockwise, page not rotated) holding four ggplot figures of two box-plot panels each; the page is read turned; panel ticks with no axis lines run together across panels and are split into even runs; turned y labels end at their ticks; a two-label time axis (1000, 2000) running past zero is log; legend key medians are no ticks; panels without a legend named by the page colours; flat ORBS boxes named by their dodge slot; outliers named by their box and filled by a dot glyph
 1	encrypted-password: needs --password secret
-0	mpl-scale-symlog, with meta file: full output
 2	2411.16433v1-066 with --debug: the axes package runs its ways of finding axes in order behind one interface (tick groups, panels, lines without ticks, log axes) and reports the axes after each; the twelve small bar charts category axes and the scatter plots label-placed axes come from the lines without ticks
 0	doubtful-axes: no graph with numbered axes
 0	meta file: x10^-9 axis multiplier applied to the tick values, inset graphs, numbered section figure (3.2)
@@ -159,7 +145,6 @@
 1	random hexagon: 1000 uniform points, regular hexagons; coordinates with 3 decimals, every point within their precision
 1	2206.11102v2-018: beeswarm plot, categories journal / conference / workshop on y (points spread around each line to be seen), circles squashed into ellipses by unequal x and y scaling, --integer x (participant counts drawn with jitter); the paper gives the workshop median 26 and mean 33.1, and the shares of student-only samples (19/41, 25/45, 7/9)
 1	2609.00744v2-025: log y axis labelled 10^-9, 10^-7 ... 10^3 (exponents in steps of 2) whose TeX minus signs come from a symbol font, apart from their digits; three marked points with data labels (two-line "FlashAttention, paged KV")
-0	mpl-ternary, with meta file: full output, the left side as axis2 z
 22	gopinath2014mutations-004 with --debug: the catalogue of graph parts, built once per page, names the heat maps tiles (four maps, the edge cells cut off by each plot left out), which are then no markers, no bars, no dash markers, no ticks and no lines (20 s, now 15 s)
 1	2510.19281v2-013: SPSS scatter plot converted by Inkscape - every shape followed by an empty subpath, all text outlined (labels with Bezier 0s, letters o and full stops that look like markers), legend key beside a line sample converted to a thin filled rectangle
 0	meta file: date axis ticks, title and no caption
@@ -175,7 +160,6 @@
 1	six matplotlib panels on light blue backgrounds, grid lines for ticks running through three panels in a row; panel titles below ("(a) GCC"), not the x-axis title of the panel above; a centred one-line caption above two-column text
 1	effort-fig2: three Excel scatter plots, diamonds from four lines, inward ticks, packed TJ labels, sub-caption titles
 1	matplotlib twinx: scale chosen by axis title, by legend "(right axis)", by tick label colour
-0	mpl-band-scatter, with meta file: markers, a fitted line of their colour and its confidence band; the line inside the band is reported with the markers
 64	BehavioralNetworkScience-305: no graph, a network diagram whose names and edges are filled outlines (tens of thousands of slivers under 1 pt, read only by their proportions; outlined glyphs rasterised span by span)
 2	horowitz2014-004: eight graphs on a page: y labels with SI units (10 mW ... 1 W, 22 nm ... 1.5 um, 10 MHz ... 5 GHz with the units drawn as outlines: the prefix step read from the fall 500 -> 1), an inset (Vdd 1-5 V over 1985-2015) inside a plot whose grid line must not take its labels, Helvetica+T42 glyphs named s0..s9 read by their outlines, 1x 2x 5x ... at equal spacing (a log axis fitted to its decades), legend keys of distinct shapes naming points coloured along a colour bar, a range dash in an unembedded Identity font
 1	random10 square: the same points with 10-digit coordinates (filled squares (re)); every point within their precision (1.25e-8)
@@ -192,7 +176,6 @@
 0	meta file: tool guessed from the drawing style - Excel 2003 charts (navy diamonds), no tool recorded
 1	1209.1411v2-013: four log-log graphs, outlined labels whose exponent minus signs are separate dashes, points beyond the axis values (clipped out of view) reported, in-graph legend with unreadable names
 2	horowitz2014-004 (--heatmap), with meta file: the bottom two graphs colour their points along unlabelled jet colour bars (1986 ... 2002) beside the right axis; each point gets the year its colour stands for in a column named year (the bar labels are all whole years); the grey comparison points and the legend keys get none; the middle row is not given the bars below it
-1	mpl-polar: a polar plot of markers and a line, angles in degrees round the ring, radii along a spoke; x is the angle, y the radius; known values
 0	random10 circle8: the same points with 10-digit coordinates (circles of eight Bezier curves in a Form XObject (matplotlib)); every point within their precision (1.25e-8)
 1	meta file: no tool when the embedded graphic names only a printer driver and Distiller
 1	arXiv 2304.10304 p5: matplotlib markers as Form XObject /M0 (8-Bezier filled circle), log-log, 10^n labels, minor ticks
@@ -209,7 +192,6 @@
 1	2003.04755v1-024, with meta file: an R box plot of five languages at four dates, legend close on the right; the legend names beside the plot (each after its key swatch) are no category scale on the right
 0	random10 down-triangle: the same points with 10-digit coordinates (R downward equilateral triangles); every point within their precision (1.25e-8)
 0	random cross: 1000 uniform points, x crosses of two strokes; coordinates with 3 decimals, every point within their precision
-1	mpl-scale-logit: a logit y axis labelled 0.01 to 0.99; known values
 6	2020.01.30.927558.full-048 (--heatmap), with meta file: a MATLAB heat map stored as a JPEG picture (12 models by 408 datasets, 556 x 319 pixels) read cell by cell (one per dataset, the x axis ticked only at the experiment borders and hanging from the frame), each cell valued on the JPEG colour bar at the right of the row (by brightness where the colour is lost); the Average bars beside it take its rows and their values from their colours; model names flush left beside ticks; the colour bar scale is no axis; its title turned beside it; titles of words set apart; short-bar outlines dropped; seven bar charts below
 3	the record of why each graph exists (PDFPOINTS_WHY): with the row of small bar charts no longer sharing a scale (graphs.sharing._ROW_STEP=0), the difference from 2411.16433v1-066.why names the step that made them, row_scale_graphs
 1	random10 asterisk: the same points with 10-digit coordinates (R asterisks: four separate strokes of equal length); every point within their precision (1.25e-8)
@@ -221,13 +203,9 @@
 1	random10 hexagon: the same points with 10-digit coordinates (regular hexagons); every point within their precision (1.25e-8)
 0	ggplot2 theme_minimal: only major and minor grid lines (no ticks, no axis lines); log axes; kB/MB and 1.5x labels; bars from 1x, some below; upright category labels; running header not a title
 1	prob-book-057: two binomial probability functions on a page of text: open circles drawn as stroked 20-gons, filled circles as fans of thin triangles; the sample markers in the caption, the dots of "X1 + ... + Xn" and a full stop drawn as a shape are no points; the values are Binomial(20, 1/2) and Binomial(20, 1/5) to 0.0005
-3	2355585.2355594-006, with meta file: four matplotlib violin panels stacked on one x axis, each its own log scale (outlined labels 10^+4.0 ... 10^-2.0, the plus as tall as the digits, fractional exponents); the shared y axis line split at the panel borders; 32 violins per panel, every stroke a filled outline, each giving box-min, box-q1, box-q3, box-max; the level marks at 10^0 in every violin a reference, not medians; categories numbered at the ticks (slanted outlined names, two run together); grid-line dots no heat-map tiles; round letters of the names no markers
-0	random mpl-triangle: 1000 uniform points, matplotlib triangles filling a square box, point at the box centre; coordinates with 3 decimals, every point within their precision
-0	mpl-scale-probit: a normal probability x axis labelled in percent (1 to 99); known values
 1	random fill-outline-diamond: 1000 uniform points, diamonds filled then stroked (Excel); coordinates with 3 decimals, every point within their precision
 0	3368089.3409714-004: ggplot2 scatter of 14 subjects drawn as big discs, squares and pentagons (13 pt, over the usual size limit; accepted as their shapes and colours are the legend keys), each with its subject id inside: ids of touching markers run together into one line and are split; the points match the paper table (years of programming)
 1	120875-008: R line chart without tick marks under a translucent watermark image (it hides no labels): the y label centres (50 ... 200, drawn as outlines) stand in for ticks, with y_coord_low/y_coord_high; three categories (outlined, unreadable, one on two lines) numbered #1 ... #3 at their centres; the ranges hold the paper table means 60, 43, 39, 146
-0	mpl-scale-reciprocal: an Arrhenius plot, temperatures on a reciprocal x axis, log y axis; known values
 1	ESEUR-013: book page with two R graphs in the margin: plus markers under a fitted curve, and six coloured line series named by a legend of filled squares; also run under typeguard (the run-time types case), where the line legend once failed the page
 1	2000_005_001_13754-051: a filled-in report documentation form (Standard Form 298), ruled into numbered cells, is no graph: two cell headings off the ends of two rules (security, UNCLASSIFIED) make no category axis
 4	many-shapes: no graph with numbered axes
@@ -240,7 +218,6 @@
 2	economies-open-intelligence-005, with meta file: two plotly stacked area charts (svg2pdf), 16 and 13 translucent bands, each one polygon along its top and back along its bottom at the same 265 x positions; each top vertex a point (area) with the band bottom in y_base; bands named by the legend circles of their colour; each legend on its own chart paper (the developer legend is nearer the lower plot); a number inside a legend label (Top 20 (Inclusive)); the bands were read as outlined lines (8 minutes)
 1	pgag090_supplementary_data-003: two heat maps that are pictures, framed by arrows filled as one shape each (a thin bar and a triangle): the arrowheads are no points
 0	random diamond: 1000 uniform points, stroked diamonds of four lines; coordinates with 3 decimals, every point within their precision
-1	mpl-scale-logit-labels: the default matplotlib logit labels 10^-1, 1/2 (a stacked fraction), 1-10^-1 and 1-10^-2 are read; known values
 1	State_IT_Project_Management_in_UK-056: no graph, one large ruled table of numbers (24 rules across its width, column rules cut cell by cell); no row of it is taken for a plot, no meta file
 1	random star: 1000 uniform points, five-pointed stars, point at the centre; coordinates with 3 decimals, every point within their precision
 0	meta file: figure numbers and captions set apart from their label ("Figure 1."), category and numeric axes, several pages
@@ -261,10 +238,8 @@
 1	prob-book-171 with --debug: the normalisation stage and the filter chain name the steps that changed the drawing and the symbols (the 36000 triangles of the strip discs redrawn as 2000 circles by the normaliser strip_discs, the caption dot dropped by drop_symbols_in_prose)
 3	Maj-Petr_PhD-077 (--heatmap), with meta file: four ggplot heat maps (geom_bin2d): a point per tile, its value read off the log colour bar (an inline image) beside it, the bar ticks no minus signs; titles under the axis title of the graph above; a two-label log x axis (10, 1000)
 0	Memory_systems_cacheDRAMdisk-062, with meta file: three marker series on two y axes (power on the left, gate length on the right), each named by a description beside one end and set against the axis whose title shares more of its words (Phy. matches Physical); octagons with corners at the compass points are circles, dashes crossed by the right axis line are ticks not minus signs
-0	mpl-scale-symlog: a matplotlib symlog y axis (0 and decades either side, linear within 1) is fitted as symlog, not log; known values
 1	workload-icse-2023-007, with meta file: three matplotlib panels of horizontal bars drawn as thick level strokes, red ranges of negative and green ranges of positive influences either side of 0 (x_coord min,max; the zero end left out), black ticks across the rows for each workload (one tick point each)
 1	ITRS_2011ExecSum-028: Excel chart with notes in bordered boxes (three yellow, two blue) inside and beside the plot: the boxed text is not counted as running text; DRAM, Flash and MPU 17 points each
-1	mpl-polar, with meta file: full output
 6	640000.640010-007, with meta file: two HSPICE waveform plots, x labels 0, 1n, 2n, 3n (bare SI prefixes, in seconds) and y labels 0, 200m ... 800m, 1 ... 1.6 (milli where the page writes other bare prefixes, in volts); the curve start markers piled at 0, 0 leave the lines to be read; solid and dotted (dash pattern) curves named by a legend whose samples are set as text (underscores, full stops); captions of the two columns kept apart
 18	LogicProbPragSyllogistic_Reasoning-013: 576 points per facet (no slivers read as "1" or as markers, no disc taken for the dot of an i), five legend keys
 0	meta file: a double-spaced caption, untitled graphs, log axes
@@ -275,28 +250,8 @@
 1	computer depreciation p189: two scatter plots, every marker outline written twice (Distiller), each drawing reported (all points are output, those at the same place too), clipped markers
 0	2610.30307v1-011: with --errbars, the bars in seconds and in index units
 1	schumpeter-001 matches the supplied reference CSV (with the confidence bands and the curves inside them added at the user request)
-2	mpl-varwidth: a histogram of unequal bins on a numeric x axis, the widest bar over a quarter of the plot; each bar written x min,max (its bin) with its foot in y_base; known values
-2	mpl-varwidth-horizontal: the unequal bins turned on their side, bars along x from the left side with the bins up a numeric y axis (the widest 40% of the height); each bar written y its top with its bottom in y_base; known values
-0	mpl-varwidth, with meta file: full output
-0	mpl-varwidth-horizontal, with meta file: full output
-0	mpl-marimekko, with meta file: full output, the column names over the plot as labels of the top segments
-0	mpl-marimekko: a Marimekko chart, columns as wide as their market share (the widest 40%) stacked to 100%; each segment x min,max, its top and its foot (y_base), named by the legend patches (20 x 7 pt); known values
-1	mpl-parallel, with meta file: full output
-1	mpl-parallel: parallel coordinates, four upright axes each with a scale and a name under it, four records drawn as lines named by a legend; x the axis name, y the value on its scale; known values
-1	mpl-slope-lines: a slope chart of lines only (two corners each, no markers) between two categories, each named by the word at either end; the line ends are no legend keys; known values
-0	mpl-slope: a slope chart, two years and one scale, each country a line between two markers with its name beside the right one: the markers are data (no legend keys) and the name is the series of both; known values
-0	mpl-dumbbell-upright: a dumbbell chart standing up, categories along x, two markers per column joined by a grey line, a legend of two names; known values
-0	mpl-dumbbell: a dumbbell chart, two markers per category row joined by a grey line, named by a legend of two years (numbers as names, two keys); known values
-0	mpl-dumbbell, with meta file: full output, legend keys included
-0	mpl-dumbbell-upright, with meta file: full output, legend keys included
-1	mpl-ridgeline-polygons: a ridgeline plot whose ridges are each one polygon, filled and outlined; y written category,height; known values
-0	mpl-ridgeline, with meta file: full output
-1	mpl-ridgeline: a ridgeline plot of five densities over the days up a category axis; each corner y written day,height (the height over its baseline in units of the spacing); known values
-76	460-201, with meta file: four R plots flattened by InDesign, 39 MB of drawing (was 6 min 40 s, then 72 s, 41 s now; words grouped by buckets of glyphs, copies left out of bar stacking): 150 000 open circles in two scatter plots (outlined text grouped only near real glyphs; fragment centres, bar stacking and short-bar checks indexed); a Q-Q plot of 37 676 squares drawn twice over in the same order (both drawings reported: all points are output, those at the same place too); a histogram of outlined rectangles (bars); outlined titles unread
-27	log-clipped-markers: circles flattened into fragments and clipped; rebuilt with stacking counts and a confidence for each, no warning about it
 1	unified-noise-bayes-019, with meta file: six MATLAB scatter panels whose markers are flattened into fragments, 510 circles rebuilt (each with a confidence) and no warning about it; log axes 0 (at the place of 1), 10, 100, 250
 5	thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); PDFPOINTS_SET changes a threshold for one run (noted on stderr), and refuses an unknown or ambiguous name
-56	cumulative-evol-hollywood-film-crews-007, with meta file: three log-scale panels whose outlined axes and tick labels are drawn up to four times over in the same place (repeated glyphs are one glyph); 1910 to 2010 and 3 to 3000 read in all three
 0	ITRS_2011ExecSum-031: log-scale frequency chart crowded with notes in yellow boxes with dashed borders: the boxed text is not counted (the graph is kept), and the dashes of the borders, drawn as small squares, are no points
 1	978-3-031-36060-2_2-006, with meta file: three d3 line charts with the y axis on the right and dates (01 Jan 2015 ...) on the x axis drawn nearly upright; each curve converted to one filled outline (overlapping short strokes) is traced along its centre line and simplified to its corners; y labels 2.00B ... 18.0B read as billions (a fraction of a byte is no size), 500M beside them
 0	issta21-004, with meta file: two pgfplots bar charts of builds by number of dependencies, ticks pointing in, the counts written over the bars inside the plot and the ranges 1-5, 6-10 ... >100 slanted under the axis line; the ranges taken as category names (the counts no tick labels, though they are numbers at the ticks), each bar read by its height with its count as label (15 bars)
@@ -324,7 +279,6 @@
 1	short-years: '95-style year labels, log axis, nominal feature-size axis
 6	lattice-panels: 216 panels on one page, merged tick labels '510 20', figure legend
 1	histogram: 16 small histograms, short bars that look like squares
-0	mpl-scale-sqrt: a square-root y axis with ticks every 100; known values
 0	boxer-32, with meta file: an Excel clustered bar chart whose old legend lies under a white box (no markers), ranges such as 30-39 and open ends below 29 and above 60 written min,max
 17	TSE19-006, with meta file: six R box plots with 101 000 outliers drawn as ZapfDingbats glyphs, seven operators each; font details found once per resource and name, names and plain strings before an operator read in one match each
 1	Energy-Efficient_GPU_AllocFreqMan-002, with meta file: two rows of 61 box plots stacked 9 pt apart, wide and flat, their y labels in one column (each plot a scale of its own, its frame side shorter than its grid lines), the lower row under labels 500MHz ... 1700MHz slanted 74 degrees (read in hertz), shared by the upper row; each label put on its box among whiskers and box sides drawn twice; whiskers of one extent inside the lower plot make no axis with the labels beyond its foot; two scatter plots beside them
@@ -332,7 +286,6 @@
 1	RAPL_in_Action_Experiences-013, with meta file: two gnuplot panels with power on the left axis and temperature on the right; legend names set flush right before their line samples, each line read against the axis whose title holds its name; the right axis of panel a found among the left axis ticks mirrored on its side
 4	2407.03385v3, with meta file: a 28-page paper (was 3.5 minutes and no vector graphics found): ten 15 016 x 1 252 pictures checked for colour strips by sampled rows, their PNG predictors undone by qpdf; matplotlib Type 3 fonts with codes renumbered from 0 and glyph-number names (uni00000013) read in the Macintosh glyph order, their em taken from the font box (labels at Tf 0.82 are 8 pt); nine graphs on pages 2, 8, 16, 21, 22 and 23
 15	plus-symbols-log-axes: six panels of '+' markers, log y axis, numbered colour legend (1..8); markers beyond the axis ranges (clipped out of view) are reported, assigned to the graph they were clipped to
-2	--dir writes every csv file to its directory (the input name with .csv when no -o is given); --individual writes a file per graph, INPUT_PAGE_GRAPH.csv, whose rows together are the usual output; --namecol names x_coord and y_coord after the axis titles (small words such as of and per left out, four words at most) in a header before each graph
 13	margin recorder: tests/margins.sh on two copies of month-axis records pages, page properties, measured values and thresholds passed as arguments, leaves the output unchanged, and writes the verify file and the summary tables
 0	matplotlib error bars: without --errbars no low/high columns; "3x10^1" log labels
 0	matplotlib line error bars: full output with --errbars; two side-by-side panels whose white backgrounds are nearly square are no markers
@@ -354,7 +307,6 @@
 1	five ggplot2 panels without tick marks (labels at the positions, 0.00 ... 1.00, 4 / 8 / 12); three facets sharing one y axis inside grey frames; markers flattened with semi-transparent error bars into pieces of blended colours (one marker each, not stacks); y label "0.50" set close to the sideways axis title; outline rings and dots hidden in model curves dropped; panel label "(c)" is no title
 0	matplotlib line error bars (--errbars): capped bars on the vertices of two lines without markers, one zero, drop lines ending at the caps (no bars); uncapped bars in a second panel, centred on every vertex, are reported; known values
 1	matplotlib error bars: full output with --errbars
-1	S1383762124002030 pages 6-7, with meta file: two-column journal pages, captions with monospaced words, category axes; autocorrelation stem plots (stems up and down from the 0 line, every lag)
 64	S1383762124002030 page 9: box plots with 472 000 outlier circles in a 92 MB Form XObject (2.3 million operators) - must finish in well under a minute without exhausting memory; only the point counts are checked; 21 boxes in graphs 2 and 3 (a box filled and outlined across a rounding edge is one box), none in graph 1 where they are squashed flat; within 1300 MB of address space (it needed 1380 MB: a corner table built for picture markers on a page of none, and a marker classification kept on each subpath as a dict)
 1	role record: PDFPOINTS_ROLES on month-axis leaves the output unchanged, claims axis lines, ticks, tick labels, the title and the line legend labels, logs the data line pieces also taken for outlined text, and summarises
 1	--help: the same text as the usage block of README.md
@@ -362,3 +314,71 @@
 3	scaled thresholds: PDFPOINTS_SCALED on month-axis leaves the output unchanged when the forms give the constants, logs page values and thresholds, scales a tolerance with the line width, and refuses unknown names and calls
 1	record checks (PDFPOINTS_CHECK_MODEL): a box held as a list, an undeclared key and a missing core key are refused with the step named; two small cases checked after every step give their usual output
 9	out-of-memory-two-pages: ESEUR-161 (over 500 MB) then RAPL_in_Action_Experiences-013 under a 300 MB limit; the first page runs out of memory, is reported at once by its number and skipped, and the second is read in full (the interpreter lets running out pass instead of failing operator after operator)
+0	mpl-bands: two lines each inside a translucent confidence band of its colour, both edges of each band reported; known values
+1	mpl-violin-lying: the same violins lying down (no confidence bands); each the minimum, median and maximum along x; known values
+0	mpl-dumbbell-upright: a dumbbell chart standing up, categories along x, two markers per column joined by a grey line, a legend of two names; known values
+0	mpl-radar: a matplotlib radar chart of five categories, two series drawn as closed lines and fills, named by the legend; rows spoke by spoke clockwise from the top; known values
+1	mpl-dumbbell: a dumbbell chart, two markers per category row joined by a grey line, named by a legend of two years (numbers as names, two keys); known values
+0	mpl-rasterised: markers drawn as shapes beside a dense scatter drawn rasterised (one picture in the plot); the picture is warned of, the markers read
+1	mpl-slope-lines: a slope chart of lines only (two corners each, no markers) between two categories, each named by the word at either end; the line ends are no legend keys; known values
+0	mpl-bands, with meta file: full output, band edges named by the line legend
+1	mpl-violin-upright: three violins drawn as a body, a bar and marks across it (matplotlib violinplot with medians); each the minimum, median and maximum; known values
+1	mpl-slope: a slope chart, two years and one scale, each country a line between two markers with its name beside the right one: the markers are data (no legend keys) and the name is the series of both; known values
+0	mpl-radar-polygon: a radar chart drawn as Excel draws one (polygon grid, spokes, values up the top spoke), markers on a closed line; known values
+1	mpl-hexbin: the hexagons of a hexbin plot are tiles at their centres; known positions
+0	mpl-radar, with meta file: full output
+0	mpl-no-ticks: x_coord_low ... y_coord_high where label centres stand in for ticks (checked once to hold the known values)
+0	mpl-log2: a log y axis of base 2 labelled 2^0 .. 2^7 (exponents raised); read as powers of 2; known values
+0	mpl-hexbin, with meta file: full output with --heatmap, each hexagon valued by the colour bar (count)
+0	mpl-hist-step: a histogram drawn as its outline only (histtype step), the last bin empty; each bin middle and count; known values
+0	mpl-rug: a rug (event) plot of 15 short upright ticks at uneven times, no axis tick among them; each tick a point; known values
+0	mpl-ridgeline-polygons: a ridgeline plot whose ridges are each one polygon, filled and outlined; y written category,height; known values
+0	mpl-ternary: a ternary plot with ticks and labels on all three sides; x, y and z are the bottom, right and left components; known values
+0	random10 mpl-triangle: the same points with 10-digit coordinates (matplotlib triangles filling a square box, point at the box centre); every point within their precision (1.25e-8)
+0	mpl-forest: a forest plot: squares with horizontal intervals, study names on y, odds ratios on a narrow log x axis labelled only 6x10^-1 and 10^0 (minor ticks between: a log scale by their pattern); known values
+0	mpl-scale-symlog, with meta file: full output
+0	mpl-parallel, with meta file: full output
+1	mpl-varwidth: a histogram of unequal bins on a numeric x axis, the widest bar over a quarter of the plot; each bar written x min,max (its bin) with its foot in y_base; known values
+0	mpl-ternary, with meta file: full output, the left side as axis2 z
+0	mpl-dumbbell, with meta file: full output, legend keys included
+1	mpl-scale-sqrt: a square-root y axis with ticks every 100; known values
+0	mpl-marimekko, with meta file: full output, the column names over the plot as labels of the top segments
+0	mpl-band-scatter, with meta file: markers, a fitted line of their colour and its confidence band; the line inside the band is reported with the markers
+0	mpl-ridgeline, with meta file: full output
+1	mpl-varwidth-horizontal: the unequal bins turned on their side, bars along x from the left side with the bins up a numeric y axis (the widest 40% of the height); each bar written y its top with its bottom in y_base; known values
+0	mpl-scale-logit: a logit y axis labelled 0.01 to 0.99; known values
+0	mpl-scale-probit: a normal probability x axis labelled in percent (1 to 99); known values
+0	random mpl-triangle: 1000 uniform points, matplotlib triangles filling a square box, point at the box centre; coordinates with 3 decimals, every point within their precision
+1	mpl-scale-reciprocal: an Arrhenius plot, temperatures on a reciprocal x axis, log y axis; known values
+0	mpl-marimekko: a Marimekko chart, columns as wide as their market share (the widest 40%) stacked to 100%; each segment x min,max, its top and its foot (y_base), named by the legend patches (20 x 7 pt); known values
+1	mpl-loge: a log y axis of base e, labels e^n with e written out as 2.718281828459045; read as powers of e; known values
+0	mpl-scale-logit-labels: the default matplotlib logit labels 10^-1, 1/2 (a stacked fraction), 1-10^-1 and 1-10^-2 are read; known values
+1	mpl-steps: two step lines without markers, drawn post (value held from its x) and pre (held up to it); one point per value, not both corners of every step; known values
+0	mpl-kaplan-meier: a Kaplan-Meier step curve with three censor ticks on its levels; one point per level and the curve end, and each censor tick (symbol tick) at its time; known values
+0	mpl-parallel: parallel coordinates, four upright axes each with a scale and a name under it, four records drawn as lines named by a legend; x the axis name, y the value on its scale; known values
+0	mpl-varwidth, with meta file: full output
+0	mpl-scale-symlog: a matplotlib symlog y axis (0 and decades either side, linear within 1) is fitted as symlog, not log; known values
+1	mpl-ridgeline: a ridgeline plot of five densities over the days up a category axis; each corner y written day,height (the height over its baseline in units of the spacing); known values
+0	mpl-dumbbell-upright, with meta file: full output, legend keys included
+0	mpl-varwidth-horizontal, with meta file: full output
+2	J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line (13067 points)
+1	mpl-tick-degrees: x labels in degrees 0 .. 360 with points between the ticks; read as numbers, not categories; known values
+0	mpl-tick-ampm: x labels as hours of the clock 6 AM .. 6 PM (12 PM is noon, 6 PM is 18, not 6 picometres); x in hours; known values
+0	mpl-tick-fractions: y labels as fractions 1/10, 1/5, 3/10 ..; read as numbers; known values
+1	mpl-tick-datetime: x labels as dates with times and no year (01 Mar 06:00, rotated); x is the day of the year plus the fraction of the day (1 March is day 60); known values
+1	mpl-tick-latlon: map coordinates: longitude 10W .. 10E (west negative) and latitude in degrees north, written with the degree sign; known values
+1	mpl-tick-decibels: y labels in decibels (-40 dB); read as numbers; known values
+0	mpl-tick-currency: two graphs: y labels in euros, x labels in pounds (rotated); read as numbers; known values
+1	mpl-tick-pi: x labels as multiples of pi (0, pi/2, pi, 3pi/2, 2pi); x in radians; known values
+0	mpl-tick-clock: x labels as clock times 08:00 .. 13:00, points every 45 minutes between them; x is the time in hours (08:45 is 8.75), not the nearest label; known values
+1	mpl-polar-bars: a rose of eight polar bars, the smallest the size of a marker; each bar one point, its angle in degrees and its value; known values
+1	mpl-polar: a polar plot of markers and a line, angles in degrees round the ring, radii along a spoke; x is the angle, y the radius; known values
+0	mpl-polar, with meta file: full output
+70	460-201, with meta file: four R plots flattened by InDesign, 39 MB of drawing (was 6 min 40 s, then 72 s, 41 s now; words grouped by buckets of glyphs, copies left out of bar stacking): 150 000 open circles in two scatter plots (outlined text grouped only near real glyphs; fragment centres, bar stacking and short-bar checks indexed); a Q-Q plot of 37 676 squares drawn twice over in the same order (both drawings reported: all points are output, those at the same place too); a histogram of outlined rectangles (bars); outlined titles unread
+3	2355585.2355594-006, with meta file: four matplotlib violin panels stacked on one x axis, each its own log scale (outlined labels 10^+4.0 ... 10^-2.0, the plus as tall as the digits, fractional exponents); the shared y axis line split at the panel borders; 32 violins per panel, every stroke a filled outline, each giving box-min, box-q1, box-q3, box-max; the level marks at 10^0 in every violin a reference, not medians; categories numbered at the ticks (slanted outlined names, two run together); grid-line dots no heat-map tiles; round letters of the names no markers
+1	S1383762124002030 pages 6-7, with meta file: two-column journal pages, captions with monospaced words, category axes; autocorrelation stem plots (stems up and down from the 0 line, every lag)
+42	cumulative-evol-hollywood-film-crews-007, with meta file: three log-scale panels whose outlined axes and tick labels are drawn up to four times over in the same place (repeated glyphs are one glyph); 1910 to 2010 and 3 to 3000 read in all three
+23	log-clipped-markers: circles flattened into fragments and clipped; rebuilt with stacking counts and a confidence for each, no warning about it
+7	json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins with --heatmap); --dir and --individual write INPUT.json and INPUT_PAGE_GRAPH.json and no csv
+3	Statistical_Test_Coverage_for_Linux, with meta file: 14-page IEEE paper; page 10 left: outlined R labels in e-notation (1e+00 ... 1e+06, 5e-04 ... 5e-01) on log axes, 238 open circles; pages 6 and 11: line charts whose curves are no longer hidden by circles of a diagram in the other column; page 8: horizontal interval boxes without whiskers (estimate and 95 percent interval per estimator)
+2	--dir writes every csv file to its directory (the input name with .csv when no -o is given); --individual writes a file per graph, INPUT_PAGE_GRAPH.csv, whose rows together are the usual output; --namecol names x_coord and y_coord after the axis titles (small words such as of and per left out, four words at most) in a header before each graph

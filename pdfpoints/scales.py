@@ -524,7 +524,13 @@ def map_number(m: AxisMap, c: float) -> float:
 # id(mapping) -> (mapping, positions, ticks): every point of a category axis
 # is looked up, and graphs may hold 100 000 points.  The mapping is kept in
 # the entry so that a reused id (a mapping freed and another made) is noticed.
-_NOMINAL: dict[int, tuple[NominalMap, list[float], list[tuple[int, Any]]]] = {}
+_NOMINAL: dict[int, tuple[NominalMap, list[float], list[tuple[int, str]]]] = {}
+
+
+def forget_nominal() -> None:
+    """Drop the category-axis lookups when a page is done (pipeline.extract:
+    they kept every page's mappings to the end of the file)."""
+    _NOMINAL.clear()
 
 
 def _nearest_tick(m: NominalMap, c: float) -> str:
@@ -541,11 +547,11 @@ def nominal_rank(m: NominalMap, c: float) -> int:
     return _nearest(m, c)[1]
 
 
-def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, Any]], int]:
+def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, str]], int]:
     """(distinct ticks in position order, index of the one nearest c)."""
     entry = _NOMINAL.get(id(m))
     if entry is None or entry[0] is not m:
-        first: dict[float, tuple[int, Any]] = {}
+        first: dict[float, tuple[int, str]] = {}
         for k, (p, label) in enumerate(m["ticks"]):
             first.setdefault(p, (k, label))
         places = sorted(first)
@@ -559,7 +565,11 @@ def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, Any]], int]:
 
 def nominal_map(labelled: list[Labelled]) -> NominalMap:
     """Mapping of a category axis: [((position, label), text item)]."""
-    return {"kind": "nominal", "ticks": [tv for tv, _ in labelled], "a": 0.0, "b": 0.0,
+    ticks: list[tuple[float, str]] = []
+    for (p, v), _ in labelled:
+        assert isinstance(v, str), "a category axis's names are text"
+        ticks.append((p, v))
+    return {"kind": "nominal", "ticks": ticks, "a": 0.0, "b": 0.0,
             "n": len(labelled), "resid": 0.0, "range": 1.0}
 
 

@@ -11,6 +11,7 @@ import traceback
 import time
 
 from .read import memory
+from .scales import forget_nominal
 from .charts.assemble import add_bars_and_lines
 from .read.document import Document, has_vector_graphics
 from .charts.errbars import lone_capped_bars
@@ -22,18 +23,19 @@ from .graphs.lookup import order_graphs
 from .graphs.radial import Chart, chart_graph, drop_covered_graphs, find_radial, radial_rows, take_symbols
 from .read.interpreter import Interpreter
 from .output.meta import RunInfo, graph_meta
-from .model import CHECKING, Blob, Graph, Symbol, Text, check_step
+from .output.jsonout import graph_records
+from .model import CHECKING, Blob, Box, Graph, Symbol, Text, check_step
 from .graphs.nongraphs import text_boxes
 from .page import Page
 from .parts import parts_of, untiled
-from .output.rows import Row, make_rows, name_box_slots, reportable
-from .rules import Context, Tracer, run_rules
+from .output.rows import Row, forget_ranges, make_rows, name_box_slots, reportable
+from .rules import GraphContext, Tracer, run_rules
 from . import roles
 from .roles import claim_colour_bars, claim_naming_step, claim_titles
 from .read.styles import guess_tool
 from .read.tools import PathsByX, graph_tool
 from .graphs.twin_axes import warn_twin_unsure
-from typing import Any
+from typing import Any, Callable
 
 from .options import Options as Options
 from .stages.setup import page_turn, scanned_page, turn_matrix  # noqa: F401
@@ -47,7 +49,7 @@ from .stages.report import axis_names, renumber_graphs, warn_pictures, why_lines
 
 def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1, debug: bool = False,
             exclude_legend: bool = False, password: bytes = b"", info: RunInfo | None = None, errbars: bool = False, heatmap: bool = False,
-            progress: Any = None) -> list[Row]:
+            progress: Callable[[int, float], object] | None = None) -> list[Row]:
     """Return the data point rows of a PDF file (one rows.Row per point, read like a dict).
     `pages` limits the work to a set of page numbers.  If `info` is given
     (a meta.RunInfo) it receives the number of graphs found, the warnings,
@@ -70,6 +72,7 @@ def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = Fa
             if progress:
                 progress(pno, time.monotonic() - start)
             out_of_memory = False
+            info.pages_read.append(pno)
             try:
                 # (a page painting no path holds no graph: not drawn at all)
                 if not has_vector_graphics(page):
@@ -99,6 +102,8 @@ def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = Fa
                 # (the graph lookups and the dash index live in the page's
                 # index, and go with it)
                 pdf.forget_page()
+                forget_nominal()
+                forget_ranges()
             if out_of_memory:
                 # reported at once, not with the other warnings at the end:
                 # the next page may run out too
@@ -209,13 +214,17 @@ def _page_rows(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: RunI
     # (data points drawn as a picture in a plot: not read, but told of)
     warn_pictures(pno, graphs, it.pictures, opts.heatmap, pdf.warn)
     axis_names(pno, graphs, texts, info, page=page)
-    info.why.extend(why_lines(pno, graphs))
+    why = why_lines(pno, graphs)
+    info.why.extend(why)
     warn_twin_unsure(graphs, rows, pdf.warnings)
     info.meta.extend(graph_meta(pno, graphs, rows))
+    if info.json:
+        info.page_why[pno] = why
+        info.json_graphs.extend(graph_records(pno, graphs, rows, texts, info, page=page))
     return rows
 
 
-def _chart_rows(pno: int, it: Any, page: Page, opts: Options, info: RunInfo, charts: list[Chart], graphs: list[Graph],
+def _chart_rows(pno: int, it: Interpreter, page: Page, opts: Options, info: RunInfo, charts: list[Chart], graphs: list[Graph],
                 symbols: list[Symbol], texts: list[Text], rows: list[Row]) -> tuple[list[Row], list[Graph]]:
     """The rows of a page's polar, radar and ternary charts added to the
     other graphs' rows, and the charts' graph records put among the graphs
@@ -243,13 +252,13 @@ def _chart_rows(pno: int, it: Any, page: Page, opts: Options, info: RunInfo, cha
     return out, merged
 
 
-def _graph_rows(pdf: Document, pno: int, it: Any, page: Page, opts: Options, tracer: Tracer, graphs: list[Graph],
-                symbols: list[Symbol], texts: list[Text], blobs: list[Blob], boxes: Any, first_no: int) -> list[Row]:
+def _graph_rows(pdf: Document, pno: int, it: Interpreter, page: Page, opts: Options, tracer: Tracer, graphs: list[Graph],
+                symbols: list[Symbol], texts: list[Text], blobs: list[Blob], boxes: list[Box], first_no: int) -> list[Row]:
     """The rows of a page's graphs of x and y axes: the steps from the
     graph rules to the rows (see extract_page)."""
     # (heat map tiles make no dash markers: gopinath2014mutations-004's
     # tile edges gave 13 364)
-    ctx = Context(page=page, it=it, paths=untiled(it.paths, page), graphs=graphs, texts=texts, boxes=boxes)
+    ctx = GraphContext(page, it, untiled(it.paths, page), graphs, texts, boxes)
     symbols = run_rules(GRAPH_RULES, symbols, ctx, tracer)
 
     # titles and turned graphs before anything that reads text around a

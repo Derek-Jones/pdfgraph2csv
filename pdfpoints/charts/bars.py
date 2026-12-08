@@ -709,6 +709,8 @@ def _rounded_bar_box(sp: Subpath) -> Box | None:
     circle's arcs end on its box too).  (The soft shadows drawn round such bars have corner
     points inside their box: not bars.)"""
     segs = sp.segs
+    if segs and not segs.has_curves():
+        return _polygon_rounded_box(sp)
     if not segs or len(segs) > _ROUNDED_MAX_SEGS or any(s[0] not in ("l", "c") for s in segs):
         return None
     n_c = sum(1 for s in segs if s[0] == "c")
@@ -745,6 +747,72 @@ def _rounded_bar_box(sp: Subpath) -> Box | None:
     # (jordan-teh-026's dots of atoms of no mass are no bars) - 30% of the
     # outline or more (the user's matplotlib-pdf-styles page 29: bar C,
     # rounded at all four corners, is 48% straight)
+    if straight < _ROUNDED_STRAIGHT * 2 * (w + h):
+        return None
+    return (x0, y0, x1, y1)
+
+
+_ROUNDED_POLY_MAX_SEGS = 64  # a bar rounded by straight pieces: 64 segments at most
+_ROUNDED_SHARP_MIN = 2       # with two square corners or more
+
+
+def _polygon_rounded_box(sp: Subpath) -> Box | None:
+    """(x0, y0, x1, y1) of a bar whose rounded corners are traced by short
+    straight pieces, not curves (ggplot2 with ggchicklet-style rounding,
+    gnuplot: the user's styles pages "Bars: rounded corners", drawn as
+    polygons), or None.  Its level and upright segments run along its box;
+    every slanted one has both ends within half the shorter side of one
+    corner that is not itself a vertex, and each such corner's piece bends
+    one way only; at least two corners are square (a marker's octagon has
+    none); straight sides make up 30% of the outline or more."""
+    pts = [sp.start] + [seg[-1] for seg in sp.segs]
+    q: list[Point] = []
+    for v in pts:
+        if not q or math.dist(v, q[-1]) > _ROUNDED_EPS_PT:
+            q.append(v)
+    if len(q) > 2 and math.dist(q[0], q[-1]) <= _ROUNDED_EPS_PT:
+        q.pop()
+    if len(q) < 6 or len(q) > _ROUNDED_POLY_MAX_SEGS:
+        return None
+    x0, y0, x1, y1 = bbox_of(q)
+    w, h = x1 - x0, y1 - y0
+    if w <= _BAR_MIN_PT or h <= 0:
+        return None
+    r = 0.5 * min(w, h)
+    e = _ROUNDED_EPS_PT
+    corners = ((x0, y0), (x0, y1), (x1, y0), (x1, y1))
+    sharp = {c for c in corners if any(math.dist(v, c) <= e for v in q)}
+    if len(sharp) < _ROUNDED_SHARP_MIN or len(sharp) == 4:
+        return None
+
+    def on_edge(v: Point) -> bool:
+        return abs(v[0] - x0) <= e or abs(v[0] - x1) <= e or abs(v[1] - y0) <= e or abs(v[1] - y1) <= e
+
+    def corner_of(v: Point) -> Point | None:
+        for c in corners:
+            if c not in sharp and max(abs(v[0] - c[0]), abs(v[1] - c[1])) <= r + e:
+                return c
+        return None
+    straight = 0.0
+    turns: dict[Point, list[float]] = {}
+    n = len(q)
+    for k in range(n):
+        a, b = q[k], q[(k + 1) % n]
+        if abs(a[0] - b[0]) <= 1e-3 or abs(a[1] - b[1]) <= 1e-3:
+            if not (on_edge(a) and on_edge(b)):
+                return None
+            straight += abs(a[0] - b[0]) + abs(a[1] - b[1])
+            continue
+        ca, cb = corner_of(a), corner_of(b)
+        if ca is None or ca != cb:
+            return None
+        c3 = q[(k + 2) % n]
+        turns.setdefault(ca, []).append((b[0] - a[0]) * (c3[1] - b[1]) - (b[1] - a[1]) * (c3[0] - b[0]))
+    if not turns:
+        return None
+    for t in turns.values():
+        if any(x > 1e-9 for x in t) and any(x < -1e-9 for x in t):
+            return None
     if straight < _ROUNDED_STRAIGHT * 2 * (w + h):
         return None
     return (x0, y0, x1, y1)

@@ -705,6 +705,58 @@ class _Stroke(NamedTuple):
 resolve_named_tuple(_Stroke)   # (its annotations as types: model.resolve_named_tuple)
 
 
+_HUB_SAME_PT = 0.01      # rays from one hub: their inner ends within 0.01 pt
+_HUB_RAY_EVEN = 0.1      # their lengths within 10% of each other
+_HUB_APART_DEG = 20.0    # their directions at least 20 degrees apart
+_HUB_MAX_PT = 20.0       # and the marker at most 20 pt across (not a radar chart's spokes)
+
+
+def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
+    """Markers drawn as three or more straight strokes out from one point,
+    each its own subpath of one painting operation (pgfplots' "star" mark:
+    five rays "m hub l tip", the user's pgfplots styles page 1, which
+    matched no crossing strokes since the rays do not cross at their
+    middles).  Returns (the symbols, centred on the hub, and the lines
+    left over).  Four rays level and upright are a plus, four diagonal a
+    cross, others an asterisk."""
+    groups: dict[tuple[Any, ...], list[int]] = collections.defaultdict(list)
+    for k, (idx, a, b, rgb) in enumerate(lines):
+        for end in (a, b):
+            groups[(idx, rgb, round(end[0] / _HUB_SAME_PT), round(end[1] / _HUB_SAME_PT))].append(k)
+    taken: set[int] = set()
+    out: list[Symbol] = []
+    for (idx, rgb, _hx, _hy), ks in groups.items():
+        ks = [k for k in ks if k not in taken]
+        if len(ks) < _RAYS_MIN:
+            continue
+        hub_end = []
+        for k in ks:
+            _i, a, b, _c = lines[k]
+            # (which end is the hub: the one in this group)
+            ha = (round(a[0] / _HUB_SAME_PT), round(a[1] / _HUB_SAME_PT)) == (_hx, _hy)
+            hub_end.append((a, b) if ha else (b, a))
+        hub = hub_end[0][0]
+        lens = [math.dist(h, t) for h, t in hub_end]
+        if min(lens) <= 1e-9 or max(lens) > (1 + _HUB_RAY_EVEN) * min(lens) or 2 * max(lens) > _HUB_MAX_PT:
+            continue
+        angs = sorted(math.degrees(math.atan2(t[1] - h[1], t[0] - h[0])) % 360.0 for h, t in hub_end)
+        gaps = [b2 - a2 for a2, b2 in zip(angs, angs[1:])] + [angs[0] + 360.0 - angs[-1]]
+        if min(gaps) < _HUB_APART_DEG:
+            continue
+        tips = [t for _h, t in hub_end]
+        shape = "asterisk"
+        if len(tips) == 4:
+            tol = _VERTEX_SAME_FRAC * 2 * max(lens)
+            level = all(abs(q[0] - hub[0]) <= tol or abs(q[1] - hub[1]) <= tol for q in tips)
+            shape = "plus" if level else "cross"
+        out.append({"shape": shape, "cx": hub[0], "cy": hub[1], "size": 2 * max(lens),
+                    "filled": False, "rgb": rgb, "idx": idx, "last": idx})
+        taken.update(ks)
+    if not taken:
+        return [], lines
+    return out, [ln for k, ln in enumerate(lines) if k not in taken]
+
+
 def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
     """Plus signs, crosses and asterisks drawn as separate straight strokes.
 
@@ -728,6 +780,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
     one stroke first.  Dashes of a dashed line leave gaps and are not
     joined."""
     lines = _join_stroke_halves(lines)
+    stars, lines = _hub_rays(lines)
     segs: list[_Stroke] = []
     for idx, a, b, rgb in lines:
         L = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -737,7 +790,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
         ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180.0
         segs.append(_Stroke(idx, a, b, rgb, L, mid, ang))
     if not segs:
-        return []
+        return _join_asterisks(stars) if stars else []
     sets = DisjointSets(len(segs))
     # strokes drawn on top of each other (duplicate points: stacks of 30 in
     # the corpus) join each other; only one of each needs comparing
@@ -821,7 +874,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
                         "size": max(x1 - x0, y1 - y0), "filled": False,
                         "rgb": parts[0].rgb, "idx": min(s.idx for s in parts),
                         "last": max(s.idx for s in parts)})
-    return _join_asterisks(out)
+    return _join_asterisks(stars + out)
 
 
 _ASTERISK_CELL = 0.1     # asterisk parts filed by centre to 0.1 pt
