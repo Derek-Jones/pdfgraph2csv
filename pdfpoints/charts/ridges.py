@@ -6,9 +6,8 @@ the next.
 from __future__ import annotations
 
 from ..geometry import median, vertices
+from ..model import RGB, GraphOut, Path, Point, Symbol, text_of
 from .areas import _band_chains
-from ..model import Graph, Path, Point, RGB, Symbol, text_of
-
 
 _RIDGE_MIN = 3          # a ridgeline plot has 3 ridges or more
 _RIDGE_EVEN = 0.1       # its baselines evenly spaced within 10%
@@ -32,7 +31,7 @@ def _curve(p: Path) -> list[Point] | None:
     return pts
 
 
-def find_ridges(graph: Graph, paths: list[Path]) -> list[Symbol]:
+def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     """The ridges of a ridgeline plot (mpl-ridgeline: five densities, a
     filled area and a black line each, over the days up a category y
     axis): in a graph with a category y axis of 3 categories or more,
@@ -65,7 +64,7 @@ def find_ridges(graph: Graph, paths: list[Path]) -> list[Symbol]:
     step = median(gaps)
     if step <= 0 or any(abs(g - step) > _RIDGE_EVEN * step for g in gaps):
         return []
-    x0, y0, x1, y1 = graph["rect"]
+    x0, _y0, x1, _y1 = graph["rect"]
     w = x1 - x0
 
     def category(base: float) -> int | None:

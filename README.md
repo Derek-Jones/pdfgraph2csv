@@ -1,12 +1,12 @@
 # pdfgraph2csv
 
-Extract the x/y coordinates of data points, displayed as symbols within a graph drawn using vector graphics, within a pdf file.  Graphs represented using raster graphics (e.g., jpeg and png formats) are ignored.
+Output the x/y coordinates of data points, displayed as symbols within a graph drawn using vector graphics, within a pdf file.  Graphs represented using raster graphics (e.g., jpeg and png formats) are ignored.
 
-The following command sends the x/y coordinates of any detected data points within any graphs contained in ``interesting.pdf`` to standard output:
+The following command writes the x/y coordinates of any detected data points within any graphs contained in ``interesting.pdf`` to a csv file per graph, ``interesting_PAGE_GRAPH.csv`` (GRAPH counting the graphs on page PAGE from 1):
 
 ``python3 pdfgraph2csv.py interesting.pdf``
 
-specifying an output file:
+specifying one output file, holding every graph's csv one after another:
 
     python3 pdfgraph2csv.py interesting.pdf -o interesting.csv
 
@@ -14,44 +14,47 @@ By default the message ``No vector graphics found`` is output, when no data poin
 
 `python3 pdfgraph2csv.py --help` lists the options.
 
-    usage: pdfgraph2csv.py [--debug] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend]
-                       [--glyph-centre {marker,bbox}] [-h] [--heatmap] [--individual] [--inside-only] [--integer AXIS] [--internal] [--json]
-                       [--max-symbol-frac MAX_SYMBOL_FRAC] [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT]
-                       [--pages PAGES] [--password PASSWORD] [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
-                       pdf
+    usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
+                       [-h] [--inside-only] [--integer AXIS] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                       [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
+                       [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
+                       [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
 
     positional arguments:
        pdf                  input PDF file
 
     options:
-      --debug               print axis detection details
-      --decimal-comma       treat comma in numbers as a decimal point; default comma separates thousands
-      --digits N            significant digits output (default: based on the accuracy of the program that drew the graph, if known, else the precision of the PDF's coordinates, at least 6)
-      --dir DIR             write csv files to directory DIR
+      --decimal-comma       comma treated as decimal point; default comma separates thousands
+      --digits N            significant digits output (default: based on accuracy of graph drawing tool, if known (see --producers), else the precision of the pdf's coordinates, at least 6)
+      -dir DIR, --dir DIR   write csv files to directory DIR
       --errbars             output location of ends of error bars
-      --exclude-legend      do not report the marker symbols of legend keys
-      --glyph-centre {marker,bbox} data point of a ZapfDingbats marker glyph: the plotting convention (0.396, 0.347) em (default) or the centre of the glyph's bounding box
-      --heatmap             attempt to match symbol colors against a legend colour/grey scale
+      --exclude-legend      do not report legend key marker symbols
+      --glyph-centre {marker,bbox} data point of a ZapfDingbats marker glyph: plotting convention (0.396, 0.347) em (default), or centre of glyph's bounding box
       -h, --help            show this help message and exit
-      --individual          write each graph to it's own file, pdf-filename_pagenum_graphnum.csv
-      --inside-only         only report symbols inside the axis rectangle
+      --inside-only         only report data points inside the axis rectangle
       --integer AXIS        round axis values (x or y) to whole numbers
-      --internal            output the symbol centres in PDF page coordinates
-      --json                write JSON (docs/json-output.txt) instead of csv, to the same place (.json in place of .csv)
-      --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as a fraction of the plot area's smaller side (default 0.1)
+      --json                output json instead of csv, one document to OUTPUT, DIR/pdf-filename.json with --dir, else stdout
+      --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as fraction of plot area's smaller side (default 0.1)
       --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
       -meta FILE, --meta FILE  write graph meta data
-      --meta-only           only write a -meta file (no csv is output)
-      --namecol             name columns after the graph's x and y axis descriptions (x_coord, y_coord if none)
-      -o OUTPUT, --output OUTPUT  write to file OUTPUT (default: stdout)
+      --meta-only           only write a -meta file (no csv output)
+      --namecol             name columns after graph's x and y axis descriptions (x_coord, y_coord if none)
+      -o OUTPUT, --output OUTPUT  write every graph's csv to OUTPUT, in succession (default: one file per graph, pdf-filename_pagenum_graphnum.csv)
       --pages PAGES         comma separated page numbers, e.g. 1,3
-      --password PASSWORD   password of an encrypted PDF (user or owner password)
-      --progress            output page number as it is processed and seconds since processing started
-      --rotation            output the rotation of each point's graph (0, 90, -90 or 180 degrees)
-      --sizesymbol          output the size of each point's marker in PDF points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
-      --value-name NAME     series name of a column of numbers appearing beside a chart's categories, one per category (default: the column's heading, if any)
+      --password PASSWORD   password of an encrypted pdf (user or owner password)
+      --progress            output page number as processed and seconds since processing started
+      --rotation            output rotation of each point's graph (0, 90, -90 or 180 degrees)
+      --sizesymbol          output size of each point's marker in pdf points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
+      --value-name NAME     series name of column of numbers appearing beside chart's categories, one per category (default: column's heading, if any)
 
-By default x/y values are written with as many significant digits as used by the program that drew the graph (as recorded in the PDF), when the accuracy of the coordinates it writes is known (e.g., R's pdf() device: 0.01 pt; matplotlib: 10^-6 pt).  Otherwise the default of 6 digits is used. The option `--digits N` overrides any internal significant digit selection process.
+    developer options:
+      --debug               print axis detection details
+      --guess-weights       weigh evidence of guess (tool_guess) as the producer configuration proposes
+      --habits FILE         write habit record (json with the internal fields, unrounded page coordinates, program guess with scores and rules that acted) to FILE
+      --internal            output symbol centres in pdf page coordinates
+      --producers FILE      producer profiles measured by pdf-habits.sh (default: $PDFPOINTS_PRODUCERS, else the pdf-habits.json shipped in pdfpoints/producers); "none": use no profiles
+
+By default x/y values are written with as many significant digits as used by the program that drew the graph (as recorded in the pdf), when the accuracy of the coordinates it writes is known (e.g., R's pdf() device: 0.01 pt; matplotlib: 10^-6 pt).  Otherwise the default of 6 digits is used. The option `--digits N` overrides any internal significant digit selection process.
 
 The program needs python 3.9+
 
@@ -65,7 +68,7 @@ or the meta file alone, without the data point values:
 
     python3 pdfgraph2csv.py interesting.pdf -meta interesting-meta.csv --meta-only
 
-with the columns page, graph, title, figure (number), caption, tool (the program that drew the graph, when the PDF records it: e.g. `R 4.0.2`, `Matplotlib v3.7.2`, `MATLAB ... (R2017b)`, `Adobe Illustrator CS5`; taken from the information an embedded graphic keeps about its own file, or from the document information when the PDF is itself a plot; programs that only convert to PDF, such as Ghostscript, Acrobat Distiller or a printer driver, are not reported), tool_guess (a best guess from the drawing style, independent of the recorded tool: `R`, `R (ggplot2)`, `R (lattice)`, `matplotlib`, `MATLAB`, `Excel`, `gnuplot`, `Mathematica` or `Stata`, from default colours, fonts, line caps and joins, the decimals of the coordinates and the names given to marker drawings and graphics states; empty when no program stands out; see `pdfpoints/read/styles.py`), points (the number of data points output for the graph), x_tick_min, x_tick_max, y_tick_min, y_tick_max (the values of the lowest and highest labelled ticks of each axis; for a category axis, the first and last category); and, when some graph has a scale on both sides, axis2, axis2_tick_min, axis2_tick_max (which second scale, e.g. `y right`, and its lowest and highest labelled ticks).  Title, figure and caption are empty when none is found; a caption is the paragraph starting "Fig. N" or "Figure N" below the graph, shared by all the graphs of that figure.  The file is only created when graphs are found.
+with the columns page, graph, title, figure (number), caption, tool (the program that drew the graph, when the pdf records it: e.g. `R 4.0.2`, `Matplotlib v3.7.2`, `MATLAB ... (R2017b)`, `Adobe Illustrator CS5`; taken from the information an embedded graphic keeps about its own file, or from the document information when the pdf is itself a plot; programs that only convert to pdf, such as Ghostscript, Acrobat Distiller or a printer driver, are not reported), tool_guess (a best guess from the drawing style, independent of the recorded tool: `R`, `R (ggplot2)`, `R (lattice)`, `matplotlib`, `MATLAB`, `Excel`, `gnuplot`, `Mathematica` or `Stata`, from default colours, fonts, line caps and joins, the decimals of the coordinates and the names given to marker drawings and graphics states; empty when no program stands out; see `pdfpoints/producers/styles.py`), points (the number of data points output for the graph), x_tick_min, x_tick_max, y_tick_min, y_tick_max (the values of the lowest and highest labelled ticks of each axis; for a category axis, the first and last category); and, when some graph has a scale on both sides, axis2, axis2_tick_min, axis2_tick_max (which second scale, e.g. `y right`, and its lowest and highest labelled ticks).  Title, figure and caption are empty when none is found; a caption is the paragraph starting "Fig. N" or "Figure N" below the graph, shared by all the graphs of that figure.  The file is only created when graphs are found.
 
 A myriad of different ways are used to display symbols denoting data values, e.g., instruction to output a circle, or four instructions that output the four (sometimes eight) bezier curves forming the quadrants of a circle.
 
@@ -97,7 +100,7 @@ Messages are written to standard error; the csv output is not affected by them. 
 * `page 10: 144 marker positions are stacked so deep that the blended colour saturates (8+ layers): their counts are lower bounds`: semi-transparent markers drawn on top of each other are counted from how dark their blended colour is; beyond about eight layers the colour stops changing, so the number of points output for those positions may be too low.
 * `note: page 107 has 93 MB of drawing instructions; this may take a minute or two`: the page is very large (often a scatter plot of hundreds of thousands of points); processing it will take a while.
 
-Some messages are written by the packages used to read the PDF, not by pdfgraph2csv, and can be ignored:
+Some messages are written by the packages used to read the pdf, not by pdfgraph2csv, and can be ignored:
 
 * `'created' timestamp seems very low; regarding as unix timestamp` and `'modified' timestamp seems very low; regarding as unix timestamp`: written by fontTools when an embedded font records its creation or modification date in the wrong form (as a Unix timestamp rather than seconds since 1904); see [WeasyPrint issue 1585](https://github.com/Kozea/WeasyPrint/issues/1585).  The font is read correctly.
 * `extra bytes in post.stringData array`: written by fontTools; it appears to be caused by an embedded font file that contains extra data after its list of glyph names.  The extra data is ignored.

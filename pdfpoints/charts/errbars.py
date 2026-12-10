@@ -31,11 +31,12 @@ from __future__ import annotations
 import array
 import bisect
 import math
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any, Callable, Optional
 
 from ..geometry import thin_rect_line
+from ..model import GraphOut, Path, Point, Symbol
 from ..spatial import SortedIndex
-from ..model import Graph, Path, Point, Symbol
-from typing import Any, Callable, Iterator, Optional, TYPE_CHECKING, Tuple
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -44,7 +45,7 @@ _BUCKET = 0.5                     # pt: bucket size of the segment index
 
 # a marker's error bars: {"v": (low, high) | None, "h": (low, high) | None}
 # in page coordinates, an end None where the bar does not pass the marker
-BarEnds = Tuple[Optional[float], Optional[float]]   # (Optional: runs on Python 3.9)
+BarEnds = tuple[Optional[float], Optional[float]]   # (Optional: runs on Python 3.9)
 ErrorBars = dict[str, Optional[BarEnds]]
 
 
@@ -101,7 +102,7 @@ class SegmentIndex:
     made on first use by _cap_at, each horizontal bucket's segments sorted
     by their middles (`h_mid`: {bucket: (middles, packed segments)})."""
 
-    __slots__ = ("h", "v", "h_mid")
+    __slots__ = ("h", "h_mid", "v")
 
     def __init__(self) -> None:
         self.h: dict[int, array.array[float]] = {}
@@ -182,7 +183,7 @@ _ON_BAR_ALONG = 0.5     # a marker along a bar within half its size
 _OWNER_CAP_FRAC = 0.25  # a marker owning a bar is a quarter of its caps or bigger
 
 
-def lone_capped_bars(graphs: list[Graph], symbols: list[Symbol], paths: list[Path], graph_of: Callable[..., Any], *,
+def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], graph_of: Callable[..., Any], *,
                      page: Page) -> list[Symbol]:
     """Capped error bars standing alone, with no marker on them: a group's
     mean and its error bar drawn as a capped vertical bar - an "H" on its
@@ -259,7 +260,7 @@ _BAR_REACH_SIZES = 0.6  # a bar reaches within 0.6 of the marker's size of it
 _BAR_BOTH_SIZES = 0.55  # a bar on both sides: 0.55 of its size each way
 
 
-def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], Graph | None], *, page: Page) -> dict[int, ErrorBars]:
+def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], GraphOut | None], *, page: Page) -> dict[int, ErrorBars]:
     """{symbol index: {"v": (low, high) | None, "h": (low, high) | None}} in
     page coordinates, for the markers that have error bars.  `graph_of(s)`
     gives a symbol's graph.  A side without a bar ends at the marker's
@@ -401,7 +402,7 @@ def _capped_runs(pieces: list[Point], cx: float, cy: float, index: SegmentIndex,
 _VERTEX_PT = 0.5  # a bar on a line vertex: within 0.5 pt
 
 
-def _vertex_bars(symbols: list[Symbol], graph_of: Callable[[Symbol], Graph | None], index: SegmentIndex,
+def _vertex_bars(symbols: list[Symbol], graph_of: Callable[[Symbol], GraphOut | None], index: SegmentIndex,
                  taken: set[tuple[float, float | None, float | None]]) -> dict[int, Point]:
     """{symbol index: (low, high)}: vertical error bars at the vertices of
     line charts, which have no marker to measure a bar against.  The bars

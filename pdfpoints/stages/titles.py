@@ -7,19 +7,12 @@ from __future__ import annotations
 
 import re
 import sys
+from typing import cast
 
-from ..graphs import (
-    graph_rotation)
-from ..model import Graph, Symbol, Text
+from ..graphs import graph_rotation
+from ..model import GraphGeometry, GraphOut, GraphText, Symbol, Text
 from ..page import Page
 from ..text.titles import CaptionPlace, find_figure_caption, text_lines
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
-
-
-
 
 _PAIR_GAP_FRAC = 0.1  # a pair of graphs side by side within a tenth of their width
 
@@ -27,7 +20,7 @@ _PAIR_GAP_FRAC = 0.1  # a pair of graphs side by side within a tenth of their wi
 _LEFT_PAIR_GAP_FRAC = 0.5  # a pair under a flush-left title: a gap under half their width
 
 
-def share_pair_titles(graphs: list[Graph], texts: list[Text], symbols: list[Symbol], *, page: Page) -> None:
+def share_pair_titles(graphs: list[GraphText], texts: list[Text], symbols: list[Symbol], *, page: Page) -> None:
     """Two panels side by side under one title, centred over the pair
     (Seongmin-PhD-044: "commons-cli criterion5" over its deleted-lines and
     time panels): graphs left without a title look for one over the union
@@ -50,7 +43,7 @@ def share_pair_titles(graphs: list[Graph], texts: list[Text], symbols: list[Symb
             # (the figure's caption is no title, as in describe_graphs:
             # 2401.16228v1-004's "Figure 2: Causes of parsing errors ...")
             fig = g.get("figure") or o.get("figure")
-            if title and fig and re.match(r"(?i)\s*fig(ure|\.)?\s*%s\b" % re.escape(fig), title):
+            if title and fig and re.match(rf"(?i)\s*fig(ure|\.)?\s*{re.escape(fig)}\b", title):
                 continue
             if title:
                 g["title"] = o["title"] = title
@@ -75,7 +68,7 @@ def share_pair_titles(graphs: list[Graph], texts: list[Text], symbols: list[Symb
 _ROW_LEVEL_FRAC = 0.8  # graphs in a row: overlapping up the page by 80% of the smaller
 
 
-def _share_row_captions(graphs: list[Graph]) -> None:
+def _share_row_captions(graphs: list[GraphText]) -> None:
     """A graph with no caption beside graphs of a figure in a row with it
     (overlapping up the page by 80% of the smaller height, the figure the
     only one of the row) takes their figure and caption: the caption
@@ -92,11 +85,26 @@ def _share_row_captions(graphs: list[Graph]) -> None:
             g["figure"], g["caption"] = row[0]["figure"], row[0]["caption"]
 
 
-def describe_graphs(graphs: list[Graph], texts: list[Text], symbols: list[Symbol], first_no: int, debug: bool, *, page: Page) -> None:
+def for_output(graphs: list[GraphText]) -> list[GraphOut]:
+    """The described graphs as the chart and naming steps see them: the
+    same dicts (GraphOut adds only optional keys)."""
+    return cast("list[GraphOut]", graphs)
+
+
+def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: list[Symbol], first_no: int, debug: bool, *,
+                    page: Page) -> list[GraphText]:
     """Number, title, figure number and caption, and orientation of each
     graph (for the -meta file; the orientation also decides which axis
-    gives x and which y)."""
+    gives x and which y): the graphs as GraphText records - the same
+    list of the same dicts, given the keys GraphText requires but the
+    tool, which the caller sets before the titles and tools stage ends
+    (pipeline._graph_rows, _chart_rows: checked there with
+    PDFPOINTS_CHECK_MODEL).  Only this stage turns a GraphGeometry into a
+    GraphText."""
     lines = None
+    # (the same list, so that the page index's answers for it - which graph
+    # each symbol is in - still hold: graphs.lookup)
+    graphs = cast("list[GraphText]", geometry)
     for no, g in enumerate(graphs, first_no):
         g["no"] = no
         g["rot"], g["title"] = graph_rotation(g, texts, symbols, page=page)
@@ -107,7 +115,7 @@ def describe_graphs(graphs: list[Graph], texts: list[Text], symbols: list[Symbol
         if "box" in where:
             g["caption_box"] = where["box"]
         if g["figure"] and g["title"] and re.match(
-                r"(?i)\s*fig(ure|\.)?\s*%s\b" % re.escape(g["figure"]), g["title"]):
+                r"(?i)\s*fig(ure|\.)?\s*{}\b".format(re.escape(g["figure"])), g["title"]):
             g["title"] = ""     # the caption below, taken for want of a title: not one
         if g.get("facet"):
             # (a facet grid's cell: the grid's title, not its strip's name)
@@ -123,9 +131,10 @@ def describe_graphs(graphs: list[Graph], texts: list[Text], symbols: list[Symbol
                 if x2 is not None:
                     g["y2"] = x2
         if debug:
-            print("[debug] graph %d title: %r rotation: %d" % (no, g["title"], g["rot"]),
+            print(f'[debug] graph {no} title: {g["title"]!r} rotation: {g["rot"]}',
                   file=sys.stderr)
             if g["figure"]:
-                print("[debug] graph %d figure %s: %r" % (no, g["figure"], g["caption"]),
+                print(f'[debug] graph {no} figure {g["figure"]}: {g["caption"]!r}',
                       file=sys.stderr)
     _share_row_captions(graphs)
+    return graphs

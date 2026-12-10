@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,2,filled-square,Fork and develop a new version,1,Fork and develop a new version,-9.77617,peru,#ee822f,
+1,2,filled-square,Seek another solution,1,Fork and develop a new version,-19.05709,darkcyan,#249087,
+1,2,filled-square,Remove the dependency,1,Fork and develop a new version,-28.33801,paleturquoise,#b5e2fa,
+1,2,filled-square,Take no action,1,Fork and develop a new version,-37.61894,navajowhite,#f8cdac,
+1,2,filled-square,Fork and maintain the part they need,1,Fork and develop a new version,-46.89986,royalblue,#4874cb,
+1,2,bar,Fork and develop a new version,0,Fork and develop a new version,36,peru,#ee822f,36
+1,2,bar,Seek another solution,0,Seek another solution,87,darkcyan,#249087,87
+1,2,bar,Remove the dependency,0,Remove the dependency,75,paleturquoise,#b5e2fa,75
+1,2,bar,Take no action,0,Take no action,12,navajowhite,#f8cdac,12
+1,2,bar,Fork and maintain the part they need,0,Fork and maintain the part they need,1,royalblue,#4874cb,1

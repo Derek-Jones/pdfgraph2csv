@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,4,filled-square,Not sure how to take action,1,Not sure how to take action,-13.56235,paleturquoise,#b5e2fa,
+1,4,filled-square,Lack of time and resources,1,Not sure how to take action,-25.21069,darkcyan,#249087,
+1,4,filled-square,No alternatives exists,1,Not sure how to take action,-36.85902,navajowhite,#f8cdac,
+1,4,filled-square,Not aware,1,Not sure how to take action,-48.50736,lightcoral,#ef949e,
+1,4,filled-square,Lack of support documents,1,Not sure how to take action,-60.15569,royalblue,#4874cb,
+1,4,bar,Not sure how to take action,0,Not sure how to take action,22.00003,paleturquoise,#b5e2fa,22
+1,4,bar,Lack of time and resources,0,Lack of time and resources,97.0001,darkcyan,#249087,97
+1,4,bar,No alternatives exists,0,No alternatives exists,1.99995,navajowhite,#f8cdac,2
+1,4,bar,Not aware,0,Not aware,1.99995,lightcoral,#ef949e,2
+1,4,bar,Lack of support documents,0,Lack of support documents,1.00007,royalblue,#4874cb,1

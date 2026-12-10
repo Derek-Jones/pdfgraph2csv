@@ -146,8 +146,8 @@ Special axes and graphs
 
 Usage
 -----
-    python3 pdfgraph2csv.py plot.pdf                # CSV to stdout
-    python3 pdfgraph2csv.py plot.pdf -o points.csv
+    python3 pdfgraph2csv.py plot.pdf                # plot_PAGE_GRAPH.csv, a file per graph
+    python3 pdfgraph2csv.py plot.pdf -o points.csv  # every graph's CSV in one file
     python3 pdfgraph2csv.py plot.pdf --inside-only  # drop legend keys etc.
     python3 pdfgraph2csv.py plot.pdf --internal     # add page x/y columns
     python3 pdfgraph2csv.py plot.pdf --debug        # axis info on stderr
@@ -212,7 +212,13 @@ if _os.environ.get("PDFPOINTS_MARGINS"):
     from .margins import install as _margins_install
     _margins_install(_os.environ["PDFPOINTS_MARGINS"])
 
-from .pipeline import extract  # noqa: E402  (after the hook)
+from .pipeline import extract
+
+if _os.environ.get("PDFPOINTS_ROLES"):
+    # (a developer tool: the role each step gives each drawn item, written
+    # as each page ends - roles.py watches the pages as an observer,
+    # observe.py, and the steps know nothing of it)
+    from . import roles as _roles  # noqa: F401
 
 if _os.environ.get("PDFPOINTS_MARGINS"):
     from .margins import attach as _margins_attach

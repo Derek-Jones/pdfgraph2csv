@@ -5,12 +5,14 @@ backgrounds giving grid and axis lines.
 
 from __future__ import annotations
 
-from typing import AbstractSet, Any, Sequence, TYPE_CHECKING
+from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
+from typing import TYPE_CHECKING, Any
 
 from ..geometry import axis_aligned, straight_segments, thin_rect_line, vertices
-from ..parts import parts_of, touching_groups
-from .build import _LINE_TOL_FRAC, _TICK_COLOURS
 from ..model import Box, Line, Path, Subpath
+from ..parts import parts_of, touching_groups
+from .build import _LINE_TOL_FRAC
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -87,8 +89,8 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
         tiles = skip = set()
     # the colours of the open strokes at each position, for telling the
     # line samples of a legend (one colour each) from tick marks
-    _TICK_COLOURS["h"].clear()
-    _TICK_COLOURS["v"].clear()
+    tick_colours: dict[str, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
+    page.axis_facts.tick_colours = tick_colours
     for p in paths:
         if p.idx in skip:
             continue
@@ -145,7 +147,7 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
                 if ticks_too:
                     open_[aa[0]].append(piece)
                     rgb = p.stroke_rgb
-                    _TICK_COLOURS[aa[0]].setdefault(round(aa[3], 1), set()).add(
+                    tick_colours[aa[0]].setdefault(round(aa[3], 1), set()).add(
                         tuple(round(c, 2) for c in rgb) if rgb else None)
     # (a heat map's tiles are no lines, but the box they fill is its frame)
     for x0, y0, x1, y1 in (parts_of(page).tile_boxes if tiles else ()):

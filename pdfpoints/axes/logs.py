@@ -6,15 +6,14 @@ from __future__ import annotations
 import math
 import re
 import sys
-
-from ..scales import LabelPairs
-from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
-from ..model import Axis, Line, LogMap, Text, text_of
 from typing import TYPE_CHECKING
 
+from ..model import Axis, Line, LogMap, ScaleTicks, Text, text_of
+from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
+
 if TYPE_CHECKING:
-    from . import AxisSearch
     from ..page import Page
+    from . import AxisSearch
 
 
 def detect_log_axes(s: AxisSearch) -> None:
@@ -23,6 +22,7 @@ def detect_log_axes(s: AxisSearch) -> None:
     hs_open, vs_open, numeric = s.hs_open, s.vs_open, s.numeric
     axes += _one_label_log_axes(axes, numeric, hs_open, vs_open, debug, page=page)
     _two_label_log_axes(axes, debug)
+    _zero_on_log_axes(axes, hs_open, vs_open, debug)
 
 
 _POWER_LABEL = re.compile(r"^10\^[-\u2212]?\d+$")
@@ -96,8 +96,7 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
             lm["between_at"] = m["between_at"]
         a["map"] = lm
         if debug:
-            print("[debug] %s-axis at %.2f: labels %g, %g only, 0 inside the line: log scale"
-                  % (a["orient"], a["pos"], v1, v2), file=sys.stderr)
+            print("[debug] {}-axis at {:.2f}: labels {:g}, {:g} only, 0 inside the line: log scale".format(a["orient"], a["pos"], v1, v2), file=sys.stderr)
 
 
 _ONE_LOG_EMS = 0.5        # a 10^k label within half a font size of the axis's ends
@@ -190,18 +189,17 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         (n_hit, n_mant), D, hits, mants = best
         if n_hit < _ONE_LOG_HITS or n_hit < _ONE_LOG_HIT_FRAC * len(minor) or n_mant < _ONE_LOG_HITS:
             if debug:
-                print("[debug] %s-axis at %.2f: one label %s, ticks fit no log pattern (%d of %d)"
-                      % (orient, X, t["text"], n_hit, len(minor)), file=sys.stderr)
+                print(f'[debug] {orient}-axis at {X:.2f}: one label {t["text"]}, ticks fit no log pattern ({n_hit} of {len(minor)})', file=sys.stderr)
             continue
         D = sum((q - p0) * Lq for q, Lq in hits) / sum(Lq * Lq for _, Lq in hits)
         resid = max(abs((q - p0) / D - Lq) for q, Lq in hits)
         a = 1.0 / D
         mp: LogMap = {"kind": "log", "a": a, "b": k - a * p0, "n": 1, "resid": resid,
                       "range": 9.0 * 10.0 ** k, "one_label": True}
-        pairs = LabelPairs([(p0, 10.0 ** k)], [0.0], [t])
+        pairs = ScaleTicks([(p0, 10.0 ** k)], [0.0], [t])
         if debug:
-            print("[debug] %s-axis at %.2f: one label %s at %.2f, %d minor ticks on a log scale, "
-                  "decade %.2f pt" % (orient, X, t["text"], p0, n_hit, D), file=sys.stderr)
+            print(f'[debug] {orient}-axis at {X:.2f}: one label {t["text"]} at {p0:.2f}, {n_hit} minor ticks on a log scale, '
+                  f"decade {D:.2f} pt", file=sys.stderr)
         log_axis: Axis = {"orient": orient, "lo": lo, "hi": hi, "pos": X, "has_line": True,
                     "map": mp, "ticks": pairs, "labels": list(zip(pairs, pairs.items)),
                     "tick_pos": list(ticks), "label_ticks": False, "label_angle": 0,
@@ -210,3 +208,84 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
                     "tick_len": b["tick_len"] if b["tick_len"] is not None else 0.0}
         out.append(log_axis)
     return out
+
+
+_ZERO_LOG_HITS = 4          # 4 minor ticks or more on the decades' log pattern
+_ZERO_LOG_HIT_FRAC = 0.8    # 80% of the unlabelled ticks
+
+
+def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line], debug: bool = False) -> None:
+    """A log axis one of whose labels reads 0: the figure's misprint of a
+    power of ten.  1209.1411v2-012's panel (a) labels its log y axis 1, 0
+    and 100 (Origin; the middle label lost its 1), and read as linear
+    through the 0 and the 100 its points fell between 0 and 100 on a
+    scale of their own.
+
+    For an axis with a line, read as linear, whose labels are one 0 and
+    powers of ten above it (none negative): the decade length D is the
+    spacing of the powers of ten (one decade from the 0's tick to the next
+    label when there is one power of ten), and the other ticks on the line
+    must stand where m x 10^j (m = 2 ... 9) would on that log scale: at
+    least four of them, 80% of the unlabelled ticks, at four or more
+    different m (as _one_label_log_axes).  Then the 0 is the power of
+    ten its tick stands for, and the axis is log through the labels.
+    Values must grow along the page's coordinate (up, right)."""
+    for a in axes:
+        m = a.get("map")
+        labs = a.get("labels") or ()
+        ticks = a.get("ticks")
+        if not m or m["kind"] != "linear" or not a.get("has_line") or not isinstance(ticks, ScaleTicks):
+            continue
+        nums = [(c, float(v)) for (c, v), _ in labs if isinstance(v, (int, float))]
+        if len(nums) != len(labs) or len(nums) < 2:
+            continue
+        zeros = [c for c, v in nums if v == 0]
+        pos = sorted((c, v) for c, v in nums if v > 0)
+        if len(zeros) != 1 or len(pos) != len(nums) - 1:
+            continue
+        if not all(abs(math.log10(v) - round(math.log10(v))) < 1e-9 for _, v in pos):
+            continue
+        c0 = zeros[0]
+        if any(c <= c0 for c, _ in pos):
+            continue                          # (the 0 below the powers of ten)
+        if len(pos) >= 2:
+            ds = [(c2 - c1) / (math.log10(v2) - math.log10(v1)) for (c1, v1), (c2, v2) in zip(pos, pos[1:])]
+            if min(ds) <= 0 or max(ds) - min(ds) > _LINE_TOL_FRAC * max(ds) + _ONE_LOG_TOL_PT:
+                continue
+            D = sum(ds) / len(ds)
+        else:
+            D = pos[0][0] - c0
+        if D <= 1.0:
+            continue
+        # (the decade at the 0's tick, by the nearest power of ten above it)
+        k0 = math.log10(pos[0][1]) - round((pos[0][0] - c0) / D)
+        if abs((pos[0][0] - c0) / D - round((pos[0][0] - c0) / D)) * D > max(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC * D):
+            continue
+        orient, X = a["orient"], a["pos"]
+        segs = hs_open if orient == "y" else vs_open
+        on = sorted({round(p, 3) for s_lo, s_hi, p in segs
+                     if (abs(s_lo - X) <= 0.5 or abs(s_hi - X) <= 0.5) and a["lo"] - 0.5 <= p <= a["hi"] + 0.5})
+        labelled = [c for c, _ in nums]
+        minor = [p for p in on if all(abs(p - c) > _TICK_SAME_PT for c in labelled)]
+        tol = max(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC * D)
+        hits, mants = 0, set()
+        for p in minor:
+            r = (p - c0) / D
+            j = math.floor(r)
+            mm = round(10 ** (r - j))
+            if 2 <= mm <= 9 and abs(j + math.log10(mm) - r) * D <= tol:
+                hits += 1
+                mants.add(mm)
+        if hits < _ZERO_LOG_HITS or hits < _ZERO_LOG_HIT_FRAC * len(minor) or len(mants) < _ZERO_LOG_HITS:
+            continue
+        v0 = 10.0 ** round(k0)
+        pairs = [(c, v0 if v == 0 else v) for c, v in ticks]
+        a["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
+        a["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in labs]
+        la = 1.0 / D
+        lm: LogMap = {"kind": "log", "a": la, "b": round(k0) - la * c0, "n": m["n"], "resid": m["resid"],
+                      "range": m["range"]}
+        a["map"] = lm
+        if debug:
+            print(f"[debug] {orient}-axis at {X:.2f}: label 0 at {c0:.2f} on a log scale ({hits} minor ticks on its "
+                  f"decades of {D:.2f} pt): read as {v0:g}", file=sys.stderr)

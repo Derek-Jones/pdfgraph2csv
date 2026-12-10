@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,,0,5.4e+01,Debian,steelblue,#1f77b4
+1,2,bar,,0,5.5000001e+01,Ubuntu,steelblue,#1f77b4
+1,2,bar,,0,7.2e+01,go.dev,steelblue,#1f77b4
+1,2,bar,,0,7.9000001e+01,googlesource.com,steelblue,#1f77b4
+1,2,bar,,0,1.16e+02,googlecode.com,steelblue,#1f77b4
+1,2,bar,,0,1.43999999e+02,npmjs.com,steelblue,#1f77b4
+1,2,bar,,0,9.6599999e+02,bitbucket.org,steelblue,#1f77b4
+1,2,bar,,0,2.41199998e+03,gitlab.com,steelblue,#1f77b4
+1,2,bar,,0,6.274e+03,pypi.org,steelblue,#1f77b4
+1,2,bar,,0,6.8702e+04,github.com,steelblue,#1f77b4

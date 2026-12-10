@@ -5,14 +5,15 @@ or set aside, words near real text, lines of a merged word split.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
+from typing import Callable
+
 from ...geometry import median
+from ...model import Box, PartKey
 from ...spatial import BoxGrid, DisjointSets, PointGrid
 from .common import _READ_QUALITY, _WORD_MAX, readable
 from .glyphs import overlap_test
-from typing import Callable, Sequence
-from ...model import Box
-from .records import Glyph, Part, PartKey, ReadWord, Reading
-
+from .records import Best, Glyph, Part, Reading, ReadWord
 
 _CROWDED = 3  # a word overlapped by 3 other shapes is crowded
 
@@ -53,34 +54,125 @@ def split_unread(readings: list[Reading], read: ReadWord, markerlike_keys: set[P
     of big glyphs (a y tick label "0.50" 3.5 pt from the sideways axis title,
     whose 8 pt letters reach that far): regroup its glyphs with a tighter
     reach (0.25 of the bigger glyph) and read the pieces.  Only for words of
-    up to 40 glyphs."""
-    out = []
+    up to 40 glyphs.  One glyph alone is read only in a column of such
+    pieces (column_digits): 1209.1411v2-012's inset labels its y axis 0, 1,
+    2, 3, each a single digit run into the sideways title beside it."""
+    split: list[tuple[list[Glyph], Best, list[Reading]]] = []
+    singles: list[list[Glyph]] = []
     for word, best in readings:
         _rot, q, text, _wb = best
         if (q >= _READ_QUALITY and readable(text)) or len(word) > _SPLIT_MAX or len(word) < 2:
-            out.append((word, best))
+            split.append((word, best, []))
             continue
+        if _rot == 0 and q >= _READ_QUALITY and text.endswith("-") and len(word) >= 3:
+            # (a label run into a dash after it - the start of a line drawn
+            # from the axis, 2355585.2355594-027's "1.00" and its red line:
+            # read "1.00-"): the label without its last glyph
+            short = sorted(word, key=lambda g: g["box"][0])[:-1]
+            t, qq, bb = read(short, 0)
+            if qq >= _READ_QUALITY and readable(t):
+                rest = [g for g in word if all(g is not h for h in short)]
+                split.append((word, best, [(short, (0, qq, t, bb)), (rest, (0, 0.0, "", (0.0, 0.0, 0.0, 0.0)))]))
+                continue
         pieces = words_with_markerlike(group_words(word, reach=_SPLIT_REACH), markerlike_keys)
         if len(pieces) < 2:
-            out.append((word, best))
+            rows = _number_rows(word, read, markerlike_keys)
+            split.append((word, best, rows))
             continue
-        got = []
+        got: list[Reading] = []
         for piece in pieces:
-            pb = None
+            pb: Best | None = None
             # (one glyph alone is no label here: a round fragment of a
-            # clipped marker reads as "0")
+            # clipped marker reads as "0" - unless in a column of them)
             if 2 <= len(piece) <= _WORD_MAX:
                 for r in (0, 90, -90, 180):
                     t, qq, b = read(piece, r)
                     if pb is None or qq > pb[1]:
                         pb = (r, qq, t, b)
-            got.append((piece, pb or (0, 0.0, "", (0, 0, 0, 0))))
+            elif len(piece) == 1:
+                singles.append(piece)
+            got.append((piece, pb or (0, 0.0, "", (0.0, 0.0, 0.0, 0.0))))
+        split.append((word, best, got))
+    column = column_digits(singles, read)
+    out: list[Reading] = []
+    for word, best0, got in split:
+        if not got:
+            out.append((word, best0))
+            continue
+        got = [(piece, column.get(id(piece), pb)) for piece, pb in got]
         # only a split that frees a number counts (a word of letters stays
         # whole: it may be a category label)
         if any(b[1] >= _READ_QUALITY and readable(b[2]) for _, b in got):
             out.extend(got)
         else:
-            out.append((word, best))
+            out.append((word, best0))
+    return out
+
+
+def _number_rows(word: list[Glyph], read: ReadWord, markerlike_keys: set[PartKey]) -> list[Reading]:
+    """The rows of an unreadable word whose glyphs stand in rows set close,
+    each row read upright (split_lines asks a gap of a fifth of a row's
+    height; 2355585.2355594-027's y labels 1.30 ... 0.95, 6.8 pt tall, stand
+    0.7 pt apart): readings of the rows when three or more of them read
+    as numbers, else none."""
+    if len(word) < 2 * _LINES_MIN:
+        return []
+    rows: list[_LineRow] = []
+    for g in sorted(word, key=lambda g: g["box"][1] - g["box"][3]):
+        b = g["box"]
+        h = max(b[3] - b[1], 1e-6)
+        for r in rows:
+            if min(r.hi, b[3]) - max(r.lo, b[1]) >= _LINES_OVERLAP * min(h, r.hi - r.lo):
+                r.glyphs.append(g)
+                break
+        else:
+            rows.append(_LineRow(b[1], b[3], [g]))
+    if len(rows) < _LINES_MIN:
+        return []
+    got: list[Reading] = []
+    for r in rows:
+        for piece in words_with_markerlike(group_words(r.glyphs), markerlike_keys):
+            t, q, bb = read(piece, 0) if 2 <= len(piece) <= _WORD_MAX else ("", 0.0, (0.0, 0.0, 0.0, 0.0))
+            got.append((piece, (0, q, t, bb)))
+    if sum(1 for _, b in got if b[1] >= _READ_QUALITY and readable(b[2])) < _LINES_MIN:
+        return []
+    return got
+
+
+_COLUMN_MIN = 3          # a column of single-digit labels: 3 or more
+_COLUMN_ALIGN = 0.5      # their middles in line within half a glyph's width
+_COLUMN_EVEN = 0.1       # evenly spaced within 10%
+
+
+def column_digits(singles: list[list[Glyph]], read: ReadWord) -> dict[int, Best]:
+    """Readings of one-glyph pieces (split_unread) that stand as the tick
+    labels of a y axis: upright digits, three or more, their middles in a
+    vertical line (within half a glyph's width) and evenly spaced (within
+    10%).  Keyed by id of the piece."""
+    cand: list[tuple[list[Glyph], Best]] = []
+    for piece in singles:
+        t, q, b = read(piece, 0)
+        if q >= _READ_QUALITY and len(t) == 1 and t.isdigit():
+            cand.append((piece, (0, q, t, b)))
+    out: dict[int, Best] = {}
+    used: set[int] = set()
+    for piece, best in sorted(cand, key=lambda c: (c[1][3][0] + c[1][3][2]) / 2):
+        if id(piece) in used:
+            continue
+        b = best[3]
+        mid, w = (b[0] + b[2]) / 2, b[2] - b[0]
+        col = [(p, bb) for p, bb in cand if id(p) not in used and
+               abs((bb[3][0] + bb[3][2]) / 2 - mid) <= _COLUMN_ALIGN * max(w, bb[3][2] - bb[3][0])]
+        if len(col) < _COLUMN_MIN:
+            continue
+        col.sort(key=lambda c: (c[1][3][1] + c[1][3][3]) / 2)
+        ys = [(bb[3][1] + bb[3][3]) / 2 for _, bb in col]
+        gaps = [y2 - y1 for y1, y2 in zip(ys, ys[1:])]
+        if min(gaps) <= 0 or max(gaps) - min(gaps) > _COLUMN_EVEN * max(gaps):
+            continue
+        for p, bb in col:
+            out[id(p)] = bb
+            used.add(id(p))
     return out
 
 
@@ -300,7 +392,7 @@ def group_words(glyphs: list[Glyph], reach: float = 0.45) -> list[list[Glyph]]:
                         dx = jx0 - bx1 if jx0 > bx1 else (bx0 - jx1 if bx0 > jx1 else 0.0)
                         dy = jy0 - by1 if jy0 > by1 else (by0 - jy1 if by0 > jy1 else 0.0)
                         sj = size[j]
-                        lim = reach * (si if si > sj else sj)
+                        lim = reach * (max(sj, si))
                         if dx < lim and dy < lim and math.hypot(dx, dy) < lim:
                             parent[find(j)] = find(i)
                             joined = True
@@ -321,7 +413,7 @@ class _LineRow:
     """A row of glyphs in a word (split_lines): the bottom and top of its
     first (tallest) glyph and the glyphs that overlap them."""
 
-    __slots__ = ("lo", "hi", "glyphs")
+    __slots__ = ("glyphs", "hi", "lo")
 
     def __init__(self, lo: float, hi: float, glyphs: list[Glyph]) -> None:
         self.lo = lo

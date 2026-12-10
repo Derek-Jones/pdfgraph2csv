@@ -1,0 +1,28 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,"encoding error,1",5.691,salmon,#fc7768,5.7% symbol
+1,1,bar,,0,"encoding error,1",7.318,lightpink,#fcb1a4,7.3% 1.6% other
+1,1,bar,,0,"not R,1",8.942,salmon,#fc7768,8.9% other
+1,1,bar,,0,"not R,1",13.009,lightpink,#fcb1a4,4.1% lim
+1,1,bar,,0,"not R,1",15.449,salmon,#fc7768,15.4% 2.4% model
+1,1,bar,,0,"syntax error,1",29.267,salmon,#fc7768,29.3% comment missing # ...
+1,1,bar,,0,"syntax error,1",47.968,lightpink,#fcb1a4,18.7% separator missing ) additional { ...
+1,1,bar,,0,"syntax error,1",57.724,salmon,#fc7768,9.8% other
+1,1,bar,,0,"syntax error,1",65.853,lightpink,#fcb1a4,8.1% newline
+1,1,bar,,0,"syntax error,1",72.357,salmon,#fc7768,6.5% operator
+1,1,bar,,0,"syntax error,1",77.235,lightpink,#fcb1a4,77.2% 4.9% symbol
+1,1,bar,,0,"encoding error,2",23.53,steelblue,#5b84b2,23.5% xmlparsedata
+1,1,bar,,0,"encoding error,2",25.173,lightsteelblue,#9eb2cb,1.6% other
+1,1,bar,,0,"encoding error,2",25.346,lightsteelblue,#9eb2cb,25.3%
+1,1,bar,,0,"not R,2",12.714,steelblue,#5b84b2,12.7% fortran
+1,1,bar,,0,"not R,2",17.736,lightsteelblue,#9eb2cb,5% model
+1,1,bar,,0,"not R,2",21.279,steelblue,#5b84b2,3.5% template
+1,1,bar,,0,"not R,2",23.27,lightsteelblue,#9eb2cb,2% other
+1,1,bar,,0,"not R,2",23.616,lightsteelblue,#9eb2cb,23.6%
+1,1,bar,,0,"syntax error,2",43.944,steelblue,#5b84b2,43.9% documentation \dontrun \donttest \dontshow
+1,1,bar,,0,"syntax error,2",45.76,lightsteelblue,#9eb2cb,1.8% intended
+1,1,bar,,0,"syntax error,2",47.49,steelblue,#5b84b2,1.7% other
+1,1,bar,,0,"syntax error,2",49.222,lightsteelblue,#9eb2cb,1.7% comment
+1,1,bar,,0,"syntax error,2",50.519,steelblue,#5b84b2,
+1,1,bar,,0,"syntax error,2",50.865,lightsteelblue,#9eb2cb,
+1,1,bar,,0,"syntax error,2",50.951,steelblue,#5b84b2,
+1,1,bar,,0,"syntax error,2",51.038,lightsteelblue,#9eb2cb,

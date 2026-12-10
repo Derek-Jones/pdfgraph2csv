@@ -8,9 +8,8 @@ import bisect
 import math
 
 from ..geometry import inside_rect, vertices
+from ..model import Box, GraphOut, Path, Subpath, Symbol
 from .common import _LINE_TOL_FRAC
-from ..model import Box, Graph, Path, Subpath, Symbol
-
 
 _BAND_MIN_SEGS = 20    # a band's outline has 20 segments or more
 _BAND_STEP_PT = 0.01   # band vertices apart by 0.01 pt
@@ -126,7 +125,7 @@ def _band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POI
 _BAND_SAME_PT = 0.05  # bands share an edge within 0.05 pt
 
 
-def find_stacked_areas(graph: Graph, paths: list[Path]) -> list[Symbol]:
+def find_stacked_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     """The bands of a stacked area chart (economies-open-intelligence-005:
     shares of downloads by developer and by country, one translucent band
     per series): two or more bands of the shape _band_chains reads, inside
@@ -163,7 +162,7 @@ _CI_FLAT_PT = 0.05      # (an edge level within 0.05 pt is a baseline)
 _CI_TOUCH_PT = 0.01     # edges apart by 0.01 pt or more at most x positions
 
 
-def find_confidence_bands(graph: Graph, paths: list[Path]) -> list[tuple[Path, list[Symbol]]]:
+def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path, list[Symbol]]]:
     """Confidence bands round lines (mpl-bands, mpl-band-scatter:
     matplotlib's fill_between, seaborn's regplot, ggplot2's geom_ribbon and
     geom_smooth): a filled polygon of the shape _band_chains reads (one

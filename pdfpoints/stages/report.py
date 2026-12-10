@@ -6,14 +6,14 @@ from __future__ import annotations
 
 import math
 import re
+from typing import TYPE_CHECKING, Callable
 
-from ..model import Axis, Box, Graph, Picture, Text, text_of
-from ..output.meta import RunInfo
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
-from ..marks.image_marks import one_value
-from ..roles import FIRM
-from typing import Callable, TYPE_CHECKING
+from ..model import Axis, Box, GraphOut, Picture, Text, text_of
+from ..observe import found
+from ..output.meta import RunInfo
+from ..read.images import one_value
 
 if TYPE_CHECKING:
     from ..output.rows import Row
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 
 
-def why_lines(pno: int, graphs: list[Graph]) -> list[str]:
+def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
     """The record of why each graph of a page exists, one line a graph:
     the graph steps that made it (graphs.GRAPH_STEPS) and, for each of its
     axes, the detectors that made it (axes.DETECTORS), its kind of scale
@@ -33,15 +33,13 @@ def why_lines(pno: int, graphs: list[Graph]) -> list[str]:
     that a change in a graph names the step behind it."""
     out = []
     for g in graphs:
-        parts = ["page %d graph %s: %s" % (pno, g["no"] if g["no"] else "-", g.get("made_by", "?"))]
+        parts = [f'page {pno} graph {(g["no"] if g["no"] else "-")}: {g.get("made_by", "?")}']
         for k in ("x", "y", "x2", "y2"):
-            a = g[k] if k in g else None
+            a = g[k] if k in g else None  # noqa: SIM401 - keeps the TypedDict value type
             if not a:
                 continue
             m = a["map"]
-            parts.append("%s: %s, %s, %d labels%s" % (
-                k, a.get("made_by", "?"), m.get("kind", "?"), len(a.get("labels") or ()),
-                ", shared" if a.get("shared") else ""))
+            parts.append(f'{k}: {a.get("made_by", "?")}, {m.get("kind", "?")}, {len(a.get("labels") or ())} labels{(", shared" if a.get("shared") else "")}')
         out.append("; ".join(parts))
     return out
 
@@ -59,7 +57,7 @@ def _gap_to(r: Box, t: Text) -> float:
     return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
 
 
-def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: RunInfo, *, page: Page | None = None) -> None:
+def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInfo, *, page: Page | None = None) -> None:
     """The description (title) of each numbered graph's x and y axes, for
     --namecol: info.axis_names[(page, graph)] = (x name, y name), ""
     where there is none.  The words beside the axis beyond its tick labels
@@ -112,13 +110,13 @@ def axis_names(pno: int, graphs: list[Graph], texts: list[Text], info: RunInfo, 
             name = " ".join(text_of(t).strip() for t in words)
             if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
                 name = ""
-            if name and page is not None and page.roles is not None:
-                page.roles.claim_texts(words, "axis title", FIRM, "axis_names")
+            if name and page is not None and page.observers:
+                found(page, "axis title", words=words)
             got.append(name)
         names[(pno, g["no"])] = (got[0], got[1])
 
 
-def renumber_graphs(graphs: list[Graph], rows: list[Row], info: RunInfo) -> None:
+def renumber_graphs(graphs: list[GraphOut], rows: list[Row], info: RunInfo) -> None:
     """Number the graphs that have rows 1, 2, 3 ... through the document,
     in the order found; a graph without points gets no number (its meta
     record shows none).  The numbers given while reading the page (and
@@ -151,16 +149,16 @@ def renumber_graphs(graphs: list[Graph], rows: list[Row], info: RunInfo) -> None
 _PIC_COVER = 0.2      # a picture over a fifth of a plot or more
 _PIC_INSIDE = 0.5     # half of it or more inside the plot (grown by 5%)
 _PIC_GROW = 0.05
-_PIC_HEAT = 0.9       # (filling 90% of it: --heatmap reads it as a heat map)
+_PIC_HEAT = 0.9       # (filling 90% of it: read as a heat map)
 
 
-def warn_pictures(pno: int, graphs: list[Graph], pictures: list[Picture], heatmap: bool, warn: Callable[[str], None]) -> None:
+def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], warn: Callable[[str], None]) -> None:
     """Warn of a picture inside a plot: most likely many data points
     drawn as one image (matplotlib's rasterized=True, a dense scatter or
     density plot exported as a bitmap), whose points are not read - a
     picture covering a fifth of the plot or more, half of it or more
     inside the plot box (grown by 5% each way).  Not a picture read as a
-    heat map with --heatmap (filling 90% of the plot: colourbar.image_tiles).
+    heat map (filling 90% of the plot: colourbar.image_tiles).
     Made for mpl-rasterised."""
     for g in graphs:
         x0, y0, x1, y1 = g["rect"]
@@ -180,13 +178,11 @@ def warn_pictures(pno: int, graphs: list[Graph], pictures: list[Picture], heatma
                 if min(bx1, x1) > max(bx0, x0) and min(by1, y1) > max(by0, y0) else 0.0
             if cover < _PIC_COVER:
                 continue
-            if heatmap and cover >= _PIC_HEAT and not g.get("radial"):
+            if cover >= _PIC_HEAT and not g.get("radial"):
                 continue                  # (read as a heat map's tiles)
             if one_value(pic["xobj"]):
                 continue                  # (a plain box, no points: boxer 45)
-            which = "page %d graph %s" % (pno, g["no"]) if g["no"] else "page %d, a graph with no points" % pno
-            hint = " (--heatmap reads a picture filling the plot as a heat map)" \
-                if cover >= _PIC_HEAT and not heatmap else ""
-            warn("%s: a picture covers %d%% of its plot, most likely many data points drawn as "
-                 "one image (rasterised); they are not read%s" % (which, round(100 * cover), hint))
+            which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
+            warn(f"{which}: a picture covers {round(100 * cover)}% of its plot, most likely many data points drawn as "
+                 f"one image (rasterised); they are not read")
             break

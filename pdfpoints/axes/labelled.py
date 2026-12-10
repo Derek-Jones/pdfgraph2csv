@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-from typing import Callable, TYPE_CHECKING, cast
-
 import math
+from typing import TYPE_CHECKING, Callable, cast
 
-from ..geometry import median
+from ..geometry import median, path_bbox
+from ..model import Axis, Line, Path, Text
 from ..text.labels import label_anchor
 from .build import (
     _FRAME_MIN_PT,
@@ -16,20 +16,23 @@ from .build import (
     _LINE_TOL_FRAC,
     _RUN_MIN_TICKS,
     advance_centre,
+    axes_from_group,
     axes_on,
     evenly_spaced,
     fitted_grid,
+    is_slanted,
     label_tick_group,
     labels_in_use,
-    is_slanted,
-    axes_from_group)
-from .categories import category_label_ticks_axis, number_category_ticks_axis, small_multiple_lines
-from ..model import Axis, Line, Path, Text
-from ..geometry import path_bbox
+)
+from .categories import (
+    category_label_ticks_axis,
+    number_category_ticks_axis,
+    small_multiple_lines,
+)
 
 if TYPE_CHECKING:
-    from . import AxisSearch
     from ..page import Page
+    from . import AxisSearch
 
 
 def detect_tickless_axes(s: AxisSearch) -> None:
@@ -288,7 +291,7 @@ def _snap_on(cs: list[float], cols: list[float], size: float) -> list[float] | N
         return None
     top = max(idx)
     best = None
-    for n0 in range(0, top - k * (len(cs) - 1) + 1):
+    for n0 in range(top - k * (len(cs) - 1) + 1):
         err = sum(abs(a + b * (n0 + k * j) - c) for j, c in enumerate(cs)) / len(cs)
         if best is None or err < best[0]:
             best = (err, n0)

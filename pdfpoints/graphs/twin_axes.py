@@ -19,19 +19,18 @@ the left (bottom) axis, and a warning names them.
 
 from __future__ import annotations
 
-from typing import Literal, TYPE_CHECKING
-
 import re
 import sys
+from typing import TYPE_CHECKING, Literal
 
 from ..colours import color_name
+from ..model import Axis, GraphOut, Symbol, Text, label_rgb, text_of
 from . import graph_for_symbol
-from ..model import Axis, Graph, Symbol, Text, label_rgb, text_of
 
 if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
-    from ..page import Page
     from ..output.rows import Row
+    from ..page import Page
 
 _SIDE_WORDS = {
     "y": ((r"\bleft\b|\blhs\b|\(l\)|\[l\]|primary", "first"),
@@ -123,7 +122,7 @@ def _shared_words(name: str, title: str) -> int:
     return n
 
 
-def _category_sides(g: Graph, key: str, n1: str, n2: str) -> dict[float, str] | None:
+def _category_sides(g: GraphOut, key: str, n1: str, n2: str) -> dict[float, str] | None:
     """{category place: "first" | "second"} when the graph's other axis is
     a category axis and every category's name shares a word with exactly
     one of the two scales' titles, n1 and n2 (2308.08991-009: two box
@@ -146,7 +145,7 @@ def _category_sides(g: Graph, key: str, n1: str, n2: str) -> dict[float, str] | 
     return out
 
 
-def assign_twin_axes(g: Graph, texts: list[Text], series_info: dict[str, set[str]]) -> tuple[dict[str, str], list[str]]:
+def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[str]]) -> tuple[dict[str, str], list[str]]:
     """({series name: "first" | "second"}, names it could not place) for a
     graph with a second scale (g["y2"] or g["x2"]); series_info is {name:
     set of colour hex codes}.  Also sets g["twin"] = {"axis": data axis
@@ -172,11 +171,11 @@ def assign_twin_axes(g: Graph, texts: list[Text], series_info: dict[str, set[str
         nn = "" if name.startswith("#colour ") else _norm(name)
         side = None
         for pat, which in _SIDE_WORDS[key]:
-            if nn and re.search(pat, " %s " % (name or "").lower()):
+            if nn and re.search(pat, " {} ".format((name or "").lower())):
                 side = which
         if side is None and nn:
-            in1 = re.search(r"\b%s\b" % re.escape(nn), n1) is not None
-            in2 = re.search(r"\b%s\b" % re.escape(nn), n2) is not None
+            in1 = re.search(rf"\b{re.escape(nn)}\b", n1) is not None
+            in2 = re.search(rf"\b{re.escape(nn)}\b", n2) is not None
             if in1 != in2:
                 side = "first" if in1 else "second"
         if side is None and nn:
@@ -209,7 +208,7 @@ def assign_twin_axes(g: Graph, texts: list[Text], series_info: dict[str, set[str
     return out, unsure
 
 
-def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, texts: list[Text], debug: bool, *, page: Page) -> None:
+def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer, texts: list[Text], debug: bool, *, page: Page) -> None:
     """For each graph with a scale on both sides, which scale each of its
     series is read against (g["twin_map"]: series name -> "first" /
     "second")."""
@@ -217,22 +216,21 @@ def twin_axes(graphs: list[Graph], symbols: list[Symbol], namer: SeriesNamer, te
     if not twins:
         return
     info = {}
-    for si, s in enumerate(symbols):
+    for s in symbols:
         _, g = graph_for_symbol(graphs, s, page=page)
         if "y2" in g or "x2" in g:
-            info.setdefault(g["no"], {}).setdefault(twin_key(namer.name(si, s, g), s), set()).add(
+            info.setdefault(g["no"], {}).setdefault(twin_key(namer.name(s, g), s), set()).add(
                 color_name(s["rgb"])[1])
     for g in twins:
         g["twin_map"], unsure = assign_twin_axes(g, texts, info.get(g["no"], {}))
         if debug:
-            print("[debug] graph %s has two scales; titles %s; series %s" % (
+            print("[debug] graph {} has two scales; titles {}; series {}".format(
                 g["no"], g["twin"]["titles"], g["twin_map"]), file=sys.stderr)
         g["twin_unsure"] = set(unsure)
 
 
-def warn_twin_unsure(graphs: list[Graph], rows: list[Row], warnings: list[str]) -> None:
+def warn_twin_unsure(graphs: list[GraphOut], rows: list[Row], warnings: list[str]) -> None:
     """Warn about reported series whose scale (left or right) is unknown."""
-    from ..output.rows import both_x_scales
     for g in graphs:
         if both_x_scales(g):
             continue                    # (every point read on both)
@@ -243,8 +241,8 @@ def warn_twin_unsure(graphs: list[Graph], rows: list[Row], warnings: list[str]) 
                            and (r["series"] or "#colour " + r["color_hex"]) in unsure
                            and r.get("y_pair", "") == "" and r.get("x_pair", "") == ""})
         if names:
-            warnings.append("graph %s has a scale on both sides; not known which one "
-                            "series %s use%s: read against the %s one" % (
+            warnings.append("graph {} has a scale on both sides; not known which one "
+                            "series {} use{}: read against the {} one".format(
                                 g["no"], ", ".join(repr(u) for u in names),
                                 "" if len(names) > 1 else "s", g["twin"]["sides"][0]))
 
@@ -255,7 +253,7 @@ def twin_key(series: str, s: Symbol) -> str:
     return series if series else "#colour " + color_name(s["rgb"])[1]
 
 
-def twin_view(g: Graph, series: str, s: Symbol | None = None) -> tuple[Graph, str]:
+def twin_view(g: GraphOut, series: str, s: Symbol | None = None) -> tuple[GraphOut, str]:
     """The graph as seen by one series (and point s): with its own scale as
     the data axis when the graph has two, and the name of that scale's
     side.  A series read by category takes the scale of the category
@@ -270,6 +268,16 @@ def twin_view(g: Graph, series: str, s: Symbol | None = None) -> tuple[Graph, st
         cats = tw["categories"]
         side = cats[min(cats, key=lambda p: abs(p - along))]
     if side == "second":
-        twin: Graph = {**g, "y": g["y2"]} if k == "y" else {**g, "x": g["x2"]}
+        twin: GraphOut = {**g, "y": g["y2"]} if k == "y" else {**g, "x": g["x2"]}
         return twin, tw["sides"][1]
     return g, tw["sides"][0]
+
+
+def both_x_scales(g: GraphOut) -> bool:
+    """Whether every point of a graph is read on both its x scales, written
+    "bottom,top": a chart of rows of categories (a category y axis) with a
+    scale along the bottom and another along the top - 2609.01527v1-004's
+    stacked bars of pipeline slots in percent under a top scale of IPC,
+    one marker per row, the two read alike across the rows."""
+    return "x2" in g and not g["rot"] and g["y"]["map"]["kind"] == "nominal" and \
+        g["x"]["map"]["kind"] in ("linear", "log") and g["x2"]["map"]["kind"] in ("linear", "log")

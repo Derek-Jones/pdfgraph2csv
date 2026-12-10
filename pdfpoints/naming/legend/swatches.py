@@ -3,11 +3,11 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
+from ...context import PRODUCER
+from ...model import RGB, GraphOut, Path, Symbol, Text, text_of
 from ...parts import Parts
-from ...model import Graph, Path, RGB, Symbol, Text, text_of
-
 
 _SWATCH_MIN_W = 4        # a bar swatch is 4 to 24 pt wide
 _SWATCH_MAX_W = 24       # (the widest: Excel's 21.8 pt patches, 418878main_FSWC_Final_Report-031)
@@ -25,7 +25,7 @@ def _fill_rgb(p: Path) -> RGB | None:
     return None if rgb is None else (rgb[0], rgb[1], rgb[2])
 
 
-def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], bars: Sequence[Symbol] = (),
+def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], bars: Sequence[Symbol] = (),
                    parts: Parts | None = None) -> list[Symbol]:
     """Legend patches of a bar chart, too oblong to be markers
     (2401.16279-023's Figure 6: matplotlib's 7.4 x 2.6 pt patches before
@@ -100,7 +100,8 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[Graph], ba
     def bar_colour(rgb: RGB | None) -> bool:
         if rgb is None:
             return any(b.get("rgb") is None for b in bars)       # (hatched, as some bars)
-        return any(max(abs(u - v) for u, v in zip(rgb, q)) <= _SWATCH_BAR_RGB for q in bar_rgbs)
+        tol = max(_SWATCH_BAR_RGB, PRODUCER.colour_tolerance)    # (the producer's own: context.PRODUCER)
+        return any(max(abs(u - v) for u, v in zip(rgb, q)) <= tol for q in bar_rgbs)
     groups = list(cols.values()) + list(rows.values())
     # (a lone patch: in a legend's frame, a stroked rectangle round it)
     frames = [f["box"] for f in parts.frames]

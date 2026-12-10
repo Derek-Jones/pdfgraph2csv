@@ -6,15 +6,14 @@ their outlines, boxes round a point, arrowheads, lone turned shapes.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Iterator, Sequence
-
 import collections
 import math
+from collections.abc import Iterator, Sequence
+from typing import Any, Callable
 
 from ...geometry import flatten_subpath, median, subpath_bbox, vertices
+from ...model import RGB, Path, Point, Symbol
 from ...spatial import BoxGrid, PointGrid
-from ...model import Path, Point, RGB, Symbol
-
 
 _HIDDEN_CELL_PT = 5.0          # line segments filed in cells of 5 pt
 _HIDDEN_MIN_LINE_PT = 0.5      # only lines 0.5 pt wide or more hide dots

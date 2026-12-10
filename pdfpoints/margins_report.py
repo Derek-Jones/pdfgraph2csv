@@ -67,7 +67,8 @@ import statistics
 import subprocess
 import sys
 import tempfile
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 _MIN_SOURCES = 8                 # correlations and fits over eight sources or more
 _MIN_DISTINCT = 8                # fits shown: eight distinct points or more (a few repeated points
@@ -97,7 +98,7 @@ _NONE: frozenset[str] = frozenset()
 
 class Rec:
     """One threshold on one page (its sites combined), or on a whole file."""
-    __slots__ = ("value", "evaluations", "below", "above", "near", "free", "hist", "functions", "measures", "_q")
+    __slots__ = ("_q", "above", "below", "evaluations", "free", "functions", "hist", "measures", "near", "value")
 
     def __init__(self) -> None:
         self.value: float | None = None
@@ -353,7 +354,7 @@ def joint_fit(rows: list[list[float]], ys: list[float], min_keep: float = _JOINT
 
 def _q(xs: list[float], q: float) -> float:
     xs = sorted(xs)
-    return xs[min(len(xs) - 1, max(0, int(round(q * (len(xs) - 1)))))]
+    return xs[min(len(xs) - 1, max(0, round(q * (len(xs) - 1))))]
 
 
 def widths(intervals: list[tuple[float, float]]) -> tuple[float, float]:
@@ -383,20 +384,20 @@ def _f(x: float | None, digits: str = "%.3g") -> str:
 
 
 def _short(k: str) -> str:
-    return k[len("pdfpoints."):] if k.startswith("pdfpoints.") else k
+    return k.removeprefix("pdfpoints.")
 
 
 def _units() -> dict[str, tuple[str, bool]]:
     """{module.NAME: (kind, fixed)} from the catalogue."""
     try:
         from . import thresholds
-        return {"%s.%s" % (c["module"], c["name"]): (c["kind"], c["fixed"]) for c in thresholds.catalogue()}
-    except Exception:
+        return {"{}.{}".format(c["module"], c["name"]): (c["kind"], c["fixed"]) for c in thresholds.catalogue()}
+    except Exception:  # noqa: BLE001 - a developer tool: no catalogue, no kinds
         return {}
 
 
 class _Page:
-    __slots__ = ("file", "page", "features", "thr")
+    __slots__ = ("features", "file", "page", "thr")
 
     def __init__(self, file: FileData, page: int, features: dict[str, Any], thr: dict[str, Rec]) -> None:
         self.file, self.page, self.features, self.thr = file, page, features, thr
@@ -439,12 +440,11 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
     matched = len([1 for rs in routed.values() if len(rs) > 1])
     tables: dict[str, list[list[str]]] = {}
     md = ["# Threshold margins", "",
-          "%d files, %d pages (%d source pages, %d of them drawn by more than one route); %d thresholds seen."
-          % (len(files), len(pages), len(sources), matched, len(names)), "",
-          "Factors are of each threshold's value: 'below' the largest that flips a decision under 1, 'above' "
-          "the smallest over 1.  q_below / q_above: the 90th / 10th percentile of the measured values next to "
-          "the threshold (factors under / over 1, within 16 times), median over pages.  See "
-          "pdfpoints/margins_report.py for the columns.", ""]
+          f"{len(files)} files, {len(pages)} pages ({len(sources)} source pages, {matched} of them drawn by more than one route); {len(names)} thresholds seen.", "",
+          ("Factors are of each threshold's value: 'below' the largest that flips a decision under 1, 'above' "
+           "the smallest over 1.  q_below / q_above: the 90th / 10th percentile of the measured values next to "
+           "the threshold (factors under / over 1, within 16 times), median over pages.  See "
+           "pdfpoints/margins_report.py for the columns."), ""]
 
     # 1. thresholds
     rows = [["threshold", "unit", "value", "files", "pages", "decision_lo", "decision_lo_file", "decision_hi",
@@ -481,12 +481,8 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
                      _f(out_lo if nv and out_lo > -math.inf else None), _f(out_hi if nv and out_hi < math.inf else None),
                      str(nv), "yes" if fixed else ""])
     tables["thresholds"] = rows
-    md += ["## 1. Thresholds", "", "%d thresholds (the full table: thresholds.tsv).  Decision range within 2%% "
-           "on some page: %d; within 10%%: %d.  Verified with --verify: %d." % (
-               len(names),
-               sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.02)),
-               sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.10)),
-               sum(1 for r in rows[1:] if r[14] != "0")), ""]
+    md += ["## 1. Thresholds", "", (f"{len(names)} thresholds (the full table: thresholds.tsv).  Decision range within 2% "
+            f'on some page: {sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.02))}; within 10%: {sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.10))}.  Verified with --verify: {sum(1 for r in rows[1:] if r[14] != "0")}.'), ""]
     md += _md_table(rows[0][:4] + rows[0][5:12] + rows[0][12:15],
                     [r[:4] + r[5:12] + r[12:15] for r in sorted(rows[1:], key=lambda r: -int(r[4]))[:60]])
 
@@ -507,7 +503,7 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
                      if (qb1 := _abs(p.thr[k], p.thr[k].q_below())) is not None]
             xa, ya = _by_source(above)
             fa = fit(xa, ya) if len(xa) >= _MIN_SOURCES else None
-            distinct = len({("%.2g" % x, "%.2g" % y) for x, y in zip(xa, ya)})
+            distinct = len({(f"{x:.2g}", f"{y:.2g}") for x, y in zip(xa, ya)})
             fb = fit(*_by_source(below)) if len({x[0] for x in below}) >= _MIN_SOURCES else None
             med = statistics.median(math.log(v) for _, v in pts2)
             best = None
@@ -542,10 +538,10 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
     gain = [r for r in rows[1:] if r[11] not in ("", "inf") and r[14] not in ("", "inf") and r[12] != "0"
             and float(r[14]) - float(r[11]) >= 0.2 and int(r[15]) >= _MIN_DISTINCT]
     md += ["", "## 2. Scaling with page properties", "",
-           "Slope of log(q_above x value) on log(property) over source pages (scaling.tsv: every threshold and "
-           "property with %d sources or more; 'distinct': the fit's distinct points, to 2 digits).  Shown "
-           "only for %d distinct points or more: fewer are one chart drawn many times, not a scale.  |r| >= 0.6 over 20 sources or more: %d.  A scaled form widening the range leaving out up "
-           "to 5%% of pages by 0.2 (log) or more: %d." % (_MIN_SOURCES, _MIN_DISTINCT, len(strong), len(gain)), ""]
+           ("Slope of log(q_above x value) on log(property) over source pages (scaling.tsv: every threshold and "
+            f"property with {_MIN_SOURCES} sources or more; 'distinct': the fit's distinct points, to 2 digits).  Shown "
+            f"only for {_MIN_DISTINCT} distinct points or more: fewer are one chart drawn many times, not a scale.  |r| >= 0.6 over 20 sources or more: {len(strong)}.  A scaled form widening the range leaving out up "
+            f"to 5% of pages by 0.2 (log) or more: {len(gain)}."), ""]
     md += _md_table(rows[0], sorted(strong, key=lambda r: -abs(float(r[5])))[:40])
     if gain:
         md += ["", "Scaled forms that widen the range (width95: log width leaving out up to 5% of pages):", ""]
@@ -570,9 +566,8 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
     for group, why in ((by_func, "function"), (by_meas, "measure")):
         for ks in group.values():
             ks2 = sorted(ks)
-            if len(ks2) > 40:              # (a function using very many: pairs among them only by measure)
-                if why == "function":
-                    continue
+            if len(ks2) > 40 and why == "function":  # (a function using very many: pairs among them only by measure)
+                continue
             for i, a in enumerate(ks2):
                 for b in ks2[i + 1:]:
                     plausible.setdefault((a, b), set()).add(why)
@@ -604,10 +599,10 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
     corr = [r for r in rows[1:] if r[7] and abs(float(r[7])) >= 0.7 and (not r[6] or float(r[6]) < 0.9)]
     order = [r for r in rows[1:] if "measure" in r[2]]
     md += ["", "## 3. Pairs used together", "",
-           "%d pairs share a function or a measured value (pairs.tsv).  Bounded by one feature (the same "
-           "absolute flip on 90%% of their pages or more, %d pages or more): %d.  Otherwise correlated "
-           "(|rho| of q_above >= 0.7 over %d sources or more): %d.  Compared with the same value (ordering "
-           "candidates): %d." % (len(rows) - 1, _MIN_SOURCES, len(same_rows), _MIN_SOURCES, len(corr), len(order)),
+           (f"{len(rows) - 1} pairs share a function or a measured value (pairs.tsv).  Bounded by one feature (the same "
+            f"absolute flip on 90% of their pages or more, {_MIN_SOURCES} pages or more): {len(same_rows)}.  Otherwise correlated "
+            f"(|rho| of q_above >= 0.7 over {_MIN_SOURCES} sources or more): {len(corr)}.  Compared with the same value (ordering "
+            f"candidates): {len(order)}."),
            "", "### Correlated pairs", ""]
     md += _md_table(rows[0], sorted(corr, key=lambda r: -abs(float(r[7])))[:pairs_shown])
     md += ["", "### One feature bounds both", ""]
@@ -630,10 +625,9 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
         wider = sum(1 for r in rows[1:] if r[5] and r[4] and abs(math.log(float(r[5]))) > abs(math.log(float(r[4])))
                     * 1.5 + 0.01)
         md += ["", "## 5. Verify", "",
-               "%d threshold sides searched on %d files: the output was still unchanged at 'output' (searched to "
-               "2x or 1/2), against the decision flip at 'decision'; 'changed', the nearest factor tested at "
-               "which it changed.  Output range clearly wider than the decision range: %d." % (
-                   len(rows) - 1, len({r[0] for r in rows[1:]}), wider), ""]
+               (f"{len(rows) - 1} threshold sides searched on {len({r[0] for r in rows[1:]})} files: the output was still unchanged at 'output' (searched to "
+                "2x or 1/2), against the decision flip at 'decision'; 'changed', the nearest factor tested at "
+                f"which it changed.  Output range clearly wider than the decision range: {wider}."), ""]
         md += _md_table(rows[0], rows[1:200])
 
     # 6. pages
@@ -643,7 +637,7 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
                      *(_f(pg.features.get(x)) if isinstance(pg.features.get(x), float) else "" for x in _PROPS),
                      str(len(pg.thr))])
     tables["pages"] = rows
-    md += ["", "## 6. Pages", "", "pages.tsv: each page's tool and properties (%d pages)." % len(pages)]
+    md += ["", "## 6. Pages", "", f"pages.tsv: each page's tool and properties ({len(pages)} pages)."]
     return "\n".join(md) + "\n", tables
 
 
@@ -663,7 +657,7 @@ def _size(p: _Page, prop: str, drawn: bool) -> float | None:
 class _Pair:
     """Two copies of one source page: the log changes of their sizes, as
     drawn and as recorded, and the properties that changed."""
-    __slots__ = ("a", "b", "drawn", "recorded", "changed", "folder", "has_drawn")
+    __slots__ = ("a", "b", "changed", "drawn", "folder", "has_drawn", "recorded")
 
     def __init__(self, a: _Page, b: _Page) -> None:
         self.a, self.b = a, b
@@ -757,20 +751,18 @@ def _routes(pages: list[_Page], names: list[str], info: dict[str, dict[str, Any]
     src = "drawn" if drawn_rows else "recorded"
     main_rows = [r for r in rows[1:] if r[2] == src and r[4] == "all" and r[7]]
     md = ["", "## 4. Routes of one source", "",
-          "%d source pages drawn by more than one route: %d pairs of copies compared (%d against a copy in a "
-          "directory 'base'), sizes as drawn known for %d.  Per threshold and property, the slope of the "
-          "change of log(q_above x value) with the change of log(property): the exponent with which the "
-          "measured values follow the property ('alone': pairs in which only that property changed by 5%% or "
-          "more; 'joint': regressed on all properties over every pair - a property that always changed "
-          "together with earlier ones is left out, so a joint coefficient with no alone pairs stands for all "
-          "of them: figure and page copies change every size at once).  routes.tsv: every threshold, "
-          "property, size source (drawn, recorded) and folder." % (
-              len(groups), len(pairs), against_base, sum(1 for p in pairs if p.has_drawn)), ""]
+          (f"{len(groups)} source pages drawn by more than one route: {len(pairs)} pairs of copies compared ({against_base} against a copy in a "
+           f"directory 'base'), sizes as drawn known for {sum(1 for p in pairs if p.has_drawn)}.  Per threshold and property, the slope of the "
+           "change of log(q_above x value) with the change of log(property): the exponent with which the "
+           f"measured values follow the property ('alone': pairs in which only that property changed by 5% or "
+           "more; 'joint': regressed on all properties over every pair - a property that always changed "
+           "together with earlier ones is left out, so a joint coefficient with no alone pairs stands for all "
+           "of them: figure and page copies change every size at once).  routes.tsv: every threshold, "
+           "property, size source (drawn, recorded) and folder."), ""]
     if not main_rows:
         return md + ["(none)"]
-    md += ["Sizes %s.  Per property: thresholds fitted alone over %d pairs or more; of them following the "
-           "property (slope >= 0.25, r >= 0.5), unmoved (|slope| < 0.1 and sd < 0.1), and in between." % (
-               src, _ROUTE_MIN), ""]
+    md += [(f"Sizes {src}.  Per property: thresholds fitted alone over {_ROUTE_MIN} pairs or more; of them following the "
+            "property (slope >= 0.25, r >= 0.5), unmoved (|slope| < 0.1 and sd < 0.1), and in between."), ""]
     summary = []
     for prop in _ROUTE_PROPS:
         rs = [r for r in main_rows if r[3] == prop]
@@ -856,7 +848,7 @@ def _run(pdf: str, setting: str, tmp: str, scaled: str | None = None) -> bytes |
             os.remove(p)
     try:
         r = subprocess.run([sys.executable, "-I", _program(), pdf, "-o", out, "-meta", meta], env=env,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=_VERIFY_TIMEOUT)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=_VERIFY_TIMEOUT, check=False)
     except subprocess.TimeoutExpired:
         return None
     if r.returncode != 0:
@@ -902,7 +894,7 @@ def verify(pdf: str, margins: str, out: str, n: int = _VERIFY_N, cap: float = _V
     with tempfile.TemporaryDirectory() as tmp:
         base = _run(pdf, "", tmp, scaled)
         if base is None:
-            print("verify: %s fails at the default values" % pdf, file=sys.stderr)
+            print(f"verify: {pdf} fails at the default values", file=sys.stderr)
             return 1
         for _d, k, r in cands[:n]:
             value = r.value
@@ -913,16 +905,16 @@ def verify(pdf: str, margins: str, out: str, n: int = _VERIFY_N, cap: float = _V
                     continue
                 runs = 0
 
-                def same(factor: float) -> bool:
+                def same(factor: float, value: float = value, count: bool = count, k: str = k) -> bool:
                     nonlocal runs
                     runs += 1
                     v = round(value * factor) if count else value * factor
-                    got = _run(pdf, "%s=%r" % (_short(k), v), tmp, scaled)
+                    got = _run(pdf, f"{_short(k)}={v!r}", tmp, scaled)
                     return got == base
                 end = cap if side == "up" else 1 / cap
                 if (side == "up" and dec >= end) or (side == "down" and dec <= end):
                     # (no decision flips before the end: the output cannot change there)
-                    rows.append([k, "%g" % value, side, "%.6g" % dec, "%.6g" % dec, "", "0"])
+                    rows.append([k, f"{value:g}", side, f"{dec:.6g}", f"{dec:.6g}", "", "0"])
                     continue
                 if count:
                     # whole steps: from the decision flip to the end, by halves
@@ -942,11 +934,11 @@ def verify(pdf: str, margins: str, out: str, n: int = _VERIFY_N, cap: float = _V
                                 ok = mid
                             else:
                                 bad = mid
-                    rows.append([k, "%g" % value, side, "%.6g" % dec, "%.6g" % (ok / value),
+                    rows.append([k, f"{value:g}", side, f"{dec:.6g}", "%.6g" % (ok / value),
                                  "" if bad is None else "%.6g" % (bad / value), str(runs)])
                     continue
                 if same(end):
-                    rows.append([k, "%g" % value, side, "%.6g" % dec, "%.6g" % end, "", str(runs)])
+                    rows.append([k, f"{value:g}", side, f"{dec:.6g}", f"{end:.6g}", "", str(runs)])
                     continue
                 lo_l, hi_l = math.log(dec), math.log(end)    # (lo_l: unchanged - decisions only past it)
                 lo_l += (hi_l - lo_l) * 1e-3
@@ -956,7 +948,7 @@ def verify(pdf: str, margins: str, out: str, n: int = _VERIFY_N, cap: float = _V
                         lo_l = mid_l
                     else:
                         hi_l = mid_l
-                rows.append([k, "%g" % value, side, "%.6g" % dec, "%.6g" % math.exp(lo_l), "%.6g" % math.exp(hi_l),
+                rows.append([k, f"{value:g}", side, f"{dec:.6g}", f"{math.exp(lo_l):.6g}", f"{math.exp(hi_l):.6g}",
                              str(runs)])
     with open(out, "w", newline="", encoding="utf-8") as f:
         csv.writer(f, lineterminator="\n").writerows(rows)
@@ -989,7 +981,7 @@ def _page_rows(path: str) -> dict[int, list[tuple[tuple[str, str], ...]]]:
                 parts = []
                 for x in c.split(","):
                     v = _num(x)
-                    parts.append(x if v is None else "%.4g" % v)
+                    parts.append(x if v is None else f"{v:.4g}")
                 cells.append((h, ",".join(parts)))
             out.setdefault(int(r[0]), []).append(tuple(cells))
     return {p: sorted(v) for p, v in out.items()}
@@ -1011,7 +1003,7 @@ def _run_rows(pdf: str, setting: str, scaled: str | None, pages: str | None, tmp
     cmd = [sys.executable, "-I", _program(), pdf, "-o", out] + (["--pages", pages] if pages else [])
     try:
         r = subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           timeout=_VERIFY_TIMEOUT)
+                           timeout=_VERIFY_TIMEOUT, check=False)
     except subprocess.TimeoutExpired:
         return None
     if r.returncode != 0:
@@ -1034,14 +1026,14 @@ def verify_form(form: str, base_pdf: str, copies: list[str], out: str,
     key = (scaled.split_items(form) or [""])[0].partition("=")[0].strip()
     c = thresholds.resolve(key, thresholds.catalogue())
     if c is None:
-        print("verify-form: no threshold %s" % key, file=sys.stderr)
+        print(f"verify-form: no threshold {key}", file=sys.stderr)
         return 2
     t0 = c["value"]
     rows = [["copy", "page", "mode", "factor", "same", "rows", "rows_base"]]
     with tempfile.TemporaryDirectory() as tmp:
         ref = _run_rows(base_pdf, "", None, pages, tmp)
         if ref is None:
-            print("verify-form: %s fails at the constants" % base_pdf, file=sys.stderr)
+            print(f"verify-form: {base_pdf} fails at the constants", file=sys.stderr)
             return 1
         for copy in copies:
             for mode in ("fixed", "scaled"):
@@ -1049,12 +1041,12 @@ def verify_form(form: str, base_pdf: str, copies: list[str], out: str,
                     v = t0 * f
                     if isinstance(t0, int):
                         v = round(v)
-                    setting = "" if f == 1 else "%s=%r" % (key, v)
+                    setting = "" if f == 1 else f"{key}={v!r}"
                     got = _run_rows(copy, setting, form if mode == "scaled" else None, pages, tmp)
                     if got is None:
                         continue
                     for page in sorted(set(ref) | set(got)):
-                        rows.append([copy, str(page), mode, "%g" % f, "1" if ref.get(page) == got.get(page) else "0",
+                        rows.append([copy, str(page), mode, f"{f:g}", "1" if ref.get(page) == got.get(page) else "0",
                                      str(len(got.get(page, []))), str(len(ref.get(page, [])))])
     with open(out, "w", newline="", encoding="utf-8") as fo:
         csv.writer(fo, lineterminator="\n").writerows(rows)
@@ -1066,7 +1058,7 @@ def _count_like(k: str, units: dict[str, tuple[str, bool]]) -> bool:
     from . import thresholds
     from .margins import is_count
     for c in thresholds.catalogue():
-        if "%s.%s" % (c["module"], c["name"]) == k:
+        if "{}.{}".format(c["module"], c["name"]) == k:
             return is_count(c["kind"], c["value"])
     return False
 

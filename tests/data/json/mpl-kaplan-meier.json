@@ -7,7 +7,6 @@
    "errbars": false,
    "exclude_legend": false,
    "glyph_centre": "marker",
-   "heatmap": false,
    "inside_only": false,
    "integer": [],
    "internal": false,
@@ -125,56 +124,12 @@
     "x_unc",
     "y_unc"
    ],
-   "coordinate_resolution": 1e-10,
+   "coordinate_resolution": 1e-07,
    "data": {
-    "color": [
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue"
-    ],
-    "color_hex": [
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4"
-    ],
-    "legend_key": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "series": [
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     ""
-    ],
+    "color": "steelblue",
+    "color_hex": "#1f77b4",
+    "legend_key": 0,
+    "series": "",
     "symbol": [
      "line",
      "line",
@@ -190,27 +145,16 @@
     "x_coord": [
      0,
      2,
-     3.0000000184812,
+     3.0000000185,
      4,
-     5.0000000184812,
+     5.0000000185,
      6,
-     6.9999999815188,
-     8.9999999815188,
-     10.5000000092406,
+     6.9999999815,
+     8.9999999815,
+     10.5000000092,
      12
     ],
-    "x_unc": [
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12,
-     3.7e-12
-    ],
+    "x_unc": 3.7e-09,
     "y_coord": [
      1,
      0.9,
@@ -223,22 +167,11 @@
      0.5,
      0.4
     ],
-    "y_unc": [
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13,
-     3.9e-13
-    ]
+    "y_unc": 3.9e-10
    },
    "digits": {
-    "x_coord": 15,
-    "y_coord": 15
+    "x_coord": 12,
+    "y_coord": 12
    },
    "drawn_as": [
     "paths"
@@ -291,6 +224,12 @@
     ],
     "total": 10
    },
+   "producer_notes": [
+    {
+     "habit": "not_measured",
+     "note": "no measured route writes this Producer and Creator (matplotlib: 18 routes measured, not measured: matplotlib cairo (failed), matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
+    }
+   ],
    "rotation": 0,
    "status": "read",
    "tool": "Matplotlib v3.11.2",
@@ -311,7 +250,7 @@
    ]
   }
  ],
- "schema_version": 2,
+ "schema_version": 3,
  "source": {
   "creator": "Matplotlib v3.11.2, https://matplotlib.org",
   "encrypted": false,

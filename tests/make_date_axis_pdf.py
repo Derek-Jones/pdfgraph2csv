@@ -44,25 +44,25 @@ def encode(s):
             continue
         out.append(CODE[CHAR[s[i]]])
         i += 1
-    return "".join("\\%03o" % c for c in out)
+    return "".join(f"\\{c:03o}" for c in out)
 
 
 def content():
-    c = ["0 G 0.8 w %.1f %.1f m %.1f %.1f l S\n" % (X0, Y0, X1, Y0),
-         "%.1f %.1f m %.1f %.1f l S\n" % (X0, Y0, X0, Y1)]
+    c = [f"0 G 0.8 w {X0:.1f} {Y0:.1f} m {X1:.1f} {Y0:.1f} l S\n",
+         f"{X0:.1f} {Y0:.1f} m {X0:.1f} {Y1:.1f} l S\n"]
     for k, m in enumerate(range(0, 13, 3)):
         x = px(m)
-        label = "%s %d" % (MONTHS[k], 2010 if m < 12 else 2011)
-        c.append("%.3f %.1f m %.3f %.1f l S\n" % (x, Y0, x, Y0 - 5))
-        c.append("0 g BT /F2 8 Tf %.3f %.1f Td (%s) Tj ET\n" % (x - 17.0, Y0 - 15, encode(label)))
+        label = f"{MONTHS[k]} {(2010 if m < 12 else 2011)}"
+        c.append(f"{x:.3f} {Y0:.1f} m {x:.3f} {Y0 - 5:.1f} l S\n")
+        c.append(f"0 g BT /F2 8 Tf {x - 17.0:.3f} {Y0 - 15:.1f} Td ({encode(label)}) Tj ET\n")
     for v in range(0, 101, 20):
         y = py(v)
-        c.append("%.1f %.3f m %.1f %.3f l S\n" % (X0, y, X0 - 5, y))
-        c.append("BT /F1 8 Tf %.3f %.3f Td (%d) Tj ET\n" % (X0 - 9 - 4.5 * len(str(v)), y - 3, v))
-    c.append("BT /F2 11 Tf 230 420 Td (%s) Tj ET\n" % encode("Profits by month"))
+        c.append(f"{X0:.1f} {y:.3f} m {X0 - 5:.1f} {y:.3f} l S\n")
+        c.append(f"BT /F1 8 Tf {X0 - 9 - 4.5 * len(str(v)):.3f} {y - 3:.3f} Td ({v}) Tj ET\n")
+    c.append("BT /F2 11 Tf 230 420 Td ({}) Tj ET\n".format(encode("Profits by month")))
     c.append("0 0 1 rg\n")
     for m, v in POINTS:                       # filled squares
-        c.append("%.3f %.3f 6 6 re f\n" % (px(m) - 3, py(v) - 3))
+        c.append(f"{px(m) - 3:.3f} {py(v) - 3:.3f} 6 6 re f\n")
     return "".join(c).encode("latin-1")
 
 
@@ -72,8 +72,8 @@ def write_pdf(path):
     objs = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 500] "
-        b"/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>",
+        (b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 500] "
+         b"/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>"),
         b"<< /Length %d >>\nstream\n" % len(body) + body + b"\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
@@ -96,8 +96,7 @@ def write_pdf(path):
 def write_reference(path):
     rows = ["page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex"]
     for m, v in sorted(POINTS, key=lambda p: p[0]):     # (rows in increasing x)
-        rows.append("1,1,filled-square,,0,%r,%r,blue,#0000ff"
-                    % (2010 + m / 12.0, float(v)))
+        rows.append(f"1,1,filled-square,,0,{2010 + m / 12.0!r},{float(v)!r},blue,#0000ff")
     with open(path, "w") as f:
         f.write("\n".join(rows) + "\n")
 

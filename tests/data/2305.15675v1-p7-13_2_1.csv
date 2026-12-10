@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+2,6,bar,Stratified Baseline,0,ROC AUC,0.500000001,steelblue,#597dbf,0.5
+2,6,bar,Balanced Only,0,ROC AUC,0.500000001,darksalmon,#da8b5f,0.5
+2,6,bar,Pkg. Characteristics,0,ROC AUC,0.859999999,darkseagreen,#75bf71,0.86
+2,6,bar,Stratified Baseline,0,F1 Score,0.390000001,steelblue,#597dbf,0.39
+2,6,bar,Balanced Only,0,F1 Score,0.380000001,darksalmon,#da8b5f,0.38
+2,6,bar,Pkg. Characteristics,0,F1 Score,0.74,darkseagreen,#75bf71,0.74
+2,6,bar,Stratified Baseline,0,Precision,0.390000001,steelblue,#597dbf,0.39
+2,6,bar,Balanced Only,0,Precision,0.289999999,darksalmon,#da8b5f,0.29
+2,6,bar,Pkg. Characteristics,0,Precision,0.75,darkseagreen,#75bf71,0.75
+2,6,bar,Stratified Baseline,0,Recall,0.390000001,steelblue,#597dbf,0.39
+2,6,bar,Balanced Only,0,Recall,0.54,darksalmon,#da8b5f,0.54
+2,6,bar,Pkg. Characteristics,0,Recall,0.76,darkseagreen,#75bf71,0.76
+2,6,filled-square,Stratified Baseline,1,Recall,0.953926,steelblue,#597dbf,
+2,6,filled-square,Balanced Only,1,Recall,0.893357,darksalmon,#da8b5f,
+2,6,filled-square,Pkg. Characteristics,1,Recall,0.832307,darkseagreen,#75bf71,

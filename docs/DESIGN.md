@@ -35,38 +35,153 @@
 | 2. Read the text | `read_page_text` (stages.text) → `drop_hidden_glyphs` (occlusion), `outlined_text` (outlined_text), `merge_texts`, `attach_vector_minus` (text) | labels and words, including text drawn as outlines; text painted over by white boxes removed |
 | 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (graphs), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
 | 3a. Charts without axes | `find_radial`, `drop_covered_graphs`, later `take_symbols`, `radial_rows` (graphs.radial) | polar plots, radar charts and ternary plots (rings, spokes or a triangle, and their labels); their markers taken from the page's symbols; their rows (angle and radius, category and value, or three components), merged with the other graphs' in reading order |
-| 4. Find the markers | `find_page_symbols` (stages.symbols) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles`, `rebuild_strip_discs` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
+| 4. Find the markers | `find_page_symbols` (stages.symbols) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
 | 5. Describe graphs | `describe_graphs` (stages.titles) → `graph_rotation` (graphs), `find_title`, `find_figure_caption` (titles) | number, title, figure number and caption, 90° turns |
-| 6. Bars and lines | `add_bars_and_lines` (charts.assemble) → `find_bars`, `find_line_series` (charts) | data points of charts without markers |
+| 6. Bars and lines | the rules of `CHART_RULES` (stages.charts): `add_bars_and_lines` (charts.assemble) → `find_bars`, `find_line_series` (charts); heat tiles, lone capped error bars | data points of charts without markers |
 | 7. Legends | `find_page_legend`, `SeriesNamer` (legend) | series name of every point |
 | 7b. Data labels | `add_data_labels` (datalabels) | the text printed beside points (`label` column) |
 | 7a. Error bars (`--errbars`) | `find_error_bars` (errbars) | each marker's bar ends, and the capped vertical bars of line vertices, page coordinates |
-| 8. Rows | `make_rows` (rows) → `map_value` (scales), `error_bar_values`, `value_digits` (rows), `twin_view` (twin) | the CSV rows, graph by graph in increasing x (`x_order`, kept beside the rows) |
-| 9. Meta records | `graph_meta` (meta) → `tick_range` (meta) | one record per graph for the -meta file |
+| 8. Rows | `make_rows` (rows) → `map_value` (scales), `error_bar_values`, `value_digits` (scales), `twin_view` (twin) | the CSV rows, graph by graph in increasing x (`x_order`, kept beside the rows) |
+| 9. Meta records | `graph_meta` (meta) → `tick_range`, `category_range` (meta) | one record per graph for the -meta file |
 
 ## Modules and their dependencies
 
-Lower layers never import higher ones (there are no import cycles):
-
-The package is divided by stage, one subpackage each (`pdfpoints/read`,
-`text`, `axes`, `graphs`, `marks`, `charts`, `naming`, `output`); what
-every stage shares stays at the top:
+Lower layers never import higher ones at run time (imports made only for
+annotations, under `if TYPE_CHECKING:`, may name any layer); the case
+"package layering" checks it with `tests/check_layers.py`, which holds the
+layers. From the bottom:
 
 ```
-read/       document  tokenizer  fonts  →  interpreter  tools  styles  memory   (pikepdf, pdfminer.six, fontTools)
+shared      model  geometry  spatial  colours  context  options  scope  thresholds  page  parts  shapes  rules  observe
+scales      axis mappings (no text, no drawing)
+read/       document  tokenizer  fonts  images  →  interpreter  tools  styles  memory   (pikepdf, pdfminer.six, fontTools)
 text/       occlusion  items  →  outlined_text  normalise  labels  titles  grouplabels   (python-dateutil in items)
-axes/       scales  →  text/labels  →  axes
-graphs/     text/titles  →  graphs  →  nongraphs  twin_axes
+axes/       finding axes
+graphs/     graphs  →  nongraphs  twin_axes  radial
 marks/      symbols  fragments  image_marks  →  filters/
-charts/     bars  lines  areas  boxes  ...  colourbar  errbars
+charts/     bars  lines  line_legend  areas  boxes  ...  colourbar  errbars
 naming/     legend  endnames  barlist  datalabels
-output/     rows  meta
+output/     rows  meta  jsonout
+stages/     the stages of a page
 top         pipeline  →  cli  →  pdfgraph2csv.py
-shared      geometry  spatial  colours  context  model  page  parts  rules  scales  thresholds
 dev tools   margins  margins_report (PDFPOINTS_MARGINS, tests/margins.sh)
             roles  roles_report (PDFPOINTS_ROLES, tests/roles.sh)
             scaled (PDFPOINTS_SCALED)
 ```
+
+Helpers a lower layer needed were moved down to it (2026-12-08): the
+subpath shapes to `shapes.py`, picture decoding to `read/images.py`,
+the turned-frame copies of texts and symbols to `geometry`, the label
+readings of whole axes (durations, months under years, short years) to
+`text/labels`, `value_digits` to `scales`, `LabelPairs` to `model`, the
+line legends to `charts/line_legend`.  Their thresholds keep their old
+names as aliases (`thresholds.MOVED`).  No import goes up a layer: the
+role record, the last to do so, watches the pages as an observer.
+
+**One page run.** What the stages produce for a page is held in one
+typed record, `stages.run.PageRun`, each field set by one stage: the
+drawing, the texts and unread words, the note boxes, the graphs as found
+(`geometry`) and as described (`graphs`: the same list), the radial
+charts, the live list of symbols, the line names, the legend, the end
+names, the error bars, the namer, the rows.  The naming steps take
+the run itself (`step.run(run)`), and the rule chains' contexts are
+views made from it (`run.graph_context()`, `run.chart_context()`), so
+adding an input to a step no longer means passing it through the
+pipeline's argument lists.
+
+**One way to change the symbols.** Every step that adds or drops
+symbols before naming is a rule of a chain run by `rules.run_rules`:
+`FIND_RULES`, `GRAPH_RULES` and now `CHART_RULES` (bars and lines, heat
+tiles, lone capped error bars, over a `ChartContext` that also carries
+the line names out).  So `--debug`, `PDFPOINTS_TRACE` and
+`PDFPOINTS_RULE_STATS` count and trace them as they do the filters.  The
+naming steps, which mostly annotate (series names, labels), stay steps.
+
+**Rules that state what they need** (`rules.Need`).  A rule may name the
+conditions without which it would change nothing (`needs=`): triangles
+for `drop_arrowheads`, plus signs for `drop_corner_ticks` and
+`merge_crossed_squares`, pictures used as markers for
+`add_image_symbols`, words and framed boxes for `drop_box_dashes`, and
+so on (`rules.py` for the needs on shapes, `stages/symbols.py` for those
+on the context).  `run_rules` tests them before the rule and skips it at
+the first that fails, so a rule that would build an index only to find
+nothing is not run; `--debug` prints, once a page per chain, the rules
+skipped and for what, and `PDFPOINTS_RULE_STATS` writes them with a sixth
+field.  A need may only state what holds whenever its rule acts (the
+suite and the role record check that skipping changes nothing); needs on
+thresholds stay inside the rules, where the margin recorder sees them.
+
+**Detectors apart from decisions.**  Where a step both searches the
+drawing and decides with thresholds, the search is a detector and the
+threshold test a small function of its own, so the decision can be read,
+tested and recorded alone.  Done so far:
+
+* fill and stroke pairs (`text.normalise.fill_stroke_pairs`):
+  `_painted_twice` finds paths drawn one after the other, one filled, one
+  stroked; `_one_marker` decides: one marker outline (`_same_outline`:
+  the very same subpath, or one read as the same marker shape whose
+  centre, size, width and height agree within `_SAME_OUTLINE_PT`,
+  0.01 pt), marker-sized, not text.  It used to ask for identical
+  coordinates, so outlines written two ways - Stata's a few millionths of
+  a point apart with the stroke left open, Excel's stroke closed by a last
+  segment, a rounded square stroked from another corner - were joined only
+  later by the symbols' `merge_fill_outline`: 12 673 joins on 50 test
+  files, now 1 116 on 38 (1 006 of them squares and rectangles).  The new test is narrower than that step's (2%
+  of place, 15% of size), so it joins nothing the symbols would not have
+  joined into the same point; squares still need the very same outline (a
+  heat map's cells, filled then framed, must stay tiles: 2407.03385v3).
+  `merge_fill_outline` stays for what the path test leaves: squares,
+  rectangles and shapes over 20 pt (bars and frames are read as pairs by
+  the axes and bars), sizes up to 15% apart, a step between the two,
+  pattern overlays.
+* notes at a scale's end (`text.labels.scale_notes`): every text reading
+  as a power of ten ("x10^-9", "1e7", "\u00b710^n") or an offset ("+1e6"),
+  found once; an axis takes the nearest in place by
+  `_axis_note_distance`, a colour bar by `charts.colourbar._bar_note_distance`.
+  The colour bars' own reader knew neither "\u00b710^n" nor matplotlib's
+  unicode minus.
+
+**Developer instruments as observers** (`observe.py`). The steps tell
+what they did - `observe.changes(page, symbols, step)` around a step that
+changes the list in place, `observe.found(page, what, **facts)` for what
+they settled, `emitted` for each point written - to `page.observers`,
+which is empty in a normal run: telling is a test of an empty tuple, and
+no list is copied.  An instrument registers a starter in
+`observe.STARTERS`; the role record does so when the package imports it
+(only with PDFPOINTS_ROLES set), and turns what it is told into claims.
+
+**Legend keys are the symbols themselves** (`model.Legend`): the naming
+stage turns the legend finders' {position: label} into a record keyed by
+symbol identity, so a key stays a key whatever later steps do to the
+list; the steps that work with positions ask for those of the list they
+hold (`legend.positions(symbols)`).
+
+**Values are a number or a category**: `scales.map_value` is typed by
+its mapping (a category name on a category axis, a number on a scale:
+`map_number`, `ScaleMap`), colour-bar values are numbers (their maps are
+linear or log), `meta.tick_range` and `meta.category_range` are apart
+(merged only for writing: `tick_cells`), and a bar's category value and
+the rows' sort key and error-bar ends take the number and the category
+as two variables.  An axis's ticks are of its kind (`model.Ticks`):
+`ScaleTicks` (position, number) or `NameTicks` (position, category
+name), never mixed; `isinstance` tells them apart and mypy narrows on it,
+so the scale fits (`scales.fit_axis`) and the label readers take numbers
+only.
+
+**Records with a lifecycle.** A graph is one dict from the moment it is
+found, typed by what the stage holding it may read: `GraphGeometry`
+(rect, axes, background, facet cell: the graph steps and the graph
+rules), `GraphText` (number, rotation, title, figure, caption and the
+tool, required: made by the titles and tools stage alone,
+`stages.titles.describe_graphs`) and `GraphOut` (twin scales, the
+colour-bar column's name: the chart and naming steps and the writers).
+The later types add keys to the earlier, so a function that needs only a
+graph's box takes `GraphGeometry` and accepts any of them, and the
+lookups give back the type they were given (`graphs.lookup`'s `G`).  A
+graph rule cannot read a title: mypy refuses it.  With
+`PDFPOINTS_CHECK_MODEL` each stage's records are checked against the
+type they should be by then (`check_step(graphs=...)` for the geometry,
+`described=...` once titled).
 
 `margins` is a developer tool, loaded only with PDFPOINTS_MARGINS set: it
 rewrites the package's modules as they load so that every comparison
@@ -112,7 +227,7 @@ subpath.  Levels are named and ordinal (guess, likely, firm, certain), not
 probabilities.  A higher level replaces a claim; at the same level the
 first claim stays; a claim of another role is logged as a conflict either
 way ("excluded" says what an item is not, and conflicts with nothing).
-Steps claim in bulk at their decisions: the text stage (outline pieces
+Steps tell their decisions to the record as an observer (observe.py), which claims in bulk: the text stage (outline pieces
 read as text), the axes (axis lines, ticks, grid lines and frame sides
 matched to the axes' geometry; tick labels), titles and captions, the
 rules (symbols added are data guesses, dropped ones excluded), the chart
@@ -242,16 +357,23 @@ typed - `PageIndex.get(name, source, build)` returns what `build`
 returns, `PageIndex.last(name, kind)` checks the class it hands back,
 `geometry.memoized` returns what its function does, and module-level
 caches declare their key and value types - so no value turns Any by
-passing through one (`warn_return_any`).  Values from pdfminer and
+passing through one (`warn_return_any`).  A module cache of answers
+about the page's objects is a `scope.PageCache` (or `DocumentCache`):
+it registers itself, and `scope.forget_page()` empties every one as each
+page ends (`Document.forget_page`), so none keeps a page's objects - or
+an id freed and reused - to the end of the file.  Values from pdfminer and
 fontTools are checked (`isinstance`) or annotated where they come in.
 A variable holds one kind of value: a distance and a drawing record, or
 a program and a "not yet read" flag, are two variables, not one of a
 union type.  Packages export the names others use explicitly ("import x
 as x", `no_implicit_reexport`).
 
-**Graph** (`build_graphs`)
-: `x`, `y` (axes); `rect` (plot box); later `no`, `title`, `figure`, `caption`, `rot`, `bg`
-  (drawing step of its background box, for insets).
+**Graph** (`build_graphs`): three types of one dict, by stage (see
+"Records with a lifecycle" above)
+: `GraphGeometry`: `x`, `y` (axes); `rect` (plot box); `x2`, `y2`, `paper`, `bg`
+  (drawing step of its background box, for insets), `facet`, `made_by`, `radial`, `third`.
+  `GraphText` adds `no`, `rot`, `title`, `figure`, `caption`, `tool` (required) and
+  `caption_box`, `tool_guess`; `GraphOut` adds `twin`, `twin_map`, `twin_unsure`, `value_name`.
 
 ## Page state
 
@@ -336,9 +458,9 @@ round a coloured disc) and dots hidden in lines;
 Marks in text: `strays.drop_symbols_in_prose` drops markers set in a
 line of running text outside every graph (a caption's sample markers,
 "···" in a formula, a full stop drawn as a shape).  Circles drawn as
-many-sided polygons are circles (`symbols._classify_subpath`), and discs
-filled as fans of thin triangles are rebuilt by
-`fragments.rebuild_strip_discs`.
+many-sided polygons are circles (`shapes._classify_subpath`), and discs
+filled as fans of thin triangles are redrawn as circles by
+`shapes.strip_discs_as_paths`.
 Images with a soft mask, a mask or drawn as a stencil (a translucent
 watermark over the page) are not covers: they hide no text or outlines.
 Tables: `nongraphs.drop_tables` rejects a graph with category axes both ways
@@ -410,9 +532,26 @@ steps need is done once:
   bytes each); `image_symbols` builds its table of stroke corners only on
   a page with picture markers.
 * **Graphs** (`graphs._cache_for`): the graph of each clipping box and a
-  grid of graph boxes, kept for the page's list of graphs and dropped by
-  `graphs.forget_graphs` after each page; `tools.PathsByX` hands each graph the paths in
+  grid of graph boxes, kept in the page's index for the page's list of
+  graphs, going with the page (the titles stage hands on the same list, so
+  the answers hold through the page).  Loops over every symbol ask a
+  `graphs.graph_locator`, which holds those answers for the list instead
+  of fetching them from the index twice per symbol (2.4 million times on
+  S1383762124002030's page 9); `tools.PathsByX` hands each graph the paths in
   its column (`graph_tool`, `guess_tool`).
+* **Paths near a plot** (`charts.assemble`): each path's box is four
+  numbers of one array beside the list of paths, not a (path, box) tuple
+  of about 220 bytes (66 MB on 2305.15675v1-015's 306 000 paths, held
+  through the chart rules).  A box kept for every subpath of the page was
+  measured and not kept: it would save 2-3% of the time on the files of
+  most subpaths but hold 11-32 MB through the stages where they peak.
+* **Rows written page by page** (`output.spill`): each page's rows go to
+  a temporary file as the page ends, all but the last page's, and the
+  columns the CSV needs are gathered as they go (`ColumnUse`); the CSV is
+  written by reading the pages back one at a time.  A long document no
+  longer holds every point of every page to the end; a document of one
+  page never touches the file.  `--json` reads them all back to build its
+  document.
 * **Legends**: line samples in a grid by height and x cell; texts sorted
   once.  **Crossing strokes**: identical strokes (stacks of duplicate
   points) merged before the neighbour search; strokes filed by length class
@@ -460,9 +599,11 @@ known grid) slightly worse, so the box middle stays.
 
 `tokenizer.coordinate_decimals` reads how many decimals a content stream's
 numbers are written with (the 95th percentile, so one odd number does not
-count); the interpreter turns that into a resolution in page units for each
+count; the operands of colour operators left out, which many writers give
+more decimals than their coordinates: R's "0.000 0.000 0.000 RG" beside
+2-decimal points, matplotlib's 10-decimal colours); the interpreter turns that into a resolution in page units for each
 path and Dingbats glyph (`res`: one unit of the last decimal, scaled by the
-transformation matrix).  `rows.value_digits` carries it through the axis
+transformation matrix).  `scales.value_digits` carries it through the axis
 mapping (|a| for a linear axis; |v| ln 10 |a| for a log axis; for the other
 scales of `scales.func_fit`, the change of value over one unit of
 resolution where the value lies) and writes each
@@ -470,25 +611,36 @@ x/y value down to that resolution plus one guard digit, so that rounding the
 output adds at most a tenth of the coordinates' own rounding (a value so
 near the float limit that the change over one step overflows gets the
 fewest digits: dm-book-433's 9×10^307); never fewer
-than 6 digits.  `--digits N` fixes the number instead.  For the random test
+than 6 digits.  When the accuracy of the program is known - R's and
+matplotlib's writers (`recorded.tool_accuracy`) or the producer's profile
+(below) - the values carry just the digits that accuracy resolves, at
+least one.  `--digits N` fixes the number instead.  For the random test
 plots this puts every point within the rounding of the PDF's coordinates:
 0.000125 data units with 3 decimals, 1.25e-8 with 10 significant digits.
 
 ## The tool that drew a graph (meta file)
 
-`read/tools.py` names the program from what the PDF records.  pdfTeX keeps an
+`producers/recorded.py` names the program from what the PDF records.  pdfTeX keeps an
 embedded graphic's own document information in its Form XObject
 (/PTEX.InfoDict: Creator, Producer); an XObject may also carry XMP metadata
-(xmp:CreatorTool).  The interpreter gives each path and Dingbats marker the
-tool of the innermost embedded graphic that drew it (`form_tool`), and
-`tools.graph_tool` takes the most common one among the paths inside a
-graph's box.  Creator is preferred; Producer is used when it only adds a
+(xmp:CreatorTool).  The readers of these records are there too
+(`document_record` for the file's own, `form_tool` and `form_source` for an
+embedded graphic's, read once a page).  The interpreter gives each path and
+Dingbats marker the tool of the innermost embedded graphic that drew it
+(`form_tool`), and `recorded.graph_tool` takes the most common one among
+the paths inside a graph's box.  Creator is preferred; Producer is used when it only adds a
 version ("R" + "R 4.0.2") or when Creator is empty.  Programs that only
 convert or print to PDF (Ghostscript, Distiller, PScript5, PDF libraries,
 cairo, ...) are never reported.  Failing that, the document's own
 Creator/Producer is used, but only when it names a plotting program (a PDF
 written by R or matplotlib): the Creator of a LaTeX or Word document says
 nothing about the program that drew a chart in it.
+
+`producers/recorded.py` also keeps what the reading needs to know of one
+program's PDF writer: the ZapfDingbats marker glyphs R's pdf() device
+draws and where their data point lies (`DINGBAT_SYMBOLS`,
+`DINGBAT_ANCHOR`, used by the interpreter and the legend reading), and the
+coordinate rounding of R's and matplotlib's writers (`tool_accuracy`).
 
 ## Guessing the tool from the drawing style (meta file)
 
@@ -513,3 +665,169 @@ ggplot imitation, seaborn darkgrid; scatter, line and bar charts) were used
 as a check: all six were guessed as matplotlib (a seventh, seaborn's
 "white" style, has no tick marks and is not found as a graph at all).
 
+
+## Producer profiles (pdf-habits.json)
+
+pdf-habits.sh draws probe graphs of known data with every PDF creation route
+on a machine and writes what it measured to a configuration file,
+pdf-habits.json: for each route and machine, regular expressions for the
+Producer and Creator it leaves, the decimals it writes, the error of its
+marker positions and the habits it showed (coincident points drawn once,
+corner points left out, invisible marker copies, fill and stroke apart, ...).
+`producers/profiles.py` reads it (`--producers FILE`, else
+`PDFPOINTS_PRODUCERS`, else the file shipped in `pdfpoints/producers`,
+measured on Linux Mint 22; `none` reads nothing, and every output is then as
+it was before profiles).  The file holds only what pdfgraph2csv reads (each
+route's tool, match, habits, seven accuracy fields and when it was
+measured); everything else pdf-habits.sh measured is in
+pdf-habits-details.json beside it, of which pdfgraph2csv reads, when it
+is there, the post-processors, the fingerprints, the strings each route
+wrote, the invisible-copy layouts, the errors without outlier series and
+the routes not measured
+(revision 4: pdf-habits.sh now writes revision 5, read the same way but for the marker offsets, used only from revision 5; both files are described by the JSON schemas next to them).  The file shipped is the
+user's Linux Mint 22 measurement of December 2026: 101 routes, every one
+with rules recorded, no post-processors (pdf-habits.sh run without
+`--post`).  Routes with no regular expression (rasters) or
+whose measurement failed (no digits kept: base R's SVGs through cairo,
+markers 150 pt off) are left out.
+
+A graph's profile comes from the Creator and Producer of the embedded
+graphic its paths were drawn in (/PTEX.InfoDict, carried on each path as
+`Drawn.source`), else from the document's.  A route matches when its
+Producer expression does and its Creator expression does (a route recorded
+with no Creator matches only a PDF with none).  Several routes share one
+producer - every SVG converted by cairo says "cairo 1.18.0" - so a profile
+combines them conservatively: its accuracy is the largest of theirs, its
+habits all of theirs.  Routes whose decimals are coarser than the numbers
+of the PDF (its unit under half of theirs) could not have written it and
+are left out.
+
+What the profiles change:
+
+- **Digits.** Each route's accuracy is the step its marker positions are
+  good to: twice its largest error (a rounding loss's step), or four times
+  its median error when a few markers far off make that larger, divided by
+  the scale its probe was drawn at (the step after the transforms over the
+  step of the decimals), so that it holds at any page scale.  Carried to the
+  page by the symbol's scale it becomes the step `value_digits` works from,
+  with no guard digit and no minimum of 6, unless it is under half the
+  resolution of the PDF's numbers (those numbers are then not the
+  producer's - a marker placed by a whole-number matrix - and the usual
+  digits are kept) or not coarser than the recorded tool's accuracy.  The
+  last digit's place is at or under the step: one more digit than
+  pdf-habits.sh counts as supported when the step is not a power of ten, so
+  that rounding never adds more error than the producer's own.  On
+  pdf-habits.sh's probes: 2-, 3- and 6-decimal pages are written with 4.9,
+  5.8 and 8.8 significant digits on average (5, 6 and 9 supported; 6.9, 6.9
+  and 9.8 before); SVG through wkhtmltopdf with 4.8 (12.2 before), through
+  rsvg with 4.8 (6.9 before).
+- **Invisible copies.** wkhtmltopdf paints every marker twice: its whole
+  shape fully transparent, then a face and an edge ring of about its size
+  on its centre.  The interpreter lists the paths painted fully transparent
+  (fill and stroke alpha 0); for a producer whose profile lists
+  `invisible_copies`, `merge_invisible_copies` gives each copy the face's
+  colour and drops the face and ring.  On the probes: 469 extra points and
+  three series in black before; 1 extra point and their colours after.
+  How a producer lays its copies out, where pdf-habits.sh measured it
+  (the details file's `habit_details.invisible_copies`: order, how, the
+  visible parts and their size over the copy's), widens what is looked
+  for: a copy drawn after its visible parts is joined with the paths
+  before it, a copy painted white on the white page ("white on white") is
+  a copy as one painted with alpha 0 is, and the visible parts may be up
+  to 1.25 times the largest size ratio measured (else twice the copy's).
+- **Line vertices and bar ends** have accuracies of their own where
+  pdf-habits.sh measured them on its line and bar probes
+  (`accuracy.by_kind`): their digits follow those, markers' the route's.
+  Where the probe's CTM scale was measured (`accuracy.ctm_scale`), the
+  accuracy is carried to any page scale by it, in place of the scale
+  worked out from the step and the decimals.
+- **Rules.** Every rule runs on every page, whatever its producer.
+  Skipping the rules a known producer's probes had not needed (their
+  `rule:NAME` habits, up to configuration revision 5) was removed on
+  2026-12-09: over the 310 test PDFs the rules that could be skipped took
+  under 1% of the time even if every page had a known producer (they were
+  skipped on pages of 11 files, with no measurable saving and no memory
+  saved), and the probes do not draw every chart a producer can -
+  skipping bars_and_lines for matplotlib lost every point of
+  2602.03839v2-029.  Configurations of earlier revisions still load;
+  their `rule:NAME` habits are ignored.
+- **Tolerances.** 1.5 times the page's producers' largest marker error
+  (half the step each route is good to, or its largest error with
+  outlier series left out - the details file's
+  `error_pt_without_outliers`, 0.0006 pt for Ghostscript's EPS against
+  0.24 pt with its anchor points - when that is smaller; at most 1 pt)
+  widens the steps that take positions as one place: a marker's
+  fill and stroke (`normalise._same_outline`), fill and outline and
+  pattern overlays (`symbols._same_place`), arcs at one centre
+  (`fragments`), a line's ends on markers (`stages.naming`) and a line
+  joining markers (`charts.assemble._joins`).  Half the step of their
+  coarsest colour decimals widens the legend colour matches
+  (`namer._SWATCH_COLOUR`, `swatches._SWATCH_BAR_RGB`).  A tolerance only
+  ever widens a constant (context.PRODUCER, set for each page).  The
+  configuration's `tolerance_pt` is not used: it is the step, and some
+  Inkscape routes were measured at a 1 pt step (decimals 0) that their
+  PDFs do not have, while plotly through Firefox and Inkscape has one
+  anchor 0.42 pt off; with the Mint file the largest tolerance is 0.036 pt.
+- **Marker offsets.** pdf-habits.sh measures pdfgraph2csv's reading of
+  each symbol against the true point, as a share of the marker's size,
+  less the same for the graph's circles (`accuracy.marker_offsets`).
+  Where every route of a graph's producer measured the same offset for a
+  symbol, make_rows takes it off (not on a page or graph read turned).
+  Offsets of a configuration before revision 5 are not used: they were
+  measured without taking off the graph's own, and pdfgraph2csv reads
+  the probes' first graph about 5% of a marker low for every symbol -
+  the triangles drawn there seemed to have an offset (4.9% for pgfplots,
+  ReportLab and hand-written SVG) that the circles and squares of the
+  same graph had too.  With every marker kind drawn on the probes
+  (revision 5) no symbol has shown an offset of its own.
+- **Post-processors.** A PDF whose Producer is a post-processor's that
+  writes its own (the details file's `post_processors`, "original kept")
+  and whose Creator is a measured route's gets that route's profile with
+  the error the post-processor adds (`via`).  Post-processors that keep
+  the original Producer (qpdf, pikepdf) leave the PDF matching its route.
+- **Versions.** The details file records the Producer and Creator
+  strings each route's probes were written with.  Where a profile's
+  routes were measured with several versions (matplotlib 3.6.3 and 3.10.1
+  on one machine), only those of the PDF's version are used: one release
+  (the same major and minor numbers), or between two versions of its major
+  number measured by one route.  A PDF of a version none was measured
+  with keeps all the routes, is warned of ("its producer profile was
+  measured with versions 3.6.3, 3.10.1; this PDF has 3.11.2; its accuracy
+  and habits may differ"), and gets a `version_not_measured` note in
+  the JSON.  Numbers from 1900 up are years, not versions.  The
+  expressions are matched against the strings as pdfgraph2csv reads them,
+  their ends trimmed (dvipdfmx's Creator begins with a space).
+- **Coverage.** A graph whose producer matches no route gets a
+  `not_measured` note in the JSON when its Producer or Creator names a
+  measured program: the routes of it measured, and those pdf-habits.sh
+  could not measure (the details file's `not_measured`: "matplotlib cairo
+  (failed)", "matlab (all routes) (skipped: tool missing)") - a route
+  missing from the configuration is no route without habits.
+- **Warnings and notes.** A producer all of whose routes lost points
+  (`coincident_drawn_once`, `corner_points_dropped`: LibreOffice Calc, for
+  one) is named in a warning, so that a missing point is not taken for a
+  misreading; the JSON gives each graph's notes (`producer_notes`): the
+  distance under which points may have been drawn once
+  (`habit_limits.coincident_drawn_once_pt`), the plot corners with no point,
+  the points drawn outside the axis limits that are data.
+- **Uncertainty.** The JSON's `x_unc` and `y_unc` use the producer's step
+  where it is coarser than the coordinates' resolution.
+- **The producer guess.** With no profile, `--json` and `--habits` give a
+  guess at the route from the fingerprints of the details file
+  (`producers/fingerprint.py`: the features worked out from pdfgraph2csv's
+  reading as pdf-habits.sh's extractor defines them, scored as its naive
+  Bayes record does), written when the likeliest route's probability is
+  0.5 or more.  A hint: nothing follows from it.
+- **The program guess.** `guess_weights` (weights pdf-habits.sh proposes for
+  the evidence of `styles.score_tool`, keyed "PROGRAM: what was seen", numbers
+  as N) replace the built-in ones, but only with `--guess-weights`: the
+  Mint file's weights, fitted on the probes alone, named the program of 8
+  of the regression files wrongly (seaborn and Maj-Petr as MATLAB, the
+  boxer pages as matplotlib) and of 1 rightly (ggplot as R).
+- **The records.** The habit record (`--habits`) and the `--internal` JSON
+  give the profile matched (`producer_profile`).
+
+Not used: `fingerprint_information` (how well each feature tells tools
+apart) and the rest of the details file.  With the Mint file, digits of 46
+regression outputs changed (every changed value a rounding of the old one,
+checked cell by cell).

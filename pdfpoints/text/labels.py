@@ -7,16 +7,31 @@ scales.py's.)
 
 from __future__ import annotations
 
-import math
 import bisect
+import math
 import re
 import sys
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from ..geometry import median
-from ..scales import LabelPairs, fit_axis, nominal_map
-from .items import parse_number
-from ..model import Axis, AxisMap, Label, Labelled, Line, Point, Text, TickGroup, centres_of, text_of
-from typing import TYPE_CHECKING, cast
+from ..model import (
+    Axis,
+    AxisMap,
+    Label,
+    Labelled,
+    LabelPairs,
+    Line,
+    Point,
+    ScaleTicks,
+    Text,
+    TickGroup,
+    centres_of,
+    resolve_named_tuple,
+    text_of,
+)
+from ..scales import fit_axis, nominal_map
+from .items import SHORT_YEAR_RE, duration_parts, parse_number
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -88,9 +103,9 @@ def _flush_column(apos: float, places: list[float], *, page: Page) -> Point | No
         # (their distances from the line differing by more than 0.6 of a
         # size: the one row at one distance would not take them)
         if len(col) >= _FLUSH_MIN and any(r[1] <= _FLUSH_NEAR_EMS * r[2] for r in col) and \
-                max(r[1] for r in col) - min(r[1] for r in col) > _FLUSH_RAGGED * median(r[2] for r in col):
-            if best is None or len(col) > len(best):
-                best = col
+                max(r[1] for r in col) - min(r[1] for r in col) > _FLUSH_RAGGED * median(r[2] for r in col) and \
+                (best is None or len(col) > len(best)):
+            best = col
     if not best:
         return None
     return (median(r[0] for r in best), min(r[1] for r in best))
@@ -190,7 +205,7 @@ def _join_second_lines(pairs: list[_Placed], orient: str, apos: float | None, *,
         taken.add(id(t))
         top, low = (t, tx) if t["bbox"][3] > b[3] else (tx, t)
         c = t["bbox"]
-        joined = cast(Text, {**tx, "text": "%s %s" % (text_of(top).strip(), text_of(low).strip()),
+        joined = cast(Text, {**tx, "text": f"{text_of(top).strip()} {text_of(low).strip()}",
                              "bbox": (min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3]))})
         out.append((place, joined, d))
     return out
@@ -420,9 +435,9 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
         # from the top of its timeline and from the left of its scatter,
         # carry the same numbers)
         n = len(pairs) + 1 - k if orient == "y" else k
-        out.append(((t, text_of(tx).strip() if readable else "#%d" % n), tx))
+        out.append(((t, text_of(tx).strip() if readable else f"#{n}"), tx))
     if debug:
-        print("[debug] nominal %s-axis: %s" % (orient, [(round(t, 1), v) for (t, v), _ in out]),
+        print(f"[debug] nominal {orient}-axis: {[(round(t, 1), v) for (t, v), _ in out]}",
               file=sys.stderr)
     return out
 
@@ -563,17 +578,33 @@ _SPLIT_OFF = 0.12   # a label over 0.12 of a spacing off its tick is between tic
 def split_labels_at_ticks(ticks: list[float], orient: str, numeric: list[Text]) -> list[Text]:
     """Labels of neighbouring ticks may be written as one string ('510 20'
     for 5, 10 and 20).  A numeric text covering two or more ticks is cut
-    into digit groups, each centred on one tick."""
+    into digit groups, each centred on one tick; no group spans a word
+    space."""
     if len(ticks) < 2:
         return numeric
     spacing = min(b - a for a, b in zip(ticks, ticks[1:]))
     k = 0 if orient == "x" else 1
     out = []
     for tx in numeric:
-        gl = [g for g in tx.get("glyphs", ()) if not g[0].isspace()]
+        allg = list(tx.get("glyphs", ()))
+        gl = [g for g in allg if not g[0].isspace()]
         if tx["rotated"] or len(gl) < 2:
             out.append(tx)
             continue
+        # (a group never spans a word space: 460-066's "1940 1960 1980
+        # 2000" over a lattice's right column was cut at the panels' grid
+        # lines into "1940196", "1", "9802000")
+        spaced = set()                       # gl indexes with a space before them
+        chars = [g[0] for g in allg]
+        txt0 = tx.get("text") or ""
+        if sum(1 for c in txt0 if not c.isspace()) == len(gl):
+            chars = list(txt0)               # (the spaces kept in the text only)
+        n_seen = 0
+        for ch in chars:
+            if ch.isspace():
+                spaced.add(n_seen)
+            else:
+                n_seen += 1
         lo, hi = tx["bbox"][k], tx["bbox"][k + 2]
         inside = [t for t in ticks if lo - _SPLIT_REACH * spacing <= t <= hi + _SPLIT_REACH * spacing]
         if len(inside) < 2:
@@ -594,6 +625,8 @@ def split_labels_at_ticks(ticks: list[float], orient: str, numeric: list[Text]) 
                 if c0 == INF:
                     continue
                 for j in range(i + 1, n + 1):
+                    if any(q in spaced for q in range(i + 1, j)):
+                        break                            # (across a space)
                     cj = centre(i, j)
                     for m2 in range(m, len(inside)):
                         d = abs(cj - inside[m2])
@@ -636,10 +669,10 @@ def split_labels_at_ticks(ticks: list[float], orient: str, numeric: list[Text]) 
     return out
 
 
-def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text]) -> LabelPairs:
+def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text]) -> ScaleTicks:
     """Pair each tick with the numeric label just beyond it (on the `sign`
     side of `outer`, centred on the tick).  Each label and each tick is used
-    once, best matches first.  Returns a LabelPairs list of (tick, value).
+    once, best matches first.  Returns a ScaleTicks list of (tick, value).
 
     A y label turned along the axis may end at its tick instead
     (Seongmin-PhD-044: ggplot's turned y labels, justified to the tick),
@@ -674,7 +707,7 @@ _BETWEEN_MIN = 3        # labels between ticks: three or more
 _BETWEEN_NEARER = 0.5   # their mean offset from the midpoints under half that from the ticks
 
 
-def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], centred: LabelPairs) -> LabelPairs | None:
+def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], centred: ScaleTicks) -> ScaleTicks | None:
     """Labels centred between the ticks, as Excel sets them when the ticks
     separate the categories (418878main_FSWC_Final_Report-031: years
     1968, 1970 ... each centred in its year's slot, half a slot past the
@@ -699,7 +732,7 @@ def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, num
         return None
     k = 0 if orient == "x" else 1
 
-    def off(pairs: LabelPairs) -> float:
+    def off(pairs: ScaleTicks) -> float:
         total: float = sum(abs(tx["center"][k] - t) for (t, _), tx in zip(pairs, pairs.items))
         return total / len(pairs)
     if centred and off(halves) >= _BETWEEN_NEARER * off(centred):
@@ -724,7 +757,7 @@ _PAIR_GAP_COST = 0.2    # cost of a label's distance from the axis
 
 
 def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], by_ends: bool,
-                   loose: bool = False) -> LabelPairs:
+                   loose: bool = False) -> ScaleTicks:
     spacing = min((b - a for a, b in zip(ticks, ticks[1:])), default=0) or 1e9
     ordered = all(a <= b for a, b in zip(ticks, ticks[1:]))
     cands = []
@@ -790,7 +823,8 @@ def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, num
         used_x.add(j)
         trip.append((ticks[i], v, numeric[j]))
     trip.sort(key=lambda t: t[0])
-    return LabelPairs.of([((t, v), tx) for t, v, tx in trip])
+    return ScaleTicks([(t, v) for t, v, _ in trip], [tx.get("angle", 0.0) for _, _, tx in trip],
+                      [tx for _, _, tx in trip])
 
 
 _SNAP_DEG = 15  # angles snapped to 0, 90, 180 within 15 degrees
@@ -911,6 +945,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
         if a["map"]["kind"] == "nominal":
             m = nominal_map(kept) if len(kept) >= _SHARED_MIN else None
         else:
+            assert isinstance(pairs, ScaleTicks)      # (a scale's labels are numbers)
             m = fit_axis(pairs)
         if m is None:
             continue
@@ -934,52 +969,97 @@ _MULT_SIDE_EMS = 6     # beside the axis within 6 font sizes
 _MULT_LEVEL_EMS = 2.5  # level with its labels within 2.5 font sizes
 
 
+class ScaleNote(NamedTuple):
+    """A note written once at a scale's end (scale_notes): a power of ten
+    ("x10^-9", "1e7": `power`) or an offset added to every value ("+1e6":
+    `offset`), never both."""
+    text: Text
+    power: int | None
+    offset: float | None
+
+
+resolve_named_tuple(ScaleNote, globals())
+
+
+def scale_notes(texts: Sequence[Text]) -> list[ScaleNote]:
+    """The detector of scale-end notes, for axes (apply_axis_multipliers)
+    and colour bars (charts.colourbar): every unturned text that reads as a
+    power of ten or as an offset, in text order.  Where a scale takes one
+    is each scale's own decision (_axis_note_distance, colourbar's
+    _bar_note_distance): the nearest in place."""
+    out: list[ScaleNote] = []
+    for t in texts:
+        if t["rotated"]:
+            continue
+        s = _plain(t)
+        m = _MULT_RE.match(s)
+        if m:
+            out.append(ScaleNote(t, int(m.group(1)), None))
+            continue
+        o = _OFFSET_RE.match(s)
+        if o:
+            sign, mant, ex = (o.group(1), o.group(2), o.group(3)) if o.group(1) else \
+                (o.group(4), o.group(5), o.group(6))
+            v = float(mant) * 10.0 ** int(ex or 0)
+            out.append(ScaleNote(t, None, -v if sign == "-" else v))
+    return out
+
+
+def _axis_note_distance(a: Axis, labels: Sequence[Labelled], t: Text) -> float | None:
+    """How far a note is from axis a's end, or None when it is not where
+    an axis's note is written: above a y axis's top (from half a font size
+    below it to 3 above, beside the axis within 6 sizes), or past an x
+    axis's end within 3 sizes, level with its labels within 2.5."""
+    s = t["size"] or 1.0
+    b = t["bbox"]
+    if a["orient"] == "y":
+        ok = (a["hi"] - _MULT_BELOW_EMS * s <= b[1] <= a["hi"] + _MULT_REACH_EMS * s and
+              a["pos"] - _MULT_SIDE_EMS * s <= b[0] <= a["pos"] + 2 * s)
+        d = abs(b[1] - a["hi"])
+    else:
+        lab_c = sum(tx["center"][1] for _, tx in labels) / len(labels)
+        # (its span reaching the axis's end: pgfplots sets "·10^-6"
+        # under the end, ending there, 2.3 font sizes long)
+        d = max(b[0] - a["hi"], a["hi"] - b[2], 0.0)
+        ok = d <= _MULT_REACH_EMS * s and abs(t["center"][1] - lab_c) <= _MULT_LEVEL_EMS * s
+    return d if ok else None
+
+
 def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
     """Scale factors written once at the end of an axis, e.g. 'x10^-9' above
     the top of a y axis or at the right end of an x axis.  (The 'x' itself
     is often a symbol glyph or a drawing, so only '10^n' may remain.)
     matplotlib writes them "1e-6", and an offset added to every value
     "+1e6" (the user's matplotlib-pdf-sigdigits pages 3 and 4).  The
-    texts used so are taken out of `texts`: notes of their axes."""
+    texts used so are taken out of `texts`: notes of their axes.
+    (scale_notes finds the notes; _axis_note_distance decides which an
+    axis takes.)"""
     used = {id(tx) for a in axes for _, tx in a.get("labels", ())}
     notes: set[int] = set()          # the multipliers and offsets used
+    found = scale_notes(texts)
     for a in axes:
         labels = a.get("labels") or []
         if a["map"]["kind"] == "nominal" or not labels:
             continue
         if any(_MULT_RE.match(_plain(tx)) for _, tx in labels):
             continue                 # labels are powers of ten themselves
-        best = None
-        offset = None
-        for t in texts:
-            if id(t) in used or t["rotated"]:
+        best: tuple[float, int, Text] | None = None
+        offset: tuple[float, float, Text] | None = None
+        linear = a["map"]["kind"] == "linear"
+        for n in found:
+            t = n.text
+            if id(t) in used or (n.power is None and not linear):
                 continue
-            m = _MULT_RE.match(_plain(t))
-            o = _OFFSET_RE.match(_plain(t)) if m is None and a["map"]["kind"] == "linear" else None
-            if not m and not o:
+            d = _axis_note_distance(a, labels, t)
+            if d is None:
                 continue
-            s = t["size"] or 1.0
-            b = t["bbox"]
-            if a["orient"] == "y":
-                ok = (a["hi"] - _MULT_BELOW_EMS * s <= b[1] <= a["hi"] + _MULT_REACH_EMS * s and
-                      a["pos"] - _MULT_SIDE_EMS * s <= b[0] <= a["pos"] + 2 * s)
-                d = abs(b[1] - a["hi"])
-            else:
-                lab_c = sum(tx["center"][1] for _, tx in labels) / len(labels)
-                # (its span reaching the axis's end: pgfplots sets "·10^-6"
-                # under the end, ending there, 2.3 font sizes long)
-                d = max(b[0] - a["hi"], a["hi"] - b[2], 0.0)
-                ok = d <= _MULT_REACH_EMS * s and abs(t["center"][1] - lab_c) <= _MULT_LEVEL_EMS * s
-            if ok and m and (best is None or d < best[0]):
-                best = (d, int(m.group(1)), t)
-            elif ok and o and (offset is None or d < offset[0]):
+            if n.power is not None and (best is None or d < best[0]):
+                best = (d, n.power, t)
+            elif n.offset is not None and (offset is None or d < offset[0]):
                 # (matplotlib's offset text: the user's matplotlib-pdf-
                 # sigdigits page 3, x 1000000 .. 1000001 labelled 0 ... 1
                 # and "+1e6")
-                sign, mant, ex = (o.group(1), o.group(2), o.group(3)) if o.group(1) else \
-                    (o.group(4), o.group(5), o.group(6))
-                v = float(mant) * 10.0 ** int(ex or 0)
-                offset = (d, -v if sign == "-" else v, t)
+                offset = (d, n.offset, t)
         if offset:
             mp = a["map"].copy()
             if mp["kind"] == "linear":
@@ -1023,3 +1103,131 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
 def _plain(t: Label) -> str:
     """A text stripped, with a unicode minus as "-" (matplotlib's "1e\u22126")."""
     return text_of(t).strip().replace("\u2212", "-")
+
+
+# label values read as a whole axis: durations, months under years, short
+# years (moved here from scales, which no longer reads text)
+
+def duration_axis(pairs: ScaleTicks) -> tuple[ScaleTicks, ScaleTicks | None] | None:
+    """Labels that are all durations ('1 min', '1 hour', '1 day') are read
+    in the smallest unit among them (the user's rule: an axis labelled in
+    minutes, hours and days gives values in minutes; one labelled 1 s ...
+    64 h gives seconds).  Returns (the pairs in that unit, the same counted
+    in working time - a day of 8 hours, a week of 40 - or None when no label
+    is in days or longer); None if the labels are not all durations.
+
+    Charts of the length of tasks place '1 day' at 8 hours and '1 week' at
+    40 on a log axis; the caller keeps the reading that fits the ticks."""
+    items = getattr(pairs, "items", None)
+    if not items or len(items) != len(pairs):
+        return None
+    found = [duration_parts(tx["text"]) for tx in items]
+    parts = [p for p in found if p is not None]
+    if len(parts) < len(found):
+        return None
+    unit = min(u for _, u, _ in parts)
+    calendar = ScaleTicks([(c, n * u / unit) for (c, _), (n, u, _) in zip(pairs, parts)],
+                          pairs.angles, items)
+    if all(u == w for _, u, w in parts):
+        return calendar, None
+    work = ScaleTicks([(c, n * w / unit) for (c, _), (n, _, w) in zip(pairs, parts)],
+                      pairs.angles, items)
+    return calendar, work
+
+
+def mixed_unit_durations(pairs: ScaleTicks) -> bool:
+    """Are the labels durations in more than one unit ("2 d", "8 w")?"""
+    items = getattr(pairs, "items", None)
+    if not items:
+        return False
+    parts = [duration_parts(tx["text"]) for tx in items]
+    return all(p is not None for p in parts) and len({p[1] for p in parts if p is not None}) > 1
+
+
+_YEAR_MIN = 1000        # a four-digit year: 1000 to 2999
+
+
+_YEAR_MAX = 2999        # (the latest year)
+
+
+_MONTH_ROW_FAR = 0.8    # a month row farther than 0.8 of the year row
+
+
+_MONTH_RUN_STEPS = 0.6  # a year's months span its run of ticks plus 0.6 of a step
+
+
+def compose_month_axis(pairs: ScaleTicks, numeric: list[Text], orient: str, apos: float) -> ScaleTicks:
+    """Month names on an axis read as 0..11.  When year numbers are written
+    beyond the month labels (one per run of months), each tick becomes
+    year + month/12; months of runs without a year continue the count."""
+    items = getattr(pairs, "items", None)
+    if not items or not all(tx.get("month") is not None for tx in items):
+        return pairs
+    k = 0 if orient == "x" else 1
+    ticks = [t for t, _ in pairs]
+    months = [int(v) for _, v in pairs]
+    # runs: a new run starts where the month number goes down
+    runs, cur = [], [0]
+    for i in range(1, len(months)):
+        if months[i] <= months[i - 1]:
+            runs.append(cur)
+            cur = []
+        cur.append(i)
+    runs.append(cur)
+    if len(runs) == 1 and not any(_YEAR_MIN <= t["value"] <= _YEAR_MAX for t in numeric
+                                  if t.get("month") is None and t["value"] is not None):
+        return pairs                                  # plain months 0..11
+    far = max(abs((tx["bbox"][1 - k] + tx["bbox"][3 - k]) / 2 - apos) for tx in items)
+    years = [t for t in numeric if t.get("month") is None and t["value"] is not None
+             and float(t["value"]).is_integer() and _YEAR_MIN <= t["value"] <= _YEAR_MAX
+             and abs(t["center"][1 - k] - apos) > far * _MONTH_ROW_FAR]
+    # a year is written under its run of months (centred on it, or under
+    # its first month), a little beyond the month names
+    step = ticks[1] - ticks[0] if len(ticks) > 1 else 10
+    run_year = []
+    for run in runs:
+        lo = min(ticks[i] for i in run) - _MONTH_RUN_STEPS * step
+        hi = max(ticks[i] for i in run) + _MONTH_RUN_STEPS * step
+        ys = [t for t in years if lo <= t["center"][k] <= hi]
+        nearest = min(ys, key=lambda t: abs(t["center"][1 - k] - apos)) if ys else None
+        run_year.append(int(cast(float, nearest["value"])) if nearest else None)
+    if not any(y is not None for y in run_year):
+        out = []
+        for r, run in enumerate(runs):
+            for i in run:
+                out.append((ticks[i], float(months[i] + 12 * r)))
+        return ScaleTicks(out, pairs.angles, items)
+    base = next((y - r for r, y in enumerate(run_year) if y is not None))
+    out = []
+    for r, run in enumerate(runs):
+        ry = run_year[r]
+        y = ry if ry is not None else base + r
+        for i in run:
+            out.append((ticks[i], y + months[i] / 12.0))
+    return ScaleTicks(out, pairs.angles, items)
+
+
+def fix_short_year_centuries(pairs: ScaleTicks) -> ScaleTicks:
+    """Short years ('95) next to full years on one axis: give each the
+    century that keeps the labels in axis order."""
+    items = getattr(pairs, "items", None)
+    if not items:
+        return pairs
+    short = [k for k, tx in enumerate(items) if SHORT_YEAR_RE.fullmatch(text_of(tx).strip())]
+    full = [k for k, tx in enumerate(items) if k not in short and _YEAR_MIN <= pairs[k][1] <= _YEAR_MAX]
+    if not short or not full:
+        return pairs
+    out = list(pairs)
+    for k in short:
+        c, v = out[k]
+        yy = int(v) % 100
+        best: Any = None
+        for cent in (1800, 1900, 2000, 2100):
+            cand = cent + yy
+            # count full-year labels on the wrong side of this candidate
+            bad = sum(1 for f in full if (out[f][0] - c) * (out[f][1] - cand) < 0)
+            near = min(abs(out[f][1] - cand) for f in full)
+            if best is None or (bad, near) < best[0]:
+                best = ((bad, near), cand)
+        out[k] = (c, float(best[1]))
+    return ScaleTicks(out, pairs.angles, items)

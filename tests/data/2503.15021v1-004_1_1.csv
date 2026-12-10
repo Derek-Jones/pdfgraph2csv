@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,667.000003,bom.xml,steelblue,#1f77b4
+1,1,bar,,0,795.999995,gl-sbom-dep-scan-python-latest.cdx.json,steelblue,#1f77b4
+1,1,bar,,0,963.999999,spdx.yaml,steelblue,#1f77b4
+1,1,bar,,0,964.999999,spdx.spdx,steelblue,#1f77b4
+1,1,bar,,0,973.999997,cdx.json,steelblue,#1f77b4
+1,1,bar,,0,981.999995,vcpkg.spdx.json,steelblue,#1f77b4
+1,1,bar,,0,1153.999998,sbom.json,steelblue,#1f77b4
+1,1,bar,,0,1223.000003,cyclonedx.json,steelblue,#1f77b4
+1,1,bar,,0,2165.999999,spdx.json,steelblue,#1f77b4
+1,1,bar,,0,3382.000006,manifest.spdx.json,steelblue,#1f77b4

@@ -18,14 +18,35 @@ shape:
                             with the step's name: "why is this point
                             missing?" (page coordinates are those written
                             by --internal)
+  --habits FILE             (cli) the rules and normalisers that changed
+                            something on each page, with their counts, in
+                            the habit record
   PDFPOINTS_RULE_STATS=FILE append "page<TAB>step<TAB>dropped<TAB>added<TAB>changed"
                             for every step of every page to FILE: summed
                             over the regression suite, the steps that never
                             change anything are those no test exercises
+                            (a rule skipped for a need: 0 0 0 and a sixth
+                            field, "skipped: <need>")
+
+A rule may state what it needs (`needs=`): conditions on the symbols or
+the context without which it would change nothing - triangles for the
+arrowhead filter, pictures used as markers for add_image_symbols.  The
+runner tests them in order before the rule and skips the rule at the
+first that fails, so a rule that would only build an index to find
+nothing is not run at all, and --debug says, once a page per chain,
+which rules were skipped and for what ("rules skipped: drop_arrowheads
+(triangles), ...").  A need may only say what is true whenever the rule
+acts: skipping must change nothing (the regression suite checks this).
+Needs on thresholds are left in the rules (the margin recorder follows
+comparisons inside them).
 
 A rule is a function (symbols, ctx) -> symbols, where ctx carries what the
 steps read (the page model, the interpreter's drawing, the graphs, the
 page's text, ...).  The order of a list is the order the steps run in.
+Three chains: FIND_RULES and GRAPH_RULES (stages.symbols), before and
+after the graphs are found, and CHART_RULES (stages.charts), once they
+are described: every step that adds or drops symbols before naming.
+The page's observers (observe.py) are told each rule's effect.
 """
 
 from __future__ import annotations
@@ -33,11 +54,32 @@ from __future__ import annotations
 import os
 import re
 import sys
-from typing import AbstractSet, Callable, Generic, Sequence, TYPE_CHECKING, TypeVar, Union
+from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
+from typing import (
+    TYPE_CHECKING,
+    Callable,
+    Generic,
+    Protocol,
+    TypeVar,
+    Union,
+)
 
-from .model import Box, CHECKING, Graph, PartKey, Path, Symbol, Text, check_step
+from .model import (
+    CHECKING,
+    Box,
+    GraphGeometry,
+    GraphOut,
+    PartKey,
+    Path,
+    Symbol,
+    Text,
+    check_step,
+)
+from .observe import changed
 
 if TYPE_CHECKING:
+    from .options import Options
     from .page import Page
     from .read.document import Document
     from .read.interpreter import Interpreter
@@ -49,7 +91,7 @@ class FindContext:
     page model, the drawing, its paths, the outline pieces read as text
     and the document."""
 
-    __slots__ = ("page", "it", "paths", "text_parts", "pdf")
+    __slots__ = ("it", "page", "paths", "pdf", "text_parts")
 
     def __init__(self, page: Page, it: Interpreter, paths: list[Path], text_parts: AbstractSet[PartKey],
                  pdf: Document) -> None:
@@ -62,36 +104,111 @@ class GraphContext:
     (heat-map tiles left out), the graphs, the page's text and the boxes
     that may hold notes."""
 
-    __slots__ = ("page", "it", "paths", "graphs", "texts", "boxes")
+    __slots__ = ("boxes", "graphs", "it", "page", "paths", "texts")
 
-    def __init__(self, page: Page, it: Interpreter, paths: list[Path], graphs: list[Graph], texts: list[Text],
+    def __init__(self, page: Page, it: Interpreter, paths: list[Path], graphs: list[GraphGeometry], texts: list[Text],
                  boxes: list[Box]) -> None:
         self.page, self.it, self.paths, self.graphs, self.texts, self.boxes = page, it, paths, graphs, texts, boxes
 
 
+class ChartContext:
+    """What the chart rules read (stages.charts.CHART_RULES), once the
+    graphs are described: the page model, the drawing, the graphs, the
+    page's text and the options; and what they find besides symbols - the
+    names of line series ({id(line vertex symbol): name}), set by the
+    rule that adds the lines."""
+
+    __slots__ = ("graphs", "it", "line_names", "opts", "page", "texts")
+
+    def __init__(self, page: Page, it: Interpreter, graphs: list[GraphOut], texts: list[Text], opts: Options) -> None:
+        self.page, self.it, self.graphs, self.texts, self.opts = page, it, graphs, texts, opts
+        self.line_names: dict[int, str] = {}
+
+
 # (a chain's context: each chain has its own, so that a rule cannot read
 # what its chain does not yet know - the graphs, before they are found)
-Context = Union[FindContext, GraphContext]
-C = TypeVar("C", FindContext, GraphContext)
+Context = Union[FindContext, GraphContext, ChartContext]
+C = TypeVar("C", FindContext, GraphContext, ChartContext)
+
+
+class PageContext(Protocol):
+    """Any rule context: each has the page model."""
+
+    @property
+    def page(self) -> Page: ...
+
+
+# what a need's test is given: the context of its chain (a need on the
+# symbols alone takes any context, `object`)
+CN_contra = TypeVar("CN_contra", contravariant=True)
+
+
+class Need(Generic[CN_contra]):
+    """A condition a rule needs to change anything: `name` says what it is
+    (shown by --debug when the rule is skipped), `test(symbols, ctx)`
+    whether it holds."""
+
+    __slots__ = ("name", "test")
+
+    def __init__(self, name: str, test: Callable[[list[Symbol], CN_contra], bool]) -> None:
+        self.name = name
+        self.test = test
+
+    def __repr__(self) -> str:
+        return f"Need({self.name!r})"
+
+
+# (not a need: a rule skipped because the page's producers are known not to
+# need it - producers.page_producers; reported as one, under this name)
+
+# needs on the symbols alone, shared by the chains
+SYMBOLS: Need[object] = Need("symbols", lambda ss, c: bool(ss))
+TURNED: Need[object] = Need("turned symbols", lambda ss, c: any(s.get("turned") for s in ss))
+REBUILT: Need[object] = Need("rebuilt symbols", lambda ss, c: any(s.get("rebuilt") for s in ss))
+TRIANGLES: Need[object] = Need("triangles", lambda ss, c: any(s["shape"] == "triangle" for s in ss))
+PLUSES: Need[object] = Need("plus signs", lambda ss, c: any(s["shape"] == "plus" for s in ss))
+CIRCLES: Need[object] = Need("circles", lambda ss, c: any(s["shape"] == "circle" for s in ss))
+FILLED_CIRCLES: Need[object] = Need("filled circles", lambda ss, c: any(s["shape"] == "circle" and s["filled"] for s in ss))
+OPEN_CIRCLES: Need[object] = Need("open circles", lambda ss, c: any(s["shape"] == "circle" and not s["filled"] for s in ss))
+OPEN_SQUARES_OR_CIRCLES: Need[object] = Need(
+    "open squares or circles", lambda ss, c: any(not s.get("filled") and s["shape"] in ("square", "circle") for s in ss))
+SQUARES: Need[object] = Need("squares or rectangles", lambda ss, c: any(s["shape"] in ("square", "rectangle") for s in ss))
+FILLED_SQUARES: Need[object] = Need(
+    "filled squares or rectangles", lambda ss, c: any(s["shape"] in ("square", "rectangle") and s.get("filled") for s in ss))
 
 
 class Rule(Generic[C]):
     """One step of a filter chain: `run(symbols, ctx)` returns the symbols
     it keeps (and any it adds); `why` says what it does: the first sentence
-    of `why` (given, or the function's docstring)."""
+    of `why` (given, or the function's docstring).  The page's observers
+    are told its effect as step `told` ("rule <name>" unless given; None:
+    the rule tells its own steps) at `level` (how sure the rule is of the
+    symbols it adds: 1, a guess, unless given).  `needs`: the conditions
+    without which it would change nothing (see the module's docstring)."""
 
-    __slots__ = ("name", "run", "why")
+    __slots__ = ("level", "name", "needs", "run", "told", "why")
 
-    def __init__(self, name: str, run: Callable[[list[Symbol], C], list[Symbol]], why: str | None = None) -> None:
+    def __init__(self, name: str, run: Callable[[list[Symbol], C], list[Symbol]], why: str | None = None,
+                 told: str | None = "", level: int = 1, needs: Sequence[Need[C]] = ()) -> None:
         self.name = name
         self.run = run
+        self.needs: tuple[Need[C], ...] = tuple(needs)
+        self.told = "rule " + name if told == "" else told
+        self.level = level
         text = " ".join((why if why is not None else getattr(run, "__doc__", None) or "").split())
         # (the first sentence)
         m = re.search(r"(?<!\.)\.(?!\.)\s", text)
         self.why = text[:m.start() + 1] if m else text
 
     def __repr__(self) -> str:
-        return "Rule(%r)" % self.name
+        return f"Rule({self.name!r})"
+
+    def lacking(self, symbols: list[Symbol], ctx: C) -> Need[C] | None:
+        """The first of its needs that does not hold, or None."""
+        for n in self.needs:
+            if not n.test(symbols, ctx):
+                return n
+        return None
 
 
 _TRACE_RADIUS_PT = 3.0  # PDFPOINTS_TRACE's default radius
@@ -112,12 +229,29 @@ def _trace_point() -> tuple[float, float, float] | None:
 class Tracer:
     """Watches a chain run (see the module's docstring)."""
 
-    def __init__(self, page_no: int, debug: bool = False) -> None:
+    def __init__(self, page_no: int, debug: bool = False, habits: bool = False) -> None:
         self.page_no = page_no
         self.debug = debug
         self.point = _trace_point()
         self.stats = os.environ.get("PDFPOINTS_RULE_STATS")
-        self.active = bool(debug or self.point or self.stats)
+        self.habits = habits
+        self.fired: list[tuple[str, int, int, int]] = []   # --habits: (step, dropped, added, changed)
+        self.active = bool(debug or self.point or self.stats or habits)
+        self.skipped: list[str] = []          # this chain's rules skipped, with their need
+
+    def skip(self, rule: Rule, need: Need) -> None:
+        """A rule not run: `need` did not hold."""
+        if self.stats:
+            with open(self.stats, "a") as f:
+                f.write(f"{self.page_no}\t{rule.name}\t0\t0\t0\tskipped: {need.name}\n")
+        if self.debug:
+            self.skipped.append(f"{rule.name} ({need.name})")
+
+    def chain_done(self) -> None:
+        """--debug: the rules a chain skipped, in one line."""
+        if self.skipped:
+            print(f'[debug] page {self.page_no} rules skipped: {", ".join(self.skipped)}', file=sys.stderr)
+            self.skipped = []
 
     def note(self, rule: Rule, before: list[Symbol], signatures: dict[int, tuple], after: list[Symbol]) -> None:
         before_ids = {id(s): s for s in before}
@@ -125,22 +259,20 @@ class Tracer:
         dropped = [s for k, s in before_ids.items() if k not in after_ids]
         added = [s for k, s in after_ids.items() if k not in before_ids]
         changed = [s for k, s in after_ids.items() if k in signatures and signature(s) != signatures[k]]
+        if self.habits and (dropped or added or changed):
+            self.fired.append((rule.name, len(dropped), len(added), len(changed)))
         if self.stats:
             with open(self.stats, "a") as f:
-                f.write("%d\t%s\t%d\t%d\t%d\n"
-                        % (self.page_no, rule.name, len(dropped), len(added), len(changed)))
+                f.write(f"{self.page_no}\t{rule.name}\t{len(dropped)}\t{len(added)}\t{len(changed)}\n")
         if self.debug and (dropped or added or changed):
-            print("[debug] page %d rule %s: dropped %d, added %d, changed %d (%d symbols)"
-                  % (self.page_no, rule.name, len(dropped), len(added), len(changed), len(after)),
+            print(f"[debug] page {self.page_no} rule {rule.name}: dropped {len(dropped)}, added {len(added)}, changed {len(changed)} ({len(after)} symbols)",
                   file=sys.stderr)
         if self.point:
             x, y, r = self.point
             for what, group in (("dropped", dropped), ("added", added), ("changed", changed)):
                 for s in group:
                     if abs(s.get("cx", 1e18) - x) <= r and abs(s.get("cy", 1e18) - y) <= r:
-                        print("[trace] page %d rule %s %s %s at (%.3f, %.3f) size %.3g, drawing step %s"
-                              % (self.page_no, rule.name, what, s.get("shape"), s["cx"], s["cy"],
-                                 s.get("size", 0.0), s.get("idx")), file=sys.stderr)
+                        print(f'[trace] page {self.page_no} rule {rule.name} {what} {s.get("shape")} at ({s["cx"]:.3f}, {s["cy"]:.3f}) size {s.get("size", 0.0):.3g}, drawing step {s.get("idx")}', file=sys.stderr)
 
     def note_drawing(self, step: Normaliser, before: tuple, after: tuple) -> None:
         """note() for a normaliser (normalise.py): the paths, raw texts and
@@ -150,12 +282,13 @@ class Tracer:
             bi, ai = {id(x) for x in b}, {id(x) for x in a}
             counts.append((len(bi - ai), len(ai - bi)))
         (pd, pa), (td, ta), (wd, wa) = counts
+        if self.habits and (pd or pa or td or ta or wd or wa):
+            self.fired.append(("normalise:" + step.name, pd + td + wd, pa + ta + wa, 0))
         if self.stats:
             with open(self.stats, "a") as f:
-                f.write("%d\tnormalise:%s\t%d\t%d\t%d\n" % (self.page_no, step.name, pd + td + wd, pa + ta + wa, 0))
+                f.write(f"{self.page_no}\tnormalise:{step.name}\t{pd + td + wd}\t{pa + ta + wa}\t0\n")
         if self.debug and any(n for c in counts for n in c):
-            print("[debug] page %d normaliser %s: paths -%d +%d, texts -%d +%d, words -%d +%d"
-                  % (self.page_no, step.name, pd, pa, td, ta, wd, wa), file=sys.stderr)
+            print(f"[debug] page {self.page_no} normaliser {step.name}: paths -{pd} +{pa}, texts -{td} +{ta}, words -{wd} +{wa}", file=sys.stderr)
 
 
 def signature(s: Symbol) -> tuple:
@@ -165,29 +298,41 @@ def signature(s: Symbol) -> tuple:
 
 
 def run_rules(rules: Sequence[Rule[C]], symbols: list[Symbol], ctx: C, tracer: Tracer | None = None) -> list[Symbol]:
-    """Run the rules in order on `symbols`; returns the symbols kept.  With
-    roles recorded (roles.py), the symbols each rule adds are data at the
-    lowest level and those it drops excluded."""
-    roles = ctx.page.roles
-    if (tracer is None or not tracer.active) and roles is None:
+    """Run the rules in order on `symbols`; returns the symbols kept.  The
+    page's observers (observe.py) are told each rule's effect, as a guess
+    (level 1: the role record takes the symbols a rule adds as data at
+    its lowest level and those it drops as excluded)."""
+    page = ctx.page
+    if (tracer is None or not tracer.active) and not page.observers:
         for rule in rules:
+            if rule.needs and rule.lacking(symbols, ctx) is not None:
+                continue
             symbols = rule.run(symbols, ctx)
             if CHECKING:
                 check_step("rule " + rule.name, symbols=symbols)
         return symbols
     for rule in rules:
+        need = rule.lacking(symbols, ctx) if rule.needs else None
+        if need is not None:
+            if tracer is not None and tracer.active:
+                tracer.skip(rule, need)
+            continue
         before = list(symbols)
         signatures = {id(s): signature(s) for s in before} if tracer is not None and tracer.active else {}
         symbols = rule.run(symbols, ctx)
-        if roles is not None:
-            roles.symbols_changed(before, symbols, "rule " + rule.name, 1)
+        if page.observers and rule.told is not None:
+            changed(page, before, symbols, rule.told, rule.level)
         if tracer is not None and tracer.active:
             tracer.note(rule, before, signatures, symbols)
         if CHECKING:
             check_step("rule " + rule.name, symbols=symbols)
+    if tracer is not None and tracer.active:
+        tracer.chain_done()
     return symbols
 
 
-def describe(rules: Sequence[Rule[FindContext]] | Sequence[Rule[GraphContext]]) -> str:
-    """The rules of a chain, one line each: name and what it does."""
-    return "\n".join("%-28s %s" % (r.name, r.why) for r in rules)
+def describe(rules: Sequence[Rule[FindContext]] | Sequence[Rule[GraphContext]] | Sequence[Rule[ChartContext]]) -> str:
+    """The rules of a chain, one line each: name and what it does (and
+    what it needs)."""
+    return "\n".join(f'{r.name!s:<28} {r.why}{(" Needs: {}.".format(", ".join(n.name for n in r.needs)) if r.needs else "")}'
+                     for r in rules)

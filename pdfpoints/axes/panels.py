@@ -4,7 +4,10 @@ panels, frame sides, a long line's labels shared out.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from ..geometry import median
+from ..model import Axis, Line, Text, TickGroup, text_of
 from .build import (
     _BORDER_LONGEST_FRAC,
     _GRID_TOL_PT,
@@ -13,18 +16,17 @@ from .build import (
     _PANEL_BORDER_TICKS,
     _RUN_MIN_TICKS,
     _TICK_SAME_PT,
+    axes_from_group,
     axes_on,
     far_from_all,
-    axes_from_group)
+)
 from .categories import category_label_ticks_axis, number_category_ticks_axis
-from .labelled import label_ticks_axis
 from .checks import ticks_in_labels
-from ..model import Axis, Line, Text, TickGroup, text_of
-from typing import TYPE_CHECKING
+from .labelled import label_ticks_axis
 
 if TYPE_CHECKING:
-    from . import AxisSearch
     from ..page import Page
+    from . import AxisSearch
 
 
 def detect_panel_axes(s: AxisSearch) -> None:

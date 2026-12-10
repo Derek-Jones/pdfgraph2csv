@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,5,filled-circle,,0,20,50000000,white,#ffffff
+1,5,filled-circle,,0,40,50000000,white,#ffffff
+1,5,filled-circle,,0,80,50000000,white,#ffffff
+1,5,filled-circle,,0,120,50000000,white,#ffffff
+1,5,filled-circle,,0,160,50000000,white,#ffffff
+1,5,filled-circle,,0,199.999999,50000000,white,#ffffff
+1,5,filled-circle,,0,219.999999,50000000,white,#ffffff

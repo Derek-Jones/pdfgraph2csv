@@ -4,15 +4,26 @@ round blobs, glyphs grouped by place and repeated copies merged.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, Callable
+
+from ...geometry import (
+    bbox_of,
+    encloses,
+    flatten_subpath,
+    median,
+    overlap_share,
+    polygon_area,
+    subpath_bbox,
+    thin_rect_line,
+)
+from ...model import Box, PartKey, Path, Point, Subpath
 from ...parts import parts_of
-from ...geometry import bbox_of, encloses, flatten_subpath, median, polygon_area, subpath_bbox, thin_rect_line
+from ...shapes import is_marker_subpath, subpath_shape
 from ...spatial import BoxGrid
 from ..occlusion import Cover, CoverIndex
-from ...marks.symbols import is_marker_subpath, subpath_shape
 from .digits import Dash
-from ...model import Box, Path, Point, Subpath
-from .records import Disc, Glyph, Part, PartKey
-from typing import Any, Callable, Sequence, TYPE_CHECKING
+from .records import Disc, Glyph, Part
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -39,12 +50,7 @@ def overlap_test(word: list[Glyph]) -> Callable[[Glyph, list[Glyph]], bool]:
     the smaller box) another glyph of its word?  Big words (runs of
     overlapping marker fragments: thousands of shapes) use a grid."""
     def overlap(a: Box, b: Box) -> bool:
-        w = min(a[2], b[2]) - max(a[0], b[0])
-        h = min(a[3], b[3]) - max(a[1], b[1])
-        if w <= 0 or h <= 0:
-            return False
-        area = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
-        return w * h > _OVERLAP_FRAC * max(area, 1e-12)
+        return overlap_share(a, b) > _OVERLAP_FRAC
 
     if len(word) <= _OVERLAP_MAX_WORD:
         return lambda g, _w: any(o is not g and overlap(g["box"], o["box"]) for o in word)
@@ -99,9 +105,8 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
         skip = pt.tile_paths | pt.ring_paths
     paths = [p for p in paths if not p.rebuilt and p.idx not in skip]
     for p in paths:
-        if p.fill and len(p.subpaths) == 1:
-            if subpath_shape(p.subpaths[0]) == "circle":
-                marker_rgb.add(p.fill_rgb)
+        if p.fill and len(p.subpaths) == 1 and subpath_shape(p.subpaths[0]) == "circle":
+            marker_rgb.add(p.fill_rgb)
     ml_at: list[int] = []        # the position in `paths` of each marker-like contour's path
     disc_at: list[int] = []      # and of each disc's
     for at, p in enumerate(paths):

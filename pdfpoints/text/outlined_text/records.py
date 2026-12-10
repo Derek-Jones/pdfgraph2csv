@@ -4,9 +4,10 @@ that may be parts of glyphs, glyphs, and the readings of words.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, NamedTuple, Sequence, TypedDict
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Callable, NamedTuple, TypedDict
 
-from ...model import RGB, Box, PartKey as PartKey, Point, Subpath, resolve_named_tuple
+from ...model import RGB, Box, PartKey, Point, Subpath, resolve_named_tuple
 
 if TYPE_CHECKING:                       # (typing has it from Python 3.11)
     from typing_extensions import Required

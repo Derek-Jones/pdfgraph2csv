@@ -57,7 +57,8 @@ Cases are listed in the script itself, one call each:
 
 ```
 t 'name' --pdf FILE [options] [-- program arguments]
-  --expect CSV      CSV the program must reproduce
+  --expect CSV      the reference: the program's CSV file of each graph must
+                    reproduce NAME_PAGE_GRAPH.csv (NAME: CSV less .csv)
   --tol N           largest absolute difference in numeric columns (default 1e-6)
   --cols a,b,...    compare only these columns (default: all of CSV)
   --keep            hand-made reference: never overwritten by --update
@@ -65,15 +66,16 @@ t 'name' --pdf FILE [options] [-- program arguments]
   --stderr TEXT     a message stderr must contain (repeatable)
   --no-stderr TEXT  a message stderr must not contain (repeatable)
   --out FILE        write with -o to a temporary FILE (must not be created
-                    when there are no points; stdout must then be empty)
+                    when there are no points), split into the graphs' CSVs
   --counts 'graph symbol=N|...'   points per graph and symbol (big outputs)
   --meta CSV        also write -meta and compare; "--meta -": none created
   --max-time N      the program must finish within N seconds (speed cases)
   --max-memory MB   at most MB megabytes of address space (ulimit -v)
 ```
 
-Without `--expect` or `--counts` stdout must be empty. Comparison: same
-rows in the same order; text columns identical; numeric columns within the
+Stdout must always be empty. Without `--expect` or `--counts` no CSV file
+may be written. Comparison, file by file: the same graphs' files; in each,
+the same rows in the same order; text columns identical; numeric columns within the
 tolerance; at most 10 differences listed, then "... and N more". The CSV
 parser must handle RFC 4180 quoting (a fast path when a line has no quote).
 Check that the checker catches every kind of difference by mutating

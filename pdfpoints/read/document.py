@@ -16,24 +16,25 @@ import io
 import logging
 import re
 import zlib
+from collections.abc import Iterator
+from typing import Any
 
 import pikepdf
-
-from .page_cache import cache_dir as page_cache_dir
 from pdfminer.pdfdocument import PDFDocument
 from pdfminer.pdfinterp import PDFResourceManager
 from pdfminer.pdfpage import PDFPage
 from pdfminer.pdfparser import PDFParser
 from pdfminer.pdftypes import PDFStream, resolve1
 
-from .fonts import forget_fonts
-from .interpreter import forget_forms
-from .tools import is_plotting_program, tool_name, xmp_creator_tool
-from typing import Any, Iterator
+from .. import scope
+from ..producers.recorded import document_record
+from .page_cache import cache_dir as page_cache_dir
 
 # pdfminer reports every oddity of a file through logging; the program
 # reports what matters itself
 logging.getLogger("pdfminer").setLevel(logging.CRITICAL)
+
+_FORM_DEPTH = 8   # forms drawn inside forms followed 8 deep (Document.operator_pairs)
 
 # filters that qpdf decodes (image codecs such as DCT are left alone)
 _DECODABLE = {"/FlateDecode", "/Fl", "/LZWDecode", "/LZW", "/ASCII85Decode", "/A85",
@@ -84,24 +85,82 @@ class Document:
     worth telling the user about."""
 
     def __init__(self, data: bytes, password: bytes = b"") -> None:
+        scope.forget_document()       # (nothing of an earlier document stays: scope.py)
         if not data.startswith(b"%PDF") and b"%PDF" not in data[:1024]:
             raise ValueError("not a PDF file")
         self.warnings = []
         # (the file's identity, for the cache of drawn pages: page_cache.py)
         self.digest = hashlib.sha256(data).hexdigest() if page_cache_dir() else None
         pdf = self._open(data, password)
-        self.tool = self._document_tool(pdf)
+        self.tool, self.source = document_record(pdf)
+        self.fonts = self._fonts(pdf)
         self._empty_corrupt_streams(pdf)
         buf = io.BytesIO()
         try:
             pdf.save(buf, encryption=False)           # decrypted, repaired
         except pikepdf.PdfError as e:
-            raise ValueError("the file is damaged beyond repair (%s)" % _reason(e)) from None
+            raise ValueError(f"the file is damaged beyond repair ({_reason(e)})") from None
         buf.seek(0)
+        self._repaired = buf               # (operator_pairs reopens it, for the producer guess)
         self.rsrcmgr = PDFResourceManager(caching=True)
         self._pages = list(PDFPage.create_pages(PDFDocument(PDFParser(buf))))
         if not self._pages:
             raise ValueError("no pages found (damaged file?)")
+
+    @staticmethod
+    def _fonts(pdf: Any) -> list[tuple[str, str]]:
+        """(name, type) of the fonts of every page's resources: the base font
+        less a subset's prefix ("ABCDEF+"), the font's subtype - two of the
+        fingerprint features pdf-habits.sh measures (producers/fingerprint.py)."""
+        out = set()
+        for page in pdf.pages:
+            try:
+                for font in page.Resources.get("/Font", {}).values():
+                    base = str(font.get("/BaseFont", ""))
+                    out.add((re.sub(r"^/([A-Z]{6}\+)?", "", base), str(font.get("/Subtype", ""))[1:]))
+            except MemoryError:            # (running out is no fault of the file: memory.py)
+                raise
+            except Exception:  # noqa: BLE001, S112 - malformed PDF data can raise anything
+                continue
+        return sorted(out)
+
+    def operator_pairs(self, pno: int) -> dict[str, int]:
+        """How often each pair of consecutive operators ("re f") is drawn on
+        page `pno` (from 1), forms included, each stream counted on its own
+        - pdf-habits.sh's fingerprint feature (producers/fingerprint.py);
+        empty when the page cannot be read again."""
+        out: dict[str, int] = {}
+        try:
+            pdf = pikepdf.open(io.BytesIO(self._repaired.getbuffer()))
+        except MemoryError:
+            raise
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+            return out
+        seen: set[tuple[int, int]] = set()
+
+        def walk(obj: Any, resources: Any, depth: int) -> None:
+            prev = None
+            for item in pikepdf.parse_content_stream(obj):
+                op = str(item.operator)
+                if prev is not None:
+                    key = prev + " " + op
+                    out[key] = out.get(key, 0) + 1
+                prev = op
+                if op == "Do" and depth < _FORM_DEPTH and item.operands:
+                    xo = (resources.get("/XObject") or {}).get(str(item.operands[0])) if resources is not None else None
+                    if xo is not None and xo.get("/Subtype") == "/Form" and xo.objgen not in seen:
+                        seen.add(xo.objgen)
+                        walk(xo, xo.get("/Resources") or resources, depth + 1)
+        try:
+            page = pdf.pages[pno - 1]
+            walk(page, page.get("/Resources"), 0)
+        except MemoryError:
+            raise
+        except Exception:  # noqa: BLE001, S110 - malformed PDF data can raise anything
+            pass
+        finally:
+            pdf.close()
+        return out
 
     @staticmethod
     def _open(data: bytes, password: bytes) -> Any:
@@ -118,7 +177,7 @@ class Document:
             raise PasswordError("the file is encrypted and needs a password "
                                 "(use --password)") from None
         except pikepdf.PdfError as e:
-            raise ValueError("the file is damaged beyond repair (%s)" % _reason(e)) from None
+            raise ValueError(f"the file is damaged beyond repair ({_reason(e)})") from None
 
     def _empty_corrupt_streams(self, pdf: Any) -> None:
         """Decode every stream once; one that fails is replaced by an empty
@@ -153,32 +212,9 @@ class Document:
                 # qpdf's own warning says what is wrong with the data
                 why = [w for w in pdf.get_warnings() if "error decoding stream" in w]
                 reason = why[-1].rsplit(": ", 1)[-1] if why else _reason(e)
-                self.warn("a corrupt %s stream was skipped (%s)" % (
+                self.warn("a corrupt {} stream was skipped ({})".format(
                     "/".join(n.lstrip("/") for n in names), reason))
                 obj.write(b"")
-
-    @staticmethod
-    def _document_tool(pdf: Any) -> str:
-        """The plotting program that wrote the file itself (a PDF that is a
-        plot), from its document information or XMP metadata; "" when the
-        file names no plotting program (a LaTeX or Word document, say)."""
-        try:
-            info = pdf.docinfo
-            creator, producer = str(info.get("/Creator", "")), str(info.get("/Producer", ""))
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:
-            creator = producer = ""
-        xmp = ""
-        try:
-            if "/Metadata" in pdf.Root:
-                xmp = xmp_creator_tool(pdf.Root.Metadata.read_bytes())
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:
-            pass
-        name = tool_name(creator, producer, xmp)
-        return name if is_plotting_program(name) else ""
 
     def forget_page(self) -> None:
         """Let the fonts read for a page go once it is done: pdfminer's
@@ -189,8 +225,7 @@ class Document:
         the tools of form XObjects, go with them (kept by id, an id freed
         may come back as another object's)."""
         self.rsrcmgr._cached_fonts.clear()
-        forget_fonts()
-        forget_forms()
+        scope.forget_page()
 
     def warn(self, msg: str) -> None:
         """Record a warning (once) for the user."""
@@ -252,7 +287,7 @@ def has_vector_graphics(page: Any) -> bool:
         return False
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
         return True
 
 

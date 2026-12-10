@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import bisect
 import math
+from collections.abc import Sequence
+from typing import Any, Callable
 
 from ..geometry import (
     axis_aligned,
@@ -16,12 +18,13 @@ from ..geometry import (
     line_intersection,
     median,
     polygon_area,
-    vertices)
+    polyline_distance,
+    vertices,
+)
+from ..model import RGB, Box, GraphOut, LinePiece, LineSeries, Path, Point, Subpath
 from ..spatial import PointGrid
-from .common import _LINE_TOL_FRAC
 from .bars import inner_frames
-from ..model import RGB, Box, Graph, LinePiece, LineSeries, Path, Point, Subpath
-from typing import Any, Callable, Sequence
+from .common import _LINE_TOL_FRAC
 
 # a dash drawn as a filled shape: (left end, right end, drawing step)
 Dash = tuple[Point, Point, int]
@@ -32,7 +35,7 @@ _SERIES_MIN = 3        # a line series has 3 points or more
 _STAIR_MIN_STEPS = 8    # a staircase line has 8 axis-parallel steps or more
 
 
-def find_line_series(graph: Graph, paths: list[Path]) -> list[LineSeries]:
+def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] = ()) -> list[LineSeries]:
     """Data lines of a line chart without markers, so that such a chart
     still gives its data.  Returns a list of series, each {"points": [(x,
     y), ...], "rgb", "style", "idx"}:
@@ -45,10 +48,13 @@ def find_line_series(graph: Graph, paths: list[Path]) -> list[LineSeries]:
         centre line traced and simplified (_outlined_lines).
     Axis-parallel straight lines (grid, axes, frames) are not data lines,
     nor are lines inside a framed box within the plot (an inset with axes
-    of its own, as the density curves of 2204.07073-010, or a legend)."""
+    of its own, as the density curves of 2204.07073-010, or a legend), nor
+    inside the plot boxes `insets` of graphs found within this one
+    (1209.1411v2-012's inset, its axes drawn as lines with no frame: its
+    curves went to the panel around it as well)."""
     rect = graph["rect"]
     tol = max(1.0, _LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
-    frames = inner_frames(rect, paths)
+    frames = inner_frames(rect, paths) + list(insets)
 
     def inside(q: Point) -> bool:
         return inside_rect(rect, q[0], q[1], tol) and not any(
@@ -73,9 +79,27 @@ def find_line_series(graph: Graph, paths: list[Path]) -> list[LineSeries]:
             for q in s["pts"]:
                 if not pts or math.hypot(q[0] - pts[-1][0], q[1] - pts[-1][1]) > _SAME_POINT_PT:
                     pts.append(q)
-        if len(pts) >= _SERIES_MIN:
+        if len(pts) >= _SERIES_MIN and not _on_frame(pts, rect, tol):
             out.append({**s, "points": pts})
     return _drop_arrowheads(out, rect)
+
+
+def _on_frame(pts: list[Point], rect: Box, tol: float) -> bool:
+    """A polyline of axis-parallel strokes along the plot box's edges is the
+    box's frame, no data (1209.1411v2-012: Origin draws each panel's axes
+    as one open polyline round the plot, read as a black series with a
+    point at every corner)."""
+    x0, y0, x1, y1 = rect
+    corners = sum(1 for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))
+                  if any(abs(x - cx) <= tol and abs(y - cy) <= tol for x, y in pts))
+    # (three corners or more: a step line along the bottom and the top -
+    # 2602.03839v2-029's 0/1 series - touches two)
+    return corners >= _FRAME_CORNERS and \
+        all(min(abs(x - x0), abs(x - x1), abs(y - y0), abs(y - y1)) <= tol for x, y in pts) and \
+        all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= _SAME_POINT_PT for a, b in zip(pts, pts[1:]))
+
+
+_FRAME_CORNERS = 3      # a frame polyline passes three of the plot's corners or more
 
 
 _ON_LINE_PT = 0.5       # a point on a line: within 0.5 pt
@@ -92,13 +116,7 @@ def _drop_arrowheads(series: list[LineSeries], rect: Box) -> list[LineSeries]:
     diag = math.hypot(rect[2] - rect[0], rect[3] - rect[1])
 
     def on_line(q: Point, pts: list[Point]) -> bool:
-        for a, b in zip(pts, pts[1:]):
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            L2 = dx * dx + dy * dy
-            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
-            if math.hypot(a[0] + t * dx - q[0], a[1] + t * dy - q[1]) <= _ON_LINE_PT:
-                return True
-        return False
+        return polyline_distance(q, pts) <= _ON_LINE_PT
 
     heads = set()
     for i, s in enumerate(series):
@@ -185,7 +203,7 @@ def _chain_stroked_dashes(pieces: list[LinePiece], rect: Box | None) -> list[Lin
     for pc in pieces:
         groups.setdefault((pc["rgb"], pc["style"]), []).append(pc)
     out = []
-    for key, ps in groups.items():
+    for ps in groups.values():
         breaks = [math.dist(a["pts"][-1], b["pts"][0]) for a, b in zip(ps, ps[1:])]
         gaps = [d for d in breaks if d >= _DASH_GAP_MIN_PT]
         med = median(gaps) if gaps else 0.0   # (no gaps: too few, the test stops there)
@@ -606,7 +624,7 @@ _OUTLINE_REACH_WIDTHS = 12  # slice middles chained within 12 widths
 _OUTLINE_FOUND_FRAC = 0.8   # 80% of the slices on the centre line
 
 
-def _outlined_lines(graph: Graph, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
+def _outlined_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
     """Lines converted to outlines (978-3-031-36060-2_2-006: each d3 curve
     of Figure 2.3 is one filled shape of 1 600 - 2 300 edges, a staircase of
     0.42 pt steps where the short square-capped strokes overlapped): a
@@ -729,7 +747,7 @@ _DASHED_MIN = 6          # 6 dashes or more
 _DASHED_GAP_FRAC = 0.05  # a dash gap under 5% of the plot's width
 
 
-def _dashed_lines(graph: Graph, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
+def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
     """Dashed lines drawn as small filled quadrilaterals: per colour, the
     dashes chained left to right, with a corner wherever the direction of
     successive dashes changes (or, on a dense labelled x axis, the line read
@@ -872,7 +890,7 @@ _SLOPE_END_PT = 1.0   # a slope line's ends on two categories' places within 1 p
 _SLOPE_MIN = 2        # a slope chart has 2 such lines or more
 
 
-def slope_lines(graph: Graph, paths: list[Path]) -> list[LineSeries]:
+def slope_lines(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
     """The lines of a slope chart drawn without markers (each a straight
     stroke of two corners, under the 3 corners a line series needs): on a
     category x axis, two or more strokes each from one category's place to
@@ -882,7 +900,7 @@ def slope_lines(graph: Graph, paths: list[Path]) -> list[LineSeries]:
     if graph.get("rot") or mx["kind"] != "nominal" or len(mx["ticks"]) < 2:
         return []
     places = sorted({p for p, _ in mx["ticks"]})
-    x0, y0, x1, y1 = graph["rect"]
+    _x0, y0, _x1, y1 = graph["rect"]
     out: list[LineSeries] = []
     for p in paths:
         if not p.stroke or len(p.subpaths) != 1 or p.subpaths[0].segs.has_curves():

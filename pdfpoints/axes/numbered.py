@@ -1,0 +1,124 @@
+"""X axes with no tick labels at the foot of a labelled y axis: ticks
+numbered 1, 2, 3 ... from the left, or a line whose description gives the
+values at its two ends ("Time Frame from 2015-06-04 to 2016-11-26").
+"""
+
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING
+
+from ..geometry import median
+from ..model import Axis, LinearMap, ScaleTicks, Text, text_of
+from ..text.items import parse_date, parse_number
+
+if TYPE_CHECKING:
+    from ..page import Page
+
+
+_NUMBERED_MIN = 3         # three ticks or more
+_NUMBERED_EVEN = 0.1      # evenly spaced within 10%
+_NUMBERED_TICK_PT = 5.0   # tick marks, not grid lines: 5 pt long or less
+_NUMBERED_CORNER_PT = 3.0  # the row starting within 3 pt of the y axis, at its foot
+_NUMBERED_SHARED = 0.5     # no labelled x axis covering half its length, above or below
+
+
+def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
+    """An x axis line ticked evenly (three ticks or more, spacing within
+    10%, ticks 5 pt long or less) with no labels at all, at the very foot of
+    a labelled y axis (its start and the y axis's foot within 3 pt), where no
+    x axis stands and no labelled x axis covers half its stretch (above or
+    below: a panel sharing that axis): an axis of the ticks numbered 1, 2, 3 ... from the left,
+    one unit apart (3626717-019's datasets, ticked but unnamed: the user
+    asked them numbered from 1).  Returns `axes` with the new ones added."""
+    ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a.get("labels")]
+    xs = [a for a in axes if a["orient"] == "x"]
+    if not ys:
+        return axes
+    out = list(axes)
+    made: list[Axis] = []
+    for b in page.axis_facts.bare_axes:
+        if b["orient"] != "x" or len(b["tick_pos"]) < _NUMBERED_MIN or \
+                (b.get("tick_len") or 0.0) > _NUMBERED_TICK_PT:
+            continue
+        pos = sorted(b["tick_pos"])
+        gaps = [q - p for p, q in zip(pos, pos[1:])]
+        sp = median(gaps)
+        if sp <= 0 or any(abs(d - sp) > _NUMBERED_EVEN * sp for d in gaps):
+            continue
+        ya = next((a for a in ys if abs(a["lo"] - b["pos"]) <= _NUMBERED_CORNER_PT and
+                   abs(a["pos"] - b["lo"]) <= _NUMBERED_CORNER_PT), None)
+        if ya is None:
+            continue
+        if any(abs(x["pos"] - b["pos"]) <= _NUMBERED_CORNER_PT and x["lo"] < b["hi"] and b["lo"] < x["hi"]
+               for x in xs + made):
+            continue                         # an x axis stands there (or one made already)
+        if any(x.get("labels") and min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]) >= _NUMBERED_SHARED * (b["hi"] - b["lo"])
+               for x in xs):
+            continue                         # a labelled axis of its column: a panel sharing it
+        m: LinearMap = {"kind": "linear", "a": 1.0 / sp, "b": 1.0 - pos[0] / sp, "n": len(pos),
+                        "resid": 0.0, "range": float(len(pos) - 1)}
+        ax: Axis = {"orient": "x", "pos": b["pos"], "lo": min(b["lo"], ya["pos"]), "hi": b["hi"],
+                    "ticks": ScaleTicks([(t, float(k)) for k, t in enumerate(pos, 1)], [0.0] * len(pos)),
+                    "tick_pos": pos, "tick_len": b.get("tick_len") or 0.0, "labels": [], "map": m,
+                    "has_line": True, "made_by": "numbered"}
+        made.append(ax)
+    return out + made
+
+
+_RANGE_RE = re.compile(r"\bfrom\s+(\S+)\s+(?:to|until|till|-|–)\s+(\S+?)[.,;)]?$", re.IGNORECASE)
+_DESC_REACH_EMS = 3.0     # the description within 3 font sizes under the line
+_DESC_CENTRE_FRAC = 0.25  # centred on it within a quarter of its length
+
+
+def _end_value(s: str) -> float | None:
+    """A value written at an end of a range: a date (a decimal year) or a
+    number."""
+    v = parse_date(s)
+    return v if v is not None else parse_number(s)
+
+
+def add_described_axes(axes: list[Axis], texts: list[Text], *, page: Page) -> list[Axis]:
+    """A labelled y axis with no x axis at its foot, a dark line along its
+    foot from it (within 3 pt) and, under the line (within three font
+    sizes, centred on it within a quarter of its length), a description
+    that ends "from A to B": an x axis on that line reading A at its start
+    and B at its end, dates as decimal years (Bach-PhD-132's Figure 5.9,
+    "Time Frame from 2015-06-04 to 2016-11-26" under a frame with no ticks:
+    the user's suggestion, the description's start and end taken as the
+    series' first and last x, which pgfplots draws at the frame's sides).
+    Returns `axes` with the new ones added."""
+    ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a.get("labels")]
+    xs = [a for a in axes if a["orient"] == "x"]
+    if not ys:
+        return axes
+    made: list[Axis] = []
+    for ya in ys:
+        if any(abs(x["pos"] - ya["lo"]) <= _NUMBERED_CORNER_PT and x["lo"] - _NUMBERED_CORNER_PT <= ya["pos"] <= x["hi"]
+               for x in xs + made):
+            continue
+        foot = [ln for ln in page.axis_facts.dark_lines[0]
+                if abs(ln[2] - ya["lo"]) <= _NUMBERED_CORNER_PT and abs(ln[0] - ya["pos"]) <= _NUMBERED_CORNER_PT
+                and ln[1] - ln[0] > _NUMBERED_CORNER_PT]
+        if not foot:
+            continue
+        lo, hi, pos = max(foot, key=lambda ln: ln[1] - ln[0])
+        mid = 0.5 * (lo + hi)
+        for t in texts:
+            size = t.get("size") or 1.0
+            if t.get("rotated") or not 0 < pos - t["bbox"][3] <= _DESC_REACH_EMS * size or \
+                    abs(t["center"][0] - mid) > _DESC_CENTRE_FRAC * (hi - lo):
+                continue
+            m = _RANGE_RE.search(text_of(t).strip())
+            if not m:
+                continue
+            v0, v1 = _end_value(m.group(1)), _end_value(m.group(2))
+            if v0 is None or v1 is None or v1 <= v0:
+                continue
+            a = (v1 - v0) / (hi - lo)
+            mp: LinearMap = {"kind": "linear", "a": a, "b": v0 - a * lo, "n": 2, "resid": 0.0, "range": v1 - v0}
+            made.append({"orient": "x", "pos": pos, "lo": lo, "hi": hi,
+                         "ticks": ScaleTicks([(lo, v0), (hi, v1)], [0.0, 0.0]), "tick_pos": [lo, hi],
+                         "labels": [], "map": mp, "has_line": True, "made_by": "described"})
+            break
+    return axes + made

@@ -1,0 +1,217 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,FE Latency,0,"2.0161692,0.120970149",750.sealcrypto_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"2.3672812,0.14203687",709.cactus_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"2.7135276,0.162811651",736.ocio_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"2.7769454,0.166616722",782.lbm_r,steelblue,#2980b9
+1,2,bar,FE BW,0,"3.6131351,0.216788102",750.sealcrypto_r,skyblue,#85c1e9
+1,2,bar,FE Latency,0,"3.6408243,0.218449458",749.fotonik3d_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"3.6929833,0.221578997",750.sealcrypto_r,tomato,#e74c3c
+1,2,bar,FE BW,0,"4.8062481,0.288374882",736.ocio_r,skyblue,#85c1e9
+1,2,bar,FE Latency,0,"4.8646489,0.291878929",766.femflow_r,steelblue,#2980b9
+1,2,bar,FE BW,0,"5.1043852,0.30626311",782.lbm_r,skyblue,#85c1e9
+1,2,bar,FE Latency,0,"5.2962926,0.317777551",767.nest_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"5.5174471,0.331046822",722.palm_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"5.5199242,0.33119545",765.roms_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"5.7574847,0.345449081",736.ocio_r,tomato,#e74c3c
+1,2,bar,Bad Spec,0,"5.7936271,0.347617623",782.lbm_r,tomato,#e74c3c
+1,2,bar,FE Latency,0,"6.1042386,0.366254311",772.marian_r,steelblue,#2980b9
+1,2,bar,FE BW,0,"8.4440892,0.506645348",767.nest_r,skyblue,#85c1e9
+1,2,filled-square,FE Latency,1,"8.70454,0.522273",736.ocio_r,steelblue,#2980b9
+1,2,filled-square,FE BW,1,"8.70454,0.522273",736.ocio_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"8.8724397,0.532346377",772.marian_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"9.0382728,0.542296365",749.fotonik3d_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"9.1262748,0.547576487",765.roms_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"9.2398362,0.554390167",766.femflow_r,skyblue,#85c1e9
+1,2,bar,Bad Spec,0,"9.929078,0.59574468",766.femflow_r,tomato,#e74c3c
+1,2,bar,Bad Spec,0,"10.3325898,0.619955384",772.marian_r,tomato,#e74c3c
+1,2,bar,FE Latency,0,"10.7125063,0.642750373",708.sqlite_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"10.7244243,0.643465458",765.roms_r,tomato,#e74c3c
+1,2,bar,Bad Spec,0,"11.2855741,0.677134445",749.fotonik3d_r,tomato,#e74c3c
+1,2,bar,BE Mem,0,"11.557287,0.693437215",782.lbm_r,chocolate,#e67e22
+1,2,bar,FE Latency,0,"12.353354,0.741201237",707.ntest_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"13.6104727,0.816628361",767.nest_r,tomato,#e74c3c
+1,2,bar,FE Latency,0,"14.6392575,0.87835545",777.zstd_r,steelblue,#2980b9
+1,2,bar,BE Mem,0,"14.9594473,0.897566837",736.ocio_r,chocolate,#e67e22
+1,2,bar,FE BW,0,"15.4717737,0.92830642",707.ntest_r,skyblue,#85c1e9
+1,2,bar,FE Latency,0,"15.5657492,0.933944948",737.gmsh_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"16.5031045,0.990186264",729.abc_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"17.0738975,1.024433848",706.stockfish_r,steelblue,#2980b9
+1,2,bar,FE BW,0,"19.1828601,1.150971603",708.sqlite_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"19.4192197,1.16515318",777.zstd_r,skyblue,#85c1e9
+1,2,bar,FE Latency,0,"20.3494143,1.220964856",734.vpr_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"20.4872205,1.229233226",748.flightdm_r,steelblue,#2980b9
+1,2,bar,FE BW,0,"20.5587037,1.233522218",722.palm_r,skyblue,#85c1e9
+1,2,bar,Bad Spec,0,"21.7814892,1.306889352",722.palm_r,tomato,#e74c3c
+1,2,bar,BE Mem,0,"22.6170277,1.357021659",750.sealcrypto_r,chocolate,#e67e22
+1,2,bar,FE Latency,0,"22.824565,1.369473899",710.omnetpp_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"23.1838474,1.391030841",714.cpython_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"23.2077161,1.392462965",731.astcenc_r,steelblue,#2980b9
+1,2,bar,FE BW,0,"23.3944954,1.403669723",737.gmsh_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"24.5643902,1.473863407",729.abc_r,skyblue,#85c1e9
+1,2,bar,FE Latency,0,"24.6187801,1.477126804",721.gcc_r,steelblue,#2980b9
+1,2,filled-diamond,IPC,0,"25.6666667,1.54",723.llvm_r,black,#000000
+1,2,filled-diamond,IPC,0,"25.6666667,1.54",721.gcc_r,black,#000000
+1,2,bar,FE Latency,0,"25.8093526,1.548561156",753.ns3_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"26.1185851,1.567115101",708.sqlite_r,tomato,#e74c3c
+1,2,filled-diamond,IPC,0,"26.6666667,1.6",765.roms_r,black,#000000
+1,2,bar,FE Latency,0,"26.6753612,1.600521668",735.gem5_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"27.8050738,1.668304424",707.ntest_r,tomato,#e74c3c
+1,2,bar,FE BW,0,"28.1187923,1.687127536",706.stockfish_r,skyblue,#85c1e9
+1,2,bar,BE Mem,0,"29.1421619,1.748529714",772.marian_r,chocolate,#e67e22
+1,2,bar,FE BW,0,"30.1282689,1.807696133",731.astcenc_r,skyblue,#85c1e9
+1,2,filled-diamond,IPC,0,"30.1666667,1.81",737.gmsh_r,black,#000000
+1,2,bar,FE BW,0,"30.4844153,1.829064914",734.vpr_r,skyblue,#85c1e9
+1,2,filled-square,Bad Spec,1,"31.1489,1.86894",736.ocio_r,tomato,#e74c3c
+1,2,filled-square,BE Mem,1,"31.1489,1.86894",736.ocio_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"32.244531,1.934671858",766.femflow_r,chocolate,#e67e22
+1,2,bar,Bad Spec,0,"32.9807405,1.978844428",777.zstd_r,tomato,#e74c3c
+1,2,bar,FE Latency,0,"33.292596,1.997555758",723.llvm_r,steelblue,#2980b9
+1,2,bar,FE Latency,0,"34.2040414,2.05224248",727.cppcheck_r,steelblue,#2980b9
+1,2,bar,Bad Spec,0,"34.4954129,2.069724769",737.gmsh_r,tomato,#e74c3c
+1,2,bar,BE Mem,0,"34.6057759,2.076346555",767.nest_r,chocolate,#e67e22
+1,2,bar,Bad Spec,0,"35.1410409,2.108462453",706.stockfish_r,tomato,#e74c3c
+1,2,filled-diamond,IPC,0,"35.5,2.13",709.cactus_r,black,#000000
+1,2,filled-diamond,IPC,0,"35.6666667,2.14",749.fotonik3d_r,black,#000000
+1,2,bar,FE BW,0,"36.4265651,2.185593903",721.gcc_r,skyblue,#85c1e9
+1,2,bar,Bad Spec,0,"37.7628681,2.265772085",729.abc_r,tomato,#e74c3c
+1,2,filled-diamond,IPC,0,"38.5,2.31",731.astcenc_r,black,#000000
+1,2,bar,FE BW,0,"40.3753994,2.422523962",748.flightdm_r,skyblue,#85c1e9
+1,2,bar,BE Core,0,"40.3932529,2.42359517",750.sealcrypto_r,sandybrown,#f5b041
+1,2,filled-diamond,IPC,0,"40.5,2.43",734.vpr_r,black,#000000
+1,2,bar,FE BW,0,"40.6281257,2.437687542",710.omnetpp_r,skyblue,#85c1e9
+1,2,bar,Bad Spec,0,"41.1157435,2.466944607",734.vpr_r,tomato,#e74c3c
+1,2,bar,Bad Spec,0,"41.5435304,2.492611825",748.flightdm_r,tomato,#e74c3c
+1,2,bar,Bad Spec,0,"42.4859552,2.549157309",721.gcc_r,tomato,#e74c3c
+1,2,filled-diamond,IPC,0,"43.1666667,2.59",729.abc_r,black,#000000
+1,2,filled-diamond,IPC,0,"44.3333334,2.66",735.gem5_r,black,#000000
+1,2,filled-diamond,IPC,0,"44.6666667,2.68",727.cppcheck_r,black,#000000
+1,2,filled-diamond,IPC,0,"44.8333334,2.69",777.zstd_r,black,#000000
+1,2,bar,Bad Spec,0,"44.9789959,2.698739754",710.omnetpp_r,tomato,#e74c3c
+1,2,bar,BE Mem,0,"45.4319515,2.72591709",722.palm_r,chocolate,#e67e22
+1,2,bar,FE BW,0,"46.5991173,2.795947037",735.gem5_r,skyblue,#85c1e9
+1,2,filled-diamond,IPC,0,"47.0000001,2.82",708.sqlite_r,black,#000000
+1,2,filled-diamond,IPC,0,"47.0000001,2.82",753.ns3_r,black,#000000
+1,2,bar,FE BW,0,"47.8358286,2.870149717",723.llvm_r,skyblue,#85c1e9
+1,2,bar,FE BW,0,"48.5611512,2.913669071",753.ns3_r,skyblue,#85c1e9
+1,2,filled-diamond,IPC,0,"48.8333334,2.93",748.flightdm_r,black,#000000
+1,2,bar,FE BW,0,"49.1477273,2.948863634",714.cpython_r,skyblue,#85c1e9
+1,2,filled-diamond,IPC,0,"49.8333334,2.99",782.lbm_r,black,#000000
+1,2,bar,Bad Spec,0,"50.4768669,3.028612011",714.cpython_r,tomato,#e74c3c
+1,2,bar,BE Core,0,"51.3868029,3.083208174",736.ocio_r,sandybrown,#f5b041
+1,2,bar,FE BW,0,"51.5160674,3.090964041",709.cactus_r,skyblue,#85c1e9
+1,2,bar,Bad Spec,0,"51.6873175,3.101239048",709.cactus_r,tomato,#e74c3c
+1,2,filled-square,BE Core,1,"51.8673,3.11204",736.ocio_r,sandybrown,#f5b041
+1,2,filled-square,Retiring,1,"51.8673,3.11204",736.ocio_r,mediumseagreen,#27ae60
+1,2,bar,Bad Spec,0,"51.9439197,3.116635178",731.astcenc_r,tomato,#e74c3c
+1,2,bar,Bad Spec,0,"52.1669343,3.130016057",735.gem5_r,tomato,#e74c3c
+1,2,bar,FE BW,0,"52.2030557,3.132183343",727.cppcheck_r,skyblue,#85c1e9
+1,2,bar,Bad Spec,0,"52.7478019,3.16486811",753.ns3_r,tomato,#e74c3c
+1,2,filled-diamond,IPC,0,"53.8333334,3.23",706.stockfish_r,black,#000000
+1,2,filled-diamond,IPC,0,"54.3333334,3.26",722.palm_r,black,#000000
+1,2,bar,BE Core,0,"54.4019187,3.264115121",767.nest_r,sandybrown,#f5b041
+1,2,bar,Bad Spec,0,"54.4997536,3.269985215",727.cppcheck_r,tomato,#e74c3c
+1,2,bar,BE Mem,0,"54.5327476,3.271964855",748.flightdm_r,chocolate,#e67e22
+1,2,filled-diamond,IPC,0,"55.3333334,3.32",766.femflow_r,black,#000000
+1,2,bar,Bad Spec,0,"55.6268461,3.337610762",723.llvm_r,tomato,#e74c3c
+1,2,filled-diamond,IPC,0,"56.1666667,3.37",710.omnetpp_r,black,#000000
+1,2,bar,BE Mem,0,"56.3587552,3.381525312",731.astcenc_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"56.3678768,3.382072609",772.marian_r,sandybrown,#f5b041
+1,2,filled-diamond,IPC,0,"57.1666667,3.43",772.marian_r,black,#000000
+1,2,bar,BE Mem,0,"57.6055351,3.456332103",707.ntest_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"57.9715944,3.478295661",710.omnetpp_r,chocolate,#e67e22
+1,2,filled-diamond,IPC,0,"58.1666667,3.49",707.ntest_r,black,#000000
+1,2,bar,BE Mem,0,"58.2690748,3.496144489",714.cpython_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"58.3534854,3.501209125",765.roms_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"58.5328735,3.51197241",714.cpython_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"58.6454901,3.518729406",766.femflow_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"59.249975,3.554998497",707.ntest_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"59.3067145,3.558402869",706.stockfish_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"59.7719545,3.586317267",710.omnetpp_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"59.9562581,3.597375483",722.palm_r,sandybrown,#f5b041
+1,2,filled-diamond,IPC,0,"60.1666667,3.61",767.nest_r,black,#000000
+1,2,filled-diamond,IPC,0,"61.1666667,3.67",714.cpython_r,black,#000000
+1,2,bar,BE Mem,0,"61.7810015,3.706860087",709.cactus_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"63.2404356,3.794426135",782.lbm_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"63.2896305,3.797377831",706.stockfish_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"64.2296369,3.853778213",749.fotonik3d_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"64.446885,3.866813099",748.flightdm_r,sandybrown,#f5b041
+1,2,filled-diamond,IPC,0,"64.6666667,3.88",736.ocio_r,black,#000000
+1,2,bar,BE Mem,0,"66.1802662,3.970815971",734.vpr_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"66.3469225,3.980815349",753.ns3_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"67.1250624,4.027503741",708.sqlite_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"67.6458833,4.058753",753.ns3_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"67.7166158,4.062996948",737.gmsh_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"68.6998395,4.12199037",735.gem5_r,chocolate,#e67e22
+1,2,bar,BE Mem,0,"69.3244188,4.159465126",777.zstd_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"69.536622,4.172197319",708.sqlite_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"69.5525684,4.173154103",735.gem5_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"69.5909315,4.17545589",727.cppcheck_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"69.8767867,4.192607199",727.cppcheck_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"70.4086707,4.224520243",731.astcenc_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"70.6589226,4.239535358",729.abc_r,chocolate,#e67e22
+1,2,filled-square,SMT,1,"70.9765,4.25859",736.ocio_r,darkorchid,#8e44ad
+1,2,bar,BE Core,0,"71.6001588,4.29600953",734.vpr_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"72.0387188,4.322323131",777.zstd_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"72.4914881,4.349489287",729.abc_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"73.091266,4.385475957",749.fotonik3d_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"73.42601,4.405560599",709.cactus_r,sandybrown,#f5b041
+1,2,bar,BE Core,0,"77.5127422,4.65076453",737.gmsh_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"81.4205459,4.885232753",721.gcc_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"81.9923757,4.919542543",721.gcc_r,sandybrown,#f5b041
+1,2,bar,BE Mem,0,"82.0551991,4.923311947",723.llvm_r,chocolate,#e67e22
+1,2,bar,BE Core,0,"82.9412364,4.976474184",723.llvm_r,sandybrown,#f5b041
+1,2,filled-diamond,IPC,0,"84.5000001,5.07000001",750.sealcrypto_r,black,#000000
+1,2,bar,BE Core,0,"84.7334665,5.084007992",765.roms_r,sandybrown,#f5b041
+1,2,filled-diamond,IPC,1,"86.06300674,5.1637804045",736.ocio_r,black,#000000
+1,2,bar,Retiring,0,"99.830187,5.98981122",782.lbm_r,mediumseagreen,#27ae60
+1,2,bar,Retiring,0,"99.9899981,5.999399888",710.omnetpp_r,mediumseagreen,#27ae60
+1,2,bar,Retiring,0,"99.990007,5.999400423",767.nest_r,mediumseagreen,#27ae60
+1,2,bar,Retiring,0,"100,6.000000003",723.llvm_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",723.llvm_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",721.gcc_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",721.gcc_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",729.abc_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",729.abc_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",777.zstd_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",777.zstd_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",734.vpr_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",734.vpr_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",735.gem5_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",735.gem5_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",727.cppcheck_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",727.cppcheck_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",708.sqlite_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",708.sqlite_r,darkorchid,#8e44ad
+1,2,bar,SMT,0,"100,6.000000003",753.ns3_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",706.stockfish_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",706.stockfish_r,darkorchid,#8e44ad
+1,2,bar,SMT,0,"100,6.000000003",710.omnetpp_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",707.ntest_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",707.ntest_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",714.cpython_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",714.cpython_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",750.sealcrypto_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",750.sealcrypto_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",765.roms_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",765.roms_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",737.gmsh_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",737.gmsh_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",709.cactus_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",709.cactus_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",749.fotonik3d_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",749.fotonik3d_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",731.astcenc_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",731.astcenc_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",748.flightdm_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",748.flightdm_r,darkorchid,#8e44ad
+1,2,bar,SMT,0,"100,6.000000003",782.lbm_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",722.palm_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",722.palm_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",766.femflow_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",766.femflow_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",772.marian_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",772.marian_r,darkorchid,#8e44ad
+1,2,bar,SMT,0,"100,6.000000003",767.nest_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100,6.000000003",736.ocio_r,mediumseagreen,#27ae60
+1,2,bar,SMT,0,"100,6.000000003",736.ocio_r,darkorchid,#8e44ad
+1,2,bar,Retiring,0,"100.0000002,6.000000014",753.ns3_r,mediumseagreen,#27ae60

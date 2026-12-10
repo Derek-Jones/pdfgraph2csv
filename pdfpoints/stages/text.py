@@ -4,21 +4,12 @@ be labels.
 
 from __future__ import annotations
 
-
-from ..read.interpreter import Interpreter
+from ..model import Blob, PartKey, Text, text_of
 from ..page import Page
-from ..text.normalise import normalise_page
+from ..read.interpreter import Interpreter
 from ..rules import Tracer
 from ..text.items import join_subscripts, split_numbers
-from ..model import Blob, Text, text_of
-from ..text.outlined_text.records import PartKey
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
-
-
-
+from ..text.normalise import normalise_page
 
 _NOMINAL_MAX_CHARS = 40  # category label candidates are at most 40 characters
 

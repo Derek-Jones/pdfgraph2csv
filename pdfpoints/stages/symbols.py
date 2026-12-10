@@ -4,23 +4,14 @@ described, GRAPH_RULES once they are known.
 
 from __future__ import annotations
 
-
-from ..read.document import Document
-from ..marks.fragments import rebuild_fragmented_circles
-from ..marks.image_marks import image_symbols
-from ..read.interpreter import Interpreter
-from ..model import Box, PartKey, Path, Symbol, Text, text_of
 from ..geometry import vertices
-from ..page import Page
-from ..parts import untiled
-from ..rules import FindContext, GraphContext, Rule, Tracer, run_rules
 from ..marks.filters import (
     add_dash_markers,
     drop_arrowheads,
     drop_box_dashes,
     drop_corner_ticks,
-    drop_diagram_icons,
     drop_covered_bits,
+    drop_diagram_icons,
     drop_foreign_crowds,
     drop_hidden_dots,
     drop_highlight_boxes,
@@ -34,16 +25,37 @@ from ..marks.filters import (
     drop_symbols_in_prose,
     fill_circles_under_dots,
     mark_legend_frames,
-    merge_crossed_squares)
+    merge_crossed_squares,
+)
+from ..marks.fragments import rebuild_fragmented_circles
+from ..marks.image_marks import image_symbols
 from ..marks.symbols import find_symbols
+from ..model import Box, PartKey, Path, Symbol, Text, text_of
+from ..page import Page
+from ..parts import untiled
+from ..read.document import Document
+from ..read.interpreter import Interpreter
+from ..rules import (
+    CIRCLES,
+    FILLED_CIRCLES,
+    FILLED_SQUARES,
+    OPEN_CIRCLES,
+    OPEN_SQUARES_OR_CIRCLES,
+    PLUSES,
+    REBUILT,
+    SQUARES,
+    SYMBOLS,
+    TRIANGLES,
+    TURNED,
+    FindContext,
+    GraphContext,
+    Need,
+    PageContext,
+    Rule,
+    Tracer,
+    run_rules,
+)
 from ..text.occlusion import CoverIndex, cover_rects
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
-
-
-
 
 _TEXT_GREY = 0.1            # grey or black like text: channels within 0.1
 _LETTER_MIN_SIZES = 0.67    # letter boxes 0.67 to 2 times the mark's size tall
@@ -260,7 +272,7 @@ def _between_words(s: Symbol, words: list[Text]) -> bool:
     """Is marker s a one-letter word of a line of outlined text: grey or
     black like text, no taller than the words, with a read outlined word
     on its baseline on each side within half their font size?  (The "x"
-    of matplotlib's outlined title "Graph 1: linear 0..1 x 0..1" in the
+    of matplotlib's outlined title "GraphGeometry 1: linear 0..1 x 0..1" in the
     user's matplotlib-svg-libreoffice-sigdigits, 0.4 of the font size from
     each "0..1"; a legend key is 0.8 of a font size or more from its
     name.)"""
@@ -288,6 +300,7 @@ _HATCH_SIZE_FRAC = 0.05  # of one size within 5%
 _HATCH_BOX_PT = 0.5     # clipped to a drawn rectangle's box within 0.5 pt
 _HATCH_DOT_MAX_PT = 3.0  # each 3 pt across or less
 _HATCH_EVEN = 0.1       # tiled: their rows and columns evenly spaced within 10%
+_HATCH_PLOT_WIDE = 0.95  # a clip box 95% as wide as its plot is the plot's (a broken axis's half), no bar
 _HATCH_LOOSE_MAX = 2000  # unclipped dots looked at on pages of 2000 symbols or fewer
 
 
@@ -308,8 +321,11 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
         # (or wholly outside every plot: the swatches of a legend beside
         # the plot hold the hatch too - matplotlib-pgf-pdflatex-styles page
         # 26, whose legend's dotted swatch gave five points)
+        # (a box as wide as the plot (95%) is a part of the plot, no bar:
+        # 3626717-019's two halves of a broken axis, one graph)
         return any(g["rect"][0] - 1 <= c[0] and c[2] <= g["rect"][2] + 1 and g["rect"][1] - 1 <= c[1] and
-                   c[3] <= g["rect"][3] + 1 and max(abs(a - b) for a, b in zip(c, g["rect"])) > 1
+                   c[3] <= g["rect"][3] + 1 and max(abs(a - b) for a, b in zip(c, g["rect"])) > 1 and
+                   c[2] - c[0] < _HATCH_PLOT_WIDE * (g["rect"][2] - g["rect"][0])
                    for g in ctx.graphs) or \
             (bool(ctx.graphs) and all(c[0] >= g["rect"][2] or c[2] <= g["rect"][0] or
                                       c[1] >= g["rect"][3] or c[3] <= g["rect"][1] for g in ctx.graphs))
@@ -400,46 +416,71 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
 # pieces for specks); then shapes that are painted over, highlight boxes
 # and rings round a marker, specks, stray bits and arrowheads, none of
 # them a point of its own; and markers drawn as small pictures.
+# What rules need (rules.Need) besides the symbols' shapes (rules.py): each
+# a condition without which its rule changes nothing.
+HIDING_PATHS: Need[PageContext] = Need("paths hidden under others",
+                                        lambda ss, c: bool(c.page.text_facts.hiding_paths))
+IMAGE_MARKS: Need[FindContext] = Need("pictures used as markers", lambda ss, c: bool(c.it.image_marks))
+TEXTS: Need[GraphContext] = Need("words", lambda ss, c: bool(c.texts))
+NOTE_BOXES: Need[GraphContext] = Need("framed boxes", lambda ss, c: bool(c.boxes))
+# (_drop_unread_name_letters and _drop_lone_letters: the boxes of names read
+# as blobs, or words drawn as outlines)
+LETTER_BOXES: Need[GraphContext] = Need(
+    "names unread or drawn as outlines",
+    lambda ss, c: any("text" not in t for t in c.page.text_facts.nominal_labels) or any(t.get("outlined") for t in c.texts))
+# (fill_circles_under_dots: a filled circle set as text, standing upright)
+DOT_GLYPHS: Need[GraphContext] = Need(
+    "dots set as text", lambda ss, c: any(t.get("up") and text_of(t).strip() == "\u25cf" for t in c.it.texts))
+
+
 FIND_RULES: list[Rule[FindContext]] = [
     Rule("find_symbols", lambda s, c: find_symbols(untiled(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
                                                    c.page.text_facts.blob_parts),
          "the shapes that may be markers (not heat map tiles): vector shapes, crossing strokes, Dingbats glyphs"),
-    Rule("drop_lone_turned", lambda s, c: drop_lone_turned(s), drop_lone_turned.__doc__),
+    Rule("drop_lone_turned", lambda s, c: drop_lone_turned(s), drop_lone_turned.__doc__, needs=(TURNED,)),
     Rule("rebuild_fragmented_circles",
          lambda s, c: rebuild_fragmented_circles(c.paths, s, c.text_parts, c.pdf.warnings, c.page.number),
          rebuild_fragmented_circles.__doc__),
-    Rule("drop_rebuilt_outside", _drop_rebuilt_outside),
-    Rule("drop_painted_over", _drop_painted_over),
-    Rule("drop_covered", _drop_covered),
-    Rule("drop_highlight_boxes", lambda s, c: drop_highlight_boxes(s), drop_highlight_boxes.__doc__),
-    Rule("drop_marker_faces", lambda s, c: drop_marker_faces(s, c.paths), drop_marker_faces.__doc__),
-    Rule("drop_outline_rings", lambda s, c: drop_outline_rings(s), drop_outline_rings.__doc__),
-    Rule("drop_hidden_dots", lambda s, c: drop_hidden_dots(s, c.paths), drop_hidden_dots.__doc__),
-    Rule("drop_covered_bits", lambda s, c: drop_covered_bits(s, c.paths), drop_covered_bits.__doc__),
-    Rule("drop_specks", lambda s, c: drop_specks(s), drop_specks.__doc__),
-    Rule("drop_arrowheads", lambda s, c: drop_arrowheads(s, c.paths, c.page.symbol_facts.arrows), drop_arrowheads.__doc__),
+    Rule("drop_rebuilt_outside", _drop_rebuilt_outside, needs=(REBUILT,)),
+    Rule("drop_painted_over", _drop_painted_over, needs=(SYMBOLS, HIDING_PATHS)),
+    Rule("drop_covered", _drop_covered, needs=(SYMBOLS,)),
+    Rule("drop_highlight_boxes", lambda s, c: drop_highlight_boxes(s), drop_highlight_boxes.__doc__,
+         needs=(OPEN_SQUARES_OR_CIRCLES,)),
+    Rule("drop_marker_faces", lambda s, c: drop_marker_faces(s, c.paths), drop_marker_faces.__doc__, needs=(CIRCLES,)),
+    Rule("drop_outline_rings", lambda s, c: drop_outline_rings(s), drop_outline_rings.__doc__, needs=(SYMBOLS,)),
+    Rule("drop_hidden_dots", lambda s, c: drop_hidden_dots(s, c.paths), drop_hidden_dots.__doc__, needs=(FILLED_CIRCLES,)),
+    Rule("drop_covered_bits", lambda s, c: drop_covered_bits(s, c.paths), drop_covered_bits.__doc__, needs=(SYMBOLS,)),
+    Rule("drop_specks", lambda s, c: drop_specks(s), drop_specks.__doc__, needs=(SYMBOLS,)),
+    Rule("drop_arrowheads", lambda s, c: drop_arrowheads(s, c.paths, c.page.symbol_facts.arrows), drop_arrowheads.__doc__,
+         needs=(TRIANGLES,)),
     Rule("add_image_symbols", lambda s, c: s + image_symbols(c.it.image_marks, c.paths),
-         "markers drawn as small pictures (shadows dropped)"),
+         "markers drawn as small pictures (shadows dropped)", needs=(IMAGE_MARKS,)),
 ]
 
 # The shapes that only look like markers once the graphs are known
 # (filters/placed.py), run on the page's symbols after FIND_RULES.
 GRAPH_RULES: list[Rule[GraphContext]] = [
-    Rule("drop_plot_backgrounds", lambda s, c: drop_plot_backgrounds(s, c.graphs), drop_plot_backgrounds.__doc__),
-    Rule("drop_unread_name_letters", _drop_unread_name_letters),
-    Rule("drop_lone_letters", _drop_lone_letters),
-    Rule("drop_corner_ticks", lambda s, c: drop_corner_ticks(s, c.graphs), drop_corner_ticks.__doc__),
+    Rule("drop_plot_backgrounds", lambda s, c: drop_plot_backgrounds(s, c.graphs), drop_plot_backgrounds.__doc__,
+         needs=(FILLED_SQUARES,)),
+    Rule("drop_unread_name_letters", _drop_unread_name_letters, needs=(SYMBOLS, LETTER_BOXES)),
+    Rule("drop_lone_letters", _drop_lone_letters, needs=(SYMBOLS, LETTER_BOXES)),
+    Rule("drop_corner_ticks", lambda s, c: drop_corner_ticks(s, c.graphs), drop_corner_ticks.__doc__, needs=(PLUSES,)),
     Rule("drop_symbols_in_prose", lambda s, c: drop_symbols_in_prose(s, c.texts, c.graphs),
-         drop_symbols_in_prose.__doc__),
-    Rule("drop_box_dashes", lambda s, c: drop_box_dashes(s, c.texts, c.boxes, c.graphs), drop_box_dashes.__doc__),
-    Rule("drop_rule_joints", lambda s, c: drop_rule_joints(s, c.paths), drop_rule_joints.__doc__),
-    Rule("drop_pattern_dashes", lambda s, c: drop_pattern_dashes(s, c.paths, page=c.page), drop_pattern_dashes.__doc__),
-    Rule("drop_hatch_dots", _drop_hatch_dots),
+         drop_symbols_in_prose.__doc__, needs=(SYMBOLS, TEXTS)),
+    Rule("drop_box_dashes", lambda s, c: drop_box_dashes(s, c.texts, c.boxes, c.graphs), drop_box_dashes.__doc__,
+         needs=(SYMBOLS, NOTE_BOXES, TEXTS)),
+    Rule("drop_rule_joints", lambda s, c: drop_rule_joints(s, c.paths), drop_rule_joints.__doc__, needs=(SQUARES,)),
+    Rule("drop_pattern_dashes", lambda s, c: drop_pattern_dashes(s, c.paths, page=c.page), drop_pattern_dashes.__doc__,
+         needs=(SYMBOLS,)),
+    Rule("drop_hatch_dots", _drop_hatch_dots, needs=(SYMBOLS,)),
     Rule("add_dash_markers", lambda s, c: add_dash_markers(s, c.paths, c.graphs, page=c.page), add_dash_markers.__doc__),
-    Rule("drop_foreign_crowds", lambda s, c: drop_foreign_crowds(s, c.graphs, page=c.page), drop_foreign_crowds.__doc__),
-    Rule("mark_legend_frames", lambda s, c: mark_legend_frames(s, c.paths, c.graphs, page=c.page), mark_legend_frames.__doc__),
+    Rule("drop_foreign_crowds", lambda s, c: drop_foreign_crowds(s, c.graphs, page=c.page), drop_foreign_crowds.__doc__,
+         needs=(SYMBOLS,)),
+    Rule("mark_legend_frames", lambda s, c: mark_legend_frames(s, c.paths, c.graphs, page=c.page), mark_legend_frames.__doc__,
+         needs=(SYMBOLS,)),
     Rule("fill_circles_under_dots", lambda s, c: fill_circles_under_dots(s, c.it.texts),
-         fill_circles_under_dots.__doc__),
-    Rule("merge_crossed_squares", lambda s, c: merge_crossed_squares(s), merge_crossed_squares.__doc__),
-    Rule("drop_diagram_icons", lambda s, c: drop_diagram_icons(s, c.paths, c.texts, c.graphs), drop_diagram_icons.__doc__),
+         fill_circles_under_dots.__doc__, needs=(OPEN_CIRCLES, DOT_GLYPHS)),
+    Rule("merge_crossed_squares", lambda s, c: merge_crossed_squares(s), merge_crossed_squares.__doc__, needs=(PLUSES,)),
+    Rule("drop_diagram_icons", lambda s, c: drop_diagram_icons(s, c.paths, c.texts, c.graphs), drop_diagram_icons.__doc__,
+         needs=(SYMBOLS,)),
 ]

@@ -1,0 +1,4 @@
+# The program runs on Python 3.9 and later (README.md), so ruff suggests
+# nothing that needs a newer Python.  Rules: ruff's defaults.  Check with
+#   ruff check pdfpoints tests
+target-version = "py39"

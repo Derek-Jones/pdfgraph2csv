@@ -14,15 +14,15 @@ numbers.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Sequence, TYPE_CHECKING
-
 import re
 import sys
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, Callable
 
 from ..context import SETTINGS
 from ..geometry import box_of, encloses, fmt_rect, median, overlap_area, rect_area
+from ..model import Box, GraphGeometry, Label, NominalMap, Path, Point, Text, text_of
 from ..text.items import WORD_RE
-from ..model import Box, Graph, Label, NominalMap, Path, Point, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -35,12 +35,12 @@ _CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?\.?\d[\d ]*%?[*\u2020\u2021]*|"
                        r"[(\[][+-]?(\d[\d ]*)?\.?\d[\d ]*%?[)\]][*\u2020\u2021]*)$")
 
 
-def axis_labels(g: Graph) -> list[Label]:
+def axis_labels(g: GraphGeometry) -> list[Label]:
     """The text items labelling a graph's x and y axes."""
     return [t for k in ("x", "y") for _, t in g[k].get("labels", ())]
 
 
-def texts_inside(g: Graph, texts: list[Text]) -> list[Text]:
+def texts_inside(g: GraphGeometry, texts: list[Text]) -> list[Text]:
     """The text items centred inside a graph's plot box, other than its own
     axis labels (which may sit just inside the box)."""
     own = {id(t) for t in axis_labels(g)}
@@ -74,7 +74,7 @@ _PROSE_GAP_EMS = 1.5    # to 1.5 font sizes apart
 _PROSE_WORDS = 3        # a line of 3 words or more
 
 
-def prose_inside(g: Graph, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
+def prose_inside(g: GraphGeometry, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
     """prose_in_box over the texts inside a graph's plot box, its own axis
     labels apart (texts_inside)."""
     return prose_in_box(g["rect"], texts_inside(g, texts), boxes)
@@ -122,7 +122,7 @@ _GRID_MIN_NUMS = 9      # a numeric grid has 9 numbers or more
 _GRID_MIN_LINE = 3      # rows and columns of 3 or more
 
 
-def numeric_grid(g: Graph, texts: list[Text]) -> bool:
+def numeric_grid(g: GraphGeometry, texts: list[Text]) -> bool:
     """Whether the plot area holds a table of numbers: at least 3 columns
     and 3 rows that each line up 3 or more numbers, with 9 or more numbers
     in both a column and a row.  Point labels are scattered, a bar's value
@@ -160,7 +160,7 @@ def numeric_grid(g: Graph, texts: list[Text]) -> bool:
     return len(held) >= _GRID_MIN_NUMS
 
 
-def _text_in_cells(g: Graph, texts: list[Text]) -> Point:
+def _text_in_cells(g: GraphGeometry, texts: list[Text]) -> Point:
     """For a graph with a category axis each way: (cells holding text,
     number of cells), a cell being a row category by a column category."""
     mx, my = g["x"]["map"], g["y"]["map"]
@@ -187,7 +187,7 @@ _CELL_WIDTH_LO = 0.5  # cell widths 0.5 to 1.5 times the median
 _CELL_WIDTH_HI = 1.5  # (the widest cell)
 
 
-def _cell_numbers_boxed(g: Graph, texts: list[Text], paths: Sequence[Path]) -> bool:
+def _cell_numbers_boxed(g: GraphGeometry, texts: list[Text], paths: Sequence[Path]) -> bool:
     """Whether the numbers in the plot are cell values of an annotated
     heatmap or correlation matrix: at least 80% of them (9 or more) are
     each centred (within 0.3 of a cell) in a filled rectangle that is not
@@ -354,7 +354,7 @@ def ruled_form_words(rect: Box, paths: Sequence[Path], texts: list[Text], boxes:
                 any(p <= bx0 + t and lo - t <= cy <= hi + t for lo, hi, p in rv) and
                 any(p >= bx1 - t and lo - t <= cy <= hi + t for lo, hi, p in rv))
     inside = [tx for tx in texts if fx0 <= tx["center"][0] <= fx1 and fy0 <= tx["center"][1] <= fy1]
-    # (a box, not a graph: no axis labels of its own - a Graph of empty
+    # (a box, not a graph: no axis labels of its own - a GraphGeometry of empty
     # axes made for it failed typeguard on ab-testing-p-hacking)
     return prose_in_box(frame, [tx for tx in inside if boxed(tx)], boxes)
 
@@ -385,7 +385,7 @@ _NAME_INSIDE_EMS = 0.5  # inside the box by half a font size
 _NAMES_INSIDE = 0.8     # 80% of the names inside: a table
 
 
-def _names_inside(g: Graph) -> bool:
+def _names_inside(g: GraphGeometry) -> bool:
     """Do most (80%) of the names of one of graph g's category axes - three
     or more - stand inside its plot box, more than half their size in from
     the edge their axis faces?  A chart's category names stand outside its
@@ -398,7 +398,7 @@ def _names_inside(g: Graph) -> bool:
         labs = [t for _, t in g[k].get("labels") or ()]
         if len(labs) < _NAMES_MIN:
             continue
-        def inside(t: Label) -> bool:
+        def inside(t: Label, k: str = k) -> bool:
             s = _NAME_INSIDE_EMS * (t.get("size") or 1.0)
             if k == "y":
                 return t["bbox"][0] > x0 + s and t["bbox"][2] < x1 - s
@@ -413,8 +413,8 @@ _TABLE_NUMS_MIN = 4     # a table holds 4 numbers or more
 _TABLE_NUMS_HELD = 0.5  # half of them in it
 
 
-def drop_tables(graphs: list[Graph], texts: list[Text], debug: bool = False, boxes: Sequence[Box] = (), paths: Sequence[Path] = (), *,
-                page: Page) -> list[Graph]:
+def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = False, boxes: Sequence[Box] = (), paths: Sequence[Path] = (), *,
+                page: Page) -> list[GraphGeometry]:
     """The graphs that are graphs.  Dropped:
     - a 'plot' holding more words of running text than --max-words
       (default 20): a text page whose rules and numbers passed for axes;
@@ -464,7 +464,7 @@ def drop_tables(graphs: list[Graph], texts: list[Text], debug: bool = False, box
         elif mx["kind"] == "nominal" and my["kind"] == "nominal":
             held, n = _text_in_cells(g, texts)
             if n >= _TABLE_NUMS_MIN and held >= _TABLE_NUMS_HELD * n:
-                why = "is a table: text in %d of its %d cells" % (held, n)
+                why = f"is a table: text in {int(held)} of its {int(n)} cells"
             elif _one_name(mx) or _one_name(my):
                 why = "is a table: a category axis naming one category over and over"
             elif _names_inside(g):
@@ -472,5 +472,5 @@ def drop_tables(graphs: list[Graph], texts: list[Text], debug: bool = False, box
         if why is None:
             out.append(g)
         elif debug:
-            print("[debug] graph rect %s %s" % (fmt_rect(g["rect"]), why), file=sys.stderr)
+            print("[debug] graph rect {} {}".format(fmt_rect(g["rect"]), why), file=sys.stderr)
     return out

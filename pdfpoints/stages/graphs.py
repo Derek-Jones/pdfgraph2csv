@@ -6,23 +6,20 @@ from __future__ import annotations
 
 import sys
 
-from ..axes import drop_duplicate_axes, drop_scattered_tick_axes, find_axes
+from ..axes import (
+    drop_duplicate_axes,
+    drop_scattered_tick_axes,
+    find_axes,
+    merge_tickless_labels,
+)
+from ..axes.numbered import add_described_axes, add_numbered_axes
 from ..geometry import fmt_rect, median
-from ..graphs import (
-    build_page_graphs,
-    set_graph_backgrounds)
+from ..graphs import build_page_graphs, set_graph_backgrounds
+from ..graphs.nongraphs import axis_labels
+from ..model import Axis, Box, ColourStrip, GraphGeometry, Text
+from ..page import Page
 from ..read.interpreter import Interpreter
 from ..text.labels import apply_axis_multipliers, resolve_shared_labels
-from ..model import Axis, Box, ColourStrip, Graph, Text
-from ..graphs.nongraphs import axis_labels
-from ..page import Page
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
-
-
-
 
 _STRIP_AXIS_PT = 1.5  # an axis along a colour bar: within 1.5 pt
 _STRIP_COVER = 0.8    # over 80% of its length
@@ -56,30 +53,30 @@ def _off_colour_bars(axes: list[Axis], strips: list[ColourStrip]) -> list[Axis]:
 
     def along(ax: Axis) -> bool:
         for x0, y0, x1, y1 in boxes:
-            if ax["orient"] == "y" and y1 - y0 > x1 - x0:
-                if min(abs(ax["pos"] - x0), abs(ax["pos"] - x1)) <= _STRIP_AXIS_PT and \
-                        min(ax["hi"], y1) - max(ax["lo"], y0) >= _STRIP_COVER * (y1 - y0):
-                    return True
-            if ax["orient"] == "x" and x1 - x0 > y1 - y0:
-                if min(abs(ax["pos"] - y0), abs(ax["pos"] - y1)) <= _STRIP_AXIS_PT and \
-                        min(ax["hi"], x1) - max(ax["lo"], x0) >= _STRIP_COVER * (x1 - x0):
-                    return True
+            if ax["orient"] == "y" and y1 - y0 > x1 - x0 and \
+                    min(abs(ax["pos"] - x0), abs(ax["pos"] - x1)) <= _STRIP_AXIS_PT and \
+                    min(ax["hi"], y1) - max(ax["lo"], y0) >= _STRIP_COVER * (y1 - y0):
+                return True
+            if ax["orient"] == "x" and x1 - x0 > y1 - y0 and \
+                    min(abs(ax["pos"] - y0), abs(ax["pos"] - y1)) <= _STRIP_AXIS_PT and \
+                    min(ax["hi"], x1) - max(ax["lo"], x0) >= _STRIP_COVER * (x1 - x0):
+                return True
         return False
     return [ax for ax in axes if not along(ax)]
 
 
-def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: int, debug: bool, *, page: Page) -> list[Graph]:
+def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: int, debug: bool, *, page: Page) -> list[GraphGeometry]:
     """Axes (ticks + labels + value mapping) paired into graphs, less the
     candidates that are tables or text (nongraphs.py)."""
-    axes = drop_duplicate_axes(_off_colour_bars(resolve_shared_labels(drop_scattered_tick_axes(
-        find_axes(it.paths, texts, debug, page=page))), it.colour_strips))
+    axes = merge_tickless_labels(drop_duplicate_axes(_off_colour_bars(resolve_shared_labels(drop_scattered_tick_axes(
+        find_axes(it.paths, texts, debug, page=page))), it.colour_strips)))
     apply_axis_multipliers(axes, texts)
+    axes = add_described_axes(add_numbered_axes(axes, page=page), texts, page=page)
     page.graph_facts.axes = axes
     graphs = build_page_graphs(axes, it.paths, texts, boxes, debug, page=page)
     if debug:
         for g in graphs:
-            print("[debug] page %d graph rect %s  x:%s  y:%s" % (
-                pno, fmt_rect(g["rect"]), g["x"]["map"], g["y"]["map"]), file=sys.stderr)
+            print(f'[debug] page {pno} graph rect {fmt_rect(g["rect"])}  x:{g["x"]["map"]}  y:{g["y"]["map"]}', file=sys.stderr)
     if graphs:
         page.graph_facts.graph_rects = [g["rect"] for g in graphs]
         # where each graph's x tick labels end: text just below them is its

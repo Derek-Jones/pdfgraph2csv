@@ -4,21 +4,23 @@ x axis, a row on the first one's y axis, small multiples on one y scale.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
+from ..model import Axis, GraphGeometry
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
 from .lookup import order_graphs
-from ..model import Axis, Graph
-from typing import Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from . import GraphSearch
     from ..page import Page
+    from . import GraphSearch
 
 
 _ROW_STEP = 2      # the panels of a row step at most twice the axis's length
 _ROW_CORNER_PT = 2.0  # a bare axis at the end of an x axis: within 2 pt
 
 
-def share_row_scales(graphs: list[Graph], axes: list[Axis], *, page: Page) -> list[Graph]:
+def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Page) -> list[GraphGeometry]:
     """Small multiples in a row with the y scale written beside the first
     only, each panel with an axis line and ticks (or grid lines) of its own
     but no labels: an x axis left without a graph whose low end meets a bare
@@ -90,7 +92,7 @@ _CELL_PT = 1.0  # the panels of a grid's row or column line up within 1 pt
 _CELL_EDGE_FRAC = 0.05  # a cell's tick rows along its edges within 5% of it across
 
 
-def fill_grid_cells(graphs: list[Graph], *, page: Page) -> list[Graph]:
+def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeometry]:
     """A grid of panels sharing their scales, labelled only along its left
     column and bottom row, can leave a cell with no labelled axis at all:
     matplotlib's subplots(2, 2, sharex=True, sharey=True) - the user's

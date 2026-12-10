@@ -30,13 +30,29 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, Iterable, Sequence
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 from ..colours import color_name
-from ..geometry import median, path_bbox, vertices
-from ..model import Axis, Box, Graph, LinearMap, NominalMap, Path, Point, RGB, Symbol, Text, text_of
-from ..scales import LabelPairs, fit_axis, map_number
-
+from ..geometry import median, overlap_share, path_bbox, vertices
+from ..model import (
+    RGB,
+    Axis,
+    Box,
+    GraphGeometry,
+    GraphOut,
+    LinearMap,
+    NameTicks,
+    NominalMap,
+    Path,
+    Point,
+    ScaleTicks,
+    Symbol,
+    Text,
+    Ticks,
+    text_of,
+)
+from ..scales import fit_axis, map_number, value_digits
 
 # --- rings, spokes and triangles ------------------------------------------
 
@@ -514,9 +530,9 @@ def _ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], text
         for k, a, _b, length, (ux, uy), (nx, ny) in sides:
             u = ((x - a[0]) * ux + (y - a[1]) * uy) / length
             d = (x - a[0]) * nx + (y - a[1]) * ny
-            if -_TRI_ALONG <= u <= 1 + _TRI_ALONG and 0 < d <= max(_TRI_LABEL_EMS * s, _TRI_LABEL_FRAC * length):
-                if best is None or d < best[0]:
-                    best = (d, k, u * length)
+            if -_TRI_ALONG <= u <= 1 + _TRI_ALONG and 0 < d <= max(_TRI_LABEL_EMS * s, _TRI_LABEL_FRAC * length) and \
+                    (best is None or d < best[0]):
+                best = (d, k, u * length)
         if best is not None:
             labels[best[1]].append((best[2], float(v)))
             used.append(t["bbox"])
@@ -623,7 +639,7 @@ def _parallel_chart(axes: Sequence[Axis], used: set[int], texts: list[Text]) -> 
 
 
 def find_radial(paths: list[Path], texts: list[Text], axes: Sequence[Axis] = (),
-                graphs: Sequence[Graph] = ()) -> list[Chart]:
+                graphs: Sequence[GraphGeometry] = ()) -> list[Chart]:
     """The polar, radar, ternary and parallel-coordinates charts of a page
     (see the module's docstring); `axes` the page's axes and `graphs` its
     graphs of axes (whose axes parallel coordinates do not take)."""
@@ -645,21 +661,16 @@ def find_radial(paths: list[Path], texts: list[Text], axes: Sequence[Axis] = (),
 
 def _overlap(a: Box, b: Box) -> bool:
     """Whether two boxes share half the smaller one's area or more."""
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    if w <= 0 or h <= 0:
-        return False
-    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
-    return w * h >= 0.5 * small
+    return overlap_share(a, b) >= 0.5
 
 
 _GRAPH_INSIDE = 0.5  # a graph of axes half inside a chart is a misreading of it
 
 
-def drop_covered_graphs(graphs: list[Graph], charts: list[Chart]) -> list[Graph]:
+def drop_covered_graphs(graphs: list[GraphGeometry], charts: list[Chart]) -> list[GraphGeometry]:
     """The graphs of x and y axes less those lying half or more inside a
     polar, radar or ternary chart (its labels and grid read as axes)."""
-    def covered(g: Graph) -> bool:
+    def covered(g: GraphGeometry) -> bool:
         r = g["rect"]
         area = max((r[2] - r[0]) * (r[3] - r[1]), 1e-9)
         for c in charts:
@@ -848,56 +859,63 @@ def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Itera
 
 def _digits(per_pt: float, v: float, res: float | None) -> int:
     """Significant digits for value v that changes by per_pt a page unit."""
-    from ..output.rows import value_digits
     return value_digits(LinearMap(kind="linear", a=per_pt, b=0.0, n=0, resid=0.0, range=0.0), v, res)
 
 
-def _axis(orient: str, box: Box, ticks: Sequence[tuple[float, float | str]], m: LinearMap | NominalMap) -> Axis:
-    """A stand-in axis record for the meta file: the chart's labels."""
+def _numbers(ticks: Sequence[tuple[float, float]]) -> ScaleTicks:
+    return ScaleTicks(ticks, [0.0] * len(ticks))
+
+
+def _names(ticks: Sequence[tuple[float, str]]) -> NameTicks:
+    return NameTicks(ticks, [0.0] * len(ticks))
+
+
+def _axis(orient: str, box: Box, ticks: Ticks, m: LinearMap | NominalMap) -> Axis:
+    """A stand-in axis record for the meta file: the chart's labels
+    (numbers on a scale, the spokes' names around a radar chart)."""
     lo, hi = (box[0], box[2]) if orient == "x" else (box[1], box[3])
     return {"orient": orient, "pos": box[1] if orient == "x" else box[0], "lo": lo, "hi": hi,
-            "ticks": LabelPairs(list(ticks), [0.0] * len(ticks)), "map": m, "labels": [],
+            "ticks": ticks, "map": m, "labels": [],
             "made_by": "radial"}
 
 
-def chart_graph(c: Chart) -> Graph:
+def chart_graph(c: Chart) -> GraphGeometry:
     """The graph record of a chart (for numbering, titles and the meta
     file): its box, and stand-in axes holding its scales' labels - polar:
     the angles and the radii; radar: the categories and the radii;
     ternary: the bottom and right sides (the left one as `third`)."""
-    g: Graph
+    g: GraphGeometry
     if c.kind == "parallel":
         ticks0: list[tuple[float, str]] = [(float(k), name) for k, (_, name, _) in enumerate(c.parallel)]
         nom0: NominalMap = {"kind": "nominal", "ticks": list(ticks0), "a": 0.0, "b": 0.0, "n": len(ticks0),
                             "resid": 0.0, "range": 1.0}
         first = c.parallel[0][2]
-        g = {"rect": c.label_box, "x": _axis("x", c.box, ticks0, nom0), "y": first}
+        g = {"rect": c.label_box, "x": _axis("x", c.box, _names(ticks0), nom0), "y": first}
     elif c.kind == "ternary":
         axes = []
         for f in c.sides:
-            axes.append(_axis("x", c.box, [(u, v) for u, v in f["ticks"]], f["map"]))
+            axes.append(_axis("x", c.box, _numbers([(u, v) for u, v in f["ticks"]]), f["map"]))
         g = {"rect": c.label_box, "x": axes[0], "y": {**axes[1], "orient": "y"},
              "third": {**axes[2], "orient": "y"}}
     else:
         assert c.rmap is not None
-        rad = _axis("y", c.box, [(r, v) for r, v in c.radial_ticks], c.rmap)
+        rad = _axis("y", c.box, _numbers([(r, v) for r, v in c.radial_ticks]), c.rmap)
         if c.kind == "polar":
             m = LinearMap(kind="linear", a=1.0, b=0.0, n=len(c.angle_ticks), resid=0.0,
                           range=max(c.angle_ticks) - min(c.angle_ticks))
-            ang = _axis("x", c.box, [(v, v) for v in c.angle_ticks], m)
+            ang = _axis("x", c.box, _numbers([(v, v) for v in c.angle_ticks]), m)
         else:
             ticks: list[tuple[float, str]] = [(float(k), name) for k, (_, name) in enumerate(c.spokes)]
             nom: NominalMap = {"kind": "nominal", "ticks": list(ticks), "a": 0.0, "b": 0.0, "n": len(ticks),
                                "resid": 0.0, "range": 1.0}
-            ang = _axis("x", c.box, ticks, nom)
+            ang = _axis("x", c.box, _names(ticks), nom)
         g = {"rect": c.label_box, "x": ang, "y": rad}
     g["radial"] = c.kind
-    g["made_by"] = "radial (%s)" % c.kind
-    g["rot"] = 0
+    g["made_by"] = f"radial ({c.kind})"
     return g
 
 
-def radial_rows(pno: int, charts: list[Chart], graphs: list[Graph], paths: list[Path], texts: list[Text]) -> list[dict[str, Any]]:
+def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: list[Path], texts: list[Text]) -> list[dict[str, Any]]:
     """The rows of each chart (graphs[i] is charts[i]'s graph record, its
     number in "no"), as dicts of output.rows.Row's columns."""
     rows: list[dict[str, Any]] = []

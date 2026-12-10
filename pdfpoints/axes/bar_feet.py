@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import bisect
 import sys
+from typing import TYPE_CHECKING
 
+from ..geometry import median
+from ..model import Axis, Label, Line, RectPart
 from ..parts import parts_of
 from .build import _LINE_TOL_FRAC, axes_from_group, axes_on, label_tick_group
 from .categories import category_label_ticks_axis, number_category_ticks_axis
 from .labelled import label_ticks_axis
-from ..geometry import median
-from ..model import Axis, Label, Line, RectPart
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -76,8 +76,7 @@ def detect_bar_feet_axes(s: AxisSearch) -> None:
             made = _unread_names_axis(s, line, bars)
         if made and debug:
             m = axes[-1]["map"]
-            print("[debug] x-axis at the feet of %d bars at y=%.2f: %s" % (
-                len(bars), y0, [lab for _, lab in m["ticks"]] if m["kind"] == "nominal" else m["kind"]),
+            print(f'[debug] x-axis at the feet of {len(bars)} bars at y={y0:.2f}: {([lab for _, lab in m["ticks"]] if m["kind"] == "nominal" else m["kind"])}',
                 file=sys.stderr)
 
 

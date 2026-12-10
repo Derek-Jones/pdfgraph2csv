@@ -8,8 +8,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ..geometry import median, vertices
-from ..model import Box, Graph, Path, RGB, Symbol
-
+from ..model import RGB, Box, GraphOut, Path, Symbol
 
 PRICE_SHAPES = ("candle-high", "candle-body", "candle-low", "ohlc-open", "ohlc-high", "ohlc-low", "ohlc-close")
 _DAYS_MIN = 5          # a price chart has five days or more
@@ -62,7 +61,7 @@ def _day(shape: str, x: float, y: float, rgb: RGB | None, idx: int) -> Symbol:
     return {"shape": shape, "cx": x, "cy": y, "size": 0.0, "filled": True, "rgb": rgb, "idx": idx}
 
 
-def find_price_days(graph: Graph, paths: list[Path]) -> tuple[list[Symbol], list[Box]]:
+def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], list[Box]]:
     """The days of a candlestick or OHLC chart (mpl-candlestick,
     mpl-ohlc): upright strokes within the plot (the high-low lines), five
     or more, 80% of them each with either a filled rectangle centred on it

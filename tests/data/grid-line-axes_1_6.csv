@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,6,filled-circle,,0,119.3564,0.186727,cornflowerblue,#5b9bd5
+1,6,filled-circle,,0,153.8116,0.111006,cornflowerblue,#5b9bd5
+1,6,filled-triangle,,0,199.6245,3.861254,olivedrab,#70ad47
+1,6,filled-circle,,0,216.2842,0.00281298,cornflowerblue,#5b9bd5
+1,6,filled-circle,,0,325.3286,0.00101733,cornflowerblue,#5b9bd5
+1,6,filled-square,,1,385.2116,-2.252437,peru,#ed7d31
+1,6,filled-square,,1,385.2116,-2.726617,peru,#ed7d31
+1,6,filled-square,,0,482.6528,4.367022,peru,#ed7d31
+1,6,filled-triangle,,0,499.8713,2.824537,olivedrab,#70ad47
+1,6,filled-circle,,0,546.443,-0.00077832,cornflowerblue,#5b9bd5
+1,6,filled-circle,,0,941.3505,-0.00077832,cornflowerblue,#5b9bd5
+1,6,filled-triangle,,0,1000.0341,2.319678,olivedrab,#70ad47

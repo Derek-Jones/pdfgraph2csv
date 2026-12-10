@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,bar,Chrome V8 Liftoff,0,Chrome V8 Liftoff,1.625176405,tomato,#ea4335
+1,3,bar,Wasmer SinglePass,0,Wasmer (SinglePass),1.618988266,orange,#fbbc04
+1,3,bar,Wasmer Cranelift,0,Wasmer (Cranelift),1.042769621,seagreen,#34a853
+1,3,bar,Wasmtime Cranelift,0,Wasmtime (Cranelift),0.701992016,darkorange,#ff6d01
+1,3,bar,Chrome V8 TurboFan,0,Chrome V8 TurboFan,0.689615738,mediumturquoise,#46bdc6
+1,3,bar,WAVM (LLVM),0,WAVM (LLVM),0.615265936,mediumpurple,#8e7cc3

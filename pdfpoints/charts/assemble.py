@@ -1,31 +1,59 @@
 """Assembling a page's charts: for each graph its bars, stacked areas,
 violins, box plots, stems or line vertices, beside or instead of the
 marker symbols found (the readers of this package, called graph by graph;
-pipeline.extract_page calls add_bars_and_lines once per page)."""
+stages.charts runs add_bars_and_lines once per page, as a rule)."""
 
 from __future__ import annotations
 
 import bisect
 import math
 import sys
-from typing import Any, Callable, Iterator, Literal, TYPE_CHECKING
+from array import array
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any, Callable, Literal
 
-from ..geometry import subpath_bbox
-from ..graphs import graph_for_symbol
-from ..text.grouplabels import group_categories, label_bar_groups, unlabelled_categories, unlabelled_groups
-from ..naming.legend import legend_for_lines
+from ..context import PRODUCER
+from ..geometry import rect_area, subpath_bbox
+from ..graphs import graph_for_symbol, graph_locator
+from ..model import (
+    CHECKING,
+    GraphOut,
+    LineSeries,
+    Path,
+    Point,
+    Symbol,
+    Text,
+    check_step,
+    label_rgb,
+)
+from ..observe import changes, found
 from ..parts import untiled
 from ..spatial import PointGrid, SortedIndex
+from ..text.grouplabels import (
+    group_categories,
+    label_bar_groups,
+    unlabelled_categories,
+    unlabelled_groups,
+)
+from . import (
+    find_bars,
+    find_boxes,
+    find_confidence_bands,
+    find_line_series,
+    find_plain_violins,
+    find_price_days,
+    find_ridges,
+    find_stacked_areas,
+    find_stems,
+    find_violins,
+)
+from .line_legend import legend_for_lines
 from .lines import slope_lines
-from . import (find_bars, find_boxes, find_confidence_bands, find_plain_violins, find_line_series, find_price_days, find_ridges, find_stacked_areas,
-               find_stems, find_violins)
 from .reflines import reference_lines
 from .strokemarks import censor_ticks, rug_ticks, short_strokes, tick_symbols
-from ..roles import claim_line_series
-from ..model import CHECKING, Graph, LineSeries, Path, Point, Symbol, Text, check_step, label_rgb
 
 # a graph's line series and the names its legend gives them ({series number: name})
-LineSet = tuple[Graph, list[LineSeries], dict[int, str]]
+LineSet = tuple[GraphOut, list[LineSeries], dict[int, str]]
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -80,7 +108,7 @@ _TICK_LEN_HI = 2.5
 _TICKS_MIN = 3            # three or more of them in the graph
 
 
-def _row_ticks(g: Graph, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
+def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
     """Short upright strokes across the rows of horizontal bars, in another
     colour: values marked along each row, one point each at the stroke
     (x its value, y the row's category) - workload-icse-2023-007's black
@@ -91,7 +119,7 @@ def _row_ticks(g: Graph, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
     hbars = [b for b in bars if b.get("horizontal")]
     if not hbars:
         return []
-    x0, y0, x1, y1 = g["rect"]
+    x0, _y0, x1, _y1 = g["rect"]
     colours = {tuple(b["rgb"] or ()) for b in hbars}
     rows = sorted({(round(b["cy"], 2), b["size"]) for b in hbars})
     ys = [r[0] for r in rows]
@@ -155,7 +183,7 @@ class ChartStep:
         self.why = why
 
     def __repr__(self) -> str:
-        return "ChartStep(%r)" % self.name
+        return f"ChartStep({self.name!r})"
 
 
 class _Assembly:
@@ -164,7 +192,7 @@ class _Assembly:
     (asked for up to three times), the paths near each plot, and the line
     series named so far."""
 
-    def __init__(self, graphs: list[Graph], symbols: list[Symbol], paths: list[Path], texts: list[Text],
+    def __init__(self, graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], texts: list[Text],
                  reportable: Callable[..., Any] | None, page: Page) -> None:
         self.graphs, self.symbols, self.paths, self.texts, self.page = graphs, symbols, paths, texts, page
         self.line_names = {}
@@ -172,9 +200,10 @@ class _Assembly:
         self.sym_of: dict[tuple[int, int], list[Symbol]] = {}  # the symbols of each line
         self.owner = {}
         outside = {}
+        locate = graph_locator(graphs, page=page)
         for s in symbols:
             if s["shape"] != "rectangle" or s.get("marker"):
-                d, g = graph_for_symbol(graphs, s, page=page)
+                d, g = locate(s)
                 if reportable is not None and not reportable(s, g, d):
                     continue
                 (outside if d > 0 else self.owner).setdefault(id(g), []).append(s)
@@ -191,24 +220,46 @@ class _Assembly:
         # each plot: they read pieces inside it, within a point or 1% of its
         # size, and no.ntnu_inspera_146721987_149459097-060's ten scatter plots
         # of 117 000 dots each read every dot ten times - 12 s)
-        self.boxes_of = []
+        # (each path's box kept as four numbers of one array, beside the
+        # list of the paths: a (path, box) tuple per path took about 220
+        # bytes, 66 MB on 2305.15675v1-015's 306 000 paths, held through
+        # the chart rules where that page peaks - claude/refactor-2026-12-08b.md)
+        self.near_paths: list[Path] = []
+        self.near_boxes = array("d")
         for p in paths:
-            bs = [subpath_bbox(sp) for sp in p.subpaths]
-            if bs:
-                self.boxes_of.append((p, (min(b[0] for b in bs), min(b[1] for b in bs),
-                                          max(b[2] for b in bs), max(b[3] for b in bs))))
+            sps = p.subpaths
+            if len(sps) == 1:
+                self.near_paths.append(p)
+                self.near_boxes.extend(subpath_bbox(sps[0]))
+            elif sps:
+                bs = [subpath_bbox(sp) for sp in sps]
+                self.near_paths.append(p)
+                self.near_boxes.extend((min(b[0] for b in bs), min(b[1] for b in bs),
+                                        max(b[2] for b in bs), max(b[3] for b in bs)))
 
-    def bars_of(self, g: Graph) -> list[Symbol]:
+    def bars_of(self, g: GraphOut) -> list[Symbol]:
         if id(g) not in self.found:
             self.found[id(g)] = [b for b in find_bars(g, self.plain) if graph_for_symbol(self.graphs, b, page=self.page)[1] is g]
         return [b.copy() for b in self.found[id(g)]]
 
-    def paths_near(self, g: Graph) -> list[Path]:
+    def paths_near(self, g: GraphOut) -> list[Path]:
         x0, y0, x1, y1 = g["rect"]
         m = _NEAR_PLOT_FRAC * max(x1 - x0, y1 - y0) + _NEAR_PLOT_PT
-        return [p for p, b in self.boxes_of if b[0] <= x1 + m and b[2] >= x0 - m and b[1] <= y1 + m and b[3] >= y0 - m]
+        lx, hx, ly, hy = x0 - m, x1 + m, y0 - m, y1 + m
+        a = self.near_boxes
+        return [p for k, p in enumerate(self.near_paths)
+                if a[4 * k] <= hx and a[4 * k + 2] >= lx and a[4 * k + 1] <= hy and a[4 * k + 3] >= ly]
 
-    def stems_of(self, g: Graph, marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
+    def line_series(self, g: GraphOut) -> list[LineSeries]:
+        """The graph's data lines (charts.lines.find_line_series), less
+        those inside the plot of a graph found within it (an inset)."""
+        x0, y0, x1, y1 = g["rect"]
+        insets = [h["rect"] for h in self.graphs if h is not g and
+                  x0 <= h["rect"][0] and h["rect"][2] <= x1 and y0 <= h["rect"][1] and h["rect"][3] <= y1 and
+                  rect_area(h["rect"]) < rect_area(g["rect"])]
+        return find_line_series(g, self.paths, insets)
+
+    def stems_of(self, g: GraphOut, marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
         stems, dots = find_stems(g, self.paths, marks)
         return [s for s in stems if graph_for_symbol(self.graphs, s, page=self.page)[1] is g], dots
 
@@ -221,7 +272,7 @@ class _Chart:
     """One graph as the steps see it: its markers (a step may clear them),
     its bars once asked for, and the paths near its plot."""
 
-    def __init__(self, a: _Assembly, g: Graph) -> None:
+    def __init__(self, a: _Assembly, g: GraphOut) -> None:
         self.g = g
         self.marks = a.owner.get(id(g), [])
         self.bars: list[Symbol] | None = None
@@ -230,14 +281,19 @@ class _Chart:
         self.bands: list[list[Symbol]] = []     # its confidence bands' points
 
 
+def _found_points(a: _Assembly, c: _Chart, found: list[Symbol]) -> bool:
+    """Take the points a chart finder found that lie in this graph; whether
+    there were any (ridgelines, stacked areas: whatever marks there are)."""
+    if not found:
+        return False
+    a.symbols += [s for s in found if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
+    return True
+
+
 def _ridgelines(a: _Assembly, c: _Chart) -> bool:
     """A ridgeline plot: each ridge's corners, its category and height
     over its baseline (charts.ridges), whatever marks there are."""
-    ridges = find_ridges(c.g, c.near)
-    if not ridges:
-        return False
-    a.symbols += [s for s in ridges if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
-    return True
+    return _found_points(a, c, find_ridges(c.g, c.near))
 
 
 def _price_days(a: _Assembly, c: _Chart) -> bool:
@@ -262,11 +318,7 @@ def _price_days(a: _Assembly, c: _Chart) -> bool:
 def _stacked_areas(a: _Assembly, c: _Chart) -> bool:
     """A stacked area chart: the bands' tops, whatever marks there are
     (economies-open-intelligence-005's legend circles stay keys)."""
-    areas = find_stacked_areas(c.g, c.near)
-    if not areas:
-        return False
-    a.symbols += [s for s in areas if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
-    return True
+    return _found_points(a, c, find_stacked_areas(c.g, c.near))
 
 
 def _confidence_bands(a: _Assembly, c: _Chart) -> bool:
@@ -452,7 +504,7 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
         # line the band surrounds (mpl-band-scatter: seaborn's regplot)
         # (not a line joining the markers: 2604.19400v1-015's lines through
         # their markers, inside bands of min and max)
-        fitted = [ln for ln in find_line_series(g, a.paths) if _in_band(ln, c.bands) and not _joins(ln, marks)]
+        fitted = [ln for ln in a.line_series(g) if _in_band(ln, c.bands) and not _joins(ln, marks)]
         if fitted:
             _add_line_points(g, fitted, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols,
                              page=a.page)
@@ -467,7 +519,7 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
             # (less the markers' own outlines drawn as open strokes, within
             # the pile and a marker size round it)
             px0, py0, px1, py1 = min(xs) - size, min(ys) - size, max(xs) + size, max(ys) + size
-            series = [ln for ln in find_line_series(g, a.paths)
+            series = [ln for ln in a.line_series(g)
                       if not all(px0 <= q[0] <= px1 and py0 <= q[1] <= py1 for q in ln["points"])]
             if len(series) >= _LONE_MARKS_LINES:
                 _add_line_points(g, series, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols,
@@ -476,7 +528,7 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
     # a mark or two among many lines of other colours is a note on them
     # (J41-010's survival curves: a black dot where the overall curve
     # crosses 0.5); the lines are the data too
-    every = find_line_series(g, a.paths)
+    every = a.line_series(g)
     series = [ln for ln in every if ln["rgb"] not in {s.get("rgb") for s in marks} and
               not _in_band(ln, c.bands)]
     if len(series) >= _LONE_MARKS_LINES:
@@ -498,8 +550,9 @@ def _joins(ln: LineSeries, marks: list[Symbol]) -> bool:
     grid = PointGrid(1.0)
     for m in marks:
         grid.add(m, m["cx"], m["cy"])
+    join = max(_JOIN_PT, PRODUCER.tolerance_pt)       # (the producer's own: context.PRODUCER)
     on = sum(1 for x, y in ln["points"] if any(
-        math.hypot(m["cx"] - x, m["cy"] - y) <= _JOIN_PT for m in grid.near(x, y)))
+        math.hypot(m["cx"] - x, m["cy"] - y) <= join for m in grid.near(x, y)))
     return on >= _JOIN_SHARE * len(ln["points"])
 
 
@@ -526,7 +579,7 @@ def _in_band(ln: LineSeries, bands: list[list[Symbol]]) -> bool:
         lo = sorted((s["cx"], s["cy"]) for s in band if s["shape"] == "band-lower")
         xs = [q[0] for q in up]
 
-        def at(edge: list[Point], x: float) -> float:
+        def at(edge: list[Point], x: float, xs: list[float] = xs) -> float:
             k = min(max(bisect.bisect_left(xs, x), 1), len(xs) - 1)
             (xa, ya), (xb, yb) = edge[k - 1], edge[k]
             return ya if xb == xa else ya + (yb - ya) * (x - xa) / (xb - xa)
@@ -577,7 +630,7 @@ def _line_over_bars(a: _Assembly, c: _Chart, bars: list[Symbol]) -> None:
         return
     cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))}
     barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.get("rgb"))}
-    series = [ln for ln in find_line_series(g, a.paths)
+    series = [ln for ln in a.line_series(g)
               if (rgb := ln["rgb"]) is not None and
               tuple(round(v, 3) for v in rgb) in cols - barcols - {(0.0, 0.0, 0.0)}]
     if series:
@@ -593,7 +646,7 @@ def _stem_chart(a: _Assembly, c: _Chart) -> bool:
     its x axis)."""
     g = c.g
     stems = a.stems_of(g, ())[0]
-    c.series = find_line_series(g, a.paths)
+    c.series = a.line_series(g)
     if stems and c.series:
         at = {}
         for ln in c.series:
@@ -611,7 +664,7 @@ _SLOPE_NAME_EMS = 1.5   # a slope line's name within 1.5 font sizes past an end
 _SLOPE_LEVEL_EMS = 0.5  # level with it within half a font size
 
 
-def _name_slope_lines(g: Graph, series: list[LineSeries], texts: list[Text], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str]) -> None:
+def _name_slope_lines(g: GraphOut, series: list[LineSeries], texts: list[Text], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str]) -> None:
     """A slope chart's line takes the word just past either end (left of
     its left end, right of its right end), both ends saying the same when
     both have one: its name, for both its points (and no legend key)."""
@@ -659,7 +712,7 @@ CHART_STEPS = [ChartStep(name, fn, fn.__doc__) for name, fn in (
     ("line_chart", _line_chart))]
 
 
-def add_bars_and_lines(graphs: list[Graph], symbols: list[Symbol], paths: list[Path], texts: list[Text],
+def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], texts: list[Text],
                        reportable: Callable[..., Any] | None = None, *, page: Page) -> dict[int, str]:
     """Graphs without marker symbols: report their bars (bar charts,
     histograms) or, failing that, the vertices of their data lines, so that
@@ -678,26 +731,24 @@ def add_bars_and_lines(graphs: list[Graph], symbols: list[Symbol], paths: list[P
         c = _Chart(a, g)
         for step in CHART_STEPS:
             n_before = len(a.symbols)
-            was = list(a.symbols) if page.roles is not None else []
-            done = step.run(a, c)
-            if page.roles is not None:
-                page.roles.symbols_changed(was, a.symbols, "chart step " + step.name)
+            with changes(page, a.symbols, "chart step " + step.name):
+                done = step.run(a, c)
             if CHECKING:
                 # (the symbols the step added, and its graph)
-                check_step("chart step " + step.name, symbols=a.symbols[n_before:], graphs=[g])
+                check_step("chart step " + step.name, symbols=a.symbols[n_before:], described=[g])
             if done:
                 done_by[step.name] = done_by.get(step.name, 0) + 1
                 break
         _name_bands(a, c)
     _share_line_names(a.line_sets, a.sym_of, a.line_names)
     if getattr(page, "debug", False) and done_by:
-        print("[debug] page %s chart steps: %s" % (
-            page.number, ", ".join("%s %d" % (st.name, done_by[st.name]) for st in CHART_STEPS
+        print("[debug] page {} chart steps: {}".format(
+            page.number, ", ".join(f"{st.name} {int(done_by[st.name])}" for st in CHART_STEPS
                                    if st.name in done_by)), file=sys.stderr)
     return a.line_names
 
 
-def _add_reference_lines(g: Graph, paths: list[Path], texts: list[Text], line_names: dict[int, str], symbols: list[Symbol]) -> None:
+def _add_reference_lines(g: GraphOut, paths: list[Path], texts: list[Text], line_names: dict[int, str], symbols: list[Symbol]) -> None:
     """Named dashed reference lines across graph g (charts.reflines): the
     two ends of each, as points of shape "line"."""
     for ref in reference_lines(g, paths, texts):
@@ -710,7 +761,7 @@ def _add_reference_lines(g: Graph, paths: list[Path], texts: list[Text], line_na
             symbols.append(sym)
 
 
-def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], texts: list[Text], line_sets: list[LineSet], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str],
+def _add_line_points(g: GraphOut, series: list[LineSeries], paths: list[Path], texts: list[Text], line_sets: list[LineSet], sym_of: dict[tuple[int, int], list[Symbol]], line_names: dict[int, str],
                      symbols: list[Symbol], *, page: Page) -> None:
     """A graph's line series named by its legend, their vertices added to
     `symbols` as points of shape "line", and the ticks across each line in
@@ -718,8 +769,8 @@ def _add_line_points(g: Graph, series: list[LineSeries], paths: list[Path], text
     as points of shape "tick" in its series."""
     names = legend_for_lines(series, paths, texts, g["rect"], page=page)
     line_sets.append((g, series, names))
-    if page.roles is not None:
-        claim_line_series(page.roles, series, names, texts, g["rect"])
+    if page.observers:
+        found(page, "line series", series=series, names=names, texts=texts, rect=g["rect"])
     strokes = short_strokes(paths, g["rect"]) if series else []
     for k, line in enumerate(series):
         ticks = tick_symbols(censor_ticks(line, strokes, g["rect"])) if strokes else []

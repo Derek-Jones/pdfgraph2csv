@@ -1,0 +1,31 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label,axis
+1,1,open-circle,CPD,0,W−ORBS,"17385.34962,1759.289435",black,#000000,21.28,
+1,1,cross,EPD,0,W−ORBS,"17384.29371,1759.182583",black,#000000,2.15,
+1,1,bar,Compilations,0,W−ORBS,24340.07922,lavender,#dfeded,,left
+1,1,bar,Executions,0,W−ORBS,2463.069319,gray,#838a8a,,right
+1,1,bar,Deletions,0,W−ORBS,"16724.87996,1692.453586",deepskyblue,#00beff,,
+1,1,open-circle,CPD,0,VSM(γ : 0.6),"11476.75959,1161.373048",black,#000000,14.05,
+1,1,cross,EPD,0,VSM(γ : 0.6),"5762.19243,583.090693",black,#000000,0.71,
+1,1,bar,Compilations,0,VSM(γ : 0.6),3089.9565,lavender,#dfeded,,left
+1,1,bar,Executions,0,VSM(γ : 0.6),156.96541,gray,#838a8a,,right
+1,1,bar,Deletions,0,VSM(γ : 0.6),"3215.6094,325.39068",deepskyblue,#00beff,,
+1,1,open-circle,CPD,0,VSM(γ : 0.7),"11242.74427,1137.692001",black,#000000,13.76,
+1,1,cross,EPD,0,VSM(γ : 0.7),"6930.81719,701.349007",black,#000000,0.86,
+1,1,filled-rectangle,Compilations,1,VSM(γ : 0.7),32774.79408,lavender,#dfeded,,left
+1,1,filled-rectangle,Executions,1,VSM(γ : 0.7),3082.449577,gray,#838a8a,,right
+1,1,filled-rectangle,Deletions,1,VSM(γ : 0.7),"28147.54686,2848.363828",deepskyblue,#00beff,,
+1,1,bar,Compilations,0,VSM(γ : 0.7),3494.1048,lavender,#dfeded,,left
+1,1,bar,Executions,0,VSM(γ : 0.7),217.924405,gray,#838a8a,,right
+1,1,bar,Deletions,0,VSM(γ : 0.7),"3713.7334,375.798053",deepskyblue,#00beff,,
+1,1,open-circle,CPD,0,VSM(γ : 0.8),"9757.74345,987.418193",black,#000000,11.94,
+1,1,cross,EPD,0,VSM(γ : 0.8),"7965.60578,806.063846",black,#000000,0.99,
+1,1,open-circle,CPD,1,VSM(γ : 0.8),"25834.58319,2614.304793",black,#000000,,
+1,1,cross,EPD,1,VSM(γ : 0.8),"23520.82759,2380.165619",black,#000000,,
+1,1,bar,Compilations,0,VSM(γ : 0.8),3521.82235,lavender,#dfeded,,left
+1,1,bar,Executions,0,VSM(γ : 0.8),290.957663,gray,#838a8a,,right
+1,1,bar,Deletions,0,VSM(γ : 0.8),"4311.64058,436.302928",deepskyblue,#00beff,,
+1,1,open-circle,CPD,0,VSM(γ : 0.9),"8016.2893,811.192736",black,#000000,9.81,
+1,1,cross,EPD,0,VSM(γ : 0.9),"8163.58829,826.098573",black,#000000,1.01,
+1,1,bar,Compilations,0,VSM(γ : 0.9),3570.39406,lavender,#dfeded,,left
+1,1,bar,Executions,0,VSM(γ : 0.9),367.971153,gray,#838a8a,,right
+1,1,bar,Deletions,0,VSM(γ : 0.9),"5321.35138,538.480034",deepskyblue,#00beff,,

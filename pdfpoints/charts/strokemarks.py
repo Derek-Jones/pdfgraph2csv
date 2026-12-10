@@ -9,7 +9,8 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-from ..model import RGB, Box, Graph, LineSeries, Path, Point, Symbol
+from ..geometry import polyline_distance
+from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Symbol
 
 
 class Stroke(NamedTuple):
@@ -62,16 +63,6 @@ def short_strokes(paths: list[Path], rect: Box) -> list[Stroke]:
     return [st for st in out if len(mids[(round(st.mid[0] / _PLUS_PT), round(st.mid[1] / _PLUS_PT))]) < 2]
 
 
-def _dist_to_polyline(q: Point, pts: list[Point]) -> float:
-    best = math.inf
-    for a, b in zip(pts, pts[1:]):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        L2 = dx * dx + dy * dy
-        t = 0.0 if L2 <= 1e-18 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
-        best = min(best, math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy))
-    return best
-
-
 _ON_LINE_PT = 0.5        # a censor tick's middle on its line: within 0.5 pt (or 10% of its length)
 _ON_LINE_FRAC = 0.1
 _ENDS_OFF_FRAC = 0.25    # and its ends off the line, by a quarter of its length
@@ -99,12 +90,12 @@ def censor_ticks(line: LineSeries, strokes: list[Stroke], rect: Box) -> list[Str
         if s.rgb != rgb or s.length > _CENSOR_MAX_FRAC * ((y1 - y0) if s.upright else (x1 - x0)):
             continue
         tol = max(_ON_LINE_PT, _ON_LINE_FRAC * s.length)
-        if _dist_to_polyline(s.mid, pts) > tol:
+        if polyline_distance(s.mid, pts) > tol:
             continue
         h = s.length / 2
         ends = ((s.mid[0], s.mid[1] - h), (s.mid[0], s.mid[1] + h)) if s.upright else \
             ((s.mid[0] - h, s.mid[1]), (s.mid[0] + h, s.mid[1]))
-        if all(_dist_to_polyline(e, pts) > _ENDS_OFF_FRAC * s.length for e in ends):
+        if all(polyline_distance(e, pts) > _ENDS_OFF_FRAC * s.length for e in ends):
             found.append(s)
     if len(found) < _CENSOR_MIN:
         return []
@@ -120,7 +111,7 @@ _AT_TICK_PT = 0.5        # a stroke at a labelled tick: within 0.5 pt of it
 _FROM_EDGE_PT = 1.0      # a stroke from the plot's edge: an end within 1 pt of it
 
 
-def rug_ticks(g: Graph, strokes: list[Stroke]) -> list[Stroke]:
+def rug_ticks(g: GraphOut, strokes: list[Stroke]) -> list[Stroke]:
     """The ticks of a rug or event plot: five or more strokes of one
     colour and length (within 5%) in one row - upright strokes with their
     middles level, or level strokes with their middles upright - whose

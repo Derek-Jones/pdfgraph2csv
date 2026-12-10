@@ -6,16 +6,10 @@ from __future__ import annotations
 
 import collections
 import math
+from typing import Any, Callable
 
-from ..read.interpreter import Interpreter
 from ..model import Matrix, Point, Text, text_of
-from typing import Any, Callable, TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
-
-
-
+from ..read.interpreter import Interpreter
 
 _LEVEL_DEG = 10       # text within 10 degrees of a direction reads that way
 _TURN_MIN_CHARS = 60  # a page is turned with 60 characters or more read one way

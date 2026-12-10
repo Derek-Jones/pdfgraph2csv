@@ -9,21 +9,20 @@ from __future__ import annotations
 import collections
 import colorsys
 import math
-from typing import AbstractSet, Any, Optional
+from collections.abc import Set as AbstractSet
+from typing import Optional
 
+from ..context import PRODUCER
 from ..geometry import (
     bbox_of,
     bezier_point,
     circumcircle,
     flatten_subpath,
-    is_polygon,
     point_in_polys,
-    polygon_area,
     subpath_bbox,
-    union_box,
-    vertices)
+)
+from ..model import RGB, Box, PartKey, Path, Point, Poly, Symbol
 from ..spatial import PointGrid
-from ..model import RGB, Box, PartKey, Path, Point, Poly, Seg, Segs, Subpath, Symbol
 
 # an arc of a circle fitted to a curve: (cx, cy, r, path idx, colour, (start angle, sweep) in degrees)
 Arc = tuple[float, float, float, int, Optional[RGB], Point]   # (Optional: not a quoted "RGB | None", which typeguard cannot resolve - dyn6)
@@ -354,9 +353,8 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
             break
     sat = [smp for smp in samples if smp and ladder_len[smp[3]] >= _LADDER_MIN and smp[2] == ladder_len[smp[3]]]
     if sat:
-        warnings.append("page %d: %d marker positions are stacked so deep that the blended colour "
-                        "saturates (%d+ layers): their counts are lower bounds" % (
-                            page_number, len(sat), min(ladder_len[smp[3]] for smp in sat)))
+        warnings.append(f"page {page_number}: {len(sat)} marker positions are stacked so deep that the blended colour "
+                        f"saturates ({min(ladder_len[smp[3]] for smp in sat)}+ layers): their counts are lower bounds")
     # drop the fragment pieces that find_symbols took for symbols
     frag_paths = {f[2] for f in frags} - keep_idx
     # (only those at a rebuilt marker: whole markers elsewhere on the page,
@@ -404,10 +402,11 @@ def _outline_found(cents: list[list[float]], arcs: list[Arc], r: float) -> list[
     for a in arcs:
         grid.add(a, a[0], a[1])
     out = []
+    same = _same_centre()
     for k in cents:
         bins = set()
-        for a in grid.near_within(k[0], k[1], _SAME_CENTRE_PT):
-            if math.hypot(a[0] - k[0], a[1] - k[1]) < _SAME_CENTRE_PT:
+        for a in grid.near_within(k[0], k[1], same):
+            if math.hypot(a[0] - k[0], a[1] - k[1]) < same:
                 start, sweep = a[5]
                 bins.update(b for b in range(_OUTLINE_BINS) if (b * 5 + 2.5 - start) % 360 <= sweep)
         out.append(len(bins) / 72.0)
@@ -416,7 +415,7 @@ def _outline_found(cents: list[list[float]], arcs: list[Arc], r: float) -> list[
 
 def _centre_cells(cents: list[list[float]] | tuple) -> PointGrid[list[float]]:
     """Centres filed in cells of 0.12 pt, for _near_centre."""
-    cells: PointGrid[list[float]] = PointGrid(_SAME_CENTRE_PT)
+    cells: PointGrid[list[float]] = PointGrid(_same_centre())
     for k in cents:
         cells.add(k, k[0], k[1])
     return cells
@@ -425,106 +424,13 @@ def _centre_cells(cents: list[list[float]] | tuple) -> PointGrid[list[float]]:
 def _near_centre(cells: PointGrid[list[float]], k: list[float]) -> bool:
     """Is a filed centre within 0.12 pt of k?  (A scan of every centre
     took minutes on 460-201's 150 000 open circles.)"""
-    return any(math.hypot(k[0] - j[0], k[1] - j[1]) < _SAME_CENTRE_PT for j in cells.near_within(k[0], k[1], _SAME_CENTRE_PT))
+    same = _same_centre()
+    return any(math.hypot(k[0] - j[0], k[1] - j[1]) < same for j in cells.near_within(k[0], k[1], same))
 
 
-_STRIP_PIECE_MIN_CORNERS = 3  # a strip piece has 3 to 5 corners
-_STRIP_PIECE_MAX_CORNERS = 5  # (the most corners of a strip piece)
-_STRIP_PIECE_MAX_PT = 8       # and is at most 8 pt
-_STRIP_PIECES_MIN = 6         # a disc is a run of 6 or more pieces
-_DISC_ROUND = 0.7             # about round: its sides 0.7 of each other or more
-_DISC_AREA_MIN = 0.6          # its area 0.6 to 0.92 of its box (a disc fills pi/4)
-_DISC_AREA_MAX = 0.92         # (a square of two triangles fills its box)
+def _same_centre() -> float:
+    """Arcs and centres this close are at one centre: 0.12 pt, or the
+    page's producer's tolerance where larger (context.PRODUCER)."""
+    return max(_SAME_CENTRE_PT, PRODUCER.tolerance_pt)
 
-
-_DISC_POLYGON = 24             # a strip disc is redrawn as a 24-gon
-_DISC_KEYS = ("shape", "cx", "cy", "size")   # (its classify_subpath memo: symbols._classify_packed)
-
-
-def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
-    """Discs filled as a fan of thin triangles (a 20-gon cut into vertical
-    strips, seen in a probability textbook's plots): a run of small filled
-    triangles of one colour, painted one after another and touching, whose
-    box is about square and whose area is about that of the disc in it
-    (pi/4 of the box; a square of two triangles fills its box) is one filled
-    circle.  Returns the paths with each such run replaced by one path: a
-    filled polygon round the disc, in the first piece's place, its
-    classification (a circle, the run's box's centre and larger side) set
-    on it, and "rebuilt": "strip disc" (no glyph: outlined_text passes it
-    by).  The pieces are gone from the drawing, for every later step."""
-    discs = _strip_disc_runs(paths)
-    if not discs:
-        return paths
-    first_of: dict[int, Path] = {}
-    gone = set()
-    for run, (cx, cy, size, w, h) in discs:
-        first: Path = run[0][0]
-        pts = [(cx + 0.5 * w * math.cos(2 * math.pi * k / _DISC_POLYGON),
-                cy + 0.5 * h * math.sin(2 * math.pi * k / _DISC_POLYGON)) for k in range(_DISC_POLYGON)]
-        segs: list[Seg] = [("l", q) for q in pts[1:]]
-        segs.append(("l", pts[0]))
-        sp = Subpath(pts[0], Segs(segs), True)
-        sp._cls = (_DISC_KEYS, "circle", cx, cy, size)
-        disc = first.replace(subpaths=[sp], fill=True, stroke=False, rebuilt="strip disc")
-        first_of[first.idx] = disc
-        gone.update(p.idx for p, _, _ in run)
-    return [first_of.get(p.idx, p) for p in paths if p.idx not in gone or p.idx in first_of]
-
-
-def _strip_disc_runs(paths: list[Path]) -> list[tuple[list[tuple[Path, list[Point], Box]], tuple[float, float, float, float, float]]]:
-    """[(run of (path, vertices, box), (cx, cy, size, width, height))] of
-    the strip discs (strip_discs_as_paths)."""
-    runs, cur = [], []
-    box: Any = None                    # (the run's union so far)
-    for p in paths:
-        piece = None
-        if p.fill and not p.stroke and len(p.subpaths) == 1:
-            sp = p.subpaths[0]
-            if is_polygon(sp):
-                v = vertices(sp)
-                b = bbox_of(v)
-                if _STRIP_PIECE_MIN_CORNERS <= len(v) <= _STRIP_PIECE_MAX_CORNERS and max(b[2] - b[0], b[3] - b[1]) <= _STRIP_PIECE_MAX_PT:
-                    piece = (p, v, b)
-        if piece and cur and cur[-1][0].idx == piece[0].idx - 1 and \
-                cur[-1][0].fill_rgb == piece[0].fill_rgb and _touch(box, piece[2]):
-            cur.append(piece)
-            pb = piece[2]
-            box = (min(box[0], pb[0]), min(box[1], pb[1]), max(box[2], pb[2]), max(box[3], pb[3]))
-            if _is_cap_box(piece[2]) and not all(_is_cap_box(b) for _, _, b in cur):
-                # a flat end piece after the disc's body closes it: the
-                # next disc, touching or overlapping it, starts afresh
-                # (prob-book-171's 2 000 dots, crowded, began and ended
-                # with a sliver of no width)
-                if len(cur) >= _STRIP_PIECES_MIN:
-                    runs.append(cur)
-                cur, box = [], None
-            continue
-        if len(cur) >= _STRIP_PIECES_MIN:
-            runs.append(cur)
-        cur = [piece] if piece else []
-        box = piece[2] if piece else None
-    if len(cur) >= _STRIP_PIECES_MIN:
-        runs.append(cur)
-    discs = []
-    for run in runs:
-        x0, y0, x1, y1 = union_box(b for _, _, b in run)
-        w, h = x1 - x0, y1 - y0
-        # (about round: prob-book-171's dots are 3.3 x 4.4 pt, their page
-        # printed to PDF at unequal scales)
-        if min(w, h) <= 0 or min(w, h) < _DISC_ROUND * max(w, h):
-            continue
-        area = sum(abs(polygon_area(v)) for _, v, _ in run)
-        if not _DISC_AREA_MIN * w * h <= area <= _DISC_AREA_MAX * w * h:
-            continue
-        discs.append((run, ((x0 + x1) / 2, (y0 + y1) / 2, max(w, h), w, h)))
-    return discs
-
-
-def _is_cap_box(b: Box, tol: float = 0.01) -> bool:
-    """A piece of no width or no height (its box `b`): a strip disc's end."""
-    return b[2] - b[0] <= tol or b[3] - b[1] <= tol
-
-
-def _touch(a: Box, b: Box, tol: float = 0.05) -> bool:
-    return a[0] - tol <= b[2] and b[0] - tol <= a[2] and a[1] - tol <= b[3] and b[1] - tol <= a[3]
 

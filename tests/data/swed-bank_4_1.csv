@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+4,1,bar,,0,High,10628089,dimgray,#616161
+4,1,bar,,0,Medium,3982418,dimgray,#616161
+4,1,bar,,0,Low,2813214,dimgray,#616161

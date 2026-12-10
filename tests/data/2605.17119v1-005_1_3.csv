@@ -1,0 +1,23 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,axis
+1,3,filled-circle,Normalized Time,0,0,1,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,0,426527.17,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,1,4.87500000401,1.2257167431358,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,1,4.87500000401,3887720.689861,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,10,1.02840403,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,10,461510.17,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,20,1.043932079,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,20,542246.9,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,30,1.056507259,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,30,637667.17,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,40,1.078002878,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,40,808826.54,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,50,1.102595083,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,50,1015209.54,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,60,1.134180925,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,60,1576778.72,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,70.0000001,1.169329597,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,70.0000001,2166365.82,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,80.0000001,1.205392371,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,80.0000001,3048081.55,sandybrown,#fdb338,right
+1,3,filled-circle,Normalized Time,0,90.0000001,1.240098195,teal,#025196,left
+1,3,filled-square,L3 Cache Misses,0,90.0000001,4634566.56,sandybrown,#fdb338,right

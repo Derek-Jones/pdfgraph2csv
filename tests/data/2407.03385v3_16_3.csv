@@ -1,0 +1,49 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+16,5,bar,,0,SPECrate2017 Integer base,2.41799921,firebrick,#be0119
+16,5,bar,,0,SPECrate2017 Integer base,2.859003291,darkcyan,#0b8b87
+16,5,bar,,0,SPECrate2017 Integer base,5.940000613,midnightblue,#042e60
+16,5,bar,,0,SPECrate2017 Integer base,5.43798072,lightslategray,#929591
+16,5,bar,,0,SPECrate2017 Integer base,1.992005915,gray,#887191
+16,5,bar,,0,SPECrate2017 Integer base,7.801977452,mediumpurple,#a87dc2
+16,5,bar,,0,SPECrate2017 Integer base,2.585005976,darkslategray,#1b2431
+16,5,bar,,0,SPECrate2017 Integer base,1.303007508,goldenrod,#ffa62b
+16,5,bar,,0,SPECrate2017 FP base,2.502009123,firebrick,#be0119
+16,5,bar,,0,SPECrate2017 FP base,3.725001069,darkcyan,#0b8b87
+16,5,bar,,0,SPECrate2017 FP base,4.704000442,midnightblue,#042e60
+16,5,bar,,0,SPECrate2017 FP base,3.682997795,lightslategray,#929591
+16,5,bar,,0,SPECrate2017 FP base,1.321006988,gray,#887191
+16,5,bar,,0,SPECrate2017 FP base,6.131977112,mediumpurple,#a87dc2
+16,5,bar,,0,SPECrate2017 FP base,1.768008651,darkslategray,#1b2431
+16,5,bar,,0,SPECrate2017 FP base,1.199002288,goldenrod,#ffa62b
+16,5,bar,,0,MLC Latency,3.494016721,firebrick,#be0119
+16,5,bar,,0,MLC Latency,3.278999003,darkcyan,#0b8b87
+16,5,bar,,0,MLC Latency,5.678994695,midnightblue,#042e60
+16,5,bar,,0,MLC Latency,3.809007615,lightslategray,#929591
+16,5,bar,,0,MLC Latency,3.05100335,gray,#887191
+16,5,bar,,0,MLC Latency,7.39298404,mediumpurple,#a87dc2
+16,5,bar,,0,MLC Latency,3.382007992,darkslategray,#1b2431
+16,5,bar,,0,MLC Latency,3.732977652,goldenrod,#ffa62b
+16,5,bar,,0,MLC Bandwidth,4.628004134,firebrick,#be0119
+16,5,bar,,0,MLC Bandwidth,5.022996456,darkcyan,#0b8b87
+16,5,bar,,0,MLC Bandwidth,8.782996213,midnightblue,#042e60
+16,5,bar,,0,MLC Bandwidth,3.007000882,lightslategray,#929591
+16,5,bar,,0,MLC Bandwidth,0.873009094,gray,#887191
+16,5,bar,,0,MLC Bandwidth,9.405977456,mediumpurple,#a87dc2
+16,5,bar,,0,MLC Bandwidth,9.407996844,darkslategray,#1b2431
+16,5,bar,,0,MLC Bandwidth,1.155013283,goldenrod,#ffa62b
+16,5,bar,,0,Stream,3.198997576,firebrick,#be0119
+16,5,bar,,0,Stream,2.925000261,darkcyan,#0b8b87
+16,5,bar,,0,Stream,7.03400414,midnightblue,#042e60
+16,5,bar,,0,Stream,2.438007981,lightslategray,#929591
+16,5,bar,,0,Stream,1.079010244,gray,#887191
+16,5,bar,,0,Stream,7.678996714,mediumpurple,#a87dc2
+16,5,bar,,0,Stream,1.052004293,darkslategray,#1b2431
+16,5,bar,,0,Stream,0.380005769,goldenrod,#ffa62b
+16,5,bar,,0,HPCG,5.741999605,firebrick,#be0119
+16,5,bar,,0,HPCG,4.612993349,darkcyan,#0b8b87
+16,5,bar,,0,HPCG,7.86700175,midnightblue,#042e60
+16,5,bar,,0,HPCG,4.380999308,lightslategray,#929591
+16,5,bar,,0,HPCG,4.303993306,gray,#887191
+16,5,bar,,0,HPCG,3.778986045,mediumpurple,#a87dc2
+16,5,bar,,0,HPCG,8.223995918,darkslategray,#1b2431
+16,5,bar,,0,HPCG,3.476986548,goldenrod,#ffa62b

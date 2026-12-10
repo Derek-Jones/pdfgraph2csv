@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,2,line,,0,1,1,black,#000000,,,0.5,1.5
+1,2,line,,0,2,3,black,#000000,,,2.5,3.5
+1,2,line,,0,3,2,black,#000000,,,1.5,2.5

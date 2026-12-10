@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import math
 import statistics
-from typing import Any, Callable, Iterable, Iterator, Sequence, TypeVar, cast, overload
-from .model import Box, Line, Path, Point, Poly, Subpath
+from collections.abc import Iterable, Iterator, Sequence
+from typing import Any, Callable, TypeVar, cast, overload
+
+from .model import Box, Line, Path, Point, Poly, Subpath, Symbol, Text
 
 _SEG_L = ord("l")  # the kind byte of a straight segment (model.Segs)
 
@@ -113,6 +115,28 @@ def rect_area(rect: Box) -> float:
 def overlap_area(a: Box, b: Box) -> float:
     """Area common to two rectangles (0 if they do not overlap)."""
     return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def overlap_share(a: Box, b: Box) -> float:
+    """The area two rectangles share as a share of the smaller one's (0 if
+    they do not overlap)."""
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    return w * h / max(min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])), 1e-12)
+
+
+def polyline_distance(q: Point, pts: Sequence[Point]) -> float:
+    """The distance from q to the polyline through pts (inf for fewer than
+    two points)."""
+    best = math.inf
+    for a, b in zip(pts, pts[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 <= 1e-18 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
+        best = min(best, math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy))
+    return best
 
 
 def fmt_rect(rect: Box) -> tuple[float, ...]:
@@ -323,7 +347,7 @@ def point_in_polys(polys: Sequence[Sequence[Point]], x: float, y: float) -> bool
 # the subpath itself, under "_" + the kind of result: pages can hold
 # hundreds of thousands of subpaths, and each was worked out two or three
 # times.  A changed copy of a subpath must leave them out (see
-# symbols.as_closed).
+# shapes.as_closed).
 _MISSING = object()
 
 
@@ -459,3 +483,37 @@ def rects_gap(a: Box, b: Box) -> float:
     dx = max(a[0] - b[2], 0, b[0] - a[2])
     dy = max(a[1] - b[3], 0, b[1] - a[3])
     return math.hypot(dx, dy)
+
+
+_UPRIGHT_DEG = 10  # text within 10 degrees of level is not rotated
+
+
+def frame_texts(texts: list[Text], rot: int) -> list[Text]:
+    """Copies of the text items expressed in a turned graph's frame."""
+    if not rot:
+        return texts
+    out: list[Text] = []
+    for t in texts:
+        u = t.copy()
+        u["bbox"] = frame_rect(t["bbox"], rot)
+        u["center"] = ((u["bbox"][0] + u["bbox"][2]) / 2, (u["bbox"][1] + u["bbox"][3]) / 2)
+        u["p0"], u["p1"] = to_frame(t["p0"], rot), to_frame(t["p1"], rot)
+        u["up"] = to_frame(t["up"], rot)
+        ang = (t.get("angle", 0.0) - rot + 180) % 360 - 180
+        u["angle"] = ang
+        u["rotated"] = not (abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG)
+        out.append(u)
+    return out
+
+
+def frame_symbols(symbols: list[Symbol], rot: int) -> list[Symbol]:
+    """Symbols seen from a frame turned by `rot` (for legends of turned
+    graphs)."""
+    if not rot:
+        return symbols
+    out: list[Symbol] = []
+    for s in symbols:
+        u = s.copy()
+        u["cx"], u["cy"] = to_frame((s["cx"], s["cy"]), rot)
+        out.append(u)
+    return out

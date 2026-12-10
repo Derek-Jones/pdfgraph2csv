@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,,0,0.2,424.01,silver,#bebebe
+1,2,bar,,0,200,86.01,silver,#bebebe
+1,2,bar,,0,400.1,28.02,silver,#bebebe
+1,2,bar,,0,600,6.99,silver,#bebebe
+1,2,bar,,0,800.1,6.01,silver,#bebebe
+1,2,bar,,0,1000.2,2.98,silver,#bebebe
+1,2,bar,,0,1200.1,4.01,silver,#bebebe
+1,2,bar,,0,1400.1,2.98,silver,#bebebe
+1,2,bar,,0,1800.1,2,silver,#bebebe
+1,2,bar,,0,2000.2,0.98,silver,#bebebe
+1,2,bar,,0,2600,0.98,silver,#bebebe
+1,2,bar,,0,5600.1,0.98,silver,#bebebe

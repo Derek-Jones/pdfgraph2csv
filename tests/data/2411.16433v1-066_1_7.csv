@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,7,bar,N2PO × N2DO,0,N2,0.3975737326402,lightblue,#a6cee3
+1,7,bar,PPO × DT3DO,0,P1,2.0040152475711,lightgreen,#b2df8a
+1,7,bar,DT3PO × DT3DO,0,DT3,0,forestgreen,#33a02c
+1,7,bar,N3PO × N3DO,0,N3,0.1605647006465,steelblue,#1f78b4
+1,7,bar,DOTPO × DOTDO,0,.,0.1602233524607,darkorange,#ff7f00

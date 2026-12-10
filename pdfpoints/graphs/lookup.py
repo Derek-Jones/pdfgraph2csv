@@ -6,29 +6,36 @@ graphs.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Generic, TypeVar, cast
 
 from ..geometry import (
     bbox_of,
     frame_rect,
+    frame_symbols,
+    frame_texts,
     median,
     overlap_area,
     rect_area,
     rect_distance,
     rects_gap,
-    to_frame,
-    vertices)
+    vertices,
+)
+from ..model import Box, GraphGeometry, Path, Symbol, Text
 from ..text.titles import find_title
-from ..model import Box, Graph, Path, Symbol, Text
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..page import Page
+
+# a graph record of any stage: the lookups give back the record they were
+# given (geometry to the graph rules, described graphs to the naming steps)
+G = TypeVar("G", bound=GraphGeometry)
 
 
 _ORDER_OVERLAP = 0.5  # graphs of one row overlap by half their height
 
 
-def order_graphs(graphs: list[Graph]) -> list[Graph]:
+def order_graphs(graphs: list[G]) -> list[G]:
     """Reading order: rows from top to bottom (graphs whose vertical extents
     mostly overlap share a row), left to right within a row."""
     rest = sorted(graphs, key=lambda g: -g["rect"][3])
@@ -47,44 +54,10 @@ def order_graphs(graphs: list[Graph]) -> list[Graph]:
     return out
 
 
-_UPRIGHT_DEG = 10  # text within 10 degrees of level is not rotated
-
-
-def frame_texts(texts: list[Text], rot: int) -> list[Text]:
-    """Copies of the text items expressed in a turned graph's frame."""
-    if not rot:
-        return texts
-    out: list[Text] = []
-    for t in texts:
-        u = t.copy()
-        u["bbox"] = frame_rect(t["bbox"], rot)
-        u["center"] = ((u["bbox"][0] + u["bbox"][2]) / 2, (u["bbox"][1] + u["bbox"][3]) / 2)
-        u["p0"], u["p1"] = to_frame(t["p0"], rot), to_frame(t["p1"], rot)
-        u["up"] = to_frame(t["up"], rot)
-        ang = (t.get("angle", 0.0) - rot + 180) % 360 - 180
-        u["angle"] = ang
-        u["rotated"] = not (abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG)
-        out.append(u)
-    return out
-
-
-def frame_symbols(symbols: list[Symbol], rot: int) -> list[Symbol]:
-    """Symbols seen from a frame turned by `rot` (for legends of turned
-    graphs)."""
-    if not rot:
-        return symbols
-    out: list[Symbol] = []
-    for s in symbols:
-        u = s.copy()
-        u["cx"], u["cy"] = to_frame((s["cx"], s["cy"]), rot)
-        out.append(u)
-    return out
-
-
 _ROTATION_MARGIN = 1.05  # turned labels must outnumber upright ones by 5%
 
 
-def graph_rotation(g: Graph, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[int, str]:
+def graph_rotation(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[int, str]:
     """0, or the angle by which the whole graph is turned.  A graph is turned
     when the tick labels of both axes read in the same non-horizontal
     direction (or the page-y axis's at r and the page-x axis's, not
@@ -119,7 +92,7 @@ _BG_TOL_PT = 1.5      # a plot background matches its box within 1.5 pt
 _BG_TOL_FRAC = 0.01   # or 1% of its size
 
 
-def set_graph_backgrounds(graphs: list[Graph], paths: list[Path], *, page: Page) -> None:
+def set_graph_backgrounds(graphs: list[GraphGeometry], paths: list[Path], *, page: Page) -> None:
     """Drawing step at which each graph's own opaque background box was
     painted (an inset is painted over its parent graph), or -1."""
     boxes = []                       # (box, drawing step) of filled single shapes
@@ -188,39 +161,45 @@ class _GraphAnswers:
     box belongs to (`clip`), and the grid of graph boxes (`at`: its cell
     size and cell -> indexes of the graphs there)."""
 
-    __slots__ = ("clip", "at")
+    __slots__ = ("at", "clip")
 
     def __init__(self) -> None:
-        self.clip: dict[Box, Graph | None] = {}
+        self.clip: dict[Box, GraphGeometry | None] = {}
         self.at: tuple[float, dict[tuple[int, int], list[int]]] | None = None
 
 
-def _cache_for(graphs: list[Graph], page: Page) -> _GraphAnswers:
+def _cache_for(graphs: Sequence[GraphGeometry], page: Page) -> _GraphAnswers:
     """The answers for a list of the page's graphs, kept in the page's
     index while the same list is asked about (made again for another list,
     or the same one grown); they go with the page."""
     return page.index.get("graph answers", graphs, _GraphAnswers)
 
 
-def clip_graph(graphs: list[Graph], s: Symbol, *, page: Page) -> Graph | None:
+def clip_graph(graphs: list[G], s: Symbol, *, page: Page) -> G | None:
     """The graph whose plot box the symbol was clipped to when drawn (the
     clipping box is about the graph's box), or None.  Worked out once per
     clipping box (thousands of markers share one) and list of graphs."""
+    if not s.get("clip"):
+        return None
+    return _clip_in(graphs, _cache_for(graphs, page), s)
+
+
+def _clip_in(graphs: list[G], cache: _GraphAnswers, s: Symbol) -> G | None:
     c = s.get("clip")
     if not c:
         return None
-    memo = _cache_for(graphs, page).clip
+    memo = cache.clip
     key = (c[0], c[1], c[2], c[3])
     if key not in memo:
         memo[key] = _clip_graph(graphs, c)
-    return memo[key]
+    return cast("G | None", memo[key])
 
 
 _CLIP_COVER = 0.9  # a clip holding a graph covers 90% of it
 _CLIP_MAX = 1.5    # and is at most 1.5 times its area
 
 
-def _clip_graph(graphs: list[Graph], c: Box) -> Graph | None:
+def _clip_graph(graphs: list[G], c: Box) -> G | None:
     """The graph whose box lies (at least 90%) inside clipping box c, c
     being at most 1.5 times its area (the smallest such c's graph), or
     None: plots clip their markers to the plot box or a little beyond it."""
@@ -234,11 +213,14 @@ def _clip_graph(graphs: list[Graph], c: Box) -> Graph | None:
     return best[1] if best else None
 
 
-def graphs_at(graphs: list[Graph], x: float, y: float, *, page: Page) -> list[Graph]:
+def graphs_at(graphs: list[G], x: float, y: float, *, page: Page) -> list[G]:
     """The graphs whose box contains (x, y) (edges included), in list
     order.  The boxes are filed in a grid once per list of graphs (pages of
     small multiples have hundreds of panels and thousands of points)."""
-    cache = _cache_for(graphs, page)
+    return _at_in(graphs, _cache_for(graphs, page), x, y)
+
+
+def _at_in(graphs: list[G], cache: _GraphAnswers, x: float, y: float) -> list[G]:
     if cache.at is None:
         cell = max(median((max(g["rect"][2] - g["rect"][0], g["rect"][3] - g["rect"][1])
                            for g in graphs), 1.0), 1.0)
@@ -256,32 +238,69 @@ def graphs_at(graphs: list[Graph], x: float, y: float, *, page: Page) -> list[Gr
     return [g for k in ks if (r := (g := graphs[k])["rect"])[0] <= x <= r[2] and r[1] <= y <= r[3]]
 
 
-def nearest_to_frame(graphs: list[Graph], frame: Box) -> Graph:
+def nearest_to_frame(graphs: list[G], frame: Box) -> G:
     """The graph nearest a legend frame (as a whole)."""
     return min(graphs, key=lambda g: rects_gap(g["rect"], frame))
 
 
-def graph_for_symbol(graphs: list[Graph], s: Symbol, *, page: Page) -> tuple[float, Graph]:
+def _bg(g: GraphGeometry) -> int:
+    return g.get("bg", -1)
+
+
+def _paper(g: GraphGeometry) -> Box | None:
+    return g.get("paper")
+
+
+def graph_for_symbol(graphs: list[G], s: Symbol, *, page: Page) -> tuple[float, G]:
     """The graph a symbol belongs to: the graph it was clipped to; else,
     among the graphs whose box contains it, the innermost one painted before
     the symbol; else, for a key in a legend frame outside all graphs, the
     graph nearest the frame (see filters.placed.mark_legend_frames); otherwise the
-    nearest graph.  Returns (distance, graph)."""
-    g = clip_graph(graphs, s, page=page)
+    nearest graph.  Returns (distance, graph).  A loop over many symbols
+    asks a graph_locator instead (the same answers)."""
+    return _locate(graphs, _cache_for(graphs, page), s)
+
+
+class GraphLocator(Generic[G]):
+    """graph_for_symbol for one list of graphs, its answers' cache (the
+    page index's) fetched once: called with a symbol, gives (distance,
+    graph).  For a loop over the symbols of a page, while the list of
+    graphs is not changed (claude/refactor-2026-12-07.md section 3.9)."""
+
+    __slots__ = ("cache", "graphs")
+
+    def __init__(self, graphs: list[G], cache: _GraphAnswers) -> None:
+        self.graphs, self.cache = graphs, cache
+
+    def __call__(self, s: Symbol) -> tuple[float, G]:
+        return _locate(self.graphs, self.cache, s)
+
+    def clip(self, s: Symbol) -> G | None:
+        """clip_graph's answer for `s`."""
+        return _clip_in(self.graphs, self.cache, s)
+
+
+def graph_locator(graphs: list[G], *, page: Page) -> GraphLocator[G]:
+    """A GraphLocator for `graphs` (see graph_for_symbol)."""
+    return GraphLocator(graphs, _cache_for(graphs, page))
+
+
+def _locate(graphs: list[G], cache: _GraphAnswers, s: Symbol) -> tuple[float, G]:
+    g = _clip_in(graphs, cache, s)
     if g is not None:
         return rect_distance(g["rect"], s["cx"], s["cy"]), g
-    inside = graphs_at(graphs, s["cx"], s["cy"], page=page)
+    inside = _at_in(graphs, cache, s["cx"], s["cy"])
     if len(inside) == 1:
         return 0.0, inside[0]
     if inside:
-        before = [g for g in inside if g.get("bg", -1) < s["idx"]] or inside
-        g = max(before, key=lambda g: (g.get("bg", -1), -rect_area(g["rect"])))
+        before = [g for g in inside if _bg(g) < s["idx"]] or inside
+        g = max(before, key=lambda g: (_bg(g), -rect_area(g["rect"])))
         return 0.0, g
     if s.get("frame"):
         g = nearest_to_frame(graphs, s["frame"])
         return rect_distance(g["rect"], s["cx"], s["cy"]), g
     # (on one chart's paper: that chart's - set_graph_backgrounds)
-    on = [g for g in graphs if (pp := g.get("paper")) and pp[0] <= s["cx"] <= pp[2] and
+    on = [g for g in graphs if (pp := _paper(g)) and pp[0] <= s["cx"] <= pp[2] and
           pp[1] <= s["cy"] <= pp[3]]
     if len(on) == 1:
         return rect_distance(on[0]["rect"], s["cx"], s["cy"]), on[0]
@@ -289,7 +308,7 @@ def graph_for_symbol(graphs: list[Graph], s: Symbol, *, page: Page) -> tuple[flo
                key=lambda dg: dg[0])
 
 
-def facet_grid(g: Graph) -> str | None:
+def facet_grid(g: GraphGeometry) -> str | None:
     """The facet grid a graph is a cell of, or None (graphs/facets.py)."""
     f = g.get("facet")
     return f["grid"] if f else None

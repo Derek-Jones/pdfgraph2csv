@@ -6,12 +6,12 @@ of that colour.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING
 
 from ..geometry import median
+from ..model import RGB, Axis, Label, Line, RectPart, Text, text_of
 from ..parts import parts_of
-from .build import label_tick_group, axes_from_group
-from ..model import Axis, Label, Line, RGB, RectPart, Text, text_of
-from typing import TYPE_CHECKING
+from .build import axes_from_group, label_tick_group
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -90,7 +90,7 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
                 for a in axes[n0:]:
                     a["legend_names"] = True
                 if debug:
-                    print("[debug] legend-named x-axis at y=%.2f: %s" % (y0, [text_of(e) for _, e in pairs]),
+                    print(f"[debug] legend-named x-axis at y={y0:.2f}: {[text_of(e) for _, e in pairs]}",
                           file=sys.stderr)
 
 
@@ -146,7 +146,7 @@ def _legend_boxes(s: AxisSearch, ya: Axis, rects: list[RectPart]) -> bool:
     for a in axes[n0:]:
         a["legend_names"] = True
     if debug:
-        print("[debug] legend-named x-axis under boxes at y=%.2f: %s" % (y0, [text_of(e) for _, e in pairs]),
+        print(f"[debug] legend-named x-axis under boxes at y={y0:.2f}: {[text_of(e) for _, e in pairs]}",
               file=sys.stderr)
     return True
 

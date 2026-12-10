@@ -3,10 +3,12 @@ each path, subpath, text and picture is (a grid line, a tick label, a
 legend key, a data point ...), with how sure each step was.
 
 A developer tool for now (like PDFPOINTS_MARGINS): with PDFPOINTS_ROLES=FILE
-set, pipeline.extract_page gives each page a `Roles` (page.roles) and the
-steps that decide something about an item record it.  No step reads the
-record: the output is the same with it as without it.  Without the
-variable page.roles is None and every step's recording is one test.
+set, the package imports this module, which gives each page a `Roles`
+watching it as an observer (RoleObserver, observe.py): the steps tell
+what they found and which symbols they added and dropped, and the
+observer makes the claims.  No step reads the record, nor knows of it:
+the output is the same with it as without it.  Without the variable the
+page has no observers and every step's telling is one test.
 
 Items are keyed by drawing step (the `idx` that paths, texts, glyph
 markers and pictures share, interpreter.py).  A path whose subpaths are
@@ -52,11 +54,13 @@ import atexit
 import bisect
 import csv
 import os
-from typing import Any, Iterable, Sequence
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 from .geometry import subpath_bbox, vertices
+from .model import Box, GraphOut, Path, Symbol, Text, text_of
+from .observe import STARTERS, Observer
 from .spatial import BoxGrid
-from .model import Box, Graph, Path, Symbol, Text, text_of
 
 ENV = "PDFPOINTS_ROLES"
 ENABLED = bool(os.environ.get(ENV))
@@ -378,19 +382,61 @@ class Roles:
         return (self.role[idx], self.level[idx], self.by[idx])
 
 
-def of(page: Any) -> Roles | None:
-    """The page's role record, or None when roles are not recorded."""
-    return getattr(page, "roles", None)
-
-
-def start(page: Any, it: Any) -> None:
-    """Give the page its role record (pipeline.extract_page, once drawn)."""
-    if not ENABLED:
-        return
+def start(page: Any, it: Any) -> RoleObserver:
+    """The page's role record, watching it (observe.STARTERS, once drawn)."""
     others = [(g["idx"], 3) for g in it.glyph_symbols if g.get("idx") is not None]
     others += [(p["idx"], 4) for p in list(it.pictures) + list(it.colour_strips) + list(it.images)
                if isinstance(p, dict) and p.get("idx") is not None]
-    page.roles = Roles(page.number, it.order, it.paths, it.texts, others)
+    return RoleObserver(Roles(page.number, it.order, it.paths, it.texts, others), page)
+
+
+class RoleObserver(Observer):
+    """The role record as an observer of the page (observe.py): the
+    claims the steps' findings make (`found`), the symbols each step adds
+    and drops, the points written; the record written as the page ends."""
+
+    __slots__ = ("page", "r")
+
+    def __init__(self, r: Roles, page: Any) -> None:
+        self.r, self.page = r, page
+
+    def symbols_changed(self, before: Sequence[Symbol], after: Sequence[Symbol], step: str, level: int = LIKELY) -> None:
+        self.r.symbols_changed(before, after, step, level)
+
+    def emitted(self, s: Symbol, legend_key: bool) -> None:
+        self.r.emit(s, legend_key)
+
+    def page_end(self) -> None:
+        finish(self.r)
+
+    def found(self, what: str, **f: Any) -> None:
+        r, page = self.r, self.page
+        if what == "text read":
+            # outline pieces read as text (digits, minus signs) and those of
+            # words left unread; boxes painted over text
+            tf = page.text_facts
+            r.claim_parts(set(f["text_parts"]) - set(tf.blob_parts), "text", FIRM, "outlined_text")
+            r.claim_parts(tf.blob_parts, "text", LIKELY, "outlined_text (unread)")
+            r.claim(tf.minus_paths, "text", FIRM, "outlined_text (minus signs)")
+            r.claim(tf.hiding_paths, "background", LIKELY, "occlusion")
+        elif what == "graphs found":
+            claim_graph_furniture(r, f["graphs"], f["paths"])
+            claim_axes_without_graph(r, page.graph_facts.axes, f["graphs"])
+            for c in f["charts"]:
+                r.claim_texts([t for t in f["texts"] if id(t) in c.labels], "tick label", FIRM, "find_radial")
+        elif what == "radial points":
+            left = {id(s) for s in f["kept"]}
+            r.claim_symbols([s for s in f["symbols"] if id(s) not in left], "data", LIKELY, "find_radial")
+        elif what == "titles":
+            claim_titles(r, f["graphs"], f["texts"], f["symbols"], page=page)
+        elif what == "colour bars":
+            claim_colour_bars(r, f["strips"], f["texts"])
+        elif what == "line series":
+            claim_line_series(r, f["series"], f["names"], f["texts"], f["rect"])
+        elif what == "naming step":
+            claim_naming_step(r, f["step"], f["run"])
+        elif what == "axis title":
+            r.claim_texts(f["words"], "axis title", FIRM, "axis_names")
 
 
 # -- matching strokes to the axes found ------------------------------------
@@ -438,7 +484,7 @@ def _overlap(lo: float, hi: float, a: float, b: float) -> float:
     return max(0.0, min(hi, b) - max(lo, a))
 
 
-def _axis_parts(g: Graph) -> list[tuple[Any, list[float], float, int]]:
+def _axis_parts(g: GraphOut) -> list[tuple[Any, list[float], float, int]]:
     """(axis, its tick positions sorted, tick length, level) of a graph's axes."""
     out = []
     for key in ("x", "y", "x2", "y2", "third"):
@@ -456,7 +502,7 @@ def _at_tick(ticks: list[float], v: float) -> bool:
     return k < len(ticks) and ticks[k] <= v + _TOL_PT
 
 
-def _furniture(seg: tuple[str, float, float, float], g: Graph,
+def _furniture(seg: tuple[str, float, float, float], g: GraphOut,
                axes: list[tuple[Any, list[float], float, int]]) -> tuple[str, int] | None:
     """The role of a straight stroke in graph g, from its axes: an axis line,
     a tick, a grid line or a side of the frame (None: none of them)."""
@@ -493,7 +539,7 @@ def _furniture(seg: tuple[str, float, float, float], g: Graph,
     return None
 
 
-def claim_graph_furniture(r: Roles, graphs: Sequence[Graph], paths: Sequence[Path], by: str = "axes") -> None:
+def claim_graph_furniture(r: Roles, graphs: Sequence[GraphOut], paths: Sequence[Path], by: str = "axes") -> None:
     """The strokes of each graph's axes and frame: axis lines, ticks (at the
     tick positions, or short and touching the line: minor ticks), grid lines
     (at the tick positions, spanning the plot) and frame sides, matched to
@@ -540,7 +586,7 @@ def claim_graph_furniture(r: Roles, graphs: Sequence[Graph], paths: Sequence[Pat
             r.claim([g["bg"]], "background", FIRM, "set_graph_backgrounds")
 
 
-def claim_axes_without_graph(r: Roles, axes: Sequence[Any], graphs: Sequence[Graph]) -> None:
+def claim_axes_without_graph(r: Roles, axes: Sequence[Any], graphs: Sequence[GraphOut]) -> None:
     """Axes the axes stage found that no graph took (tables, prose, lone
     scales): their label texts are tick labels at the lowest level."""
     used = {id(g.get(k)) for g in graphs for k in ("x", "y", "x2", "y2", "third") if g.get(k)}
@@ -611,7 +657,7 @@ def claim_line_series(r: Roles, series: Sequence[Any], names: dict[int, str] | N
     if names and rect is not None:
         x0, y0, x1, y1 = rect
         w, h = x1 - x0, y1 - y0
-        for name in set(names.values()):
+        for name in dict.fromkeys(names.values()):     # (each name once, in order: a set gave a different order per run)
             hits = []
             for t in texts:
                 word = text_of(t).strip()
@@ -631,8 +677,8 @@ def claim_line_series(r: Roles, series: Sequence[Any], names: dict[int, str] | N
                 "data", LIKELY, "line series")
 
 
-def claim_titles(r: Roles, graphs: Sequence[Graph], texts: list[Text], symbols: list[Symbol], *, page: Any) -> None:
-    """Graph titles and figure captions (stages.titles.describe_graphs's
+def claim_titles(r: Roles, graphs: Sequence[GraphOut], texts: list[Text], symbols: list[Symbol], *, page: Any) -> None:
+    """GraphOut titles and figure captions (stages.titles.describe_graphs's
     choices, found again with the texts they are made of)."""
     from .text.titles import CaptionPlace, find_figure_caption, text_lines, title_texts
     lines = None
@@ -677,7 +723,7 @@ def claim_naming_step(r: Roles, step: str, n: Any) -> None:
     their labels and frames; the texts naming series at their ends; data
     labels."""
     if step == "page_legend":
-        keys = [(n.symbols[i], name) for i, name in n.legend.items() if 0 <= i < len(n.symbols)]
+        keys = list(n.legend.items())
         r.claim_symbols([s for s, _ in keys], "legend key", FIRM, "page_legend")
         for s, name in keys:
             size = s.get("size") or 0.0
@@ -703,7 +749,7 @@ _OUT: list[Any] = []       # [file, csv writer] once opened
 
 def _writer() -> Any:
     if not _OUT:
-        f = open(os.environ[ENV], "w", newline="", encoding="utf-8")
+        f = open(os.environ[ENV], "w", newline="", encoding="utf-8")  # noqa: SIM115 - kept for the run, closed at exit
         w = csv.writer(f, lineterminator="\n")
         w.writerow(COLUMNS)
         _OUT.extend([f, w])
@@ -724,14 +770,11 @@ def _item_box(r: Roles, idx: int, part: int = -1) -> Box | None:
 
 
 def _fmt(b: Box | None) -> list[str]:
-    return ["%.2f" % v for v in b] if b else ["", "", "", ""]
+    return [f"{v:.2f}" for v in b] if b else ["", "", "", ""]
 
 
-def finish(page: Any) -> None:
-    """Write the page's record (pipeline.extract_page, as the page ends)."""
-    r = of(page)
-    if r is None:
-        return
+def finish(r: Roles) -> None:
+    """Write the page's record (RoleObserver, as the page ends)."""
     w = _writer()
     pno = r.page_no
     # item runs: consecutive items of one kind, role, level and step
@@ -747,7 +790,7 @@ def finish(page: Any) -> None:
     def flush() -> None:
         if run:
             a, b, kind, role, level, by, box = run
-            w.writerow(["item", pno, str(a) if a == b else "%d-%d" % (a, b), "", ITEM_KINDS[kind], ROLES[role],
+            w.writerow(["item", pno, str(a) if a == b else f"{int(a)}-{int(b)}", "", ITEM_KINDS[kind], ROLES[role],
                         LEVELS[level], r.steps[by], *_fmt(box), "", "", "", where(box) if role == UNKNOWN else ""])
             run.clear()
     for idx in range(len(r.role)):
@@ -768,7 +811,7 @@ def finish(page: Any) -> None:
                 bx = [b for b in bs if b]
                 box = (min(b[0] for b in bx), min(b[1] for b in bx), max(b[2] for b in bx),
                        max(b[3] for b in bx)) if bx else None
-                w.writerow(["item", pno, str(idx), str(k) if k == j else "%d-%d" % (k, j), ITEM_KINDS[kind],
+                w.writerow(["item", pno, str(idx), str(k) if k == j else f"{k}-{j}", ITEM_KINDS[kind],
                             ROLES[parts[0][k]], LEVELS[parts[1][k]], r.steps[parts[2][k]], *_fmt(box),
                             "", "", "", where(box) if parts[0][k] == UNKNOWN else ""])
                 k = j + 1
@@ -795,12 +838,15 @@ def finish(page: Any) -> None:
                     "later claim replaced it" if replaced else "first claim kept"])
     if r.more_conflicts:
         w.writerow(["conflict", pno, "", "", "", "", "", "", "", "", "", "", "", "", "",
-                    "%d more conflicts not listed" % r.more_conflicts])
+                    f"{r.more_conflicts} more conflicts not listed"])
     for idx, part, shape, cx, cy in r.emitted:
         role, level, by = r.get(idx, part)
         if role not in (UNKNOWN, DATA, EXCLUDED) and level >= FIRM:
             w.writerow(["data_on_furniture", pno, idx, "" if part < 0 else part, ITEM_KINDS[r.kind[idx]],
                         ROLES[role], LEVELS[level], r.steps[by], *_fmt(_item_box(r, idx, part)),
-                        "data", "firm", "make_rows", "%s at %.2f,%.2f" % (shape, cx, cy)])
+                        "data", "firm", "make_rows", f"{shape} at {cx:.2f},{cy:.2f}"])
     _OUT[0].flush()
-    page.roles = None
+
+
+if ENABLED:
+    STARTERS.append(start)

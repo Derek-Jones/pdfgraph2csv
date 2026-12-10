@@ -5,11 +5,11 @@ of each category, written rather than drawn.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING
 
 from ..context import SETTINGS
 from ..geometry import median
-from ..model import Graph, Symbol, Text, text_of
-from typing import TYPE_CHECKING
+from ..model import GraphOut, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -22,7 +22,7 @@ _VALCOL_ALIGN_EMS = 1.0   # one column: their left or right edges within a size
 _VALCOL_HEAD_EMS = 1.5    # a heading over it within 1.5 sizes
 
 
-def value_column(graphs: list[Graph], texts: list[Text], *, page: Page, debug: bool = False) -> list[Symbol]:
+def value_column(graphs: list[GraphOut], texts: list[Text], *, page: Page, debug: bool = False) -> list[Symbol]:
     """Points for a column of numbers right of a horizontal bar chart, one
     level with each category up its y axis (2028-36058-001-007: each
     social group's mean stereotype valence, 0.47 ... -1.55, printed beside
@@ -46,7 +46,7 @@ def value_column(graphs: list[Graph], texts: list[Text], *, page: Page, debug: b
         sp = min(b[0] - a[0] for a, b in zip(ticks, ticks[1:]))
         if sp <= 0:
             continue
-        x0, y0, x1, y1 = g["rect"]
+        _x0, y0, x1, y1 = g["rect"]
         cands = [t for t in numeric if t["bbox"][0] >= x1 - 0.5 and
                  t["bbox"][0] - x1 <= _VALCOL_REACH_EMS * (t.get("size") or 1.0) and
                  y0 - sp <= t["center"][1] <= y1 + sp]
@@ -79,6 +79,6 @@ def value_column(graphs: list[Graph], texts: list[Text], *, page: Page, debug: b
                         "x_value": t["value"], "x_text": text_of(t), "series_name": name,
                         "value_column": True})
         if debug:
-            print("[debug] graph %s value column: %d numbers, named %r" % (g.get("no"), len(got), name),
+            print(f'[debug] graph {g.get("no")} value column: {len(got)} numbers, named {name!r}',
                   file=sys.stderr)
     return out

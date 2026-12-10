@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,filled-circle,,0,1,4,navy,#000080,0.79999998,1.3,3.5,5
+1,1,filled-circle,,0,2,6.5,navy,#000080,,,5,7.25
+1,1,filled-circle,,0,3,3.25,navy,#000080,2.59999999,3.09999999,3,5.25
+1,1,filled-circle,,0,4,8,navy,#000080,3.75,4.25,,
+1,1,filled-circle,,0,5,5.5,navy,#000080,4.84999999,5.59999999,4.25,6.75
+1,1,filled-circle,,0,5,7.5,navy,#000080,,,7,8

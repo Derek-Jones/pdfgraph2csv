@@ -47,19 +47,31 @@ typeguard's import hook).
 
 from __future__ import annotations
 
+import collections.abc as _abc
 import os
 import re
-from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator, Literal, Mapping, NamedTuple, Optional, Tuple, TypedDict, Union, overload
 from array import array as _array
-import collections.abc as _abc
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    ClassVar,
+    Generic,
+    Literal,
+    NamedTuple,
+    Optional,
+    TypedDict,
+    TypeVar,
+    Union,
+    overload,
+)
 
 if TYPE_CHECKING:                       # (typing has it from Python 3.11)
     from typing_extensions import Required
-
-    from .scales import LabelPairs
 else:
     # (the names the annotations use, for readers of them at run time -
-    # typeguard; scales.py, which imports this module, adds LabelPairs)
+    # typeguard)
     try:
         from typing import Required
     except ImportError:
@@ -76,7 +88,7 @@ PartKey = tuple[int, int]                           # a contour: (its path's dra
 RGB = tuple[float, float, float]                    # (r, g, b), each 0..1
 # how a path is drawn (line width in page units, line cap, line join,
 # decimals of the stream's numbers, form name, ExtGState name)
-DrawStyle = Tuple[Optional[float], object, object, Optional[int], str, str]   # (Optional: runs on Python 3.9)
+DrawStyle = tuple[Optional[float], object, object, Optional[int], str, str]   # (Optional: runs on Python 3.9)
 Matrix = tuple[float, float, float, float, float, float]    # a PDF transformation (a, b, c, d, e, f)
 
 
@@ -105,7 +117,7 @@ class Segs(_abc.Sequence[Seg]):
     cannot be changed.  The tuples it replaced held 300 bytes a segment:
     460-201's 1 060 000 segments took 325 MB."""
 
-    __slots__ = ("kinds", "coords")
+    __slots__ = ("coords", "kinds")
 
     def __init__(self, segs: Iterable[Seg] = ()) -> None:
         kinds = bytearray()
@@ -221,7 +233,7 @@ class Segs(_abc.Sequence[Seg]):
     __hash__ = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
-        return "Segs(%r)" % list(self)
+        return f"Segs({list(self)!r})"
 
 
 class Poly(_abc.Sequence[Point]):
@@ -287,7 +299,7 @@ class Poly(_abc.Sequence[Point]):
     __hash__ = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
-        return "Poly(%r)" % list(self)
+        return f"Poly({list(self)!r})"
 
 
 class Subpath:
@@ -296,12 +308,12 @@ class Subpath:
     bytes, the slots 80 (460-201's 600 000 subpaths).  The memos are set
     only once worked out (geometry.memoized: getattr with a default)."""
 
-    __slots__ = ("start", "segs", "closed", "_cls", "_flat", "_thin")
+    __slots__ = ("_cls", "_flat", "_thin", "closed", "segs", "start")
 
     start: Point            # (x, y) of its first point
     segs: Segs              # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
     closed: bool            # closed with h (or by being filled)
-    _cls: tuple[Any, ...] | None  # memo: classify_subpath's result, packed (symbols._classify_packed)
+    _cls: tuple[Any, ...] | None  # memo: classify_subpath's result, packed (shapes._classify_packed)
     _flat: Poly             # memo: the subpath's vertices with curves flattened
     _thin: tuple[Point, Point] | None  # memo: thin_rect_line's result (a stroke drawn as an outline)
 
@@ -323,7 +335,7 @@ class Subpath:
     __hash__ = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
-        return "Subpath(%r, %r, %r)" % (self.start, self.segs, self.closed)
+        return f"Subpath({self.start!r}, {self.segs!r}, {self.closed!r})"
 
 
 class Drawn(NamedTuple):
@@ -336,6 +348,7 @@ class Drawn(NamedTuple):
     tool: str | None        # the program recorded for the form or document that drew it
     form_box: Box | None    # /BBox of the form drawing it, in page coordinates
     form_key: str | None    # hash of the form's content (a form drawn through several windows)
+    source: tuple[str, str] | None = None  # (Creator, Producer) of the embedded graphic (None: the document's)
 
 
 class Path:
@@ -346,8 +359,22 @@ class Path:
     without knowing it: slower, and not visible to mypy, which reports
     every such use so that it is written as an attribute.)"""
 
-    __slots__ = ("idx", "subpaths", "fill", "stroke", "fill_rgb", "stroke_rgb", "draw", "style",
-                 "opaque", "clip", "dash", "rebuilt", "painted", "hatched")
+    __slots__ = (
+        "clip",
+        "dash",
+        "draw",
+        "fill",
+        "fill_rgb",
+        "hatched",
+        "idx",
+        "opaque",
+        "painted",
+        "rebuilt",
+        "stroke",
+        "stroke_rgb",
+        "style",
+        "subpaths",
+    )
 
     idx: int                # drawing step (shared numbering with texts and images)
     subpaths: list[Subpath]
@@ -391,7 +418,7 @@ class Path:
         return out
 
     # fields left out of record() at these values: what a path dict left out
-    _DEFAULTS = {"opaque": True, "hatched": False}
+    _DEFAULTS: ClassVar[dict[str, bool]] = {"opaque": True, "hatched": False}
 
     def record(self) -> dict[str, Any]:
         """Its fields as the dict a path used to be: those at their defaults
@@ -426,7 +453,7 @@ class Path:
             return getattr(self, k, None) is not None
 
     def __repr__(self) -> str:
-        return "Path(%r)" % self.record()
+        return f"Path({self.record()!r})"
 
 
 def text_of(t: Mapping[str, Any]) -> str:
@@ -490,6 +517,57 @@ class Blob(TypedDict, total=False):
 Label = Union[Text, Blob]   # (Union: the program runs on Python 3.9 too)
 # a labelled tick: ((tick position, its value or category name), its label)
 Labelled = tuple[tuple[float, Union[float, str]], Label]
+
+
+# a tick's value: a number on a scale, a name on a category axis
+TickValue = TypeVar("TickValue", float, str)
+
+
+class LabelPairs(list[tuple[float, TickValue]], Generic[TickValue]):
+    """List of (tick position, label value) that also remembers the reading
+    direction (degrees) and the text items of the labels used: the reading
+    direction tells whether a graph is turned, and the items are needed to
+    find month/year rows and to give each label to one axis only.
+    An axis's ticks are one of its two kinds, by the kind of axis: numbers
+    (ScaleTicks) or category names (NameTicks) - never mixed (found so on
+    every regression file; claude/refactor-2026-12-08b.md).  isinstance
+    tells them apart, and mypy narrows on it."""
+    def __init__(self, pairs: Iterable[tuple[float, TickValue]], angles: list[float], items: Sequence[Label] = ()) -> None:
+        list.__init__(self, pairs)
+        self.angles = angles
+        self.items: list[Label] = list(items)
+        self.between: float = 0.0         # labels set between the ticks: the value step (labels._between_ticks)
+
+    @staticmethod
+    def of(labelled: Sequence[Labelled]) -> Ticks:
+        """From [((tick, value), text item)]: ScaleTicks when every value
+        is a number (and when there are none), else NameTicks (names
+        only: a number among names is an error)."""
+        angles = [tx.get("angle", 0.0) for _, tx in labelled]
+        items = [tx for _, tx in labelled]
+        nums: list[tuple[float, float]] = []
+        names: list[tuple[float, str]] = []
+        for (t, v), _ in labelled:
+            if isinstance(v, str):
+                names.append((t, v))
+            else:
+                nums.append((t, v))
+        if not names:
+            return ScaleTicks(nums, angles, items)
+        assert not nums, "tick labels both numbers and names"
+        return NameTicks(names, angles, items)
+
+
+class ScaleTicks(LabelPairs[float]):
+    """The ticks of a scale: (position, number)."""
+
+
+class NameTicks(LabelPairs[str]):
+    """The ticks of a category axis: (position, category name)."""
+
+
+# an axis's ticks, of either kind
+Ticks = Union[ScaleTicks, NameTicks]
 
 
 def label_rgb(t: Label) -> RGB | None:
@@ -572,7 +650,7 @@ class Symbol(TypedDict, total=False):
     span_y: Point           # a horizontal bin's bottom and top edges (charts.bars._numeric_hbars)
     vbar: Point             # (low, high) of a lone capped error bar
     label: str              # its data label (datalabels.py)
-    value: float | str | None# its colour-bar value (colourbar.py)
+    value: float | None     # its colour-bar value (colourbar.py)
     x_group: str            # the group label of a bar (grouplabels.py)
     x_category: str         # its category in a group of categories
     x_rank: int             # its place in that group
@@ -633,6 +711,7 @@ class FuncMap(_ScaleFit, total=False):
     k: float
 
 
+ScaleMap = LinearMap | LogMap | PiecewiseMap | FuncMap    # (a number at every position)
 AxisMap = LinearMap | LogMap | NominalMap | PiecewiseMap | FuncMap
 
 
@@ -750,7 +829,7 @@ class Axis(TypedDict, total=False):
     legend_names: bool      # a category x axis named by a legend (axes.legend_categories)
     lo: Required[float]     # extent along
     hi: Required[float]
-    ticks: Required[LabelPairs] # tick positions along
+    ticks: Required[Ticks]  # tick positions along, with their numbers or names
     tick_pos: list[float]   # tick positions of the labelled ticks
     tick_len: float
     tick_unc: float         # uncertainty of the tick positions
@@ -770,37 +849,166 @@ class Axis(TypedDict, total=False):
     made_by: str            # the axis detectors that made and reworked it, in order ("ticks > panels")
 
 
-class Graph(TypedDict, total=False):
-    """A graph: a pair of axes and the box they span (the graphs package), described
-    for the meta file (stages.titles.describe_graphs)."""
+class _GraphGeometry(TypedDict, total=False):
+    """A graph as the graphs package finds it: a pair of axes and the box
+    they span, fixed once the graphs are found (stages.graphs).  Steps
+    before the titles stage - the graph rules, the radial charts - see
+    only this, so mypy refuses them a title or a number that is not yet
+    set (claude/refactor-2026-12-07.md sections 3.5 and 4).  The records
+    of the later stages, GraphText and GraphOut, are the same dict given
+    more keys: free at run time, and checked as each stage ends
+    (check_step: graphs= for this, described= for GraphOut).
+
+    These three are what mypy sees.  At run time the three names are one
+    record that declares every graph key (AnyGraph): typeguard refuses a
+    TypedDict any key it does not declare, so a numbered graph handed to a
+    function that needs only its box would fail there (dyn9,
+    2611.30250v1), though mypy rightly allows it.  The stage checks above
+    use these strict types (_DECLARED, _REQUIRED)."""
     rect: Required[Box]     # the plot box (x0, y0, x1, y1)
     x: Required[Axis]
     y: Required[Axis]
     x2: Axis                # a second scale on the other side
     y2: Axis
-    no: int                 # graph number, from 1 (renumbered: 0 when it gives no rows, written "")
-    rot: int                # 0, 90, -90 or 180: the graph is turned
-    title: str
-    figure: str
-    caption: str
-    caption_box: Box        # the box of the caption's first line (stages.naming._not_past_caption)
-    tool: str               # the program recorded as drawing it
-    tool_guess: str         # styles.guess_tool
-    paper: Box | None       # the background box it is drawn on
+    paper: Box | None       # the background box it is drawn on (graphs.set_graph_backgrounds)
     bg: int                 # drawing step of its plot background (-1: none)
-    twin: TwinInfo          # a scale on both sides
-    twin_map: dict[str, str] # series name -> the scale it is read against
-    twin_unsure: set[str]   # the series whose scale is not known (warned about)
-    value_name: str         # the colour-bar column's name (--heatmap)
-    facet: FacetInfo        # a cell of a facet grid
+    facet: FacetInfo        # a cell of a facet grid (facets; facet grids without strips: titles stage)
     made_by: str            # the graph steps that made and remade it, in order ("corner_pairs > twin_graphs")
     radial: str             # a polar, radar or ternary chart (graphs.radial): its kind
     third: Axis             # a ternary chart's left side (its z scale)
 
 
+class _GraphText(_GraphGeometry, total=False):
+    """A graph described: numbered, its rotation, title, figure and caption
+    (stages.titles.describe_graphs) and the program that drew it (the
+    titles and tools stage, pipeline._graph_rows).  Only that stage turns a
+    GraphGeometry into one (stages.titles.describe_graphs)."""
+    no: Required[int]       # graph number, from 1 (renumbered: 0 when it gives no rows, written "")
+    rot: Required[int]      # 0, 90, -90 or 180: the graph is turned
+    title: Required[str]
+    figure: Required[str]
+    caption: Required[str]
+    caption_box: Box        # the box of the caption's first line (stages.naming._not_past_caption)
+    tool: Required[str]     # the program recorded as drawing it
+    tool_guess: str         # styles.guess_tool (not for radial charts)
+    tool_scores: dict[str, float]  # --habits: each program's score (styles.score_tool)
+    tool_evidence: list[str]       # --habits: the evidence that scored
+    producer: Any                  # producers.profiles.Profile or None: the producer's profile
+                                   # (producers.graph_profile; Any: producers is a layer above)
+    producer_notes: list[dict[str, Any]]   # what the producer's habits mean for its points (producers.producer_notes)
+    producer_guess: dict[str, Any]         # --json, --habits, no profile: the likeliest routes (producers.fingerprint)
+
+
+class _GraphOut(_GraphText, total=False):
+    """A graph as the chart and naming steps and the writers see it: what
+    they add for the output (twin scales, the colour-bar column's name)."""
+    twin: TwinInfo          # a scale on both sides (graphs.twin_axes)
+    twin_map: dict[str, str] # series name -> the scale it is read against
+    twin_unsure: set[str]   # the series whose scale is not known (warned about)
+    value_name: str         # the colour-bar column's name
+
+
+class AnyGraph(TypedDict, total=False):
+    """A graph record of any stage, at run time (see _GraphGeometry): every
+    key of _GraphOut, only the plot box and the axes required."""
+    rect: Required[Box]
+    x: Required[Axis]
+    y: Required[Axis]
+    x2: Axis
+    y2: Axis
+    paper: Box | None
+    bg: int
+    facet: FacetInfo
+    made_by: str
+    radial: str
+    third: Axis
+    no: int
+    rot: int
+    title: str
+    figure: str
+    caption: str
+    caption_box: Box
+    tool: str
+    tool_guess: str
+    tool_scores: dict[str, float]
+    tool_evidence: list[str]
+    producer: Any
+    producer_notes: list[dict[str, Any]]
+    producer_guess: dict[str, Any]
+    twin: TwinInfo
+    twin_map: dict[str, str]
+    twin_unsure: set[str]
+    value_name: str
+
+
+assert set(AnyGraph.__annotations__) == set(_GraphOut.__annotations__), "AnyGraph must declare every graph key"
+
+if TYPE_CHECKING:
+    GraphGeometry = _GraphGeometry
+    GraphText = _GraphText
+    GraphOut = _GraphOut
+else:
+    GraphGeometry = GraphText = GraphOut = AnyGraph
+
+
+class Legend:
+    """The legend keys of a page and their labels, keyed by the key symbol
+    itself (its identity), in the order they were found.  A key stays a
+    key whatever happens to the list of symbols later - unlike the
+    {position in the list: label} dict it replaces, which was right only
+    while no step reordered or shortened the list
+    (claude/refactor-2026-12-07.md section 3.4).  Steps that work with
+    positions ask for them in the list they hold (`positions`)."""
+
+    __slots__ = ("_keys",)
+
+    def __init__(self) -> None:
+        self._keys: dict[int, tuple[Symbol, str]] = {}    # id(symbol) -> (symbol, label)
+
+    @classmethod
+    def of(cls, labels: Mapping[int, str], symbols: Sequence[Symbol]) -> Legend:
+        """From {position in `symbols`: label}, in its order."""
+        out = cls()
+        for i, label in labels.items():
+            if 0 <= i < len(symbols):
+                out._keys[id(symbols[i])] = (symbols[i], label)
+        return out
+
+    def __contains__(self, s: object) -> bool:
+        return id(s) in self._keys
+
+    def __getitem__(self, s: Symbol) -> str:
+        return self._keys[id(s)][1]
+
+    def __len__(self) -> int:
+        return len(self._keys)
+
+    def __bool__(self) -> bool:
+        return bool(self._keys)
+
+    def items(self) -> Iterator[tuple[Symbol, str]]:
+        """(key symbol, label), in the order found."""
+        return iter(self._keys.values())
+
+    def symbols(self) -> list[Symbol]:
+        """The key symbols, in the order found."""
+        return [s for s, _ in self._keys.values()]
+
+    def labels(self) -> list[str]:
+        """The labels, in the order of their keys."""
+        return [label for _, label in self._keys.values()]
+
+    def positions(self, symbols: Sequence[Symbol]) -> dict[int, str]:
+        """{position in `symbols`: label} of the keys in that list, in
+        list order."""
+        keys = self._keys
+        return {i: keys[id(s)][1] for i, s in enumerate(symbols) if id(s) in keys}
+
+
 _DECLARED: dict[str, set[str]] = {"path": set(Path.__slots__), "subpath": set(Subpath.__slots__),
              "text": set(Text.__annotations__), "symbol": set(Symbol.__annotations__),
-             "axis": set(Axis.__annotations__), "graph": set(Graph.__annotations__)}
+             "axis": set(Axis.__annotations__), "graph": set(_GraphGeometry.__annotations__),
+             "graph out": set(_GraphOut.__annotations__)}
 
 
 
@@ -811,11 +1019,12 @@ def _required(record_type: type) -> set[str]:
 
 
 _REQUIRED: dict[str, set[str]] = {"path": {"idx", "subpaths", "fill", "stroke", "fill_rgb", "stroke_rgb", "draw"}, "subpath": {"start", "segs", "closed"}, "text": _required(Text),
-             "symbol": _required(Symbol), "axis": _required(Axis), "graph": _required(Graph)}
+             "symbol": _required(Symbol), "axis": _required(Axis), "graph": _required(_GraphGeometry),
+             "graph out": _required(_GraphOut)}
 
 CHECKING = bool(os.environ.get("PDFPOINTS_CHECK_MODEL"))
 
-_KINDS = {"path": Path, "subpath": Subpath, "text": Text, "symbol": Symbol, "axis": Axis, "graph": Graph}
+_KINDS = {"path": Path, "subpath": Subpath, "text": Text, "symbol": Symbol, "axis": Axis, "graph": _GraphGeometry, "graph out": _GraphOut}
 _SAMPLE = 32            # a long list: 32 of its items checked, spread through it
 
 
@@ -834,7 +1043,7 @@ def _value_check(text: str) -> Callable[[Any], bool]:
         nonlocal pos
         tok = toks[pos]
         if t is not None and tok != t:
-            raise ValueError("model.py: cannot read the type %r" % text)
+            raise ValueError(f"model.py: cannot read the type {text!r}")
         pos += 1
         return tok
 
@@ -865,7 +1074,7 @@ def _value_check(text: str) -> Callable[[Any], bool]:
 
     check = union()
     if pos != len(toks):
-        raise ValueError("model.py: cannot read the type %r" % text)
+        raise ValueError(f"model.py: cannot read the type {text!r}")
     return check
 
 
@@ -922,9 +1131,9 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
     if name == "Labelled":
         return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
             and isinstance(v[1], dict)
-    if name == "LabelPairs":
-        from .scales import LabelPairs         # (scales imports this module)
-        return lambda v: isinstance(v, LabelPairs)
+    if name == "Ticks":
+        return lambda v: (isinstance(v, ScaleTicks) and all(num(x) for _, x in _items(v))) or \
+            (isinstance(v, NameTicks) and all(isinstance(x, str) for _, x in _items(v)))
     if name in ("Seg", "LineSeg", "CurveSeg"):
         pt = _named_check("Point", [], text)
         line = name != "CurveSeg"
@@ -947,10 +1156,10 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, Subpath)
     if name == "Path":
         return lambda v: isinstance(v, Path)
-    if name in ("Text", "Blob", "Label", "Symbol", "Axis", "Graph", "TickGroup", "TwinInfo", "FacetInfo",
+    if name in ("Text", "Blob", "Label", "Symbol", "Axis", "GraphGeometry", "GraphText", "GraphOut", "TickGroup", "TwinInfo", "FacetInfo",
                 "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis"):
         return lambda v: isinstance(v, dict)   # (checked as records of their own)
-    raise ValueError("model.py: cannot check the type %r in %r" % (name, text))
+    raise ValueError(f"model.py: cannot check the type {name!r} in {text!r}")
 
 
 _VALUE_CHECKS: dict[str, dict[str, tuple[Callable[[Any], bool], str]]] = {}
@@ -963,6 +1172,8 @@ def value_checks(kind: str) -> dict[str, tuple[Callable[[Any], bool], str]]:
         got = {}
         for key, ann in _KINDS[kind].__annotations__.items():
             text = ann if isinstance(ann, str) else getattr(ann, "__forward_arg__", str(ann))
+            if text.startswith(("ClassVar[", "typing.ClassVar[")):
+                continue                # (a class's own constant, not a field of the record)
             got[key] = (_value_check(text), text)
         _VALUE_CHECKS[kind] = got
     return got
@@ -970,7 +1181,7 @@ def value_checks(kind: str) -> dict[str, tuple[Callable[[Any], bool], str]]:
 
 def _short(v: Any) -> str:
     r = repr(v)
-    return "%s %s" % (type(v).__name__, r if len(r) <= 60 else r[:57] + "...")
+    return "{} {}".format(type(v).__name__, r if len(r) <= 60 else r[:57] + "...")
 
 
 def check_records(kind: str, records: Iterable[Mapping[str, Any]], where: str) -> None:
@@ -985,19 +1196,19 @@ def check_records(kind: str, records: Iterable[Mapping[str, Any]], where: str) -
     for r in records:
         extra = set(r) - known
         if extra:
-            raise KeyError("%s: %s record with undeclared keys %s" % (where, kind, sorted(extra)))
+            raise KeyError(f"{where}: {kind} record with undeclared keys {sorted(extra)}")
         missing = core - set(r)
         if missing:
-            raise KeyError("%s: %s record without its keys %s" % (where, kind, sorted(missing)))
+            raise KeyError(f"{where}: {kind} record without its keys {sorted(missing)}")
         for key, v in r.items():
             test, declared = checks[key]
             if not test(v):
-                raise TypeError("%s: %s record key %r holds %s; declared %s" % (where, kind, key, _short(v), declared))
+                raise TypeError(f"{where}: {kind} record key {key!r} holds {_short(v)}; declared {declared}")
 
 
 def check_step(where: str, *, paths: Iterable[Path] | None = None, texts: Iterable[Text] | None = None,
                symbols: Iterable[Symbol] | None = None, axes: Iterable[Axis] | None = None,
-               graphs: Iterable[Graph] | None = None) -> None:
+               graphs: Iterable[GraphGeometry] | None = None, described: Iterable[GraphOut] | None = None) -> None:
     """With PDFPOINTS_CHECK_MODEL set: check the records a step leaves
     (check_records), naming the step in the message: "chart step
     bar_chart: symbol record ...".  The subpaths of the paths and the axes
@@ -1018,6 +1229,10 @@ def check_step(where: str, *, paths: Iterable[Path] | None = None, texts: Iterab
         graphs = list(graphs)
         check_records("graph", graphs, where)
         check_records("axis", (g[k] for g in graphs for k in ("x", "y", "x2", "y2") if k in g), where)
+    if described is not None:
+        out = list(described)
+        check_records("graph out", out, where)
+        check_records("axis", (g[k] for g in out for k in ("x", "y", "x2", "y2") if k in g), where)
 
 
 def resolve_named_tuple(cls: type, namespace: Mapping[str, Any] | None = None) -> None:

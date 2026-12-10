@@ -73,10 +73,10 @@ _FUNCS: dict[str, Callable[..., float]] = {"min": min, "max": max, "sqrt": math.
 
 class _Threshold:
     """A threshold of the catalogue, and the modules holding it."""
-    __slots__ = ("key", "name", "mods", "base", "const", "count", "positive")
+    __slots__ = ("base", "const", "count", "key", "mods", "name", "positive")
 
     def __init__(self, c: Any) -> None:
-        self.key = "%s.%s" % (c["module"][len("pdfpoints."):], c["name"])
+        self.key = "{}.{}".format(c["module"][len("pdfpoints."):], c["name"])
         self.name = c["name"]
         self.mods = thresholds.holders(c)
         self.base = getattr(self.mods[0], self.name)          # (after PDFPOINTS_SET)
@@ -94,21 +94,21 @@ class _Threshold:
 
     def set(self, v: float) -> None:
         if self.count:
-            v = int(round(v))
+            v = round(v)
         for m in self.mods:
             setattr(m, self.name, v)
 
 
 class _Form:
     """module._NAME=EXPR"""
-    __slots__ = ("target", "expr", "text", "page_names", "refs")
+    __slots__ = ("expr", "page_names", "refs", "target", "text")
 
     def __init__(self, target: _Threshold, text: str, find: Callable[[str], _Threshold]) -> None:
         self.target, self.text = target, text
         try:
             self.expr = ast.parse(text, mode="eval").body
         except SyntaxError:
-            raise ValueError("%s: cannot read %r" % (target.key, text)) from None
+            raise ValueError(f"{target.key}: cannot read {text!r}") from None
         self.page_names: set[str] = set()
         self.refs: dict[str, _Threshold] = {}
         self._check(self.expr, find)
@@ -129,14 +129,13 @@ class _Form:
         elif isinstance(node, (ast.Name, ast.Attribute)):
             name = _dotted(node)
             if name is None:
-                raise ValueError("%s: %r is no name" % (self.target.key, ast.unparse(node)))
+                raise ValueError(f"{self.target.key}: {ast.unparse(node)!r} is no name")
             if name in PAGE_VALUES:
                 self.page_names.add(name)
             elif name != "base":
                 self.refs[name] = find(name)
         else:
-            raise ValueError("%s: %r is not allowed (numbers, names, + - * / **, min, max, sqrt)"
-                             % (self.target.key, ast.unparse(node)))
+            raise ValueError(f"{self.target.key}: {ast.unparse(node)!r} is not allowed (numbers, names, + - * / **, min, max, sqrt)")
 
     def value(self, page: dict[str, float]) -> float:
         return float(self._eval(self.expr, page))
@@ -229,10 +228,10 @@ def parse(spec: str) -> tuple[list[_Form], list[_Order]]:
     def find(key: str) -> _Threshold:
         c = thresholds.resolve(key.strip(), cat)
         if c is None:
-            raise ValueError("no threshold %s" % key)
+            raise ValueError(f"no threshold {key}")
         if c["fixed"]:
-            raise ValueError("%s.%s is worked out when its module is loaded" % (c["module"], c["name"]))
-        k = "%s.%s" % (c["module"], c["name"])
+            raise ValueError("{}.{} is worked out when its module is loaded".format(c["module"], c["name"]))
+        k = "{}.{}".format(c["module"], c["name"])
         if k not in known:
             known[k] = _Threshold(c)
         return known[k]
@@ -246,7 +245,7 @@ def parse(spec: str) -> tuple[list[_Form], list[_Order]]:
             a, _, b = item.partition("<")
             orders.append(_Order(find(a.lstrip("=").strip()), find(b.lstrip("=").strip())))
         else:
-            raise ValueError("%r: neither NAME=EXPR nor NAME<NAME" % item)
+            raise ValueError(f"{item!r}: neither NAME=EXPR nor NAME<NAME")
     # (the package's own orderings hold too, after the items: thresholds.ORDERINGS)
     for lo, hi, _why in thresholds.ORDERINGS:
         orders.append(_Order(find(lo), find(hi)))
@@ -263,15 +262,15 @@ def install(spec: str | None = None) -> list[str]:
     os.environ.pop("PDFPOINTS_PAGE_CACHE", None)
     log = os.environ.get(LOG_ENV)
     if log:
-        f = open(log, "w", newline="", encoding="utf-8")
+        f = open(log, "w", newline="", encoding="utf-8")  # noqa: SIM115 - kept for the run, closed by close()
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["page", "stage", "name", "value"])
         _LOG[:] = [w, f]
         atexit.register(close)
     _attach()
     n_own = len(orders) - len(thresholds.ORDERINGS)
-    return ["note: %s = %s (per page)" % (fm.target.key, fm.text) for fm in forms] + \
-        ["note: %s <= %s (per page)" % (o.a.key, o.b.key) for o in orders[:n_own]]
+    return [f"note: {fm.target.key} = {fm.text} (per page)" for fm in forms] + \
+        [f"note: {o.a.key} <= {o.b.key} (per page)" for o in orders[:n_own]]
 
 
 def _reset() -> None:
@@ -289,7 +288,7 @@ def _apply(stage: str, page_no: int) -> None:
     if _LOG:
         for k in PAGE_VALUES:
             if k in _PAGE:
-                _LOG[0].writerow([page_no, stage, k, "%.6g" % _PAGE[k]])
+                _LOG[0].writerow([page_no, stage, k, f"{_PAGE[k]:.6g}"])
     for fm in _FORMS:
         if not fm.page_names <= _PAGE.keys():
             continue
@@ -310,9 +309,25 @@ def _apply(stage: str, page_no: int) -> None:
             _LOG[0].writerow([page_no, stage, o.b.key, repr(o.b.get())])
 
 
-def _median(xs: list[Any]) -> float | None:
+def positive_median(xs: list[Any]) -> float | None:
+    """The median of the positive numbers among xs (None for none): a page
+    value (also margins.py's page features)."""
     xs = [x for x in xs if isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0]
     return float(statistics.median(xs)) if xs else None
+
+
+def drawn_values(texts: list[Any], paths: list[Any]) -> dict[str, float | None]:
+    """The page values known once the page is drawn: text, width, res and
+    scale (also margins.py's page features)."""
+    return {"res": positive_median([p["draw"].res for p in paths]),
+            "scale": positive_median([p["draw"].scale for p in paths]),
+            "width": positive_median([p["style"][0] for p in paths if p["stroke"] and p.get("style")]),
+            "text": positive_median([t.get("size") for t in texts])}
+
+
+def tick_value(page: Any) -> float | None:
+    """The page value tick: the median tick length of the page's axes."""
+    return positive_median([ax.get("tick_len") for ax in (page.graph_facts.axes if page is not None else [])])
 
 
 def _measure(**values: float | None) -> None:
@@ -328,7 +343,7 @@ def _attach() -> None:
     from . import pipeline
     from .read import interpreter
     from .stages import symbols as stage_symbols
-    extract_page = getattr(pipeline, "extract_page")
+    extract_page = getattr(pipeline, "extract_page")  # noqa: B009 - patched below, not exported
 
     def extract_page_scaled(pdf: Any, pno: int, *a: Any, **k: Any) -> Any:
         _PNO[0] = pno
@@ -339,35 +354,32 @@ def _attach() -> None:
         finally:
             _reset()
             _PNO[0] = 0
-    setattr(pipeline, "extract_page", extract_page_scaled)
+    setattr(pipeline, "extract_page", extract_page_scaled)  # noqa: B010 - patching a name pipeline imports
     run_page = interpreter.Interpreter.run_page
 
     def run_page_scaled(self: Any, page: Any, ctm: Any = None) -> None:
         run_page(self, page, ctm)
         paths = self.paths
-        _measure(text=_median([t.get("size") for t in self.texts]),
-                 width=_median([p["style"][0] for p in paths if p["stroke"] and p.get("style")]),
-                 res=_median([p["draw"].res for p in paths]),
-                 scale=_median([p["draw"].scale for p in paths]))
+        _measure(**drawn_values(self.texts, paths))
         _apply("read", _PNO[0])
     interpreter.Interpreter.run_page = run_page_scaled   # type: ignore[method-assign]
-    graphs = getattr(pipeline, "find_page_graphs")
+    graphs = getattr(pipeline, "find_page_graphs")  # noqa: B009 - patched below, not exported
 
     def graphs_scaled(*a: Any, **k: Any) -> Any:
         out = graphs(*a, **k)
         page = k.get("page")
-        _measure(tick=_median([ax.get("tick_len") for ax in (page.graph_facts.axes if page is not None else [])]),
-                 plot=_median([math.sqrt(max(0.0, (g["rect"][2] - g["rect"][0]) * (g["rect"][3] - g["rect"][1])))
+        _measure(tick=tick_value(page),
+                 plot=positive_median([math.sqrt(max(0.0, (g["rect"][2] - g["rect"][0]) * (g["rect"][3] - g["rect"][1])))
                                for g in out or []]))
         _apply("graphs", _PNO[0])
         return out
-    setattr(pipeline, "find_page_graphs", graphs_scaled)
+    setattr(pipeline, "find_page_graphs", graphs_scaled)  # noqa: B010 - patching a name pipeline imports
     for rule in stage_symbols.FIND_RULES:
         if rule.name == "drop_hidden_dots":
             run = rule.run
 
             def run_scaled(symbols: list[Any], ctx: Any, run: Callable[..., Any] = run) -> Any:
-                _measure(marker=_median([s.get("size") for s in symbols if s.get("shape") not in _NOT_MARKERS]),
+                _measure(marker=positive_median([s.get("size") for s in symbols if s.get("shape") not in _NOT_MARKERS]),
                          mindot=min((s["size"] for s in symbols if s.get("filled") and s.get("shape") == "circle"
                                      and s.get("size", 0) > 0), default=None))
                 _apply("symbols", _PNO[0])

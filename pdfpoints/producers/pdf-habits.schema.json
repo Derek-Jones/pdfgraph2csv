@@ -1,0 +1,132 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://pdfgraph2csv/pdf-habits.schema.json",
+ "title": "pdf-habits.json: producer habits measured by pdf-habits.sh, read by pdfgraph2csv",
+ "description": "Only what pdfgraph2csv reads; everything else pdf-habits.sh measured is in the details file this one names (pdf-habits-details.schema.json).  A field of an older version is kept for one version after its replacement is added.  Revision 2 (2026-12-08) added route match (creator, strings seen, regex_check), p2c_name, measurement, habit details, habits_own/habits_inherited, accuracy (ctm_scale, accuracy_pt, accuracy_user, error_pt, ...), versions, producer_summary, post_processors, not_measured, fingerprints, pdfgraph2csv and loop_check.  Revision 3 (2026-12-09) moved every field pdfgraph2csv does not read into the details file, and left out what can be worked out (producer_summary: in report.json; versions, p2c_name, habits_own/habits_inherited, accuracy_user, fingerprints.combined: see the details schema).  Revision 4 (2026-12-09) added what pdfgraph2csv reads for its rules, line and bar accuracy, colours and marker offsets: measured.pdfgraph2csv_version, accuracy ctm_scale, by_kind, colour_decimals and marker_offsets, habit_limits.  pdfgraph2csv also reads the details file's post_processors and fingerprints when the file is there.  Revision 6 (2026-12-09) took the rule:NAME habits out of habits (into the details' rules_by_set) and measured.pdfgraph2csv_version into the details: pdfgraph2csv no longer skips the rules a known producer did not need.",
+ "type": "object",
+ "required": ["format", "version", "producers"],
+ "properties": {
+  "version": {"type": "integer", "minimum": 1, "description": "bumped when a field's meaning changes (pdfgraph2csv refuses a version above the one it reads); 1: unchanged meanings since the first file"},
+  "revision": {"type": "integer", "description": "bumped when fields are added or moved within the version"},
+  "schema": {"type": "string"},
+  "about": {"type": "string"},
+  "format": {"const": "pdf-habits-config"},
+  "details": {"type": "string", "description": "the details file, beside this one"},
+  "producers": {
+   "type": "object",
+   "description": "one key per route: the tool, its backend or device, any converter",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "by_machine": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/route"}
+     }
+    }
+   }
+  },
+  "guess_weights": {"type": "object", "description": "\"PROGRAM: evidence\" (numbers as N): current and proposed weight for styles.score_tool; proposed null: not judged (with note)"}
+ },
+ "$defs": {
+  "route": {
+   "type": "object",
+   "properties": {
+    "tool": {"type": "string"},
+    "match": {
+     "type": "object",
+     "properties": {
+      "producer_regex": {
+       "type": ["string", "null"],
+       "description": "re.search on /Producer; null: none written (a raster): the route cannot be matched"
+      },
+      "creator_regex": {
+       "type": ["string", "null"],
+       "description": "version 1: null means the route writes no /Creator (\"creator\" says so explicitly)"
+      },
+      "creator": {"type": "string", "description": "\"absent\" (no /Creator), \"any\" (sometimes one, or no pattern) or a regular expression"}
+     }
+    },
+    "habits": {
+     "type": "array",
+     "items": {"type": "string"},
+     "description": "habit names (coincident_drawn_once, corner_points_dropped, invisible_copies, fill_stroke, face_edge, halo, marker_glyph, legend_samples, draws_outside_limits, second_copy); until revision 6 also rule:NAME for the pdfgraph2csv rules that acted (now in the details' rules_by_set)"
+    },
+    "accuracy": {
+     "type": "object",
+     "properties": {
+      "decimals_written": {
+       "type": ["integer", "null"],
+       "description": "version 1: the most decimals of the marker positions (a form's placing cm, else the path)"
+      },
+      "step_after_transforms_pt": {
+       "type": ["number", "null"]
+      },
+      "max_error_pt": {
+       "type": ["object", "null"],
+       "properties": {
+        "x": {
+         "type": ["number", "null"]
+        },
+        "y": {
+         "type": ["number", "null"]
+        }
+       }
+      },
+      "median_error_pt": {
+       "type": ["object", "null"],
+       "properties": {
+        "x": {
+         "type": ["number", "null"]
+        },
+        "y": {
+         "type": ["number", "null"]
+        }
+       }
+      },
+      "loss": {"type": "array"},
+      "tolerance_pt": {
+       "type": ["number", "null"],
+       "description": "1.5 x the largest position error, or half the step if larger: positions of this route within it are one place"
+      },
+      "digits_kept_unit_axis": {
+       "type": ["object", "null"],
+       "properties": {
+        "x": {
+         "type": ["number", "null"]
+        },
+        "y": {
+         "type": ["number", "null"]
+        }
+       }
+      },
+      "ctm_scale": {
+       "type": ["number", "null"],
+       "description": "page points per unit of the space the marker positions are written in (the CTM before a placing cm, or of the path): the probe's scale, so that the accuracy holds at any scale"
+      },
+      "by_kind": {"type": "object", "description": "line (line vertices), bar (bar ends): accuracy_pt (2 x the 99th percentile error, page points) and ctm_scale, for each kind measured"},
+      "colour_decimals": {
+       "type": ["integer", "null"],
+       "description": "the decimals of the colour operands (95th percentile)"
+      },
+      "marker_offsets": {"type": "object", "description": "symbol (as pdfgraph2csv names it): [x, y], pdfgraph2csv's reading of the marker less the true point, as a share of the marker's size, less the same for the graph's circles (the graph's own offset), where it was the same on every probe graph (2% of the size or more, 10 markers or more); revision 5 on (earlier offsets are dropped when a configuration is read)"}
+     }
+    },
+    "habit_limits": {"type": "object", "description": "coincident_drawn_once_pt: points of this route closer than this (page points; the smallest separation it drew twice) may have been drawn once"},
+    "measured": {
+     "type": "object",
+     "properties": {
+      "os": {
+       "type": ["string", "null"]
+      },
+      "tool_version": {
+       "type": ["string", "null"]
+      },
+      "date": {
+       "type": ["string", "null"]
+      }
+     }
+    }
+   }
+  }
+ }
+}

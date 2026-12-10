@@ -41,15 +41,15 @@ import math
 import os
 import re
 import sys
-from typing import Any, Tuple, TypedDict
+from typing import Any, TypedDict
 
 _PKG = os.path.dirname(os.path.abspath(__file__))
 _NAME_RE = re.compile(r"_?[A-Z][A-Z0-9_]*$")
 
 # a threshold changed for one run: (module, name, old value, new value);
 # one clamped to keep an ordering adds why
-Change = Tuple[str, str, float, float]            # (Tuple: runs on Python 3.9)
-Clamp = Tuple[str, str, float, float, str]
+Change = tuple[str, str, float, float]            # (a run-time alias: no X | Y on Python 3.9)
+Clamp = tuple[str, str, float, float, str]
 
 # kinds of threshold by the suffix of their names
 _KINDS = [
@@ -81,12 +81,12 @@ def _modules() -> Any:
         for f in sorted(files):
             if not f.endswith(".py") or f == "__main__.py":
                 continue                      # (__main__ runs the program when loaded)
-            if f in ("margins.py", "margins_report.py", "roles.py", "roles_report.py", "scaled.py") and root == _PKG:
+            if f in ("margins.py", "margins_report.py", "roles.py", "roles_report.py", "scaled.py",
+                     "observe.py") and root == _PKG:
                 continue                      # (developer tools' own constants: no thresholds)
             path = os.path.join(root, f)
             rel = os.path.relpath(path, os.path.dirname(_PKG))[:-3].replace(os.sep, ".")
-            if rel.endswith(".__init__"):
-                rel = rel[:-len(".__init__")]
+            rel = rel.removesuffix(".__init__")
             out.append((rel, path))
     return sorted(out)
 
@@ -129,7 +129,8 @@ def catalogue() -> list[Threshold]:
     stems = _test_pdfs()
     out: list[Threshold] = []
     for mod, path in _modules():
-        src = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
         lines = src.split("\n")
         tree = ast.parse(src)
         consts = {}
@@ -196,23 +197,29 @@ def markdown() -> str:
            "tests that fail when it is 10% lower or higher; tests/margins.sh, how far each",
            "can move before a decision it takes on a file flips (pdfpoints/margins.py).",
            "*fixed*: worked out when the module is loaded, so not changed by PDFPOINTS_SET.", ""]
-    out.append("%d thresholds in %d modules." % (len(cat), len({c["module"] for c in cat})))
-    out += ["", "## Orderings (%d)" % len(ORDERINGS), "",
+    out.append(f'{len(cat)} thresholds in {len({c["module"] for c in cat})} modules.')
+    if MOVED:
+        out += ["", f"## Moved ({len(MOVED)})", "",
+                "Thresholds whose code moved to another module: the old names still work (PDFPOINTS_SET ...).", "",
+                "| old name | new name |", "|---|---|"]
+        for old_name, new_name in sorted(MOVED.items()):
+            out.append(f"| {old_name} | {new_name} |")
+    out += ["", f"## Orderings ({len(ORDERINGS)})", "",
             "Pairs bounding one measured value from below and above: the first must not exceed the second.",
             "A threshold changed for a run that would break one is clamped to its partner's value.", "",
             "| lower | upper | why |", "|---|---|---|"]
     for lo, hi, why in ORDERINGS:
-        out.append("| %s | %s | %s |" % (lo, hi, why))
+        out.append(f"| {lo} | {hi} | {why} |")
     for kind in kinds:
         rows = [c for c in cat if c["kind"] == kind]
         if not rows:
             continue
-        out += ["", "## %s (%d)" % (kind[0].upper() + kind[1:], len(rows)), "",
+        out += ["", f"## {kind[0].upper() + kind[1:]} ({len(rows)})", "",
                 "| name | module | value | meaning | tests |", "|---|---|---|---|---|"]
         for c in sorted(rows, key=lambda c: (c["module"], c["name"])):
             name = c["name"] + (" *fixed*" if c["fixed"] else "")
             meaning = c["meaning"].replace("|", "\\|")
-            out.append("| %s | %s | %r | %s | %s |" % (name, c["module"].replace("pdfpoints.", ""), c["value"],
+            out.append("| {} | {} | {!r} | {} | {} |".format(name, c["module"].replace("pdfpoints.", ""), c["value"],
                                                        meaning, ", ".join(c["tests"])))
     return "\n".join(out) + "\n"
 
@@ -233,7 +240,7 @@ ORDERINGS: tuple[tuple[str, str, str], ...] = (
     ("text.items._SUB_DROP_LO", "text.items._SUB_DROP_HI", "subscripts: a drop band"),
     ("text.titles._TITLE_ABOVE_EMS", "text.titles._TITLE_INSIDE_EMS",
      "a title inside the plot's top lies between the two below its edge"),
-    ("marks.symbols._RECT_ASPECT", "marks.symbols._SQUARE_ASPECT",
+    ("shapes._RECT_ASPECT", "shapes._SQUARE_ASPECT",
      "rectangles have aspects from _RECT_ASPECT up to square ones"),
     ("marks.symbols._OUTLINED_MIN_CORNERS", "marks.symbols._OUTLINED_MAX_CORNERS", "outlined strokes: a corner band"),
     ("charts.reflines._REF_SAMPLE_MIN", "charts.reflines._REF_SAMPLE_MAX", "legend samples: a length band"),
@@ -265,7 +272,7 @@ def keep_orderings(changed: set[str]) -> list[Clamp]:
     from its constant (by ratio) is clamped.  Returns [(module, name, old,
     new, why)] for the clamps."""
     cat = catalogue()
-    const = {"%s.%s" % (c["module"][len("pdfpoints."):], c["name"]): c["value"] for c in cat}
+    const = {"{}.{}".format(c["module"][len("pdfpoints."):], c["name"]): c["value"] for c in cat}
     done: list[Clamp] = []
     for lo, hi, _why in ORDERINGS:
         a, b = _value(lo), _value(hi)
@@ -286,14 +293,103 @@ def keep_orderings(changed: set[str]) -> list[Clamp]:
             new = int(new)
         for m in mods:
             setattr(m, c["name"], new)
-        done.append((c["module"], c["name"], old, new, "kept %s %s" % ("at or below" if key == lo else "at or above",
+        done.append((c["module"], c["name"], old, new, "kept {} {}".format("at or below" if key == lo else "at or above",
                                                                           partner)))
     return done
 
 
+# Thresholds whose code moved to another module (2026-12-08, the package
+# layering: claude/refactor-2026-12-07.md section 4): "old.module._NAME" ->
+# "new.module._NAME".  The old names still work wherever a threshold is
+# named (PDFPOINTS_SET, PDFPOINTS_SCALED, margins_report -k), so test pages
+# and notes that name them keep working; the catalogue lists the new ones.
+MOVED: dict[str, str] = {
+    "read.styles._DIAMONDS_MIN": "producers.styles._DIAMONDS_MIN",
+    "read.styles._LEAST_SCORE": "producers.styles._LEAST_SCORE",
+    "read.styles._MARGIN_X": "producers.styles._MARGIN_X",
+    "read.styles._MARGIN_Y": "producers.styles._MARGIN_Y",
+    "read.styles._MATLAB_WEIGHT": "producers.styles._MATLAB_WEIGHT",
+    "read.styles._SHARE": "producers.styles._SHARE",
+    "read.styles._SPECIAL_SHARE": "producers.styles._SPECIAL_SHARE",
+    "read.styles._STRONG": "producers.styles._STRONG",
+    "read.styles._WEAK": "producers.styles._WEAK",
+    "read.tools._GRAPH_MARGIN": "producers.recorded._GRAPH_MARGIN",
+    "read.tools._UNIT_FRAC": "producers.recorded._UNIT_FRAC",
+    "charts.colourbar._PNG_PREDICTORS": "read.images._PNG_PREDICTORS",
+    "charts.colourbar._STRIP_EVEN": "read.images._STRIP_EVEN",
+    "graphs.lookup._UPRIGHT_DEG": "geometry._UPRIGHT_DEG",
+    "marks.fragments._DISC_AREA_MAX": "shapes._DISC_AREA_MAX",
+    "marks.fragments._DISC_AREA_MIN": "shapes._DISC_AREA_MIN",
+    "marks.fragments._DISC_POLYGON": "shapes._DISC_POLYGON",
+    "marks.fragments._DISC_ROUND": "shapes._DISC_ROUND",
+    "marks.fragments._STRIP_PIECES_MIN": "shapes._STRIP_PIECES_MIN",
+    "marks.fragments._STRIP_PIECE_MAX_CORNERS": "shapes._STRIP_PIECE_MAX_CORNERS",
+    "marks.fragments._STRIP_PIECE_MAX_PT": "shapes._STRIP_PIECE_MAX_PT",
+    "marks.fragments._STRIP_PIECE_MIN_CORNERS": "shapes._STRIP_PIECE_MIN_CORNERS",
+    "marks.image_marks._ROW_SAMPLES": "read.images._ROW_SAMPLES",
+    "marks.image_marks._ROW_UNEVEN": "read.images._ROW_UNEVEN",
+    "marks.image_marks._WHITE": "read.images._WHITE",
+    "marks.symbols._CIRCLE_ARCS": "shapes._CIRCLE_ARCS",
+    "marks.symbols._CIRCLE_FIT": "shapes._CIRCLE_FIT",
+    "marks.symbols._CLOSED_FRAC": "shapes._CLOSED_FRAC",
+    "marks.symbols._DIAMOND_TIP_FRAC": "shapes._DIAMOND_TIP_FRAC",
+    "marks.symbols._DOT_CORNERS": "shapes._DOT_CORNERS",
+    "marks.symbols._DOT_MAX_PT": "shapes._DOT_MAX_PT",
+    "marks.symbols._DOT_ROUGH_HI": "shapes._DOT_ROUGH_HI",
+    "marks.symbols._DOT_ROUGH_LO": "shapes._DOT_ROUGH_LO",
+    "marks.symbols._ELONGATED": "shapes._ELONGATED",
+    "marks.symbols._EQUILATERAL_HI": "shapes._EQUILATERAL_HI",
+    "marks.symbols._EQUILATERAL_LO": "shapes._EQUILATERAL_LO",
+    "marks.symbols._FLAT_STEPS": "shapes._FLAT_STEPS",
+    "marks.symbols._OCTAGON": "shapes._OCTAGON",
+    "marks.symbols._RAYS_EVEN": "shapes._RAYS_EVEN",
+    "marks.symbols._RAYS_MIN": "shapes._RAYS_MIN",
+    "marks.symbols._RECT_ASPECT": "shapes._RECT_ASPECT",
+    "marks.symbols._RING_EVEN": "shapes._RING_EVEN",
+    "marks.symbols._RING_INNER_FRAC": "shapes._RING_INNER_FRAC",
+    "marks.symbols._RING_MIN_INNER": "shapes._RING_MIN_INNER",
+    "marks.symbols._RING_OUTER": "shapes._RING_OUTER",
+    "marks.symbols._ROUND_POLYGON": "shapes._ROUND_POLYGON",
+    "marks.symbols._ROUND_RECT_ARCS": "shapes._ROUND_RECT_ARCS",
+    "marks.symbols._ROUND_RECT_LINES": "shapes._ROUND_RECT_LINES",
+    "marks.symbols._SQUARE_ASPECT": "shapes._SQUARE_ASPECT",
+    "marks.symbols._SQUASHED_ASPECT": "shapes._SQUASHED_ASPECT",
+    "marks.symbols._SYMMETRIC_MAX": "shapes._SYMMETRIC_MAX",
+    "marks.symbols._SYMMETRIC_MIN": "shapes._SYMMETRIC_MIN",
+    "marks.symbols._SYMMETRY_TOL": "shapes._SYMMETRY_TOL",
+    "marks.symbols._THIN_ELONGATED": "shapes._THIN_ELONGATED",
+    "marks.symbols._TIE_CORNER_FRAC": "shapes._TIE_CORNER_FRAC",
+    "marks.symbols._TURNED_EQUAL": "shapes._TURNED_EQUAL",
+    "marks.symbols._VERTEX_SAME_FRAC": "shapes._VERTEX_SAME_FRAC",
+    "marks.symbols._VERTEX_TIDY_FILL": "shapes._VERTEX_TIDY_FILL",
+    "marks.symbols._VERTEX_TIDY_FRAC": "shapes._VERTEX_TIDY_FRAC",
+    "marks.symbols._VERTEX_TIDY_MAX": "shapes._VERTEX_TIDY_MAX",
+    "naming.legend.common._SAMPLE_LEVEL_PT": "charts.line_legend._SAMPLE_LEVEL_PT",
+    "naming.legend.common._SAMPLE_MAX_PT": "charts.line_legend._SAMPLE_MAX_PT",
+    "naming.legend.lines._BAND_ASPECT": "charts.line_legend._BAND_ASPECT",
+    "naming.legend.lines._BAND_MAX_PT": "charts.line_legend._BAND_MAX_PT",
+    "naming.legend.lines._BAND_MIN_PT": "charts.line_legend._BAND_MIN_PT",
+    "naming.legend.lines._DASH_FILL_PT": "charts.line_legend._DASH_FILL_PT",
+    "naming.legend.lines._DASH_MAX_PT": "charts.line_legend._DASH_MAX_PT",
+    "naming.legend.lines._GRAPH_REACH_FRAC": "charts.line_legend._GRAPH_REACH_FRAC",
+    "naming.legend.lines._LINE_LABEL_AFTER_EMS": "charts.line_legend._LINE_LABEL_AFTER_EMS",
+    "naming.legend.lines._LINE_LABEL_LEVEL_EMS": "charts.line_legend._LINE_LABEL_LEVEL_EMS",
+    "naming.legend.lines._ROW_GAP_PT": "charts.line_legend._ROW_GAP_PT",
+    "naming.legend.lines._ROW_LEVEL_PT": "charts.line_legend._ROW_LEVEL_PT",
+    "naming.legend.lines._SAMPLE_SEGS": "charts.line_legend._SAMPLE_SEGS",
+    "naming.legend.lines._SHORT_DASH_PT": "charts.line_legend._SHORT_DASH_PT",
+    "naming.legend.lines._SOLID_MIN_PT": "charts.line_legend._SOLID_MIN_PT",
+    "naming.legend.lines._STROKED_DASH_PT": "charts.line_legend._STROKED_DASH_PT",
+    "naming.legend.lines._STROKED_GAP_PT": "charts.line_legend._STROKED_GAP_PT",
+    "naming.legend.lines._TEXT_SAMPLE_MIN": "charts.line_legend._TEXT_SAMPLE_MIN",
+}
+
+
 def resolve(key: Any, cat: Any) -> Any:
     """The catalogue entry for "name" or "module.name" (None when unknown;
-    ValueError when a bare name is set in several modules)."""
+    ValueError when a bare name is set in several modules).  A module name
+    from before a move (MOVED) is read as the new one."""
+    key = MOVED.get(key.removeprefix("pdfpoints."), key)
     if "." in key:
         mod, name = key.rsplit(".", 1)
         mod = mod if mod.startswith("pdfpoints") else "pdfpoints." + mod
@@ -301,7 +397,7 @@ def resolve(key: Any, cat: Any) -> Any:
     else:
         hits = [c for c in cat if c["name"] == key]
         if len(hits) > 1:
-            raise ValueError("%s is set in %s: give the module" % (key, ", ".join(c["module"] for c in hits)))
+            raise ValueError("{} is set in {}: give the module".format(key, ", ".join(c["module"] for c in hits)))
     return hits[0] if hits else None
 
 
@@ -323,20 +419,20 @@ def apply_overrides(spec: str | None = None) -> list[Change | Clamp]:
         key, _, val = item.partition("=")
         c = resolve(key.strip(), cat)
         if c is None:
-            raise ValueError("no threshold %s" % key)
+            raise ValueError(f"no threshold {key}")
         if c["fixed"]:
-            raise ValueError("%s.%s is worked out when its module is loaded: edit it there" % (c["module"], c["name"]))
+            raise ValueError("{}.{} is worked out when its module is loaded: edit it there".format(c["module"], c["name"]))
         try:
             new = type(c["value"])(float(val)) if isinstance(c["value"], int) and float(val).is_integer() \
                 else float(val)
         except ValueError:
-            raise ValueError("%s: %r is no number" % (key, val)) from None
+            raise ValueError(f"{key}: {val!r} is no number") from None
         mods = holders(c)
         old = getattr(mods[0], c["name"])
         for m in mods:
             setattr(m, c["name"], new)
         done.append((c["module"], c["name"], old, new))
-    clamps = keep_orderings({"%s.%s" % (m[len("pdfpoints."):], n) for m, n, _o, _n in done})
+    clamps = keep_orderings({"{}.{}".format(m[len("pdfpoints."):], n) for m, n, _o, _n in done})
     return [*done, *clamps]
 
 
@@ -358,7 +454,8 @@ def holders(c: Any) -> list[Any]:
 
 def _imports(path: Any, home: Any, name: Any) -> Any:
     """Does the module at `path` import `name` from module `home`?"""
-    tree = ast.parse(open(path, encoding="utf-8").read())
+    with open(path, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
     pkg = os.path.relpath(os.path.dirname(path), os.path.dirname(_PKG)).replace(os.sep, ".")
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and any(a.name == name for a in node.names):
@@ -379,9 +476,9 @@ def main(argv: list[str] | None = None) -> int:
     cat = catalogue()
     names = [a for a in argv if not a.startswith("-")]
     for c in cat:
-        if names and c["name"] not in names and "%s.%s" % (c["module"], c["name"]) not in names:
+        if names and c["name"] not in names and "{}.{}".format(c["module"], c["name"]) not in names:
             continue
-        print("%s.%s = %r  [%s]%s  %s%s" % (c["module"], c["name"], c["value"], c["kind"],
+        print("{}.{} = {!r}  [{}]{}  {}{}".format(c["module"], c["name"], c["value"], c["kind"],
                                             " fixed" if c["fixed"] else "", c["meaning"],
                                             ("  (" + ", ".join(c["tests"]) + ")") if c["tests"] else ""))
     return 0

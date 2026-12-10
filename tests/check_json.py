@@ -3,7 +3,8 @@
 
     check_json.py PROGRAM PDF SNAPSHOT [--update] [-- OPTIONS...]
 
-1. Runs the program with --json and OPTIONS, and again without --json.
+1. Runs the program with --json and OPTIONS, and again without --json
+   (with -o: every graph's CSV in one file).
 2. Validates the document against docs/output.schema.json (with the
    jsonschema module when installed, else a check of the required keys).
 3. Checks that the JSON's points are the CSV's rows: the same count, graph
@@ -22,14 +23,35 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA = os.path.join(HERE, "..", "docs", "output.schema.json")
 
 
 def run(program, pdf, opts):
-    p = subprocess.run([sys.executable, "-I", program, pdf] + opts, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", program, pdf] + opts, capture_output=True, text=True, check=False)
     return p.stdout, p.stderr
+
+
+def csv_rows(program, pdf, opts):
+    """The CSV rows of every graph: the program run with -o FILE, which
+    holds each graph's CSV one after another, each with its own header
+    (a line starting "page,")."""
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "all.csv")
+        run(program, pdf, opts + ["-o", out])
+        if not os.path.exists(out):
+            return []
+        with open(out, newline="") as f:
+            text = f.read()
+    rows, part = [], []
+    for line in text.splitlines(keepends=True) + ["page,"]:
+        if line.startswith("page,") and part:
+            rows += list(csv.DictReader(io.StringIO("".join(part))))
+            part = []
+        part.append(line)
+    return rows
 
 
 def validate(doc, schema):
@@ -39,14 +61,14 @@ def validate(doc, schema):
         problems = []
         for k in schema["required"]:
             if k not in doc:
-                problems.append("missing %s" % k)
+                problems.append(f"missing {k}")
         for g in doc.get("graphs", []):
             for k in ("page", "graph", "axes", "columns", "data"):
                 if k not in g and "error" not in g:
-                    problems.append("graph %s: missing %s" % (g.get("graph"), k))
+                    problems.append("graph {}: missing {}".format(g.get("graph"), k))
         return problems
     v = jsonschema.Draft202012Validator(schema)
-    return ["%s: %s" % ("/".join(str(p) for p in e.absolute_path), e.message) for e in v.iter_errors(doc)][:10]
+    return ["{}: {}".format("/".join(str(p) for p in e.absolute_path), e.message) for e in v.iter_errors(doc)][:10]
 
 
 def same_number(a, b):
@@ -54,6 +76,23 @@ def same_number(a, b):
         return float(a) == float(b)
     except (TypeError, ValueError):
         return False
+
+
+# columns whose value for each point is a [low, high] array
+PAIR_COLUMNS = {"x_range", "y_range", "x_bounds", "y_bounds", "x_err", "y_err"}
+
+
+def expand(data, n):
+    """The data columns as arrays of n values: a column written as one
+    value (every point the same) repeated.  A [low, high] column is per
+    point when it holds an array; its one value is a [low, high] array."""
+    out = {}
+    for k, v in data.items():
+        if isinstance(v, list) and (k not in PAIR_COLUMNS or any(isinstance(e, list) for e in v)):
+            out[k] = v
+        else:
+            out[k] = [v] * n
+    return out
 
 
 def cell_matches(text, data, i, axis):
@@ -82,7 +121,7 @@ def cell_matches(text, data, i, axis):
 def normalise(doc):
     d = json.loads(json.dumps(doc))
     ex = d.get("extractor", {})
-    for k in ("seconds", "peak_memory_mb", "command_line", "version"):
+    for k in ("processing_time", "peak_memory_mb", "command_line", "version"):
         ex.pop(k, None)
     # (run_tests.sh --generate rebuilds the generated PDFs: their bytes and
     # creation dates change, their drawing does not)
@@ -105,29 +144,36 @@ def main():
     try:
         doc = json.loads(out)
     except ValueError as e:
-        print("not JSON: %s %s" % (e, err.strip()[-200:]))
+        print(f"not JSON: {e} {err.strip()[-200:]}")
         return 1
     with open(SCHEMA) as f:
         schema = json.load(f)
     problems += ["schema: " + p for p in validate(doc, schema)]
-    csv_out, _ = run(program, pdf, opts)
-    rows = list(csv.DictReader(io.StringIO(csv_out)))
-    total = sum(len(g["data"]["symbol"]) for g in doc["graphs"] if "data" in g)
+    rows = csv_rows(program, pdf, opts)
+    total = sum(g["points"]["total"] for g in doc["graphs"] if "data" in g)
+    for g in doc["graphs"]:
+        if "data" in g:
+            n = g["points"]["total"]
+            for c, v in expand(g["data"], n).items():
+                if len(v) != n:
+                    problems.append(f'graph {g["page"]}/{g["graph"]}: column {c} has {len(v)} values, {int(n)} points')
     if total != len(rows):
-        problems.append("%d JSON points, %d CSV rows" % (total, len(rows)))
+        problems.append(f"{int(total)} JSON points, {len(rows)} CSV rows")
     else:
         k = 0
         for g in doc["graphs"]:
-            data = g["data"]
-            for i in range(len(data["symbol"])):
+            if "data" not in g:
+                continue
+            data = expand(g["data"], g["points"]["total"])
+            for i in range(g["points"]["total"]):
                 r = rows[k]
                 k += 1
                 if str(g["page"]) != r["page"] or str(g["graph"]) != r["graph"]:
-                    problems.append("row %d: graph %s/%s, CSV %s/%s" % (k, g["page"], g["graph"], r["page"], r["graph"]))
+                    problems.append(f'row {k}: graph {g["page"]}/{g["graph"]}, CSV {r["page"]}/{r["graph"]}')
                     break
                 for axis in ("x", "y"):
                     if not cell_matches(r[axis + "_coord"], data, i, axis):
-                        problems.append("row %d: %s_coord %r differs" % (k, axis, r[axis + "_coord"]))
+                        problems.append(f'row {k}: {axis}_coord {r[axis + "_coord"]!r} differs')
                 if len(problems) > 10:
                     break
     if update:
@@ -149,13 +195,13 @@ def main():
                         walk(a.get(key), b.get(key), path + "/" + str(key))
                 elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
                     for j, (x, y) in enumerate(zip(a, b)):
-                        walk(x, y, path + "/%d" % j)
+                        walk(x, y, path + f"/{j}")
                 elif a != b:
-                    diffs.append("%s: %s, expected %s" % (path, json.dumps(a)[:80], json.dumps(b)[:80]))
+                    diffs.append(f"{path}: {json.dumps(a)[:80]}, expected {json.dumps(b)[:80]}")
             walk(got, want, "")
-            problems.append("differs from %s: %s" % (os.path.basename(snapshot), "; ".join(diffs)))
+            problems.append("differs from {}: {}".format(os.path.basename(snapshot), "; ".join(diffs)))
     else:
-        problems.append("no snapshot %s" % os.path.basename(snapshot))
+        problems.append(f"no snapshot {os.path.basename(snapshot)}")
     if problems:
         print("; ".join(problems))
         return 1

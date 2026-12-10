@@ -9,12 +9,12 @@ blue, human ones in red.  Each bar so listed takes the rest of its line
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING, Callable
 
 from ..graphs.lookup import graph_for_symbol
+from ..model import RGB, AxisMap, GraphOut, Symbol, Text
 from ..parts import parts_of
-from ..scales import category_slot_value, map_value
-from ..model import RGB, Graph, Symbol, Text
-from typing import Any, Callable, TYPE_CHECKING
+from ..scales import axis_reading, category_slot_number
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -40,7 +40,7 @@ def _rgb_gap(a: RGB, b: RGB) -> float:
     return sum((u - v) ** 2 for u, v in zip(a, b))
 
 
-def bar_list_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], category_of: Callable[..., Any], *, page: Page) -> None:
+def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], category_of: Callable[[GraphOut, Symbol], tuple[float | None, float | None]], *, page: Page) -> None:
     """Label the bars named by a framed list (module docstring): lines of
     one frame (stroked, or an outline drawn as a filled band), three or
     more, each "<number> <name>"; a line names the bar of its graph whose
@@ -72,7 +72,7 @@ def bar_list_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
                 g = graph_for_symbol(graphs, s, page=page)[1]
                 x, y = category_of(g, s)
                 cat, val = (y, x) if g["rot"] else (x, y)
-                if not isinstance(cat, (int, float)) or abs(cat - num) > _SAME_VALUE * max(1.0, abs(num)):
+                if cat is None or abs(cat - num) > _SAME_VALUE * max(1.0, abs(num)):
                     continue
                 cands.append((s, g, val))
             if not cands:
@@ -84,8 +84,8 @@ def bar_list_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
             cands = [c for c in cands if c[0]["rgb"] == near and id(c[0]) not in used]
             amt = _amount(name)
             if amt is not None:
-                cands = [c for c in cands if isinstance(c[2], (int, float)) and c[2] > 0 and
-                         1 / _AMOUNT_FACTOR <= c[2] / amt <= _AMOUNT_FACTOR]
+                cands = [c for c in cands if (v := c[2]) is not None and v > 0 and
+                         1 / _AMOUNT_FACTOR <= v / amt <= _AMOUNT_FACTOR]
             if len(cands) != 1:
                 continue
             used.add(id(cands[0][0]))
@@ -95,9 +95,14 @@ def bar_list_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
                 s["label"] = name
 
 
-def category_value(g: Graph, s: Symbol) -> tuple[float | str, float | str]:
+def category_value(g: GraphOut, s: Symbol) -> tuple[float | None, float | None]:
     """A bar's (x, y) through its graph's scales, each its category's value
-    on an axis whose ticks part categories (scales.category_slot_value)."""
+    on an axis whose ticks part categories (scales.category_slot_number);
+    None on a category axis."""
     xc, yc = (s["cy"], s["cx"]) if g["rot"] else (s["cx"], s["cy"])
-    return (category_slot_value(g["x"]["map"], map_value(g["x"]["map"], xc)),
-            category_slot_value(g["y"]["map"], map_value(g["y"]["map"], yc)))
+    return _slot_number(g["x"]["map"], xc), _slot_number(g["y"]["map"], yc)
+
+
+def _slot_number(m: AxisMap, c: float) -> float | None:
+    v = axis_reading(m, c)[0]
+    return None if v is None else category_slot_number(m, v)

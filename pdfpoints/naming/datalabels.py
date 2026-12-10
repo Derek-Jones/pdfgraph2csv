@@ -38,13 +38,14 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Set as AbstractSet
+from typing import TYPE_CHECKING, Callable, TypedDict
 
 from ..geometry import encloses, median, rect_area
-from ..spatial import BoxGrid
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
-from ..model import Box, Graph, Symbol, Text, text_of
-from typing import AbstractSet, Callable, TYPE_CHECKING, TypedDict
+from ..model import Box, GraphOut, Legend, Symbol, Text, text_of
+from ..spatial import BoxGrid
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -154,8 +155,8 @@ def _consistent(got: dict[int, list[LabelLine]], symbols: list[Symbol], unsure: 
     triangle); a label with no plain winner goes to the marker within
     reach of such a kind, if there is one or one plainly best."""
     kinds = {}
-    for k in got:
-        kinds[symbol_signature(symbols[k])] = kinds.get(symbol_signature(symbols[k]), 0) + len(got[k])
+    for k, labels in got.items():
+        kinds[symbol_signature(symbols[k])] = kinds.get(symbol_signature(symbols[k]), 0) + len(labels)
     for ln, rs in unsure:
         fits = [(sc, r) for sc, r in rs if kinds.get(symbol_signature(symbols[r]), 0) >= _KIND_MIN
                 and r not in got]
@@ -288,7 +289,7 @@ _ARROW_SIZES = 3     # or 3 sizes of its point
 _ARROW_AIM_DEG = 30  # an arrow pointing within 30 degrees
 
 
-def _arrow_label(ln: LabelLine, symbols: list[Symbol], marks: list[int], legend: dict[int, str], got: dict[int, list[LabelLine]], *, page: Page) -> bool:
+def _arrow_label(ln: LabelLine, symbols: list[Symbol], marks: list[int], keys: AbstractSet[int], got: dict[int, list[LabelLine]], *, page: Page) -> bool:
     """A label at the free end of an arrow (page.symbol_facts.arrows: symbols.
     drop_arrowheads) names the marker just beyond the arrow's tip - within
     8 pt (or three head sizes) of it and 30 degrees of its direction
@@ -302,7 +303,7 @@ def _arrow_label(ln: LabelLine, symbols: list[Symbol], marks: list[int], legend:
             continue
         best = None
         for k in marks:
-            if k in legend:
+            if k in keys:
                 continue
             s = symbols[k]
             dx, dy = s["cx"] - tip[0], s["cy"] - tip[1]
@@ -326,7 +327,7 @@ _STATED_REACH_EMS = 1.5  # a stated value within 1.5 font sizes of its bar
 _STATED_RANGE = 0.002    # agreeing within 0.2% of the axis range
 
 
-def _stated_bar(ln: LabelLine, graphs: list[Graph], symbols: list[Symbol], marks: list[int], grid: BoxGrid[int], *, page: Page) -> int | None:
+def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], marks: list[int], grid: BoxGrid[int], *, page: Page) -> int | None:
     """The one bar within 1.5 of the text's size (gap) whose value, read on
     its graph's scale, is the number the text states (to its last decimal,
     or within 0.2% of the axis's range), when no other bar or marker in
@@ -367,10 +368,11 @@ _BAR_END_PT = 0.5         # a box on a bar's top or end: within 0.5 pt
 _LABEL_CELL_PT = 10.0     # marks filed in cells of 10 pt or their size
 _NUMERIC_REACH_EMS = 0.8  # a numeric label within 0.8 of a font size of its point
 _TEXT_REACH_EMS = 1.5     # a text label within 1.5
+_OVER_BAR_EMS = 2.5       # a label on a bar above the plot: its lines within 2.5 font sizes of its top
 _RANK_MARGIN = 0.6        # the nearest point nearer than the next by 40%
 
 
-def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str], names: set[str], boxes: list[Box],
+def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend, names: set[str], boxes: list[Box],
                     is_marker: Callable[[Symbol], bool], *, page: Page) -> None:
     """Set s["label"] on each symbol that has a data label.  `names` are
     the legend entries' names; `boxes` the note boxes (nongraphs.text_boxes);
@@ -380,7 +382,10 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
         return
     own = {id(t) for g in graphs for t in axis_labels(g)}
     names = _name_parts(names)
-    keys_at = [(symbols[i]["cx"], symbols[i]["cy"]) for i in legend if 0 <= i < len(symbols)]
+    # (the keys' places in this list of symbols: the steps below work with
+    # positions)
+    keys = legend.positions(symbols)
+    keys_at = [(symbols[i]["cx"], symbols[i]["cy"]) for i in keys]
     tick = median((t["size"] for g in graphs for t in axis_labels(g)), 0.0)
     least = max(_LABEL_MIN_PT, _LABEL_MIN_TICK * tick)
     most = _LABEL_MAX_TICK * tick if tick else float("inf")
@@ -408,6 +413,9 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
     # inside the top of its panel over a bar)
     from ..text.titles import find_title
     titles = {find_title(g["rect"], texts, symbols, page=page) for g in graphs} - {""}
+    tall_bars = [(s["cx"], s["cy"], s["size"]) for s in symbols if s["shape"] == "bar" and not s.get("horizontal")
+                 and any(g["rect"][0] <= s["cx"] <= g["rect"][2] and s["cy"] > g["rect"][3]
+                                                   for g in graphs)]
     cands = []
     # (tiny items - specks of text 0.1 pt high - are dropped before lines
     # are made, so that they join nothing)
@@ -423,7 +431,7 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
     for ln in lines:
         if least <= ln["size"] <= 2 * (most / _LABEL_MAX_TICK) and len(ln["text"]) <= MAX_CHARS and \
                 not any(id(t) in own for t in ln["items"]) and \
-                _arrow_label(ln, symbols, marks0, legend, got, page=page):
+                _arrow_label(ln, symbols, marks0, keys.keys(), got, page=page):
             arrowed.add(id(ln))
     lines = [ln for ln in lines if id(ln) not in arrowed]
     for ln in lines:
@@ -446,7 +454,12 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
             continue
         cx, cy = (ln["bbox"][0] + ln["bbox"][2]) / 2, (ln["bbox"][1] + ln["bbox"][3]) / 2
         if any(g["rect"][0] - em <= cx <= g["rect"][2] + em and
-               g["rect"][1] - em <= cy <= g["rect"][3] + em for g in graphs):
+               g["rect"][1] - em <= cy <= g["rect"][3] + em for g in graphs) or any(
+                abs(cx - bx) <= 0.5 * bw and 0 <= ln["bbox"][1] - by <= _OVER_BAR_EMS * em
+                for bx, by, bw in tall_bars):
+            # (or set on top of a bar rising above its plot box:
+            # 2609.07542v1-011's "137 (48.8%)" over a bar past the top
+            # grid line)
             cands.append(ln)
     marks = marks0
     if not marks:
@@ -503,7 +516,7 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
         if not ln.get("piece"):
             k = _stated_bar(ln, graphs, symbols, marks, grid, page=page)
             if k is not None:
-                if k not in legend:
+                if k not in keys:
                     got.setdefault(k, []).append(ln)
                 continue
         if not near:
@@ -533,7 +546,7 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
         # (squares and rectangles may be short bars: VaskeBeaman2006-003)
         def point_mark(k: int) -> bool:
             return symbols[k]["shape"] not in ("bar", "square", "rectangle", "tile")
-        if any(point_mark(r[1]) and r[1] not in legend for r in ranked):
+        if any(point_mark(r[1]) and r[1] not in keys for r in ranked):
             ranked = [r for r in ranked if point_mark(r[1])]
         # a value printed inside a bar (a segment of a stacked bar) is that
         # bar's, whatever the neighbouring segments' tops
@@ -552,17 +565,17 @@ def add_data_labels(graphs: list[Graph], symbols: list[Symbol], texts: list[Text
             # centre first, as the pieces of a joined line are)
             b = ln["bbox"]
             tc = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-            centred = [r for _, r in ranked if r not in legend and symbols[r]["shape"] != "bar" and
+            centred = [r for _, r in ranked if r not in keys and symbols[r]["shape"] != "bar" and
                   abs(symbols[r]["cx"] - tc[0]) <= symbols[r]["size"] / 2 and
                   abs(symbols[r]["cy"] - tc[1]) <= symbols[r]["size"] / 2]
             if len(ln["items"]) == 1 and centred:
                 k = min(centred, key=lambda r: math.hypot(symbols[r]["cx"] - tc[0], symbols[r]["cy"] - tc[1]))
                 got.setdefault(k, []).append(ln)
                 continue
-            unsure.append((ln, [(sc, r) for sc, r in ranked if r not in legend]))
+            unsure.append((ln, [(sc, r) for sc, r in ranked if r not in keys]))
             continue                       # no plain winner (yet)
         k = ranked[0][1]
-        if k in legend:
+        if k in keys:
             continue                       # a legend key's name
         got.setdefault(k, []).append(ln)
         # the other markers within reach, best first

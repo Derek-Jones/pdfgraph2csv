@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,2000,0,2,Peru,steelblue,#1f77b4
+1,1,filled-circle,2000,0,3,Ghana,steelblue,#1f77b4
+1,1,filled-circle,2000,0,4.5,Kenya,steelblue,#1f77b4
+1,1,filled-circle,2020,0,6,Kenya,crimson,#d62728
+1,1,filled-circle,2000,0,6.5,Spain,steelblue,#1f77b4
+1,1,filled-circle,2020,0,7.5,Ghana,crimson,#d62728
+1,1,filled-circle,2020,0,8,Peru,crimson,#d62728
+1,1,filled-circle,2000,1,8.1350806452,Ghana,steelblue,#1f77b4
+1,1,filled-circle,2020,1,8.1350806452,Ghana,crimson,#d62728
+1,1,filled-circle,2020,0,9,Spain,crimson,#d62728

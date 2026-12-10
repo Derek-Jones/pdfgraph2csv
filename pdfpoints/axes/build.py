@@ -8,27 +8,45 @@ import bisect
 import math
 import re
 import sys
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, cast
 
 from ..geometry import bbox_of, median, vertices
+from ..model import (
+    Axis,
+    AxisMap,
+    Blob,
+    Box,
+    FuncMap,
+    Label,
+    Labelled,
+    LabelPairs,
+    Line,
+    LinearMap,
+    LogMap,
+    Path,
+    ScaleTicks,
+    Text,
+    TickGroup,
+    Ticks,
+    text_of,
+)
+from ..scales import fit_axis, nominal_map, piecewise_axis
 from ..spatial import SortedIndex
+from ..text.items import month_index, parse_date_time
 from ..text.labels import (
     assign_labels,
-    label_anchor,
-    nominal_axis,
-    snapped_angle,
-    split_labels_at_ticks, join_digits_at_ticks, join_label_pieces)
-from ..scales import (
-    LabelPairs,
     compose_month_axis,
     duration_axis,
-    mixed_unit_durations,
-    fit_axis,
     fix_short_year_centuries,
-    nominal_map,
-    piecewise_axis)
-from ..text.items import month_index, parse_date_time
-from ..model import Axis, AxisMap, Blob, Box, FuncMap, Label, Labelled, Line, LinearMap, LogMap, Path, Text, TickGroup, text_of
-from typing import Sequence, TYPE_CHECKING, cast
+    join_digits_at_ticks,
+    join_label_pieces,
+    label_anchor,
+    mixed_unit_durations,
+    nominal_axis,
+    snapped_angle,
+    split_labels_at_ticks,
+)
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -56,7 +74,6 @@ def interior_side(a: Axis, perp_lines: list[Line]) -> int:
     return (side > 0) - (side < 0)
 
 
-_TICK_COLOURS = {"h": {}, "v": {}}       # orientation -> position -> colours
 
 
 def labels_in_use(axes: list[Axis], strong: bool = False) -> set[int]:
@@ -289,7 +306,7 @@ def _has_clock_times(page: Page) -> bool:
 _CLOCK_RE = re.compile(r"\d:[0-5]\d")
 
 
-def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, LabelPairs] | None:
+def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, ScaleTicks] | None:
     """Category labels that are a date and a clock time, in two lines joined
     as words ("01 Mar" over "00:00": matplotlib's "%d %b\n%H:%M";
     pgfplots' "01/03" over "00:00"): a date-time axis, read as day of the
@@ -305,14 +322,14 @@ def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, 
         if len(vals) != len(lab) or not all(b > a for a, b in zip(vals, vals[1:])):
             continue
         items: list[Label] = [cast(Text, {**tx, "value": v, "date": True}) for (_, tx), v in zip(lab, vals)]
-        mp = LabelPairs([(t, v) for ((t, _), _), v in zip(lab, vals)], [0.0] * len(lab), items)
+        mp = ScaleTicks([(t, v) for ((t, _), _), v in zip(lab, vals)], [0.0] * len(lab), items)
         mm = fit_axis(mp)
         if mm is not None and mm["n"] == len(lab):
             return mm, mp
     return None
 
 
-def _log_by_tick_pattern(m: AxisMap, pairs: LabelPairs, pos: list[float], lo: float, hi: float) -> LogMap | None:
+def _log_by_tick_pattern(m: AxisMap, pairs: ScaleTicks, pos: list[float], lo: float, hi: float) -> LogMap | None:
     """A linear fit to two labels whose other ticks are uneven and fall, on
     a log scale through the two labels, on the values d x 10^n (d = 1 ...
     9): a log axis spanning about one decade, labelled at one decade and
@@ -323,7 +340,7 @@ def _log_by_tick_pattern(m: AxisMap, pairs: LabelPairs, pos: list[float], lo: fl
     map counts the ticks that hit as fitted, so the axis is kept."""
     if m["kind"] != "linear" or len(pairs) < 2:
         return None
-    nums = sorted((float(v), c) for c, v in pairs if isinstance(v, (int, float)) and v > 0)
+    nums = sorted((float(v), c) for c, v in pairs if v > 0)
     if len(nums) != len(pairs):
         return None
     (v1, c1), (v2, c2) = nums[0], nums[-1]
@@ -397,8 +414,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         # ticks within a few points of each other: strokes of markers or
         # error bars (with misread "labels" among them), not an axis
         if debug:
-            print("[debug] %s-axis candidate: ticks at %s span under 8 pt" % (
-                orient, ["%.2f" % p for p in g["pos"]]), file=sys.stderr)
+            print("[debug] {}-axis candidate: ticks at {} span under 8 pt".format(
+                orient, [f"{p:.2f}" for p in g["pos"]]), file=sys.stderr)
         return False
     if line is not None:
         alo, ahi, apos = line
@@ -461,7 +478,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         # beyond the line at every tick: the numbers are the bars' values
         # written over them, the names the categories (issta21-004's
         # ranges "1-5", "6-10" ... under bars counted 1,564, 410 ...)
-        pairs = LabelPairs([], [], [])
+        pairs = ScaleTicks([], [], [])
         g = {**g, "label_side": -1 if far > apos else 1}     # (names on that side only)
     pairs = fix_short_year_centuries(pairs)
     pairs = compose_month_axis(pairs, numeric, orient, apos if apos is not None else outer)
@@ -494,8 +511,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         lm = _log_by_tick_pattern(m, pairs, list(g["pos"]), alo, ahi)
         if lm is not None:
             if debug:
-                print("[debug] %s-axis: two labels and %d other ticks on d x 10^n: log scale"
-                      % (orient, lm["n"] - 2), file=sys.stderr)
+                print(f'[debug] {orient}-axis: two labels and {lm["n"] - 2} other ticks on d x 10^n: log scale', file=sys.stderr)
             m = lm
     if line is None and m is not None and m["kind"] != "nominal" and (
             m["n"] < _FIT_MIN_TICKS):
@@ -512,10 +528,11 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         if dta is not None and dta[0]["n"] > m["n"]:
             m, pairs = dta
     if debug:
-        print("[debug] %s-axis candidate: ticks at %s, line=%s, labels=%s, map=%s" % (
-            orient, ["%.2f" % p for p in g["pos"]], line is not None,
+        print("[debug] {}-axis candidate: ticks at {}, line={}, labels={}, map={}".format(
+            orient, [f"{p:.2f}" for p in g["pos"]], line is not None,
             [(round(c, 2), v) for c, v in pairs], m), file=sys.stderr)
     lab = None
+    names: Ticks | None = None
     low = _low_category_labels(g, orient, line, m, axes, debug, page=page)
     if low is not None:
         lab = low
@@ -531,7 +548,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         if all(v is not None for v in mi):
             # category labels that are month names: a date axis after all
             items: list[Label] = [cast(Text, {**tx, "value": float(v or 0), "month": v}) for (_, tx), v in zip(lab, mi)]
-            mp = LabelPairs([(t, float(v or 0)) for ((t, _), _), v in zip(lab, mi)],
+            mp = ScaleTicks([(t, float(v or 0)) for ((t, _), _), v in zip(lab, mi)],
                             [0.0] * len(lab), items)
             mp = compose_month_axis(mp, numeric, orient, apos if apos is not None else outer)
             mm = fit_axis(mp)
@@ -549,7 +566,11 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             m = None
         else:
             m = nominal_map(lab)
-            pairs = LabelPairs([tv for tv, _ in lab], [0.0] * len(lab), [tx for _, tx in lab])
+            # (the category names - NameTicks; their angles left 0: the
+            # reading direction is the scale labels')
+            names = LabelPairs.of(lab)
+            names.angles = [0.0] * len(lab)
+
     if g.get("frame_ends") and m is not None and (m["kind"] == "nominal" or m["n"] < _FIT_MIN_TICKS):
         m = None
     if m is None:
@@ -559,7 +580,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             page.axis_facts.bare_axes.append({"orient": orient, "pos": line.pos, "lo": alo, "hi": ahi,
                                    "tick_pos": list(g["pos"]), "tick_len": L})
         return False
-    labels: list[Labelled] = list(zip(pairs, pairs.items))
+    ticks: Ticks = pairs if names is None else names
+    labels: list[Labelled] = list(zip(ticks, ticks.items))
     if g.get("implicit") and labels and m["kind"] == "nominal":
         # (a category axis with no line of its own, grid lines standing
         # in: at the end of the grid its names stand beyond -
@@ -574,12 +596,12 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             apos = g["lo"]
     axis: Axis = {"orient": orient, "lo": alo, "hi": ahi,
                   "pos": apos if apos is not None else outer,
-                  "has_line": line is not None, "map": m, "ticks": pairs, "labels": labels,
+                  "has_line": line is not None, "map": m, "ticks": ticks, "labels": labels,
                   "tick_len": L, "tick_pos": list(g["pos"]),
                   "label_ticks": bool(g.get("label_ticks")),
                   "low_labels": low is not None and lab is low,
                   # (the labels' reading direction: a graph turned on the page)
-                  "label_angle": snapped_angle(getattr(pairs, "angles", []))}
+                  "label_angle": snapped_angle(ticks.angles)}
     if g.get("label_ticks"):
         # label centres as ticks: the error bound the user asked for
         unc = label_tick_uncertainty(m, labels)
@@ -593,6 +615,7 @@ _UNREAD_MIN = 3          # unread labels: three ticks or more, evenly spaced
 _UNREAD_EVEN_FRAC = 0.1  # (within 10%)
 _UNREAD_REACH_LEN = 4.0  # each mark within 4 tick lengths beyond the axis line and its ticks
 _UNREAD_REACH_PT = 12.0  # (or 12 pt)
+_UNREAD_REACH_MAX_PT = 24.0  # but never beyond 24 pt (gridlines taken for ticks: 2510.06844v1-028)
 _UNREAD_BIG_PT = 30      # its pieces no larger than 30 pt
 _UNREAD_MAX_SHAPES = 40  # and a name is at most 40 of them (not a bitmap traced in slivers)
 _NAMED_MIN = 3          # numbers inside inward ticks give way to names outside at
@@ -627,11 +650,15 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
     sp = median(gaps)
     if sp <= 0 or any(abs(d - sp) > _UNREAD_EVEN_FRAC * sp for d in gaps):
         return None
-    alo, ahi, apos = line
+    _alo, _ahi, apos = line
     k = 0 if orient == "x" else 1           # along the axis
     # the plot lies on the side of the line the ticks' far ends do not -
     # or, for ticks pointing in, on theirs: take the side with the marks
-    reach = max(_UNREAD_REACH_LEN * g["len"], _UNREAD_REACH_PT)
+    # (no further than 24 pt: 2510.06844v1-028's facet panels, their
+    # gridlines taken for ticks 47 pt long, found the markers of the panels
+    # below - up to 130 pt away - under every tick, and the panels above
+    # took that row of "names" for their x axis)
+    reach = min(max(_UNREAD_REACH_LEN * g["len"], _UNREAD_REACH_PT), _UNREAD_REACH_MAX_PT)
     found = None
     index = _small_fills(page)[k]
     cands = index.between(pos[0] - 0.5 * sp, pos[-1] + 0.5 * sp)
@@ -662,7 +689,7 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
         tx: Blob = {"bbox": b, "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "size": size,
                     "value": None, "rotated": True, "angle": 0.0, "unread": True, "idx": -1,
                     "p0": (b[0], b[1]), "p1": (b[2], b[1])}
-        lab.append(((t, "#%d" % n), tx))
+        lab.append(((t, f"#{n}"), tx))
     return lab
 
 

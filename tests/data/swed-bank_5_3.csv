@@ -1,0 +1,5 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+5,4,bar,,0,other,1830173,dimgray,#616161
+5,4,bar,,0,DW,3141614,dimgray,#616161
+5,4,bar,,0,TDE,6788839,dimgray,#616161
+5,4,bar,,0,ZOS,2772771,dimgray,#616161

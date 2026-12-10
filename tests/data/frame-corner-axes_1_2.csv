@@ -1,0 +1,192 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,plus,Liberty ships,0,1942.4123,1.40892,red,#ff0000
+1,2,plus,Liberty ships,0,1942.4807,1.29349,red,#ff0000
+1,2,plus,Liberty ships,0,1942.5135,1.26635,red,#ff0000
+1,2,plus,Liberty ships,0,1942.5518,1.27393,red,#ff0000
+1,2,plus,Liberty ships,0,1942.5737,1.1357,red,#ff0000
+1,2,plus,Liberty ships,0,1942.5983,1.06273,red,#ff0000
+1,2,plus,Liberty ships,0,1942.6311,1.15433,red,#ff0000
+1,2,plus,Liberty ships,0,1942.6586,1.00539,red,#ff0000
+1,2,plus,Liberty ships,0,1942.6777,0.9506,red,#ff0000
+1,2,plus,Liberty ships,0,1942.6968,0.95673,red,#ff0000
+1,2,plus,Liberty ships,0,1942.7158,0.90194,red,#ff0000
+1,2,plus,Liberty ships,0,1942.735,0.96807,red,#ff0000
+1,2,plus,Liberty ships,0,1942.746,0.9403,red,#ff0000
+1,2,plus,Liberty ships,0,1942.7761,0.90801,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8034,0.9429,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8254,0.79906,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8308,0.94446,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8446,0.8001,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8581,0.74982,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8801,0.79333,red,#ff0000
+1,2,plus,Liberty ships,0,1942.8964,0.76561,red,#ff0000
+1,2,plus,Liberty ships,0,1942.9074,0.76417,red,#ff0000
+1,2,plus,Liberty ships,0,1942.932,0.79206,red,#ff0000
+1,2,plus,Liberty ships,0,1942.9429,0.68027,red,#ff0000
+1,2,plus,Liberty ships,0,1942.9621,0.69346,red,#ff0000
+1,2,plus,Liberty ships,0,1942.9785,0.77053,red,#ff0000
+1,2,plus,Liberty ships,0,1942.9951,0.67807,red,#ff0000
+1,2,plus,Liberty ships,0,1942.9976,0.69033,red,#ff0000
+1,2,plus,Liberty ships,0,1943.0278,0.73824,red,#ff0000
+1,2,plus,Liberty ships,0,1943.0388,0.70729,red,#ff0000
+1,2,plus,Liberty ships,0,1943.0551,0.72945,red,#ff0000
+1,2,plus,Liberty ships,0,1943.0771,0.64485,red,#ff0000
+1,2,plus,Liberty ships,0,1943.0799,0.6371,red,#ff0000
+1,2,plus,Liberty ships,0,1943.0934,0.66152,red,#ff0000
+1,2,plus,Liberty ships,0,1943.1126,0.65388,red,#ff0000
+1,2,plus,Liberty ships,0,1943.1289,0.72158,red,#ff0000
+1,2,plus,Liberty ships,0,1943.1481,0.70144,red,#ff0000
+1,2,plus,Liberty ships,0,1943.1591,0.67303,red,#ff0000
+1,2,plus,Liberty ships,0,1943.2056,0.62177,red,#ff0000
+1,2,plus,Liberty ships,0,1943.2138,0.65463,red,#ff0000
+1,2,plus,Liberty ships,0,1943.2304,0.66001,red,#ff0000
+1,2,plus,Liberty ships,0,1943.2385,0.6102,red,#ff0000
+1,2,plus,Liberty ships,0,1943.2439,0.70989,red,#ff0000
+1,2,plus,Liberty ships,0,1943.2713,0.58615,red,#ff0000
+1,2,plus,Liberty ships,0,1943.285,0.65348,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3042,0.65122,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3096,0.65342,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3096,0.61124,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3259,0.59608,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3397,0.6323,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3479,0.55899,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3589,0.62512,red,#ff0000
+1,2,plus,Liberty ships,0,1943.378,0.5241,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3862,0.60337,red,#ff0000
+1,2,plus,Liberty ships,0,1943.3944,0.61106,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4054,0.5782,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4082,0.62402,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4409,0.60476,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4601,0.64376,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4738,0.71024,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4792,0.57993,red,#ff0000
+1,2,plus,Liberty ships,0,1943.4874,0.65868,red,#ff0000
+1,2,plus,Liberty ships,0,1943.5094,0.66505,red,#ff0000
+1,2,filled-rectangle,Liberty ships,1,1943.5262,1.38934,red,#ff0000
+1,2,filled-rectangle,Colliers,1,1943.5262,1.33437,lime,#00ff00
+1,2,filled-rectangle,Tankers,1,1943.5262,1.27934,blue,#0000ff
+1,2,plus,Tankers,0,1943.6734,0.93515,blue,#0000ff
+1,2,plus,Tankers,0,1943.6982,0.96793,blue,#0000ff
+1,2,plus,Tankers,0,1943.7064,0.88724,blue,#0000ff
+1,2,plus,Tankers,0,1943.7227,0.93254,blue,#0000ff
+1,2,plus,Tankers,0,1943.7391,0.89534,blue,#0000ff
+1,2,plus,Tankers,0,1943.761,0.91183,blue,#0000ff
+1,2,plus,Tankers,0,1943.7664,0.98798,blue,#0000ff
+1,2,plus,Tankers,0,1943.7884,0.9201,blue,#0000ff
+1,2,plus,Tankers,0,1943.7994,0.84355,blue,#0000ff
+1,2,plus,Tankers,0,1943.8129,0.8553,blue,#0000ff
+1,2,plus,Tankers,0,1943.8267,0.82012,blue,#0000ff
+1,2,plus,Tankers,0,1943.8487,0.75919,blue,#0000ff
+1,2,plus,Tankers,0,1943.8487,0.80195,blue,#0000ff
+1,2,plus,Tankers,0,1943.8622,0.76509,blue,#0000ff
+1,2,plus,Tankers,0,1943.865,0.84176,blue,#0000ff
+1,2,plus,Tankers,0,1943.8704,0.76243,blue,#0000ff
+1,2,plus,Tankers,0,1943.8732,0.78054,blue,#0000ff
+1,2,plus,Tankers,0,1943.8896,0.75959,blue,#0000ff
+1,2,plus,Tankers,0,1943.9225,0.72251,blue,#0000ff
+1,2,plus,Tankers,0,1943.9225,0.69207,blue,#0000ff
+1,2,plus,Tankers,0,1943.9526,0.71655,blue,#0000ff
+1,2,plus,Tankers,0,1943.9552,0.68501,blue,#0000ff
+1,2,plus,Tankers,0,1943.9662,0.73703,blue,#0000ff
+1,2,plus,Tankers,0,1943.9772,0.74177,blue,#0000ff
+1,2,plus,Tankers,0,1944.0073,0.68316,blue,#0000ff
+1,2,plus,Tankers,0,1944.0127,0.68582,blue,#0000ff
+1,2,plus,Tankers,0,1944.0319,0.74004,blue,#0000ff
+1,2,plus,Tankers,0,1944.0372,0.72337,blue,#0000ff
+1,2,plus,Tankers,0,1944.0674,0.77348,blue,#0000ff
+1,2,plus,Tankers,0,1944.0812,0.69161,blue,#0000ff
+1,2,plus,Tankers,0,1944.0812,0.71041,blue,#0000ff
+1,2,plus,Tankers,0,1944.1085,0.74987,blue,#0000ff
+1,2,plus,Liberty ships,0,1944.1632,0.65405,red,#ff0000
+1,2,plus,Liberty ships,0,1944.1742,0.65949,red,#ff0000
+1,2,plus,Liberty ships,0,1944.177,0.69138,red,#ff0000
+1,2,plus,Liberty ships,0,1944.1795,0.61766,red,#ff0000
+1,2,plus,Liberty ships,0,1944.1795,0.71151,red,#ff0000
+1,2,plus,Liberty ships,0,1944.2152,0.60209,red,#ff0000
+1,2,plus,Liberty ships,0,1944.2207,0.64254,red,#ff0000
+1,2,plus,Liberty ships,0,1944.226,0.68854,red,#ff0000
+1,2,plus,Liberty ships,0,1944.2398,0.70092,red,#ff0000
+1,2,plus,Liberty ships,0,1944.2725,0.62038,red,#ff0000
+1,2,plus,Liberty ships,0,1944.3027,0.61465,red,#ff0000
+1,2,plus,Liberty ships,0,1944.3109,0.66783,red,#ff0000
+1,2,plus,Liberty ships,0,1944.3165,0.66071,red,#ff0000
+1,2,plus,Liberty ships,0,1944.3275,0.63369,red,#ff0000
+1,2,plus,Liberty ships,0,1944.374,0.6489,red,#ff0000
+1,2,plus,Liberty ships,0,1944.3793,0.66459,red,#ff0000
+1,2,plus,Liberty ships,0,1944.3847,0.63571,red,#ff0000
+1,2,plus,Liberty ships,0,1944.412,0.69635,red,#ff0000
+1,2,plus,Liberty ships,0,1944.4258,0.66152,red,#ff0000
+1,2,plus,Liberty ships,0,1944.4723,0.63606,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5078,0.69271,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5107,0.68327,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5408,0.64769,red,#ff0000
+1,2,plus,Liberty ships,0,1944.549,0.63369,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5543,0.67564,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5653,0.70873,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5817,0.62541,red,#ff0000
+1,2,plus,Liberty ships,0,1944.5927,0.69525,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6392,0.67697,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6392,0.63224,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6502,0.68704,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6558,0.65689,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6639,0.68507,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6747,0.643,red,#ff0000
+1,2,plus,Liberty ships,0,1944.6967,0.65631,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7048,0.61303,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7158,0.60562,red,#ff0000
+1,2,plus,Liberty ships,0,1944.735,0.64057,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7513,0.64902,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7569,0.62726,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7897,0.65145,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7925,0.63195,red,#ff0000
+1,2,plus,Liberty ships,0,1944.7978,0.60348,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8144,0.65134,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8198,0.5918,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8308,0.62437,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8499,0.65712,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8663,0.61581,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8691,0.59382,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8801,0.60667,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8855,0.5764,red,#ff0000
+1,2,plus,Liberty ships,0,1944.8992,0.59093,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9128,0.58196,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9373,0.59857,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9457,0.61665,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9703,0.59741,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9838,0.61101,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9866,0.61922,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9894,0.58254,red,#ff0000
+1,2,plus,Liberty ships,0,1944.9976,0.57837,red,#ff0000
+1,2,plus,Liberty ships,0,1945.0331,0.65533,red,#ff0000
+1,2,plus,Liberty ships,0,1945.0523,0.6279,red,#ff0000
+1,2,plus,Liberty ships,0,1945.0824,0.60493,red,#ff0000
+1,2,plus,Liberty ships,0,1945.107,0.60204,red,#ff0000
+1,2,plus,Colliers,0,1945.1126,0.94637,lime,#00ff00
+1,2,plus,Liberty ships,0,1945.1427,0.62292,red,#ff0000
+1,2,plus,Liberty ships,0,1945.1591,0.58844,red,#ff0000
+1,2,plus,Colliers,0,1945.1918,1.16336,lime,#00ff00
+1,2,plus,Liberty ships,0,1945.1946,0.57918,red,#ff0000
+1,2,plus,Liberty ships,0,1945.2084,0.6231,red,#ff0000
+1,2,plus,Colliers,0,1945.2904,0.93659,lime,#00ff00
+1,2,plus,Colliers,0,1945.3178,1.16336,lime,#00ff00
+1,2,plus,Liberty ships,0,1945.3369,0.57334,red,#ff0000
+1,2,plus,Colliers,0,1945.3479,0.80988,lime,#00ff00
+1,2,plus,Colliers,0,1945.3696,0.75236,lime,#00ff00
+1,2,plus,Colliers,0,1945.3916,0.74154,lime,#00ff00
+1,2,plus,Colliers,0,1945.4108,0.78743,lime,#00ff00
+1,2,plus,Colliers,0,1945.4299,0.72563,lime,#00ff00
+1,2,plus,Colliers,0,1945.4545,0.7276,lime,#00ff00
+1,2,plus,Colliers,0,1945.4792,0.6831,lime,#00ff00
+1,2,plus,Colliers,0,1945.4928,0.69294,lime,#00ff00
+1,2,plus,Colliers,0,1945.5175,0.67755,lime,#00ff00
+1,2,plus,Colliers,0,1945.5421,0.67124,lime,#00ff00
+1,2,plus,Colliers,0,1945.5612,0.68686,lime,#00ff00
+1,2,plus,Colliers,0,1945.5776,0.7184,lime,#00ff00
+1,2,plus,Colliers,0,1945.6241,0.70208,lime,#00ff00
+1,2,plus,Colliers,0,1945.6461,0.71938,lime,#00ff00
+1,2,plus,Colliers,0,1945.6624,0.68501,lime,#00ff00
+1,2,plus,Colliers,0,1945.6954,0.72401,lime,#00ff00
+1,2,plus,Colliers,0,1945.7281,0.73419,lime,#00ff00
+1,2,plus,Colliers,0,1945.7419,0.75693,lime,#00ff00
+1,2,plus,Colliers,0,1945.7718,0.76955,lime,#00ff00
+1,2,plus,Colliers,0,1945.7802,0.78563,lime,#00ff00

@@ -1,0 +1,3 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,bar,,0,CnF,55.5811,lightsteelblue,#9ca9d1,,,37.651,78.4967
+1,1,bar,,0,PPN,18.6915,lightcoral,#f69091,,,5.54705,62.2469

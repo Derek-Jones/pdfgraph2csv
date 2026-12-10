@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,35.3,95% Threshold,steelblue,#597dbf,35.3
+1,1,bar,,0,37.4,90% Threshold,steelblue,#597dbf,37.4
+1,1,bar,,0,45,75% Threshold,steelblue,#597dbf,45.0
+1,1,bar,,0,54.2,50% Threshold,steelblue,#597dbf,54.2
+1,1,bar,,0,58,95% Threshold,darkseagreen,#75bf71,22.7
+1,1,bar,,0,60.8,90% Threshold,darkseagreen,#75bf71,23.4
+1,1,bar,,0,62.3,95% Threshold,peru,#d98b5e,4.3
+1,1,bar,,0,65.2000001,90% Threshold,peru,#d98b5e,4.4
+1,1,bar,,0,70.8000001,75% Threshold,darkseagreen,#75bf71,25.8
+1,1,bar,,0,75.7000001,75% Threshold,peru,#d98b5e,4.9
+1,1,bar,,0,83.5,50% Threshold,darkseagreen,#75bf71,29.3
+1,1,bar,,0,90.2,50% Threshold,peru,#d98b5e,6.7
+1,1,bar,,0,99.9,90% Threshold,gray,#797979,34.7
+1,1,bar,,0,100,95% Threshold,gray,#797979,37.7
+1,1,bar,,0,100,75% Threshold,gray,#797979,24.3
+1,1,bar,,0,100,50% Threshold,gray,#797979,9.8

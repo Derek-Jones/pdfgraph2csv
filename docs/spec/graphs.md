@@ -154,10 +154,24 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   every framed rectangle spanned by a column's x axis and a row's y axis is
   a graph sharing those scales (216 panels on one page in the corpus). So
   is a rectangle of open axes: a line along its foot and one up its left
-  side (within 2 pt of the column's and row's ends), the left one ticked
+  side (within 2 pt of the column's and row's ends, more by as much as
+  the row's y axis is set in from the nearest x axis below it in its
+  column, up to 3 pt: 2609.19924v1-0017), the left one ticked
   at two or more of the row's y ticks, not over half covered by a graph
   (2020.01.30.927558.full-012's upper right panel; a twin-scale plot's
   right axis with its own x axis, PhysRevResearch.3.033169-009, is none).
+  A panel reached through several axes of its column and row takes the x
+  axis nearest below it (above only if none is below) and the y axis
+  nearest its left side: two facet grids one above the other, every panel
+  with its own y axis and x labels under each grid's bottom row only
+  (2510.06844v1-028), read each panel on its own grid's x axis and its
+  own y axis. When the whole box is not framed (the axes running on along
+  a facet strip at the top and one down the right side, the corner between
+  them empty), the largest box framed on all four sides that cuts at most
+  a quarter off its top and right is the panel. Facet strips (light filled
+  rectangles holding words, across a panel box's top or down its right
+  side) are cut off the panels of a lattice, so they are not read as bars;
+  a strip's name stays the panel's title.
   A cell still missing where the row of one graph meets the column of
   another (their plot boxes lined up within 1 pt), whose own unlabelled
   tick rows lie along its bottom and left edges (within 5% of it across)
@@ -338,6 +352,13 @@ of its own takes a category axis of two labels or more on the line at its
 foot (two slanted names, "Bug" and "Story"). Categories are written
 "category,column" ("Bug,UG"). Such a grid takes no title of its own (the
 words above the strips may be the page's running head).
+
+Rows of panels each named by its own strip (R's lattice, `facet_wrap`),
+stacked so that every panel of the upper row ends on a strip of the lower
+one, their columns lined up (within half a strip's thickness, at least
+1 pt), are one grid (460-066: four districts in 2 x 2). When neither axis
+of a cell holds categories, the panel's names go with the series
+("Mokotow").
 
 Each cell (a column strip's span across, a row strip's span up) that
 holds no graph becomes one (graph step `facet_graphs`, after

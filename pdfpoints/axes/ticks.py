@@ -8,10 +8,13 @@ from __future__ import annotations
 import bisect
 import math
 import sys
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
 from ..geometry import median
+from ..model import Axis, Box, Line, Text, TickGroup
+from ..parts import parts_of
 from ..spatial import PointGrid, SortedIndex
-from .checks import scattered_ticks
 from .build import (
     _BORDER_LONGEST_FRAC,
     _GRID_TOL_PT,
@@ -20,19 +23,17 @@ from .build import (
     _LINE_TOL_FRAC,
     _PANEL_BORDER_TICKS,
     _RUN_MIN_TICKS,
-    _TICK_COLOURS,
     _TICK_SAME_PT,
+    axes_from_group,
     axes_on,
     far_from_all,
-    axes_from_group,
-    small_filled_boxes)
-from ..model import Axis, Box, Line, Text, TickGroup
-from ..parts import parts_of
-from typing import Any, Sequence, TYPE_CHECKING
+    small_filled_boxes,
+)
+from .checks import scattered_ticks
 
 if TYPE_CHECKING:
-    from . import AxisSearch
     from ..page import Page
+    from . import AxisSearch
 
 
 _TICK_GROUP_TOL_TICKS = 0.1  # ticks of a group share their extent within 0.1 tick length
@@ -76,16 +77,16 @@ def tick_groups(segs: list[Line]) -> list[TickGroup]:
         if len(run) < 2:
             continue
         L = g["hi"] - g["lo"]
-        for run in _stacked_grids(run, L):
-            span = run[-1] - run[0]
+        for grid in _stacked_grids(run, L):
+            span = grid[-1] - grid[0]
             if span <= 0:
                 continue
             # short segments are tick marks; long ones may be grid lines, which
             # stand in for ticks on plots that have none (used only as fallback)
-            # (against the run of lines, or against their spacing: a row of grid
-            # lines may run through several side-by-side panels)
-            gap = median(b - a for a, b in zip(run, run[1:]))
-            res.append({"lo": g["lo"], "hi": g["hi"], "pos": run, "len": L, "span": span,
+            # (against the grid of lines, or against their spacing: a row of grid
+            # lines may grid through several side-by-side panels)
+            gap = median(b - a for a, b in zip(grid, grid[1:]))
+            res.append({"lo": g["lo"], "hi": g["hi"], "pos": grid, "len": L, "span": span,
                         "grid": _GRID_SPAN_TICKS * span < L or _GRID_GAP_TICKS * gap < L})
     res.sort(key=lambda g: g["grid"])          # real ticks first
     return res
@@ -182,6 +183,12 @@ def _split_even_runs(g: TickGroup, orient: str, line: Line | None, numeric: list
         del page.axis_facts.bare_axes[nb:]
         if len(trial) != before + 1 or trial[-1]["map"]["kind"] == "nominal" or \
                 trial[-1]["map"].get("n", 0) < min(_RUN_MIN_TICKS, len(r)):
+            return False
+        # (a run's scale explains every label of the run: 2021-GPCE_Gabriela-
+        # 010's commit numbers 591, 1147, 2487 ... at even spacing - category
+        # names - fell into runs of 591, 1147 and 2487 ... 4921, the second
+        # "linear" through three of its four labels)
+        if trial[-1]["map"].get("n", 0) < len(trial[-1].get("labels") or ()):
             return False
     # (the whole row may fit the labels of one of its panels: the runs
     # must explain more labels)
@@ -310,17 +317,17 @@ _SAMPLES_MIN = 3      # a legend's line samples: 3 or more
 _SAMPLE_COLOUR = 0.2  # each clearly coloured (channels differ by over 0.2)
 
 
-def _legend_samples(g0: TickGroup, k: str) -> bool:
+def _legend_samples(g0: TickGroup, k: str, page: Page) -> bool:
     """Whether a group of 'ticks' is the line samples of a legend (the
     densities of 2204.07073-010's inset, one line per year): each in a
     colour, three or more colours, none of them grey or black (tick marks
     are drawn in the axis colour; a coloured axis has one colour)."""
-    cols = set()
+    cols: set[tuple[float, ...] | None] = set()
     for t in g0["pos"]:
-        cols |= _TICK_COLOURS[k].get(round(t, 1), set())
+        cols |= page.axis_facts.tick_colours[k].get(round(t, 1), set())
     if len(cols) < _SAMPLES_MIN or None in cols:
         return False
-    return all(max(c) - min(c) > _SAMPLE_COLOUR for c in cols)
+    return all(c is not None and max(c) - min(c) > _SAMPLE_COLOUR for c in cols)
 
 
 _GRID_TOL_TICKS = 0.002     # a grid group's line: 0.002 tick lengths
@@ -483,13 +490,11 @@ def detect_tick_axes(s: AxisSearch) -> None:
         for g0 in tick_groups(ticksegs):
             if _key_medians(g0, orient, key_boxes):
                 if debug:
-                    print("[debug] %s-axis candidate: ticks at %s are legend keys' medians"
-                          % (orient, ["%.2f" % t for t in g0["pos"]]), file=sys.stderr)
+                    print("[debug] {}-axis candidate: ticks at {} are legend keys' medians".format(orient, [f"{t:.2f}" for t in g0["pos"]]), file=sys.stderr)
                 continue
-            if _legend_samples(g0, "h" if orient == "y" else "v"):
+            if _legend_samples(g0, "h" if orient == "y" else "v", page):
                 if debug:
-                    print("[debug] %s-axis candidate: ticks at %s are a legend's line samples (coloured)"
-                          % (orient, ["%.2f" % t for t in g0["pos"]]), file=sys.stderr)
+                    print("[debug] {}-axis candidate: ticks at {} are a legend's line samples (coloured)".format(orient, [f"{t:.2f}" for t in g0["pos"]]), file=sys.stderr)
                 continue
             line: Line | None                # (each set's axis line, or none)
             L = g0["len"]
@@ -546,8 +551,7 @@ def detect_tick_axes(s: AxisSearch) -> None:
             for sub, line in chosen:
                 if g0["grid"] and _axis_lines(axes, orient, g0, sub, page):
                     if debug:
-                        print("[debug] %s-axis candidate: grid lines at %s are the lines of labelled axes across"
-                              % (orient, ["%.2f" % t for t in sub]), file=sys.stderr)
+                        print("[debug] {}-axis candidate: grid lines at {} are the lines of labelled axes across".format(orient, [f"{t:.2f}" for t in sub]), file=sys.stderr)
                     continue
                 if g0["grid"]:
                     if line is not None:

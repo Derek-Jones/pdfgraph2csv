@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import collections
 import math
+from typing import TYPE_CHECKING
 
 from ...geometry import (
     bbox_of,
@@ -24,13 +25,14 @@ from ...geometry import (
     encloses,
     inside_rect,
     median,
+    polyline_distance,
     rect_area,
     rect_distance,
-    vertices)
+    vertices,
+)
+from ...model import RGB, Box, GraphGeometry, Path, Point, Symbol, Text, text_of
 from ...spatial import BoxGrid, DisjointSets, PointGrid, SortedIndex
 from ...text.items import WORD_RE
-from ...model import Box, Graph, Path, Symbol, Text, text_of
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -50,7 +52,7 @@ _PROSE_RUN_GAP_PT = 2             # (the gap's fixed part, pt)
 _PROSE_BEYOND_GRAPHS_FRAC = 0.15  # a line of prose reaches beyond the graphs by 15% of their width
 
 
-def drop_symbols_in_prose(symbols: list[Symbol], texts: list[Text], graphs: list[Graph]) -> list[Symbol]:
+def drop_symbols_in_prose(symbols: list[Symbol], texts: list[Text], graphs: list[GraphGeometry]) -> list[Symbol]:
     """A marker drawn in a line of running text outside every graph is no
     data point and no legend key.  It counts as in the line when there is
     text on both sides of it on its baseline, within 0.75 of a font size,
@@ -159,7 +161,7 @@ _EDGE_ARM_PT = 0.3            # a plus near another corner: its arms end within 
 _MINOR_TICK_FRAC = 0.5        # (or minor ticks there, half the axis's tick length)
 
 
-def drop_corner_ticks(symbols: list[Symbol], graphs: list[Graph]) -> list[Symbol]:
+def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
     """Ticks drawn across the axis line (seen with Excel) meet where the
     axes meet: the first x tick and the first y tick there make a '+' one
     or two tick lengths across.  Such a plus, on a tick of each axis at the
@@ -214,7 +216,7 @@ _ICON_LABEL_SIDES = 1.0  # a legend label within a box width beside it
 
 
 def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Text],
-                       graphs: list[Graph]) -> list[Symbol]:
+                       graphs: list[GraphGeometry]) -> list[Symbol]:
     """Shapes outside every graph, each inside a small closed box drawn
     round it (1.5 to 6 times its size across) that holds no text, are parts
     of the icons of a diagram, not data points: 2308.00088v1-005's
@@ -282,7 +284,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     return [s for s in symbols if id(s) not in gone]
 
 
-def drop_box_dashes(symbols: list[Symbol], texts: list[Text], boxes: list[Box], graphs: list[Graph]) -> list[Symbol]:
+def drop_box_dashes(symbols: list[Symbol], texts: list[Text], boxes: list[Box], graphs: list[GraphGeometry]) -> list[Symbol]:
     """A dashed border round a note drawn as a row of small filled squares
     (ITRS charts): four or more squares of one size on an edge of a box
     that encloses text, and is smaller than a quarter of the largest graph,
@@ -360,7 +362,7 @@ def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     return [s for s in symbols if not joint(s)]
 
 
-def drop_foreign_crowds(symbols: list[Symbol], graphs: list[Graph], *, page: Page) -> list[Symbol]:
+def drop_foreign_crowds(symbols: list[Symbol], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
     """Markers of a drawing laid over a plot are not its data: in a graph
     whose markers are clipped to its box (10 or more), 100 or more symbols
     in the box clipped otherwise, over twice as many as its own, are
@@ -386,15 +388,16 @@ _STIPPLE_ALIKE_FRAC = 0.8  # (the share of sizes near the median for one size)
 _LEGEND_KEY_SIZES = 3      # symbols over 3 times the median size are legend keys
 
 
-def _stippled_outside(symbols: list[Symbol], graphs: list[Graph], *, page: Page) -> set[int]:
+def _stippled_outside(symbols: list[Symbol], graphs: list[GraphGeometry], *, page: Page) -> set[int]:
     """Ids of the symbols of crowds of mixed sizes outside a plot box (see
     drop_foreign_crowds)."""
-    from ...graphs import clip_graph, graph_for_symbol
+    from ...graphs import graph_locator
     outside = collections.defaultdict(list)
     inside = collections.Counter()
+    locate = graph_locator(graphs, page=page)
     for s in symbols:
-        d, g = graph_for_symbol(graphs, s, page=page)
-        if d > 0 and clip_graph(graphs, s, page=page) is None:
+        d, g = locate(s)
+        if d > 0 and locate.clip(s) is None:
             outside[id(g)].append(s)
         else:
             inside[id(g)] += 1
@@ -412,34 +415,53 @@ def _stippled_outside(symbols: list[Symbol], graphs: list[Graph], *, page: Page)
 _CLIPPED_OWN_MIN = 10  # a graph whose markers are clipped to its box: 10 or more
 
 
-def _foreign_crowds(symbols: list[Symbol], graphs: list[Graph], *, page: Page) -> set[int]:
+def _foreign_crowds(symbols: list[Symbol], graphs: list[GraphGeometry], *, page: Page) -> set[int]:
     """Ids of the markers of a drawing laid over a plot: in a graph whose
     markers are clipped to its box (10 or more), 100 or more symbols in the
     box clipped otherwise, over twice as many as its own, are not its data
     (the stippled hare and lynx drawn across plot a of
     song2025rigorous-002, clipped to the whole figure)."""
-    from ...graphs import clip_graph, graph_for_symbol
+    from ...graphs import graph_locator
     own = collections.Counter()
+    own_styles: dict[int, set[tuple]] = collections.defaultdict(set)
     other = collections.defaultdict(list)
+    locate = graph_locator(graphs, page=page)
     for s in symbols:
-        g = clip_graph(graphs, s, page=page)
+        g = locate.clip(s)
         if g is not None:
             own[id(g)] += 1
+            own_styles[id(g)].add(_style(s))
             continue
-        d, g = graph_for_symbol(graphs, s, page=page)
+        d, g = locate(s)
         if d <= 0 and s.get("clip"):
             other[id(g)].append(s)
     drop = set()
     for gid, outs in other.items():
         if own[gid] >= _CLIPPED_OWN_MIN and len(outs) >= _CROWD_MIN and len(outs) > _CROWD_OVER * own[gid]:
+            # (markers like the graph's own are its own: 1209.1411v2-012's
+            # Origin panels clip the markers at the plot's edges to the plot
+            # and the rest, of the same shapes and colours, to the figure)
+            if sum(_style(s) in own_styles[gid] for s in outs) >= _CROWD_OWN_STYLE_FRAC * len(outs):
+                continue
             drop.update(id(s) for s in outs)
     return drop
+
+
+_CROWD_OWN_STYLE_FRAC = 0.5   # a crowd half of whose markers look like the graph's own is its own
+
+
+def _style(s: Symbol) -> tuple:
+    """A marker's look: shape, fill, colour and size (to a tenth of a point:
+    song2025rigorous-002's stippled dots, of all sizes, are black circles
+    like its markers)."""
+    rgb = s.get("rgb")
+    return (s["shape"], bool(s.get("filled")), tuple(round(c, 2) for c in rgb) if rgb else None, round(s["size"], 1))
 
 
 _BACKGROUND_FRAC = 0.9  # a plot background spans 90% of the plot box both ways
 
 
-def drop_plot_backgrounds(symbols: list[Symbol], graphs: list[Graph]) -> list[Symbol]:
+def drop_plot_backgrounds(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
     """A filled square spanning 90% or more of a graph's plot box both ways
     is the plot's background, not a marker.  matplotlib fills each axes
     with a white rectangle; in a figure of two panels side by side
@@ -541,7 +563,14 @@ def _pattern_dash_paths(paths: list[Path]) -> set[int]:
             pieces.setdefault(p.fill_rgb, []).append(
                 (sum(xs) / 4, p.idx, shape, sum(ys) / 4, slender, many))
 
+    on_stroke = _on_own_stroke(paths, pieces)
+
     def line_like(run: list[DashPiece]) -> bool:
+        # (pieces strung on a stroked line of their colour are its markers:
+        # 2021-GPCE_Gabriela-010's squares and diamonds on dashed lines,
+        # flat at one level for most of each plot)
+        if sum(1 for x in run if x[1] in on_stroke) >= _ON_STROKE_FRAC * len(run):
+            return False
         # a line sample: four or more pieces on one level line (a legend's
         # dotted sample, its pieces alike)
         if len(run) >= _LEVEL_RUN and max(x[3] for x in run) - min(x[3] for x in run) <= _LEVEL_PT:
@@ -641,6 +670,40 @@ def drop_pattern_dashes(symbols: list[Symbol], paths: list[Path], *, page: Page)
     return [s for s in symbols if s["idx"] not in drop]
 
 
+_ON_STROKE_PT = 0.5        # a piece on a stroked line: its middle within 0.5 pt of it
+_ON_STROKE_FRAC = 0.8      # a run of which 80% stand on one is markers on a line
+_ON_STROKE_CELL_PT = 8.0   # (segments filed in cells of 8 pt)
+
+
+def _on_own_stroke(paths: list[Path], pieces: dict[RGB | None, list[DashPiece]]) -> set[int]:
+    """The idx of the pieces (_pattern_dash_paths) whose middle lies on a
+    straight segment of a stroked path of the piece's colour (within 0.5
+    pt)."""
+    want = {rgb for rgb in pieces if rgb is not None}
+    if not want:
+        return set()
+    grids: dict[RGB, BoxGrid[tuple[Point, Point]]] = {}
+    for p in paths:
+        if not p.stroke or p.stroke_rgb not in want:
+            continue
+        g = grids.setdefault(p.stroke_rgb, BoxGrid(_ON_STROKE_CELL_PT))
+        for sp in p.subpaths:
+            q = [sp.start] + [seg[-1] for seg in sp.segs]
+            for a, b in zip(q, q[1:]):
+                g.add((a, b), (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
+    out = set()
+    for rgb, ps in pieces.items():
+        grid = grids.get(rgb) if rgb is not None else None
+        if grid is None:
+            continue
+        for x in ps:
+            c = (x[0], x[3])
+            if any(polyline_distance(c, ab) <= _ON_STROKE_PT
+                   for ab in grid.near((c[0], c[1], c[0], c[1]), _ON_STROKE_PT)):
+                out.add(x[1])
+    return out
+
+
 _DASH_MARKER_MAX_PT = 6.0   # a dash marker is no larger than 6 pt
 _DASH_MARKER_ASPECT = 0.85  # and longer than wide: aspect under 0.85
 _DASH_MARKER_SIZE_PT = 0.2  # a set's markers are of one size within 0.2 pt
@@ -649,7 +712,7 @@ _ON_BOTTOM_PT = 0.5         # one within 0.5 pt of the graph's bottom edge makes
 _TOUCH_PT = 0.1             # markers touching one another (within 0.1 pt) are no set
 
 
-def add_dash_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Graph], *, page: Page) -> list[Symbol]:
+def add_dash_markers(symbols: list[Symbol], paths: list[Path], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
     """Thin filled rectangles as markers: Excel's dash marker ("-"), a
     small oblong 3.1 x 0.8 pt in logpaper5Rediscoveries-007, with an error
     bar through each.  Oblongs are otherwise no markers (boxes, bars,
@@ -715,7 +778,7 @@ _FRAME_MAX_GRAPHS = 3  # no larger than a third of the largest graph
 _FRAME_MIN_SIZES = 3   # a frame round a symbol is over 3 sizes (plus 1 pt) wide
 
 
-def mark_legend_frames(symbols: list[Symbol], paths: list[Path], graphs: list[Graph], *, page: Page) -> list[Symbol]:
+def mark_legend_frames(symbols: list[Symbol], paths: list[Path], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
     """A legend's keys go to one graph together: the one nearest the
     legend's frame, not each the graph nearest itself.  3576042-018
     (matplotlib, six panels in three rows) puts each legend, framed, under

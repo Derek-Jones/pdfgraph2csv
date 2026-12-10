@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,filled-square,compilation time,1,-O1,57.594344465,silver,#c0c0c0
+1,2,bar,compilation time,0,-O1,1.504633384,silver,#c0c0c0
+1,2,bar,execution time,0,-O1,4.558406597,darkslategray,#333333
+1,2,filled-square,execution time,1,-O2,57.594344465,darkslategray,#333333
+1,2,bar,compilation time,0,-O2,26.682680386,silver,#c0c0c0
+1,2,bar,execution time,0,-O2,3.872865566,darkslategray,#333333
+1,2,bar,compilation time,0,-O3,37.651331704,silver,#c0c0c0
+1,2,bar,execution time,0,-O3,3.12500168,darkslategray,#333333

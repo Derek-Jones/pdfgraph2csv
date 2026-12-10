@@ -169,7 +169,7 @@ page's symbols, and they give their rows themselves (angle and radius,
 category and value, or three components) once the other graphs are done.
 
 **6. Finding marker symbols** (`marks/symbols.py`, `marks/fragments.py`, `marks/image_marks.py`).
-Closed subpaths are classified as circles, squares, triangles, diamonds or
+Closed subpaths are classified (`shapes.py`) as circles, squares, triangles, diamonds or
 polygons. Crossing strokes are classified as plus signs, crosses and
 asterisks, and ZapfDingbats glyphs as their shapes. Markers flattened into
 fragments are rebuilt; markers drawn as tiny images are read. The steps
@@ -193,7 +193,9 @@ flowchart LR
 ```
 
 With `--debug` (or `PDFPOINTS_RULE_STATS=1`) each rule reports how many
-symbols it dropped, added and changed. `PDFPOINTS_TRACE=x,y` follows every
+symbols it dropped, added and changed, and the rules skipped because
+something they need is missing (`needs=`: no triangles for the arrowhead
+filter, no pictures used as markers, ...). `PDFPOINTS_TRACE=x,y` follows every
 symbol near one point through the rules.
 
 **7. Charts without markers** (`charts/`). A graph without markers is read
@@ -222,10 +224,14 @@ through its graph's axes and written with the significant digits its
 position justifies. Each row is a `rows.Row`, read like a dict: the
 usual columns in slots, empty optional columns left out (the CSV writes
 "" for them). The rows are sorted by graph and x. Graphs are
-numbered 1, 2, 3, … counting only those that have points. The `-meta`
+numbered 1, 2, 3, … counting only those that have points. Each page's
+rows go to a spill file as the page ends (`output/spill.py`; all but the
+last page's), and the CSV is written from them at the end, its optional
+columns from what all the pages used. The `-meta`
 file holds one record per graph: title, figure, caption, drawing program,
-number of points and tick range. `read/styles.py` and `read/tools.py` name the
-program that drew each graph.
+number of points and tick range. `producers/recorded.py` and `producers/styles.py`
+name the program that drew each graph, and `producers/profiles.py` brings in what
+pdf-habits.sh measured of the program that wrote its PDF.
 
 ## The page model
 
@@ -247,14 +253,15 @@ shares stays at the top of the package:
 
 | Package | Holds |
 |---|---|
-| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; what the file records about the program that drew it (`tools`) and a guess from the drawing style (`styles`); `memory`; `page_cache`, drawn pages kept for running the same PDFs again (`PDFPOINTS_PAGE_CACHE`). |
+| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; pictures read as pixels and colour strips (`images`); `memory`; `page_cache`, drawn pages kept for running the same PDFs again (`PDFPOINTS_PAGE_CACHE`). |
+| `producers/` | The programs that write PDFs: what the file records (`recorded`), a guess from the drawing style (`styles`), and the producer profiles measured by pdf-habits.sh (`profiles`, `pdf-habits.json`): accuracy, invisible copies, point loss. |
 | `text/` | Text items and words (`items`), tick labels (`labels`), glyph outlines read as text (`outlined_text/`: the stage, with `glyphs`, `words`, `digits`, `blobs`, and `records`, the parts, glyphs and readings they pass), titles and captions (`titles`), group labels (`grouplabels`), and the normalisation stage (`normalise`, with `occlusion`). |
 | `axes/` | Finding axes (see `axes/README.md`). |
 | `graphs/` | Building graphs from axes, rejecting non-graphs (`nongraphs`), two scales (`twin_axes`) (see `graphs/README.md`). |
 | `marks/` | Marker symbols (`symbols`), fragments, image markers, and the filters the symbol rules run (`marks/filters/`). |
 | `charts/` | Bars, lines, box plots, stems, areas, heat maps (`colourbar`), error bars (`errbars`) (see `charts/README.md`). |
-| `naming/` | Legends and series names (`legend/`: `keys`, `lines`, `swatches`, `page`, `namer`), names at a series' end (`endnames`), lists naming bars (`barlist`), data labels (`datalabels`). |
-| `output/` | The CSV rows (`rows`) and the `-meta` records (`meta`). |
+| `naming/` | Legends and series names (`legend/`: `keys`, `swatches`, `page`, `namer`; line legends are read with the lines: `charts/line_legend`), names at a series' end (`endnames`), lists naming bars (`barlist`), data labels (`datalabels`). |
+| `output/` | The CSV rows (`rows`), the `-meta` records (`meta`), the JSON document (`jsonout`) and the rows held page by page (`spill`). |
 | (top) | `cli`, `pipeline`, `options`, `stages`, `thresholds`, and the shared `geometry`, `spatial`, `colours`, `context`, `model`, `page`, `parts`, `rules`, `scales`. |
 
 ### Running the program
@@ -272,13 +279,18 @@ shares stays at the top of the package:
 | `stages/symbols.py` | Finding the marker symbols (`find_page_symbols`): the rule lists `FIND_RULES` and `GRAPH_RULES`. |
 | `stages/titles.py` | Graph descriptions (`describe_graphs`), titles over panel pairs, captions shared along a row. |
 | `stages/naming.py` | The naming steps `NAMING_STEPS`; points beyond a graph's caption dropped. |
+| `stages/charts.py` | The chart rules `CHART_RULES`: bars and line vertices (`charts.assemble`), heat-map tiles, lone capped error bars, run as a rule chain over a `ChartContext`. |
+| `stages/run.py` | `PageRun`: what each stage produces for one page (drawing, texts, graphs, the live symbols, legend, namer, rows), the naming steps' and the rule contexts' source. |
 | `stages/report.py` | The record of why each graph exists (`why_lines`), axis titles for the meta file, graphs numbered across the document. |
 | `context.py` | Command-line settings that change how markers are read (`SETTINGS`). |
 | `page.py` | The page model: everything known about the page being analysed. |
+| `shapes.py` | The shape of a subpath (circle, square, triangle, diamond, polygon, plus, cross, asterisk: `classify_subpath`), used by every layer that reads the drawing; discs drawn as fans of triangles redrawn as circles. |
+| `scope.py` | Caches that live as long as a page (`PageCache`) or a document (`DocumentCache`), each emptied in one place (`forget_page`, `forget_document`). |
+| `observe.py` | Developer instruments as observers of a page (`page.observers`, none in normal runs): the steps tell the symbols they add and drop and what they found; the role record listens. |
 | `read/memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |
 | `model.py` | The records that pass between the steps (paths, texts, symbols, axes, graphs, rows) and the keys each may carry; `PDFPOINTS_CHECK_MODEL=1` checks them. |
 | `thresholds.py` | The program's thresholds as data: the catalogue behind `docs/THRESHOLDS.md` (`python3 -m pdfpoints.thresholds --markdown`) and the overrides of `PDFPOINTS_SET`. |
-| `roles.py` | The role record: what each step decided each drawn item is, how sure, and by which step (`page.roles`, only with `PDFPOINTS_ROLES`; three bytes an item, subpaths only where they differ). Steps record; none reads it yet. |
+| `roles.py` | The role record: what each step decided each drawn item is, how sure, and by which step (only with `PDFPOINTS_ROLES`; three bytes an item, subpaths only where they differ). It watches each page as an observer (`observe.py`); no step reads it or knows of it. |
 | `roles_report.py` | Summary of role files: items by role and level, items claimed for two roles, points on firm furniture, items nothing claims (`tests/roles.sh`). |
 | `margins.py` | Developer tool, loaded only with `PDFPOINTS_MARGINS`: rewrites the modules as they load so that comparisons with thresholds record their margins, measured values and the pages' properties. |
 | `margins_report.py` | Summaries of the margins files (ranges, scaling with page properties, pairs, routes or sizes of one source: exponents on res, scale, line width, text, marker, tick and plot size), `--verify`, the search for where a file's output changes (`tests/margins.sh`; `-k` named thresholds, `--scaled` with per-page forms), and `--verify-form`, a per-page form tried on copies of a chart drawn at other sizes. |
@@ -288,7 +300,7 @@ shares stays at the top of the package:
 
 | File | What it does |
 |---|---|
-| `read/document.py` | Opening a file: repair, decryption, page list, the fast check for painted paths (`has_vector_graphics`); `forget_page`, which lets the fonts, outlines and scratch content of a page go once it is read. |
+| `read/document.py` | Opening a file: repair, decryption, page list, the fast check for painted paths (`has_vector_graphics`); `forget_page`, which lets pdfminer's fonts and every page cache (`scope.py`: outlines, form tools, scratch content, axis lookups) go once a page is read. |
 | `read/tokenizer.py` | A streaming tokenizer for content streams, for streams of tens of megabytes. |
 | `read/interpreter.py` | Carries out a page's drawing operators: paths, clipping, colours, forms, patterns, shadings, images and text. It records every path and glyph run, ZapfDingbats markers, colour strips, pictures and image marks. |
 | `read/fonts.py` | Glyph widths and Unicode values: simple, CID and Type 3 fonts, broken ToUnicode maps, standard glyph orders. |
@@ -340,9 +352,18 @@ shares stays at the top of the package:
 |---|---|
 | `output/rows.py` | Output rows (`Row`: slots, read like a dict): each symbol mapped through its graph's axes, with the digits its position justifies; error bar ends; ranges for axes without ticks; ordering. |
 | `output/meta.py` | The records of the `-meta` file, one per graph. |
-| `read/styles.py` | A best guess at the program that drew a graph, from its drawing style. |
-| `read/tools.py` | Which program drew a graph, from what the PDF records. |
+| `output/spill.py` | A document's rows held page by page: each page's written to a temporary file as it ends (`RowStore`), the optional columns they use gathered as they go (`ColumnUse`). |
 | `colours.py` | The nearest CSS colour name for an RGB colour. |
+
+### The programs that write PDFs (`producers/`)
+
+| File | What it does |
+|---|---|
+| `producers/__init__.py` | The pipeline steps that use a producer profile: `merge_invisible_copies` (wkhtmltopdf's transparent marker copies), `graph_profile`, `resolution` (the step a value's digits are based on), `warn_point_loss`. |
+| `producers/recorded.py` | Which program drew a graph, from what the PDF records (Creator, Producer, XMP, /PTEX.InfoDict); the rounding of R's and matplotlib's writers (`tool_accuracy`). |
+| `producers/styles.py` | A best guess at the program that drew a graph, from its drawing style (weights pdf-habits.sh proposes are applied from `guess_weights`). |
+| `producers/profiles.py` | Producer profiles read from pdf-habits.json (`--producers FILE`, `PDFPOINTS_PRODUCERS`, else the file shipped here): the routes a Producer/Creator pair matches, their accuracy and habits. |
+| `producers/pdf-habits.json` | The profiles shipped: pdf-habits.sh's measurements on Linux Mint 22 (98 routes used, 18 left out: rasters and failed measurements). |
 
 ### Shared helpers
 

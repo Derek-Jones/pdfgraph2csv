@@ -24,8 +24,16 @@ from __future__ import annotations
 
 import bisect
 import math
+from collections.abc import Hashable, Iterable, Iterator, Sequence
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    Generic,
+    TypeVar,
+)
+
 from .model import Box
-from typing import Any, Callable, Generic, Hashable, Iterable, Iterator, Sequence, TYPE_CHECKING, TypeVar
 
 if TYPE_CHECKING:
     from .page import Page
@@ -166,7 +174,7 @@ class BucketIndex(Generic[_I]):
     bucket of v and its two neighbours, in filing order bucket by bucket).
     Items may be added at any time.  Callers check the exact distance."""
 
-    __slots__ = ("reach", "buckets")
+    __slots__ = ("buckets", "reach")
 
     def __init__(self, reach: float) -> None:
         self.reach = max(reach, 1e-9)
@@ -192,7 +200,7 @@ class SortedIndex(Generic[_I]):
     whose key k has lo <= k <= hi (lo < k with lo_open, k < hi with
     hi_open)."""
 
-    __slots__ = ("keys", "items")
+    __slots__ = ("items", "keys")
 
     def __init__(self, items: Iterable[_I], key: Callable[[_I], float]) -> None:
         listed = list(items)

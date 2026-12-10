@@ -33,34 +33,63 @@ import hashlib
 import math
 import re
 import sys
-from typing import Any, Sequence, TYPE_CHECKING, cast
-
 import zlib
+from array import array
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, cast
 
 import pikepdf
 from pdfminer.pdfdevice import PDFDevice
 from pdfminer.pdfinterp import PDFContentParser, PDFPageInterpreter
 from pdfminer.pdftypes import PDFStream, resolve1, stream_value
-from pdfminer.psparser import LIT, PSEOF, PSKeyword, PSLiteral, keyword_name, literal_name
-
-from ..context import SETTINGS
-from .fonts import DINGBAT_ANCHOR, DINGBAT_SYMBOLS, FontInfo, FontSpec, dingbat_code, register_fonts
+from pdfminer.psparser import (
+    LIT,
+    PSEOF,
+    PSKeyword,
+    PSLiteral,
+    keyword_name,
+    literal_name,
+)
 from pdfminer.utils import apply_matrix_pt, mult_matrix
 
-from ..charts.colourbar import colour_strip, strip_pixels
+from ..context import SETTINGS
 from ..geometry import bbox_of, control_points
-from ..marks.image_marks import read_image, rows_uneven
+from ..model import (
+    RGB,
+    Box,
+    ColourStrip,
+    Drawn,
+    DrawStyle,
+    ImageMark,
+    Matrix,
+    Path,
+    Picture,
+    Point,
+    Segs,
+    Subpath,
+    Symbol,
+    Text,
+)
+from ..producers.recorded import (
+    DINGBAT_ANCHOR,
+    DINGBAT_SYMBOLS,
+    dingbat_code,
+    form_source,
+    form_tool,
+    is_diagram_program,
+)
+from ..scope import on_page_end
+from . import page_cache
+from .fonts import FontInfo, FontSpec, register_fonts
+from .images import colour_strip, read_image, rows_uneven, strip_pixels
 from .tokenizer import (
     Floats,
     InlineImageError,
     coordinate_decimals,
     has_inline_image,
     inline_images_found,
-    operators)
-from . import page_cache
-from .tools import is_diagram_program, tool_name, xmp_creator_tool
-from array import array
-from ..model import Box, ColourStrip, DrawStyle, Drawn, ImageMark, Matrix, Path, Picture, Point, RGB, Segs, Subpath, Symbol, Text
+    operators,
+)
 
 ColourSpace = tuple[str, Any]   # (kind, details): see colour_space()
 
@@ -90,13 +119,19 @@ class Interpreter:
         self.text_shown = [0, 0]  # strings shown visible, invisible (Tr 3: OCR text over a scan)
         self.op_errors = {}      # (operator, exception type) -> [count, first message]
         self.skipped_forms: list[str] = []  # programs of the embedded diagrams left unread (do_Do)
+        # drawing steps of the paths painted fully transparent (fill and
+        # stroke alpha 0: wkhtmltopdf's and Chrome's invisible copy of every
+        # marker), joined with their faces where the producer is known to
+        # draw such copies (producers.merge_invisible_copies)
+        self.invisible: list[int] = []
         # (resources id, font name, font id) -> (font details, the resources
         # and font, kept so that their ids stay theirs): do_Tf
         self._font_infos = {}
         self.order = 0
         self.fonts: dict[int, FontInfo] = {}          # id(pdfminer font) -> FontInfo
         self.notes: list[str] = []  # messages printed while drawing (again on a cache hit)
-        self.drawn: dict[tuple[float | None, float | None, str | None, Box | None, str | None], Drawn] = {}  # one Drawn per drawing state (model.Drawn)
+        self.drawn: dict[tuple[float | None, float | None, str | None, Box | None, str | None,
+                               tuple[str, str] | None], Drawn] = {}  # one Drawn per drawing state (model.Drawn)
 
     def run_page(self, page: Any, ctm: Matrix | None = None) -> None:
         """Execute a pdfminer PDFPage.  Page coordinates are the PDF's own
@@ -143,6 +178,9 @@ class ExtraState:
         self.fill_cs: ColourSpace = ("gray", None)  # colour spaces, see colour_space()
         self.stroke_cs: ColourSpace = ("gray", None)
         self.ca = 1.0                     # fill opacity
+        self.CA = 1.0                     # stroke opacity
+        self.group_ca = 1.0               # the opacities the transparency groups being run are painted with
+        self.group_CA = 1.0               # (do_Do: their products)
         self.clip: Box | None = None      # clipping box (x0, y0, x1, y1), None = page
         self.form_box: Box | None = None  # the /BBox of the Form XObjects being run (page space)
         self.form_key: str | None = None  # digest of the innermost form's content (repeated drawings)
@@ -199,6 +237,7 @@ class ContentInterpreter(PDFPageInterpreter):
         self.clip_next = False            # W / W*: the current path becomes a clip
         self.unit: float | None = None    # resolution of the stream's numbers (10^-decimals)
         self.tool: str | None = None      # the program that drew this content (if recorded)
+        self.source: tuple[str, str] | None = None  # (Creator, Producer) of the embedded graphic run
         self.decimals: int | None = None  # decimals the stream's numbers are written with
         self.form_name = ""               # resource name of the Form XObject being run
 
@@ -236,15 +275,14 @@ class ContentInterpreter(PDFPageInterpreter):
             data = b"\n".join(s.get_data() for s in valid)
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
-        except Exception:
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
             self._execute_pdfminer(valid)
             return
         # coordinates are known to half a unit of their last decimal
         self.decimals = coordinate_decimals(data)
         self.unit = 10.0 ** -self.decimals
         if len(data) > _BIG_STREAM:          # say why the program is busy
-            note = "note: page %d has %d MB of drawing instructions; this may take a minute or two" % (
-                self.page.number, len(data) // 1000000)
+            note = f"note: page {self.page.number} has {len(data) // 1000000} MB of drawing instructions; this may take a minute or two"
             self.page.notes.append(note)
             print(note, file=sys.stderr, flush=True)
         # (inline images are read here too when every image's end is found:
@@ -273,7 +311,7 @@ class ContentInterpreter(PDFPageInterpreter):
             instructions: Sequence[object] = pikepdf.parse_content_stream(pikepdf.Stream(_scratch_pdf(), data))
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
-        except Exception:
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
             self._execute_pdfminer(valid)
             return
         for inst in instructions:
@@ -285,48 +323,42 @@ class ContentInterpreter(PDFPageInterpreter):
             self._run_operator(str(inst.operator), [_from_pikepdf(o) for o in inst.operands])
 
     def _inline_image(self, ii: Any) -> None:
+        """An inline image read by pikepdf: _colour_strip with its size,
+        filter names and raw data."""
+        try:
+            parms = ii.decode_parms or []
+            parms = parms[0] if isinstance(parms, list) and parms else parms
+            self._colour_strip(int(ii.width), int(ii.height), int(ii.bits_per_component),
+                               [str(f).lstrip("/") for f in (ii.filters or [])], ii.read_raw_bytes(),
+                               int(parms.get("/Predictor", 1)) if hasattr(parms, "get") else 1)
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+            return
+
+    def _inline_image_raw(self, d: Any, data: bytes) -> None:
+        """An inline image read by the tokenizer: _colour_strip with its
+        dictionary (full key and filter names) and raw data."""
+        try:
+            parms = d.get("DecodeParms") or d.get("DP") or []
+            parms = parms[0] if isinstance(parms, list) and parms else parms
+            self._colour_strip(int(d.get("Width")), int(d.get("Height")), int(d.get("BitsPerComponent", 0)),
+                               list(d.get("Filter") or []), data,
+                               int(parms.get("Predictor", 1)) if hasattr(parms, "get") else 1)
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+            return
+
+    def _colour_strip(self, w: int, h: int, bits: int, filters: list[str], data: bytes, predictor: int) -> None:
         """An inline image one pixel wide or tall - a colour bar's gradient
         (ggplot, Maj-Petr_PhD-077) - is recorded as a colour strip: its
         placement (ctm) and pixel colours (colourbar.py)."""
-        try:
-            w, h = int(ii.width), int(ii.height)
-            if min(w, h) != 1 or max(w, h) < 2 or int(ii.bits_per_component) != 8:
-                return
-            filters = [str(f) for f in (ii.filters or [])]
-            data = ii.read_raw_bytes()
-            if filters == ["/FlateDecode"]:
-                data = zlib.decompress(data)
-            elif filters:
-                return
-            parms = ii.decode_parms or []
-            parms = parms[0] if isinstance(parms, list) and parms else parms
-            predictor = int(parms.get("/Predictor", 1)) if hasattr(parms, "get") else 1
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:
+        if min(w, h) != 1 or max(w, h) < 2 or bits != 8:
             return
-        rgb = strip_pixels(bytes(data), w, h, predictor)
-        if rgb:
-            self.page.record("colour_strips", {"ctm": self.ctm, "w": w, "h": h, "rgb": rgb})
-
-    def _inline_image_raw(self, d: Any, data: bytes) -> None:
-        """_inline_image for an image read by the tokenizer: its dictionary
-        (full key and filter names) and raw data."""
-        try:
-            w, h = int(d.get("Width")), int(d.get("Height"))
-            if min(w, h) != 1 or max(w, h) < 2 or int(d.get("BitsPerComponent", 0)) != 8:
-                return
-            filters = d.get("Filter") or []
-            if filters == ["FlateDecode"]:
-                data = zlib.decompress(data)
-            elif filters:
-                return
-            parms = d.get("DecodeParms") or d.get("DP") or []
-            parms = parms[0] if isinstance(parms, list) and parms else parms
-            predictor = int(parms.get("Predictor", 1)) if hasattr(parms, "get") else 1
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:
+        if filters == ["FlateDecode"]:
+            data = zlib.decompress(data)
+        elif filters:
             return
         rgb = strip_pixels(bytes(data), w, h, predictor)
         if rgb:
@@ -345,7 +377,7 @@ class ContentInterpreter(PDFPageInterpreter):
                 break
             except MemoryError:            # (running out is no fault of the file: memory.py)
                 raise
-            except Exception:
+            except Exception:  # noqa: BLE001, S112 - malformed PDF data can raise anything
                 continue
             if isinstance(obj, PSKeyword):
                 self._run_operator(keyword_name(obj), operands)
@@ -370,7 +402,7 @@ class ContentInterpreter(PDFPageInterpreter):
             method(self, *operands[len(operands) - nargs:]) if nargs else method(self)
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
-        except Exception as e:            # a malformed operator spoils only itself;
+        except Exception as e:  # noqa: BLE001 - a malformed operator spoils only itself;
             # counted, so that --debug shows them (a bug in a handler would
             # otherwise pass unseen)
             errs = self.page.op_errors
@@ -390,11 +422,13 @@ class ContentInterpreter(PDFPageInterpreter):
             self.extra = self.extra_stack.pop()
 
     def do_gs(self, name: Any) -> None:
-        """ExtGState: only the fill opacity /ca is used."""
+        """ExtGState: only the fill and stroke opacities /ca and /CA are used."""
         eg = self._resource("ExtGState", name)
         self.extra.gs_name = literal_name(name) if not isinstance(name, str) else name
         if isinstance(eg, dict) and eg.get("ca") is not None:
             self.extra.ca = _num(resolve1(eg.get("ca")))
+        if isinstance(eg, dict) and eg.get("CA") is not None:
+            self.extra.CA = _num(resolve1(eg.get("CA")))
 
     def _resource(self, category: str, name: Any) -> Any:
         """A named resource of the current resource dictionary."""
@@ -415,13 +449,16 @@ class ContentInterpreter(PDFPageInterpreter):
         if (fill or stroke) and subpaths:
             e = self.extra
             key = (_resolution(self.unit, self.ctm), _resolution(1.0, self.ctm), self.tool,
-                   getattr(e, "form_box", None), getattr(e, "form_key", None))
+                   getattr(e, "form_box", None), getattr(e, "form_key", None), self.source)
             draw = self.page.drawn.get(key)
             if draw is None:
                 draw = self.page.drawn[key] = Drawn(*key)
             style = self._style()
+            ca, CA = e.ca * e.group_ca, e.CA * e.group_CA
+            if (not fill or ca <= 0.0) and (not stroke or CA <= 0.0):
+                self.page.invisible.append(self.page.order)
             self.page.paths.append(Path(self.page.step(), subpaths, fill, stroke, e.fill, e.stroke, draw,
-                                        style=style, opaque=e.ca >= _OPAQUE_ALPHA, clip=e.clip,
+                                        style=style, opaque=ca >= _OPAQUE_ALPHA, clip=e.clip,
                                         dash=self._dash() if stroke else None))
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
@@ -711,7 +748,7 @@ class ContentInterpreter(PDFPageInterpreter):
             m = self._PATTERN_IMAGE.match(pat.get_data())
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
-        except Exception:
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
             return
         if not m:
             return
@@ -728,7 +765,7 @@ class ContentInterpreter(PDFPageInterpreter):
         if not strip:
             return
         strip["ctm"] = _crop_strip(strip, ctm, self.extra.clip)
-        a, b, c, d, e, f = strip["ctm"]
+        a, b, c, d, _e, _f = strip["ctm"]
         if max(abs(a) + abs(c), abs(b) + abs(d)) >= _STRIP_MIN_PT:
             self.page.record("colour_strips", strip)
 
@@ -753,6 +790,14 @@ class ContentInterpreter(PDFPageInterpreter):
             matrix = tuple(_num(resolve1(x)) for x in matrix)
             res = resolve1(xobj.get("Resources")) or self.resources
             extra = self.extra.copy()
+            group = resolve1(xobj.get("Group"))
+            if isinstance(group, dict) and literal_name(group.get("S")) == "Transparency":
+                # a transparency group is painted as a whole with the
+                # opacities current at its Do, which start again at 1
+                # inside it (1209.1411v2-012: Illustrator's "Scaling
+                # Regime" band, opaque turquoise in a group painted at 10%)
+                extra.group_ca, extra.group_CA = extra.group_ca * extra.ca, extra.group_CA * extra.CA
+                extra.ca = extra.CA = 1.0
             # the form's /BBox clips what it draws (Sovinsky-paper-017: a
             # whole A4 page of a Stata graph and its old caption "Figure 4:
             # ..." in a form whose box holds just the graph).  It is kept
@@ -771,7 +816,7 @@ class ContentInterpreter(PDFPageInterpreter):
                         extra.form_key = hashlib.sha1(xobj.get_rawdata() or b"").hexdigest()
                     except MemoryError:            # (running out is no fault of the file: memory.py)
                         raise
-                    except Exception:      # (an unreadable stream: no key)
+                    except Exception:  # noqa: BLE001 - (an unreadable stream: no key)
                         extra.form_key = None
                     c = getattr(extra, "form_box", None)
                     extra.form_box = b if c is None else (max(b[0], c[0]), max(b[1], c[1]),
@@ -783,6 +828,7 @@ class ContentInterpreter(PDFPageInterpreter):
             sub.parent_stream_ids.update(self.parent_stream_ids | self.stream_ids)
             # an embedded graphic that records its own program (innermost wins)
             sub.tool = form_tool(xobj) or self.tool
+            sub.source = form_source(xobj) or self.source
             sub.form_name = literal_name(xobjid) if not isinstance(xobjid, str) else xobjid
             sub.render_contents(res, [xobj], ctm=mult_matrix(matrix, self.ctm))
         elif subtype == "Image":
@@ -848,43 +894,19 @@ def _crop_strip(strip: ColourStrip, ctm: Matrix, clip: Box | None) -> Matrix:
     return (a * (i1 - i0) / n, 0.0, 0.0, cy1 - cy0, e + a * i0 / n, cy0)
 
 
-_FORM_TOOLS: dict[int, tuple[Any, str]] = {}  # id(XObject stream) -> (the stream, its tool name)
+# id(XObject stream) -> (the stream, its (Creator, Producer))
 
 
-def forget_forms() -> None:
-    """Forget the form XObjects' tools and close the scratch document of
-    content streams (after each page: Document.forget_page).  qpdf keeps
-    every stream made in a document until the document is closed: the
-    page's whole content stayed, 25 MB a page of
+@on_page_end
+def close_scratch() -> None:
+    """Close the scratch document of content streams as each page ends.
+    qpdf keeps every stream made in a document until the document is
+    closed: the page's whole content stayed, 25 MB a page of
     Phister_DataProcessingTechEcon_2ed_1979-265-272's scans (memory
     outside Python's own)."""
-    _FORM_TOOLS.clear()
     while _SCRATCH:
         _SCRATCH.pop().close()
 _STYLES: dict[DrawStyle, DrawStyle] = {}  # shared drawing-style tuples
-
-
-def form_tool(xobj: Any) -> str:
-    """The program that made an embedded graphic, from the document
-    information pdfTeX keeps (/PTEX.InfoDict) or its XMP metadata; "" if
-    none is recorded."""
-    key = id(xobj)
-    if key not in _FORM_TOOLS:
-        name = ""
-        try:
-            info = resolve1(xobj.get("PTEX.InfoDict"))
-            if isinstance(info, dict):
-                name = tool_name(resolve1(info.get("Creator")), resolve1(info.get("Producer")))
-            if not name:
-                meta = resolve1(xobj.get("Metadata"))
-                if isinstance(meta, PDFStream):
-                    name = tool_name("", "", xmp_creator_tool(meta.get_data()))
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:
-            name = ""
-        _FORM_TOOLS[key] = (xobj, name)          # (the stream keeps its id valid)
-    return _FORM_TOOLS[key][1]
 
 
 def _resolution(unit: float | None, m: Matrix) -> float | None:
@@ -897,7 +919,7 @@ def _resolution(unit: float | None, m: Matrix) -> float | None:
 
 _HANDLERS = {}                            # (class, operator) -> (method, operand count)
 _PATH_OPERANDS = {"m": 2, "l": 2, "c": 6, "v": 4, "y": 4}
-_SCRATCH = []
+_SCRATCH: list[Any] = []
 
 
 def _scratch_pdf() -> Any:
@@ -1056,7 +1078,7 @@ def to_rgb(cs: ColourSpace, comps: Sequence[object]) -> RGB | None:  # (operands
             return to_rgb(base, [b / 255.0 for b in lookup[i:i + nb]])
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001, S110 - malformed PDF data can raise anything
         pass
     return None
 

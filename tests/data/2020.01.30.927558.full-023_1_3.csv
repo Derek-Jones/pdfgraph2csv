@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,3,bar,,0,1.000021406,0.26595666,gray,#7f7f7f,,,-26.36517,14.469224
+1,3,bar,,0,3.007315065,-13.93731106,gray,#7f7f7f,,,-64.53645232,36.6618302
+1,3,bar,,0,7.999978594,0.26595666,gray,#7f7f7f,,,-71.638086,65.95607

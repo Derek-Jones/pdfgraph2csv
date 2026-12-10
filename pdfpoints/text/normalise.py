@@ -36,22 +36,29 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Set as AbstractSet
+from typing import TYPE_CHECKING, Any, Callable
 
-from ..marks.fragments import strip_discs_as_paths
+from ..context import PRODUCER
 from ..geometry import path_bbox
-from .occlusion import cover_rects, drop_clipped_texts, drop_hidden_glyphs, drop_hidden_paths
-from .outlined_text import outlined_text
+from ..model import CHECKING, Blob, PartKey, Path, Text, check_step, text_of
 from ..scales import find_break_marks
-from ..marks.symbols import classify_subpath
+from ..shapes import classify_subpath, pixel_discs_as_paths, strip_discs_as_paths
 from .items import (
     attach_vector_minus,
-    join_dashed_dates,
     billions_not_bytes,
-    milli_labels,
     drop_repeated_texts,
-    merge_texts)
-from ..model import CHECKING, Blob, PartKey, Path, Text, check_step, text_of
-from typing import AbstractSet, Any, Callable, TYPE_CHECKING
+    join_dashed_dates,
+    merge_texts,
+    milli_labels,
+)
+from .occlusion import (
+    cover_rects,
+    drop_clipped_texts,
+    drop_hidden_glyphs,
+    drop_hidden_paths,
+)
+from .outlined_text import outlined_text
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -90,7 +97,7 @@ class Normaliser:
         self.why = why
 
     def __repr__(self) -> str:
-        return "Normaliser(%r)" % self.name
+        return f"Normaliser({self.name!r})"
 
 
 def _drop_clipped_texts(d: Drawing) -> None:
@@ -168,7 +175,7 @@ def _drop_text_halos(d: Drawing) -> None:
 
 
 def _strip_discs(d: Drawing) -> None:
-    d.it.paths = strip_discs_as_paths(d.it.paths)
+    d.it.paths = pixel_discs_as_paths(strip_discs_as_paths(d.it.paths))
 
 
 def _break_marks(d: Drawing) -> None:
@@ -197,16 +204,15 @@ def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[PartKey] = froz
     with the filled one's outline, fill and stroke colours both
     (no.ntnu_inspera_146721987_149459097-037 draws each of its 11 700
     markers so; Excel does too).  Parts read as text are left alone.
-    Returns the paths."""
+    Returns the paths.  (_painted_twice finds the pairs; _one_marker
+    decides.)"""
     out: list[Path] = []
     i, n = 0, len(paths)
     while i < n:
         a = paths[i]
         if i + 1 < n:
             b = paths[i + 1]
-            if (b.idx == a.idx + 1 and a.fill != b.fill and a.stroke != b.stroke
-                    and a.fill != a.stroke and _same_outline(a, b) and _marker_outline(a)
-                    and not any((p.idx, k) in text_parts for p in (a, b) for k in range(len(p.subpaths)))):
+            if _painted_twice(a, b) and _one_marker(a, b, text_parts):
                 f, st = (a, b) if a.fill else (b, a)
                 out.append(f.replace(idx=a.idx, stroke=True, stroke_rgb=st.stroke_rgb,
                                      style=st.style, painted="fill and stroke"))
@@ -217,7 +223,21 @@ def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[PartKey] = froz
     return out
 
 
+def _painted_twice(a: Path, b: Path) -> bool:
+    """The detector: paths drawn one right after the other, one filled and
+    the other stroked."""
+    return b.idx == a.idx + 1 and a.fill != b.fill and a.stroke != b.stroke and a.fill != a.stroke
+
+
+def _one_marker(a: Path, b: Path, text_parts: AbstractSet[PartKey]) -> bool:
+    """The decision on such a pair: the same outline (_same_outline), of
+    one marker shape (_marker_outline), no part of it read as text."""
+    return (_same_outline(a, b) and _marker_outline(a)
+            and not any((p.idx, k) in text_parts for p in (a, b) for k in range(len(p.subpaths))))
+
+
 _MARKER_MAX_PT = 20          # only marker-sized shapes (bars and frames are left as drawn)
+_SAME_OUTLINE_PT = 0.01      # one marker outline: centre, size, width and height within 0.01 pt
 
 
 def _marker_outline(p: Path) -> bool:
@@ -232,11 +252,33 @@ def _marker_outline(p: Path) -> bool:
 
 
 def _same_outline(a: Path, b: Path) -> bool:
-    """Do paths a and b have the very same subpaths (not counting results
-    cached on them)?"""
-    return len(a.subpaths) == len(b.subpaths) and all(
-        p.start == q.start and p.segs == q.segs and p.closed == q.closed
-        for p, q in zip(a.subpaths, b.subpaths))
+    """Are paths a and b one marker's outline: one subpath each, read as the
+    same marker shape (classify_subpath) whose centre, size, width and
+    height agree within 0.01 pt?  The same test as the symbols'
+    merge_fill_outline (same shape, place and size) but held to 0.01 pt,
+    so it joins only what that step joined.  Programs write one outline in
+    several ways: Stata's fill and stroke a few millionths of a point
+    apart, the stroke left open (monotonicity-025's 9 900 dots); the
+    stroke closed by a last segment back to its start where the fill
+    closes itself (swed-bank's and horowitz2014-004's diamonds); a
+    rounded square's stroke starting at another corner (2308.16729-015,
+    read as a circle).  Squares only when written the very same way."""
+    if len(a.subpaths) != 1 or len(b.subpaths) != 1:
+        return False
+    p, q = a.subpaths[0], b.subpaths[0]
+    if p.start == q.start and p.segs == q.segs and p.closed == q.closed:
+        return True                      # (the very same outline)
+    ca, cb = classify_subpath(p), classify_subpath(q)
+    if ca is None or cb is None or ca["shape"] != cb["shape"] or ca["shape"] == "square":
+        # (a square written two ways may be a heat map's cell, filled then
+        # framed: 2407.03385v3's page 21, whose cells joined so were no
+        # tiles but bars; the symbols' merge_fill_outline joins square
+        # markers)
+        return False
+    tol = max(_SAME_OUTLINE_PT, PRODUCER.tolerance_pt)    # (the producer's own: context.PRODUCER)
+    return (abs(ca["cx"] - cb["cx"]) <= tol and abs(ca["cy"] - cb["cy"]) <= tol and
+            abs(ca["size"] - cb["size"]) <= tol and abs(ca.get("w", 0.0) - cb.get("w", 0.0)) <= tol and
+            abs(ca.get("h", 0.0) - cb.get("h", 0.0)) <= tol)
 
 
 def _fill_stroke(d: Drawing) -> None:
@@ -339,7 +381,7 @@ NORMALISERS = [
     Normaliser("drop_text_halos", _drop_text_halos,
                "paths only stroked over a text are its glyphs outlined again (a halo)"),
     Normaliser("strip_discs", _strip_discs,
-               "a fan of thin triangles filling a disc is one filled circle"),
+               "a fan of thin triangles, or rows of pixels, filling a disc is one filled circle"),
     Normaliser("break_marks", _break_marks,
                "axis-break wiggles, known before glyphs are read (they are none)"),
     Normaliser("outlined_text", _outlined_text,

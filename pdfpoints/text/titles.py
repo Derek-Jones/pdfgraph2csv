@@ -1,4 +1,4 @@
-"""Graph titles and figure captions, for the -meta file.
+"""GraphGeometry titles and figure captions, for the -meta file.
 
 A title is the text centred above a plot (with continuation lines), or for
 want of one a sub-caption below it such as "(a) ..." or "Fig. 3 ...".  A
@@ -12,12 +12,12 @@ the later lines of another graph's caption.
 from __future__ import annotations
 
 import re
-from typing import Any, Literal, TYPE_CHECKING, TypedDict, overload
+from typing import TYPE_CHECKING, Any, Literal, TypedDict, overload
 
-from ..geometry import encloses
+from ..geometry import encloses, frame_rect, frame_symbols, frame_texts
+from ..model import Box, GraphText, Symbol, Text, text_of
 from ..parts import parts_of
 from .items import is_number
-from ..model import Box, Graph, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -37,12 +37,10 @@ def find_title(rect: Box, texts: list[Text], symbols: list[Symbol], with_size: b
     return (title, size) if with_size else title
 
 
-def title_texts(g: Graph, texts: list[Text], symbols: list[Symbol], *, page: Page) -> list[Text]:
+def title_texts(g: GraphText, texts: list[Text], symbols: list[Symbol], *, page: Page) -> list[Text]:
     """The texts graph g's title was made of (its title found again in the
     frame it was read in: roles.py records them).  Turned graphs' texts are
     copies in the turned frame, with the same drawing steps."""
-    from ..geometry import frame_rect
-    from ..graphs.lookup import frame_symbols, frame_texts
     used: list[Text] = []
     rot = g.get("rot") or 0
     if rot:
@@ -71,9 +69,9 @@ def _continues_caption(t: Text, texts: list[Text], depth: int = _CAPTION_DEPTH) 
                 continue
             gap = o["bbox"][1] - line["bbox"][3]
             if -_LINE_BACK_EMS * s <= gap <= _LINE_GAP_EMS * s and o["bbox"][0] < line["bbox"][2] and \
-                    line["bbox"][0] < o["bbox"][2]:
-                if up is None or gap < up[0]:
-                    up = (gap, o)
+                    line["bbox"][0] < o["bbox"][2] and \
+                    (up is None or gap < up[0]):
+                up = (gap, o)
         if up is None:
             return False
         line = up[1]
@@ -114,7 +112,7 @@ _HEADER_MIN = 3           # running headers judged with 3 texts or more
 _HEADER_LEVEL_EMS = 0.3   # a header line: level within 0.3 of a font size
 _HEADER_EDGE_FRAC = 0.05  # it reaches both edges of the text block within 5% of its width
 _HEADER_GAP_FRAC = 0.25   # a gap in it of a quarter of the width
-_HEADER_GAP_EMS = 4       # or 4 font sizes
+_HEADER_GAP_EMS = 3       # or 3 font sizes
 
 
 def _running_headers(texts: list[Text]) -> set[int]:
@@ -122,8 +120,9 @@ def _running_headers(texts: list[Text]) -> set[int]:
     (bottommost) line of the page's text, spanning the text block from its
     left margin to its right one ("Copy-and-Patch ... for R" at the left,
     "VMIL '25, October ..., Singapore" at the right), its parts set apart
-    by a quarter of the block's width or four text sizes (3832783.3834484-
-    004: "ASE '26, ..., Germany" and the authors' names, 56 pt apart)."""
+    by a quarter of the block's width or three text sizes (3832783.3834484-
+    004: "ASE '26, ..., Germany" and the authors' names, 56 pt apart;
+    2021-GPCE_Gabriela-010's title and "GPCE '21, ...", 3.5 sizes apart)."""
     flat = [t for t in texts if not t["rotated"] and text_of(t).strip()]
     if len(flat) < _HEADER_MIN:
         return set()
@@ -252,7 +251,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
         if frame and not encloses(frame, t["bbox"], 1):
             continue                  # outside the box drawn round the chart
         cx = (t["bbox"][0] + t["bbox"][2]) / 2
-        def under(o: Text, zb: float) -> bool | str:
+        def under(o: Text, zb: float, t: Text = t) -> bool | str:
             # a line between the labels above and t (that graph's own axis
             # title: "# of duplicate files" over "Python",
             # Maj-Petr_PhD-077)
@@ -261,7 +260,12 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                 t["bbox"][3] <= o["bbox"][1] + _ZONE_SLACK_PT and o["bbox"][3] <= zb + _ZONE_EMS * t["size"]
         # (text inside this graph's box is not the axis title of the
         # graph above: 2020.01.30.927558.full-030's "E5" ... "E8")
-        if t["bbox"][1] >= rect[3] - _AXIS_TITLE_EMS * t["size"] and any(zx0 <= cx <= zx1 and zx1 - zx0 > 0 and
+        # (nor is the name in a facet strip on this graph's top, cut off
+        # its box: 2510.06844v1-028's lower grid, "PostgreSQL" ... "Wine"
+        # just under the upper grid's x labels)
+        if t["bbox"][1] >= rect[3] - _AXIS_TITLE_EMS * t["size"] and not any(
+               abs(b[1] - rect[3]) <= 1.0 and b[0] <= cx <= b[2] and b[1] <= t["center"][1] <= b[3]
+               for b in page.graph_facts.strips) and any(zx0 <= cx <= zx1 and zx1 - zx0 > 0 and
                -0.2 * t["size"] <= zb - t["bbox"][3] <= 2.5 * t["size"] and
                zr != tuple(rect) and not any(under(o, zb) for o in texts)
                for zx0, zx1, zb, zr in page.graph_facts.xlabel_zones):
@@ -403,9 +407,9 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                     continue
                 gap = t["bbox"][1] - top["bbox"][3]
                 if 0 <= gap <= _TITLE_LINE_GAP_EMS * s and abs(t["center"][0] - (x0 + x1) / 2) <= _TITLE_LINE_CENTRE_FRAC * w and \
-                        not _CAPTION_RE.match(text_of(t).strip()):
-                    if prv is None or gap < prv[0]:
-                        prv = (gap, t)
+                        not _CAPTION_RE.match(text_of(t).strip()) and \
+                        (prv is None or gap < prv[0]):
+                    prv = (gap, t)
             if prv is None:
                 break
             top = prv[1]
@@ -418,9 +422,9 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
                     continue
                 gap = line["bbox"][1] - t["bbox"][3]
                 if 0 <= gap <= _TITLE_LINE_GAP_EMS * s and abs(t["center"][0] - line["center"][0]) <= _TITLE_LINE_ALIGN_FRAC * w \
-                        and text_of(t).strip() and t["value"] is None:
-                    if nxt is None or gap < nxt[0]:
-                        nxt = (gap, t)
+                        and text_of(t).strip() and t["value"] is None and \
+                        (nxt is None or gap < nxt[0]):
+                    nxt = (gap, t)
             if nxt is None:
                 break
             line = nxt[1]
@@ -494,7 +498,7 @@ _CAPTION_RE = re.compile(r"^(\(?[a-zA-Z]\)|Fig(ure|\.)?\s*(?:[A-Z]\.?)?\d)")
 # (small-caps fonts may map the label to lower case: "figure 2.")
 _PANEL_LETTER_RE = re.compile(r"^(?:\([A-Za-z]\)|[A-Za-z][.)])(?:\s|$)")
 _FIGURE_RE = re.compile(r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[A-Z]\.?)?\d+(?:[.\-–]\d+)*[a-z]?)"
-                        r"\s*(?:[.:|–—-]\s*)?(.*)$", re.S)
+                        r"\s*(?:[.:|–—-]\s*)?(.*)$", re.DOTALL)
 
 
 _LINES_LEVEL_EMS = 0.3  # text lines: baselines within 0.3 of a font size
@@ -681,9 +685,9 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
                           (first["bbox"][0] + first["bbox"][2]) / 2) <= 2 * s
             if ok and ln["bbox"][0] < first["bbox"][2] and \
                     ln["bbox"][2] > first["bbox"][0] and \
-                    ln["bbox"][0] >= first["bbox"][0] - 2 * s and (starts or centred):
-                if nxt is None or dy < nxt[0]:
-                    nxt = (dy, ln)
+                    ln["bbox"][0] >= first["bbox"][0] - 2 * s and (starts or centred) and \
+                    (nxt is None or dy < nxt[0]):
+                nxt = (dy, ln)
         if nxt is None or _FIGURE_RE.match(nxt[1]["text"]):
             break
         prev = nxt[1]

@@ -4,11 +4,11 @@ second x axis on top) joined into one.
 
 from __future__ import annotations
 
-from typing import Literal, TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
+from ..model import Axis, AxisMap, GraphGeometry
 from ..scales import map_number
 from .lookup import order_graphs
-from ..model import Axis, AxisMap, Graph
 
 if TYPE_CHECKING:
     from . import GraphSearch
@@ -24,7 +24,7 @@ _TWIN_TOL_FRAC = 0.02  # twin axes line up within 2% of the span
 _TWIN_APART = 0.8      # on opposite sides: 80% of the span apart
 
 
-def merge_twin_axes(graphs: list[Graph]) -> list[Graph]:
+def merge_twin_axes(graphs: list[GraphGeometry]) -> list[GraphGeometry]:
     """A graph with a scale on both sides (a left and a right y axis over
     one x axis, or a bottom and a top x axis beside one y axis) is found as
     two graphs with the same plot box.  Merge them: the axis at the left

@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import collections
 import sys
+from typing import TYPE_CHECKING, Any
 
 from ..geometry import median
-from .build import label_tick_group, axes_from_group
-from typing import Any, TYPE_CHECKING
 from ..model import Box, Line, Text, text_of
+from .build import axes_from_group, label_tick_group
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -155,7 +155,7 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
         for a in axes[n0:]:
             a["brackets"] = True
         if debug:
-            print("[debug] bracket y-axis at x=%.2f: %s" % (x, [lab["text"] for _, lab in pairs]),
+            print("[debug] bracket y-axis at x={:.2f}: {}".format(x, [lab["text"] for _, lab in pairs]),
                   file=sys.stderr)
 
 

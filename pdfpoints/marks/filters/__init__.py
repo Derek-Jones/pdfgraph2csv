@@ -13,25 +13,23 @@ symbol rules (pipeline.FIND_RULES, GRAPH_RULES) run them by name.
              squares joined
 """
 
-from .drawn import (
-    drop_arrowheads as drop_arrowheads,
-    drop_covered_bits as drop_covered_bits,
-    drop_hidden_dots as drop_hidden_dots,
-    drop_highlight_boxes as drop_highlight_boxes,
-    drop_lone_turned as drop_lone_turned,
-    drop_marker_faces as drop_marker_faces,
-    drop_outline_rings as drop_outline_rings,
-    drop_specks as drop_specks)
-from .placed import (
-    add_dash_markers as add_dash_markers,
-    drop_box_dashes as drop_box_dashes,
-    drop_corner_ticks as drop_corner_ticks,
-    drop_diagram_icons as drop_diagram_icons,
-    drop_foreign_crowds as drop_foreign_crowds,
-    drop_pattern_dashes as drop_pattern_dashes,
-    drop_plot_backgrounds as drop_plot_backgrounds,
-    drop_rule_joints as drop_rule_joints,
-    drop_symbols_in_prose as drop_symbols_in_prose,
-    fill_circles_under_dots as fill_circles_under_dots,
-    mark_legend_frames as mark_legend_frames,
-    merge_crossed_squares as merge_crossed_squares)
+from .drawn import drop_arrowheads as drop_arrowheads
+from .drawn import drop_covered_bits as drop_covered_bits
+from .drawn import drop_hidden_dots as drop_hidden_dots
+from .drawn import drop_highlight_boxes as drop_highlight_boxes
+from .drawn import drop_lone_turned as drop_lone_turned
+from .drawn import drop_marker_faces as drop_marker_faces
+from .drawn import drop_outline_rings as drop_outline_rings
+from .drawn import drop_specks as drop_specks
+from .placed import add_dash_markers as add_dash_markers
+from .placed import drop_box_dashes as drop_box_dashes
+from .placed import drop_corner_ticks as drop_corner_ticks
+from .placed import drop_diagram_icons as drop_diagram_icons
+from .placed import drop_foreign_crowds as drop_foreign_crowds
+from .placed import drop_pattern_dashes as drop_pattern_dashes
+from .placed import drop_plot_backgrounds as drop_plot_backgrounds
+from .placed import drop_rule_joints as drop_rule_joints
+from .placed import drop_symbols_in_prose as drop_symbols_in_prose
+from .placed import fill_circles_under_dots as fill_circles_under_dots
+from .placed import mark_legend_frames as mark_legend_frames
+from .placed import merge_crossed_squares as merge_crossed_squares

@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
+1,1,bar,,0,2.50000001613,50,30,forestgreen,#2ca02c
+1,1,bar,,0,4.00000001075,10,0,forestgreen,#2ca02c
+1,1,bar,,0,7.50000001493,30,20,forestgreen,#2ca02c
+1,1,bar,,0,9.00000000956,15,10,forestgreen,#2ca02c
+1,1,bar,,0,11.99999999881,20,15,forestgreen,#2ca02c

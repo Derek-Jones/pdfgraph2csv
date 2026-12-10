@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import bisect
 import re
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Callable
+
 from ...geometry import bbox_of, to_frame
-from .common import _CAP_HEIGHT, _READ_QUALITY
 from ...model import Box, Point, Text
-from .records import Best, Glyph, ReadWord, Reading
-from typing import Sequence, TYPE_CHECKING
+from .common import _CAP_HEIGHT, _READ_QUALITY
+from .records import Best, Glyph, Reading, ReadWord
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -289,7 +291,7 @@ def exponent_minus(word: list[Glyph], best: Best, dashes: list[Dash], *, page: P
         # the dash sits between the mantissa and the (smaller, raised) exponent
         if left and right and min(b[1] for b in right) > min(b[1] for b in left) + _EXP_RAISE_FRAC * H:
             page.text_facts.minus_paths.add(d.idx)        # text, not a tick mark
-            return word, (rot, q, "%s^-%s" % (m.group(1), m.group(2)), wb)
+            return word, (rot, q, f"{m.group(1)}^-{m.group(2)}", wb)
     return word, best
 
 
@@ -315,9 +317,14 @@ def _rotations(best: Best, page_rot: int | None) -> list[int]:
     return [page_rot]
 
 
-def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[Reading]:
-    """'10' followed by a small raised number (a superscript whose minus
-    sign was drawn as a separate thin dash) is one label 10^n."""
+def _join_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, page: Page,
+                    head: Callable[[str], bool], place: Callable[[Box, Box, float], float | None],
+                    minus: Callable[[Box, Box, Box, float], bool], glue: Callable[[str, str, str], str],
+                    box: Callable[[Box, Box], Box]) -> list[Reading]:
+    """Each word read as a `head` joined with the nearest number after it
+    that `place` accepts (its distance; None: not this word's), with a
+    minus where a dash lies between them as `minus` says (wb, eb, dash
+    box, the head's height): join_split_exponents, join_e_notation."""
     out = list(readings)
     used = set()
     for i, (word, best) in enumerate(out):
@@ -325,15 +332,11 @@ def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[D
             continue
         for rot in _rotations(best, page_rot):
             text, q, wb = read(word, rot)
-            if q >= _READ_QUALITY and text.endswith("10") and "^" not in text:
+            if q >= _READ_QUALITY and head(text):
                 break
         else:
             continue
         H = wb[3] - wb[1]
-        # (the nearest exponent beside the base, raised but no more than half
-        # its height over its top: one well above is the next label's - the
-        # user's matplotlib-svg-rsvg-sigdigits, its y labels 10^-8, 10^-6,
-        # 10^-4 each given the exponent of the label above)
         found = []
         for j, (w2, _) in enumerate(out):
             if j == i or j in used:
@@ -341,24 +344,42 @@ def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[D
             t2, q2, eb = read(w2, rot)
             if q2 < _READ_QUALITY or not re.fullmatch(r"\d+", t2):
                 continue
-            h2 = eb[3] - eb[1]
-            mid = (eb[1] + eb[3]) / 2
-            if _EXP_MIN_FRAC * H <= h2 <= _EXP_MAX_FRAC * H and wb[2] <= eb[0] <= wb[2] + _EXP_GAP_FRAC * H \
-                    and wb[1] + _EXP_HIGH_FRAC * H < mid <= wb[3] + _EXP_TOP_FRAC * H:
-                found.append((eb[0] - wb[2] + abs(mid - wb[3]), j, w2, t2, q2, eb))
+            d = place(wb, eb, H)
+            if d is not None:
+                found.append((d, j, w2, t2, q2, eb))
         for _d, j, w2, t2, q2, eb in sorted(found, key=lambda f: f[:2])[:1]:
             sign = ""
-            for d in dashes:
-                db = bbox_of([to_frame(p, rot) for p in d])
-                if (wb[2] - _EXP_DASH_FRAC * H <= db[0] and db[2] <= eb[0] + _EXP_DASH_FRAC * H and
-                        eb[1] - _EXP_DASH_LOW_FRAC * H <= (db[1] + db[3]) / 2 <= eb[3]):
+            for dash in dashes:
+                if minus(wb, eb, bbox_of([to_frame(pt, rot) for pt in dash]), H):
                     sign = "-"
-                    page.text_facts.minus_paths.add(d.idx)
-            merged = word + w2
-            out[i] = (merged, (rot, min(q, q2), text + "^" + sign + t2,
-                               (wb[0], wb[1], eb[2], max(wb[3], eb[3]))))
+                    page.text_facts.minus_paths.add(dash.idx)
+            out[i] = (word + w2, (rot, min(q, q2), glue(text, sign, t2), box(wb, eb)))
             used.add(j)
     return [r for k, r in enumerate(out) if k not in used]
+
+
+def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[Reading]:
+    """'10' followed by a small raised number (a superscript whose minus
+    sign was drawn as a separate thin dash) is one label 10^n."""
+    def place(wb: Box, eb: Box, H: float) -> float | None:
+        # (the nearest exponent beside the base, raised but no more than half
+        # its height over its top: one well above is the next label's - the
+        # user's matplotlib-svg-rsvg-sigdigits, its y labels 10^-8, 10^-6,
+        # 10^-4 each given the exponent of the label above)
+        h2 = eb[3] - eb[1]
+        mid = (eb[1] + eb[3]) / 2
+        if _EXP_MIN_FRAC * H <= h2 <= _EXP_MAX_FRAC * H and wb[2] <= eb[0] <= wb[2] + _EXP_GAP_FRAC * H \
+                and wb[1] + _EXP_HIGH_FRAC * H < mid <= wb[3] + _EXP_TOP_FRAC * H:
+            return eb[0] - wb[2] + abs(mid - wb[3])
+        return None
+
+    def minus(wb: Box, eb: Box, db: Box, H: float) -> bool:
+        return (wb[2] - _EXP_DASH_FRAC * H <= db[0] and db[2] <= eb[0] + _EXP_DASH_FRAC * H and
+                eb[1] - _EXP_DASH_LOW_FRAC * H <= (db[1] + db[3]) / 2 <= eb[3])
+    return _join_exponents(readings, read, dashes, page_rot, page,
+                           lambda t: t.endswith("10") and "^" not in t, place, minus,
+                           lambda t, sign, t2: t + "^" + sign + t2,
+                           lambda wb, eb: (wb[0], wb[1], eb[2], max(wb[3], eb[3])))
 
 
 _ENOT_GAP_FRAC = 2.0    # e-notation's exponent starts within 2 heights of the "e"
@@ -373,39 +394,19 @@ def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash],
     them, is one label in e-notation "1e-6" (matplotlib's multiplier drawn
     as outlines, its minus a separate dash: the user's matplotlib-svg-*
     sigdigits page 4); without a dash "1e6"."""
-    out = list(readings)
-    used = set()
-    for i, (word, best) in enumerate(out):
-        if i in used:
-            continue
-        for rot in _rotations(best, page_rot):
-            text, q, wb = read(word, rot)
-            if q >= _READ_QUALITY and re.fullmatch(r"[+-]?\d+(?:\.\d+)?e", text):
-                break
-        else:
-            continue
-        H = wb[3] - wb[1]
-        found = []
-        for j, (w2, _) in enumerate(out):
-            if j == i or j in used:
-                continue
-            t2, q2, eb = read(w2, rot)
-            if q2 < _READ_QUALITY or not re.fullmatch(r"\d+", t2):
-                continue
-            if wb[2] <= eb[0] <= wb[2] + _ENOT_GAP_FRAC * H and abs(eb[1] - wb[1]) <= _ENOT_LEVEL_FRAC * H:
-                found.append((eb[0] - wb[2], j, w2, t2, q2, eb))
-        for _d, j, w2, t2, q2, eb in sorted(found, key=lambda f: f[:2])[:1]:
-            sign = ""
-            for d in dashes:
-                db = bbox_of([to_frame(p, rot) for p in d])
-                mid = (db[1] + db[3]) / 2
-                if wb[2] - 0.1 * H <= db[0] and db[2] <= eb[0] + 0.1 * H and \
-                        wb[1] + _ENOT_DASH_LO * H <= mid <= wb[1] + _ENOT_DASH_HI * H:
-                    sign = "-"
-                    page.text_facts.minus_paths.add(d.idx)
-            out[i] = (word + w2, (rot, min(q, q2), text + sign + t2, (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3]))))
-            used.add(j)
-    return [r for k, r in enumerate(out) if k not in used]
+    def place(wb: Box, eb: Box, H: float) -> float | None:
+        if wb[2] <= eb[0] <= wb[2] + _ENOT_GAP_FRAC * H and abs(eb[1] - wb[1]) <= _ENOT_LEVEL_FRAC * H:
+            return eb[0] - wb[2]
+        return None
+
+    def minus(wb: Box, eb: Box, db: Box, H: float) -> bool:
+        mid = (db[1] + db[3]) / 2
+        return wb[2] - 0.1 * H <= db[0] and db[2] <= eb[0] + 0.1 * H and \
+            wb[1] + _ENOT_DASH_LO * H <= mid <= wb[1] + _ENOT_DASH_HI * H
+    return _join_exponents(readings, read, dashes, page_rot, page,
+                           lambda t: re.fullmatch(r"[+-]?\d+(?:\.\d+)?e", t) is not None, place, minus,
+                           lambda t, sign, t2: t + sign + t2,
+                           lambda wb, eb: (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3])))
 
 
 _LEAD_GAP_FRAC = 0.5      # a leading minus ends within 0.5 of the word's height before it

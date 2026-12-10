@@ -27,23 +27,23 @@ order, turned graphs, plot backgrounds, the graph of a symbol.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING, Any, Callable
 
-from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs
+from ..model import CHECKING, Axis, Box, GraphGeometry, Path, Text, check_step
+from .broken import broken_axis_graphs
 from .facets import facet_graphs
+from .lookup import GraphLocator as GraphLocator
+from .lookup import clip_graph as clip_graph
+from .lookup import graph_for_symbol as graph_for_symbol
+from .lookup import graph_locator as graph_locator
+from .lookup import graph_rotation as graph_rotation
+from .lookup import graphs_at as graphs_at
+from .lookup import nearest_to_frame as nearest_to_frame
+from .lookup import set_graph_backgrounds as set_graph_backgrounds
+from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs
 from .panels import panel_graphs, same_plot_graphs
 from .sharing import grid_cell_graphs, row_panels, row_scale_graphs, stacked_panels
 from .twins import twin_graphs
-from .lookup import (
-    graphs_at as graphs_at,
-    clip_graph as clip_graph,
-    frame_symbols as frame_symbols,
-    frame_texts as frame_texts,
-    graph_for_symbol as graph_for_symbol,
-    graph_rotation as graph_rotation,
-    nearest_to_frame as nearest_to_frame,
-    set_graph_backgrounds as set_graph_backgrounds)
-from ..model import Axis, Box, CHECKING, Graph, Path, Text, check_step
-from typing import Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -83,11 +83,11 @@ class GraphStep:
 # the steps of building graphs, in order (each sees what those before made)
 GRAPH_STEPS = [GraphStep(f.__name__, f, f.__doc__) for f in (
     lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs,
-    panel_graphs, same_plot_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, no_table_graphs)]
+    panel_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, no_table_graphs)]
 
 
 def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], boxes: list[Box], debug: bool = False, *,
-                      page: Page) -> list[Graph]:
+                      page: Page) -> list[GraphGeometry]:
     """The graphs of a page from its axes: the steps of GRAPH_STEPS run in
     order on one search (GraphSearch).  `--debug` reports the pairs and
     graphs after each step that changes them."""
@@ -113,7 +113,5 @@ def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], bo
                 g["made_by"] = old + " > " + step.name
         after = (len(s.xs), len(s.ys), len(s.pairs), len(s.graphs))
         if debug and after != before:
-            print("[debug] page %d graphs %s: axes %d+%d -> %d+%d, pairs %d -> %d, graphs %d -> %d" % (
-                page.number, step.name, before[0], before[1], after[0], after[1],
-                before[2], after[2], before[3], after[3]), file=sys.stderr)
+            print(f"[debug] page {page.number} graphs {step.name}: axes {before[0]}+{before[1]} -> {after[0]}+{after[1]}, pairs {before[2]} -> {after[2]}, graphs {before[3]} -> {after[3]}", file=sys.stderr)
     return s.graphs

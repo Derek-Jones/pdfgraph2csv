@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,Yes,137.0000006,royalblue,#2a78d6,137 (48.8%)
+1,1,bar,,0,None,131.0000008,gray,#898781,131 (46.6%)
+1,1,bar,,0,No,13.0000004,indianred,#e34948,13 (4.6%)

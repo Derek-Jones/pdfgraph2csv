@@ -4,15 +4,13 @@ violins.
 
 from __future__ import annotations
 
-from typing import Any, Literal
-
 import collections
 import math
+from typing import Any, Literal
 
 from ..geometry import median, subpath_bbox, vertices
+from ..model import RGB, Box, GraphOut, Path, Subpath, Symbol
 from ..spatial import SortedIndex
-from ..model import Box, Graph, Path, RGB, Subpath, Symbol
-
 
 BOX_SHAPES = ("box-min", "box-q1", "box-median", "box-q3", "box-max")
 _BOX_CLOSE_PT = 0.01  # a box's outline closed within 0.01 pt
@@ -62,7 +60,7 @@ _VIOLINS_MIN = 3           # 3 violins or more
 _VIOLIN_REF_FRAC = 0.8     # a reference level in 80% of the violins
 
 
-def find_violins(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
+def find_violins(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     """Violin plots with an inner box (2355585.2355594-006: matplotlib
     violins of 31 benchmarks in four stacked panels, every stroke written
     as a filled outline): [(outline box, [points])] like find_boxes, the
@@ -200,7 +198,20 @@ def find_violins(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
         common = max(sum(1 for mc in med_ys if abs(mc - c) <= _VIOLIN_MIN_PT) for c in med_ys)
         if common >= _VIOLIN_REF_FRAC * len(med_ys):
             out = [(box, [p for p in pts if p["shape"] != "box-median"]) for box, pts in out]
-    return out if len(out) >= _VIOLINS_MIN else []
+    if len(out) >= _VIOLINS_MIN:
+        return out
+    # (two, each on a category's tick: 2355585.2355594-027's lower panel,
+    # whose third violin is flat against the plot's top, no whisker in it)
+    mx = graph["x"]["map"]
+    ticks = [t for t, _ in mx["ticks"]] if mx["kind"] == "nominal" else []
+    if len(out) >= _VIOLINS_ON_TICKS_MIN and ticks and \
+            all(any(abs(pts[0]["cx"] - t) <= _VIOLIN_TICK_PT for t in ticks) for _, pts in out):
+        return out
+    return []
+
+
+_VIOLINS_ON_TICKS_MIN = 2   # two violins are enough when each stands on a category tick
+_VIOLIN_TICK_PT = 1.0       # (within 1 pt)
 
 
 _BOX_GRID_FRAC = 0.98  # an upright stroke across 98% of the plot is a grid line
@@ -214,7 +225,7 @@ _BOX_BASE_PT = 0.75     # boxes on the baseline: within 0.75 pt
 _BOX_BASE_FRAC = 0.005  # or 0.5% of the plot's height
 
 
-def find_boxes(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
+def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     """Box plots: [(box, [five points])], each point a symbol dict of shape
     box-min, box-q1, box-median, box-q3 or box-max at the box's centre
     line (sarroRE15-008: R's boxplot()).  Vertical boxes first; failing
@@ -413,6 +424,7 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
 
 
 _PLAIN_BODY_SEGS = 20     # a violin's body: a filled outline of 20 edges or more
+_PLAIN_BODY_MAX_FRAC = 0.5  # a violin body at most half the plot wide
 _PLAIN_CENTRE_PT = 0.5    # its bar on its middle line, within 0.5 pt
 _PLAIN_BAR_FRAC = 0.5     # the bar spanning half the body's length or more
 _PLAIN_IN_PT = 1.0        # and inside it, within 1 pt
@@ -421,7 +433,7 @@ _PLAIN_END_PT = 0.5       # a cap at an end of the bar: within 0.5 pt
 _PLAIN_MIN = 2            # two violins or more
 
 
-def find_plain_violins(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
+def find_plain_violins(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     """Violins drawn as a filled body with a line along its middle from the
     lowest to the highest value, and level marks across it (matplotlib's
     violinplot: the bar, caps at its ends, a median line): upright or lying
@@ -440,7 +452,7 @@ def find_plain_violins(graph: Graph, paths: list[Path]) -> list[BoxPoints]:
     return []
 
 
-def _plain_violins(graph: Graph, paths: list[Path], horizontal: bool) -> list[BoxPoints]:
+def _plain_violins(graph: GraphOut, paths: list[Path], horizontal: bool) -> list[BoxPoints]:
     """find_plain_violins in one orientation: lying violins are found as
     upright ones with x and y swapped, and swapped back."""
     def sw(b: Box) -> Box:
@@ -462,7 +474,11 @@ def _plain_violins(graph: Graph, paths: list[Path], horizontal: bool) -> list[Bo
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
             if not (x0 <= cx <= x1 and y0 <= cy <= y1):
                 continue
-            if p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS and w > 2 and h > 2:
+            if p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS and w > 2 and h > 2 and \
+                    w <= _PLAIN_BODY_MAX_FRAC * (x1 - x0):
+                # (no wider than half the plot: two violins or more stand
+                # side by side - Bach-PhD-132's filled areas across the
+                # whole plot, a grid line down their middle, were none)
                 bodies.append((b, p))
             elif p.stroke and len(sp.segs) == 1 and sp.segs[0][0] == "l":
                 if w <= _PLAIN_THIN_PT and h > _PLAIN_END_PT:

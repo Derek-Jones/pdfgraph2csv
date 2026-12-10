@@ -4,12 +4,13 @@ nearer other lines or past the plot, duplicate and scattered axes.
 
 from __future__ import annotations
 
-from ..geometry import median
-from .categories import drop_part_category_axes
-from .build import far_from_all, interior_side
-from ..model import Axis
-from ..spatial import BucketIndex
 from typing import TYPE_CHECKING
+
+from ..geometry import median
+from ..model import Axis, ScaleTicks
+from ..spatial import BucketIndex
+from .build import far_from_all, interior_side
+from .categories import drop_part_category_axes
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -435,3 +436,47 @@ def drop_scattered_tick_axes(axes: list[Axis]) -> list[Axis]:
     drop = {id(a) for a in axes if scattered_ticks(a) and
             any(same_stretch(a, b) and b.get("labels") and not scattered_ticks(b) for b in axes)}
     return [a for a in axes if id(a) not in drop]
+
+
+_MERGE_FIT_FRAC = 0.02   # labels on another axis's scale: within 2% of its range
+
+
+def merge_tickless_labels(axes: list[Axis]) -> list[Axis]:
+    """A tickless axis (labels only) whose labels stand in one column with a
+    ticked axis's labels (their extents across overlapping, along within
+    its span) and whose values all lie on that axis's scale (within 2% of
+    its range) is the rest of that axis's labels: they join it and the
+    tickless axis goes (Bach-PhD-132's right axis 1 ... 1.5: the ticks of
+    1.1 ... 1.4 hidden under the filled areas, 1.2, 1.3 and 1.4 read as an
+    axis of their own, which made a graph of the legend box)."""
+    out = list(axes)
+    for a in axes:
+        if not (a.get("made_by") or "").startswith("tickless") or a["map"]["kind"] != "linear":
+            continue
+        k = 0 if a["orient"] == "y" else 1          # across the axis
+        alabs = a.get("labels") or []
+        if not alabs:
+            continue
+        a0 = min(tx["bbox"][k] for _, tx in alabs)
+        a1 = max(tx["bbox"][k + 2] for _, tx in alabs)
+        for b in axes:
+            if b is a or b["orient"] != a["orient"] or (b.get("made_by") or "").startswith("tickless") or \
+                    b["map"]["kind"] != "linear" or not b.get("labels"):
+                continue
+            blabs = b["labels"]
+            b0 = min(tx["bbox"][k] for _, tx in blabs)
+            b1 = max(tx["bbox"][k + 2] for _, tx in blabs)
+            if b1 < a0 or a1 < b0 or not all(b["lo"] - 1 <= t <= b["hi"] + 1 for (t, _v), _tx in alabs):
+                continue
+            m, rng = b["map"], b["map"].get("range") or 0.0
+            if not rng or not all(isinstance(v, (int, float)) and abs(m["a"] * t + m["b"] - v) <= _MERGE_FIT_FRAC * rng
+                                  for (t, v), _tx in alabs):
+                continue
+            labs = sorted(list(blabs) + list(alabs), key=lambda lab: lab[0][0])
+            b["labels"] = labs
+            b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs if isinstance(v, (int, float))],
+                                    [tx.get("angle", 0.0) for _, tx in labs], [tx for _, tx in labs])
+            b["tick_pos"] = sorted(set(list(b.get("tick_pos") or ()) + [t for (t, _v), _tx in alabs]))
+            out = [x for x in out if x is not a]
+            break
+    return out

@@ -596,6 +596,32 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   and a jump in value, and a wiggle mark (short open curved strokes) crosses
   the axis between them, map piecewise with a cut at the wiggle. A single
   label beyond the break continues the scale.
+* **Broken axes drawn as two plots** (graph step `broken_axis_graphs`,
+  3626717-019): two plots stacked on one x axis, their y axes on one line
+  (within 1 pt), a gap under half the shorter one's height, the upper
+  scale starting at least half a label step above where the lower one's
+  would reach, and short slanted strokes (break marks, 6 pt or less)
+  crossing the y axis line at the top of the lower plot and at the foot
+  of the upper one: one graph, its y scale piecewise, cut at the middle of
+  the gap.
+* **Unlabelled ticks numbered** (`axes/numbered.py`, 3626717-019): an x
+  axis line ticked evenly (3 ticks or more, spacing within 10%, ticks 5 pt
+  or shorter) with no labels at all, at the foot of a labelled y axis
+  (within 3 pt), where no x axis stands and no labelled x axis covers half
+  its stretch, is numbered 1, 2, 3 ... from the left (the user's choice).
+* **A range in the axis description** (`axes/numbered.py`, the user's
+  suggestion, Bach-PhD-132): a labelled y axis with no x axis at its foot,
+  a dark line along its foot, and under the line (within 3 font sizes,
+  centred within a quarter of its length) a description ending "from A to
+  B": an x axis reading A at the line's start and B at its end (dates as
+  decimal years).
+* **Tickless labels joined** (`axes.checks.merge_tickless_labels`,
+  Bach-PhD-132): a tickless axis whose labels stand in one column with a
+  ticked axis's labels, and whose values lie on that axis's scale (within
+  2% of its range), adds its labels to that axis and goes.
+* Tick labels written as one string are cut at ticks, never across a word
+  space (460-066's "1940 1960 1980 2000", reached by grid lines taken for
+  ticks).
 * **Category axes**: when there are no numbers (or only two stray "numbers"
   on a row of ≥ 6 ticks), use words at the ticks — or midway between ticks
   as Excel draws them — as categories (between the ticks also between an
@@ -615,7 +641,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   between them, 1 year: the ticks lie on whole points, 7.26 or 7.86 pt
   apart) and `between_at`. A bar on such a scale takes its slot's value -
   clustered bars stand off the slot's middle (1968 Apollo at 1968.29,
-  1969 Mariner-6 at 1968.76 before; `scales.category_slot_value`). Labels that pair
+  1969 Mariner-6 at 1968.76 before; `scales.category_slot_number`). Labels that pair
   as well or better at the ticks, or that make no scale there (they go on
   to the categories midway between ticks above: 2014_JPL-State_of_SW_Jun-29-031's
   years), are left as they were.

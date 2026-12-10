@@ -70,18 +70,18 @@ def f(v):
 def circle_path(x, y, r):
     """Four Bezier quadrants, counter-clockwise from (x + r, y)."""
     k = K * r
-    return ("%s %s m %s %s %s %s %s %s c %s %s %s %s %s %s c "
-            "%s %s %s %s %s %s c %s %s %s %s %s %s c h " % tuple(map(f, (
+    return ("{} {} m {} {} {} {} {} {} c {} {} {} {} {} {} c "
+            "{} {} {} {} {} {} c {} {} {} {} {} {} c h ".format(*tuple(map(f, (
                 x + r, y,
                 x + r, y + k, x + k, y + r, x, y + r,
                 x - k, y + r, x - r, y + k, x - r, y,
                 x - r, y - k, x - k, y - r, x, y - r,
-                x + k, y - r, x + r, y - k, x + r, y))))
+                x + k, y - r, x + r, y - k, x + r, y)))))
 
 
 def poly_path(pts, close=True):
-    s = "%s %s m " % (f(pts[0][0]), f(pts[0][1]))
-    s += "".join("%s %s l " % (f(a), f(b)) for a, b in pts[1:])
+    s = f"{f(pts[0][0])} {f(pts[0][1])} m "
+    s += "".join(f"{f(a)} {f(b)} l " for a, b in pts[1:])
     return s + ("h " if close else "")
 
 
@@ -121,10 +121,10 @@ def marker(sym, x, y):
     if sym == "open-circle":
         return "0 0 1 RG 0.75 w " + circle_path(x, y, r) + "S\n"
     if sym == "circle8":
-        return "q 1 0 0 1 %s %s cm /M0 Do Q\n" % (f(x), f(y))
+        return f"q 1 0 0 1 {f(x)} {f(y)} cm /M0 Do Q\n"
     if sym == "dingbat-circle":
         s = 7.0
-        return "BT /ZaDb %g Tf %s %s Td (l) Tj ET\n" % (s, f(x - 0.396 * s), f(y - 0.347 * s))
+        return f"BT /ZaDb {s:g} Tf {f(x - 0.396 * s)} {f(y - 0.347 * s)} Td (l) Tj ET\n"
     if sym == "diamond":
         pts = [(x - r, y), (x, y + r), (x + r, y), (x, y - r), (x - r, y)]
         return "0 0 1 RG 0.75 w " + poly_path(pts, close=False) + "S\n"
@@ -134,9 +134,9 @@ def marker(sym, x, y):
         p = poly_path([(x - r, y), (x, y + r), (x + r, y), (x, y - r)])
         return "0 0 1 rg " + p + "f\n0 0 0.5 RG 0.5 w " + p + "S\n"
     if sym == "square":
-        return "0 0 1 rg %s %s %s %s re f\n" % (f(x - r), f(y - r), f(2 * r), f(2 * r))
+        return f"0 0 1 rg {f(x - r)} {f(y - r)} {f(2 * r)} {f(2 * r)} re f\n"
     if sym == "open-square":
-        return "0 0 1 RG 0.75 w %s %s %s %s re S\n" % (f(x - r), f(y - r), f(2 * r), f(2 * r))
+        return f"0 0 1 RG 0.75 w {f(x - r)} {f(y - r)} {f(2 * r)} {f(2 * r)} re S\n"
     if sym == "triangle":
         return "0 0 1 rg " + poly_path(r_triangle(x, y, r)) + "f\n"
     if sym == "down-triangle":
@@ -150,17 +150,16 @@ def marker(sym, x, y):
     if sym == "star":
         return "0 0 1 rg " + poly_path(star(x, y, r * 1.2)) + "f\n"
     if sym == "cross":
-        return "0 0 1 RG 0.75 w %s %s m %s %s l %s %s m %s %s l S\n" % tuple(map(f, (
-            x - r, y - r, x + r, y + r, x - r, y + r, x + r, y - r)))
+        return "0 0 1 RG 0.75 w {} {} m {} {} l {} {} m {} {} l S\n".format(*tuple(map(f, (
+            x - r, y - r, x + r, y + r, x - r, y + r, x + r, y - r))))
     if sym in ("asterisk", "asterisk-unequal"):
         # R pch 8: a cross from (-xc, -xc) to (xc, xc), then a plus with
         # arms sqrt(2) xc, all rays equal; the unequal variant has diagonal
         # rays sqrt(2) times longer than the straight ones
         d = r / math.sqrt(2) if sym == "asterisk" else r
-        return ("0 0 1 RG 0.75 w %s %s m %s %s l S\n%s %s m %s %s l S\n"
-                "%s %s m %s %s l S\n%s %s m %s %s l S\n") \
-            % tuple(map(f, (x - d, y - d, x + d, y + d, x - d, y + d, x + d, y - d,
-                            x - r, y, x + r, y, x, y - r, x, y + r)))
+        return ("0 0 1 RG 0.75 w {} {} m {} {} l S\n{} {} m {} {} l S\n"
+                "{} {} m {} {} l S\n{} {} m {} {} l S\n").format(*tuple(map(f, (x - d, y - d, x + d, y + d, x - d, y + d, x + d, y - d,
+                            x - r, y, x + r, y, x, y - r, x, y + r))))
     raise ValueError(sym)
 
 
@@ -181,33 +180,33 @@ REPORTED = {"circle": "filled-circle", "open-circle": "open-circle", "circle8": 
 
 
 def points(sym):
-    rng = random.Random("pdfgraph2csv-%s" % sym)
+    rng = random.Random(f"pdfgraph2csv-{sym}")
     return [(rng.uniform(0, 100), rng.uniform(0, 100)) for _ in range(N)]
 
 
 def axes():
-    c = ["0 G 0.8 w %s %s m %s %s l S\n" % (f(X0), f(Y0), f(X0 + SPAN), f(Y0)),
-         "%s %s m %s %s l S\n" % (f(X0), f(Y0), f(X0), f(Y0 + SPAN))]
+    c = [f"0 G 0.8 w {f(X0)} {f(Y0)} m {f(X0 + SPAN)} {f(Y0)} l S\n",
+         f"{f(X0)} {f(Y0)} m {f(X0)} {f(Y0 + SPAN)} l S\n"]
     for v in range(0, 101, 20):
         x, y = px(v), py(v)
-        c.append("%s %s m %s %s l S\n" % (f(x), f(Y0), f(x), f(Y0 - 5)))
-        c.append("0 g BT /F1 9 Tf %s %s Td (%d) Tj ET\n" % (f(x - 2.5 * len(str(v))), f(Y0 - 15), v))
-        c.append("%s %s m %s %s l S\n" % (f(X0), f(y), f(X0 - 5), f(y)))
-        c.append("BT /F1 9 Tf %s %s Td (%d) Tj ET\n" % (f(X0 - 9 - 5 * len(str(v))), f(y - 3), v))
+        c.append(f"{f(x)} {f(Y0)} m {f(x)} {f(Y0 - 5)} l S\n")
+        c.append(f"0 g BT /F1 9 Tf {f(x - 2.5 * len(str(v)))} {f(Y0 - 15)} Td ({v}) Tj ET\n")
+        c.append(f"{f(X0)} {f(y)} m {f(X0 - 5)} {f(y)} l S\n")
+        c.append(f"BT /F1 9 Tf {f(X0 - 9 - 5 * len(str(v)))} {f(y - 3)} Td ({v}) Tj ET\n")
     return "".join(c)
 
 
 def content(sym, pts):
     c = [axes()]
-    c.append("0 g BT /F1 12 Tf 230 520 Td (Random %s) Tj ET\n" % sym)
+    c.append(f"0 g BT /F1 12 Tf 230 520 Td (Random {sym}) Tj ET\n")
     if sym == "plus":                         # R: all vertical bars, then all horizontal ones
         c.append("0 0 1 RG 0.75 w\n")
         for v, w in pts:
             x, y = px(v), py(w)
-            c.append("%s %s m %s %s l S\n" % (f(x), f(y - R), f(x), f(y + R)))
+            c.append(f"{f(x)} {f(y - R)} m {f(x)} {f(y + R)} l S\n")
         for v, w in pts:
             x, y = px(v), py(w)
-            c.append("%s %s m %s %s l S\n" % (f(x - R), f(y), f(x + R), f(y)))
+            c.append(f"{f(x - R)} {f(y)} m {f(x + R)} {f(y)} l S\n")
     else:
         for v, w in pts:
             c.append(marker(sym, px(v), py(w)))
@@ -219,13 +218,13 @@ def m0_form():
     the origin."""
     r, k = R, 0.2652031 * R           # 8 arcs of 45 degrees
     pts = [(r * math.cos(math.radians(45 * i)), r * math.sin(math.radians(45 * i))) for i in range(9)]
-    s = "0 0 1 rg %s %s m " % (f(pts[0][0]), f(pts[0][1]))
+    s = f"0 0 1 rg {f(pts[0][0])} {f(pts[0][1])} m "
     for i in range(8):
         a0, a1 = math.radians(45 * i), math.radians(45 * (i + 1))
         c1 = (pts[i][0] - k * math.sin(a0) / R * R, pts[i][1] + k * math.cos(a0) / R * R)
         c2 = (pts[i + 1][0] + k * math.sin(a1), pts[i + 1][1] - k * math.cos(a1))
-        s += "%s %s %s %s %s %s c " % tuple(map(f, (c1[0], c1[1], c2[0], c2[1],
-                                                    pts[i + 1][0], pts[i + 1][1])))
+        s += "{} {} {} {} {} {} c ".format(*tuple(map(f, (c1[0], c1[1], c2[0], c2[1],
+                                                    pts[i + 1][0], pts[i + 1][1]))))
     return (s + "h f").encode()
 
 
@@ -235,8 +234,8 @@ def write_pdf(path, sym, pts):
     objs = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 600] /Resources << "
-        b"/Font << /F1 5 0 R /ZaDb 6 0 R >> /XObject << /M0 7 0 R >> >> /Contents 4 0 R >>",
+        (b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 600] /Resources << "
+         b"/Font << /F1 5 0 R /ZaDb 6 0 R >> /XObject << /M0 7 0 R >> >> /Contents 4 0 R >>"),
         b"<< /Length %d >>\nstream\n" % len(body) + body + b"\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>",
@@ -263,8 +262,7 @@ def write_reference(path, sym, pts):
     program must report."""
     with open(path, "w") as fh:
         fh.write("symbol,x_coord,y_coord\n")
-        for v, w in sorted(pts, key=lambda p: p[0]):
-            fh.write("%s,%r,%r\n" % (REPORTED[sym], v, w))
+        fh.writelines(f"{REPORTED[sym]},{v!r},{w!r}\n" for v, w in sorted(pts, key=lambda p: p[0]))
 
 
 if __name__ == "__main__":
@@ -273,10 +271,10 @@ if __name__ == "__main__":
         pts = points(sym)
         # coordinates with 3 decimals (as plotting programs write them) ...
         NUMBER = "%.3f"
-        write_pdf(os.path.join(DATA, "random-%s.pdf" % sym), sym, pts)
+        write_pdf(os.path.join(DATA, f"random-{sym}.pdf"), sym, pts)
         # ... and with 10 significant digits (the same points)
         NUMBER = "%.10g"
-        write_pdf(os.path.join(DATA, "random10-%s.pdf" % sym), sym, pts)
-        write_reference(os.path.join(DATA, "random-%s.reference.csv" % sym), sym, pts)
+        write_pdf(os.path.join(DATA, f"random10-{sym}.pdf"), sym, pts)
+        write_reference(os.path.join(DATA, f"random-{sym}.reference.csv"), sym, pts)
         n += 3
-    print("written %d files to %s" % (n, DATA))
+    print(f"written {n} files to {DATA}")

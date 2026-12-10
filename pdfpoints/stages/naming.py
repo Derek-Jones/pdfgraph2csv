@@ -8,99 +8,80 @@ from __future__ import annotations
 
 import math
 import sys
+from typing import Callable
 
+from ..charts.colourbar import heatmap_values
+from ..charts.errbars import find_error_bars
 from ..charts.valuecol import value_column
+from ..context import PRODUCER
+from ..geometry import vertices
+from ..graphs import graph_for_symbol, graph_locator
+from ..graphs.lookup import clip_graph
+from ..graphs.twin_axes import twin_axes
+from ..model import BAND_SHAPES, GraphOut, Legend, Path, Point, Symbol, Text
+from ..naming.barlist import bar_list_labels, category_value
 from ..naming.datalabels import add_data_labels
 from ..naming.endnames import series_end_names
-from ..charts.errbars import ErrorBars, find_error_bars
-from ..naming.barlist import bar_list_labels, category_value
-from ..charts.colourbar import heatmap_values
-from ..graphs import (
-    graph_for_symbol)
-from ..graphs.lookup import clip_graph
-from ..read.interpreter import Interpreter
 from ..naming.legend import SeriesNamer, find_page_legend, patch_swatches
-from ..geometry import vertices
-from ..text.items import parse_number
-from ..scales import map_value
-from ..model import BAND_SHAPES, Blob, Box, Graph, Path, Point, Symbol, Text
+from ..options import Options
+from ..output.rows import legend_looks, marker_sized
 from ..page import Page
 from ..parts import parts_of
-from ..output.rows import legend_looks, marker_sized
-from ..graphs.twin_axes import twin_axes
-from typing import Any, Callable, TYPE_CHECKING
+from ..scales import map_value
+from ..text.items import parse_number
 
-if TYPE_CHECKING:
-    pass
-
-
-from ..options import Options
+# Imported at run time, not only for type checking: NamingStep's
+# Callable[[PageRun], None] must resolve for typeguard (dyn7, dyn8).
+from .run import PageRun
 
 
 class NamingStep:
-    """One step of naming and labelling: `run(naming)` changes the page's
-    symbols or what names them; `why` says what it does."""
+    """One step of naming and labelling: `run(page_run)` changes the
+    page's symbols or what names them (stages.run.PageRun's naming
+    fields); `why` says what it does."""
 
     __slots__ = ("name", "run", "why")
 
-    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
+    def __init__(self, name: str, run: Callable[[PageRun], None], why: str | None) -> None:
         self.name = name
         self.run = run
         self.why = why
 
     def __repr__(self) -> str:
-        return "NamingStep(%r)" % self.name
+        return f"NamingStep({self.name!r})"
 
 
-class _Naming:
-    """What the naming steps share for one page: the graphs, the symbols
-    (changed in place), the texts and unread words, the note boxes, the
-    drawing, the names of line series, and what the steps find - the
-    legend, the names at series' ends, the series namer, the error bars."""
-
-    def __init__(self, graphs: list[Graph], symbols: list[Symbol], texts: list[Text], blobs: list[Blob], boxes: list[Box], it: Interpreter,
-                 line_names: dict[int, str], opts: Options, page: Page) -> None:
-        self.graphs, self.symbols, self.texts, self.blobs, self.boxes = graphs, symbols, texts, blobs, boxes
-        self.it, self.line_names, self.opts, self.page = it, line_names, opts, page
-        self.legend: dict[int, str] = {}
-        self.end_names: dict[tuple[int, tuple[str, bool, str]], str] = {}
-        self.errbars: dict[int, ErrorBars] = {}
-        self.namer: SeriesNamer | None = None     # (made by the series_namer step)
-        self.end_texts: set[int] = set()          # ids of the texts naming series at their ends (roles.py)
-
-    def graph_of(self, s: Symbol) -> Graph:
-        return graph_for_symbol(self.graphs, s, page=self.page)[1]
-
-
-def _swatches(n: _Naming) -> None:
+def _swatches(n: PageRun) -> None:
     """Bar-legend patches, too oblong to be markers, are swatches."""
     n.symbols += patch_swatches(n.it.paths, n.texts, n.graphs, [s for s in n.symbols if s["shape"] == "bar"],
                                 parts_of(n.page))
 
 
-def _past_caption(n: _Naming) -> None:
+def _past_caption(n: PageRun) -> None:
     """Symbols past a graph's caption are none of its points."""
     n.symbols[:] = _not_past_caption(n.graphs, n.symbols, page=n.page)
 
 
-def _page_legend(n: _Naming) -> None:
+def _page_legend(n: PageRun) -> None:
     """The page's legends: each key's label (legend.page)."""
-    n.legend = find_page_legend(n.symbols, n.texts, n.blobs, n.graphs, n.it.paths, page=n.page)
+    legend = find_page_legend(n.symbols, n.texts, n.blobs, n.graphs, n.it.paths, page=n.page)
     # (a vertex of a line its legend sample already names is no key of
     # another label: 2406.11717v3-011's orange line, named by its sample,
     # passing behind the "pos -3" entry; a line named by a word beside one
     # of its vertices, with no sample of its own, keeps that key: ESEUR-intro)
     # (nor is the end of a slope chart's line named by the word beside it:
     # charts.assemble._name_slope_lines)
-    n.legend = {i: v for i, v in n.legend.items()
+    legend = {i: v for i, v in legend.items()
                 if not (n.symbols[i]["shape"] == "line" and id(n.symbols[i]) in n.line_names
                         and (n.line_names[id(n.symbols[i])] != v or n.symbols[i].get("series_name")))}
-    if n.legend:
-        n.legend = _drop_joined_keys(n.legend, n.symbols, n.it.paths)
+    if legend:
+        legend = _drop_joined_keys(legend, n.symbols, n.it.paths)
     for i, v in _size_legend_keys(n.symbols, n.texts, n.graphs).items():
-        n.legend.setdefault(i, v)
+        legend.setdefault(i, v)
+    # (from here on each key is the symbol itself: model.Legend)
+    n.legend = Legend.of(legend, n.symbols)
     if n.opts.debug and n.legend:
-        print("[debug] legend keys: %s" % sorted(set(n.legend.values())), file=sys.stderr)
+        print(f"[debug] legend keys: {sorted(set(n.legend.labels()))}", file=sys.stderr)
 
 
 _NOT_MARKERS = ("line", "bar", "stem", "tick", "tile", "area", "errorbar")   # (no markers: their own lines join them)
@@ -110,7 +91,7 @@ _SIZE_LABEL_EMS = 4       # each number within 4 of its sizes right of its marke
 _SIZE_LEVEL_EMS = 0.6     # level with it, within 0.6 of its size
 
 
-def _size_legend_keys(symbols: list[Symbol], texts: list[Text], graphs: list[Graph]) -> dict[int, str]:
+def _size_legend_keys(symbols: list[Symbol], texts: list[Text], graphs: list[GraphOut]) -> dict[int, str]:
     """A bubble chart's size legend (mpl-bubble's "size" box: circles for
     10, 100, 1000 and 10000 beside the plot): markers outside every plot,
     centred in one column (within 1 pt), each with a number to its right
@@ -157,6 +138,7 @@ def _joined(points: list[int], symbols: list[Symbol], paths: list[Path]) -> dict
     another marker of its shape and colour (within 0.5 pt at both ends)."""
     keys = {i: (symbols[i]["cx"], symbols[i]["cy"]) for i in points
             if symbols[i]["shape"] not in _NOT_MARKERS and symbols[i]["shape"] not in BAND_SHAPES}
+    end_pt = max(_JOIN_END_PT, PRODUCER.tolerance_pt)     # (the producer's own: context.PRODUCER)
     look: dict[tuple, list[tuple[Point, int]]] = {}
     for j, s in enumerate(symbols):
         look.setdefault((s["shape"], s.get("rgb")), []).append(((s["cx"], s["cy"]), j))
@@ -167,7 +149,7 @@ def _joined(points: list[int], symbols: list[Symbol], paths: list[Path]) -> dict
     def near_keys(q: Point) -> list[int]:
         gx, gy = int(q[0] // 4), int(q[1] // 4)
         return [i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((gx + dx, gy + dy), ())
-                if math.dist(keys[i], q) <= _JOIN_END_PT]
+                if math.dist(keys[i], q) <= end_pt]
     joined: dict[int, set[int]] = {}
     for p in paths:
         if not p.stroke:
@@ -182,7 +164,7 @@ def _joined(points: list[int], symbols: list[Symbol], paths: list[Path]) -> dict
                     for nb in (pts[k - 1] if k > 0 else None, pts[k + 1] if k + 1 < len(pts) else None):
                         if nb is None or math.dist(nb, q) <= _JOIN_LONG * max(s.get("size", 0.0), 1.0):
                             continue
-                        ends = [j for o, j in look[(s["shape"], s.get("rgb"))] if math.dist(nb, o) <= _JOIN_END_PT]
+                        ends = [j for o, j in look[(s["shape"], s.get("rgb"))] if math.dist(nb, o) <= end_pt]
                         if ends:
                             joined.setdefault(i, set()).update(ends)
     return joined
@@ -204,7 +186,7 @@ def _drop_joined_keys(legend: dict[int, str], symbols: list[Symbol], paths: list
     return {i: v for i, v in legend.items() if i not in joined}
 
 
-def _without_own_value(name: str, s: Symbol, g: Graph) -> str:
+def _without_own_value(name: str, s: Symbol, g: GraphOut) -> str:
     """A name ending in its marker's own value, to that number's decimals
     ("Austria 41.2" at 41.2: mpl-slope's left-hand labels, name and value
     in one string), without the value."""
@@ -214,15 +196,15 @@ def _without_own_value(name: str, s: Symbol, g: Graph) -> str:
         return name
     y = map_value(g["y"]["map"], s["cy"])
     dec = len(last.split(".")[1]) if "." in last else 0
-    return head.strip() if isinstance(y, float) and abs(y - v) <= 0.5 * 10 ** -dec else name
+    return head.strip() if abs(y - v) <= 0.5 * 10 ** -dec else name
 
 
-def _joined_label_names(n: _Naming) -> None:
+def _joined_label_names(n: PageRun) -> None:
     """A marker whose data label is a word, joined to other markers by a
     line (_joined), names that line: the label is its series name
     (mpl-slope's countries beside the right-hand ends)."""
     cands = [i for i, s in enumerate(n.symbols) if s.get("label") and not s.get("series_name") and
-             parse_number(s["label"]) is None and i not in n.legend]
+             parse_number(s["label"]) is None and s not in n.legend]
     if not cands:
         return
     joined = _joined(cands, n.symbols, n.it.paths)
@@ -237,52 +219,51 @@ def _joined_label_names(n: _Naming) -> None:
             n.symbols[j]["series_name"] = name
 
 
-def _end_names(n: _Naming) -> None:
+def _end_names(n: PageRun) -> None:
     """Marker series named by a description at one end, in graphs with no
     keys (naming.endnames)."""
     n.end_names, n.end_texts = series_end_names(n.graphs, n.symbols, n.texts, n.legend)
 
 
-def _data_labels(n: _Naming) -> None:
+def _data_labels(n: PageRun) -> None:
     """The short texts beside points ("55%"): the label column (no legend
     or series name is a data label)."""
-    names = set(n.legend.values()) | set(n.line_names.values()) | set(n.end_names.values()) | \
+    names = set(n.legend.labels()) | set(n.line_names.values()) | set(n.end_names.values()) | \
         {nm for s in n.symbols if s.get("x_value") is None and (nm := s.get("series_name"))}
     add_data_labels(n.graphs, n.symbols, n.texts, n.legend, names, n.boxes,
-                    _labellable(n.graphs, n.symbols, n.legend, n.opts, page=n.page), page=n.page)
+                    _labellable(n.graphs, n.legend, n.opts, page=n.page), page=n.page)
 
 
-def _value_column(n: _Naming) -> None:
+def _value_column(n: PageRun) -> None:
     """A column of numbers beside a chart's categories: one more value each."""
     n.symbols += value_column(n.graphs, n.texts, page=n.page, debug=n.opts.debug)
 
 
-def _series_namer(n: _Naming) -> None:
+def _series_namer(n: PageRun) -> None:
     """Each symbol's series name, from the legend, the line legends and the
     names at series' ends (legend.namer)."""
     n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
 
 
-def _twin_axes(n: _Naming) -> None:
+def _twin_axes(n: PageRun) -> None:
     """With a scale on both sides, each series is mapped by its own."""
     assert n.namer is not None              # (made by the step before, series_namer)
     twin_axes(n.graphs, n.symbols, n.namer, n.texts, n.opts.debug, page=n.page)
 
 
-def _error_bars(n: _Naming) -> None:
+def _error_bars(n: PageRun) -> None:
     """The ends of each point's error bars (--errbars only)."""
     if n.opts.errbars:
         n.errbars = find_error_bars(n.symbols, n.it.paths, n.graph_of, page=n.page)
 
 
-def _heatmap_values(n: _Naming) -> None:
+def _heatmap_values(n: PageRun) -> None:
     """Markers coloured along a colour bar: the value each colour stands
-    for (--heatmap only)."""
-    if n.opts.heatmap:
-        heatmap_values(n.graphs, n.symbols, n.it.colour_strips, n.texts, n.graph_of)
+    for."""
+    heatmap_values(n.graphs, n.symbols, n.it.colour_strips, n.texts, n.graph_of)
 
 
-def _bar_lists(n: _Naming) -> None:
+def _bar_lists(n: PageRun) -> None:
     """Bars named by a framed list beside them ("1968 Apollo (8.5K)" ...):
     their labels (naming.barlist)."""
     bar_list_labels(n.graphs, n.symbols, n.texts, category_value, page=n.page)
@@ -297,24 +278,23 @@ NAMING_STEPS = [NamingStep(name, fn, fn.__doc__) for name, fn in (
 
 
 
-def _labellable(graphs: list[Graph], symbols: list[Symbol], legend: dict[int, str], opts: Options, *, page: Page) -> Callable[[Symbol], bool]:
+def _labellable(graphs: list[GraphOut], legend: Legend, opts: Options, *, page: Page) -> Callable[[Symbol], bool]:
     """Whether a symbol can carry a data label: a bar, or a marker of a
     size rows.make_rows accepts.  (Line corners are no drawn marks.)"""
-    keyed = legend_looks(symbols, legend)
-
-    keys = {id(symbols[i]) for i in legend}
+    keyed = legend_looks(legend)
+    locate = graph_locator(graphs, page=page)
 
     def test(s: Symbol) -> bool:
         if s["shape"] == "tile":
             return True                   # a heat map's cell (its printed value)
         return s["shape"] != "line" and s["shape"] not in BAND_SHAPES and marker_sized(
-            s, graph_for_symbol(graphs, s, page=page)[1], opts, keyed if id(s) not in keys else frozenset())
+            s, locate(s)[1], opts, keyed if s not in legend else frozenset())
     return test
 
 
 
 
-def _not_past_caption(graphs: list[Graph], symbols: list[Symbol], *, page: Page) -> list[Symbol]:
+def _not_past_caption(graphs: list[GraphOut], symbols: list[Symbol], *, page: Page) -> list[Symbol]:
     """The symbols less those beyond their graph's figure caption: outside
     the plot, below the first line of a caption that stands below the
     plot, within the caption's width, not clipped to the plot - the next

@@ -1,0 +1,22 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,7,open-circle,white females,0,8.0398355412,126.145499767,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,8.545438908,129.322880999,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,9.0620139779,131.525379836,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,9.5731109011,136.319980381,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,10.0790743433,138.436017449,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,10.6663204028,140.948308303,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,11.0767420967,142.83506436,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,11.7082799592,147.624064217,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,12.074392577,149.315843772,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,12.6103775101,151.822183862,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,13.0416614836,155.045071152,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,13.4729454643,156.536273517,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,14.0594541218,159.04821441,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,14.4694984524,162.025018279,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,15.111659186,163.911774221,darkslateblue,#2f44a1
+1,7,filled-circle,white males,1,16.4655452136,402.337458763,limegreen,#3cbc3f
+1,7,filled-circle,black males,1,16.4655452136,350.439766703,goldenrod,#f6a120
+1,7,open-circle,white females,0,16.7049887235,166.544131432,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,17.1267422363,166.423715057,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,17.7176529953,165.007072819,darkslateblue,#2f44a1
+1,7,open-circle,white females,0,19.4274038484,166.228738613,darkslateblue,#2f44a1

@@ -30,17 +30,17 @@ def template(font, ch):
     small = ink.resize((GW, GH), Image.BOX)
     bits = "".join("1" if small.getpixel((x, y)) > 127 else "0"
                    for y in range(GH) for x in range(GW))
-    return "%0*x" % (GW * GH // 4, int(bits, 2)), w / h
+    return f"{int(bits, 2):0{GW * GH // 4}x}", w / h
 
 
 def main():
-    print("_DIGIT_TEMPLATES = [  # (char, aspect w/h, %dx%d bitmap rows top->bottom as hex)" % (GW, GH))
+    print(f"_DIGIT_TEMPLATES = [  # (char, aspect w/h, {GW}x{GH} bitmap rows top->bottom as hex)")
     for path in FONTS:
         font = ImageFont.truetype(path, 300)
         print("    # " + path.rsplit("/", 1)[-1])
         for ch in "0123456789":
             hx, asp = template(font, ch)
-            print('    ("%s", %.3f, "%s"),' % (ch, asp, hx))
+            print(f'    ("{ch}", {asp:.3f}, "{hx}"),')
     print("]")
     print()
     print("_SHORT_TEMPLATES = [")
@@ -51,7 +51,7 @@ def main():
         print("    # " + path.rsplit("/", 1)[-1])
         for ch in "e+\u00d7":
             hx, asp = template(font, ch)
-            print('    ("%s", %.3f, "%s"),' % (ch if ch.isascii() else "\\u%04x" % ord(ch), asp, hx))
+            print('    ("{}", {:.3f}, "{}"),'.format(ch if ch.isascii() else f"\\u{ord(ch):04x}", asp, hx))
     print("]")
 
 

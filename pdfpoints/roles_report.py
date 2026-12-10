@@ -52,35 +52,34 @@ def summarise(paths: list[str]) -> str:
                     lo = min(row["level"], row["other_level"], key=LEVELS.index)
                     if LEVELS.index(lo) >= LIKELY:
                         cnt[1] += 1
-                    pair_ex.setdefault(pk, "%s p%s item %s (%s by %s / %s by %s)" % (
+                    pair_ex.setdefault(pk, "{} p{} item {} ({} by {} / {} by {})".format(
                         name, row["page"], row["items"], row["role"], row["by"], row["other_role"], row["other_by"]))
                 elif row["kind"] == "data_on_furniture":
                     on_furniture[row["role"]] = on_furniture.get(row["role"], 0) + 1
-                    on_ex.setdefault(row["role"], "%s p%s item %s: %s by %s, %s" % (
+                    on_ex.setdefault(row["role"], "{} p{} item {}: {} by {}, {}".format(
                         name, row["page"], row["items"], row["role"], row["by"], row["note"]))
         pages += len(seen_pages)
-    out = ["# Roles", "", "%d files, %d pages." % (files, pages), "",
+    out = ["# Roles", "", f"{files} files, {pages} pages.", "",
            "## Items by role and level", "", "| role | " + " | ".join(LEVELS[1:]) + " | all |",
            "|---|" + "---|" * len(LEVELS)]
     for role in ROLES:
         counts = [roles.get((role, lv), 0) for lv in LEVELS]
         if sum(counts):
-            out.append("| %s | %s | %d |" % (role, " | ".join(str(c) for c in counts[1:]) if role != "unknown"
-                                              else " | ".join("" for _ in counts[1:]), sum(counts)))
+            out.append(f'| {role} | {(" | ".join(str(c) for c in counts[1:]) if role != "unknown" else " | ".join("" for _ in counts[1:]))} | {sum(counts)} |')
     out += ["", "## Items claimed for two roles", "",
-            "Pairs of roles, how often, how often with both claims likely or surer, and one example "
-            "(the record kept first).", "", "| roles | conflicts | both likely+ | example |", "|---|---|---|---|"]
+            ("Pairs of roles, how often, how often with both claims likely or surer, and one example "
+             "(the record kept first)."), "", "| roles | conflicts | both likely+ | example |", "|---|---|---|---|"]
     for pk2, cnt2 in sorted(pairs.items(), key=lambda kv: -kv[1][1]):
-        out.append("| %s / %s | %d | %d | %s |" % (pk2[0], pk2[1], cnt2[0], cnt2[1], pair_ex[pk2]))
+        out.append(f"| {pk2[0]} / {pk2[1]} | {cnt2[0]} | {cnt2[1]} | {pair_ex[pk2]} |")
     out += ["", "## Points written to the output on firm furniture", "", "| furniture | points | example |",
             "|---|---|---|"]
     for k, v in sorted(on_furniture.items(), key=lambda kv: -kv[1]):
-        out.append("| %s | %d | %s |" % (k, v, on_ex[k]))
+        out.append(f"| {k} | {v} | {on_ex[k]} |")
     if not on_furniture:
         out.append("| (none) | 0 | |")
     out += ["", "## Items nothing claims", "", "| item kind | where | items |", "|---|---|---|"]
     for (kind, inside), v in sorted(unclaimed.items(), key=lambda kv: -kv[1]):
-        out.append("| %s | %s | %d |" % (kind or "?", inside, v))
+        out.append(f'| {kind or "?"} | {inside} | {v} |')
     return "\n".join(out) + "\n"
 
 

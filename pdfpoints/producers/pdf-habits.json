@@ -1,0 +1,2908 @@
+{
+ "about": "pdf producer habits measured by pdf-habits.sh; read by pdfgraph2csv producers.py (habit names follow pdfgraph2csv's rule and normaliser names); the fields are described in pdf-habits.schema.json",
+ "details": "pdf-habits-details.json",
+ "format": "pdf-habits-config",
+ "guess_weights": {
+  "Excel: N filled diamonds": {"current": 1.0, "proposed": 0.5},
+  "Excel: palette colours N": {"current": 2.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "MATLAB: Helvetica text": {"current": 0.5, "proposed": 3.0},
+  "MATLAB: axes or labels in #N": {"current": 1.5, "proposed": 3.0},
+  "MATLAB: palette colours N": {"current": 2.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "R: Helvetica text": {"current": 0.5, "proposed": 3.0},
+  "R: ZapfDingbats marker glyphs": {"current": 3.0, "proposed": 3.0},
+  "R: round caps and joins with N-N decimals": {"current": 2.0, "proposed": 1.3},
+  "matplotlib: DejaVu fonts": {"current": 2.0, "proposed": 3.0},
+  "matplotlib: graphics states named AN, AN, ...": {"current": 3.0, "proposed": 3.0},
+  "matplotlib: marker drawings named MN, MN, ...": {"current": 2.0, "proposed": 3.0},
+  "matplotlib: palette colours NcaNc NfNfNf NcNb Nbd dN eNcN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NcaNc dN ffNfNe": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NeNbN NbNeNb NdNdNd NaNa Nbd dN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NeNbN NbNeNb dN ffNdNc": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NeNbN ffNdNc": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN": {"current": 2.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbNeNb NdNdNd NaNa Nbd dN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbNeNb NdNdNd Nbd dN eNcN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbNeNb dN ffNdNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbaNb Nbd dN eNcN ffNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbaNb NeNeNe NbNa Nbd dN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbaNb dN ffNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NbaNb dN ffNeNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN Nbd dN eNcN ffNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NcaNc NfNfNf Nbd dN eNcN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NcaNc NfNfNf NcNb Nbd dN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NcaNc dN ffNfNe": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NfNfNf Nbd dN eNcN ffNfNe": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN NfNfNf NcNb Nbd dN eNcN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN ffNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN ffNdNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN ffNeNd": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNbN ffNfNe": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNfNf NcNb Nbd dN eNcN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours NfNfNf NcNb Nbe dN eNcN": {"current": 3.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null},
+  "matplotlib: palette colours ffNfNe": {"current": 2.0, "note": "not judged: the probes give every tool the tab10 palette (--palettes default draws a set to judge it on)", "proposed": null}
+ },
+ "producers": {
+  "base-r cairo_pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00324, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00491, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.2864, "y": 1.09},
+      "median_error_pt": {"x": 0.000796, "y": 0.0006044},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.6
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00819, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00998, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 2,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "rounding"],
+      "max_error_pt": {"x": 0.2016, "y": 1.059},
+      "median_error_pt": {"x": 0.001985, "y": 0.001502},
+      "step_after_transforms_pt": 0.01,
+      "tolerance_pt": 1.6
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^R$", "creator_regex": "^R$", "producer_regex": "^R\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r pdf-dingbats": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00795, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0104, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 2,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "rounding"],
+      "max_error_pt": {"x": 0.005564, "y": 1.059},
+      "median_error_pt": {"x": 0.001983, "y": 0.001509},
+      "step_after_transforms_pt": 0.01,
+      "tolerance_pt": 1.6
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^R$", "creator_regex": "^R$", "producer_regex": "^R\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r postscript": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00815, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.00998, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "rounding"],
+      "max_error_pt": {"x": 0.2016, "y": 1.059},
+      "median_error_pt": {"x": 0.001979, "y": 0.001593},
+      "step_after_transforms_pt": 0.0001,
+      "tolerance_pt": 1.6
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^R\\ Software$", "creator_regex": "^R\\ Software$", "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00464, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00704, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.003182, "y": 0.7931},
+      "median_error_pt": {"x": 0.0009513, "y": 0.000773},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00464, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00704, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.003182, "y": 0.7931},
+      "median_error_pt": {"x": 0.0009513, "y": 0.000773},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0325, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0298, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.1481, "y": 0.7958},
+      "median_error_pt": {"x": 0.003897, "y": 0.004008},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00464, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00704, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.003182, "y": 0.7931},
+      "median_error_pt": {"x": 0.0009513, "y": 0.000773},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "base-r svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "line": {"accuracy_pt": 0.0026, "ctm_scale": 0.57622}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.57622,
+      "decimals_written": 7,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.001191, "y": 0.6089},
+      "median_error_pt": {"x": 0.0004387, "y": 0.0003273},
+      "step_after_transforms_pt": 5.762e-08,
+      "tolerance_pt": 0.91
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29)"},
+     "tool": "base-r"
+    }
+   }
+  },
+  "bokeh svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00312, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00534, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002319, "y": 0.7688},
+      "median_error_pt": {"x": 0.0005164, "y": 0.0007165},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "bokeh 3.10.2"},
+     "tool": "bokeh"
+    }
+   }
+  },
+  "bokeh svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00312, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00534, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002319, "y": 0.7688},
+      "median_error_pt": {"x": 0.0005164, "y": 0.0007165},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "bokeh 3.10.2"},
+     "tool": "bokeh"
+    }
+   }
+  },
+  "bokeh svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "line": {"accuracy_pt": 0.0296, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.01122, "y": 0.9722},
+      "median_error_pt": {"x": 0.003, "y": 0.003119},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.5
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "bokeh 3.10.2"},
+     "tool": "bokeh"
+    }
+   }
+  },
+  "bokeh svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "bokeh 3.10.2"},
+     "tool": "bokeh"
+    }
+   }
+  },
+  "bokeh svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00312, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00534, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002319, "y": 0.7688},
+      "median_error_pt": {"x": 0.0005164, "y": 0.0007165},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "bokeh 3.10.2"},
+     "tool": "bokeh"
+    }
+   }
+  },
+  "bokeh svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 1.81e-05, "ctm_scale": 0.75},
+       "line": {"accuracy_pt": 2.38e-05, "ctm_scale": 0.576}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.576,
+      "decimals_written": 7,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "float32"],
+      "max_error_pt": {"x": 1.708e-05, "y": 0.739},
+      "median_error_pt": {"x": 2.911e-06, "y": 2.129e-06},
+      "step_after_transforms_pt": 5.76e-08,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["invisible_copies", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "bokeh 3.10.2"},
+     "tool": "bokeh"
+    }
+   }
+  },
+  "direct d2": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 2,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["exact", "rounding"],
+      "max_error_pt": {"x": 0.005737, "y": 0.005659},
+      "median_error_pt": {"x": 0.002005, "y": 0.002354},
+      "step_after_transforms_pt": 0.01,
+      "tolerance_pt": 0.0086
+     },
+     "habits": [],
+     "match": {"creator": "^pdf\\-habits\\.sh\\ direct\\ writer$", "creator_regex": "^pdf\\-habits\\.sh\\ direct\\ writer$", "producer_regex": "^pdf\\-habits\\ direct\\ writer\\ d\\d+\\ s\\d+$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdf-habits direct writer 1"},
+     "tool": "direct"
+    }
+   }
+  },
+  "direct d2 scale 0.5": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 3,
+      "ctm_scale": 0.5,
+      "decimals_written": 2,
+      "digits_kept_unit_axis": {"x": 6, "y": 5},
+      "loss": ["exact", "rounding"],
+      "max_error_pt": {"x": 0.002587, "y": 0.002771},
+      "median_error_pt": {"x": 0.001157, "y": 0.001214},
+      "step_after_transforms_pt": 0.005,
+      "tolerance_pt": 0.0042
+     },
+     "habits": [],
+     "match": {"creator": "^pdf\\-habits\\.sh\\ direct\\ writer$", "creator_regex": "^pdf\\-habits\\.sh\\ direct\\ writer$", "producer_regex": "^pdf\\-habits\\ direct\\ writer\\ d\\d+\\ s\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdf-habits direct writer 1"},
+     "tool": "direct"
+    }
+   }
+  },
+  "direct d3": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["exact", "rounding"],
+      "max_error_pt": {"x": 0.0005805, "y": 0.0005728},
+      "median_error_pt": {"x": 0.0001862, "y": 0.0002244},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.00087
+     },
+     "habits": [],
+     "match": {"creator": "^pdf\\-habits\\.sh\\ direct\\ writer$", "creator_regex": "^pdf\\-habits\\.sh\\ direct\\ writer$", "producer_regex": "^pdf\\-habits\\ direct\\ writer\\ d\\d+\\ s\\d+$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdf-habits direct writer 1"},
+     "tool": "direct"
+    }
+   }
+  },
+  "direct d3 scale 0.5": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 3,
+      "ctm_scale": 0.5,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 6},
+      "loss": ["exact", "rounding"],
+      "max_error_pt": {"x": 0.0002617, "y": 0.0003304},
+      "median_error_pt": {"x": 0.0001025, "y": 0.0001185},
+      "step_after_transforms_pt": 0.0005,
+      "tolerance_pt": 0.0005
+     },
+     "habits": [],
+     "match": {"creator": "^pdf\\-habits\\.sh\\ direct\\ writer$", "creator_regex": "^pdf\\-habits\\.sh\\ direct\\ writer$", "producer_regex": "^pdf\\-habits\\ direct\\ writer\\ d\\d+\\ s\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdf-habits direct writer 1"},
+     "tool": "direct"
+    }
+   }
+  },
+  "direct d6": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 6,
+      "digits_kept_unit_axis": {"x": 9, "y": 9},
+      "loss": ["exact", "rounding"],
+      "max_error_pt": {"x": 5.661e-07, "y": 6.217e-07},
+      "median_error_pt": {"x": 6.142e-08, "y": 2.249e-07},
+      "step_after_transforms_pt": 1e-06,
+      "tolerance_pt": 9.3e-07
+     },
+     "habits": [],
+     "match": {"creator": "^pdf\\-habits\\.sh\\ direct\\ writer$", "creator_regex": "^pdf\\-habits\\.sh\\ direct\\ writer$", "producer_regex": "^pdf\\-habits\\ direct\\ writer\\ d\\d+\\ s\\d+$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdf-habits direct writer 1"},
+     "tool": "direct"
+    }
+   }
+  },
+  "direct d6 scale 0.5": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 3,
+      "ctm_scale": 0.5,
+      "decimals_written": 6,
+      "digits_kept_unit_axis": {"x": 10, "y": 9},
+      "loss": ["exact", "rounding"],
+      "max_error_pt": {"x": 2.875e-07, "y": 2.781e-07},
+      "median_error_pt": {"x": 4.162e-08, "y": 1.06e-07},
+      "step_after_transforms_pt": 5e-07,
+      "tolerance_pt": 4.3e-07
+     },
+     "habits": [],
+     "match": {"creator": "^pdf\\-habits\\.sh\\ direct\\ writer$", "creator_regex": "^pdf\\-habits\\.sh\\ direct\\ writer$", "producer_regex": "^pdf\\-habits\\ direct\\ writer\\ d\\d+\\ s\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdf-habits direct writer 1"},
+     "tool": "direct"
+    }
+   }
+  },
+  "excel libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "line": {"accuracy_pt": 0.0563, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["device units"],
+      "max_error_pt": {"x": 0.02335, "y": 0.023},
+      "median_error_pt": {"x": 0.00613, "y": 0.006995},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.035
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 4e-06},
+     "habits": ["coincident_drawn_once", "fill_stroke", "legend_samples"],
+     "match": {"creator": "^Calc$", "creator_regex": "^Calc$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "openpyxl 3.1.5; LibreOffice 24.2.7.2 420(Build:2)"},
+     "tool": "excel"
+    }
+   }
+  },
+  "ggplot2 cairo_pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00418, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00504, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002067, "y": 0.9321},
+      "median_error_pt": {"x": 0.0006941, "y": 0.0007546},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00909, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0109, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 2,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "rounding"],
+      "max_error_pt": {"x": 0.005053, "y": 0.9382},
+      "median_error_pt": {"x": 0.001118, "y": 0.001283},
+      "step_after_transforms_pt": 0.01,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^R$", "creator_regex": "^R$", "producer_regex": "^R\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00538, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00616, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.7402, "y": 0.9668},
+      "median_error_pt": {"x": 0.0006434, "y": 0.0006601},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.5
+     },
+     "habits": ["coincident_drawn_once", "corner_points_dropped", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00538, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00616, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.7399, "y": 0.9668},
+      "median_error_pt": {"x": 0.0006434, "y": 0.0006601},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.5
+     },
+     "habits": ["coincident_drawn_once", "corner_points_dropped", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0244, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0317, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.7415, "y": 0.7069},
+      "median_error_pt": {"x": 0.003652, "y": 0.00404},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["coincident_drawn_once", "corner_points_dropped", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00538, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00616, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.74, "y": 0.9668},
+      "median_error_pt": {"x": 0.0006434, "y": 0.0006601},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.5
+     },
+     "habits": ["coincident_drawn_once", "corner_points_dropped", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "line": {"accuracy_pt": 0.00236, "ctm_scale": 0.57622}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.57622,
+      "decimals_written": 8,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.8248, "y": 0.5217},
+      "median_error_pt": {"x": 0.0004259, "y": 0.0004698},
+      "step_after_transforms_pt": 5.762e-08,
+      "tolerance_pt": 1.2
+     },
+     "habits": ["coincident_drawn_once", "corner_points_dropped", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svglite-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0115, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0135, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.005259, "y": 0.9328},
+      "median_error_pt": {"x": 0.001064, "y": 0.001173},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svglite-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0112, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0136, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.005259, "y": 0.9323},
+      "median_error_pt": {"x": 0.001064, "y": 0.001224},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svglite-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0391, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0382, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.01574, "y": 0.9258},
+      "median_error_pt": {"x": 0.004376, "y": 0.003683},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svglite-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svglite-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0112, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0136, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.005259, "y": 0.9323},
+      "median_error_pt": {"x": 0.001064, "y": 0.001224},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "ggplot2 svglite-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00607, "ctm_scale": 0.768},
+       "line": {"accuracy_pt": 0.00853, "ctm_scale": 0.768}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.768,
+      "decimals_written": 7,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.004012, "y": 0.7151},
+      "median_error_pt": {"x": 0.0007906, "y": 0.0007135},
+      "step_after_transforms_pt": 7.68e-08,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "R version 4.3.3 (2024-02-29) ggplot2 4.0.5"},
+     "tool": "ggplot2"
+    }
+   }
+  },
+  "gnuplot cairolatex": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00634, "ctm_scale": 1.00002},
+       "line": {"accuracy_pt": 0.00853, "ctm_scale": 1.00002}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.00002,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation"],
+      "marker_offsets": {
+       "triangle": [0.000238, -0.0415]
+      },
+      "max_error_pt": {"x": 0.004299, "y": 0.5843},
+      "median_error_pt": {"x": 0.001017, "y": 0.001515},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.88
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^TeX$", "creator_regex": "^TeX$", "producer_regex": "^pdfTeX\\-\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot pdfcairo": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00634, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00853, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "marker_offsets": {
+       "triangle": [0.000435, 0.0899]
+      },
+      "max_error_pt": {"x": 0.004298, "y": 0.748},
+      "median_error_pt": {"x": 0.001139, "y": 0.001452},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot postscript": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0778, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.0529, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 4, "y": 3},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.02684, "y": 0.5941},
+      "median_error_pt": {"x": 0.01255, "y": 0.01207},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.89
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^gnuplot\\ \\d+(?:\\.\\d+)*\\ patchlevel\\ \\d+$", "creator_regex": "^gnuplot\\ \\d+(?:\\.\\d+)*\\ patchlevel\\ \\d+$", "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0123, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0112, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "marker_offsets": {
+       "triangle": [-6.14e-05, 0.119]
+      },
+      "max_error_pt": {"x": 0.006037, "y": 0.8378},
+      "median_error_pt": {"x": 0.001718, "y": 0.001604},
+      "step_after_transforms_pt": 0.001414,
+      "tolerance_pt": 1.3
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0121, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0112, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.005666, "y": 0.8377},
+      "median_error_pt": {"x": 0.001726, "y": 0.001635},
+      "step_after_transforms_pt": 0.001414,
+      "tolerance_pt": 1.3
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0245, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0331, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.01596, "y": 0.9091},
+      "median_error_pt": {"x": 0.00333, "y": 0.004033},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.4
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0121, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0112, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.005666, "y": 0.8377},
+      "median_error_pt": {"x": 0.001726, "y": 0.001635},
+      "step_after_transforms_pt": 0.001414,
+      "tolerance_pt": 1.3
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "gnuplot tikz": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0391, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0321, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 3,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.01476, "y": 0.4882},
+      "median_error_pt": {"x": 0.006414, "y": 0.005457},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 0.73
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^TeX$", "creator_regex": "^TeX$", "producer_regex": "^pdfTeX\\-\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "gnuplot 6.0 patchlevel 0"},
+     "tool": "gnuplot"
+    }
+   }
+  },
+  "libreoffice calc": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "line": {"accuracy_pt": 0.0497, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 4, "y": 5},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.03844, "y": 0.02534},
+      "median_error_pt": {"x": 0.006007, "y": 0.006302},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.058
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.61e-06},
+     "habits": ["coincident_drawn_once", "fill_stroke", "legend_samples"],
+     "match": {"creator": "^Calc$", "creator_regex": "^Calc$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "LibreOffice 24.2.7.2 420(Build:2)"},
+     "tool": "libreoffice"
+    }
+   }
+  },
+  "matplotlib eps-gs": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00127, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.00133, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "rounding"],
+      "max_error_pt": {"x": 0.001012, "y": 0.2387},
+      "median_error_pt": {"x": 0.0001744, "y": 0.000179},
+      "step_after_transforms_pt": 0.0001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "fill_stroke", "legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org/?$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org/?$", "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 8.05e-07, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 1.02e-06, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 10,
+      "digits_kept_unit_axis": {"x": 10, "y": 7},
+      "loss": ["computation", "exact", "float32"],
+      "max_error_pt": {"x": 2.061e-10, "y": 0.2387},
+      "median_error_pt": {"x": 9.663e-13, "y": 2.103e-12},
+      "step_after_transforms_pt": 1e-09,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pdf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pdf (figure scale)": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 10,
+      "digits_kept_unit_axis": {"x": 10, "y": 8},
+      "loss": ["computation", "exact"],
+      "max_error_pt": {"x": 2.059e-10, "y": 0.3574},
+      "median_error_pt": {"x": 9.805e-13, "y": 1.188e-10},
+      "step_after_transforms_pt": 1e-09,
+      "tolerance_pt": 0.54
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pdf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.6.3"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pdf (figure scale) scale 0.5": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 10,
+      "digits_kept_unit_axis": {"x": 10, "y": 8},
+      "loss": ["computation", "exact"],
+      "max_error_pt": {"x": 1.483e-10, "y": 0.1787},
+      "median_error_pt": {"x": 9.55e-12, "y": 5.939e-11},
+      "step_after_transforms_pt": 1e-09,
+      "tolerance_pt": 0.27
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pdf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.6.3"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pdf (figure scale) scale 2": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 10,
+      "digits_kept_unit_axis": {"x": 10, "y": 7},
+      "loss": ["computation", "exact", "rounding"],
+      "max_error_pt": {"x": 1.555e-10, "y": 0.7148},
+      "median_error_pt": {"x": 2.842e-12, "y": 2.376e-10},
+      "step_after_transforms_pt": 1e-09,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pdf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.6.3"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pdfscatter": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 8.05e-07, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 1.02e-06, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 10,
+      "digits_kept_unit_axis": {"x": 10, "y": 7},
+      "loss": ["computation", "exact", "float32"],
+      "max_error_pt": {"x": 2.061e-10, "y": 0.2387},
+      "median_error_pt": {"x": 9.663e-13, "y": 2.103e-12},
+      "step_after_transforms_pt": 1e-09,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pdf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pgf-lualatex": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.000764, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00122, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 5,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.000621, "y": 0.2392},
+      "median_error_pt": {"x": 0.0002564, "y": 0.0002427},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pgf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib pgf-pdflatex": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.000764, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00122, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 5,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.000621, "y": 0.2392},
+      "median_error_pt": {"x": 0.0002564, "y": 0.0002427},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pgf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00481, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00555, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 5},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002437, "y": 0.2407},
+      "median_error_pt": {"x": 0.00057, "y": 0.0007017},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00481, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00555, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 5},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002437, "y": 0.2407},
+      "median_error_pt": {"x": 0.0005699, "y": 0.0007017},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0307, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0295, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 1.465, "y": 0.2409},
+      "median_error_pt": {"x": 0.003225, "y": 0.002155},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 2.2
+     },
+     "habits": [
+      "coincident_drawn_once",
+      "corner_points_dropped",
+      "draws_outside_limits",
+      "legend_samples"
+     ],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00481, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00555, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 5},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002437, "y": 0.2407},
+      "median_error_pt": {"x": 0.0005699, "y": 0.0007017},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 2.9e-05, "ctm_scale": 0.75},
+       "line": {"accuracy_pt": 2.4e-05, "ctm_scale": 0.768}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.75,
+      "decimals_written": 8,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "float32"],
+      "max_error_pt": {"x": 1.399e-05, "y": 0.2531},
+      "median_error_pt": {"x": 2.66e-06, "y": 2.125e-06},
+      "step_after_transforms_pt": 7.5e-08,
+      "tolerance_pt": 0.38
+     },
+     "habits": [
+      "draws_outside_limits",
+      "fill_stroke",
+      "invisible_copies",
+      "legend_samples"
+     ],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svgtext-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00481, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00555, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 5},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002437, "y": 0.2407},
+      "median_error_pt": {"x": 0.00057, "y": 0.0007017},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svgtext-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00481, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00555, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 5},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002437, "y": 0.2407},
+      "median_error_pt": {"x": 0.0005699, "y": 0.0007017},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svgtext-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0307, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0295, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.01151, "y": 0.2409},
+      "median_error_pt": {"x": 0.00282, "y": 0.002738},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svgtext-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svgtext-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00481, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00555, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 7, "y": 5},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002437, "y": 0.2407},
+      "median_error_pt": {"x": 0.0005699, "y": 0.0007017},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "matplotlib svgtext-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 2.9e-05, "ctm_scale": 0.75},
+       "line": {"accuracy_pt": 2.4e-05, "ctm_scale": 0.768}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.75,
+      "decimals_written": 8,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "float32"],
+      "max_error_pt": {"x": 1.399e-05, "y": 0.2531},
+      "median_error_pt": {"x": 2.66e-06, "y": 2.125e-06},
+      "step_after_transforms_pt": 7.5e-08,
+      "tolerance_pt": 0.38
+     },
+     "habits": [
+      "draws_outside_limits",
+      "fill_stroke",
+      "invisible_copies",
+      "legend_samples"
+     ],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "matplotlib 3.10.1"},
+     "tool": "matplotlib"
+    }
+   }
+  },
+  "octave fltk": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.000734, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.00101, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "exact", "rounding"],
+      "max_error_pt": {"x": 0.0005214, "y": 0.2387},
+      "median_error_pt": {"x": 0.0001173, "y": 0.0001156},
+      "step_after_transforms_pt": 0.0001,
+      "tolerance_pt": 0.36
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.02e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave gnuplot": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0467, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.0503, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 4, "y": 3},
+      "loss": ["computation", "rounding"],
+      "marker_offsets": {
+       "triangle": [0.00208, 0.0258]
+      },
+      "max_error_pt": {"x": 0.03086, "y": 0.8668},
+      "median_error_pt": {"x": 0.01132, "y": 0.01082},
+      "step_after_transforms_pt": 0.0001,
+      "tolerance_pt": 1.3
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^gnuplot\\ \\d+(?:\\.\\d+)*\\ patchlevel\\ \\d+$", "creator_regex": "^gnuplot\\ \\d+(?:\\.\\d+)*\\ patchlevel\\ \\d+$", "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave qt": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.000734, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.00101, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "exact", "rounding"],
+      "max_error_pt": {"x": 0.0005214, "y": 0.2387},
+      "median_error_pt": {"x": 0.0001173, "y": 0.0001138},
+      "step_after_transforms_pt": 0.0001,
+      "tolerance_pt": 0.36
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.02e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00492, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00486, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.002711, "y": 0.2386},
+      "median_error_pt": {"x": 0.000634, "y": 0.0005029},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.02e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00492, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00486, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.002711, "y": 0.2386},
+      "median_error_pt": {"x": 0.000634, "y": 0.0005029},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.02e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0225, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0279, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.01045, "y": 0.239},
+      "median_error_pt": {"x": 0.002984, "y": 0.002018},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.02e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00492, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00486, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "device units", "exact"],
+      "max_error_pt": {"x": 0.002711, "y": 0.2386},
+      "median_error_pt": {"x": 0.000634, "y": 0.0005029},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.36
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.02e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "octave svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.000767, "ctm_scale": 0.75},
+       "line": {"accuracy_pt": 0.000758, "ctm_scale": 0.768}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.768,
+      "decimals_written": 7,
+      "digits_kept_unit_axis": {"x": 6, "y": 6},
+      "loss": ["computation", "exact", "float32"],
+      "max_error_pt": {"x": 0.0003918, "y": 0.1833},
+      "median_error_pt": {"x": 8.736e-05, "y": 7.725e-05},
+      "step_after_transforms_pt": 7.68e-08,
+      "tolerance_pt": 0.27
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 2.32e-06},
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "GNU Octave, version 8.4.0"},
+     "tool": "octave"
+    }
+   }
+  },
+  "pgfplots latex-dvipdfmx": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 4.81e-05, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 5.7e-05, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 5,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "truncation"],
+      "max_error_pt": {"x": 0.00357, "y": 0.6651},
+      "median_error_pt": {"x": 1.1e-05, "y": 8.072e-06},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^\\ TeX\\ output\\ \\d+(?:\\.\\d+)*:\\d+$", "creator_regex": "^\\ TeX\\ output\\ \\d+(?:\\.\\d+)*:\\d+$", "producer_regex": "^dvipdfmx\\ \\(\\d+\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian); pgfplots"},
+     "tool": "pgfplots"
+    }
+   }
+  },
+  "pgfplots latex-dvips": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00125, "ctm_scale": 0.1},
+       "line": {"accuracy_pt": 0.0013, "ctm_scale": 0.1}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 0.1,
+      "decimals_written": 4,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation"],
+      "max_error_pt": {"x": 0.003366, "y": 0.6659},
+      "median_error_pt": {"x": 0.00016, "y": 0.0001259},
+      "step_after_transforms_pt": 0.0001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^dvips\\(k\\)\\ \\d+(?:\\.\\d+)*\\ \\(TeX\\ Live\\ \\d+\\)\\ \\ Copyright\\ \\d+\\ Radical\\ Eye\\ Software$", "creator_regex": "^dvips\\(k\\)\\ \\d+(?:\\.\\d+)*\\ \\(TeX\\ Live\\ \\d+\\)\\ \\ Copyright\\ \\d+\\ Radical\\ Eye\\ Software$", "producer_regex": "^GPL\\ Ghostscript\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian); pgfplots"},
+     "tool": "pgfplots"
+    }
+   }
+  },
+  "pgfplots lualatex": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 2.36e-05, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 2.99e-05, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 5,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "rounding", "truncation"],
+      "max_error_pt": {"x": 0.00357, "y": 0.6651},
+      "median_error_pt": {"x": 4.27e-06, "y": 4.496e-06},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^TeX$", "creator_regex": "^TeX$", "producer_regex": "^LuaTeX\\-\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian); pgfplots"},
+     "tool": "pgfplots"
+    }
+   }
+  },
+  "pgfplots pdflatex": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 4.81e-05, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 5.7e-05, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 5,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "truncation"],
+      "max_error_pt": {"x": 0.00357, "y": 0.6651},
+      "median_error_pt": {"x": 1.1e-05, "y": 8.072e-06},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^TeX$", "creator_regex": "^TeX$", "producer_regex": "^pdfTeX\\-\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian); pgfplots"},
+     "tool": "pgfplots"
+    }
+   }
+  },
+  "plotly firefox": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0102, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0106, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "marker_offsets": {
+       "triangle": [2.1e-05, 0.116]
+      },
+      "max_error_pt": {"x": 0.00594, "y": 0.6622},
+      "median_error_pt": {"x": 0.001484, "y": 0.001297},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.99
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Mozilla\\ Firefox\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^Mozilla\\ Firefox\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "plotly firefox-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0438, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0109, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "marker_offsets": {
+       "polygon": [0.0192, 0.0246],
+       "triangle": [0.0198, 0.135]
+      },
+      "max_error_pt": {"x": 0.005939, "y": 0.6571},
+      "median_error_pt": {"x": 0.001484, "y": 0.001297},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.99
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "plotly firefox-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.274, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.751, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "marker_offsets": {
+       "cross": [0.0728, 0.0728],
+       "diamond": [0.0716, 0.0719],
+       "plus": [0.0712, 0.0718],
+       "polygon": [0.0728, 0.0737],
+       "square": [0.0732, 0.0692],
+       "triangle": [0.0756, 0.188]
+      },
+      "max_error_pt": {"x": 0.005939, "y": 0.6407},
+      "median_error_pt": {"x": 0.001484, "y": 0.001297},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.96
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "plotly firefox-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0267, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.037, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units", "exact"],
+      "marker_offsets": {
+       "triangle": [0.000429, 0.115]
+      },
+      "max_error_pt": {"x": 0.01584, "y": 0.715},
+      "median_error_pt": {"x": 0.002429, "y": 0.003831},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["coincident_drawn_once", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "plotly firefox-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "plotly firefox-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0102, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0106, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "marker_offsets": {
+       "triangle": [9.71e-06, 0.116]
+      },
+      "max_error_pt": {"x": 0.005939, "y": 0.6621},
+      "median_error_pt": {"x": 0.001484, "y": 0.001297},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.99
+     },
+     "habits": ["legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "plotly firefox-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00636, "ctm_scale": 0.75},
+       "line": {"accuracy_pt": 0.00585, "ctm_scale": 0.576}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.576,
+      "decimals_written": 9,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation"],
+      "marker_offsets": {
+       "triangle": [-2.22e-06, 0.116]
+      },
+      "max_error_pt": {"x": 0.003408, "y": 0.5095},
+      "median_error_pt": {"x": 0.001236, "y": 0.001205},
+      "step_after_transforms_pt": 5.76e-10,
+      "tolerance_pt": 0.76
+     },
+     "habits": ["fill_stroke", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "plotly 7.2.0"},
+     "tool": "plotly"
+    }
+   }
+  },
+  "powerpoint libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "line": {"accuracy_pt": 0.046, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": null, "y": null},
+      "loss": ["device units"],
+      "max_error_pt": {"x": 0.02781, "y": 0.02677},
+      "median_error_pt": {"x": 0.006795, "y": 0.007966},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.042
+     },
+     "habit_limits": {"coincident_drawn_once_pt": 3.33e-06},
+     "habits": [
+      "coincident_drawn_once",
+      "corner_points_dropped",
+      "fill_stroke",
+      "legend_samples"
+     ],
+     "match": {"creator": "^Impress$", "creator_regex": "^Impress$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "python-pptx 1.0.2; LibreOffice 24.2.7.2 420(Build:2)"},
+     "tool": "powerpoint"
+    }
+   }
+  },
+  "raw-svg elements-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00294, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.002114, "y": 0.6778},
+      "median_error_pt": {"x": 0.0005091, "y": 0.0006281},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg elements-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00294, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.002114, "y": 0.6778},
+      "median_error_pt": {"x": 0.0005091, "y": 0.0006281},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg elements-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0311, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0294, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.01099, "y": 0.739},
+      "median_error_pt": {"x": 0.002841, "y": 0.003399},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg elements-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg elements-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00294, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.002114, "y": 0.6778},
+      "median_error_pt": {"x": 0.0005083, "y": 0.0006281},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg elements-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 1.5e-05, "ctm_scale": 0.768},
+       "line": {"accuracy_pt": 2.78e-05, "ctm_scale": 0.768}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.768,
+      "decimals_written": 9,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "float32"],
+      "max_error_pt": {"x": 1.275e-05, "y": 0.5208},
+      "median_error_pt": {"x": 2.615e-06, "y": 2.259e-06},
+      "step_after_transforms_pt": 7.68e-09,
+      "tolerance_pt": 0.78
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg use-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00294, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.002559, "y": 0.6779},
+      "median_error_pt": {"x": 0.0009467, "y": 0.0009189},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg use-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00294, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.002114, "y": 0.6778},
+      "median_error_pt": {"x": 0.0005083, "y": 0.0006281},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg use-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0311, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0294, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.01099, "y": 0.739},
+      "median_error_pt": {"x": 0.002841, "y": 0.003399},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.1
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg use-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg use-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00294, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units"],
+      "max_error_pt": {"x": 0.002114, "y": 0.6778},
+      "median_error_pt": {"x": 0.0005083, "y": 0.0006281},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "raw-svg use-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 1.5e-05, "ctm_scale": 0.768},
+       "line": {"accuracy_pt": 2.78e-05, "ctm_scale": 0.768}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.768,
+      "decimals_written": 9,
+      "digits_kept_unit_axis": {"x": 8, "y": 3},
+      "loss": ["computation", "float32"],
+      "max_error_pt": {"x": 1.275e-05, "y": 0.5208},
+      "median_error_pt": {"x": 2.615e-06, "y": 2.259e-06},
+      "step_after_transforms_pt": 7.68e-09,
+      "tolerance_pt": 0.78
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "rsvg-convert version 2.58.0; wkhtmltopdf 0.12.6; Inkscape 1.2.2 (b0a8486541, 2022-12-01)"},
+     "tool": "raw-svg"
+    }
+   }
+  },
+  "reportlab pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.000112, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.000109, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 5,
+      "digits_kept_unit_axis": {"x": 7, "y": 3},
+      "loss": ["computation", "rounding"],
+      "max_error_pt": {"x": 5.641e-05, "y": 0.6781},
+      "median_error_pt": {"x": 1.174e-05, "y": 8.588e-06},
+      "step_after_transforms_pt": 1e-05,
+      "tolerance_pt": 1.0
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^ReportLab\\ PDF\\ Library\\ \\-\\ www\\.reportlab\\.com$", "creator_regex": "^ReportLab\\ PDF\\ Library\\ \\-\\ www\\.reportlab\\.com$", "producer_regex": "^ReportLab\\ PDF\\ Library\\ \\-\\ www\\.reportlab\\.com$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "reportlab svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00346, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00523, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 2,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002175, "y": 0.4992},
+      "median_error_pt": {"x": 0.0004127, "y": 0.0006074},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.75
+     },
+     "habits": ["draws_outside_limits", "halo", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "reportlab svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00346, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002175, "y": 0.4992},
+      "median_error_pt": {"x": 0.0004127, "y": 0.0006074},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.75
+     },
+     "habits": ["draws_outside_limits", "halo", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "reportlab svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.02, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0294, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.01245, "y": 0.5086},
+      "median_error_pt": {"x": 0.003642, "y": 0.003141},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.76
+     },
+     "habits": ["coincident_drawn_once", "draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "reportlab svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "reportlab svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00346, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00523, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 7,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 6, "y": 3},
+      "loss": ["computation", "device units", "rounding"],
+      "max_error_pt": {"x": 0.002178, "y": 0.4992},
+      "median_error_pt": {"x": 0.0004127, "y": 0.0006074},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.75
+     },
+     "habits": ["draws_outside_limits", "halo", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "reportlab svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 7.62e-06, "ctm_scale": 0.57622},
+       "line": {"accuracy_pt": 7.08e-05, "ctm_scale": 0.57622}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.57622,
+      "decimals_written": 7,
+      "digits_kept_unit_axis": {"x": 7, "y": 3},
+      "loss": ["computation", "float32"],
+      "max_error_pt": {"x": 3.777e-05, "y": 0.3909},
+      "median_error_pt": {"x": 2.189e-06, "y": 1.279e-06},
+      "step_after_transforms_pt": 5.762e-08,
+      "tolerance_pt": 0.59
+     },
+     "habits": [
+      "coincident_drawn_once",
+      "draws_outside_limits",
+      "fill_stroke",
+      "legend_samples"
+     ],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "reportlab 4.1.0"},
+     "tool": "reportlab"
+    }
+   }
+  },
+  "seaborn seaborn": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 8.05e-07, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 1.02e-06, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 10,
+      "digits_kept_unit_axis": {"x": 10, "y": 7},
+      "loss": ["computation", "exact", "float32"],
+      "max_error_pt": {"x": 2.061e-10, "y": 0.2387},
+      "median_error_pt": {"x": 9.663e-13, "y": 2.103e-12},
+      "step_after_transforms_pt": 1e-09,
+      "tolerance_pt": 0.36
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "creator_regex": "^Matplotlib\\ v\\d+(?:\\.\\d+)*,\\ https://matplotlib\\.org$", "producer_regex": "^Matplotlib\\ pdf\\ backend\\ v\\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": "seaborn 0.13.2; matplotlib 3.10.1"},
+     "tool": "seaborn"
+    }
+   }
+  },
+  "vega pdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 1.52e-05, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00101, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 8,
+      "ctm_scale": 1.0,
+      "decimals_written": 23,
+      "digits_kept_unit_axis": {"x": 8, "y": 8},
+      "loss": ["float32", "rounding"],
+      "max_error_pt": {"x": 2.511e-05, "y": 1.614e-05},
+      "median_error_pt": {"x": 3.449e-06, "y": 1.245e-06},
+      "step_after_transforms_pt": 1e-23,
+      "tolerance_pt": 3.8e-05
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^svg\\d+pdf$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  },
+  "vega svg-cairosvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00346, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["device units"],
+      "marker_offsets": {
+       "triangle": [-3.63e-08, -0.144]
+      },
+      "max_error_pt": {"x": 0.002512, "y": 0.002454},
+      "median_error_pt": {"x": 0.0008696, "y": 0.000913},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.0038
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  },
+  "vega svg-inkscape": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00346, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["device units"],
+      "marker_offsets": {
+       "triangle": [-2.35e-07, -0.144]
+      },
+      "max_error_pt": {"x": 0.002512, "y": 0.002454},
+      "median_error_pt": {"x": 0.0008696, "y": 0.000913},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.0038
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "creator_regex": "^Inkscape\\ \\d+(?:\\.\\d+)*\\ \\(https://inkscape\\.org\\)$", "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  },
+  "vega svg-libreoffice": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.0226, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.0318, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 10,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 4},
+      "loss": ["device units"],
+      "marker_offsets": {
+       "triangle": [-3.54e-06, -0.141]
+      },
+      "max_error_pt": {"x": 0.01104, "y": 0.01111},
+      "median_error_pt": {"x": 0.00372, "y": 0.003405},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.017
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^Draw$", "creator_regex": "^Draw$", "producer_regex": "^LibreOffice\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  },
+  "vega svg-raster": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "decimals_written": null,
+      "digits_kept_unit_axis": null,
+      "loss": [],
+      "max_error_pt": {"x": null, "y": null},
+      "median_error_pt": {"x": null, "y": null},
+      "step_after_transforms_pt": null,
+      "tolerance_pt": null
+     },
+     "habits": [],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": null},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  },
+  "vega svg-rsvg": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 0.00346, "ctm_scale": 1.0},
+       "line": {"accuracy_pt": 0.00462, "ctm_scale": 1.0}
+      },
+      "colour_decimals": 6,
+      "ctm_scale": 1.0,
+      "decimals_written": 3,
+      "digits_kept_unit_axis": {"x": 5, "y": 5},
+      "loss": ["device units"],
+      "marker_offsets": {
+       "triangle": [-3.63e-08, -0.144]
+      },
+      "max_error_pt": {"x": 0.002512, "y": 0.002453},
+      "median_error_pt": {"x": 0.0008696, "y": 0.000913},
+      "step_after_transforms_pt": 0.001,
+      "tolerance_pt": 0.0038
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "absent", "creator_regex": null, "producer_regex": "^cairo\\ \\d+(?:\\.\\d+)*\\ \\(https://cairographics\\.org\\)$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  },
+  "vega svg-wkhtmltopdf": {
+   "by_machine": {
+    "Linux Mint 22/d04ee5d5e9": {
+     "accuracy": {
+      "by_kind": {
+       "bar": {"accuracy_pt": 1.62, "ctm_scale": 0.75},
+       "line": {"accuracy_pt": 0.000584, "ctm_scale": 0.576}
+      },
+      "colour_decimals": 9,
+      "ctm_scale": 0.576,
+      "decimals_written": 9,
+      "digits_kept_unit_axis": {"x": 8, "y": 8},
+      "loss": ["float32"],
+      "marker_offsets": {
+       "triangle": [-9.82e-08, -0.144]
+      },
+      "max_error_pt": {"x": 9.649e-06, "y": 8.402e-06},
+      "median_error_pt": {"x": 1.321e-06, "y": 9.436e-07},
+      "step_after_transforms_pt": 5.767e-10,
+      "tolerance_pt": 1.4e-05
+     },
+     "habits": ["draws_outside_limits", "legend_samples"],
+     "match": {"creator": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "creator_regex": "^wkhtmltopdf\\ \\d+(?:\\.\\d+)*$", "producer_regex": "^Qt\\ \\d+(?:\\.\\d+)*$"},
+     "measured": {"date": "2026-12-09", "os": "Linux Mint 22 (6.8.0-55-generic, x86_64)", "tool_version": ""},
+     "tool": "vega"
+    }
+   }
+  }
+ },
+ "revision": 6,
+ "schema": "pdf-habits.schema.json",
+ "version": 1
+}

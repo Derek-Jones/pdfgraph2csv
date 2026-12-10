@@ -1,0 +1,19 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label,axis
+1,4,open-diamond,TPD,0,W−ORBS,"1120.707222,11908.75406",black,#000000,19.75,
+1,4,bar,Deletions,0,W−ORBS,1055.039728,deepskyblue,#00beff,,left
+1,4,bar,Time,0,W−ORBS,16672.7694,salmon,#ff6a6a,,right
+1,4,open-diamond,TPD,0,VSM(γ : 0.6),"455.760847,4842.97293",black,#000000,8.03,
+1,4,bar,Deletions,0,VSM(γ : 0.6),484.985402,deepskyblue,#00beff,,left
+1,4,bar,Time,0,VSM(γ : 0.6),3116.57686,salmon,#ff6a6a,,right
+1,4,open-diamond,TPD,0,VSM(γ : 0.7),"437.939899,4653.6059",black,#000000,7.72,
+1,4,bar,Deletions,0,VSM(γ : 0.7),497.496067,deepskyblue,#00beff,,left
+1,4,bar,Time,0,VSM(γ : 0.7),3072.5825,salmon,#ff6a6a,,right
+1,4,open-diamond,TPD,0,VSM(γ : 0.8),"432.971634,4600.81267",black,#000000,7.63,
+1,4,filled-rectangle,Deletions,1,VSM(γ : 0.8),2234.939498,deepskyblue,#00beff,,left
+1,4,filled-rectangle,Time,1,VSM(γ : 0.8),22072.31197,salmon,#ff6a6a,,right
+1,4,open-diamond,TPD,1,VSM(γ : 0.8),"1919.391711,20395.64865",black,#000000,,
+1,4,bar,Deletions,0,VSM(γ : 0.8),526.243596,deepskyblue,#00beff,,left
+1,4,bar,Time,0,VSM(γ : 0.8),3212.9819,salmon,#ff6a6a,,right
+1,4,open-diamond,TPD,0,VSM(γ : 0.9),"409.732398,4353.87042",black,#000000,7.22,
+1,4,bar,Deletions,0,VSM(γ : 0.9),553.677056,deepskyblue,#00beff,,left
+1,4,bar,Time,0,VSM(γ : 0.9),3199.59231,salmon,#ff6a6a,,right

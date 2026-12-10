@@ -7,7 +7,6 @@
    "errbars": false,
    "exclude_legend": false,
    "glyph_centre": "marker",
-   "heatmap": false,
    "inside_only": false,
    "integer": [],
    "internal": false,
@@ -91,56 +90,11 @@
     "color_hex"
    ],
    "data": {
-    "color": [
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue",
-     "steelblue"
-    ],
-    "color_hex": [
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4",
-     "#1f77b4"
-    ],
-    "legend_key": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "series": [
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     ""
-    ],
-    "symbol": [
-     "bar",
-     "bar",
-     "bar",
-     "bar",
-     "bar",
-     "bar",
-     "bar",
-     "bar"
-    ],
+    "color": "steelblue",
+    "color_hex": "#1f77b4",
+    "legend_key": 0,
+    "series": "",
+    "symbol": "bar",
     "x_coord": [
      0,
      45,
@@ -230,7 +184,7 @@
    ]
   }
  ],
- "schema_version": 2,
+ "schema_version": 3,
  "source": {
   "creator": "Matplotlib v3.11.2, https://matplotlib.org",
   "encrypted": false,

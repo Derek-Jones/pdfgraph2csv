@@ -6,7 +6,9 @@ mpl-*.csv contain, so these cases test true values, not just snapshots.
 Only needed if the files are lost; the committed PDFs are the test inputs.
 """
 import os
+
 import matplotlib
+
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
@@ -309,6 +311,7 @@ no_ticks()
 # original: mpl-font-type42.pdf.
 def _font_variants():
     import io
+
     import pikepdf
     from fontTools.ttLib import TTFont
     with plt.rc_context({"pdf.fonttype": 42}):
@@ -356,7 +359,7 @@ def _font_variants():
                 if not keep_subtype:
                     del obj["/Subtype"]
 
-        def conv(b):
+        def conv(b, cid2gid=cid2gid):
             b = bytes(b)
             return pikepdf.String(b"".join(
                 cid2gid.get((b[i] << 8) | b[i + 1], 0).to_bytes(2, "big")

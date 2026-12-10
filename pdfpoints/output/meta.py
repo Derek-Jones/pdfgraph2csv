@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal, TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
-from ..scales import map_number
-from ..model import Axis, Graph
 from ..graphs.lookup import facet_grid
+from ..model import Axis, GraphOut
+from ..scales import map_number
 
 if TYPE_CHECKING:
     from .rows import Row
@@ -39,8 +39,25 @@ class RunInfo:
     the --namecol axis names, the PDFPOINTS_WHY lines, and the running
     graph numbers (the numbers given while reading, and those of the
     graphs with points, both counted through the document)."""
-    __slots__ = ("graphs", "graph_pages", "warnings", "out_of_memory", "meta", "axis_names", "why",
-                 "graph_no", "out_no", "json", "json_internal", "json_graphs", "pages_read", "page_why")
+    __slots__ = (
+        "axis_names",
+        "graph_no",
+        "graph_pages",
+        "graphs",
+        "habit_graphs",
+        "habits",
+        "json",
+        "json_graphs",
+        "json_internal",
+        "meta",
+        "out_no",
+        "out_of_memory",
+        "page_rules",
+        "page_why",
+        "pages_read",
+        "warnings",
+        "why",
+    )
 
     def __init__(self) -> None:
         self.graphs = 0
@@ -59,9 +76,14 @@ class RunInfo:
         self.json_graphs: list[dict[str, Any]] = []
         self.pages_read: list[int] = []
         self.page_why: dict[int, list[str]] = {}
+        # --habits: the habit record is written as well (cli._write_habits);
+        # the rules and normalisers that changed something, page by page
+        self.habits = False
+        self.page_rules: dict[int, list[tuple[str, int, int, int]]] = {}
+        self.habit_graphs: list[dict[str, Any]] = []
 
 
-def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[MetaRecord]:
+def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRecord]:
     """One record per graph for the --meta file: page and graph number,
     title, figure number and caption, the number of data points reported,
     and the values at the lowest and highest labelled tick of each axis."""
@@ -77,28 +99,28 @@ def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[MetaRecor
             # (the cells of a facet grid are one graph: the lowest and
             # highest ticks over its cells)
             m = seen[(grid, g["no"])]
-            lo, hi = tick_range(g["x"])
+            xr = tick_range(g["x"])
             old_lo, old_hi = m["x_tick_min"], m["x_tick_max"]
-            if isinstance(lo, (int, float)) and isinstance(old_lo, (int, float)):
-                m["x_tick_min"], m["x_tick_max"] = min(old_lo, lo), max(old_hi, hi)
-            lo, hi = tick_range(g["y"])
+            if xr is not None and isinstance(old_lo, (int, float)) and isinstance(old_hi, (int, float)):
+                m["x_tick_min"], m["x_tick_max"] = min(old_lo, xr[0]), max(old_hi, xr[1])
+            yr = tick_range(g["y"])
             old_lo, old_hi = m["y_tick_min"], m["y_tick_max"]
-            if isinstance(lo, (int, float)) and isinstance(old_lo, (int, float)):
-                m["y_tick_min"], m["y_tick_max"] = min(old_lo, lo), max(old_hi, hi)
+            if yr is not None and isinstance(old_lo, (int, float)) and isinstance(old_hi, (int, float)):
+                m["y_tick_min"], m["y_tick_max"] = min(old_lo, yr[0]), max(old_hi, yr[1])
             continue
         m = {"page": pno, "graph": g["no"] or "", "title": g["title"],
              "figure": g.get("figure", ""), "caption": g.get("caption", ""),
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
              "points": counts.get(g["no"], 0)}
-        m["x_tick_min"], m["x_tick_max"] = tick_range(g["x"])
-        m["y_tick_min"], m["y_tick_max"] = tick_range(g["y"])
+        m["x_tick_min"], m["x_tick_max"] = tick_cells(g["x"])
+        m["y_tick_min"], m["y_tick_max"] = tick_cells(g["y"])
         k2: Literal["x2", "y2"] | None = "y2" if "y2" in g else "x2" if "x2" in g else None
-        m["axis2"] = ("%s %s" % (k2[0], g["twin"]["sides"][1])) if k2 and g.get("twin") else ""
-        m["axis2_tick_min"], m["axis2_tick_max"] = tick_range(g[k2]) if k2 else ("", "")
+        m["axis2"] = ("{} {}".format(k2[0], g["twin"]["sides"][1])) if k2 and g.get("twin") else ""
+        m["axis2_tick_min"], m["axis2_tick_max"] = tick_cells(g[k2]) if k2 else ("", "")
         if "third" in g:
             # a ternary chart: its left side's scale, the z_coord column
             m["axis2"] = "z left"
-            m["axis2_tick_min"], m["axis2_tick_max"] = tick_range(g["third"])
+            m["axis2_tick_min"], m["axis2_tick_max"] = tick_cells(g["third"])
         # heat maps: what the tiles' value column holds (the colour bar's title)
         m["value_name"] = g.get("value_name", "")
         out.append(m)
@@ -110,21 +132,34 @@ def graph_meta(pno: int, graphs: list[Graph], rows: list[Row]) -> list[MetaRecor
 _TICK_AGREE = 0.02  # a labelled tick agrees with its value within 2% of the range
 
 
-def tick_range(axis: Axis) -> tuple[float | str, float | str]:
-    """The values of an axis's lowest and highest labelled ticks (for a
-    category axis the first and last category along it), with the axis
-    multiplier (e.g. x10^-9) applied.  ("", "") if unknown."""
+def tick_cells(axis: Axis) -> tuple[float | str, float | str]:
+    """tick_range or category_range as the CSV and JSON write them: ("",
+    "") if unknown."""
+    return tick_range(axis) or category_range(axis) or ("", "")
+
+
+def category_range(axis: Axis) -> tuple[str, str] | None:
+    """The first and last category along a category axis; None on a
+    scale or an axis with no categories."""
     m = axis.get("map")
-    if not m:
-        return "", ""
-    if m["kind"] == "nominal":
-        pos = sorted(m["ticks"], key=lambda tv: tv[0])
-        return (pos[0][1], pos[-1][1]) if pos else ("", "")
+    if not m or m["kind"] != "nominal":
+        return None
+    pos = sorted(m["ticks"], key=lambda tv: tv[0])
+    return (pos[0][1], pos[-1][1]) if pos else None
+
+
+def tick_range(axis: Axis) -> tuple[float, float] | None:
+    """The values of a scale's lowest and highest labelled ticks, with the
+    axis multiplier (e.g. x10^-9) applied; None if unknown or a category
+    axis (category_range)."""
+    m = axis.get("map")
+    if not m or m["kind"] == "nominal":
+        return None
     scale = 10.0 ** axis.get("multiplier", 0)
     ticks = [(c, v) for c, v in axis.get("ticks", ())
              if isinstance(v, (int, float)) and not isinstance(v, bool)]
     if not ticks:
-        return "", ""
+        return None
     vals = [v * scale for _, v in ticks]
     if m.get("n", len(ticks)) < len(ticks):
         # the fit set a misread label aside (e.g. "0.5" for -0.5): such a

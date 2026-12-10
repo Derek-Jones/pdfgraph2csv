@@ -20,11 +20,12 @@ import os
 from fractions import Fraction
 
 import matplotlib
+
 matplotlib.use("pdf")
-import matplotlib.dates as mdates                   # noqa: E402
-import matplotlib.pyplot as plt                     # noqa: E402
-import numpy as np                                  # noqa: E402
-from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator  # noqa: E402
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 plt.rcParams["pdf.compression"] = 6
@@ -51,7 +52,7 @@ rng = np.random.default_rng(7)
 
 # clock times: points every 45 minutes from 08:00, labels HH:MM; the value
 # is in hours (08:45 is 8.75)
-T0 = dt.datetime(2024, 1, 1, 8)
+T0 = dt.datetime(2024, 1, 1, 8)  # noqa: DTZ001 - local clock times, as plotted
 TS = [T0 + dt.timedelta(minutes=45 * i) for i in range(8)]
 fig, ax = plt.subplots()
 ax.plot(TS, Y, "o")
@@ -67,13 +68,13 @@ ax.plot(HRS, Y, "o")
 ax.set_xlim(6, 18)
 ax.xaxis.set_major_locator(FixedLocator([6, 9, 12, 15, 18]))
 ax.xaxis.set_major_formatter(FuncFormatter(
-    lambda v, p: "%d %s" % ((int(v) - 1) % 12 + 1, "AM" if v < 12 else "PM")))
+    lambda v, p: f'{(int(v) - 1) % 12 + 1} {("AM" if v < 12 else "PM")}'))
 save(fig, "mpl-tick-ampm")
 truth("mpl-tick-ampm", [(1, 1, h, y) for h, y in zip(HRS, Y)])
 
 # dates with times and no year ("01 Mar 06:00"): the value is the day of
 # the year plus the fraction of the day (1 March is day 60)
-DAYS = [dt.datetime(2024, 3, 1) + dt.timedelta(hours=5 * i) for i in range(8)]
+DAYS = [dt.datetime(2024, 3, 1) + dt.timedelta(hours=5 * i) for i in range(8)]  # noqa: DTZ001 - local times, as plotted
 fig, ax = plt.subplots()
 ax.plot(DAYS, Y, "s")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b %H:%M"))
@@ -87,7 +88,7 @@ fig, ax = plt.subplots()
 ax.plot(ANG, Y, "^")
 ax.set_xlim(0, 360)
 ax.xaxis.set_major_locator(MultipleLocator(60))
-ax.xaxis.set_major_formatter(FuncFormatter(lambda v, p: "%d°" % v))
+ax.xaxis.set_major_formatter(FuncFormatter(lambda v, p: f"{int(v)}°"))
 save(fig, "mpl-tick-degrees")
 truth("mpl-tick-degrees", [(1, 1, a, y) for a, y in zip(ANG, Y)])
 
@@ -101,8 +102,8 @@ ax.set_ylim(40, 60)
 ax.xaxis.set_major_locator(MultipleLocator(5))
 ax.yaxis.set_major_locator(MultipleLocator(5))
 ax.xaxis.set_major_formatter(FuncFormatter(
-    lambda v, p: "%d°%s" % (abs(v), "W" if v < 0 else "E" if v > 0 else "")))
-ax.yaxis.set_major_formatter(FuncFormatter(lambda v, p: "%d°N" % v))
+    lambda v, p: f'{int(abs(v))}°{("W" if v < 0 else "E" if v > 0 else "")}'))
+ax.yaxis.set_major_formatter(FuncFormatter(lambda v, p: f"{int(v)}°N"))
 save(fig, "mpl-tick-latlon")
 truth("mpl-tick-latlon", [(1, 1, a, b) for a, b in zip(LON, LAT)])
 
@@ -110,7 +111,7 @@ truth("mpl-tick-latlon", [(1, 1, a, b) for a, b in zip(LON, LAT)])
 DB = [-12.5, -27.0, -3.5, -41.0, -18.25, -33.0, -8.0, -22.75]
 fig, ax = plt.subplots()
 ax.plot(X, DB, "D")
-ax.yaxis.set_major_formatter(FuncFormatter(lambda v, p: "%d dB" % v))
+ax.yaxis.set_major_formatter(FuncFormatter(lambda v, p: f"{int(v)} dB"))
 save(fig, "mpl-tick-decibels")
 truth("mpl-tick-decibels", [(1, 1, float(x), y) for x, y in zip(X, DB)])
 
@@ -119,9 +120,9 @@ EUR = [130.0, 455.0, 210.0, 725.0, 380.0, 615.0, 840.0, 95.0]
 GBP = [1250.0, 2400.0, 3100.0, 4750.0, 5200.0, 6900.0, 7350.0, 8800.0]
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 4))
 a1.plot(X, EUR, "o")
-a1.yaxis.set_major_formatter(FuncFormatter(lambda v, p: "€%d" % v))
+a1.yaxis.set_major_formatter(FuncFormatter(lambda v, p: f"€{int(v)}"))
 a2.plot(GBP, Y, "s")
-a2.xaxis.set_major_formatter(FuncFormatter(lambda v, p: "£%d" % v))
+a2.xaxis.set_major_formatter(FuncFormatter(lambda v, p: f"£{int(v)}"))
 a2.tick_params(axis="x", labelrotation=45)
 fig.tight_layout()
 save(fig, "mpl-tick-currency")
@@ -145,7 +146,7 @@ ax.plot(PH, np.sin(PH), "o")
 ax.set_xlim(0, 2 * math.pi)
 ax.xaxis.set_major_locator(FixedLocator([k * math.pi / 2 for k in range(5)]))
 ax.xaxis.set_major_formatter(FuncFormatter(
-    lambda v, p: ["0", "π/2", "π", "3π/2", "2π"][int(round(v / (math.pi / 2)))]))
+    lambda v, p: ["0", "π/2", "π", "3π/2", "2π"][int(round(v / (math.pi / 2)))]))  # noqa: RUF046 - matplotlib passes numpy floats
 save(fig, "mpl-tick-pi")
 truth("mpl-tick-pi", [(1, 1, x, float(math.sin(x))) for x in PH])
 

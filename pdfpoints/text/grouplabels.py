@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 
 from ..geometry import median
-from ..model import Graph, Symbol, Text, text_of
+from ..model import GraphGeometry, GraphText, Symbol, Text, text_of
 from .items import parse_range, shift_range_label
 
 # the end of a slanted label that points at its group: 0.35 em up from the
@@ -74,7 +74,7 @@ _GROUP_REACH = 0.5          # a label within half the spacing of its group
 _GROUP_FOUND = 0.6          # labels for 60% of the groups
 
 
-def label_bar_groups(g: Graph, bars: list[Symbol], texts: list[Text]) -> int:
+def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) -> int:
     """Name the groups of bars of graph g from a row of labels along its x
     axis that are not the axis's own labels: three or more texts (words,
     not bare numbers) of one kind - all level, or all slanted alike (within
@@ -162,7 +162,7 @@ def label_bar_groups(g: Graph, bars: list[Symbol], texts: list[Text]) -> int:
     return len(got)
 
 
-def group_categories(g: Graph, bars: list[Symbol]) -> None:
+def group_categories(g: GraphGeometry, bars: list[Symbol]) -> None:
     """On a category x axis whose labels each stand for a set of groups of
     bars (Memory_systems_cacheDRAMdisk-051: a bandwidth centred under the
     one to eight channel configurations that give it), a group belongs to
@@ -198,7 +198,7 @@ _SKIP_WHOLE_FRAC = 0.15  # the labels' spacing a whole number (2 or more) of ste
 _SKIP_ON_FRAC = 0.25     # each label within a quarter step of a bar
 
 
-def unlabelled_categories(g: Graph, bars: list[Symbol]) -> None:
+def unlabelled_categories(g: GraphText, bars: list[Symbol]) -> None:
     """A category axis that names only every k-th bar (k = 2, 3, ...):
     bars of one colour, evenly spaced, the labels k steps apart with a bar
     at each.  Google Sheets leaves out the names of the bars between when
@@ -245,7 +245,7 @@ _SLOT_ON_FRAC = 0.25     # a label within a quarter of a slot of a group's middl
 _SLOT_WHOLE_FRAC = 0.15  # groups' spacings whole numbers of slots, within 0.15
 
 
-def unlabelled_groups(g: Graph, bars: list[Symbol]) -> None:
+def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
     """A category axis that names only every k-th group of bars (k = 2,
     3, ...): R leaves out labels that would overlap (boxer 29: ten pairs
     of bars, "[-Inf,0]", "(2,4]" ... "(14,16]" under every second pair).

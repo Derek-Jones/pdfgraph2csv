@@ -9,22 +9,29 @@ a dict with its orientation, extent, position and value mapping.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING, Any, Callable
 
 from ..geometry import merge_collinear
+from ..model import CHECKING, Axis, Path, Text, check_step, text_of
 from ..text.items import month_index
-from .segments import background_grid, page_segments as page_segments
+from .bar_feet import detect_bar_feet_axes
+from .bare_bars import detect_bare_bar_axes
+from .brackets import detect_bracket_axes
+from .checks import (
+    drop_duplicate_axes as drop_duplicate_axes,
+)
+from .checks import drop_scattered_tick_axes as drop_scattered_tick_axes
+from .checks import finish_axes
+from .checks import (
+    merge_tickless_labels as merge_tickless_labels,
+)
+from .labelled import detect_tickless_axes
+from .legend_categories import detect_legend_category_axes
 from .logs import detect_log_axes
 from .panels import detect_panel_axes
+from .segments import background_grid
+from .segments import page_segments as page_segments
 from .ticks import detect_tick_axes
-from .labelled import detect_tickless_axes
-from .brackets import detect_bracket_axes
-from .legend_categories import detect_legend_category_axes
-from .bare_bars import detect_bare_bar_axes
-from .bar_feet import detect_bar_feet_axes
-from .checks import finish_axes
-from .checks import drop_duplicate_axes as drop_duplicate_axes, drop_scattered_tick_axes as drop_scattered_tick_axes  # noqa: F401 (the interface)
-from ..model import Axis, CHECKING, Path, Text, check_step, text_of
-from typing import Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -98,7 +105,7 @@ def find_axes(paths: list[Path], texts: list[Text], debug: bool = False, *, page
         if CHECKING:
             check_step("axis detector " + d.name, axes=s.axes)
         if debug:
-            print("[debug] page %d axes %s: %d -> %d" % (page.number, d.name, n, len(s.axes)), file=sys.stderr)
+            print(f"[debug] page {page.number} axes {d.name}: {n} -> {len(s.axes)}", file=sys.stderr)
     before = list(s.axes)
     seen = {id(a) for a in before}
     out = finish_axes(s)

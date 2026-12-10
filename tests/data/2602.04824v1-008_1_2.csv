@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,2,filled-circle,Typed,0,juliaDebug,0.627351448,darkcyan,#0173b2,,,0.557040604,0.700877809
+1,2,filled-circle,Untyped,0,juliaDebug,0.586690313,darkorange,#de8f05,,,0.514570855,0.658809773
+1,2,filled-circle,Typed,0,vscode-wordcount,0.771742758,darkcyan,#0173b2,,,0.658082366,0.871569008
+1,2,filled-circle,Untyped,0,vscode-wordcount,0.69578833,darkorange,#de8f05,,,0.577749374,0.799993837
+1,2,filled-circle,Typed,0,hash-table,0.883265392,darkcyan,#0173b2,,,0.801122502,0.944645665
+1,2,filled-circle,Untyped,0,hash-table,0.834528967,darkorange,#de8f05,,,0.734969313,0.921553319
+1,2,filled-circle,Typed,0,avl-tree,0.630802037,darkcyan,#0173b2,,,0.557169399,0.696638515
+1,2,filled-circle,Untyped,0,avl-tree,0.538121424,darkorange,#de8f05,,,0.487459579,0.588084965
+1,2,filled-circle,Typed,1,avl-tree,0.9411214367,darkcyan,#0173b2,,,,
+1,2,filled-circle,Untyped,1,avl-tree,0.91157061013,darkorange,#de8f05,,,,

@@ -15,20 +15,28 @@ built once on first use (spatial.PageIndex).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, AbstractSet, Callable
+from collections.abc import Set as AbstractSet
+from typing import TYPE_CHECKING, Any, Callable
 
 from .model import Axis, BareAxis, Box, Label, Line, PartKey, Point
 from .spatial import PageIndex
 
 if TYPE_CHECKING:
+    from .observe import Observer
     from .read.interpreter import Interpreter
-    from .roles import Roles
 
 
 class TextFacts:
     """The page facts set while reading the page's text (stages.text.read_page_text)."""
-    __slots__ = ("break_marks", "hiding_paths", "minus_paths", "blob_parts", "nominal_labels", "subscripts",
-                 "clock_times")
+    __slots__ = (
+        "blob_parts",
+        "break_marks",
+        "clock_times",
+        "hiding_paths",
+        "minus_paths",
+        "nominal_labels",
+        "subscripts",
+    )
 
     def __init__(self) -> None:
         # bboxes of small curved strokes, axis-break wiggles
@@ -57,7 +65,7 @@ class TextFacts:
 
 class AxisFacts:
     """The page facts set by axes.find_axes."""
-    __slots__ = ("bare_axes", "dark_lines", "all_lines")
+    __slots__ = ("all_lines", "bare_axes", "dark_lines", "tick_colours")
 
     def __init__(self) -> None:
         # axis lines with ticks but no labels: {orient, pos, lo, hi, tick_pos};
@@ -67,11 +75,15 @@ class AxisFacts:
         # ([(lo, hi, pos)], [(lo, hi, pos)]); read by graphs
         self.dark_lines: tuple[list[Line], list[Line]] = ([], [])
         self.all_lines: tuple[list[Line], list[Line]] = ([], [])
+        # the colours of the open strokes at each rounded position, by
+        # orientation ("h", "v"), from the last segment scan
+        # (axes.segments); read by axes.ticks (legend line samples)
+        self.tick_colours: dict[str, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
 
 
 class GraphFacts:
     """The page facts set by stages.graphs.find_page_graphs."""
-    __slots__ = ("graph_rects", "axes", "xlabel_zones", "label_size", "chart_frames")
+    __slots__ = ("axes", "chart_frames", "graph_rects", "label_size", "strips", "xlabel_zones")
 
     def __init__(self) -> None:
         # rectangles of all graphs found on the page; read by legend, titles,
@@ -89,6 +101,9 @@ class GraphFacts:
         # graph rect -> the box drawn round the whole chart
         # (graphs.set_graph_backgrounds); read by titles._find_title
         self.chart_frames: dict[tuple[float, ...], Box] = {}
+        # facet strips cut off the panels of a lattice
+        # (graphs.panels.trim_strips); read by titles._find_title
+        self.strips: list[Box] = []
 
 
 class SymbolFacts:
@@ -106,8 +121,20 @@ class Page:
     facts each stage finds kept together (text_facts, axis_facts,
     graph_facts, symbol_facts), each typed and slotted."""
 
-    __slots__ = ("number", "debug", "drawn", "turn", "unturn", "text_facts", "axis_facts", "graph_facts",
-                 "symbol_facts", "index", "roles")
+    __slots__ = (
+        "axis_facts",
+        "debug",
+        "drawn",
+        "graph_facts",
+        "index",
+        "number",
+        "observers",
+        "producers",
+        "symbol_facts",
+        "text_facts",
+        "turn",
+        "unturn",
+    )
 
     def __init__(self, number: int) -> None:
         # page number in the document, from 1 (progress and debug messages)
@@ -136,6 +163,9 @@ class Page:
 
         # spatial indexes of the drawn content, built on first use
         self.index = PageIndex(self)
-        # the role of each drawn item, as the steps decide them (roles.py):
-        # only with PDFPOINTS_ROLES set, else None; recorded, never read
-        self.roles: Roles | None = None
+        # developer instruments watching the page (observe.py: the role
+        # record, roles.py): none in a normal run; told, never asked
+        self.observers: tuple[Observer, ...] = ()
+        # what the producer profiles say of the page's drawing
+        # (producers.page_producers: the rules to skip, ...); None until drawn
+        self.producers: Any = None

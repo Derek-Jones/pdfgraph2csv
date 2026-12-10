@@ -18,12 +18,12 @@ it with qpdf (see `has_inline_image`).
 
 from __future__ import annotations
 
-import zlib
-
 import re
+import zlib
+from collections.abc import Iterator
+from typing import Any
 
 from pdfminer.psparser import LIT
-from typing import Any, Iterator
 
 _WS = b" \t\r\n\f\x00"
 _DELIM = b"()<>[]{}/%"
@@ -71,6 +71,11 @@ class Floats(list[float]):
 
 
 _DECIMALS = re.compile(rb"[0-9]\.([0-9]+)|[^0-9]\.([0-9]+)")
+# the operands of a colour operator (rg RG g G k K sc SC scn SCN): colours
+# are written with their own decimals, not the coordinates' ("0.122 0.467
+# 0.706 rg" before "58.00 48.00 4.00 4.00 re": pdf-habits.sh's 2-decimal
+# writer was read as 3 decimals; R writes its colours with 3 decimals too)
+_COLOUR_OPERANDS = re.compile(rb"(?:[+-]?(?:\d+\.?\d*|\.\d+)[ \t\r\n\f]+){1,4}(?:rg|RG|g|G|k|K|scn|SCN|sc|SC)(?![^ \t\r\n\f\[\]<>()/%{}])")
 
 
 _DECIMALS_SAMPLE = 2000000  # the decimals of numbers counted in the first 2 MB
@@ -81,9 +86,11 @@ _DECIMALS_MAX = 12          # at most 12 decimals
 def coordinate_decimals(data: bytes, sample: int = _DECIMALS_SAMPLE) -> int:
     """How many decimals the stream's numbers are written with: the 95th
     percentile of the decimals of the numbers in (the start of) the stream,
-    so that one odd number does not count.  0 for whole numbers only."""
+    so that one odd number does not count; colours left out.  0 for whole
+    numbers only."""
     counts = {}
-    for m in _DECIMALS.finditer(data, 0, min(len(data), sample)):
+    data = _COLOUR_OPERANDS.sub(b" ", data[:sample])
+    for m in _DECIMALS.finditer(data):
         n = len(m.group(1) or m.group(2))
         counts[n] = counts.get(n, 0) + 1
     total = sum(counts.values())
@@ -138,7 +145,7 @@ def _inline_image(data: bytes, pos: int) -> tuple[dict[str, Any], bytes, int]:
         if not filters:
             w, h, bpc = int(d["Width"]), int(d["Height"]), int(d.get("BitsPerComponent", 1))
             cs = d.get("ColorSpace")
-            comps: "int | None"
+            comps: int | None
             if d.get("ImageMask"):
                 comps, bpc = 1, 1
             else:

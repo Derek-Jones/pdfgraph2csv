@@ -1,0 +1,94 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,axis
+1,1,line,,0,1.0000001,0,orangered,#fe6100,right
+1,1,line,,0,1.9999999,2,orangered,#fe6100,right
+1,1,bar,BFS (187),0,2,4,cornflowerblue,#648fff,left
+1,1,bar,BFS (187),0,3,14,cornflowerblue,#648fff,left
+1,1,line,,0,3,8.999999,orangered,#fe6100,right
+1,1,bar,BFS (187),0,4.0000001,19,cornflowerblue,#648fff,left
+1,1,line,,0,4.0000001,18.5,orangered,#fe6100,right
+1,1,line,,0,5.0000001,26.5,orangered,#fe6100,right
+1,1,bar,BFS (187),0,5.0000001,16.0000001,cornflowerblue,#648fff,left
+1,1,line,,0,5.9999999,34.5,orangered,#fe6100,right
+1,1,bar,BFS (187),0,6.0000001,16.0000001,cornflowerblue,#648fff,left
+1,1,bar,BFS (187),0,7,13.0000001,cornflowerblue,#648fff,left
+1,1,line,,0,7,41,orangered,#fe6100,right
+1,1,bar,BFS (187),0,8.0000001,9.0000001,cornflowerblue,#648fff,left
+1,1,line,,0,8.0000001,45.5,orangered,#fe6100,right
+1,1,bar,BFS (187),0,9.0000001,12.0000001,cornflowerblue,#648fff,left
+1,1,line,,0,9.0000001,51.5,orangered,#fe6100,right
+1,1,line,,0,9.9999999,56.500001,orangered,#fe6100,right
+1,1,bar,BFS (187),0,10.0000001,9.9999999,cornflowerblue,#648fff,left
+1,1,bar,BFS (187),0,11,15,cornflowerblue,#648fff,left
+1,1,line,,0,11,64,orangered,#fe6100,right
+1,1,bar,BFS (187),0,12.0000001,5.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,12.0000001,67.000001,orangered,#fe6100,right
+1,1,bar,BFS (187),0,13.0000001,11,cornflowerblue,#648fff,left
+1,1,line,,0,13.0000001,72.500001,orangered,#fe6100,right
+1,1,line,,0,13.9999999,75.000001,orangered,#fe6100,right
+1,1,bar,BFS (187),0,14.0000001,5.0000001,cornflowerblue,#648fff,left
+1,1,bar,BFS (187),0,15,2.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,15,76.5,orangered,#fe6100,right
+1,1,bar,BFS (187),0,16.0000001,8,cornflowerblue,#648fff,left
+1,1,line,,0,16.0000001,80.500001,orangered,#fe6100,right
+1,1,line,,0,17.0000001,84,orangered,#fe6100,right
+1,1,bar,BFS (187),0,17.0000001,7,cornflowerblue,#648fff,left
+1,1,line,,0,17.9999999,85.500001,orangered,#fe6100,right
+1,1,bar,BFS (187),0,18.0000001,2.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,19,86,orangered,#fe6100,right
+1,1,bar,BFS (187),0,19,1,cornflowerblue,#648fff,left
+1,1,bar,BFS (187),0,20.0000001,1.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,20.0000001,87,orangered,#fe6100,right
+1,1,line,,0,21.0000002,87,orangered,#fe6100,right
+1,1,line,,0,21.9999999,87.5,orangered,#fe6100,right
+1,1,bar,BFS (187),0,22.0000001,1,cornflowerblue,#648fff,left
+1,1,bar,BFS (187),0,23,1.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,23,88.5,orangered,#fe6100,right
+1,1,bar,BFS (187),0,24.0000001,1.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,24.0000001,89.5,orangered,#fe6100,right
+1,1,line,,0,25.0000002,89.5,orangered,#fe6100,right
+1,1,line,,0,25.9999999,92,orangered,#fe6100,right
+1,1,bar,BFS (187),0,26.0000001,2.9999999,cornflowerblue,#648fff,left
+1,1,bar,Simulation (13),0,26.0000001,5.0000001,mediumvioletred,#dc267f,left
+1,1,line,,0,27,92,orangered,#fe6100,right
+1,1,bar,BFS (187),0,28.0000001,1.9999999,cornflowerblue,#648fff,left
+1,1,line,,0,28.0000001,93,orangered,#fe6100,right
+1,1,bar,BFS (187),0,29.0000002,1,cornflowerblue,#648fff,left
+1,1,line,,0,29.0000002,93.500001,orangered,#fe6100,right
+1,1,line,,0,29.9999999,94.5,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,30.0000001,1.9999999,mediumvioletred,#dc267f,left
+1,1,line,,0,31,95,orangered,#fe6100,right
+1,1,bar,BFS (187),0,31,1,cornflowerblue,#648fff,left
+1,1,line,,0,32.0000001,96.000001,orangered,#fe6100,right
+1,1,bar,BFS (187),0,32.0000001,1,cornflowerblue,#648fff,left
+1,1,bar,Simulation (13),0,32.0000001,1.9999999,mediumvioletred,#dc267f,left
+1,1,line,,0,33.0000002,96.000001,orangered,#fe6100,right
+1,1,line,,0,33.9999999,96.000001,orangered,#fe6100,right
+1,1,line,,0,35,96.000001,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,36.0000001,1,mediumvioletred,#dc267f,left
+1,1,line,,0,36.0000001,96.5,orangered,#fe6100,right
+1,1,filled-rectangle,BFS (187),1,36.7000516,11.0819523,cornflowerblue,#648fff,left
+1,1,filled-rectangle,Simulation (13),1,36.7000516,9.1098667,mediumvioletred,#dc267f,left
+1,1,line,,0,37.0000002,96.5,orangered,#fe6100,right
+1,1,line,,0,37.9999999,97,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,38.0000001,1,mediumvioletred,#dc267f,left
+1,1,line,,0,39,97,orangered,#fe6100,right
+1,1,line,,0,40.0000001,97,orangered,#fe6100,right
+1,1,line,,0,41.0000002,97,orangered,#fe6100,right
+1,1,line,,0,41.9999999,97,orangered,#fe6100,right
+1,1,line,,0,43,97.5,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,43,1,mediumvioletred,#dc267f,left
+1,1,line,,0,44.0000001,98,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,44.0000001,1,mediumvioletred,#dc267f,left
+1,1,line,,0,45.0000002,98,orangered,#fe6100,right
+1,1,line,,0,45.9999999,99.000001,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,46.0000001,1.9999999,mediumvioletred,#dc267f,left
+1,1,bar,Simulation (13),0,47,1,mediumvioletred,#dc267f,left
+1,1,line,,0,47,99.5,orangered,#fe6100,right
+1,1,line,,0,48.0000001,99.5,orangered,#fe6100,right
+1,1,line,,0,49.0000002,99.5,orangered,#fe6100,right
+1,1,line,,0,50,99.5,orangered,#fe6100,right
+1,1,line,,0,51,99.5,orangered,#fe6100,right
+1,1,line,,0,52.0000001,99.5,orangered,#fe6100,right
+1,1,line,,0,53.0000002,99.5,orangered,#fe6100,right
+1,1,line,,0,54,100,orangered,#fe6100,right
+1,1,bar,Simulation (13),0,54.0000001,1,mediumvioletred,#dc267f,left

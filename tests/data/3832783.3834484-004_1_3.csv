@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,3,bar,Kernel,0,SELECT,1.78251,teal,#156082,1.78%
+1,3,bar,PostgreSQL,0,SELECT,4.43379,chocolate,#e97132,4.44%
+1,3,bar,Kernel+SQL,0,SELECT,10.94967,forestgreen,#196b24,10.95%
+1,3,bar,Kernel,0,UPDATE,-1.15338,teal,#156082,-1.15%
+1,3,bar,PostgreSQL,0,UPDATE,5.13781,chocolate,#e97132,5.14%
+1,3,bar,Kernel+SQL,0,UPDATE,-2.18694,forestgreen,#196b24,-2.18%
+1,3,bar,Kernel,0,INSERT,1.07849,teal,#156082,1.08%
+1,3,bar,PostgreSQL,0,INSERT,0.958659,chocolate,#e97132,
+1,3,bar,Kernel+SQL,0,INSERT,1.61774,forestgreen,#196b24,1.62%
+1,3,filled-square,Kernel,1,TPC-C,13.52606,teal,#156082,
+1,3,filled-square,PostgreSQL,1,TPC-C,11.429,chocolate,#e97132,
+1,3,filled-square,Kernel+SQL,1,TPC-C,9.33193,forestgreen,#196b24,
+1,3,bar,Kernel,0,TPC-C,-1.51288,teal,#156082,-1.52%
+1,3,bar,PostgreSQL,0,TPC-C,0.374477,chocolate,#e97132,0.37%
+1,3,bar,Kernel+SQL,0,TPC-C,5.46735,forestgreen,#196b24,5.46%

@@ -1,0 +1,20 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,MuTAP (codex few-shot),0,line,100.0000002,blue,#0000ff
+1,2,bar,MuTAP (codex zero-shot),0,line,100.0000002,black,#000000
+1,2,bar,MuTAP (gpt4o zero-shot),0,line,100.0000002,gray,#808080
+1,2,bar,MuTAP (gpt4o few-shot),0,line,16.6999999,skyblue,#87ceeb
+1,2,bar,CoverUp,0,line,100.0000002,green,#008000
+1,2,bar,MuTAP (codex few-shot),0,branch,100.0000002,blue,#0000ff
+1,2,bar,MuTAP (codex zero-shot),0,branch,100.0000002,black,#000000
+1,2,bar,MuTAP (gpt4o zero-shot),0,branch,100.0000002,gray,#808080
+1,2,bar,CoverUp,0,branch,100.0000002,green,#008000
+1,2,filled-square,MuTAP (codex few-shot),1,branch,141.995,blue,#0000ff
+1,2,filled-square,MuTAP (codex zero-shot),1,branch,132.986,black,#000000
+1,2,filled-square,MuTAP (gpt4o zero-shot),1,branch,123.977,gray,#808080
+1,2,filled-square,MuTAP (gpt4o few-shot),1,branch,114.967,skyblue,#87ceeb
+1,2,filled-square,CoverUp,1,branch,105.958,green,#008000
+1,2,bar,MuTAP (codex few-shot),0,line + branch,100.0000002,blue,#0000ff
+1,2,bar,MuTAP (codex zero-shot),0,line + branch,100.0000002,black,#000000
+1,2,bar,MuTAP (gpt4o zero-shot),0,line + branch,100.0000002,gray,#808080
+1,2,bar,MuTAP (gpt4o few-shot),0,line + branch,11.1,skyblue,#87ceeb
+1,2,bar,CoverUp,0,line + branch,100.0000002,green,#008000

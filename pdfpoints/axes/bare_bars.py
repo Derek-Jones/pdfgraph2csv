@@ -6,12 +6,12 @@ from __future__ import annotations
 
 import bisect
 import sys
+from typing import TYPE_CHECKING
 
 from ..geometry import median
-from ..parts import parts_of
-from .build import label_tick_group, axes_from_group
 from ..model import Line
-from typing import TYPE_CHECKING
+from ..parts import parts_of
+from .build import axes_from_group, label_tick_group
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -125,5 +125,4 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
             continue
         done.append(xb)
         if debug:
-            print("[debug] bare bar axes: feet x=%.2f, %d rows, numbers %s" % (
-                xb, len(run), [t["text"] for t in nums]), file=sys.stderr)
+            print(f'[debug] bare bar axes: feet x={xb:.2f}, {len(run)} rows, numbers {[t["text"] for t in nums]}', file=sys.stderr)

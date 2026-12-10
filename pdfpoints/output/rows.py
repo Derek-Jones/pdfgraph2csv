@@ -5,61 +5,40 @@ its error bars."""
 
 from __future__ import annotations
 
-from typing import AbstractSet, Any, Iterable, Literal, Mapping, TYPE_CHECKING
-
 import bisect
 import math
 import re
+from collections.abc import Iterable, Mapping
+from collections.abc import Set as AbstractSet
+from typing import TYPE_CHECKING, Any, Literal
 
-from ..colours import color_name
-from ..geometry import overlap_area, rect_area
-from ..graphs import clip_graph, graph_for_symbol
-from ..scales import axis_reading, category_slot_number, func_transform, func_value, map_value, nominal_rank
 from ..charts import BOX_SHAPES
 from ..charts.finance import PRICE_SHAPES
-from ..marks.symbols import LINE_SHAPES
-from ..graphs.twin_axes import twin_key, twin_view
-from ..read.tools import tool_accuracy
-from ..model import Axis, AxisMap, Drawn, Graph, LinearMap, Symbol, text_of
-from ..text.items import category_ranges, parse_range, range_text, range_unit
+from ..colours import color_name
 from ..context import SETTINGS
+from ..geometry import overlap_area, rect_area
+from ..graphs import clip_graph, graph_locator
+from ..graphs.twin_axes import both_x_scales, twin_key, twin_view
+from ..marks.symbols import LINE_SHAPES
+from ..model import Axis, AxisMap, Drawn, GraphOut, Legend, LinearMap, Symbol, text_of
+from ..producers import resolution
+from ..producers.recorded import tool_accuracy
+from ..scales import (
+    axis_reading,
+    category_slot_number,
+    map_number,
+    map_value,
+    nominal_rank,
+    value_digits,
+)
+from ..scope import PageCache
+from ..text.items import category_ranges, parse_range, range_text, range_unit
 
 if TYPE_CHECKING:
     from ..charts.errbars import ErrorBars
     from ..naming.legend.namer import SeriesNamer
+    from ..options import Options
     from ..page import Page
-    from ..pipeline import Options
-
-
-def value_digits(m: AxisMap, v: float | None, res: float | None, least: int = 6, most: int = 15, guard: int = 1) -> int:
-    """Significant digits to write a value with: the digits the PDF's
-    coordinates resolve (one unit of their last decimal, carried through the
-    axis mapping) and `guard` more (one: rounding the output adds at most a
-    tenth of that resolution); never fewer than `least`.  With the
-    accuracy of the program that drew the graph (tools.tool_accuracy) the
-    digits are just those it resolves, at least one."""
-    # (an int is no reading of a scale: as before, the least digits)
-    if res is None or not isinstance(v, float) or not math.isfinite(v) or v == 0:
-        return least
-    kind = m["kind"]
-    if kind == "log":
-        rv = abs(v) * math.log(10) * abs(m["a"]) * res
-    elif m["kind"] == "piecewise":
-        rv = max(abs(m["a"]), abs(m["a2"])) * res
-    elif kind == "linear":
-        rv = abs(m["a"]) * res
-    elif m["kind"] == "func":
-        # (the change of value over one unit of resolution where v lies)
-        t = func_transform(m, v)
-        if t is None:
-            return least
-        rv = abs(func_value(m, t + abs(m["a"]) * res) - v)
-    else:
-        return least
-    if not rv > 0 or not math.isfinite(rv):
-        return least                      # (a value near the float limit: its step overflows)
-    sig = math.floor(math.log10(abs(v))) - math.floor(math.log10(rv)) + 1 + guard
-    return max(least, min(most, sig))
 
 
 _EXP_TEXT = re.compile(r"(?:^[+-]?|[x\u00d7*])10\^|\d[eE][+-]?\d")
@@ -79,9 +58,9 @@ def exponent_labels(a: Axis) -> bool:
     return got
 
 
-def legend_looks(symbols: list[Symbol], legend: dict[int, str]) -> set[tuple[str, str]]:
+def legend_looks(legend: Legend) -> set[tuple[str, str]]:
     """(shape, colour) of the legend keys: markers that look like a key."""
-    return {(symbols[i]["shape"], color_name(symbols[i]["rgb"])[1]) for i in legend}
+    return {(k["shape"], color_name(k["rgb"])[1]) for k in legend.symbols()}
 
 
 _MARKER_MAX_PT = 3.5    # markers up to 3.5 pt are reported in any plot
@@ -89,7 +68,7 @@ _MARKER_MAX_SIDE = 0.4  # (or 0.4 of a small plot's side)
 _KEY_MAX_SIDE = 0.25    # a bigger legend-like marker up to a quarter of the side
 
 
-def marker_sized(s: Symbol, g: Graph, opts: Options, keyed: AbstractSet[tuple[str, str]] = frozenset()) -> bool:
+def marker_sized(s: Symbol, g: GraphOut, opts: Options, keyed: AbstractSet[tuple[str, str]] = frozenset()) -> bool:
     """Whether a symbol is small enough to be a marker of graph g.  Markers
     are small: at most --max-symbol-frac (0.1) of the plot's shorter side,
     but in tiny panels (small multiples) a few points of marker are still
@@ -115,7 +94,7 @@ _CLIP_SHARE = 0.1     # a clip sharing under 10% with its graph belongs elsewher
 _EDGE_SIZES = 0.25    # (unless it holds the graph, the marker's middle within a quarter of its size)
 
 
-def reportable(graphs: list[Graph], s: Symbol, g: Graph, d: float, opts: Options, key: bool = False, keyed: AbstractSet[tuple[str, str]] = frozenset(), *, page: Page) -> bool:
+def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: Options, key: bool = False, keyed: AbstractSet[tuple[str, str]] = frozenset(), *, page: Page) -> bool:
     """Whether a symbol at distance d from its graph g may be one of its
     data points: not far from every graph (more than half the graph's
     larger side) nor drawn in a plot box that is not a graph found, unless
@@ -150,12 +129,7 @@ def symbol_size(s: Symbol) -> float:
     return (w + h) / 2
 
 
-_RANGE_CACHE: dict[int, tuple[AxisMap, dict[str, tuple[float, float]] | None, str | None]] = {}
-
-
-def forget_ranges() -> None:
-    """Drop the category-range readings when a page is done (pipeline.extract)."""
-    _RANGE_CACHE.clear()
+_RANGE_CACHE: PageCache[int, tuple[AxisMap, dict[str, tuple[float, float]] | None, str | None]] = PageCache()
 
 
 def range_category(m: AxisMap, cat: str) -> str:
@@ -169,8 +143,6 @@ def range_category(m: AxisMap, cat: str) -> str:
     if hit is None or hit[0] is not m:
         names = [str(n) for _, n in m["ticks"]]
         units = {u for u in (range_unit(n) for n in names) if u}
-        if len(_RANGE_CACHE) > 64:
-            _RANGE_CACHE.clear()
         hit = (m, category_ranges(names), units.pop() if len(units) == 1 else None)
         _RANGE_CACHE[id(m)] = hit
     ranges, unit = hit[1], hit[2]
@@ -180,7 +152,7 @@ def range_category(m: AxisMap, cat: str) -> str:
     return range_text(r) if r is not None else cat
 
 
-def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict[int, str], namer: SeriesNamer, opts: Options, bars: dict[int, ErrorBars] | None = None, drawn: dict[int, Drawn] | None = None, *, page: Page) -> list[Row]:
+def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: Legend, namer: SeriesNamer, opts: Options, bars: dict[int, ErrorBars] | None = None, drawn: dict[int, Drawn] | None = None, *, page: Page) -> list[Row]:
     """One output row per reported symbol (with the ends of its error bars,
     `bars` from find_error_bars, when --errbars is given), graph by graph
     and, within a graph, in increasing order of x.  `drawn`: the Drawn of
@@ -189,25 +161,29 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
     rows: list[Row] = []
     orders: list[tuple[int, Any]] = []     # each row's sort key along x
     keys_seen = set()
-    accuracies: dict[tuple[int, float | None], float | None] = {}   # (id of graph, unit) -> tools.tool_accuracy
-    keyed = legend_looks(symbols, legend)
+    accuracies: dict[tuple[int, float | None, float, str], float | None] = {}   # (id of graph, res, scale, kind) -> producers.resolution
+    keyed = legend_looks(legend)
     unturn = page.unturn if page.turn else None     # (a page read turned: back to PDF points)
+    locate = graph_locator(graphs, page=page)
+    # id(graph) -> [a point stands between categories, [(row, number, digits)]]
+    between: dict[int, list[Any]] = {}
     for si, s in enumerate(symbols):
+        is_key = s in legend
         # Each test below drops a shape that is no data point of a graph
         # found.  Legend keys are kept (flagged legend_key=1) unless
         # --exclude-legend: the user asked for them to be reported.
-        if s["shape"] == "rectangle" and si not in legend and not s.get("marker"):
+        if s["shape"] == "rectangle" and not is_key and not s.get("marker"):
             continue                      # oblong boxes count only as legend keys (or as a set
                                           # of markers: filters.placed.add_dash_markers)
-        if si in legend and s["shape"] in BOX_SHAPES:
+        if is_key and s["shape"] in BOX_SHAPES:
             continue                      # a box-plot legend key read as a little box plot
                                           # (Seongmin-PhD-044): its rectangle is the key
-        d, g = graph_for_symbol(graphs, s, page=page)
-        if not reportable(graphs, s, g, d, opts, si in legend, keyed, page=page):
+        d, g = locate(s)
+        if not reportable(graphs, s, g, d, opts, is_key, keyed, page=page):
             continue
-        if (opts.inside_only and d > 1e-6) or (opts.exclude_legend and si in legend):
+        if (opts.inside_only and d > 1e-6) or (opts.exclude_legend and is_key):
             continue
-        if si in legend:
+        if is_key:
             # one key drawn by several layers (ggplot2 draws each point
             # layer's glyph in the key box) is one key
             k = (s["shape"], s["filled"], s["rgb"], round(s["cx"], 1), round(s["cy"], 1))
@@ -227,13 +203,19 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         # (a printed value column's series, or a line's named by the word
         # beside its end point: stages.naming._drop_joined_keys)
         series = s.get("series_name", "") if s.get("x_value") is not None or s.get("series_name") \
-            else namer.name(si, s, g)
+            else namer.name(s, g)
         both = both_x_scales(g)
         # (a series whose scale is not known, in a graph with a scale on
         # each side: read on both, written "left,right" - 2605.01575v1-024)
         unsure = "" if both else unsure_pair(g, twin_key(series, s))
         # (a graph with a scale on each side: the view with the series' own)
         g, side = twin_view(g, twin_key(series, s), s) if "twin" in g and not both and not unsure else (g, "")
+        # (the producer's measured offset of this kind of marker from its
+        # point, taken off: a copy, the symbol itself left as found)
+        seen = s
+        if (off := marker_offset(s, g, page)) is not None:
+            s = s.copy()
+            s["cx"], s["cy"] = s["cx"] - off[0], s["cy"] - off[1]
         # page positions along the data axes (swapped in a turned graph)
         xc, yc = (s["cy"], s["cx"]) if g["rot"] else (s["cx"], s["cy"])
         # each value a number or a category, held apart until written
@@ -242,7 +224,13 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         if (rd := s.get("ridge")) is not None:
             # a ridge's corner: its category and its height over the
             # baseline, in units of the baselines' spacing (charts.ridges)
-            y_num, y_cat = None, "%s,%s" % (rd[0], ridge_height(rd[1]))
+            y_num, y_cat = None, f"{rd[0]},{ridge_height(rd[1])}"
+        # (categories that are numbers in order, a marker or line point on
+        # them: an estimate of its number, used when some point of the
+        # graph stands between categories - after the loop)
+        est = numeric_category_value(g["x"]["map"], xc) \
+            if x_cat is not None and not is_key and s["shape"] not in _AT_CATEGORY_SHAPES and \
+            s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES else None
         if s.get("x_category") is not None and not g["rot"]:
             x_num, x_cat = None, s["x_category"]     # a whole group of bars in one category
         if (xv := s.get("x_value")) is not None:
@@ -273,6 +261,10 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
                 x_cat = ",".join([x_cat] + mid + g["facet"]["names"])
             elif g["y"]["map"]["kind"] == "nominal" and y_cat is not None:
                 y_cat = ",".join([y_cat] + g["facet"]["names"])
+            elif g["facet"]["names"]:
+                # (no category to carry them: the panel's names go with the
+                # series - 460-066's lattice of scatter plots, "Mokotow")
+                series = ",".join(([series] if series else []) + g["facet"]["names"])
         if s["shape"] == "bar" and g["x"].get("legend_names") and not g["rot"] and x_cat is not None:
             # (bars named by the legend under their own chart: the name of
             # their category is their series, whatever key of their colour
@@ -284,8 +276,6 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         if y_cat is None and y_num is None:
             y_num = math.nan
         # (merged only where a step takes either: the sort key, error bars)
-        x: float | str = x_cat if x_cat is not None else x_num  # type: ignore[assignment]
-        y: float | str = y_cat if y_cat is not None else y_num  # type: ignore[assignment]
         # digits: those the drawing program's accuracy resolves when it is
         # known, else those of the PDF's numbers and a guard digit
         # (`dr`, not `d`: d is the symbol's distance from its graph)
@@ -296,19 +286,22 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         sc = s.get("scale")
         if sc is None and dr is not None and not s.get("image"):
             sc = dr.scale
-        acc: float | None = None
+        step: float | None = None
         if sc:
-            # (once per graph and resolution, not per symbol: a pattern
-            # match of the graph's program for each of 472 000 rows)
-            unit = res / sc if res else None
-            akey = (id(g), unit)
+            # (once per graph, resolution and scale, not per symbol: a
+            # pattern match of the graph's program for each of 472 000 rows)
+            kind = _ACCURACY_KIND.get(s["shape"], "marker")
+            akey = (id(g), res, sc, kind)
             if akey in accuracies:
-                acc = accuracies[akey]
+                step = accuracies[akey]
             else:
-                acc = accuracies[akey] = tool_accuracy(g, unit)
-        d_res, d_least, d_guard = (acc * sc, 1, 0) if acc and sc else (res, 6, 1)
-        if page.roles is not None:
-            page.roles.emit(s, si in legend)
+                # the recorded program's rounding and the accuracy its
+                # producer showed under pdf-habits.sh (producers.profiles)
+                unit = res / sc if res else None
+                step = accuracies[akey] = resolution(tool_accuracy(g, unit), g.get("producer"), res, sc, kind)
+        d_res, d_least, d_guard = (step, 1, 0) if step else (res, 6, 1)
+        for ob in page.observers:
+            ob.emitted(seen, is_key)
         # the optional columns that are not empty, in the order written
         extra: dict[str, Any] = {}
         if side:
@@ -319,10 +312,9 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
             extra["confidence"] = conf
         if (grp := s.get("x_group", "")) != "":
             extra["x_group"] = grp
-        # (a legend key's colour names its series, not a value; --heatmap
-        # only: tiles are points without it, their printed labels kept)
-        if opts.heatmap and (val := s.get("value")) is not None and val != "" and \
-                not (si in legend and s["shape"] != "tile"):
+        # (a legend key's colour names its series, not a value)
+        if (val := s.get("value")) is not None and \
+                not (is_key and s["shape"] != "tile"):
             extra["value"] = val
         mx, my = g["x"]["map"], g["y"]["map"]
         if unturn:
@@ -337,9 +329,15 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
             value_digits(my, y_num, d_res, d_least, guard=d_guard) if y_cat is None else d_least,
             name, hexs, series,
             (g["rot"] + page.turn + 180) % 360 - 180 if page.turn else g["rot"],
-            symbol_size(s), 1 if si in legend else 0, px, py, extra)
+            symbol_size(s), 1 if is_key else 0, px, py, extra)
+        if est is not None and x_cat is not None and s.get("x_category") is None and s.get("x_value") is None \
+                and not g.get("facet"):
+            between.setdefault(id(g), [False, []])
+            between[id(g)][0] |= est[2] > _BETWEEN_FRAC
+            between[id(g)][1].append((row, est[0], value_digits(
+                LinearMap(kind="linear", a=est[1], b=0.0, n=0, resid=0.0, range=0.0), est[0], d_res, d_least, guard=d_guard)))
         rows.append(row)
-        orders.append((1, s["x_rank"]) if s.get("x_category") is not None and not g["rot"] else x_order(mx, xc, x))
+        orders.append((1, s["x_rank"]) if s.get("x_category") is not None and not g["rot"] else x_order(mx, xc, x_num, x_cat))
         # (an axis labelled in exponent form, "10^154" or "2e5": its values
         # written so too - the user asked for this; cli.cell)
         if exponent_labels(g["x"]):
@@ -389,17 +387,25 @@ def make_rows(pno: int, graphs: list[Graph], symbols: list[Symbol], legend: dict
         if s.get("x_value") is not None and row.get("x_coord_low") is not None:
             row["x_coord_low"] = row["x_coord_high"] = ""     # (printed: exact)
         if opts.errbars:
-            row.update(error_bar_values(g, x, y, (bars or {}).get(si)))
+            row.update(error_bar_values(g, x_num if x_cat is None else None, y_num if y_cat is None else None,
+                                        (bars or {}).get(si)))
         if SETTINGS.json:
             # (--json: the fields only the JSON output writes, kept apart
             # from the CSV's columns: output/jsonout.py)
-            row["_j"] = point_extras(s, g, xc, yc, res, d, si in legend)
+            row["_j"] = point_extras(s, g, xc, yc, res, d, is_key, step)
     # graph by graph, in increasing x (a stable sort: rows with the same x
     # keep their drawing order)
     # (the sort keys kept beside the rows, not in them: a key per row stayed
     # with the rows to the end of the file - 40 MB on S1383762124002030)
     # (list.sort works out every key once, in list order, before it sorts:
     # the keys are read off in step - no index list, no second row list)
+    # (x estimated between numeric categories only in a graph where some
+    # point stands between them: points on the categories elsewhere keep
+    # the label - 2014_JPL-State_of_SW_Jun-29-031's markers 0.01 year off)
+    for far, ests in between.values():
+        if far:
+            for row, v, dg in ests:
+                row.x_num, row.x_cat, row.x_digits = v, None, dg
     keys = iter(orders)
     rows.sort(key=lambda r: (r.graph, next(keys)))
     return rows
@@ -478,6 +484,39 @@ class Row:
         r.color, r.color_hex, r.series = color, color_hex, series
         r.rotation, r.symbol_size, r.legend_key = rotation, symbol_size, legend_key
         r.pdf_x, r.pdf_y = pdf_x, pdf_y
+        return r
+
+    def pack(self) -> tuple[Any, ...]:
+        """The row as a tuple of plain values, for the page spill
+        (output/spill.py): its fields, whether x_base is set and its value,
+        and the optional columns.  Row.unpack makes the same row again."""
+        try:
+            core = (self.page, self.graph, self.symbol, self.x_num, self.x_cat, self.y_num, self.y_cat,
+                    self.x_digits, self.y_digits, self.color, self.color_hex, self.series, self.rotation,
+                    self.symbol_size, self.legend_key, self.pdf_x, self.pdf_y)
+        except AttributeError:
+            # (a row made field by field, some fields never set: radial rows)
+            return (None, {f: getattr(self, f) for f in Row.FIELDS if hasattr(self, f)}, self._extra)
+        try:
+            return (core, True, self.x_base, self._extra)
+        except AttributeError:
+            return (core, False, None, self._extra)
+
+    @classmethod
+    def unpack(cls, t: tuple[Any, ...]) -> Row:
+        """The row Row.pack gave `t` for."""
+        r = cls.__new__(cls)
+        core = t[0]
+        if core is None:
+            for k, v in t[1].items():
+                setattr(r, k, v)
+            r._extra = t[2]
+            return r
+        (r.page, r.graph, r.symbol, r.x_num, r.x_cat, r.y_num, r.y_cat, r.x_digits, r.y_digits, r.color,
+         r.color_hex, r.series, r.rotation, r.symbol_size, r.legend_key, r.pdf_x, r.pdf_y) = core
+        if t[1]:
+            r.x_base = t[2]
+        r._extra = t[3]
         return r
 
     def x_value(self) -> float | None:
@@ -582,10 +621,35 @@ class Row:
         return [(k, self[k]) for k in self.keys()]
 
     def __repr__(self) -> str:
-        return "Row(%r)" % dict(self.items())
+        return f"Row({dict(self.items())!r})"
+
+
+_MARKER_SHAPES = ("circle", "square", "triangle", "diamond", "plus", "cross", "star", "asterisk", "pentagon",
+                  "hexagon", "polygon", "ring", "rectangle")
+
+
+def marker_offset(s: Symbol, g: GraphOut, page: Page) -> tuple[float, float] | None:
+    """The page-point offset of a marker's centre, as read, from its point,
+    for the producer of its graph and its symbol (producers.profiles:
+    measured by pdf-habits.sh as a share of the marker's size, the larger
+    of its width and height); None when none was measured, for other
+    kinds of symbol, and on a page read turned or a graph turned (the
+    offsets are in the page's own directions)."""
+    prof = g.get("producer")
+    if prof is None or s["shape"] not in _MARKER_SHAPES or page.turn or g["rot"]:
+        return None
+    o = prof.marker_offset(s["shape"])
+    if o is None:
+        return None
+    size = max(s.get("w") or 0.0, s.get("h") or 0.0) or (s.get("size") or 0.0)
+    return (o[0] * size, o[1] * size) if size > 0 else None
 
 
 _UNC_DIGITS = 2      # an uncertainty written to 2 significant digits
+# the profile accuracy a symbol's digits follow: line vertices and bar ends
+# (and their kin) apart from markers (producers.resolution)
+_ACCURACY_KIND = {"line": "line", "bar": "bar", "stem": "bar", "area": "line",
+                  "band-upper": "line", "band-lower": "line"}
 
 
 def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
@@ -599,12 +663,11 @@ def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
     if not m or m["kind"] in ("nominal", "piecewise"):
         return None
     try:
-        lo, hi, v = map_value(m, c - 0.5), map_value(m, c + 0.5), map_value(m, c)
+        lo, hi, v = map_number(m, c - 0.5), map_number(m, c + 0.5), map_number(m, c)
     except (ValueError, OverflowError, ZeroDivisionError):
         return None
-    if not all(isinstance(t, float) and math.isfinite(t) for t in (lo, hi, v)):
+    if not all(math.isfinite(t) for t in (lo, hi, v)):
         return None
-    assert isinstance(lo, float) and isinstance(hi, float) and isinstance(v, float)
     u_page = math.hypot(a.get("tick_unc") or 0.0, res or 0.0)
     u = abs(hi - lo) * u_page
     if m["kind"] == "linear":
@@ -613,32 +676,34 @@ def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
         u += abs(v) * math.log(10) * m["resid"] * m["range"]
     if u <= 0:
         return 0.0
-    return float("%.*g" % (_UNC_DIGITS, u))
+    return float(f"{u:.{_UNC_DIGITS}g}")
 
 
-def point_extras(s: Symbol, g: Graph, xc: float, yc: float, res: float | None, d: float,
-                 key: bool) -> dict[str, Any]:
+def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None, d: float,
+                 key: bool, step: float | None = None) -> dict[str, Any]:
     """--json: a point's fields that only the JSON output writes (see
     docs/json-output.txt): filled or open, its uncertainties, a bar's or
     tile's size in data units, its two colours, hatched, a picture, a
     printed value's text, its distance outside the plot, whether its
-    marker is cut by the plot's edge, its drawing step and rank."""
+    marker is cut by the plot's edge, its drawing step and rank.  `step`:
+    the page step the position is good to by its producer's measured
+    accuracy (producers.resolution), when known: the uncertainties are
+    then of that step where it is coarser than the coordinates'."""
     out: dict[str, Any] = {"d": d, "res": res, "idx": s.get("idx")}
     if s["shape"] not in ("bar", "line", "stem", "tick", "tile", "errorbar", "area", "band-upper", "band-lower") \
             and s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES and s["shape"] not in LINE_SHAPES:
         out["filled"] = bool(s.get("filled"))
     if not key:
-        out["x_unc"] = value_uncertainty(g["x"], xc, res)
-        out["y_unc"] = value_uncertainty(g["y"], yc, res)
+        pos = max(res or 0.0, step or 0.0) or None
+        out["x_unc"] = value_uncertainty(g["x"], xc, pos)
+        out["y_unc"] = value_uncertainty(g["y"], yc, pos)
     w, h = s.get("w"), s.get("h")
     if w and h and s["shape"] in ("bar", "tile"):
         ww, hh = (h, w) if g["rot"] else (w, h)
         for name, a, c, size in (("width", g["x"], xc, ww), ("height", g["y"], yc, hh)):
             m = a.get("map")
             if m and m["kind"] not in ("nominal", "piecewise"):
-                lo, hi = map_value(m, c - size / 2), map_value(m, c + size / 2)
-                if isinstance(lo, float) and isinstance(hi, float):
-                    out[name] = abs(hi - lo)
+                out[name] = abs(map_number(m, c + size / 2) - map_number(m, c - size / 2))
     if s.get("paint_rgb") is not None:
         out["fill_hex"] = color_name(s["paint_rgb"])[1]
     if s.get("outline_rgb") is not None:
@@ -666,7 +731,7 @@ def _x_num(r: Row) -> float:
     return v
 
 
-def label_tick_ranges(g: Graph, xc: float, yc: float) -> dict[str, Any]:
+def label_tick_ranges(g: GraphOut, xc: float, yc: float) -> dict[str, Any]:
     """x_coord_low ... y_coord_high: where a value read against an axis
     whose ticks are its label centres (no tick marks) may really lie - the
     page position give or take the axis's uncertainty, mapped through it;
@@ -688,16 +753,6 @@ def label_tick_ranges(g: Graph, xc: float, yc: float) -> dict[str, Any]:
     return out
 
 
-def both_x_scales(g: Graph) -> bool:
-    """Whether every point of a graph is read on both its x scales, written
-    "bottom,top": a chart of rows of categories (a category y axis) with a
-    scale along the bottom and another along the top - 2609.01527v1-004's
-    stacked bars of pipeline slots in percent under a top scale of IPC,
-    one marker per row, the two read alike across the rows."""
-    return "x2" in g and not g["rot"] and g["y"]["map"]["kind"] == "nominal" and \
-        g["x"]["map"]["kind"] in ("linear", "log") and g["x2"]["map"]["kind"] in ("linear", "log")
-
-
 _RIDGE_DECIMALS = 4  # a ridge's height written to 1e-4 of the baselines' spacing
 
 
@@ -706,11 +761,11 @@ def ridge_height(h: float) -> str:
     to 1e-4 of the spacing (a fraction of a point at most: a relative
     height, its tails as near 0 as the coordinates' rounding), trailing
     zeros dropped."""
-    t = ("%.*f" % (_RIDGE_DECIMALS, h)).rstrip("0").rstrip(".")
+    t = (f"{h:.{_RIDGE_DECIMALS}f}").rstrip("0").rstrip(".")
     return "0" if t in ("", "-0") else t
 
 
-def unsure_pair(g: Graph, series: str) -> str:
+def unsure_pair(g: GraphOut, series: str) -> str:
     """"y" (or "x") when a graph has a second y (x) scale, both numeric,
     and the series' scale is not known (graphs.twin_axes: no legend label
     or axis title tells): its points are read on both scales and written
@@ -728,6 +783,56 @@ def unsure_pair(g: Graph, series: str) -> str:
     if first["map"]["kind"] == "nominal" or second["map"]["kind"] == "nominal":
         return ""
     return k
+
+
+# shapes that stand at their category, not between categories: never given
+# an estimated number on a category axis of numbers
+_AT_CATEGORY_SHAPES = ("bar", "tile", "area", "band-upper", "band-lower", "errorbar", "tick")
+
+_PLAIN_NUMBER = re.compile(r"[-\u2212]?\d+(?:\.\d+)?")
+_NUMERIC_CATEGORIES_MIN = 3   # labels needed (numbers, in order) before x is estimated between them
+_BETWEEN_FRAC = 0.25          # a point this share of the label spacing from every label stands between categories
+
+# id(mapping) -> (mapping, [(position, number)] or None): every point of the
+# axis is looked up
+_NUMERIC_NOMINAL: PageCache[int, tuple[Any, list[tuple[float, float]] | None]] = PageCache()
+
+
+def numeric_category_value(m: AxisMap, c: float) -> tuple[float, float, float] | None:
+    """On a category axis whose labels are all plain numbers, strictly
+    increasing or decreasing along it, at least _NUMERIC_CATEGORIES_MIN
+    distinct ones: the number at page position c, interpolated linearly
+    between the centres of the two nearest labels taken as ticks (on from
+    the outer two beyond them), and how fast it changes there (per page
+    unit), and its distance from the nearest label centre as a share of
+    the spacing there.  None on any other axis."""
+    if m["kind"] != "nominal":
+        return None
+    entry = _NUMERIC_NOMINAL.get(id(m))
+    if entry is None or entry[0] is not m:
+        first: dict[float, float] = {}
+        pts: list[tuple[float, float]] | None = []
+        for p, label in m["ticks"]:
+            t = label.strip()
+            if not _PLAIN_NUMBER.fullmatch(t):
+                pts = None
+                break
+            first.setdefault(p, float(t.replace("\u2212", "-")))
+        if pts is not None:
+            pts = sorted(first.items())
+            vs = [v for _, v in pts]
+            steps = [b - a for a, b in zip(vs, vs[1:])]
+            if len(pts) < _NUMERIC_CATEGORIES_MIN or not (all(d > 0 for d in steps) or all(d < 0 for d in steps)):
+                pts = None
+        entry = _NUMERIC_NOMINAL[id(m)] = (m, pts)
+    pts = entry[1]
+    if pts is None:
+        return None
+    k = bisect.bisect_left([p for p, _ in pts], c)
+    k = min(max(k, 1), len(pts) - 1)
+    (p0, v0), (p1, v1) = pts[k - 1], pts[k]
+    slope = (v1 - v0) / (p1 - p0)
+    return v0 + slope * (c - p0), slope, min(abs(c - p0), abs(c - p1)) / (p1 - p0)
 
 
 def pair_value(a: Axis, c: float) -> tuple[float, float] | None:
@@ -770,27 +875,31 @@ def _symbol_name(filled: bool, shape: str) -> str:
 _RANK_ORDERS: dict[int, tuple[int, int]] = {}
 
 
-def x_order(m: AxisMap, c: float, x: float | str) -> tuple[int, Any]:
-    """Sort key of a row's x value: numbers in increasing order (not-a-number
-    last), the categories of a category axis in their order along it (one
-    key per category, shared by its rows: 26 MB of keys for the 472 000
-    rows of S1383762124002030's page 9)."""
+def x_order(m: AxisMap, c: float, x_num: float | None, x_cat: str | None) -> tuple[int, Any]:
+    """Sort key of a row's x value (a number or a category): numbers in
+    increasing order (not-a-number last), the categories of a category
+    axis in their order along it (one key per category, shared by its
+    rows: 26 MB of keys for the 472 000 rows of S1383762124002030's page
+    9), any other category by its name."""
     if m["kind"] == "nominal":
         rank = nominal_rank(m, c)
         key = _RANK_ORDERS.get(rank)
         if key is None:
             key = _RANK_ORDERS[rank] = (1, rank)
         return key
-    if isinstance(x, float) and math.isnan(x):
+    if x_cat is not None:
+        return (0, x_cat)
+    if x_num is None or math.isnan(x_num):
         return (2, 0.0)
-    return (0, x)
+    return (0, x_num)
 
 
-def error_bar_values(g: Graph, x: float | str, y: float | str, bar: ErrorBars | None) -> dict[str, Any]:
+def error_bar_values(g: GraphOut, x: float | None, y: float | None, bar: ErrorBars | None) -> dict[str, Any]:
     """x_low, x_high, y_low, y_high of a point from its error bars (page
     coordinates) mapped through its graph's axes; "" where it has no bar
-    in that direction.  A side without a bar is the point's own value.  In
-    a turned graph a vertical bar on the page gives the data x range."""
+    in that direction.  A side without a bar is the point's own value
+    (`x`, `y`: None for a category - no range then).  In a turned graph a
+    vertical bar on the page gives the data x range."""
     out: dict[str, Any] = {"x_low": "", "x_high": "", "y_low": "", "y_high": ""}
     if not bar:
         return out
@@ -803,9 +912,10 @@ def error_bar_values(g: Graph, x: float | str, y: float | str, bar: ErrorBars | 
         if ends is None or m["kind"] == "nominal":
             continue
         own = x if axis == "x" else y
-        vals = [map_value(m, e) if e is not None else own for e in ends]
-        if all(isinstance(v, float) for v in vals):
-            out[axis + "_low"], out[axis + "_high"] = min(vals), max(vals)
+        vals = [map_number(m, e) if e is not None else own for e in ends]
+        nums = [v for v in vals if v is not None]
+        if len(nums) == len(vals):
+            out[axis + "_low"], out[axis + "_high"] = min(nums), max(nums)
     return out
 
 

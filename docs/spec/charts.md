@@ -121,7 +121,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   bars (within 5%) and no deeper than a quarter of the plot. A bar may
   rise above the plot box by a quarter of its height (a chart without a
   frame ends its box at the top grid line; 3485513-020's tallest bars pass
-  it). Bars with rounded corners count: a closed outline of horizontal and
+  it), or up to the top of the box it is clipped to when that box is the
+  plot's own (sides and foot within 1 pt: matplotlib's axes box,
+  2609.07542v1-011's bars of 137 and 131 on a scale labelled to 100); a
+  data label set on such a bar (its lines within 2.5 font sizes of its
+  top) is read. Bars with rounded corners count: a closed outline of horizontal and
   vertical lines and one to four quarter arcs, each within half the
   shorter side of one corner, every end on the outline's box and the
   straight sides 30% of its length or more (a circle's arcs end on its box;
@@ -307,7 +311,12 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   the axis line (minor ticks; not on a line of value 0 inside the plot,
   where three autocorrelations two lags apart are all 0.5 pt long). A
   graph is a stem plot only with three or more stems of some height whose
-  heights differ by more than max(1 pt, the ticks' length). Its only
+  heights differ by more than max(1 pt, the ticks' length), or that all
+  stand on a line of value 0 inside the plot and rise over half its
+  height, short of its top (2609.19924v1-0017: 50 MB every 1.5 ms). A
+  stroke up to the plot's top within 2.5 pt of its side is an axis line
+  set apart, and a dashed one up to the top is a grid line; neither is a
+  stem. Its only
   markers may be filled dots of 1 pt or less centred on the baseline:
   Ghostscript draws a round-capped stroke of no length as a dot, so these
   are stems of no height too (jordan-teh-026, 80 of graph 1's 100 atoms),
@@ -738,10 +747,9 @@ bars before). Tiles have no marker size (rows: a 5 x 5 map's tiles are
 tiles' places go, and so do bars no wider than a tile with their middle
 within a tile's width of the tiles' area (gopinath2014mutations-004's
 smoothScatter columns, and the cut cells of its edge columns, were read
-as 16 000 stacked bars). Tiles are no legend keys. Tiles are found with or
-without `--heatmap`; their colour-bar values are reported only with it
-(the user found the option had no effect on 2308.04785-006, whose tiles
-were valued anyway).
+as 16 000 stacked bars). Tiles are no legend keys. Tiles and their
+colour-bar values are always reported (`--heatmap`, which once switched
+the values on, became the default and was removed at the user's request).
 
 A colour bar is a gradient image one pixel wide or tall (ggplot draws it
 as an inline image, with a PNG predictor; the interpreter records such
@@ -773,7 +781,9 @@ lightest tiles read 0.93 to 1.28 for a count of 1. The ticks ggplot draws
 on both edges of the bar (two dashes of one length at one height, 2 to 8
 pt apart) are no minus signs of its labels ("1e+06" read as "-1e+06").
 A colour bar's scale is multiplied by a power of ten written once past
-its top (right) end, matplotlib's offset text "1e7" or "x10^7"
+its top (right) end, matplotlib's offset text "1e7" (also with a
+unicode minus), "x10^7" or "·10^7": the notes an axis's end is read for
+(text.labels.scale_notes), placed within 3 font sizes of the bar's end
 (Energy-Efficient_GPU_AllocFreqMan-008: EDP 2 ... 6 under "1e7"). Each
 colour is read once per colour bar, by colour and by brightness
 (bar_value, bar_value_luma keep their readings; cleared with each page's
@@ -791,16 +801,15 @@ inside the plot box (a category axis runs from tick to tick, so corner
 cells' centres lie on its edges). A tile may carry a data label (the
 value printed in it), and is no note box: 2308.04785-006's correlation
 matrices give 186 tiles, each with its printed coefficient as label and
-(`--heatmap`) a colour-bar value within 0.011 of it, in a column named
+a colour-bar value within 0.011 of it, in a column named
 `correlation` (section 12.3).
 
-### 12.3 Points coloured along a colour bar (`--heatmap`)
+### 12.3 Points coloured along a colour bar
 
-The user asked for an option to read the colour (or grey) of ordinary
+The user asked for an option (`--heatmap`, now always on) to read the colour (or grey) of ordinary
 points through a colour bar beside their graph (horowitz2014-004: the
 bottom two graphs colour each processor's point by its year on an
-unlabelled jet bar, 1986 ... 2002, beside the right axis). With
-`--heatmap`, each graph without tiles that has a colour bar (found and
+unlabelled jet bar, 1986 ... 2002, beside the right axis). Each graph without tiles that has a colour bar (found and
 assigned as in 12.2: beside the right axis, above the plot ...) gives
 each of its markers the value its colour stands for on the bar, matched
 as for tiles; a colour not on the bar (Figure 1.1.6's grey comparison
@@ -809,7 +818,7 @@ value, nor do legend keys (their colour names a series); bars do when
 their colour is on the bar (2020.01.30.927558.full-048's "Average" bars,
 coloured by their length up to the bar's "≥50").
 
-**Heat maps stored as pictures** (`--heatmap` only; 2020.01.30.927558.
+**Heat maps stored as pictures** (2020.01.30.927558.
 full-048: MATLAB's 12 models by 408 datasets, a 556 x 319 pixel JPEG,
 read with Pillow when it is installed). A picture placed upright that
 fills a graph's plot (90% of it or more, within it but for 2 pt) is a

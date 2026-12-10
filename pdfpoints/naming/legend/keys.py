@@ -5,15 +5,16 @@ labels are numbers.
 
 from __future__ import annotations
 
-from typing import Sequence, TYPE_CHECKING, cast
-
 import bisect
 import re
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, cast
+
+from ...charts.line_legend import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
 from ...geometry import median, thin_rect_line
+from ...model import BAND_SHAPES, Line, Path, Symbol, Text, text_of
 from ...spatial import BoxGrid, SortedIndex
 from ...text.items import is_number
-from .common import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...model import BAND_SHAPES, Line, Path, Symbol, Text, text_of
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -181,7 +182,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
             whole = label       # (the label up to its last word that is no number)
             joined = set()
 
-            def script(o: Text, at: float) -> bool:
+            def script(o: Text, at: float, t: Text = t, joined: set[int] = joined) -> bool:
                 return o is not t and id(o) not in joined and o["size"] < _SUBSCRIPT_MAX * t["size"] and \
                     o["size"] >= _HELPER_GLYPH * t["size"] and \
                     -_SUBSCRIPT_BACK_EMS * t["size"] <= o["bbox"][0] - at < _SUBSCRIPT_GAP_EMS * t["size"] and \
@@ -371,9 +372,9 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
                 continue
             size = t["size"] or 1.0
             gap = t["bbox"][0] - right
-            if -_LABEL_BEFORE_EMS * size <= gap <= _LABEL_AFTER_EMS * size and abs(t["center"][1] - s["cy"]) <= _LABEL_LEVEL_EMS * size:
-                if best is None or gap < best[0]:
-                    best = (gap, t)
+            if -_LABEL_BEFORE_EMS * size <= gap <= _LABEL_AFTER_EMS * size and abs(t["center"][1] - s["cy"]) <= _LABEL_LEVEL_EMS * size and \
+                    (best is None or gap < best[0]):
+                best = (gap, t)
         if best:
             cands.append((i, best[1]))
     keys = {}
@@ -450,9 +451,9 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
         for _k, t in sorted(nums.between(s["cy"] - reach, s["cy"] + reach), key=lambda kt: kt[0]):
             ts = t["size"] or 1.0
             gap = t["bbox"][0] - right
-            if 0 <= gap <= _NUMERIC_GAP_EMS * ts and abs(t["center"][1] - s["cy"]) <= _NUMERIC_LEVEL_EMS * ts:
-                if best is None or gap < best[0]:
-                    best = (gap, t)
+            if 0 <= gap <= _NUMERIC_GAP_EMS * ts and abs(t["center"][1] - s["cy"]) <= _NUMERIC_LEVEL_EMS * ts and \
+                    (best is None or gap < best[0]):
+                best = (gap, t)
         if best:
             found[i] = best[1]
     cols = {}

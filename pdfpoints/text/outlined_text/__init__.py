@@ -8,16 +8,38 @@ the words that cannot be read as text items without text.
 from __future__ import annotations
 
 import collections
-from typing import Sequence, TYPE_CHECKING
-from ...marks.symbols import subpath_shape
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
+from ...model import Blob, Box, PartKey, Path, Text
+from ...shapes import subpath_shape
+from ..occlusion import Cover
 from .blobs import blob_items
 from .common import _READ_QUALITY, _WORD_MAX, readable
-from .digits import exponent_minus, join_e_notation, join_split_exponents, leading_minus, read_word, text_item
-from .glyphs import glyph_parts, group_glyphs, letter_dots, merge_repeated, is_upright_poly
-from .words import crowded_words, group_words, near_real, split_lines, split_unread, words_with_markerlike
-from ...model import Blob, Box, Path, Text
-from .records import Best, Glyph, PartKey, Reading
-from ..occlusion import Cover
+from .digits import (
+    exponent_minus,
+    join_e_notation,
+    join_split_exponents,
+    leading_minus,
+    read_word,
+    text_item,
+)
+from .glyphs import (
+    glyph_parts,
+    group_glyphs,
+    is_upright_poly,
+    letter_dots,
+    merge_repeated,
+)
+from .records import Best, Glyph, Reading
+from .words import (
+    crowded_words,
+    group_words,
+    near_real,
+    split_lines,
+    split_unread,
+    words_with_markerlike,
+)
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -105,9 +127,8 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
     diamonds = set()
     for key in markerlike_keys:
         p = by_idx.get(key[0])
-        if p is not None and key[1] < len(p.subpaths):
-            if subpath_shape(p.subpaths[key[1]]) in ("diamond", "thin-diamond"):
-                diamonds.add(key)
+        if p is not None and key[1] < len(p.subpaths) and subpath_shape(p.subpaths[key[1]]) in ("diamond", "thin-diamond"):
+            diamonds.add(key)
     for word, best in readings:
         if len(word) < _VOTE_MIN and page_rot is not None:
             # a short word is read in the page's direction - unless it reads

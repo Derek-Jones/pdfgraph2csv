@@ -1,0 +1,181 @@
+page,graph,symbol,series,legend_key,x_coord,x_group,y_coord,color,color_hex
+1,1,bar,CPU Execution,0,0.8,1 chan x 1 byte,0.260107985,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,0.8,1 chan x 1 byte,0.4207917534,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,0.8,1 chan x 1 byte,0.5635007274,gainsboro,#e6e6e6
+1,1,bar,CPU + DRAM,0,0.8,1 chan x 1 byte,0.6376696179,black,#000000
+1,1,bar,CPU + DRAM,0,0.8,1 chan x 1 byte,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,0.8,1 chan x 1 byte,0.6376694613,black,#000000
+1,1,bar,,0,0.8,1 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,0.8,1 chan x 1 byte,0.6792929007,white,#ffffff
+1,1,bar,,0,0.8,1 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,0.8,1 chan x 1 byte,0.6792929007,white,#ffffff
+1,1,bar,,0,0.8,1 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,0.8,1 chan x 1 byte,0.6792929007,white,#ffffff
+1,1,bar,DRAM Latency,0,0.8,1 chan x 1 byte,2.8174990978,gray,#808080
+1,1,bar,DRAM Latency,0,0.8,1 chan x 1 byte,2.281409932,gray,#808080
+1,1,bar,DRAM Latency,0,0.8,1 chan x 1 byte,2.7409019624,gray,#808080
+1,1,bar,CPU Execution,0,1.6,2 chan x 1 byte,0.4246953704,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,1.6,2 chan x 1 byte,0.4581030691,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,1.6,2 chan x 1 byte,0.5657929676,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,1.6,1 chan x 2 bytes,0.2906106664,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,1.6,1 chan x 2 bytes,0.4443950188,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,1.6,1 chan x 2 bytes,0.5925055093,gainsboro,#e6e6e6
+1,1,bar,CPU + DRAM,0,1.6,2 chan x 1 byte,0.6376922883,black,#000000
+1,1,bar,CPU + DRAM,0,1.6,2 chan x 1 byte,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,1.6,2 chan x 1 byte,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,1.6,1 chan x 2 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,1.6,1 chan x 2 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,1.6,1 chan x 2 bytes,0.6376921567,black,#000000
+1,1,bar,,0,1.6,2 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,1.6,2 chan x 1 byte,0.6581861345,white,#ffffff
+1,1,bar,,0,1.6,2 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,1.6,2 chan x 1 byte,0.6582769163,white,#ffffff
+1,1,bar,,0,1.6,2 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,1.6,2 chan x 1 byte,0.6581861345,white,#ffffff
+1,1,bar,,0,1.6,1 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,1.6,1 chan x 2 bytes,0.6581861345,white,#ffffff
+1,1,bar,,0,1.6,1 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,1.6,1 chan x 2 bytes,0.6582769163,white,#ffffff
+1,1,bar,,0,1.6,1 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,1.6,1 chan x 2 bytes,0.6581861345,white,#ffffff
+1,1,bar,DRAM Latency,0,1.6,2 chan x 1 byte,2.1415151934,gray,#808080
+1,1,bar,DRAM Latency,0,1.6,2 chan x 1 byte,2.1751725421,gray,#808080
+1,1,bar,DRAM Latency,0,1.6,2 chan x 1 byte,2.6376830671,gray,#808080
+1,1,bar,DRAM Latency,0,1.6,1 chan x 2 bytes,2.3447075351,gray,#808080
+1,1,bar,DRAM Latency,0,1.6,1 chan x 2 bytes,1.768288559,gray,#808080
+1,1,bar,DRAM Latency,0,1.6,1 chan x 2 bytes,1.9666921612,gray,#808080
+1,1,bar,CPU Execution,0,3.2,4 chan x 1 byte,0.4325026043,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,4 chan x 1 byte,0.4615073863,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,4 chan x 1 byte,0.5664057447,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,1 chan x 4 bytes,0.3256978283,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,1 chan x 4 bytes,0.3794860389,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,1 chan x 4 bytes,0.5915976914,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,2 chan x 2 bytes,0.4485936766,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,2 chan x 2 bytes,0.4690876657,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,3.2,2 chan x 2 bytes,0.5945027087,gainsboro,#e6e6e6
+1,1,bar,CPU + DRAM,0,3.2,4 chan x 1 byte,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,4 chan x 1 byte,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,4 chan x 1 byte,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,1 chan x 4 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,1 chan x 4 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,1 chan x 4 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,2 chan x 2 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,2 chan x 2 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,3.2,2 chan x 2 bytes,0.6376694726,black,#000000
+1,1,bar,,0,3.2,4 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,4 chan x 1 byte,0.6575733574,white,#ffffff
+1,1,bar,,0,3.2,4 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,4 chan x 1 byte,0.6495845599,white,#ffffff
+1,1,bar,DRAM Latency,0,3.2,4 chan x 1 byte,2.1539749941,gray,#808080
+1,1,bar,,0,3.2,4 chan x 1 byte,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,4 chan x 1 byte,0.6526711407,white,#ffffff
+1,1,bar,,0,3.2,1 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,1 chan x 4 bytes,0.648881001,white,#ffffff
+1,1,bar,DRAM Latency,0,3.2,1 chan x 4 bytes,2.138700958,gray,#808080
+1,1,bar,,0,3.2,1 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,1 chan x 4 bytes,0.6476781423,white,#ffffff
+1,1,bar,DRAM Latency,0,3.2,1 chan x 4 bytes,1.7531053046,gray,#808080
+1,1,bar,,0,3.2,1 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,1 chan x 4 bytes,0.6476781423,white,#ffffff
+1,1,bar,DRAM Latency,0,3.2,1 chan x 4 bytes,1.6185213008,gray,#808080
+1,1,bar,,0,3.2,2 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,2 chan x 2 bytes,0.6510824594,white,#ffffff
+1,1,bar,,0,3.2,2 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,2 chan x 2 bytes,0.6476781423,white,#ffffff
+1,1,bar,DRAM Latency,0,3.2,2 chan x 2 bytes,1.6941198365,gray,#808080
+1,1,bar,,0,3.2,2 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,3.2,2 chan x 2 bytes,0.6476781423,white,#ffffff
+1,1,bar,DRAM Latency,0,3.2,2 chan x 2 bytes,1.9307198769,gray,#808080
+1,1,bar,DRAM Latency,0,3.2,4 chan x 1 byte,2.1022066783,gray,#808080
+1,1,bar,DRAM Latency,0,3.2,4 chan x 1 byte,2.6172117735,gray,#808080
+1,1,bar,DRAM Latency,0,3.2,2 chan x 2 bytes,1.8874850494,gray,#808080
+1,1,bar,CPU Execution,0,6.4,2 chan x 4 bytes,0.4763955998,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,2 chan x 4 bytes,0.4623017269,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,2 chan x 4 bytes,0.5940941907,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,1 chan x 8 bytes,0.3158026132,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,1 chan x 8 bytes,0.3756051174,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,1 chan x 8 bytes,0.5408052799,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,4 chan x 2 bytes,0.4564916924,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,4 chan x 2 bytes,0.472196942,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,6.4,4 chan x 2 bytes,0.5950020086,gainsboro,#e6e6e6
+1,1,bar,CPU + DRAM,0,6.4,2 chan x 4 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,2 chan x 4 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,2 chan x 4 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,1 chan x 8 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,1 chan x 8 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,1 chan x 8 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,4 chan x 2 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,4 chan x 2 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,6.4,4 chan x 2 bytes,0.6376695452,black,#000000
+1,1,bar,,0,6.4,2 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,2 chan x 4 bytes,0.6487902192,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,2 chan x 4 bytes,1.7621153973,gray,#808080
+1,1,bar,,0,6.4,2 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,2 chan x 4 bytes,0.6430936619,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,2 chan x 4 bytes,1.6125070072,gray,#808080
+1,1,bar,,0,6.4,2 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,2 chan x 4 bytes,0.6444780842,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,2 chan x 4 bytes,1.5904016413,gray,#808080
+1,1,bar,,0,6.4,1 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,1 chan x 8 bytes,0.6482909194,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,1 chan x 8 bytes,2.0751990958,gray,#808080
+1,1,bar,,0,6.4,1 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,1 chan x 8 bytes,0.642390103,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,1 chan x 8 bytes,1.6510211817,gray,#808080
+1,1,bar,,0,6.4,1 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,1 chan x 8 bytes,0.6426851438,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,1 chan x 8 bytes,1.4430174051,gray,#808080
+1,1,bar,,0,6.4,4 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,4 chan x 2 bytes,0.6511732412,white,#ffffff
+1,1,bar,,0,6.4,4 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,4 chan x 2 bytes,0.6453859021,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,4 chan x 2 bytes,1.6812061269,gray,#808080
+1,1,bar,,0,6.4,4 chan x 2 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,6.4,4 chan x 2 bytes,0.6471788424,white,#ffffff
+1,1,bar,DRAM Latency,0,6.4,4 chan x 2 bytes,1.9247963651,gray,#808080
+1,1,bar,DRAM Latency,0,6.4,4 chan x 2 bytes,1.862111539,gray,#808080
+1,1,bar,CPU Execution,0,12.8,4 chan x 4 bytes,0.4847021336,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,12.8,4 chan x 4 bytes,0.4655925668,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,12.8,4 chan x 4 bytes,0.5947977495,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,12.8,2 chan x 8 bytes,0.4661826485,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,12.8,2 chan x 8 bytes,0.4601910503,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,12.8,2 chan x 8 bytes,0.5485898184,gainsboro,#e6e6e6
+1,1,bar,CPU + DRAM,0,12.8,4 chan x 4 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,12.8,4 chan x 4 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,12.8,4 chan x 4 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,12.8,2 chan x 8 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,12.8,2 chan x 8 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,12.8,2 chan x 8 bytes,0.6376921567,black,#000000
+1,1,bar,,0,12.8,4 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,12.8,4 chan x 4 bytes,0.648881001,white,#ffffff
+1,1,bar,DRAM Latency,0,12.8,4 chan x 4 bytes,1.7421887943,gray,#808080
+1,1,bar,,0,12.8,4 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,12.8,4 chan x 4 bytes,0.6430936619,white,#ffffff
+1,1,bar,DRAM Latency,0,12.8,4 chan x 4 bytes,1.6029976147,gray,#808080
+1,1,bar,,0,12.8,4 chan x 4 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,12.8,4 chan x 4 bytes,0.6445915614,white,#ffffff
+1,1,bar,DRAM Latency,0,12.8,4 chan x 4 bytes,1.5859079427,gray,#808080
+1,1,bar,,0,12.8,2 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,12.8,2 chan x 8 bytes,0.6481774421,white,#ffffff
+1,1,bar,DRAM Latency,0,12.8,2 chan x 8 bytes,1.7074193687,gray,#808080
+1,1,bar,,0,12.8,2 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,12.8,2 chan x 8 bytes,0.6422993212,white,#ffffff
+1,1,bar,DRAM Latency,0,12.8,2 chan x 8 bytes,1.5332998954,gray,#808080
+1,1,bar,,0,12.8,2 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,12.8,2 chan x 8 bytes,0.6426851438,white,#ffffff
+1,1,bar,DRAM Latency,0,12.8,2 chan x 8 bytes,1.420390044,gray,#808080
+1,1,bar,CPU Execution,0,25.6,4 chan x 8 bytes,0.4748977003,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,25.6,4 chan x 8 bytes,0.4645939671,gainsboro,#e6e6e6
+1,1,bar,CPU Execution,0,25.6,4 chan x 8 bytes,0.5498153726,gainsboro,#e6e6e6
+1,1,bar,CPU + DRAM,0,25.6,4 chan x 8 bytes,0.6376921567,black,#000000
+1,1,bar,CPU + DRAM,0,25.6,4 chan x 8 bytes,0.6376694613,black,#000000
+1,1,bar,CPU + DRAM,0,25.6,4 chan x 8 bytes,0.6376694613,black,#000000
+1,1,bar,,0,25.6,4 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,25.6,4 chan x 8 bytes,0.6481774421,white,#ffffff
+1,1,bar,DRAM Latency,0,25.6,4 chan x 8 bytes,1.6858133027,gray,#808080
+1,1,bar,,0,25.6,4 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,25.6,4 chan x 8 bytes,0.6422993212,white,#ffffff
+1,1,bar,DRAM Latency,0,25.6,4 chan x 8 bytes,1.5244940617,gray,#808080
+1,1,bar,,0,25.6,4 chan x 8 bytes,0.6414368942,darkgray,#b3b3b3
+1,1,bar,System Overhead + DRAM,0,25.6,4 chan x 8 bytes,0.6426851438,white,#ffffff
+1,1,bar,DRAM Latency,0,25.6,4 chan x 8 bytes,1.4165999042,gray,#808080

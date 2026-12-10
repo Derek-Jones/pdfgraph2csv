@@ -4,11 +4,13 @@ and legend labels.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
 from ...geometry import bbox_of, median, union_box
-from .common import _CAP_HEIGHT
-from typing import Sequence, TYPE_CHECKING
-from .records import Glyph
 from ...model import Blob
+from .common import _CAP_HEIGHT
+from .records import Glyph
 
 if TYPE_CHECKING:
     from .digits import Dash

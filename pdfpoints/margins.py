@@ -82,9 +82,9 @@ import importlib.util
 import math
 import operator
 import os
-import statistics
 import sys
-from typing import Any, Callable, Sequence
+from collections.abc import Sequence
+from typing import Any, Callable
 
 ENV = "PDFPOINTS_MARGINS"
 _EPS = 1e-3            # the threshold changed by 0.1% to see how a comparison moves with it
@@ -198,7 +198,7 @@ def _record(site: int, ki: int, op: str, res: Any, left: Any, right: Any, cur: C
     if ki < 0:                         # (a parameter: recorded when it carries a threshold)
         try:
             c0 = cur()
-        except Exception:
+        except Exception:  # noqa: BLE001 - a developer tool: an odd value is skipped
             return
         if not isinstance(c0, (_TFloat, _TInt)):
             return
@@ -279,7 +279,7 @@ def _record(site: int, ki: int, op: str, res: Any, left: Any, right: Any, cur: C
             st[3] = min(st[3], f)
         if abs(f - 1) <= _NEAR:
             st[4] += 1
-    except Exception:                  # (sides that are no numbers: tuples, None ...)
+    except Exception:  # noqa: BLE001 - (sides that are no numbers: tuples, None ...)
         return
 
 
@@ -295,21 +295,16 @@ def _dump(path: str) -> None:
             for k, v in feats.items():
                 if v is not None and v != "":
                     w.writerow({"kind": "feature", "page": page, "threshold": k,
-                                "value": "%.6g" % v if isinstance(v, float) else v})
+                                "value": f"{v:.6g}" if isinstance(v, float) else v})
         for (page, site, ki), st in sorted(STATS.items()):
             mod, line, ops, func = SITES[site]
             key, via = KEYS[ki]
             w.writerow({"kind": "margin", "page": page, "threshold": key, "value": "" if st[6] is None else st[6],
-                        "site": "%s:%d" % (mod, line), "function": func, "measure": MEASURES.get((site, ki), ""),
+                        "site": f"{mod}:{line}", "function": func, "measure": MEASURES.get((site, ki), ""),
                         "op": " ".join(ops), "via": via, "evaluations": st[0], "true": st[1],
-                        "below": "" if st[2] == -math.inf else "%.6g" % st[2],
-                        "above": "" if st[3] == math.inf else "%.6g" % st[3], "near": st[4], "free": st[5],
-                        "measured": st[7], "hist": ";".join("%d:%d" % kv for kv in sorted(st[8].items()))})
-
-
-def _median(xs: list) -> float | None:
-    xs = [x for x in xs if isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0]
-    return float(statistics.median(xs)) if xs else None
+                        "below": "" if st[2] == -math.inf else f"{st[2]:.6g}",
+                        "above": "" if st[3] == math.inf else f"{st[3]:.6g}", "near": st[4], "free": st[5],
+                        "measured": st[7], "hist": ";".join(f"{k}:{n}" for k, n in sorted(st[8].items()))})
 
 
 def _feature(name: str, value: Any) -> None:
@@ -322,7 +317,8 @@ def attach() -> None:
     loaded)."""
     from . import pipeline
     from .read import interpreter
-    extract_page = getattr(pipeline, "extract_page")
+    from .scaled import drawn_values, positive_median, tick_value
+    extract_page = getattr(pipeline, "extract_page")  # noqa: B009 - patched below, not exported
 
     def extract_page_recorded(pdf: Any, pno: int, *a: Any, **k: Any) -> Any:
         PAGE[0] = pno
@@ -330,34 +326,32 @@ def attach() -> None:
             return extract_page(pdf, pno, *a, **k)
         finally:
             PAGE[0] = 0
-    setattr(pipeline, "extract_page", extract_page_recorded)
+    setattr(pipeline, "extract_page", extract_page_recorded)  # noqa: B010 - patching a name pipeline imports
     run_page = interpreter.Interpreter.run_page
 
     def run_page_recorded(self: Any, page: Any, ctm: Any = None) -> None:
         run_page(self, page, ctm)
         paths = self.paths[:20000]
         _feature("tool", next((p["draw"].tool for p in paths if p["draw"].tool), ""))
-        _feature("res", _median([p["draw"].res for p in paths]))
-        _feature("scale", _median([p["draw"].scale for p in paths]))
-        _feature("width", _median([p["style"][0] for p in paths if p["stroke"] and p.get("style")]))
-        _feature("text", _median([t.get("size") for t in self.texts]))
+        for name, value in drawn_values(self.texts, paths).items():
+            _feature(name, value)
     interpreter.Interpreter.run_page = run_page_recorded   # type: ignore[method-assign]
-    graphs = getattr(pipeline, "find_page_graphs")
+    graphs = getattr(pipeline, "find_page_graphs")  # noqa: B009 - patched below, not exported
 
     def graphs_recorded(*a: Any, **k: Any) -> Any:
         out = graphs(*a, **k)
         page = k.get("page")
-        _feature("tick", _median([ax.get("tick_len") for ax in (page.graph_facts.axes if page is not None else [])]))
+        _feature("tick", tick_value(page))
         return out
-    setattr(pipeline, "find_page_graphs", graphs_recorded)
-    find = getattr(pipeline, "find_page_symbols")
+    setattr(pipeline, "find_page_graphs", graphs_recorded)  # noqa: B010 - patching a name pipeline imports
+    find = getattr(pipeline, "find_page_symbols")  # noqa: B009 - patched below, not exported
 
     def find_recorded(*a: Any, **k: Any) -> Any:
         symbols = find(*a, **k)
-        _feature("marker", _median([s["size"] for s in symbols if s.get("size")
-                                    and s.get("shape") not in _NOT_MARKERS]))
+        _feature("marker", positive_median([s["size"] for s in symbols if s.get("size")
+                                           and s.get("shape") not in _NOT_MARKERS]))
         return symbols
-    setattr(pipeline, "find_page_symbols", find_recorded)
+    setattr(pipeline, "find_page_symbols", find_recorded)  # noqa: B010 - patching a name pipeline imports
 
 
 # -- which names the rewriting follows -----------------------------------------
@@ -382,7 +376,7 @@ def _linear(expr: ast.expr, names: Any) -> str | None:
 
 class _Def:
     """A function of the package, for following thresholds passed to it."""
-    __slots__ = ("module", "name", "params", "method", "compared")
+    __slots__ = ("compared", "method", "module", "name", "params")
 
     def __init__(self, module: str, name: str, params: list[str], method: bool, compared: set[str]) -> None:
         self.module, self.name, self.params, self.method, self.compared = module, name, params, method, compared
@@ -445,14 +439,15 @@ def _scan() -> tuple[dict[str, dict[str, str]], dict[str, dict[str, set[str]]]]:
     for t in th.catalogue():
         own.setdefault(t["module"], set()).add(t["name"])
         if is_count(t["kind"], t["value"]):
-            COUNTS.add("%s.%s" % (t["module"], t["name"]))
+            COUNTS.add("{}.{}".format(t["module"], t["name"]))
     thr: dict[str, dict[str, str]] = {}
     trees: dict[str, ast.Module] = {}
     for mod, path in th._modules():
         if mod in _SKIP_MODULES:
             continue
-        m = {n: "%s.%s" % (mod, n) for n in own.get(mod, ())}
-        tree = trees[mod] = ast.parse(open(path, encoding="utf-8").read())
+        m = {n: f"{mod}.{n}" for n in own.get(mod, ())}
+        with open(path, encoding="utf-8") as fh:
+            tree = trees[mod] = ast.parse(fh.read())
         pkg = mod if path.endswith("__init__.py") else mod.rpartition(".")[0]
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom):
@@ -464,7 +459,7 @@ def _scan() -> tuple[dict[str, dict[str, str]], dict[str, dict[str, set[str]]]]:
                     target = node.module or ""
                 for a in node.names:
                     if a.name in own.get(target, ()):
-                        m[a.asname or a.name] = "%s.%s" % (target, a.name)
+                        m[a.asname or a.name] = f"{target}.{a.name}"
         thr[mod] = m
     by_name: dict[str, list[_Def]] = {}
     for mod, tree in trees.items():
@@ -703,8 +698,8 @@ class _Rewriter(ast.NodeTransformer):
                 if (name in uses[i]) != (name in uses[i + 1]):
                     other = operands[i + 1] if name in uses[i] else operands[i]
                     try:
-                        MEASURES[(site, ki)] = "%s|%s" % (func, ast.unparse(other))
-                    except Exception:
+                        MEASURES[(site, ki)] = f"{func}|{ast.unparse(other)}"
+                    except Exception:  # noqa: BLE001, S110 - a developer tool: an odd value is skipped
                         pass
                 side: list[ast.expr] = []
                 measurable = all(self._cheap(operands[j], derived) for j in (i, i + 1) if name in uses[j])

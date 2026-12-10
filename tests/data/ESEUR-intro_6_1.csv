@@ -1,0 +1,85 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+6,3,plus,Vacuum tubes,0,1946.002,8.23e+03,red,#ff0000
+6,3,plus,Vacuum tubes,0,1951.001,6.65e+02,red,#ff0000
+6,3,plus,Vacuum tubes,0,1951.998,2.581e+03,red,#ff0000
+6,3,plus,Vacuum tubes,0,1951.998,3.387e+02,red,#ff0000
+6,3,plus,Vacuum tubes,0,1953,1.2e+03,red,#ff0000
+6,3,plus,Vacuum tubes,0,1954.002,2.257e+02,red,#ff0000
+6,3,plus,Vacuum tubes,0,1954.999,1.152e+02,red,#ff0000
+6,3,plus,Vacuum tubes,0,1956.001,1.181e+01,red,#ff0000
+6,3,plus,Vacuum tubes,0,1957.002,7.56e+01,red,#ff0000
+6,3,plus,Vacuum tubes,0,1957.999,3.233e+01,red,#ff0000
+6,3,plus,Transistors,0,1957.999,3.233e+01,lime,#00ff00
+6,3,plus,Transistors,0,1959.001,1.119e+00,lime,#00ff00
+6,3,plus,Transistors,0,1959.001,2.527e+01,lime,#00ff00
+6,3,plus,Transistors,0,1959.001,4.211e-01,lime,#00ff00
+6,3,plus,Transistors,0,1959.001,2.582e+00,lime,#00ff00
+6,3,plus,Transistors,0,1959.998,1.221e+00,lime,#00ff00
+6,3,plus,Transistors,0,1959.998,2.991e+01,lime,#00ff00
+6,3,plus,Transistors,0,1959.998,9.09e+00,lime,#00ff00
+6,3,plus,Transistors,0,1959.998,4.344e-01,lime,#00ff00
+6,3,plus,Microprocessor,0,1959.998,7.13e-01,blue,#0000ff
+6,3,plus,Microprocessor,0,1959.998,7.89e+00,blue,#0000ff
+6,3,plus,Transistors,0,1961,2.066e-01,lime,#00ff00
+6,3,plus,Microprocessor,0,1961,7.18e-01,blue,#0000ff
+6,3,plus,Microprocessor,0,1961,7.07e-01,blue,#0000ff
+6,3,plus,Transistors,0,1962.002,2.912e-01,lime,#00ff00
+6,3,plus,Microprocessor,0,1962.002,3.297e+00,blue,#0000ff
+6,3,plus,Microprocessor,0,1962.002,1.463e-01,blue,#0000ff
+6,3,plus,Microprocessor,0,1962.002,8.66e+00,blue,#0000ff
+6,3,plus,Microprocessor,0,1962.999,4.378e-01,blue,#0000ff
+6,3,plus,Microprocessor,0,1965.002,5.91e-01,blue,#0000ff
+6,3,plus,Microprocessor,0,1970.999,6.96e-03,blue,#0000ff
+6,3,plus,Microprocessor,0,1975.001,6.18e-03,blue,#0000ff
+6,3,plus,Microprocessor,0,1975.998,1.338e-03,blue,#0000ff
+6,3,plus,Microprocessor,0,1977,1.751e-03,blue,#0000ff
+6,3,filled-rectangle,Vacuum tubes,1,1980.598,4.334e+03,red,#ff0000
+6,3,filled-rectangle,Transistors,1,1980.598,7.16e+02,lime,#00ff00
+6,3,filled-rectangle,Microprocessor,1,1980.598,1.179e+02,blue,#0000ff
+6,3,plus,Microprocessor,0,1981.002,6.84e-04,blue,#0000ff
+6,3,plus,Microprocessor,0,1981.002,2.881e-04,blue,#0000ff
+6,3,plus,Microprocessor,0,1981.999,1.699e-03,blue,#0000ff
+6,3,plus,Microprocessor,0,1983,3.562e-04,blue,#0000ff
+6,3,plus,Microprocessor,0,1983,1.751e-03,blue,#0000ff
+6,3,plus,Microprocessor,0,1983.998,6.6e-05,blue,#0000ff
+6,3,plus,Microprocessor,0,1983.998,2.625e-04,blue,#0000ff
+6,3,plus,Microprocessor,0,1984.999,2.155e-04,blue,#0000ff
+6,3,plus,Microprocessor,0,1986.001,8.09e-05,blue,#0000ff
+6,3,plus,Microprocessor,0,1986.998,2.678e-05,blue,#0000ff
+6,3,plus,Microprocessor,0,1991,4.429e-06,blue,#0000ff
+6,3,plus,Microprocessor,0,1991,4.338e-06,blue,#0000ff
+6,3,plus,Microprocessor,0,1992.999,9.7e-07,blue,#0000ff
+6,3,plus,Microprocessor,0,1992.999,9.66e-07,blue,#0000ff
+6,3,plus,Microprocessor,0,1994.001,1.044e-06,blue,#0000ff
+6,3,plus,Microprocessor,0,1997.001,8.18e-07,blue,#0000ff
+6,3,plus,Microprocessor,0,1999,4.701e-07,blue,#0000ff
+6,3,plus,Microprocessor,0,1999.997,4.151e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,5.92e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,4.223e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,3.094e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,2.879e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,2.122e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,3.642e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,3.554e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2000.999,3.428e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2002.001,1.908e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2002.001,2.11e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2002.998,1.296e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2003.999,1.455e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2003.999,5.96e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2003.999,1.133e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2003.999,1.131e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2005.001,5.38e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2005.998,1.458e-08,blue,#0000ff
+6,3,plus,Microprocessor,0,2007,4.638e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2007.997,4.499e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2007.997,5.256e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2007.997,3.543e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2007.997,4.187e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2007.997,3.83e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2007.997,2.108e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2008.999,2.33e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2008.999,6.89e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2008.999,4.691e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2008.999,6.84e-09,blue,#0000ff
+6,3,plus,Microprocessor,0,2008.999,4.023e-09,blue,#0000ff

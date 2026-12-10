@@ -1,0 +1,18 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,filled-circle,Student,0,4.0000544,4.00002213,lightsteelblue,#bebada,3316
+1,1,filled-polygon,C++ Librarian,0,5.0000453,8.00000328,skyblue,#8dd3c7,8697
+1,1,filled-circle,Student,0,6.0001269,5.00000738,lightsteelblue,#bebada,9112
+1,1,filled-circle,Student,0,7.0000876,3.0000082,lightsteelblue,#bebada,3787
+1,1,filled-circle,Student,0,7.0000876,5.99999262,lightsteelblue,#bebada,4281
+1,1,filled-polygon,C++ Librarian,0,9.0001299,8.00000328,skyblue,#8dd3c7,1867
+1,1,filled-circle,Student,0,15.0000755,7.9999918,lightsteelblue,#bebada,4168
+1,1,filled-polygon,C++ Librarian,0,16.0000363,8.00000328,skyblue,#8dd3c7,7640
+1,1,filled-polygon,C++ Librarian,0,20,8.00000328,skyblue,#8dd3c7,1157
+1,1,filled-square,C++ App. Dev.,0,27.0001027,7.99997172,lemonchiffon,#ffffb3,6061
+1,1,filled-square,C++ App. Dev.,1,27.0800603,3.55315739,lemonchiffon,#ffffb3,
+1,1,filled-circle,Student,1,27.0801147,4.07783575,lightsteelblue,#bebada,
+1,1,filled-polygon,C++ Librarian,1,27.0801449,3.0327978,skyblue,#8dd3c7,
+1,1,filled-square,C++ App. Dev.,0,29.0000846,7.99997172,lemonchiffon,#ffffb3,8888
+1,1,filled-polygon,C++ Librarian,0,32.9999728,7.00001804,skyblue,#8dd3c7,4642
+1,1,filled-square,C++ App. Dev.,0,33.9998278,7.99997172,lemonchiffon,#ffffb3,1879
+1,1,filled-square,C++ App. Dev.,0,38.999994,6.00000123,lemonchiffon,#ffffb3,4304

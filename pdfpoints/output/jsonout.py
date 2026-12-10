@@ -20,23 +20,27 @@ import math
 import re
 import resource
 import sys
-from typing import TYPE_CHECKING, Any, Callable, Iterable
+from collections.abc import Iterable, Iterator
+from typing import TYPE_CHECKING, Any, Callable
 
-from ..context import SETTINGS
 from ..colours import color_name
-from ..model import Axis, Graph, Text, text_of
-from ..read.tools import tool_accuracy
+from ..context import SETTINGS
+from ..model import Axis, GraphOut, Text, text_of
+from ..producers.recorded import tool_accuracy
 from ..scales import map_value
-from .meta import tick_range
+from .meta import tick_cells
+
+# Imported at run time, not only for type checking: Callable[[Row, str], ...]
+# in the signatures must resolve for typeguard (dyn7, dyn8).
+from .rows import Row
 
 if TYPE_CHECKING:
     from ..page import Page
     from .meta import RunInfo
-    from .rows import Row
 
 FORMAT = "pdfgraph2csv-json"
 VERSION = "2026-12-07"
-SCHEMA_VERSION = 2        # the version of docs/output.schema.json the output follows
+SCHEMA_VERSION = 3        # the version of docs/output.schema.json the output follows
 
 J = dict[str, Any]
 
@@ -44,25 +48,27 @@ J = dict[str, Any]
 # ---------------------------------------------------------------- graphs
 
 
-def graph_records(pno: int, graphs: list[Graph], rows: list[Row], texts: list[Text], info: RunInfo,
-                  *, page: Page) -> list[J]:
+def graph_records(pno: int, graphs: list[GraphOut], rows: list[Row], texts: list[Text], info: RunInfo,
+                  *, page: Page, habit: bool = False) -> list[J]:
     """A record for each numbered graph of page `pno` (those with points):
     everything about it but its points, which build_document adds once the
     rows are final.  A graph that cannot be described is recorded with its
     number and the error, never stopping the run."""
-    internal = info.json_internal
+    # (habit: the --habits record's, with the [internal] fields and the
+    # habit block whatever --internal says)
+    internal = info.json_internal or habit
     numbered = [g for g in graphs if g.get("no", 0)]
     out: list[J] = []
     for k, g in enumerate(numbered, 1):
         try:
-            out.append(_graph_record(pno, k, g, numbered, texts, info, internal, page))
-        except Exception as e:      # (the JSON must not lose the points of a page)
-            out.append({"page": pno, "graph": g["no"], "error": "%s: %s" % (type(e).__name__, e)})
+            out.append(_graph_record(pno, k, g, numbered, texts, info, internal, page, habit))
+        except Exception as e:  # noqa: BLE001 - (the JSON must not lose the points of a page)
+            out.append({"page": pno, "graph": g["no"], "error": f"{type(e).__name__}: {e}"})
     return out
 
 
-def _graph_record(pno: int, k: int, g: Graph, numbered: list[Graph], texts: list[Text], info: RunInfo,
-                  internal: bool, page: Page) -> J:
+def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts: list[Text], info: RunInfo,
+                  internal: bool, page: Page, habit: bool = False) -> J:
     rec: J = {"page": pno, "graph": g["no"], "graph_on_page": k}
     for key in ("title", "figure", "caption"):
         if g.get(key):
@@ -78,6 +84,26 @@ def _graph_record(pno: int, k: int, g: Graph, numbered: list[Graph], texts: list
     acc = tool_accuracy(g)
     if acc:
         rec["tool_accuracy"] = acc
+    prof = g.get("producer")
+    if internal and prof is not None:
+        rec["producer_profile"] = prof.record()
+    if g.get("producer_notes"):
+        rec["producer_notes"] = g["producer_notes"]
+    if g.get("producer_guess"):
+        rec["producer_guess"] = g["producer_guess"]
+    if habit:
+        # --habits: how the program was guessed, and the rules that acted on
+        # the page (cli._write_habits writes this record beside the output)
+        rec["habit"] = {
+            "tool_recorded": g.get("tool") or None,
+            "tool_guess": g.get("tool_guess") or None,
+            "tool_scores": {k: round(v, 3) for k, v in sorted((g.get("tool_scores") or {}).items())},
+            "tool_evidence": list(g.get("tool_evidence") or []),
+            "tool_accuracy": acc,
+            "producer_profile": prof.record() if prof is not None else None,
+            "rules_fired": [{"step": n, "dropped": d, "added": a, "changed": c}
+                            for n, d, a, c in info.page_rules.get(pno, [])],
+        }
     # layout
     rec["_plot_box"] = _box(g["rect"])
     if internal:
@@ -135,7 +161,7 @@ def _graph_record(pno: int, k: int, g: Graph, numbered: list[Graph], texts: list
     if g.get("twin_unsure"):
         checks["twin_unsure"] = sorted(g["twin_unsure"])
     rec["checks"] = checks
-    why = [w for w in info.page_why.get(pno, []) if w.startswith("page %d graph %s:" % (pno, g["no"]))]
+    why = [w for w in info.page_why.get(pno, []) if w.startswith(f'page {pno} graph {g["no"]}:')]
     if why:
         rec["why"] = why
     return rec
@@ -233,15 +259,15 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
         lab["outlined"] = any(t.get("outlined") for _, t in labels)
     lab["decimal_comma"] = bool(SETTINGS.decimal_comma)
     rec["labels"] = lab
-    lo, hi = tick_range(a)
+    lo, hi = tick_cells(a)
     if lo != "":
-        rec["tick_min"], rec["tick_max"] = (float("%.12g" % lo) if isinstance(lo, float) else lo,
-                                            float("%.12g" % hi) if isinstance(hi, float) else hi)
+        rec["tick_min"], rec["tick_max"] = (float(f"{lo:.12g}") if isinstance(lo, float) else lo,
+                                            float(f"{hi:.12g}") if isinstance(hi, float) else hi)
     if m and m["kind"] != "nominal" and a.get("lo") is not None:
         try:
             v0, v1 = map_value(m, a["lo"]), map_value(m, a["hi"])
-            if isinstance(v0, float) and isinstance(v1, float) and math.isfinite(v0) and math.isfinite(v1):
-                rec["value_min"], rec["value_max"] = (float("%.6g" % min(v0, v1)), float("%.6g" % max(v0, v1)))
+            if math.isfinite(v0) and math.isfinite(v1):
+                rec["value_min"], rec["value_max"] = (float(f"{min(v0, v1):.6g}"), float(f"{max(v0, v1):.6g}"))
         except (ValueError, OverflowError, ZeroDivisionError):
             pass
     if m and m["kind"] == "nominal":
@@ -282,7 +308,6 @@ def fit_method(a: Axis) -> str:
     the minor ticks, or with no tick marks (label centres taken as
     ticks)."""
     m = a.get("map")
-    made = a.get("made_by", "")
     if a.get("shared"):
         return "shared"
     if m and m.get("one_label"):
@@ -291,10 +316,10 @@ def fit_method(a: Axis) -> str:
         return "implicit"
     if m and m["kind"] == "log" and m.get("n", 0) > len(a.get("labels") or ()):
         return "tick_pattern"
-    return "labels" if made else "labels"
+    return "labels"
 
 
-_TIME_RE = re.compile(r"^\d{1,2}:\d\d|^\d{1,2}\s*[ap]\.?m\.?$", re.I)
+_TIME_RE = re.compile(r"^\d{1,2}:\d\d|^\d{1,2}\s*[ap]\.?m\.?$", re.IGNORECASE)
 _CURRENCY_RE = re.compile("[$€£¥₹₩₽₺₪]")
 _DURATION_RE = re.compile(r"^\d+(\.\d+)?\s*(ns|µs|us|ms|s|sec|min|h|hr|d|day|days|w|wk|week|weeks|mo|y|yr|year|years)$")
 
@@ -402,10 +427,10 @@ def _sample_size(text: str) -> int | None:
 
 
 _ERR_KINDS = (
-    ("ci95", re.compile(r"95\s*%\s*(confidence|CI)|\bCI\s*95|confidence interval", re.I)),
-    ("se", re.compile(r"\bstandard errors?\b|\bS\.?E\.?M?\b|\bs\.e\.m?\.?", re.I)),
-    ("sd", re.compile(r"\bstandard deviations?\b|\bS\.?D\.?\b|\bs\.d\.", re.I)),
-    ("range", re.compile(r"\b(min(imum)?\s*(and|to|-)\s*max(imum)?|full range)\b", re.I)),
+    ("ci95", re.compile(r"95\s*%\s*(confidence|CI)|\bCI\s*95|confidence interval", re.IGNORECASE)),
+    ("se", re.compile(r"\bstandard errors?\b|\bS\.?E\.?M?\b|\bs\.e\.m?\.?", re.IGNORECASE)),
+    ("sd", re.compile(r"\bstandard deviations?\b|\bS\.?D\.?\b|\bs\.d\.", re.IGNORECASE)),
+    ("range", re.compile(r"\b(min(imum)?\s*(and|to|-)\s*max(imum)?|full range)\b", re.IGNORECASE)),
 )
 
 
@@ -455,6 +480,23 @@ def _strip_none(cols: dict[str, list[Any]]) -> dict[str, list[Any]]:
     return {k: v for k, v in cols.items() if any(x is not None for x in v)}
 
 
+def collapse_columns(cols: dict[str, list[Any]]) -> dict[str, Any]:
+    """Each column whose values are all the same (the same type and value)
+    as that one value: "color": "black" for five black points.  A reader
+    takes a value that is no array as every point's (the count is the
+    graph's points.total).  (The user's request: a smaller file.)"""
+    out: dict[str, Any] = {}
+    for k, arr in cols.items():
+        if arr:
+            a0 = arr[0]
+            t0 = type(a0)
+            if all(type(v) is t0 and v == a0 for v in arr):
+                out[k] = a0
+                continue
+        out[k] = arr
+    return out
+
+
 def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
                    internal: bool, value_name: str | None) -> tuple[list[str], dict[str, list[Any]], J]:
     """A graph's rows as column arrays named as in the specification, the
@@ -463,7 +505,12 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
     cols: dict[str, list[Any]] = {}
 
     def put(name: str, i: int, v: Any) -> None:
-        arr = cols.setdefault(name, [None] * len(part))
+        # (the column made at its first value only: setdefault's default was
+        # built at every call, a list as long as the graph for each value
+        # written - quadratic: hours for discrate's 1.5 million bars)
+        arr = cols.get(name)
+        if arr is None:
+            arr = cols[name] = [None] * len(part)
         arr[i] = v
 
     for i, r in enumerate(part):
@@ -645,7 +692,7 @@ def legend_record(part: list[Row], plot_box: Any) -> J:
     if x0 <= cx <= x1 and y0 <= cy <= y1:
         v = "upper" if cy > (y0 + y1) / 2 else "lower"
         h = "right" if cx > (x0 + x1) / 2 else "left"
-        rec["position"] = "inside %s %s" % (v, h)
+        rec["position"] = f"inside {v} {h}"
     elif cx > x1:
         rec["position"] = "outside right"
     elif cx < x0:
@@ -700,11 +747,12 @@ def pdf_source(path: str, info: RunInfo, internal: bool) -> J:
         data = b""
     src["pages_read"] = list(info.pages_read)
     try:
+        import io
+
         from pdfminer.pdfdocument import PDFDocument
+        from pdfminer.pdfpage import PDFPage
         from pdfminer.pdfparser import PDFParser
         from pdfminer.pdftypes import resolve1
-        from pdfminer.pdfpage import PDFPage
-        import io
         parser = PDFParser(io.BytesIO(data))
         doc = PDFDocument(parser)
         src["pages"] = sum(1 for _ in PDFPage.create_pages(doc))
@@ -729,7 +777,7 @@ def pdf_source(path: str, info: RunInfo, internal: bool) -> J:
                     mb = pg.mediabox
                     sizes[str(n)] = [round(float(mb[2]) - float(mb[0]), 3), round(float(mb[3]) - float(mb[1]), 3)]
             src["page_sizes"] = sizes
-    except Exception:          # (an unusual document must not lose the points)
+    except Exception:  # noqa: BLE001, S110 - (an unusual document must not lose the points)
         pass
     return src
 
@@ -749,8 +797,8 @@ def _pdf_date(s: str) -> str:
         return s
     y, mo, d, h, mi, sec = (m.group(i) or dflt for i, dflt in zip(range(1, 7), ("", "01", "01", "00", "00", "00")))
     tz = m.group(7)
-    zone = "Z" if tz in ("Z", "z") or not tz else "%s%s:%s" % (tz, m.group(8) or "00", m.group(9) or "00")
-    return "%s-%s-%sT%s:%s:%s%s" % (y, mo, d, h, mi, sec, zone)
+    zone = "Z" if tz in ("Z", "z") or not tz else "{}{}:{}".format(tz, m.group(8) or "00", m.group(9) or "00")
+    return f"{y}-{mo}-{d}T{h}:{mi}:{sec}{zone}"
 
 
 _DOI_RE = re.compile(r"\b(10\.\d{4,9}/[^\s\"'<>()\[\]]+[^\s\"'<>()\[\].,;])")
@@ -768,12 +816,11 @@ def peak_memory_mb() -> float:
 
 
 def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
-                   options: J, command_line: list[str], thresholds: J, seconds: float,
-                   value_name: str | None, only: tuple[int, int] | None = None) -> J:
+                   options: J, command_line: list[str], thresholds: J, processing_time: float,
+                   value_name: str | None, habit: bool = False) -> J:
     """The JSON document of a run: `rows` the final rows, `csv_cols` the
     CSV's columns for them (cli._columns: which optional columns the
-    options ask for), `cell` the CSV's number formatting.  `only`: a
-    document for one graph (--individual)."""
+    options ask for), `cell` the CSV's number formatting."""
     internal = info.json_internal
     doc: J = {"format": FORMAT, "schema_version": SCHEMA_VERSION}
     doc["source"] = pdf_source(pdf, info, internal)
@@ -781,11 +828,11 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
                         "options": options}
     if thresholds:
         doc["extractor"]["thresholds_changed"] = thresholds
-    doc["extractor"]["seconds"] = round(seconds, 2)
+    doc["extractor"]["processing_time"] = round(processing_time, 2)   # seconds
     doc["extractor"]["peak_memory_mb"] = peak_memory_mb()
     warnings: list[J] = []
     for p in info.out_of_memory:
-        warnings.append({"page": p, "kind": "out_of_memory", "message": "page %d ran out of memory and was skipped" % p})
+        warnings.append({"page": p, "kind": "out_of_memory", "message": f"page {p} ran out of memory and was skipped"})
     for w in info.warnings:
         m = re.match(r"page (\d+)", w)
         warnings.append(dict(({"page": int(m.group(1))} if m else {}), kind=_warning_kind(w), message=w))
@@ -793,19 +840,20 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
     for r in rows:
         by_graph.setdefault((r["page"], r["graph"]), []).append(r)
     pages_with_points = {k[0] for k in by_graph}
-    for p in info.graph_pages:
-        if p not in pages_with_points:
-            warnings.append({"page": p, "kind": "no_points", "message": "graphs found, but no data points"})
+    # (a page without a graph, or whose graphs gave no points, is no
+    # warning and is not listed: the user's request)
     doc["warnings"] = warnings
-    found: dict[int, int] = {}
-    for p in info.graph_pages:
-        found[p] = found.get(p, 0) + 1
+    failed = {w["page"] for w in warnings if w["kind"] == "page_failed" and "page" in w}
     pages: list[J] = []
     for p in info.pages_read:
-        if only is not None and p != only[0]:
+        if p in info.out_of_memory:
+            status = "out_of_memory"
+        elif p in pages_with_points:
+            status = "read"
+        elif p in failed:
+            status = "failed"
+        else:
             continue
-        status = ("out_of_memory" if p in info.out_of_memory else "read" if p in pages_with_points else
-                  "no_points" if p in found else "no_graphs")
         n = sum(1 for w in info.page_why.get(p, []))
         pe: J = {"page": p, "graphs": n, "status": status}
         if info.page_why.get(p):
@@ -813,9 +861,9 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
         pages.append(pe)
     doc["pages"] = pages
     graphs: list[J] = []
-    for rec in info.json_graphs:
+    for rec in (info.habit_graphs if habit else info.json_graphs):
         key = (rec["page"], rec["graph"])
-        if key not in by_graph or (only is not None and key != only):
+        if key not in by_graph:
             continue
         part = by_graph[key]
         g = dict(rec)
@@ -839,7 +887,7 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
         g["columns"] = cols
         g["digits"] = digits
         g["order"] = ["x_coord"]
-        g["data"] = data
+        g["data"] = collapse_columns(data)
         g["checks"] = dict(g.get("checks") or {}, points_outside=g["points"]["outside_plot"])
         g["status"] = "read"
         graphs.append(g)
@@ -861,19 +909,53 @@ def _warning_kind(w: str) -> str:
 def dumps(doc: Any, indent: int = 0) -> str:
     """JSON text with objects indented one key a line and arrays of plain
     values (the column arrays, boxes, ranges) on one line."""
+    return "".join(iter_dumps(doc, indent))
+
+
+def write_json(doc: Any, out: Any) -> None:
+    """The text of dumps(doc) and a newline written to `out` piece by
+    piece: the whole document is never one string (a column array of a
+    million values is one piece at the most)."""
+    for piece in iter_dumps(doc):
+        out.write(piece)
+    out.write("\n")
+
+
+def iter_dumps(doc: Any, indent: int = 0) -> Iterator[str]:
+    """dumps' text in pieces, in order."""
     pad = "  " * indent
     if isinstance(doc, dict):
         if not doc:
-            return "{}"
-        items = ['%s  %s: %s' % (pad, json.dumps(str(k), ensure_ascii=False), dumps(v, indent + 1))
-                 for k, v in doc.items()]
-        return "{\n" + ",\n".join(items) + "\n" + pad + "}"
+            yield "{}"
+            return
+        yield "{\n"
+        first = True
+        for k, v in doc.items():
+            yield ('%s  %s: ' if first else ',\n%s  %s: ') % (pad, json.dumps(str(k), ensure_ascii=False))
+            first = False
+            yield from iter_dumps(v, indent + 1)
+        yield "\n" + pad + "}"
+        return
     if isinstance(doc, (list, tuple)):
         if all(not isinstance(v, (dict, list, tuple)) or
                (isinstance(v, (list, tuple)) and all(not isinstance(u, (dict, list, tuple)) for u in v))
                for v in doc):
-            return "[" + ", ".join(dumps(v, indent + 1) for v in doc) + "]"
-        return "[\n" + ",\n".join(pad + "  " + dumps(v, indent + 1) for v in doc) + "\n" + pad + "]"
-    if isinstance(doc, float) and not math.isfinite(doc):
+            yield "[" + ", ".join(_plain(v) for v in doc) + "]"
+            return
+        yield "[\n"
+        for i, v in enumerate(doc):
+            yield (pad + "  ") if i == 0 else (",\n" + pad + "  ")
+            yield from iter_dumps(v, indent + 1)
+        yield "\n" + pad + "]"
+        return
+    yield _plain(doc)
+
+
+def _plain(v: Any) -> str:
+    """A value with no dicts in it (a number, string, or array of such) as
+    JSON, as dumps writes it."""
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(_plain(u) for u in v) + "]"
+    if isinstance(v, float) and not math.isfinite(v):
         return "null"
-    return json.dumps(doc, ensure_ascii=False)
+    return json.dumps(v, ensure_ascii=False)

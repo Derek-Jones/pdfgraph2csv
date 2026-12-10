@@ -57,6 +57,6 @@ def _color_name(rgb: RGB | None) -> tuple[str, str]:
     if rgb is None:
         return "unknown", ""
     c = tuple(max(0, min(255, round(v * 255))) for v in rgb)
-    hexs = "#%02x%02x%02x" % c
+    hexs = "#{:02x}{:02x}{:02x}".format(*c)
     best = min(_CSS_COLORS, key=lambda nc: sum((a - b) ** 2 for a, b in zip(c, nc[1])))
     return best[0], hexs

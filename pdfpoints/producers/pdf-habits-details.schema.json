@@ -1,0 +1,172 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://pdfgraph2csv/pdf-habits-details.schema.json",
+ "title": "pdf-habits-details.json: what pdf-habits.sh measured beyond the configuration pdfgraph2csv reads",
+ "description": "Written beside the configuration (\"config\" names it; its \"details\" names this file).  A route on a machine is the configuration's entry joined with this file's.  Left out, as they can be worked out: a route's p2c_name (from its tool) and versions (the tool_version of each machine); accuracy_user (accuracy_pt / ctm_scale, here and in accuracy_by_kind); error_pt's max per axis (the configuration's max_error_pt); error_pt_without_outliers when no outlier series was left out (it equals error_pt); accuracy_by_kind.marker (status, accuracy_pt, ctm_scale, decimals_written and error_pt of the route); habits_own, habits_inherited and the producer summary (report.json's producer_summary); fingerprints combined over machines (the sum of each machine's counts).  An absent field, or one left out of an object, means none (null, [] or {}).  Measured numbers have 3 significant digits.  pdfgraph2csv reads post_processors and fingerprints from this file when it is beside the configuration; the rest it does not read.",
+ "type": "object",
+ "required": ["format", "version"],
+ "properties": {
+  "version": {"type": "integer", "minimum": 1, "description": "bumped when a field's meaning changes (pdfgraph2csv refuses a version above the one it reads); 1: unchanged meanings since the first file"},
+  "revision": {"type": "integer", "description": "bumped when fields are added or moved within the version"},
+  "schema": {"type": "string"},
+  "about": {"type": "string"},
+  "format": {"const": "pdf-habits-details"},
+  "config": {"type": "string", "description": "the configuration, beside this file"},
+  "producers": {
+   "type": "object",
+   "description": "one key per route, as in the configuration",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "by_machine": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/route"}
+     }
+    }
+   }
+  },
+  "fingerprint_information": {"type": "object", "description": "version 1: the information value of each feature (share of the producer uncertainty it removes)"},
+  "fingerprints": {"type": "object", "description": "by_machine: naive Bayes counts per route on the features that survive conversion.  counts[f]: per route {value: n}; \"default\": the counts most routes share, used for a route of labels that has no key of its own ({}: a route with no counts); values are the strings themselves for the features of string_valued, else JSON (json.dumps); score as in the field \"score\""},
+  "post_processors": {"type": "object", "description": "key \"STAGE ; PRODUCER_REGEX\": by_machine: the loss the post-processor or embedding adds (added_max_pt, added_median_pt, added_p95_pt, points_lost, points_gained), its creator (\"original kept\", \"absent\", \"any\" or a regex) and the original Creators it keeps"},
+  "not_measured": {"type": "object", "description": "per machine: the routes that made no probe PDF or could not be measured, with set, tool, route, status and reason"},
+  "pdfgraph2csv": {"type": "object", "description": "per machine: the pdfgraph2csv version that read the probes (null: not run), with --producers none"},
+  "loop_check": {"type": "object", "description": "per machine: the change in pdfgraph2csv's reading of the probes between --producers none and the configuration (points, extras, colours_right, digits_above_supported)"}
+ },
+ "$defs": {
+  "route": {
+   "type": "object",
+   "properties": {
+    "variant_of": {"type": "string", "description": "a route drawn at another page scale (\"... scale 0.5\"): only what differs from this route (same machine) is written; read it as that route's entry with these fields put over it, object by object"},
+    "producer_of_record": {"type": "string"},
+    "match": {
+     "type": "object",
+     "properties": {
+      "producer_strings_seen": {
+       "type": "array",
+       "items": {"type": "string"}
+      },
+      "creator_strings_seen": {
+       "type": "array",
+       "items": {"type": "string"}
+      },
+      "regex_check": {"type": "object", "description": "producer, creator: ok (the regex matches every string seen) and failures"}
+     }
+    },
+    "rules_by_set": {
+     "type": "object",
+     "description": "the pdfgraph2csv rules (not those acting on every file) that acted on the route's PDFs of each probe set: probes (scatter), probes-kinds (line and bar), probes-nan (missing values); information only (until revision 6 their union was in the configuration's habits as rule:NAME, for pdfgraph2csv to skip the rules a known producer did not need; it skips none now)",
+     "additionalProperties": {
+      "type": "array",
+      "items": {"type": "string"}
+     }
+    },
+    "habit_details": {"type": "object", "description": "per habit: points_affected, points_eligible, fraction, probes_seen, probes; coincident_drawn_once: smallest_separation_drawn_twice, largest_separation_drawn_once ({data, pt}); corner_points_dropped: corners; draws_outside_limits: furthest_drawn ({data, pt}); invisible_copies, halo, fill_stroke, face_edge: order (before/after; larger/smaller first; fill/stroke first), visible_parts, size_ratio (visible over copy; larger over smaller; fill over stroke), how (alpha 0, text render mode 3, white on white, clipped away); legend_samples: universal"},
+    "measurement": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "enum": ["ok", "failed"]
+      },
+      "why": {
+       "type": "array",
+       "items": {"type": "string"}
+      }
+     }
+    },
+    "accuracy": {
+     "type": "object",
+     "properties": {
+      "quantisation": {
+       "type": ["string", "null"]
+      },
+      "marker_centre_offsets_pt": {
+       "type": ["object", "null"],
+       "description": "per probe series: the offset of the marks from the true points found by the joint fit"
+      },
+      "accuracy_pt": {
+       "type": ["number", "null"],
+       "description": "the step the marker positions are good to, page points: 2 x the larger 99th percentile error, outlier series left out (accuracy_user, in the units of the drawing space: accuracy_pt / ctm_scale)"
+      },
+      "error_pt": {
+       "type": "object",
+       "description": "n (points per axis, once), and per axis x, y: median, p95, p99 (page points); max per axis is the configuration's max_error_pt",
+       "properties": {
+        "n": {"type": "integer"}
+       },
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "max": {
+          "type": ["number", "null"]
+         },
+         "median": {
+          "type": ["number", "null"]
+         },
+         "p95": {
+          "type": ["number", "null"]
+         },
+         "p99": {
+          "type": ["number", "null"]
+         }
+        }
+       }
+      },
+      "error_pt_without_outliers": {
+       "type": "object",
+       "description": "n (points per axis, once), and per axis x, y: median, p95, p99 (page points); max per axis is the configuration's max_error_pt",
+       "properties": {
+        "n": {"type": "integer"}
+       },
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "max": {
+          "type": ["number", "null"]
+         },
+         "median": {
+          "type": ["number", "null"]
+         },
+         "p95": {
+          "type": ["number", "null"]
+         },
+         "p99": {
+          "type": ["number", "null"]
+         }
+        }
+       }
+      },
+      "outlier_series": {
+       "type": ["array", "null"],
+       "description": "series whose largest error is over 4 x the other series' 95th percentile (and 0.005 pt)"
+      },
+      "series_max_error_pt": {
+       "type": ["object", "null"]
+      },
+      "decimals": {
+       "type": ["object", "null"],
+       "description": "marker_position, marker_path, placing_cm (decimals of the cm placing a form-drawn marker), page_path (95th percentile), page_cm, text (95th percentile), colour"
+      },
+      "coordinate_decimals": {
+       "type": ["integer", "null"],
+       "description": "pdfgraph2csv's own read/tokenizer.coordinate_decimals (95th percentile, colours left out) of the streams the markers are drawn in, the most over the probe pages"
+      },
+      "coordinate_decimals_by_page": {
+       "type": ["object", "null"]
+      },
+      "accuracy_by_kind": {"type": "object", "description": "line (line vertices), bar (bar ends): status, accuracy_pt, ctm_scale, decimals, error_pt (marker: the route's own fields)"}
+     }
+    },
+    "measured": {
+     "type": "object",
+     "properties": {
+      "producer_string": {"type": "string"},
+      "pdfgraph2csv_version": {
+       "type": ["string", "null"],
+       "description": "the pdfgraph2csv that read the probes (\"none\" or null: not run); in the configuration until revision 6"
+      }
+     }
+    }
+   }
+  }
+ }
+}

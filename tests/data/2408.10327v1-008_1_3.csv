@@ -1,0 +1,15 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,3,filled-square,Lack of time and resources,1,Lack of time and resources,-4.16553,navajowhite,#f8cdac,
+1,3,filled-square,Uncertainty about future plans,1,Lack of time and resources,-9.48822,paleturquoise,#b5e2fa,
+1,3,filled-square,Not sure how to provide an explicit announcement,1,Lack of time and resources,-14.81091,darkcyan,#249087,
+1,3,filled-square,Not willing to provide an explicit announcement,1,Lack of time and resources,-20.1336,peru,#ee822f,
+1,3,filled-square,Legal or licensing considerations,1,Lack of time and resources,-25.45628,dimgray,#767171,
+1,3,filled-square,No need,1,Lack of time and resources,-30.77897,lightcoral,#ef949e,
+1,3,filled-square,Do not consider PyPI after archiving at GitHub,1,Lack of time and resources,-36.10166,royalblue,#4874cb,
+1,3,bar,Lack of time and resources,0,Lack of time and resources,50,navajowhite,#f8cdac,50
+1,3,bar,Uncertainty about future plans,0,Uncertainty about future plans,33.00003,paleturquoise,#b5e2fa,33
+1,3,bar,Not sure how to provide an explicit announcement,0,Not sure how to provide an explicit announcement,45.00005,darkcyan,#249087,45
+1,3,bar,Not willing to provide an explicit announcement,0,Not willing to provide an explicit announcement,21.00001,peru,#ee822f,21
+1,3,bar,Legal or licensing considerations,0,Legal or licensing considerations,3.00003,dimgray,#767171,3
+1,3,bar,No need,0,No need,16.99997,lightcoral,#ef949e,17
+1,3,bar,Do not consider PyPI after archiving at GitHub,0,Do not consider PyPI after archiving at GitHub,1.00001,royalblue,#4874cb,1

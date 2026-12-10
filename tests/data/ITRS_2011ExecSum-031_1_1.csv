@@ -1,0 +1,84 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-triangle,2005 ITRS (18%),0,1998.18928,1.0754,black,#000000
+1,1,filled-diamond,Intel Actual,0,1999.02198,0.888895,lightsteelblue,#a5c6c9
+1,1,filled-square,AMD Actual,0,1999.02198,0.691386,darkslateblue,#2c2c87
+1,1,filled-triangle,IBM Actual,0,1999.02198,0.197776,gainsboro,#e2e2e2
+1,1,filled-diamond,Intel Actual,0,2000.02336,1.97386,lightsteelblue,#a5c6c9
+1,1,filled-triangle,IBM Actual,0,2001.02474,1.28334,gainsboro,#e2e2e2
+1,1,filled-diamond,Intel Actual,0,2002.02612,2.95949,lightsteelblue,#a5c6c9
+1,1,filled-diamond,Intel Actual,0,2003.02751,3.15659,lightsteelblue,#a5c6c9
+1,1,filled-square,AMD Actual,0,2004.02889,2.36808,darkslateblue,#2c2c87
+1,1,filled-triangle,IBM Actual,0,2004.02889,1.28334,gainsboro,#e2e2e2
+1,1,filled-diamond,Intel Actual,0,2006.03165,2.62429,lightsteelblue,#a5c6c9
+1,1,filled-square,AMD Actual,0,2006.03165,2.56546,darkslateblue,#2c2c87
+1,1,filled-diamond,Intel Actual,0,2007.03303,2.56546,lightsteelblue,#a5c6c9
+1,1,filled-triangle,IBM Actual,0,2007.03303,4.93017,gainsboro,#e2e2e2
+1,1,cross,2005 ITRS (18%),0,2007.03303,9.15127,black,#000000
+1,1,cross,2007 ITRS (8%),0,2007.03303,4.63436,silver,#bccecf
+1,1,filled-diamond,Intel Actual,0,2008.03441,3.28512,lightsteelblue,#a5c6c9
+1,1,cross,2005 ITRS (18%),0,2008.03441,10.8117,black,#000000
+1,1,cross,2007 ITRS (8%),0,2008.03441,4.99227,silver,#bccecf
+1,1,filled-diamond,Intel Actual,0,2009.0358,3.255,lightsteelblue,#a5c6c9
+1,1,filled-triangle,IBM Actual,0,2009.0358,3.50142,gainsboro,#e2e2e2
+1,1,cross,2005 ITRS (18%),0,2009.0358,12.1869,black,#000000
+1,1,cross,2007 ITRS (8%),0,2009.0358,5.37782,silver,#bccecf
+1,1,filled-diamond,Intel Actual,0,2010.03718,3.28512,lightsteelblue,#a5c6c9
+1,1,filled-triangle,IBM Actual,0,2010.03718,5.12729,gainsboro,#e2e2e2
+1,1,cross,2005 ITRS (18%),0,2010.03718,14.854,black,#000000
+1,1,cross,2007 ITRS (8%),0,2010.03718,5.79178,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2010.03718,3.55055,midnightblue,#27277a
+1,1,filled-square,2005 ITRS (18%),0,2010.3531,286.886,black,#000000
+1,1,filled-square,2005 ITRS (18%),0,2010.3531,257.962,black,#000000
+1,1,filled-square,2005 ITRS (18%),0,2010.44548,238.227,black,#000000
+1,1,filled-square,2005 ITRS (18%),0,2010.81667,214.208,black,#000000
+1,1,cross,2005 ITRS (18%),0,2011.03856,17.3923,black,#000000
+1,1,cross,2007 ITRS (8%),0,2011.03856,6.23907,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2011.03856,3.69251,midnightblue,#27277a
+1,1,filled-polygon,,0,2011.09589,264.907,yellow,#ffff00
+1,1,filled-square,2005 ITRS (18%),0,2011.46666,302.543,black,#000000
+1,1,filled-square,2005 ITRS (18%),0,2011.74464,294.645,black,#000000
+1,1,filled-triangle,,0,2011.80815,264.501,orangered,#ff3300
+1,1,filled-square,2005 ITRS (18%),0,2011.83785,272.04,black,#000000
+1,1,cross,2005 ITRS (18%),0,2012.03994,19.7627,black,#000000
+1,1,cross,2007 ITRS (8%),0,2012.03994,6.72091,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2012.03994,3.84014,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2013.04132,22.6264,black,#000000
+1,1,cross,2007 ITRS (8%),0,2013.04132,7.23825,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2013.04132,3.99368,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2014.0427,27.919,black,#000000
+1,1,cross,2007 ITRS (8%),0,2014.0427,7.79726,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2014.0427,4.15336,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2015.04409,32.8834,black,#000000
+1,1,cross,2007 ITRS (8%),0,2015.04409,8.39944,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2015.04409,4.31942,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2016.04547,39.0614,black,#000000
+1,1,cross,2007 ITRS (8%),0,2016.04547,9.04598,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2016.04547,4.49212,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2017.04685,44.8168,black,#000000
+1,1,cross,2007 ITRS (8%),0,2017.04685,9.7446,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2017.04685,4.67172,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2018.04823,52.3515,black,#000000
+1,1,cross,2007 ITRS (8%),0,2018.04823,10.4972,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2018.04823,4.85851,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2019.04961,61.4279,black,#000000
+1,1,cross,2007 ITRS (8%),0,2019.04961,11.3052,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2019.04961,5.05276,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2020.05099,71.925,black,#000000
+1,1,cross,2007 ITRS (8%),0,2020.05099,12.1783,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2020.05099,5.25478,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2021.05238,84.2158,black,#000000
+1,1,cross,2007 ITRS (8%),0,2021.05238,13.1188,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2021.05238,5.46488,midnightblue,#27277a
+1,1,cross,2005 ITRS (18%),0,2022.05376,98.607,black,#000000
+1,1,cross,2007 ITRS (8%),0,2022.05376,14.1286,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),0,2022.05376,5.68204,midnightblue,#27277a
+1,1,filled-polygon,,0,2026.12899,948.306,yellow,#ffff00
+1,1,filled-polygon,,0,2026.12899,45.8716,yellow,#ffff00
+1,1,filled-polygon,,0,2026.12899,466.93,yellow,#ffff00
+1,1,filled-polygon,,0,2026.12899,23.4008,yellow,#ffff00
+1,1,filled-diamond,Intel Actual,1,2027.36628,7.94316,lightsteelblue,#a5c6c9
+1,1,filled-square,AMD Actual,1,2027.36628,5.37972,darkslateblue,#2c2c87
+1,1,filled-triangle,IBM Actual,1,2027.36628,3.5796,gainsboro,#e2e2e2
+1,1,cross,2005 ITRS (18%),1,2027.36628,2.38182,black,#000000
+1,1,cross,2007 ITRS (8%),1,2027.36628,1.58483,silver,#bccecf
+1,1,filled-circle,2011 ITRS (4%),1,2027.36628,1.07337,midnightblue,#27277a

@@ -1,0 +1,63 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,0.005861034,License Code,black,#000000
+1,1,box-q1,,0,0.005861034,License Code,black,#000000
+1,1,box-median,,0,0.0061941694,License Code,black,#000000
+1,1,box-q3,,0,0.0062731174,License Code,black,#000000
+1,1,box-max,,0,0.0066840795,License Code,black,#000000
+1,1,box-min,,0,0.0076079884,SourceRank,black,#000000
+1,1,box-q1,,0,0.0076079884,SourceRank,black,#000000
+1,1,box-median,,0,0.0083027127,SourceRank,black,#000000
+1,1,box-q3,,0,0.0088123027,SourceRank,black,#000000
+1,1,box-max,,0,0.0093648707,SourceRank,black,#000000
+1,1,open-circle,,0,0.0102924254,Repository Stars,black,#000000
+1,1,open-circle,,0,0.0103037629,Repository Stars,black,#000000
+1,1,box-min,,0,0.0111691277,Repository Stars,black,#000000
+1,1,box-q1,,0,0.0111691277,Repository Stars,black,#000000
+1,1,box-median,,0,0.0112581136,Repository Stars,black,#000000
+1,1,box-q3,,0,0.0116778576,Repository Stars,black,#000000
+1,1,box-max,,0,0.0120118714,Repository Stars,black,#000000
+1,1,open-circle,,0,0.0125866482,Repository Stars,black,#000000
+1,1,box-min,,0,0.0131559722,Repository Size,black,#000000
+1,1,box-q1,,0,0.0131559722,Repository Size,black,#000000
+1,1,box-median,,0,0.0133329036,Repository Size,black,#000000
+1,1,box-q3,,0,0.0135874694,Repository Size,black,#000000
+1,1,box-max,,0,0.0135874694,Repository Size,black,#000000
+1,1,open-circle,,0,0.0137825006,Dependent Repositories,black,#000000
+1,1,open-circle,,0,0.0138851201,Version Frequency,black,#000000
+1,1,box-min,,0,0.0143123108,Time Since Last Release,black,#000000
+1,1,box-q1,,0,0.0143123108,Time Since Last Release,black,#000000
+1,1,open-circle,,0,0.014395331,Repository Size,black,#000000
+1,1,box-median,,0,0.0145253162,Time Since Last Release,black,#000000
+1,1,box-min,,0,0.0145403714,Dependent Repositories,black,#000000
+1,1,box-q1,,0,0.0145403714,Dependent Repositories,black,#000000
+1,1,box-median,,0,0.014580819,Dependent Repositories,black,#000000
+1,1,box-q3,,0,0.0147479195,Time Since Last Release,black,#000000
+1,1,box-q3,,0,0.0147943904,Dependent Repositories,black,#000000
+1,1,box-max,,0,0.0147943904,Dependent Repositories,black,#000000
+1,1,box-min,,0,0.0148637268,Version Frequency,black,#000000
+1,1,box-q1,,0,0.0148637268,Version Frequency,black,#000000
+1,1,box-median,,0,0.0150777341,Version Frequency,black,#000000
+1,1,box-q3,,0,0.0152769389,Version Frequency,black,#000000
+1,1,box-max,,0,0.0153268174,Time Since Last Release,black,#000000
+1,1,open-circle,,0,0.0155474154,Time Since Last Release,black,#000000
+1,1,box-max,,0,0.0158798109,Version Frequency,black,#000000
+1,1,open-circle,,0,0.0162003213,Dependent Repositories,black,#000000
+1,1,box-min,,0,0.0338489608,Age,black,#000000
+1,1,box-q1,,0,0.0338489608,Age,black,#000000
+1,1,box-median,,0,0.0339114816,Age,black,#000000
+1,1,box-q3,,0,0.0343595762,Age,black,#000000
+1,1,box-max,,0,0.0343595762,Age,black,#000000
+1,1,open-circle,,0,0.0359031076,Age,black,#000000
+1,1,open-circle,,0,0.0677232787,Dependent Count,black,#000000
+1,1,box-min,,0,0.0712702074,Dependent Count,black,#000000
+1,1,box-q1,,0,0.0712702074,Dependent Count,black,#000000
+1,1,box-median,,0,0.071911917,Dependent Count,black,#000000
+1,1,box-q3,,0,0.0721656272,Dependent Count,black,#000000
+1,1,box-max,,0,0.0726652987,Dependent Count,black,#000000
+1,1,open-circle,,0,0.0739604389,Dependent Count,black,#000000
+1,1,open-circle,,0,0.1997760246,Release Status,black,#000000
+1,1,box-min,,0,0.2027562222,Release Status,black,#000000
+1,1,box-q1,,0,0.2031376384,Release Status,black,#000000
+1,1,box-median,,0,0.2036814641,Release Status,black,#000000
+1,1,box-q3,,0,0.204329542,Release Status,black,#000000
+1,1,box-max,,0,0.2059864349,Release Status,black,#000000

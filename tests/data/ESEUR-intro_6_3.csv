@@ -1,0 +1,253 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+6,5,plus,Purchased software,0,1997.244,1.5581,red,#ff0000
+6,5,plus,Own software,0,1997.244,2.0561,lime,#00ff00
+6,5,plus,Hardware,0,1997.244,1.78,blue,#0000ff
+6,5,plus,Purchased software,0,1997.494,1.617,red,#ff0000
+6,5,plus,Own software,0,1997.494,2.0591,lime,#00ff00
+6,5,plus,Hardware,0,1997.494,1.906,blue,#0000ff
+6,5,plus,Purchased software,0,1997.745,1.652,red,#ff0000
+6,5,plus,Own software,0,1997.745,2.0511,lime,#00ff00
+6,5,plus,Hardware,0,1997.745,1.93,blue,#0000ff
+6,5,plus,Purchased software,0,1997.997,1.892,red,#ff0000
+6,5,plus,Own software,0,1997.997,2.033,lime,#00ff00
+6,5,plus,Hardware,0,1997.997,2.289,blue,#0000ff
+6,5,plus,Purchased software,0,1998.244,1.845,red,#ff0000
+6,5,plus,Own software,0,1998.244,2.055,lime,#00ff00
+6,5,plus,Hardware,0,1998.244,2.0671,blue,#0000ff
+6,5,plus,Purchased software,0,1998.493,1.8471,red,#ff0000
+6,5,plus,Own software,0,1998.493,2.0569,lime,#00ff00
+6,5,plus,Hardware,0,1998.493,2.099,blue,#0000ff
+6,5,filled-rectangle,Purchased software,1,1998.542,4.7859,red,#ff0000
+6,5,filled-rectangle,Own software,1,1998.542,4.5808,lime,#00ff00
+6,5,filled-rectangle,Hardware,1,1998.542,4.3755,blue,#0000ff
+6,5,plus,Purchased software,0,1998.745,1.788,red,#ff0000
+6,5,plus,Own software,0,1998.745,2.099,lime,#00ff00
+6,5,plus,Hardware,0,1998.745,1.9641,blue,#0000ff
+6,5,plus,Purchased software,0,1998.996,2.11,red,#ff0000
+6,5,plus,Own software,0,1998.996,2.169,lime,#00ff00
+6,5,plus,Hardware,0,1998.996,2.336,blue,#0000ff
+6,5,plus,Purchased software,0,1999.243,2.001,red,#ff0000
+6,5,plus,Own software,0,1999.243,2.349,lime,#00ff00
+6,5,plus,Hardware,0,1999.243,2.145,blue,#0000ff
+6,5,plus,Purchased software,0,1999.492,1.8821,red,#ff0000
+6,5,plus,Own software,0,1999.492,2.3751,lime,#00ff00
+6,5,plus,Hardware,0,1999.492,2.0131,blue,#0000ff
+6,5,plus,Purchased software,0,1999.744,1.919,red,#ff0000
+6,5,plus,Own software,0,1999.744,2.4321,lime,#00ff00
+6,5,plus,Hardware,0,1999.744,2.0941,blue,#0000ff
+6,5,plus,Purchased software,0,1999.995,2.085,red,#ff0000
+6,5,plus,Own software,0,1999.995,2.4481,lime,#00ff00
+6,5,plus,Hardware,0,1999.995,2.1191,blue,#0000ff
+6,5,plus,Purchased software,0,2000.245,1.8901,red,#ff0000
+6,5,plus,Own software,0,2000.245,2.4951,lime,#00ff00
+6,5,plus,Hardware,0,2000.245,2.172,blue,#0000ff
+6,5,plus,Purchased software,0,2000.495,2.1191,red,#ff0000
+6,5,plus,Own software,0,2000.495,2.507,lime,#00ff00
+6,5,plus,Hardware,0,2000.495,2.485,blue,#0000ff
+6,5,plus,Purchased software,0,2000.746,1.837,red,#ff0000
+6,5,plus,Own software,0,2000.746,2.6011,lime,#00ff00
+6,5,plus,Hardware,0,2000.746,2.1849,blue,#0000ff
+6,5,plus,Purchased software,0,2000.998,2.159,red,#ff0000
+6,5,plus,Own software,0,2000.998,2.703,lime,#00ff00
+6,5,plus,Hardware,0,2000.998,2.5199,blue,#0000ff
+6,5,plus,Purchased software,0,2001.244,2.548,red,#ff0000
+6,5,plus,Own software,0,2001.244,2.749,lime,#00ff00
+6,5,plus,Hardware,0,2001.244,2.29,blue,#0000ff
+6,5,plus,Purchased software,0,2001.494,2.4921,red,#ff0000
+6,5,plus,Own software,0,2001.494,2.798,lime,#00ff00
+6,5,plus,Hardware,0,2001.494,2.0671,blue,#0000ff
+6,5,plus,Purchased software,0,2001.745,2.5411,red,#ff0000
+6,5,plus,Own software,0,2001.745,2.8321,lime,#00ff00
+6,5,plus,Hardware,0,2001.745,1.9809,blue,#0000ff
+6,5,plus,Purchased software,0,2001.997,2.8329,red,#ff0000
+6,5,plus,Own software,0,2001.997,2.799,lime,#00ff00
+6,5,plus,Hardware,0,2001.997,2.1659,blue,#0000ff
+6,5,plus,Purchased software,0,2002.243,2.2859,red,#ff0000
+6,5,plus,Own software,0,2002.243,2.6939,lime,#00ff00
+6,5,plus,Hardware,0,2002.243,1.6291,blue,#0000ff
+6,5,plus,Purchased software,0,2002.493,2.4781,red,#ff0000
+6,5,plus,Own software,0,2002.493,2.6741,lime,#00ff00
+6,5,plus,Hardware,0,2002.493,1.606,blue,#0000ff
+6,5,plus,Purchased software,0,2002.745,2.5959,red,#ff0000
+6,5,plus,Own software,0,2002.745,2.7451,lime,#00ff00
+6,5,plus,Hardware,0,2002.745,1.7051,blue,#0000ff
+6,5,plus,Purchased software,0,2002.996,2.7101,red,#ff0000
+6,5,plus,Own software,0,2002.996,2.732,lime,#00ff00
+6,5,plus,Hardware,0,2002.996,1.8661,blue,#0000ff
+6,5,plus,Purchased software,0,2003.244,2.298,red,#ff0000
+6,5,plus,Own software,0,2003.244,2.8191,lime,#00ff00
+6,5,plus,Hardware,0,2003.244,1.6649,blue,#0000ff
+6,5,plus,Purchased software,0,2003.492,2.3019,red,#ff0000
+6,5,plus,Own software,0,2003.492,2.978,lime,#00ff00
+6,5,plus,Hardware,0,2003.492,1.4931,blue,#0000ff
+6,5,plus,Purchased software,0,2003.744,2.3561,red,#ff0000
+6,5,plus,Own software,0,2003.744,2.962,lime,#00ff00
+6,5,plus,Hardware,0,2003.744,1.6751,blue,#0000ff
+6,5,plus,Purchased software,0,2003.995,2.6061,red,#ff0000
+6,5,plus,Own software,0,2003.995,3.071,lime,#00ff00
+6,5,plus,Hardware,0,2003.995,1.8931,blue,#0000ff
+6,5,plus,Purchased software,0,2004.245,2.3809,red,#ff0000
+6,5,plus,Own software,0,2004.245,3.0809,lime,#00ff00
+6,5,plus,Hardware,0,2004.245,1.7109,blue,#0000ff
+6,5,plus,Purchased software,0,2004.494,2.14,red,#ff0000
+6,5,plus,Own software,0,2004.494,2.9301,lime,#00ff00
+6,5,plus,Hardware,0,2004.494,1.731,blue,#0000ff
+6,5,plus,Purchased software,0,2004.746,2.409,red,#ff0000
+6,5,plus,Own software,0,2004.746,2.8731,lime,#00ff00
+6,5,plus,Hardware,0,2004.746,1.797,blue,#0000ff
+6,5,plus,Purchased software,0,2004.998,2.602,red,#ff0000
+6,5,plus,Own software,0,2004.998,2.842,lime,#00ff00
+6,5,plus,Hardware,0,2004.998,2.0731,blue,#0000ff
+6,5,plus,Purchased software,0,2005.244,2.491,red,#ff0000
+6,5,plus,Own software,0,2005.244,2.877,lime,#00ff00
+6,5,plus,Hardware,0,2005.244,1.7321,blue,#0000ff
+6,5,plus,Purchased software,0,2005.494,2.653,red,#ff0000
+6,5,plus,Own software,0,2005.494,2.829,lime,#00ff00
+6,5,plus,Hardware,0,2005.494,1.905,blue,#0000ff
+6,5,plus,Purchased software,0,2005.745,2.4819,red,#ff0000
+6,5,plus,Own software,0,2005.745,2.878,lime,#00ff00
+6,5,plus,Hardware,0,2005.745,1.723,blue,#0000ff
+6,5,plus,Purchased software,0,2005.998,2.879,red,#ff0000
+6,5,plus,Own software,0,2005.998,2.948,lime,#00ff00
+6,5,plus,Hardware,0,2005.998,1.903,blue,#0000ff
+6,5,plus,Purchased software,0,2006.243,2.654,red,#ff0000
+6,5,plus,Own software,0,2006.243,3.0911,lime,#00ff00
+6,5,plus,Hardware,0,2006.243,1.846,blue,#0000ff
+6,5,plus,Purchased software,0,2006.493,2.4021,red,#ff0000
+6,5,plus,Own software,0,2006.493,3.0451,lime,#00ff00
+6,5,plus,Hardware,0,2006.493,1.6071,blue,#0000ff
+6,5,plus,Purchased software,0,2006.744,2.706,red,#ff0000
+6,5,plus,Own software,0,2006.744,3.101,lime,#00ff00
+6,5,plus,Hardware,0,2006.744,1.682,blue,#0000ff
+6,5,plus,Purchased software,0,2006.997,3.1189,red,#ff0000
+6,5,plus,Own software,0,2006.997,3.0941,lime,#00ff00
+6,5,plus,Hardware,0,2006.997,1.8821,blue,#0000ff
+6,5,plus,Purchased software,0,2007.242,2.984,red,#ff0000
+6,5,plus,Own software,0,2007.242,3.144,lime,#00ff00
+6,5,plus,Hardware,0,2007.242,2.025,blue,#0000ff
+6,5,plus,Purchased software,0,2007.492,2.698,red,#ff0000
+6,5,plus,Own software,0,2007.492,3.0661,lime,#00ff00
+6,5,plus,Hardware,0,2007.492,1.565,blue,#0000ff
+6,5,plus,Purchased software,0,2007.745,2.6911,red,#ff0000
+6,5,plus,Own software,0,2007.745,3.0969,lime,#00ff00
+6,5,plus,Hardware,0,2007.745,1.74,blue,#0000ff
+6,5,plus,Purchased software,0,2007.996,3.349,red,#ff0000
+6,5,plus,Own software,0,2007.996,3.1541,lime,#00ff00
+6,5,plus,Hardware,0,2007.996,1.974,blue,#0000ff
+6,5,plus,Purchased software,0,2008.245,3.071,red,#ff0000
+6,5,plus,Own software,0,2008.245,3.34,lime,#00ff00
+6,5,plus,Hardware,0,2008.245,1.8389,blue,#0000ff
+6,5,plus,Purchased software,0,2008.494,2.899,red,#ff0000
+6,5,plus,Own software,0,2008.494,3.321,lime,#00ff00
+6,5,plus,Hardware,0,2008.494,1.7629,blue,#0000ff
+6,5,plus,Purchased software,0,2008.746,2.9471,red,#ff0000
+6,5,plus,Own software,0,2008.746,3.349,lime,#00ff00
+6,5,plus,Hardware,0,2008.746,1.7599,blue,#0000ff
+6,5,plus,Purchased software,0,2008.997,3.2279,red,#ff0000
+6,5,plus,Own software,0,2008.997,3.359,lime,#00ff00
+6,5,plus,Hardware,0,2008.997,1.9809,blue,#0000ff
+6,5,plus,Purchased software,0,2009.244,2.7211,red,#ff0000
+6,5,plus,Own software,0,2009.244,3.3251,lime,#00ff00
+6,5,plus,Hardware,0,2009.244,1.7161,blue,#0000ff
+6,5,plus,Purchased software,0,2009.493,2.248,red,#ff0000
+6,5,plus,Own software,0,2009.493,3.2629,lime,#00ff00
+6,5,plus,Hardware,0,2009.493,1.179,blue,#0000ff
+6,5,plus,Purchased software,0,2009.745,2.4379,red,#ff0000
+6,5,plus,Own software,0,2009.745,3.2711,lime,#00ff00
+6,5,plus,Hardware,0,2009.745,1.5391,blue,#0000ff
+6,5,plus,Purchased software,0,2009.998,2.8321,red,#ff0000
+6,5,plus,Own software,0,2009.998,3.297,lime,#00ff00
+6,5,plus,Hardware,0,2009.998,1.65,blue,#0000ff
+6,5,plus,Purchased software,0,2010.244,2.807,red,#ff0000
+6,5,plus,Own software,0,2010.244,3.3361,lime,#00ff00
+6,5,plus,Hardware,0,2010.244,1.747,blue,#0000ff
+6,5,plus,Purchased software,0,2010.493,2.5461,red,#ff0000
+6,5,plus,Own software,0,2010.493,3.389,lime,#00ff00
+6,5,plus,Hardware,0,2010.493,1.4689,blue,#0000ff
+6,5,plus,Purchased software,0,2010.744,2.8701,red,#ff0000
+6,5,plus,Own software,0,2010.744,3.329,lime,#00ff00
+6,5,plus,Hardware,0,2010.744,1.6291,blue,#0000ff
+6,5,plus,Purchased software,0,2010.997,3.0261,red,#ff0000
+6,5,plus,Own software,0,2010.997,3.2271,lime,#00ff00
+6,5,plus,Hardware,0,2010.997,1.857,blue,#0000ff
+6,5,plus,Purchased software,0,2011.243,3.1591,red,#ff0000
+6,5,plus,Own software,0,2011.243,3.3939,lime,#00ff00
+6,5,plus,Hardware,0,2011.243,1.5829,blue,#0000ff
+6,5,plus,Purchased software,0,2011.492,2.8211,red,#ff0000
+6,5,plus,Own software,0,2011.492,3.2981,lime,#00ff00
+6,5,plus,Hardware,0,2011.492,1.546,blue,#0000ff
+6,5,plus,Purchased software,0,2011.743,3.3011,red,#ff0000
+6,5,plus,Own software,0,2011.743,3.354,lime,#00ff00
+6,5,plus,Hardware,0,2011.743,1.7819,blue,#0000ff
+6,5,plus,Purchased software,0,2011.996,3.8021,red,#ff0000
+6,5,plus,Own software,0,2011.996,3.332,lime,#00ff00
+6,5,plus,Hardware,0,2011.996,2.083,blue,#0000ff
+6,5,plus,Purchased software,0,2012.246,3.604,red,#ff0000
+6,5,plus,Own software,0,2012.246,3.422,lime,#00ff00
+6,5,plus,Hardware,0,2012.246,1.8529,blue,#0000ff
+6,5,plus,Purchased software,0,2012.494,3.3821,red,#ff0000
+6,5,plus,Own software,0,2012.494,3.3411,lime,#00ff00
+6,5,plus,Hardware,0,2012.494,1.554,blue,#0000ff
+6,5,plus,Purchased software,0,2012.746,3.648,red,#ff0000
+6,5,plus,Own software,0,2012.746,3.327,lime,#00ff00
+6,5,plus,Hardware,0,2012.746,1.974,blue,#0000ff
+6,5,plus,Purchased software,0,2012.997,4.2299,red,#ff0000
+6,5,plus,Own software,0,2012.997,3.351,lime,#00ff00
+6,5,plus,Hardware,0,2012.997,2.5521,blue,#0000ff
+6,5,plus,Purchased software,0,2013.245,3.948,red,#ff0000
+6,5,plus,Own software,0,2013.245,3.5571,lime,#00ff00
+6,5,plus,Hardware,0,2013.245,1.998,blue,#0000ff
+6,5,plus,Purchased software,0,2013.493,3.4671,red,#ff0000
+6,5,plus,Own software,0,2013.493,3.3851,lime,#00ff00
+6,5,plus,Hardware,0,2013.493,1.8191,blue,#0000ff
+6,5,plus,Purchased software,0,2013.745,3.751,red,#ff0000
+6,5,plus,Own software,0,2013.745,3.4071,lime,#00ff00
+6,5,plus,Hardware,0,2013.745,2.0211,blue,#0000ff
+6,5,plus,Purchased software,0,2013.997,4.487,red,#ff0000
+6,5,plus,Own software,0,2013.997,3.441,lime,#00ff00
+6,5,plus,Hardware,0,2013.997,2.2471,blue,#0000ff
+6,5,plus,Purchased software,0,2014.244,4.5831,red,#ff0000
+6,5,plus,Own software,0,2014.244,3.5431,lime,#00ff00
+6,5,plus,Hardware,0,2014.244,1.9771,blue,#0000ff
+6,5,plus,Purchased software,0,2014.492,4.021,red,#ff0000
+6,5,plus,Own software,0,2014.492,3.37,lime,#00ff00
+6,5,plus,Hardware,0,2014.492,1.875,blue,#0000ff
+6,5,plus,Purchased software,0,2014.745,4.0361,red,#ff0000
+6,5,plus,Own software,0,2014.745,3.3829,lime,#00ff00
+6,5,plus,Hardware,0,2014.745,1.919,blue,#0000ff
+6,5,plus,Purchased software,0,2014.997,4.717,red,#ff0000
+6,5,plus,Own software,0,2014.997,3.4019,lime,#00ff00
+6,5,plus,Hardware,0,2014.997,2.1819,blue,#0000ff
+6,5,plus,Purchased software,0,2015.243,4.44,red,#ff0000
+6,5,plus,Own software,0,2015.243,3.531,lime,#00ff00
+6,5,plus,Hardware,0,2015.243,2.8401,blue,#0000ff
+6,5,plus,Purchased software,0,2015.493,4.1341,red,#ff0000
+6,5,plus,Own software,0,2015.493,3.409,lime,#00ff00
+6,5,plus,Hardware,0,2015.493,2.7781,blue,#0000ff
+6,5,plus,Purchased software,0,2015.744,4.0141,red,#ff0000
+6,5,plus,Own software,0,2015.744,3.3639,lime,#00ff00
+6,5,plus,Hardware,0,2015.744,2.9119,blue,#0000ff
+6,5,plus,Purchased software,0,2015.996,4.5691,red,#ff0000
+6,5,plus,Own software,0,2015.996,3.3771,lime,#00ff00
+6,5,plus,Hardware,0,2015.996,3.103,blue,#0000ff
+6,5,plus,Purchased software,0,2016.244,4.4121,red,#ff0000
+6,5,plus,Own software,0,2016.244,3.58,lime,#00ff00
+6,5,plus,Hardware,0,2016.244,2.771,blue,#0000ff
+6,5,plus,Purchased software,0,2016.494,4.3659,red,#ff0000
+6,5,plus,Own software,0,2016.494,3.444,lime,#00ff00
+6,5,plus,Hardware,0,2016.494,2.81,blue,#0000ff
+6,5,plus,Purchased software,0,2016.746,4.26,red,#ff0000
+6,5,plus,Own software,0,2016.746,3.457,lime,#00ff00
+6,5,plus,Hardware,0,2016.746,2.758,blue,#0000ff
+6,5,plus,Purchased software,0,2016.998,4.859,red,#ff0000
+6,5,plus,Own software,0,2016.998,3.433,lime,#00ff00
+6,5,plus,Hardware,0,2016.998,3.2579,blue,#0000ff
+6,5,plus,Purchased software,0,2017.245,4.717,red,#ff0000
+6,5,plus,Purchased software,0,2017.245,4.717,red,#ff0000
+6,5,plus,Own software,0,2017.245,3.4509,lime,#00ff00
+6,5,plus,Own software,0,2017.245,3.4999,lime,#00ff00
+6,5,plus,Hardware,0,2017.245,3.1621,blue,#0000ff
+6,5,plus,Hardware,0,2017.245,3.1621,blue,#0000ff
+6,5,plus,Purchased software,0,2017.493,4.3279,red,#ff0000
+6,5,plus,Own software,0,2017.493,3.4,lime,#00ff00
+6,5,plus,Hardware,0,2017.493,2.9331,blue,#0000ff

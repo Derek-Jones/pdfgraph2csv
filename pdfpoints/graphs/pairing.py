@@ -5,13 +5,14 @@ scale), axes crossing inside the plot, plot boxes.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any, Callable
+
+from ..model import Axis, GraphGeometry, Point
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
-from ..model import Axis, Graph, Point
-from typing import Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from . import GraphSearch
     from ..page import Page
+    from . import GraphSearch
 
 
 _BORROW_TOL_FRAC = 0.08  # a borrowed axis lines up within 8% of the longer span
@@ -192,7 +193,7 @@ def pair_graphs(s: GraphSearch) -> None:
     for i, j in s.pairs:
         xa, ya = s.xs[i], s.ys[j]
         x0 = ya["pos"] if _foot_of(xa, ya) else xa["lo"]
-        g: Graph = {"x": xa, "y": ya, "rect": (x0, ya["lo"], xa["hi"], ya["hi"]),
+        g: GraphGeometry = {"x": xa, "y": ya, "rect": (x0, ya["lo"], xa["hi"], ya["hi"]),
                     "made_by": s.pair_by.get((i, j), "pair_graphs")}
         s.graphs.append(g)
 

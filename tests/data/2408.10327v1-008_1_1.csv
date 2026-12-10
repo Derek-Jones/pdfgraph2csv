@@ -1,0 +1,15 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,filled-square,No more new features,1,No more new features,-6.44876,royalblue,#4874cb,
+1,1,filled-square,No future bug patches supported,1,No more new features,-14.15815,navajowhite,#f8cdac,
+1,1,filled-square,Deprecated package with vulnerable dependencies,1,No more new features,-21.86754,peru,#ee822f,
+1,1,filled-square,Existing vulnerabilities or bugs,1,No more new features,-29.57694,darkcyan,#249087,
+1,1,filled-square,Better alternatives,1,No more new features,-37.28633,lightcoral,#ef949e,
+1,1,filled-square,Take no action,1,No more new features,-44.99572,lightcyan,#d4f4f2,
+1,1,filled-square,Not compatible with other new dependencies,1,No more new features,-52.70511,dimgray,#767171,
+1,1,bar,No more new features,0,No more new features,6,royalblue,#4874cb,6
+1,1,bar,No future bug patches supported,0,No future bug patches supported,36,navajowhite,#f8cdac,36
+1,1,bar,Deprecated package with vulnerable dependencies,0,Deprecated package with vulnerable dependencies,71,peru,#ee822f,71
+1,1,bar,Existing vulnerabilities or bugs,0,Existing vulnerabilities or bugs,72,darkcyan,#249087,72
+1,1,bar,Better alternatives,0,Better alternatives,63,lightcoral,#ef949e,63
+1,1,bar,Take no action,0,Take no action,14,lightcyan,#d4f4f2,14
+1,1,bar,Not compatible with other new dependencies,0,Not compatible with other new dependencies,4,dimgray,#767171,4

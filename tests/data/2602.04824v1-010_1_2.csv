@@ -1,0 +1,26 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,value,color,color_hex
+1,2,tile,,0,Strongly Disagree,Agree,0.016362,black,#03051a
+1,2,tile,,0,Strongly Disagree,Strongly Disagree,0.016362,black,#03051a
+1,2,tile,,0,Strongly Disagree,Disagree,0.016362,black,#03051a
+1,2,tile,,0,Strongly Disagree,Strongly Agree,0.016362,black,#03051a
+1,2,tile,,0,Strongly Disagree,Neutral,0.016362,black,#03051a
+1,2,tile,,0,Disagree,Agree,0.016362,black,#03051a
+1,2,tile,,0,Disagree,Strongly Disagree,0.016362,black,#03051a
+1,2,tile,,0,Disagree,Disagree,0.016362,black,#03051a
+1,2,tile,,0,Disagree,Strongly Agree,0.016362,black,#03051a
+1,2,tile,,0,Disagree,Neutral,0.016362,black,#03051a
+1,2,tile,,0,Neutral,Agree,0.016362,black,#03051a
+1,2,tile,,0,Neutral,Strongly Disagree,0.016362,black,#03051a
+1,2,tile,,0,Neutral,Disagree,1.01575,midnightblue,#30173a
+1,2,tile,,0,Neutral,Strongly Agree,0.016362,black,#03051a
+1,2,tile,,0,Neutral,Neutral,2.04393,indigo,#611f53
+1,2,tile,,0,Agree,Agree,7.98685,antiquewhite,#faebdd
+1,2,tile,,0,Agree,Strongly Disagree,0.016362,black,#03051a
+1,2,tile,,0,Agree,Disagree,0.016362,black,#03051a
+1,2,tile,,0,Agree,Strongly Agree,1.01575,midnightblue,#30173a
+1,2,tile,,0,Agree,Neutral,0.016362,black,#03051a
+1,2,tile,,0,Strongly Agree,Agree,3.01645,purple,#971c5b
+1,2,tile,,0,Strongly Agree,Strongly Disagree,0.016362,black,#03051a
+1,2,tile,,0,Strongly Agree,Disagree,0.016362,black,#03051a
+1,2,tile,,0,Strongly Agree,Strongly Agree,7.98685,antiquewhite,#faebdd
+1,2,tile,,0,Strongly Agree,Neutral,3.01645,purple,#971c5b

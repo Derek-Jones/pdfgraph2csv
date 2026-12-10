@@ -54,6 +54,7 @@ bars and markers may share one plot.)
 | `areas.py` | Stacked area charts: the bands' top edges sampled at their vertices, each band's bottom recorded as `base_y` (the `y_base` column). Confidence bands (a lone band round a line): both edges, `band-upper` and `band-lower`. |
 | `valuecol.py` | A column of numbers right of a horizontal bar chart, one level with each category: a point per category whose x is the printed number, named by `--value-name` or the column's heading. |
 | `reflines.py` | Dashed level or upright lines across a plot named by a legend sample of their colour, width and dash pattern, or (a line unlike any other) by the words written along it: reference levels, two points each. |
+| `line_legend.py` | The legend of a line chart: each line sample named by the text beside it, each series matched to its sample (`legend_for_lines`). |
 | `common.py` | Thresholds the chart readers share. |
 | `assemble.py` | `add_bars_and_lines`, called once per page by the pipeline: for each graph, the steps of `CHART_STEPS` - the readers above in turn (only the paths near the graph), the squares that are short bars, bars under line series in a graph with two scales, line vertices and their legend names, and reference lines. |
 

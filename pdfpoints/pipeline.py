@@ -7,48 +7,66 @@ from __future__ import annotations
 
 import os
 import sys
-import traceback
 import time
-
-from .read import memory
-from .scales import forget_nominal
-from .charts.assemble import add_bars_and_lines
-from .read.document import Document, has_vector_graphics
-from .charts.errbars import lone_capped_bars
-from .charts.colourbar import add_heat_tiles
-from .graphs import (
-    graph_for_symbol)
-from .graphs.facets import titled_facet_rows, unnamed_facet_grids
-from .graphs.lookup import order_graphs
-from .graphs.radial import Chart, chart_graph, drop_covered_graphs, find_radial, radial_rows, take_symbols
-from .read.interpreter import Interpreter
-from .output.meta import RunInfo, graph_meta
-from .output.jsonout import graph_records
-from .model import CHECKING, Blob, Box, Graph, Symbol, Text, check_step
-from .graphs.nongraphs import text_boxes
-from .page import Page
-from .parts import parts_of, untiled
-from .output.rows import Row, forget_ranges, make_rows, name_box_slots, reportable
-from .rules import GraphContext, Tracer, run_rules
-from . import roles
-from .roles import claim_colour_bars, claim_naming_step, claim_titles
-from .read.styles import guess_tool
-from .read.tools import PathsByX, graph_tool
-from .graphs.twin_axes import warn_twin_unsure
+import traceback
+from collections.abc import Iterator
 from typing import Any, Callable
 
-from .options import Options as Options
-from .stages.setup import page_turn, scanned_page, turn_matrix  # noqa: F401
-from .stages.text import read_page_text  # noqa: F401
-from .stages.graphs import find_page_graphs  # noqa: F401
+from . import observe
+from .context import PRODUCER
+from .graphs.facets import titled_facet_rows, unnamed_facet_grids
+from .graphs.lookup import order_graphs
+from .graphs.nongraphs import text_boxes
+from .graphs.radial import (
+    chart_graph,
+    drop_covered_graphs,
+    find_radial,
+    radial_rows,
+    take_symbols,
+)
+from .graphs.twin_axes import warn_twin_unsure
+from .model import CHECKING, Box, GraphOut, check_step
+from .options import Options
+from .output.jsonout import graph_records
+from .output.meta import RunInfo, graph_meta
+from .output.rows import Row, make_rows, name_box_slots
+from .page import Page
+from .producers import (
+    coverage_notes,
+    graph_profile,
+    graph_source,
+    merge_invisible_copies,
+    page_producers,
+    producer_notes,
+    warn_point_loss,
+    warn_version,
+)
+from .producers.fingerprint import graph_features, guess, page_features
+from .producers.profiles import current as producers_current
+from .producers.recorded import PathsByX, graph_tool
+from .producers.styles import score_tool
+from .read import memory
+from .read.document import Document, has_vector_graphics
+from .read.interpreter import Interpreter
+from .rules import run_rules
+from .stages.charts import CHART_RULES
+from .stages.graphs import find_page_graphs
+from .stages.naming import NAMING_STEPS, NamingStep  # noqa: F401
+from .stages.report import (
+    axis_names,
+    renumber_graphs,
+    warn_pictures,
+    why_lines,
+)
+from .stages.run import PageRun
+from .stages.setup import page_turn, scanned_page, turn_matrix
 from .stages.symbols import FIND_RULES, GRAPH_RULES, find_page_symbols  # noqa: F401
-from .stages.titles import describe_graphs, share_pair_titles  # noqa: F401
-from .stages.naming import NAMING_STEPS, NamingStep, _Naming  # noqa: F401
-from .stages.report import axis_names, renumber_graphs, warn_pictures, why_lines  # noqa: F401
+from .stages.text import read_page_text
+from .stages.titles import describe_graphs, for_output, share_pair_titles
 
 
 def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1, debug: bool = False,
-            exclude_legend: bool = False, password: bytes = b"", info: RunInfo | None = None, errbars: bool = False, heatmap: bool = False,
+            exclude_legend: bool = False, password: bytes = b"", info: RunInfo | None = None, errbars: bool = False,
             progress: Callable[[int, float], object] | None = None) -> list[Row]:
     """Return the data point rows of a PDF file (one rows.Row per point, read like a dict).
     `pages` limits the work to a set of page numbers.  If `info` is given
@@ -57,29 +75,48 @@ def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = Fa
     at once, and the next page is tried - memory.py) and the --meta,
     --namecol and PDFPOINTS_WHY records.
     `progress`, if given, is called with each page number before the page
-    is processed and the seconds since this call began (--progress)."""
+    is processed and the seconds since this call began (--progress).
+    (The command line takes the rows page by page: extract_pages.)"""
+    rows: list[Row] = []
+    for page_rows, _ in extract_pages(pdf_path, pages, inside_only, max_frac, debug, exclude_legend, password, info,
+                                      errbars, progress):
+        rows += page_rows
+    return rows
+
+
+def extract_pages(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1,
+                  debug: bool = False, exclude_legend: bool = False, password: bytes = b"", info: RunInfo | None = None,
+                  errbars: bool = False,
+                  progress: Callable[[int, float], object] | None = None) -> Iterator[tuple[list[Row], bool]]:
+    """extract's rows one page at a time, as each page ends: (the page's
+    rows, whether it is the last page to be read), for pages that give
+    rows.  The caller may let the rows of a page go before the next is
+    read (cli: output/spill.py)."""
     start = time.monotonic()
     with open(pdf_path, "rb") as f:
         pdf = Document(f.read(), password)
-    opts = Options(inside_only, max_frac, debug, exclude_legend, errbars, heatmap)
+    opts = Options(inside_only, max_frac, debug, exclude_legend, errbars)
     if info is None:
         info = RunInfo()
     info.warnings = pdf.warnings
-    rows = []
     memory.reserve()
-    for pno, page in enumerate(pdf.pages(), 1):
+    page_list = pdf.pages()
+    wanted = [pno for pno in range(1, len(page_list) + 1) if not pages or pno in pages]
+    final = wanted[-1] if wanted else 0
+    for pno, page in enumerate(page_list, 1):
         if not pages or pno in pages:
             if progress:
                 progress(pno, time.monotonic() - start)
             out_of_memory = False
             info.pages_read.append(pno)
+            page_rows: list[Row] = []
             try:
                 # (a page painting no path holds no graph: not drawn at all)
                 if not has_vector_graphics(page):
                     if opts.debug:
-                        print("[debug] page %d: no vector graphics, skipped" % pno, file=sys.stderr)
+                        print(f"[debug] page {pno}: no vector graphics, skipped", file=sys.stderr)
                     continue
-                rows += extract_page(pdf, pno, page, opts, info)
+                page_rows = extract_page(pdf, pno, page, opts, info)
             except MemoryError:
                 # (the page's data goes with the traceback when this block
                 # ends; the reserve lets the report be made meanwhile)
@@ -92,26 +129,28 @@ def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = Fa
                 else:
                     if opts.debug:
                         raise
-                    pdf.warn("page %d could not be analysed (%s: %s)" % (pno, type(e).__name__, e))
+                    pdf.warn(f"page {pno} could not be analysed ({type(e).__name__}: {e})")
                     if os.environ.get("PDFPOINTS_TRACEBACK"):
                         # (a developer option: where it failed, for a report;
                         # ESEUR-013's typeguard error named no function)
-                        print("page %d:" % pno, file=sys.stderr)
+                        print(f"page {pno}:", file=sys.stderr)
                         traceback.print_exc(file=sys.stderr)
             finally:
                 # (the graph lookups and the dash index live in the page's
                 # index, and go with it)
+                # (and every page cache: scope.py)
                 pdf.forget_page()
-                forget_nominal()
-                forget_ranges()
             if out_of_memory:
                 # reported at once, not with the other warnings at the end:
                 # the next page may run out too
                 memory.release()
                 info.out_of_memory.append(pno)
-                print("warning: page %d ran out of memory and was skipped" % pno, file=sys.stderr, flush=True)
+                print(f"warning: page {pno} ran out of memory and was skipped", file=sys.stderr, flush=True)
                 memory.reserve()
-    return rows
+            if page_rows:
+                # (outside the try: what the caller does with them is not
+                # the page's failure)
+                yield page_rows, pno == final
 
 
 _COLUMN_FRAC = 0.1  # a graph's paths: those within its width plus 10%
@@ -121,35 +160,34 @@ def extract_page(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: Ru
     """The pipeline for one page: draw it, read its text, find the axes and
     graphs, find the markers (or bars / line vertices), name the series from
     the legends and map every point through its graph's axes.  The facts
-    found about the page are kept in its page model (page.Page), passed to
-    the steps that read or add them.  With PDFPOINTS_ROLES set, the role
-    each step gives each drawn item is recorded (roles.py) and written as
-    the page ends."""
+    found about the page are kept in its page model (page.Page), the
+    stages' results in its run (stages.run.PageRun).  Developer
+    instruments (the role record, PDFPOINTS_ROLES) watch it as observers
+    (observe.py), told as the page ends."""
     page = Page(pno)
     try:
-        return _page_rows(pdf, pno, pdf_page, opts, info, page)
+        return _page_rows(PageRun(pdf, pno, opts, info, page), pdf_page)
     finally:
-        if page.roles is not None:
-            roles.finish(page)
+        PRODUCER.reset()
+        observe.end(page)
 
 
-def _page_rows(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: RunInfo, page: Page) -> list[Row]:
-    """extract_page's work, for its page model `page`."""
+def _page_rows(run: PageRun, pdf_page: Any) -> list[Row]:
+    """extract_page's work, for its run `run`."""
+    pdf, pno, opts, info, page = run.pdf, run.pno, run.opts, run.info, run.page
     page.debug = opts.debug
     it = Interpreter(pdf, pno)
     it.run_page(pdf_page)
     if scanned_page(it, pdf_page):
         if opts.debug:
-            print("[debug] page %d: a scanned page (one picture over the page, its text invisible "
-                  "OCR): its strokes trace the scan, no graph" % pno, file=sys.stderr)
+            print(f"[debug] page {pno}: a scanned page (one picture over the page, its text invisible "
+                  "OCR): its strokes trace the scan, no graph", file=sys.stderr)
         return []
     if opts.debug and it.skipped_forms:
-        print("[debug] page %d: %d embedded diagram(s) by a program that draws no charts left unread (%s)"
-              % (pno, len(it.skipped_forms), ", ".join(sorted(set(it.skipped_forms)))), file=sys.stderr)
+        print(f'[debug] page {pno}: {len(it.skipped_forms)} embedded diagram(s) by a program that draws no charts left unread ({", ".join(sorted(set(it.skipped_forms)))})', file=sys.stderr)
     if opts.debug and it.op_errors:
         for (op, kind), (n, msg) in sorted(it.op_errors.items()):
-            print("[debug] page %d: operator %s raised %s %d time(s) (ignored): %s"
-                  % (pno, op, kind, n, msg), file=sys.stderr)
+            print(f"[debug] page {int(pno)}: operator {op} raised {kind} {int(n)} time(s) (ignored): {msg}", file=sys.stderr)
     turn = page_turn(it.texts)
     if turn:
         # a page whose content is drawn turned is read turned upright
@@ -157,91 +195,130 @@ def _page_rows(pdf: Document, pno: int, pdf_page: Any, opts: Options, info: RunI
         page.turn = turn
         it = Interpreter(pdf, pno)
         it.run_page(pdf_page, ctm)
-    page.drawn = it
-    roles.start(page, it)
-    tracer = Tracer(pno, opts.debug)
-    texts, text_parts, blobs = read_page_text(it, page=page, tracer=tracer)
-    if page.roles is not None:
-        # outline pieces read as text (digits, minus signs) and those of
-        # words left unread; boxes painted over text
-        page.roles.claim_parts(set(text_parts) - set(page.text_facts.blob_parts), "text", roles.FIRM, "outlined_text")
-        page.roles.claim_parts(page.text_facts.blob_parts, "text", roles.LIKELY, "outlined_text (unread)")
-        page.roles.claim(page.text_facts.minus_paths, "text", roles.FIRM, "outlined_text (minus signs)")
-        page.roles.claim(page.text_facts.hiding_paths, "background", roles.LIKELY, "occlusion")
+    # (wkhtmltopdf's fully transparent copy of every marker: joined with the
+    # face drawn in it where the producer's profile says it draws them)
+    visible = merge_invisible_copies(it.paths, it.invisible, pdf.source)
+    if visible is not it.paths:
+        if opts.debug:
+            print(f"[debug] page {pno}: invisible marker copies joined with their faces, {len(it.paths)} paths to {len(visible)} "
+                  "(producer profile: invisible_copies)", file=sys.stderr)
+        it.paths = visible
+    # what the producer profiles say of this page's drawing: the tolerances
+    # of positions and colours (producers.page_producers)
+    page.producers = pp = page_producers(it.paths, pdf.source)
+    PRODUCER.tolerance_pt, PRODUCER.colour_tolerance = pp.tolerance_pt, pp.colour_tolerance
+    if opts.debug and pp.known:
+        print(f'[debug] page {pno}: producer known ({", ".join(sorted({n for pr in pp.profiles for n in pr.names}))}): '
+              f'tolerance {pp.tolerance_pt:g} pt', file=sys.stderr)
+    page.drawn = run.it = it
+    observe.start(page, it)
+    run.texts, run.text_parts, run.blobs = read_page_text(it, page=page, tracer=run.tracer)
+    observe.found(page, "text read", text_parts=run.text_parts)
     # boxes that may hold notes: they excuse their text from the word limit
     # of a graph and their dashed borders from being points
-    boxes = text_boxes(it.paths)
-    graphs = find_page_graphs(it, texts, boxes, pno, opts.debug, page=page)
+    run.boxes = text_boxes(it.paths)
+    graphs = find_page_graphs(it, run.texts, run.boxes, pno, opts.debug, page=page)
     # polar, radar and ternary charts: no x and y axes (graphs/radial.py);
     # graphs of axes read in them are misreadings
-    charts = find_radial(it.paths, texts, page.graph_facts.axes, graphs)
+    charts = find_radial(it.paths, run.texts, page.graph_facts.axes, graphs)
     if charts:
         graphs = drop_covered_graphs(graphs, charts)
         if opts.debug:
             for c in charts:
-                print("[debug] page %d %s chart at %s" % (pno, c.kind, tuple(round(v, 2) for v in c.box)),
+                print(f"[debug] page {pno} {c.kind} chart at {tuple(round(v, 2) for v in c.box)}",
                       file=sys.stderr)
-    if page.roles is not None:
-        roles.claim_graph_furniture(page.roles, graphs, it.paths)
-        roles.claim_axes_without_graph(page.roles, page.graph_facts.axes, graphs)
-        for c in charts:
-            page.roles.claim_texts([t for t in texts if id(t) in c.labels], "tick label", roles.FIRM,
-                                   "find_radial")
+    run.geometry, run.charts = graphs, charts
+    observe.found(page, "graphs found", graphs=graphs, paths=it.paths, charts=charts, texts=run.texts)
     if CHECKING:
-        check_step("page text and paths", texts=texts, paths=it.paths)
+        check_step("page text and paths", texts=run.texts, paths=it.paths)
     if not graphs and not charts:
         return []
     info.graphs += len(graphs) + len(charts)
     info.graph_pages.append(pno)   # (named when no page gives points: cli)
     # graphs are numbered through the document: info carries the count
-    first_no = info.graph_no + 1
+    run.first_no = info.graph_no + 1
     info.graph_no += len(graphs)
 
     # markers, less the shapes that only look like markers once the
     # graphs are known (filters/placed.py)
-    symbols = find_page_symbols(pdf, it, text_parts, page=page, tracer=tracer)
+    symbols = find_page_symbols(pdf, it, run.text_parts, page=page, tracer=run.tracer)
     if charts:
         kept = take_symbols(charts, symbols)
-        if page.roles is not None:
-            left = {id(s) for s in kept}
-            page.roles.claim_symbols([s for s in symbols if id(s) not in left], "data", roles.LIKELY, "find_radial")
+        observe.found(page, "radial points", symbols=symbols, kept=kept)
         symbols = kept
-    rows = _graph_rows(pdf, pno, it, page, opts, tracer, graphs, symbols, texts, blobs, boxes, first_no) \
-        if graphs else []
+    run.symbols = symbols
+    rows = _graph_rows(run) if graphs else []
     if charts:
-        rows, graphs = _chart_rows(pno, it, page, opts, info, charts, graphs, symbols, texts, rows)
-    renumber_graphs(graphs, rows, info)
+        rows, run.graphs = _chart_rows(run, rows)
+    run.rows = rows
+    described = run.graphs
+    renumber_graphs(described, rows, info)
+    # (what the producers' habits mean for each graph's points)
+    by_graph: dict[int, list[Row]] = {}
+    for r in rows:
+        by_graph.setdefault(r["graph"], []).append(r)
+    feat: dict[str, Any] | None = None
+    for g in described:
+        if g.get("producer") is not None and g.get("no"):
+            notes = producer_notes(g, by_graph.get(g["no"], []), bool(page.turn))
+            if notes:
+                g["producer_notes"] = notes
+        elif g.get("no") and (info.json or info.habits) and producers_current().fingerprints:
+            # (no profile: a guess at the route from the fingerprints, a hint
+            # in the JSON only - producers.fingerprint)
+            box = _mediabox(pdf_page)
+            if feat is None:
+                feat = page_features(it.paths, len(it.glyph_symbols), pdf.fonts, pdf.operator_pairs(pno), box)
+            hint = guess(graph_features(feat, g["rect"], box), producers_current().fingerprints)
+            if hint is not None:
+                g["producer_guess"] = hint
     # (data points drawn as a picture in a plot: not read, but told of)
-    warn_pictures(pno, graphs, it.pictures, opts.heatmap, pdf.warn)
-    axis_names(pno, graphs, texts, info, page=page)
-    why = why_lines(pno, graphs)
+    warn_pictures(pno, described, it.pictures, pdf.warn)
+    axis_names(pno, described, run.texts, info, page=page)
+    why = why_lines(pno, described)
     info.why.extend(why)
-    warn_twin_unsure(graphs, rows, pdf.warnings)
-    info.meta.extend(graph_meta(pno, graphs, rows))
+    warn_twin_unsure(described, rows, pdf.warnings)
+    info.meta.extend(graph_meta(pno, described, rows))
+    if info.habits:
+        info.page_rules[pno] = list(run.tracer.fired)
+        info.habit_graphs.extend(graph_records(pno, described, rows, run.texts, info, page=page, habit=True))
     if info.json:
         info.page_why[pno] = why
-        info.json_graphs.extend(graph_records(pno, graphs, rows, texts, info, page=page))
+        info.json_graphs.extend(graph_records(pno, described, rows, run.texts, info, page=page))
     return rows
 
 
-def _chart_rows(pno: int, it: Interpreter, page: Page, opts: Options, info: RunInfo, charts: list[Chart], graphs: list[Graph],
-                symbols: list[Symbol], texts: list[Text], rows: list[Row]) -> tuple[list[Row], list[Graph]]:
+def _mediabox(pdf_page: Any) -> Box | None:
+    """A page's MediaBox (pdfminer's page), or None."""
+    try:
+        x0, y0, x1, y1 = (float(v) for v in pdf_page.mediabox)
+    except (AttributeError, TypeError, ValueError):
+        return None
+    return (x0, y0, x1, y1)
+
+
+def _chart_rows(run: PageRun, rows: list[Row]) -> tuple[list[Row], list[GraphOut]]:
     """The rows of a page's polar, radar and ternary charts added to the
     other graphs' rows, and the charts' graph records put among the graphs
     in reading order (the graphs' own order kept)."""
+    charts, graphs, texts, info, it = run.charts, run.graphs, run.texts, run.info, run.it
     cgraphs = [chart_graph(c) for c in charts]
     first = info.graph_no + 1
     info.graph_no += len(cgraphs)
     # (a chart's own labels are no title: the "90°" over a polar plot)
     own = set().union(*(c.labels for c in charts))
-    describe_graphs(cgraphs, [t for t in texts if id(t) not in own], symbols, first, opts.debug, page=page)
-    for g in cgraphs:
-        g["rot"] = 0                       # (the charts are read as drawn)
-        g["tool"] = it.paths[0].draw.tool if it.paths and it.paths[0].draw.tool else ""
-    out = list(rows) + [Row(r) for r in radial_rows(pno, charts, cgraphs, it.paths, texts)]
-    ordered = order_graphs(graphs + cgraphs)
+    told = describe_graphs(cgraphs, [t for t in texts if id(t) not in own], run.symbols, first, run.opts.debug,
+                           page=run.page)
+    for d in told:
+        d["rot"] = 0                       # (the charts are read as drawn)
+        d["tool"] = it.paths[0].draw.tool if it.paths and it.paths[0].draw.tool else ""
+    cgraphs_out = for_output(told)
+    if CHECKING:
+        check_step("radial chart titles", described=cgraphs_out)
+    out = list(rows) + [Row(r) for r in radial_rows(run.pno, charts, cgraphs_out, it.paths, texts)]
+    ordered = order_graphs(graphs + cgraphs_out)
     merged = list(graphs)
-    for g in cgraphs:
+    for g in cgraphs_out:
         k = next(i for i, h in enumerate(ordered) if h is g)
         before = [h for h in ordered[:k] if any(h is m for m in merged)]
         at = max((i for i, m in enumerate(merged) if before and m is before[-1]), default=-1) + 1
@@ -252,50 +329,46 @@ def _chart_rows(pno: int, it: Interpreter, page: Page, opts: Options, info: RunI
     return out, merged
 
 
-def _graph_rows(pdf: Document, pno: int, it: Interpreter, page: Page, opts: Options, tracer: Tracer, graphs: list[Graph],
-                symbols: list[Symbol], texts: list[Text], blobs: list[Blob], boxes: list[Box], first_no: int) -> list[Row]:
-    """The rows of a page's graphs of x and y axes: the steps from the
-    graph rules to the rows (see extract_page)."""
-    # (heat map tiles make no dash markers: gopinath2014mutations-004's
-    # tile edges gave 13 364)
-    ctx = GraphContext(page, it, untiled(it.paths, page), graphs, texts, boxes)
-    symbols = run_rules(GRAPH_RULES, symbols, ctx, tracer)
+def _graph_rows(run: PageRun) -> list[Row]:
+    """The rows of a page's graphs of x and y axes: the graph rules, the
+    titles and tools, the chart rules, the naming steps and the rows (see
+    extract_page)."""
+    page, it, opts, texts = run.page, run.it, run.opts, run.texts
+    run.symbols = run_rules(GRAPH_RULES, run.symbols, run.graph_context(), run.tracer)
 
     # titles and turned graphs before anything that reads text around a
-    # graph (legends, twin scales)
-    describe_graphs(graphs, texts, symbols, first_no, opts.debug, page=page)
-    share_pair_titles(graphs, texts, symbols, page=page)
+    # graph (legends, twin scales): the graphs as found become the graphs
+    # described (the same dicts: stages.titles.described)
+    graphs = describe_graphs(run.geometry, texts, run.symbols, run.first_no, opts.debug, page=page)
+    share_pair_titles(graphs, texts, run.symbols, page=page)
     # (facet panels without strips or titles: one graph, once titles are known)
     unnamed_facet_grids(graphs, page=page)
     titled_facet_rows(graphs, page=page)
-    if page.roles is not None:
-        claim_titles(page.roles, graphs, texts, symbols, page=page)
+    observe.found(page, "titles", graphs=graphs, texts=texts, symbols=run.symbols)
     by_x = page.index.get("paths by x", it.paths, lambda: PathsByX(it.paths))
     for g in graphs:
         x0, _, x1, _ = g["rect"]
         mine = by_x.between(x0 - _COLUMN_FRAC * (x1 - x0), x1 + _COLUMN_FRAC * (x1 - x0))
-        g["tool"] = graph_tool(g, mine, it.glyph_symbols) or pdf.tool
-        g["tool_guess"] = guess_tool(g["rect"], mine, it.texts, it.glyph_symbols)
+        g["tool"] = graph_tool(g, mine, it.glyph_symbols) or run.pdf.tool
+        g["tool_guess"], scores, evidence = score_tool(g["rect"], mine, it.texts, it.glyph_symbols)
+        # what pdf-habits.sh measured of the program that wrote the PDF
+        # (producers.profiles): its accuracy decides the digits written
+        g["producer"] = prof = graph_profile(g["rect"], mine, run.pdf.source)
+        warn_point_loss(prof, run.pdf.warn)
+        warn_version(prof, run.pdf.warn)
+        if prof is None and (run.info.json or run.info.habits):
+            notes = coverage_notes(graph_source(g["rect"], mine) or run.pdf.source)
+            if notes:
+                g["producer_notes"] = notes
+        if run.info.habits:
+            g["tool_scores"], g["tool_evidence"] = scores, evidence
     if CHECKING:
-        check_step("graph titles and tools", graphs=graphs, symbols=symbols)
-    line_names = add_bars_and_lines(graphs, symbols, it.paths, texts,
-                                    lambda s, g, d: reportable(graphs, s, g, d, opts, page=page), page=page)
-    if CHECKING:
-        check_step("bars and lines", symbols=symbols, graphs=graphs)
-    # heat maps: a point per tile, valued by the colour bar beside it
-    pre_tiles = list(symbols) if page.roles is not None else []
-    add_heat_tiles(graphs, symbols, it.paths, it.colour_strips, texts, it.pictures, opts.heatmap,
-                   parts_of(page))
-    if page.roles is not None:
-        page.roles.symbols_changed(pre_tiles, symbols, "heat_tiles")
-        claim_colour_bars(page.roles, it.colour_strips, texts)
-    # capped error bars with no marker: a group's mean (an "H" on its side)
-    if CHECKING:
-        check_step("heat tiles", symbols=symbols)
-    capped = lone_capped_bars(graphs, symbols, it.paths, lambda s: graph_for_symbol(graphs, s, page=page)[1], page=page)
-    if page.roles is not None:
-        page.roles.claim_symbols(capped, "data", roles.LIKELY, "lone_capped_bars")
-    symbols += capped
+        check_step("graph titles and tools", described=for_output(graphs), symbols=run.symbols)
+    graphs_out = run.graphs = for_output(graphs)
+    # bars, line vertices, heat tiles, lone capped error bars
+    ctx = run.chart_context()
+    run.symbols = run_rules(CHART_RULES, run.symbols, ctx, run.tracer)
+    run.line_names = ctx.line_names
     # the resolution of each symbol's coordinates (from the path drawing
     # it) decides how many digits its values are written with
     # (only the paths that drew a symbol, their shared Drawn: a table of
@@ -303,22 +376,19 @@ def _graph_rows(pdf: Document, pno: int, it: Interpreter, page: Page, opts: Opti
     # beside the symbols, not as two more keys of each - which made
     # discrate-041-43's 720 000 bars dicts of twelve keys, 190 bytes more
     # than ten - for the drawing steps of the symbols there now)
-    wanted = {s["idx"] for s in symbols}
-    drawn = {p.idx: p.draw for p in it.paths if p.idx in wanted}
-    n = _Naming(graphs, symbols, texts, blobs, boxes, it, line_names, opts, page)
+    wanted = {s["idx"] for s in run.symbols}
+    run.drawn = {p.idx: p.draw for p in it.paths if p.idx in wanted}
     for step in NAMING_STEPS:
-        before = len(symbols)
-        was = list(symbols) if page.roles is not None else []
-        step.run(n)
-        if page.roles is not None:
-            page.roles.symbols_changed(was, symbols, "naming " + step.name)
-            claim_naming_step(page.roles, step.name, n)
+        before = len(run.symbols)
+        with observe.changes(page, run.symbols, "naming " + step.name):
+            step.run(run)
+        observe.found(page, "naming step", step=step.name, run=run)
         if opts.debug:
-            print("[debug] page %d naming %s: symbols %d -> %d" % (pno, step.name, before, len(symbols)),
+            print(f"[debug] page {run.pno} naming {step.name}: symbols {before} -> {len(run.symbols)}",
                   file=sys.stderr)
         if CHECKING:
-            check_step("naming step " + step.name, symbols=symbols, graphs=graphs)
-    assert n.namer is not None              # (the series_namer step always runs)
-    rows = make_rows(pno, graphs, symbols, n.legend, n.namer, opts, n.errbars, drawn, page=page)
+            check_step("naming step " + step.name, symbols=run.symbols, described=graphs_out)
+    assert run.namer is not None              # (the series_namer step always runs)
+    rows = make_rows(run.pno, graphs_out, run.symbols, run.legend, run.namer, opts, run.errbars, run.drawn, page=page)
     name_box_slots(rows)
     return rows

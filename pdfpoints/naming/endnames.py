@@ -7,14 +7,22 @@ Power" by the first square, "Phy. Gate Length" by the last circle,
 
 from __future__ import annotations
 
-from typing import NamedTuple
-
 import math
+from typing import NamedTuple
 
 from ..graphs.nongraphs import axis_labels
 from ..marks.symbols import symbol_signature
+from ..model import (
+    BAND_SHAPES,
+    Box,
+    GraphOut,
+    Legend,
+    Symbol,
+    Text,
+    resolve_named_tuple,
+    text_of,
+)
 from ..text.items import is_number
-from ..model import BAND_SHAPES, Box, Graph, Symbol, Text, resolve_named_tuple, text_of
 
 _SERIES_MIN = 2         # two marker series or more
 _POINTS_MIN = 3         # of three points or more each
@@ -73,7 +81,7 @@ def _gap_to_point(b: Box, x: float, y: float) -> float:
     return math.hypot(dx, dy)
 
 
-def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Text], legend: dict[int, str]
+def series_end_names(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend
                      ) -> tuple[dict[tuple[int, tuple[str, bool, str]], str], set[int]]:
     """{(graph no, marker signature): name} for the marker series of graphs
     with no legend keys of their own, each named by the description (words,
@@ -84,8 +92,7 @@ def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Tex
     out: dict[tuple[int, tuple[str, bool, str]], str] = {}
     used: set[int] = set()
     keyed = set()
-    for i in legend:
-        s = symbols[i]
+    for s in legend.symbols():
         for g in graphs:
             x0, y0, x1, y1 = g["rect"]
             if x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1:
@@ -95,8 +102,8 @@ def series_end_names(graphs: list[Graph], symbols: list[Symbol], texts: list[Tex
             continue
         x0, y0, x1, y1 = g["rect"]
         series: dict[tuple[str, bool, str], list[Symbol]] = {}
-        for i, s in enumerate(symbols):
-            if i in legend or s["shape"] in _SKIP or s["shape"].startswith("box-") or \
+        for s in symbols:
+            if s in legend or s["shape"] in _SKIP or s["shape"].startswith("box-") or \
                     not (x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1):
                 continue
             series.setdefault(symbol_signature(s), []).append(s)

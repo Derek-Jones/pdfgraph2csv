@@ -8,10 +8,11 @@ two labels at one tick, or labels the reader never sees.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from ..geometry import path_bbox, rect_of
 from ..model import Box, Path, Text
-from typing import Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..page import Page

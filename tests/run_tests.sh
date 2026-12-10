@@ -6,17 +6,23 @@
 # separate process exactly as a user would, on a PDF in tests/data and
 # checks what it does:
 #
-#   * the CSV it writes against an expected CSV in tests/data: the same
-#     number of rows in the same order, text columns (page, graph, symbol,
-#     colour, ...) identical, numeric columns equal within a tolerance
-#     (rows are in increasing x within a graph, so rows a few lines apart
-#     whose values all agree within the tolerance may be in either order);
+#   * the CSV files it writes, one per graph (INPUT_PAGE_GRAPH.csv), each
+#     against its expected CSV in tests/data (REFERENCE_PAGE_GRAPH.csv,
+#     REFERENCE the --expect name less .csv): the same files, and in each
+#     the same number of rows in the same order, text columns (page, graph,
+#     symbol, colour, ...) identical, numeric columns equal within a
+#     tolerance (rows are in increasing x within a graph, so rows a few
+#     lines apart whose values all agree within the tolerance may be in
+#     either order);
 #   * or, for outputs too big to keep, the number of points per
 #     "graph symbol";
-#   * or, for a case without expected output, that nothing at all is
-#     written to stdout (not even the CSV header);
+#   * or, for a case without expected output, that no CSV file at all is
+#     written;
+#   * that nothing is written to stdout;
 #   * its exit status and the messages it must write to stderr;
-#   * with -o, that the output file is created only when there are points;
+#   * with -o, that the output file (every graph's CSV one after another,
+#     split into the graphs' CSVs to be compared) is created only when
+#     there are points;
 #   * with --meta, the per-graph meta file (written with -meta) against an
 #     expected CSV, or that none is created;
 #   * for a case with an expected CSV or meta file, the record of why each
@@ -44,7 +50,11 @@
 #                                    pages are kept in tests/.cache and read
 #                                    back while the drawing code is unchanged:
 #                                    pdfpoints/read/page_cache.py; cases with
-#                                    a time or memory limit never use it)
+#                                    a time or memory limit never use it;
+#                                    compressed, and kept under
+#                                    PDFPOINTS_PAGE_CACHE_MB megabytes,
+#                                    default 300, the least recently used
+#                                    pages going first)
 #   tests/run_tests.sh --failed      only the cases that failed when last run
 #                                    (tests/.failed); the longest cases start
 #                                    first, by their times last run
@@ -91,7 +101,10 @@
 #
 #   t 'name' --pdf FILE [options] [-- program arguments]
 #
-#   --expect CSV     the CSV the program must reproduce
+#   --expect CSV     the reference: the CSV files the program must
+#                    reproduce are tests/data/NAME_PAGE_GRAPH.csv, NAME
+#                    being CSV less .csv (one per graph, as the program
+#                    names its files)
 #   --tol N          largest absolute difference allowed in numeric columns
 #                    (default 1e-6)
 #   --cols a,b,...   compare only these columns (default: all columns of CSV)
@@ -100,7 +113,8 @@
 #   --stderr TEXT    a message stderr must contain (may be repeated)
 #   --no-stderr TEXT a message stderr must not contain (may be repeated)
 #   --out FILE       write the CSV with -o to a temporary FILE (which must
-#                    not be created when no points are found)
+#                    not be created when no points are found), instead of
+#                    a file per graph
 #   --counts 'graph symbol=N|...'
 #                    number of points per graph and symbol (instead of CSV)
 #   --meta CSV       also write the meta file (-meta) and compare it with
@@ -110,7 +124,7 @@
 #   --max-memory MB  the program may use at most MB megabytes of address
 #                    space (ulimit -v; checked only where ulimit can set it)
 #
-# Without --expect or --counts the program must write nothing to stdout.
+# Without --expect or --counts the program must write no CSV file.
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 DATA=$HERE/data
@@ -262,8 +276,10 @@ compare_csv() {
     }
     END {
         tol += 0
-        if (cols != "") nc = split(cols, C, ",")
-        else if (erows > 0) { nc = necol; for (i = 1; i <= nc; i++) C[i] = ecol[i] }
+        if (cols != "") {           # (those of the graph: its file has only the columns it uses)
+            m = split(cols, CC, ","); nc = 0
+            for (k = 1; k <= m; k++) for (i = 1; i <= necol; i++) if (ecol[i] == CC[k]) { C[++nc] = CC[k]; break }
+        } else if (erows > 0) { nc = necol; for (i = 1; i <= nc; i++) C[i] = ecol[i] }
         if (arows > 0 && erows > 0) {
             miss = ""
             for (k = 1; k <= nc; k++) if (!(C[k] in ahdr)) miss = miss (miss == "" ? "" : ", ") C[k]
@@ -297,13 +313,13 @@ compare_csv() {
     }' "$1" "$2"
 }
 
-# point_counts CSV: "graph symbol=N" lines, sorted
+# point_counts CSV...: "graph symbol=N" lines of the CSV files, sorted
 point_counts() {
     awk "$AWK_CSV"'
     FNR == 1 { n = csvsplit($0, h); for (i = 1; i <= n; i++) col[h[i]] = i; next }
     /^\r?$/ { next }
     { csvsplit($0, f); count[f[col["graph"]] " " f[col["symbol"]]]++ }
-    END { for (k in count) print k "=" count[k] }' "$1" | LC_ALL=C sort
+    END { for (k in count) print k "=" count[k] }' "$@" | LC_ALL=C sort
 }
 
 # -- running the program ----------------------------------------------------------
@@ -322,7 +338,7 @@ shared_run() {
     dir=$RESULTS/shared/$key
     mkdir -p "$RESULTS/shared"
     if mkdir "$dir" 2>/dev/null; then
-        local run=("${cmd[@]}")
+        local run=("${cmd[@]}" --dir "$dir/csv")
         [ -z "$c_meta" ] && run+=(-meta "$dir/meta.csv")
         PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$dir/record" $TIMEOUT "${run[@]}" >"$dir/stdout" 2>"$dir/stderr"
         st=$?
@@ -334,7 +350,8 @@ shared_run() {
             sleep 0.2
             waited=$((waited + 1))
             if [ "$waited" -gt $(( (TIME_LIMIT + 60) * 5 )) ]; then
-                PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
+                PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" --dir "$TMP/o" \
+                    >"$TMP/stdout" 2>"$TMP/stderr"
                 return $?
             fi
         done
@@ -345,24 +362,68 @@ shared_run() {
     fi
     cp "$dir/stdout" "$TMP/stdout"
     cp "$dir/stderr" "$TMP/stderr"
+    [ -d "$dir/csv" ] && cp "$dir/csv/"* "$TMP/o/" 2>/dev/null
     [ -e "$dir/record" ] && cp "$dir/record" "$TMP/record"
     return "$st"
 }
 
-# run_program: run the current case; its CSV ends up in $TMP/result (empty
-# when there are no points).  Returns 1, with the reason in $TMP/why, when
+# split_graphs FILE DIR: the -o file (every graph's CSV one after another,
+# each starting with its header, a line starting "page,") as DIR/PAGE_GRAPH.csv,
+# GRAPH counting the graphs on page PAGE from 1, as the program names them
+split_graphs() {
+    awk -v dir="$2" "$AWK_CSV"'
+    /^page,/ { head = $0; out = ""; next }
+    out == "" { csvsplit($0, f); n[f[1]]++; out = dir "/" f[1] "_" n[f[1]] ".csv"; print head > out }
+    { print > out }' "$1"
+}
+
+# graph_files DIR: the PAGE_GRAPH names of DIR's CSV files, one a line, in
+# page and graph order
+graph_files() {
+    local f
+    for f in "$1"/*.csv; do
+        [ -e "$f" ] && f=${f##*/} && echo "${f%.csv}"
+    done | LC_ALL=C sort -t_ -k1,1n -k2,2n
+}
+
+# expected_files: the PAGE_GRAPH names of the case's expected CSV files,
+# tests/data/NAME_PAGE_GRAPH.csv (NAME: the --expect name less .csv)
+expected_files() {
+    local f rest name=${c_expect%.csv}
+    for f in "$DATA/${name}_"*.csv; do
+        [ -e "$f" ] || continue
+        rest=${f##*/}; rest=${rest#"${name}_"}; rest=${rest%.csv}
+        printf '%s\n' "$rest"
+    done | grep -E '^[0-9]+_[0-9]+$' | LC_ALL=C sort -t_ -k1,1n -k2,2n
+}
+
+# joined NAME: the expected CSV files NAME_PAGE_GRAPH.csv one after another,
+# in page and graph order: what -o writes
+joined() {
+    local f rest
+    for f in "$DATA/${1}_"*.csv; do
+        [ -e "$f" ] || continue
+        rest=${f##*/}; rest=${rest#"${1}_"}; rest=${rest%.csv}
+        printf '%s\n' "$rest"
+    done | grep -E '^[0-9]+_[0-9]+$' | LC_ALL=C sort -t_ -k1,1n -k2,2n | while read -r rest; do
+        cat "$DATA/${1}_$rest.csv"
+    done
+}
+
+# run_program: run the current case; its CSV files end up in $TMP/result,
+# named PAGE_GRAPH.csv (none when there are no points).  Returns 1, with the reason in $TMP/why, when
 # the exit status, a message or the output file is wrong.
 run_program() {
     local out= status want text
     local cmd
     rm -rf "$TMP/o" "$TMP/m" "$TMP/result" "$TMP/meta_result" "$TMP/why" "$TMP/record"
+    mkdir "$TMP/o" "$TMP/result"
     if [ -n "$PDFGRAPH2CSV" ]; then
         cmd=("$PDFGRAPH2CSV" "$DATA/$c_pdf" ${c_args[@]+"${c_args[@]}"})
     else
         cmd=("$PYTHON" "$PROGRAM" "$DATA/$c_pdf" ${c_args[@]+"${c_args[@]}"})
     fi
     if [ -n "$c_out" ]; then
-        mkdir "$TMP/o"
         out=$TMP/o/$c_out
         cmd+=(-o "$out")
     fi
@@ -382,6 +443,7 @@ run_program() {
     if [ -n "${RESULTS:-}" ] && [ -z "$c_out$c_maxtime$c_maxmem" ] && [ "$c_meta" != "-" ]; then
         shared_run "$cache"
     else
+        [ -z "$c_out" ] && cmd+=(--dir "$TMP/o")
         PDFPOINTS_PAGE_CACHE="$cache" PDFPOINTS_WHY="$TMP/record" $TIMEOUT "${cmd[@]}" >"$TMP/stdout" 2>"$TMP/stderr"
     fi
     status=$?
@@ -415,22 +477,35 @@ EOF
     done <<EOF
 $c_nostderr
 EOF
+    if [ -s "$TMP/stdout" ]; then
+        { echo "output on stdout:"; head -5 "$TMP/stdout"; } >"$TMP/why"
+        return 1
+    fi
     if [ -n "$c_out" ]; then
-        if [ -s "$TMP/stdout" ]; then
-            echo "output on stdout although -o was given" >"$TMP/why"
-            return 1
-        fi
         if [ -e "$out" ]; then
             if [ ! -s "$out" ]; then
                 echo "an empty output file was created" >"$TMP/why"
                 return 1
             fi
-            cp "$out" "$TMP/result"
-        else
-            : >"$TMP/result"
+            split_graphs "$out" "$TMP/result"
         fi
     else
-        cp "$TMP/stdout" "$TMP/result"
+        # (the files of the graphs, INPUT_PAGE_GRAPH.csv, as PAGE_GRAPH.csv)
+        local f base stem=${c_pdf##*/}
+        stem=${stem%.[pP][dD][fF]}
+        for f in "$TMP/o/"*; do
+            [ -e "$f" ] || continue
+            base=${f##*/}
+            case $base in
+                "${stem}_"*.csv) base=${base#"${stem}_"}; base=${base%.csv} ;;
+                *) base= ;;
+            esac
+            if ! printf '%s\n' "$base" | grep -qE '^[0-9]+_[0-9]+$'; then
+                echo "unexpected output file ${f##*/}" >"$TMP/why"
+                return 1
+            fi
+            cp "$f" "$TMP/result/$base.csv"
+        done
     fi
     if [ -n "$c_meta" ]; then
         if [ -e "$TMP/m/meta.csv" ]; then
@@ -490,8 +565,14 @@ check_record() {
 
 # check_points: compare the points written (after run_program)
 check_points() {
+    local got want g
+    got=$(graph_files "$TMP/result")
     if [ -n "$c_counts" ]; then
-        point_counts "$TMP/result" >"$TMP/got"
+        if [ -n "$got" ]; then
+            point_counts "$TMP/result/"*.csv >"$TMP/got"
+        else
+            : >"$TMP/got"
+        fi
         printf '%s\n' "$c_counts" | tr '|' '\n' | LC_ALL=C sort >"$TMP/want"
         if ! cmp -s "$TMP/got" "$TMP/want"; then
             { echo "points per graph and symbol differ (< got, > expected):"
@@ -501,17 +582,27 @@ check_points() {
         return 0
     fi
     if [ -z "$c_expect" ]; then
-        if [ -s "$TMP/result" ]; then
-            { echo "output is not empty:"; head -5 "$TMP/result"; } >"$TMP/why"
+        if [ -n "$got" ]; then
+            { echo "CSV files written:"; printf '%s\n' "$got" | head -5
+              head -5 "$TMP/result/$(printf '%s\n' "$got" | head -1).csv"; } >"$TMP/why"
             return 1
         fi
         return 0
     fi
-    if [ ! -f "$DATA/$c_expect" ]; then
-        echo "missing expected file $c_expect (run with --update)" >"$TMP/why"
+    want=$(expected_files)
+    if [ -z "$want" ]; then
+        echo "missing expected files ${c_expect%.csv}_PAGE_GRAPH.csv (run with --update)" >"$TMP/why"
         return 1
     fi
-    compare_csv "$TMP/result" "$DATA/$c_expect" "$c_tol" "$c_cols" >"$TMP/why"
+    : >"$TMP/why"
+    if [ "$got" != "$want" ]; then
+        { echo "graphs written differ (< got, > expected, PAGE_GRAPH):"
+          diff <(printf '%s\n' "$got") <(printf '%s\n' "$want") | grep '^[<>]'; } >>"$TMP/why"
+    fi
+    for g in $want; do
+        [ -f "$TMP/result/$g.csv" ] || continue
+        compare_csv "$TMP/result/$g.csv" "$DATA/${c_expect%.csv}_$g.csv" "$c_tol" "$c_cols" | sed "s/^/${c_expect%.csv}_$g.csv: /"
+    done | head -$((MAX_REPORTED * 2)) >>"$TMP/why"
     [ ! -s "$TMP/why" ]
 }
 
@@ -534,7 +625,16 @@ update_expected() {
         echo "kept      ${c_expect:-$c_meta} (hand-made reference)"
         return
     fi
-    [ -n "$c_expect" ] && write_expected "$TMP/result" "$c_expect"
+    if [ -n "$c_expect" ]; then
+        # (a file per graph; those of graphs no longer found removed)
+        local g name=${c_expect%.csv}
+        for g in $(expected_files); do
+            [ -f "$TMP/result/$g.csv" ] || { rm -f "$DATA/${name}_$g.csv"; echo "REMOVED   ${name}_$g.csv"; }
+        done
+        for g in $(graph_files "$TMP/result"); do
+            write_expected "$TMP/result/$g.csv" "${name}_$g.csv"
+        done
+    fi
     if [ -n "$c_meta" ] && [ "$c_meta" != "-" ]; then
         write_expected "$TMP/meta_result" "$c_meta"
     fi
@@ -639,6 +739,82 @@ t() {
     fi
 }
 
+# t_producers: the producer profiles (pdfpoints/producers/profiles.py) read
+# from pdf-habits.json: matching, --producers none and FILE, errors
+t_producers() {
+    local name='producer profiles (--producers, pdf-habits.json): the shipped file matches cairo with no Creator and plotly through Firefox, not a LaTeX document; a file of another format, version or no JSON is refused with its reason; the habit record names the profile matched; --producers none gives the digits of the PDF numbers (2510.19281v2-013, Inkscape: 0.972885 with none, 0.973 with the profile); only the routes of the PDF version are used, and a version none was measured with is warned of (mpl-twin-axes: matplotlib 3.11.2); the routes of a program not measured are noted; expressions match the trimmed strings (dvipdfmx); the invisible-copy layout is read from the details file'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local root why=""
+    root=$(dirname "$PROGRAM")
+    "$PYTHON" -I -c '
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from pdfpoints.producers import profiles as P
+c = P.configure(None)
+assert c.routes and c.path == P.BUNDLED, "no routes in the shipped file"
+p = c.profile("", "cairo 1.18.0 (https://cairographics.org)")
+assert p and "ggplot2 cairo_pdf" in p.names and p.accuracy, "cairo not matched"
+p = c.profile("Mozilla Firefox 115.0.2", "cairo 1.17.4 (https://cairographics.org)")
+assert p and p.names == ["plotly firefox"], p and p.names
+assert c.profile("LaTeX with hyperref", "pdfTeX-1.40.25") is None, "a LaTeX document matched"
+assert c.profile("", "") is None
+d = [r for r in c.routes if r.name == "direct d2"][0]
+assert 0.005 < d.accuracy < 0.02, d.accuracy
+# (versions: only the routes of the PDF version; one none was measured with is noted)
+M = "Matplotlib v%s, https://matplotlib.org"
+p = c.profile(M % "3.6.3", "Matplotlib pdf backend v3.6.3")
+assert p and "matplotlib pdf" not in p.names and "matplotlib pdf (figure scale)" in p.names and not p.version_note, p and p.names
+p = c.profile(M % "3.10.1", "Matplotlib pdf backend v3.10.1")
+assert p and "matplotlib pdf" in p.names and "matplotlib pdf (figure scale)" not in p.names, p and p.names
+p = c.profile(M % "2.2.5", "Matplotlib pdf backend v2.2.5")
+assert p and "this PDF has 2.2.5" in p.version_note, p and p.version_note
+assert P.versions_in(" TeX output 2026.01.01:0000") == [] and P.versions_in("pdfTeX-1.40.25") == [(1, 40, 25)]
+# (coverage: the routes of a program not measured; strings trimmed as read)
+n = c.coverage_note(M % "3.10.1", "cairo 1.18.0 (https://cairographics.org)")
+assert "matplotlib cairo (failed)" in n, n
+assert c.profile("TeX output 2026.01.01:0000", "dvipdfmx (20220710)"), "dvipdfmx not matched"
+# (the invisible copies of matplotlib through wkhtmltopdf: before, alpha 0, 1.2 x)
+w = c.profile(M % "3.10.1", "Qt 5.15.13")
+assert w is None or w.copy_layout() is None or "before" in w.copy_layout()[0]
+lay = [r.copy_layout for r in c.routes if r.name == "matplotlib svg-wkhtmltopdf"][0]
+assert lay and "before" in lay[0] and "alpha 0" in lay[0] and abs(lay[2] - 1.23) < 1e-9, lay
+assert P.configure("none").routes == []
+for bad, why in (({"format": "x"}, "not a pdf-habits configuration"),
+                 ({"format": "pdf-habits-config", "version": 99}, "version 99")):
+    try:
+        P.parse(bad)
+        raise SystemExit("accepted %r" % bad)
+    except P.ProducersError as e:
+        assert why in str(e), e
+' "$root" >"$TMP/prod_why" 2>&1 || why="$why profiles: $(tail -3 "$TMP/prod_why");"
+    "$PYTHON" -I "$PROGRAM" --producers /no/such/file.json -o "$TMP/p.csv" "$DATA/month-axis.pdf" 2>"$TMP/p.err" &&
+        why="$why a missing file accepted;"
+    grep -qF 'error: --producers: cannot read /no/such/file.json' "$TMP/p.err" || why="$why no error for a missing file;"
+    echo '{"format": "pdf-habits-config", "version": 1, "producers": {}}' >"$TMP/empty.json"
+    "$PYTHON" -I "$PROGRAM" --producers "$TMP/empty.json" -o "$TMP/p.csv" "$DATA/month-axis.pdf" 2>/dev/null ||
+        why="$why an empty configuration refused;"
+    "$PYTHON" -I "$PROGRAM" --habits "$TMP/h.json" -o "$TMP/p.csv" "$DATA/Seongmin-PhD-036.pdf" 2>/dev/null
+    "$PYTHON" -I -c 'import json, sys; g = json.load(open(sys.argv[1]))["graphs"][0]["habit"]["producer_profile"]; sys.exit(0 if g and g["routes"] == ["plotly firefox"] else 1)' \
+        "$TMP/h.json" || why="$why the habit record names no profile;"
+    "$PYTHON" -I "$PROGRAM" -o "$TMP/p1.csv" "$DATA/2510.19281v2-013.pdf" 2>/dev/null
+    "$PYTHON" -I "$PROGRAM" --producers none -o "$TMP/p0.csv" "$DATA/2510.19281v2-013.pdf" 2>/dev/null
+    sed -n 2p "$TMP/p1.csv" | grep -q ',0.973,286,' || why="$why digits with the profile: $(sed -n 2p "$TMP/p1.csv");"
+    sed -n 2p "$TMP/p0.csv" | grep -q ',0.972885,285.579,' || why="$why digits with none: $(sed -n 2p "$TMP/p0.csv");"
+    "$PYTHON" -I "$PROGRAM" -o "$TMP/pv.csv" "$DATA/mpl-twin-axes.pdf" 2>"$TMP/pv.err"
+    grep -qF 'its producer profile was measured with versions 3.6.3, 3.10.1; this PDF has 3.11.2; its accuracy and habits may differ' \
+        "$TMP/pv.err" || why="$why no version warning: $(head -c 300 "$TMP/pv.err");"
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n      %s\n' 0 "$name" "$why"
+    fi
+}
+
 # t_help: the --help text must be the usage text README.md gives
 t_help() {
     local name='--help: the same text as the usage block of README.md'
@@ -663,7 +839,7 @@ t_help() {
 # t_thresholds: docs/THRESHOLDS.md is the catalogue of thresholds as the
 # program has it now, and PDFPOINTS_SET changes one for a run
 t_thresholds() {
-    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); the constants keep every ordering; PDFPOINTS_SET changes a threshold for one run (noted on stderr), clamps one that would break an ordering to its partner, and refuses an unknown or ambiguous name'
+    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); the constants keep every ordering; PDFPOINTS_SET changes a threshold for one run (noted on stderr), clamps one that would break an ordering to its partner, takes a name from before its code moved, and refuses an unknown or ambiguous name'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
     local root ok=1
@@ -679,7 +855,8 @@ t_thresholds() {
     "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import broken_orderings; b = broken_orderings(); print(b) if b else None; sys.exit(1 if b else 0)' \
         "$root" >>"$TMP/why" 2>&1 || { ok=0; echo "the constants break an ordering"; } >>"$TMP/why"
     PDFPOINTS_SET="marks.symbols._RECT_ASPECT=0.9" "$PYTHON" -I "$PROGRAM" -o "$TMP/set4.csv" "$DATA/month-axis.pdf" 2>"$TMP/set_err4"
-    grep -qF 'note: pdfpoints.marks.symbols._RECT_ASPECT = 0.85 (was 0.9) (kept at or below marks.symbols._SQUARE_ASPECT)' "$TMP/set_err4" ||
+    # (named by its name from before the move to shapes.py: thresholds.MOVED)
+    grep -qF 'note: pdfpoints.shapes._RECT_ASPECT = 0.85 (was 0.9) (kept at or below shapes._SQUARE_ASPECT)' "$TMP/set_err4" ||
         { ok=0; echo "ordering not kept:"; cat "$TMP/set_err4"; } >>"$TMP/why"
     PDFPOINTS_SET="_NO_SUCH_PT=1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set2.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err2"
     grep -qF 'error: PDFPOINTS_SET: no threshold _NO_SUCH_PT' "$TMP/set_err2" ||
@@ -722,31 +899,41 @@ t_records() {
     fi
 }
 
-# t_output_options: --dir, --individual and --namecol (RAPL_in_Action_Experiences-013,
-# two graphs on page 1, axes titled Time (s) and Power (W))
+# t_output_options: a csv file per graph, -o, --dir and --namecol
+# (RAPL_in_Action_Experiences-013, two graphs on page 1, axes titled Time (s)
+# and Power (W))
 t_output_options() {
-    local name='--dir writes every csv file to its directory (the input name with .csv when no -o is given); --individual writes a file per graph, INPUT_PAGE_GRAPH.csv, whose rows together are the usual output; --namecol names x_coord and y_coord after the axis titles (small words such as of and per left out, four words at most) in a header before each graph'
+    local name='a csv file per graph, INPUT_PAGE_GRAPH.csv, in the current directory or --dir, nothing on stdout; -o FILE holds those files one after another and no file per graph is written; --dir also takes -o and -meta files; --individual is no longer an option; --namecol names x_coord and y_coord after the axis titles (small words such as of and per left out, four words at most) in each graph header'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
-    local pdf="$DATA/RAPL_in_Action_Experiences-013.pdf" want="$DATA/RAPL_in_Action_Experiences-013.csv"
-    local d="$TMP/outdir" why=""
-    rm -rf "$d"
-    "$PYTHON" -I "$PROGRAM" --dir "$d" "$pdf" 2>/dev/null
-    cmp -s "$d/RAPL_in_Action_Experiences-013.csv" "$want" || why="$why --dir without -o;"
-    "$PYTHON" -I "$PROGRAM" --dir "$d" --individual -meta m.csv "$pdf" 2>/dev/null
+    local pdf="$DATA/RAPL_in_Action_Experiences-013.pdf" ref=RAPL_in_Action_Experiences-013
+    local d="$TMP/outdir" why="" g
+    rm -rf "$d" "$TMP/cwd"
+    mkdir "$TMP/cwd"
+    (cd "$TMP/cwd" && "$PYTHON" -I "$PROGRAM" "$pdf" >"$TMP/stdout_files" 2>/dev/null)
+    [ -s "$TMP/stdout_files" ] && why="$why output on stdout;"
+    for g in 1_1 1_2; do
+        cmp -s "$TMP/cwd/${ref}_$g.csv" "$DATA/${ref}_$g.csv" || why="$why ${ref}_$g.csv in the current directory;"
+    done
+    [ "$(ls "$TMP/cwd" | wc -l)" -eq 2 ] || why="$why files other than the two graphs: $(ls "$TMP/cwd" | tr '\n' ' ');"
+    "$PYTHON" -I "$PROGRAM" --dir "$d" -meta m.csv "$pdf" 2>/dev/null
     [ -f "$d/m.csv" ] || why="$why -meta not in --dir;"
-    { head -1 "$want"; for f in "$d/RAPL_in_Action_Experiences-013_1_1.csv" "$d/RAPL_in_Action_Experiences-013_1_2.csv"; do
-        tail -n +2 "$f"; done; } >"$TMP/joined.csv" 2>/dev/null
-    cmp -s "$TMP/joined.csv" "$want" || why="$why --individual files;"
-    [ -f "$d/RAPL_in_Action_Experiences-013_1_3.csv" ] && why="$why a third --individual file;"
-    "$PYTHON" -I "$PROGRAM" --namecol "$pdf" >"$TMP/named.csv" 2>/dev/null
+    for g in 1_1 1_2; do
+        cmp -s "$d/${ref}_$g.csv" "$DATA/${ref}_$g.csv" || why="$why --dir ${ref}_$g.csv;"
+    done
+    rm -rf "$d"
+    "$PYTHON" -I "$PROGRAM" --dir "$d" -o all.csv "$pdf" 2>/dev/null
+    cmp -s "$d/all.csv" <(joined "$ref") || why="$why -o file not the graph files one after another;"
+    [ "$(ls "$d" | wc -l)" -eq 1 ] || why="$why files beside the -o file: $(ls "$d" | tr '\n' ' ');"
+    "$PYTHON" -I "$PROGRAM" --individual --dir "$d" "$pdf" >/dev/null 2>&1 && why="$why --individual accepted;"
+    "$PYTHON" -I "$PROGRAM" --namecol -o "$TMP/named.csv" "$pdf" 2>/dev/null
     [ "$(grep -c '^page,graph,symbol,series,legend_key,Time (s),Power (W),' "$TMP/named.csv")" = 2 ] ||
         why="$why --namecol headers;"
-    grep -v '^page,' "$TMP/named.csv" | cmp -s - <(tail -n +2 "$want") || why="$why --namecol rows;"
-    "$PYTHON" -I "$PROGRAM" --namecol "$DATA/2610.30307v1-003.pdf" 2>/dev/null | grep '^page,' >"$TMP/named2"
+    grep -v '^page,' "$TMP/named.csv" | cmp -s - <(joined "$ref" | grep -v '^page,') || why="$why --namecol rows;"
+    "$PYTHON" -I "$PROGRAM" --namecol -o "$TMP/named2.csv" "$DATA/2610.30307v1-003.pdf" 2>/dev/null
+    grep '^page,' "$TMP/named2.csv" >"$TMP/named2"
     grep -q '^page,graph,symbol,series,legend_key,x_coord,Installs year (thousands),' "$TMP/named2" &&
         grep -q ',New questions month (thousands),' "$TMP/named2" || why="$why --namecol small words not left out;"
-    "$PYTHON" -I "$PROGRAM" --individual -o x.csv "$pdf" >/dev/null 2>&1 && why="$why --individual with -o accepted;"
     if [ -z "$why" ]; then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
@@ -759,18 +946,35 @@ t_output_options() {
     fi
 }
 
+# t_layers: the package's imports go down its layers (tests/check_layers.py)
+t_layers() {
+    local name='package layering: every run-time import of pdfpoints goes down its layers (tests/check_layers.py), none up'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    if "$PYTHON" -I "$HERE/check_layers.py" "$(dirname "$PROGRAM")" >"$TMP/why" 2>&1; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      /' "$TMP/why"
+    fi
+}
+
 # t_json: --json on a few cases (tests/check_json.py): each document valid
 # against docs/output.schema.json, its points the same as the CSV of the
 # same run, and the document the same as its snapshot in tests/data/json/
 # (run time, memory and the command line left out); --update rewrites the
-# snapshots.  Also --dir and --individual name their files .json.
+# snapshots.  Also --dir writes one document, INPUT.json, and no csv.
 t_json() {
-    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins with --heatmap); --dir and --individual write INPUT.json and INPUT_PAGE_GRAPH.json and no csv'
+    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins valued by their colour bar); one document, DIR/INPUT.json with --dir (no csv), else on stdout'
     take_case "$name" || return
     local t0 why="" spec f opts got d
     t0=$(date +%s)
     for spec in "mpl-kaplan-meier" "mpl-forest --errbars --internal" "RAPL_in_Action_Experiences-013" \
-                "mpl-twin-axes" "mpl-polar-bars" "mpl-tick-currency" "month-axis" "mpl-hexbin --heatmap"; do
+                "mpl-twin-axes" "mpl-polar-bars" "mpl-tick-currency" "month-axis" "mpl-hexbin"; do
         f=${spec%% *}
         opts=""
         [ "$f" != "$spec" ] && opts=${spec#* }
@@ -787,9 +991,8 @@ t_json() {
     "$PYTHON" -I "$PROGRAM" --json --dir "$d" "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null
     [ -f "$d/RAPL_in_Action_Experiences-013.json" ] || why="$why --dir without INPUT.json;"
     ls "$d"/*.csv >/dev/null 2>&1 && why="$why --json wrote a csv;"
-    "$PYTHON" -I "$PROGRAM" --json --dir "$d" --individual "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null
-    [ -f "$d/RAPL_in_Action_Experiences-013_1_1.json" ] && [ -f "$d/RAPL_in_Action_Experiences-013_1_2.json" ] ||
-        why="$why --individual files;"
+    "$PYTHON" -I "$PROGRAM" --json "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null >"$TMP/json_stdout"
+    grep -q '"format"' "$TMP/json_stdout" || why="$why no document on stdout without -o or --dir;"
     "$PYTHON" -I "$PROGRAM" --json --meta-only -meta m.csv "$DATA/month-axis.pdf" >/dev/null 2>&1 &&
         why="$why --meta-only with --json accepted;"
     if [ -z "$why" ]; then
@@ -858,7 +1061,7 @@ for bad in (dict(base, bbox=[0, 0, 1, 1]), dict(base, colour=1), {k: v for k, v 
     for f in month-axis mpl-twin-axes; do
         if ! PDFPOINTS_CHECK_MODEL=1 "$PYTHON" -I "$PROGRAM" -o "$TMP/ck.csv" "$DATA/$f.pdf" 2>"$TMP/ck.err"; then
             why="$why $f: $(tail -1 "$TMP/ck.err");"
-        elif ! cmp -s "$TMP/ck.csv" "$DATA/$f.csv"; then
+        elif ! cmp -s "$TMP/ck.csv" <(joined "$f"); then
             why="$why $f: output differs;"
         fi
     done
@@ -894,7 +1097,7 @@ t_typeguard() {
             why="$why $f: exit status $?;"
         elif grep -q "TypeCheckError" "$TMP/tg.err"; then
             why="$why $f: $(grep -m1 "TypeCheckError" "$TMP/tg.err");"
-        elif ! cmp -s "$TMP/tg.csv" "$DATA/$f.csv"; then
+        elif ! cmp -s "$TMP/tg.csv" <(joined "$f"); then
             why="$why $f: output differs;"
         fi
     done
@@ -928,7 +1131,7 @@ t_margins() {
         "$TMP/mgpdf/a/month-axis.pdf" "$TMP/mgpdf/b/month-axis.pdf" 2>"$TMP/mg.err" || why="$why exit status $?;"
     for m in a@month-axis b@month-axis; do
         [ -f "$d/$m.margins.csv" ] || { why="$why no $m.margins.csv;"; continue; }
-        cmp -s "$d/$m.csv" "$DATA/month-axis.csv" || why="$why $m: output differs;"
+        cmp -s "$d/$m.csv" <(joined month-axis) || why="$why $m: output differs;"
         grep -q '^feature,1,res,' "$d/$m.margins.csv" || why="$why $m: no page resolution;"
         grep -q '^feature,1,tick,' "$d/$m.margins.csv" || why="$why $m: no tick length;"
         grep -q '^margin,1,.*,argument,' "$d/$m.margins.csv" || why="$why $m: no threshold passed as an argument;"
@@ -969,7 +1172,7 @@ t_scaled() {
     rm -f "$TMP/sc.csv" "$log"
     PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=base,charts.lines._DASH_GAPS_MIN=charts.lines._DASHES_MIN-1,read.interpreter._TJ_SPLIT_EMS<read.interpreter._SPACE_EMS' \
         "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1 || why="$why exit status $?;"
-    cmp -s "$TMP/sc.csv" "$DATA/month-axis.csv" || why="$why output differs;"
+    cmp -s "$TMP/sc.csv" <(joined month-axis) || why="$why output differs;"
     grep -q '^1,read,width,' "$log" 2>/dev/null || why="$why no line width logged;"
     grep -q '^1,graphs,tick,' "$log" 2>/dev/null || why="$why no tick length logged;"
     grep -q '^1,start,charts.lines._DASH_GAPS_MIN,5$' "$log" 2>/dev/null || why="$why derived count not set at the start;"
@@ -1001,7 +1204,7 @@ t_roles() {
     t0=$(date +%s)
     PDFPOINTS_ROLES="$f" "$PYTHON" -I "$PROGRAM" -o "$TMP/roles.out.csv" "$DATA/month-axis.pdf" 2>"$TMP/roles.err" ||
         why="$why exit status $?;"
-    cmp -s "$TMP/roles.out.csv" "$DATA/month-axis.csv" || why="$why output differs;"
+    cmp -s "$TMP/roles.out.csv" <(joined month-axis) || why="$why output differs;"
     grep -q '^item,1,6,0,path,axis line,certain,axes,' "$f" || why="$why no axis line;"
     grep -q '^item,1,6,1-11,path,tick,certain,axes,' "$f" || why="$why no ticks;"
     grep -q '^item,1,67-101,,text,tick label,certain,axes,' "$f" || why="$why no tick labels;"
@@ -1029,7 +1232,7 @@ t_no_vectors() {
     [ "$update" -eq 1 ] && return
     "$PYTHON" -I "$PROGRAM" --debug -o "$TMP/novec.csv" "$DATA/2407.03385v3.pdf" 2>&1 >/dev/null |
         sed -n 's/^\[debug\] page \([0-9]*\): no vector graphics, skipped$/\1/p' | tr '\n' ' ' >"$TMP/novec"
-    if [ "$(cat "$TMP/novec")" = '1 3 4 5 9 11 15 17 18 24 25 26 27 28 ' ] && cmp -s "$TMP/novec.csv" "$DATA/2407.03385v3.csv"; then
+    if [ "$(cat "$TMP/novec")" = '1 3 4 5 9 11 15 17 18 24 25 26 27 28 ' ] && cmp -s "$TMP/novec.csv" <(joined 2407.03385v3); then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
     else
@@ -1261,6 +1464,7 @@ t 'matplotlib: multi-page, open circles, diamonds, x, vector minus signs' \
 t 'matplotlib error bars (--errbars): asymmetric x/y errors, caps, stacked bars, log y; known values' \
   --pdf mpl-errorbars.pdf \
   --expect mpl-errorbars.truth.csv \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord,x_low,x_high,y_low,y_high \
   -- --errbars
@@ -1277,6 +1481,7 @@ t 'matplotlib error bars: without --errbars no low/high columns; "3x10^1" log la
 t 'matplotlib line error bars (--errbars): capped bars on the vertices of two lines without markers, one zero, drop lines ending at the caps (no bars); uncapped bars in a second panel, centred on every vertex, are reported; known values' \
   --pdf mpl-line-errorbars.pdf \
   --expect mpl-line-errorbars.truth.csv \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord,y_low,y_high \
   -- --errbars
@@ -1414,10 +1619,6 @@ t 'MollickMooresLawIEEE-009: every diamond (47 and 13, duplicates included), no 
 t 'LogicProbPragSyllogistic_Reasoning-013: three ggplot2 facets traced from a bitmap (31 000 staircase slivers of error bars and dotted lines, all labels drawn as outlines); x axes 0 and 1 under each facet, y axis 0 and 1 on the left only; panel borders as filled outlines; points drawn as a coloured disc and a black ring' \
   --pdf LogicProbPragSyllogistic_Reasoning-013.pdf \
   --expect LogicProbPragSyllogistic_Reasoning-013.csv
-
-t 'horowitz2014-004: eight graphs on a page: y labels with SI units (10 mW ... 1 W, 22 nm ... 1.5 um, 10 MHz ... 5 GHz with the units drawn as outlines: the prefix step read from the fall 500 -> 1), an inset (Vdd 1-5 V over 1985-2015) inside a plot whose grid line must not take its labels, Helvetica+T42 glyphs named s0..s9 read by their outlines, 1x 2x 5x ... at equal spacing (a log axis fitted to its decades), legend keys of distinct shapes naming points coloured along a colour bar, a range dash in an unembedded Identity font' \
-  --pdf horowitz2014-004.pdf \
-  --expect horowitz2014-004.csv
 
 t '0307278v2-003: two log-log panels whose left y ticks are repeated on the right axis (one scale, not two: the body text beside panel B is no label); each circle drawn as a white fill, a pattern fill and a black outline (one point); top-right corner where the mirrored minor ticks cross is no plus; panel B = L/(N(N-1)) of panel A' \
   --pdf 0307278v2-003.pdf \
@@ -1620,11 +1821,10 @@ t 'ArianeWuerbach-Phd-064, with meta file: two R lattice panels side by side (Fe
   --meta ArianeWuerbach-Phd-064.meta.csv \
   --counts '1 open-circle=41455|2 open-circle=45058'
 
-t 'Maj-Petr_PhD-077 (--heatmap), with meta file: four ggplot heat maps (geom_bin2d): a point per tile, its value read off the log colour bar (an inline image) beside it, the bar ticks no minus signs; titles under the axis title of the graph above; a two-label log x axis (10, 1000)' \
+t 'Maj-Petr_PhD-077, with meta file: four ggplot heat maps (geom_bin2d): a point per tile, its value read off the log colour bar (an inline image) beside it, the bar ticks no minus signs; titles under the axis title of the graph above; a two-label log x axis (10, 1000)' \
   --pdf Maj-Petr_PhD-077.pdf \
   --meta Maj-Petr_PhD-077.meta.csv \
-  --counts '1 tile=3017|2 tile=3705|3 tile=3137|4 tile=4526' \
-  -- --heatmap
+  --counts '1 tile=3017|2 tile=3705|3 tile=3137|4 tile=4526'
 
 t '10.5445IR1000121285-038, with meta file: six matplotlib panels of transfer curves (log y axes from 10^-11 to 10^-3), each with a legend of seven V_DS values in two columns: the numbers name the series (0.01 ... 1) and are no right y axis (no scale on both sides), the heading V_DS names no key, panel (f) is not split by its 10^-11 grid line; a grey square of the next figure under the caption is no legend key' \
   --pdf 10.5445IR1000121285-038.pdf \
@@ -1648,22 +1848,20 @@ t 'monotonicity-025, with meta file: six Stata scatter plots of 1 628 to 1 729 d
   --meta monotonicity-025.meta.csv \
   --counts '1 band-lower=50|1 band-upper=50|1 filled-circle=1638|1 line=50|2 band-lower=50|2 band-upper=50|2 filled-circle=1729|2 line=50|3 band-lower=50|3 band-upper=50|3 filled-circle=1630|3 line=50|4 band-lower=50|4 band-upper=50|4 filled-circle=1637|4 line=50|5 band-lower=50|5 band-upper=50|5 filled-circle=1666|5 line=50|6 band-lower=50|6 band-upper=50|6 filled-circle=1628|6 line=50'
 
-t 'horowitz2014-004 (--heatmap), with meta file: the bottom two graphs colour their points along unlabelled jet colour bars (1986 ... 2002) beside the right axis; each point gets the year its colour stands for in a column named year (the bar labels are all whole years); the grey comparison points and the legend keys get none; the middle row is not given the bars below it' \
+t 'horowitz2014-004, with meta file: eight graphs on a page: y labels with SI units (10 mW ... 1 W, 22 nm ... 1.5 um, 10 MHz ... 5 GHz with the units drawn as outlines: the prefix step read from the fall 500 -> 1), an inset (Vdd 1-5 V over 1985-2015) inside a plot whose grid line must not take its labels, Helvetica+T42 glyphs named s0..s9 read by their outlines, 1x 2x 5x ... at equal spacing (a log axis fitted to its decades), legend keys of distinct shapes naming points coloured along a colour bar, a range dash in an unembedded Identity font; the bottom two graphs colour their points along unlabelled jet colour bars (1986 ... 2002) beside the right axis; each point gets the year its colour stands for in a column named year (the bar labels are all whole years); the grey comparison points and the legend keys get none; the middle row is not given the bars below it' \
   --pdf horowitz2014-004.pdf \
   --expect horowitz2014-004-heatmap.csv \
-  --meta horowitz2014-004-heatmap.meta.csv \
-  -- --heatmap
+  --meta horowitz2014-004-heatmap.meta.csv
 
 t '978-3-031-36060-2_2-006, with meta file: three d3 line charts with the y axis on the right and dates (01 Jan 2015 ...) on the x axis drawn nearly upright; each curve converted to one filled outline (overlapping short strokes) is traced along its centre line and simplified to its corners; y labels 2.00B ... 18.0B read as billions (a fraction of a byte is no size), 500M beside them' \
   --pdf 978-3-031-36060-2_2-006.pdf \
   --expect 978-3-031-36060-2_2-006.csv \
   --meta 978-3-031-36060-2_2-006.meta.csv
 
-t 'Mohamed_Rakha_PhD-072 (--heatmap), with meta file: a ggplot hexbin plot (Cairo) of 268 grey hexagons, each valued by the log colour bar (count, 1 ... 8103.08) that Cairo paints as a clip box filled with a tiling pattern holding a 3 x 21 image; the four quadrant labels drawn 25 776 times each are read once (the page took 88 s, now about 3 s)' \
+t 'Mohamed_Rakha_PhD-072, with meta file: a ggplot hexbin plot (Cairo) of 268 grey hexagons, each valued by the log colour bar (count, 1 ... 8103.08) that Cairo paints as a clip box filled with a tiling pattern holding a 3 x 21 image; the four quadrant labels drawn 25 776 times each are read once (the page took 88 s, now about 3 s)' \
   --pdf Mohamed_Rakha_PhD-072.pdf \
   --expect Mohamed_Rakha_PhD-072.csv \
-  --meta Mohamed_Rakha_PhD-072.meta.csv \
-  -- --heatmap
+  --meta Mohamed_Rakha_PhD-072.meta.csv
 
 t 'ArianeWuerbach-Phd-219, with meta file: 19 R trace plots turned a quarter turn on the page (iteration labels at 90 degrees, value labels at 180); Arial tick labels with no ToUnicode map read through the Mac standard glyph order of the CID font; each trace a stroked polyline of 5 254 segments, some written as straight curves, every vertex reported (repeated ones too); one plot found twice (an axis scale borrowed down its column) kept once; titles rho1 ... rho19 with two-digit subscripts; the page took 56 s, now about 10 s' \
   --pdf ArianeWuerbach-Phd-219.pdf \
@@ -1734,11 +1932,10 @@ t '2020.01.30.927558.full-030 (--errbars), with meta file: nine bar charts with 
   --meta 2020.01.30.927558.full-030.meta.csv \
   -- --errbars
 
-t '2020.01.30.927558.full-048 (--heatmap), with meta file: a MATLAB heat map stored as a JPEG picture (12 models by 408 datasets, 556 x 319 pixels) read cell by cell (one per dataset, the x axis ticked only at the experiment borders and hanging from the frame), each cell valued on the JPEG colour bar at the right of the row (by brightness where the colour is lost); the Average bars beside it take its rows and their values from their colours; model names flush left beside ticks; the colour bar scale is no axis; its title turned beside it; titles of words set apart; short-bar outlines dropped; seven bar charts below' \
+t '2020.01.30.927558.full-048, with meta file: a MATLAB heat map stored as a JPEG picture (12 models by 408 datasets, 556 x 319 pixels) read cell by cell (one per dataset, the x axis ticked only at the experiment borders and hanging from the frame), each cell valued on the JPEG colour bar at the right of the row (by brightness where the colour is lost); the Average bars beside it take its rows and their values from their colours; model names flush left beside ticks; the colour bar scale is no axis; its title turned beside it; titles of words set apart; short-bar outlines dropped; seven bar charts below' \
   --pdf 2020.01.30.927558.full-048.pdf \
   --expect 2020.01.30.927558.full-048.csv \
-  --meta 2020.01.30.927558.full-048.meta.csv \
-  -- --heatmap
+  --meta 2020.01.30.927558.full-048.meta.csv
 
 t 'economies-open-intelligence-005, with meta file: two plotly stacked area charts (svg2pdf), 16 and 13 translucent bands, each one polygon along its top and back along its bottom at the same 265 x positions; each top vertex a point (area) with the band bottom in y_base; bands named by the legend circles of their colour; each legend on its own chart paper (the developer legend is nearer the lower plot); a number inside a legend label (Top 20 (Inclusive)); the bands were read as outlined lines (8 minutes)' \
   --pdf economies-open-intelligence-005.pdf \
@@ -1802,16 +1999,10 @@ t 'no.ntnu_inspera_146721987_149459097-037, with meta file: a matplotlib scatter
   --expect no.ntnu_inspera_146721987_149459097-037.csv \
   --meta no.ntnu_inspera_146721987_149459097-037.meta.csv
 
-t 'no.ntnu_inspera_146721987_149459097-040, with meta file: a matplotlib scatter plot of 11 712 points coloured by library on a colour bar; its labels are a Type 3 font (glyphs zero, one, A ... in 2048 units to the em, a matrix of 0.004883) whose size was taken for 0.6 pt, so no label was read and no graph found' \
-  --pdf no.ntnu_inspera_146721987_149459097-040.pdf \
-  --expect no.ntnu_inspera_146721987_149459097-040.csv \
-  --meta no.ntnu_inspera_146721987_149459097-040.meta.csv
-
-t 'no.ntnu_inspera_146721987_149459097-040 (--heatmap), with meta file: each point valued on the colour bar, in a column named Library after its title; the 30 colours read 0.97 to 29.84 (libraries 1 to 30)' \
+t 'no.ntnu_inspera_146721987_149459097-040, with meta file: a matplotlib scatter plot of 11 712 points coloured by library on a colour bar; its labels are a Type 3 font (glyphs zero, one, A ... in 2048 units to the em, a matrix of 0.004883) whose size was taken for 0.6 pt, so no label was read and no graph found; each point valued on the colour bar, in a column named Library after its title; the 30 colours read 0.97 to 29.84 (libraries 1 to 30)' \
   --pdf no.ntnu_inspera_146721987_149459097-040.pdf \
   --expect no.ntnu_inspera_146721987_149459097-040-heatmap.csv \
-  --meta no.ntnu_inspera_146721987_149459097-040-heatmap.meta.csv \
-  -- --heatmap
+  --meta no.ntnu_inspera_146721987_149459097-040-heatmap.meta.csv
 
 t 'Keynote_LuigiLavazza_EmpiricalSoftEng-003: no graph, a slide whose background of fine horizontal and vertical lines is 18 700 inline image tiles, printed turned; the inline images are read by the tokenizer, not qpdf (6 s, now 2 s)' \
   --pdf Keynote_LuigiLavazza_EmpiricalSoftEng-003.pdf \
@@ -2037,11 +2228,10 @@ t 'sarroRE15-008, with meta file: eight R box plots (pdfTeX): boxes filled and o
   --expect sarroRE15-008.csv \
   --meta sarroRE15-008.meta.csv
 
-t '2308.04785-006 (--heatmap), with meta file: two seaborn correlation matrices with category axes both ways; each cell a coloured square with its coefficient printed in it (a label per square, values in neighbouring cells run together are split, a value just after a y label is not lost with it); the grid of numbers is no table; the colour bar is an image (indexed colours): each cell a heat-map tile whose colour-bar value agrees with its printed coefficient, in a column named correlation (Correlation matrices in the caption)' \
+t '2308.04785-006, with meta file: two seaborn correlation matrices with category axes both ways; each cell a coloured square with its coefficient printed in it (a label per square, values in neighbouring cells run together are split, a value just after a y label is not lost with it); the grid of numbers is no table; the colour bar is an image (indexed colours): each cell a heat-map tile whose colour-bar value agrees with its printed coefficient, in a column named correlation (Correlation matrices in the caption)' \
   --pdf 2308.04785-006.pdf \
   --expect 2308.04785-006.csv \
-  --meta 2308.04785-006.meta.csv \
-  -- --heatmap
+  --meta 2308.04785-006.meta.csv
 
 t '3485513-020, with meta file: three Google Sheets charts without frames or x ticks; a dot chart of 30 benchmarks whose names, slanted 60 degrees, mark the categories with their ends (2mm read as a word, not a length); two bar charts with rounded bars and soft shadows, the tallest rising above the top grid line, whose bar edges must not split the grid; the right chart averages the middle one' \
   --pdf 3485513-020.pdf \
@@ -2418,11 +2608,10 @@ t 'ArianeWuerbach-Phd-083 (--errbars), with meta file: one R plot in three secti
   --meta ArianeWuerbach-Phd-083.meta.csv \
   -- --errbars
 
-t 'Energy-Efficient_GPU_AllocFreqMan-008 (--heatmap), with meta file: a matplotlib heat map of 400 GPUs by 61 frequencies (24 400 tiles, those past the labelled range joined on, GPU labels only, read against the colour bar scaled by its 1e7), with a red and a yellow point over it named by its legend; a row of 61 box plots under labels slanted 74 degrees, each label put on its box (every fifth), boxes of no length drawn as strokes only; three Excel bar charts with outlined legend patches side by side, their bars standing on the axis line above the plot foot' \
+t 'Energy-Efficient_GPU_AllocFreqMan-008, with meta file: a matplotlib heat map of 400 GPUs by 61 frequencies (24 400 tiles, those past the labelled range joined on, GPU labels only, read against the colour bar scaled by its 1e7), with a red and a yellow point over it named by its legend; a row of 61 box plots under labels slanted 74 degrees, each label put on its box (every fifth), boxes of no length drawn as strokes only; three Excel bar charts with outlined legend patches side by side, their bars standing on the axis line above the plot foot' \
   --pdf Energy-Efficient_GPU_AllocFreqMan-008.pdf \
   --expect Energy-Efficient_GPU_AllocFreqMan-008.csv \
-  --meta Energy-Efficient_GPU_AllocFreqMan-008.meta.csv \
-  -- --heatmap
+  --meta Energy-Efficient_GPU_AllocFreqMan-008.meta.csv
 
 t 'Energy-Efficient_GPU_AllocFreqMan-002, with meta file: two rows of 61 box plots stacked 9 pt apart, wide and flat, their y labels in one column (each plot a scale of its own, its frame side shorter than its grid lines), the lower row under labels 500MHz ... 1700MHz slanted 74 degrees (read in hertz), shared by the upper row; each label put on its box among whiskers and box sides drawn twice; whiskers of one extent inside the lower plot make no axis with the labels beyond its foot; two scatter plots beside them' \
   --pdf Energy-Efficient_GPU_AllocFreqMan-002.pdf \
@@ -2450,9 +2639,9 @@ t 'ssrn-305481-031, with meta file: an Excel line chart of three black dashed se
   --expect ssrn-305481-031.csv \
   --meta ssrn-305481-031.meta.csv
 
-t 'discrate-023, with meta file: a model inclusion chart of Bayesian model averaging (22 variables up a category axis, thousands of models along the cumulative posterior probability), 400 647 red and blue cells read as floating stacks of horizontal bars, each with its x range; segments looked up by left end and shares of 0 by row (263 s, now about 30 s)' \
+t 'discrate-023, with meta file: a model inclusion chart of Bayesian model averaging (22 variables up a category axis, thousands of models along the cumulative posterior probability), 24 488 red and blue cells read as floating stacks of horizontal bars, each with its x range; segments looked up by left end and shares of 0 by row (263 s, now about 30 s); each share of 0 (a cell drawn with no width, packed at the right end) joins one segment chain, not every chain within reach (400 647 points before)' \
   --pdf discrate-023.pdf \
-  --counts '1 bar=400647' \
+  --counts '1 bar=24488' \
   --meta discrate-023.meta.csv
 
 t '3368089.3417046-009, with meta file: a diverging stacked bar chart of Likert answers (six questions, five answers each named by the legend above it), the stacks standing on nothing, the neutral share centred on 0; every segment a point whose x_coord is its range min,max, shares of 0 drawn as lines of no width reported too (30 segments)' \
@@ -2571,11 +2760,10 @@ t '2308.08991-009, with meta file: two matplotlib box plots side by side in one 
   --meta 2308.08991-009.meta.csv \
   --no-stderr 'not known which one'
 
-t '2602.04824v1-010 (--heatmap), with meta file: two seaborn 5 x 5 heat maps of survey answers, category names of two lines (Strongly Disagree) above the map and beside it, ticks only, no axis lines; a full grid of tiles under fifty is a heat map, each tile valued by the colour bar, whose tick marks are no minus signs' \
+t '2602.04824v1-010, with meta file: two seaborn 5 x 5 heat maps of survey answers, category names of two lines (Strongly Disagree) above the map and beside it, ticks only, no axis lines; a full grid of tiles under fifty is a heat map, each tile valued by the colour bar, whose tick marks are no minus signs' \
   --pdf 2602.04824v1-010.pdf \
   --expect 2602.04824v1-010.csv \
-  --meta 2602.04824v1-010.meta.csv \
-  -- --heatmap
+  --meta 2602.04824v1-010.meta.csv
 
 t '2518106-005, with meta file: a bar chart of papers per year, all text drawn as outlines, the years turned a quarter between the ticks (read the page way up, not upside down: 1996, not 9661) and read as category names, years with no bar; the icons of the next figure under the caption are no points' \
   --pdf 2518106-005.pdf \
@@ -2792,6 +2980,7 @@ t 'mpl-scale-symlog: a matplotlib symlog y axis (0 and decades either side, line
   --pdf mpl-scale-symlog.pdf \
   --expect mpl-scale-symlog.truth.csv \
   --keep \
+  --keep \
   --tol 0.0001 \
   --cols page,graph,x_coord,y_coord
 
@@ -2804,12 +2993,14 @@ t 'mpl-scale-logit: a logit y axis labelled 0.01 to 0.99; known values' \
   --pdf mpl-scale-logit.pdf \
   --expect mpl-scale-logit.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-scale-logit-labels: the default matplotlib logit labels 10^-1, 1/2 (a stacked fraction), 1-10^-1 and 1-10^-2 are read; known values' \
   --pdf mpl-scale-logit-labels.pdf \
   --expect mpl-scale-logit-labels.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
@@ -2818,12 +3009,14 @@ t 'mpl-scale-probit: a normal probability x axis labelled in percent (1 to 99); 
   --pdf mpl-scale-probit.pdf \
   --expect mpl-scale-probit.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-scale-sqrt: a square-root y axis with ticks every 100; known values' \
   --pdf mpl-scale-sqrt.pdf \
   --expect mpl-scale-sqrt.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
@@ -2832,12 +3025,14 @@ t 'mpl-scale-reciprocal: an Arrhenius plot, temperatures on a reciprocal x axis,
   --pdf mpl-scale-reciprocal.pdf \
   --expect mpl-scale-reciprocal.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-bands: two lines each inside a translucent confidence band of its colour, both edges of each band reported; known values' \
   --pdf mpl-bands.pdf \
   --expect mpl-bands.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,symbol,x_coord,y_coord
@@ -2856,19 +3051,19 @@ t 'mpl-hexbin: the hexagons of a hexbin plot are tiles at their centres; known p
   --pdf mpl-hexbin.pdf \
   --expect mpl-hexbin.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
-  --cols page,graph,x_coord,y_coord \
-  -- --heatmap
+  --cols page,graph,x_coord,y_coord
 
-t 'mpl-hexbin, with meta file: full output with --heatmap, each hexagon valued by the colour bar (count)' \
+t 'mpl-hexbin, with meta file: full output, each hexagon valued by the colour bar (count)' \
   --pdf mpl-hexbin.pdf \
   --expect mpl-hexbin.csv \
-  --meta mpl-hexbin.meta.csv \
-  -- --heatmap
+  --meta mpl-hexbin.meta.csv
 
 t 'mpl-polar: a polar plot of markers and a line, angles in degrees round the ring, radii along a spoke; x is the angle, y the radius; known values' \
   --pdf mpl-polar.pdf \
   --expect mpl-polar.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,symbol,x_coord,y_coord
@@ -2882,6 +3077,7 @@ t 'mpl-radar: a matplotlib radar chart of five categories, two series drawn as c
   --pdf mpl-radar.pdf \
   --expect mpl-radar.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord
 
@@ -2894,12 +3090,14 @@ t 'mpl-radar-polygon: a radar chart drawn as Excel draws one (polygon grid, spok
   --pdf mpl-radar-polygon.pdf \
   --expect mpl-radar-polygon.truth.csv \
   --keep \
+  --keep \
   --tol 0.01 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-ternary: a ternary plot with ticks and labels on all three sides; x, y and z are the bottom, right and left components; known values' \
   --pdf mpl-ternary.pdf \
   --expect mpl-ternary.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord,z_coord
@@ -2933,6 +3131,7 @@ t 'mpl-varwidth: a histogram of unequal bins on a numeric x axis, the widest bar
   --pdf mpl-varwidth.pdf \
   --expect mpl-varwidth.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
 
@@ -2945,6 +3144,7 @@ t 'mpl-varwidth-horizontal: the unequal bins turned on their side, bars along x 
   --pdf mpl-varwidth-horizontal.pdf \
   --expect mpl-varwidth-horizontal.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord,y_base
 
@@ -2956,6 +3156,7 @@ t 'mpl-varwidth-horizontal, with meta file: full output' \
 t 'mpl-marimekko: a Marimekko chart, columns as wide as their market share (the widest 40%) stacked to 100%; each segment x min,max, its top and its foot (y_base), named by the legend patches (20 x 7 pt); known values' \
   --pdf mpl-marimekko.pdf \
   --expect mpl-marimekko.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord,y_base \
@@ -2970,6 +3171,7 @@ t 'mpl-parallel: parallel coordinates, four upright axes each with a scale and a
   --pdf mpl-parallel.pdf \
   --expect mpl-parallel.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord
 
@@ -2982,12 +3184,14 @@ t 'mpl-slope: a slope chart, two years and one scale, each country a line betwee
   --pdf mpl-slope.pdf \
   --expect mpl-slope.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord
 
 t 'mpl-dumbbell: a dumbbell chart, two markers per category row joined by a grey line, named by a legend of two years (numbers as names, two keys); known values' \
   --pdf mpl-dumbbell.pdf \
   --expect mpl-dumbbell.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord \
@@ -3002,6 +3206,7 @@ t 'mpl-dumbbell-upright: a dumbbell chart standing up, categories along x, two m
   --pdf mpl-dumbbell-upright.pdf \
   --expect mpl-dumbbell-upright.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord \
   -- --exclude-legend
@@ -3015,6 +3220,7 @@ t 'mpl-ridgeline: a ridgeline plot of five densities over the days up a category
   --pdf mpl-ridgeline.pdf \
   --expect mpl-ridgeline.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
 
@@ -3027,12 +3233,14 @@ t 'mpl-slope-lines: a slope chart of lines only (two corners each, no markers) b
   --pdf mpl-slope-lines.pdf \
   --expect mpl-slope-lines.truth.csv \
   --keep \
+  --keep \
   --tol 0.000001 \
   --cols page,graph,series,x_coord,y_coord
 
 t 'mpl-ridgeline-polygons: a ridgeline plot whose ridges are each one polygon, filled and outlined; y written category,height; known values' \
   --pdf mpl-ridgeline-polygons.pdf \
   --expect mpl-ridgeline-polygons.truth.csv \
+  --keep \
   --keep \
   --tol 0.000001 \
   --cols page,graph,x_coord,y_coord
@@ -3083,12 +3291,14 @@ t 'mpl-tick-clock: x labels as clock times 08:00 .. 13:00, points every 45 minut
   --pdf mpl-tick-clock.pdf \
   --expect mpl-tick-clock.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-tick-ampm: x labels as hours of the clock 6 AM .. 6 PM (12 PM is noon, 6 PM is 18, not 6 picometres); x in hours; known values' \
   --pdf mpl-tick-ampm.pdf \
   --expect mpl-tick-ampm.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3097,12 +3307,14 @@ t 'mpl-tick-datetime: x labels as dates with times and no year (01 Mar 06:00, ro
   --pdf mpl-tick-datetime.pdf \
   --expect mpl-tick-datetime.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-tick-degrees: x labels in degrees 0 .. 360 with points between the ticks; read as numbers, not categories; known values' \
   --pdf mpl-tick-degrees.pdf \
   --expect mpl-tick-degrees.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3111,12 +3323,14 @@ t 'mpl-tick-latlon: map coordinates: longitude 10W .. 10E (west negative) and la
   --pdf mpl-tick-latlon.pdf \
   --expect mpl-tick-latlon.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-tick-decibels: y labels in decibels (-40 dB); read as numbers; known values' \
   --pdf mpl-tick-decibels.pdf \
   --expect mpl-tick-decibels.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3125,12 +3339,14 @@ t 'mpl-tick-currency: two graphs: y labels in euros, x labels in pounds (rotated
   --pdf mpl-tick-currency.pdf \
   --expect mpl-tick-currency.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-tick-fractions: y labels as fractions 1/10, 1/5, 3/10 ..; read as numbers; known values' \
   --pdf mpl-tick-fractions.pdf \
   --expect mpl-tick-fractions.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3139,12 +3355,14 @@ t 'mpl-tick-pi: x labels as multiples of pi (0, pi/2, pi, 3pi/2, 2pi); x in radi
   --pdf mpl-tick-pi.pdf \
   --expect mpl-tick-pi.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-log2: a log y axis of base 2 labelled 2^0 .. 2^7 (exponents raised); read as powers of 2; known values' \
   --pdf mpl-log2.pdf \
   --expect mpl-log2.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3153,12 +3371,14 @@ t 'mpl-loge: a log y axis of base e, labels e^n with e written out as 2.71828182
   --pdf mpl-loge.pdf \
   --expect mpl-loge.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-steps: two step lines without markers, drawn post (value held from its x) and pre (held up to it); one point per value, not both corners of every step; known values' \
   --pdf mpl-steps.pdf \
   --expect mpl-steps.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3167,12 +3387,14 @@ t 'mpl-hist-step: a histogram drawn as its outline only (histtype step), the las
   --pdf mpl-hist-step.pdf \
   --expect mpl-hist-step.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
 
 t 'mpl-kaplan-meier: a Kaplan-Meier step curve with three censor ticks on its levels; one point per level and the curve end, and each censor tick (symbol tick) at its time; known values' \
   --pdf mpl-kaplan-meier.pdf \
   --expect mpl-kaplan-meier.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,symbol,x_coord,y_coord
@@ -3181,12 +3403,14 @@ t 'mpl-rug: a rug (event) plot of 15 short upright ticks at uneven times, no axi
   --pdf mpl-rug.pdf \
   --expect mpl-rug.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,symbol,x_coord,y_coord
 
 t 'mpl-forest: a forest plot: squares with horizontal intervals, study names on y, odds ratios on a narrow log x axis labelled only 6x10^-1 and 10^0 (minor ticks between: a log scale by their pattern); known values' \
   --pdf mpl-forest.pdf \
   --expect mpl-forest.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,x_coord,y_coord
@@ -3195,6 +3419,7 @@ t 'mpl-violin-upright: three violins drawn as a body, a bar and marks across it 
   --pdf mpl-violin-upright.pdf \
   --expect mpl-violin-upright.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,symbol,x_coord,y_coord
 
@@ -3202,12 +3427,14 @@ t 'mpl-violin-lying: the same violins lying down (no confidence bands); each the
   --pdf mpl-violin-lying.pdf \
   --expect mpl-violin-lying.truth.csv \
   --keep \
+  --keep \
   --tol 0.00001 \
   --cols page,graph,symbol,x_coord,y_coord
 
 t 'mpl-polar-bars: a rose of eight polar bars, the smallest the size of a marker; each bar one point, its angle in degrees and its value; known values' \
   --pdf mpl-polar-bars.pdf \
   --expect mpl-polar-bars.truth.csv \
+  --keep \
   --keep \
   --tol 0.00001 \
   --cols page,graph,symbol,x_coord,y_coord
@@ -3227,8 +3454,63 @@ t 'boxer-45, with meta file: an Excel bar chart with no x axis line, each label 
   --expect boxer-45.csv \
   --meta boxer-45.meta.csv
 
+
+t 'swed-bank, rows written page by page: the rows of pages 4 and 6 kept in a spill file until the end (all but the last page), with a header per graph (--namecol) and y rounded (--integer y); the same file as when every row was held' \
+  --pdf swed-bank.pdf \
+  --expect swed-bank-namecol.csv \
+  -- --namecol --integer y
+
+t 'habits-wkhtmltopdf: matplotlib SVG made into PDF by wkhtmltopdf (Qt), every marker painted twice, first its whole shape fully transparent, then a face and an edge ring on it: each transparent copy and the face drawn on it read as one marker of the shape drawn, in the face colour (pdf-habits.json lists invisible_copies for this producer: 31 points, not 44 with 13 black copies); digits as the measured accuracy of the producer allows' \
+  --pdf habits-wkhtmltopdf.pdf \
+  --expect habits-wkhtmltopdf.csv
+
+t 'habits-direct-d2: the pdf-habits.sh direct writer, coordinates with 2 decimals and colours with 3 (the colours are not counted: a resolution of 0.01 pt), its producer profile measured: no more digits than 2 decimals carry (0.07692 for 1/13, not 0.0769167)' \
+  --pdf habits-direct-d2.pdf \
+  --expect habits-direct-d2.csv
+
+t '1209.1411v2-012, with meta file: three panels and an inset; (a) a log y axis labelled 0, 1, 100 whose 0 stands for 0.1 (minor ticks at m x 10^j), 10 marker series; (b) four lines, the inset drawn inside it not taken as its lines and the plot frame drawn as a line not a series; (c) four marker series named from their own legend; tick labels in a vertical column of single outlined digits; the inset translucent full-height band, drawn in a transparency group, is not a bar' \
+  --pdf 1209.1411v2-012.pdf \
+  --expect 1209.1411v2-012.csv \
+  --meta 1209.1411v2-012.meta.csv
+
+t '2021-GPCE_Gabriela-010, with meta file: eight line charts in two rows of four, each with its own legend; markers drawn as pixel rows (stacked hairline strokes) read as discs, half discs at the plot edge joined to their other half; evenly spaced commit-number labels not split into runs, and points between them given x estimated from the label centres taken as ticks; the running header is no graph title' \
+  --pdf 2021-GPCE_Gabriela-010.pdf \
+  --expect 2021-GPCE_Gabriela-010.csv \
+  --meta 2021-GPCE_Gabriela-010.meta.csv
+
+t '2355585.2355594-027, with meta file: two violin plots stacked, the upper sharing the categories of the lower; the lower has two violins with whiskers (one standing on each category tick) and one flat against the plot top, read as violins not lines; outlined y labels drawn as one word read row by row' \
+  --pdf 2355585.2355594-027.pdf \
+  --expect 2355585.2355594-027.csv \
+  --meta 2355585.2355594-027.meta.csv
+
+t '2510.06844v1-028, with meta file: two ggplot facet grids one above the other, 32 line panels each with its own y axis and the x labels under each grid bottom row only; every panel read against the x axis of its own column in its own grid and its own y axis; the top right panel of each grid, its axes running on along both strips, found inside its frame lines; facet strips inside the axes not read as bars; unlabelled gridlines with markers below are no category axis' \
+  --pdf 2510.06844v1-028.pdf \
+  --expect 2510.06844v1-028.csv \
+  --meta 2510.06844v1-028.meta.csv
+
+t '2609.07542v1-011, with meta file: a matplotlib bar chart of three bars, two rising past the top grid line (100) to 137 and 131, kept because they stay inside the axes box they are clipped to; their two-line value labels over them read' \
+  --pdf 2609.07542v1-011.pdf \
+  --expect 2609.07542v1-011.csv \
+  --meta 2609.07542v1-011.meta.csv
+
+t '2609.19924v1-0017, with meta file: twelve matplotlib panels in three rows of two pairs, spines set 2 pt apart; the right panel of each pair has no y labels and the upper rows no x labels, open panels taking the row y scale and the column x scale; stems all of one height on the zero line read; dotted grid lines and the set-apart y axis line are no stems; the bottom row holds one point' \
+  --pdf 2609.19924v1-0017.pdf \
+  --expect 2609.19924v1-0017.csv \
+  --meta 2609.19924v1-0017.meta.csv
+
+t '460-066, with meta file: an R scatter of four districts with a legend, and an R lattice of four panels (2 x 2) with labels on alternate sides (x under the left column and over the right one, y left of the top row and right of the bottom one), one graph whose points carry the panel names; the top labels over the right column are not cut into pieces at the panels grid lines' \
+  --pdf 460-066.pdf \
+  --expect 460-066.csv \
+  --meta 460-066.meta.csv
+
+t '3626717-019, with meta file: two matplotlib plots with a broken y axis (0 to 2 and 8.5 to 9.5), each drawn as two subplots with slanted break marks, read as one graph each on a piecewise scale; the left x axis ticked but unlabelled, its ticks numbered from 1; markers clipped to each half are no hatch pattern' \
+  --pdf 3626717-019.pdf \
+  --expect 3626717-019.csv \
+  --meta 3626717-019.meta.csv
+
 t_help
 t_progress
+t_producers
 t_thresholds
 t_records
 t_no_vectors
@@ -3236,6 +3518,7 @@ t_ruled_form
 t_range_zero
 t_output_options
 t_json
+t_layers
 t_types
 t_model_checks
 t_typeguard

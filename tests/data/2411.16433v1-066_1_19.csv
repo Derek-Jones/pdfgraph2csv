@@ -1,0 +1,10 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,19,bar,,0,DT1,0.0525123803047,gainsboro,#e5d8d1
+1,19,bar,,0,N1,0,gainsboro,#dbdcde
+1,19,bar,,0,V1,-0.0650693911412,gainsboro,#d1dae9
+1,19,bar,,0,DT2,0.0632623232704,gainsboro,#e7d7ce
+1,19,bar,,0,N2,-0.1323302695003,powderblue,#c4d5f3
+1,19,bar,,0,P1,0.1176290239337,wheat,#efcfbf
+1,19,bar,,0,DT3,0.0065317318801,gainsboro,#dedcdb
+1,19,bar,,0,N3,-0.0459498252966,gainsboro,#d5dbe5
+1,19,bar,,0,.,-0.0591923078118,gainsboro,#d2dbe8

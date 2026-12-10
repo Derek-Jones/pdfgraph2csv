@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,AI disclosure obligation,4,AI policy guidelines on AI disclosure obligation.,Matplotlib v3.10.8,matplotlib,3,Yes,No,0,100

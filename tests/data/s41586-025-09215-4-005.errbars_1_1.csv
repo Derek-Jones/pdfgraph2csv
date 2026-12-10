@@ -1,0 +1,10 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label,x_low,x_high,y_low,y_high
+1,1,filled-circle,,0,-2.15507584527,0.658640698341,black,#000000,GPT-3.5,,,,
+1,1,filled-circle,,0,-1.883356360796,-0.363530995407,black,#000000,Claude 1,,,,
+1,1,filled-circle,,0,-0.89760433429,3.800901973992,black,#000000,Claude 2,,,,
+1,1,filled-circle,,0,-0.795953303988,-3.336497898536,tomato,#ff506e,Llama,,,,
+1,1,filled-circle,,0,-0.649663227554,0.532078209573,black,#000000,GPT-3,,,,
+1,1,filled-circle,,0,-0.070411511813,-2.286908402414,purple,#69005f,Centaur,,,,
+1,1,filled-circle,,0,0.622820568787,-1.497907590553,gray,#808080,Human,,,,
+1,1,filled-circle,,0,2.593895629944,3.218208804975,black,#000000,Claude 3,,,,
+1,1,filled-circle,,0,3.235332643803,-0.725014546907,black,#000000,GPT-4,,,,

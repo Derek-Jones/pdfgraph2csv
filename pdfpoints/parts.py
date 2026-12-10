@@ -41,11 +41,13 @@ from __future__ import annotations
 
 import bisect
 import sys
+from collections.abc import Iterable, Sequence
+from collections.abc import Set as AbstractSet
+from typing import TYPE_CHECKING, Any
 
 from .geometry import median, on_box_outline, outline_corners
 from .model import Box, Path, Point, RectPart, Subpath, Symbol
 from .spatial import PointGrid
-from typing import AbstractSet, Any, Iterable, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .page import Page
@@ -146,9 +148,7 @@ class Parts:
 
     def describe(self) -> str:
         """One line for --debug."""
-        return "%d rectangles, %d tiles in %d heat map(s), %d light blocks, %d frames, %d pattern strokes" % (
-            len(self.rects), sum(len(b) for b in self.tiles), len(self.tiles),
-            sum(len(v) for v in self.light_rects.values()), len(self.frames), len(self.pattern_paths))
+        return f"{len(self.rects)} rectangles, {sum(len(b) for b in self.tiles)} tiles in {len(self.tiles)} heat map(s), {sum(len(v) for v in self.light_rects.values())} light blocks, {len(self.frames)} frames, {len(self.pattern_paths)} pattern strokes"
 
 
 _SHAPE_CELL_PT = 20     # (the filled shapes filed in cells of 20 pt)
@@ -622,7 +622,7 @@ def parts_of(page: Page, debug: bool = False) -> Parts:
             return prev
         parts = Parts(paths, reuse=prev)
         if debug or getattr(page, "debug", False):
-            print("[debug] page %d parts: %s" % (page.number, parts.describe()), file=sys.stderr)
+            print(f"[debug] page {page.number} parts: {parts.describe()}", file=sys.stderr)
         return parts
     return page.index.get("parts", paths, build)
 

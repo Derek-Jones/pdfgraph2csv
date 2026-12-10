@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,filled-square,,0,15,100,blue,#0000ff
+1,2,filled-square,,0,25,300,blue,#0000ff
+1,2,filled-square,,0,35.0000001,200,blue,#0000ff

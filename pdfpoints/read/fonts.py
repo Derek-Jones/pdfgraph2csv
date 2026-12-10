@@ -6,7 +6,7 @@ fonts.  Glyph names in an encoding's /Differences array are mapped to
 Unicode with the Adobe Glyph List as implemented by fontTools.  Codes of
 CID fonts that no map explains are looked up in the embedded font program
 (GlyphProgram: its cmap tables and glyph names).  The ZapfDingbats marker
-glyphs used by plotting programs are listed here.
+glyphs R's pdf() device draws are listed in producers/recorded.py.
 """
 
 from __future__ import annotations
@@ -14,50 +14,20 @@ from __future__ import annotations
 import io
 import math
 import re
+from collections.abc import Iterable
+from typing import Any
 
 from fontTools.agl import AGL2UV, toUnicode
 from pdfminer.cmapdb import CMap, CMapDB, FileCMap
 from pdfminer.fontmetrics import FONT_METRICS
 from pdfminer.pdftypes import PDFStream, resolve1
 from pdfminer.psparser import literal_name
-from typing import Any, Iterable
+
 from ..model import Box
+from ..scope import PageCache
 
 # a PDF font dictionary: PDF names -> PDF objects (pdfminer's reading)
 FontSpec = dict[str, Any]
-
-# Symbol glyphs of the ZapfDingbats font that plotting programs use as
-# markers (R's pdf() device draws every circle as character 108, "a71").
-# code -> (shape, glyph bounding box in 1/1000 em from the Adobe AFM file).
-#
-# Where is the data point?  Plotting programs place every Dingbats marker so
-# that the data point is at (0.396, 0.347) em from the glyph origin - the
-# centre of the circle glyph a71 - whatever the glyph.  This was verified on
-# a file with '+' (a27) markers whose underlying data are integers: with this
-# anchor both circles and pluses land on integers to the same tiny residual,
-# while the plus glyph's own bounding-box centre (0.380, 0.346) em is off by
-# 0.016 em.  SETTINGS.glyph_centre = "bbox" (option --glyph-centre bbox) uses each
-# glyph's bounding-box centre instead.
-DINGBAT_ANCHOR = (0.396, 0.347)
-
-
-DINGBAT_SYMBOLS = {
-    59: ("plus", (35, 0, 725, 692)),          # a27 open centre cross (U+271B)
-    # a71: the AFM says 705 for the top; R's pdf() device centres its circles
-    # with 708 (centre at 0.396, 0.347 em), which is used here.
-    108: ("circle", (35, -14, 757, 708)),     # a71 black circle
-    110: ("square", (35, 0, 726, 691)),       # a73 black square
-    115: ("triangle", (35, 0, 858, 705)),     # a76 black up-pointing triangle
-    116: ("triangle", (35, -14, 858, 692)),   # a77 black down-pointing triangle
-    117: ("diamond", (35, -14, 754, 705)),    # a78 black diamond
-}
-
-# An embedded subset of the font may give its glyphs other codes (pdfTeX
-# re-encodes R's ZapfDingbatsITC: sarroRE15-008 shows the a71 circle as
-# code 33); its glyph names still decode to these characters.
-DINGBAT_BY_UNICODE = {"\u271b": 59, "\u25cf": 108, "\u25a0": 110, "\u25b2": 115,
-                      "\u25bc": 116, "\u25c6": 117}
-
 
 # the built-in encoding of the standard Symbol font: its letters are Greek,
 # and its upper half holds the mathematical signs (codes it shares with
@@ -85,23 +55,12 @@ SYMBOL_ENCODING: dict[int, str] = {
 }
 
 
-def dingbat_code(code: int, u: str) -> int | None:
-    """The standard ZapfDingbats code of a marker glyph shown with `code`
-    decoding to `u`, or None: by the character when it is one of the
-    marker glyphs, else by the code."""
-    if u in DINGBAT_BY_UNICODE:
-        return DINGBAT_BY_UNICODE[u]
-    return code if code in DINGBAT_SYMBOLS else None
-
-
-
-
 # ligature glyphs are spelt out (fontTools maps "fi" to U+FB01)
 _LIGATURES = str.maketrans({"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl",
                             "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st"})
 
 
-_CMAP_SECTION = re.compile(rb"begin(cidrange|cidchar)(.*?)end\1", re.S)
+_CMAP_SECTION = re.compile(rb"begin(cidrange|cidchar)(.*?)end\1", re.DOTALL)
 _CMAP_HEX = rb"<([0-9A-Fa-f\s]*)>"
 _CMAP_RANGE = re.compile(_CMAP_HEX + rb"\s*" + _CMAP_HEX + rb"\s*(\d+)")
 _CMAP_CHAR = re.compile(_CMAP_HEX + rb"\s*(\d+)")
@@ -121,7 +80,7 @@ def _embedded_cmap(font: Any, spec: FontSpec) -> None:
         data = enc.get_data()
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
         return
     new = FileCMap()
     base = re.search(rb"/([^\s/<>\[\]()]+)\s+usecmap", data)
@@ -324,7 +283,7 @@ class FontInfo:
             return o.decode("latin1") if isinstance(o, bytes) else str(o or "")
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
-        except Exception:
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
             return ""
 
     def _checked(self, c: int, u: str, umap: Any) -> str:
@@ -455,7 +414,7 @@ class GlyphProgram:
             return GlyphProgram._load(spec)
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
-        except Exception:                 # a broken font program: no help from it
+        except Exception:  # noqa: BLE001 - a broken font program: no help from it
             return None
 
     @staticmethod
@@ -563,6 +522,7 @@ def _mac_order_cids(top: Any, names: list[str]) -> dict[int, str]:
     overshoot the baseline, 707 ... 731 units) and taller than
     wide; a period (17), if present, small and on the baseline."""
     import re
+
     from fontTools.pens.boundsPen import BoundsPen
     from fontTools.ttLib.standardGlyphOrder import standardGlyphOrder
     cids = {}
@@ -612,15 +572,9 @@ def _mac_order_cids(top: Any, names: list[str]) -> dict[int, str]:
 # the same font on the page.  The interpreter registers the fonts of every
 # resource dictionary it meets (register_fonts), so that a subset met
 # before its sibling can still use it.
-_SIBLINGS = {}          # base name without the subset prefix -> [font spec]
-_OUTLINES: dict[int, dict[str, Any]] = {}  # id(font spec) -> {glyph name: (ops, coords, width)}
-
-
-def forget_fonts() -> None:
-    """Forget the font specs and outlines noted so far (after each page:
-    Document.forget_page)."""
-    _SIBLINGS.clear()
-    _OUTLINES.clear()
+# (page caches: emptied as each page ends, with pdfminer's fonts)
+_SIBLINGS: PageCache[str, list[FontSpec]] = PageCache()     # base name without the subset prefix -> [font spec]
+_OUTLINES: PageCache[int, dict[str, Any]] = PageCache()     # id(font spec) -> {glyph name: (ops, coords, width)}
 
 
 def _family(base: str) -> str:
@@ -676,7 +630,7 @@ def _outlines(spec: FontSpec) -> dict[str, Any]:
                                  tt["hmtx"][name][0])
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
-    except Exception:                 # no program, or one fontTools cannot read
+    except Exception:  # noqa: BLE001 - no program, or one fontTools cannot read
         out = {}
     _OUTLINES[key] = out
     return out
@@ -697,10 +651,10 @@ def shape_char(spec: FontSpec, cid: int) -> str:
         d = resolve1(desc[0]) if isinstance(desc, list) and desc else None
         if not isinstance(d, dict):
             return ""
-        got = _outlines(d).get("cid%05d" % cid)
+        got = _outlines(d).get(f"cid{cid:05d}")
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
         return ""
     if not got:
         return ""
@@ -729,7 +683,7 @@ def type3_shape_char(spec: FontSpec, name: Any) -> str:
         toks = re.findall(rb"(" + _T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
     except MemoryError:
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
         return ""
     # (cairo's copies - pdftocairo - wrap each glyph in q ... Q, end it with
     # a bare move before the fill and draw a bar with re)
@@ -872,7 +826,7 @@ def _simple_glyph_metrics(spec: FontSpec) -> dict[int, dict[str, Any]] | None:
         return out
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
-    except Exception:                 # no program, or one fontTools cannot read
+    except Exception:  # noqa: BLE001 - no program, or one fontTools cannot read
         return None
 
 

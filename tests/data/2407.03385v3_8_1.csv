@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+8,2,filled-triangle,,0,252.901,520.omnetpp_r,indianred,#c74767
+8,2,filled-triangle,,0,297.198,557.xz_r,indianred,#c74767
+8,2,filled-triangle,,0,325.57,523.xalancbmk_r,indianred,#c74767
+8,2,filled-triangle,,0,358.879,505.mcf_r,indianred,#c74767
+8,2,filled-triangle,,0,414.751,531.deepsjeng_r,indianred,#c74767
+8,2,filled-triangle,,0,422.05,541.leela_r,indianred,#c74767
+8,2,filled-triangle,,0,445.641,525.x264_r,indianred,#c74767
+8,2,filled-triangle,,0,475.642,502.gcc_r,indianred,#c74767
+8,2,filled-triangle,,0,507.439,500.perlbench_r,indianred,#c74767
+8,2,filled-triangle,,0,926.822,548.exchange2_r,indianred,#c74767

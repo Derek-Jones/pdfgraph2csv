@@ -1,0 +1,12 @@
+page 1 graph 1: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 2: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 3: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 4: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 5: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 6: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 7: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 8: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 2 labels
+page 1 graph -: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 3 labels
+page 1 graph -: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 3 labels
+page 1 graph -: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 3 labels
+page 1 graph 9: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 3 labels

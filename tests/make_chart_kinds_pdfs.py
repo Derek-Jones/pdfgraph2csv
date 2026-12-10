@@ -16,10 +16,11 @@ import os
 from statistics import NormalDist
 
 import matplotlib
+
 matplotlib.use("pdf")
-import matplotlib.pyplot as plt                     # noqa: E402
-import numpy as np                                  # noqa: E402
-from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 plt.rcParams["pdf.compression"] = 6
@@ -42,7 +43,7 @@ def truth(name, rows, cols=("page", "graph", "x_coord", "y_coord")):
 
 def plain(v, _pos=None):
     """A tick label written as a plain number ("0.05", "250")."""
-    return "%g" % v
+    return f"{v:g}"
 
 
 # --- axis scales -----------------------------------------------------------
@@ -239,7 +240,7 @@ a2 = [math.pi / 2 - 2 * math.pi * k / n2 for k in range(n2)]                 # c
 for level in (20, 40, 60, 80, 100):
     ax.plot([level * math.cos(a) for a in a2 + a2[:1]], [level * math.sin(a) for a in a2 + a2[:1]],
             "-", color="#d0d0d0", lw=0.8)
-    ax.text(-3, level, "%d" % level, ha="right", va="center", fontsize=8)
+    ax.text(-3, level, f"{level}", ha="right", va="center", fontsize=8)
 for a, name in zip(a2, CATS2):
     ax.plot([0, 100 * math.cos(a)], [0, 100 * math.sin(a)], "-", color="#d0d0d0", lw=0.8)
     ax.text(112 * math.cos(a), 112 * math.sin(a), name, ha="center", va="center", fontsize=9)
@@ -277,15 +278,15 @@ for k in range(0, 11, 2):
     f = k / 10.0
     # bottom side: component a, rising to the right
     ax.plot([f, f - 0.02], [0, -0.035], "-", color="k", lw=0.8)
-    ax.text(f - 0.03, -0.06, "%d" % (10 * k), ha="center", va="top", fontsize=8)
+    ax.text(f - 0.03, -0.06, f"{10 * k}", ha="center", va="top", fontsize=8)
     # right side: component b, rising to the top
     x, y = 1 - 0.5 * f, h3 * f
     ax.plot([x, x + 0.04], [y, y], "-", color="k", lw=0.8)
-    ax.text(x + 0.05, y, "%d" % (10 * k), ha="left", va="center", fontsize=8)
+    ax.text(x + 0.05, y, f"{10 * k}", ha="left", va="center", fontsize=8)
     # left side: component c, rising to the bottom left
     x, y = 0.5 * (1 - f), h3 * (1 - f)
     ax.plot([x, x - 0.02], [y, y + 0.035], "-", color="k", lw=0.8)
-    ax.text(x - 0.03, y + 0.05, "%d" % (10 * k), ha="right", va="bottom", fontsize=8)
+    ax.text(x - 0.03, y + 0.05, f"{10 * k}", ha="right", va="bottom", fontsize=8)
 ax.text(0.5, -0.16, "Sand (%)", ha="center", fontsize=10)
 ax.text(0.9, 0.5, "Silt (%)", ha="left", fontsize=10, rotation=-60)
 ax.text(0.1, 0.5, "Clay (%)", ha="right", fontsize=10, rotation=60)
@@ -327,7 +328,7 @@ ax.set_ylim(0, 14)
 ax.set_xlabel("age")
 ax.set_ylabel("density")
 save(fig, "mpl-varwidth")
-truth("mpl-varwidth", [(1, 1, "%g,%g" % (a, b) if a else "%g" % b, h) for a, b, h in BINS])
+truth("mpl-varwidth", [(1, 1, f"{a:g},{b:g}" if a else f"{b:g}", h) for a, b, h in BINS])
 
 # the same bins turned on their side: bars along x from the left side, the
 # bins up a numeric y axis
@@ -367,7 +368,7 @@ ax.set_ylabel("share of segment (%)")
 ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
 fig.subplots_adjust(right=0.78)
 save(fig, "mpl-marimekko")
-truth("mpl-marimekko", [(1, 1, s, "%g,%g" % (a, b) if a else "%g" % b, top, base) for a, b, top, base, s in rows],
+truth("mpl-marimekko", [(1, 1, s, f"{a:g},{b:g}" if a else f"{b:g}", top, base) for a, b, top, base, s in rows],
       ("page", "graph", "series", "x_coord", "y_coord", "y_base"))
 
 
@@ -386,7 +387,7 @@ for k, (name, lo, hi) in enumerate(PAR_AXES):
     for j in range(5):
         v = lo + (hi - lo) * j / 4
         ax.plot([k - 0.03, k], [j / 4, j / 4], "-", color="k", lw=0.8)
-        ax.text(k - 0.05, j / 4, "%g" % v, ha="right", va="center", fontsize=8)
+        ax.text(k - 0.05, j / 4, f"{v:g}", ha="right", va="center", fontsize=8)
     ax.text(k, -0.08, name, ha="center", va="top", fontsize=9)
 for (row, vals), colour in zip(PAR_ROWS.items(), PAR_COLOURS):
     ys = [(v - lo) / (hi - lo) for v, (_, lo, hi) in zip(vals, PAR_AXES)]
@@ -477,11 +478,11 @@ ax.set_xlabel("hour")
 save(fig, "mpl-ridgeline")
 def ridge_text(h):
     """A height as the program writes it: to 1e-4, trailing zeros dropped."""
-    t = ("%.4f" % h).rstrip("0").rstrip(".")
+    t = (f"{h:.4f}").rstrip("0").rstrip(".")
     return "0" if t in ("", "-0") else t
 
 
-truth("mpl-ridgeline", [(1, 1, x, "%s,%s" % (name, ridge_text(ridge_h(k, x))))
+truth("mpl-ridgeline", [(1, 1, x, f"{name},{ridge_text(ridge_h(k, x))}")
                         for x in RX for k, name in enumerate(RIDGE)],
       ("page", "graph", "x_coord", "y_coord"))
 
@@ -519,6 +520,6 @@ ax.set_yticklabels(list(reversed(RIDGE2)))
 ax.set_xlim(0, 10)
 ax.set_ylim(-0.2, len(RIDGE2) + 0.2)
 save(fig, "mpl-ridgeline-polygons")
-truth("mpl-ridgeline-polygons", [(1, 1, x, "%s,%s" % (name, ridge_text(ridge2_h(k, x))))
+truth("mpl-ridgeline-polygons", [(1, 1, x, f"{name},{ridge_text(ridge2_h(k, x))}")
                                  for x in RX2 for k, name in enumerate(RIDGE2)],
       ("page", "graph", "x_coord", "y_coord"))

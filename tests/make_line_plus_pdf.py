@@ -40,34 +40,29 @@ K = 0.5523 * R
 
 
 def circle(cx, cy):
-    return ("%.3f %.3f m\n"
-            "%.3f %.3f %.3f %.3f %.3f %.3f c\n"
-            "%.3f %.3f %.3f %.3f %.3f %.3f c\n"
-            "%.3f %.3f %.3f %.3f %.3f %.3f c\n"
-            "%.3f %.3f %.3f %.3f %.3f %.3f c\nh B\n") % (
-        cx + R, cy,
-        cx + R, cy + K, cx + K, cy + R, cx, cy + R,
-        cx - K, cy + R, cx - R, cy + K, cx - R, cy,
-        cx - R, cy - K, cx - K, cy - R, cx, cy - R,
-        cx + K, cy - R, cx + R, cy - K, cx + R, cy)
+    return (f"{cx + R:.3f} {cy:.3f} m\n"
+            f"{cx + R:.3f} {cy + K:.3f} {cx + K:.3f} {cy + R:.3f} {cx:.3f} {cy + R:.3f} c\n"
+            f"{cx - K:.3f} {cy + R:.3f} {cx - R:.3f} {cy + K:.3f} {cx - R:.3f} {cy:.3f} c\n"
+            f"{cx - R:.3f} {cy - K:.3f} {cx - K:.3f} {cy - R:.3f} {cx:.3f} {cy - R:.3f} c\n"
+            f"{cx + K:.3f} {cy - R:.3f} {cx + R:.3f} {cy - K:.3f} {cx + R:.3f} {cy:.3f} c\nh B\n")
 
 
 def text(x, y, s, size=9):
-    return "BT /F1 %g Tf %.3f %.3f Td (%s) Tj ET\n" % (size, x, y, s)
+    return f"BT /F1 {size:g} Tf {x:.3f} {y:.3f} Td ({s}) Tj ET\n"
 
 
 def content():
     c = ["1 J 1 j\n"]
     # axes: two long lines with outward ticks and labels
-    c.append("0 G 0.8 w %.1f %.1f m %.1f %.1f l S\n" % (X0, Y0, X1, Y0))
-    c.append("%.1f %.1f m %.1f %.1f l S\n" % (X0, Y0, X0, Y1))
+    c.append(f"0 G 0.8 w {X0:.1f} {Y0:.1f} m {X1:.1f} {Y0:.1f} l S\n")
+    c.append(f"{X0:.1f} {Y0:.1f} m {X0:.1f} {Y1:.1f} l S\n")
     for v in range(0, 101, 20):
         x = px(v)
-        c.append("%.3f %.1f m %.3f %.1f l S\n" % (x, Y0, x, Y0 - 5))
+        c.append(f"{x:.3f} {Y0:.1f} m {x:.3f} {Y0 - 5:.1f} l S\n")
         c.append("0 g " + text(x - 2.5 * len(str(v)), Y0 - 16, str(v)))
     for v in range(0, 51, 10):
         y = py(v)
-        c.append("%.1f %.3f m %.1f %.3f l S\n" % (X0, y, X0 - 5, y))
+        c.append(f"{X0:.1f} {y:.3f} m {X0 - 5:.1f} {y:.3f} l S\n")
         c.append(text(X0 - 8 - 5 * len(str(v)), y - 3.2, str(v)))
     c.append(text(280, Y0 - 32, "Size"))
     c.append(text(250, Y1 + 20, "Synthetic test plot", 11))
@@ -80,9 +75,9 @@ def content():
     plus_pts = [(px(x), py(y)) for x, y in PLUSES] + [(420, 365)]
     c.append("0 0 1 RG 0.8 w\n")
     for x, y in plus_pts:
-        c.append("%.3f %.3f m %.3f %.3f l S\n" % (x, y - H, x, y + H))
+        c.append(f"{x:.3f} {y - H:.3f} m {x:.3f} {y + H:.3f} l S\n")
     for x, y in plus_pts:
-        c.append("%.3f %.3f m %.3f %.3f l S\n" % (x - H, y, x + H, y))
+        c.append(f"{x - H:.3f} {y:.3f} m {x + H:.3f} {y:.3f} l S\n")
     # legend labels
     c.append("0 g " + text(430, 377, "measured"))
     c.append(text(430, 362, "estimated"))
@@ -101,8 +96,8 @@ def write_pdf(path, rotate=0):
     objs = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 600] "
-        b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        (b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 600] "
+         b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>"),
         b"<< /Length %d >>\nstream\n" % len(body) + body + b"\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         # document information as R's pdf() device writes it (the plus signs

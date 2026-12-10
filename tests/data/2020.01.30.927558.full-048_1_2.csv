@@ -1,0 +1,12 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,Log likelihood difference,color,color_hex
+1,2,bar,,0,1.648297541,"M-Avg, ε=|Δ|×n",1.53163,rebeccapurple,#4330c4
+1,2,bar,,0,8.786162616,"M-Avg, ε=|Δ|",9.3755,royalblue,#4665ff
+1,2,bar,,0,8.883941589,"Delta, ε=|Δ|",9.3755,royalblue,#4665ff
+1,2,bar,,0,10.937300036,"Delta, ε=KL(Δ)×n",10.2966,royalblue,#426bff
+1,2,bar,,0,12.110647719,"M-Avg, ε=KL(Δ)×n",12.1618,dodgerblue,#397aff
+1,2,bar,,0,15.924027691,"M-Avg, ε=KL(Δ)",15.7965,dodgerblue,#2b94f7
+1,2,bar,,0,16.70625948,"Delta, ε=KL(Δ)",17.0111,dodgerblue,#279ef0
+1,2,bar,,0,40.662108019,"IIAB, ε=|Δ|×n",40.4396,goldenrod,#f7bf37
+1,2,bar,,0,60.022344797,"IIAB, ε=KL(Δ)×n",49.7907,yellow,#ffff14
+1,2,bar,,0,75.47142263,"IIAB, ε=|Δ|",49.7907,yellow,#ffff14
+1,2,bar,,0,88.378247149,"IIAB, ε=KL(Δ)",49.7907,yellow,#ffff14

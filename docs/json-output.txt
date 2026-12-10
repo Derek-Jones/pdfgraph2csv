@@ -1,10 +1,9 @@
-pdfgraph2csv JSON output (--json): specification (schema version 2, 2026-12-07)
+pdfgraph2csv JSON output (--json): specification (schema version 3, 2026-12-08)
 ===============================================================================
 
 Implemented by pdfpoints/output/jsonout.py; JSON Schema: docs/output.schema.json.
---json writes this document instead of the CSV, to the same place: -o FILE,
-standard output, DIR/INPUT.json with --dir, or one document a graph
-(INPUT_PAGE_GRAPH.json) with --individual.  As with the CSV, a PDF with no
+--json writes this one document instead of the CSV files: to -o FILE,
+DIR/INPUT.json with --dir, else standard output.  As with the CSV, a PDF with no
 points writes nothing.  -meta FILE is still written when asked for;
 --meta-only cannot be given with --json.  Fields marked (not yet) below are
 specified but not extracted yet: the writer leaves them out, as it leaves
@@ -20,6 +19,7 @@ Each field is tagged with where its value comes from:
   [internal] collected by pdfgraph2csv but not written today, only written when the --internal option is specified
   [derive]   computed from collected information (counts, summaries)
   [new]      needs new extraction work, or collected today but not output.  Implement and output when --json specified.
+  [habit]    written only in the habit record (see 1.1)
 
 A writer leaves out a field it has no value for. It never writes "" or NaN
 (JSON has no NaN); null means "looked for and not found".
@@ -43,18 +43,46 @@ A writer leaves out a field it has no value for. It never writes "" or NaN
   never in the numeric column.
 - Points are stored as column arrays (2.6): parallel arrays of equal
   length, one per column. Columns that would hold no value for any point of
-  a graph are left out.
+  a graph are left out. A column whose values are all the same is written
+  as that one value, not an array ("color": "black" for five black
+  points): it is every point's value, and the graph's points.total says
+  how many points there are. The [low, high] columns (x_range, y_range,
+  x_err, y_err, x_bounds, y_bounds) hold an array per point; written as
+  one value they are one [low, high] array (a per-point column holds at
+  least one array, the one value none).
 - Ranges and pairs are arrays, not comma-joined strings: [low, high].
 - Boxes are [x0, y0, x1, y1] in page coordinates.
 - Colours are "#rrggbb" plus a colour name where one is close.
 
+
+1.1 The habit record (--habits FILE)
+
+pdfgraph2csv.py --habits FILE writes, beside its normal output (which it
+never changes: the CSV, the -meta file, --json output and stderr are the
+same with and without it), a habit record to FILE for pdf-habits.sh.  It is
+a document of this format with these differences:
+
+  * every [internal] field is written, whatever --internal says;
+  * pdf_x and pdf_y are the page coordinates as read, unrounded (repr);
+    the other columns are formatted as in --json, and a column whose
+    values are all the same is written once, as in --json (1);
+  * each graph has a "habit" object (3.2);
+  * the document has a "habits" object: "pages", the rules and normalisers
+    that changed something on each page with graphs ({"1": [{"step": …,
+    "dropped": …, "added": …, "changed": …}, …]}), and "graph_pages".
+
+A run without points still writes the record (no graphs).  The x_digits
+and y_digits columns are the digits the CSV gives each value; the axes'
+"fit" (a, b) and "ticks" "positions_page" are the mapping and the tick
+positions pdfgraph2csv used.  pdf-habits.sh compares these with what it
+drew and measured.
 
 2. Document
 -----------
 
 {
   "format": "pdfgraph2csv-json",                                   [new]
-  "schema_version": 2,                                             [new]
+  "schema_version": 3,                                             [new]
 
   "source": {
     "file": "plot.pdf",                                            [now]
@@ -79,28 +107,30 @@ A writer leaves out a field it has no value for. It never writes "" or NaN
       "errbars": true, "sizesymbol": false, "rotation": false,
       "internal": false, "inside_only": false, "exclude_legend": false,
       "decimal_comma": false, "integer": [], "digits": null,
-      "heatmap": false, "value_name": null, "max_symbol_frac": 0.1
+      "value_name": null, "max_symbol_frac": 0.1
     },                                                             [now]
     "thresholds_changed": {"charts.lines._JOIN_PT": 0.02},
                                        PDFPOINTS_SET overrides     [now]
-    "seconds": 3.2,                    run time                    [derive]
+    "processing_time": 3.2,            run time, seconds           [derive]
     "peak_memory_mb": 214                                          [derive]
   },
 
   "warnings": [                        what stderr reports today   [now]
     {"page": 4, "kind": "out_of_memory",
      "message": "page 4 skipped: out of memory"},
-    {"page": 5, "kind": "no_points",
-     "message": "graphs found, but no data points"},
     {"page": 2, "graph": 3, "kind": "twin_scale_unknown",
      "series": ["B"], "message": "…"}
   ],
 
-  "pages": [                           one entry per page read
-    {"page": 1, "graphs": 2,           graphs found, with or without points
+  "pages": [                           one entry per page read that
+                                       gave points, ran out of memory
+                                       or could not be analysed; a page
+                                       without a graph, or whose graphs
+                                       gave no points, is not listed (and
+                                       is no warning)
+    {"page": 1, "graphs": 2,           graphs found
      "rotation": 0,                    (not yet)                   [internal]
-     "status": "read",                 read | no_graphs | no_points |
-                                       out_of_memory | failed      [now]
+     "status": "read",                 read | out_of_memory | failed [now]
      "why": ["…"]}                     PDFPOINTS_WHY lines         [now]
   ],
 
@@ -129,10 +159,94 @@ A writer leaves out a field it has no value for. It never writes "" or NaN
   "tool_guess": "matplotlib"           guessed from the drawing    [now]
   "tool_accuracy": 1e-6                accuracy assumed for the tool,
                                        which sets the digits       [new]
+  "producer_profile": {                what pdf-habits.sh measured of the
+                                       program that wrote the graph's
+                                       PDF (pdfpoints/producers/profiles.py;
+                                       --producers FILE)           [internal]
+    "producer": "cairo 1.18.0 (https://cairographics.org)",
+    "creator": "Mozilla Firefox 133.0.3",   /Producer and /Creator matched
+                                       (an embedded graphic's own, else
+                                       the document's); creator null: none
+    "routes": ["plotly firefox"],      the routes measured that match
+    "tools": ["plotly"],
+    "accuracy": 0.012,                 the step the routes' marker
+                                       positions are good to, in drawing
+                                       space units (the largest route's);
+                                       with "tool_accuracy" it sets the
+                                       digits
+    "tolerance_pt": 0.0088,            pdf-habits.sh's tolerance (points)
+    "habits": ["legend_samples"],      the routes' habits (every one)
+    "measured": ["Linux Mint 22/d04ee5d5e9, 2026-12-08"],
+    "version_note": "measured with ..." the PDF's version is none measured
+                                       (only then)
+    "via": "post:gs"                   a post-processor that kept the
+                                       original Creator: the routes of that
+                                       Creator, with the error it adds
+                                       (only when so matched)
+  }
+  "producer_notes": [                  what the habits every route of the
+                                       graph's producer showed mean for its
+                                       points (none: no such habit; with
+                                       no profile only not_measured) [new]
+    {"habit": "coincident_drawn_once", "closer_than_pt": 0.407,
+     "note": "..."},                   points closer than closer_than_pt
+                                       (null: not measured) may have been
+                                       drawn once
+    {"habit": "corner_points_dropped",
+     "corners_without_points": ["upper right"], "note": "..."},
+                                       the plot corners with no point: any
+                                       there were left out
+    {"habit": "draws_outside_limits", "points_outside": 3, "note": "..."},
+                                       points drawn beyond the axis limits,
+                                       hidden by clipping: they are data
+    {"habit": "version_not_measured", "note": "..."},
+                                       the PDF's Producer or Creator version
+                                       is none the profile's routes were
+                                       measured with: its accuracy and
+                                       habits may differ
+    {"habit": "not_measured", "note": "..."}
+                                       no profile, and the Producer or
+                                       Creator names a measured program:
+                                       its routes measured and those not
+  ]
+  "producer_guess": {                  only with no profile, when the
+                                       details file beside the
+                                       configuration holds fingerprints
+                                       and the likeliest route has a
+                                       probability of 0.5 or more: a
+                                       hint, nothing follows from it
+                                       (pdfpoints/producers/fingerprint.py)
+                                                                   [new]
+    "route": "matplotlib pdfscatter", "probability": 0.934,
+    "next": [{"route": "matplotlib pdf", "probability": 0.016}],
+    "not_told_apart": [],              routes the fingerprints cannot tell
+                                       from "route"
+    "machine": "Ubuntu 24.04.5 LTS/5bce98f73f",
+    "held_out_accuracy": 0.589,        the classifier's accuracy on pages
+                                       left out of its training
+    "features": {"page.size": "360x288", ...}   the features worked out
+  }
   "coordinate_resolution": 0.001       smallest step in the page's
                                        coordinates (points)        [new]
   "drawn_as": ["paths", "text"]        paths, text, outlined text,
                                        pictures                    [new]
+  "habit": {                           only in the habit record (--habits
+                                       FILE), never in --json output [habit]
+    "tool_recorded": "Matplotlib v3.4.2"   as "tool"; null when none
+    "tool_guess": "matplotlib",        as "tool_guess"; null when none
+    "tool_scores": {"matplotlib": 8.0, "Excel": 1.0},
+                                       every program's score (styles.score_tool)
+    "tool_evidence": ["matplotlib +3: graphics states named A1, A2, ..."],
+                                       each piece of evidence that scored:
+                                       "PROGRAM +WEIGHT: what was seen"
+    "tool_accuracy": 1e-6,             as "tool_accuracy"; null when none
+    "producer_profile": {…},           as "producer_profile"; null when
+                                       no profile matches
+    "rules_fired": [                   the rules and normalisers that
+      {"step": "normalise:fill_stroke",  changed something on the page,
+       "dropped": 116, "added": 58,      in order, with their counts
+       "changed": 0}, …]                 (rules.Tracer)
+  }
 
 3.3 Kind and layout
 
@@ -273,10 +387,10 @@ side, a colour bar's scale).
                                        direct_labels               [new]
   },
   "colour_bar": {                      heat maps, hexbins          [new]
-    "name": "count",                   the scale's title (--heatmap)
+    "name": "count",                   the scale's title
     "box": …, "scale": …, "min": …, "max": …, "stops": …   (not yet)
   },
-  "value_name": "count"                with --heatmap: the name of the
+  "value_name": "count"                the name of the
                                        colour value in z_coord (the CSV's
                                        column name)                [now]
   "size_legend": [{"value": 10, "size": 3.2}, {"value": 1000, "size": 12.0}]
@@ -309,6 +423,8 @@ side, a colour bar's scale).
   "order": ["series", "x_coord"],      how the rows are sorted     [now]
 
   "data": {                            column arrays, one row per point
+                                       (a column of one value for every
+                                       point written as that value)
 
   Identity
     "symbol":        shape: circle | square | triangle | … | bar | line |
@@ -349,6 +465,10 @@ side, a colour bar's scale).
                             spread and the coordinate resolution (in
                             quadrature) times the scale's slope at the
                             point, plus the fit's largest residual;
+                            where the producer's profile gives a
+                            coarser step (its measured accuracy, of
+                            markers, line vertices or bar ends) that
+                            step in place of the resolution;
                             2 significant digits; none on category
                             axes and for legend samples            [new]
     "confidence":           0..1 for markers rebuilt from fragments [now]
@@ -426,7 +546,7 @@ side, a colour bar's scale).
 
 {
   "format": "pdfgraph2csv-json",
-  "schema_version": 2,
+  "schema_version": 3,
   "source": {"file": "plot.pdf", "pages": 3, "sha256": "9f2c…",
              "producer": "Matplotlib pdf backend v3.4.2"},
   "extractor": {"name": "pdfgraph2csv", "version": "2026-12-07",
@@ -465,13 +585,13 @@ side, a colour bar's scale).
       "digits": {"x_coord": 4, "y_coord": 4},
       "data": {
         "symbol":     ["line", "line", "tick"],
-        "series":     ["CWE-20", "CWE-20", "CWE-20"],
-        "legend_key": [0, 0, 0],
+        "series":     "CWE-20",
+        "legend_key": 0,
         "x_coord":    [0.324, 1.0, 6.0],
         "y_coord":    [0.9449, 0.9301, 0.75],
         "x_unc":      [0.002, 0.006, 0.03],
-        "y_unc":      [0.001, 0.001, 0.001],
-        "color_hex":  ["#ffbb78", "#ffbb78", "#ffbb78"]
+        "y_unc":      0.001,
+        "color_hex":  "#ffbb78"
       },
       "lines": [{"series": "CWE-20", "staircase": "post", "points": 2}],
       "status": "read",

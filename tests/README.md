@@ -8,7 +8,8 @@ Run from the top directory of the package:
 
 Each case listed at the end of `tests/run_tests.sh` (a bash script; set `PYTHON`
 to choose the interpreter) runs `pdfgraph2csv.py` on a PDF in `tests/data`
-and compares the result with the expected CSV: same rows in the same order,
+and compares the CSV file it writes for each graph with that graph's expected
+CSV (`tests/data/NAME_PAGE_GRAPH.csv`): same rows in the same order,
 identical text columns, numeric columns within the case's tolerance.
 
 | Input PDF | What it exercises |
@@ -112,7 +113,7 @@ identical text columns, numeric columns within the case's tolerance.
 | 2305.15675v1-015.pdf | pdfTeX page of an ACM paper (Figs. 6, 7): a matplotlib horizontal box plot of permutation importances (10 features) and three histograms, the middle one log-log; 85 MB of drawing instructions |
 | BehavioralNetworkScience-121.pdf | Thesis page (Figs. 7.4, 7.5): seven R strip charts of early and late talkers, points jittered about two nominal x labels, each group mean and standard error drawn as a capped bar (an H on its side) |
 | monotonicity-025.pdf | Paper page (Figs. 3-8): six Stata scatter plots, each of over 1 600 dots with a lowess curve and confidence band |
-| horowitz2014-004.pdf (--heatmap) | The same page read with --heatmap: the points of the bottom two graphs valued by year from their unlabelled colour bars |
+| horowitz2014-004.pdf | The same page: the points of the bottom two graphs valued by year from their unlabelled colour bars |
 | 978-3-031-36060-2_2-006.pdf | Book page (Fig. 2.3): three d3 line charts of the Software Heritage archive, y axis on the right in M and B, nearly upright date labels, each curve drawn as one filled outline |
 | Mohamed_Rakha_PhD-072.pdf | Thesis page (Fig. 4.4): a ggplot hexbin plot of 268 grey hexagons with a log count colour bar, quadrant labels drawn once per data row |
 | ArianeWuerbach-Phd-219.pdf | Thesis page (Fig. A.8): 19 R MCMC trace plots turned a quarter turn, Arial labels with no ToUnicode map |
@@ -142,14 +143,14 @@ identical text columns, numeric columns within the case's tolerance.
 | ESEUR-slowpages.pdf | A page of R plots with thousands of points each, lines drawn as many separate strokes |
 | prob-book-171.pdf | two scatter plots of 1000 crowded filled circles each, every dot a strip of thin triangles, slightly oval (Microsoft Print to PDF); soft hyphens as minus signs; samples of Bivariate Normal (0, 0, 1, 1, 0) and (0, 0, 1, 1, 0.5) |
 | no.ntnu_inspera_146721987_149459097-037.pdf | matplotlib scatter plot of 11 714 markers in two clusters; minus signs as an unnamed Type 3 glyph |
-| no.ntnu_inspera_146721987_149459097-040.pdf | matplotlib scatter plot coloured by a colour bar (Library), labels in a Type 3 font of 2048 units to the em; with and without --heatmap |
+| no.ntnu_inspera_146721987_149459097-040.pdf | matplotlib scatter plot coloured by a colour bar (Library), labels in a Type 3 font of 2048 units to the em; each point valued by the colour bar |
 | Keynote_LuigiLavazza_EmpiricalSoftEng-003.pdf | slide with a background of fine lines (thousands of inline image tiles), no graph |
 | BehavioralNetworkScience-319.pdf | nine grids of coloured squares (spatial prisoner's dilemma), no tick labels, axis titles or legend: no graph |
 | BehavioralNetworkScience-305.pdf | Network diagram drawn as filled outlines (names and edges), no graph |
 | 2411.16433v1-066.pdf | Thesis page (Figs. 3.2, 3.3): 20 graphs - twelve small bar charts in a row sharing one y scale, six scatter plots side by side, two bar charts; category names with subscripts |
 | 2411.16433v1-066.pdf (with --debug) | the ways of finding axes, run in order, and the axes each adds |
 | 2411.16433v1-066.pdf (with --debug) | the steps of building graphs, run in order, and the graphs each makes |
-| 2411.16433v1-066.pdf (with PDFPOINTS_SET) | a threshold changed for one run; docs/THRESHOLDS.md current |
+| 2411.16433v1-066.pdf (with PDFPOINTS_SET) | a threshold changed for one run (also by its name from before its code moved); docs/THRESHOLDS.md current |
 | 2411.16433v1-066.pdf (with PDFPOINTS_WHY) | the record of why each graph exists names the step behind a change |
 | ArianeWuerbach-Phd-083.pdf | Thesis page (Fig. 3.1): one R plot of 19 estimates in three titled sections, True and Estimated circles drawn as Adobe Pi Std glyphs, confidence intervals as error bars |
 | Energy-Efficient_GPU_AllocFreqMan-008.pdf | Paper page (Figs. 7, 8): a heat map of 400 GPUs by 61 frequencies with two marked points, a row of 61 box plots, three bar charts |
@@ -174,7 +175,7 @@ identical text columns, numeric columns within the case's tolerance.
 | 2602.04824v1-008.pdf | Paper page (Figure 1): two seaborn point plots with lines (Typed, Untyped), four category names under each x axis with no tick marks, error bars without caps; run with --errbars |
 | no.ntnu_inspera_146721987_149459097-060.pdf | Thesis page (Figure 26): ten seaborn scatter plots of keyword counts per file, 11 712 dots each, many stacked; point counts and meta file, within 50 s |
 | 2308.08991-009.pdf | Paper page (Fig. 5): two matplotlib box plots in one graph, Number read on the left scale (Number of developers), Ratio on the right (Ratio of developers) |
-| 2602.04824v1-010.pdf | Paper page (Figures 3 and 4): two seaborn 5 x 5 heat maps of Likert answers, names of two lines over and beside the maps, a colour bar with tick marks; run with --heatmap |
+| 2602.04824v1-010.pdf | Paper page (Figures 3 and 4): two seaborn 5 x 5 heat maps of Likert answers, names of two lines over and beside the maps, a colour bar with tick marks |
 | (no PDF: cli.x_cell) | a floating bar range with one end at zero written as the other end alone |
 | 2518106-005.pdf | Paper page (Fig. 1): a bar chart of papers per year, all text outlined, years turned a quarter between the ticks; the next figure under the caption |
 | ESEUR-213.pdf | Book page: a colour-term diagram and two R line charts, each with a legend of coloured squares over its lines (Python versions against the y axis; Java features in the middle); within 60 s |
@@ -227,12 +228,20 @@ identical text columns, numeric columns within the case's tolerance.
 | Energy-Efficient_GPU_AllocFreqMan-002.pdf | Conference page (Fig. 1, Fig. 2): two rows of 61 box plots stacked 9 pt apart, y labels in one column, sharing the lower row's x labels 500MHz ... 1700MHz slanted 74 degrees (no ticks); two scatter plots |
 | mpl-scale-symlog.pdf, mpl-scale-logit.pdf, mpl-scale-logit-labels.pdf, mpl-scale-probit.pdf, mpl-scale-sqrt.pdf, mpl-scale-reciprocal.pdf | made by `tests/make_chart_kinds_pdfs.py`: axes on symlog, logit (plain labels, and matplotlib's own 10^-1, 1/2, 1-10^-1 labels), normal probability (percent), square-root and reciprocal scales; compared with the known values |
 | mpl-bands.pdf, mpl-band-scatter.pdf | made by `tests/make_chart_kinds_pdfs.py`: lines inside translucent confidence bands, named by a legend; markers with a fitted line and its band; compared with the known values |
-| mpl-hexbin.pdf | made by `tests/make_chart_kinds_pdfs.py`: a hexbin plot with a colour bar (`--heatmap`); the hexagons' centres compared with the known values |
+| mpl-hexbin.pdf | made by `tests/make_chart_kinds_pdfs.py`: a hexbin plot with a colour bar; the hexagons' centres compared with the known values |
 | mpl-polar.pdf, mpl-radar.pdf, mpl-radar-polygon.pdf | made by `tests/make_chart_kinds_pdfs.py`: a polar plot of markers and a line; a matplotlib radar chart of two named series; an Excel-like radar chart with a polygon grid; compared with the known values |
 | mpl-ternary.pdf | made by `tests/make_chart_kinds_pdfs.py`: a ternary plot with ticks and labels on its three sides (x, y, z the bottom, right and left components); compared with the known values |
 | mpl-rasterised.pdf | made by `tests/make_chart_kinds_pdfs.py`: a dense scatter drawn rasterised beside a panel of vector markers; the picture in the plot must be warned of |
 | dm-book-433.pdf | Book page: a log y axis labelled up to 10^338, beyond the range of a float; points up to 9×10^307 |
 | 2605.01575v1-024.pdf | Paper page (Fig. 6): 13 perf plots with an IPC scale on the left and a percent scale on the right, legend names in outlines; y written value,percentage |
+| 1209.1411v2-012.pdf | Preprint page (Fig. 2): three panels and an inset drawn inside the middle one; a log y axis labelled 0, 1, 100; marker series and lines; expected CSV and meta file |
+| 2021-GPCE_Gabriela-010.pdf | Paper page: eight line charts in two rows of four, each with its own legend, markers drawn as rows of hairline strokes (1.2 MB); expected CSV and meta file |
+| 2355585.2355594-027.pdf | Paper page: two violin plots stacked, sharing the categories of the lower; expected CSV and meta file |
+| 2510.06844v1-028.pdf | Paper page: two ggplot facet grids of 4 x 4 line panels, each panel with its own y axis, legend above; expected CSV and meta file |
+| 2609.07542v1-011.pdf | Paper page: a matplotlib bar chart of three bars, two taller than the top grid line; expected CSV and meta file |
+| 2609.19924v1-0017.pdf | Paper page: twelve matplotlib panels in three rows of two pairs, x labels under the bottom row and y labels left of each pair; expected CSV and meta file |
+| 460-066.pdf | Book page: an R scatter plot of four districts and an R lattice plot of four panels; expected CSV and meta file |
+| 3626717-019.pdf | Paper page: two matplotlib plots with broken y axes, the left one with unlabelled x ticks; expected CSV and meta file |
 | ssrn-1029383-026.pdf | Paper page: an Excel stacked area chart (Imports over Net US production) on a grey background; must be read as stacked areas, not a confidence band |
 | mpl-varwidth.pdf, mpl-marimekko.pdf | made by `tests/make_chart_kinds_pdfs.py`: a histogram of unequal bins and a Marimekko chart, bars whose width carries a value (x written min,max); compared with the known values |
 | mpl-varwidth-horizontal.pdf, mpl-dumbbell-upright.pdf | made by `tests/make_chart_kinds_pdfs.py`: the unequal bins turned on their side (y written as the bin top with y_base) and a dumbbell chart standing up; compared with the known values |
@@ -243,8 +252,10 @@ identical text columns, numeric columns within the case's tolerance.
 | mpl-log2.pdf, mpl-loge.pdf, mpl-forest.pdf | made by `tests/make_tick_label_pdfs.py`: log axes of base 2 and e labelled 2^n and e^n; a forest plot whose narrow log axis is labelled only 6x10^-1 and 10^0; compared with the known values |
 | mpl-steps.pdf, mpl-hist-step.pdf, mpl-kaplan-meier.pdf, mpl-rug.pdf | made by `tests/make_tick_label_pdfs.py`: step lines (post and pre) and an outlined histogram, one point per value or bin; a survival curve with censor ticks; a rug plot; compared with the known values |
 | mpl-violin-upright.pdf, mpl-violin-lying.pdf, mpl-polar-bars.pdf | made by `tests/make_tick_label_pdfs.py`: matplotlib violins (body, bar, caps, median) standing and lying; a rose of polar bars; compared with the known values |
-| json/*.json | snapshots of the --json output of eight cases (mpl-kaplan-meier, mpl-forest with --errbars --internal, RAPL_in_Action_Experiences-013, mpl-twin-axes, mpl-polar-bars, mpl-tick-currency, month-axis, mpl-hexbin with --heatmap): `tests/check_json.py` validates each against docs/output.schema.json, checks its points against the CSV of the same run and compares it with its snapshot |
+| json/*.json | snapshots of the --json output of eight cases (mpl-kaplan-meier, mpl-forest with --errbars --internal, RAPL_in_Action_Experiences-013, mpl-twin-axes, mpl-polar-bars, mpl-tick-currency, month-axis, mpl-hexbin): `tests/check_json.py` validates each against docs/output.schema.json, checks its points against the CSV of the same run and compares it with its snapshot |
+| (no PDF: `tests/check_layers.py`) | the package layering: every run-time import of pdfpoints goes down its layers (records and geometry, scales, read, text, axes, graphs, marks, charts, naming, output, stages, pipeline, command line) |
 | boxer-1.pdf ... boxer-45.pdf | eleven small bar charts (cairo, R, Excel, LibreOffice) supplied with the values used to draw them: no x axis line (16, 25, 29, 45) or no y axis line (1), two categories (1, 3, 31), rotated names drawn as outlines (22), grid lines for ticks (15), a legend left of the y axis title (28), large error bars (3), ranges as labels written min,max (29, 32, 45, in um) |
+| swed-bank-namecol.csv | swed-bank.pdf again with `--namecol --integer y`: the rows of the pages before the last are written to a spill file as each page ends and read back for the CSV; the expected file was made by the program of 2026-12-08, which held every row |
 | damaged.pdf (beyond qpdf's repair), not-a-pdf.pdf, no-graph.pdf, many-shapes.pdf, zero-width-glyph.pdf, doubtful-axes.pdf | must fail cleanly or report that no graph was found (cases without `--expect` check only the exit status and the message) |
 
 `schumpeter-001.reference.csv` is the reference supplied with the PDF

@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,20,bar,,0,DT1,-0.0525124457853,gainsboro,#d4dbe6
+1,20,bar,,0,N1,0.0116798012292,gainsboro,#dedcdb
+1,20,bar,,0,V1,0.0650694811059,gainsboro,#e8d6cc
+1,20,bar,,0,DT2,-0.0628459630706,gainsboro,#d2dbe8
+1,20,bar,,0,N2,0.3191461586431,lightsalmon,#f7a889
+1,20,bar,,0,DT3,0.5147672696257,coral,#e57058
+1,20,bar,,0,N3,0.2817950493961,burlywood,#f7b093
+1,20,bar,,0,.,0.2445945545714,burlywood,#f7b99e

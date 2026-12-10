@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,2,bar,,0,Shallow,51.096190283,dimgray,#666666,51
+1,2,bar,,0,None,20.088666507,dimgray,#666666,20
+1,2,bar,,0,In-depth,20.088666507,dimgray,#666666,20

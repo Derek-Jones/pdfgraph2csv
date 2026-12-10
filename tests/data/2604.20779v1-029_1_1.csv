@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,Human-only,0,mediumseagreen,#55a868
+1,1,box-q1,,0,Human-only,0.025749166761,mediumseagreen,#55a868
+1,1,box-median,,0,Human-only,0.112750199688,mediumseagreen,#55a868
+1,1,box-q3,,0,Human-only,0.585735229723,mediumseagreen,#55a868
+1,1,box-max,,0,Human-only,1.404066670475,mediumseagreen,#55a868
+1,1,box-min,,0,Collaborative,0,steelblue,#4c72b0
+1,1,box-q1,,0,Collaborative,0.016598622239,steelblue,#4c72b0
+1,1,box-median,,0,Collaborative,0.071675615707,steelblue,#4c72b0
+1,1,box-q3,,0,Collaborative,0.273435716467,steelblue,#4c72b0
+1,1,box-max,,0,Collaborative,0.658373293257,steelblue,#4c72b0
+1,1,box-min,,0,Vibe coding,0,indianred,#c44e52
+1,1,box-q1,,0,Vibe coding,0.049835764956,indianred,#c44e52
+1,1,box-median,,0,Vibe coding,0.204399618149,indianred,#c44e52
+1,1,box-q3,,0,Vibe coding,0.783129337525,indianred,#c44e52
+1,1,box-max,,0,Vibe coding,1.86443529333,indianred,#c44e52

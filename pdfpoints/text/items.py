@@ -6,19 +6,17 @@ signs that were drawn as separate dashes.
 
 from __future__ import annotations
 
-from typing import cast
-
 import calendar
 import datetime
 import math
 import re
+from typing import cast
 
 from dateutil import parser as dateparser
 
-from ..geometry import straight_segments, subpath_bbox
 from ..context import SETTINGS
+from ..geometry import straight_segments, subpath_bbox
 from ..model import Box, Path, Text, text_of
-
 
 _NUMTXT_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
 
@@ -51,8 +49,8 @@ _DURATION = {"ns": 1e-9, "\u00b5s": 1e-6, "\u03bcs": 1e-6, "us": 1e-6, "ms": 1e-
              "months": 365.25 / 12 * _DAY,
              "y": 365.25 * _DAY, "yr": 365.25 * _DAY, "yrs": 365.25 * _DAY,
              "year": 365.25 * _DAY, "years": 365.25 * _DAY}
-_DURATION_RE = re.compile(r"((?:\d+\.?\d*|\.\d+))\s*(%s)" % "|".join(
-    sorted((re.escape(u) for u in _DURATION), key=len, reverse=True)))
+_DURATION_RE = re.compile(r"((?:\d+\.?\d*|\.\d+))\s*({})".format("|".join(
+    sorted((re.escape(u) for u in _DURATION), key=len, reverse=True))))
 
 
 # physical quantities with an SI prefix: power (300 mW, 1 W), frequency (500
@@ -400,7 +398,7 @@ def parse_date_time(s: str, numeric_order: str | None = None) -> float | None:
         return None
     # (a day is 1/12 of its month's share of the year, as in parse_date)
     month = min(int((year - math.floor(year)) * 12 + 1e-9), 11)
-    days = calendar.monthrange(int(math.floor(year)), month + 1)[1]
+    days = calendar.monthrange(math.floor(year), month + 1)[1]
     return year + hours / 24.0 / days / 12.0
 
 
@@ -420,7 +418,7 @@ def parse_date(s: str) -> float | None:
     if not any(r.fullmatch(s) for r in _DATE_RES):
         return None
     try:
-        d = dateparser.parse(s, default=datetime.datetime(2000, 1, 1))
+        d = dateparser.parse(s, default=datetime.datetime(2000, 1, 1))  # noqa: DTZ001 - labels carry no time zone
     except (ValueError, OverflowError):
         return None
     year, month, day = int(d.year), int(d.month), int(d.day)
@@ -807,12 +805,10 @@ def parse_pair(s: str) -> tuple[float, float] | None:
 # value in base units, as parse_number does; any other is dropped
 _RANGE_NUM = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
 _RANGE_UNIT = r"[A-Za-zµμ%][A-Za-zµμ%/\d\^]*"
-_RANGE_DASH_RE = re.compile(r"\s*(%s)\s*(%s)?\s*[-–—]\s*(%s)\s*(%s)?\s*" % (
-    _RANGE_NUM, _RANGE_UNIT, _RANGE_NUM, _RANGE_UNIT))
-_RANGE_ENDS_RE = re.compile(r"\s*([\[(])\s*([+-]?(?:inf|Inf|INF)|%s)\s*[,;]\s*([+-]?(?:inf|Inf|INF)|%s)\s*([\])])\s*(%s)?\s*" % (
-    _RANGE_NUM, _RANGE_NUM, _RANGE_UNIT))
-_RANGE_OPEN_RE = re.compile(r"\s*(<=?|>=?|≤|≥|≦|≧)\s*(%s)\s*(%s)?\s*" % (_RANGE_NUM, _RANGE_UNIT))
-_RANGE_PLUS_RE = re.compile(r"\s*(%s)\s*(%s)?\s*\+\s*" % (_RANGE_NUM, _RANGE_UNIT))
+_RANGE_DASH_RE = re.compile(rf"\s*({_RANGE_NUM})\s*({_RANGE_UNIT})?\s*[-–—]\s*({_RANGE_NUM})\s*({_RANGE_UNIT})?\s*")
+_RANGE_ENDS_RE = re.compile(rf"\s*([\[(])\s*([+-]?(?:inf|Inf|INF)|{_RANGE_NUM})\s*[,;]\s*([+-]?(?:inf|Inf|INF)|{_RANGE_NUM})\s*([\])])\s*({_RANGE_UNIT})?\s*")
+_RANGE_OPEN_RE = re.compile(rf"\s*(<=?|>=?|≤|≥|≦|≧)\s*({_RANGE_NUM})\s*({_RANGE_UNIT})?\s*")
+_RANGE_PLUS_RE = re.compile(rf"\s*({_RANGE_NUM})\s*({_RANGE_UNIT})?\s*\+\s*")
 
 
 def range_unit(s: str) -> str | None:
@@ -890,7 +886,7 @@ def category_ranges(names: list[str]) -> dict[str, tuple[float, float]] | None:
 
 def range_text(r: tuple[float, float]) -> str:
     """A range written "min,max" (-inf and inf for open ends)."""
-    return "%s,%s" % tuple("%.15g" % v for v in r)
+    return "{},{}".format(*tuple(f"{v:.15g}" for v in r))
 
 
 def shift_range_label(s: str, delta: float) -> str | None:

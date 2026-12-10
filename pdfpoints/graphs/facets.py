@@ -11,15 +11,15 @@ category values carry the strips' names ("win,all,cooperative").
 from __future__ import annotations
 
 import re
-
-from ..parts import parts_of
-from .lookup import order_graphs
-from ..model import Axis, Box, Graph, Line, Text, text_of
 from typing import TYPE_CHECKING, TypedDict
 
+from ..model import Axis, Box, GraphGeometry, GraphText, Line, Text, text_of
+from ..parts import parts_of
+from .lookup import order_graphs
+
 if TYPE_CHECKING:
-    from . import GraphSearch
     from ..page import Page
+    from . import GraphSearch
 
 
 _STRIP_THIN = 0.35     # a strip is at most 0.35 as thick as it is long
@@ -165,7 +165,7 @@ def _grid_title(cols: list[Box], rows: list[Box], texts: list[Text]) -> str:
     return " ".join(text_of(t).strip() for t in line)
 
 
-def add_facet_graphs(graphs: list[Graph], axes: list[Axis], texts: list[Text], *, page: Page) -> list[Graph]:
+def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[Text], *, page: Page) -> list[GraphGeometry]:
     """Each cell of a facet grid (a column strip's span across, a row
     strip's span up) that holds no graph becomes one: its x axis that of
     its column (the nearest x axis below the cell within the column's
@@ -178,6 +178,7 @@ def add_facet_graphs(graphs: list[Graph], axes: list[Axis], texts: list[Text], *
     if not grids:
         return graphs
     out = list(graphs)
+    tagged: dict[int, list[tuple[Box, GraphGeometry]]] = {}
     for gi, grid in enumerate(grids):
         thick = grid["cols"][0][0][3] - grid["cols"][0][0][1]
         tol = max(1.0, 0.5 * thick)
@@ -202,7 +203,7 @@ def add_facet_graphs(graphs: list[Graph], axes: list[Axis], texts: list[Text], *
                      a["pos"] <= c0[0] + tol and a["lo"] < c0[3] and c0[1] < a["hi"]]
             row_y = max(lefts, key=lambda a: a["pos"]) if lefts else None
 
-        def holder(cell: Box) -> Graph | None:
+        def holder(cell: Box, tol: float = tol) -> GraphGeometry | None:
             for g in out:
                 r = g["rect"]
                 cx, cy = 0.5 * (r[0] + r[2]), 0.5 * (r[1] + r[3])
@@ -254,9 +255,37 @@ def add_facet_graphs(graphs: list[Graph], axes: list[Axis], texts: list[Text], *
                     ya = {**ya, "pos": cell[0], "labels": [], "shared": True}
                 g = {"x": xa, "y": ya, "rect": (xa["lo"], ya["lo"], xa["hi"], ya["hi"])}
                 out.append(g)
-            g["facet"] = {"grid": "%d.%d" % (page.number, gi), "names": [n for n in (cn, rn) if n is not None],
+            g["facet"] = {"grid": f"{page.number}.{gi}", "names": [n for n in (cn, rn) if n is not None],
                           "title": grid["title"]}
+            tagged.setdefault(gi, []).append((cell, g))
+    _join_stacked_rows(grids, tagged, page=page)
     return order_graphs(out) if len(out) > len(graphs) else out
+
+
+def _join_stacked_rows(grids: list[FacetGrid], tagged: dict[int, list[tuple[Box, GraphGeometry]]], *,
+                       page: Page) -> None:
+    """Rows of panels each named by its own strip, stacked so that every
+    panel of the upper row ends on a strip of the lower one (within half a
+    strip's thickness, at least 1 pt), the columns lined up (likewise),
+    are one grid (R's lattice, facet_wrap: 460-066's 2 x 2 districts, one
+    plot the user counts as one)."""
+    rows = sorted((gi for gi, g in enumerate(grids) if gi in tagged and all(rn is None for _, rn in g["rows"])),
+                  key=lambda gi: -grids[gi]["cols"][0][0][3])
+    for a, b in zip(rows, rows[1:]):
+        ca, cb = grids[a]["cols"], grids[b]["cols"]
+        thick = ca[0][0][3] - ca[0][0][1]
+        tol = max(1.0, 0.5 * thick)
+        if len(ca) != len(cb) or any(abs(p[0][0] - q[0][0]) > tol or abs(p[0][2] - q[0][2]) > tol
+                                     for p, q in zip(ca, cb)):
+            continue
+        above = {round(c[0], 1): g for c, g in tagged[a]}
+        if len(above) != len(ca) or any(
+                abs(g["rect"][1] - q[3]) > tol for (q, _n), g in zip(cb, (above[k] for k in sorted(above)))):
+            continue
+        ga = tagged[a][0][1]["facet"]["grid"]
+        for _c, g in tagged[b]:
+            g["facet"]["grid"] = ga
+        tagged[a] = tagged[a] + tagged[b]
 
 
 _CELL_PAIR_MIN = 2       # a facet cell's category axis: 2 labels or more
@@ -284,7 +313,14 @@ _ROW_SAME_PT = 1.0       # unnamed facet panels: their plots level within 1 pt
 _ROW_GAP_FRAC = 0.25     # side by side, gaps under a quarter of a panel's width
 
 
-def unnamed_facet_grids(graphs: list[Graph], *, page: Page) -> list[Graph]:
+def _category_names(g: GraphGeometry) -> list[str]:
+    """The names along a graph's category x axis, in order ([] for an x
+    axis of numbers)."""
+    m = g["x"]["map"]
+    return [str(n) for _, n in m.get("ticks") or ()] if m["kind"] == "nominal" else []
+
+
+def unnamed_facet_grids(graphs: list[GraphText], *, page: Page) -> list[GraphText]:
     """A row of facet panels with no strips naming them: two or more
     graphs side by side (their plots level within 1 pt, each beginning
     within a quarter of its width after the one before), every one with a
@@ -297,16 +333,13 @@ def unnamed_facet_grids(graphs: list[Graph], *, page: Page) -> list[Graph]:
     Graphs already in a facet grid are left alone, and so are panels with
     a title (named panels: 2020.01.30.927558.full-030's E1 ... E8), so this
     runs once the titles are known (pipeline.extract_page)."""
-    def names(g: Graph) -> list[str]:
-        m = g["x"]["map"]
-        return [str(n) for _, n in m.get("ticks") or ()] if m["kind"] == "nominal" else []
 
-    def same_scale(a: Graph, b: Graph) -> bool:
+    def same_scale(a: GraphGeometry, b: GraphGeometry) -> bool:
         ma, mb = a["y"]["map"], b["y"]["map"]
         return (ma["kind"] == mb["kind"] and ma["kind"] in ("linear", "log") and
                 abs(ma["a"] - mb["a"]) <= 1e-9 * max(abs(ma["a"]), 1.0) and
                 abs(ma["b"] - mb["b"]) <= 1e-6 * max(abs(ma["b"]), 1.0))
-    cand = sorted((g for g in graphs if not g.get("facet") and not g.get("title") and len(names(g)) >= 2),
+    cand = sorted((g for g in graphs if not g.get("facet") and not g.get("title") and len(_category_names(g)) >= 2),
                   key=lambda g: g["rect"][0])
     used: set[int] = set()
     for i, first in enumerate(cand):
@@ -319,7 +352,7 @@ def unnamed_facet_grids(graphs: list[Graph], *, page: Page) -> list[Graph]:
             if id(g) in used or abs(g["rect"][1] - first["rect"][1]) > _ROW_SAME_PT or \
                     abs(g["rect"][3] - first["rect"][3]) > _ROW_SAME_PT or \
                     not 0 <= g["rect"][0] - last["rect"][2] <= _ROW_GAP_FRAC * w or \
-                    names(g) != names(first) or not same_scale(g, first) or \
+                    _category_names(g) != _category_names(first) or not same_scale(g, first) or \
                     (g["y"].get("labels") and g["y"] is not first["y"] and not g["y"].get("shared")):
                 continue
             row.append(g)
@@ -327,14 +360,14 @@ def unnamed_facet_grids(graphs: list[Graph], *, page: Page) -> list[Graph]:
             continue
         for k, g in enumerate(row, 1):
             used.add(id(g))
-            g["facet"] = {"grid": "%d.u%d" % (page.number, i), "names": [str(k)], "title": ""}
+            g["facet"] = {"grid": f"{page.number}.u{i}", "names": [str(k)], "title": ""}
     return graphs
 
 
 _TITLED_GAP_FRAC = 0.5   # titled panels of one scale: gaps under half a panel's width
 
 
-def titled_facet_rows(graphs: list[Graph], *, page: Page) -> list[Graph]:
+def titled_facet_rows(graphs: list[GraphText], *, page: Page) -> list[GraphText]:
     """Bar panels side by side, each with a title of its own, read on one
     y scale labelled beside the first only, every one with a category x
     axis of the same names in the same order: one graph, each panel named
@@ -343,10 +376,7 @@ def titled_facet_rows(graphs: list[Graph], *, page: Page) -> list[Graph]:
     panels of ACT, PASS, PO, DO, the scale 0 ... 4 left of A only; the user
     called the figure one bar graph).  Panels with scales of their own stay
     apart (2020.01.30.927558.full-030's E1 ... E8)."""
-    def names(g: Graph) -> list[str]:
-        m = g["x"]["map"]
-        return [str(n) for _, n in m.get("ticks") or ()] if m["kind"] == "nominal" else []
-    cand = sorted((g for g in graphs if not g.get("facet") and g.get("title") and len(names(g)) >= 2),
+    cand = sorted((g for g in graphs if not g.get("facet") and g.get("title") and len(_category_names(g)) >= 2),
                   key=lambda g: g["rect"][0])
     used: set[int] = set()
     for i, first in enumerate(cand):
@@ -359,13 +389,13 @@ def titled_facet_rows(graphs: list[Graph], *, page: Page) -> list[Graph]:
             if id(g) in used or abs(g["rect"][1] - first["rect"][1]) > _ROW_SAME_PT or \
                     abs(g["rect"][3] - first["rect"][3]) > _ROW_SAME_PT or \
                     not 0 < g["rect"][0] - last["rect"][2] <= _TITLED_GAP_FRAC * w or \
-                    names(g) != names(first) or g["y"] is not first["y"] or g["title"] in [r["title"] for r in row]:
+                    _category_names(g) != _category_names(first) or g["y"] is not first["y"] or g["title"] in [r["title"] for r in row]:
                 continue
             row.append(g)
         if len(row) < 2:
             continue
         for g in row:
             used.add(id(g))
-            g["facet"] = {"grid": "%d.t%d" % (page.number, i), "names": [g["title"]], "title": "",
+            g["facet"] = {"grid": f"{page.number}.t{i}", "names": [g["title"]], "title": "",
                           "series": True}
     return graphs

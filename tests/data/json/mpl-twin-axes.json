@@ -7,7 +7,6 @@
    "errbars": false,
    "exclude_legend": false,
    "glyph_centre": "marker",
-   "heatmap": false,
    "inside_only": false,
    "integer": [],
    "internal": false,
@@ -247,26 +246,7 @@
      "#d62728",
      "#2ca02c"
     ],
-    "filled": [
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true
-    ],
+    "filled": true,
     "legend_key": [
      0,
      0,
@@ -394,9 +374,9 @@
      29.9999999,
      0.399999999,
      0.349999999,
-     51.086371736301,
-     0.47525645726398,
-     0.4396491950826,
+     51.0863717363,
+     0.475256457264,
+     0.439649195083,
      19.9999999,
      0.299999999,
      0.249999999,
@@ -430,7 +410,7 @@
    },
    "digits": {
     "x_coord": 15,
-    "y_coord": 14
+    "y_coord": 12
    },
    "drawn_as": [
     "paths"
@@ -536,6 +516,12 @@
     ],
     "total": 18
    },
+   "producer_notes": [
+    {
+     "habit": "version_not_measured",
+     "note": "the producer's profile was measured with versions 3.6.3, 3.10.1; this PDF has 3.11.2: its habits and accuracy may differ"
+    }
+   ],
    "rotation": 0,
    "status": "read",
    "tool": "Matplotlib v3.11.2",
@@ -736,18 +722,7 @@
      "#000000",
      "#ff7f0e"
     ],
-    "filled": [
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true
-    ],
+    "filled": true,
     "legend_key": [
      0,
      0,
@@ -799,8 +774,8 @@
     "x_coord": [
      1,
      1,
-     1.8876593325738,
-     1.8876593325738,
+     1.88765933257,
+     1.88765933257,
      2,
      2,
      3,
@@ -823,8 +798,8 @@
     "y_coord": [
      100,
      5,
-     408.14778840967,
-     7.8144234334533,
+     408.14778841,
+     7.81442343345,
      300,
      7,
      200,
@@ -846,8 +821,8 @@
     ]
    },
    "digits": {
-    "x_coord": 14,
-    "y_coord": 14
+    "x_coord": 12,
+    "y_coord": 12
    },
    "drawn_as": [
     "paths"
@@ -930,6 +905,12 @@
     ],
     "total": 10
    },
+   "producer_notes": [
+    {
+     "habit": "version_not_measured",
+     "note": "the producer's profile was measured with versions 3.6.3, 3.10.1; this PDF has 3.11.2: its habits and accuracy may differ"
+    }
+   ],
    "rotation": 0,
    "status": "read",
    "tool": "Matplotlib v3.11.2",
@@ -1118,26 +1099,8 @@
      "#1f77b4",
      "#d62728"
     ],
-    "filled": [
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true,
-     true
-    ],
-    "legend_key": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
+    "filled": true,
+    "legend_key": 0,
     "outline_hex": [
      "#1f77b4",
      "#d62728",
@@ -1148,16 +1111,7 @@
      "#1f77b4",
      "#d62728"
     ],
-    "series": [
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     "",
-     ""
-    ],
+    "series": "",
     "symbol": [
      "circle",
      "square",
@@ -1270,6 +1224,12 @@
     ],
     "total": 8
    },
+   "producer_notes": [
+    {
+     "habit": "version_not_measured",
+     "note": "the producer's profile was measured with versions 3.6.3, 3.10.1; this PDF has 3.11.2: its habits and accuracy may differ"
+    }
+   ],
    "rotation": 0,
    "status": "read",
    "tool": "Matplotlib v3.11.2",
@@ -1306,7 +1266,7 @@
    ]
   }
  ],
- "schema_version": 2,
+ "schema_version": 3,
  "source": {
   "creator": "Matplotlib v3.11.2, https://matplotlib.org",
   "encrypted": false,
@@ -1318,5 +1278,10 @@
   ],
   "producer": "Matplotlib pdf backend v3.11.2"
  },
- "warnings": []
+ "warnings": [
+  {
+   "kind": "reader",
+   "message": "graphs written by Matplotlib pdf backend v3.11.2 (Creator Matplotlib v3.11.2, https://matplotlib.org): its producer profile was measured with versions 3.6.3, 3.10.1; this PDF has 3.11.2; its accuracy and habits may differ"
+  }
+ ]
 }

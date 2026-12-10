@@ -1,0 +1,12 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,filled-square,,0,70.1398728,bugs (unrelated to perf.) android,green,#008000,52.0833093,87.4999941,,
+1,1,filled-square,,0,76.5947508,bugs (unrelated to perf.) iOS,green,#008000,47.9166362,104.166687,,
+1,1,filled-square,,0,99.1828184,performance bugs all,green,#008000,77.9397896,119.606447,,
+1,1,filled-square,,0,100.5735713,performance bugs android,green,#008000,70.83330161,129.1666518,,
+1,1,filled-square,,0,102.6978448,performance bugs iOS,green,#008000,70.83330161,133.3333249,,
+1,1,filled-square,,0,189.6682624,performance bugs all,black,#000000,131.2500251,245.8333521,,
+1,1,filled-square,,0,198.6950375,bugs (unrelated to perf.) android,maroon,#800000,158.3333636,237.5000058,,
+1,1,filled-square,,0,286.8505312,bugs (unrelated to perf.) iOS,maroon,#800000,212.4999671,358.3333058,,
+1,1,filled-square,,0,328.4352783,performance bugs iOS,maroon,#800000,258.3332979,395.8333638,,
+1,1,filled-square,,0,340.0424391,performance bugs all,maroon,#800000,297.1817021,381.2499712,,
+1,1,filled-square,,0,361.5227844,performance bugs android,maroon,#800000,304.1667022,416.6666559,,

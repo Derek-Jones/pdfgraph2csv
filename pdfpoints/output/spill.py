@@ -1,0 +1,133 @@
+"""The rows of a document, held page by page: each page's rows are written
+to a spill file as the page ends (but the last page's, kept), so that a
+long document no longer holds every point of every page until the CSV is
+written (claude/refactor-2026-12-07.md section 3.7).  The CSV's columns
+depend on all the rows - label appears if any row has one - so what the
+pages use is gathered as they are added (ColumnUse), and the CSV is
+written at the end by reading the pages back one at a time.
+
+A document of one page never touches the file.  The spill is a temporary
+file (deleted when closed), one pickle a page of Row.pack tuples: the
+program reads back only what it wrote itself, in the same run.
+"""
+
+from __future__ import annotations
+
+import pickle
+import tempfile
+from collections.abc import Iterable, Iterator
+from typing import IO, TYPE_CHECKING
+
+from .rows import Row
+
+if TYPE_CHECKING:
+    _Spill = IO[bytes]
+else:
+    # (at run time any file object: on Windows TemporaryFile gives a
+    # wrapper that is no io class, which typeguard would refuse)
+    _Spill = object
+
+
+class ColumnUse:
+    """What a set of rows uses of the optional columns (cli._columns): the
+    same tests the CSV writer made over every row, gathered page by page."""
+
+    __slots__ = (
+        "axis",
+        "confidence",
+        "count",
+        "first_keys",
+        "label",
+        "low",
+        "value",
+        "valued",
+        "x_group",
+        "y_base",
+        "z",
+    )
+
+    def __init__(self) -> None:
+        self.count = 0
+        self.value = False                      # some row has a colour-bar value
+        self.valued: set[tuple[int, int]] = set()  # (page, graph) of the rows with one
+        self.z = self.y_base = self.x_group = self.label = self.axis = self.confidence = self.low = False
+        self.first_keys: frozenset[str] = frozenset()  # the keys of the first row
+
+    @classmethod
+    def of(cls, rows: Iterable[Row]) -> ColumnUse:
+        use = cls()
+        use.add(rows)
+        return use
+
+    def add(self, rows: Iterable[Row]) -> None:
+        for r in rows:
+            if not self.count:
+                self.first_keys = frozenset(r.keys())
+            self.count += 1
+            g = r.get
+            if g("value", "") != "":
+                self.value = True
+                self.valued.add((r["page"], r["graph"]))
+            if not self.z and g("z_coord", "") != "":
+                self.z = True
+            if not self.y_base and g("y_base", "") != "":
+                self.y_base = True
+            if not self.x_group and g("x_group"):
+                self.x_group = True
+            if not self.label and g("label"):
+                self.label = True
+            if not self.axis and g("axis"):
+                self.axis = True
+            if not self.confidence and g("confidence", "") != "":
+                self.confidence = True
+            if not self.low and (g("x_coord_low", "") != "" or g("y_coord_low", "") != ""):
+                self.low = True
+
+
+class RowStore:
+    """A document's rows, page by page (see the module's docstring)."""
+
+    __slots__ = ("_file", "_held", "_spilled", "use")
+
+    def __init__(self) -> None:
+        self.use = ColumnUse()
+        self._file: _Spill | None = None
+        self._spilled = 0                      # pages written to the file
+        self._held: list[Row] = []             # the last page's rows
+
+    def add(self, rows: list[Row], last: bool) -> None:
+        """One page's rows; `last`: no page is read after it (its rows are
+        kept, not written: a document of one page writes nothing)."""
+        if not rows:
+            return
+        self.use.add(rows)
+        if last:
+            self._held = rows
+            return
+        if self._file is None:
+            self._file = tempfile.TemporaryFile(prefix="pdfgraph2csv-")  # noqa: SIM115 - kept across pages, closed by close()
+        pickle.dump([r.pack() for r in rows], self._file, protocol=pickle.HIGHEST_PROTOCOL)
+        self._spilled += 1
+
+    def pages(self) -> Iterator[list[Row]]:
+        """Each page's rows, in order (read back from the file one page at
+        a time)."""
+        f = self._file
+        if f is not None:
+            f.seek(0)
+            for _ in range(self._spilled):
+                yield [Row.unpack(t) for t in pickle.load(f)]
+        if self._held:
+            yield self._held
+
+    def all(self) -> list[Row]:
+        """Every row, in one list (the JSON document is built from them all)."""
+        out: list[Row] = []
+        for rows in self.pages():
+            out += rows
+        return out
+
+    def close(self) -> None:
+        if self._file is not None:
+            self._file.close()
+            self._file = None

@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,2,filled-square,,0,42.4040791,bad practices,green,#008000,4.16667871,79.1666478,,
+1,2,filled-square,,0,147.7997864,GUI related,green,#008000,45.8333364,245.8333521,,
+1,2,filled-square,,0,178.5581875,resource leak,green,#008000,102.0833132,252.083325,,
+1,2,filled-square,,0,287.465026,bad practices,maroon,#800000,181.250029,389.5833174,,
+1,2,filled-square,,0,318.3903351,GUI related,maroon,#800000,174.9999826,456.2500138,,
+1,2,filled-square,,0,434.5653881,resource leak,maroon,#800000,316.6666481,547.9166754,,

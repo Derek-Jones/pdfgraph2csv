@@ -6,26 +6,26 @@ from __future__ import annotations
 
 import bisect
 import re
+from typing import TYPE_CHECKING, Any
 
 from ..geometry import median
-from ..text.labels import label_anchor
+from ..model import Axis, Box, Label, Line, Path, ScaleTicks, centres_of, text_of
 from ..parts import parts_of
-from ..scales import LabelPairs
 from ..scales import fit_axis
+from ..spatial import SortedIndex
+from ..text.labels import label_anchor
 from .build import (
     _FRAME_MIN_PT,
     _LABEL_LEVEL_EMS,
     _LINE_TOL_FRAC,
+    axes_from_group,
     evenly_spaced,
     fitted_grid,
+    is_slanted,
     label_tick_group,
     labels_in_use,
-    is_slanted,
-    axes_from_group,
-    small_filled_boxes)
-from ..spatial import SortedIndex
-from ..model import Axis, Box, Label, Line, centres_of, text_of
-from typing import Any, TYPE_CHECKING
+    small_filled_boxes,
+)
 
 # a label beside an axis line: (centre along the line, gap from it, size, the label)
 NearLabel = tuple[float, float, float, Label]
@@ -152,8 +152,10 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
         if (drawn := page.drawn) is not None:
             if keys is None:
                 paths = drawn.paths
-                keys = page.index.get("small filled boxes by right side", paths,
-                                      lambda: SortedIndex(small_filled_boxes(paths), key=lambda q: q[2]))
+
+                def by_right_side(paths: list[Path] = paths) -> SortedIndex[Box]:
+                    return SortedIndex(small_filled_boxes(paths), key=lambda box: box[2])
+                keys = page.index.get("small filled boxes by right side", paths, by_right_side)
             if any(q[1] <= 0.5 * (b[1] + b[3]) <= q[3] and q[3] - q[1] <= _KEY_SIZES * size
                    for q in keys.between(b[0] - _KEY_GAP_EMS * size, b[0] + 0.5)):
                 continue
@@ -226,15 +228,7 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
         for r in sorted(near, key=lambda r: -r[1])[:1]:
             rest = [q for q in near if q is not r]
             if r[2] >= _CAPTION_SIZES * median(q[2] for q in rest) and \
-                    r[1] > max(q[1] for q in rest) + median(q[2] for q in rest):
-                near = rest
-            # the axis title in the labels' font, a line further off than
-            # every label of a row at one level, over none of them (no
-            # second line of a label): boxer 15's "Colour" under white,
-            # black, red and yellow, between two of them
-            # (a label's second line, under its first, is not of the row:
-            # boxer 45's "um" under "425-2000")
-            elif (row := [q for q in rest if not any(
+                    r[1] > max(q[1] for q in rest) + median(q[2] for q in rest) or (row := [q for q in rest if not any(
                     o is not q and o[1] < q[1] and o[3]["bbox"][k] <= q[0] <= o[3]["bbox"][k + 2] for o in rest)]) and \
                     max(q[1] for q in row) - min(q[1] for q in row) <= _TITLE_ROW_EMS * median(q[2] for q in row) and \
                     r[1] > max(q[1] for q in row) + median(q[2] for q in row) and \
@@ -499,7 +493,7 @@ def number_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug:
     vals = [t["value"] or 0.0 for _, t in row]    # (every value is set: those without were passed over)
     if any(q <= p for p, q in zip(vals, vals[1:])):
         return False
-    pairs = LabelPairs([(c, t["value"]) for c, t in row], [0.0] * len(row), [t for _, t in row])
+    pairs = ScaleTicks([(c, v) for c, t in row if (v := t["value"]) is not None], [0.0] * len(row), [t for _, t in row])
     m = fit_axis(pairs)
     if m is not None and m["n"] == len(row):
         return False                     # a scale after all (not this rule's)
