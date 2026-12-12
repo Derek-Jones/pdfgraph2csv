@@ -1,0 +1,20 @@
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 1 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 2 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 4 labels; y: tickless, nominal, 3 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 4 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 3 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 5 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 2 labels
+page 1 graph 1: corner_pairs; x: ticks, linear, 4 labels; y: ticks, nominal, 9 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 4 labels; y: ticks, nominal, 9 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 1 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 3 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 4 labels; y: ticks, nominal, 9 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 4 labels; y: ticks, nominal, 7 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 4 labels; y: ticks, nominal, 7 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 4 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 3 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 2 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: side_names, nominal, 1 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 4 labels; y: ticks, nominal, 9 labels
+page 1 graph 1: corner_pairs; x: ticks, linear, 4 labels; y: ticks, nominal, 9 labels

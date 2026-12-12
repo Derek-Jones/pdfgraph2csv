@@ -5,8 +5,9 @@ scale), axes crossing inside the plot, plot boxes.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Callable
 
+from ..geometry import same_box, tolerance
 from ..model import Axis, GraphGeometry, Point
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
 
@@ -37,7 +38,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     # its own axis line is at the end facing the labelled axis (a left axis
     # serves the plots to its right through their left sides)
     if shared["pos"] < other["lo"]:
-        edges: tuple = (other["lo"],)
+        edges: tuple[float, ...] = (other["lo"],)
     elif shared["pos"] > other["hi"]:
         edges = (other["hi"],)
     else:
@@ -47,7 +48,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
             and any(abs(b["pos"] - e) <= tol for e in edges)
             and b["lo"] < shared["hi"] and shared["lo"] < b["hi"]]
     if bare:
-        ttol = max(_TICK_TOL_PT, _TICK_TOL_FRAC * span)
+        ttol = tolerance(_TICK_TOL_PT, _TICK_TOL_FRAC, span)
         return any(len(b["tick_pos"]) == len(want) and all(
             abs(u - v) <= ttol for u, v in zip(sorted(b["tick_pos"]), want)) for b in bare)
     # no ticks: a plain axis line spanning the same stretch (dark; or, when
@@ -70,6 +71,7 @@ _PAIR_ASPECT_LO = 0.3    # a graph's sides 0.3 to 3 times each other
 _PAIR_ASPECT_HI = 3      # (the most elongated)
 _INSET_LO = 0.05         # an inset lies from 5%
 _INSET_HI = 0.95         # to 95% of its host
+_BOX_FIT_PT = 4.0        # a pair's plot fits a plot box: sides within 4 pt (as graphs.plotboxes matches)
 
 
 def lined_axes(s: GraphSearch) -> None:
@@ -129,16 +131,34 @@ def _wrong_side(a: Axis, b: Axis) -> bool:
     return False
 
 
-def _partner(a: Axis, others: list[Axis], gaps: Callable[..., Any], *, page: Page) -> int | None:
+_BOX_CLOSE_PT = 1.0   # rivals for a corner within 1 pt of the nearest each way: a plot box decides (no corpus PDF has such rivals yet)
+
+
+def _partner(a: Axis, others: list[Axis], gaps: Callable[[Axis, Axis], tuple[float, float]], *,
+             page: Page, fits_box: Callable[[Axis, Axis], bool] | None = None) -> int | None:
     """The index of the axis among `others` closest to forming a corner
-    with `a`, or None.  gaps(a, b) = (gap along a, gap along b)."""
+    with `a`, or None.  gaps(a, b) = (gap along a, gap along b).  Of
+    rivals as close as the nearest (within 1 pt each way), one whose plot
+    fits a plot box (graphs.plotboxes: a frame, a background, a clip box -
+    found from the drawing before any pairing) is taken over one whose
+    plot fits none: the PDF's own evidence of where its plots are decides
+    a corner the distances cannot."""
     cands = []
     for k, b in enumerate(others):
         along_a, along_b = gaps(a, b)
         if along_b <= _pair_tol(a, b) and not _wrong_side(b, a) and (
                 along_a <= _PAIR_ALONG * (a["hi"] - a["lo"]) or borrows_axis(b, a, page=page)):
             cands.append(((along_a, along_b), k))
-    return min(cands)[1] if cands else None
+    if not cands:
+        return None
+    best = min(cands)
+    if fits_box is not None and len(cands) > 1 and not fits_box(a, others[best[1]]):
+        close = sorted(c for c in cands if c is not best and abs(c[0][0] - best[0][0]) <= _BOX_CLOSE_PT
+                       and abs(c[0][1] - best[0][1]) <= _BOX_CLOSE_PT)
+        boxed = [c for c in close if fits_box(a, others[c[1]])]
+        if boxed:
+            return boxed[0][1]
+    return best[1]
 
 
 def corner_pairs(s: GraphSearch) -> None:
@@ -147,13 +167,22 @@ def corner_pairs(s: GraphSearch) -> None:
     (an axis shared by side-by-side panels takes part in several).  The gap
     along the axis may be loose (a y axis set off from the end of the x
     axis), but one more than half the axis long is another graph's axis,
-    used only if it shares this graph's scale (borrows_axis)."""
+    used only if it shares this graph's scale (borrows_axis).  Of rivals
+    as close, the one whose plot fits a plot box wins (_partner)."""
+    boxes = [pb["box"] for pb in s.plot_boxes]
+
+    def fits(xa: Axis, ya: Axis) -> bool:
+        x0 = ya["pos"] if _foot_of(xa, ya) else xa["lo"]
+        r = (x0, ya["lo"], xa["hi"], ya["hi"])
+        return any(same_box(b, r, _BOX_FIT_PT) for b in boxes)
+
     for i, xa in enumerate(s.xs):
-        j = _partner(xa, s.ys, _corner, page=s.page)
+        j = _partner(xa, s.ys, _corner, page=s.page, fits_box=fits if boxes else None)
         if j is not None:
             s.pairs.add((i, j))
     for j, ya in enumerate(s.ys):
-        pi = _partner(ya, s.xs, lambda a, b: _corner(b, a)[::-1], page=s.page)
+        pi = _partner(ya, s.xs, lambda a, b: _corner(b, a)[::-1], page=s.page,
+                      fits_box=(lambda a, b: fits(b, a)) if boxes else None)
         if pi is not None:
             s.pairs.add((pi, j))
 

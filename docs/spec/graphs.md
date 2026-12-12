@@ -34,6 +34,15 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   a graph of five stems). It is set aside after drawing (`--debug`: "a
   scanned page ... no graph"). A page with any visible text is read as
   usual.
+  A graph with a category axis without ticks whose names are the words
+  of one heading - all of letters only, on one baseline (within 0.2 of
+  a font size), each under 0.4 of a size from the next (a space) - is
+  dropped too (download-documents-144: "Other Technology Needs", set in
+  small capitals word by word, three categories of a table's cell).
+  So is a pair of category axes, one read from words without ticks,
+  with an axis line beyond the box by a quarter of its size and 10 pt
+  (Memory_systems_cacheDRAMdisk-342: a circuit's "csel" taps in one
+  figure paired with the words of a box in the figure above).
   A graph with a category axis each way whose cells (rows by columns)
   hold text in at least half of them is a ruled table and is dropped too,
   and so is one with a category axis each way where one axis names the
@@ -81,6 +90,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   other, its x categories two words of the note below). The numbers of a
   table's cells include regression results: significance marks after a
   number ("-.895**", "†") and standard errors in brackets ("(.177)").
+  A plot under 12 pt across between scales fitted to two labels each is
+  no graph either: strokes of markers taken for ticks and a legend's
+  numbers for their labels (plus-symbols-log-axes: a 60 by 8.4 pt "inset"
+  from '+' markers and the legend's 7 and 5, 2 and 4).
 
 * Pair x and y axes whose lines meet at a corner: for each x axis the y
   axis closest to forming a corner, and vice versa, within 8% of the longer
@@ -263,6 +276,11 @@ fitting three or more whose line lies apart from its own (0.5 to 4 pt)
 and along all of it, even across that line (s41586-025-09215-4-005's
 panel c: stray strokes of error bars under the x axis, read as ticks on
 a line of their own, fitted 10, 20 and 30, 40; the axis fits all four).
+A scale fitted to three labels or more that leaves a shared label out (off
+it by over 5% of its range, 0.05 decade on a log scale) yields it to a
+claimant whose scale fits it (2308.04748-008: the x axis's 0 under the
+plot's corner, straddling the y axis line, taken by the y axis for its
+lowest tick; the x axis was left 12 of its 13 labels).
 
 ### 10.1 Graphs with a scale on both sides
 
@@ -353,12 +371,65 @@ foot (two slanted names, "Bug" and "Story"). Categories are written
 "category,column" ("Bug,UG"). Such a grid takes no title of its own (the
 words above the strips may be the page's running head).
 
+A row of column strips with no row strips (a facet_wrap row) reaches
+down to the highest x axis under it within its span, but no deeper than
+the strips of another grid below it: an upper row whose x axis is shared
+and unlabelled otherwise ran down to the lower row's axis and took its
+panels (mpl-combo-facet-log: panel d read as b; the rows are then joined,
+`_join_stacked_rows`, into one grid).
+
+A column of panels each named by a strip down its right side and none
+along the top (ggplot2's `facet_grid(rows ~ .)`; phd-thesis-048's
+sixteen panels Alloc ... Volatile Put, the x axis under the last one
+only) is a grid of one column: the strips are light filled rectangles
+(0.6 to 0.95 grey, outlined or not) holding words, of one left and
+right side, stacked within 2 pt, two or more, each beside a stroked
+frame level with it whose right side meets the strip's left (within 1
+pt), the strip under 0.6 of the frame's width (phd-thesis-048's long
+names: 0.42; 16016-065's Stata panels B and D on light blue beside A and
+C are panels, about as wide as them). A column whose top panel has a
+column strip standing on it (within 3 pt, over half its width) is the
+last column of a two-way grid, not a grid of one column: its panels are
+graphs of their own (Liyanage_PhD-051's Residual Risk, Mean Bias and
+Variance strips down the right of 3 x 6 panels; the user counts 18
+graphs a grid). Each cell is read against the nearest numeric x axis below it
+spanning it; a cell with no category axis of its own (too few names for
+one: a panel of one or two methods) takes as its categories the words
+ending within 8 pt left of it, each at its middle. Categories are
+written "category,row" ("compareAndSwapInt,CAS").
+
 Rows of panels each named by its own strip (R's lattice, `facet_wrap`),
 stacked so that every panel of the upper row ends on a strip of the lower
 one, their columns lined up (within half a strip's thickness, at least
 1 pt), are one grid (460-066: four districts in 2 x 2). When neither axis
-of a cell holds categories, the panel's names go with the series
-("Mokotow").
+of a cell holds categories, the name in its strip is a second value of
+the axis on that strip's side, as a top or right axis's is (the user's
+rule, 2026-12-11): the strip over a panel is written after x ("x,
+Mokotow"; BayesianModelsCog_ReverseEngMind-505's "3.2786802,1" in panel 1),
+one at its side after y. (Before, these names went with the series.)
+Panels without strips, numbered or titled, still put their number or
+title with the series.
+
+A column of row strips beside a column of panels (`_side_strip_grids`)
+takes in the columns of panels further left whose frames are level with
+every row's (within 1 pt), each within half a panel's width of the next
+(`_columns_left`): one grid. Such columns, named by no strip, are named by
+the turned words left of each, between it and the column before (its y
+axis title; `_column_title`), written after x (the user's choice,
+ICSE24_Extrapolation-009's figure 7a: "25,Relative bias", "25,Difference
+in Rel. bias"). The cells of a grid with no caption take the one figure
+and caption the grid's other cells found (`stages/titles.
+_share_grid_captions`).
+
+Panels that stay graphs of their own (their own scales: no facet grid
+joins them) are named by their grid's strips all the same
+(`strip_named_panels`, after the titles): a light strip holding words,
+outlined or not, on a panel's top (within 3 pt, or overlapping by 0.5 pt;
+spanning 90% of it) names every panel of its column under it; one on a
+panel's right side every panel of its row left of it. The names are
+written as a facet cell's are (`strip_names`: "0.1,alpha", "0.78,
+freetype2" in ICSE24_Extrapolation-009's figure 8). This reaches
+2510.06844v1-028 and Liyanage_PhD-051 too.
 
 Each cell (a column strip's span across, a row strip's span up) that
 holds no graph becomes one (graph step `facet_graphs`, after
@@ -492,3 +563,132 @@ goes.
   `axis2` "z left"), `made_by` "radial (polar)" and so on.  The charts'
   graphs are put among the page's other graphs in reading order and
   numbered with them.
+
+### 10.3a Graphs with an axis that cannot be read
+
+The user asked for this: in a scatter plot of more than four points whose
+one axis has numeric labels and whose other axis cannot be read, the
+values along the unread axis are written NA, a signal of a problem in the
+drawing or in pdfgraph2csv.
+
+* A numeric axis in no graph, fitted to three labels or more, whose line
+  meets at a corner (within 1.5 pt or 2% of the shorter axis, plus a tick
+  length) a bare axis line of the other direction (ticks with no labels
+  read, three or more) makes a graph with an unread axis
+  (`graphs/unread.py`, the step `unread_scale_graphs`, after
+  `grid_cell_graphs`).  Its map has no coefficients: every place reads
+  as NaN, written NA.
+* Such a graph keeps its rows only when every row is a marker and there
+  are five or more (legend keys aside); otherwise it is dropped whole,
+  from the meta file too (mpl-combo-unread-y: eight points with y NA, the
+  panel of three points beside it no graph).
+
+### 10.4 How the graphs are kept reliable
+
+The graph steps (10, GRAPH_STEPS) propose graphs; what follows checks,
+completes and arbitrates them without changing a well-read page's output.
+
+* **Plot boxes** (graphs/plotboxes.py), found from the drawing before any
+  axis is paired: stroked rectangles of plot size (30 by 20 pt or more,
+  not 90% of the page), filled light rectangles (each channel 0.7 to
+  0.99), and upright clip boxes that five paths or more are drawn in; a
+  box seen several ways is one box with each kind of evidence (sides
+  within 2 pt). Each graph records the box its rect fits (sides within
+  4 pt) as `plot_box`, its evidence; a graph whose rect fits the box it
+  lies in one way and falls a quarter or more short of it the other (one
+  axis read short), the box covered (80%) by no other graph, has the
+  check "plot 40% short of its frame box's height". (A box fitting
+  neither way - a page's clip, a frame round several plots - says
+  nothing: such checks were 134 false alarms on the regression set.)
+  The boxes are evidence inside pairing too. In `corner_pairs`, of rival
+  partners for an axis as close as the nearest (within 1 pt each way),
+  one whose plot would fit a plot box is taken over one whose plot fits
+  none (no regression PDF has such rivals yet). In `panel_graphs`, a
+  rectangle spanned by a column's x axis and a row's y axis that fits a
+  plot box drawn as a frame (of any shade) or a light background is a
+  panel, as one framed by dark lines is, when no graph covers half of it
+  (2510.06844v1-028's grey facet cells, found so before the facet step
+  finds them again). A clip box alone is no panel: matplotlib clips every
+  subplot (2610.30307v1-003's bar chart F paired with the y axis of
+  chart E beside it).
+* **Composites** (graphs/figures.py) are records of their own, read once
+  from the marks the steps leave: a panel grid (the cells of one facet
+  grid), a broken axis (its stretches, scales.pieces), a twin scale, an
+  inset (a plot within another's, outside any panel grid). The checks and
+  the record of why each graph exists ask them what is part of what.
+* **Scales of broken axes** are a list of pieces (`PiecewiseMap`: `a, b`
+  up to the first cut, then (cut, a, b) for each stretch beyond), any
+  number of cuts.
+* **Proposals and one way of choosing** (graphs/resolve.py, `settle`). A
+  step converted to a proposer puts forward alternatives instead of
+  editing the graphs: each proposal names the graphs it takes (its
+  parts), either the graph it makes of them (a join, put in place of the
+  first part) or none (a keep: a part no accepted keep takes is dropped),
+  and the step's own rank. `settle` takes them in rank order, accepting
+  each that shares no part with one accepted, and does not clash with it;
+  every rejection is a decision against the proposal it lost to, with the
+  margin of the two graphs' evidence scores (below), noted on the graph
+  kept ("kept over a rival on the same plot (same_plot_graphs) by 5%
+  (fragile)"; "(against the evidence)" when the step's rank beat a
+  better-scored rival). Converted, with outputs unchanged on the
+  regression set:
+  * `same_plot_graphs`: a keep for every graph, ranked by the labels its
+    axes carry, two graphs overlapping by 85% of each clashing;
+  * `broken_axis_graphs`: every join of a lower plot with an upper one
+    that may be its broken axis's next stretch, ranked lowest plot first,
+    pass after pass (a plot broken twice);
+  * `twin_graphs`: every join of two graphs on one shared axis with their
+    other axes on opposite sides - a mirrored scale (one graph) or a
+    second scale (y2, x2) - ranked by list order, round after round (a
+    graph that took in its mirrored scale may then take a second scale;
+    a join put off so is no decision).
+  The facet step's join of stacked rows relabels neighbouring grids as one
+  and has no alternatives to choose between; it stays as it is.
+* **The resolver** (graphs/resolve.py, the last graph step
+  `resolve_graphs`) makes the proposals one consistent set: no two graphs
+  of the same pair of axes, no plot read twice (each over 80% of the
+  other, neither a panel grid's cell, an inset or a twin's). Each
+  proposal is scored on its evidence: a point a label read (ten a scale
+  at most), up to 5 a scale for labels on their scale (none when the
+  largest residual is a tenth of their range), 0.2 a tick (ten a scale),
+  5 for a plot box fitting its rect. Of a conflicting pair the better is
+  kept and the decision noted on it with its margin (the score difference
+  over the larger score: "kept over a rival on the same plot by 12%",
+  "(fragile)" under 10%); `--debug` reports each. On the regression set
+  (1,116 graphs, 461 of them fitting a plot box) no conflict is left by
+  the steps: the resolver is the
+  net under them, and the place a step's proposals are to be arbitrated
+  as steps are turned into proposers.
+* **Strict invariants** (graphs.invariants.strict_problems) hold of every
+  graph after every graph step: a plot box with area, axes of their own
+  direction, finite scales, a broken scale's cuts in order inside the
+  plot. With PDFPOINTS_CHECK_MODEL set a step that breaks one stops the
+  run, naming the step; the whole regression set passes.
+* **Soft checks** once the graphs are found (graphs.invariants): a tick
+  label read by two graphs' axes (neither lending a shared scale), two
+  plots over each other (over half the smaller, neither an inset nor a
+  panel grid's cell; an inset lies within its host's plot, or 80% of it
+  does and it is at most half the host's area - horowitz2014-004's Vdd
+  inset pokes 12 pt out of its host), an axis reaching past its plot by
+  over half the plot's length and 20 pt.
+* **Checks once the points are mapped** (stages/validate.py): over a
+  tenth of a graph's points (three or more) outside every plot box of it
+  (past 5% of its width or height and 3 pt; a facet grid's cells are one
+  graph's; the plot stretched over plot boxes standing on its sides,
+  `plot_reach` - 2204.07073-010's grey bands rising above its spine,
+  drawn 0 to 100, the network diagrams above read on its scale; points
+  drawn outside their own clipping box, out of view, not counted -
+  MSR23_Anisha-003's outliers above the y limit, ESEUR-intro's lines
+  leaving the plot); labels off their scale (the largest gap between a
+  label's value and the scale at its tick over 2% of the labels' range,
+  in decades on a log scale; three labels or more, no written multiplier
+  or offset; labels whose prefix steps up compared in the unit of the
+  lowest - horowitz2014-004's 1, 2, 5 GHz after 500 MHz); two or more
+  numbers within two font sizes outside a scale axis's line, along it,
+  that no axis took. Over half the points outside, or labels off by over
+  10%, is also warned of ("warning: page 1 graph 5: y labels off their
+  scale by 45%: it may be misread"). What they found on the regression
+  set and how each was settled: claude/misreadings-2026-12-11.md.
+* All of these are written at the end of the graph's line in the record
+  of why each graph exists ("figure: ...", "checks: ..."); none changes
+  the points.

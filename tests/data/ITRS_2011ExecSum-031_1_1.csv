@@ -27,18 +27,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,cross,2005 ITRS (18%),0,2010.03718,14.854,black,#000000
 1,1,cross,2007 ITRS (8%),0,2010.03718,5.79178,silver,#bccecf
 1,1,filled-circle,2011 ITRS (4%),0,2010.03718,3.55055,midnightblue,#27277a
-1,1,filled-square,2005 ITRS (18%),0,2010.3531,286.886,black,#000000
-1,1,filled-square,2005 ITRS (18%),0,2010.3531,257.962,black,#000000
-1,1,filled-square,2005 ITRS (18%),0,2010.44548,238.227,black,#000000
-1,1,filled-square,2005 ITRS (18%),0,2010.81667,214.208,black,#000000
 1,1,cross,2005 ITRS (18%),0,2011.03856,17.3923,black,#000000
 1,1,cross,2007 ITRS (8%),0,2011.03856,6.23907,silver,#bccecf
 1,1,filled-circle,2011 ITRS (4%),0,2011.03856,3.69251,midnightblue,#27277a
-1,1,filled-polygon,,0,2011.09589,264.907,yellow,#ffff00
-1,1,filled-square,2005 ITRS (18%),0,2011.46666,302.543,black,#000000
-1,1,filled-square,2005 ITRS (18%),0,2011.74464,294.645,black,#000000
 1,1,filled-triangle,,0,2011.80815,264.501,orangered,#ff3300
-1,1,filled-square,2005 ITRS (18%),0,2011.83785,272.04,black,#000000
 1,1,cross,2005 ITRS (18%),0,2012.03994,19.7627,black,#000000
 1,1,cross,2007 ITRS (8%),0,2012.03994,6.72091,silver,#bccecf
 1,1,filled-circle,2011 ITRS (4%),0,2012.03994,3.84014,midnightblue,#27277a

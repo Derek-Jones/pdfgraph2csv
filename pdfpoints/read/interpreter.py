@@ -53,7 +53,7 @@ from pdfminer.psparser import (
 from pdfminer.utils import apply_matrix_pt, mult_matrix
 
 from ..context import SETTINGS
-from ..geometry import bbox_of, control_points
+from ..geometry import bbox_of, control_points, transform_box
 from ..model import (
     RGB,
     Box,
@@ -82,6 +82,8 @@ from ..scope import on_page_end
 from . import page_cache
 from .fonts import FontInfo, FontSpec, register_fonts
 from .images import colour_strip, read_image, rows_uneven, strip_pixels
+from .shading import axis_fraction, shading_bbox, shading_colour
+from .tint import tint_function
 from .tokenizer import (
     Floats,
     InlineImageError,
@@ -127,6 +129,8 @@ class Interpreter:
         # (resources id, font name, font id) -> (font details, the resources
         # and font, kept so that their ids stay theirs): do_Tf
         self._font_infos = {}
+        self.page_box: tuple[float, ...] | None = None    # the media box (do_sh: a backdrop shading)
+        self.pattern_colours: dict[int, RGB | None] = {}  # id(pattern) -> its tile's mean colour (_pattern_colour)
         self.order = 0
         self.fonts: dict[int, FontInfo] = {}          # id(pdfminer font) -> FontInfo
         self.notes: list[str] = []  # messages printed while drawing (again on a cache hit)
@@ -141,6 +145,9 @@ class Interpreter:
         # (a page drawn before by the same code: read back - page_cache.py)
         if page_cache.cache_dir() is not None and page_cache.load(self, ctm):
             return
+        mb = resolve1(getattr(page, "mediabox", None))
+        if isinstance(mb, list) and len(mb) == 4 and all(isinstance(resolve1(v), (int, float)) for v in mb):
+            self.page_box = tuple(float(resolve1(v)) for v in mb)
         interp = ContentInterpreter(self.doc.rsrcmgr, PDFDevice(self.doc.rsrcmgr), self)
         interp.render_contents(page.resources, page.contents, ctm=ctm or IDENTITY)
         if page_cache.cache_dir() is not None:
@@ -196,6 +203,7 @@ class ExtraState:
 
 _BIG_STREAM = 15000000     # a stream over 15 MB gets a note that it may take a while
 _OPAQUE_ALPHA = 0.99       # fill alpha 0.99 or more is opaque
+_SHADE_PAGE_FRAC = 0.5     # a shading over half the page is a backdrop (do_sh; argumentative_theory-predictions_evidence-007's bars are small)
 _NUMBER_GAP_EMS = 0.6      # a gap over 0.6 em splits numbers set in one string
 _SPACE_EMS = 0.15          # a gap over 0.15 em is a space
 _TJ_SPLIT_EMS = 0.1        # a TJ move right of 0.1 em up to a space between digit strings splits numbers
@@ -203,6 +211,7 @@ _DIGIT_GROUP = re.compile(r"\d{3}(?!\d)")   # a string that starts with a group 
 _UNIT_LABEL_CHARS = 8      # a label of a number and a unit: 8 characters or fewer
 _CAP_HEIGHT = 0.7          # a glyph's top: 0.7 em above the baseline
 _STRIP_MIN_PT = 20         # a colour strip is 20 pt long or more
+_TILE_MAX_PIXELS = 65536   # a pattern's tile read for its colour: 65 536 pixels at most
 _STRIP_ASPECT = 5          # and 5 times as long as wide
 _PICTURE_MIN_PT = 30.0     # a heat-map picture is 30 pt or more each way
 _PICTURE_MIN_PX = 4        # and 4 pixels or more
@@ -448,18 +457,10 @@ class ContentInterpreter(PDFPageInterpreter):
             self._pattern_strip(self.extra.fill_pattern)
         if (fill or stroke) and subpaths:
             e = self.extra
-            key = (_resolution(self.unit, self.ctm), _resolution(1.0, self.ctm), self.tool,
-                   getattr(e, "form_box", None), getattr(e, "form_key", None), self.source)
-            draw = self.page.drawn.get(key)
-            if draw is None:
-                draw = self.page.drawn[key] = Drawn(*key)
-            style = self._style()
-            ca, CA = e.ca * e.group_ca, e.CA * e.group_CA
-            if (not fill or ca <= 0.0) and (not stroke or CA <= 0.0):
-                self.page.invisible.append(self.page.order)
-            self.page.paths.append(Path(self.page.step(), subpaths, fill, stroke, e.fill, e.stroke, draw,
-                                        style=style, opaque=ca >= _OPAQUE_ALPHA, clip=e.clip,
-                                        dash=self._dash() if stroke else None))
+            fill_rgb = e.fill
+            if fill and fill_rgb is None and e.fill_pattern:
+                fill_rgb = self._pattern_colour(e.fill_pattern)
+            self._record(subpaths, fill, stroke, fill_rgb)
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
             # plot a marker belongs to, and to keep markers clipped out of
@@ -470,6 +471,55 @@ class ContentInterpreter(PDFPageInterpreter):
                                                    min(b[2], c[2]), min(b[3], c[3]))
         self.clip_next = False
         self.curpath = []
+
+    def _record(self, subpaths: list[Subpath], fill: bool, stroke: bool, fill_rgb: RGB | None) -> None:
+        """Record a painted path (_paint; a shading painted in a clip box:
+        do_sh)."""
+        e = self.extra
+        key = (_resolution(self.unit, self.ctm), _resolution(1.0, self.ctm), self.tool,
+               getattr(e, "form_box", None), getattr(e, "form_key", None), self.source)
+        draw = self.page.drawn.get(key)
+        if draw is None:
+            draw = self.page.drawn[key] = Drawn(*key)
+        style = self._style()
+        ca, CA = e.ca * e.group_ca, e.CA * e.group_CA
+        if (not fill or ca <= 0.0) and (not stroke or CA <= 0.0):
+            self.page.invisible.append(self.page.order)
+        self.page.paths.append(Path(self.page.step(), subpaths, fill, stroke, fill_rgb, e.stroke, draw,
+                                    style=style, opaque=ca >= _OPAQUE_ALPHA, clip=e.clip,
+                                    dash=self._dash() if stroke else None))
+
+    def do_sh(self, name: Any) -> None:
+        """A smooth shading painted in the clip box: a box filled with the
+        shading's colour (read.shading.shading_colour), cut to the
+        shading's BBox - a gradient-filled bar
+        (argumentative_theory-predictions_evidence-007: each bar a clip
+        rectangle and an axial shading, its shadow pictures round it).  A
+        shading with no clip, or clipped to most of the page (a backdrop),
+        or of a kind not read, paints nothing here."""
+        c = self.extra.clip
+        if c is None:
+            return
+        sh = self._resource("Shading", name)
+        if sh is None:
+            return
+        x0, y0, x1, y1 = c
+        bb = shading_bbox(sh)
+        if bb is not None:
+            sb = transform_box(self.ctm, bb)
+            x0, y0, x1, y1 = max(x0, sb[0]), max(y0, sb[1]), min(x1, sb[2]), min(y1, sb[3])
+        if x1 <= x0 or y1 <= y0:
+            return
+        # (the colour of the stretch of the gradient the box shows)
+        t = axis_fraction(sh, tuple(self.ctm), (x0, y0, x1, y1))
+        rgb = shading_colour(sh, 0.5 if t is None else t)
+        if rgb is None:
+            return
+        pb = self.page.page_box
+        if pb is not None and (x1 - x0) * (y1 - y0) >= _SHADE_PAGE_FRAC * (pb[2] - pb[0]) * (pb[3] - pb[1]):
+            return
+        rect = [("m", x0, y0), ("l", x1, y0), ("l", x1, y1), ("l", x0, y1), ("h",)]
+        self._record(build_subpaths(rect, IDENTITY), True, False, rgb)
 
     def _dash(self) -> tuple[float, ...] | None:
         """The current dash pattern in page points (its dashes and gaps),
@@ -733,6 +783,55 @@ class ContentInterpreter(PDFPageInterpreter):
         rb"^\s*q\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)"
         rb"\s+cm\s+/(\S+)\s+Do\s+Q\s*$")
 
+    _PATTERN_TILE = re.compile(
+        rb"^\s*(?:/\S+\s+gs\s+)?q\s+([-\d.]+\s+){6}cm\s+/(\S+)\s+Do\s+Q\s*$")
+
+    def _pattern_colour(self, name: str) -> RGB | None:
+        """The colour a fill with a tiling pattern shows: the mean of the
+        one picture its tile places (not a strip: _pattern_strip); with a
+        shading pattern, the shading's middle colour; or None.
+        Office fills hatched bars and their legend swatch so
+        (Google-consumer-workloads-data-movement-004's grey "Other", a
+        64 x 64 picture of stripes): one colour names them alike."""
+        pat = resolve1(self._resource("Pattern", name))
+        if isinstance(pat, dict) and resolve1(pat.get("PatternType")) == 2:
+            # a shading pattern: the colour at its middle (experimental_
+            # psychology-book-450's shiny balls, each a radial gradient from
+            # a white highlight to its line's colour)
+            return shading_colour(resolve1(pat.get("Shading")))
+        if not isinstance(pat, PDFStream) or resolve1(pat.get("PatternType")) != 1:
+            return None
+        known = self.page.pattern_colours
+        if id(pat) in known:
+            return known[id(pat)]
+        known[id(pat)] = None
+        try:
+            m = self._PATTERN_TILE.match(pat.get_data())
+        except MemoryError:            # (running out is no fault of the file: memory.py)
+            raise
+        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+            return None
+        if not m:
+            return None
+        res = resolve1(pat.get("Resources")) or {}
+        xobjs = resolve1(res.get("XObject")) if isinstance(res, dict) else None
+        img = resolve1(xobjs.get(m.group(2).decode("latin-1"))) if isinstance(xobjs, dict) else None
+        if not isinstance(img, PDFStream) or literal_name(img.get("Subtype") or "") != "Image":
+            return None
+        w, h = resolve1(img.get("Width")), resolve1(img.get("Height"))
+        if not isinstance(w, int) or not isinstance(h, int) or w * h > _TILE_MAX_PIXELS:
+            return None
+        image = read_image(img)
+        if image is None or colour_strip(image):
+            return None
+        _w, _h, rgb, alpha = image
+        wt = sum(alpha) if alpha else float(len(rgb))
+        if not rgb or wt <= 0:
+            return None
+        known[id(pat)] = cast(RGB, tuple(sum(c[k] * (alpha[i] if alpha else 1.0) for i, c in enumerate(rgb)) / wt
+                                         for k in range(3)))
+        return known[id(pat)]
+
     def _pattern_strip(self, name: str) -> None:
         """A fill with a tiling pattern that only places an image: a colour
         bar when the image is a strip (Mohamed_Rakha_PhD-072: Cairo draws
@@ -832,9 +931,7 @@ class ContentInterpreter(PDFPageInterpreter):
             sub.form_name = literal_name(xobjid) if not isinstance(xobjid, str) else xobjid
             sub.render_contents(res, [xobj], ctm=mult_matrix(matrix, self.ctm))
         elif subtype == "Image":
-            pts = [apply_matrix_pt(self.ctm, (u, v)) for u, v in ((0, 0), (1, 0), (0, 1), (1, 1))]
-            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-            box = (min(xs), min(ys), max(xs), max(ys))
+            box = transform_box(self.ctm)
             # an image with a soft mask, a mask or drawn as a stencil (a
             # translucent watermark over the page) hides nothing for sure
             if not (xobj.get("SMask") or xobj.get("Mask") or resolve1(xobj.get("ImageMask"))):
@@ -1025,8 +1122,9 @@ _DEVICE = {"DeviceGray": "gray", "G": "gray", "CalGray": "gray",
 def colour_space(name: Any, spec: list[Any] | None) -> ColourSpace:
     """(kind, details) of a colour space given by name and its resource
     entry: kind is gray, rgb, cmyk, indexed (details: base space and lookup
-    table) or unknown (patterns, Separation, DeviceN: their colours count as
-    unknown)."""
+    table), separation (details: colorant name, alternate space, tint
+    transform as read by read.tint) or unknown (patterns, DeviceN: their
+    colours count as unknown)."""
     name = literal_name(name) if not isinstance(name, str) else name
     if name in _DEVICE:
         return (_DEVICE[name], None)
@@ -1051,6 +1149,12 @@ def _colour_space_obj(cs: list[Any] | None) -> ColourSpace:
         return ("rgb", None)
     if kind == "CalGray":
         return ("gray", None)
+    if kind == "Separation" and len(cs) > 3:
+        # (a spot colour: its tint transform into the alternate space -
+        # BehavioralNetworkScience-303's R dots in /Black, {0 0 0 4 -1 roll})
+        colorant = resolve1(cs[1])
+        cname = literal_name(colorant) if not isinstance(colorant, str) else colorant
+        return ("separation", (cname, _colour_space_obj(cs[2]), tint_function(cs[3])))
     if kind in ("Indexed", "I") and len(cs) > 3:
         base = _colour_space_obj(cs[1])
         lookup = resolve1(cs[3])
@@ -1076,6 +1180,15 @@ def to_rgb(cs: ColourSpace, comps: Sequence[object]) -> RGB | None:  # (operands
             nb = {"gray": 1, "rgb": 3, "cmyk": 4}.get(base[0], 3)
             i = int(c[0]) * nb
             return to_rgb(base, [b / 255.0 for b in lookup[i:i + nb]])
+        if kind == "separation" and len(c) >= 1:
+            cname, alt, fn = extra
+            vals = fn(c[0]) if fn is not None else None
+            if vals is not None:
+                rgb = to_rgb(alt, vals)
+                if rgb is not None:
+                    return rgb
+            if cname in ("Black", "All"):
+                return (1.0 - c[0], 1.0 - c[0], 1.0 - c[0])
     except MemoryError:            # (running out is no fault of the file: memory.py)
         raise
     except Exception:  # noqa: BLE001, S110 - malformed PDF data can raise anything

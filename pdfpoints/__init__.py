@@ -45,8 +45,8 @@ How it works
     frame; its data x values are then read from the axis running down the
     page and its y values from the axis running across (--rotation adds
     the detected angle as a column).
-    Graphs with points are numbered 1, 2, 3 ... through the document (top
-    to bottom, left to right on each page); one with no points takes no
+    Graphs with points are numbered 1, 2, 3 ... on each page (top to
+    bottom, left to right); one with no points takes no
     number (its -meta record has none).  The title centred above a graph (or, failing that, a
     sub-caption below it such as "(a). ..." or "Fig. 2 ...") is found too: it
     helps to recognise turned graphs, and --debug shows it, but it is not
@@ -77,7 +77,7 @@ How it works
     through the axes of the graph it is in.  Every symbol is reported,
     duplicates included, graph by graph in increasing order of x (a
     category axis: its categories in axis order).  Multi-page files are
-    handled page by page; graphs are numbered through the whole document.
+    handled page by page; graphs are numbered from 1 on each page.
 
 Background grids
 ----------------
@@ -208,20 +208,20 @@ if _os.environ.get("PDFPOINTS_TYPEGUARD"):
 if _os.environ.get("PDFPOINTS_MARGINS"):
     # (a developer tool: every comparison with a threshold records how far
     # the threshold could move before it comes out the other way - the
-    # modules imported from here on are rewritten: margins.py)
-    from .margins import install as _margins_install
+    # modules imported from here on are rewritten: devtools/margins.py)
+    from .devtools.margins import install as _margins_install
     _margins_install(_os.environ["PDFPOINTS_MARGINS"])
 
 from .pipeline import extract
 
 if _os.environ.get("PDFPOINTS_ROLES"):
     # (a developer tool: the role each step gives each drawn item, written
-    # as each page ends - roles.py watches the pages as an observer,
+    # as each page ends - devtools/roles.py watches the pages as an observer,
     # observe.py, and the steps know nothing of it)
-    from . import roles as _roles  # noqa: F401
+    from .devtools import roles as _roles  # noqa: F401
 
 if _os.environ.get("PDFPOINTS_MARGINS"):
-    from .margins import attach as _margins_attach
+    from .devtools.margins import attach as _margins_attach
     _margins_attach()
 
 __all__ = ["extract"]

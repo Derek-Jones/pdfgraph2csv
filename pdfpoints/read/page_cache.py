@@ -25,8 +25,9 @@ the largest, 111 MB unpacked, takes 0.26 s longer).  The cache is kept
 under PDFPOINTS_PAGE_CACHE_MB megabytes (default 300; 0: no limit): when
 a file written takes it over, the files read or written longest ago go
 (a hit marks its file as used).  Files left by an interrupted write
-(*.tmp) go when the other code's files are pruned.  Messages printed while drawing (the size note) are kept and
-printed again on a hit.  Pages with pictures or image markers are not
+(*.tmp an hour old: a younger one may be another process's write) go
+when the other code's files are pruned.  Messages printed while drawing
+(the size note) are kept and printed again on a hit.  Pages with pictures or image markers are not
 kept: those records hold the PDF's image objects, read later from the
 open document (2014_JPL-State_of_SW_Jun-29-031's image markers, read back
 from a copy, lost their labels).
@@ -39,6 +40,7 @@ import os
 import pickle
 import sys
 import tempfile
+import time
 import zlib
 from typing import TYPE_CHECKING, Any
 
@@ -52,6 +54,9 @@ ENV = "PDFPOINTS_PAGE_CACHE"
 SIZE_ENV = "PDFPOINTS_PAGE_CACHE_MB"
 _DEFAULT_MB = 300
 _MAGIC = b"pdfpoints-page-cache zlib 1\n"
+# (a younger *.tmp file may be another process's write in progress:
+# --jobs, or the tests' cases run side by side)
+_TMP_AGE_S = 3600  # a *.tmp file an hour old was left by an interrupted write
 # the Interpreter's record of a drawn page: everything the later steps read
 STATE = ("paths", "texts", "glyph_symbols", "image_marks", "colour_strips", "pictures", "images",
          "text_shown", "op_errors", "skipped_forms", "order", "notes", "invisible")
@@ -148,12 +153,15 @@ def save(it: Interpreter, ctm: Matrix | None) -> None:
             # (the files of other code are no use any more)
             _pruned = True
             mine = fingerprint() + "-"
+            now = time.time()
             for name in os.listdir(d):
-                if (name.endswith(".pkl") and not name.startswith(mine)) or name.endswith(".tmp"):
-                    try:
-                        os.remove(os.path.join(d, name))
-                    except OSError:
-                        pass
+                p = os.path.join(d, name)
+                try:
+                    if (name.endswith(".pkl") and not name.startswith(mine)) or (
+                            name.endswith(".tmp") and now - os.path.getmtime(p) > _TMP_AGE_S):
+                        os.remove(p)
+                except OSError:
+                    pass
         fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
         try:
             data = zlib.compress(pickle.dumps({k: getattr(it, k) for k in STATE},

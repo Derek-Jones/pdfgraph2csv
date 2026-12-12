@@ -12140,8 +12140,8 @@ import sys
 import zlib
 
 BUILTIN = {
-    "charts.bars._BAR_BASE_PT": 0.75, "charts.bars._ABUT_PT": 0.75, "charts.bars._BAR_MIN_PT": 0.3,
-    "charts.bars._CATEGORY_WIDTH_FRAC": 0.9, "charts.bars._BAR_WIDTH_SAME": 0.05,
+    "charts.bars._BAR_BASE_PT": 0.75, "charts.bar_shapes._ABUT_PT": 0.75, "charts.bar_shapes._BAR_MIN_PT": 0.3,
+    "charts.bars._CATEGORY_WIDTH_FRAC": 0.9, "charts.bar_shapes._BAR_WIDTH_SAME": 0.05,
     "output.rows._MARKER_MAX_PT": 3.5, "marks.symbols._DOT_MAX_PT": 1.0,
     "marks.symbols._SQUARE_ASPECT": 0.85, "marks.symbols._ELONGATED": 1.8,
     "marks.symbols._EQUILATERAL_LO": 0.8, "marks.symbols._EQUILATERAL_HI": 0.93,
@@ -12368,7 +12368,7 @@ def _(pg, v):
     return "bar feet raised above the x axis line", bars_at(pg, v_rise=v)
 
 
-@scenario("charts.bars._ABUT_PT")
+@scenario("charts.bar_shapes._ABUT_PT")
 def _(pg, v):
     pg.frame()
     widths = [40.0, 20, 60, 30, 50, 25]
@@ -12382,7 +12382,7 @@ def _(pg, v):
     return f"variable-width bars with a gap between neighbours", rows
 
 
-@scenario("charts.bars._BAR_MIN_PT")
+@scenario("charts.bar_shapes._BAR_MIN_PT")
 def _(pg, v):
     pg.frame()
     return "bar width in points", bars_at(pg, widths=[v] * 5)
@@ -12397,7 +12397,7 @@ def _(pg, v):
     return "bar width as a share of the category spacing", bars_at(pg, widths=[w] * 5)
 
 
-@scenario("charts.bars._BAR_WIDTH_SAME", "fraction")
+@scenario("charts.bar_shapes._BAR_WIDTH_SAME", "fraction")
 def _(pg, v):
     pg.frame()
     return "relative difference between bar widths", bars_at(pg, widths=[24, 24 * (1 + v)] * 2 + [24])

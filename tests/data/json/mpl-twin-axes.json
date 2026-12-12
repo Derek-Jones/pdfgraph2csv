@@ -827,7 +827,7 @@
    "drawn_as": [
     "paths"
    ],
-   "graph": 2,
+   "graph": 1,
    "graph_on_page": 1,
    "kind": "scatter",
    "legend": {
@@ -917,7 +917,7 @@
    "tool_accuracy": 1e-06,
    "tool_guess": "matplotlib",
    "why": [
-    "page 2 graph 2: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 7 labels"
+    "page 2 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 7 labels"
    ]
   },
   {
@@ -1170,7 +1170,7 @@
    "drawn_as": [
     "paths"
    ],
-   "graph": 3,
+   "graph": 1,
    "graph_on_page": 1,
    "kind": "scatter",
    "legend": {
@@ -1236,7 +1236,7 @@
    "tool_accuracy": 1e-06,
    "tool_guess": "matplotlib",
    "why": [
-    "page 3 graph 3: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 5 labels"
+    "page 3 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 5 labels"
    ]
   }
  ],
@@ -1254,7 +1254,7 @@
    "page": 2,
    "status": "read",
    "why": [
-    "page 2 graph 2: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 7 labels"
+    "page 2 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 7 labels"
    ]
   },
   {
@@ -1262,7 +1262,7 @@
    "page": 3,
    "status": "read",
    "why": [
-    "page 3 graph 3: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 5 labels"
+    "page 3 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 7 labels; y2: ticks, linear, 5 labels"
    ]
   }
  ],

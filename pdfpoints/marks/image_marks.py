@@ -22,7 +22,6 @@ space are read; JPEG images and palettes are skipped.
 from __future__ import annotations
 
 import collections
-from typing import Any
 
 from pdfminer.pdftypes import resolve1
 
@@ -146,8 +145,9 @@ def image_symbols(marks: list[ImageMark], paths: list[Path]) -> list[Symbol]:
             if resolve1(m["xobj"].get("SMask")) is None and shape in ("square", "image"):
                 shape = _soft_round(w, h, rgb) or shape
         opaque = [rgb[k] for k in range(w * h) if alpha[k] >= _OPAQUE]
-        colour: Any = collections.Counter(     # (the picture's commonest colour, rounded)
-            tuple(round(v, 3) for v in c) for c in opaque).most_common(1)[0][0]
+        r, g, b = collections.Counter(     # (the picture's commonest colour, rounded)
+            (round(c[0], 3), round(c[1], 3), round(c[2], 3)) for c in opaque).most_common(1)[0][0]
+        colour: RGB | None = (r, g, b)
         x0, y0, x1, y1 = m["box"]
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         # the opaque part's size: pixels times their size on the page

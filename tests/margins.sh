@@ -3,8 +3,8 @@
 # How far each threshold can move before a decision it takes on a page
 # flips, what it is compared with, and how both follow the pages'
 # properties: runs pdfgraph2csv on each PDF with PDFPOINTS_MARGINS set (see
-# pdfpoints/margins.py), one margins file per PDF, then summarises them
-# (pdfpoints/margins_report.py): per threshold the range of factors no
+# pdfpoints/devtools/margins.py), one margins file per PDF, then summarises them
+# (pdfpoints/devtools/margins_report.py): per threshold the range of factors no
 # page's decisions flip within, its scaling with the pages' properties
 # (coordinate resolution, drawing scale, line width, text, marker and tick
 # sizes), thresholds used together, and - for copies of one PDF drawn by
@@ -126,9 +126,9 @@ summarise() {
     local files=("$1"/*.margins.csv)
     [ -e "${files[0]}" ] || { echo "error: no margins files in $1" >&2; exit 1; }
     if [ -n "$out" ]; then
-        "$PYTHON" -m pdfpoints.margins_report --pairs "$pairs" --tsv "$1/tables" "${files[@]}" >"$out"
+        "$PYTHON" -m pdfpoints.devtools.margins_report --pairs "$pairs" --tsv "$1/tables" "${files[@]}" >"$out"
     else
-        "$PYTHON" -m pdfpoints.margins_report --pairs "$pairs" --tsv "$1/tables" "${files[@]}"
+        "$PYTHON" -m pdfpoints.devtools.margins_report --pairs "$pairs" --tsv "$1/tables" "${files[@]}"
     fi
 }
 
@@ -141,7 +141,7 @@ run_verify() {
     export vdir
     tr '\t' '\n' <"$1/pdfs.tsv" | xargs -d '\n' -n 2 -P "$jobs" sh -c '
         [ -f "$vdir/$1.margins.csv" ] || exit 0
-        "$PYTHON" -m pdfpoints.margins_report --verify "$2" "$vdir/$1.margins.csv" "$vdir/$1.verify.csv" \
+        "$PYTHON" -m pdfpoints.devtools.margins_report --verify "$2" "$vdir/$1.margins.csv" "$vdir/$1.verify.csv" \
             -n "$vn" --cap "$cap" 2>>"$vdir/$1.err" || echo "  $1: verify exit status $?" >&2
     ' sh
 }

@@ -1,0 +1,7 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,8,Triaging time distributions (left figures) and fixing time distributions (right) when approaching next release.,matplotlib 3.0.0,matplotlib,720,current,next,1,1000
+1,2,,8,Triaging time distributions (left figures) and fixing time distributions (right) when approaching next release.,matplotlib 3.0.0,matplotlib,643,current,next,10,1000
+1,3,,8,Triaging time distributions (left figures) and fixing time distributions (right) when approaching next release.,matplotlib 3.0.0,matplotlib,264,current,next,10,1000
+1,4,,8,Triaging time distributions (left figures) and fixing time distributions (right) when approaching next release.,matplotlib 3.0.0,matplotlib,223,current,next,1,1000
+1,5,,8,Triaging time distributions (left figures) and fixing time distributions (right) when approaching next release.,matplotlib 3.0.0,matplotlib,176,current,next,10,1000
+1,6,,8,Triaging time distributions (left figures) and fixing time distributions (right) when approaching next release.,matplotlib 3.0.0,matplotlib,176,current,next,10,1000

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from ..geometry import median, vertices
+from ..geometry import height, median, mid_x, vertices, width
 from ..model import RGB, Box, GraphOut, Path, Symbol
 
 PRICE_SHAPES = ("candle-high", "candle-body", "candle-low", "ohlc-open", "ohlc-high", "ohlc-low", "ohlc-close")
@@ -121,7 +121,7 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         return [it for j in (k - 1, k, k + 1) for it in index.get(j, ())]
     by_right = file(levels, lambda lv: lv[1])
     by_left = file(levels, lambda lv: lv[0])
-    by_centre = file(bodies, lambda b: (b[0][0] + b[0][2]) / 2)
+    by_centre = file(bodies, lambda b: mid_x(b[0]))
     xs = [u[0] for u in ups]
     gaps = [b - a for a, b in zip(xs, xs[1:]) if b - a > tol]
     if not gaps:
@@ -132,7 +132,7 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
     used: list[Box] = []
     for x, lo, hi, rgb, idx in ups:
         body = [(r, c, i) for r, c, i in near(by_centre, x)
-                if abs((r[0] + r[2]) / 2 - x) <= tol and r[2] - r[0] <= spacing and
+                if abs(mid_x(r) - x) <= tol and width(r) <= spacing and
                 lo - tol <= r[1] and r[3] <= hi + tol]
         left = [lv for lv in near(by_right, x) if abs(lv[1] - x) <= tol and x - lv[0] <= _TICK_MAX_FRAC * spacing and
                 lo - tol <= lv[2] <= hi + tol]
@@ -158,7 +158,7 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
                     candles[3 * k + 2]["cy"] < candles[3 * k + 1]["floor_y"] - tol)
         def alone(r: Box) -> bool:
             # (no other filled rectangle touching its sides, level with it)
-            w, cx = r[2] - r[0], (r[0] + r[2]) / 2
+            w, cx = width(r), mid_x(r)
             side = any(o != r and o[1] < r[3] - tol and o[3] > r[1] + tol and
                        (abs(o[0] - r[2]) <= tol or abs(o[2] - r[0]) <= tol)
                        for x in (cx - w, cx + w) for o, _c, _i in near(by_centre, x))
@@ -171,7 +171,7 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         # (bodies of one height are markers: a day's open and close differ -
         # squares on error bars, mpl-errorbars graph 2, once the plot's frame
         # sides no longer counted as days without bodies)
-        hs = sorted(r[3] - r[1] for r in used)
+        hs = sorted(height(r) for r in used)
         mh = hs[len(hs) // 2]
         one_size = mh > tol and sum(1 for h in hs if abs(h - mh) <= tol) >= _SAME_BODY_SHARE * len(hs)
         if wicks >= _WICK_SHARE * n and apart >= _APART_SHARE * len(used) and not one_size:

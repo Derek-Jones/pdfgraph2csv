@@ -26,11 +26,14 @@ flowchart TD
     s4 --> s5[crossing_pairs<br/>pairing.py]
     s5 --> s6[pair_graphs<br/>pairing.py]
     s6 --> s7[twin_graphs<br/>twins.py]
-    s7 --> s8[panel_graphs<br/>panels.py]
+    s7 --> s8[panel_graphs<br/>producers/habits/r.py]
     s8 --> s9[same_plot_graphs<br/>panels.py]
-    s9 --> s9b[facet_graphs<br/>facets.py]
+    s9 --> s9a[broken_axis_graphs<br/>broken.py]
+    s9a --> s9b[facet_graphs<br/>facets.py]
     s9b --> s10[row_scale_graphs<br/>sharing.py]
-    s10 --> s11[no_table_graphs<br/>graphs/nongraphs.py]
+    s10 --> s10a[grid_cell_graphs<br/>sharing.py]
+    s10a --> s10b[unread_scale_graphs<br/>unread.py]
+    s10b --> s11[no_table_graphs<br/>graphs/nongraphs.py]
     s11 --> R[graphs]
     R -.questions answered by.-> L[lookup.py<br/>reading order, turned graphs,<br/>backgrounds, graph of a symbol]
 ```
@@ -44,11 +47,13 @@ each step that changes them, and the reason a graph was dropped.
 
 | File | What it does |
 |---|---|
-| `__init__.py` | The interface: `GraphSearch`, `GraphStep`, the list `GRAPH_STEPS`, `build_page_graphs` (which tags pairs and graphs with the steps that made them) and the step `no_table_graphs`, which applies `nongraphs.drop_tables`. |
+| `__init__.py` | The interface: `GraphSearch`, the list `GRAPH_STEPS` (each a `rules.Step`), `build_page_graphs` (which tags pairs and graphs with the steps that made them) and the step `no_table_graphs`, which applies `nongraphs.drop_tables`. |
 | `pairing.py` | Pairing x and y axes. Steps: `lined_axes` (axes with lines preferred), `corner_pairs` (axes meeting at a corner, an axis borrowed along a row or column when it shares the scale), `crossing_pairs` (axes crossing inside the plot) and `pair_graphs` (each pair a graph with its plot box). |
 | `sharing.py` | Panels sharing another panel's axis. Steps: `stacked_panels` (panels stacked on the bottom one's x axis), `row_panels` (a row of panels on the first one's y axis) and `row_scale_graphs` (small multiples on one y scale). |
 | `twins.py` | Step `twin_graphs`: graphs of one plot with two scales (a second y axis on the right, a second x axis on top) joined into one; graphs put in reading order. |
+| `unread.py` | Step `unread_scale_graphs`: a numeric axis meeting at a corner a row of ticks whose labels cannot be read makes a graph whose unread axis reads NA (output keeps it only for a scatter plot of more than four points). |
 | `panels.py` | Small multiples. Steps: `panel_graphs` (panels framed, or drawn open, between a column's x axis and a row's y axis) and `same_plot_graphs` (one plot found twice kept once). |
+| `broken.py` | Step `broken_axis_graphs`: a plot with a broken y axis drawn as two plots stacked on one x axis, with break marks across both ends of the gap, read as one graph on a piecewise scale. |
 | `facets.py` | Step `facet_graphs`: facet grids (ggplot2's `facet_grid`), their columns and rows named by strips; a graph for every cell, tagged with its grid and the strips' names (one graph in the CSV, categories written "category,column,row"). Also `unnamed_facet_grids` (run from the pipeline once titles are known): untitled facet panels side by side without strips, on the first one's y scale, one graph with the panels numbered ("category,2"). |
 | `lookup.py` | Graphs once built: reading order, turned graphs (frames of text and symbols), plot backgrounds, which graph a symbol belongs to (`graph_for_symbol`), clipping to graphs, and forgetting a page's graphs. |
 | `common.py` | Thresholds the steps share. |
@@ -58,7 +63,8 @@ each step that changes them, and the reason a graph was dropped.
 - `graphs/nongraphs.py` rejects "graphs" that are not graphs: running text, ruled tables, grids of numbers and boxes of filled-in forms.
 - `text/titles.py` finds titles and figure captions.
 - `graphs/twin_axes.py` decides which scale each series of a two-scale graph uses.
-- `graphs/radial.py` finds and reads the charts with no x and y axes: polar plots, radar charts, ternary plots and parallel coordinates (called from the pipeline, not a graph step).
+- `graphs/timeline.py` finds event timelines (dated ticks on a line, no scale, no y axis), called from `stages/graphs.py` after the graph steps; a graph found along a timeline's line gives way, and the chart step `timeline_events` writes one point per tick.
+- `graphs/radial.py` finds the charts with no x and y axes: polar plots, radar charts, ternary plots and parallel coordinates (called from the pipeline, not a graph step); `polar.py`, `ternary.py` and `parallel.py` find each kind, `radial_common.py` holds their records and `radial_rows.py` reads them into rows.
 
 ## Adding a step
 

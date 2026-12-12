@@ -4,6 +4,33 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 
 ## 13. Legends and series names
 
+* Line samples drawn through their marker's place (pgfplots: three points
+  on one level, start, middle and end, up to three segments running one
+  way) are samples like single strokes, so a key's label is measured from
+  the sample's end (Bach-PhD-132).
+* Labels centred in a legend's column (pgfplots centres them): a key with
+  no label within 3 font sizes takes the text level with it that starts
+  within 12 font sizes after it and is centred (within 1.5 pt) on the
+  label found for another key of its column, in its graph
+  (Bach-PhD-132's "ratio=OAG/SG", 24 pt past its sample). Legend patches
+  (swatches) take such centred labels too.
+* Two scales: when the series an axis title names exactly all lie on one
+  scale, the series left unplaced, and those placed only by a word they
+  share with that title, read against the other scale (Bach-PhD-132:
+  "ratio=OAG/SG" on "Ratio OAG/SG"; "Overlap-Aware Greedy (OAG)" on the
+  left though it shares "OAG").
+* A line's corner taken for a legend key names that line only (its
+  drawing step), not every line of its look (cbook1_2-1507's 53 black
+  pieces); a single marker glyph ("×") is no label.
+* Line legend samples: a stroke with a dash pattern is a dashed sample
+  with the pattern's dashes; samples written as level curves count; rows
+  of four dots or more under 1 pt are dotted samples; a piece whose two
+  ends are a data line's vertices is no sample; a label continues with the
+  words on its baseline within 0.6 of a font size (BanditAlgorithms_book-
+  102's "ETC with m in (6.5)").
+* A key's label whose left end is inside the graph holding the key counts
+  (a legend over the plot's corner: BayesianModelsCog_ReverseEngMind-445).
+
 * A framed list naming each bar - lines of one frame (stroked, or an
   outline drawn as a filled band), three or more, each "<number> <name>"
   - labels the bars (`label` column) when 80% of its lines name a bar,
@@ -152,6 +179,27 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   its corners once keys named "telegraph wire" and "railways"). A
   line's corner keys only a label with no marker beside it
   (2602.03839v2-029's "Qwen2.5 7B" on its flat line).
+* Two or more percentages set as one word ("5%2%": the labels of two
+  points too close to set apart, small-steps-OBHDP-ECformat-034) are
+  split into their values, each its share of the word's box by its
+  characters, before labels are matched to points.
+* A bar is no legend swatch: a label starting just right of a short bar
+  (no longer than twice the text's size) is still a data label
+  (phd-thesis-048's "764 (2)" at the end of a bar 9.6 pt long). A
+  panel's frame, as high as its graph and starting at its left side (the
+  facet strip beside it in the graph), is no note box: the values at the
+  bar ends inside it are labels ("180 (1)" in a panel of one bar).
+* A value printed at a horizontal bar's end as a number and a second
+  number in brackets, "5032 (166)" (naming step `bar_end_pairs`,
+  naming/barpairs.py), is that bar's printed value and the bracketed
+  number after it; the other horizontal bars of its row (centres within
+  a quarter of the thickness, on the same base) take the bracketed
+  number as theirs (phd-thesis-048: applications in grey, languages in
+  black over them). Written as x, see output (section 16).
+* A legend name that leaves a bracket open or closes one alone at its
+  start or end, apart from its words, loses it: phd-thesis-048's
+  "Application (" and "Language )", of the legend "Application
+  (Language)" with a key before each word.
 * A marker with a data label that is a word (not a number), in a graph
   with no legend keys of its own, takes no series name from other graphs'
   keys by colour (s41586-025-09215-4-005's panel a: its grey "Human" dot
@@ -171,6 +219,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   labelled dots "Claude 2" and "Llama", 86 pt apart in one column by
   chance, are no legend. A bar-legend patch (patch_swatches) is a key
   even alone (Energy-Efficient_GPU_AllocFreqMan-008's lone "V-FORGE").
+  Patches in a legend's frame starting within 10% of a graph's size past
+  it count as near it, and box plots' boxes name patches as bars do
+  (ISCME2019Zeinab-008's framed legends over six box plots).
+* A panel with no keys of its own takes, by marker, the keys one panel of
+  its figure holds, when it is the size of every keyed panel (within 10%
+  each way): 2604.07769v1-006's eight panels, the legend in the first;
+  not an inset or a panel of another kind.
 * Text outside the graph holding the marker (body text beside a data point
   at the plot's edge) is not a label.
 * In-graph legends with unreadable outlined names: keys when at least three,
@@ -262,3 +317,22 @@ shows #c01025 (Physical) and #143dfa (Cognitive).  A graph whose swatches
 are themselves within 0.3 of each other gets no near matches: those
 swatches sample a continuous colour scale (symbols-on-axes, #ff0500,
 #ff0e00, ...), and its markers belong to no single key.
+
+**Series named by callouts** (Employee_Retention_and_Turnover-239: "RJP
+Nurses" and "Control Nurses" in frames, an arrow from each to its
+curve): in a graph with no legend keys whose series no description at
+an end named, words (lines stacked; words of one line under half a font
+size apart joined) within a font size of an arrow's free end name the
+series its tip touches - the nearest marker series, bar series (the
+bar whose end it touches: gordon_cpu-014's "Sample" and "Predicted") or
+line (measured along the line's path, steps and all) within 8 pt or
+three head sizes. A graph's callouts must name two series or more (one
+arrow to a series is a data label: 1356058.1356080-007's "-O1" ...
+"-Os", four arrows to four markers of one series); the arrows used name
+no single point.
+
+* Box plot points are named by their box's colour, never matched as
+  markers (a little box plot in a legend key has the shape of every box).
+  The points of such a key take the label of its median: ICSE24_
+  Extrapolation-009's red key's lowest point, on the edge between two
+  keys, had the next key's label, and the red named nothing.

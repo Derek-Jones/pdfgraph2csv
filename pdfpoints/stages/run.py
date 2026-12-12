@@ -31,11 +31,11 @@ from ..rules import ChartContext, GraphContext, Tracer
 
 if TYPE_CHECKING:
     from ..charts.errbars import ErrorBars
-    from ..graphs.radial import Chart
+    from ..graphs.radial_common import Chart
     from ..naming.legend import SeriesNamer
     from ..options import Options
     from ..output.meta import RunInfo
-    from ..output.rows import Row
+    from ..output.row_record import Row
     from ..page import Page
     from ..read.document import Document
     from ..read.interpreter import Interpreter

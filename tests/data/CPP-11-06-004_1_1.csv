@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,tick,Decided to Purchase ERP,0,1992,,black,#000000
+1,1,tick,Purchased SAP R/3,0,1994.92,,black,#000000
+1,1,tick,Started Installation,0,1995.5,,black,#000000
+1,1,tick,Phase1 Go-Live,0,1996.25,,black,#000000
+1,1,tick,Full ERP Go-Live,0,1997,,black,#000000
+1,1,tick,SCM/CRM (Supply Chain Procurement),0,2003,,black,#000000

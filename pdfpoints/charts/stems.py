@@ -4,8 +4,11 @@ a marker.
 
 from __future__ import annotations
 
-from ..geometry import median
-from ..model import GraphOut, Path, Symbol
+import math
+
+from ..geometry import median, single_line, tolerance
+from ..model import Axis, GraphOut, Path, Symbol
+from ..scales import map_number
 
 _STEM_FOOT_PT = 0.25     # a stem's foot: within 0.25 pt of the zero line
 _STEM_EDGE_PT = 0.3      # the plot's edge: within 0.3 pt
@@ -17,7 +20,24 @@ _STEMS_EVEN_MIN = 4      # evenly spaced stems: 4 or more
 _STEMS_EVEN_PT = 0.05    # gaps equal within 0.05 pt
 _STEM_HEIGHTS_MIN = 3    # 3 heights or more
 _STEM_SPINE_PT = 2.5     # an axis line set in from the plot box's side by up to 2.5 pt
+_STEM_ON_AXIS_PT = 0.5   # a stroke on the y axis's own line (within 0.5 pt) is that line
 _STEM_LEVEL_FRAC = 0.5   # stems of one height on the zero line: over half the plot high
+
+
+_LOG_MINOR = 0.02  # a log minor tick: a whole multiple of a power of ten within 2%
+
+
+def _log_minor(xa: Axis, x: float) -> bool:
+    """Does page position x on log axis xa stand at a whole multiple (2 to
+    9) of a power of ten, within 2%?"""
+    m = xa["map"]
+    if m["kind"] == "nominal":
+        return False
+    v = float(map_number(m, x))
+    if v <= 0:
+        return False
+    k = v / 10 ** math.floor(math.log10(v))
+    return bool(abs(k - round(k)) <= _LOG_MINOR * k)
 
 
 def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
@@ -53,7 +73,7 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
         if y0 + _STEM_FOOT_PT < yz < y1:
             bases.append(yz)
     tol = _STEM_FOOT_PT
-    edge = max(_STEM_EDGE_PT, _STEM_EDGE_FRAC * w)
+    edge = tolerance(_STEM_EDGE_PT, _STEM_EDGE_FRAC, w)
     xa = graph["x"]
     tick_len = xa.get("tick_len") or 0.0
     labelled: list[float] = sorted(p for p, _ in xa.get("ticks", ()))
@@ -62,23 +82,36 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
     def on_tick_run(x: float) -> bool:
         if not step or step <= 0:
             return False
+        # (at a labelled tick, or on their run: the labels' places are
+        # rounded, so a run of six steps drifts - langdon_2022_TELO-019's
+        # 2000 tick 0.1 pt off it)
+        if any(abs(t - x) <= _STEM_ON_TICK_PT for t in labelled):
+            return True
         k = round((x - labelled[0]) / step)
         return abs(labelled[0] + k * step - x) <= _STEM_ON_TICK_PT
 
     found: dict[tuple, Symbol] = {}                # (x, base, top) -> stem
+    yax = graph["y"]
+    ya_line = yax["pos"] if yax.get("has_line") else None
     for p in paths:
         if not p.stroke or p.fill:
             continue
         for sp in p.subpaths:
-            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
+            seg = None if sp.closed else single_line(sp)
+            if seg is None:
                 continue
-            a, b = sp.start, sp.segs[0][-1]
+            a, b = seg
             if abs(a[0] - b[0]) > _STEM_UPRIGHT_PT:
                 continue
             x = (a[0] + b[0]) / 2
             if not (x0 + edge < x < x1 - edge):
                 continue
             spine = min(x - x0, x1 - x) <= _STEM_SPINE_PT
+            if ya_line is not None and abs(x - ya_line) <= _STEM_ON_AXIS_PT:
+                # (the y axis line itself, from 0 to the top label, 2.6 pt
+                # in from the plot box's side: BassModelWithExplanatory-
+                # Parameters-003's Excel axes, read as one stem)
+                continue
             for base in bases:
                 if abs(a[1] - base) <= tol:
                     top = b[1]
@@ -96,7 +129,9 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
                     # (a dotted grid line from the line of value 0 to the
                     # plot's top: 2609.19924v1-0017's TP panels)
                     break
-                if (tick_len and base == y0 and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
+                # (the foot the plot box's, or a line of value 0 on it:
+                # langdon_2022_TELO-019's log axis labels its foot "0")
+                if (tick_len and abs(base - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
                         and on_tick_run(x)):
                     break                          # a tick mark of the x axis
                 key = (round(x, 2), round(base, 2), round(top, 2))
@@ -112,13 +147,17 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
     by_len = {}
     for s in stems:
         n = abs(s["cy"] - s["base"])
-        if n > tol and s["base"] == y0:
+        if n > tol and abs(s["base"] - y0) <= _STEM_FOOT_PT:
             by_len.setdefault(round(n, 2), []).append(s)
     ticks = set()
     for group in by_len.values():
         xs = sorted(s["cx"] for s in group)
         gaps = [b - a for a, b in zip(xs, xs[1:])]
         if len(xs) >= _STEMS_EVEN_MIN and max(gaps) - min(gaps) <= _STEMS_EVEN_PT:
+            ticks.update(id(s) for s in group)
+        elif len(xs) >= _STEMS_EVEN_MIN and xa["map"]["kind"] == "log" and all(_log_minor(xa, x) for x in xs):
+            # (or on a log scale at whole multiples of its powers of ten:
+            # langdon_2022_TELO-019's gnuplot minor ticks at 2, 3 ... 9)
             ticks.update(id(s) for s in group)
     stems = [s for s in stems if id(s) not in ticks]
     heights = sorted(abs(s["cy"] - s["base"]) for s in stems if abs(s["cy"] - s["base"]) > tol)

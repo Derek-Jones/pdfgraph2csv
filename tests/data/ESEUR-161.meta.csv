@@ -1,4 +1,4 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
-1,1,,6.3,Accuracy of the value returned by the cos inues close to,R 3.6.3,R,52473,1.52,1.62,0.1,100000
+1,1,,6.3,Accuracy of the value returned by the cos in-,R 3.6.3,R,52473,1.52,1.62,0.1,100000
 1,2,,6.4,"Reported faults against number of installations (upper) and age (lower). Data from the ""wheezy"" Debian release.",R 3.6.3,R,14565,1,10000,1,10000
 1,3,,6.4,"Reported faults against number of installations (upper) and age (lower). Data from the ""wheezy"" Debian release.",R 3.6.3,R,14565,0,5000,1,10000

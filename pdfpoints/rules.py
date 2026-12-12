@@ -79,11 +79,11 @@ from .model import (
 from .observe import changed
 
 if TYPE_CHECKING:
+    from .normalise.stage import Normaliser
     from .options import Options
     from .page import Page
     from .read.document import Document
     from .read.interpreter import Interpreter
-    from .text.normalise import Normaliser
 
 
 class FindContext:
@@ -177,6 +177,86 @@ FILLED_SQUARES: Need[object] = Need(
     "filled squares or rectangles", lambda ss, c: any(s["shape"] in ("square", "rectangle") and s.get("filled") for s in ss))
 
 
+_F = TypeVar("_F", bound=Callable[..., object])   # a step's function
+
+
+class Step(Generic[_F]):
+    """One step of a list of steps run in order (the axis detectors, graph
+    steps, chart steps, naming steps): its name, its function and why it
+    exists (its docstring).  Typed by its function: Step[Callable[[GraphSearch],
+    None]] and so on."""
+
+    __slots__ = ("name", "run", "tool", "why")
+
+    def __init__(self, name: str, run: _F, why: str | None) -> None:
+        self.name = name
+        self.run = run
+        self.why = why
+        self.tool = ""      # the program whose habit it is (plug), or "" for every program
+
+    def __repr__(self) -> str:
+        return f"Step({self.name!r})"
+
+
+class Pluggable(Protocol):
+    """A step of a list a habit can be plugged into: Step, Rule, Normaliser."""
+
+    name: str
+    tool: str
+
+
+_P = TypeVar("_P", bound=Pluggable)
+
+
+class Habit:
+    """A rule written for one program's way of drawing, kept in
+    producers/habits/<tool>.py and plugged into a list of steps of the
+    analysis (which knows no program): `tool` (the program, lower case),
+    `name` (the step's name), `into` (the list's name) and `why`."""
+
+    __slots__ = ("into", "name", "tool", "why")
+
+    def __init__(self, tool: str, name: str, into: str, why: str) -> None:
+        self.tool, self.name, self.into, self.why = tool, name, into, why
+
+    def __repr__(self) -> str:
+        return f"Habit({self.tool}.{self.name})"
+
+
+# every habit plugged in, in the order plugged (producers.habits)
+HABITS: list[Habit] = []
+
+
+def habits_off() -> frozenset[str]:
+    """The habits PDFPOINTS_HABITS turns off for a run (a developer switch,
+    read as the habits are plugged in): "-r" (every habit of R) or
+    "-r.lattice_panels" (one), comma separated."""
+    spec = os.environ.get("PDFPOINTS_HABITS", "")
+    return frozenset(w.strip()[1:].lower() for w in spec.split(",") if w.strip().startswith("-"))
+
+
+def plug(steps: list[_P], step: _P, tool: str, into: str, *, after: str | None = None) -> None:
+    """Plug `step`, a habit of program `tool`, into the list `steps` (named
+    `into`): just after the step named `after`, or at the end.  Tagged with
+    its tool and recorded in HABITS; left out when PDFPOINTS_HABITS turns it
+    off.  A habit plugged in twice (the module imported again) is not
+    added again."""
+    off = habits_off()
+    if tool in off or f"{tool}.{step.name}" in off:
+        return
+    if any(s.name == step.name for s in steps):
+        return
+    step.tool = tool
+    at = len(steps)
+    if after is not None:
+        names = [s.name for s in steps]
+        if after not in names:
+            raise ValueError(f"plug {tool}.{step.name}: no step {after} in {into}")
+        at = names.index(after) + 1
+    steps.insert(at, step)
+    HABITS.append(Habit(tool, step.name, into, getattr(step, "why", "") or ""))
+
+
 class Rule(Generic[C]):
     """One step of a filter chain: `run(symbols, ctx)` returns the symbols
     it keeps (and any it adds); `why` says what it does: the first sentence
@@ -186,7 +266,7 @@ class Rule(Generic[C]):
     symbols it adds: 1, a guess, unless given).  `needs`: the conditions
     without which it would change nothing (see the module's docstring)."""
 
-    __slots__ = ("level", "name", "needs", "run", "told", "why")
+    __slots__ = ("level", "name", "needs", "run", "told", "tool", "why")
 
     def __init__(self, name: str, run: Callable[[list[Symbol], C], list[Symbol]], why: str | None = None,
                  told: str | None = "", level: int = 1, needs: Sequence[Need[C]] = ()) -> None:
@@ -195,6 +275,7 @@ class Rule(Generic[C]):
         self.needs: tuple[Need[C], ...] = tuple(needs)
         self.told = "rule " + name if told == "" else told
         self.level = level
+        self.tool = ""      # the program whose habit it is (plug), or "" for every program
         text = " ".join((why if why is not None else getattr(run, "__doc__", None) or "").split())
         # (the first sentence)
         m = re.search(r"(?<!\.)\.(?!\.)\s", text)
@@ -291,7 +372,7 @@ class Tracer:
             print(f"[debug] page {self.page_no} normaliser {step.name}: paths -{pd} +{pa}, texts -{td} +{ta}, words -{wd} +{wa}", file=sys.stderr)
 
 
-def signature(s: Symbol) -> tuple:
+def signature(s: Symbol) -> tuple[object, ...]:
     """What a step may change in a symbol it keeps."""
     return (s.get("shape"), s.get("filled"), s.get("cx"), s.get("cy"), s.get("size"),
             s.get("rgb"), "frame" in s)

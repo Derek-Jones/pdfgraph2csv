@@ -1,0 +1,3 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,0,0,red,#ff0000
+1,1,filled-circle,,0,3.000004,0,red,#ff0000

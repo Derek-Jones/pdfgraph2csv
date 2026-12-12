@@ -22,7 +22,7 @@
   state).
 * **fontTools** maps glyph names in /Differences to Unicode (Adobe Glyph
   List) in `read/fonts.py`.
-* **python-dateutil** reads month names and date labels in `text/items.py`.
+* **python-dateutil** reads month names and date labels in `parse.py`.
 
 ## Pipeline (one page at a time)
 
@@ -33,7 +33,7 @@
 | 0. Open the file | `Document` (document) | decrypted, repaired file parsed by pdfminer |
 | 1. Draw the page | `Interpreter.run_page` (interpreter) | painted paths, text items, Dingbats markers, image boxes — all in page coordinates and drawing order |
 | 2. Read the text | `read_page_text` (stages.text) → `drop_hidden_glyphs` (occlusion), `outlined_text` (outlined_text), `merge_texts`, `attach_vector_minus` (text) | labels and words, including text drawn as outlines; text painted over by white boxes removed |
-| 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (graphs), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
+| 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `merge_tickless_labels`, `read_tick_labels` (axes.tick_reading), `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (R habit, producers.habits.r), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
 | 3a. Charts without axes | `find_radial`, `drop_covered_graphs`, later `take_symbols`, `radial_rows` (graphs.radial) | polar plots, radar charts and ternary plots (rings, spokes or a triangle, and their labels); their markers taken from the page's symbols; their rows (angle and radius, category and value, or three components), merged with the other graphs' in reading order |
 | 4. Find the markers | `find_page_symbols` (stages.symbols) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
 | 5. Describe graphs | `describe_graphs` (stages.titles) → `graph_rotation` (graphs), `find_title`, `find_figure_caption` (titles) | number, title, figure number and caption, 90° turns |
@@ -52,10 +52,13 @@ annotations, under `if TYPE_CHECKING:`, may name any layer); the case
 layers. From the bottom:
 
 ```
-shared      model  geometry  spatial  colours  context  options  scope  thresholds  page  parts  shapes  rules  observe
+shared      model  geometry  spatial  colours  context  options  scope  thresholds  page  parts  shapes  rules  observe  parse
 scales      axis mappings (no text, no drawing)
-read/       document  tokenizer  fonts  images  →  interpreter  tools  styles  memory   (pikepdf, pdfminer.six, fontTools)
-text/       occlusion  items  →  outlined_text  normalise  labels  titles  grouplabels   (python-dateutil in items)
+producers/  the programs that write PDFs: recorded names, styles, profiles (data)
+read/       document  tokenizer  fonts  images  shading  →  interpreter  memory   (pikepdf, pdfminer.six, fontTools)
+normalise/  one module per way of drawing several programs share: occlusion  discs  outlined_text/
+            fill_stroke  words  drawn_numbers  →  stage (NORMALISERS)
+text/       items  →  labels  titles  grouplabels   (python-dateutil in parse)
 axes/       finding axes
 graphs/     graphs  →  nongraphs  twin_axes  radial
 marks/      symbols  fragments  image_marks  →  filters/
@@ -63,6 +66,7 @@ charts/     bars  lines  line_legend  areas  boxes  ...  colourbar  errbars
 naming/     legend  endnames  barlist  datalabels
 output/     rows  meta  jsonout
 stages/     the stages of a page
+habits      producers/habits/: one program's rules each, plugged into the step lists above
 top         pipeline  →  cli  →  pdfgraph2csv.py
 dev tools   margins  margins_report (PDFPOINTS_MARGINS, tests/margins.sh)
             roles  roles_report (PDFPOINTS_ROLES, tests/roles.sh)
@@ -77,6 +81,20 @@ readings of whole axes (durations, months under years, short years) to
 line legends to `charts/line_legend`.  Their thresholds keep their old
 names as aliases (`thresholds.MOVED`).  No import goes up a layer: the
 role record, the last to do so, watches the pages as an observer.
+
+**Tool-specific code apart from common code** (2026-12-11).  The ways of
+drawing that two or more programs use are rewritten into one standard
+form by `normalise/`, one module each, so that the analysis (text, axes,
+graphs, marks, charts, naming: the core layers, which know no program)
+meets each thing one way.  Rules written for one program live in
+`producers/habits/<tool>.py`, a layer above the stages, and plug into the
+core's step lists (`rules.plug`): NORMALISERS, GRAPH_STEPS, and three plug
+points made for helpers once called directly - `scales.FUNC_SCALES`
+(matplotlib's symlog), `axes.ticks.TICK_REREADS` (gnuplot's mirrored ticks)
+and `axes.build.CATEGORY_LABELS` (Excel's labels set low).  The core
+packages stay at the top level rather than under a `core/` directory: the
+layering test names them as the core layers, and their module and
+threshold names stay as they were.
 
 **One page run.** What the stages produce for a page is held in one
 typed record, `stages.run.PageRun`, each field set by one stage: the
@@ -116,7 +134,7 @@ drawing and decides with thresholds, the search is a detector and the
 threshold test a small function of its own, so the decision can be read,
 tested and recorded alone.  Done so far:
 
-* fill and stroke pairs (`text.normalise.fill_stroke_pairs`):
+* fill and stroke pairs (`normalise.fill_stroke.fill_stroke_pairs`):
   `_painted_twice` finds paths drawn one after the other, one filled, one
   stroked; `_one_marker` decides: one marker outline (`_same_outline`:
   the very same subpath, or one read as the same marker shape whose
@@ -134,7 +152,7 @@ tested and recorded alone.  Done so far:
   rectangles and shapes over 20 pt (bars and frames are read as pairs by
   the axes and bars), sizes up to 15% apart, a step between the two,
   pattern overlays.
-* notes at a scale's end (`text.labels.scale_notes`): every text reading
+* notes at a scale's end (`text.axis_notes.scale_notes`): every text reading
   as a power of ten ("x10^-9", "1e7", "\u00b710^n") or an offset ("+1e6"),
   found once; an axis takes the nearest in place by
   `_axis_note_distance`, a colour bar by `charts.colourbar._bar_note_distance`.
@@ -325,9 +343,11 @@ not imported, and warned that it could not resolve it.
 
 **Mapping** (`axis["map"]`, an `AxisMap`, used by `scales.map_value`)
 : one of `LinearMap` (value = a·c + b), `LogMap` (log10 value = a·c + b),
-  `PiecewiseMap` (two linear pieces either side of `cut`: `a, b` and
-  `a2, b2`) or `NominalMap` (`ticks`: (position, label) — nearest label
-  wins), told apart by `kind`: mypy lets `ticks` or `cut` be read only
+  `PiecewiseMap` (linear stretches of a broken axis: `a, b` up to the
+  first cut, then `pieces`, a list of (cut, a, b) in order along the
+  axis - one for an axis broken once, two for one broken twice) or
+  `NominalMap` (`ticks`: (position, label) — nearest label
+  wins), told apart by `kind`: mypy lets `ticks` or `pieces` be read only
   once `kind` has been tested.  `n` labels were fitted with largest
   relative error `resid`.
 
@@ -389,7 +409,7 @@ from labels to points).  `page.index` holds the spatial indexes and other
 per-page caches (graph lookups, pattern dashes), built on first use and
 dropped with the page.
 `context.SETTINGS` holds command-line settings that change how markers and
-numbers are read (`decimal_comma`: whether text.items.parse_number takes a
+numbers are read (`decimal_comma`: whether parse.parse_number takes a
 comma for the decimal point or a thousands separator).
 
 ## Tolerances

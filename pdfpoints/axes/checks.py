@@ -4,10 +4,11 @@ nearer other lines or past the plot, duplicate and scattered axes.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from ..geometry import median
-from ..model import Axis, ScaleTicks
+from ..geometry import median, tolerance
+from ..model import Axis, Box, ScaleTicks, Text, pieces_of
+from ..parts import parts_of
 from ..spatial import BucketIndex
 from .build import far_from_all, interior_side
 from .categories import drop_part_category_axes
@@ -92,6 +93,14 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
     # the plot's sides taken for ticks - is no axis: VaskeBeaman2006-
     # Lessonslearned-003's Figure 1f)
     numcats = [a for a in axes if a.get("number_categories")]
+    known: list[list[Box]] = []
+
+    def frames() -> list[Box]:
+        if not known:
+            known.append([r["box"] for r in parts_of(page).frames if max(r["w"], r["h"]) >= _FRAME_MIN_PT and
+                          min(r["w"], r["h"]) >= _FRAME_THIN_PT]
+                         if page.drawn is not None else [])
+        return known[0]
     for a in axes:
         if any(c is not a and c["orient"] == a["orient"] and abs(c["pos"] - a["pos"]) <= 1.0 and
                min(c["hi"], a["hi"]) - max(c["lo"], a["lo"]) > 0.5 * (a["hi"] - a["lo"]) and
@@ -110,6 +119,8 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
             continue
         if _labels_past_plot(a, axes):
             continue
+        if _labels_in_frame(a, frames()):
+            continue
         if _labels_in_other_plot(a, axes):
             if a["has_line"]:             # (its ticks may share another graph's scale)
                 page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
@@ -125,6 +136,28 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
     out = _drop_mirror_misfits(out)
     _share_out_line(out)
     return drop_part_category_axes(out)
+
+
+_FRAME_MIN_PT = 20        # a plot's frame: a stroked rectangle 20 pt long or more, (phd-thesis-048)
+_FRAME_THIN_PT = 5        # 5 pt across or more (a ggplot panel of one bar: 5.2) (phd-thesis-048)
+_IN_FRAME_FRAC = 0.5      # a scale whose labels, over half of them, stand inside one
+_FRAME_REACH_PT = 0.25    # that does not reach its line within 0.25 pt
+
+
+def _labels_in_frame(a: Axis, frames: list[Box]) -> bool:
+    """A scale over half of whose labels stand inside plots' frames that
+    does not reach its line (within 0.25 pt; ggplot's panels stand 0.7 pt
+    apart): the numbers printed at the bars'
+    ends in the panel below, reached by the grid lines ending on the panel
+    above (phd-thesis-048: "228 (3)", "1174 (3)" ... under each of its
+    sixteen stacked ggplot panels, taken for x scales)."""
+    if a["map"]["kind"] == "nominal" or not a.get("labels") or not frames:
+        return False
+    k = 1 if a["orient"] == "x" else 0
+    others = [f for f in frames if not f[k] - _FRAME_REACH_PT <= a["pos"] <= f[k + 2] + _FRAME_REACH_PT]
+    inside = sum(1 for _, tx in a["labels"]
+                 if any(f[0] < tx["center"][0] < f[2] and f[1] < tx["center"][1] < f[3] for f in others))
+    return inside > _IN_FRAME_FRAC * len(a["labels"])
 
 
 _MIRROR_TICK_PT = 0.1     # mirrored ticks: within 0.1 pt of the other side's
@@ -213,13 +246,18 @@ def _labels_past_plot(a: Axis, axes: list[Axis]) -> bool:
     "IIAB", "Delta", "M-Avg" over bars hanging from 0)."""
     if a["orient"] != "x" or a["map"]["kind"] != "nominal" or not a.get("labels") or \
             a.get("low_labels"):
-        return False            # (labels set low on purpose: _low_category_labels)
+        return False            # (labels set low on purpose: producers.habits.excel)
     for y in axes:
         if y["orient"] != "y" or y["map"]["kind"] == "nominal" or not y["has_line"]:
             continue
         span = y["hi"] - y["lo"]
         if not (y["lo"] + _PAST_PLOT_FRAC * span < a["pos"] < y["hi"] - _PAST_PLOT_FRAC * span) or \
                 not a["lo"] - 2 <= y["pos"] <= a["hi"] + 2:
+            continue
+        # (between the y axis's labelled ticks, not under its lowest: 1217935.
+        # 1217942-011's log axis line runs 3 pt past its "1", below the x axis)
+        yt = [t for t, _v in y.get("ticks", ())]
+        if yt and not min(yt) < a["pos"] < max(yt):
             continue
         if all(not y["lo"] <= tx["center"][1] <= y["hi"] for _, tx in a["labels"]):
             return True
@@ -351,7 +389,11 @@ def _labels_inside(a: Axis) -> bool:
     if not a.get("inside") or not a.get("labels"):
         return False
     k = 1 if a["orient"] == "x" else 0
-    inside = all((tx["center"][k] - a["pos"]) * a["inside"] > 0 for _, tx in a["labels"])
+    # (a label read from pieces stands where they all do: a category named
+    # by two rows, one inside the plot and one outside -
+    # RankPseudo-RankIndependentObs-282's M, F over P, D1 ...)
+    inside = all((p["center"][k] - a["pos"]) * a["inside"] > 0
+                 for _, tx in a["labels"] for p in (pieces_of(tx) or [cast("Text", tx)]))
     if (a.get("from_labels") or a["map"].get("n", 3) <= 2) and a["map"]["kind"] != "nominal":
         # (or fitted to two labels only: panel (f)'s grid line at 10^-11
         # took the legend's "0.2" and "1" for an x axis)
@@ -412,7 +454,7 @@ def scattered_ticks(a: Axis) -> bool:
     if m.get("kind") != "linear" or len(pos) < _SCATTER_MIN:
         return False
     gaps = [b - c for c, b in zip(pos, pos[1:])]
-    best = max(sum(abs(h - g) <= max(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC * g) for h in gaps) for g in gaps)
+    best = max(sum(abs(h - g) <= tolerance(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC, g) for h in gaps) for g in gaps)
     return best < _SCATTER_FRAC * len(gaps)
 
 

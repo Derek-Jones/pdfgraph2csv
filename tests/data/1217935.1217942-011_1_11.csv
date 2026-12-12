@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,11,bar,,0,drivers/block,1.0066148,black,#000000
+1,11,bar,,0,drivers/bluetooth,4.027843,black,#000000
+1,11,bar,,0,drivers/char,1.0066148,black,#000000
+1,11,bar,,0,drivers/input,1.0066148,black,#000000
+1,11,bar,,0,drivers/isdn,4.027843,black,#000000
+1,11,bar,,0,drivers/media,13.094373,black,#000000
+1,11,bar,,0,drivers/net,2.0135851,black,#000000
+1,11,bar,,0,drivers/usb,100.77927,black,#000000
+1,11,bar,,0,drivers/w1,1.0066148,black,#000000
+1,11,bar,,0,sound/usb,4.027843,black,#000000

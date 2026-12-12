@@ -25,7 +25,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | month-axis | month names with years beneath; solid and dashed line series |
 | histogram | 16 small histograms; short bars that look like squares |
 | frame-corner-axes | body text beside a graph is no legend |
-| plus-symbols-log-axes | ~7700 '+' markers as separate strokes; numbered legend; clipped markers reported |
+| plus-symbols-log-axes | ~7700 '+' markers as separate strokes; numbered legend; clipped markers reported; the panel numbers 42 and 26, past the axis title above them, are no x labels; no sliver graph from '+' strokes and legend numbers |
 | 1209.1411v2-013 | outlined labels with exponent minus dashes; points beyond the axes; in-graph legend with unreadable names |
 | 2510.19281v2-013 | SPSS scatter converted by Inkscape: empty subpath after every shape; all text outlined (Bézier 0s, letters that look like markers); legend key beside a line sample converted to a thin rectangle |
 | log-clipped-markers | circles flattened into clipped fragments |
@@ -38,7 +38,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | mpl-twin-axes | matplotlib twinx: the scale of each series from the axis titles, from legend labels "(left axis)" / "(right axis)", and from tick label colours (no legend) |
 | 2205.01842-004 | seaborn darkgrid: no ticks or axis lines, white grid lines on grey; thin diamonds; the caption is not the title |
 | mpl-background-grid | darkgrid with thin diamonds; a plot area tiled with grey blocks whose white gaps are the only tick positions; known values (tolerance 1e-6) |
-| 2308.04748-008 | six matplotlib panels on light blue, grid lines through three panels in a row; sub-captions as titles; a centred caption above two-column text |
+| 2308.04748-008 | six matplotlib panels on light blue, grid lines through three panels in a row; sub-captions as titles; a centred caption above two-column text; the 0 under the corner goes to the x axis, whose scale fits it |
 | mpl-crossing-axes | spines through the origin (four quadrants); log axes crossing at 1 with grid lines at the y ends and a frame round the figure; known values (tolerance 1e-6) |
 | 3276496-020 | three Excel scatter plots, log axes 0.1 ... 10 crossing at 1 in the middle of the plot, grid lines at the y ends, frames |
 | mpl-label-ticks | x labels without ticks (1, 101, ... 1001), log y with grid lines at 1 and 10 only, body text above the chart box |
@@ -88,7 +88,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | PsychologyToPhylogeny-AnalysisCultEvo-170 | captions numbered with an appendix letter ("Figure B.3") or three levels ("1.1.2", horowitz2014-004); whole-number `B` labels are billions unless the page names a byte unit (horowitz2014-004's "1B" transistors join its log scale); side-by-side graphs sharing a y axis (already read) |
 | w21074-035 | a graph lying across ruled tables is dropped; regression cells (stars, bracketed standard errors) count as numbers (no points, no meta file) |
 | VaskeBeaman2006-Lessonslearned-003 | two alternating rows of number labels merged into categories; frame-side two-label scales dropped; short bars matched by place; labels of a nearer axis left to it; left-aligned titles; a "Figure 1c." title over a graph is no caption of the one above |
-| ESEUR-intro (pages 2, 6, 7, 9, 10, 11, 16) | R line charts clipped to the plot: lines with vertices outside the box kept whole (four of five GSR regions and all eight Wang topics had given nothing), pieces wholly out of view joined to their colour, R's device-edge cuts dropped; the axis title of the upper of two same-width panels is no title. All points checked against values recomputed from the scripts' data: within 0.13% |
+| ESEUR-intro (pages 2, 6, 7, 9, 10, 11, 16) | R line charts clipped to the plot: lines with vertices outside the box kept whole (four of five GSR regions and all eight Wang topics had given nothing), pieces wholly out of view joined to their colour, R's device-edge cuts dropped; the axis title of the upper of two same-width panels is no title. All points checked against values recomputed from the scripts' data: within 0.13%. The same pages read with `--jobs 2`, and with `--jobs 0 -o`, give the same output as one process |
 | roache_fundamentals_2009-193 | a graph whose category axis names one category at every tick (a heading word repeated across columns or tables: R R, actual actual) is a table (no points, no meta file) |
 | Sovinsky-paper-017 | lines printed as one stroke per piece with extra vertices read back on their evenly spaced x grid; dashed lines stroked dash by dash chained; level pieces of a line kept; stroked-dash legend keys; legends below the plot farther off when no other graph is nearer; a form's /BBox clips its content (a hidden old caption) |
 | PhysRevResearch.3.033169-009 | text read from outlines keeps its colour, so outlined tick labels in a series' colour choose its scale; circles rebuilt from curved pieces outside every plot box (round letters of coloured labels) dropped |
@@ -165,6 +165,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2407.03385v3 (--debug) | pages painting no path skipped before drawing (14 of 28), points unchanged |
 | 2411.16433v1-066 (PDFPOINTS_WHY) | the record of why each graph exists: a scale no longer shared, the record's difference names row_scale_graphs |
 | 2411.16433v1-066 (PDFPOINTS_SET) | thresholds as data: docs/THRESHOLDS.md current; a threshold changed for one run, unknown and ambiguous names refused |
+| 640000.640010-007 (PDFPOINTS_HABITS) | habits of single programs: each plugged in after its anchor and tagged; -spice leaves the milli labels unread |
 | 2411.16433v1-066 (--debug, graphs) | the graphs package: the steps of building graphs run in order, those that change the pairs or graphs reported |
 | gopinath2014mutations-004 (--debug) | the catalogue of graph parts: four tile blocks, no markers, bars, dash markers, ticks or lines from tiles (20 s to 15 s) |
 | 2407.03385v3 | colour-strip candidates sampled before being read whole; image predictors undone by qpdf: 3.5 min to 6 s; Type 3 fonts renumbered from code 0 read by glyph number; Type 3 em from the font box |
@@ -182,6 +183,8 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | mpl-scale-symlog, -logit, -logit-labels, -probit, -sqrt, -reciprocal | generated (`tests/make_chart_kinds_pdfs.py`): scales other than linear and log, fitted only when neither fits every label; logit labels "1 − 10^−2" and a stacked fraction ½; known values |
 | mpl-bands, mpl-band-scatter | generated: confidence bands (lone `fill_between` polygons) give `band-upper` and `band-lower` points named after their line; a fitted line inside a band among markers of its colour is reported; known values |
 | mpl-hexbin | generated: hexbin hexagons are heat-map tiles valued by the colour bar; known centres |
+| mpl-combo-broken-log, -inset-log, -outlined-slanted, -grid-slanted | generated (`tests/make_combination_pdfs.py`): features combined - a broken y axis over a log x axis with turned labels (found matplotlib's 10 pt break marks too long), an inset with a log scale, outlined labels turned 60 degrees, a shared grid with turned labels; known values |
+| mpl-combo-facet-broken, -slanted-log, -twin-log, -facet-log, -bars-slanted-log, -grid-inset | generated (`tests/make_combination_pdfs.py`): facet panels each with a broken y axis (two graphs); log-log with turned plain labels; twin scales linear/log assigned by axis colour; a 2 x 2 facet_wrap on a log scale (one graph: found the upper strip row running into the lower one's panels, fixed); bars on a log scale with turned names; an inset in each panel of a grid |
 | mpl-polar, mpl-radar, mpl-radar-polygon | generated: polar plot (angles snapped to the spokes), radar charts with circle and polygon grids, radial labels paired with rings by one shift, legend names, closing corners and fill-outline pairs taken once; known values |
 | mpl-ternary | generated: ternary plot, labels placed at their slanted ticks, components by barycentric weights, `z_coord`; known values |
 | mpl-rasterised | generated: a picture covering a plot (matplotlib's rasterized=True) is warned of as data points drawn as an image |
@@ -193,7 +196,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | mpl-parallel, mpl-slope, mpl-dumbbell | generated: parallel coordinates (axes no graph pairs, each named); slope chart markers joined by lines are no legend keys and take the names beside them; two numeric legend keys standing for series; known values |
 | mpl-slope-lines, mpl-ridgeline-polygons | generated: two-corner lines between categories (a slope chart without markers), named by the words at their ends, no legend keys; ridges as polygons (their tops); known values |
 | mpl-ridgeline | generated: ridges over category baselines, y category,height; known values |
-| boxer-1, -3, -15, -16, -22, -25, -28, -29, -31, -32, -45 | small bar charts with their drawing values: x axes at the bars' feet (no line, two names, unread outlines one per bar); numbers under pairs of bars name the pairs; ranges written min,max (bins between labels filled in, um in metres); the axis title under a row of names; legend beside the chart; a hidden old legend; a bar's frame layer; labels in forms of their own; "2 d", "8 w" in one run |
+| boxer-1, -3, -15, -16, -22, -25, -28, -29, -31, -32, -45 | small bar charts with their drawing values: x axes at the bars' feet (no line, two names, unread outlines one per bar); numbers under pairs of bars name the pairs; ranges written min,max (bins between labels filled in, in the labels' own unit); the axis title under a row of names; legend beside the chart; a hidden old legend; a bar's frame layer; labels in forms of their own; "2 d", "8 w" in one run |
 | overflow-exponent | "10^602" in body text |
 | encrypted*, enc-* | RC4-40/128, AES-128/256, user password |
 | 1953-02_#03-096 | a scanned page with OCR text and traced strokes: no graph |
@@ -205,7 +208,44 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2355585.2355594-027 | two violins are enough when each stands on a category tick (the third is flat against the plot top); outlined labels drawn as one word split into rows |
 | 2510.06844v1-028 | two facet grids stacked, a y axis per panel, x labels under each grid's bottom row: each panel on the nearest x axis below in its column and its own y axis; top right panels framed inside axes running along both strips; strips cut off the panels (not bars); gridlines 47 pt long no ticks of unread names |
 | 2609.07542v1-011 | bars rising past the top grid line kept up to the axes box they are clipped to; value labels set over such bars read |
-| 2609.19924v1-0017 | open panels with spines set 2 pt apart (allowance grows by the set-apart); stems of one height on the zero line are data; dotted grid lines and a set-apart y axis line are no stems |
-| 460-066 | R lattice with alternating axis sides: stacked one-row strip grids joined into one facet grid, panel names in the series column (numeric axes); tick labels never cut across a word space |
+| 2609.19924v1-0017 | open panels with spines set 2 pt apart (allowance grows by the set-apart); stems of one height on the zero line are data; dotted grid lines and a set-apart y axis line are no stems; a unit written on the top label only ("0, 50, 256 MB") read for the bare labels too |
+| 460-066 | R lattice with alternating axis sides: stacked one-row strip grids joined into one facet grid, panel names written after x (numeric axes; once in the series column); tick labels never cut across a word space |
 | 3626717-019 | matplotlib broken y axes (two subplots, slanted break marks) joined into one graph on a piecewise scale; unlabelled ticks numbered from 1; plot-wide clip boxes are no hatch |
+| Bach-PhD-132 | pgfplots: overlapping areas on one baseline; "|" stroke markers; legend with centred labels and samples through the markers; twin y scales by a series named in a title; a hidden tick label read top-down; callout labels and paragraph lines no titles; margin captions; x range from the axis description |
+| BanditAlgorithms_book-102 | smooth Bezier curves through their points read as lines; dash-patterned and curve-written legend samples; label continued past an italic word; a margin icon is no point |
+| BassModelWithExplanatoryParameters-003 | category names offset from one symbol (Ts-5 ... Ts+25) read as a scale; dotted curves of slanted dots traced through their middles; dot-row legend samples; the y axis line is no stem |
+| BayesianModelsCog_ReverseEngMind-445 | number codes as categories in any order; open outlines drawn back to their start (no ticks, bar outlines); outlined bars beside filled ones named white; a legend shared over the page |
+| BehavioralNetworkScience-303 | axis title under two category names no third category; Separation colour with a PostScript tint transform |
+| cbook1_2-1507 | markers set as text (Symbol-font x); crossing line pieces no marker; a line's corner key names that line only |
+| cbook1_2-083 | text markers kept where set (snapped only within 0.15 of a font size) |
+| Google-consumer-workloads-data-movement-004 | bar outlines as filled bands, several per path (no bars); axis lines and ticks as thin rectangles (no bars, no lines); run-together category names parted; hatched segments coloured by their pattern picture; pictured charts warned of; dashed grid rows and a far dotted rule no data |
+| CPP-11-06-004 | event timeline: dated ticks not in proportion, one point per event at its decimal-year date |
+| download-documents-144 | a table heading set word by word is no category axis (no graph) |
+| EarlyComputerIndustry-065 | floating stacks of bars, segments written min,max, names inside as labels |
+| Employee_Retention_and_Turnover-239 | oblong box markers on line vertices; slanted callout arrows from frames, their heads no points; series named by callouts |
+| fmcad-2016-proceedings-140 | letters X on grid points as cross markers, big for tiny plots; marker letters no labels |
+| gordon_cpu-014 | bar series named by callout arrows; a shaft in the axes path; no group names from titles; year ranges in years, as printed |
+| langdon_2022_TELO-019 | gnuplot step traces (level pieces no stroke markers); log minor ticks and foot ticks no stems |
+| 1217935.1217942-011 | histogram bars between numeric category labels estimated; numbers take no second line; log axis line past the x axis |
+| logpaper4DynamicCodecoveraage-007 | plus markers as four uneven arms (within 15%) |
+| Memory_systems_cacheDRAMdisk-342 | diagrams only: category axes far from their box no graph |
+| Gold_1-s2.0-S016764232400131X-main-031 | outlined x labels turned 60 degrees, overlapping, paired at their common offset; y axis broken twice (three stretches); outlined note letters no markers |
+| phd-thesis-048 | facet column named by side strips; bars of 0 and as thick as a panel; x the printed bar-end values, "5032,(166)"; bar values in frames no scales; short bars no swatches; legend brackets dropped |
+| argumentative_theory-predictions_evidence-007 | bars painted as axial shadings in clip rectangles (sh), coloured as the stretch shown; a CFF "ti" ligature with no ToUnicode entry read from its outline; a second line under a name that reads as a quantity ("10 year" / "olds") |
+| 16016-065 | Stata panels on light backgrounds side by side are no side strips (a strip under 0.6 of its panel's width); error bars |
+| small-steps-OBHDP-ECformat-034 | data labels set as one word ("5%2%") split between their points |
+| multiparty-tangrams-005 | a ggplot lattice of ten panels, jittered circles and means with error bars |
+| Liyanage_PhD-051 | a two-way facet grid's right-hand row strips make no one-column side-strip grid: 36 graphs |
+| 2310.07991-003 | axis lines 0.017 pt apart across a rounding edge kept apart; subscripts of two pieces (g oblique, 1 upright); printed counts used as bar values; sub-captions as titles |
+| 2355585.2355594-022 | violins lying down; whisker ends past a violin's tip; a red line's sliver no box; outlined row names with digits numbered |
+| 2604.07769v1-006 | a ruled table's column rules are no ticks; one panel's legend names the figure's like panels; cell values no tick numbers; y names along the axis centred; printed cell values used |
+| 2610.03095v1-019 | heat-map cells edged in white; heat maps as plot boxes for panels without axes; the page's one colour bar shared; rows of cell values split; cell outlines no series |
+| BEHROOZI_PhD-107 | two category names under the foot of a y axis make an axis |
+| experimental_psychology-book-450 | shading patterns (radial, Separation over CMYK) give a colour; two names at the foot of a y axis read from its labels |
+| ISCME2019Zeinab-008 | boxes clipped far below a log scale read as 0, medians left out; framed legend patches over box plots |
+| Thesis_SJ_Final2020-147 | a Word bar chart with error bars, read whole |
+| RankPseudo-RankIndependentObs-282 | categories named in two rows, one inside the plot (axes/categories.grouped_category_ticks_axis), written "P,M"; a label read from pieces stands where they all do (axes/checks._labels_inside); box medians drawn as small squares and whiskers as one stroke under the box (charts/boxes); triangles at the ends of the axis lines are arrowheads (marks/filters/drawn._line_end_head) |
+| BayesianModelsCog_ReverseEngMind-505 | a facet strip's name written after the value of the axis on its side, "x,strip" (output/rows; FacetInfo x_names, y_names), no longer in the series column |
+| ICSE24_Extrapolation-009 | side-strip grids reaching left over more columns of panels, each column named by its turned y title (facets._columns_left, _column_title); panels of their own named by their grid's strips, outlined or not (facets.strip_named_panels, `strip_names`); a facet grid's cells share one figure and caption (titles._share_grid_captions); box plot points named by their colour, a little box plot in a key labelled by its median (naming/legend/namer); dodged boxes touching (a hairline between their outlines) written at their shared side, after the slots are named (output/rows._touching_boxes; also Seongmin-PhD-044, 2003.04755v1-024): the user's rule |
+| mpl-combo-unread-y | a scatter plot with an unread axis: NA; three points give no graph |
 | bad-stream, damaged, not-a-pdf, no-graph, many-shapes, zero-width-glyph, doubtful-axes | clean failures and "no graph" |

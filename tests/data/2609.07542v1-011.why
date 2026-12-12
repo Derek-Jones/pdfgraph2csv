@@ -1,1 +1,1 @@
-page 1 graph 1: corner_pairs; x: panels, nominal, 3 labels; y: ticks, linear, 3 labels
+page 1 graph 1: corner_pairs; x: panels, nominal, 3 labels; y: ticks, linear, 3 labels; checks: plot 37% short of its clip box's height

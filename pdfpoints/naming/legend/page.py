@@ -6,9 +6,9 @@ outlines.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from ...geometry import frame_symbols, frame_texts, rect_distance
+from ...geometry import frame_symbols, frame_texts, height, rect_distance
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, Blob, Box, GraphOut, Line, Path, Symbol, Text, text_of
 from .keys import (
@@ -43,12 +43,11 @@ def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list[Blob]
 _CAPTION_START = re.compile(r"(?i)(fig(ure|\.)|table)\s*(?:[a-z]\.?)?[0-9]")
 
 
-def _caption_between(s: Symbol, rect: Box, caps: list[dict[str, Any]]) -> bool:
+def _caption_between(s: Symbol, rect: Box, caps: list[Box]) -> bool:
     """Does a caption line lie between symbol s and graph rect (across
     s's x, between them up or down)?"""
     x0, y0, x1, y1 = rect
-    for t in caps:
-        bx0, by0, bx1, by1 = t["bbox"]
+    for bx0, by0, bx1, by1 in caps:
         if not (bx0 <= s["cx"] <= bx1 or bx0 <= (x0 + x1) / 2 <= bx1):
             continue
         if (s["cy"] < by0 and by1 < y0) or (s["cy"] > by1 and by0 > y1):
@@ -85,8 +84,8 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
             # (the caption's whole first line)
             s = t["size"] or 1.0
             line = [o for o in texts if not o["rotated"] and abs(o["p0"][1] - t["p0"][1]) < _PAGE_LINE_EMS * s]
-            caps.append({"bbox": (min(o["bbox"][0] for o in line), min(o["bbox"][1] for o in line),
-                                  max(o["bbox"][2] for o in line), max(o["bbox"][3] for o in line))})
+            caps.append((min(o["bbox"][0] for o in line), min(o["bbox"][1] for o in line),
+                         max(o["bbox"][2] for o in line), max(o["bbox"][3] for o in line)))
     if caps and graphs:
         for i in list(legend):
             key = symbols[i]
@@ -142,11 +141,11 @@ def _unreadable_legend_keys(symbols: list[Symbol], texts: list[Text], blobs: lis
         if d > 0 and _UNREAD_WITH_LABELS:
             d = min(d, rect_distance(labelled[gi], s["cx"], s["cy"]) or d)
         rect = graphs[gi]["rect"]
-        if 0 < d <= _UNREAD_REACH_FRAC * (rect[3] - rect[1]):
+        if 0 < d <= _UNREAD_REACH_FRAC * (height(rect)):
             cands[i] = s
         elif d == 0:
             inner[i] = s
-        elif d <= _UNREAD_FAR * _UNREAD_REACH_FRAC * (rect[3] - rect[1]):
+        elif d <= _UNREAD_FAR * _UNREAD_REACH_FRAC * (height(rect)):
             far[i] = s
     # (a key a little further continues a column of keys within reach, one
     # key spacing below the last: the lower rows of 1-s2.0-S2001037021003627-

@@ -18,7 +18,7 @@ import tempfile
 from collections.abc import Iterable, Iterator
 from typing import IO, TYPE_CHECKING
 
-from .rows import Row
+from .row_record import Row
 
 if TYPE_CHECKING:
     _Spill = IO[bytes]
@@ -92,12 +92,13 @@ class RowStore:
     def __init__(self) -> None:
         self.use = ColumnUse()
         self._file: _Spill | None = None
-        self._spilled = 0                      # pages written to the file
+        self._spilled: list[tuple[int, int]] = []  # (page, offset) of each page written to the file
         self._held: list[Row] = []             # the last page's rows
 
     def add(self, rows: list[Row], last: bool) -> None:
         """One page's rows; `last`: no page is read after it (its rows are
-        kept, not written: a document of one page writes nothing)."""
+        kept, not written: a document of one page writes nothing).  Pages
+        may come in any order (--jobs: as they end)."""
         if not rows:
             return
         self.use.add(rows)
@@ -106,18 +107,23 @@ class RowStore:
             return
         if self._file is None:
             self._file = tempfile.TemporaryFile(prefix="pdfgraph2csv-")  # noqa: SIM115 - kept across pages, closed by close()
+        self._file.seek(0, 2)
+        self._spilled.append((rows[0]["page"], self._file.tell()))
         pickle.dump([r.pack() for r in rows], self._file, protocol=pickle.HIGHEST_PROTOCOL)
-        self._spilled += 1
 
     def pages(self) -> Iterator[list[Row]]:
-        """Each page's rows, in order (read back from the file one page at
-        a time)."""
+        """Each page's rows, in page order (read back from the file one
+        page at a time)."""
         f = self._file
-        if f is not None:
-            f.seek(0)
-            for _ in range(self._spilled):
-                yield [Row.unpack(t) for t in pickle.load(f)]
-        if self._held:
+        held = self._held[0]["page"] if self._held else None
+        for pno, offset in sorted(self._spilled):
+            if held is not None and held < pno:
+                yield self._held
+                held = None
+            assert f is not None
+            f.seek(offset)
+            yield [Row.unpack(t) for t in pickle.load(f)]
+        if held is not None:
             yield self._held
 
     def all(self) -> list[Row]:

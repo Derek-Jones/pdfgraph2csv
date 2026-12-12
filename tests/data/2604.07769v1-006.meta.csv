@@ -1,0 +1,10 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,HumanEval-Py,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,68,0,10000,7,8.5
+1,2,HumanEval-Java,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,5,7.5
+1,3,HumanEval-Cpp,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,6,8
+1,4,MBPP,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,8,11
+1,5,CrossCodeEval,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,9.6,10.8
+1,6,Bird-SQL,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,0.5,2
+1,7,DS-1000,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,2,3.5
+1,8,Mean of All Tasks,2,Performance trends on downstream programming tasks for models trained with Top and Bottom Samples selected by the 𝐷𝐼𝑆𝑐𝑜𝑟𝑒.,Matplotlib v3.9.0,matplotlib,66,0,10000,6,6.8
+1,9,,3,Spearman rank correlation of 𝐷𝐼𝑆𝑐𝑜𝑟𝑒 between different training stages of CodeShell-1B.,Matplotlib v3.10.1,matplotlib,25,CP20B,CP100B,CP100B,CP20B

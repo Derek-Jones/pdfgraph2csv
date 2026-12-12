@@ -6,17 +6,20 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
+from ..geometry import mid_x, mid_y
+from ..graphs.figures import describe, page_figures
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
-from ..model import Axis, Box, GraphOut, Picture, Text, text_of
+from ..model import Axis, Box, GraphOut, Picture, Point, Text, axis_copy, text_of
 from ..observe import found
 from ..output.meta import RunInfo
 from ..read.images import one_value
 
 if TYPE_CHECKING:
-    from ..output.rows import Row
+    from ..output.row_record import Row
     from ..page import Page
 
 
@@ -32,7 +35,14 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
     lines; the regression tests keep them next to each expected output, so
     that a change in a graph names the step behind it."""
     out = []
-    for g in graphs:
+    # (the composites each graph is part of that its axes do not show: a
+    # broken axis's stretches, an inset - graphs.figures)
+    told: dict[int, list[str]] = {}
+    for f in page_figures(list(graphs)):
+        if f["kind"] in ("broken_axis", "inset"):
+            for i in f["members"]:
+                told.setdefault(i, []).append(describe(f))
+    for i, g in enumerate(graphs):
         parts = [f'page {pno} graph {(g["no"] if g["no"] else "-")}: {g.get("made_by", "?")}']
         for k in ("x", "y", "x2", "y2"):
             a = g[k] if k in g else None  # noqa: SIM401 - keeps the TypedDict value type
@@ -40,6 +50,12 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
                 continue
             m = a["map"]
             parts.append(f'{k}: {a.get("made_by", "?")}, {m.get("kind", "?")}, {len(a.get("labels") or ())} labels{(", shared" if a.get("shared") else "")}')
+        if told.get(i):
+            parts.append("figure: " + ", ".join(told[i]))
+        if g.get("checks"):
+            # (what a well-read graph shows and this one does not:
+            # graphs.invariants, stages.validate)
+            parts.append("checks: " + ", ".join(g["checks"]))
         out.append("; ".join(parts))
     return out
 
@@ -53,7 +69,7 @@ _NAME_CAPTION = re.compile(r"(?i)\s*(fig(ure|\.)?|table)\s*\d")
 def _gap_to(r: Box, t: Text) -> float:
     """Distance from text t's centre to box r (0 inside)."""
     b = t["bbox"]
-    cx, cy = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
+    cx, cy = mid_x(b), mid_y(b)
     return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
 
 
@@ -91,8 +107,8 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
         got: list[str] = []
         for k in ("x", "y"):
             axes: list[Axis] = [c[k] for c in cells]
-            a: Axis = {**min(axes, key=lambda a: a["pos"]),
-                       "labels": [lab for a in axes for lab in a.get("labels") or ()]}
+            a = axis_copy(min(axes, key=lambda a: a["pos"]),
+                          labels=[lab for a in axes for lab in a.get("labels") or ()])
             if a["orient"] == "x":
                 a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
             else:
@@ -116,16 +132,16 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
         names[(pno, g["no"])] = (got[0], got[1])
 
 
-def renumber_graphs(graphs: list[GraphOut], rows: list[Row], info: RunInfo) -> None:
-    """Number the graphs that have rows 1, 2, 3 ... through the document,
-    in the order found; a graph without points gets no number (its meta
-    record shows none).  The numbers given while reading the page (and
-    shown in debug output) count every graph found: in
-    Statistical_Test_Coverage_for_Linux the graphs of pages 6, 8 and 11
-    give no points, and the CSV's graphs were numbered 2 and 4."""
+def renumber_graphs(graphs: list[GraphOut], rows: list[Row]) -> None:
+    """Number a page's graphs that have rows 1, 2, 3 ... in the order
+    found, counting from 1 on each page (the user asked for this); a
+    graph without points gets no number (its meta record shows none).
+    The numbers given while reading the page (and shown in debug output)
+    count every graph found on the page, with points or not."""
     used = {r["graph"] for r in rows}
     new = {}
     grid_no = {}
+    out_no = 0
     for g in graphs:
         if g["no"] in used:
             # (the cells of one facet grid are one graph: graphs/facets.py)
@@ -133,10 +149,10 @@ def renumber_graphs(graphs: list[GraphOut], rows: list[Row], info: RunInfo) -> N
             if grid is not None and grid in grid_no:
                 new[g["no"]] = grid_no[grid]
             else:
-                info.out_no += 1
-                new[g["no"]] = info.out_no
+                out_no += 1
+                new[g["no"]] = out_no
                 if grid is not None:
-                    grid_no[grid] = info.out_no
+                    grid_no[grid] = out_no
             g["no"] = new[g["no"]]
         else:
             g["no"] = 0                 # (no rows: no number, written "")
@@ -152,13 +168,18 @@ _PIC_GROW = 0.05
 _PIC_HEAT = 0.9       # (filling 90% of it: read as a heat map)
 
 
-def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], warn: Callable[[str], None]) -> None:
+def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], warn: Callable[[str], None],
+                  tiles: Sequence[Point] = ()) -> None:
     """Warn of a picture inside a plot: most likely many data points
     drawn as one image (matplotlib's rasterized=True, a dense scatter or
     density plot exported as a bitmap), whose points are not read - a
     picture covering a fifth of the plot or more, half of it or more
     inside the plot box (grown by 5% each way).  Not a picture read as a
-    heat map (filling 90% of the plot: colourbar.image_tiles).
+    heat map (filling 90% of the plot, which holds tiles read from a
+    picture, `tiles`: colourbar.image_tiles).  A picture holding 90% of
+    the plot or more counts however far it reaches past it (one picture
+    under all five plots of cultural-macroevolution-arcade-video-games-
+    007's figure).
     Made for mpl-rasterised."""
     for g in graphs:
         x0, y0, x1, y1 = g["rect"]
@@ -172,13 +193,15 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
             pa = (bx1 - bx0) * (by1 - by0)
             w = min(bx1, gx1) - max(bx0, gx0)
             h = min(by1, gy1) - max(by0, gy0)
-            if pa <= 0 or w <= 0 or h <= 0 or w * h < _PIC_INSIDE * pa:
+            holds = w > 0 and h > 0 and (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) >= _PIC_HEAT * area
+            if pa <= 0 or w <= 0 or h <= 0 or (w * h < _PIC_INSIDE * pa and not holds):
                 continue
             cover = min(1.0, (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) / area) \
                 if min(bx1, x1) > max(bx0, x0) and min(by1, y1) > max(by0, y0) else 0.0
             if cover < _PIC_COVER:
                 continue
-            if cover >= _PIC_HEAT and not g.get("radial"):
+            if cover >= _PIC_HEAT and not g.get("radial") and \
+                    any(x0 <= tx <= x1 and y0 <= ty <= y1 for tx, ty in tiles):
                 continue                  # (read as a heat map's tiles)
             if one_value(pic["xobj"]):
                 continue                  # (a plain box, no points: boxer 45)

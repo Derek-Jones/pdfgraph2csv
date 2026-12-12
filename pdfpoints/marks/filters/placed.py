@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import collections
 import math
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ...geometry import (
@@ -26,11 +27,12 @@ from ...geometry import (
     inside_rect,
     median,
     polyline_distance,
+    principal_axis,
     rect_area,
     rect_distance,
     vertices,
 )
-from ...model import RGB, Box, GraphGeometry, Path, Point, Symbol, Text, text_of
+from ...model import RGB, Box, GraphGeometry, Label, Path, Point, Symbol, Text, text_of
 from ...spatial import BoxGrid, DisjointSets, PointGrid, SortedIndex
 from ...text.items import WORD_RE
 
@@ -213,6 +215,94 @@ _DASHES_PER_EDGE = 4         # an edge has 4 or more dashes of one size
 _ICON_BOX_MIN = 1.5   # a diagram icon's box: 1.5 to 6 times the shape's size across
 _ICON_BOX_MAX = 6.0
 _ICON_LABEL_SIDES = 1.0  # a legend label within a box width beside it
+
+
+_FAR_SIDE_FRAC = 0.5  # a symbol far from every graph: farther than half the nearest one's smaller side
+_FAR_MIN_PT = 30      # and 30 pt
+_FAR_LABEL_EMS = 2.0  # a key's label: within 2 font sizes right of it
+_FAR_FEW = 5          # five shapes of their kind on the page or fewer (an icon's)
+_RULE_DOTS_MIN = 6    # a dotted rule: 6 alike shapes or more in one row or column,
+_RULE_LEVEL_PT = 0.5  # their middles in line within 0.5 pt,
+_RULE_EVEN = 0.1      # evenly spaced (every gap within 10% of the median)
+
+
+def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: Sequence[Label]) -> list[Symbol]:
+    """Shapes outside every graph and far from all of them (farther than
+    half the nearest graph's smaller side, and than 30 pt) that are like
+    no shape inside a graph (shape, fill and colour), five of their kind
+    on the page or fewer, are no points nor
+    keys: the white bubble of BanditAlgorithms_book-102's flask icon in
+    the margin, 100 pt above the plot, was its only marker and hid its two
+    lines.  A legend's keys are like the points they name, wherever the
+    legend stands, or have their label just right of them (within two
+    font sizes, on their line: 2411.16433v1-066's "Falcon-7b-instruct"
+    triangle, a series with no such points; `texts` holds unread words
+    too); squares and rectangles
+    (bar-legend patches) stay."""
+    from ..symbols import symbol_signature
+    if not graphs:
+        return symbols
+
+    def far(s: Symbol) -> bool:
+        for g in graphs:
+            x0, y0, x1, y1 = g["rect"]
+            reach = max(_FAR_MIN_PT, _FAR_SIDE_FRAC * min(x1 - x0, y1 - y0))
+            if rect_distance(g["rect"], s["cx"], s["cy"]) <= reach:
+                return False
+        return True
+    inside = {symbol_signature(s) for s in symbols
+              if any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs)}
+    def labelled(s: Symbol) -> bool:
+        right = s["cx"] + s["size"] / 2
+        # (unread words, drawn as outlines, too: 1-s2.0-S2001037021003627-
+        # main page 4's legend names, its open "Atomic" circle)
+        return any(("text" not in t or (not t.get("rotated") and text_of(t).strip())) and
+                   0 <= t["bbox"][0] - right <= _FAR_LABEL_EMS * (t["size"] or 1.0) and
+                   abs(t["center"][1] - s["cy"]) <= 0.6 * (t["size"] or 1.0) for t in texts)
+    # (a few only: a drawing beside the plot of many shapes is reported -
+    # the networks above 2204.07073-010's bars)
+    count: dict[tuple[str, bool, str], int] = {}
+    for s in symbols:
+        count[symbol_signature(s)] = count.get(symbol_signature(s), 0) + 1
+    # (far shapes in an evenly spaced row or column are a dotted rule of a
+    # diagram, of whatever kind or number: Google-consumer-workloads-data-
+    # movement-004's tiny squares down the columns of Figure 3, 60 pt
+    # from the bar chart they were given to)
+    rules = _dotted_rules([s for s in symbols if symbol_signature(s) not in inside and far(s)])
+    return [s for s in symbols if id(s) not in rules and (
+        s["shape"] in ("square", "rectangle") or symbol_signature(s) in inside or
+        count[symbol_signature(s)] > _FAR_FEW or not far(s) or labelled(s))]
+
+
+def _dotted_rules(symbols: list[Symbol]) -> set[int]:
+    """ids of the symbols that stand in evenly spaced rows or columns of
+    six or more of one kind (symbol_signature), level within 0.5 pt."""
+    from ..symbols import symbol_signature
+    out: set[int] = set()
+    kinds: dict[tuple[str, bool, str], list[Symbol]] = {}
+    for s in symbols:
+        kinds.setdefault(symbol_signature(s), []).append(s)
+    for group in kinds.values():
+        if len(group) < _RULE_DOTS_MIN:
+            continue
+        for k in (0, 1):                  # 0: columns (one x), 1: rows (one y)
+            def across(s: Symbol, k: int = k) -> float:
+                return s["cx"] if k == 0 else s["cy"]
+
+            def along(s: Symbol, k: int = k) -> float:
+                return s["cy"] if k == 0 else s["cx"]
+            lines: dict[int, list[Symbol]] = {}
+            for s in group:
+                lines.setdefault(round(across(s) / _RULE_LEVEL_PT), []).append(s)
+            for run in lines.values():
+                if len(run) < _RULE_DOTS_MIN:
+                    continue
+                run.sort(key=along)
+                gaps = [along(b) - along(a) for a, b in zip(run, run[1:])]
+                m = median(gaps)
+                if m > 0 and all(abs(gp - m) <= _RULE_EVEN * m for gp in gaps):
+                    out |= {id(s) for s in run}
+    return out
 
 
 def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Text],
@@ -450,7 +540,7 @@ def _foreign_crowds(symbols: list[Symbol], graphs: list[GraphGeometry], *, page:
 _CROWD_OWN_STYLE_FRAC = 0.5   # a crowd half of whose markers look like the graph's own is its own
 
 
-def _style(s: Symbol) -> tuple:
+def _style(s: Symbol) -> tuple[str, bool, tuple[float, ...] | None, float]:
     """A marker's look: shape, fill, colour and size (to a tenth of a point:
     song2025rigorous-002's stippled dots, of all sizes, are black circles
     like its markers)."""
@@ -594,12 +684,7 @@ def _pattern_dash_paths(paths: list[Path]) -> set[int]:
         if len(run) < _RUN_MIN or len({x[2] for x in run}) > _DOTS_SHAPES_MAX:
             return False
         pts = [(x[0], x[3]) for x in run]
-        mx = sum(p[0] for p in pts) / len(pts)
-        my = sum(p[1] for p in pts) / len(pts)
-        sxx = sum((p[0] - mx) ** 2 for p in pts)
-        syy = sum((p[1] - my) ** 2 for p in pts)
-        sxy = sum((p[0] - mx) * (p[1] - my) for p in pts)
-        ang = 0.5 * math.atan2(2 * sxy, sxx - syy)
+        ang, mx, my = principal_axis(pts)
         ux, uy = math.cos(ang), math.sin(ang)
         if any(abs(-(p[0] - mx) * uy + (p[1] - my) * ux) > _DOTS_LINE_PT for p in pts):
             return False

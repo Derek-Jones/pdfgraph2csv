@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, Callable, cast
 
-from ..geometry import median, path_bbox
+from ..geometry import least_squares, median, mid_y, path_bbox
 from ..model import Axis, Line, Path, Text
 from ..text.labels import label_anchor
 from .build import (
@@ -25,7 +25,9 @@ from .build import (
     labels_in_use,
 )
 from .categories import (
+    _CATS_MIN,
     category_label_ticks_axis,
+    grouped_category_ticks_axis,
     number_category_ticks_axis,
     small_multiple_lines,
 )
@@ -61,14 +63,29 @@ def detect_tickless_axes(s: AxisSearch) -> None:
             elif not there:
                 # category labels (words, or outlines that cannot be read)
                 n0 = len(axes)
+                # (two names do at a plot's corner, as two numbers do:
+                # BEHROOZI_PhD-107's seaborn box plot, "public" and
+                # "private" under its grey panel, no ticks)
+                least = _CORNER_CATS if orient == "x" and _at_foot(Line(lo, hi, pos), axes) else _CATS_MIN
                 if not category_label_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page,
-                                                  small=(lo, hi, pos) in small):
-                    number_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page)
+                                                  small=(lo, hi, pos) in small, least=least):
+                    if not grouped_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page):
+                        number_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page)
                 elif (rival := _rival_line(orient, Line(lo, hi, pos), axes[n0:], lines, s.texts, s.paths)) is not None:
                     trial = axes[:n0]
                     if category_label_ticks_axis(orient, rival, trial, debug, page=page,
                                                  small=rival in small):
                         axes[:] = trial
+    # (a second look along the x lines for two names at a plot's corner,
+    # once the y axes found from their labels are known: the x lines come
+    # first - experimental_psychology-book-450's "Heavy" and "Light" under
+    # a panel whose y axis is its labels 70 ... 80)
+    for lo, hi, pos in hs_lines:
+        line = Line(lo, hi, pos)
+        if hi - lo < _FRAME_MIN_PT or axes_on(axes, "x", line, max(1.0, _LINE_TOL_FRAC * (hi - lo))) or \
+                not _at_foot(line, axes):
+            continue
+        category_label_ticks_axis("x", line, axes, debug, page=page, least=_CORNER_CATS)
 
 
 _RIVAL_GAP_EMS = 0.5  # a rival line: as near the labels as the axis line, within half a label size
@@ -146,7 +163,7 @@ def label_ticks_axis(orient: str, line: Line, numeric: list[Text], axes: list[Ax
         # line: Energy-Efficient_GPU_AllocFreqMan-008's "500MHz" ...
         # "1700MHz" at 70 degrees under the execution time plot)
         c = label_anchor(t, orient, pos) if slant else \
-            advance_centre(t) if orient == "x" else 0.5 * (b[1] + b[3])
+            advance_centre(t) if orient == "x" else mid_y(b)
         near, far = (b[1], b[3]) if orient == "x" else (b[0], b[2])
         gap = max(near - pos, pos - far)
         if lo - tol <= c <= hi + tol and 0 <= gap <= 2 * size and \
@@ -276,13 +293,10 @@ def _snap_on(cs: list[float], cols: list[float], size: float) -> list[float] | N
             return None
         idx.append(idx[-1] + g)
     # the lattice: least squares of place on column number
-    n = len(cols)
-    mi, mx = sum(idx) / n, sum(cols) / n
-    sxx = sum((k - mi) ** 2 for k in idx)
-    if sxx <= 0:
+    line = least_squares(idx, cols)
+    if line is None:
         return None
-    b = sum((k - mi) * (x - mx) for k, x in zip(idx, cols)) / sxx
-    a = mx - b * mi
+    b, a = line
     if any(abs(a + b * k - x) > 0.25 * step for k, x in zip(idx, cols)):
         return None                   # not evenly spaced
     lab = (cs[-1] - cs[0]) / (len(cs) - 1)
@@ -301,6 +315,18 @@ def _snap_on(cs: list[float], cols: list[float], size: float) -> list[float] | N
 
 
 _CORNER_PT = 1.5  # an axis at a corner: within 1.5 pt
+_CORNER_CATS = 2  # two category names under a plot's foot make an axis (BEHROOZI_PhD-107)
+
+
+def _at_foot(line: Line, axes: list[Axis]) -> bool:
+    """Does a y axis fitted to three labels or more stand on x line `line`:
+    its lower end on the line, its line at one of the line's ends?  (Two
+    category names under a plot's foot; not at its top, where two words
+    are a heading or a legend.)"""
+    lo, hi, pos = line
+    return any(a["orient"] == "y" and a["has_line"] and a["map"]["kind"] != "nominal" and
+               a["map"].get("n", 0) >= 3 and abs(min(a["lo"], a["hi"]) - pos) <= _CORNER_PT and
+               min(abs(a["pos"] - lo), abs(a["pos"] - hi)) <= _CORNER_PT for a in axes)
 
 
 def _at_corner(orient: str, line: Line, axes: list[Axis]) -> bool:

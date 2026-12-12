@@ -6,10 +6,10 @@ from __future__ import annotations
 
 import bisect
 import re
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from ..geometry import median
-from ..model import Axis, Box, Label, Line, Path, ScaleTicks, centres_of, text_of
+from ..geometry import height, median, mid_x, mid_y
+from ..model import Axis, Box, Label, Line, Path, ScaleTicks, Text, centres_of, text_of
 from ..parts import parts_of
 from ..scales import fit_axis
 from ..spatial import SortedIndex
@@ -85,6 +85,7 @@ def small_multiple_lines(lines: list[Line]) -> set[Line]:
 _CAT_GAP_X_EMS = 4     # category labels within 4 font sizes of an x axis
 _CAT_GAP_Y_EMS = 25    # or 25 of a y axis (names may be long)
 _CATS_MIN = 3          # a category axis has 3 labels or more
+_ROW_SAME_EMS = 0.6    # labels of one row: off the line alike within 0.6 of a font size
 _CAPTION_SIZES = 1.3   # a caption under the labels: in a font 1.3 times theirs or larger
 _WORD_LEVEL_EMS = 0.4  # words of one label: level within 0.4 of a font size
 _WORD_GAP_EMS = 0.6    # and 0.6 of a font size apart
@@ -156,11 +157,11 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
                 def by_right_side(paths: list[Path] = paths) -> SortedIndex[Box]:
                     return SortedIndex(small_filled_boxes(paths), key=lambda box: box[2])
                 keys = page.index.get("small filled boxes by right side", paths, by_right_side)
-            if any(q[1] <= 0.5 * (b[1] + b[3]) <= q[3] and q[3] - q[1] <= _KEY_SIZES * size
+            if any(q[1] <= mid_y(b) <= q[3] and height(q) <= _KEY_SIZES * size
                    for q in keys.between(b[0] - _KEY_GAP_EMS * size, b[0] + 0.5)):
                 continue
         lo2, hi2 = (b[1], b[3]) if orient == "x" else (b[0], b[2])
-        mx, my = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
+        mx, my = mid_x(b), mid_y(b)
         if any(x0 < mx < x1 and y0 < my < y1 for x0, y0, x1, y1 in boxes):
             continue
         gap = max(lo2 - pos, pos - hi2)
@@ -234,6 +235,17 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
                     r[1] > max(q[1] for q in row) + median(q[2] for q in row) and \
                     not any(q[3]["bbox"][k] <= r[0] <= q[3]["bbox"][k + 2] for q in rest):
                 near = rest
+    if orient == "x" and len(near) > 2:
+        # (one label on a farther row, not the second line of a label of the
+        # row nearest the line, is the axis title under the names:
+        # BehavioralNetworkScience-303's "Subcorpus", centred between
+        # "Conspiracy" and "Mainstream", made three evenly spaced categories)
+        g0 = min(r[1] for r in near)
+        row0 = [r for r in near if r[1] <= g0 + _ROW_SAME_EMS * r[2]]
+        rest = [r for r in near if r not in row0]
+        if len(rest) == 1 and len(row0) >= 2 and not any(
+                q[3]["bbox"][0] <= rest[0][0] <= q[3]["bbox"][2] for q in row0):
+            near = row0
     flush = None
     if orient == "y":
         near, flush = _flush_left_column(near, pos)
@@ -331,7 +343,7 @@ def _framed_words(texts: list[Label], orient: str, line: Line, page: Page) -> bo
     or a note, not its labels."""
     lo, hi, pos = line
     pt = parts_of(page)
-    cs = [(0.5 * (t["bbox"][0] + t["bbox"][2]), 0.5 * (t["bbox"][1] + t["bbox"][3])) for t in texts]
+    cs = [(mid_x(t["bbox"]), mid_y(t["bbox"])) for t in texts]
     # (stroked frames, and outlines drawn as filled bands: the mission list's)
     for x0, y0, x1, y1 in [r["box"] for r in pt.frames] + list(pt.rings):
         if not all(x0 <= cx <= x1 and y0 <= cy <= y1 for cx, cy in cs):
@@ -356,7 +368,7 @@ def _level_with_plot_text(cats: list[NearLabel], boxes: list[Box], line: Line, p
         return False
     # (texts in the third of the plot nearest the side)
     inside = [t["bbox"][1] for t in page.text_facts.nominal_labels
-              if any(y0 < 0.5 * (t["bbox"][1] + t["bbox"][3]) < y1 and x0 < t["bbox"][0] and t["bbox"][2] < x1 and
+              if any(y0 < mid_y(t["bbox"]) < y1 and x0 < t["bbox"][0] and t["bbox"][2] < x1 and
                      min(abs(pos - t["bbox"][0]), abs(pos - t["bbox"][2])) <= _CAT_NEAR_FRAC * (x1 - x0)
                      for x0, y0, x1, y1 in sides)]
     return bool(inside) and all(
@@ -419,13 +431,87 @@ _SECOND_ROW_FRAC = 0.8  # its gaps 80% of its labels
 _NUMCAT_TURN_DEG = 15  # number categories turned a quarter turn: within 15 degrees of 90
 
 
+_GROUP_CENTRE_FRAC = 0.2  # a group's middle within 0.2 of the groups' spacing of its name (RankPseudo-RankIndependentObs-282)
+
+
+def grouped_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: bool, *, page: Page) -> bool:
+    """An x axis line without tick marks named in two rows: an inner row
+    naming the categories, the same names over again in every group, and
+    an outer row naming the groups, each name centred on its group
+    (RankPseudo-RankIndependentObs-282's box plots by dose and sex: M F
+    M F ... just above the line, inside the plot, P D1 ... D4 under it).
+    Both rows lie within 4 label sizes of the line, on either side; the
+    inner row's labels are as many as two or more for each group name.
+    The inner labels' centres are the category positions, each named by
+    its two labels, the lower first ("P,M": the user's rule for a label
+    over another, as for a facet strip over an x value)."""
+    if orient != "x":
+        return False
+    lo, hi, pos = line
+    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    taken = labels_in_use(axes)
+    near: list[Label] = []
+    for t in page.text_facts.nominal_labels:
+        b, size = t["bbox"], t.get("size") or 1.0
+        if id(t) in taken or t.get("rotated") or not re.search(r"[A-Za-z]", text_of(t)):
+            continue
+        gap = max(b[1] - pos, pos - b[3])
+        if lo - tol <= mid_x(b) <= hi + tol and 0 <= gap <= _CAT_GAP_X_EMS * size:
+            near.append(t)
+    # rows of labels by baseline
+    rows: list[list[Label]] = []
+    for t in sorted(near, key=lambda t: t["bbox"][1]):
+        if rows and abs(rows[-1][0]["bbox"][1] - t["bbox"][1]) <= _LABEL_LEVEL_EMS * (t.get("size") or 1.0):
+            rows[-1].append(t)
+        else:
+            rows.append([t])
+    for inner in rows:
+        for outer in rows:
+            if outer is inner or len(outer) < 2 or len(inner) < 2 * len(outer) or len(inner) % len(outer):
+                continue
+            ins = sorted(inner, key=lambda t: mid_x(t["bbox"]))
+            outs = sorted(outer, key=lambda t: mid_x(t["bbox"]))
+            oc = [mid_x(t["bbox"]) for t in outs]
+            if len(oc) > 2 and not evenly_spaced(oc):
+                continue
+            step = median([b - a for a, b in zip(oc, oc[1:])])
+            m = len(ins) // len(outs)
+            groups = [ins[i * m:(i + 1) * m] for i in range(len(outs))]
+            names = [[text_of(t).strip() for t in grp] for grp in groups]
+            # (the same names in every group, each group narrower than the
+            # groups' spacing and centred on its name)
+            if any(n != names[0] for n in names) or any(
+                    mid_x(grp[-1]["bbox"]) - mid_x(grp[0]["bbox"]) >= step or
+                    abs(median([mid_x(t["bbox"]) for t in grp]) - c) > _GROUP_CENTRE_FRAC * step
+                    for grp, c in zip(groups, oc)):
+                continue
+            if _framed_words(ins + outs, orient, line, page):
+                continue
+            lower_inner = inner[0]["bbox"][1] < outer[0]["bbox"][1]
+            pairs: list[tuple[float, Label]] = []
+            for grp, o in zip(groups, outs):
+                for t in grp:
+                    low, up = (t, o) if lower_inner else (o, t)
+                    # (every label here is read text: words were asked for)
+                    label = cast("Text", dict(t))
+                    label["text"] = f"{text_of(low).strip()},{text_of(up).strip()}"
+                    label["pieces"] = [cast("Text", t), cast("Text", o)]   # (both rows in use: labels_in_use)
+                    pairs.append((mid_x(t["bbox"]), label))
+            g = label_tick_group(line, [c for c, _ in pairs], median(t.get("size") or 1.0 for t in ins),
+                                 extended=True)
+            g["label_pairs"] = pairs
+            return axes_from_group(g, orient, line, [], axes, debug, page=page)
+    return False
+
+
 def number_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: bool, *, page: Page) -> bool:
     """An x axis line without tick marks whose labels are numbers that
     follow no scale: categories named by numbers (Memory_systems_cacheDRAMdisk-051's
     PERL chart: system bandwidths 0.1, 0.2, 0.4 ... 25.6, each centred under
     its group of bars, unevenly spaced).  A row of four or more level
     numbers beside the line (within 2 label sizes, one baseline), within
-    its span, rising along it, not fitting a linear or log scale; their
+    its span, rising along it (or codes: whole numbers of one number of
+    digits, all different, in any order), not fitting a linear or log scale; their
     centres are the category positions.  A second row just below (within
     1.8 label sizes) whose labels fall one in each gap of the first's (80%
     of them or more) is merged with it: labels set alternately in two rows
@@ -450,7 +536,7 @@ def number_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug:
             continue
         b, size = t["bbox"], t["size"] or 1.0
         gap = max(b[1] - pos, pos - b[3])
-        c = 0.5 * (b[0] + b[2])
+        c = mid_x(b)
         if lo - tol <= c <= hi + tol and 0 <= gap <= _NUMCAT_GAP_EMS * size and b[3] <= pos + 0.5 * size:
             found.append((c, t, gap))
     if len({quarter(t) for _, t, _g in found}) > 1:
@@ -491,7 +577,11 @@ def number_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug:
     if any(abs((t.get("angle") or 0.0) % 360 - 180) < 1 for _, t in row):
         return False
     vals = [t["value"] or 0.0 for _, t in row]    # (every value is set: those without were passed over)
-    if any(q <= p for p, q in zip(vals, vals[1:])):
+    # (or codes in any order: whole numbers of one number of digits -
+    # BayesianModelsCog_ReverseEngMind-445's figure codes 424, 224, 324, 514)
+    words = [text_of(t).strip() for _, t in row]
+    codes = all(w.isdigit() for w in words) and len({len(w) for w in words}) == 1 and len(set(words)) == len(words)
+    if not codes and any(q <= p for p, q in zip(vals, vals[1:])):
         return False
     pairs = ScaleTicks([(c, v) for c, t in row if (v := t["value"]) is not None], [0.0] * len(row), [t for _, t in row])
     m = fit_axis(pairs)

@@ -5,11 +5,11 @@ be labels.
 from __future__ import annotations
 
 from ..model import Blob, PartKey, Text, text_of
+from ..normalise.stage import normalise_page
+from ..normalise.words import join_subscripts, split_numbers, split_wide_gaps
 from ..page import Page
 from ..read.interpreter import Interpreter
 from ..rules import Tracer
-from ..text.items import join_subscripts, split_numbers
-from ..text.normalise import normalise_page
 
 _NOMINAL_MAX_CHARS = 40  # category label candidates are at most 40 characters
 
@@ -29,6 +29,8 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
     # (several numbers set as one string, "12.8 25.6", one label each)
     # (subscripts joined to their words: "N2", "DT3")
     labels, page.text_facts.subscripts = join_subscripts(texts)
+    # (labels run together with a wide gap, one label each)
     page.text_facts.nominal_labels = [u for t in labels if text_of(t).strip()
-                           and len(text_of(t).strip()) <= _NOMINAL_MAX_CHARS for u in split_numbers(t)] + d.blobs
+                                      and len(text_of(t).strip()) <= _NOMINAL_MAX_CHARS
+                                      for v in split_wide_gaps(t) for u in split_numbers(v)] + d.blobs
     return texts, d.text_parts, d.blobs

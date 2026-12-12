@@ -34,7 +34,7 @@ The parts below are still hand-written; these packages could take them over.
 | Package | What it would replace |
 |---|---|
 | **NumPy** | Most loops over points: box computations, distances and least-squares fits (`numpy.linalg.lstsq` in `scales.fit_axis`). |
-| **SciPy** | `scipy.spatial.cKDTree` replaces the ad-hoc spatial grids (cover index, cross-stroke matching, word grouping, stacked-marker counting). `scipy.sparse.csgraph.connected_components` replaces `DisjointSets`. `scipy.optimize.linear_sum_assignment` gives an optimal one-to-one tick↔label matching instead of the greedy "best pairs first" in `labels.assign_labels`. |
+| **SciPy** | `scipy.spatial.cKDTree` replaces the ad-hoc spatial grids (cover index, cross-stroke matching, word grouping, stacked-marker counting). `scipy.sparse.csgraph.connected_components` replaces `DisjointSets`. `scipy.optimize.linear_sum_assignment` gives an optimal one-to-one tick↔label matching instead of the greedy "best pairs first" in `tick_labels.assign_labels`. |
 | **Shapely** | Polygons from flattened subpaths, point-in-polygon, areas, holes, rectangle tests and `STRtree` spatial indexes (`occlusion`, `symbols`, `fragments`). |
 | **bezier** or **svgpathtools** | Bézier evaluation and flattening (`geometry.flatten_subpath`, `geometry.bezier_point`). |
 | **scikit-image** | `skimage.measure.CircleModel` with `ransac` for the circle fits when rebuilding fragmented markers (`marks/fragments.py`). |

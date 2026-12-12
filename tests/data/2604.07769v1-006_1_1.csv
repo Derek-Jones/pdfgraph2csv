@@ -1,0 +1,69 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,band-upper,,0,0,6.69254658,steelblue,#1f77b4
+1,1,band-lower,,0,0,6.69254658,steelblue,#1f77b4
+1,1,band-upper,,0,0,6.69254658,darkorange,#ff7f0e
+1,1,band-lower,,0,0,6.69254658,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,1e-05,6.69254658,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,1e-05,6.69254658,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,1000.00002,7.57159741,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,1000.00002,7.23449117,darkorange,#ff7f0e
+1,1,band-upper,,0,1000.00003,8.40305299,steelblue,#1f77b4
+1,1,band-lower,,0,1000.00003,6.83268784,steelblue,#1f77b4
+1,1,band-upper,,0,1000.00003,8.01631454,darkorange,#ff7f0e
+1,1,band-lower,,0,1000.00003,6.72360249,darkorange,#ff7f0e
+1,1,band-upper,,0,2000,7.66985883,steelblue,#1f77b4
+1,1,band-lower,,0,2000,7.17391304,steelblue,#1f77b4
+1,1,band-upper,,0,2000,8.09041491,darkorange,#ff7f0e
+1,1,band-lower,,0,2000,7.11180124,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,2000.00002,7.40954302,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,2000.00002,7.63727259,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,1,2514.8819728,6.96949261458,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,1,2514.8819728,6.74463571115,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,3000.00002,7.26053747,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,3000.00002,7.37188891,darkorange,#ff7f0e
+1,1,band-upper,,0,3000.00003,8.03924061,steelblue,#1f77b4
+1,1,band-lower,,0,3000.00003,6.73267217,steelblue,#1f77b4
+1,1,band-upper,,0,3000.00003,7.94427434,darkorange,#ff7f0e
+1,1,band-lower,,0,3000.00003,6.75465838,darkorange,#ff7f0e
+1,1,band-upper,,0,4000,8.24996876,steelblue,#1f77b4
+1,1,band-lower,,0,4000,6.65090402,steelblue,#1f77b4
+1,1,band-upper,,0,4000,8.15417146,darkorange,#ff7f0e
+1,1,band-lower,,0,4000,6.92318099,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,4000.00002,7.38607153,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,4000.00002,7.48491898,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,5000.00002,7.65350861,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,5000.00002,8.03675663,darkorange,#ff7f0e
+1,1,band-upper,,0,5000.00003,8.47481805,steelblue,#1f77b4
+1,1,band-lower,,0,5000.00003,6.82755333,steelblue,#1f77b4
+1,1,band-upper,,0,5000.00003,8.70532684,darkorange,#ff7f0e
+1,1,band-lower,,0,5000.00003,7.42763949,darkorange,#ff7f0e
+1,1,band-upper,,0,6000,8.60083414,steelblue,#1f77b4
+1,1,band-lower,,0,6000,6.99120221,steelblue,#1f77b4
+1,1,band-upper,,0,6000,7.62291652,darkorange,#ff7f0e
+1,1,band-lower,,0,6000,6.67852423,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,6000.00002,7.85079198,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,6000.00002,7.18417088,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,7000.00002,7.77024907,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,7000.00002,7.33701885,darkorange,#ff7f0e
+1,1,band-upper,,0,7000.00003,8.19109116,steelblue,#1f77b4
+1,1,band-lower,,0,7000.00003,7.35904638,steelblue,#1f77b4
+1,1,band-upper,,0,7000.00003,7.69959495,darkorange,#ff7f0e
+1,1,band-lower,,0,7000.00003,6.62415257,darkorange,#ff7f0e
+1,1,band-upper,,0,8000,8.81261633,steelblue,#1f77b4
+1,1,band-lower,,0,8000,7.62953954,steelblue,#1f77b4
+1,1,band-upper,,0,8000,8.43167702,darkorange,#ff7f0e
+1,1,band-lower,,0,8000,7.44718279,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,8000.00002,8.27602628,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,8000.00002,7.78922313,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,9000.00002,8.30784412,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,9000.00002,7.75580274,darkorange,#ff7f0e
+1,1,band-upper,,0,9000.00003,8.56141465,steelblue,#1f77b4
+1,1,band-lower,,0,9000.00003,8.03183841,steelblue,#1f77b4
+1,1,band-upper,,0,9000.00003,8.29262896,darkorange,#ff7f0e
+1,1,band-lower,,0,9000.00003,7.17903427,darkorange,#ff7f0e
+1,1,band-upper,,0,10000,8.68725583,steelblue,#1f77b4
+1,1,band-lower,,0,10000,7.14463602,steelblue,#1f77b4
+1,1,band-upper,,0,10000,8.13664597,darkorange,#ff7f0e
+1,1,band-lower,,0,10000,6.91591759,darkorange,#ff7f0e
+1,1,cross,Top DIScore Samples,0,10000.00002,7.86299962,steelblue,#1f77b4
+1,1,filled-triangle,Bottom DIScore Samples,0,10000.00002,7.38827864,darkorange,#ff7f0e

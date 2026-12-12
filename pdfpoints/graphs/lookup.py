@@ -14,12 +14,17 @@ from ..geometry import (
     frame_rect,
     frame_symbols,
     frame_texts,
+    height,
     median,
+    mid_x,
+    mid_y,
     overlap_area,
     rect_area,
     rect_distance,
     rects_gap,
+    tolerance,
     vertices,
+    width,
 )
 from ..model import Box, GraphGeometry, Path, Symbol, Text
 from ..text.titles import find_title
@@ -42,10 +47,10 @@ def order_graphs(graphs: list[G]) -> list[G]:
     out = []
     while rest:
         top = rest[0]
-        h0 = top["rect"][3] - top["rect"][1]
+        h0 = height(top["rect"])
         row = []
         for g in rest:
-            h = g["rect"][3] - g["rect"][1]
+            h = height(g["rect"])
             ov = min(top["rect"][3], g["rect"][3]) - max(top["rect"][1], g["rect"][1])
             if ov > _ORDER_OVERLAP * min(h0, h):
                 row.append(g)
@@ -127,8 +132,8 @@ def set_graph_backgrounds(graphs: list[GraphGeometry], paths: list[Path], *, pag
         for b in papers:
             if min(x0 - b[0], y0 - b[1], b[2] - x1, b[3] - y1) >= -_BG_OUTSIDE_PT and \
                     rect_area(b) <= _BG_MAX_AREA * rect_area(g["rect"]) and not any(
-                        o is not g and b[0] <= (o["rect"][0] + o["rect"][2]) / 2 <= b[2] and
-                        b[1] <= (o["rect"][1] + o["rect"][3]) / 2 <= b[3] for o in graphs) and (
+                        o is not g and b[0] <= mid_x(o["rect"]) <= b[2] and
+                        b[1] <= mid_y(o["rect"]) <= b[3] for o in graphs) and (
                     best is None or rect_area(b) < rect_area(best)):
                 best = b
         g["paper"] = best
@@ -141,7 +146,7 @@ def set_graph_backgrounds(graphs: list[GraphGeometry], paths: list[Path], *, pag
         best = None
         for b in rects:
             m = min(x0 - b[0], y0 - b[1], b[2] - x1, b[3] - y1)
-            if m >= 2.0 and b[2] - b[0] <= _PAPER_WIDTH * w and b[3] - b[1] <= 2.0 * h and (
+            if m >= 2.0 and width(b) <= _PAPER_WIDTH * w and height(b) <= 2.0 * h and (
                     best is None or rect_area(b) < rect_area(best)):
                 best = b
         if best:
@@ -149,7 +154,7 @@ def set_graph_backgrounds(graphs: list[GraphGeometry], paths: list[Path], *, pag
     for g in graphs:
         g["bg"] = -1
         x0, y0, x1, y1 = g["rect"]
-        tol = max(_BG_TOL_PT, _BG_TOL_FRAC * max(x1 - x0, y1 - y0))
+        tol = tolerance(_BG_TOL_PT, _BG_TOL_FRAC, max(x1 - x0, y1 - y0))
         for b, idx in boxes:
             if abs(b[0] - x0) <= tol and abs(b[1] - y0) <= tol and \
                     abs(b[2] - x1) <= tol and abs(b[3] - y1) <= tol and idx > g["bg"]:
@@ -204,7 +209,7 @@ def _clip_graph(graphs: list[G], c: Box) -> G | None:
     being at most 1.5 times its area (the smallest such c's graph), or
     None: plots clip their markers to the plot box or a little beyond it."""
     best = None
-    carea = max(0.0, c[2] - c[0]) * max(0.0, c[3] - c[1])
+    carea = max(0.0, width(c)) * max(0.0, height(c))
     for g in graphs:
         area = max(rect_area(g["rect"]), 1e-9)
         ov = overlap_area(g["rect"], c)
@@ -222,7 +227,7 @@ def graphs_at(graphs: list[G], x: float, y: float, *, page: Page) -> list[G]:
 
 def _at_in(graphs: list[G], cache: _GraphAnswers, x: float, y: float) -> list[G]:
     if cache.at is None:
-        cell = max(median((max(g["rect"][2] - g["rect"][0], g["rect"][3] - g["rect"][1])
+        cell = max(median((max(width(g["rect"]), height(g["rect"]))
                            for g in graphs), 1.0), 1.0)
         grid = {}
         for k, g in enumerate(graphs):

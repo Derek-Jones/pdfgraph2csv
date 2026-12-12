@@ -47,7 +47,7 @@ candidate group of ticks, and the labels and map it got.
 
 | File | What it does |
 |---|---|
-| `__init__.py` | The interface: `AxisSearch` (the strokes, lines and numbers the detectors share), `Detector`, the list `DETECTORS` and `find_axes`, which tags each axis with the detectors that made it (`made_by`). |
+| `__init__.py` | The interface: `AxisSearch` (the strokes, lines and numbers the detectors share), the list `DETECTORS` (each a `rules.Step`: name, function, why) and `find_axes`, which tags each axis with the detectors that made it (`made_by`). |
 | `segments.py` | The page's horizontal and vertical pieces, made once per page. Open strokes are the tick candidates, all lines can be axis lines, and dark lines can be panel borders. Background blocks and tiled backgrounds add grid and axis lines. Heat-map tiles are left out. |
 | `build.py` | Making an axis from a group of tick places and its labels (`axes_from_group`), and the helpers and tolerances the detectors share. It also gives the uncertainty of axes whose label centres stand in for ticks. |
 | `ticks.py` | **Detector `ticks`.** Groups of short parallel strokes of one length (or grid lines standing in for them) that touch an axis line. Groups are split by the lines they touch, at runs of even spacing and at panel borders. Grid lines of the same width belonging to charts stacked one above another are split into one grid per chart. |
@@ -59,13 +59,15 @@ candidate group of ticks, and the labels and map it got.
 | `bar_feet.py` | **Detector `bar_feet`.** Upright bar charts with no x axis at the bars' zero level (no axis line, or labels the other detectors could not read): a line along the bars' feet from the y axis takes the labels under them - words, numbers (the names of groups of bars when the bars stand in groups), two names over two parts of the bars, or unread outlines one per group of bars. |
 | `bare_bars.py` | **Detector `bare_bars`.** Horizontal bar charts drawn with nothing but bars and labels (no axis lines, ticks or grid): rows of bars of one thickness with their feet at one x, a row of numbers under them (one at the feet) making the x axis, and the feet a category y axis named by the labels to their left. |
 | `logs.py` | **Detector `logs`.** Log axes labelled only once or twice, scaled by their minor ticks. |
+| `numbered.py` | X axes with no tick labels at the foot of a labelled y axis: evenly spaced ticks numbered 1, 2, 3 ..., or a line whose description under it gives its two ends ("from 2015-06-04 to 2016-11-26"). Called after the detectors (`stages.graphs`). |
+| `tick_reading.py` | Tick labels read top-down once the axes are found (`stages.graphs`, after `merge_tickless_labels`): text no axis took at a tick, or where a tick of an evenly stepped run of labels is hidden, read alone, by its words or as joined fragments, and kept when it agrees with the axis's map (not refitted); rows of bare ticks whose readings fit one linear scale become axes. A label read from words or fragments lists those texts under `pieces` (`build.labels_in_use`, `graphs.nongraphs.axis_label_ids`). |
 | `checks.py` | Checks on the axes found: labels inside the plot, axes shadowed by others, labels nearer another line or past the plot, and duplicate and scattered axes. |
 
 ## Adding a way of finding axes
 
 Write a function that takes the `AxisSearch` and adds to (or reworks)
 `s.axes`, usually through `build.axes_from_group`. Give it a docstring
-naming the PDF that needed it, and add a `Detector` to `DETECTORS` at the
+naming the PDF that needed it, and add a `Step` to `DETECTORS` at the
 point in the order where it should see the axes found before it. The
 record of why each graph exists (`PDFPOINTS_WHY`) then names it as the
 maker of its axes.

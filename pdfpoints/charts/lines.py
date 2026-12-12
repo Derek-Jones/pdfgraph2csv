@@ -8,7 +8,7 @@ from __future__ import annotations
 import bisect
 import math
 from collections.abc import Sequence
-from typing import Any, Callable
+from typing import Callable
 
 from ..geometry import (
     axis_aligned,
@@ -160,6 +160,23 @@ def _straight_segs(sp: Subpath) -> bool:
         q = s[-1]
     n = len(sp.segs)
     return bent == 0 or (n >= _MOSTLY_STRAIGHT_MIN and bent * _MOSTLY_STRAIGHT_RATIO <= n)
+
+
+_SMOOTH_MIN = 5          # a smooth line: five curves or more
+
+
+def _smooth_through_points(sp: Subpath) -> bool:
+    """A line drawn smooth through its points (pgfplots' "smooth": a chain
+    of cubic curves joined at the data points - BanditAlgorithms_book-102's
+    two regret curves of 19 and 29 pieces): five curves or more, every
+    segment a curve, the joints running strictly one way along x (a
+    function's plot: circles and arcs turn back).  Its joints are its
+    points."""
+    if len(sp.segs) < _SMOOTH_MIN or any(seg[0] != "c" for seg in sp.segs):
+        return False
+    xs = [sp.start[0]] + [seg[-1][0] for seg in sp.segs]
+    steps = [b - a for a, b in zip(xs, xs[1:])]
+    return all(d > 0 for d in steps) or all(d < 0 for d in steps)
 
 
 def _clipped_to(p: Path, rect: Box, tol: float) -> bool:
@@ -415,7 +432,7 @@ _ENDS_OUT_IN = 0.8       # a line out of the plot at its ends only: 80% of its v
 _ENDS_OUT_MIN = 3        # (three at least)
 
 
-def _ends_out(pts: list[Point], inside: Callable[..., Any]) -> bool:
+def _ends_out(pts: list[Point], inside: Callable[[Point], bool]) -> bool:
     """Only the first and last vertices of a polyline (runs from either
     end) lie outside the plot, and 80% of them, three or more, inside."""
     flags = [inside(q) for q in pts]
@@ -431,7 +448,7 @@ def _ends_out(pts: list[Point], inside: Callable[..., Any]) -> bool:
     return all(flags[i:j + 1])
 
 
-def _stroked_lines(paths: list[Path], inside: Callable[..., Any], rect: Box | None = None, tol: float = 1.0) -> list[LinePiece]:
+def _stroked_lines(paths: list[Path], inside: Callable[[Point], bool], rect: Box | None = None, tol: float = 1.0) -> list[LinePiece]:
     """Open stroked polylines inside the plot, not all axis-parallel,
     joined where they continue each other (same colour and width).
 
@@ -456,7 +473,7 @@ def _stroked_lines(paths: list[Path], inside: Callable[..., Any], rect: Box | No
             continue
         clipped = rect is not None and _clipped_to(p, rect, tol)
         for sp in p.subpaths:
-            if sp.closed or not sp.segs or not _straight_segs(sp):
+            if sp.closed or not sp.segs or not (_straight_segs(sp) or _smooth_through_points(sp)):
                 continue
             pts = vertices(sp)
             n_in = sum(1 for q in pts if inside(q))
@@ -624,7 +641,7 @@ _OUTLINE_REACH_WIDTHS = 12  # slice middles chained within 12 widths
 _OUTLINE_FOUND_FRAC = 0.8   # 80% of the slices on the centre line
 
 
-def _outlined_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
+def _outlined_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[LinePiece]:
     """Lines converted to outlines (978-3-031-36060-2_2-006: each d3 curve
     of Figure 2.3 is one filled shape of 1 600 - 2 300 edges, a staircase of
     0.42 pt steps where the short square-capped strokes overlapped): a
@@ -745,9 +762,15 @@ _SHORT_DASH_ASPECT = 1.8  # (1.8 when one colour draws several dashed lines)
 _DASH_MAX_FRAC = 0.1     # and under 10% of the plot
 _DASHED_MIN = 6          # 6 dashes or more
 _DASHED_GAP_FRAC = 0.05  # a dash gap under 5% of the plot's width
+_GRID_ROW_PT = 0.05      # a dashed grid line: its dashes level and in one row within 0.05 pt,
+_GRID_ROW_SPAN = 0.8     # across 80% of the plot's width or more,
+_GRID_ROW_TICK_PT = 0.5  # on a y tick within 0.5 pt
+_DOT_MAX_PT = 1.5        # dots: dashes 1.5 pt long or less
+_DOT_SAME_DEG = 5        # all slanted one way (within 5 degrees)
+_DOT_TOL_FRAC = 0.5      # their line's corners kept to within half a dot
 
 
-def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]) -> list[LinePiece]:
+def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[LinePiece]:
     """Dashed lines drawn as small filled quadrilaterals: per colour, the
     dashes chained left to right, with a corner wherever the direction of
     successive dashes changes (or, on a dense labelled x axis, the line read
@@ -756,6 +779,12 @@ def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]
     w, h = x1 - x0, y1 - y0
     dashes: dict[RGB | None, list[Dash]] = {}   # colour -> its dashes
     stubs: dict[RGB | None, list[Dash]] = {}    # (shorter dashes, under 2.5 : 1 - see below)
+    # (the plot box may reach past the axis lines to the ends of ticks
+    # drawn outwards as filled dashes: those outside the lines are ticks -
+    # Google-consumer-workloads-data-movement-004's y ticks, read as a line)
+    ya, xa = graph["y"], graph["x"]
+    left = ya["pos"] if ya.get("has_line") and ya.get("orient") == "y" and ya["pos"] > x0 + 0.5 else None
+    foot = xa["pos"] if xa.get("has_line") and xa.get("orient") == "x" and xa["pos"] > y0 + 0.5 else None
     for p in paths:
         if not p.fill or p.stroke:
             continue
@@ -763,7 +792,8 @@ def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]
             if len(sp.segs) not in (3, 4) or sp.segs.has_curves():
                 continue
             q = vertices(sp)[:4]
-            if not all(inside(v) for v in q):
+            if not all(inside(v) for v in q) or (left is not None and all(v[0] <= left + 0.5 for v in q)) or \
+                    (foot is not None and all(v[1] <= foot + 0.5 for v in q)):
                 continue
             e = [math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]) for i in range(4)]
             longs = max(e[0], e[1]), min(e[0], e[1])
@@ -778,15 +808,44 @@ def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]
                 a = ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2)
                 b = ((q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2)
             (stubs if stubby else dashes).setdefault(p.fill_rgb, []).append((min(a, b), max(a, b), p.idx))
+    # (dashed grid lines drawn as filled dashes are no data: level rows
+    # across the plot on the y ticks - Google-consumer-workloads-data-
+    # movement-004's, all of a figure in one path, with no drawing order
+    # to part them, chained into one line zigzagging between them)
+    yticks = [t for t, _ in graph["y"].get("ticks", ())]
+    if yticks:
+        for kind in (dashes, stubs):
+            for rgb, ds in list(kind.items()):
+                rows: dict[int, list[Dash]] = {}
+                for d in ds:
+                    if abs(d[0][1] - d[1][1]) <= _GRID_ROW_PT:
+                        rows.setdefault(round(d[0][1] / _GRID_ROW_PT), []).append(d)
+                grid = set()
+                for row in rows.values():
+                    y = row[0][0][1]
+                    if len(row) >= _DASHED_MIN and \
+                            max(d[1][0] for d in row) - min(d[0][0] for d in row) >= _GRID_ROW_SPAN * w and \
+                            any(abs(y - t) <= _GRID_ROW_TICK_PT for t in yticks):
+                        grid |= {id(d) for d in row}
+                if grid:
+                    kind[rgb] = [d for d in ds if id(d) not in grid]
     series: list[LinePiece] = []
     groups = []
     for rgb, ds in dashes.items():
+        if not ds:
+            continue
         ds.sort()
         # (several dashed lines of one colour: chained apart - ssrn-305481-
         # 031's three black series, short, long and long-and-short dashes,
         # sorted together by x made one line jumping between them)
         chains = _dash_chains(ds)
-        if len(chains) > 1 and stubs.get(rgb):
+        if stubs.get(rgb) and median(math.dist(a, b) for a, b, _ in ds) <= _DOT_MAX_PT:
+            # (dots: those a little stubbier are dots of the same line -
+            # BassModelWithExplanatoryParameters-003's 0.75 x 0.3 pt dots,
+            # 18 of 101 slender enough alone)
+            ds = sorted(ds + stubs[rgb])
+            chains = _dash_chains(ds)
+        elif len(chains) > 1 and stubs.get(rgb):
             # (several lines of one colour: their dashes as short as 1.8 : 1
             # count too - ssrn-305481-031's line of short dashes, each
             # 1.5 x 0.75 pt, is the third)
@@ -812,6 +871,15 @@ def _dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[..., Any]
                 elif v and a1[0] <= v[0] <= b1[0]:
                     pts.append(v)              # corner inside a dash
         pts.append(ds[-1][1])
+        lens = [math.dist(a, b) for a, b, _ in ds]
+        dirs = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b, _ in ds]
+        if median(lens) <= _DOT_MAX_PT and max(dirs) - min(dirs) <= math.radians(_DOT_SAME_DEG):
+            # (dots all slanted one way, like a pen's nib, whatever the
+            # curve does: the line runs through their middles -
+            # BassModelWithExplanatoryParameters-003's Excel dotted curves,
+            # 101 parallelograms 0.75 x 0.3 pt each)
+            mids = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b, _ in ds]
+            pts = _simplify([ds[0][0], *mids, ds[-1][1]], max(_SAME_POINT_PT, _DOT_TOL_FRAC * median(lens)))
         # on a dense labelled x axis (dates, categories) every series has its
         # corners at the label positions: read the dashed line there, as
         # gentle bends between dashes are easy to miss

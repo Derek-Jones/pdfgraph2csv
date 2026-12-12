@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,Texture Tiling,1,CPU,20580613900000,dodgerblue,#1c6cfb
+1,1,filled-polygon,Texture Tiling,1,CPU,20580613900000,black,#060808
+1,1,filled-square,Color Blitting,1,LLC,20580613900000,orange,#f7ba06
+1,1,filled-polygon,Color Blitting,1,LLC,20580613900000,black,#060808
+1,1,filled-square,Other,1,Mem Ctrl,20580613900000,silver,#b5c2c1
+1,1,filled-square,Data Movement,1,DRAM,20580613900000,yellowgreen,#90e756

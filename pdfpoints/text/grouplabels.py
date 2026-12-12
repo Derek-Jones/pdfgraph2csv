@@ -14,7 +14,7 @@ import math
 
 from ..geometry import median
 from ..model import GraphGeometry, GraphText, Symbol, Text, text_of
-from .items import parse_range, shift_range_label
+from ..parse import parse_range, shift_range_label
 
 # the end of a slanted label that points at its group: 0.35 em up from the
 # baseline (as for slanted category labels, labels.label_anchor)
@@ -94,6 +94,11 @@ def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) ->
         gap = min((b[0] - a[1] for a, b in zip(groups, groups[1:])), default=0.0)
         if all(any(lo - gap / 2 <= c <= hi + gap / 2 for c, _ in m["ticks"]) for lo, hi, _bs in groups):
             return 0
+    # (each group already named by one category of its own: the words under
+    # the axis are its title and the next graph's title - gordon_cpu-014's
+    # pairs of bars, "Time since PC was purchased")
+    if m["kind"] == "nominal" and all(sum(1 for c, _ in m["ticks"] if lo <= c <= hi) == 1 for lo, hi, _bs in groups):
+        return 0
     x0, y0, x1, y1 = g["rect"]
     own = {id(tx) for a in ("x", "y") for _, tx in g[a].get("labels", ())}
     size = median([tx.get("size") or 1.0 for a in ("x", "y") for _, tx in g[a].get("labels", ())]

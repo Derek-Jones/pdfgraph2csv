@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,5,filled-circle,,0,"0.1,beta","4.96074,gif2png",black,#000000
+1,5,filled-circle,,0,"0.3,beta","4.81382,gif2png",black,#000000
+1,5,filled-circle,,0,"0.5,beta","4.44033,gif2png",black,#000000
+1,5,filled-circle,,0,"0.7,beta","4.25651,gif2png",black,#000000
+1,5,filled-circle,,0,"1,beta","4.2856,gif2png",black,#000000

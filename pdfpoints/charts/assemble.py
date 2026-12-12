@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, Callable, Literal
 
 from ..context import PRODUCER
-from ..geometry import rect_area, subpath_bbox
+from ..geometry import polyline_distance, rect_area, single_line, subpath_bbox
 from ..graphs import graph_for_symbol, graph_locator
 from ..model import (
     CHECKING,
@@ -28,6 +28,7 @@ from ..model import (
 )
 from ..observe import changes, found
 from ..parts import untiled
+from ..rules import Step
 from ..spatial import PointGrid, SortedIndex
 from ..text.grouplabels import (
     group_categories,
@@ -37,6 +38,7 @@ from ..text.grouplabels import (
 )
 from . import (
     find_bars,
+    find_baseline_areas,
     find_boxes,
     find_confidence_bands,
     find_line_series,
@@ -115,11 +117,11 @@ def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbo
     marks, the influence under each workload, over the red and green
     ranges.  Strokes 0.8 to 2.5 times as long as the bars are thick,
     centred on a bar's row (within half its thickness) and inside the
-    plot; three or more."""
+    plot, not from its foot to its top (grid lines); three or more."""
     hbars = [b for b in bars if b.get("horizontal")]
     if not hbars:
         return []
-    x0, _y0, x1, _y1 = g["rect"]
+    x0, y0, x1, y1 = g["rect"]
     colours = {tuple(b["rgb"] or ()) for b in hbars}
     rows = sorted({(round(b["cy"], 2), b["size"]) for b in hbars})
     ys = [r[0] for r in rows]
@@ -128,12 +130,17 @@ def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbo
         if not p.stroke or p.fill or tuple(p.stroke_rgb or ()) in colours:
             continue
         for sp in p.subpaths:
-            if len(sp.segs) != 1 or sp.segs[0][0] != "l":
+            seg = single_line(sp)
+            if seg is None:
                 continue
-            a, b = sp.start, sp.segs[0][-1]
+            a, b = seg
             if abs(a[0] - b[0]) > 0.01 or not x0 <= a[0] <= x1:
                 continue
             mid, ln = (a[1] + b[1]) / 2, abs(a[1] - b[1])
+            # (a stroke from the plot's foot to its top is a grid line:
+            # phd-thesis-048's one-row facet panels, as high as their bar)
+            if min(a[1], b[1]) <= y0 + _ON_BAR_PT and max(a[1], b[1]) >= y1 - _ON_BAR_PT:
+                continue
             k = bisect.bisect_left(ys, mid)
             for cy, th in rows[max(0, k - 1):k + 1]:
                 if abs(mid - cy) <= _TICK_ROW_FRAC * th and _TICK_LEN_LO * th <= ln <= _TICK_LEN_HI * th:
@@ -144,13 +151,18 @@ def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbo
 
 
 def _bar_outline(s: Symbol, b: Symbol) -> bool:
-    """Is square s the outline of upright bar b - its box the bar's (within
+    """Is square s the outline of bar b - its box the bar's (within
     0.5 pt), whatever step drew it?  heuristics-improve-precision-
     erroneous-010's segment 16.6 pt tall on a bar 17 pt wide: pgfplots
     fills all the bars of a series in one path, then strokes each, four
     steps after."""
-    if b.get("horizontal") or "base" not in b:
+    if "base" not in b:
         return False
+    if b.get("horizontal"):
+        # (and of a horizontal bar: phd-thesis-048's bars of 344 and 412,
+        # 4.3 pt long, 4.7 thick)
+        return abs(s["cy"] - b["cy"]) <= _ON_BAR_PT and abs(s.get("h", s["size"]) - b["size"]) <= _ON_BAR_PT and \
+            abs(s["cx"] - (b["cx"] + b["base"]) / 2) <= _ON_BAR_PT
     return abs(s["cx"] - b["cx"]) <= _ON_BAR_PT and abs(s["size"] - b["size"]) <= _ON_BAR_PT and \
         abs(s["cy"] - (b["cy"] + b["base"]) / 2) <= _ON_BAR_PT
 
@@ -162,28 +174,13 @@ _STEM_ON_LINE_PT = 0.5  # a stem at a line's vertex (within 0.5 pt) is its error
 _LONE_MARKS = 2        # a mark or two among lines is a note on them
 _PILED_SIZES = 3       # markers piled on one spot: middles within 3 marker sizes
 _LONE_MARKS_LINES = 3  # (among three lines or more of other colours)
+_ON_LINE_PT = 0.5      # a cross on a line: its middle within 0.5 pt of it
 _TWIN_BARS_MIN = 3    # 3 bars or more under line series
 _OUTLINE_WIDTH = 0.2  # a bar's outline as wide within 20%
 
 
 _NEAR_PLOT_FRAC = 0.1  # paths near a plot: within a tenth of its size
 _NEAR_PLOT_PT = 5.0    # and 5 pt
-
-
-class ChartStep:
-    """One step of chart assembly: `run(assembly, chart)` reads one kind of
-    chart in a graph and returns True when the graph is done; `why` says
-    what it does."""
-
-    __slots__ = ("name", "run", "why")
-
-    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
-        self.name = name
-        self.run = run
-        self.why = why
-
-    def __repr__(self) -> str:
-        return f"ChartStep({self.name!r})"
 
 
 class _Assembly:
@@ -196,6 +193,7 @@ class _Assembly:
                  reportable: Callable[..., Any] | None, page: Page) -> None:
         self.graphs, self.symbols, self.paths, self.texts, self.page = graphs, symbols, paths, texts, page
         self.line_names = {}
+        self._squares: list[Symbol] | None = None    # (squares(): made when first asked for)
         self.line_sets: list[LineSet] = []            # the line series of each graph and their names
         self.sym_of: dict[tuple[int, int], list[Symbol]] = {}  # the symbols of each line
         self.owner = {}
@@ -237,6 +235,12 @@ class _Assembly:
                 self.near_boxes.extend((min(b[0] for b in bs), min(b[1] for b in bs),
                                         max(b[2] for b in bs), max(b[3] for b in bs)))
 
+    def squares(self) -> list[Symbol]:
+        """The page's square and rectangle symbols (made once)."""
+        if self._squares is None:
+            self._squares = [s for s in self.symbols if s["shape"] in ("square", "rectangle")]
+        return self._squares
+
     def bars_of(self, g: GraphOut) -> list[Symbol]:
         if id(g) not in self.found:
             self.found[id(g)] = [b for b in find_bars(g, self.plain) if graph_for_symbol(self.graphs, b, page=self.page)[1] is g]
@@ -266,6 +270,7 @@ class _Assembly:
     def drop(self, gone: set[int]) -> None:
         """Take the symbols whose ids are in `gone` out (in place)."""
         self.symbols[:] = [s for s in self.symbols if id(s) not in gone]
+        self._squares = None
 
 
 class _Chart:
@@ -287,6 +292,21 @@ def _found_points(a: _Assembly, c: _Chart, found: list[Symbol]) -> bool:
     if not found:
         return False
     a.symbols += [s for s in found if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
+    return True
+
+
+def _timeline_events(a: _Assembly, c: _Chart) -> bool:
+    """An event timeline (graphs.timeline): one point per dated tick, its
+    x the date as a decimal year, its series the event's name, instead of
+    any marks there (the line's arrowhead)."""
+    events = c.g.get("timeline")
+    if not events:
+        return False
+    a.drop({id(s) for s in c.marks})
+    c.marks = []
+    for x, y, year, name, idx, rgb in events:
+        a.symbols.append({"shape": "tick", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": rgb,
+                          "idx": idx, "x_value": year, "series_name": name})
     return True
 
 
@@ -334,6 +354,15 @@ def _confidence_bands(a: _Assembly, c: _Chart) -> bool:
         if mine:
             a.symbols += mine
             c.bands.append(mine)
+    return False
+
+
+def _baseline_areas(a: _Assembly, c: _Chart) -> bool:
+    """Filled areas on one baseline drawn over one another (charts.areas.
+    find_baseline_areas): each top's vertices, reported beside the graph's
+    other points (Bach-PhD-132's markers).  Never finishes a graph."""
+    mine = [s for s in find_baseline_areas(c.g, c.near) if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
+    a.symbols += mine
     return False
 
 
@@ -411,7 +440,21 @@ def _short_bars(a: _Assembly, c: _Chart) -> bool:
     Memory_systems_cacheDRAMdisk-051): the graph's marks are cleared.
     Never finishes a graph."""
     marks, g = c.marks, c.g
-    if not (marks and all(s["shape"] in ("square", "rectangle", "cross", "plus") for s in marks)):
+    if not marks:
+        # (squares drawn by a bar's own path, its box, not counted among
+        # the marks - too big for markers until a legend key of their look
+        # lets them in: phd-thesis-048's short grey bars, as grey keys)
+        x0, y0, x1, y1 = g["rect"]
+        inside = [s for s in a.squares() if x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1]
+        if inside:
+            by_path: dict[int, list[Symbol]] = {}
+            for b in a.bars_of(g):
+                by_path.setdefault(b["idx"], []).append(b)
+            gone = {id(s) for s in inside if any(_bar_outline(s, b) for b in by_path.get(s["idx"], ()))}
+            if gone:
+                a.drop(gone)
+        return False
+    if not all(s["shape"] in ("square", "rectangle", "cross", "plus") for s in marks):
         return False
     bars = c.bars = a.bars_of(g)
     bar_paths = {b["idx"] for b in bars}
@@ -529,6 +572,17 @@ def _marker_chart(a: _Assembly, c: _Chart) -> bool:
     # (J41-010's survival curves: a black dot where the overall curve
     # crosses 0.5); the lines are the data too
     every = a.line_series(g)
+    # (crosses and pluses on the lines of their colour are the lines'
+    # own pieces crossing: dropped, and those lines are the data -
+    # cbook1_2-1507's lower graph, a solid and a dashed line crossing)
+    crossings = [m for m in marks if m["shape"] in ("cross", "plus") and any(
+        ln["rgb"] == m.get("rgb") and polyline_distance((m["cx"], m["cy"]), ln["points"]) <= _ON_LINE_PT
+        for ln in every)]
+    if crossings and len(crossings) == len(marks):
+        a.drop({id(m) for m in crossings})
+        series = [ln for ln in every if not _in_band(ln, c.bands)]
+        _add_line_points(g, series, a.paths, a.texts, a.line_sets, a.sym_of, a.line_names, a.symbols, page=a.page)
+        return True
     series = [ln for ln in every if ln["rgb"] not in {s.get("rgb") for s in marks} and
               not _in_band(ln, c.bands)]
     if len(series) >= _LONE_MARKS_LINES:
@@ -704,8 +758,8 @@ def _line_chart(a: _Assembly, c: _Chart) -> bool:
     return True
 
 
-CHART_STEPS = [ChartStep(name, fn, fn.__doc__) for name, fn in (
-    ("ridgelines", _ridgelines), ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("violins", _violins), ("box_plots", _box_plots),
+CHART_STEPS: list[Step[Callable[[_Assembly, _Chart], bool]]] = [Step(name, fn, fn.__doc__) for name, fn in (
+    ("timeline_events", _timeline_events), ("ridgelines", _ridgelines), ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("baseline_areas", _baseline_areas), ("violins", _violins), ("box_plots", _box_plots),
     ("price_days", _price_days),
     ("stem_dots", _stem_dots), ("short_bars", _short_bars), ("marks_outside", _marks_outside),
     ("marker_chart", _marker_chart), ("bar_chart", _bar_chart), ("stem_chart", _stem_chart),

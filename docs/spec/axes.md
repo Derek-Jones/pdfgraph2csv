@@ -18,6 +18,35 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * Collect axis-aligned straight segments of stroked paths; also thin filled
   axis-aligned shapes (strokes converted to outlines, with butt, round or
   square ends) except minus-sign dashes. Merge collinear pieces into lines.
+  (Pieces are taken in runs of positions each within 0.05 pt of the
+  run's first, then along the line: sorting by position rounded to 0.1 pt
+  put 2310.07991-003's first axis line, 465.058, after the third's,
+  465.041, and it vanished into it.)
+* A group of ticks running from its axis line to another line as long and
+  parallel (within 1 pt), with text inside three quarters of the cells
+  between them, is a row of a ruled table, no axis (2604.07769v1-006's
+  Table 2; not the letters set on a routing grid's points,
+  fmcad-2016-proceedings-140).
+* Numbers inside a heat map are cell values, never tick numbers.
+* Two category names under the foot of a y axis fitted to three labels or
+  more make a category axis on that line (a second look after the y axes
+  found from labels alone): BEHROOZI_PhD-107, experimental_psychology-
+  book-450, ISCME2019Zeinab-008.  Three numbers or more read from outlines
+  that fit no scale at a row of ticks are digits inside outlined names:
+  the names are numbered (2355585.2355594-022's "[000]-O3 A B C." rows).
+* An x axis line without ticks named in two rows (`axes/categories.
+  grouped_category_ticks_axis`, tried when one row of names makes no
+  axis): an inner row naming the categories, the same names in every
+  group, and an outer row naming the groups, each name centred on its
+  group (within 0.2 of the groups' spacing), the outer names evenly
+  spaced; both rows within 4 label sizes of the line, on either side of
+  it. The inner labels' centres are the categories, each named by both
+  labels, the lower first (the user's rule): RankPseudo-RankIndependentObs-
+  282's "P,M" ... "D4,F", M and F just above the line inside the plot.
+  Such a label is read from both (`pieces`), and stands where they do: a
+  row of labels inside the plot is not all of it (`checks._labels_inside`).
+* Category labels along a y axis (turned a quarter, parallel to it) point
+  at their tick with their middle (2604.07769v1-006's CP20B ... CP100B).
 * Horizontal short open segments are candidate ticks of a y axis; vertical
   ones of an x axis.
 * Group parallel segments with identical extent (lo, hi within
@@ -342,7 +371,9 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   lines of two-line labels), each matched at the column's distance
   (2020.01.30.927558.full-026: model names, "IIAB, ε=|Δ|" ending 35 pt
   short of the axis).
-* Category names of two lines are joined (2602.04824v1-010: seaborn's
+* Category names of two lines are joined (a name that reads as a
+  quantity, "10 year" over "olds", is still a name:
+  argumentative_theory-predictions_evidence-007; 2602.04824v1-010: seaborn's
   "Strongly" over "Disagree" above and beside its heat maps): a label
   line of the same size (within 10%) that no category took, under 0.6
   of a font size from a paired name, alone on its line (no word level
@@ -350,7 +381,25 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   axis - centred on the name (within half a size) on the far side from
   the axis line, or - for a y axis - above or below it, its edge on the
   axis side level with the name's, bringing the pair's middle nearer
-  the tick. The lines read top to bottom.
+  the tick. The lines read top to bottom. (A word level with the line
+  counts beside it only within half a size: Google-consumer-workloads-
+  data-movement-004's "Calendar" and "Press", 0.6 size apart, are each
+  a second line.) A first line ending in a hyphen after a letter joins
+  without a space: before a lowercase letter the hyphen goes ("Ani-" over
+  "mation" is "Animation"), before a capital it stays ("Word-Press").
+* A number takes no second line: the line under it is the axis title
+  (1217935.1217942-011's "n" under "30" made "30 n").
+* Range categories in one unit however spelt ("year", "years") take it
+  for a range without one (gordon_cpu-014's ">4" after "3-4 years"); the
+  numbers are written as printed, in that unit.
+* A category x axis whose names all lie past a y axis's ends is a zero
+  line inside the plot only when it lies between that axis's labelled
+  ticks (1217935.1217942-011's log axis line runs 3 pt past its "1",
+  below the x axis).
+* Category labels run together by the reader are parted where two words
+  stand 0.75 of a font size apart or more (a space is about a quarter):
+  that page's "Gmail" and "Google" (the first line of "Google Calendar"),
+  7 pt apart in 8 pt type, one label between two bars.
 * A y axis with tick marks takes flush-left labels too: three or more
   labels level with its ticks, left edges agreeing within 2 pt, one
   within 4 sizes of the line, their distances differing by more than 0.6
@@ -379,7 +428,12 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   within min(0.8 × font size, half the tick spacing) (1.5 × size for oblique
   labels, which point at their tick with the end nearest the axis); its gap
   beyond the tick end between −0.5 and 5 font sizes. Greedy matching, best
-  centred and closest first; each label and tick used once. When that
+  centred and closest first; each label and tick used once. Oblique x
+  labels that all stand at one offset from their ticks (the offset three
+  labels or more share within 0.5 pt) are paired at that offset, within
+  0.5 pt, when that pairs two labels more: Gold_1-s2.0-S016764232400131X-
+  main-031's labels turned 60 degrees end 4.2 pt past their ticks, the
+  ticks 3.8 pt apart where crowded, each end nearer the next tick. When that
   leaves ticks without labels, labels reaching up to a font size inside
   the tick ends (their middles still beyond them) are paired too, if that
   pairs two more: reportlab places its labels by Helvetica's widths, and
@@ -497,6 +551,20 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (a legend standing on the axis line): heuristics-improve-precision-
   erroneous-010's seven legend names, in a box 0.2 pt above the axis,
   outnumbered the six outlined names under it.
+* A number scale over half of whose labels stand inside plots' frames
+  that do not reach its line (within 0.25 pt) is no scale: the values
+  printed at the bars' ends in the panel below, reached by the grid
+  lines ending on the panel above (phd-thesis-048's "228 (3)", "1174
+  (3)" ... in each of its stacked ggplot panels; frames 20 pt long and 5
+  across or more). (So too s10664-022-10192-9-024's percentages in the
+  bars of the panel before, once a shared scale of no labels; its
+  panels now take the left scale through the facet grid, the same
+  points.)
+* Unread names (outlines) need no words by the ticks: when readable
+  words (not numbers) stand by every tick, within 2 font sizes of the
+  line beyond their own half, the ticks have names and there are no
+  unread ones (phd-thesis-048's method names left of each panel, its
+  bars on the right taken for slivers of names).
 * **Turned y labels at their ticks**: a y label turned along the axis may
   end at its tick instead of centring on it (ggplot's turned y labels,
   justified): either end may pair with a tick, at a cost of 0.3 of its
@@ -533,6 +601,18 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   way to the date-time labels when they fit more. Values had come out as
   the nearest tick label (06:00 as "01 Mar 00:00").
 
+* **A label beyond the row of the others**: of upright x labels paired
+  with a scale's ticks, three or more, one standing beyond the row the
+  others form by over 2.5 of their sizes is none of theirs
+  (plus-symbols-log-axes: R left 1000 unprinted, and the pairing took the
+  panel numbers 42 and 26 of the row below, past the axis title, for it).
+* **A unit written on one label only** ("0, 50, 256 MB": the top label
+  alone carries the unit): when the labels do not all fit a scale as read,
+  the bare numbers are read in the unit too (50 MB), provided every
+  labelled number's prefix multiplies by one factor, a power of 1000, and
+  the labels then all fit (2609.19924v1-0017's DP axis, fitted through 0
+  and 256 MB alone, 50 left off).
+
 ### 9.3 Value mapping
 
 * **Two labels, log**: an axis with an axis line and two ticks only,
@@ -559,7 +639,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (an Arrhenius plot's temperatures); logit `ln(p/(1−p))` and probit
   (the standard normal quantile of p) for labels between 0 and 1, or in
   percent between 0 and 100 (normal probability paper); and symlog
-  (matplotlib's: `sign(v)·(k + log10(|v|/lt))` beyond the threshold `lt`,
+  (matplotlib's, a habit plugged in from producers/habits/matplotlib.py as a scale kind of scales.FUNC_SCALES: `sign(v)·(k + log10(|v|/lt))` beyond the threshold `lt`,
   `k·v/lt` within). The best one is accepted when it fits every label
   within 0.3% of the range and five times better than the next (logit and
   probit look alike over a few labels). Symlog needs labels that are 0
@@ -600,10 +680,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   3626717-019): two plots stacked on one x axis, their y axes on one line
   (within 1 pt), a gap under half the shorter one's height, the upper
   scale starting at least half a label step above where the lower one's
-  would reach, and short slanted strokes (break marks, 6 pt or less)
+  would reach, and short slanted strokes (break marks, 7 pt or less:
+  Gold_1-s2.0-S016764232400131X-main-031's are 6.3)
   crossing the y axis line at the top of the lower plot and at the foot
   of the upper one: one graph, its y scale piecewise, cut at the middle of
-  the gap.
+  the gap. Pairs are joined lowest first and joined again while one joins:
+  a plot broken twice is one graph of three stretches, cut twice (that
+  page's G2: 0 to 120, 290 to 300 and 525 to 550).
 * **Unlabelled ticks numbered** (`axes/numbered.py`, 3626717-019): an x
   axis line ticked evenly (3 ticks or more, spacing within 10%, ticks 5 pt
   or shorter) with no labels at all, at the foot of a labelled y axis
@@ -619,6 +702,40 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   Bach-PhD-132): a tickless axis whose labels stand in one column with a
   ticked axis's labels, and whose values lie on that axis's scale (within
   2% of its range), adds its labels to that axis and goes.
+* **Tick labels read top-down** (`axes/tick_reading.py`, after the tickless
+  labels are joined): text no axis took, standing at a tick or where a
+  tick should be, is read as a number, a word of a text, or fragments of
+  one label joined (`parse.parse_number`: units, prefixes,
+  durations, dates). A scale axis (linear or log, two numeric labels or
+  more) takes a reading at each tick it has no label for and, on a linear
+  axis, at each value missing from an evenly stepped run of its labels
+  (a tick hidden under a fill or a line: 3485513-020's "1" under the C&P
+  line) when the text stands on the labels' side at their distance
+  (within a font size), in their size (within 25%), centred within 0.4 of
+  the tick spacing, and its value agrees with the axis's map there
+  (within 1% of the labels' range; log10 for log axes). The map is not
+  refitted. A row of ticks with no labels found becomes an axis when
+  readings beside it, at half its ticks or more and on the side away from
+  its plot, fit one linear scale (synthetic-runon-labels: "10 20 ... 90
+  seconds" as one text). A label read from a word or fragments lists
+  those texts (`pieces`), which count as used.
+* **Names offset from a symbol** (`axes/tick_reading.read_relative_axes`,
+  BassModelWithExplanatoryParameters-003): a category axis whose three
+  names or more are one symbol alone or plus or minus a number ("Ts-5",
+  "Ts", "Ts+5") and fit one linear scale is a scale of the offsets (Ts 0).
+* **Number codes as categories** (BayesianModelsCog_ReverseEngMind-445):
+  whole numbers of one number of digits (two or more), all different, are
+  categories in any order (not only rising), and when only two of three
+  or more fit a scale they are tried as categories.
+* A y category axis whose names are all turned and none straddles its
+  tick is none (the x labels of stacked plots, their x axis lines taken
+  for grid lines).
+* An outline drawn back to its start without closing it gives no short
+  sides as tick candidates (its long sides may still be grid lines:
+  2407.03385v3's tile edges).
+* An x category row nearest the line of two names or more drops a lone
+  label on a farther row that is no second line of a name (the axis title:
+  BehavioralNetworkScience-303's "Subcorpus").
 * Tick labels written as one string are cut at ticks, never across a word
   space (460-066's "1940 1960 1980 2000", reached by grid lines taken for
   ticks).

@@ -9,7 +9,7 @@ output or on the speed of normal runs, by construction.
 
 An instrument is an `Observer` and starts by adding a function to
 `STARTERS` that gives each page an observer (or None for no interest in
-it) once the page is drawn.  The role record (roles.py, PDFPOINTS_ROLES)
+it) once the page is drawn.  The role record (devtools/roles.py, PDFPOINTS_ROLES)
 is one; it registers itself when imported, if enabled.
 
   symbols_changed(before, after, step, level)

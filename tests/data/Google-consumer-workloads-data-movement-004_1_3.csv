@@ -1,0 +1,22 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,bar,Texture Tiling,0,Google Docs,31.447394,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,Google Docs,50.515001,orange,#f7ba06
+1,3,bar,Other,0,Google Docs,99.879756,silver,#b4c1c0
+1,3,bar,Texture Tiling,0,Gmail,16.072722,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,Gmail,29.487877,orange,#f7ba06
+1,3,bar,Other,0,Gmail,99.879756,silver,#b4c1c0
+1,3,bar,Texture Tiling,0,Google Calendar,22.478835,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,Google Calendar,37.702775,orange,#f7ba06
+1,3,bar,Other,0,Google Calendar,99.879756,silver,#b4c1c0
+1,3,bar,Texture Tiling,0,Word-Press,26.397869,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,Word-Press,36.044722,orange,#f7ba06
+1,3,bar,Other,0,Word-Press,99.879756,silver,#b4c1c0
+1,3,bar,Texture Tiling,0,Twitter,20.368586,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,Twitter,35.291062,orange,#f7ba06
+1,3,bar,Other,0,Twitter,99.879756,silver,#b4c1c0
+1,3,bar,Texture Tiling,0,Animation,24.66445,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,Animation,44.862548,orange,#f7ba06
+1,3,bar,Other,0,Animation,99.879756,silver,#b4c1c0
+1,3,bar,Texture Tiling,0,AVG,25.644209,dodgerblue,#1c6cfb
+1,3,bar,Color Blitting,0,AVG,42.752299,orange,#f7ba06
+1,3,bar,Other,0,AVG,99.879756,silver,#b4c1c0

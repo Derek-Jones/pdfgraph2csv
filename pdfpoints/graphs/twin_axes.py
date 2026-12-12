@@ -24,12 +24,13 @@ import sys
 from typing import TYPE_CHECKING, Literal
 
 from ..colours import color_name
+from ..geometry import mid_x, mid_y
 from ..model import Axis, GraphOut, Symbol, Text, label_rgb, text_of
 from . import graph_for_symbol
 
 if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
-    from ..output.rows import Row
+    from ..output.row_record import Row
     from ..page import Page
 
 _SIDE_WORDS = {
@@ -155,7 +156,7 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
     key, key2 = ("y", "y2") if "y2" in g else ("x", "x2")
     first, second = g[key], g[key2]
     rect = g["rect"]
-    mid = (rect[0] + rect[2]) / 2 if key == "y" else (rect[1] + rect[3]) / 2
+    mid = mid_x(rect) if key == "y" else mid_y(rect)
     t1 = axis_title(first, texts, -1 if first["pos"] < mid else 1)
     t2 = axis_title(second, texts, -1 if second["pos"] < mid else 1)
     n1 = _norm(" ".join(text_of(t) for t in t1))
@@ -167,6 +168,8 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
     if cats:
         g["twin"]["categories"] = cats
     out, unsure = {}, []
+    by_title: set[str] = set()       # the sides of the series an axis title names
+    by_words: dict[str, str] = {}    # series placed by a word they share with a title
     for name, colours in series_info.items():
         nn = "" if name.startswith("#colour ") else _norm(name)
         side = None
@@ -178,6 +181,7 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
             in2 = re.search(rf"\b{re.escape(nn)}\b", n2) is not None
             if in1 != in2:
                 side = "first" if in1 else "second"
+                by_title.add(side)
         if side is None and nn:
             # (else the title sharing more of its words, an abbreviation -
             # a word ending in "." - matching the start of one: Memory_
@@ -187,6 +191,7 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
             k1, k2 = _shared_words(name, n1), _shared_words(name, n2)
             if k1 != k2:
                 side = "first" if k1 > k2 else "second"
+                by_words[name] = side
         if side is None and colours:
             m1, m2 = bool(colours & c1), bool(colours & c2)
             if m1 != m2:
@@ -205,6 +210,19 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
             side = "first"
             unsure.append(name)
         out[name] = side
+    if len(by_title) == 1:
+        # (one scale's title names its series: the others' scale is the
+        # other one - Bach-PhD-132's "ratio=OAG/SG" on the right scale,
+        # "Ratio OAG/SG", the coverage series on the left, "Overlap-Aware
+        # Greedy (OAG)" too, though it shares "OAG" with that title)
+        named = next(iter(by_title))
+        other = "second" if named == "first" else "first"
+        for name in unsure:
+            out[name] = other
+        unsure = []
+        for name, side in by_words.items():
+            if side == named:
+                out[name] = other
     return out, unsure
 
 
@@ -229,7 +247,7 @@ def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer,
         g["twin_unsure"] = set(unsure)
 
 
-def warn_twin_unsure(graphs: list[GraphOut], rows: list[Row], warnings: list[str]) -> None:
+def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings: list[str]) -> None:
     """Warn about reported series whose scale (left or right) is unknown."""
     for g in graphs:
         if both_x_scales(g):
@@ -241,9 +259,9 @@ def warn_twin_unsure(graphs: list[GraphOut], rows: list[Row], warnings: list[str
                            and (r["series"] or "#colour " + r["color_hex"]) in unsure
                            and r.get("y_pair", "") == "" and r.get("x_pair", "") == ""})
         if names:
-            warnings.append("graph {} has a scale on both sides; not known which one "
+            warnings.append("page {} graph {} has a scale on both sides; not known which one "
                             "series {} use{}: read against the {} one".format(
-                                g["no"], ", ".join(repr(u) for u in names),
+                                pno, g["no"], ", ".join(repr(u) for u in names),
                                 "" if len(names) > 1 else "s", g["twin"]["sides"][0]))
 
 

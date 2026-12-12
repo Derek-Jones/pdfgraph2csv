@@ -1,235 +1,235 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-10,9,line,Clean shaven,0,1841.992,48.651,red,#ff0000
-10,9,line,Beard,0,1841.992,7.799,lime,#00ff00
-10,9,line,Mustache,0,1841.992,2.829,blue,#0000ff
-10,9,line,Clean shaven,0,1842.994,39.813,red,#ff0000
-10,9,line,Clean shaven,0,1843.997,30.266,red,#ff0000
-10,9,line,Beard,0,1844.648,9.548,lime,#00ff00
-10,9,line,Mustache,0,1844.648,3.559,blue,#0000ff
-10,9,line,Clean shaven,0,1844.999,46.27,red,#ff0000
-10,9,line,Clean shaven,0,1845.993,31.819,red,#ff0000
-10,9,line,Clean shaven,0,1846.995,25.579,red,#ff0000
-10,9,line,Beard,0,1847.304,10.692,lime,#00ff00
-10,9,line,Mustache,0,1847.304,4.23,blue,#0000ff
-10,9,line,Clean shaven,0,1847.997,25.002,red,#ff0000
-10,9,line,Clean shaven,0,1848.991,32.206,red,#ff0000
-10,9,line,Beard,0,1849.952,10.322,lime,#00ff00
-10,9,line,Mustache,0,1849.952,4.197,blue,#0000ff
-10,9,line,Clean shaven,0,1849.994,40.848,red,#ff0000
-10,9,filled-rectangle,Clean shaven,1,1850.328,84.82,red,#ff0000
-10,9,filled-rectangle,Beard,1,1850.328,79.643,lime,#00ff00
-10,9,filled-rectangle,Mustache,1,1850.328,74.461,blue,#0000ff
-10,9,line,Clean shaven,0,1850.996,24.751,red,#ff0000
-10,9,line,Clean shaven,0,1851.998,29.23,red,#ff0000
-10,9,line,Beard,0,1852.608,11.739,lime,#00ff00
-10,9,line,Mustache,0,1852.608,5.101,blue,#0000ff
-10,9,line,Clean shaven,0,1852.992,21.275,red,#ff0000
-10,9,line,Clean shaven,0,1853.995,21.591,red,#ff0000
-10,9,line,Clean shaven,0,1854.997,18.087,red,#ff0000
-10,9,line,Beard,0,1855.264,19.514,lime,#00ff00
-10,9,line,Mustache,0,1855.264,7.199,blue,#0000ff
-10,9,line,Clean shaven,0,1855.999,19.885,red,#ff0000
-10,9,line,Clean shaven,0,1856.993,16.278,red,#ff0000
-10,9,line,Beard,0,1857.912,30.195,lime,#00ff00
-10,9,line,Mustache,0,1857.912,8.431,blue,#0000ff
-10,9,line,Clean shaven,0,1857.995,13.499,red,#ff0000
-10,9,line,Clean shaven,0,1858.998,20.833,red,#ff0000
-10,9,line,Clean shaven,0,1860,16.866,red,#ff0000
-10,9,line,Beard,0,1860.568,34.598,lime,#00ff00
-10,9,line,Mustache,0,1860.568,8.131,blue,#0000ff
-10,9,line,Clean shaven,0,1860.994,25.002,red,#ff0000
-10,9,line,Clean shaven,0,1861.996,9.09,red,#ff0000
-10,9,line,Clean shaven,0,1862.999,12,red,#ff0000
-10,9,line,Beard,0,1863.224,34.184,lime,#00ff00
-10,9,line,Mustache,0,1863.224,7.189,blue,#0000ff
-10,9,line,Clean shaven,0,1864.001,17.858,red,#ff0000
-10,9,line,Clean shaven,0,1864.995,12.071,red,#ff0000
-10,9,line,Beard,0,1865.872,33.541,lime,#00ff00
-10,9,line,Mustache,0,1865.872,5.962,blue,#0000ff
-10,9,line,Clean shaven,0,1865.997,19.999,red,#ff0000
-10,9,line,Clean shaven,0,1866.999,14.289,red,#ff0000
-10,9,line,Clean shaven,0,1867.993,21.738,red,#ff0000
-10,9,line,Beard,0,1868.528,36.897,lime,#00ff00
-10,9,line,Mustache,0,1868.528,5.799,blue,#0000ff
-10,9,line,Clean shaven,0,1868.996,13.793,red,#ff0000
-10,9,line,Clean shaven,0,1869.998,15.493,red,#ff0000
-10,9,line,Clean shaven,0,1871,25.002,red,#ff0000
-10,9,line,Beard,0,1871.184,39.578,lime,#00ff00
-10,9,line,Mustache,0,1871.184,6.807,blue,#0000ff
-10,9,line,Clean shaven,0,1871.994,16.665,red,#ff0000
-10,9,line,Clean shaven,0,1872.996,20.931,red,#ff0000
-10,9,line,Beard,0,1873.832,41.485,lime,#00ff00
-10,9,line,Mustache,0,1873.832,8.752,blue,#0000ff
-10,9,line,Clean shaven,0,1873.999,9.232,red,#ff0000
-10,9,line,Clean shaven,0,1875.001,12.273,red,#ff0000
-10,9,line,Clean shaven,0,1875.995,10,red,#ff0000
-10,9,line,Beard,0,1876.488,42.87,lime,#00ff00
-10,9,line,Mustache,0,1876.488,11.613,blue,#0000ff
-10,9,line,Clean shaven,0,1876.997,7.461,red,#ff0000
-10,9,line,Clean shaven,0,1878,11.003,red,#ff0000
-10,9,line,Clean shaven,0,1879.002,7.003,red,#ff0000
-10,9,line,Beard,0,1879.144,43.18,lime,#00ff00
-10,9,line,Mustache,0,1879.144,16.485,blue,#0000ff
-10,9,line,Clean shaven,0,1879.996,6.322,red,#ff0000
-10,9,line,Clean shaven,0,1880.998,13.003,red,#ff0000
-10,9,line,Beard,0,1881.792,42.891,lime,#00ff00
-10,9,line,Mustache,0,1881.792,20.523,blue,#0000ff
-10,9,line,Clean shaven,0,1882,4.764,red,#ff0000
-10,9,line,Clean shaven,0,1883.003,9.003,red,#ff0000
-10,9,line,Clean shaven,0,1883.997,10,red,#ff0000
-10,9,line,Beard,0,1884.448,42.951,lime,#00ff00
-10,9,line,Mustache,0,1884.448,22.19,blue,#0000ff
-10,9,line,Clean shaven,0,1884.999,2.453,red,#ff0000
-10,9,line,Clean shaven,0,1886.001,11.003,red,#ff0000
-10,9,line,Clean shaven,0,1886.995,2.001,red,#ff0000
-10,9,line,Beard,0,1887.104,42.989,lime,#00ff00
-10,9,line,Mustache,0,1887.104,23.029,blue,#0000ff
-10,9,line,Clean shaven,0,1887.997,10,red,#ff0000
-10,9,line,Clean shaven,0,1889,14,red,#ff0000
-10,9,line,Beard,0,1889.752,41.398,lime,#00ff00
-10,9,line,Mustache,0,1889.752,24.626,blue,#0000ff
-10,9,line,Clean shaven,0,1890.002,10,red,#ff0000
-10,9,line,Clean shaven,0,1890.996,14,red,#ff0000
-10,9,line,Clean shaven,0,1891.998,9.003,red,#ff0000
-10,9,line,Beard,0,1892.408,38.636,lime,#00ff00
-10,9,line,Mustache,0,1892.408,28.811,blue,#0000ff
-10,9,line,Clean shaven,0,1893.001,12,red,#ff0000
-10,9,line,Clean shaven,0,1894.003,11.003,red,#ff0000
-10,9,line,Clean shaven,0,1894.997,13.477,red,#ff0000
-10,9,line,Beard,0,1895.064,35.633,lime,#00ff00
-10,9,line,Mustache,0,1895.064,33.906,blue,#0000ff
-10,9,line,Clean shaven,0,1895.999,14.714,red,#ff0000
-10,9,line,Clean shaven,0,1897.001,12.823,red,#ff0000
-10,9,line,Beard,0,1897.711,32.745,lime,#00ff00
-10,9,line,Mustache,0,1897.711,38.096,blue,#0000ff
-10,9,line,Clean shaven,0,1898.004,16.512,red,#ff0000
-10,9,line,Clean shaven,0,1898.998,13.945,red,#ff0000
-10,9,line,Clean shaven,0,1900,18.005,red,#ff0000
-10,9,line,Beard,0,1900.368,30.489,lime,#00ff00
-10,9,line,Mustache,0,1900.368,39.17,blue,#0000ff
-10,9,line,Clean shaven,0,1901.002,18.327,red,#ff0000
-10,9,line,Clean shaven,0,1902.005,20.746,red,#ff0000
-10,9,line,Clean shaven,0,1902.999,23.531,red,#ff0000
-10,9,line,Beard,0,1903.024,29.105,lime,#00ff00
-10,9,line,Mustache,0,1903.024,39.802,blue,#0000ff
-10,9,line,Clean shaven,0,1904.001,28.206,red,#ff0000
-10,9,line,Clean shaven,0,1905.003,22.37,red,#ff0000
-10,9,line,Beard,0,1905.671,27.988,lime,#00ff00
-10,9,line,Mustache,0,1905.671,40.586,blue,#0000ff
-10,9,line,Clean shaven,0,1905.997,22.19,red,#ff0000
-10,9,line,Clean shaven,0,1906.999,24.021,red,#ff0000
-10,9,line,Clean shaven,0,1908.002,23.078,red,#ff0000
-10,9,line,Beard,0,1908.327,25.579,lime,#00ff00
-10,9,line,Mustache,0,1908.327,40.99,blue,#0000ff
-10,9,line,Clean shaven,0,1909.004,24.746,red,#ff0000
-10,9,line,Clean shaven,0,1909.998,33.808,red,#ff0000
-10,9,line,Beard,0,1910.984,22.174,lime,#00ff00
-10,9,line,Mustache,0,1910.984,41.714,blue,#0000ff
-10,9,line,Clean shaven,0,1911,31.682,red,#ff0000
-10,9,line,Clean shaven,0,1912.003,38.151,red,#ff0000
-10,9,line,Clean shaven,0,1913.005,34.505,red,#ff0000
-10,9,line,Beard,0,1913.631,16.779,lime,#00ff00
-10,9,line,Mustache,0,1913.631,46.45,blue,#0000ff
-10,9,line,Clean shaven,0,1913.999,32.87,red,#ff0000
-10,9,line,Clean shaven,0,1915.001,33.699,red,#ff0000
-10,9,line,Clean shaven,0,1916.003,34.298,red,#ff0000
-10,9,line,Beard,0,1916.287,11.929,lime,#00ff00
-10,9,line,Mustache,0,1916.287,50.722,blue,#0000ff
-10,9,line,Clean shaven,0,1917.006,39.3,red,#ff0000
-10,9,line,Clean shaven,0,1918,32.919,red,#ff0000
-10,9,line,Beard,0,1918.943,8.327,lime,#00ff00
-10,9,line,Mustache,0,1918.943,51.457,blue,#0000ff
-10,9,line,Clean shaven,0,1919.002,37.998,red,#ff0000
-10,9,line,Clean shaven,0,1920.004,42.003,red,#ff0000
-10,9,line,Clean shaven,0,1921.006,60.078,red,#ff0000
-10,9,line,Beard,0,1921.591,10.147,lime,#00ff00
-10,9,line,Mustache,0,1921.591,44.864,blue,#0000ff
-10,9,line,Clean shaven,0,1922,57.141,red,#ff0000
-10,9,line,Clean shaven,0,1923.003,50.907,red,#ff0000
-10,9,line,Clean shaven,0,1924.005,46.668,red,#ff0000
-10,9,line,Beard,0,1924.247,12.3,lime,#00ff00
-10,9,line,Mustache,0,1924.247,39.202,blue,#0000ff
-10,9,line,Clean shaven,0,1924.999,46.668,red,#ff0000
-10,9,line,Clean shaven,0,1926.001,47,red,#ff0000
-10,9,line,Beard,0,1926.903,12.627,lime,#00ff00
-10,9,line,Mustache,0,1926.903,38.063,blue,#0000ff
-10,9,line,Clean shaven,0,1927.004,47,red,#ff0000
-10,9,line,Clean shaven,0,1928.006,68.001,red,#ff0000
-10,9,line,Clean shaven,0,1929,52.253,red,#ff0000
-10,9,line,Beard,0,1929.551,11.314,lime,#00ff00
-10,9,line,Mustache,0,1929.551,36.908,blue,#0000ff
-10,9,line,Clean shaven,0,1930.002,51.299,red,#ff0000
-10,9,line,Clean shaven,0,1931.004,47.371,red,#ff0000
-10,9,line,Clean shaven,0,1932.007,61.816,red,#ff0000
-10,9,line,Beard,0,1932.207,8.752,lime,#00ff00
-10,9,line,Mustache,0,1932.207,35.922,blue,#0000ff
-10,9,line,Clean shaven,0,1933.001,49.485,red,#ff0000
-10,9,line,Clean shaven,0,1934.003,54.956,red,#ff0000
-10,9,line,Beard,0,1934.863,5.592,lime,#00ff00
-10,9,line,Mustache,0,1934.863,35.524,blue,#0000ff
-10,9,line,Clean shaven,0,1935.005,63.565,red,#ff0000
-10,9,line,Clean shaven,0,1936.008,58.972,red,#ff0000
-10,9,line,Clean shaven,0,1937.001,57.435,red,#ff0000
-10,9,line,Beard,0,1937.511,3.412,lime,#00ff00
-10,9,line,Mustache,0,1937.511,36.053,blue,#0000ff
-10,9,line,Clean shaven,0,1938.004,66.911,red,#ff0000
-10,9,line,Clean shaven,0,1939.006,56.1,red,#ff0000
-10,9,line,Clean shaven,0,1940,60.683,red,#ff0000
-10,9,line,Beard,0,1940.167,2.911,lime,#00ff00
-10,9,line,Mustache,0,1940.167,34.837,blue,#0000ff
-10,9,line,Clean shaven,0,1941.002,62.067,red,#ff0000
-10,9,line,Clean shaven,0,1942.005,70.965,red,#ff0000
-10,9,line,Beard,0,1942.823,3.156,lime,#00ff00
-10,9,line,Mustache,0,1942.823,31.879,blue,#0000ff
-10,9,line,Clean shaven,0,1943.007,62.497,red,#ff0000
-10,9,line,Clean shaven,0,1944.001,63.511,red,#ff0000
-10,9,line,Clean shaven,0,1945.003,72.213,red,#ff0000
-10,9,line,Beard,0,1945.471,3.369,lime,#00ff00
-10,9,line,Mustache,0,1945.471,27.525,blue,#0000ff
-10,9,line,Clean shaven,0,1946.005,62.857,red,#ff0000
-10,9,line,Clean shaven,0,1947.008,73.385,red,#ff0000
-10,9,line,Clean shaven,0,1948.002,75.237,red,#ff0000
-10,9,line,Beard,0,1948.127,3.211,lime,#00ff00
-10,9,line,Mustache,0,1948.127,23.765,blue,#0000ff
-10,9,line,Clean shaven,0,1949.004,78.491,red,#ff0000
-10,9,line,Clean shaven,0,1950.006,72.971,red,#ff0000
-10,9,line,Beard,0,1950.783,2.595,lime,#00ff00
-10,9,line,Mustache,0,1950.783,21.465,blue,#0000ff
-10,9,line,Clean shaven,0,1951.009,76.191,red,#ff0000
-10,9,line,Clean shaven,0,1952.003,75.412,red,#ff0000
-10,9,line,Clean shaven,0,1953.005,75.815,red,#ff0000
-10,9,line,Beard,0,1953.431,1.886,lime,#00ff00
-10,9,line,Mustache,0,1953.431,20.533,blue,#0000ff
-10,9,line,Clean shaven,0,1954.007,85.918,red,#ff0000
-10,9,line,Clean shaven,0,1955.009,78.779,red,#ff0000
-10,9,line,Clean shaven,0,1956.003,78.196,red,#ff0000
-10,9,line,Beard,0,1956.087,1.598,lime,#00ff00
-10,9,line,Mustache,0,1956.087,19.558,blue,#0000ff
-10,9,line,Clean shaven,0,1957.006,78.676,red,#ff0000
-10,9,line,Clean shaven,0,1958.008,76.921,red,#ff0000
-10,9,line,Beard,0,1958.743,1.576,lime,#00ff00
-10,9,line,Mustache,0,1958.743,18.768,blue,#0000ff
-10,9,line,Clean shaven,0,1959.002,77.897,red,#ff0000
-10,9,line,Clean shaven,0,1960.004,86.86,red,#ff0000
-10,9,line,Clean shaven,0,1961.006,78.229,red,#ff0000
-10,9,line,Beard,0,1961.391,1.859,lime,#00ff00
-10,9,line,Mustache,0,1961.391,17.46,blue,#0000ff
-10,9,line,Clean shaven,0,1962.009,81.281,red,#ff0000
-10,9,line,Clean shaven,0,1963.003,80.191,red,#ff0000
-10,9,line,Clean shaven,0,1964.005,80.643,red,#ff0000
-10,9,line,Beard,0,1964.047,2.737,lime,#00ff00
-10,9,line,Mustache,0,1964.047,15.433,blue,#0000ff
-10,9,line,Clean shaven,0,1965.007,82.512,red,#ff0000
-10,9,line,Clean shaven,0,1966.01,86.038,red,#ff0000
-10,9,line,Beard,0,1966.703,3.674,lime,#00ff00
-10,9,line,Mustache,0,1966.703,12.627,blue,#0000ff
-10,9,line,Clean shaven,0,1967.004,81.073,red,#ff0000
-10,9,line,Clean shaven,0,1968.006,82.703,red,#ff0000
-10,9,line,Clean shaven,0,1969.008,85.525,red,#ff0000
-10,9,line,Beard,0,1969.351,5.047,lime,#00ff00
-10,9,line,Mustache,0,1969.351,9.586,blue,#0000ff
-10,9,line,Clean shaven,0,1970.01,83.722,red,#ff0000
-10,9,line,Clean shaven,0,1971.004,82.757,red,#ff0000
-10,9,line,Clean shaven,0,1972.007,84.414,red,#ff0000
-10,9,line,Beard,0,1972.007,6.48,lime,#00ff00
-10,9,line,Mustache,0,1972.007,6.573,blue,#0000ff
+10,1,line,Clean shaven,0,1841.992,48.651,red,#ff0000
+10,1,line,Beard,0,1841.992,7.799,lime,#00ff00
+10,1,line,Mustache,0,1841.992,2.829,blue,#0000ff
+10,1,line,Clean shaven,0,1842.994,39.813,red,#ff0000
+10,1,line,Clean shaven,0,1843.997,30.266,red,#ff0000
+10,1,line,Beard,0,1844.648,9.548,lime,#00ff00
+10,1,line,Mustache,0,1844.648,3.559,blue,#0000ff
+10,1,line,Clean shaven,0,1844.999,46.27,red,#ff0000
+10,1,line,Clean shaven,0,1845.993,31.819,red,#ff0000
+10,1,line,Clean shaven,0,1846.995,25.579,red,#ff0000
+10,1,line,Beard,0,1847.304,10.692,lime,#00ff00
+10,1,line,Mustache,0,1847.304,4.23,blue,#0000ff
+10,1,line,Clean shaven,0,1847.997,25.002,red,#ff0000
+10,1,line,Clean shaven,0,1848.991,32.206,red,#ff0000
+10,1,line,Beard,0,1849.952,10.322,lime,#00ff00
+10,1,line,Mustache,0,1849.952,4.197,blue,#0000ff
+10,1,line,Clean shaven,0,1849.994,40.848,red,#ff0000
+10,1,filled-rectangle,Clean shaven,1,1850.328,84.82,red,#ff0000
+10,1,filled-rectangle,Beard,1,1850.328,79.643,lime,#00ff00
+10,1,filled-rectangle,Mustache,1,1850.328,74.461,blue,#0000ff
+10,1,line,Clean shaven,0,1850.996,24.751,red,#ff0000
+10,1,line,Clean shaven,0,1851.998,29.23,red,#ff0000
+10,1,line,Beard,0,1852.608,11.739,lime,#00ff00
+10,1,line,Mustache,0,1852.608,5.101,blue,#0000ff
+10,1,line,Clean shaven,0,1852.992,21.275,red,#ff0000
+10,1,line,Clean shaven,0,1853.995,21.591,red,#ff0000
+10,1,line,Clean shaven,0,1854.997,18.087,red,#ff0000
+10,1,line,Beard,0,1855.264,19.514,lime,#00ff00
+10,1,line,Mustache,0,1855.264,7.199,blue,#0000ff
+10,1,line,Clean shaven,0,1855.999,19.885,red,#ff0000
+10,1,line,Clean shaven,0,1856.993,16.278,red,#ff0000
+10,1,line,Beard,0,1857.912,30.195,lime,#00ff00
+10,1,line,Mustache,0,1857.912,8.431,blue,#0000ff
+10,1,line,Clean shaven,0,1857.995,13.499,red,#ff0000
+10,1,line,Clean shaven,0,1858.998,20.833,red,#ff0000
+10,1,line,Clean shaven,0,1860,16.866,red,#ff0000
+10,1,line,Beard,0,1860.568,34.598,lime,#00ff00
+10,1,line,Mustache,0,1860.568,8.131,blue,#0000ff
+10,1,line,Clean shaven,0,1860.994,25.002,red,#ff0000
+10,1,line,Clean shaven,0,1861.996,9.09,red,#ff0000
+10,1,line,Clean shaven,0,1862.999,12,red,#ff0000
+10,1,line,Beard,0,1863.224,34.184,lime,#00ff00
+10,1,line,Mustache,0,1863.224,7.189,blue,#0000ff
+10,1,line,Clean shaven,0,1864.001,17.858,red,#ff0000
+10,1,line,Clean shaven,0,1864.995,12.071,red,#ff0000
+10,1,line,Beard,0,1865.872,33.541,lime,#00ff00
+10,1,line,Mustache,0,1865.872,5.962,blue,#0000ff
+10,1,line,Clean shaven,0,1865.997,19.999,red,#ff0000
+10,1,line,Clean shaven,0,1866.999,14.289,red,#ff0000
+10,1,line,Clean shaven,0,1867.993,21.738,red,#ff0000
+10,1,line,Beard,0,1868.528,36.897,lime,#00ff00
+10,1,line,Mustache,0,1868.528,5.799,blue,#0000ff
+10,1,line,Clean shaven,0,1868.996,13.793,red,#ff0000
+10,1,line,Clean shaven,0,1869.998,15.493,red,#ff0000
+10,1,line,Clean shaven,0,1871,25.002,red,#ff0000
+10,1,line,Beard,0,1871.184,39.578,lime,#00ff00
+10,1,line,Mustache,0,1871.184,6.807,blue,#0000ff
+10,1,line,Clean shaven,0,1871.994,16.665,red,#ff0000
+10,1,line,Clean shaven,0,1872.996,20.931,red,#ff0000
+10,1,line,Beard,0,1873.832,41.485,lime,#00ff00
+10,1,line,Mustache,0,1873.832,8.752,blue,#0000ff
+10,1,line,Clean shaven,0,1873.999,9.232,red,#ff0000
+10,1,line,Clean shaven,0,1875.001,12.273,red,#ff0000
+10,1,line,Clean shaven,0,1875.995,10,red,#ff0000
+10,1,line,Beard,0,1876.488,42.87,lime,#00ff00
+10,1,line,Mustache,0,1876.488,11.613,blue,#0000ff
+10,1,line,Clean shaven,0,1876.997,7.461,red,#ff0000
+10,1,line,Clean shaven,0,1878,11.003,red,#ff0000
+10,1,line,Clean shaven,0,1879.002,7.003,red,#ff0000
+10,1,line,Beard,0,1879.144,43.18,lime,#00ff00
+10,1,line,Mustache,0,1879.144,16.485,blue,#0000ff
+10,1,line,Clean shaven,0,1879.996,6.322,red,#ff0000
+10,1,line,Clean shaven,0,1880.998,13.003,red,#ff0000
+10,1,line,Beard,0,1881.792,42.891,lime,#00ff00
+10,1,line,Mustache,0,1881.792,20.523,blue,#0000ff
+10,1,line,Clean shaven,0,1882,4.764,red,#ff0000
+10,1,line,Clean shaven,0,1883.003,9.003,red,#ff0000
+10,1,line,Clean shaven,0,1883.997,10,red,#ff0000
+10,1,line,Beard,0,1884.448,42.951,lime,#00ff00
+10,1,line,Mustache,0,1884.448,22.19,blue,#0000ff
+10,1,line,Clean shaven,0,1884.999,2.453,red,#ff0000
+10,1,line,Clean shaven,0,1886.001,11.003,red,#ff0000
+10,1,line,Clean shaven,0,1886.995,2.001,red,#ff0000
+10,1,line,Beard,0,1887.104,42.989,lime,#00ff00
+10,1,line,Mustache,0,1887.104,23.029,blue,#0000ff
+10,1,line,Clean shaven,0,1887.997,10,red,#ff0000
+10,1,line,Clean shaven,0,1889,14,red,#ff0000
+10,1,line,Beard,0,1889.752,41.398,lime,#00ff00
+10,1,line,Mustache,0,1889.752,24.626,blue,#0000ff
+10,1,line,Clean shaven,0,1890.002,10,red,#ff0000
+10,1,line,Clean shaven,0,1890.996,14,red,#ff0000
+10,1,line,Clean shaven,0,1891.998,9.003,red,#ff0000
+10,1,line,Beard,0,1892.408,38.636,lime,#00ff00
+10,1,line,Mustache,0,1892.408,28.811,blue,#0000ff
+10,1,line,Clean shaven,0,1893.001,12,red,#ff0000
+10,1,line,Clean shaven,0,1894.003,11.003,red,#ff0000
+10,1,line,Clean shaven,0,1894.997,13.477,red,#ff0000
+10,1,line,Beard,0,1895.064,35.633,lime,#00ff00
+10,1,line,Mustache,0,1895.064,33.906,blue,#0000ff
+10,1,line,Clean shaven,0,1895.999,14.714,red,#ff0000
+10,1,line,Clean shaven,0,1897.001,12.823,red,#ff0000
+10,1,line,Beard,0,1897.711,32.745,lime,#00ff00
+10,1,line,Mustache,0,1897.711,38.096,blue,#0000ff
+10,1,line,Clean shaven,0,1898.004,16.512,red,#ff0000
+10,1,line,Clean shaven,0,1898.998,13.945,red,#ff0000
+10,1,line,Clean shaven,0,1900,18.005,red,#ff0000
+10,1,line,Beard,0,1900.368,30.489,lime,#00ff00
+10,1,line,Mustache,0,1900.368,39.17,blue,#0000ff
+10,1,line,Clean shaven,0,1901.002,18.327,red,#ff0000
+10,1,line,Clean shaven,0,1902.005,20.746,red,#ff0000
+10,1,line,Clean shaven,0,1902.999,23.531,red,#ff0000
+10,1,line,Beard,0,1903.024,29.105,lime,#00ff00
+10,1,line,Mustache,0,1903.024,39.802,blue,#0000ff
+10,1,line,Clean shaven,0,1904.001,28.206,red,#ff0000
+10,1,line,Clean shaven,0,1905.003,22.37,red,#ff0000
+10,1,line,Beard,0,1905.671,27.988,lime,#00ff00
+10,1,line,Mustache,0,1905.671,40.586,blue,#0000ff
+10,1,line,Clean shaven,0,1905.997,22.19,red,#ff0000
+10,1,line,Clean shaven,0,1906.999,24.021,red,#ff0000
+10,1,line,Clean shaven,0,1908.002,23.078,red,#ff0000
+10,1,line,Beard,0,1908.327,25.579,lime,#00ff00
+10,1,line,Mustache,0,1908.327,40.99,blue,#0000ff
+10,1,line,Clean shaven,0,1909.004,24.746,red,#ff0000
+10,1,line,Clean shaven,0,1909.998,33.808,red,#ff0000
+10,1,line,Beard,0,1910.984,22.174,lime,#00ff00
+10,1,line,Mustache,0,1910.984,41.714,blue,#0000ff
+10,1,line,Clean shaven,0,1911,31.682,red,#ff0000
+10,1,line,Clean shaven,0,1912.003,38.151,red,#ff0000
+10,1,line,Clean shaven,0,1913.005,34.505,red,#ff0000
+10,1,line,Beard,0,1913.631,16.779,lime,#00ff00
+10,1,line,Mustache,0,1913.631,46.45,blue,#0000ff
+10,1,line,Clean shaven,0,1913.999,32.87,red,#ff0000
+10,1,line,Clean shaven,0,1915.001,33.699,red,#ff0000
+10,1,line,Clean shaven,0,1916.003,34.298,red,#ff0000
+10,1,line,Beard,0,1916.287,11.929,lime,#00ff00
+10,1,line,Mustache,0,1916.287,50.722,blue,#0000ff
+10,1,line,Clean shaven,0,1917.006,39.3,red,#ff0000
+10,1,line,Clean shaven,0,1918,32.919,red,#ff0000
+10,1,line,Beard,0,1918.943,8.327,lime,#00ff00
+10,1,line,Mustache,0,1918.943,51.457,blue,#0000ff
+10,1,line,Clean shaven,0,1919.002,37.998,red,#ff0000
+10,1,line,Clean shaven,0,1920.004,42.003,red,#ff0000
+10,1,line,Clean shaven,0,1921.006,60.078,red,#ff0000
+10,1,line,Beard,0,1921.591,10.147,lime,#00ff00
+10,1,line,Mustache,0,1921.591,44.864,blue,#0000ff
+10,1,line,Clean shaven,0,1922,57.141,red,#ff0000
+10,1,line,Clean shaven,0,1923.003,50.907,red,#ff0000
+10,1,line,Clean shaven,0,1924.005,46.668,red,#ff0000
+10,1,line,Beard,0,1924.247,12.3,lime,#00ff00
+10,1,line,Mustache,0,1924.247,39.202,blue,#0000ff
+10,1,line,Clean shaven,0,1924.999,46.668,red,#ff0000
+10,1,line,Clean shaven,0,1926.001,47,red,#ff0000
+10,1,line,Beard,0,1926.903,12.627,lime,#00ff00
+10,1,line,Mustache,0,1926.903,38.063,blue,#0000ff
+10,1,line,Clean shaven,0,1927.004,47,red,#ff0000
+10,1,line,Clean shaven,0,1928.006,68.001,red,#ff0000
+10,1,line,Clean shaven,0,1929,52.253,red,#ff0000
+10,1,line,Beard,0,1929.551,11.314,lime,#00ff00
+10,1,line,Mustache,0,1929.551,36.908,blue,#0000ff
+10,1,line,Clean shaven,0,1930.002,51.299,red,#ff0000
+10,1,line,Clean shaven,0,1931.004,47.371,red,#ff0000
+10,1,line,Clean shaven,0,1932.007,61.816,red,#ff0000
+10,1,line,Beard,0,1932.207,8.752,lime,#00ff00
+10,1,line,Mustache,0,1932.207,35.922,blue,#0000ff
+10,1,line,Clean shaven,0,1933.001,49.485,red,#ff0000
+10,1,line,Clean shaven,0,1934.003,54.956,red,#ff0000
+10,1,line,Beard,0,1934.863,5.592,lime,#00ff00
+10,1,line,Mustache,0,1934.863,35.524,blue,#0000ff
+10,1,line,Clean shaven,0,1935.005,63.565,red,#ff0000
+10,1,line,Clean shaven,0,1936.008,58.972,red,#ff0000
+10,1,line,Clean shaven,0,1937.001,57.435,red,#ff0000
+10,1,line,Beard,0,1937.511,3.412,lime,#00ff00
+10,1,line,Mustache,0,1937.511,36.053,blue,#0000ff
+10,1,line,Clean shaven,0,1938.004,66.911,red,#ff0000
+10,1,line,Clean shaven,0,1939.006,56.1,red,#ff0000
+10,1,line,Clean shaven,0,1940,60.683,red,#ff0000
+10,1,line,Beard,0,1940.167,2.911,lime,#00ff00
+10,1,line,Mustache,0,1940.167,34.837,blue,#0000ff
+10,1,line,Clean shaven,0,1941.002,62.067,red,#ff0000
+10,1,line,Clean shaven,0,1942.005,70.965,red,#ff0000
+10,1,line,Beard,0,1942.823,3.156,lime,#00ff00
+10,1,line,Mustache,0,1942.823,31.879,blue,#0000ff
+10,1,line,Clean shaven,0,1943.007,62.497,red,#ff0000
+10,1,line,Clean shaven,0,1944.001,63.511,red,#ff0000
+10,1,line,Clean shaven,0,1945.003,72.213,red,#ff0000
+10,1,line,Beard,0,1945.471,3.369,lime,#00ff00
+10,1,line,Mustache,0,1945.471,27.525,blue,#0000ff
+10,1,line,Clean shaven,0,1946.005,62.857,red,#ff0000
+10,1,line,Clean shaven,0,1947.008,73.385,red,#ff0000
+10,1,line,Clean shaven,0,1948.002,75.237,red,#ff0000
+10,1,line,Beard,0,1948.127,3.211,lime,#00ff00
+10,1,line,Mustache,0,1948.127,23.765,blue,#0000ff
+10,1,line,Clean shaven,0,1949.004,78.491,red,#ff0000
+10,1,line,Clean shaven,0,1950.006,72.971,red,#ff0000
+10,1,line,Beard,0,1950.783,2.595,lime,#00ff00
+10,1,line,Mustache,0,1950.783,21.465,blue,#0000ff
+10,1,line,Clean shaven,0,1951.009,76.191,red,#ff0000
+10,1,line,Clean shaven,0,1952.003,75.412,red,#ff0000
+10,1,line,Clean shaven,0,1953.005,75.815,red,#ff0000
+10,1,line,Beard,0,1953.431,1.886,lime,#00ff00
+10,1,line,Mustache,0,1953.431,20.533,blue,#0000ff
+10,1,line,Clean shaven,0,1954.007,85.918,red,#ff0000
+10,1,line,Clean shaven,0,1955.009,78.779,red,#ff0000
+10,1,line,Clean shaven,0,1956.003,78.196,red,#ff0000
+10,1,line,Beard,0,1956.087,1.598,lime,#00ff00
+10,1,line,Mustache,0,1956.087,19.558,blue,#0000ff
+10,1,line,Clean shaven,0,1957.006,78.676,red,#ff0000
+10,1,line,Clean shaven,0,1958.008,76.921,red,#ff0000
+10,1,line,Beard,0,1958.743,1.576,lime,#00ff00
+10,1,line,Mustache,0,1958.743,18.768,blue,#0000ff
+10,1,line,Clean shaven,0,1959.002,77.897,red,#ff0000
+10,1,line,Clean shaven,0,1960.004,86.86,red,#ff0000
+10,1,line,Clean shaven,0,1961.006,78.229,red,#ff0000
+10,1,line,Beard,0,1961.391,1.859,lime,#00ff00
+10,1,line,Mustache,0,1961.391,17.46,blue,#0000ff
+10,1,line,Clean shaven,0,1962.009,81.281,red,#ff0000
+10,1,line,Clean shaven,0,1963.003,80.191,red,#ff0000
+10,1,line,Clean shaven,0,1964.005,80.643,red,#ff0000
+10,1,line,Beard,0,1964.047,2.737,lime,#00ff00
+10,1,line,Mustache,0,1964.047,15.433,blue,#0000ff
+10,1,line,Clean shaven,0,1965.007,82.512,red,#ff0000
+10,1,line,Clean shaven,0,1966.01,86.038,red,#ff0000
+10,1,line,Beard,0,1966.703,3.674,lime,#00ff00
+10,1,line,Mustache,0,1966.703,12.627,blue,#0000ff
+10,1,line,Clean shaven,0,1967.004,81.073,red,#ff0000
+10,1,line,Clean shaven,0,1968.006,82.703,red,#ff0000
+10,1,line,Clean shaven,0,1969.008,85.525,red,#ff0000
+10,1,line,Beard,0,1969.351,5.047,lime,#00ff00
+10,1,line,Mustache,0,1969.351,9.586,blue,#0000ff
+10,1,line,Clean shaven,0,1970.01,83.722,red,#ff0000
+10,1,line,Clean shaven,0,1971.004,82.757,red,#ff0000
+10,1,line,Clean shaven,0,1972.007,84.414,red,#ff0000
+10,1,line,Beard,0,1972.007,6.48,lime,#00ff00
+10,1,line,Mustache,0,1972.007,6.573,blue,#0000ff

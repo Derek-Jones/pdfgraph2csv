@@ -6,6 +6,8 @@ The following command writes the x/y coordinates of any detected data points wit
 
 ``python3 pdfgraph2csv.py interesting.pdf``
 
+The page and graph columns of each row hold PAGE and GRAPH; graphs are numbered from 1 on each page.
+
 specifying one output file, holding every graph's csv one after another:
 
     python3 pdfgraph2csv.py interesting.pdf -o interesting.csv
@@ -15,7 +17,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
 `python3 pdfgraph2csv.py --help` lists the options.
 
     usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
-                       [-h] [--inside-only] [--integer AXIS] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                       [-h] [--inside-only] [--integer AXIS] [--jobs N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
                        [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
                        [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                        [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
@@ -33,6 +35,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
       -h, --help            show this help message and exit
       --inside-only         only report data points inside the axis rectangle
       --integer AXIS        round axis values (x or y) to whole numbers
+      --jobs N              read pages in N processes at once (default 1; 0: one per processor)
       --json                output json instead of csv, one document to OUTPUT, DIR/pdf-filename.json with --dir, else stdout
       --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as fraction of plot area's smaller side (default 0.1)
       --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
@@ -55,6 +58,16 @@ By default the message ``No vector graphics found`` is output, when no data poin
       --producers FILE      producer profiles measured by pdf-habits.sh (default: $PDFPOINTS_PRODUCERS, else the pdf-habits.json shipped in pdfpoints/producers); "none": use no profiles
 
 By default x/y values are written with as many significant digits as used by the program that drew the graph (as recorded in the pdf), when the accuracy of the coordinates it writes is known (e.g., R's pdf() device: 0.01 pt; matplotlib: 10^-6 pt).  Otherwise the default of 6 digits is used. The option `--digits N` overrides any internal significant digit selection process.
+
+A value printed on a bar, or in a heat-map cell, is used as that bar's or cell's value when the measured value agrees with it (within a few percent); otherwise the measured value is written.
+
+In a scatter plot of more than four points whose one axis has numeric labels and whose other axis cannot be read, the values along the unread axis are written NA.
+
+In a grid of panels whose x and y values are numbers (a facet grid), the name in the strip above a panel is written after its x value, "x,name" (as a top axis's value is), and the name in a strip at a panel's side after its y value, "y,name".  This holds whether the grid is one graph or each panel is a graph of its own: a strip over the top panel of a column names every panel of that column, and a strip at the end of a row every panel of that row.  Where the rows are named by strips and the columns are not, each column is named by its y axis title, written after x ("25,Relative bias").
+
+Box plots dodged side by side (one box per series at each place) with no space between them are written at the position of the sides that touch (x for upright boxes, y for horizontal ones): two related boxes do not share one x, so the place they stand for is where they meet.  Boxes with space between them keep their own positions.
+
+Categories named in two rows of labels (a name for each category, repeated in every group, and a name for each group) are written with both names, the lower label first: "P,M" for M above the axis line over P below it.
 
 The program needs python 3.9+
 
@@ -96,7 +109,7 @@ Messages are written to standard error; the csv output is not affected by them. 
 * `pages 19, 20, 21, 22: graphs found, but no data points in them`: axes were found, but nothing inside them was recognised as a data point, e.g., a line chart with no markers, a picture with axes drawn around it, or a chart kind that is not supported.
 * `page 108 ran out of memory and was skipped`: the page needed more memory than is available; the other pages are still processed.
 * `page 13 could not be analysed (...)`: an unexpected error occurred while processing the page; the page is skipped and processing continues with the next page.
-* `graph 11 has a scale on both sides; not known which one series '', 'FIGURE 9.7' use: read against the left one`: the graph has a y axis on its left and another on its right, and nothing (e.g., a legend, or axis titles in the series' colours) says which series belong to which axis.  The values of those series are read against the left axis; when the right axis applies, use the right axis's values in the -meta file to rescale them.
+* `page 7 graph 2 has a scale on both sides; not known which one series '', 'FIGURE 9.7' use: read against the left one`: the graph has a y axis on its left and another on its right, and nothing (e.g., a legend, or axis titles in the series' colours) says which series belong to which axis.  The values of those series are read against the left axis; when the right axis applies, use the right axis's values in the -meta file to rescale them.
 * `page 10: 144 marker positions are stacked so deep that the blended colour saturates (8+ layers): their counts are lower bounds`: semi-transparent markers drawn on top of each other are counted from how dark their blended colour is; beyond about eight layers the colour stops changing, so the number of points output for those positions may be too low.
 * `note: page 107 has 93 MB of drawing instructions; this may take a minute or two`: the page is very large (often a scatter plot of hundreds of thousands of points); processing it will take a while.
 

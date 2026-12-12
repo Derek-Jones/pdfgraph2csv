@@ -9,9 +9,9 @@ import math
 import re
 import sys
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Callable, cast
 
-from ..geometry import bbox_of, median, vertices
+from ..geometry import bbox_of, height, median, mid_x, mid_y, union_box, vertices, width
 from ..model import (
     Axis,
     AxisMap,
@@ -29,24 +29,28 @@ from ..model import (
     Text,
     TickGroup,
     Ticks,
+    new_axis,
+    pieces_of,
     text_of,
 )
+from ..parse import month_index, parse_date_time, parse_number
+from ..rules import Step
 from ..scales import fit_axis, nominal_map, piecewise_axis
 from ..spatial import SortedIndex
-from ..text.items import month_index, parse_date_time
-from ..text.labels import (
-    assign_labels,
+from ..text.label_pieces import (
+    join_digits_at_ticks,
+    join_label_pieces,
+    split_labels_at_ticks,
+)
+from ..text.label_values import (
     compose_month_axis,
     duration_axis,
     fix_short_year_centuries,
-    join_digits_at_ticks,
-    join_label_pieces,
-    label_anchor,
     mixed_unit_durations,
-    nominal_axis,
-    snapped_angle,
-    split_labels_at_ticks,
+    spread_unit_prefix,
 )
+from ..text.labels import label_anchor, nominal_axis, snapped_angle
+from ..text.tick_labels import assign_labels
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -74,15 +78,15 @@ def interior_side(a: Axis, perp_lines: list[Line]) -> int:
     return (side > 0) - (side < 0)
 
 
-
-
 def labels_in_use(axes: list[Axis], strong: bool = False) -> set[int]:
     """Ids of the text items that already label one of `axes` (with
     strong=True: of an axis fitted to three labels or more, or a category
-    axis)."""
-    return {id(tx) for a in axes
+    axis); a label read from words or fragments of texts (tick_reading)
+    counts those texts too."""
+    return {id(t) for a in axes
             if not strong or a["map"]["kind"] == "nominal" or a["map"].get("n", 0) > 2
-            for _, tx in a.get("labels", ())}
+            for _, tx in a.get("labels", ())
+            for t in (tx, *pieces_of(tx))}
 
 
 def axes_on(axes: list[Axis], orient: str, line: Line, tol: float) -> list[Axis]:
@@ -96,8 +100,11 @@ _EVEN_GAPS_FRAC = 0.05  # evenly spaced: every gap within 5% of the median
 
 
 def evenly_spaced(cs: list[float]) -> bool:
-    """Whether the sorted positions cs step evenly (within 5%)."""
+    """Whether the sorted positions cs step evenly (within 5%; one position
+    does, with no step)."""
     gaps = [q - p for p, q in zip(cs, cs[1:])]
+    if not gaps:
+        return True
     med = median(gaps)
     return med > 0 and all(abs(d - med) <= _EVEN_GAPS_FRAC * med for d in gaps)
 
@@ -150,33 +157,14 @@ _GRID_TOL_PT = 0.5           # line tolerances: at least 0.5 pt
 _LINE_TOL_FRAC = 0.01       # positions on a line: within 1% of its length
 _PANEL_BORDER_TICKS = 0.15  # a panel border is 0.15 tick spacings from any tick
 _BORDER_LONGEST_FRAC = 0.4  # panel borders are 40% of the longest crossing line or more
-_FRAME_MIN_PT = 30          # a frame side is 30 pt long or more
-_LOW_LABEL_LINE_PT = 1.5  # labels set low: the y axis starts within 1.5 pt of the x line
-_LOW_LABEL_DROP_PT = 3.0  # and runs 3 pt below it
+_FRAME_MIN_PT = 30          # a frame side is 30 pt long or more (phd-thesis-048)
 
 
-def _low_category_labels(g: TickGroup, orient: str, line: Line | None, m: AxisMap | None, axes: list[Axis], debug: bool, *, page: Page) -> list[Labelled] | None:
-    """Category labels of an x axis drawn at a zero line inside the plot
-    and set below the plot, at the foot of its y axis (Excel's "label
-    position: low" - 3832783.3834484-004: the ticks at 0.00%, the names
-    SELECT ... TPC-C under -5.00%, the bars below 0 kept clear of them).
-    For an x axis line with ticks whose numbers are none or two (bar value
-    labels by the line, "0.42%", "2.88%"), starting within 1.5 pt of a
-    lined y axis with a scale that runs on below it (by 3 pt or more):
-    category labels found as if the axis line were at that y axis's foot,
-    one between each pair of ticks or at each tick, all of them.  Returns
-    the labels, or None."""
-    if orient != "x" or line is None or (m is not None and m["n"] > 2):
-        return None
-    alo, ahi, apos = line
-    for y in axes:
-        if y["orient"] != "y" or not y["has_line"] or y["map"]["kind"] == "nominal" or \
-                abs(y["pos"] - alo) > _LOW_LABEL_LINE_PT or not y["lo"] < apos - _LOW_LABEL_DROP_PT < y["hi"]:
-            continue
-        lab = nominal_axis(g, orient, Line(alo, ahi, y["lo"]), debug, page=page)
-        if lab is not None and len(lab) >= len(g["pos"]) - 1:
-            return lab
-    return None
+# other places a group's category labels may be set, tried first:
+# run(group, orient, line, map, axes, debug, page) -> the labels, or None
+# (Excel's labels set low: producers/habits/excel.py)
+CATEGORY_LABELS: list[Step[Callable[[TickGroup, str, Line | None, AxisMap | None, list[Axis], bool, Page],
+                                    list[Labelled] | None]]] = []
 
 
 # Helvetica / Arial digit metrics (1/1000 em): advance, ink left, ink right.
@@ -197,13 +185,13 @@ def advance_centre(t: Text) -> float:
     b = t["bbox"]
     s = (t.get("text") or "").strip()
     if not t.get("outlined") or not s or any(ch not in _DIGIT_INK for ch in s):
-        return 0.5 * (b[0] + b[2])
+        return mid_x(b)
     adv = sum(_DIGIT_INK[ch][0] for ch in s)
     ink_l = _DIGIT_INK[s[0]][1]
     ink_r = adv - _DIGIT_INK[s[-1]][0] + _DIGIT_INK[s[-1]][2]
     if ink_r <= ink_l:
-        return 0.5 * (b[0] + b[2])
-    scale = (b[2] - b[0]) / (ink_r - ink_l)
+        return mid_x(b)
+    scale = (width(b)) / (ink_r - ink_l)
     return b[0] + (0.5 * adv - ink_l) * scale
 
 
@@ -372,6 +360,15 @@ def _log_by_tick_pattern(m: AxisMap, pairs: ScaleTicks, pos: list[float], lo: fl
             "range": math.log10(v2) - math.log10(v1)}
 
 
+def _codes(pairs: ScaleTicks) -> bool:
+    """Whether the labels of `pairs` are codes: whole numbers written with
+    one number of digits (two or more), all different (BayesianModelsCog_
+    ReverseEngMind-445's figure codes 424, 224, 324, 514)."""
+    words = [text_of(tx).strip() for tx in pairs.items]
+    return len(words) == len(pairs) and all(w.isdigit() for w in words) and \
+        len({len(w) for w in words}) == 1 and len(words[0]) >= 2 and len(set(words)) == len(words)
+
+
 def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[Text], axes: list[Axis], debug: bool, *, page: Page) -> bool:
     """Turn one group of ticks (and the axis line it touches, if any) into
     an axis with a value mapping; appends to `axes`."""
@@ -487,8 +484,15 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
     if dur is not None:
         pairs, work = dur
     m: AxisMap | None = fit_axis(pairs, rescue=line is not None)
+    if m is None or m.get("n", 0) < len(pairs):
+        # (a unit written on one label only: "0, 50, 256 MB" -
+        # 2609.19924v1-0017; kept when it fits every label)
+        spread = spread_unit_prefix(pairs)
+        ms = fit_axis(spread, rescue=line is not None) if spread is not None else None
+        if spread is not None and ms is not None and ms.get("n", 0) == len(pairs):
+            m, pairs = ms, spread
     if m is not None and m["kind"] == "linear" and getattr(pairs, "between", None):
-        # labels between the ticks (labels._between_ticks): the ticks part
+        # labels between the ticks (tick_labels._between_ticks): the ticks part
         # categories, one value step (between_step) each
         m["between_step"] = abs(pairs.between)
         m["between_at"] = pairs[0][1]
@@ -533,14 +537,32 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             [(round(c, 2), v) for c, v in pairs], m), file=sys.stderr)
     lab = None
     names: Ticks | None = None
-    low = _low_category_labels(g, orient, line, m, axes, debug, page=page)
+    low = None
+    for place in CATEGORY_LABELS:
+        low = place.run(g, orient, line, m, axes, debug, page)
+        if low is not None:
+            break
     if low is not None:
         lab = low
-    elif m is None or (m["n"] <= 2 and len(g["pos"]) >= _FEW_LABELS_TICKS):
+    elif m is None or (m["n"] <= 2 and len(g["pos"]) >= _FEW_LABELS_TICKS) or \
+            (m["kind"] == "linear" and m["n"] <= 2 and len(pairs) >= _FIT_MIN_TICKS and _codes(pairs)):
         # no numbers, or two stray "numbers" (misread letters) on a long
-        # row of ticks: try category labels
+        # row of ticks: try category labels (also when only two of three
+        # codes or more fit a scale: numbers naming categories,
+        # BayesianModelsCog_ReverseEngMind-445's figure codes 224, 324, 514)
         lab = nominal_axis(g, orient, line, debug, page=page)
-        if lab is None and m is None and not pairs and line is not None:
+        if lab is not None and orient == "y" and all(
+                tx.get("rotated") and not tx["bbox"][1] <= t <= tx["bbox"][3] for (t, _n), tx in lab if "bbox" in tx):
+            # (names of a y axis straddle their ticks: turned labels all off
+            # them are the x labels of plots stacked one over another, their
+            # x axis lines taken for grid lines - BayesianModelsCog_Reverse-
+            # EngMind-445's right column, "423", "432", "344")
+            lab = None
+        if lab is None and m is None and line is not None and \
+                (not pairs or (len(pairs) >= _UNREAD_MIN and all(tx.get("outlined") for tx in pairs.items))):
+            # (three numbers or more read from outlines that fit no scale are
+            # digits inside outlined names: 2355585.2355594-022's rows
+            # "[000]-O3 A B C." ... "[006]-O3 C.", read as -3, 8, -3, ...)
             lab = _unread_tick_labels(g, orient, line, page=page)
     if lab is not None:
         mi = [month_index(w) if (w := text_of(tx)) else None for _, tx in lab]
@@ -594,14 +616,14 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             apos = g["hi"]
         elif all(c / 2 < g["lo"] for c in cs):
             apos = g["lo"]
-    axis: Axis = {"orient": orient, "lo": alo, "hi": ahi,
-                  "pos": apos if apos is not None else outer,
-                  "has_line": line is not None, "map": m, "ticks": ticks, "labels": labels,
-                  "tick_len": L, "tick_pos": list(g["pos"]),
-                  "label_ticks": bool(g.get("label_ticks")),
-                  "low_labels": low is not None and lab is low,
-                  # (the labels' reading direction: a graph turned on the page)
-                  "label_angle": snapped_angle(ticks.angles)}
+    axis = new_axis({"orient": orient, "lo": alo, "hi": ahi,
+                    "pos": apos if apos is not None else outer,
+                    "has_line": line is not None, "map": m, "ticks": ticks, "labels": labels,
+                    "tick_len": L, "tick_pos": list(g["pos"]),
+                    "label_ticks": bool(g.get("label_ticks")),
+                    "low_labels": low is not None and lab is low,
+                    # (the labels' reading direction: a graph turned on the page)
+                    "label_angle": snapped_angle(ticks.angles)})
     if g.get("label_ticks"):
         # label centres as ticks: the error bound the user asked for
         unc = label_tick_uncertainty(m, labels)
@@ -635,6 +657,9 @@ def nearest_index(pos: Sequence[float], c: float) -> int:
     return i - 1 if abs(pos[i - 1] - c) <= abs(pos[i] - c) else i
 
 
+_UNREAD_WORDS_EMS = 2  # words by every tick (within 2 font sizes of the line beyond their own half): names (phd-thesis-048)
+
+
 def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[Labelled] | None:
     """Category labels that cannot be read at all: an evenly spaced row of
     ticks on an axis line with no text by them, but under each tick (on the
@@ -652,6 +677,15 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
         return None
     _alo, _ahi, apos = line
     k = 0 if orient == "x" else 1           # along the axis
+    # (words read by every tick are its names, not shapes: phd-thesis-048's
+    # method names left of each ggplot panel, its bars right of it taken
+    # for slivers of names)
+    words = [t for t in page.text_facts.nominal_labels if "text" in t and text_of(t).strip() and
+             parse_number(text_of(t).strip()) is None]
+    if words and all(any(abs(t["center"][k] - q) <= 0.5 * sp and
+                         abs(t["center"][1 - k] - apos) <= _UNREAD_WORDS_EMS * (t.get("size") or 1.0) +
+                         0.5 * (t["bbox"][2 + 1 - k] - t["bbox"][1 - k]) for t in words) for q in pos):
+        return None
     # the plot lies on the side of the line the ticks' far ends do not -
     # or, for ticks pointing in, on theirs: take the side with the marks
     # (no further than 24 pt: 2510.06844v1-028's facet panels, their
@@ -684,9 +718,9 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
         return None
     lab: list[Labelled] = []
     for n, (t, bs) in enumerate(zip(pos, found), 1):
-        b = (min(x[0] for x in bs), min(x[1] for x in bs), max(x[2] for x in bs), max(x[3] for x in bs))
-        size = max(min(b[2] - b[0], b[3] - b[1]), 1.0)
-        tx: Blob = {"bbox": b, "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "size": size,
+        b = union_box(bs)
+        size = max(min(width(b), height(b)), 1.0)
+        tx: Blob = {"bbox": b, "center": (mid_x(b), mid_y(b)), "size": size,
                     "value": None, "rotated": True, "angle": 0.0, "unread": True, "idx": -1,
                     "p0": (b[0], b[1]), "p1": (b[2], b[1])}
         lab.append(((t, f"#{n}"), tx))
@@ -738,10 +772,10 @@ def _small_fills(page: Page) -> tuple[SortedIndex[Box], SortedIndex[Box]]:
             pts = [q for sp in p.subpaths for q in vertices(sp)]
             if pts:
                 b = bbox_of(pts)
-                if max(b[2] - b[0], b[3] - b[1]) <= _UNREAD_BIG_PT:
+                if max(width(b), height(b)) <= _UNREAD_BIG_PT:
                     boxes.append(b)
-        return (SortedIndex(boxes, key=lambda b: 0.5 * (b[0] + b[2])),
-                SortedIndex(boxes, key=lambda b: 0.5 * (b[1] + b[3])))
+        return (SortedIndex(boxes, key=lambda b: mid_x(b)),
+                SortedIndex(boxes, key=lambda b: mid_y(b)))
     return page.index.get("small fills by middle", paths, build)
 
 

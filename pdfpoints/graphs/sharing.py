@@ -7,7 +7,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..model import Axis, GraphGeometry
+from ..geometry import overlap_area, rect_area, tolerance
+from ..model import Axis, GraphGeometry, axis_copy
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
 from .lookup import order_graphs
 
@@ -44,7 +45,7 @@ def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Pag
         if not a["has_line"] or a["map"]["kind"] == "nominal" or a.get("shared"):
             continue
         span = a["hi"] - a["lo"]
-        ttol = max(_TICK_TOL_PT, _TICK_TOL_FRAC * span)
+        ttol = tolerance(_TICK_TOL_PT, _TICK_TOL_FRAC, span)
         etol = max(1.0, _END_TOL_FRAC * span)
         want = sorted(a.get("tick_pos") or [])
         if len(want) < _BARE_MIN_TICKS:
@@ -90,6 +91,7 @@ def grid_cell_graphs(s: GraphSearch) -> None:
 
 _CELL_PT = 1.0  # the panels of a grid's row or column line up within 1 pt
 _CELL_EDGE_FRAC = 0.05  # a cell's tick rows along its edges within 5% of it across
+_CELL_COVERED = 0.5     # a cell over half covered by a graph is none (2020.01.30.927558.full-012)
 
 
 def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeometry]:
@@ -126,7 +128,7 @@ def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeo
     def ticked(orient: str, pos: float, lo: float, hi: float, want: Sequence[float], across: float) -> bool:
         # (the row along its edge, within 5% of the cell across: matplotlib
         # files the tick rows 3.5 pt inside the frame of page 62's cells)
-        return any(b["orient"] == orient and abs(b["pos"] - pos) <= max(_CELL_PT, _CELL_EDGE_FRAC * across) and
+        return any(b["orient"] == orient and abs(b["pos"] - pos) <= tolerance(_CELL_PT, _CELL_EDGE_FRAC, across) and
                    b["lo"] >= lo - _CELL_PT and b["hi"] <= hi + _CELL_PT and agrees(b["tick_pos"], want)
                    for b in page.axis_facts.bare_axes)
     out = list(graphs)
@@ -134,6 +136,12 @@ def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeo
         for x0, x1 in cols:
             if any(same(g["rect"][0], x0) and same(g["rect"][2], x1) and same(g["rect"][1], y0) and
                    same(g["rect"][3], y1) for g in out):
+                continue
+            # (nor a cell over half covered by a graph: a lower row's column
+            # under a wider panel above - 2020.01.30.927558.full-012's top
+            # right chart over two panels of the row below)
+            cell = (x0, y0, x1, y1)
+            if any(overlap_area(cell, g["rect"]) > _CELL_COVERED * rect_area(cell) for g in out):
                 continue
             in_row = [g for g in graphs if same(g["rect"][1], y0) and same(g["rect"][3], y1)
                       and g["y"]["map"]["kind"] != "nominal"]
@@ -145,8 +153,8 @@ def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeo
             if not ticked("x", y0, x0, x1, xa0.get("tick_pos") or (), y1 - y0) or \
                     not ticked("y", x0, y0, y1, ya0.get("tick_pos") or (), x1 - x0):
                 continue
-            xa: Axis = {**xa0, "pos": y0, "labels": [], "shared": True}
-            ya: Axis = {**ya0, "pos": x0, "labels": [], "shared": True}
+            xa = axis_copy(xa0, pos=y0, labels=[], shared=True)
+            ya = axis_copy(ya0, pos=x0, labels=[], shared=True)
             out.append({"x": xa, "y": ya, "rect": (x0, y0, x1, y1)})
     return order_graphs(out) if len(out) > len(graphs) else graphs
 

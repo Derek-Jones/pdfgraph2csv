@@ -66,7 +66,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,4,band-lower,,0,9.99999999,37.0889999,salmon,#fa8072
 1,4,filled-triangle,go-fuzz,0,10,37.2117666,darkslateblue,#5a5b9f
 1,4,filled-polygon,Fuzz4All,0,10,37.7711,indianred,#d94f70
-1,4,filled-triangle,go-fuzz,1,10.16299460942,15.37674737954,darkslateblue,#5a5b9f
+1,4,filled-triangle,go-fuzz,1,10.16299460942,15.3767473795,darkslateblue,#5a5b9f
 1,4,filled-polygon,Fuzz4All,1,10.16299460942,12.0123715534,indianred,#d94f70
 1,4,band-upper,,0,11,37.396,blue,#0000ff
 1,4,band-lower,,0,11,37.2305833,blue,#0000ff

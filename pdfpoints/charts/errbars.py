@@ -32,9 +32,9 @@ import array
 import bisect
 import math
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, Callable, Optional
+from typing import TYPE_CHECKING, Callable, Optional
 
-from ..geometry import thin_rect_line
+from ..geometry import single_line, thin_rect_line, tolerance
 from ..model import GraphOut, Path, Point, Symbol
 from ..spatial import SortedIndex
 
@@ -58,9 +58,9 @@ def _nearly_aligned(a: Point, b: Point) -> tuple[str, float, float, float] | Non
     length) of horizontal or vertical, else None.  Excel rounds coordinates
     to a grid, so its bars lean slightly: (433.14, 303.6) - (433.38, 306.96)."""
     dx, dy = b[0] - a[0], b[1] - a[1]
-    if abs(dx) <= max(_ALIGNED_PT, _ALIGNED_FRAC * abs(dy)) and abs(dy) > abs(dx):
+    if abs(dx) <= tolerance(_ALIGNED_PT, _ALIGNED_FRAC, abs(dy)) and abs(dy) > abs(dx):
         return "v", min(a[1], b[1]), max(a[1], b[1]), (a[0] + b[0]) / 2
-    if abs(dy) <= max(_ALIGNED_PT, _ALIGNED_FRAC * abs(dx)) and abs(dx) > abs(dy):
+    if abs(dy) <= tolerance(_ALIGNED_PT, _ALIGNED_FRAC, abs(dx)) and abs(dx) > abs(dy):
         return "h", min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2
     return None
 
@@ -183,7 +183,7 @@ _ON_BAR_ALONG = 0.5     # a marker along a bar within half its size
 _OWNER_CAP_FRAC = 0.25  # a marker owning a bar is a quarter of its caps or bigger
 
 
-def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], graph_of: Callable[..., Any], *,
+def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], GraphOut], *,
                      page: Page) -> list[Symbol]:
     """Capped error bars standing alone, with no marker on them: a group's
     mean and its error bar drawn as a capped vertical bar - an "H" on its
@@ -213,9 +213,10 @@ def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[
         if not p.stroke or p.fill:
             continue                      # (filled and stroked: 2401.16279-023's arrows)
         for sp in p.subpaths:
-            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
+            seg = None if sp.closed else single_line(sp)
+            if seg is None:
                 continue
-            aa = _nearly_aligned(sp.start, sp.segs[0][-1])
+            aa = _nearly_aligned(*seg)
             if not aa or aa[0] != "v":
                 continue
             _, lo, hi, x = aa
@@ -225,7 +226,7 @@ def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[
             seen.add(key)
             probe: Symbol = {"cx": x, "cy": (lo + hi) / 2, "size": 0.0, "shape": "errorbar", "idx": p.idx}
             g = graph_of(probe)
-            if g is None or id(g) in boxed:
+            if id(g) in boxed:
                 continue
             gx0, gy0, gx1, gy1 = g["rect"]
             if not (gx0 <= x <= gx1) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * (gy1 - gy0):
@@ -284,7 +285,7 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
         is_bar = s["shape"] == "bar"
         size = 1.0 if is_bar else max(s["size"], _MARK_MIN_PT)
         tol = max(_BAR_TOL_SIZES * size, _BAR_TOL_PT)
-        dirs: tuple = (("v", s["cx"], s["cy"], y1 - y0), ("h", s["cy"], s["cx"], x1 - x0))
+        dirs: tuple[tuple[str, float, float, float], ...] = (("v", s["cx"], s["cy"], y1 - y0), ("h", s["cy"], s["cx"], x1 - x0))
         if is_bar:
             dirs = dirs[1:] if s.get("horizontal") else dirs[:1]
         # k: the bar's direction; centre: the marker's position across the

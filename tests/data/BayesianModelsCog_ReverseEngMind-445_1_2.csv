@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,Human,0,344,0.8348911744,black,#231f20
+1,2,bar,Model,0,344,0.5389408342,black,#231f20
+1,2,bar,Human,0,322,0.0529590673,black,#231f20
+1,2,bar,Model,0,322,0.014018233,black,#231f20
+1,2,bar,Human,0,312,0.0529590673,black,#231f20
+1,2,bar,Model,0,312,0.0046727443,black,#231f20
+1,2,bar,Model,0,354,0.0264800788,black,#231f20

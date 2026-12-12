@@ -9,7 +9,7 @@ from ..model import Axis, GraphOut
 from ..scales import map_number
 
 if TYPE_CHECKING:
-    from .rows import Row
+    from .row_record import Row
 
 
 class MetaRecord(TypedDict, total=False):
@@ -36,12 +36,10 @@ class RunInfo:
     """What a run tells its caller beside the rows (pipeline.extract):
     the number of graphs found, the pages with graphs, the reader's
     warnings, the pages skipped when memory ran out, the --meta records,
-    the --namecol axis names, the PDFPOINTS_WHY lines, and the running
-    graph numbers (the numbers given while reading, and those of the
-    graphs with points, both counted through the document)."""
+    the --namecol axis names and the PDFPOINTS_WHY lines.  Graphs are
+    numbered on each page from 1, so no count runs through the document."""
     __slots__ = (
         "axis_names",
-        "graph_no",
         "graph_pages",
         "graphs",
         "habit_graphs",
@@ -50,7 +48,6 @@ class RunInfo:
         "json_graphs",
         "json_internal",
         "meta",
-        "out_no",
         "out_of_memory",
         "page_rules",
         "page_why",
@@ -67,8 +64,6 @@ class RunInfo:
         self.meta: list[MetaRecord] = []
         self.axis_names: dict[tuple[int, int], tuple[str, str]] = {}
         self.why: list[str] = []
-        self.graph_no = 0
-        self.out_no = 0
         # --json: each graph's record (output/jsonout.graph_records), the
         # pages read, and each page's PDFPOINTS_WHY lines
         self.json = False
@@ -81,6 +76,29 @@ class RunInfo:
         self.habits = False
         self.page_rules: dict[int, list[tuple[str, int, int, int]]] = {}
         self.habit_graphs: list[dict[str, Any]] = []
+
+    def page_part(self) -> RunInfo:
+        """An empty record for one page, with this run's settings: a page
+        writes only to its own part, which the run then merges (merge), so
+        that pages read in other processes (--jobs) report the same way."""
+        part = RunInfo()
+        part.json, part.json_internal, part.habits = self.json, self.json_internal, self.habits
+        return part
+
+    def merge(self, part: RunInfo) -> None:
+        """Add what a page's part (page_part) received: its graphs, meta
+        records, axis names, PDFPOINTS_WHY lines and JSON and habit records.
+        (The pages read, the pages that ran out and the warnings are the
+        run's own: pipeline.extract_pages.)"""
+        self.graphs += part.graphs
+        self.graph_pages += part.graph_pages
+        self.meta += part.meta
+        self.axis_names.update(part.axis_names)
+        self.why += part.why
+        self.json_graphs += part.json_graphs
+        self.page_why.update(part.page_why)
+        self.page_rules.update(part.page_rules)
+        self.habit_graphs += part.habit_graphs
 
 
 def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRecord]:

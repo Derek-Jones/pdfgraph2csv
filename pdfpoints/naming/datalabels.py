@@ -39,10 +39,10 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Callable, TypedDict
+from typing import TYPE_CHECKING, Callable, TypedDict, cast
 
-from ..geometry import encloses, median, rect_area
-from ..graphs.nongraphs import axis_labels
+from ..geometry import encloses, height, median, mid_x, mid_y, rect_area, width
+from ..graphs.nongraphs import axis_label_ids, axis_labels
 from ..marks.symbols import symbol_signature
 from ..model import Box, GraphOut, Legend, Symbol, Text, text_of
 from ..spatial import BoxGrid
@@ -68,9 +68,9 @@ def _band(b: Box, rect: Box) -> bool:
     tol = _BAND_TOL_FRAC * max(x1 - x0, y1 - y0) + _BAND_TOL_PT
     # (the band may run on past the box: over the drawings above a panel)
     across = b[1] <= y0 + tol and b[3] >= y1 - tol and x0 - tol <= b[0] and b[2] <= x1 + tol \
-        and b[2] - b[0] < _BAND_MAX_FRAC * (x1 - x0)
+        and width(b) < _BAND_MAX_FRAC * (x1 - x0)
     along = b[0] <= x0 + tol and b[2] >= x1 - tol and y0 - tol <= b[1] and b[3] <= y1 + tol \
-        and b[3] - b[1] < _BAND_MAX_FRAC * (y1 - y0)
+        and height(b) < _BAND_MAX_FRAC * (y1 - y0)
     return across or along
 
 
@@ -79,12 +79,29 @@ def _in_bar(box: Box, s: Symbol) -> bool:
     between its base and its top)."""
     if s.get("shape") != "bar" or s.get("base") is None:
         return False
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    cx, cy = mid_x(box), mid_y(box)
     if s.get("horizontal"):                # (across is y, along is x)
         lo, hi = sorted((s["base"], s["cx"]))
         return abs(cy - s["cy"]) <= s["size"] / 2 and lo <= cx <= hi
     lo, hi = sorted((s["base"], s["cy"]))
     return abs(cx - s["cx"]) <= s["size"] / 2 and lo <= cy <= hi
+
+
+_BAR_BOX_PT = 0.5  # a box is a bar's: its sides within 0.5 pt of the bar's (phd-thesis-048)
+
+
+def _is_bar_box(box: Box, s: Symbol) -> bool:
+    """Whether a box is bar s's rectangle (its base, end and sides)."""
+    if s.get("shape") != "bar" or s.get("base") is None:
+        return False
+    half = s["size"] / 2
+    if s.get("horizontal"):
+        lo, hi = sorted((s["base"], s["cx"]))
+        sides = (lo, s["cy"] - half, hi, s["cy"] + half)
+    else:
+        lo, hi = sorted((s["base"], s["cy"]))
+        sides = (s["cx"] - half, lo, s["cx"] + half, hi)
+    return all(abs(a - b) <= _BAR_BOX_PT for a, b in zip(box, sides))
 
 
 _FOOT_EMS = 0.25  # a label beyond a bar's foot: by a quarter of a font size
@@ -99,7 +116,7 @@ def _beyond_foot(box: Box, s: Symbol, em: float = 0.0) -> bool:
     if s.get("shape") != "bar" or s.get("base") is None:
         return False
     k = 0 if s.get("horizontal") else 1
-    c = (0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3]))
+    c = (mid_x(box), mid_y(box))
     across = s["cy"] if k == 0 else s["cx"]
     if abs(c[1 - k] - across) > 0.5 * s["size"] + _FOOT_EMS * em:
         return True
@@ -179,9 +196,9 @@ def _after_swatch(ln: LabelLine, boxes: list[Box]) -> bool:
     """Whether a line starts just right of a small filled box (a legend
     swatch: no more than twice the text's size each way), level with it."""
     em = ln["size"]
-    cy = (ln["bbox"][1] + ln["bbox"][3]) / 2
-    return any(b[2] - b[0] <= 2 * em and b[3] - b[1] <= 2 * em and
-               0 <= ln["bbox"][0] - b[2] <= em and abs((b[1] + b[3]) / 2 - cy) <= _SWATCH_LEVEL_EMS * em
+    cy = mid_y(ln["bbox"])
+    return any(width(b) <= 2 * em and height(b) <= 2 * em and
+               0 <= ln["bbox"][0] - b[2] <= em and abs(mid_y(b) - cy) <= _SWATCH_LEVEL_EMS * em
                for b in boxes)
 
 
@@ -372,6 +389,74 @@ _OVER_BAR_EMS = 2.5       # a label on a bar above the plot: its lines within 2.
 _RANK_MARGIN = 0.6        # the nearest point nearer than the next by 40%
 
 
+_RUN_VALUES = re.compile(r"(?:[-\u2212]?\d+(?:\.\d+)?%){2,}")
+_RUN_VALUE = re.compile(r"[-\u2212]?\d+(?:\.\d+)?%")
+
+
+def split_run_values(texts: list[Text]) -> list[Text]:
+    """Upright words that are two or more percentages run together ("5%2%":
+    the labels of two points so close that the PDF set them as one word,
+    small-steps-OBHDP-ECformat-034's last two bins of panel D) split into
+    their values, each given its share of the word's box by its number of
+    characters.  Other texts as they
+    are; the list is new only when one is split."""
+    out: list[Text] | None = None
+    for k, t in enumerate(texts):
+        s = text_of(t).strip()
+        if t.get("rotated") or not _RUN_VALUES.fullmatch(s):
+            if out is not None:
+                out.append(t)
+            continue
+        if out is None:
+            out = list(texts[:k])
+        x0, y0, x1, y1 = t["bbox"]
+        n = len(s)
+        at = 0
+        for m in _RUN_VALUE.finditer(s):
+            a, b = x0 + (x1 - x0) * m.start() / n, x0 + (x1 - x0) * m.end() / n
+            piece = cast(Text, {**t, "text": m.group(0), "bbox": (a, y0, b, y1),
+                                "center": ((a + b) / 2, (y0 + y1) / 2)})
+            piece.pop("glyphs", None)     # (the run's glyphs are not the piece's)
+            out.append(piece)
+            at = m.end()
+        assert at == n
+    return texts if out is None else out
+
+
+_TILE_LABEL_FRAC = 0.5   # a number centred in a heat-map tile: up to half the tile high (2604.07769v1-006)
+
+
+def _in_tile_most(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
+    """The largest size of a data label centred in a heat-map tile (within
+    a quarter of the tile): half the tile's size - a cell's value may be
+    set larger than the tick labels (2604.07769v1-006's 7 pt values by
+    5.5 pt row and column names); 0 when in no tile."""
+    cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
+    for x, y, sz in tiles:
+        if abs(cx - x) <= sz / 4 and abs(cy - y) <= sz / 4:
+            return _TILE_LABEL_FRAC * sz
+    return 0.0
+
+
+def _tile_row(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
+    """The tiles' size when every piece of a line is a number centred in a
+    heat-map tile (within a quarter of it): a row of cell values run
+    together, split cell by cell below (2610.03095v1-019's rows of ten
+    values, ".02 .01 0 ..."); else 0."""
+    if len(ln["items"]) < 2 or not tiles:
+        return 0.0
+    size = 0.0
+    for t in ln["items"]:
+        if not _NUMERIC.fullmatch(text_of(t).strip()):
+            return 0.0
+        cx, cy = mid_x(t["bbox"]), mid_y(t["bbox"])
+        hit = next(((x, y, sz) for x, y, sz in tiles if abs(cx - x) <= sz / 4 and abs(cy - y) <= sz / 4), None)
+        if hit is None:
+            return 0.0
+        size = hit[2]
+    return size
+
+
 def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend, names: set[str], boxes: list[Box],
                     is_marker: Callable[[Symbol], bool], *, page: Page) -> None:
     """Set s["label"] on each symbol that has a data label.  `names` are
@@ -380,7 +465,8 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     classified as big squares would otherwise lie nearest to every text)."""
     if not graphs or not symbols or not texts:
         return
-    own = {id(t) for g in graphs for t in axis_labels(g)}
+    texts = split_run_values(texts)
+    own = {i for g in graphs for i in axis_label_ids(g)}
     names = _name_parts(names)
     # (the keys' places in this list of symbols: the steps below work with
     # positions)
@@ -397,18 +483,25 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     # (and heat-map tiles: a cell's value printed in it, 2308.04785-006)
     marker_boxes = [(s["cx"], s["cy"], s["size"]) for s in symbols
                     if s["shape"] in ("square", "tile") and is_marker(s)]
+    tiles = [(x, y, sz) for (x, y, sz), s in zip(marker_boxes, (s for s in symbols
+             if s["shape"] in ("square", "tile") and is_marker(s))) if s["shape"] == "tile"]
     small_boxes = [b for b in boxes if any(rect_area(b) < _NOTE_BOX_FRAC * rect_area(g["rect"]) for g in graphs)
-                   and not any(abs((b[0] + b[2]) / 2 - x) < _BAR_END_PT and
+                   and not any(abs(mid_x(b) - x) < _BAR_END_PT and
                                min(abs(b[3] - y), abs(b[1] - y)) < _BAR_END_PT for x, y in bar_tops)
-                   and not any(abs((b[1] + b[3]) / 2 - y) < _BAR_END_PT and
+                   and not any(abs(mid_y(b) - y) < _BAR_END_PT and
                                min(abs(b[2] - x), abs(b[0] - x)) < _BAR_END_PT for x, y in bar_ends)
-                   and not any(abs((b[0] + b[2]) / 2 - x) < _BAR_END_PT and abs((b[1] + b[3]) / 2 - y) < _BAR_END_PT
-                               and abs(max(b[2] - b[0], b[3] - b[1]) - sz) < 1.0
+                   and not any(abs(mid_x(b) - x) < _BAR_END_PT and abs(mid_y(b) - y) < _BAR_END_PT
+                               and abs(max(width(b), height(b)) - sz) < 1.0
                                for x, y, sz in marker_boxes)
                    and not any(_band(b, g["rect"]) for g in graphs)
                    # (nor a figure's frame round a whole plot: 3674805.3686691-005's
                    # second chart, its bars' values 51, 20, 20 inside it)
-                   and not any(encloses(b, g["rect"]) for g in graphs)]
+                   and not any(encloses(b, g["rect"]) for g in graphs)
+                   # (nor a panel's frame, as high as its graph, the strip
+                   # beside it in the graph: phd-thesis-048's panels of one
+                   # bar, "180 (1)" inside at its end)
+                   and not any(abs(b[0] - g["rect"][0]) <= _BAR_END_PT and abs(b[1] - g["rect"][1]) <= _BAR_END_PT
+                               and abs(b[3] - g["rect"][3]) <= _BAR_END_PT for g in graphs)]
     # (graphs' titles are no labels: 2020.01.30.927558.full-030's "E5",
     # inside the top of its panel over a bar)
     from ..text.titles import find_title
@@ -419,8 +512,15 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     cands = []
     # (tiny items - specks of text 0.1 pt high - are dropped before lines
     # are made, so that they join nothing)
+    # (a short bar is no swatch: phd-thesis-048's bars of 9.6 pt, their
+    # values "764 (2)" printed at their ends)
+    # (nor is a heat map's tile: each cell's value starts just right of the
+    # tile before it - 2610.03095v1-019's 8 pt cells, 4 pt values)
+    swatches = [b for b in boxes if not any(_is_bar_box(b, s) for s in symbols) and
+                not any(abs(mid_x(b) - x) <= sz / 4 and abs(mid_y(b) - y) <= sz / 4 and
+                        abs(max(width(b), height(b)) - sz) <= sz / 4 for x, y, sz in tiles)]
     lines = [ln for ln in _lines([t for t in texts if (t.get("size") or 0) >= least], own)
-             if not _after_swatch(ln, boxes)]
+             if not _after_swatch(ln, swatches)]
     # labels at the free ends of arrows first: an arrow says which point
     # they name, even when the text is part of a legend name ("-O1" of
     # "GCC -O1,-O2,-O3, -Os") or bigger than tick labels (up to twice
@@ -436,13 +536,16 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     lines = [ln for ln in lines if id(ln) not in arrowed]
     for ln in lines:
         txt, em = ln["text"], ln["size"]
-        if len(txt) > MAX_CHARS or len(txt.split()) > MAX_WORDS or not least <= em <= most:
+        in_tiles = _tile_row(ln, tiles)
+        if (len(txt) > MAX_CHARS or len(txt.split()) > MAX_WORDS) and not in_tiles or \
+                not least <= em <= max(most, _in_tile_most(ln, tiles),
+                                       _TILE_LABEL_FRAC * in_tiles):
             continue
         if any(id(t) in own for t in ln["items"]) or "=" in txt or ":" in txt:
             continue
         if txt in names and (not keys_at or any(
                 ln["bbox"][0] - _KEY_LABEL_EMS * em <= kx <= ln["bbox"][0] + 0.5 * em and
-                abs(ky - (ln["bbox"][1] + ln["bbox"][3]) / 2) <= em for kx, ky in keys_at)):
+                abs(ky - mid_y(ln["bbox"])) <= em for kx, ky in keys_at)):
             # (a legend name is no data label beside its own key; the same
             # name beside a point of a graph with no key there is: s41586-
             # 025-09215-4-005's panel a labels its Llama and Centaur dots,
@@ -452,7 +555,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             continue                       # a graph's title ("E5" over its bars)
         if any(encloses(b, ln["bbox"]) for b in small_boxes):
             continue
-        cx, cy = (ln["bbox"][0] + ln["bbox"][2]) / 2, (ln["bbox"][1] + ln["bbox"][3]) / 2
+        cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
         if any(g["rect"][0] - em <= cx <= g["rect"][2] + em and
                g["rect"][1] - em <= cy <= g["rect"][3] + em for g in graphs) or any(
                 abs(cx - bx) <= 0.5 * bw and 0 <= ln["bbox"][1] - by <= _OVER_BAR_EMS * em
@@ -489,7 +592,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         if not ln.get("piece") and len(ln["items"]) > 1:
             on = []
             for t in ln["items"]:
-                tc = ((t["bbox"][0] + t["bbox"][2]) / 2, (t["bbox"][1] + t["bbox"][3]) / 2)
+                tc = (mid_x(t["bbox"]), mid_y(t["bbox"]))
                 hit = [k for k in grid.near((tc[0], tc[1], tc[0], tc[1]), 0.0)
                        if abs(symbols[k]["cx"] - tc[0]) <= symbols[k]["size"] / 2
                        and abs(symbols[k]["cy"] - tc[1]) <= symbols[k]["size"] / 2]
@@ -498,6 +601,17 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             if None not in on and len(set(on)) == len(on):
                 queue[:0] = [{"text": t["text"].strip(), "bbox": t["bbox"], "size": ln["size"],
                               "items": [t], "piece": True} for t in ln["items"]]
+                continue
+        # (a number centred in a heat-map tile is that cell's value, however
+        # close its neighbours: 2610.03095v1-019's 4 pt values in 8 pt
+        # cells, each within reach of four)
+        if tiles and _NUMERIC.fullmatch(ln["text"]):
+            lc = (mid_x(ln["bbox"]), mid_y(ln["bbox"]))
+            cell = [k for k in grid.near((lc[0], lc[1], lc[0], lc[1]), 0.0)
+                    if symbols[k]["shape"] == "tile" and abs(symbols[k]["cx"] - lc[0]) <= symbols[k]["size"] / 4
+                    and abs(symbols[k]["cy"] - lc[1]) <= symbols[k]["size"] / 4]
+            if len(cell) == 1:
+                got.setdefault(cell[0], []).append(ln)
                 continue
         # (a value is set tight against its point; a name may stand off)
         reach = (_NUMERIC_REACH_EMS if _NUMERIC.fullmatch(ln["text"]) else _TEXT_REACH_EMS) * ln["size"]
@@ -532,7 +646,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             if ln.get("piece"):
                 # (an id printed in a marker is centred on it)
                 b, m = ln["bbox"], symbols[k]
-                sc = (math.hypot((b[0] + b[2]) / 2 - m["cx"], (b[1] + b[3]) / 2 - m["cy"]), k)
+                sc = (math.hypot(mid_x(b) - m["cx"], mid_y(b) - m["cy"]), k)
             else:
                 sc = (_score(ln["bbox"], symbols[k]), k)
             if key not in spots or sc < spots[key]:
@@ -564,7 +678,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             # markers, 3368089.3409714-004 - is that marker's, nearest
             # centre first, as the pieces of a joined line are)
             b = ln["bbox"]
-            tc = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+            tc = (mid_x(b), mid_y(b))
             centred = [r for _, r in ranked if r not in keys and symbols[r]["shape"] != "bar" and
                   abs(symbols[r]["cx"] - tc[0]) <= symbols[r]["size"] / 2 and
                   abs(symbols[r]["cy"] - tc[1]) <= symbols[r]["size"] / 2]

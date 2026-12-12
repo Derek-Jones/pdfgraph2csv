@@ -13,24 +13,21 @@ from collections.abc import Iterator
 from typing import Any, Callable
 
 from . import observe
-from .context import PRODUCER
-from .graphs.facets import titled_facet_rows, unnamed_facet_grids
+from .context import PRODUCER, SETTINGS
+from .graphs.facets import strip_named_panels, titled_facet_rows, unnamed_facet_grids
 from .graphs.lookup import order_graphs
 from .graphs.nongraphs import text_boxes
-from .graphs.radial import (
-    chart_graph,
-    drop_covered_graphs,
-    find_radial,
-    radial_rows,
-    take_symbols,
-)
+from .graphs.radial import drop_covered_graphs, find_radial, take_symbols
+from .graphs.radial_rows import chart_graph, radial_rows
 from .graphs.twin_axes import warn_twin_unsure
 from .model import CHECKING, Box, GraphOut, check_step
 from .options import Options
 from .output.jsonout import graph_records
 from .output.meta import RunInfo, graph_meta
-from .output.rows import Row, make_rows, name_box_slots
+from .output.row_record import Row
+from .output.rows import make_rows
 from .page import Page
+from .parallel import Stopped, run_tasks
 from .producers import (
     coverage_notes,
     graph_profile,
@@ -42,7 +39,9 @@ from .producers import (
     warn_version,
 )
 from .producers.fingerprint import graph_features, guess, page_features
+from .producers.habits import install_habits
 from .producers.profiles import current as producers_current
+from .producers.profiles import install as install_producers
 from .producers.recorded import PathsByX, graph_tool
 from .producers.styles import score_tool
 from .read import memory
@@ -63,6 +62,11 @@ from .stages.setup import page_turn, scanned_page, turn_matrix
 from .stages.symbols import FIND_RULES, GRAPH_RULES, find_page_symbols  # noqa: F401
 from .stages.text import read_page_text
 from .stages.titles import describe_graphs, for_output, share_pair_titles
+from .stages.validate import check_mapped_graphs, hidden_points
+from .thresholds import apply_overrides
+
+# the habits of single programs plugged into the analysis's step lists
+install_habits()
 
 
 def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1, debug: bool = False,
@@ -87,11 +91,17 @@ def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = Fa
 def extract_pages(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1,
                   debug: bool = False, exclude_legend: bool = False, password: bytes = b"", info: RunInfo | None = None,
                   errbars: bool = False,
-                  progress: Callable[[int, float], object] | None = None) -> Iterator[tuple[list[Row], bool]]:
+                  progress: Callable[[int, float], object] | None = None, *, jobs: int = 1,
+                  max_memory: int | None = None) -> Iterator[tuple[list[Row], bool]]:
     """extract's rows one page at a time, as each page ends: (the page's
     rows, whether it is the last page to be read), for pages that give
     rows.  The caller may let the rows of a page go before the next is
-    read (cli: output/spill.py)."""
+    read (cli: output/spill.py).
+    With `jobs` over 1 the pages are read in that many processes
+    (read_pages_apart), and their rows come in the order the pages end;
+    `info` receives the same as from one process, in page order.
+    `max_memory` is --max-memory, for those processes (None: each takes
+    its share of the memory free)."""
     start = time.monotonic()
     with open(pdf_path, "rb") as f:
         pdf = Document(f.read(), password)
@@ -102,55 +112,181 @@ def extract_pages(pdf_path: str, pages: set[int] | None = None, inside_only: boo
     memory.reserve()
     page_list = pdf.pages()
     wanted = [pno for pno in range(1, len(page_list) + 1) if not pages or pno in pages]
+    if jobs > 1 and len(wanted) > 1 and not _one_process(opts):
+        info.pages_read += wanted
+        del pdf, page_list             # (the processes open the file themselves)
+        yield from read_pages_apart(_Setup(pdf_path, password, opts, info, jobs, max_memory), wanted, info,
+                                    progress, start)
+        return
     final = wanted[-1] if wanted else 0
-    for pno, page in enumerate(page_list, 1):
-        if not pages or pno in pages:
-            if progress:
-                progress(pno, time.monotonic() - start)
-            out_of_memory = False
-            info.pages_read.append(pno)
-            page_rows: list[Row] = []
-            try:
-                # (a page painting no path holds no graph: not drawn at all)
-                if not has_vector_graphics(page):
-                    if opts.debug:
-                        print(f"[debug] page {pno}: no vector graphics, skipped", file=sys.stderr)
-                    continue
-                page_rows = extract_page(pdf, pno, page, opts, info)
-            except MemoryError:
-                # (the page's data goes with the traceback when this block
-                # ends; the reserve lets the report be made meanwhile)
-                memory.release()
-                out_of_memory = True
-            except Exception as e:     # a bug must not lose the other pages
-                if memory.ran_out(e):
-                    memory.release()
-                    out_of_memory = True
-                else:
-                    if opts.debug:
-                        raise
-                    pdf.warn(f"page {pno} could not be analysed ({type(e).__name__}: {e})")
-                    if os.environ.get("PDFPOINTS_TRACEBACK"):
-                        # (a developer option: where it failed, for a report;
-                        # ESEUR-013's typeguard error named no function)
-                        print(f"page {pno}:", file=sys.stderr)
-                        traceback.print_exc(file=sys.stderr)
-            finally:
-                # (the graph lookups and the dash index live in the page's
-                # index, and go with it)
-                # (and every page cache: scope.py)
-                pdf.forget_page()
+    for pno in wanted:
+        if progress:
+            progress(pno, time.monotonic() - start)
+        info.pages_read.append(pno)
+        part = info.page_part()
+        try:
+            page_rows, out_of_memory = read_page(pdf, pno, page_list[pno - 1], opts, part)
+        finally:
+            info.merge(part)
+        if out_of_memory:
+            info.out_of_memory.append(pno)
+        if page_rows:
+            # (outside the try: what the caller does with them is not
+            # the page's failure)
+            yield page_rows, pno == final
+
+
+def read_page(pdf: Document, pno: int, page: Any, opts: Options, info: RunInfo) -> tuple[list[Row], bool]:
+    """extract_page for page `pno`, its failures caught: (its rows, whether
+    it ran out of memory).  A page that runs out is reported at once on
+    stderr; one that fails otherwise is a warning (with --debug the error
+    is raised)."""
+    out_of_memory = False
+    page_rows: list[Row] = []
+    try:
+        # (a page painting no path holds no graph: not drawn at all)
+        if not has_vector_graphics(page):
+            if opts.debug:
+                print(f"[debug] page {pno}: no vector graphics, skipped", file=sys.stderr)
+            return [], False
+        page_rows = extract_page(pdf, pno, page, opts, info)
+    except MemoryError:
+        # (the page's data goes with the traceback when this block
+        # ends; the reserve lets the report be made meanwhile)
+        memory.release()
+        out_of_memory = True
+    except Exception as e:     # a bug must not lose the other pages
+        if memory.ran_out(e):
+            memory.release()
+            out_of_memory = True
+        else:
+            if opts.debug:
+                raise
+            pdf.warn(f"page {pno} could not be analysed ({type(e).__name__}: {e})")
+            if os.environ.get("PDFPOINTS_TRACEBACK"):
+                # (a developer option: where it failed, for a report;
+                # ESEUR-013's typeguard error named no function)
+                print(f"page {pno}:", file=sys.stderr)
+                traceback.print_exc(file=sys.stderr)
+    finally:
+        # (the graph lookups and the dash index live in the page's
+        # index, and go with it)
+        # (and every page cache: scope.py)
+        pdf.forget_page()
+    if out_of_memory:
+        # reported at once, not with the other warnings at the end:
+        # the next page may run out too
+        memory.release()
+        print(f"warning: page {pno} ran out of memory and was skipped", file=sys.stderr, flush=True)
+        memory.reserve()
+    return page_rows, out_of_memory
+
+
+# developer instruments that write one record of the run (or trace it on
+# stderr): with any of them set, or with --debug, the pages are read in
+# one process whatever --jobs says
+_INSTRUMENTS = ("PDFPOINTS_ROLES", "PDFPOINTS_MARGINS", "PDFPOINTS_SCALED", "PDFPOINTS_SCALED_LOG",
+                "PDFPOINTS_RULE_STATS", "PDFPOINTS_TRACE")
+
+
+def _one_process(opts: Options) -> bool:
+    """Whether the pages must be read in this process (see _INSTRUMENTS)."""
+    return opts.debug or any(os.environ.get(v) for v in _INSTRUMENTS)
+
+
+class _Setup:
+    """What a process reading pages needs (read_pages_apart): the file,
+    the options, the command line's settings and producer profiles, and
+    its share of the memory."""
+    __slots__ = ("habits", "jobs", "json", "json_internal", "max_memory", "opts", "password", "path", "producers",
+                 "settings")
+
+    def __init__(self, path: str, password: bytes, opts: Options, info: RunInfo, jobs: int,
+                 max_memory: int | None) -> None:
+        self.path, self.password, self.opts, self.jobs, self.max_memory = path, password, opts, jobs, max_memory
+        self.json, self.json_internal, self.habits = info.json, info.json_internal, info.habits
+        self.settings = {k: getattr(SETTINGS, k) for k in dir(SETTINGS) if not k.startswith("_")}
+        self.producers = producers_current()
+
+
+class _Worker:
+    """A page-reading process's own state (set by _start_worker)."""
+    pdf: Document
+    page_list: list[Any]
+    opts: Options
+    info: RunInfo
+
+
+_WORKER = _Worker()
+
+
+def _start_worker(setup: _Setup) -> None:
+    """Set up a process that reads pages: the main process's settings,
+    profiles and thresholds (PDFPOINTS_SET, checked there), its share of
+    the memory, and the file opened."""
+    for k, v in setup.settings.items():
+        setattr(SETTINGS, k, v)
+    install_producers(setup.producers)
+    apply_overrides()
+    memory.set_memory_limit(setup.max_memory, 1.0 / setup.jobs)
+    memory.reserve()
+    with open(setup.path, "rb") as f:
+        _WORKER.pdf = Document(f.read(), setup.password)
+    _WORKER.page_list = _WORKER.pdf.pages()
+    _WORKER.opts = setup.opts
+    _WORKER.info = info = RunInfo()
+    info.json, info.json_internal, info.habits = setup.json, setup.json_internal, setup.habits
+
+
+def _work_page(pno: int) -> tuple[list[tuple[Any, ...]], RunInfo, list[str], bool]:
+    """Read page `pno` in a page-reading process: its rows (Row.pack), its
+    part of the run's record, the warnings it added and whether it ran out
+    of memory."""
+    pdf = _WORKER.pdf
+    before = len(pdf.warnings)
+    part = _WORKER.info.page_part()
+    rows, out_of_memory = read_page(pdf, pno, _WORKER.page_list[pno - 1], _WORKER.opts, part)
+    return [r.pack() for r in rows], part, pdf.warnings[before:], out_of_memory
+
+
+def read_pages_apart(setup: _Setup, wanted: list[int], info: RunInfo,
+                     progress: Callable[[int, float], object] | None,
+                     start: float) -> Iterator[tuple[list[Row], bool]]:
+    """extract_pages with the pages read in `setup.jobs` processes
+    (parallel.py): the rows of each page as it ends.  Each page's part of
+    the record, its warnings and whether it ran out of memory go to `info`
+    in page order, as in one process; a page whose process stopped (the
+    system killed it, or it crashed) is a warning, and skipped."""
+    parts: dict[int, tuple[RunInfo, list[str], bool]] = {}
+    nxt = 0                                # (the first page not yet merged)
+    left = len(wanted)
+
+    def began(pno: int) -> None:
+        if progress:
+            progress(pno, time.monotonic() - start)
+
+    for pno, result in run_tasks(_start_worker, (setup,), _work_page, wanted, setup.jobs, began):
+        left -= 1
+        if isinstance(result, Stopped):
+            stopped = (f"page {pno} was skipped: the process reading it stopped "
+                       "(killed by the system - out of memory? - or crashed)")
+            parts[pno] = (info.page_part(), [stopped], False)
+            rows: list[Row] = []
+        else:
+            packed, part, warnings, out_of_memory = result
+            parts[pno] = (part, warnings, out_of_memory)
+            rows = [Row.unpack(t) for t in packed]
+        while nxt < len(wanted) and wanted[nxt] in parts:
+            part, warnings, out_of_memory = parts.pop(wanted[nxt])
+            info.merge(part)
+            for w in warnings:
+                if w not in info.warnings:
+                    info.warnings.append(w)
             if out_of_memory:
-                # reported at once, not with the other warnings at the end:
-                # the next page may run out too
-                memory.release()
-                info.out_of_memory.append(pno)
-                print(f"warning: page {pno} ran out of memory and was skipped", file=sys.stderr, flush=True)
-                memory.reserve()
-            if page_rows:
-                # (outside the try: what the caller does with them is not
-                # the page's failure)
-                yield page_rows, pno == final
+                info.out_of_memory.append(wanted[nxt])
+            nxt += 1
+        if rows:
+            yield rows, left == 0
 
 
 _COLUMN_FRAC = 0.1  # a graph's paths: those within its width plus 10%
@@ -235,9 +371,8 @@ def _page_rows(run: PageRun, pdf_page: Any) -> list[Row]:
         return []
     info.graphs += len(graphs) + len(charts)
     info.graph_pages.append(pno)   # (named when no page gives points: cli)
-    # graphs are numbered through the document: info carries the count
-    run.first_no = info.graph_no + 1
-    info.graph_no += len(graphs)
+    # graphs are numbered on each page from 1 (the user asked for this)
+    run.first_no = 1
 
     # markers, less the shapes that only look like markers once the
     # graphs are known (filters/placed.py)
@@ -252,7 +387,7 @@ def _page_rows(run: PageRun, pdf_page: Any) -> list[Row]:
         rows, run.graphs = _chart_rows(run, rows)
     run.rows = rows
     described = run.graphs
-    renumber_graphs(described, rows, info)
+    renumber_graphs(described, rows)
     # (what the producers' habits mean for each graph's points)
     by_graph: dict[int, list[Row]] = {}
     for r in rows:
@@ -273,11 +408,16 @@ def _page_rows(run: PageRun, pdf_page: Any) -> list[Row]:
             if hint is not None:
                 g["producer_guess"] = hint
     # (data points drawn as a picture in a plot: not read, but told of)
-    warn_pictures(pno, described, it.pictures, pdf.warn)
+    warn_pictures(pno, described, it.pictures, pdf.warn,
+                  [(s["cx"], s["cy"]) for s in run.symbols if s.get("picture")])
     axis_names(pno, described, run.texts, info, page=page)
+    # (how well each graph was read, from its mapped points and its labels:
+    # written in the record of why it exists - stages.validate)
+    for w in check_mapped_graphs(pno, described, rows, run.texts, bool(page.turn), hidden_points(run.symbols)):
+        pdf.warn(w)
     why = why_lines(pno, described)
     info.why.extend(why)
-    warn_twin_unsure(described, rows, pdf.warnings)
+    warn_twin_unsure(pno, described, rows, pdf.warnings)
     info.meta.extend(graph_meta(pno, described, rows))
     if info.habits:
         info.page_rules[pno] = list(run.tracer.fired)
@@ -301,10 +441,9 @@ def _chart_rows(run: PageRun, rows: list[Row]) -> tuple[list[Row], list[GraphOut
     """The rows of a page's polar, radar and ternary charts added to the
     other graphs' rows, and the charts' graph records put among the graphs
     in reading order (the graphs' own order kept)."""
-    charts, graphs, texts, info, it = run.charts, run.graphs, run.texts, run.info, run.it
+    charts, graphs, texts, it = run.charts, run.graphs, run.texts, run.it
     cgraphs = [chart_graph(c) for c in charts]
-    first = info.graph_no + 1
-    info.graph_no += len(cgraphs)
+    first = len(run.geometry) + 1          # (after the page's other graphs)
     # (a chart's own labels are no title: the "90°" over a polar plot)
     own = set().union(*(c.labels for c in charts))
     told = describe_graphs(cgraphs, [t for t in texts if id(t) not in own], run.symbols, first, run.opts.debug,
@@ -344,6 +483,8 @@ def _graph_rows(run: PageRun) -> list[Row]:
     # (facet panels without strips or titles: one graph, once titles are known)
     unnamed_facet_grids(graphs, page=page)
     titled_facet_rows(graphs, page=page)
+    # (panels of their own named by their grid's strips)
+    strip_named_panels(graphs, texts, page=page)
     observe.found(page, "titles", graphs=graphs, texts=texts, symbols=run.symbols)
     by_x = page.index.get("paths by x", it.paths, lambda: PathsByX(it.paths))
     for g in graphs:
@@ -390,5 +531,9 @@ def _graph_rows(run: PageRun) -> list[Row]:
             check_step("naming step " + step.name, symbols=run.symbols, described=graphs_out)
     assert run.namer is not None              # (the series_namer step always runs)
     rows = make_rows(run.pno, graphs_out, run.symbols, run.legend, run.namer, opts, run.errbars, run.drawn, page=page)
-    name_box_slots(rows)
+    # (a graph with an unread axis and no rows - not a scatter plot of more
+    # than four points - is no graph at all: graphs.unread)
+    kept = {r.graph for r in rows}
+    graphs_out[:] = [g for g in graphs_out if not ((g["x"].get("unread") or g["y"].get("unread"))
+                                                   and g["no"] not in kept)]
     return rows

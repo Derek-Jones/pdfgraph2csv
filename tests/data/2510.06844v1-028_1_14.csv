@@ -1,16 +1,16 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,14,filled-diamond,Codeface,0,0.8125374,5822.686,darkgoldenrod,#cc8c00
-1,14,filled-diamond,git2net,0,0.9375855,3684.211,darkgreen,#184d1f
-1,14,filled-diamond,Kaiaulu,0,1.1874082,1305.57,silver,#beaed4
-1,14,filled-diamond,Codeface,0,1.8126469,950.438,darkgoldenrod,#cc8c00
-1,14,filled-diamond,git2net,0,1.9376944,1507.41,darkgreen,#184d1f
-1,14,filled-diamond,Kaiaulu,0,2.1875169,286.154,silver,#beaed4
-1,14,filled-diamond,Codeface,0,2.8124829,9169.651,darkgoldenrod,#cc8c00
-1,14,filled-diamond,git2net,0,2.937531,34011.235,darkgreen,#184d1f
-1,14,filled-diamond,Kaiaulu,0,3.1876261,4552.889,silver,#beaed4
-1,14,filled-diamond,Codeface,0,3.8123197,2118.038,darkgoldenrod,#cc8c00
-1,14,filled-diamond,git2net,0,3.9373672,11343.892,darkgreen,#184d1f
-1,14,filled-diamond,Kaiaulu,0,4.1874629,820.137,silver,#beaed4
-1,14,filled-diamond,Codeface,0,4.8124284,3193.664,darkgoldenrod,#cc8c00
-1,14,filled-diamond,git2net,0,4.9374765,24402.145,darkgreen,#184d1f
-1,14,filled-diamond,Kaiaulu,0,5.1872992,799.696,silver,#beaed4
+1,14,filled-diamond,Codeface,0,"0.8125374,Conductor","5822.686,Entity Blocks",darkgoldenrod,#cc8c00
+1,14,filled-diamond,git2net,0,"0.9375855,Conductor","3684.211,Entity Blocks",darkgreen,#184d1f
+1,14,filled-diamond,Kaiaulu,0,"1.1874082,Conductor","1305.57,Entity Blocks",silver,#beaed4
+1,14,filled-diamond,Codeface,0,"1.8126469,Conductor","950.438,Entity Blocks",darkgoldenrod,#cc8c00
+1,14,filled-diamond,git2net,0,"1.9376944,Conductor","1507.41,Entity Blocks",darkgreen,#184d1f
+1,14,filled-diamond,Kaiaulu,0,"2.1875169,Conductor","286.154,Entity Blocks",silver,#beaed4
+1,14,filled-diamond,Codeface,0,"2.8124829,Conductor","9169.651,Entity Blocks",darkgoldenrod,#cc8c00
+1,14,filled-diamond,git2net,0,"2.937531,Conductor","34011.235,Entity Blocks",darkgreen,#184d1f
+1,14,filled-diamond,Kaiaulu,0,"3.1876261,Conductor","4552.889,Entity Blocks",silver,#beaed4
+1,14,filled-diamond,Codeface,0,"3.8123197,Conductor","2118.038,Entity Blocks",darkgoldenrod,#cc8c00
+1,14,filled-diamond,git2net,0,"3.9373672,Conductor","11343.892,Entity Blocks",darkgreen,#184d1f
+1,14,filled-diamond,Kaiaulu,0,"4.1874629,Conductor","820.137,Entity Blocks",silver,#beaed4
+1,14,filled-diamond,Codeface,0,"4.8124284,Conductor","3193.664,Entity Blocks",darkgoldenrod,#cc8c00
+1,14,filled-diamond,git2net,0,"4.9374765,Conductor","24402.145,Entity Blocks",darkgreen,#184d1f
+1,14,filled-diamond,Kaiaulu,0,"5.1872992,Conductor","799.696,Entity Blocks",silver,#beaed4

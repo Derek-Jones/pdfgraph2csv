@@ -67,6 +67,26 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   empty graph; its legend does not name the segments yet). A value
   printed inside a horizontal bar is its label (the bar is a candidate
   however far its end, and is no note box).
+* A box with no stroke across it takes as its median a small square
+  (at most 0.3 of its width) centred on its centre line strictly inside
+  it, and one stroke on its centre line from below the box to above it
+  (drawn under it) gives both whiskers: Statistica's box plots
+  (RankPseudo-RankIndependentObs-282).
+* Boxes dodged side by side with no space between them stand for one
+  place: the sides that touch (the user's rule, 2026-12-11; x for
+  upright boxes, y for lying ones). `output/rows._touching_boxes`: boxes
+  of one graph (five points at one x, or one y) in runs whose
+  neighbours' sides meet within 0.25 pt or 15% of a box's width (ggplot2
+  leaves 10% between them, a hairline between the outlines) and whose
+  colours differ; each box of a run stands at the run's middle (for two,
+  the middle of the hairline). Applied after `name_box_slots`, which
+  names unfilled boxes by their offsets (Seongmin-PhD-044).
+  ICSE24_Extrapolation-009's red and teal boxes either side of each t0
+  tick: 25, 37.5 ... (the red at tick 25 was 22.656).
+* A triangle whose tip lies on the end of a straight stroked line 4 times
+  its size or longer (within 0.25 of its size), its middle on the line
+  (within 0.2), is that line's arrowhead, no point (`marks/filters/drawn.
+  _line_end_head`): axes drawn as arrows, RankPseudo-RankIndependentObs-282.
 * Boxes that all end on the line of value 0 are no box plots but bars
   hanging from (or standing on) zero with error bars: the cap inside a
   bar looks like a median, the error bar beyond its end like a whisker
@@ -174,7 +194,33 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   thick, centred on a row within half its thickness, inside the plot,
   three or more, are values marked along the rows - symbol `tick`, one
   point each at the stroke's x and the row's category (that page's black
-  marks, the influence under each workload: 84, 144 and 128).
+  marks, the influence under each workload: 84, 144 and 128). A stroke
+  from the plot's foot to its top (within 0.5 pt) is a grid line, no
+  tick (phd-thesis-048's panels of one bar, as high as the bar).
+* **Horizontal bars in facet panels** (phd-thesis-048): in a panel of a
+  facet grid with categories up y a bar may be as thick as 0.95 of the
+  row spacing (the whole panel when it has one row). A flat rectangle
+  on the base in a row with no bar, as thick as a bar there (within 10%)
+  or, with no bars, half a row thick or more, is a bar of 0, one per
+  colour. A square drawn by a bar's own path with the bar's box (within
+  0.5 pt), left out of the graph's markers, is that bar, no marker - a
+  bar 4.3 pt long and 4.7 thick otherwise came back as a square of the
+  legend key's look.
+* **Event timelines** (CPP-11-06-004: Scientific-Atlanta's ERP
+  adoption, graphs/timeline.py): a level line 100 pt long or more
+  (stroked, or a filled band up to 1.5 pt thick), three ticks or more
+  standing on it or across it (upright, 2 to 20 pt), a date under (or
+  over) each - a year, or a month and year - in one row within 4 font
+  sizes, every date across its tick and the dates rising along the line,
+  and on the other side within 8 sizes a block of lines across each tick
+  (lines under 0.8 of a size apart). The ticks need not stand in
+  proportion to the dates, so the line is no scale: each tick is a point
+  of symbol `tick`, x the date as a decimal year (December 1994 is
+  1994.92), its series the event's name (lines joined, a word broken at
+  a hyphen joined), y empty (a single unnamed category stands in for the
+  y axis). A graph found along the same line (the dates read as a scale,
+  the names as categories) gives way, and the marks on it (the
+  arrowhead) are no points.
 * **Timelines of spans** (1-s2.0-S2001037021003627-main page 4: 27
   storage media, each a bar from the year it came in to the year it went
   out): when the bars standing on the plot's side or 0 are under half the
@@ -193,7 +239,16 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   on a category, of uneven heights (the tallest 1.2 times the lowest) or
   typically twice as tall as wide (a row of square markers is neither):
   each is a point at its top, y written "min,max" (its bottom and top;
-  one end zero, only the other).
+  one end zero, only the other). Several to a column make floating stacks
+  (EarlyComputerIndustry-065: rental ranges of each maker's systems,
+  starting above 0): when the columns are three or more and each
+  column's rectangles stand one over another without overlapping, left
+  sides in line, every segment is such a point; a name printed inside a
+  segment is its label.
+* **Histograms on numeric categories**: bars standing in more places
+  than twice an axis's number categories get their own numbers between
+  the labels, as markers do (1217935.1217942-011: counts per n labelled
+  0, 10 ... 60, each bar its n, not the nearest label).
 * **Waterfall steps** (mpl-waterfall: start and end totals on the
   baseline, six changes between them): on a category axis with bars on
   the baseline, rectangles standing on nothing, as wide as those bars
@@ -271,7 +326,10 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   PERL chart's bars; every name agrees with its bandwidth, channels × width
   × speed). Not inside the plot of bars on a numeric x scale: words there
   are a legend and notes (2607.25333v1-009's "median 9", "BFS (187)");
-  nor when categories, fewer than half the bars' places, already name the
+  nor when every group holds exactly one category of its own (the words
+  under the axis are its title and the next chart's title: gordon_cpu-
+  014's "Time since PC was purchased"); nor when categories, fewer than
+  half the bars' places, already name the
   groups, every group holding one or more of them: the words under them
   are a legend (2411.16433v1-050's "Core", "Main Verb" under ACT ... DO;
   Energy-Efficient_GPU_AllocFreqMan-008's legend names under Kmeans ...
@@ -306,9 +364,12 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   the width): frame, y axis), shorter than 99% of the plot's height (grid
   lines). A stroke of no length on the baseline is a stem of no height (an
   atom of negligible mass). Tick marks are not stems: a stroke on the axis
-  line as long as the axis's ticks (within 0.1 pt) on the run of its
-  labelled ticks, or four or more strokes of one length evenly spaced on
-  the axis line (minor ticks; not on a line of value 0 inside the plot,
+  line as long as the axis's ticks (within 0.1 pt) at a labelled tick or
+  on their run, or four or more strokes of one length evenly spaced on
+  the axis line, or on a log scale at whole multiples of its powers of
+  ten within 2% (minor ticks: langdon_2022_TELO-019's gnuplot ticks at 2,
+  3 ... 9, its foot labelled 0 - a line of value 0 on the plot's foot
+  counts as the foot; not on a line of value 0 inside the plot,
   where three autocorrelations two lags apart are all 0.5 pt long). A
   graph is a stem plot only with three or more stems of some height whose
   heights differ by more than max(1 pt, the ticks' length), or that all
@@ -342,7 +403,17 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   `box-min`, `box-q1`, (`box-median`,) `box-q3`, `box-max` at the violin's
   x; a violin with no inner box gives its minimum and maximum (and median).
   Three violins or more in a graph. The marks inside the violins' outlines
-  are no points.
+  are no points.  More (2355585.2355594-022):
+  * Failing upright ones, violins lying down on the rows of a category y
+    axis are found the same way with x and y swapped.
+  * The outline holds the middle of the group's main piece (the longest
+    of the widest); pieces sticking out past it by over 1 pt (a whisker's
+    end drawn on past the tip) are dropped. A curved outline of 8 edges
+    or more counts when 3 times as long as wide (a violin pointed as a
+    diamond).
+  * Dashed or dotted strokes are no pieces (a grid row along each lying
+    violin, a dashed red line across them); the widest pieces' colour is
+    the longest one's (a red line's sliver over a box is as wide as it).
 * **Letters of unread names**: a marker flanked closely (within 0.35 of
   their height) on both sides by letters of unread outlined words is a
   round letter ("o", "e") of one (the same page's slanted names); a legend
@@ -390,7 +461,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   centre line counts as crossing it (a square with a plus) only within a
   tenth of its length of its ends: 2305.15675v1-015's permutation
   importances, boxes 0.25 to 2.5 pt long with whisker stubs beside them,
-  give all 10 features.
+  give all 10 features.  A box running out of the plot by more than the
+  plot's size, clipped to it (a quartile of 0 on a log scale, drawn at
+  y = -14810), keeps its drawn ends, read as 0; such a box with no median
+  drawn has its median at that end, and counts only beside a box whose
+  median is drawn (ISCME2019Zeinab-008; bars on a log scale run so too).
 * **Lines** (no stems either): the vertices of data lines, symbol `line`:
   stroked polylines (pieces that continue each other joined first; a
   curve whose control points lie within 0.02 pt of its chord counts as a
@@ -557,6 +632,63 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   whose control points lie on its chord (within 0.01 pt) is straight
   (Excel draws that baseline as one).  Before, the lowest band was no
   band, and the one above it was read as a confidence band.
+* **Areas on one baseline** (`charts.areas.find_baseline_areas`,
+  Bach-PhD-132's two coverage curves filled down to the axis, the second
+  drawn over the first): two or more bands read as for stacked areas,
+  inside the plot and spanning half of it, of different fill colours,
+  each bottom level (within 0.05 pt) and all on one level (within 0.5
+  pt), none stacked on another and none whose top a separate stroked
+  line traces (at 80% of its vertices, within 0.05 pt: the line is
+  reported - 1209.1411v2-012's distributions over their own fills).
+  Each vertex of a band's top is a point, symbol `area`, with the
+  baseline in `y_base`. The step `baseline_areas` (after
+  `confidence_bands`) never finishes a graph: its markers are read too.
+  An area is named by a legend swatch of its colour (an outlined patch
+  may be up to 6 pt tall inside the plot; plain oblongs 5 to 6 pt tall
+  are bar segments, 2028-36058-001-007).
+* **Smooth lines** (BanditAlgorithms_book-102, pgfplots' `smooth`): an
+  open chain of five cubic curves or more, every segment a curve, its
+  joints running strictly one way along x, is a data line whose joints
+  are its points.
+* **Dotted lines of slanted dots** (BassModelWithExplanatoryParameters-
+  003, Excel): dashes of 1.5 pt or less all slanted one way (within 5
+  degrees) are dots; stubbier ones (to 1.8 : 1) join them, and the line
+  runs through their middles, simplified to within half a dot.
+* **Outlined bars drawn back to their start** (BayesianModelsCog_Reverse-
+  EngMind-445): each subpath of an unfilled path that is a rectangle
+  closed or ending where it began is a bar outline; level out-and-back
+  strokes (bars of no height) and the axis line drawn in the same path
+  are passed over. Outlined bars as wide as the filled bars (within 5%),
+  three bars or more in all, are kept as a second series; for naming an
+  outlined bar shows white (an open square key among filled ones).
+* **Crossing pieces** (cbook1_2-1507): in a graph whose only marks are
+  crosses or pluses on its lines of their colour (middle within 0.5 pt),
+  those marks are the lines' pieces crossing: dropped, the lines read.
+* A stroke on the y axis's own line (within 0.5 pt) is no stem
+  (BassModelWithExplanatoryParameters-003's Excel axis, 2.6 pt in from
+  the plot box).
+* **Axis lines and ticks drawn as thin rectangles** (Google-consumer-
+  workloads-data-movement-004, Office): a filled strip up to 1 pt wide
+  on a y axis line in the plot's left tenth, a "bar" wholly left of that
+  line, and one standing on the plot box's foot no higher than an x axis
+  line above it (corner ticks carry the axis lines out to their ends)
+  are no bars. Filled dashes wholly left of such a y axis line or under
+  such an x axis line are tick marks, not a dashed line.
+* **Dashed grid lines drawn as filled dashes**: six dashes or more of
+  one colour, level and in one row within 0.05 pt, across 80% of the
+  plot's width, on a y tick (within 0.5 pt), are a grid line, not data
+  (that page's grid rows, all in one path with no drawing order to part
+  them, chained into one line zigzagging between them).
+* **Outlines of several boxes in one filled path** (parts.paired_rings):
+  a filled path whose contours pair up, each an outer box and an inner
+  one with every side 0.1 to 2 pt in (corners rounded by curves up to
+  0.5 pt long; each box three times its band across), outlines boxes as
+  bands: no bars, no markers (the same page's segment outlines, seven per
+  path, each read as a black bar).
+* **Pattern fills**: a fill with a tiling pattern whose tile places one
+  picture (not a strip, 65 536 pixels at most) shows the picture's mean
+  colour, so that hatched bars and their legend swatch share a colour
+  and a name (that page's grey "Other").
 * **Confidence bands** (mpl-bands, mpl-band-scatter: matplotlib's
   `fill_between`, seaborn's regplot, ggplot2's `geom_ribbon` and
   `geom_smooth`). A lone band - the polygon read as for stacked areas
@@ -783,7 +915,7 @@ pt apart) are no minus signs of its labels ("1e+06" read as "-1e+06").
 A colour bar's scale is multiplied by a power of ten written once past
 its top (right) end, matplotlib's offset text "1e7" (also with a
 unicode minus), "x10^7" or "·10^7": the notes an axis's end is read for
-(text.labels.scale_notes), placed within 3 font sizes of the bar's end
+(text.axis_notes.scale_notes), placed within 3 font sizes of the bar's end
 (Energy-Efficient_GPU_AllocFreqMan-008: EDP 2 ... 6 under "1e7"). Each
 colour is read once per colour bar, by colour and by brightness
 (bar_value, bar_value_luma keep their readings; cleared with each page's
@@ -803,6 +935,31 @@ value printed in it), and is no note box: 2308.04785-006's correlation
 matrices give 186 tiles, each with its printed coefficient as label and
 a colour-bar value within 0.011 of it, in a column named
 `correlation` (section 12.3).
+
+The printed value is the cell's value when the colour-bar reading agrees
+with it, within 3% of it, half a unit of its last digit, or 5% of the span
+of the tiles' values (a near-white cell reads coarsely); a cell printed
+with a dash holds no value (empty).  A bar's printed value (its data
+label) is its height so too, within 3%, half a unit of its last digit or
+0.5% of its axis's span; a bar written as a range keeps its ends, and a
+number far from the measured value (a stacked segment's own size) leaves
+it (the user asked for this: 2310.07991-003, 2604.07769v1-006).
+
+More tile forms:
+* Cells edged in white (seaborn's cell separators) are tiles: the white
+  edge only parts them (2610.03095v1-019's 1760 cells, 0.006 pt edges).
+* A heat map's tile box is a plot box ("heatmap" evidence), so maps with
+  no axes of their own become panels of a grid (the panel step).
+* The page's one colour bar, right of a heat map whose colours lie on it,
+  serves it when no bar stands beside it (a grid of maps, one bar).
+* A row of values run together over the cells is split cell by cell; a
+  number centred in a tile goes to that tile, however near its
+  neighbours, at any size up to half the tile; a tile is no legend swatch
+  for the value right of it.
+* A line whose every corner is a corner of the tiles outlines cells and
+  is no series (the red staircases round 2610.03095v1-019's diagonals).
+* Numbers inside a heat map are its cells' values, never tick numbers
+  (2604.07769v1-006's correlations).
 
 ### 12.3 Points coloured along a colour bar
 

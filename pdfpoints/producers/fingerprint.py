@@ -22,9 +22,10 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
+from collections.abc import Sequence
 from typing import Any
 
-from ..geometry import path_bbox
+from ..geometry import height, path_bbox, width
 from ..model import Box, Path
 
 _MARKER_MAX_PT = 25.0     # marker candidates: paths up to 25 pt across
@@ -38,7 +39,7 @@ _GUESSES = 3              # routes written with their probabilities
 _GUESS_MIN = 0.5          # a guess written when its route's probability is 0.5 or more
 
 
-def _hex(rgb: Any) -> str | None:
+def _hex(rgb: Sequence[float] | None) -> str | None:
     if rgb is None:
         return None
     r, g, b = (round(min(1.0, max(0.0, float(x))) * 255) for x in rgb)
@@ -58,7 +59,7 @@ def page_features(paths: list[Path], glyph_markers: int, fonts: list[tuple[str, 
     ticks: list[float] = []
     for p in paths:
         b = path_bbox(p)
-        w, h = b[2] - b[0], b[3] - b[1]
+        w, h = width(b), height(b)
         if p.stroke and len(p.subpaths) == 1 and len(p.subpaths[0].segs) == 1 and \
                 min(w, h) < _TICK_THIN_PT and _TICK_MIN_PT <= max(w, h) <= _TICK_MAX_PT:
             ticks.append(round(max(w, h), 1))
@@ -88,7 +89,7 @@ def page_features(paths: list[Path], glyph_markers: int, fonts: list[tuple[str, 
     tc = Counter(ticks).most_common(1)
     feat["ticks.length_pt"] = tc[0][0] if tc else None
     if mediabox is not None:
-        feat["page.size"] = f"{round(mediabox[2] - mediabox[0]):g}x{round(mediabox[3] - mediabox[1]):g}"
+        feat["page.size"] = f"{round(width(mediabox)):g}x{round(height(mediabox)):g}"
     return feat
 
 

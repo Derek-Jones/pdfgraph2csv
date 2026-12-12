@@ -1,0 +1,12 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,7,Result of RQ1-B,R 3.6.3,R (ggplot2),977,25,187.5,-1,6
+1,2,alpha,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,0.3,0.8
+1,3,beta,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,0.3,0.8
+1,4,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,4.4,4.8
+1,5,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,4.4,4.8
+1,6,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,1.75,2.5
+1,7,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,1.75,2.5
+1,8,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,3.8,4.1
+1,9,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,3.8,4.1
+1,10,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,1,1.4
+1,11,,8,"The behaviour of median L¯ while varying the parameters α and β (t = 75hrs, m = 1).",R 3.6.3,R (ggplot2),5,0.1,1,1,1.4

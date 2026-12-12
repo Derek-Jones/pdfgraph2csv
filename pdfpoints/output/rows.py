@@ -5,12 +5,10 @@ its error bars."""
 
 from __future__ import annotations
 
-import bisect
 import math
 import re
-from collections.abc import Iterable, Mapping
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Callable
 
 from ..charts import BOX_SHAPES
 from ..charts.finance import PRICE_SHAPES
@@ -20,42 +18,37 @@ from ..geometry import overlap_area, rect_area
 from ..graphs import clip_graph, graph_locator
 from ..graphs.twin_axes import both_x_scales, twin_key, twin_view
 from ..marks.symbols import LINE_SHAPES
-from ..model import Axis, AxisMap, Drawn, GraphOut, Legend, LinearMap, Symbol, text_of
+from ..model import Drawn, GraphOut, Legend, LinearMap, Symbol
 from ..producers import resolution
 from ..producers.recorded import tool_accuracy
 from ..scales import (
     axis_reading,
     category_slot_number,
-    map_number,
     map_value,
-    nominal_rank,
     value_digits,
 )
-from ..scope import PageCache
-from ..text.items import category_ranges, parse_range, range_text, range_unit
+from .box_slots import name_box_slots
+from .row_record import Row, symbol_size
+from .row_values import (
+    XOrder,
+    error_bar_values,
+    exponent_labels,
+    label_tick_ranges,
+    marker_offset,
+    numeric_category_value,
+    pair_value,
+    point_extras,
+    range_category,
+    ridge_height,
+    unsure_pair,
+    x_order,
+)
 
 if TYPE_CHECKING:
     from ..charts.errbars import ErrorBars
     from ..naming.legend.namer import SeriesNamer
     from ..options import Options
     from ..page import Page
-
-
-_EXP_TEXT = re.compile(r"(?:^[+-]?|[x\u00d7*])10\^|\d[eE][+-]?\d")
-_EXP_SHARE = 0.5   # an axis in exponent form: half its labels or more written so
-
-
-def exponent_labels(a: Axis) -> bool:
-    """Whether an axis's labels are written in exponent form ("10^154",
-    "2x10^3", "1e-5"): half of them or more (a log axis may write "1" and
-    "10" plainly).  Its values are then written in exponent form too
-    (dm-book-433, at the user's request).  Memoised on the axis."""
-    got = a.get("exp_labels")
-    if got is None:
-        texts = [text_of(t).replace(" ", "").replace("\u2212", "-") for _, t in a.get("labels") or ()]
-        got = bool(texts) and sum(1 for x in texts if _EXP_TEXT.search(x)) >= _EXP_SHARE * len(texts)
-        a["exp_labels"] = got
-    return got
 
 
 def legend_looks(legend: Legend) -> set[tuple[str, str]]:
@@ -80,7 +73,7 @@ def marker_sized(s: Symbol, g: GraphOut, opts: Options, keyed: AbstractSet[tuple
     tiles have no marker size (2602.04824v1-010: a 5 x 5 map's tiles, 36
     pt wide)."""
     if s["shape"] in ("bar", "line", "stem", "tick", "errorbar", "tile") or s["shape"] in BOX_SHAPES or s["shape"] in PRICE_SHAPES or \
-            s.get("cell"):
+            s.get("cell") or s.get("marker"):
         return True
     x0, y0, x1, y1 = g["rect"]
     side = min(x1 - x0, y1 - y0)
@@ -116,42 +109,6 @@ def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: O
     return marker_sized(s, g, opts, keyed if not key else frozenset())
 
 
-def symbol_size(s: Symbol) -> float:
-    """--sizesymbol: the size of a point's marker in PDF points (1/72 inch):
-    the diameter of a circle, the average edge length of a box (the mean of
-    its bounding box's width and height, which other shapes use too).
-    Shapes recorded without their box (crossing strokes, glyph markers,
-    bars, line vertices) give their 'size': the larger side, a bar's
-    width, 0."""
-    w, h = s.get("w"), s.get("h")
-    if w is None or h is None:
-        return s["size"]
-    return (w + h) / 2
-
-
-_RANGE_CACHE: PageCache[int, tuple[AxisMap, dict[str, tuple[float, float]] | None, str | None]] = PageCache()
-
-
-def range_category(m: AxisMap, cat: str) -> str:
-    """A category of a nominal axis whose labels all name ranges of values
-    (text.items.category_ranges) written "min,max"; any other category as
-    it is.  A category that is no label (a group between labels named by
-    text.grouplabels.unlabelled_groups) is read with the labels' unit."""
-    if m["kind"] != "nominal" or not cat:
-        return cat
-    hit = _RANGE_CACHE.get(id(m))
-    if hit is None or hit[0] is not m:
-        names = [str(n) for _, n in m["ticks"]]
-        units = {u for u in (range_unit(n) for n in names) if u}
-        hit = (m, category_ranges(names), units.pop() if len(units) == 1 else None)
-        _RANGE_CACHE[id(m)] = hit
-    ranges, unit = hit[1], hit[2]
-    if ranges is None:
-        return cat
-    r = ranges.get(cat) or parse_range(cat, unit)
-    return range_text(r) if r is not None else cat
-
-
 def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: Legend, namer: SeriesNamer, opts: Options, bars: dict[int, ErrorBars] | None = None, drawn: dict[int, Drawn] | None = None, *, page: Page) -> list[Row]:
     """One output row per reported symbol (with the ends of its error bars,
     `bars` from find_error_bars, when --errbars is given), graph by graph
@@ -159,14 +116,23 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
     the path of each drawing step, for a symbol's resolution and scale when
     it has none of its own."""
     rows: list[Row] = []
-    orders: list[tuple[int, Any]] = []     # each row's sort key along x
+    orders: list[XOrder] = []              # each row's sort key along x
     keys_seen = set()
     accuracies: dict[tuple[int, float | None, float, str], float | None] = {}   # (id of graph, res, scale, kind) -> producers.resolution
     keyed = legend_looks(legend)
+    tile_span: float | None = None                 # (the span of the tiles' values: _printed_value)
     unturn = page.unturn if page.turn else None     # (a page read turned: back to PDF points)
     locate = graph_locator(graphs, page=page)
-    # id(graph) -> [a point stands between categories, [(row, number, digits)]]
-    between: dict[int, list[Any]] = {}
+    # (numeric categories, by id(graph): whether a point stands between
+    # categories, and each point's x estimated between labels with its
+    # digits)
+    stands_between: dict[int, bool] = {}
+    estimates: dict[int, list[tuple[Row, float, int]]] = {}
+    dense: dict[int, bool] = {}                    # graph -> bars in many places (_dense_bars)
+    # boxes dodged side by side, touching: the place each stands for, as
+    # (page axis, coordinate), by id of its points (_touching_boxes)
+    touching = _touching_boxes(symbols, legend, locate)
+    moves: list[tuple[Row, str, float | str]] = []  # (row, its column, the value it is written with)
     for si, s in enumerate(symbols):
         is_key = s in legend
         # Each test below drops a shape that is no data point of a graph
@@ -228,8 +194,12 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
         # (categories that are numbers in order, a marker or line point on
         # them: an estimate of its number, used when some point of the
         # graph stands between categories - after the loop)
+        # (bars too where they far outnumber the categories, a histogram
+        # labelled every tenth bar: 1217935.1217942-011's counts per n,
+        # labels 0, 10 ... 60 - each bar its own n, not the nearest label)
         est = numeric_category_value(g["x"]["map"], xc) \
-            if x_cat is not None and not is_key and s["shape"] not in _AT_CATEGORY_SHAPES and \
+            if x_cat is not None and not is_key and (s["shape"] not in _AT_CATEGORY_SHAPES or
+                                                     (s["shape"] == "bar" and _dense_bars(g, symbols, dense))) and \
             s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES else None
         if s.get("x_category") is not None and not g["rot"]:
             x_num, x_cat = None, s["x_category"]     # a whole group of bars in one category
@@ -251,6 +221,7 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             x_cat = range_category(g["x"]["map"], x_cat)
         if y_cat is not None and g["y"]["map"]["kind"] == "nominal":
             y_cat = range_category(g["y"]["map"], y_cat)
+        strip_x = strip_y = ""
         if g.get("facet"):
             # a cell of a facet grid: its category joined to the names of
             # its column and row ("win,all,cooperative"; graphs/facets.py)
@@ -261,10 +232,32 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
                 x_cat = ",".join([x_cat] + mid + g["facet"]["names"])
             elif g["y"]["map"]["kind"] == "nominal" and y_cat is not None:
                 y_cat = ",".join([y_cat] + g["facet"]["names"])
+            elif "x_names" in g["facet"] or "y_names" in g["facet"]:
+                # (no category to carry them: a strip's name is a second
+                # value of the axis on its side, as a top or right axis's
+                # value is - "x,strip" for the strip on top, "y,strip" for
+                # one at the side; the user's rule, BayesianModelsCog_
+                # ReverseEngMind-505's 25 numbered panels; 460-066's
+                # lattice "Mokotow")
+                strip_x = ",".join(g["facet"].get("x_names", []))
+                strip_y = ",".join(g["facet"].get("y_names", []))
             elif g["facet"]["names"]:
-                # (no category to carry them: the panel's names go with the
-                # series - 460-066's lattice of scatter plots, "Mokotow")
+                # (no strip: the panels numbered or titled go with the
+                # series)
                 series = ",".join(([series] if series else []) + g["facet"]["names"])
+        elif sn := g.get("strip_names"):
+            # (a panel of its own named by its grid's strips: the name with
+            # the value of the axis on its side - facets.strip_named_panels)
+            if (nx := sn.get("x")) is not None:
+                if x_cat is not None:
+                    x_cat = f"{x_cat},{nx}"
+                else:
+                    strip_x = nx
+            if (ny := sn.get("y")) is not None:
+                if y_cat is not None:
+                    y_cat = f"{y_cat},{ny}"
+                else:
+                    strip_y = ny
         if s["shape"] == "bar" and g["x"].get("legend_names") and not g["rot"] and x_cat is not None:
             # (bars named by the legend under their own chart: the name of
             # their category is their series, whatever key of their colour
@@ -330,11 +323,17 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             name, hexs, series,
             (g["rot"] + page.turn + 180) % 360 - 180 if page.turn else g["rot"],
             symbol_size(s), 1 if is_key else 0, px, py, extra)
+        if (tb := touching.get(id(seen))) is not None:
+            # (the data axis along that page axis: swapped in a turned graph)
+            data_x = (tb[0] == "x") != bool(g["rot"])
+            if data_x and x_num is not None:
+                moves.append((row, "x_coord", map_value(g["x"]["map"], tb[1])))
+            elif not data_x and y_num is not None:
+                moves.append((row, "y_coord", map_value(g["y"]["map"], tb[1])))
         if est is not None and x_cat is not None and s.get("x_category") is None and s.get("x_value") is None \
                 and not g.get("facet"):
-            between.setdefault(id(g), [False, []])
-            between[id(g)][0] |= est[2] > _BETWEEN_FRAC
-            between[id(g)][1].append((row, est[0], value_digits(
+            stands_between[id(g)] = stands_between.get(id(g), False) or est[2] > _BETWEEN_FRAC
+            estimates.setdefault(id(g), []).append((row, est[0], value_digits(
                 LinearMap(kind="linear", a=est[1], b=0.0, n=0, resid=0.0, range=0.0), est[0], d_res, d_least, guard=d_guard)))
         rows.append(row)
         orders.append((1, s["x_rank"]) if s.get("x_category") is not None and not g["rot"] else x_order(mx, xc, x_num, x_cat))
@@ -367,9 +366,20 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
         if s.get("base_x") is not None and not g["rot"]:
             # a segment of a floating stack of horizontal bars: its near end
             row["x_base"] = map_value(g["x"]["map"], s["base_x"])
+        if (pr := s.get("x_printed")) is not None and isinstance(row.get("x_coord"), float) and not g["rot"]:
+            # a value printed at the bar's end, "5032 (166)": the printed
+            # number where the measured one agrees with it, else both, then
+            # the bracketed one - "5032,(166)" (the user asked for this:
+            # phd-thesis-048; naming.barpairs)
+            _printed_x(row, pr, g)
         for col, cv in label_tick_ranges(g, xc, yc).items():
             if cv != "":
                 row[col] = cv
+        if pr is None and s["shape"] in ("bar", "tile") and s.get("label") and not is_key:
+            if s["shape"] == "tile" and tile_span is None:
+                tv = [v for t in symbols if t["shape"] == "tile" and isinstance(v := t.get("value"), float)]
+                tile_span = max(tv) - min(tv) if tv else 0.0
+            _printed_value(row, s, g, tile_span or 0.0)
         if unsure == "y" and y_num is not None:
             yp = map_value(g["y2"]["map"], yc)
             row["y_pair"] = yp
@@ -384,6 +394,11 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             # positions resolve on its own scale
             row["x_pair"] = xp[0]
             row["x_pair_digits"] = value_digits(LinearMap(kind="linear", a=xp[1], b=0.0, n=0, resid=0.0, range=0.0), xp[0], d_res, d_least, guard=d_guard)
+        # (a facet strip's name after the value of the axis on its side)
+        if strip_x and x_num is not None:
+            row["x_pair"] = strip_x if row.get("x_pair", "") == "" else f"{row['x_pair']},{strip_x}"
+        if strip_y and y_num is not None:
+            row["y_pair"] = strip_y if row.get("y_pair", "") == "" else f"{row['y_pair']},{strip_y}"
         if s.get("x_value") is not None and row.get("x_coord_low") is not None:
             row["x_coord_low"] = row["x_coord_high"] = ""     # (printed: exact)
         if opts.errbars:
@@ -402,461 +417,230 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
     # (x estimated between numeric categories only in a graph where some
     # point stands between them: points on the categories elsewhere keep
     # the label - 2014_JPL-State_of_SW_Jun-29-031's markers 0.01 year off)
-    for far, ests in between.values():
-        if far:
+    for gid, ests in estimates.items():
+        if stands_between[gid]:
             for row, v, dg in ests:
                 row.x_num, row.x_cat, row.x_digits = v, None, dg
+    if any(g["x"].get("unread") or g["y"].get("unread") for g in graphs):
+        rows, orders = _unread_scatters(graphs, rows, orders)
     keys = iter(orders)
     rows.sort(key=lambda r: (r.graph, next(keys)))
+    # (boxes dodged by series are named by their slots first, which their
+    # offsets tell; then touching boxes are written at their shared side)
+    name_box_slots(rows)
+    for row, col, moved in moves:
+        if isinstance(moved, float):
+            row[col] = moved    # (a number: its digits stay those of the row)
     return rows
 
 
-# columns a row leaves out when empty (the CSV writes "" for a missing
-# one): most rows have none of them
-OPTIONAL_COLUMNS = frozenset((
-    "z_coord", "y_pair", "label", "confidence", "x_group", "value", "axis", "y_base",
-    "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high",
-    "x_low", "x_high", "y_low", "y_high"))
+_TOUCH_PT = 0.25       # boxes touch: their sides within 0.25 pt (ICSE24_Extrapolation-009)
+_TOUCH_FRAC = 0.15     # or 15% of the box's width (ggplot2's dodge padding, 10%: a hairline between outlines)
+_DODGE_REPEAT = 2      # dodged runs: one order of colours at 2 places or more (Energy-Efficient_GPU_AllocFreqMan-002)
 
 
-class Row:
-    """One output row, read and written like a dict.  The columns every row
-    has are slots, the others (empty optional columns left out) in a small
-    dict made only when needed: a dict of 27 keys took 800 bytes a row, a
-    row of slots 170 (Eljabri-PhD-155: 78 000 vertices of R curves, 62 MB
-    of rows).  x_base is a slot too, though optional: every bar of a chart
-    of horizontal bars has one, and a dict for it alone took 200 bytes a
-    row (discrate-041-43: 720 000 bars).
+def _touching_boxes(symbols: list[Symbol], legend: Legend,
+                    locate: Callable[[Symbol], tuple[float, GraphOut]]) -> dict[int, tuple[str, float]]:
+    """Boxes dodged side by side with no space between them (ggplot2's
+    position_dodge: ICSE24_Extrapolation-009's red and teal boxes either
+    side of each t0 tick) stand for one place: two related boxes cannot
+    share one x, so the place is where their sides touch (the user's
+    rule; for horizontal boxes their y).  Boxes of one graph, each five
+    points at one x (upright) or one y (lying), in runs whose neighbours'
+    sides meet (within 0.25 pt or 15% of a box's width) and whose colours
+    differ (ggplot2 leaves 10% of a box's width between them, a hairline
+    between their outlines: within 15% counts); each box of a run of two
+    or more stands at the run's middle - for two, the sides that touch
+    (the middle of the hairline), where the run's colours come in that
+    order at two places or more (dodging repeats them) and that has space
+    before and after it.  A box with space beside it keeps its own place.
+    By id of each point: (page axis "x" or "y", coordinate)."""
+    by_box: dict[tuple[int, int, Any], list[Symbol]] = {}
+    for s in symbols:
+        if s["shape"] in BOX_SHAPES and s not in legend:
+            _d, g = locate(s)
+            by_box.setdefault((id(g), s["idx"], s["rgb"]), []).append(s)
+    # (graph, page axis) -> boxes as (centre, width, colour, points)
+    lines: dict[tuple[int, str], list[tuple[float, float, Any, list[Symbol]]]] = {}
+    for (gid, _i, rgb), pts in by_box.items():
+        if len(pts) < 2:
+            continue
+        xs, ys = [p["cx"] for p in pts], [p["cy"] for p in pts]
+        if max(xs) - min(xs) <= 1e-6:
+            lines.setdefault((gid, "x"), []).append((xs[0], pts[0]["size"], rgb, pts))
+        elif max(ys) - min(ys) <= 1e-6:
+            lines.setdefault((gid, "y"), []).append((ys[0], pts[0]["size"], rgb, pts))
+    out: dict[int, tuple[str, float]] = {}
+    for (_gid, axis), boxes in lines.items():
+        boxes.sort(key=lambda b: b[0])
+        def touch(a: tuple[float, float, Any, list[Symbol]], b: tuple[float, float, Any, list[Symbol]]) -> bool:
+            return abs((b[0] - b[1] / 2) - (a[0] + a[1] / 2)) <= max(_TOUCH_PT, _TOUCH_FRAC * max(a[1], b[1]))
+        runs: list[list[tuple[float, float, Any, list[Symbol]]]] = []
+        joined: set[int] = set()     # (runs touching the run after them)
+        for b in boxes:
+            last = runs[-1][-1] if runs else None
+            if last is not None and touch(last, b):
+                if b[2] not in [q[2] for q in runs[-1]]:
+                    runs[-1].append(b)
+                    continue
+                joined.add(len(runs) - 1)
+            runs.append([b])
+        # (dodging repeats one order of series at every place: a run whose
+        # colours, in order, no other run has is a row of boxes that
+        # simply touch, one per category - Energy-Efficient_GPU_
+        # AllocFreqMan-002's 61 wide boxes, side by side)
+        seen: dict[tuple[Any, ...], int] = {}
+        for run in runs:
+            key = tuple(b[2] for b in run)
+            seen[key] = seen.get(key, 0) + 1
+        # (and stands apart: space before and after each run - not a row
+        # of touching boxes in alternating colours, Energy-Efficient_GPU_
+        # AllocFreqMan-008's)
+        for i, run in enumerate(runs):
+            if len(run) < 2 or seen[tuple(b[2] for b in run)] < _DODGE_REPEAT or i in joined or i - 1 in joined:
+                continue
+            mid = ((run[0][0] - run[0][1] / 2) + (run[-1][0] + run[-1][1] / 2)) / 2
+            for b in run:
+                for p in b[3]:
+                    out[id(p)] = (axis, mid)
+    return out
 
-    x and y are each kept as two typed fields, a number (`x_num`) or a
-    category's name (`x_cat`), one of them set; row["x_coord"] reads and
-    writes whichever it is, as the CSV writer and the chart steps do."""
 
-    FIELDS = ("page", "graph", "symbol", "x_num", "x_cat", "y_num", "y_cat", "x_digits", "y_digits",
-              "color", "color_hex", "series", "rotation", "symbol_size", "legend_key",
-              "pdf_x", "pdf_y", "x_base")
-    __slots__ = FIELDS + ("_extra",)
-    _SLOT = frozenset(FIELDS)
-    # the dict keys and their places among the keys (keys(): x_coord where x_num is)
-    _KEYS = ("page", "graph", "symbol", "x_coord", "y_coord", "x_digits", "y_digits",
-             "color", "color_hex", "series", "rotation", "symbol_size", "legend_key",
-             "pdf_x", "pdf_y", "x_base")
+_UNREAD_POINTS_MIN = 5   # a graph with an unread axis: a scatter plot of more than four points (the user's rule)
+_POINT_SHAPES_NOT = ("bar", "line", "stem", "tick", "tile", "area", "errorbar", "band-upper", "band-lower")
 
-    page: int
-    graph: int
-    symbol: str
-    x_num: float | None        # x as a number (NaN: no reading), or None for a category
-    x_cat: str | None          # x as a category's name, or None for a number
-    y_num: float | None
-    y_cat: str | None
-    x_digits: int
-    y_digits: int
-    color: str
-    color_hex: str
-    series: str
-    rotation: float
-    symbol_size: float
-    legend_key: int
-    pdf_x: float
-    pdf_y: float
-    x_base: float | str
 
-    def __init__(self, values: Mapping[str, Any] | Row | Iterable[tuple[str, Any]] = ()) -> None:
-        self._extra: dict[str, Any] | None = None
-        self.update(values)
-
-    @classmethod
-    def new(cls, page: int, graph: int, symbol: str,
-            x_num: float | None, x_cat: str | None, y_num: float | None, y_cat: str | None,
-            x_digits: int, y_digits: int, color: str, color_hex: str, series: str,
-            rotation: float, symbol_size: float, legend_key: int, pdf_x: float, pdf_y: float,
-            extra: dict[str, Any] | None) -> Row:
-        """A row made straight from its typed fields (make_rows: a dict per
-        row read back through update() took a fifth of the time of S1383762124002030's
-        472 000 rows).  x and y each come as a number or a category's name,
-        never merged.  `extra`: the optional columns that are not empty, in
-        the order they are written."""
-        r = cls.__new__(cls)
-        r._extra = extra or None
-        r.page, r.graph, r.symbol = page, graph, symbol
-        r.x_num, r.x_cat, r.y_num, r.y_cat = x_num, x_cat, y_num, y_cat
-        r.x_digits, r.y_digits = x_digits, y_digits
-        r.color, r.color_hex, r.series = color, color_hex, series
-        r.rotation, r.symbol_size, r.legend_key = rotation, symbol_size, legend_key
-        r.pdf_x, r.pdf_y = pdf_x, pdf_y
-        return r
-
-    def pack(self) -> tuple[Any, ...]:
-        """The row as a tuple of plain values, for the page spill
-        (output/spill.py): its fields, whether x_base is set and its value,
-        and the optional columns.  Row.unpack makes the same row again."""
-        try:
-            core = (self.page, self.graph, self.symbol, self.x_num, self.x_cat, self.y_num, self.y_cat,
-                    self.x_digits, self.y_digits, self.color, self.color_hex, self.series, self.rotation,
-                    self.symbol_size, self.legend_key, self.pdf_x, self.pdf_y)
-        except AttributeError:
-            # (a row made field by field, some fields never set: radial rows)
-            return (None, {f: getattr(self, f) for f in Row.FIELDS if hasattr(self, f)}, self._extra)
-        try:
-            return (core, True, self.x_base, self._extra)
-        except AttributeError:
-            return (core, False, None, self._extra)
-
-    @classmethod
-    def unpack(cls, t: tuple[Any, ...]) -> Row:
-        """The row Row.pack gave `t` for."""
-        r = cls.__new__(cls)
-        core = t[0]
-        if core is None:
-            for k, v in t[1].items():
-                setattr(r, k, v)
-            r._extra = t[2]
-            return r
-        (r.page, r.graph, r.symbol, r.x_num, r.x_cat, r.y_num, r.y_cat, r.x_digits, r.y_digits, r.color,
-         r.color_hex, r.series, r.rotation, r.symbol_size, r.legend_key, r.pdf_x, r.pdf_y) = core
-        if t[1]:
-            r.x_base = t[2]
-        r._extra = t[3]
-        return r
-
-    def x_value(self) -> float | None:
-        """x as a number, or None when it is a category."""
-        return getattr(self, "x_num", None)
-
-    def x_category(self) -> str | None:
-        """x as a category's name, or None when it is a number."""
-        return getattr(self, "x_cat", None)
-
-    def _coord(self, axis: str) -> float | str:
-        """row["x_coord"] / row["y_coord"]: the number or the name."""
-        cat = getattr(self, axis + "_cat", None)
-        if cat is not None:
-            c: str = cat
-            return c
-        num: float | None = getattr(self, axis + "_num", None)
-        if num is None:
-            raise KeyError(axis + "_coord")
-        return num
-
-    def _set_coord(self, axis: str, v: float | str) -> None:
-        if isinstance(v, str):
-            setattr(self, axis + "_cat", v)
-            setattr(self, axis + "_num", None)
-        else:
-            setattr(self, axis + "_num", v)
-            setattr(self, axis + "_cat", None)
-
-    def __getitem__(self, k: str) -> Any:
-        if k in Row._SLOT:
-            try:
-                return getattr(self, k)
-            except AttributeError:
-                raise KeyError(k) from None
-        if k == "x_coord" or k == "y_coord":
-            try:
-                return self._coord(k[0])
-            except (KeyError, AttributeError):
-                raise KeyError(k) from None
-        if self._extra is None or k not in self._extra:
-            raise KeyError(k)
-        return self._extra[k]
-
-    def __setitem__(self, k: str, v: Any) -> None:
-        if k in Row._SLOT:
-            setattr(self, k, v)
-        elif k == "x_coord" or k == "y_coord":
-            self._set_coord(k[0], v)
-        elif k in OPTIONAL_COLUMNS and isinstance(v, str) and v == "":
-            if self._extra:
-                self._extra.pop(k, None)
-        else:
-            if self._extra is None:
-                self._extra = {}
-            self._extra[k] = v
-
-    def __contains__(self, k: str) -> bool:
-        try:
-            self[k]
-        except KeyError:
-            return False
-        return True
-
-    def get(self, k: str, default: Any = None) -> Any:
-        # (slots first, without the exception of a missing key: millions of
-        # cells read - RAPL_in_Action_Experiences-023's 164 000 rows)
-        if k in Row._SLOT:
-            return getattr(self, k, default)
-        if k == "x_coord" or k == "y_coord":
-            cat = getattr(self, k[0] + "_cat", None)
-            if cat is not None:
-                return cat
-            num = getattr(self, k[0] + "_num", None)
-            return default if num is None else num
-        ex = self._extra
-        return ex.get(k, default) if ex else default
-
-    def update(self, values: Mapping[str, Any] | Row | Iterable[tuple[str, Any]]) -> None:
-        slot = Row._SLOT
-        pairs: Iterable[tuple[str, Any]] = values.items() if isinstance(values, (Mapping, Row)) else values
-        for k, v in pairs:
-            if k in slot:
-                setattr(self, k, v)
-            elif k == "x_coord":          # (as _set_coord, inline: every row has them)
-                if isinstance(v, str):
-                    self.x_cat, self.x_num = v, None
-                else:
-                    self.x_num, self.x_cat = v, None
-            elif k == "y_coord":
-                if isinstance(v, str):
-                    self.y_cat, self.y_num = v, None
-                else:
-                    self.y_num, self.y_cat = v, None
+def _unread_scatters(graphs: list[GraphOut], rows: list[Row], orders: list[XOrder]) -> tuple[list[Row], list[XOrder]]:
+    """The rows of graphs with an axis that could not be read (graphs.
+    unread) kept only for a scatter plot of more than four points: every
+    row a marker, five of them or more, legend keys aside (the user asked
+    for NA so; a panel of three points, or of bars, gives none)."""
+    unread = {g["no"] for g in graphs if g["x"].get("unread") or g["y"].get("unread")}
+    count: dict[int, int] = {}
+    other: set[int] = set()
+    for r in rows:
+        if r.graph in unread and not r["legend_key"]:
+            if r["symbol"] in _POINT_SHAPES_NOT or r["symbol"].startswith("box-"):
+                other.add(r.graph)
             else:
-                self[k] = v
-
-    def keys(self) -> list[str]:
-        return [k for k in Row._KEYS if k in self] + list(self._extra or ())
-
-    def items(self) -> list[tuple[str, Any]]:
-        return [(k, self[k]) for k in self.keys()]
-
-    def __repr__(self) -> str:
-        return f"Row({dict(self.items())!r})"
+                count[r.graph] = count.get(r.graph, 0) + 1
+    drop = {n for n in unread if n in other or count.get(n, 0) < _UNREAD_POINTS_MIN}
+    if not drop:
+        return rows, orders
+    kept = [(r, o) for r, o in zip(rows, orders) if r.graph not in drop]
+    return [r for r, _ in kept], [o for _, o in kept]
 
 
-_MARKER_SHAPES = ("circle", "square", "triangle", "diamond", "plus", "cross", "star", "asterisk", "pentagon",
-                  "hexagon", "polygon", "ring", "rectangle")
+_PRINTED_FRAC = 0.03       # a printed value agrees with the measured one within 3% (phd-thesis-048)
+_PRINTED_AXIS_FRAC = 0.005  # or within 0.5% of the axis's span (a zero-length bar's 0) (phd-thesis-048)
+_PRINTED_TILE_FRAC = 0.05   # a cell's printed value: within 5% of the tiles' values' span (2610.03095v1-019)
 
 
-def marker_offset(s: Symbol, g: GraphOut, page: Page) -> tuple[float, float] | None:
-    """The page-point offset of a marker's centre, as read, from its point,
-    for the producer of its graph and its symbol (producers.profiles:
-    measured by pdf-habits.sh as a share of the marker's size, the larger
-    of its width and height); None when none was measured, for other
-    kinds of symbol, and on a page read turned or a graph turned (the
-    offsets are in the page's own directions)."""
-    prof = g.get("producer")
-    if prof is None or s["shape"] not in _MARKER_SHAPES or page.turn or g["rot"]:
+def _agreed(measured: float, text: str, span: float) -> tuple[float, int] | None:
+    """(the printed number, its significant digits) where the measured
+    value agrees with the number printed as `text` within a few percent
+    (or half a unit of its last digit, or a sliver of the axis's `span`),
+    else None."""
+    v = float(text)
+    last = 10.0 ** -len(text.partition(".")[2])
+    tol = max(_PRINTED_FRAC * abs(v), last / 2, _PRINTED_AXIS_FRAC * span)
+    if abs(measured - v) > tol:
         return None
-    o = prof.marker_offset(s["shape"])
-    if o is None:
-        return None
-    size = max(s.get("w") or 0.0, s.get("h") or 0.0) or (s.get("size") or 0.0)
-    return (o[0] * size, o[1] * size) if size > 0 else None
+    digits = text.lstrip("-").replace(".", "").lstrip("0")
+    return v, max(len(digits), 1)
 
 
-_UNC_DIGITS = 2      # an uncertainty written to 2 significant digits
+def _axis_span(g: GraphOut, orient: str) -> float:
+    """The span of graph g's axis `orient` across its plot, in its units
+    (0 when it has none)."""
+    m = g["x"]["map"] if orient == "x" else g["y"]["map"]
+    k = 0 if orient == "x" else 1
+    lo, hi = map_value(m, g["rect"][k]), map_value(m, g["rect"][k + 2])
+    return abs(hi - lo) if isinstance(lo, float) and isinstance(hi, float) else 0.0
+
+
+def _printed_x(row: Row, printed: tuple[str, str], g: GraphOut) -> None:
+    """Write a bar's printed value (and the bracketed one after it) as its
+    x: the printed number alone where the measured x agrees with it
+    (_agreed), else the measured x and then the printed number."""
+    text, after = printed
+    got = _agreed(row["x_coord"], text, _axis_span(g, "x"))
+    if got is not None:
+        row["x_coord"], row.x_digits = got
+        if after:
+            row["x_pair"] = after
+    else:
+        row["x_pair"] = ",".join([text] + ([after] if after else []))
+
+
+_NO_VALUE = ("-", "\u2013", "\u2014")   # a cell printed with a dash holds no value
+_PLAIN_NUMBER = re.compile(r"-?(?:\d+(?:\.\d*)?|\.\d+)")
+
+
+def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> None:
+    """A number printed on a bar or in a heat map's cell (its data label)
+    is its value where the measured one agrees with it (_agreed): a bar's
+    height (an upright bar's y, a lying one's x), a cell's colour-bar value;
+    a number far from the measured value (a stacked segment's own size, a
+    share) leaves it (the user asked for this: 2310.07991-003's license
+    counts over the bars, 2604.07769v1-006's correlations in the cells).
+    Bars written as ranges keep their ends."""
+    text = str(s.get("label", "")).strip().replace("\u2212", "-")
+    if s["shape"] == "tile" and text in _NO_VALUE:
+        row["value"] = ""               # (a cell marked empty: 2610.03095v1-019's "-")
+        return
+    if not _PLAIN_NUMBER.fullmatch(text):
+        return
+    if s["shape"] == "tile":
+        measured = row.get("value")
+        # (a colour read off a bar: within 5% of the values the tiles span
+        # - near-white cells read coarsely, 2610.03095v1-019's .029 for .02)
+        if isinstance(measured, float) and \
+                (got := _agreed(measured, text, tile_span * _PRINTED_TILE_FRAC / _PRINTED_AXIS_FRAC)) is not None:
+            row["value"] = got[0]
+        return
+    if g["rot"]:
+        return
+    col, pair, ends = ("x_coord", "x_pair", ("x_base",)) if s.get("horizontal") else \
+        ("y_coord", "y_pair", ("y_floor", "y_base"))
+    if not isinstance(row.get(col), float) or row.get(pair, "") != "" or \
+            any(row.get(e, "") != "" for e in ends):
+        return
+    got = _agreed(row[col], text, _axis_span(g, col[0]))
+    if got is None:
+        return
+    if col == "x_coord":
+        row["x_coord"], row.x_digits = got
+    else:
+        row["y_coord"], row.y_digits = got
+    if row.get(col + "_low", "") != "":
+        row[col + "_low"] = row[col + "_high"] = ""       # (printed: exact)
+
+
 # the profile accuracy a symbol's digits follow: line vertices and bar ends
 # (and their kin) apart from markers (producers.resolution)
 _ACCURACY_KIND = {"line": "line", "bar": "bar", "stem": "bar", "area": "line",
                   "band-upper": "line", "band-lower": "line"}
 
 
-def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
-    """The +- of a value read at page position `c` on axis `a`, in data
-    units: the spread of the axis's tick positions and the resolution of
-    the point's coordinates (page points, added in quadrature) times the
-    scale's slope there, plus the scale fit's largest residual (linear: a
-    share of the labels' range; log: of their log range).  None on a
-    category axis or where the scale gives no number."""
-    m = a.get("map")
-    if not m or m["kind"] in ("nominal", "piecewise"):
-        return None
-    try:
-        lo, hi, v = map_number(m, c - 0.5), map_number(m, c + 0.5), map_number(m, c)
-    except (ValueError, OverflowError, ZeroDivisionError):
-        return None
-    if not all(math.isfinite(t) for t in (lo, hi, v)):
-        return None
-    u_page = math.hypot(a.get("tick_unc") or 0.0, res or 0.0)
-    u = abs(hi - lo) * u_page
-    if m["kind"] == "linear":
-        u += m["resid"] * m["range"]
-    elif m["kind"] == "log":
-        u += abs(v) * math.log(10) * m["resid"] * m["range"]
-    if u <= 0:
-        return 0.0
-    return float(f"{u:.{_UNC_DIGITS}g}")
-
-
-def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None, d: float,
-                 key: bool, step: float | None = None) -> dict[str, Any]:
-    """--json: a point's fields that only the JSON output writes (see
-    docs/json-output.txt): filled or open, its uncertainties, a bar's or
-    tile's size in data units, its two colours, hatched, a picture, a
-    printed value's text, its distance outside the plot, whether its
-    marker is cut by the plot's edge, its drawing step and rank.  `step`:
-    the page step the position is good to by its producer's measured
-    accuracy (producers.resolution), when known: the uncertainties are
-    then of that step where it is coarser than the coordinates'."""
-    out: dict[str, Any] = {"d": d, "res": res, "idx": s.get("idx")}
-    if s["shape"] not in ("bar", "line", "stem", "tick", "tile", "errorbar", "area", "band-upper", "band-lower") \
-            and s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES and s["shape"] not in LINE_SHAPES:
-        out["filled"] = bool(s.get("filled"))
-    if not key:
-        pos = max(res or 0.0, step or 0.0) or None
-        out["x_unc"] = value_uncertainty(g["x"], xc, pos)
-        out["y_unc"] = value_uncertainty(g["y"], yc, pos)
-    w, h = s.get("w"), s.get("h")
-    if w and h and s["shape"] in ("bar", "tile"):
-        ww, hh = (h, w) if g["rot"] else (w, h)
-        for name, a, c, size in (("width", g["x"], xc, ww), ("height", g["y"], yc, hh)):
-            m = a.get("map")
-            if m and m["kind"] not in ("nominal", "piecewise"):
-                out[name] = abs(map_number(m, c + size / 2) - map_number(m, c - size / 2))
-    if s.get("paint_rgb") is not None:
-        out["fill_hex"] = color_name(s["paint_rgb"])[1]
-    if s.get("outline_rgb") is not None:
-        out["outline_hex"] = color_name(s["outline_rgb"])[1]
-    if s.get("hatched"):
-        out["hatched"] = 1
-    if s.get("image") or s.get("picture"):
-        out["picture"] = 1
-    if s.get("x_text"):
-        out["x_text"] = s["x_text"]
-    if s.get("x_rank") is not None:
-        out["rank"] = s["x_rank"]
-    # a marker cut by the plot's edge: its middle inside, its extent across
-    x0, y0, x1, y1 = g["rect"]
-    r = (s.get("size") or 0.0) / 2
-    if r > 0 and d <= 1e-6 and (s["cx"] - r < x0 or s["cx"] + r > x1 or s["cy"] - r < y0 or s["cy"] + r > y1):
-        out["clipped"] = 1
-    return out
-
-
-def _x_num(r: Row) -> float:
-    """A row's x as the number it is (name_box_slots: rows of a numeric x)."""
-    v = r.x_value()
-    assert v is not None, "a box's x is a number"
-    return v
-
-
-def label_tick_ranges(g: GraphOut, xc: float, yc: float) -> dict[str, Any]:
-    """x_coord_low ... y_coord_high: where a value read against an axis
-    whose ticks are its label centres (no tick marks) may really lie - the
-    page position give or take the axis's uncertainty, mapped through it;
-    "" for an axis with tick marks."""
-    out: dict[str, Any] = {}
-    axis: Literal["x", "y"]
-    for axis, c in (("x", xc), ("y", yc)):
-        a = g[axis]
-        unc = a.get("tick_unc")
-        lo: float | None = None
-        hi: float | None = None
-        if unc is not None:
-            ends = [v for v in (map_value(a["map"], c - unc), map_value(a["map"], c + unc)) if isinstance(v, float)]
-            if len(ends) == 2:
-                lo, hi = min(ends), max(ends)
-        # ("" for an axis with tick marks: an empty cell)
-        out[axis + "_coord_low"] = "" if lo is None else lo
-        out[axis + "_coord_high"] = "" if hi is None else hi
-    return out
-
-
-_RIDGE_DECIMALS = 4  # a ridge's height written to 1e-4 of the baselines' spacing
-
-
-def ridge_height(h: float) -> str:
-    """A ridge's height (in units of the baselines' spacing) as written:
-    to 1e-4 of the spacing (a fraction of a point at most: a relative
-    height, its tails as near 0 as the coordinates' rounding), trailing
-    zeros dropped."""
-    t = (f"{h:.{_RIDGE_DECIMALS}f}").rstrip("0").rstrip(".")
-    return "0" if t in ("", "-0") else t
-
-
-def unsure_pair(g: GraphOut, series: str) -> str:
-    """"y" (or "x") when a graph has a second y (x) scale, both numeric,
-    and the series' scale is not known (graphs.twin_axes: no legend label
-    or axis title tells): its points are read on both scales and written
-    "left,right" ("bottom,top"), as both_x_scales writes x - the user asked
-    so for 2605.01575v1-024's thirteen IPC (left) and percent (right)
-    plots.  "" otherwise."""
-    if "twin" not in g or g.get("rot") or series not in g.get("twin_unsure", ()):
-        return ""
-    if "y2" in g:
-        first, second, k = g["y"], g["y2"], "y"
-    elif "x2" in g:
-        first, second, k = g["x"], g["x2"], "x"
-    else:
-        return ""
-    if first["map"]["kind"] == "nominal" or second["map"]["kind"] == "nominal":
-        return ""
-    return k
-
-
 # shapes that stand at their category, not between categories: never given
 # an estimated number on a category axis of numbers
 _AT_CATEGORY_SHAPES = ("bar", "tile", "area", "band-upper", "band-lower", "errorbar", "tick")
+_DENSE_BARS = 2  # bars in more places than twice the categories: each between them by its own number
 
-_PLAIN_NUMBER = re.compile(r"[-\u2212]?\d+(?:\.\d+)?")
-_NUMERIC_CATEGORIES_MIN = 3   # labels needed (numbers, in order) before x is estimated between them
+
+def _dense_bars(g: GraphOut, symbols: list[Symbol], known: dict[int, bool]) -> bool:
+    """Do graph g's upright bars stand in more places than twice its x
+    categories?  (Cached in `known` by graph.)"""
+    if id(g) not in known:
+        x0, y0, x1, y1 = g["rect"]
+        places = {round(s["cx"], 1) for s in symbols if s["shape"] == "bar" and not s.get("horizontal")
+                  and x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1}
+        m = g["x"]["map"]
+        known[id(g)] = not g["rot"] and m["kind"] == "nominal" and len(places) > _DENSE_BARS * len(m["ticks"])
+    return known[id(g)]
+
 _BETWEEN_FRAC = 0.25          # a point this share of the label spacing from every label stands between categories
-
-# id(mapping) -> (mapping, [(position, number)] or None): every point of the
-# axis is looked up
-_NUMERIC_NOMINAL: PageCache[int, tuple[Any, list[tuple[float, float]] | None]] = PageCache()
-
-
-def numeric_category_value(m: AxisMap, c: float) -> tuple[float, float, float] | None:
-    """On a category axis whose labels are all plain numbers, strictly
-    increasing or decreasing along it, at least _NUMERIC_CATEGORIES_MIN
-    distinct ones: the number at page position c, interpolated linearly
-    between the centres of the two nearest labels taken as ticks (on from
-    the outer two beyond them), and how fast it changes there (per page
-    unit), and its distance from the nearest label centre as a share of
-    the spacing there.  None on any other axis."""
-    if m["kind"] != "nominal":
-        return None
-    entry = _NUMERIC_NOMINAL.get(id(m))
-    if entry is None or entry[0] is not m:
-        first: dict[float, float] = {}
-        pts: list[tuple[float, float]] | None = []
-        for p, label in m["ticks"]:
-            t = label.strip()
-            if not _PLAIN_NUMBER.fullmatch(t):
-                pts = None
-                break
-            first.setdefault(p, float(t.replace("\u2212", "-")))
-        if pts is not None:
-            pts = sorted(first.items())
-            vs = [v for _, v in pts]
-            steps = [b - a for a, b in zip(vs, vs[1:])]
-            if len(pts) < _NUMERIC_CATEGORIES_MIN or not (all(d > 0 for d in steps) or all(d < 0 for d in steps)):
-                pts = None
-        entry = _NUMERIC_NOMINAL[id(m)] = (m, pts)
-    pts = entry[1]
-    if pts is None:
-        return None
-    k = bisect.bisect_left([p for p, _ in pts], c)
-    k = min(max(k, 1), len(pts) - 1)
-    (p0, v0), (p1, v1) = pts[k - 1], pts[k]
-    slope = (v1 - v0) / (p1 - p0)
-    return v0 + slope * (c - p0), slope, min(abs(c - p0), abs(c - p1)) / (p1 - p0)
-
-
-def pair_value(a: Axis, c: float) -> tuple[float, float] | None:
-    """The second number of an axis whose labels each pair their value with
-    one in brackets ("50% (71)": the share and the total amount of
-    2604.19400v1-015's x labels), at page position c: the bracketed
-    numbers interpolated linearly between the two nearest labels (on from
-    the outer two beyond them) - a point between labelled ticks gets an
-    estimate, as no label gives its number) and how fast it changes there
-    (per page unit).  None unless every label of the axis (two or more)
-    has one."""
-    labels = a.get("labels") or []
-    # (a Text's pair: a Blob has none; the test stops at the first label
-    # without one, as it runs for every row)
-    if len(labels) < 2 or not all(isinstance(tx.get("pair"), (int, float)) for _, tx in labels):
-        return None
-    pts = sorted((p, float(v)) for (p, _), tx in labels if isinstance(v := tx.get("pair"), (int, float)))
-    k = bisect.bisect_left([p for p, _ in pts], c)
-    k = min(max(k, 1), len(pts) - 1)
-    (p0, v0), (p1, v1) = pts[k - 1], pts[k]
-    if p1 == p0:
-        return v0, 0.0
-    slope = (v1 - v0) / (p1 - p0)
-    return v0 + slope * (c - p0), slope
 
 
 _SYMBOL_NAMES: dict[tuple[bool, str], str] = {}
@@ -872,126 +656,3 @@ def _symbol_name(filled: bool, shape: str) -> str:
     return name
 
 
-_RANK_ORDERS: dict[int, tuple[int, int]] = {}
-
-
-def x_order(m: AxisMap, c: float, x_num: float | None, x_cat: str | None) -> tuple[int, Any]:
-    """Sort key of a row's x value (a number or a category): numbers in
-    increasing order (not-a-number last), the categories of a category
-    axis in their order along it (one key per category, shared by its
-    rows: 26 MB of keys for the 472 000 rows of S1383762124002030's page
-    9), any other category by its name."""
-    if m["kind"] == "nominal":
-        rank = nominal_rank(m, c)
-        key = _RANK_ORDERS.get(rank)
-        if key is None:
-            key = _RANK_ORDERS[rank] = (1, rank)
-        return key
-    if x_cat is not None:
-        return (0, x_cat)
-    if x_num is None or math.isnan(x_num):
-        return (2, 0.0)
-    return (0, x_num)
-
-
-def error_bar_values(g: GraphOut, x: float | None, y: float | None, bar: ErrorBars | None) -> dict[str, Any]:
-    """x_low, x_high, y_low, y_high of a point from its error bars (page
-    coordinates) mapped through its graph's axes; "" where it has no bar
-    in that direction.  A side without a bar is the point's own value
-    (`x`, `y`: None for a category - no range then).  In a turned graph a
-    vertical bar on the page gives the data x range."""
-    out: dict[str, Any] = {"x_low": "", "x_high": "", "y_low": "", "y_high": ""}
-    if not bar:
-        return out
-    # page direction of each data axis: "v" (along page y) or "h"
-    dirs: tuple[tuple[Literal["x", "y"], str], ...] = \
-        (("x", "v"), ("y", "h")) if g["rot"] else (("x", "h"), ("y", "v"))
-    for axis, k in dirs:
-        ends = bar.get(k)
-        m = g[axis]["map"]
-        if ends is None or m["kind"] == "nominal":
-            continue
-        own = x if axis == "x" else y
-        vals = [map_number(m, e) if e is not None else own for e in ends]
-        nums = [v for v in vals if v is not None]
-        if len(nums) == len(vals):
-            out[axis + "_low"], out[axis + "_high"] = min(nums), max(nums)
-    return out
-
-
-_SLOTS_MIN = 4       # box slots named with 4 boxes or more
-_SLOT_TOL = 0.03     # slots match within 0.03
-_SLOTS_FILLED = 3    # a blank slot among 3 or more
-_SLOT_CENTRE = 0.02  # centres on a slot within 0.02
-
-
-def name_box_slots(rows: list[Row]) -> None:
-    """Box plots dodged by series (ggplot: one box per series side by side
-    at each category, always in the same order) give each series a slot,
-    the same offset from the category's position.  Seongmin-PhD-044's ORBS
-    boxes of no height are drawn without their fill, only the dark outline,
-    and name no series by colour: a box with no name takes the one name of
-    the named boxes in its slot (offsets within 0.03 of the category
-    spacing's unit); when one slot of three or more (two boxes or more in
-    each) has no named box and one series name of the page's box plots is
-    used by no other slot, the slot is that series.  Then an unnamed point standing on a
-    box's centre line (within 0.02; an outlier) takes the box's name, when
-    one box only is there."""
-    page_names = {}
-    for r in rows:
-        if r["symbol"] in BOX_SHAPES and r["series"] and not r["legend_key"]:
-            page_names.setdefault(r["page"], set()).add(r["series"])
-    by_graph = {}
-    for r in rows:
-        if r["legend_key"] or r.x_value() is None:
-            continue
-        by_graph.setdefault((r["page"], r["graph"]), []).append(r)
-    for rs in by_graph.values():
-        boxes = [r for r in rs if r["symbol"] == "box-median"]
-        if len(boxes) < _SLOTS_MIN:
-            continue
-        # slots: offsets from the nearest whole category position
-        # (each slot's offset, and its rows, side by side)
-        offsets: list[float] = []
-        members_of: list[list[Row]] = []
-        for r in boxes:
-            o = _x_num(r) - round(_x_num(r))
-            for n, so in enumerate(offsets):
-                if abs(so - o) <= _SLOT_TOL:
-                    members_of[n].append(r)
-                    break
-            else:
-                offsets.append(o)
-                members_of.append([r])
-        rename: dict[float, str] = {}
-        slot_name: list[str | None] = []
-        for members in members_of:
-            names = {r["series"] for r in members if r["series"]}
-            slot_name.append(names.pop() if len(names) == 1 else None)
-        # one slot with no name, one of the page's box names unused here:
-        # the slot is that series (Seongmin-PhD-044's ORBS slot, all its
-        # boxes flat in the deleted-lines panels)
-        blank = [k for k, nm in enumerate(slot_name) if nm is None]
-        if len(blank) == 1 and len(members_of) >= _SLOTS_FILLED and \
-                all(len(ms) >= 2 for ms in members_of):
-            left = page_names.get(rs[0]["page"], set()) - set(slot_name)
-            if len(left) == 1 and not any(r["series"] for r in members_of[blank[0]]):
-                slot_name[blank[0]] = left.pop()
-        for members, nm in zip(members_of, slot_name):
-            if nm:
-                for r in members:
-                    if not r["series"]:
-                        rename[round(_x_num(r), 9)] = nm
-        if rename:
-            for r in rs:
-                if r["symbol"] in BOX_SHAPES and not r["series"]:
-                    r["series"] = rename.get(round(_x_num(r), 9), "")
-        centres = [(_x_num(r), r["series"]) for r in boxes
-                   if r["series"] or round(_x_num(r), 9) in rename]
-        centres = [(x, s or rename[round(x, 9)]) for x, s in centres]
-        for r in rs:
-            if r["symbol"] in BOX_SHAPES or r["series"]:
-                continue
-            on = {s for x, s in centres if abs(x - _x_num(r)) <= _SLOT_CENTRE}
-            if len(on) == 1:
-                r["series"] = on.pop()

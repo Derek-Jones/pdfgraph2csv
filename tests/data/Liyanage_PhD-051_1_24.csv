@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex,label
+1,24,bar,Good_Turing,0,"3.85e+09,zlib","5.2e+01,Residual Risk",1.13e-09,white,#ffffff,
+1,24,bar,,0,"3.85e+09,zlib","1.777e+03,Residual Risk",5.199e+01,gainsboro,#d9d9d9,zlib
+1,24,bar,,0,"3.326e+10,zlib","5.2e+01,Residual Risk",1.13e-09,gainsboro,#d9d9d9,Residual Risk

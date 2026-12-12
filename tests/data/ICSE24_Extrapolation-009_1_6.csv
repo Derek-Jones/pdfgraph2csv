@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,6,filled-circle,,0,"0.1,alpha","1.79108,jasper",black,#000000
+1,6,filled-circle,,0,"0.3,alpha","1.58314,jasper",black,#000000
+1,6,filled-circle,,0,"0.50001,alpha","1.73124,jasper",black,#000000
+1,6,filled-circle,,0,"0.70001,alpha","1.85093,jasper",black,#000000
+1,6,filled-circle,,0,"0.99999,alpha","1.86224,jasper",black,#000000

@@ -19,10 +19,10 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Sequence
-from typing import Any, Callable
+from typing import Callable
 
 from .. import parts as partsmod
-from ..geometry import median, vertices
+from ..geometry import height, median, mid_x, mid_y, transform_box, vertices, width
 from ..model import (
     RGB,
     AxisMap,
@@ -39,11 +39,11 @@ from ..model import (
     Text,
     text_of,
 )
-from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol
+from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol, white_edge
 from ..scales import fit_axis, map_number, map_value
 from ..scope import PageCache
 from ..spatial import PointGrid
-from ..text.labels import scale_notes
+from ..text.axis_notes import scale_notes
 
 # a tile colour farther than this (RGB, 0..1) from the bar's colours has no value
 _FAR = 0.08
@@ -68,10 +68,8 @@ def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]
     bars: list[ColourBar] = []
     for st in strips:
         w, h, ctm, rgb = st["w"], st["h"], st["ctm"], st["rgb"]
-        corners = [_apply(ctm, u, v) for u, v in ((0, 0), (1, 0), (0, 1), (1, 1))]
-        xs, ys = [p[0] for p in corners], [p[1] for p in corners]
-        box = (min(xs), min(ys), max(xs), max(ys))
-        bw, bh = box[2] - box[0], box[3] - box[1]
+        box = transform_box(ctm)
+        bw, bh = width(box), height(box)
         if max(bw, bh) < _BAR_MIN_PT or min(bw, bh) <= 0:
             continue
         orient = "y" if bh >= bw else "x"
@@ -148,7 +146,7 @@ def _bar_note_distance(box: Box, orient: str, t: Text) -> float | None:
         d = abs(b[1] - box[3])
     else:
         ok = box[2] - 0.5 * sz <= b[0] <= box[2] + _BAR_MULT_EMS * sz and \
-            abs(t["center"][1] - (box[1] + box[3]) / 2) <= _BAR_MULT_EMS * sz
+            abs(t["center"][1] - mid_y(box)) <= _BAR_MULT_EMS * sz
         d = abs(b[0] - box[2])
     return d if ok else None
 
@@ -158,7 +156,7 @@ def _bar_multiplier(box: Box, orient: str, texts: list[Text], side: list[tuple[f
     bar - matplotlib's offset text "1e7", or "x10^7" - not one of its
     labels: (exponent, text) or (0, None) (Energy-Efficient_GPU_AllocFreqMan-
     008's EDP bar, labelled 2 ... 6 under "1e7").  The notes are the axes'
-    (text.labels.scale_notes: "\u00b710^7" and matplotlib's "1e\u22127"
+    (text.axis_notes.scale_notes: "\u00b710^7" and matplotlib's "1e\u22127"
     too); where a bar takes one is _bar_note_distance."""
     used = {id(t) for _, t in side}
     best: tuple[float, int, Text] | None = None
@@ -346,8 +344,8 @@ def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> li
     # (the page's upright rectangles, read once: parts.py)
     rects = parts.rects if parts is not None else Parts(paths).rects
     for r in rects:
-        if not r["filled"] or r["stroked"]:
-            continue
+        if not r["filled"] or (r["stroked"] and not white_edge(r)):
+            continue                    # (a white edge parts cells: parts.white_edge)
         if x0 < r["cx"] < x1 and y0 < r["cy"] < y1:
             cands.append(r)
         elif x0 - mx < r["cx"] < x1 + mx and y0 - my < r["cy"] < y1 + my:
@@ -495,7 +493,7 @@ def graph_bar(g: GraphOut, bars: list[ColourBar], graphs: Sequence[GraphOut] = (
     near = None
     for b in bars:
         d = _bar_gap(g["rect"], b)
-        if d is None or d > _BAR_REACH_FRAC * (g["rect"][2] - g["rect"][0]):
+        if d is None or d > _BAR_REACH_FRAC * (width(g["rect"])):
             continue
         if any(h is not g and (_bar_gap(h["rect"], b) or math.inf) < d for h in graphs):
             continue
@@ -557,7 +555,7 @@ def value_name(bar: ColourBar, caption: str, title: str = "") -> str:
     return ""
 
 
-def heatmap_values(graphs: list[GraphOut], symbols: list[Symbol], strips: list[ColourStrip], texts: list[Text], graph_of: Callable[..., Any]) -> None:
+def heatmap_values(graphs: list[GraphOut], symbols: list[Symbol], strips: list[ColourStrip], texts: list[Text], graph_of: Callable[[Symbol], GraphOut]) -> None:
     """Each marker of a graph with a colour bar gets the value
     its colour stands for on that bar (graph_bar, bar_value) - the year of
     each point of horowitz2014-004's bottom two graphs, read off their
@@ -584,8 +582,7 @@ def heatmap_values(graphs: list[GraphOut], symbols: list[Symbol], strips: list[C
         # (bars too: a bar coloured by its value - 2020.01.30.927558.full-
         # 048's "Average" bars, yellow to blue; a bar whose colour is not
         # on the colour bar has none)
-        g = graph_of(s)
-        bar = of.get(id(g)) if g is not None else None
+        bar = of.get(id(graph_of(s)))
         if bar and (rgb := s.get("rgb")) is not None:
             s["value"] = bar_value(bar, rgb)
 
@@ -671,19 +668,60 @@ def _level_bar(g: GraphOut, bars: list[ColourBar], tiles: list[Symbol]) -> Colou
         bx0, by0, _bx1, by1 = b["box"]
         if bx0 < x1 or min(by1, y1) - max(by0, y0) < _LEVEL_OVERLAP * min(by1 - by0, y1 - y0):
             continue
-        sample = tiles[::max(1, len(tiles) // 200)]
-        on = sum(1 for t in sample if (c := t["rgb"]) is not None and bar_value(b, c) is not None)
-        # (a picture's cells: a quarter of them, if the bar's brightness
-        # reads the rest - bar_value_luma)
-        need = _LUMA_SHARE if sample[0].get("picture") and (c0 := sample[0]["rgb"]) is not None and \
-            bar_value_luma(b, c0) is not None \
-            else _COLOUR_SHARE
-        if on >= need * len(sample) and (best is None or bx0 < best[0]):
+        if _holds_colours(b, tiles) and (best is None or bx0 < best[0]):
             best = (bx0, b)
     return best[1] if best else None
 
 
+def _holds_colours(b: ColourBar, tiles: list[Symbol]) -> bool:
+    """Do 80% or more of the tiles' colours lie on bar b (a picture's
+    cells: a quarter of them, if the bar's brightness reads the rest -
+    bar_value_luma)?"""
+    sample = tiles[::max(1, len(tiles) // 200)]
+    on = sum(1 for t in sample if (c := t["rgb"]) is not None and bar_value(b, c) is not None)
+    need = _LUMA_SHARE if sample[0].get("picture") and (c0 := sample[0]["rgb"]) is not None and \
+        bar_value_luma(b, c0) is not None \
+        else _COLOUR_SHARE
+    return on >= need * len(sample)
+
+
+def _only_bar(g: GraphOut, bars: list[ColourBar], tiles: list[Symbol]) -> ColourBar | None:
+    """The page's one colour bar, right of graph g, holding its tiles'
+    colours (_holds_colours): one bar serving a grid of heat maps, beside
+    one of its rows only (2610.03095v1-019's sixteen maps, the bar level
+    with the middle two rows)."""
+    if len(bars) != 1 or bars[0]["box"][0] < g["rect"][2]:
+        return None
+    return bars[0] if _holds_colours(bars[0], tiles) else None
+
+
 _CELL_BAR_WIDTH = 1.05  # a cell's bar is at most 1.05 tile widths wide
+_CORNER_FRAC = 0.15     # a line's corner on a tile's corner within 0.15 of a tile (2610.03095v1-019)
+
+
+def _cell_outlines(symbols: list[Symbol], tiles: list[Symbol], box: Box) -> set[int]:
+    """The ids of the line points of lines drawn along a heat map's cell
+    edges, every corner of the line on a corner of the tiles (within 0.15 of
+    a tile): outlines marking cells, no series (2610.03095v1-019's red
+    staircases round each map's diagonal)."""
+    tw = median(t["w"] for t in tiles)
+    th = median(t["h"] for t in tiles)
+    corners: PointGrid[Point] = PointGrid(max(tw, th))
+    for t in tiles:
+        for dx in (-0.5, 0.5):
+            for dy in (-0.5, 0.5):
+                q = (t["cx"] + dx * t["w"], t["cy"] + dy * t["h"])
+                corners.add(q, q[0], q[1])
+    by_path: dict[int, list[Symbol]] = {}
+    for s in symbols:
+        if s["shape"] == "line" and box[0] <= s["cx"] <= box[2] and box[1] <= s["cy"] <= box[3]:
+            by_path.setdefault(s["idx"], []).append(s)
+    out: set[int] = set()
+    for pts in by_path.values():
+        if len(pts) >= 2 and all(any(abs(q[0] - s["cx"]) <= _CORNER_FRAC * tw and abs(q[1] - s["cy"]) <= _CORNER_FRAC * th
+                                     for q in corners.near(s["cx"], s["cy"])) for s in pts):
+            out.update(id(s) for s in pts)
+    return out
 
 
 _CELL_FRAMED = 0.8   # framed cells: 80% of the tiles or more in a frame of their own
@@ -703,13 +741,13 @@ def _framed_cells(tiles: list[Symbol], paths: list[Path], parts: Parts | None) -
     tw = median(t["w"] for t in tiles)
     grid = PointGrid(max(tw, 1.0))
     for b in boxes:
-        grid.add(b, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        grid.add(b, mid_x(b), mid_y(b))
 
     def framed(t: Symbol) -> bool:
-        return any(abs((b[0] + b[2]) / 2 - t["cx"]) <= _CELL_FIT * t["w"] and
-                   abs((b[1] + b[3]) / 2 - t["cy"]) <= _CELL_FIT * t["h"] and
-                   abs((b[2] - b[0]) - t["w"]) <= _CELL_FIT * t["w"] and
-                   abs((b[3] - b[1]) - t["h"]) <= _CELL_FIT * t["h"]
+        return any(abs(mid_x(b) - t["cx"]) <= _CELL_FIT * t["w"] and
+                   abs(mid_y(b) - t["cy"]) <= _CELL_FIT * t["h"] and
+                   abs((width(b)) - t["w"]) <= _CELL_FIT * t["w"] and
+                   abs((height(b)) - t["h"]) <= _CELL_FIT * t["h"]
                    for b in grid.near(t["cx"], t["cy"]))
     return sum(1 for t in tiles if framed(t)) >= _CELL_FRAMED * len(tiles)
 
@@ -730,7 +768,7 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
             tiles = image_tiles(g, pictures)
         if not tiles:
             continue
-        bar = graph_bar(g, bars, graphs) or _level_bar(g, bars, tiles)
+        bar = graph_bar(g, bars, graphs) or _level_bar(g, bars, tiles) or _only_bar(g, bars, tiles)
         for t in tiles:
             t["value"] = bar_value(bar, c) if bar and (c := t["rgb"]) is not None else None
             if bar and t["value"] is None and t.get("picture") and (c := t["rgb"]) is not None:
@@ -767,5 +805,6 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
         def cell(s: Symbol, widest: float = _CELL_BAR_WIDTH * tw, box: Box = (ax0, ay0, ax1, ay1)) -> bool:
             return s["shape"] == "bar" and s["size"] <= widest and \
                 box[0] <= s["cx"] <= box[2] and box[1] <= s["cy"] <= box[3]
-        symbols[:] = [s for s in symbols if not _on_tile(s, grid) and not cell(s)]
+        outlines = _cell_outlines(symbols, tiles, (ax0, ay0, ax1, ay1))
+        symbols[:] = [s for s in symbols if not _on_tile(s, grid) and not cell(s) and id(s) not in outlines]
         symbols += tiles

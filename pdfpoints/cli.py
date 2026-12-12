@@ -19,7 +19,7 @@ from .output.meta import RunInfo
 
 # Imported at run time, not only for type checking: `_cell_writer`'s
 # Callable[[Row], ...] must resolve for typeguard (dyn7, dyn8).
-from .output.rows import Row
+from .output.row_record import Row
 from .output.spill import ColumnUse, RowStore
 from .pipeline import extract_pages
 from .producers.profiles import ENV as PRODUCERS_ENV
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 # users first, then those for developers (what the program saw and why).
 HELP = """\
 usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
-                   [-h] [--inside-only] [--integer AXIS] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                   [-h] [--inside-only] [--integer AXIS] [--jobs N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
                    [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
                    [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                    [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
@@ -56,6 +56,7 @@ options:
   -h, --help            show this help message and exit
   --inside-only         only report data points inside the axis rectangle
   --integer AXIS        round axis values (x or y) to whole numbers
+  --jobs N              read pages in N processes at once (default 1; 0: one per processor)
   --json                output json instead of csv, one document to OUTPUT, DIR/pdf-filename.json with --dir, else stdout
   --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as fraction of plot area's smaller side (default 0.1)
   --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
@@ -151,6 +152,8 @@ def main() -> None:
     ap.add_argument("--max-memory", type=int, default=None, metavar="MB",
                     help="use at most MB megabytes of memory (default: a little under what is free "
                          "at the start; 0: no limit); a page that runs out is reported and skipped")
+    ap.add_argument("--jobs", type=int, default=1, metavar="N",
+                    help="read the pages in N processes at once (default 1; 0: one per processor)")
     ap.add_argument("--json", action="store_true",
                     help="write the points and what is known of each graph, its axes and legend as "
                          "JSON (docs/json-output.txt) instead of CSV: one document, to -o OUTPUT, "
@@ -173,6 +176,9 @@ def main() -> None:
         ap.error("--digits must be between 1 and 17")
     if args.max_words < 0:
         ap.error("--max-words must be 0 or more")
+    if args.jobs < 0:
+        ap.error("--jobs must be 0 or more")
+    jobs = args.jobs or os.cpu_count() or 1
     if args.meta_only and not args.meta:
         ap.error("--meta-only needs -meta FILE")
     if args.meta_only and args.output:
@@ -211,7 +217,7 @@ def main() -> None:
             sys.exit(f"error: PDFPOINTS_SET: {e}")
     # (thresholds worked out page by page: PDFPOINTS_SCALED, a developer tool)
     if os.environ.get("PDFPOINTS_SCALED") or os.environ.get("PDFPOINTS_SCALED_LOG"):
-        from . import scaled
+        from .devtools import scaled
         try:
             for note in scaled.install():
                 print(note, file=sys.stderr)
@@ -239,7 +245,8 @@ def main() -> None:
         for page_rows, last in extract_pages(args.pdf, pages, args.inside_only, args.max_symbol_frac, args.debug,
                                              args.exclude_legend, args.password.encode("utf-8"), info,
                                              errbars=args.errbars,
-                                             progress=_progress if args.progress else None):
+                                             progress=_progress if args.progress else None, jobs=jobs,
+                                             max_memory=args.max_memory):
             for axis in set(args.integer):
                 round_values(page_rows, axis + "_coord")
             store.add(page_rows, last)
@@ -619,6 +626,8 @@ def cell(row: Row, col: str, num: str, digits: int | None) -> int | str:
     if not isinstance(v, float):
         other: int | str = v
         return other
+    if math.isnan(v) and col in VALUE_COLUMNS:
+        return "NA"                     # (an axis that could not be read: graphs.unread)
     # (a value of an axis labelled in exponent form: written so too)
     exp = col in VALUE_COLUMNS and row.get(col[0] + "_exp", False)
     if digits is None and col in VALUE_COLUMNS:

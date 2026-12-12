@@ -9,11 +9,13 @@ a dict with its orientation, extent, position and value mapping.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Callable
 
 from ..geometry import merge_collinear
 from ..model import CHECKING, Axis, Path, Text, check_step, text_of
-from ..text.items import month_index
+from ..parse import month_index
+from ..parts import parts_of
+from ..rules import Step
 from .bar_feet import detect_bar_feet_axes
 from .bare_bars import detect_bare_bar_axes
 from .brackets import detect_bracket_axes
@@ -57,7 +59,13 @@ class AxisSearch:
         page.axis_facts.all_lines = (self.hs_lines, self.vs_lines)
         page.axis_facts.bare_axes = []
         # (a subscript is no tick number: the "2" of "N2")
-        self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.text_facts.subscripts]
+        # (nor is a number inside a heat map: its cell's value - 2604.07769v1-
+        # 006's correlations 0.26 ... 1 read as the tick numbers of the
+        # rows and columns of the map, whose names are CP20B ... CP100B)
+        maps = parts_of(page).tile_boxes
+        self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.text_facts.subscripts
+                        and not (maps and "center" in t and any(
+                            b[0] < t["center"][0] < b[2] and b[1] < t["center"][1] < b[3] for b in maps))]
         for t in texts:
             mi = month_index(text_of(t)) if t["value"] is None else None
             if mi is not None:
@@ -65,24 +73,16 @@ class AxisSearch:
         self.axes = []
 
 
-class Detector:
-    """One way of finding axes: a name, a function that adds to (or
-    reworks) the search's axes, and why it exists."""
-
-    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
-        self.name, self.run, self.why = name, run, why
-
-
 # the ways of finding axes, in order (each sees what those before found)
-DETECTORS = [
-    Detector("ticks", detect_tick_axes, detect_tick_axes.__doc__),
-    Detector("panels", detect_panel_axes, detect_panel_axes.__doc__),
-    Detector("brackets", detect_bracket_axes, detect_bracket_axes.__doc__),
-    Detector("tickless", detect_tickless_axes, detect_tickless_axes.__doc__),
-    Detector("legend_categories", detect_legend_category_axes, detect_legend_category_axes.__doc__),
-    Detector("bar_feet", detect_bar_feet_axes, detect_bar_feet_axes.__doc__),
-    Detector("bare_bars", detect_bare_bar_axes, detect_bare_bar_axes.__doc__),
-    Detector("logs", detect_log_axes, detect_log_axes.__doc__),
+DETECTORS: list[Step[Callable[[AxisSearch], None]]] = [
+    Step("ticks", detect_tick_axes, detect_tick_axes.__doc__),
+    Step("panels", detect_panel_axes, detect_panel_axes.__doc__),
+    Step("brackets", detect_bracket_axes, detect_bracket_axes.__doc__),
+    Step("tickless", detect_tickless_axes, detect_tickless_axes.__doc__),
+    Step("legend_categories", detect_legend_category_axes, detect_legend_category_axes.__doc__),
+    Step("bar_feet", detect_bar_feet_axes, detect_bar_feet_axes.__doc__),
+    Step("bare_bars", detect_bare_bar_axes, detect_bare_bar_axes.__doc__),
+    Step("logs", detect_log_axes, detect_log_axes.__doc__),
 ]
 
 

@@ -1,9 +1,9 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,axis
-3,3,filled-circle,,0,0,1,steelblue,#1f77b4,left
-3,3,filled-square,,0,0,-50.0000001,crimson,#d62728,right
-3,3,filled-circle,,0,10,4,steelblue,#1f77b4,left
-3,3,filled-square,,0,10,0,crimson,#d62728,right
-3,3,filled-circle,,0,20,2,steelblue,#1f77b4,left
-3,3,filled-square,,0,20,50,crimson,#d62728,right
-3,3,filled-circle,,0,30,3,steelblue,#1f77b4,left
-3,3,filled-square,,0,30,25,crimson,#d62728,right
+3,1,filled-circle,,0,0,1,steelblue,#1f77b4,left
+3,1,filled-square,,0,0,-50.0000001,crimson,#d62728,right
+3,1,filled-circle,,0,10,4,steelblue,#1f77b4,left
+3,1,filled-square,,0,10,0,crimson,#d62728,right
+3,1,filled-circle,,0,20,2,steelblue,#1f77b4,left
+3,1,filled-square,,0,20,50,crimson,#d62728,right
+3,1,filled-circle,,0,30,3,steelblue,#1f77b4,left
+3,1,filled-square,,0,30,25,crimson,#d62728,right

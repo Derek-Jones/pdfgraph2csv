@@ -1,0 +1,51 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,ETC with m in (6.5),0,0.022221996,10.9690047,black,#000000
+1,1,line,Upper bound in (6.6),0,0.032999884,32.9999997,black,#000000
+1,1,line,ETC with m in (6.5),0,0.043999882,21.719006,black,#000000
+1,1,line,ETC with m in (6.5),0,0.066999961,23.8479937,black,#000000
+1,1,line,Upper bound in (6.6),0,0.082841891,82.8419946,black,#000000
+1,1,line,ETC with m in (6.5),0,0.088999853,34.0279935,black,#000000
+1,1,line,ETC with m in (6.5),0,0.111000002,42.6359951,black,#000000
+1,1,line,Upper bound in (6.6),0,0.132683948,81.124541,black,#000000
+1,1,line,ETC with m in (6.5),0,0.132999894,46.6690063,black,#000000
+1,1,line,ETC with m in (6.5),0,0.155999973,48.1759931,black,#000000
+1,1,line,ETC with m in (6.5),0,0.177999916,48.3499999,black,#000000
+1,1,line,Upper bound in (6.6),0,0.182525903,71.0354055,black,#000000
+1,1,line,ETC with m in (6.5),0,0.200000014,47.867993,black,#000000
+1,1,line,ETC with m in (6.5),0,0.221999906,46.915992,black,#000000
+1,1,line,Upper bound in (6.6),0,0.232367909,63.4767831,black,#000000
+1,1,line,ETC with m in (6.5),0,0.243999901,45.9599992,black,#000000
+1,1,line,ETC with m in (6.5),0,0.266999928,44.6849984,black,#000000
+1,1,line,Upper bound in (6.6),0,0.282209812,57.5481861,black,#000000
+1,1,line,ETC with m in (6.5),0,0.288999872,43.4269905,black,#000000
+1,1,line,ETC with m in (6.5),0,0.31099997,42.3720004,black,#000000
+1,1,line,Upper bound in (6.6),0,0.332051869,52.7588333,black,#000000
+1,1,line,ETC with m in (6.5),0,0.332999913,41.2079882,black,#000000
+1,1,line,ETC with m in (6.5),0,0.355999941,40.2399935,black,#000000
+1,1,line,Upper bound in (6.6),0,0.381893875,48.8057692,black,#000000
+1,1,line,ETC with m in (6.5),0,0.399999982,38.1669916,black,#000000
+1,1,line,Upper bound in (6.6),0,0.431735984,45.4855804,black,#000000
+1,1,line,ETC with m in (6.5),0,0.443999869,36.1219961,black,#000000
+1,1,line,Upper bound in (6.6),0,0.481577784,42.6524697,black,#000000
+1,1,line,ETC with m in (6.5),0,0.48899984,34.5849938,black,#000000
+1,1,line,Upper bound in (6.6),0,0.531419893,40.2064564,black,#000000
+1,1,line,ETC with m in (6.5),0,0.532999881,32.7229985,black,#000000
+1,1,line,ETC with m in (6.5),0,0.577999955,31.7510013,black,#000000
+1,1,line,Upper bound in (6.6),0,0.581261796,38.0726273,black,#000000
+1,1,line,ETC with m in (6.5),0,0.621999893,30.5920015,black,#000000
+1,1,line,Upper bound in (6.6),0,0.631103957,36.1939222,black,#000000
+1,1,line,ETC with m in (6.5),0,0.666999967,29.2759931,black,#000000
+1,1,line,Upper bound in (6.6),0,0.68094586,34.5249039,black,#000000
+1,1,line,ETC with m in (6.5),0,0.711000008,28.2320004,black,#000000
+1,1,line,Upper bound in (6.6),0,0.730787866,33.0332482,black,#000000
+1,1,line,ETC with m in (6.5),0,0.755999979,26.9499993,black,#000000
+1,1,line,Upper bound in (6.6),0,0.780629769,31.6918787,black,#000000
+1,1,line,ETC with m in (6.5),0,0.80000002,26.1319968,black,#000000
+1,1,line,Upper bound in (6.6),0,0.830471929,30.4793457,black,#000000
+1,1,line,ETC with m in (6.5),0,0.843999855,25.7459948,black,#000000
+1,1,line,Upper bound in (6.6),0,0.880313781,29.3765241,black,#000000
+1,1,line,ETC with m in (6.5),0,0.888999826,24.4539957,black,#000000
+1,1,line,Upper bound in (6.6),0,0.930155838,28.3719037,black,#000000
+1,1,line,ETC with m in (6.5),0,0.932999868,23.6789886,black,#000000
+1,1,line,ETC with m in (6.5),0,0.977999941,22.8620014,black,#000000
+1,1,line,Upper bound in (6.6),0,0.979997742,27.4499022,black,#000000

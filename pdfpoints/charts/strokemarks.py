@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-from ..geometry import polyline_distance
+from ..geometry import polyline_distance, single_line, tolerance
 from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Symbol
 
 
@@ -41,9 +41,10 @@ def short_strokes(paths: list[Path], rect: Box) -> list[Stroke]:
         if not p.stroke:
             continue
         for sp in p.subpaths:
-            if len(sp.segs) != 1 or sp.segs[0][0] != "l":
+            seg = single_line(sp)
+            if seg is None:
                 continue
-            a, b = sp.start, sp.segs[0][-1]
+            a, b = seg
             mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
             if not (x0 <= mid[0] <= x1 and y0 <= mid[1] <= y1):
                 continue
@@ -89,7 +90,7 @@ def censor_ticks(line: LineSeries, strokes: list[Stroke], rect: Box) -> list[Str
     for s in strokes:
         if s.rgb != rgb or s.length > _CENSOR_MAX_FRAC * ((y1 - y0) if s.upright else (x1 - x0)):
             continue
-        tol = max(_ON_LINE_PT, _ON_LINE_FRAC * s.length)
+        tol = tolerance(_ON_LINE_PT, _ON_LINE_FRAC, s.length)
         if polyline_distance(s.mid, pts) > tol:
             continue
         h = s.length / 2

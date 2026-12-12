@@ -83,7 +83,7 @@ class AxisFacts:
 
 class GraphFacts:
     """The page facts set by stages.graphs.find_page_graphs."""
-    __slots__ = ("axes", "chart_frames", "graph_rects", "label_size", "strips", "xlabel_zones")
+    __slots__ = ("axes", "chart_frames", "graph_rects", "label_size", "leaders", "strips", "xlabel_zones")
 
     def __init__(self) -> None:
         # rectangles of all graphs found on the page; read by legend, titles,
@@ -102,8 +102,12 @@ class GraphFacts:
         # (graphs.set_graph_backgrounds); read by titles._find_title
         self.chart_frames: dict[tuple[float, ...], Box] = {}
         # facet strips cut off the panels of a lattice
-        # (graphs.panels.trim_strips); read by titles._find_title
+        # (producers.habits.r.trim_strips); read by titles._find_title
         self.strips: list[Box] = []
+        # the two ends of each short open stroke of one to three upright or
+        # level segments: the leader lines of callouts (stages.graphs);
+        # read by titles._find_title
+        self.leaders: list[tuple[Point, Point]] = []
 
 
 class SymbolFacts:
@@ -164,7 +168,7 @@ class Page:
         # spatial indexes of the drawn content, built on first use
         self.index = PageIndex(self)
         # developer instruments watching the page (observe.py: the role
-        # record, roles.py): none in a normal run; told, never asked
+        # record, devtools/roles.py): none in a normal run; told, never asked
         self.observers: tuple[Observer, ...] = ()
         # what the producer profiles say of the page's drawing
         # (producers.page_producers: the rules to skip, ...); None until drawn

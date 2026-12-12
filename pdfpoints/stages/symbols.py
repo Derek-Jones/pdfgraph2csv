@@ -12,6 +12,8 @@ from ..marks.filters import (
     drop_corner_ticks,
     drop_covered_bits,
     drop_diagram_icons,
+    drop_dotted_outlines,
+    drop_far_symbols,
     drop_foreign_crowds,
     drop_hidden_dots,
     drop_highlight_boxes,
@@ -29,8 +31,11 @@ from ..marks.filters import (
 )
 from ..marks.fragments import rebuild_fragmented_circles
 from ..marks.image_marks import image_symbols
+from ..marks.stroke_markers import add_stroke_markers, mark_line_rectangles
 from ..marks.symbols import find_symbols
+from ..marks.text_markers import add_text_markers
 from ..model import Box, PartKey, Path, Symbol, Text, text_of
+from ..normalise.occlusion import CoverIndex, cover_rects
 from ..page import Page
 from ..parts import untiled
 from ..read.document import Document
@@ -55,7 +60,6 @@ from ..rules import (
     Tracer,
     run_rules,
 )
-from ..text.occlusion import CoverIndex, cover_rects
 
 _TEXT_GREY = 0.1            # grey or black like text: channels within 0.1
 _LETTER_MIN_SIZES = 0.67    # letter boxes 0.67 to 2 times the mark's size tall
@@ -196,13 +200,15 @@ def _drop_unread_name_letters(symbols: list[Symbol], ctx: GraphContext) -> list[
 
 _LONE_SIZE_FRAC = 0.25   # a marker inside a plot of one shape: size within 25%
 _LONE_GAP_FRAC = 0.3     # a letter beside an unread word: within 0.3 of its height
+_FONT_NEAR_PT = 5.0      # text in fonts within 5 pt of a plot (its labels): its letters are no outlines
 _LONE_MID_FRAC = 0.05    # an axis title letter: within 5% of the plot's middle
 _LONE_BEYOND_FRAC = 0.2  # and beyond its edge by 0.2 of the plot's size at most
 
 
 def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
     """Letters of outlined text taken for markers outside every plot, on a
-    page whose text is all drawn as outlines (none in fonts): grey or black like text, with no
+    page whose graphs' text is all drawn as outlines (none in fonts within
+    5 pt of a plot: Gold_1-s2.0-S016764232400131X-main-031): grey or black like text, with no
     marker of their shape, colour and size (within 25%) inside any plot,
     and either right beside an unread outlined word on its line (within 0.3
     of its height: a legend key stands 0.8 of a font size or more from its
@@ -210,14 +216,27 @@ def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]
     title stands.  (Ghostscript -dNoOutputFonts copies of the user's test
     PDFs: the "x" of the axis title and of the legend name "step-x" each
     came out as a point.)"""
-    # (pages with no text in fonts at all: on others a legend's grey key
-    # beside an unread word is a key - 1356058.1356080-007's Figure 6)
-    if any(text_of(t).strip() for t in ctx.it.texts):
+    # (graphs with no text in fonts near them: elsewhere a legend's grey
+    # key beside an unread word is a key - 1356058.1356080-007's Figure 6;
+    # a page's caption and references in fonts do not count -
+    # Gold_1-s2.0-S016764232400131X-main-031's "o" of the outlined
+    # "FN of HS-method" beside its plot)
+    graphs = ctx.graphs
+    if not graphs:
+        return symbols
+    near = _FONT_NEAR_PT
+
+    def box(t: Text) -> Box:
+        (ax, ay), (bx, by), (ux, uy) = t["p0"], t["p1"], t.get("up", (0.0, 0.0))
+        xs, ys = (ax, bx, ax + ux, bx + ux), (ay, by, ay + uy, by + uy)
+        return min(xs), min(ys), max(xs), max(ys)
+    if any(text_of(t).strip() and any(g["rect"][0] - near <= b[2] and b[0] <= g["rect"][2] + near and
+                                      g["rect"][1] - near <= b[3] and b[1] <= g["rect"][3] + near for g in graphs)
+           for t in ctx.it.texts for b in (box(t),)):
         return symbols
     blob_boxes = [t["bbox"] for t in ctx.page.text_facts.nominal_labels if "text" not in t]
     blob_boxes += [t["bbox"] for t in ctx.texts if t.get("outlined")]
-    graphs = ctx.graphs
-    if not blob_boxes or not graphs:
+    if not blob_boxes:
         return symbols
 
     def inside(s: Symbol) -> bool:
@@ -236,7 +255,9 @@ def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]
             h = b[3] - b[1]
             if h <= 0 or not b[1] <= s["cy"] <= b[3] or s["size"] > h + 0.5:
                 continue
-            if 0 <= x0 - b[2] <= _LONE_GAP_FRAC * h or 0 <= b[0] - x1 <= _LONE_GAP_FRAC * h:
+            # (touching it, or just into it: Gold_1-s2.0-S016764232400131X-
+            # main page 31's "o" of "of", 0.6 pt into the "f" beside it)
+            if abs(x0 - b[2]) <= _LONE_GAP_FRAC * h or abs(b[0] - x1) <= _LONE_GAP_FRAC * h:
                 return True
         return False
 
@@ -448,6 +469,8 @@ FIND_RULES: list[Rule[FindContext]] = [
          needs=(OPEN_SQUARES_OR_CIRCLES,)),
     Rule("drop_marker_faces", lambda s, c: drop_marker_faces(s, c.paths), drop_marker_faces.__doc__, needs=(CIRCLES,)),
     Rule("drop_outline_rings", lambda s, c: drop_outline_rings(s), drop_outline_rings.__doc__, needs=(SYMBOLS,)),
+    Rule("drop_dotted_outlines", lambda s, c: drop_dotted_outlines(s, c.paths), drop_dotted_outlines.__doc__,
+         needs=(SQUARES,)),
     Rule("drop_hidden_dots", lambda s, c: drop_hidden_dots(s, c.paths), drop_hidden_dots.__doc__, needs=(FILLED_CIRCLES,)),
     Rule("drop_covered_bits", lambda s, c: drop_covered_bits(s, c.paths), drop_covered_bits.__doc__, needs=(SYMBOLS,)),
     Rule("drop_specks", lambda s, c: drop_specks(s), drop_specks.__doc__, needs=(SYMBOLS,)),
@@ -459,6 +482,16 @@ FIND_RULES: list[Rule[FindContext]] = [
 
 # The shapes that only look like markers once the graphs are known
 # (filters/placed.py), run on the page's symbols after FIND_RULES.
+
+def _text_markers(s: list[Symbol], c: GraphContext) -> list[Symbol]:
+    """add_text_markers, the letters it made markers taken out of the
+    page's texts (in place): no data labels, legend names or titles."""
+    used: set[int] = set()
+    out = add_text_markers(s, c.paths, c.graphs, c.texts, used)
+    if used:
+        c.texts[:] = [t for t in c.texts if id(t) not in used]
+    return out
+
 GRAPH_RULES: list[Rule[GraphContext]] = [
     Rule("drop_plot_backgrounds", lambda s, c: drop_plot_backgrounds(s, c.graphs), drop_plot_backgrounds.__doc__,
          needs=(FILLED_SQUARES,)),
@@ -474,6 +507,9 @@ GRAPH_RULES: list[Rule[GraphContext]] = [
          needs=(SYMBOLS,)),
     Rule("drop_hatch_dots", _drop_hatch_dots, needs=(SYMBOLS,)),
     Rule("add_dash_markers", lambda s, c: add_dash_markers(s, c.paths, c.graphs, page=c.page), add_dash_markers.__doc__),
+    Rule("add_stroke_markers", lambda s, c: add_stroke_markers(s, c.paths, c.graphs, page=c.page), add_stroke_markers.__doc__),
+    Rule("mark_line_rectangles", lambda s, c: mark_line_rectangles(s, c.paths, c.graphs), mark_line_rectangles.__doc__),
+    Rule("add_text_markers", lambda s, c: _text_markers(s, c), add_text_markers.__doc__),
     Rule("drop_foreign_crowds", lambda s, c: drop_foreign_crowds(s, c.graphs, page=c.page), drop_foreign_crowds.__doc__,
          needs=(SYMBOLS,)),
     Rule("mark_legend_frames", lambda s, c: mark_legend_frames(s, c.paths, c.graphs, page=c.page), mark_legend_frames.__doc__,
@@ -483,4 +519,6 @@ GRAPH_RULES: list[Rule[GraphContext]] = [
     Rule("merge_crossed_squares", lambda s, c: merge_crossed_squares(s), merge_crossed_squares.__doc__, needs=(PLUSES,)),
     Rule("drop_diagram_icons", lambda s, c: drop_diagram_icons(s, c.paths, c.texts, c.graphs), drop_diagram_icons.__doc__,
          needs=(SYMBOLS,)),
+    Rule("drop_far_symbols", lambda s, c: drop_far_symbols(
+        s, c.graphs, [*c.texts, *(b for b in c.page.text_facts.nominal_labels if "text" not in b)]), drop_far_symbols.__doc__, needs=(SYMBOLS,)),
 ]

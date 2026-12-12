@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) RQ1: Modification Scope,1,"License Distribution across Groups of Modification Scope, Notice Content, Notice Location and Obligation Group",Matplotlib v3.4.3,matplotlib,8,Sg1,Sg8,0,20
+1,2,(b) RQ2: Notice Content,1,"License Distribution across Groups of Modification Scope, Notice Content, Notice Location and Obligation Group",Matplotlib v3.4.3,matplotlib,6,Cg1,Cg6,0,20
+1,3,(c) RQ3: Notice Location,1,"License Distribution across Groups of Modification Scope, Notice Content, Notice Location and Obligation Group",Matplotlib v3.4.3,matplotlib,4,Lg1,Lg4,0,20
+1,4,(d) RQ4: Obligation Group,1,"License Distribution across Groups of Modification Scope, Notice Content, Notice Location and Obligation Group",Matplotlib v3.4.3,matplotlib,10,Tg1,Others,0,20

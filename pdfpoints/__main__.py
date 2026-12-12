@@ -2,4 +2,6 @@
 
 from .cli import main
 
-main()
+# (guarded: a process reading pages, --jobs, imports this module again)
+if __name__ == "__main__":
+    main()

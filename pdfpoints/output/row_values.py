@@ -1,0 +1,340 @@
+"""The values of an output row worked out from its point and graph: exponent-
+form axes, ranges written min,max, marker offsets, uncertainties and extras,
+category values estimated between numeric labels, pairs, error bar ends, and
+the sort key along x.
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+import re
+from typing import TYPE_CHECKING, Any, Literal, Union
+
+from ..charts import BOX_SHAPES
+from ..charts.finance import PRICE_SHAPES
+from ..colours import color_name
+from ..marks.symbols import LINE_SHAPES
+from ..model import Axis, AxisMap, GraphOut, Symbol, text_of
+from ..parse import category_ranges, parse_range, range_text, range_unit
+from ..scales import (
+    map_number,
+    map_value,
+    nominal_rank,
+)
+from ..scope import PageCache
+
+if TYPE_CHECKING:
+    from ..charts.errbars import ErrorBars
+    from ..page import Page
+
+_EXP_TEXT = re.compile(r"(?:^[+-]?|[x\u00d7*])10\^|\d[eE][+-]?\d")
+_EXP_SHARE = 0.5   # an axis in exponent form: half its labels or more written so
+
+
+def exponent_labels(a: Axis) -> bool:
+    """Whether an axis's labels are written in exponent form ("10^154",
+    "2x10^3", "1e-5"): half of them or more (a log axis may write "1" and
+    "10" plainly).  Its values are then written in exponent form too
+    (dm-book-433, at the user's request).  Memoised on the axis."""
+    got = a.get("exp_labels")
+    if got is None:
+        texts = [text_of(t).replace(" ", "").replace("\u2212", "-") for _, t in a.get("labels") or ()]
+        got = bool(texts) and sum(1 for x in texts if _EXP_TEXT.search(x)) >= _EXP_SHARE * len(texts)
+        a["exp_labels"] = got
+    return got
+
+
+_RANGE_CACHE: PageCache[int, tuple[AxisMap, dict[str, tuple[float, float]] | None, str | None]] = PageCache()
+
+
+def range_category(m: AxisMap, cat: str) -> str:
+    """A category of a nominal axis whose labels all name ranges of values
+    (text.parse.category_ranges) written "min,max"; any other category as
+    it is.  A category that is no label (a group between labels named by
+    text.grouplabels.unlabelled_groups) is read with the labels' unit."""
+    if m["kind"] != "nominal" or not cat:
+        return cat
+    hit = _RANGE_CACHE.get(id(m))
+    if hit is None or hit[0] is not m:
+        names = [str(n) for _, n in m["ticks"]]
+        units = {u for u in (range_unit(n) for n in names) if u}
+        hit = (m, category_ranges(names), units.pop() if len(units) == 1 else None)
+        _RANGE_CACHE[id(m)] = hit
+    ranges, unit = hit[1], hit[2]
+    if ranges is None:
+        return cat
+    r = ranges.get(cat) or parse_range(cat, unit)
+    return range_text(r) if r is not None else cat
+
+
+_MARKER_SHAPES = ("circle", "square", "triangle", "diamond", "plus", "cross", "star", "asterisk", "pentagon",
+                  "hexagon", "polygon", "ring", "rectangle")
+
+
+def marker_offset(s: Symbol, g: GraphOut, page: Page) -> tuple[float, float] | None:
+    """The page-point offset of a marker's centre, as read, from its point,
+    for the producer of its graph and its symbol (producers.profiles:
+    measured by pdf-habits.sh as a share of the marker's size, the larger
+    of its width and height); None when none was measured, for other
+    kinds of symbol, and on a page read turned or a graph turned (the
+    offsets are in the page's own directions)."""
+    prof = g.get("producer")
+    if prof is None or s["shape"] not in _MARKER_SHAPES or page.turn or g["rot"]:
+        return None
+    o = prof.marker_offset(s["shape"])
+    if o is None:
+        return None
+    size = max(s.get("w") or 0.0, s.get("h") or 0.0) or (s.get("size") or 0.0)
+    return (o[0] * size, o[1] * size) if size > 0 else None
+
+
+_UNC_DIGITS = 2      # an uncertainty written to 2 significant digits
+
+
+def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
+    """The +- of a value read at page position `c` on axis `a`, in data
+    units: the spread of the axis's tick positions and the resolution of
+    the point's coordinates (page points, added in quadrature) times the
+    scale's slope there, plus the scale fit's largest residual (linear: a
+    share of the labels' range; log: of their log range).  None on a
+    category axis or where the scale gives no number."""
+    m = a.get("map")
+    if not m or m["kind"] in ("nominal", "piecewise"):
+        return None
+    try:
+        lo, hi, v = map_number(m, c - 0.5), map_number(m, c + 0.5), map_number(m, c)
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return None
+    if not all(math.isfinite(t) for t in (lo, hi, v)):
+        return None
+    u_page = math.hypot(a.get("tick_unc") or 0.0, res or 0.0)
+    u = abs(hi - lo) * u_page
+    if m["kind"] == "linear":
+        u += m["resid"] * m["range"]
+    elif m["kind"] == "log":
+        u += abs(v) * math.log(10) * m["resid"] * m["range"]
+    if u <= 0:
+        return 0.0
+    return float(f"{u:.{_UNC_DIGITS}g}")
+
+
+def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None, d: float,
+                 key: bool, step: float | None = None) -> dict[str, Any]:
+    """--json: a point's fields that only the JSON output writes (see
+    docs/json-output.txt): filled or open, its uncertainties, a bar's or
+    tile's size in data units, its two colours, hatched, a picture, a
+    printed value's text, its distance outside the plot, whether its
+    marker is cut by the plot's edge, its drawing step and rank.  `step`:
+    the page step the position is good to by its producer's measured
+    accuracy (producers.resolution), when known: the uncertainties are
+    then of that step where it is coarser than the coordinates'."""
+    out: dict[str, Any] = {"d": d, "res": res, "idx": s.get("idx")}
+    if s["shape"] not in ("bar", "line", "stem", "tick", "tile", "errorbar", "area", "band-upper", "band-lower") \
+            and s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES and s["shape"] not in LINE_SHAPES:
+        out["filled"] = bool(s.get("filled"))
+    if not key:
+        pos = max(res or 0.0, step or 0.0) or None
+        out["x_unc"] = value_uncertainty(g["x"], xc, pos)
+        out["y_unc"] = value_uncertainty(g["y"], yc, pos)
+    w, h = s.get("w"), s.get("h")
+    if w and h and s["shape"] in ("bar", "tile"):
+        ww, hh = (h, w) if g["rot"] else (w, h)
+        for name, a, c, size in (("width", g["x"], xc, ww), ("height", g["y"], yc, hh)):
+            m = a.get("map")
+            if m and m["kind"] not in ("nominal", "piecewise"):
+                out[name] = abs(map_number(m, c + size / 2) - map_number(m, c - size / 2))
+    if s.get("paint_rgb") is not None:
+        out["fill_hex"] = color_name(s["paint_rgb"])[1]
+    if s.get("outline_rgb") is not None:
+        out["outline_hex"] = color_name(s["outline_rgb"])[1]
+    if s.get("hatched"):
+        out["hatched"] = 1
+    if s.get("image") or s.get("picture"):
+        out["picture"] = 1
+    if s.get("x_text"):
+        out["x_text"] = s["x_text"]
+    if s.get("x_rank") is not None:
+        out["rank"] = s["x_rank"]
+    # a marker cut by the plot's edge: its middle inside, its extent across
+    x0, y0, x1, y1 = g["rect"]
+    r = (s.get("size") or 0.0) / 2
+    if r > 0 and d <= 1e-6 and (s["cx"] - r < x0 or s["cx"] + r > x1 or s["cy"] - r < y0 or s["cy"] + r > y1):
+        out["clipped"] = 1
+    return out
+
+
+def label_tick_ranges(g: GraphOut, xc: float, yc: float) -> dict[str, Any]:
+    """x_coord_low ... y_coord_high: where a value read against an axis
+    whose ticks are its label centres (no tick marks) may really lie - the
+    page position give or take the axis's uncertainty, mapped through it;
+    "" for an axis with tick marks."""
+    out: dict[str, Any] = {}
+    axis: Literal["x", "y"]
+    for axis, c in (("x", xc), ("y", yc)):
+        a = g[axis]
+        unc = a.get("tick_unc")
+        lo: float | None = None
+        hi: float | None = None
+        if unc is not None:
+            ends = [v for v in (map_value(a["map"], c - unc), map_value(a["map"], c + unc)) if isinstance(v, float)]
+            if len(ends) == 2:
+                lo, hi = min(ends), max(ends)
+        # ("" for an axis with tick marks: an empty cell)
+        out[axis + "_coord_low"] = "" if lo is None else lo
+        out[axis + "_coord_high"] = "" if hi is None else hi
+    return out
+
+
+_RIDGE_DECIMALS = 4  # a ridge's height written to 1e-4 of the baselines' spacing
+
+
+def ridge_height(h: float) -> str:
+    """A ridge's height (in units of the baselines' spacing) as written:
+    to 1e-4 of the spacing (a fraction of a point at most: a relative
+    height, its tails as near 0 as the coordinates' rounding), trailing
+    zeros dropped."""
+    t = (f"{h:.{_RIDGE_DECIMALS}f}").rstrip("0").rstrip(".")
+    return "0" if t in ("", "-0") else t
+
+
+def unsure_pair(g: GraphOut, series: str) -> str:
+    """"y" (or "x") when a graph has a second y (x) scale, both numeric,
+    and the series' scale is not known (graphs.twin_axes: no legend label
+    or axis title tells): its points are read on both scales and written
+    "left,right" ("bottom,top"), as both_x_scales writes x - the user asked
+    so for 2605.01575v1-024's thirteen IPC (left) and percent (right)
+    plots.  "" otherwise."""
+    if "twin" not in g or g.get("rot") or series not in g.get("twin_unsure", ()):
+        return ""
+    if "y2" in g:
+        first, second, k = g["y"], g["y2"], "y"
+    elif "x2" in g:
+        first, second, k = g["x"], g["x2"], "x"
+    else:
+        return ""
+    if first["map"]["kind"] == "nominal" or second["map"]["kind"] == "nominal":
+        return ""
+    return k
+
+
+_PLAIN_NUMBER = re.compile(r"[-\u2212]?\d+(?:\.\d+)?")
+_NUMERIC_CATEGORIES_MIN = 3   # labels needed (numbers, in order) before x is estimated between them
+
+
+# id(mapping) -> (mapping, [(position, number)] or None): every point of the
+# axis is looked up
+_NUMERIC_NOMINAL: PageCache[int, tuple[Any, list[tuple[float, float]] | None]] = PageCache()
+
+
+def numeric_category_value(m: AxisMap, c: float) -> tuple[float, float, float] | None:
+    """On a category axis whose labels are all plain numbers, strictly
+    increasing or decreasing along it, at least _NUMERIC_CATEGORIES_MIN
+    distinct ones: the number at page position c, interpolated linearly
+    between the centres of the two nearest labels taken as ticks (on from
+    the outer two beyond them), and how fast it changes there (per page
+    unit), and its distance from the nearest label centre as a share of
+    the spacing there.  None on any other axis."""
+    if m["kind"] != "nominal":
+        return None
+    entry = _NUMERIC_NOMINAL.get(id(m))
+    if entry is None or entry[0] is not m:
+        first: dict[float, float] = {}
+        pts: list[tuple[float, float]] | None = []
+        for p, label in m["ticks"]:
+            t = label.strip()
+            if not _PLAIN_NUMBER.fullmatch(t):
+                pts = None
+                break
+            first.setdefault(p, float(t.replace("\u2212", "-")))
+        if pts is not None:
+            pts = sorted(first.items())
+            vs = [v for _, v in pts]
+            steps = [b - a for a, b in zip(vs, vs[1:])]
+            if len(pts) < _NUMERIC_CATEGORIES_MIN or not (all(d > 0 for d in steps) or all(d < 0 for d in steps)):
+                pts = None
+        entry = _NUMERIC_NOMINAL[id(m)] = (m, pts)
+    pts = entry[1]
+    if pts is None:
+        return None
+    k = bisect.bisect_left([p for p, _ in pts], c)
+    k = min(max(k, 1), len(pts) - 1)
+    (p0, v0), (p1, v1) = pts[k - 1], pts[k]
+    slope = (v1 - v0) / (p1 - p0)
+    return v0 + slope * (c - p0), slope, min(abs(c - p0), abs(c - p1)) / (p1 - p0)
+
+
+def pair_value(a: Axis, c: float) -> tuple[float, float] | None:
+    """The second number of an axis whose labels each pair their value with
+    one in brackets ("50% (71)": the share and the total amount of
+    2604.19400v1-015's x labels), at page position c: the bracketed
+    numbers interpolated linearly between the two nearest labels (on from
+    the outer two beyond them) - a point between labelled ticks gets an
+    estimate, as no label gives its number) and how fast it changes there
+    (per page unit).  None unless every label of the axis (two or more)
+    has one."""
+    labels = a.get("labels") or []
+    # (a Text's pair: a Blob has none; the test stops at the first label
+    # without one, as it runs for every row)
+    if len(labels) < 2 or not all(isinstance(tx.get("pair"), (int, float)) for _, tx in labels):
+        return None
+    pts = sorted((p, float(v)) for (p, _), tx in labels if isinstance(v := tx.get("pair"), (int, float)))
+    k = bisect.bisect_left([p for p, _ in pts], c)
+    k = min(max(k, 1), len(pts) - 1)
+    (p0, v0), (p1, v1) = pts[k - 1], pts[k]
+    if p1 == p0:
+        return v0, 0.0
+    slope = (v1 - v0) / (p1 - p0)
+    return v0 + slope * (c - p0), slope
+
+
+# a row's sort key along x: (0, a number or a category's name), (1, a
+# category's rank along its axis) or (2, 0.0) for no number
+XOrder = tuple[int, Union[float, str]]
+
+
+_RANK_ORDERS: dict[int, XOrder] = {}
+
+
+def x_order(m: AxisMap, c: float, x_num: float | None, x_cat: str | None) -> XOrder:
+    """Sort key of a row's x value (a number or a category): numbers in
+    increasing order (not-a-number last), the categories of a category
+    axis in their order along it (one key per category, shared by its
+    rows: 26 MB of keys for the 472 000 rows of S1383762124002030's page
+    9), any other category by its name."""
+    if m["kind"] == "nominal":
+        rank = nominal_rank(m, c)
+        key = _RANK_ORDERS.get(rank)
+        if key is None:
+            key = _RANK_ORDERS[rank] = (1, rank)
+        return key
+    if x_cat is not None:
+        return (0, x_cat)
+    if x_num is None or math.isnan(x_num):
+        return (2, 0.0)
+    return (0, x_num)
+
+
+def error_bar_values(g: GraphOut, x: float | None, y: float | None, bar: ErrorBars | None) -> dict[str, Any]:
+    """x_low, x_high, y_low, y_high of a point from its error bars (page
+    coordinates) mapped through its graph's axes; "" where it has no bar
+    in that direction.  A side without a bar is the point's own value
+    (`x`, `y`: None for a category - no range then).  In a turned graph a
+    vertical bar on the page gives the data x range."""
+    out: dict[str, Any] = {"x_low": "", "x_high": "", "y_low": "", "y_high": ""}
+    if not bar:
+        return out
+    # page direction of each data axis: "v" (along page y) or "h"
+    dirs: tuple[tuple[Literal["x", "y"], str], ...] = \
+        (("x", "v"), ("y", "h")) if g["rot"] else (("x", "h"), ("y", "v"))
+    for axis, k in dirs:
+        ends = bar.get(k)
+        m = g[axis]["map"]
+        if ends is None or m["kind"] == "nominal":
+            continue
+        own = x if axis == "x" else y
+        vals = [map_number(m, e) if e is not None else own for e in ends]
+        nums = [v for v in vals if v is not None]
+        if len(nums) == len(vals):
+            out[axis + "_low"], out[axis + "_high"] = min(nums), max(nums)
+    return out

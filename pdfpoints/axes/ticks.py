@@ -9,11 +9,12 @@ import bisect
 import math
 import sys
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Callable
 
-from ..geometry import median
+from ..geometry import median, tolerance
 from ..model import Axis, Box, Line, Text, TickGroup
 from ..parts import parts_of
+from ..rules import Step
 from ..spatial import PointGrid, SortedIndex
 from .build import (
     _BORDER_LONGEST_FRAC,
@@ -41,9 +42,18 @@ _GRID_SPAN_TICKS = 0.25      # ticks longer than a quarter of their spread are g
 _GRID_GAP_TICKS = 3          # or longer than 3 gaps
 
 
+class _Bucketed:
+    """Segments of one extent gathered (tick_groups): the extent and their
+    places along the line."""
+    __slots__ = ("hi", "lo", "pos")
+
+    def __init__(self, lo: float, hi: float, pos: float) -> None:
+        self.lo, self.hi, self.pos = lo, hi, [pos]
+
+
 def tick_groups(segs: list[Line]) -> list[TickGroup]:
     """Groups of short parallel segments with identical extent."""
-    groups: list[dict[str, Any]] = []
+    groups: list[_Bucketed] = []
     # groups filed by their low end in buckets of 1 pt (the largest
     # tolerance): a segment joins the first group made that matches
     buckets = {}
@@ -57,26 +67,26 @@ def tick_groups(segs: list[Line]) -> list[TickGroup]:
         for bb in (b - 1, b, b + 1):
             for k in buckets.get(bb, ()):
                 g = groups[k]
-                if (best is None or k < best) and abs(g["lo"] - lo) <= tol and \
-                        abs(g["hi"] - hi) <= tol:
+                if (best is None or k < best) and abs(g.lo - lo) <= tol and \
+                        abs(g.hi - hi) <= tol:
                     best = k
         if best is not None:
-            groups[best]["pos"].append(pos)
+            groups[best].pos.append(pos)
         else:
             buckets.setdefault(b, []).append(len(groups))
-            groups.append({"lo": lo, "hi": hi, "pos": [pos]})
+            groups.append(_Bucketed(lo, hi, pos))
     res: list[TickGroup] = []
     for g in groups:
         run: list[float] = []
         # (positions kept as drawn: rounding them to 4 decimals put the
         # ticks of matplotlib's 6-decimal axes 5e-5 pt off, more than the
         # program's own accuracy - mpl-errorbars)
-        for q in sorted(g["pos"]):
+        for q in sorted(g.pos):
             if not run or q - run[-1] > _TICK_SAME_PT:   # the same tick filled and outlined
                 run.append(q)
         if len(run) < 2:
             continue
-        L = g["hi"] - g["lo"]
+        L = g.hi - g.lo
         for grid in _stacked_grids(run, L):
             span = grid[-1] - grid[0]
             if span <= 0:
@@ -86,7 +96,7 @@ def tick_groups(segs: list[Line]) -> list[TickGroup]:
             # (against the grid of lines, or against their spacing: a row of grid
             # lines may grid through several side-by-side panels)
             gap = median(b - a for a, b in zip(grid, grid[1:]))
-            res.append({"lo": g["lo"], "hi": g["hi"], "pos": grid, "len": L, "span": span,
+            res.append({"lo": g.lo, "hi": g.hi, "pos": grid, "len": L, "span": span,
                         "grid": _GRID_SPAN_TICKS * span < L or _GRID_GAP_TICKS * gap < L})
     res.sort(key=lambda g: g["grid"])          # real ticks first
     return res
@@ -386,36 +396,63 @@ def _text_between(texts: list[Text], orient: str, pos: float, g0: TickGroup, sub
     return False
 
 
-_MIRROR_PT = 0.3  # a mirrored tick: at a tick of the axis across the plot within 0.3 pt
-_MIRROR_MIN = 3   # three such ticks or more, and three others that fit a scale
+_TABLE_RULE_PT = 1.0   # a table's cell borders run from rule to rule, within 1 pt (2604.07769v1-006)
+_TABLE_CELLS_FULL = 0.75  # with text in 3 quarters of its cells (fmcad-2016-proceedings-140)
+_TABLE_CELL_IN = 0.1   # (its middle a tenth of the cell or more inside its borders)
 
 
-def _without_mirrored(g: TickGroup, orient: str, line: Line, axes: list[Axis]) -> list[float] | None:
-    """(Tried when group g makes no numeric axis with three labels fitted
-    and evenly spaced ticks.) The tick places of group g on
-    `line` less those that repeat the
-    ticks of an axis already found across the plot (its span shared), or
-    None if fewer than three repeat or fewer than three are left: a second
-    scale's ticks mixed with the first scale's ticks mirrored on its side
-    (RAPL_in_Action_Experiences-013's panel (a): gnuplot's right axis 20
-    ... 80 every 13 pt among the left axis's ticks every 15.6 pt, two of
-    them 2.6 pt apart - too close for its labels to be paired)."""
+def _table_row(g0: TickGroup, orient: str, sub: list[float], line: Line, filed: SortedIndex[Line], texts: list[Text]) -> bool:
+    """Are the ticks `sub` of group g0 on `line` the cell borders of one row
+    of a ruled table: running from that rule to another as long, parallel
+    (within 1 pt at both ends), with text in three quarters of the cells
+    between them or more?
+    No axis has ticks reaching another such line (2604.07769v1-006: the
+    column rules of Table 2's rows read as ticks, its cells as two-line
+    category names)."""
     lo, hi, pos = line
-    for a in axes:
-        if a["orient"] != orient or not a.get("tick_pos") or abs(a["pos"] - pos) <= 1.0 or \
-                min(a["hi"], hi) - max(a["lo"], lo) < 0.5 * (hi - lo):
+    far = g0["hi"] if abs(g0["lo"] - pos) <= abs(g0["hi"] - pos) else g0["lo"]
+    if abs(far - pos) <= _TABLE_RULE_PT:
+        return False
+    if not any(abs(o[0] - lo) <= _TABLE_RULE_PT and abs(o[1] - hi) <= _TABLE_RULE_PT
+               for o in filed.between(far - _TABLE_RULE_PT, far + _TABLE_RULE_PT) if o[2] != pos):
+        return False
+    a, b = min(pos, far), max(pos, far)
+    k = 1 if orient == "x" else 0          # across the line
+    # (text in three quarters of the cells, inside them: not the letters set
+    # on a routing grid's points, fmcad-2016-proceedings-140)
+    centres = [c[1 - k] for t in texts if (c := t.get("center")) and (t.get("text") or "").strip()
+               and a < c[k] < b]
+    cells = list(zip(sub, sub[1:]))
+    full = sum(1 for lo_, hi_ in cells
+               if any(lo_ + _TABLE_CELL_IN * (hi_ - lo_) < c < hi_ - _TABLE_CELL_IN * (hi_ - lo_) for c in centres))
+    return bool(cells) and full >= _TABLE_CELLS_FULL * len(cells)
+
+
+_MIRROR_MIN = 3   # a group read again with no axis of 3 labels fitted; 3 mirrored ticks, 3 others (RAPL_in_Action_Experiences-013)
+
+
+# other readings of the tick places of a group on a line, tried when the
+# group makes no numeric axis with three labels fitted and evenly spaced
+# ticks: run(group, orient, line, axes found before) -> the tick places to
+# read instead, or None (gnuplot's mirrored ticks: producers/habits/gnuplot.py)
+TICK_REREADS: list[Step[Callable[[TickGroup, str, Line, list[Axis]], list[float] | None]]] = []
+
+
+def _reread(g: TickGroup, orient: str, line: Line, numeric: list[Text], axes: list[Axis], n0: int, debug: bool,
+            page: Page) -> bool:
+    """Group g read again by the first of TICK_REREADS whose tick places
+    make an axis with three labels fitted (not nominal): the axes made
+    from g (those after the first n0) replaced by it.  Whether one did."""
+    for reread in TICK_REREADS:
+        again = reread.run(g, orient, line, axes[:n0])
+        if again is None:
             continue
-        # (by bisection in the other axis's sorted ticks: BehavioralNetwork-
-        # Science-319's grids, every tick against every tick - 106 s)
-        us = sorted(a["tick_pos"])
-        mirrored: list[float] = []
-        rest: list[float] = []
-        for t in g["pos"]:
-            k = bisect.bisect_left(us, t - _MIRROR_PT)
-            (mirrored if k < len(us) and us[k] <= t + _MIRROR_PT else rest).append(t)
-        if len(mirrored) >= _MIRROR_MIN and len(rest) >= _MIRROR_MIN:
-            return rest
-    return None
+        trial = axes[:n0]
+        if axes_from_group({**g, "pos": again}, orient, line, numeric, trial, debug, page=page) and \
+                any(a["map"].get("n", 0) >= _MIRROR_MIN and a["map"].get("kind") != "nominal" for a in trial[n0:]):
+            axes[:] = trial
+            return True
+    return False
 
 
 _AXIS_LINE_END_PT = 1.0  # a labelled axis's line: its ends within 1 pt of the "grid line"'s
@@ -543,7 +580,7 @@ def detect_tick_axes(s: AxisSearch) -> None:
                     if line is None:
                         return True
                     lo, hi, pos = line
-                    tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
+                    tol2 = tolerance(_GRID_TOL_PT, _LINE_TOL_FRAC, (hi - lo))
                     return not (abs(pos - glo) <= tol2 or abs(pos - ghi) <= tol2)
                 chosen = [(sub, line) for sub, line in chosen
                           if not (crossing(line) and any(set(sub) < set(o) and ol is not None
@@ -556,7 +593,7 @@ def detect_tick_axes(s: AxisSearch) -> None:
                 if g0["grid"]:
                     if line is not None:
                         lo, hi, pos = line
-                        tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
+                        tol2 = tolerance(_GRID_TOL_PT, _LINE_TOL_FRAC, (hi - lo))
                         if not (abs(pos - g0["lo"]) <= tol2 or abs(pos - g0["hi"]) <= tol2):
                             line = None    # a grid line across them, not an axis line
                             # (the only line, a bar's side: the whole grid is
@@ -577,9 +614,14 @@ def detect_tick_axes(s: AxisSearch) -> None:
                                         numeric, axes, debug, page=page)
                         continue
                     lo, hi, pos = line
-                    tol2 = max(_GRID_TOL_PT, _LINE_TOL_FRAC * (hi - lo))
+                    tol2 = tolerance(_GRID_TOL_PT, _LINE_TOL_FRAC, (hi - lo))
                     if any(a["has_line"] for a in axes_on(axes, orient, line, tol2)):
                         continue           # this axis already has real ticks
+                if not g0["grid"] and line is not None and _table_row(g0, orient, sub, line, filed, texts):
+                    if debug:
+                        print("[debug] {}-axis candidate: ticks at {} are the cell borders of a ruled table".format(
+                            orient, [f"{t:.2f}" for t in sub]), file=sys.stderr)
+                    continue
                 g = g0.copy()
                 g["pos"] = sub
                 if not g0["grid"] and _split_even_runs(g, orient, line, numeric, axes, debug,
@@ -589,14 +631,8 @@ def detect_tick_axes(s: AxisSearch) -> None:
                 made = axes_from_group(g, orient, line, numeric, axes, debug, page=page)
                 weak = not any((a.get("map") or {}).get("n", 0) >= _MIRROR_MIN and not scattered_ticks(a) and
                                a["map"].get("kind") != "nominal" for a in axes[n0:])
-                unmirrored = _without_mirrored(g, orient, line, axes[:n0]) if weak and line is not None else None
-                if unmirrored is not None:
-                    trial = axes[:n0]
-                    if axes_from_group({**g, "pos": unmirrored}, orient, line, numeric, trial, debug, page=page) and \
-                            any(a["map"].get("n", 0) >= _MIRROR_MIN and a["map"].get("kind") != "nominal"
-                                for a in trial[n0:]):
-                        axes[:] = trial
-                        made = True
+                if weak and line is not None:
+                    made = _reread(g, orient, line, numeric, axes, n0, debug, page) or made
                 if line is None:
                     continue
                 # (an axis made nominal from numeric labels may be panels

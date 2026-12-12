@@ -1,6 +1,6 @@
 page 6 graph 1: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 4 labels
 page 6 graph 2: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 4 labels
-page 7 graph 3: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 4 labels
-page 7 graph 4: corner_pairs; x: ticks, linear, 2 labels; y: ticks, linear, 3 labels
-page 7 graph 5: corner_pairs; x: ticks, linear, 6 labels; y: ticks, linear, 4 labels
-page 7 graph 6: corner_pairs; x: ticks, linear, 2 labels; y: ticks, linear, 6 labels
+page 7 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 4 labels
+page 7 graph 2: corner_pairs; x: ticks, linear, 2 labels; y: ticks, linear, 3 labels; checks: x: 8 number labels unpaired
+page 7 graph 3: corner_pairs; x: ticks, linear, 6 labels; y: ticks, linear, 4 labels
+page 7 graph 4: corner_pairs; x: ticks, linear, 2 labels; y: ticks, linear, 6 labels; checks: x: 8 number labels unpaired

@@ -9,7 +9,7 @@ import collections
 import sys
 from typing import TYPE_CHECKING, Any
 
-from ..geometry import median
+from ..geometry import median, mid_x, mid_y
 from ..model import Box, Line, Text, text_of
 from .build import axes_from_group, label_tick_group
 
@@ -123,7 +123,7 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
         for tx in s.texts:
             b = tx["bbox"]
             size = tx.get("size") or 1.0
-            cy = (b[1] + b[3]) / 2
+            cy = mid_y(b)
             if not text_of(tx).strip() or tx.get("value") is not None or not lo - t <= cy <= hi + t:
                 continue                  # (numbers are tick labels, no names)
             gap = x - b[2] if side == 1 else b[0] - x
@@ -140,8 +140,8 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
                  max(w["bbox"][2] for w in block), max(w["bbox"][3] for w in block))
             size = median(w.get("size") or 1.0 for w in block)
             label = dict(block[0], text=name, bbox=b, size=size, value=None, rotated=False, angle=0.0,
-                         center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), parts=block)
-            pairs.append(((b[1] + b[3]) / 2, label))
+                         center=(mid_x(b), mid_y(b)), parts=block)
+            pairs.append((mid_y(b), label))
     pairs.sort(key=lambda p: p[0])
     line = Line(brs[0][0], brs[-1][1], x)
     axes[:] = [a for a in axes if not (a["orient"] == "y" and abs(a["pos"] - x) <= 1.0 and

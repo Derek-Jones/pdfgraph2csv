@@ -5,11 +5,19 @@ backgrounds giving grid and axis lines.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+from collections.abc import Iterable, Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from ..geometry import axis_aligned, straight_segments, thin_rect_line, vertices
+from ..geometry import (
+    axis_aligned,
+    height,
+    straight_segments,
+    thin_rect_line,
+    vertices,
+    width,
+)
 from ..model import Box, Line, Path, Subpath
 from ..parts import parts_of, touching_groups
 from .build import _LINE_TOL_FRAC
@@ -29,7 +37,7 @@ def outlined_stroke_lines(subpaths: list[Subpath], min_len: float = 20.0, max_wi
     contour joining them).  Two parallel edges at most `max_width` apart,
     each at least `min_len` long and overlapping along most of their
     length, are the two sides of one stroke."""
-    edges: dict[str, Any] = {"h": [], "v": []}
+    edges: dict[str, list[tuple[float, float, float]]] = {"h": [], "v": []}
     for a, b in straight_segments(subpaths):
         aa = axis_aligned(a, b)
         if aa and aa[2] - aa[1] >= min_len:
@@ -65,6 +73,8 @@ def page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list[
 _DARK_SUM = 1.5    # a dark line: its colour's channels sum under 1.5
 _TICK_MAX_PT = 12  # tick candidates are at most 12 pt long
 _CHAIN_TICKS_MAX = 500  # pieces of an open chain of 500 or fewer may be ticks
+_RING_MIN_SEGS = 3      # an open path of 3 segments or more
+_RING_END_PT = 0.01     # ending at its start (within 0.01 pt) is an outline
 
 
 def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list[Line]], dict[str, list[Line]], dict[str, list[Line]]]:
@@ -117,7 +127,12 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
             continue
         dark = sum(p.stroke_rgb or (0, 0, 0)) < _DARK_SUM
         for sp in p.subpaths:
-            if sp.closed and p.idx not in page.text_facts.minus_paths:
+            # (an outline drawn back to its start without closing it is
+            # closed too: BayesianModelsCog_ReverseEngMind-445's white bars,
+            # whose sides stood on the x axis as tick marks)
+            ring = sp.closed or (len(sp.segs) >= _RING_MIN_SEGS and
+                                 math.dist(sp.start, sp.segs[-1][-1]) <= _RING_END_PT)
+            if ring and p.idx not in page.text_facts.minus_paths:
                 # a tick drawn as a tiny outlined (and maybe filled)
                 # rectangle (InDesign): its centre line is the tick
                 ln = thin_rect_line(sp)
@@ -144,7 +159,10 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
                 all_[aa[0]].append(piece)
                 if dark:
                     dark_[aa[0]].append(piece)
-                if ticks_too:
+                # (an outline drawn back to its start gives no short sides:
+                # its long ones may still be grid lines - 2407.03385v3's
+                # heat-map tile edges, 29 pt)
+                if ticks_too and not (ring and not sp.closed and aa[2] - aa[1] <= _TICK_MAX_PT):
                     open_[aa[0]].append(piece)
                     rgb = p.stroke_rgb
                     tick_colours[aa[0]].setdefault(round(aa[3], 1), set()).add(
@@ -160,21 +178,21 @@ _LIGHT_MIN = 0.75   # a light background block: channels 0.75 to 0.995
 _LIGHT_MAX = 0.995  # (white is no block)
 
 
-def _light_rects(paths: Any) -> Any:
+def _light_rects(paths: Iterable[Path]) -> dict[tuple[float, ...], list[Box]]:
     """Light blocks by colour, for paths other than the page's own (the
     catalogue holds those)."""
-    rects = {}
+    rects: dict[tuple[float, ...], list[Box]] = {}
     for p in paths:
-        if p.stroke:
+        if p.stroke or p.fill_rgb is None:
             continue
         for sp in p.subpaths:
             r = _light_rect(p, sp)
-            if r is not None and r[2] - r[0] >= 2 and r[3] - r[1] >= 2:
+            if r is not None and width(r) >= 2 and height(r) >= 2:
                 rects.setdefault(tuple(round(c, 2) for c in p.fill_rgb), []).append(r)
     return rects
 
 
-def _light_rect(p: Any, sp: Any) -> Any:
+def _light_rect(p: Path, sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of a filled axis-aligned rectangle in a light,
     not white, colour (a plot background: seaborn, ggplot2), else None."""
     rgb = p.fill_rgb
@@ -230,7 +248,7 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
     # rationality-handbook-244's two tables, 129 pt apart, made one tiled
     # background, its outline and gaps axis and grid lines across both)
     for rs in (group for colour in rects.values() for group in touching_groups(colour, _TILE_GAP_PT)):
-        big = [r for r in rs if r[2] - r[0] >= _BLOCK_MIN_PT and r[3] - r[1] >= _BLOCK_MIN_PT]
+        big = [r for r in rs if width(r) >= _BLOCK_MIN_PT and height(r) >= _BLOCK_MIN_PT]
         for r in big:
             x0, y0, x1, y1 = r
             tol = max(1.0, _LINE_TOL_FRAC * max(x1 - x0, y1 - y0))
@@ -247,7 +265,7 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
         ux1, uy1 = max(r[2] for r in rs), max(r[3] for r in rs)
         if ux1 - ux0 < _BLOCK_MIN_PT or uy1 - uy0 < _BLOCK_MIN_PT:
             continue
-        area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs)
+        area = sum((width(r)) * (height(r)) for r in rs)
         if area < _TILED_FRAC * (ux1 - ux0) * (uy1 - uy0):
             continue                          # not a tiled background
         if sum(1 for r in rs if _clips_drawing(r, clips)) >= _CLIPPED_BLOCKS:
@@ -257,10 +275,10 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
         for a in rs:
             for b in rs:
                 gx, gy = b[0] - a[2], b[1] - a[3]
-                if 0 < gx <= min(_TILE_GAP_PT, _TILE_GAP_FRAC * min(a[2] - a[0], b[2] - b[0])) and \
+                if 0 < gx <= min(_TILE_GAP_PT, _TILE_GAP_FRAC * min(width(a), width(b))) and \
                         min(a[3], b[3]) - max(a[1], b[1]) > 1:
                     xgaps.add(round((a[2] + b[0]) / 2, 2))
-                if 0 < gy <= min(_TILE_GAP_PT, _TILE_GAP_FRAC * min(a[3] - a[1], b[3] - b[1])) and \
+                if 0 < gy <= min(_TILE_GAP_PT, _TILE_GAP_FRAC * min(height(a), height(b))) and \
                         min(a[2], b[2]) - max(a[0], b[0]) > 1:
                     ygaps.add(round((a[3] + b[1]) / 2, 2))
         if len(xgaps) + len(ygaps) < 2:

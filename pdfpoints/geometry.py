@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 import statistics
 from collections.abc import Iterable, Iterator, Sequence
-from typing import Any, Callable, TypeVar, cast, overload
+from typing import Callable, TypeVar, cast, overload
 
 from .model import Box, Line, Path, Point, Poly, Subpath, Symbol, Text
 
@@ -34,8 +34,20 @@ def control_points(sp: Subpath) -> list[Point]:
 
 
 def subpath_bbox(sp: Subpath) -> Box:
-    """(x0, y0, x1, y1) enclosing a subpath (from its control points)."""
-    return sp.segs.box_from(sp.start)
+    """(x0, y0, x1, y1) enclosing a subpath (from its control points),
+    worked out once per subpath (subpaths are never changed: ThomasBockPhD-
+    073 asked 2.8 million times for the boxes of 613 000 subpaths)."""
+    try:
+        return sp._box
+    except AttributeError:
+        b = sp._box = sp.segs.box_from(sp.start)
+        return b
+
+
+def single_line(sp: Subpath) -> tuple[Point, Point] | None:
+    """(start, end) of a subpath that is one straight segment, else None."""
+    end = sp.segs.single_line_end()
+    return None if end is None else (sp.start, end)
 
 
 def is_polygon(sp: Subpath) -> bool:
@@ -81,6 +93,33 @@ def median(values: Iterable[float], default: float | None = None) -> float | Non
     return statistics.median_high(vs) if vs else default
 
 
+def tolerance(pt: float, frac: float, span: float) -> float:
+    """A tolerance of `pt` points or `frac` of `span`, whichever is larger
+    (the form of most of the package's tolerances: max(_X_PT, _X_FRAC *
+    span))."""
+    return max(pt, frac * span)
+
+
+def width(b: Box) -> float:
+    """The width of box b (x0, y0, x1, y1)."""
+    return b[2] - b[0]
+
+
+def height(b: Box) -> float:
+    """The height of box b (x0, y0, x1, y1)."""
+    return b[3] - b[1]
+
+
+def mid_x(b: Box) -> float:
+    """The middle of box b across x."""
+    return (b[0] + b[2]) / 2
+
+
+def mid_y(b: Box) -> float:
+    """The middle of box b up y."""
+    return (b[1] + b[3]) / 2
+
+
 def inside_rect(rect: Box, x: float, y: float, slack: float = 0.0) -> bool:
     """Whether (x, y) lies in rect, widened by `slack` on every side."""
     return rect[0] - slack <= x <= rect[2] + slack and rect[1] - slack <= y <= rect[3] + slack
@@ -112,6 +151,23 @@ def rect_area(rect: Box) -> float:
     return (rect[2] - rect[0]) * (rect[3] - rect[1])
 
 
+def box_area(b: Box) -> float:
+    """A box's area, 0 if it is empty or inside out (rect_area may be
+    negative)."""
+    return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+
+def covered_share(cover: Box, b: Box) -> float:
+    """How much of box b box `cover` covers (0 to 1; 0 for an empty b)."""
+    a = box_area(b)
+    return overlap_area(cover, b) / a if a > 0 else 0.0
+
+
+def same_box(a: Box, b: Box, tol: float) -> bool:
+    """Whether two boxes have every side within tol of each other's."""
+    return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol and abs(a[2] - b[2]) <= tol and abs(a[3] - b[3]) <= tol
+
+
 def overlap_area(a: Box, b: Box) -> float:
     """Area common to two rectangles (0 if they do not overlap)."""
     return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
@@ -137,6 +193,38 @@ def polyline_distance(q: Point, pts: Sequence[Point]) -> float:
         t = 0.0 if L2 <= 1e-18 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
         best = min(best, math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy))
     return best
+
+
+def least_squares(xs: Sequence[float], ys: Sequence[float]) -> tuple[float, float] | None:
+    """The least-squares line y = slope * x + intercept through the points,
+    as (slope, intercept); None when the xs do not vary."""
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    if sxx <= 0:
+        return None
+    a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    return a, my - a * mx
+
+
+def principal_axis(pts: Sequence[Point]) -> tuple[float, float, float]:
+    """The direction of a cloud of points' longest spread (radians, -pi/2
+    to pi/2: the angle of their total least-squares line) and their middle:
+    (angle, mean x, mean y)."""
+    n = len(pts)
+    mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
+    sxx = sum((p[0] - mx) ** 2 for p in pts)
+    syy = sum((p[1] - my) ** 2 for p in pts)
+    sxy = sum((p[0] - mx) * (p[1] - my) for p in pts)
+    return 0.5 * math.atan2(2 * sxy, sxx - syy), mx, my
+
+
+def transform_box(m: Sequence[float], box: Box = (0.0, 0.0, 1.0, 1.0)) -> Box:
+    """The upright box round a box mapped by matrix m (a, b, c, d, e, f) -
+    by default the unit square, where a picture is drawn."""
+    a, b, c, d, e, f = m
+    cs = [(a * u + c * v + e, b * u + d * v + f) for u in (box[0], box[2]) for v in (box[1], box[3])]
+    return (min(p[0] for p in cs), min(p[1] for p in cs), max(p[0] for p in cs), max(p[1] for p in cs))
 
 
 def fmt_rect(rect: Box) -> tuple[float, ...]:
@@ -255,14 +343,33 @@ _COLLINEAR_PT = 0.05  # pieces of one line: position and gap within 0.05 pt
 
 
 def merge_collinear(segs: Sequence[tuple[float, float, float]]) -> list[Line]:
-    """segs: list of (lo, hi, pos). Merge pieces of the same line."""
-    out = []
-    for lo, hi, pos in sorted(segs, key=lambda s: (round(s[2], 1), s[0])):
-        if out and abs(out[-1][2] - pos) <= _COLLINEAR_PT and lo <= out[-1][1] + _COLLINEAR_PT:
-            o = out[-1]
-            out[-1] = Line(o[0], max(o[1], hi), o[2])
-        else:
-            out.append(Line(lo, hi, pos))
+    """segs: list of (lo, hi, pos). Merge pieces of the same line.
+
+    Pieces are taken in runs of positions each within _COLLINEAR_PT of the
+    run's first, then along the line; a piece joins the line before it when
+    it starts by its end.  (Sorting by position rounded to 0.1 pt broke the
+    order along the line where a rounding boundary fell between three
+    graphs' axis lines 0.017 pt apart: the first graph's line, 465.058,
+    came after the third's, 465.041, and vanished into it - 2310.07991-003.)"""
+    out: list[Line] = []
+    run: list[tuple[float, float, float]] = []
+
+    def merge(run: list[tuple[float, float, float]]) -> None:
+        n0 = len(out)
+        for lo, hi, pos in sorted(run, key=lambda s: s[0]):
+            if len(out) > n0 and lo <= out[-1][1] + _COLLINEAR_PT:
+                o = out[-1]
+                out[-1] = Line(o[0], max(o[1], hi), o[2])
+            else:
+                out.append(Line(lo, hi, pos))
+
+    for sg in sorted(segs, key=lambda s: s[2]):
+        if run and sg[2] - run[0][2] > _COLLINEAR_PT:
+            merge(run)
+            run = []
+        run.append(sg)
+    if run:
+        merge(run)
     return out
 
 
@@ -275,7 +382,7 @@ def bbox_of(pts: Sequence[Point]) -> Box:
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def union_box(boxes: Iterator[Any] | list[Box]) -> Box:
+def union_box(boxes: Iterable[Box]) -> Box:
     """The box (x0, y0, x1, y1) holding all the boxes given."""
     boxes = list(boxes)
     return (min(b[0] for b in boxes), min(b[1] for b in boxes),

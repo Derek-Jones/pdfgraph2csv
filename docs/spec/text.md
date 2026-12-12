@@ -53,6 +53,10 @@ already has is a lost ligature, identified among the standard Latin
 ligatures (ff, fi, fl, ffi, ffl, ft, tt, ti, tf, ...) as the one whose
 letters (glyphs of the same font) start where it starts, span its height
 and are within 3% of its width together; "\ufffd" if none or several fit.
+A glyph of a made-up name (no character name, no ToUnicode entry) that
+no glyph of the font draws alike is tested the same way on the outlines
+of the embedded CFF or TrueType program (argumentative_theory-
+predictions_evidence-007: Calibri's /g415, the "ti" of "Lie detection").
 
 A ToUnicode entry mapping a two-byte font's code to a space is repaired
 when the embedded TrueType program's own cmap gives that glyph a visible
@@ -197,7 +201,7 @@ quadratic).
   user asked for these). Not other letters ("5G", "3D" stay words).
   On an axis whose labels are all durations, the values are given in the
   smallest unit among its labels (user's rule: labels in min, hour and day
-  give minutes; 1 s ... 64 h gives seconds), `labels.duration_axis`.  When
+  give minutes; 1 s ... 64 h gives seconds), `label_values.duration_axis`.  When
   a label is in days or longer and the calendar values do not fit the
   ticks, working time is tried as well: a day of 8 hours, a week of 40, a
   month of 167 and a year of 2000 hours (charts of task length place
@@ -345,6 +349,19 @@ Some PDF writers convert every character into a filled path. Then:
   it). A word ending in "e" ("1e", "2.5e") followed on its line, within
   two word heights, by a number is one e-notation label, a dash between
   them its minus ("1e−6": matplotlib's outlined multipliers).
+* **Slanted outlined words** (outlined_text/slanted.py): of the glyphs
+  left unread (diamonds aside), runs consecutive in the drawing order -
+  each drawn within two steps of the one before, of its colour, its middle
+  within 1.3 glyph sizes of it - of 3 to 12 glyphs, the line through their
+  middles slanted 15 to 75 degrees from level and within 4 degrees of a
+  multiple of 15 (labels are turned by round angles), their shapes not
+  all alike (one outline, or one size and number of outlines) and fewer
+  than half of them upright rectangles (460-201's circles and squares
+  drawn one after another up its Q-Q line read "000"), are read level in
+  the frame turned back by the slant; a
+  number read so is a text item at that angle (Gold_1-s2.0-S016764232400131X-
+  main-031: matplotlib's x labels "1.0e-06" ... "5.0e-01" turned 60
+  degrees, one path per glyph, crowded labels overlapping each other).
 * **Labels run into a nearby word**: big glyphs reach far (a sideways
   axis title in 8 pt letters joins a y label "0.50" 3.5 pt away; a y label
   and an x label touching at the corner, "10^-4" and "10^-4"). A word of up
@@ -438,8 +455,23 @@ Some PDF writers convert every character into a filled path. Then:
 
 ## 14. Titles and figure captions
 
+(Captions: a line after the first set more tightly below it - the next
+line of its own paragraph closer than 0.8 of the step to it - starts the
+page's text, not the caption's second line: 2310.07991-003's full-width
+caption over two columns.  Sub-captions under a plot, "(a) RQ1: ...", are
+centred as a whole line within the graph's width.  Subscripts may be a
+letter or two and a number, "g1" of matplotlib's mathtext $C_{g1}$.)
+
 ### 14.1 Title (meta file, `--debug`; not in the points CSV)
 
+* A title is not the label of a callout (Bach-PhD-132's "90 % coverage
+  SG"): an elbowed leader line (an open stroke of two or three upright or
+  level segments) with one end within a font size of either end of the
+  candidate's line, half a size from its middle, and the other end in the
+  plot. Nor is it the last line of a justified paragraph: two lines just
+  above it (each within a font size of the next), in its size, starting
+  where it starts and of one width with each other (Bach-PhD-132's and
+  Statistical_Test_Coverage_for_Linux's body text over their figures).
 * A title holds a letter or digit: stars of significance over bars are
   none (boxer 3's "***"). Bars rising past the plot's top tick (filled
   rectangles standing in the plot's lowest 5%) move its top up for the
@@ -538,6 +570,11 @@ and caption: the caption starts under the left panels
 * Caption head: a line starting `Fig.`/`Figure`/`FIG.`/`FIGURE` + number
   (`5`, `3.2`, `S3`, `4a`). Reject in-text references: the text after the
   number starts with `)`, `]`, `,` or `;` (e.g. "(see Fig. 2).").
+* A caption across the graph's width comes first; failing one, a caption
+  in the margin beside it: starting within 3 font sizes right of the
+  graph, its first line level with the graph's top or lower, no graph
+  between (Bach-PhD-132's "Figure 5.9: Growth of data size ..." by its
+  graph's top right corner).
 * When nothing follows the number ("Figure 1." in bold, a wide space, then
   the caption text), join the text further along the same baseline (within
   4 em).

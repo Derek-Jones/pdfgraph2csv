@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,#1,44.3003405,steelblue,#5975a3
+1,1,box-q1,,0,#1,72.549774,steelblue,#5975a3
+1,1,box-median,,0,#1,84.000353,steelblue,#5975a3
+1,1,box-q3,,0,#1,93.7501574,steelblue,#5975a3
+1,1,box-max,,0,#1,106.600304,steelblue,#5975a3
+1,1,box-min,,0,#2,58.7003213,peru,#cc8963
+1,1,box-q1,,0,#2,97.6752809,peru,#cc8963
+1,1,box-median,,0,#2,119.2503199,peru,#cc8963
+1,1,box-q3,,0,#2,128.5499986,peru,#cc8963
+1,1,box-max,,0,#2,147.8002864,peru,#cc8963

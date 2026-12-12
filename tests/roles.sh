@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# The role the steps give each drawn item (pdfpoints/roles.py): runs
+# The role the steps give each drawn item (pdfpoints/devtools/roles.py): runs
 # pdfgraph2csv on each PDF with PDFPOINTS_ROLES set, one role file per
-# PDF, then summarises them (python3 -m pdfpoints.roles_report): items by role
+# PDF, then summarises them (python3 -m pdfpoints.devtools.roles_report): items by role
 # and level, items claimed for two roles, points written to the output on
 # items firmly claimed as furniture, and items nothing claims.
 #
@@ -46,9 +46,9 @@ summarise() {
     local files=("$1"/*.roles.csv)
     [ -e "${files[0]}" ] || { echo "error: no role files in $1" >&2; exit 1; }
     if [ -n "$out" ]; then
-        "$PYTHON" -m pdfpoints.roles_report "${files[@]}" >"$out"
+        "$PYTHON" -m pdfpoints.devtools.roles_report "${files[@]}" >"$out"
     else
-        "$PYTHON" -m pdfpoints.roles_report "${files[@]}"
+        "$PYTHON" -m pdfpoints.devtools.roles_report "${files[@]}"
     fi
 }
 

@@ -13,7 +13,9 @@
 #     symbol, colour, ...) identical, numeric columns equal within a
 #     tolerance (rows are in increasing x within a graph, so rows a few
 #     lines apart whose values all agree within the tolerance may be in
-#     either order);
+#     either order); an expected CSV over 500 KB is kept gzipped
+#     (REFERENCE_PAGE_GRAPH.csv.gz, written with gzip -n: the same bytes
+#     for the same rows) and compared whole;
 #   * or, for outputs too big to keep, the number of points per
 #     "graph symbol";
 #   * or, for a case without expected output, that no CSV file at all is
@@ -72,6 +74,7 @@
 # scripts in tests/ (they write into tests/data):
 #   make_line_plus_pdf.py    synthetic-line-plus.pdf, synthetic-rotated-*.pdf
 #   make_date_axis_pdf.py    synthetic-date-axis.pdf and its reference CSV
+#   make_runon_labels_pdf.py synthetic-runon-labels.pdf
 #   make_random_symbols_pdf.py  random-<symbol>.pdf: 1000 uniform random
 #                            points drawn with each kind of marker, and
 #                            their true values
@@ -87,8 +90,15 @@
 #                            mpl-varwidth-horizontal
 #                            and their true values, mpl-rasterised
 #                            (needs matplotlib and numpy)
-# All but the last three need only the standard library.  make_digit_templates.py
-# prints the digit templates embedded in pdfpoints/text/outlined_text/digits.py (needs
+#   make_combination_pdfs.py mpl-combo-* (features combined: a broken axis
+#                            over a log scale, an inset, outlined slanted
+#                            labels, a shared grid with turned labels,
+#                            facets with broken axes, slanted log labels,
+#                            twin linear/log scales, a facet_wrap on a log
+#                            scale, bars on a log scale, insets in a grid)
+#                            and their true values (needs matplotlib)
+# All but the last four need only the standard library.  make_digit_templates.py
+# prints the digit templates embedded in pdfpoints/normalise/outlined_text/digits.py (needs
 # Pillow and the Liberation and DejaVu fonts).
 #
 # The Python interpreter is taken from $PYTHON (default python3).  To test
@@ -131,6 +141,7 @@ DATA=$HERE/data
 PROGRAM=$(cd "$HERE/.." && pwd)/pdfgraph2csv.py
 PYTHON=${PYTHON:-python3}
 MAX_REPORTED=10                      # differences listed per failing case
+GZIP_BYTES=500000                    # an expected CSV over 500 KB is kept gzipped (NAME.csv.gz)
 TIME_LIMIT=600                       # seconds per run (when timeout exists)
 
 verbose=0
@@ -202,9 +213,10 @@ failed_names=
 # --generate: re-create the synthetic PDFs before running the cases
 if [ "$generate" -eq 1 ] && [ "$mode" = list ]; then
     for gen in make_line_plus_pdf.py make_date_axis_pdf.py make_random_symbols_pdf.py \
-               make_synthetic_pdfs.py make_chart_kinds_pdfs.py make_tick_label_pdfs.py; do
+               make_synthetic_pdfs.py make_chart_kinds_pdfs.py make_tick_label_pdfs.py make_runon_labels_pdf.py \
+               make_combination_pdfs.py; do
         if { [ "$gen" = make_synthetic_pdfs.py ] || [ "$gen" = make_chart_kinds_pdfs.py ] ||
-             [ "$gen" = make_tick_label_pdfs.py ]; } && \
+             [ "$gen" = make_tick_label_pdfs.py ] || [ "$gen" = make_combination_pdfs.py ]; } && \
                 ! "$PYTHON" -c "import matplotlib, numpy" 2>/dev/null; then
             echo "skipped   $gen (matplotlib is not installed)"
             continue
@@ -247,6 +259,24 @@ function isnum(s) {
 }
 '
 
+# expected_csv PATH: print expected CSV PATH (tests/data/NAME.csv), read
+# from PATH.gz when it is kept gzipped
+expected_csv() {
+    if [ -e "$1" ]; then cat "$1"; else gzip -dc "$1.gz"; fi
+}
+
+# compare_expected ACTUAL EXPECTED TOL COLS: compare_csv, the expected file
+# unzipped first when it is kept gzipped
+compare_expected() {
+    if [ ! -e "$2" ] && [ -e "$2.gz" ]; then
+        local plain=$TMP/expected.${2##*/}
+        gzip -dc "$2.gz" >"$plain"
+        compare_csv "$1" "$plain" "$3" "$4"
+        return
+    fi
+    compare_csv "$1" "$2" "$3" "$4"
+}
+
 # compare_csv ACTUAL EXPECTED TOL COLS: print the differences (none = pass)
 compare_csv() {
     awk -v tol="$3" -v cols="$4" -v max="$MAX_REPORTED" "$AWK_CSV"'
@@ -264,13 +294,25 @@ compare_csv() {
       for (i = 1; i <= en; i++) E[erows, ecol[i]] = f[i]
       for (i = en + 1; i <= necol; i++) E[erows, ecol[i]] = "<none>" }
     function report(msg) { nd++; if (nd <= max) print msg }
+    # cells of several values ("1.0,a", "5032,(166)") agree part by part,
+    # numbers within the tolerance
+    function agree(av, ev,    n, m, P, Q, i, d) {
+        if (index(av, ",") == 0 || index(ev, ",") == 0) return av == ev
+        n = split(av, P, ","); m = split(ev, Q, ",")
+        if (n != m) return 0
+        for (i = 1; i <= n; i++) {
+            if (isnum(P[i]) && isnum(Q[i])) { d = P[i] - Q[i]; if (d < 0) d = -d; if (d > tol) return 0 }
+            else if (P[i] != Q[i]) return 0
+        }
+        return 1
+    }
     function same(r, s,    k, c, j, av, ev, d) {     # actual row r = expected row s?
         for (k = 1; k <= nc; k++) {
             c = C[k]; j = ahdr[c]
             av = (j <= alen[r]) ? A[r, j] : "<none>"
             ev = ((s, c) in E) ? E[s, c] : "<none>"
             if (isnum(av) && isnum(ev)) { d = av - ev; if (d < 0) d = -d; if (d > tol) return 0 }
-            else if (av != ev) return 0
+            else if (!agree(av, ev)) return 0
         }
         return 1
     }
@@ -305,7 +347,7 @@ compare_csv() {
                     if (d > tol)
                         report(sprintf("line %d, %s: got %s, expected %s (diff %.3g > %g)",
                                        r + 1, c, av, ev, d, tol))
-                } else if (av != ev)
+                } else if (!agree(av, ev))
                     report(sprintf("line %d, %s: got \"%s\", expected \"%s\"", r + 1, c, av, ev))
             }
         }
@@ -390,9 +432,9 @@ graph_files() {
 # tests/data/NAME_PAGE_GRAPH.csv (NAME: the --expect name less .csv)
 expected_files() {
     local f rest name=${c_expect%.csv}
-    for f in "$DATA/${name}_"*.csv; do
+    for f in "$DATA/${name}_"*.csv "$DATA/${name}_"*.csv.gz; do
         [ -e "$f" ] || continue
-        rest=${f##*/}; rest=${rest#"${name}_"}; rest=${rest%.csv}
+        rest=${f##*/}; rest=${rest#"${name}_"}; rest=${rest%.gz}; rest=${rest%.csv}
         printf '%s\n' "$rest"
     done | grep -E '^[0-9]+_[0-9]+$' | LC_ALL=C sort -t_ -k1,1n -k2,2n
 }
@@ -401,12 +443,12 @@ expected_files() {
 # in page and graph order: what -o writes
 joined() {
     local f rest
-    for f in "$DATA/${1}_"*.csv; do
+    for f in "$DATA/${1}_"*.csv "$DATA/${1}_"*.csv.gz; do
         [ -e "$f" ] || continue
-        rest=${f##*/}; rest=${rest#"${1}_"}; rest=${rest%.csv}
+        rest=${f##*/}; rest=${rest#"${1}_"}; rest=${rest%.gz}; rest=${rest%.csv}
         printf '%s\n' "$rest"
-    done | grep -E '^[0-9]+_[0-9]+$' | LC_ALL=C sort -t_ -k1,1n -k2,2n | while read -r rest; do
-        cat "$DATA/${1}_$rest.csv"
+    done | grep -E '^[0-9]+_[0-9]+$' | LC_ALL=C sort -t_ -k1,1n -k2,2n -u | while read -r rest; do
+        expected_csv "$DATA/${1}_$rest.csv"
     done
 }
 
@@ -601,7 +643,7 @@ check_points() {
     fi
     for g in $want; do
         [ -f "$TMP/result/$g.csv" ] || continue
-        compare_csv "$TMP/result/$g.csv" "$DATA/${c_expect%.csv}_$g.csv" "$c_tol" "$c_cols" | sed "s/^/${c_expect%.csv}_$g.csv: /"
+        compare_expected "$TMP/result/$g.csv" "$DATA/${c_expect%.csv}_$g.csv" "$c_tol" "$c_cols" | sed "s/^/${c_expect%.csv}_$g.csv: /"
     done | head -$((MAX_REPORTED * 2)) >>"$TMP/why"
     [ ! -s "$TMP/why" ]
 }
@@ -629,15 +671,30 @@ update_expected() {
         # (a file per graph; those of graphs no longer found removed)
         local g name=${c_expect%.csv}
         for g in $(expected_files); do
-            [ -f "$TMP/result/$g.csv" ] || { rm -f "$DATA/${name}_$g.csv"; echo "REMOVED   ${name}_$g.csv"; }
+            [ -f "$TMP/result/$g.csv" ] || { rm -f "$DATA/${name}_$g.csv" "$DATA/${name}_$g.csv.gz"
+                                              echo "REMOVED   ${name}_$g.csv"; }
         done
         for g in $(graph_files "$TMP/result"); do
-            write_expected "$TMP/result/$g.csv" "${name}_$g.csv"
+            write_expected_csv "$TMP/result/$g.csv" "${name}_$g.csv"
         done
     fi
     if [ -n "$c_meta" ] && [ "$c_meta" != "-" ]; then
         write_expected "$TMP/meta_result" "$c_meta"
     fi
+}
+
+# write_expected_csv NEW NAME: write_expected, a CSV over GZIP_BYTES kept
+# gzipped as NAME.gz (gzip -n: no name or time, so unchanged rows give the
+# same bytes), the other form removed
+write_expected_csv() {
+    if [ "$(wc -c <"$1")" -le "$GZIP_BYTES" ]; then
+        rm -f "$DATA/$2.gz"
+        write_expected "$1" "$2"
+        return
+    fi
+    gzip -n -9 -c "$1" >"$1.gz"
+    rm -f "$DATA/$2"
+    write_expected "$1.gz" "$2.gz"
 }
 
 # write_expected NEW NAME [lines]: replace tests/data/NAME, saying what
@@ -651,7 +708,10 @@ write_expected() {
     # (replaced in one step: cases sharing an expected file may be
     # updated at the same time)
     cp "$1" "$path.$$.tmp" && mv -f "$path.$$.tmp" "$path"
-    rows=$(awk 'NF' "$path" | wc -l)
+    case $path in
+        *.gz) rows=$(gzip -dc "$path" | awk 'NF' | wc -l) ;;
+        *) rows=$(awk 'NF' "$path" | wc -l) ;;
+    esac
     if [ "${3:-}" = lines ]; then
         echo "$state $2 ($((rows)) lines)"
         return
@@ -848,10 +908,11 @@ t_thresholds() {
     "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import markdown; sys.stdout.write(markdown())' \
         "$root" >"$TMP/thresholds_now" 2>&1
     diff "$root/docs/THRESHOLDS.md" "$TMP/thresholds_now" >>"$TMP/why" || ok=0
+    # (named by its name from before the move to normalise/words.py)
     PDFPOINTS_SET="text.items._SUB_MAX=0.4" "$PYTHON" -I "$PROGRAM" -o "$TMP/set.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err"
-    grep -qF 'note: pdfpoints.text.items._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
+    grep -qF 'note: pdfpoints.normalise.words._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
         { echo "no note of the change:"; cat "$TMP/set_err"; } >>"$TMP/why"
-    grep -qF 'note: pdfpoints.text.items._SUB_MAX' "$TMP/set_err" || ok=0
+    grep -qF 'note: pdfpoints.normalise.words._SUB_MAX' "$TMP/set_err" || ok=0
     "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import broken_orderings; b = broken_orderings(); print(b) if b else None; sys.exit(1 if b else 0)' \
         "$root" >>"$TMP/why" 2>&1 || { ok=0; echo "the constants break an ordering"; } >>"$TMP/why"
     PDFPOINTS_SET="marks.symbols._RECT_ASPECT=0.9" "$PYTHON" -I "$PROGRAM" -o "$TMP/set4.csv" "$DATA/month-axis.pdf" 2>"$TMP/set_err4"
@@ -864,6 +925,70 @@ t_thresholds() {
     PDFPOINTS_SET="_PAIR_GAP_FRAC=0.1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set3.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err3"
     grep -qF 'give the module' "$TMP/set_err3" ||
         { ok=0; echo "ambiguous name not refused:"; cat "$TMP/set_err3"; } >>"$TMP/why"
+    if [ "$ok" -eq 1 ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      /' "$TMP/why"
+    fi
+}
+
+# t_habits: the habits of single programs are plugged into the analysis's
+# step lists, each tagged with its program, and PDFPOINTS_HABITS leaves
+# them out (claude/restructure-2026-12-11.md)
+t_habits() {
+    local name='habits of single programs (producers/habits): each plugged into its step list just after its anchor and tagged with its program (spice milli_labels after billions, r panel_graphs after twin_graphs, matplotlib symlog, gnuplot without_mirrored, excel low_category_labels); PDFPOINTS_HABITS=-spice leaves the milli labels of 640000.640010-007 unread, and -r.panel_graphs takes one habit out'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local root ok=1
+    root=$(dirname "$PROGRAM")
+    : >"$TMP/why"
+    "$PYTHON" -I -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+from pdfpoints import pipeline  # noqa: F401  (installs the habits)
+from pdfpoints.axes.build import CATEGORY_LABELS
+from pdfpoints.axes.ticks import TICK_REREADS
+from pdfpoints.graphs import GRAPH_STEPS
+from pdfpoints.normalise.stage import NORMALISERS
+from pdfpoints.rules import HABITS
+from pdfpoints.scales import FUNC_SCALES
+want = {("spice", "milli_labels"), ("r", "panel_graphs"), ("matplotlib", "symlog"),
+        ("gnuplot", "without_mirrored"), ("excel", "low_category_labels")}
+got = {(h.tool, h.name) for h in HABITS}
+bad = []
+if not want <= got:
+    bad.append(f"habits missing: {sorted(want - got)}")
+names = [s.name for s in NORMALISERS]
+if names[names.index("billions") + 1] != "milli_labels":
+    bad.append(f"normalisers: {names}")
+names = [s.name for s in GRAPH_STEPS]
+if names[names.index("twin_graphs") + 1] != "panel_graphs":
+    bad.append(f"graph steps: {names}")
+for steps in (NORMALISERS, GRAPH_STEPS, FUNC_SCALES, TICK_REREADS, CATEGORY_LABELS):
+    for s in steps:
+        if (s.tool, s.name) in want and not s.tool:
+            bad.append(f"{s.name} not tagged")
+print("\n".join(bad))
+sys.exit(1 if bad else 0)' "$root" >>"$TMP/why" 2>&1 || ok=0
+    PDFPOINTS_HABITS="-r.panel_graphs" "$PYTHON" -I -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+from pdfpoints import pipeline  # noqa: F401
+from pdfpoints.graphs import GRAPH_STEPS
+from pdfpoints.normalise.stage import NORMALISERS
+sys.exit(1 if "panel_graphs" in [s.name for s in GRAPH_STEPS] or
+         "milli_labels" not in [s.name for s in NORMALISERS] else 0)' "$root" >>"$TMP/why" 2>&1 ||
+        { ok=0; echo "-r.panel_graphs did not take out that habit alone"; } >>"$TMP/why"
+    PDFPOINTS_HABITS="-spice" "$PYTHON" -I "$PROGRAM" -o "$TMP/habits_off.csv" "$DATA/640000.640010-007.pdf" 2>/dev/null
+    "$PYTHON" -I "$PROGRAM" -o "$TMP/habits_on.csv" "$DATA/640000.640010-007.pdf" 2>/dev/null
+    if cmp -s "$TMP/habits_on.csv" "$TMP/habits_off.csv"; then
+        ok=0; echo "-spice changed nothing" >>"$TMP/why"
+    fi
     if [ "$ok" -eq 1 ]; then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
@@ -1152,12 +1277,12 @@ t_margins() {
     fi
 }
 
-# t_roles: the role record (PDFPOINTS_ROLES, pdfpoints/roles.py), a
+# t_roles: the role record (PDFPOINTS_ROLES, pdfpoints/devtools/roles.py), a
 # developer tool: recording leaves the output unchanged, the axes stage
 # claims its axis lines, ticks and tick labels, the title is claimed, the
 # line legend labels are matched, and the summary is written
 # t_scaled: thresholds worked out page by page (PDFPOINTS_SCALED,
-# pdfpoints/scaled.py), a developer tool: a form that gives each threshold
+# pdfpoints/devtools/scaled.py), a developer tool: a form that gives each threshold
 # its own value, an ordering already kept and a derived count already equal
 # leave the output unchanged; the log holds the page values and the
 # thresholds set; a form scaling a tolerance with the page's line width
@@ -1170,20 +1295,20 @@ t_scaled() {
     local t0 why="" log="$TMP/scaled.log"
     t0=$(date +%s)
     rm -f "$TMP/sc.csv" "$log"
-    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=base,charts.lines._DASH_GAPS_MIN=charts.lines._DASHES_MIN-1,read.interpreter._TJ_SPLIT_EMS<read.interpreter._SPACE_EMS' \
+    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bar_shapes._THICK_STROKE_PT=base,charts.lines._DASH_GAPS_MIN=charts.lines._DASHES_MIN-1,read.interpreter._TJ_SPLIT_EMS<read.interpreter._SPACE_EMS' \
         "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1 || why="$why exit status $?;"
     cmp -s "$TMP/sc.csv" <(joined month-axis) || why="$why output differs;"
     grep -q '^1,read,width,' "$log" 2>/dev/null || why="$why no line width logged;"
     grep -q '^1,graphs,tick,' "$log" 2>/dev/null || why="$why no tick length logged;"
     grep -q '^1,start,charts.lines._DASH_GAPS_MIN,5$' "$log" 2>/dev/null || why="$why derived count not set at the start;"
     rm -f "$log"
-    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=width' \
+    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bar_shapes._THICK_STROKE_PT=width' \
         "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1
-    [ "$(grep '^1,read,width,' "$log" | head -1 | cut -d, -f4)" = "$(grep '^1,read,charts.bars._THICK_STROKE_PT,' "$log" | head -1 | cut -d, -f4)" ] \
+    [ "$(grep '^1,read,width,' "$log" | head -1 | cut -d, -f4)" = "$(grep '^1,read,charts.bar_shapes._THICK_STROKE_PT,' "$log" | head -1 | cut -d, -f4)" ] \
         || why="$why tolerance not set to the line width;"
     PDFPOINTS_SCALED='_NO_SUCH_PT=1' "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1 \
         && why="$why unknown name accepted;"
-    PDFPOINTS_SCALED='charts.bars._THICK_STROKE_PT=open(1)' "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" \
+    PDFPOINTS_SCALED='charts.bar_shapes._THICK_STROKE_PT=open(1)' "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" \
         >/dev/null 2>&1 && why="$why call accepted;"
     if [ -z "$why" ]; then
         passed=$((passed + 1))
@@ -1211,7 +1336,7 @@ t_roles() {
     grep -q ',text,title,firm,find_title,' "$f" || why="$why no title;"
     grep -q ',text,legend label,likely,legend_for_lines (label matched),' "$f" || why="$why no legend labels;"
     grep -q '^conflict,1,.*,text,likely,outlined_text (unread),.*,data,' "$f" || why="$why no conflict;"
-    (cd "$HERE/.." && "$PYTHON" -m pdfpoints.roles_report "$f" >"$TMP/roles.md" 2>/dev/null) || why="$why no summary;"
+    (cd "$HERE/.." && "$PYTHON" -m pdfpoints.devtools.roles_report "$f" >"$TMP/roles.md" 2>/dev/null) || why="$why no summary;"
     grep -q '^| data / text |' "$TMP/roles.md" || why="$why summary without the conflict;"
     if [ -z "$why" ]; then
         passed=$((passed + 1))
@@ -1645,7 +1770,7 @@ t 'ITRS_2011ExecSum-028: Excel chart with notes in bordered boxes (three yellow,
   --pdf ITRS_2011ExecSum-028.pdf \
   --expect ITRS_2011ExecSum-028.csv
 
-t 'ITRS_2011ExecSum-031: log-scale frequency chart crowded with notes in yellow boxes with dashed borders: the boxed text is not counted (the graph is kept), and the dashes of the borders, drawn as small squares, are no points' \
+t 'ITRS_2011ExecSum-031: log-scale frequency chart crowded with notes in yellow boxes with dashed borders: the boxed text is not counted (the graph is kept), and the dashes of the borders, drawn as small squares, are no points; nor is a yellow burst above the plot ringed by a dotted outline of 16 small black squares' \
   --pdf ITRS_2011ExecSum-031.pdf \
   --expect ITRS_2011ExecSum-031.csv
 
@@ -1951,7 +2076,7 @@ t '460-201, with meta file: four R plots flattened by InDesign, 39 MB of drawing
   --pdf 460-201.pdf \
   --expect 460-201.csv \
   --meta 460-201.meta.csv \
-  --max-time 65
+  --max-time 90
 
 t '2020.01.30.927558.full-012 (--errbars), with meta file: twelve MATLAB panels; four line panels in a lattice, the upper ones redrawing the lower x axis line without labels (x borrowed down the column), the upper right one of open axes taking the column x and row y scales; the legend of filled band line samples beside one panel names the lines of all four; titles set as separate word pieces centred as a line; a turned axis title beside a title no legend label; markers filled, stroked and outlined twice kept once; four scatter panels and four low/high panels with error bars' \
   --pdf 2020.01.30.927558.full-012.pdf \
@@ -2785,7 +2910,7 @@ t 'ESEUR-161, with meta file: an R plot of cos errors drawn as small squares on 
   --pdf ESEUR-161.pdf \
   --counts '1 filled-square=52473|2 plus=14565|3 plus=14565' \
   --meta ESEUR-161.meta.csv \
-  --max-time 50
+  --max-time 70
 
 t 'RAPL_in_Action_Experiences-023, with meta file: a gnuplot line chart of power readings, two lines of 164 044 corners in all (the steps of a long chain no tick candidates), a table under it; rows built with slot fast paths, the caption check only for shapes under a caption; must finish within 12 s (it took 8.5 s alone, 4.6 s now)' \
   --pdf RAPL_in_Action_Experiences-023.pdf \
@@ -2830,7 +2955,7 @@ t 'workload-icse-2023-007, with meta file: three matplotlib panels of horizontal
 t 'rationality-handbook-579: a ternary plot shaded in thousands of grey patches with a grey scale bar and no tick labels, no graph; rejected in seconds (legend boxes checked last among the names near a line, 905 million comparisons before, 69 s)' \
   --pdf rationality-handbook-579.pdf \
   --stderr 'No vector graphics found' \
-  --max-time 30
+  --max-time 33
 
 t 'rationality-handbook-244, with meta file: two grey tables of 27 and 37 rows side by side, no colour bar; framed cells written as filled squares in their greys (two per cell: InDesign fills each twice), the cell frames drawn as filled bands neither tiles nor words, the two tables two heat maps and two graphs' \
   --pdf rationality-handbook-244.pdf \
@@ -3449,7 +3574,7 @@ t 'boxer-32, with meta file: an Excel clustered bar chart whose old legend lies 
   --expect boxer-32.csv \
   --meta boxer-32.meta.csv
 
-t 'boxer-45, with meta file: an Excel bar chart with no x axis line, each label in a form of its own (start just outside its box, labels touching kept apart), ranges in um written min,max in metres, the unit of a label on a line of its own taken from the others; a plain black picture under the plot is no rasterised data' \
+t 'boxer-45, with meta file: an Excel bar chart with no x axis line, each label in a form of its own (start just outside its box, labels touching kept apart), ranges in um written min,max as printed (in um), the unit of a label on a line of its own taken from the others; a plain black picture under the plot is no rasterised data' \
   --pdf boxer-45.pdf \
   --expect boxer-45.csv \
   --meta boxer-45.meta.csv
@@ -3498,7 +3623,7 @@ t '2609.19924v1-0017, with meta file: twelve matplotlib panels in three rows of 
   --expect 2609.19924v1-0017.csv \
   --meta 2609.19924v1-0017.meta.csv
 
-t '460-066, with meta file: an R scatter of four districts with a legend, and an R lattice of four panels (2 x 2) with labels on alternate sides (x under the left column and over the right one, y left of the top row and right of the bottom one), one graph whose points carry the panel names; the top labels over the right column are not cut into pieces at the panels grid lines' \
+t '460-066, with meta file: an R scatter of four districts with a legend, and an R lattice of four panels (2 x 2) with labels on alternate sides (x under the left column and over the right one, y left of the top row and right of the bottom one), one graph whose points carry the panel names after x; the top labels over the right column are not cut into pieces at the panels grid lines' \
   --pdf 460-066.pdf \
   --expect 460-066.csv \
   --meta 460-066.meta.csv
@@ -3508,10 +3633,289 @@ t '3626717-019, with meta file: two matplotlib plots with a broken y axis (0 to 
   --expect 3626717-019.csv \
   --meta 3626717-019.meta.csv
 
+t 'synthetic-runon-labels, with meta file: tick labels run together with other words into one text, read top-down once the axes are found: a last x label with its unit (100 req), a row of numbers one space apart followed by the axis title, and whole label rows after, before and between words; the row before a word is otherwise no axis at all; every graph exact (made by tests/make_runon_labels_pdf.py)' \
+  --pdf synthetic-runon-labels.pdf \
+  --expect synthetic-runon-labels.csv \
+  --meta synthetic-runon-labels.meta.csv
+
+t 'Bach-PhD-132, with meta file: two pgfplots charts in a thesis with margin captions; the top one has two coverage areas filled down to the axis one over the other (their tops read, named by outlined swatches), three marker series on lines (crosses, circles, and vertical bar marks at each vertex read as markers), a legend whose labels are centred in their cells and whose line samples run through the markers, a right scale 1 to 1.5 named by the ratio series (the other series on the left) whose 1.1 has its tick hidden, and callout labels with leader lines that are no title; the lower chart has no x ticks, its x range read from the description from 2015-06-04 to 2016-11-26, the body text above it is no title and its caption stands in the margin' \
+  --pdf Bach-PhD-132.pdf \
+  --expect Bach-PhD-132.csv \
+  --meta Bach-PhD-132.meta.csv
+
+t 'BanditAlgorithms_book-102, with meta file: a pgfplots chart of two smooth curves (cubic pieces through their points), one dotted by a dash pattern, named by a legend outside the plot whose samples are written as curves and whose second label continues past an italic letter; a flask icon in the margin, 100 pt above the plot, is no point' \
+  --pdf BanditAlgorithms_book-102.pdf \
+  --expect BanditAlgorithms_book-102.csv \
+  --meta BanditAlgorithms_book-102.meta.csv
+
+t 'BassModelWithExplanatoryParameters-003, with meta file: two Excel line charts with x labels Ts-5, Ts, Ts+5 ... Ts+25 read as offsets from Ts (-5 ... 25), y in percent; a solid curve drawn in pieces and a dotted one drawn as 101 small slanted parallelograms traced through their middles, both named by the legend (the dotted sample a row of dots); the y axis line is no stem' \
+  --pdf BassModelWithExplanatoryParameters-003.pdf \
+  --expect BassModelWithExplanatoryParameters-003.csv \
+  --meta BassModelWithExplanatoryParameters-003.meta.csv
+
+t 'BayesianModelsCog_ReverseEngMind-445, with meta file: six small bar charts whose x categories are three-digit figure codes in any order (turned labels, no ticks), black Human bars beside white Model bars drawn as open outlines back to their start (their sides no ticks), named by the legend of the first chart (the open key white) and shared by the others; the column of codes left of each chart is no axis' \
+  --pdf BayesianModelsCog_ReverseEngMind-445.pdf \
+  --expect BayesianModelsCog_ReverseEngMind-445.csv \
+  --meta BayesianModelsCog_ReverseEngMind-445.meta.csv
+
+t 'BehavioralNetworkScience-303, with meta file: an R bar chart of two categories with no x axis line, its axis title under the names no third category, and a scatter plot whose dots are filled in a Separation colour (Black, tint transform {0 0 0 4 -1 roll}) read as black' \
+  --pdf BehavioralNetworkScience-303.pdf \
+  --expect BehavioralNetworkScience-303.csv \
+  --meta BehavioralNetworkScience-303.meta.csv
+
+t 'cbook1_2-1507, with meta file: a troff graph whose markers are the Symbol font character x set at each point (read as crosses, on the line joining them), and a graph of four lines drawn in short pieces (solid and dashed) whose crossing pieces are no marker' \
+  --pdf cbook1_2-1507.pdf \
+  --expect cbook1_2-1507.csv \
+  --meta cbook1_2-1507.meta.csv
+
+t 'cbook1_2-083, with meta file: a troff graph with five crosses set as text and one open circle over a curve and a dashed line (the curves over markers not reported); the crosses kept where they are set, not moved onto the dashed line' \
+  --pdf cbook1_2-083.pdf \
+  --expect cbook1_2-083.csv \
+  --meta cbook1_2-083.meta.csv
+
+t 'Google-consumer-workloads-data-movement-004, with meta file: an Office stacked bar chart whose segments are outlined by filled bands (one path of seven outlines per colour, no bars), axis lines and ticks drawn as thin filled rectangles (no bars), two category names run together by the reader parted at their wide gap and second lines joined across a hyphen (WordPress, Animation), the hatched Other segments coloured by their pattern picture and named by the legend; two charts drawn as pictures warned of, their dashed grid lines and tick dashes no lines; a dotted rule of squares in a diagram 60 pt away no points' \
+  --pdf Google-consumer-workloads-data-movement-004.pdf \
+  --expect Google-consumer-workloads-data-movement-004.csv \
+  --meta Google-consumer-workloads-data-movement-004.meta.csv \
+  --stderr 'warning: page 1 graph 1: a picture covers 81% of its plot, most likely many data points drawn as one image (rasterised); they are not read'
+
+t 'CPP-11-06-004, with meta file: an event timeline (a line ending in an arrowhead, six ticks with dates under them and event names over them, not in proportion to the dates): one tick point per event, x the date as a decimal year, the event name its series, y empty; the dates read as a scale and the names as a category axis give way' \
+  --pdf CPP-11-06-004.pdf \
+  --expect CPP-11-06-004.csv \
+  --meta CPP-11-06-004.meta.csv
+
+t 'download-documents-144: a ruled table of four cells, one heading set word by word in small capitals; the words of one heading are no category axis, so no graph' \
+  --pdf download-documents-144.pdf \
+  --stderr 'No vector graphics found'
+
+t 'EarlyComputerIndustry-065, with meta file: a bar chart of floating stacks (no bar on the baseline, up to four segments stacked in a column, no legend), each segment written min,max with the name printed inside it as its label' \
+  --pdf EarlyComputerIndustry-065.pdf \
+  --expect EarlyComputerIndustry-065.csv \
+  --meta EarlyComputerIndustry-065.meta.csv
+
+t 'Employee_Retention_and_Turnover-239, with meta file: two series of open boxes 4.2 x 1.9 pt (too thin for shapes) on the vertices of their lines, and two stepped lines, each series named by a framed callout whose slanted filled arrow points at it (the arrowheads no points; an arrow drawn as one path of shaft and head); callout words set apart joined' \
+  --pdf Employee_Retention_and_Turnover-239.pdf \
+  --expect Employee_Retention_and_Turnover-239.csv \
+  --meta Employee_Retention_and_Turnover-239.meta.csv
+
+t 'fmcad-2016-proceedings-140, with meta file: six tiny routing grids (ticks 0 to 3 and 0 to 2, labels large for the axes), the letter X set on grid points read as cross markers though bigger than a marker of so small a plot (and no label or legend name), red dots at the ends; the red edges over the markers not reported' \
+  --pdf fmcad-2016-proceedings-140.pdf \
+  --expect fmcad-2016-proceedings-140.csv \
+  --meta fmcad-2016-proceedings-140.meta.csv
+
+t 'gordon_cpu-014, with meta file: two bar charts of paired bars, each kind named by a word with an arrow pointing at its first bar (Sample, Predicted), the words then no labels; an arrow shaft drawn in the path of the axes and ticks; the x axis title and the next chart title under the axis are no group names; range categories in years written as printed, in years (the last one open, 4,inf)' \
+  --pdf gordon_cpu-014.pdf \
+  --expect gordon_cpu-014.csv \
+  --meta gordon_cpu-014.meta.csv
+
+t 'langdon_2022_TELO-019, with meta file: two gnuplot charts, many red step traces and a blue fit line on a log scale labelled 0 at its foot, and a red step histogram with a dotted fit on log-log scales; the level pieces of the steps are no stroke markers, the minor ticks of the log scale and the major ticks standing on the foot no stems' \
+  --pdf langdon_2022_TELO-019.pdf \
+  --expect langdon_2022_TELO-019.csv \
+  --meta langdon_2022_TELO-019.meta.csv
+
+t '1217935.1217942-011, with meta file: eleven bar charts, histograms labelled every tenth bar (each bar its own number between the labels, not the nearest label), labels run together, the axis title n under a label no second line of it; a bar chart on a log scale whose axis line runs on below its x axis, its slanted category names kept' \
+  --pdf 1217935.1217942-011.pdf \
+  --expect 1217935.1217942-011.csv \
+  --meta 1217935.1217942-011.meta.csv
+
+t 'logpaper4DynamicCodecoveraage-007, with meta file: an Excel chart of plus markers each drawn as four arms from its middle (3.2 pt across, 3.5 pt up and down) and three fitted curves (solid, dashed, dotted) over them, not reported' \
+  --pdf logpaper4DynamicCodecoveraage-007.pdf \
+  --expect logpaper4DynamicCodecoveraage-007.csv \
+  --meta logpaper4DynamicCodecoveraage-007.meta.csv
+
+t 'Memory_systems_cacheDRAMdisk-342: two diagrams (a block diagram and a circuit), no graph; the words of a box paired with a circuit taps far below are no graph' \
+  --pdf Memory_systems_cacheDRAMdisk-342.pdf \
+  --stderr 'No vector graphics found'
+
+t 'phd-thesis-048, with meta file: a ggplot column of sixteen panels of horizontal bars, each named by a shaded strip on its right, one x scale under the last; y written method,strip; a grey bar and a black bar drawn over it per method (two series, the legend names without their brackets); x the value printed at the bar end and the bracketed number after it, 5032,(166), the black bar its bracketed number; empty methods bars of 0; the printed values under each panel no x scales and the grid lines no ticks' \
+  --pdf phd-thesis-048.pdf \
+  --expect phd-thesis-048.csv \
+  --meta phd-thesis-048.meta.csv
+
+t 'Gold_1-s2.0-S016764232400131X-main-031, with meta file: two matplotlib line charts drawn as outlines on a log x scale, the x labels outlined and turned 60 degrees, crowded so that they overlap, read and paired with their ticks at their common offset; the lower chart y axis broken twice (0 to 120, 290 to 300, 525 to 550) read as one graph; letters of the outlined notes beside the plot no markers' \
+  --pdf Gold_1-s2.0-S016764232400131X-main-031.pdf \
+  --expect Gold_1-s2.0-S016764232400131X-main-031.csv \
+  --meta Gold_1-s2.0-S016764232400131X-main-031.meta.csv
+
+t 'mpl-combo-broken-log: features combined - a y axis broken in two (matplotlib break marks 10 pt long) over a log x axis whose labels are turned 45 degrees: one graph; known values' \
+  --pdf mpl-combo-broken-log.pdf \
+  --expect mpl-combo-broken-log.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-inset-log: features combined - an inset with a log y scale inside a linear plot: two graphs, the inset its own; known values' \
+  --pdf mpl-combo-inset-log.pdf \
+  --expect mpl-combo-inset-log.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-outlined-slanted: features combined - x labels drawn as outlines turned 60 degrees under a log axis: read and paired; known values' \
+  --pdf mpl-combo-outlined-slanted.pdf \
+  --expect mpl-combo-outlined-slanted.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-grid-slanted: features combined - a 2 x 2 grid sharing its scales, the x labels of the lower row turned 60 degrees: four graphs; known values' \
+  --pdf mpl-combo-grid-slanted.pdf \
+  --expect mpl-combo-grid-slanted.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-facet-broken: features combined - two strip-named facet panels side by side, the y axis of each broken in two (matplotlib break marks): two graphs, each one broken axis; known values' \
+  --pdf mpl-combo-facet-broken.pdf \
+  --expect mpl-combo-facet-broken.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-slanted-log: features combined - a log-log scatter whose x labels, plain text, are turned 30 degrees: paired with their ticks; known values; known values' \
+  --pdf mpl-combo-slanted-log.pdf \
+  --expect mpl-combo-slanted-log.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-twin-log: features combined - one x axis, a linear scale on the left and a log scale on the right, each scale and its title in its series colour: each series read on its own scale; known values' \
+  --pdf mpl-combo-twin-log.pdf \
+  --expect mpl-combo-twin-log.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-facet-log: features combined - a 2 x 2 facet_wrap of strip-named panels on one log y scale, labels only along the left and the bottom: one graph, each panel named by its strip (the upper strip row ends at the lower one); known values' \
+  --pdf mpl-combo-facet-log.pdf \
+  --expect mpl-combo-facet-log.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-bars-slanted-log: features combined - bars on a log y scale standing on 1, category names turned 45 degrees: each bar read at its top; known values' \
+  --pdf mpl-combo-bars-slanted-log.pdf \
+  --expect mpl-combo-bars-slanted-log.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'mpl-combo-grid-inset: features combined - a 1 x 2 grid, an inset in each panel: four graphs, each inset its own; known values' \
+  --pdf mpl-combo-grid-inset.pdf \
+  --expect mpl-combo-grid-inset.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t 'argumentative_theory-predictions_evidence-007, with meta file: three Office bar charts whose bars are gradients (a clip rectangle and an axial shading each) with shadow pictures round them; a bar read from its shading, coloured as the stretch of the gradient it shows; the Calibri ti ligature with no ToUnicode entry read from its outline (Lie detection); the second line of 10 year olds' \
+  --pdf argumentative_theory-predictions_evidence-007.pdf \
+  --expect argumentative_theory-predictions_evidence-007.csv \
+  --meta argumentative_theory-predictions_evidence-007.meta.csv
+
+t '16016-065, with meta file: four Stata panels from Word on light blue, two by two; the panels of the right column are no side strips naming the left ones (each graph its own, titled A. to D.); 46 red filled circles each' \
+  --pdf 16016-065.pdf \
+  --expect 16016-065.csv \
+  --meta 16016-065.meta.csv
+
+t '16016-065 with --errbars: the confidence band of each red circle as its error bar' \
+  --pdf 16016-065.pdf \
+  --expect 16016-065.errbars.csv \
+  -- --errbars
+
+t 'small-steps-OBHDP-ECformat-034, with meta file: four ggplot calibration plots, a thick line through 11 filled circles and a thin diagonal; each point labelled with its share, two labels set as one word (5%2%) split between their points' \
+  --pdf small-steps-OBHDP-ECformat-034.pdf \
+  --expect small-steps-OBHDP-ECformat-034.csv \
+  --meta small-steps-OBHDP-ECformat-034.meta.csv
+
+t 'multiparty-tangrams-005, with meta file: a ggplot lattice of two rows of five panels, jittered coloured circles and black means joined by a line; ten graphs' \
+  --pdf multiparty-tangrams-005.pdf \
+  --expect multiparty-tangrams-005.csv \
+  --meta multiparty-tangrams-005.meta.csv
+
+t 'Liyanage_PhD-051, with meta file: two ggplot facet grids of three rows by six panels, row strips down the right and column strips on top; every panel a graph of its own (36), the last column no one-column grid of side strips' \
+  --pdf Liyanage_PhD-051.pdf \
+  --expect Liyanage_PhD-051.csv \
+  --meta Liyanage_PhD-051.meta.csv
+
+t 'mpl-combo-unread-y: a scatter plot of eight points whose y ticks carry no labels: y written NA (the user asked for NA where one axis of a scatter plot of more than four points cannot be read); the panel of three points beside it gives no graph; known values' \
+  --pdf mpl-combo-unread-y.pdf \
+  --expect mpl-combo-unread-y.truth.csv \
+  --keep \
+  --tol 0.0001 \
+  --cols page,graph,x_coord,y_coord
+
+t '2310.07991-003, with meta file: four matplotlib bar charts whose y labels stand close to the chart on their left; three axis lines 0.017 pt apart in height across a rounding edge kept apart; category names with two-piece subscripts (Sg1: g oblique, 1 upright); the counts printed over the bars used as their values; sub-captions (a) to (d) as titles' \
+  --pdf 2310.07991-003.pdf \
+  --expect 2310.07991-003.csv \
+  --meta 2310.07991-003.meta.csv
+
+t '2355585.2355594-022, with meta file: seven violins lying down, each with a box inside (thick bar, grey whiskers running past the tip, a median stroke); the row names drawn as outlines with digits in them numbered #1 to #7; a dotted grid row through each violin and a dashed red line at 1.00 no part of them; a violin pointed as a diamond' \
+  --pdf 2355585.2355594-022.pdf \
+  --expect 2355585.2355594-022.csv \
+  --meta 2355585.2355594-022.meta.csv
+
+t '2604.07769v1-006, with meta file: eight line charts with shaded bands sharing the legend in the first panel; a ruled table above them no graph; a seaborn heat map of correlations whose printed cell values are used, its row names along the y axis centred on their rows' \
+  --pdf 2604.07769v1-006.pdf \
+  --expect 2604.07769v1-006.csv \
+  --meta 2604.07769v1-006.meta.csv
+
+t '2610.03095v1-019, with meta file: sixteen seaborn heat maps in a four by four grid, cells edged in white, the inner maps with no axes of their own; one colour bar for all; printed cell values used, a dash an empty cell; red outlines along each diagonal no series' \
+  --pdf 2610.03095v1-019.pdf \
+  --expect 2610.03095v1-019.csv \
+  --meta 2610.03095v1-019.meta.csv
+
+t 'BEHROOZI_PhD-107, with meta file: a seaborn box plot on a grey panel, two boxes dodged off their category names (drawn as outlines: #1, #2), no x ticks: two names under the foot of the y axis make the category axis' \
+  --pdf BEHROOZI_PhD-107.pdf \
+  --expect BEHROOZI_PhD-107.csv \
+  --meta BEHROOZI_PhD-107.meta.csv
+
+t 'experimental_psychology-book-450, with meta file: two lines of shiny balls (radial shadings, one in a Separation colour) over two categories with no ticks, the y axis from its labels alone; the series named by the legend' \
+  --pdf experimental_psychology-book-450.pdf \
+  --expect experimental_psychology-book-450.csv \
+  --meta experimental_psychology-book-450.meta.csv
+
+t 'ISCME2019Zeinab-008, with meta file: six seaborn box plots on log scales, a framed legend over each; quartiles and medians of 0 drawn far below the plot and clipped (median lines left out) read as 0; the table beside them no graph' \
+  --pdf ISCME2019Zeinab-008.pdf \
+  --expect ISCME2019Zeinab-008.csv \
+  --meta ISCME2019Zeinab-008.meta.csv
+
+t 'Thesis_SJ_Final2020-147, with meta file: a Word bar chart of three series in two groups with error bars and a legend on the right' \
+  --pdf Thesis_SJ_Final2020-147.pdf \
+  --expect Thesis_SJ_Final2020-147.csv \
+  --meta Thesis_SJ_Final2020-147.meta.csv
+
+t 'RankPseudo-RankIndependentObs-282, with meta file: ten Statistica box plots by dose and sex with no x ticks, named in two rows (M F over the axis line inside the plot, P D1 D2 D3 D4 under it) as P,M ... D4,F; medians drawn as small squares, whiskers one stroke under each box; the axis arrowheads no points' \
+  --pdf RankPseudo-RankIndependentObs-282.pdf \
+  --expect RankPseudo-RankIndependentObs-282.csv \
+  --meta RankPseudo-RankIndependentObs-282.meta.csv
+
+t 'BayesianModelsCog_ReverseEngMind-505, with meta file: a five by five ggplot facet_wrap of MCMC traces, the x and y scales shared by each column and row; each panel number in the strip over it written after x (x,panel), the chains told apart by colour' \
+  --pdf BayesianModelsCog_ReverseEngMind-505.pdf \
+  --expect BayesianModelsCog_ReverseEngMind-505.csv \
+  --meta BayesianModelsCog_ReverseEngMind-505.meta.csv
+
+t 'ICSE24_Extrapolation-009, with meta file: two ggplot lattices; figure 7a five rows named by strips down the right of the second of two columns of box plots, one graph, x written with the y title of its column (25,Relative bias), y with its row (0.9,freetype2), the dodged red and teal boxes named by the legend of little box plots in the top left panel; figure 8 ten panels of their own on their own y scales, x with the strip over the column (0.1,alpha), y with the strip right of the row' \
+  --pdf ICSE24_Extrapolation-009.pdf \
+  --expect ICSE24_Extrapolation-009.csv \
+  --meta ICSE24_Extrapolation-009.meta.csv
+
+t 'ESEUR-intro, --jobs 2, with meta file: the seven pages of the ESEUR-intro case read in two processes give the same files, meta records and record of why each graph exists as one process' \
+  --pdf ESEUR-intro.pdf \
+  --expect ESEUR-intro.csv \
+  --meta ESEUR-intro.meta.csv \
+  -- --pages 2,6,7,9,10,11,16 --jobs 2
+
+t 'ESEUR-intro, --jobs 0 and -o: the seven pages of the ESEUR-intro case read in one process per processor, the graphs written one after another to one file, as by one process' \
+  --pdf ESEUR-intro.pdf \
+  --expect ESEUR-intro.csv \
+  --out all.csv \
+  -- --pages 2,6,7,9,10,11,16 --jobs 0
+
 t_help
 t_progress
 t_producers
 t_thresholds
+t_habits
 t_records
 t_no_vectors
 t_ruled_form

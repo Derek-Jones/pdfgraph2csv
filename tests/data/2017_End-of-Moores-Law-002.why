@@ -1,1 +1,1 @@
-page 1 graph 1: corner_pairs; x: ticks, linear, 4 labels; y: panels, log, 10 labels
+page 1 graph 1: corner_pairs; x: ticks, linear, 4 labels; y: panels, log, 10 labels; checks: x: 2 number labels unpaired

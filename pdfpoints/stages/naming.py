@@ -10,50 +10,44 @@ import math
 import sys
 from typing import Callable
 
+from ..charts.boxes import BOX_SHAPES
 from ..charts.colourbar import heatmap_values
 from ..charts.errbars import find_error_bars
 from ..charts.valuecol import value_column
 from ..context import PRODUCER
-from ..geometry import vertices
+from ..geometry import mid_y, vertices
 from ..graphs import graph_for_symbol, graph_locator
 from ..graphs.lookup import clip_graph
 from ..graphs.twin_axes import twin_axes
 from ..model import BAND_SHAPES, GraphOut, Legend, Path, Point, Symbol, Text
 from ..naming.barlist import bar_list_labels, category_value
+from ..naming.barpairs import bar_end_pairs
 from ..naming.datalabels import add_data_labels
-from ..naming.endnames import series_end_names
+from ..naming.endnames import series_arrow_names, series_end_names
 from ..naming.legend import SeriesNamer, find_page_legend, patch_swatches
 from ..options import Options
 from ..output.rows import legend_looks, marker_sized
 from ..page import Page
+from ..parse import parse_number
 from ..parts import parts_of
+from ..rules import Step
 from ..scales import map_value
-from ..text.items import parse_number
 
 # Imported at run time, not only for type checking: NamingStep's
 # Callable[[PageRun], None] must resolve for typeguard (dyn7, dyn8).
 from .run import PageRun
 
-
-class NamingStep:
-    """One step of naming and labelling: `run(page_run)` changes the
-    page's symbols or what names them (stages.run.PageRun's naming
-    fields); `why` says what it does."""
-
-    __slots__ = ("name", "run", "why")
-
-    def __init__(self, name: str, run: Callable[[PageRun], None], why: str | None) -> None:
-        self.name = name
-        self.run = run
-        self.why = why
-
-    def __repr__(self) -> str:
-        return f"NamingStep({self.name!r})"
+# (the name kept for the steps of this list: pipeline imports it)
+NamingStep = Step
 
 
 def _swatches(n: PageRun) -> None:
-    """Bar-legend patches, too oblong to be markers, are swatches."""
-    n.symbols += patch_swatches(n.it.paths, n.texts, n.graphs, [s for s in n.symbols if s["shape"] == "bar"],
+    """Bar-legend patches, too oblong to be markers, are swatches (of
+    filled areas too: Bach-PhD-132's two coverage areas)."""
+    # (and the boxes of box plots: ISCME2019Zeinab-008's red and blue
+    # boxes, keyed by patches over each plot)
+    n.symbols += patch_swatches(n.it.paths, n.texts, n.graphs,
+                                [s for s in n.symbols if s["shape"] in ("bar", "area") or s["shape"] in BOX_SHAPES],
                                 parts_of(n.page))
 
 
@@ -109,7 +103,7 @@ def _size_legend_keys(symbols: list[Symbol], texts: list[Text], graphs: list[Gra
         r = s["cx"] + s.get("size", 0.0) / 2
         # (the number may start over the largest circle: right of its middle)
         near = [t for t in nums if t["bbox"][0] > s["cx"] and t["bbox"][0] - r <= _SIZE_LABEL_EMS * t["size"] and
-                abs((t["bbox"][1] + t["bbox"][3]) / 2 - s["cy"]) <= _SIZE_LEVEL_EMS * t["size"]]
+                abs(mid_y(t["bbox"]) - s["cy"]) <= _SIZE_LEVEL_EMS * t["size"]]
         if near:
             t = min(near, key=lambda t: t["bbox"][0])
             found.append((i, float(t["value"] or 0.0), (t.get("text") or "").strip()))
@@ -142,12 +136,20 @@ def _joined(points: list[int], symbols: list[Symbol], paths: list[Path]) -> dict
     look: dict[tuple, list[tuple[Point, int]]] = {}
     for j, s in enumerate(symbols):
         look.setdefault((s["shape"], s.get("rgb")), []).append(((s["cx"], s["cy"]), j))
+    if not keys:
+        return {}
     grid: dict[tuple[int, int], list[int]] = {}
     for i, (x, y) in keys.items():
         grid.setdefault((int(x // 4), int(y // 4)), []).append(i)
+    # (the cells next to a key's: a vertex anywhere else is near none -
+    # one look-up, not nine, for each vertex of a page's strokes:
+    # ThomasBockPhD-073's 600 000 plus markers made 5.5 million)
+    around = {(gx + dx, gy + dy) for gx, gy in grid for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
 
     def near_keys(q: Point) -> list[int]:
         gx, gy = int(q[0] // 4), int(q[1] // 4)
+        if (gx, gy) not in around:
+            return []
         return [i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((gx + dx, gy + dy), ())
                 if math.dist(keys[i], q) <= end_pt]
     joined: dict[int, set[int]] = {}
@@ -220,9 +222,18 @@ def _joined_label_names(n: PageRun) -> None:
 
 
 def _end_names(n: PageRun) -> None:
-    """Marker series named by a description at one end, in graphs with no
-    keys (naming.endnames)."""
+    """Marker series named by a description at one end, or by a callout
+    whose arrow points at them, in graphs with no keys (naming.endnames)."""
     n.end_names, n.end_texts = series_end_names(n.graphs, n.symbols, n.texts, n.legend)
+    # (and series named by callouts: words at an arrow's free end, its tip
+    # on the series - Employee_Retention_and_Turnover-239)
+    named = {g for g, _k in n.end_names}
+    by_sig, by_line, used = series_arrow_names([g for g in n.graphs if g["no"] not in named], n.symbols, n.texts,
+                                               n.legend, n.page.symbol_facts.arrows, set(n.end_texts), n.it.paths)
+    n.end_names.update(by_sig)
+    for k, v in by_line.items():
+        n.line_names.setdefault(k, v)
+    n.end_texts |= used
 
 
 def _data_labels(n: PageRun) -> None:
@@ -232,6 +243,12 @@ def _data_labels(n: PageRun) -> None:
         {nm for s in n.symbols if s.get("x_value") is None and (nm := s.get("series_name"))}
     add_data_labels(n.graphs, n.symbols, n.texts, n.legend, names, n.boxes,
                     _labellable(n.graphs, n.legend, n.opts, page=n.page), page=n.page)
+
+
+def _bar_end_pairs(n: PageRun) -> None:
+    """Values printed at horizontal bars' ends as "N (M)": each bar's
+    printed value (naming.barpairs)."""
+    bar_end_pairs(n.symbols)
 
 
 def _value_column(n: PageRun) -> None:
@@ -269,9 +286,10 @@ def _bar_lists(n: PageRun) -> None:
     bar_list_labels(n.graphs, n.symbols, n.texts, category_value, page=n.page)
 
 
-NAMING_STEPS = [NamingStep(name, fn, fn.__doc__) for name, fn in (
+NAMING_STEPS: list[Step[Callable[[PageRun], None]]] = [Step(name, fn, fn.__doc__) for name, fn in (
     ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend),
-    ("end_names", _end_names), ("data_labels", _data_labels), ("joined_labels", _joined_label_names),
+    ("end_names", _end_names), ("data_labels", _data_labels), ("bar_end_pairs", _bar_end_pairs),
+    ("joined_labels", _joined_label_names),
     ("value_column", _value_column),
     ("series_namer", _series_namer), ("twin_axes", _twin_axes), ("error_bars", _error_bars),
     ("heatmap_values", _heatmap_values), ("bar_lists", _bar_lists))]

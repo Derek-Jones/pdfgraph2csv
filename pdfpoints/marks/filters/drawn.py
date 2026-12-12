@@ -9,10 +9,18 @@ from __future__ import annotations
 import collections
 import math
 from collections.abc import Iterator, Sequence
-from typing import Any, Callable
+from typing import Callable
 
-from ...geometry import flatten_subpath, median, subpath_bbox, vertices
-from ...model import RGB, Path, Point, Symbol
+from ...geometry import (
+    box_of,
+    flatten_subpath,
+    median,
+    single_line,
+    subpath_bbox,
+    vertices,
+)
+from ...model import RGB, Box, Path, Point, Symbol
+from ...parts import upright_rect
 from ...spatial import BoxGrid, PointGrid
 
 _HIDDEN_CELL_PT = 5.0          # line segments filed in cells of 5 pt
@@ -169,6 +177,59 @@ _RING_INNER_MIN_SIZES = 0.8  # an inner disc of the ring's colour is 0.8 of its 
 _HIGHLIGHT_BIGGER = 1.02     # a highlight over a marker: 2% bigger or more
 
 
+_DOTS_MIN = 8             # a dotted outline: 8 small squares or more in one path
+_DOT_MAX_PT = 2.0         # each 2 pt across at most
+_DOT_SAME_PT = 0.1        # all of one size, within 0.1 pt
+_DOT_SQUARE = 0.1         # square within 10%
+_DOTTED_MAX_PT = 40.0     # round a filled shape drawn just before, 40 pt across at most
+_DOT_SHAPE_FRAC = 0.25    # the dots under a quarter of its smaller side
+_RING_LO, _RING_HI = 0.6, 1.6  # each dot 0.6 to 1.6 of the way from its middle to its edge
+
+
+def drop_dotted_outlines(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
+    """A filled shape's dotted outline, drawn as small filled squares in the
+    next path, ringing it (eight or more of one size, each 0.6 to 1.6 of
+    the way from the shape's middle to its edge, on every side of it), is
+    no data: neither the dots nor the shape (ITRS_2011ExecSum-031: a 12 pt
+    yellow burst over the plot, ringed by 16 black squares of 1.5 pt, read
+    as points of the black 2005 series).  A series' markers in one path
+    lie along their curve, not round the shape before them."""
+    by_idx = {p.idx: p for p in paths}
+    gone: set[int] = set()
+    for p in paths:
+        if not p.fill or p.stroke or len(p.subpaths) < _DOTS_MIN:
+            continue
+        dots = [box_of(sp) for sp in p.subpaths]
+        if any(b is None for b in dots):
+            continue
+        boxes = [b for b in dots if b is not None]
+        sides = [max(b[2] - b[0], b[3] - b[1]) for b in boxes]
+        if max(sides) > _DOT_MAX_PT or max(sides) - min(sides) > _DOT_SAME_PT or \
+                any(abs((b[2] - b[0]) - (b[3] - b[1])) > _DOT_SQUARE * sd for b, sd in zip(boxes, sides)):
+            continue
+        prev = by_idx.get(p.idx - 1)
+        if prev is None or not prev.fill or not prev.subpaths:
+            continue
+        bbs = [subpath_bbox(sp) for sp in prev.subpaths]
+        sx0, sy0 = min(b[0] for b in bbs), min(b[1] for b in bbs)
+        sx1, sy1 = max(b[2] for b in bbs), max(b[3] for b in bbs)
+        hw, hh = (sx1 - sx0) / 2, (sy1 - sy0) / 2
+        if min(hw, hh) <= 0 or 2 * max(hw, hh) > _DOTTED_MAX_PT or max(sides) >= _DOT_SHAPE_FRAC * 2 * min(hw, hh):
+            continue
+        mx, my = (sx0 + sx1) / 2, (sy0 + sy1) / 2
+        quads = set()
+        ok = True
+        for b in boxes:
+            dx, dy = ((b[0] + b[2]) / 2 - mx) / hw, ((b[1] + b[3]) / 2 - my) / hh
+            if not _RING_LO <= math.hypot(dx, dy) <= _RING_HI:
+                ok = False
+                break
+            quads.add((dx > 0, dy > 0))
+        if ok and len(quads) == 4:
+            gone.update((p.idx, prev.idx))
+    return [s for s in symbols if s.get("idx") not in gone] if gone else symbols
+
+
 def drop_outline_rings(symbols: list[Symbol]) -> list[Symbol]:
     """A marker's outline drawn as a filled ring right after its filled
     body (a stroke converted to an outline: ggplot2 points through some
@@ -314,7 +375,7 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
             cols.setdefault(b["rgb"], []).append((pos, b))
     tints = {}
 
-    def base_of(s: Symbol) -> Any:
+    def base_of(s: Symbol) -> Symbol | None:
         # (a filled disc rather than its ring, when the face lies on both;
         # of several, the first in the cell's order, largest first)
         found = None
@@ -322,7 +383,8 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
         gx, gy = int(s["cx"] // cell), int(s["cy"] // cell)
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
-                best_filled = best_open = None
+                best_filled: tuple[int, Symbol] | None = None
+                best_open: tuple[int, Symbol] | None = None
                 for rgb, lst in by_colour.get((gx + dx, gy + dy), {}).items():
                     tk = (paint, rgb)
                     if tk not in tints:
@@ -346,16 +408,21 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
                 if found is None and best_open is not None:
                     found = best_open[1]
         return found
-    faces = {}                        # id(face) -> its base
+    # id(face) -> its base: (the base's identity, its size, the marker made
+    # for the face or None) - a base may be shared by several faces; a
+    # twin's stand-in has an identity of its own (a negative number)
+    faces: dict[int, tuple[int, float, Symbol | None]] = {}
+    base_symbol: dict[int, Symbol] = {}     # id(face) -> its base, found under it
     for s in symbols:
         if s["shape"] == "circle" and s.get("idx") is not None:
             b = base_of(s)
             if b is not None:
-                faces[id(s)] = b
+                faces[id(s)] = (id(b), b["size"], None)
+                base_symbol[id(s)] = b
     # faces whose ring was flattened into pieces
     kinds = {}
     for s in symbols:
-        b = faces.get(id(s))
+        b = base_symbol.get(id(s))
         if b is not None and s["size"] > _SLIVER_MAX_SIZES * b["size"]:
             kinds.setdefault((_symbol_paint(s), round(s["size"], 1)), []).append(b)
     made: list[Symbol] = []
@@ -370,7 +437,7 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
         twin = next((m for m in made if abs(m["idx"] - s["idx"]) <= 2 and
                      math.hypot(m["cx"] - s["cx"], m["cy"] - s["cy"]) <= _FACE_CENTRE_SIZES * m["size"]), None)
         if twin is not None:
-            faces[id(s)] = {"size": twin["size"]}
+            faces[id(s)] = (-1 - len(faces), twin["size"], None)
             continue
         size = median(b["size"] for b in bases)
         filled = sum(1 for b in bases if b["filled"]) * 2 > len(bases) and \
@@ -381,23 +448,23 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
         m: Symbol = {**s, "size": size, "filled": filled, "rgb": rgb, "w": size, "h": size, "face_of": True}
         m.pop("outline_rgb", None)
         made.append(m)
-        faces[id(s)] = m
+        faces[id(s)] = (id(m), m["size"], m)
     # pieces within the ring of a face
     centres = PointGrid(cell)
     for s in symbols:
-        b = faces.get(id(s))
+        fb = faces.get(id(s))
         # (whole faces only: a sliver of a face lies off its marker's centre)
-        if b is not None and s["size"] > _SLIVER_MAX_SIZES * b["size"]:
-            centres.add((s, b["size"]), s["cx"], s["cy"])
+        if fb is not None and s["size"] > _SLIVER_MAX_SIZES * fb[1]:
+            centres.add((s, fb[1]), s["cx"], s["cy"])
 
     # (the bases of whole faces: a sliver of white may lie on any piece)
-    base_ids = {id(faces[id(s)]) for s in symbols
-                if id(s) in faces and s["size"] > _SLIVER_MAX_SIZES * faces[id(s)]["size"]}
+    base_ids = {faces[id(s)][0] for s in symbols
+                if id(s) in faces and s["size"] > _SLIVER_MAX_SIZES * faces[id(s)][1]}
     # a marker whose face is white is an open marker (panel (b)'s rings
     # with white insides), whether its base is the ring or a disc under it
-    white_faced = {id(faces[id(s)]) for s in symbols
+    white_faced = {faces[id(s)][0] for s in symbols
                    if id(s) in faces and (pr := _symbol_paint(s)) and min(pr) >= _WHITE_LEVEL and
-                   s["size"] > _SLIVER_MAX_SIZES * faces[id(s)]["size"]}
+                   s["size"] > _SLIVER_MAX_SIZES * faces[id(s)][1]}
 
     def piece(s: Symbol) -> bool:
         # a small piece near a face, or (painted before the face, on its
@@ -413,9 +480,9 @@ def drop_marker_faces(symbols: list[Symbol], paths: Sequence[Path] = ()) -> list
     out = []
     for s in symbols:
         if id(s) in faces:
-            b = faces[id(s)]
-            if b.get("face_of"):
-                out.append(b)          # the face stands for its marker
+            made_face = faces[id(s)][2]
+            if made_face is not None:
+                out.append(made_face)  # the face stands for its marker
             continue
         if s["shape"] == "circle" and centres.cells and id(s) not in base_ids and piece(s):
             continue
@@ -518,7 +585,7 @@ def drop_highlight_boxes(symbols: list[Symbol]) -> list[Symbol]:
     # (means drawn over the per-generator markers at the same value) stay
     cand = [s for s in symbols
             if not s.get("filled") and s["shape"] in ("square", "circle") and s["size"] > 0]
-    def style(s: Symbol) -> tuple:
+    def style(s: Symbol) -> tuple[str, RGB | None, float]:
         return (s["shape"], s["rgb"], round(s["size"], 1))
     total, hits = collections.Counter(), collections.Counter()
     hl = set()
@@ -542,6 +609,59 @@ _SHAFT_END_MIN_PT = 1.0   # no symbol at the shaft's other end: within 1 pt
 _SHAFT_END_SIZES = 0.7    # or 0.7 of that symbol's size
 _SHAFT_END_PT = 5         # (symbols looked for within 5 pt of the end)
 _SHAFT_THIN = 4           # a shaft filled as a rectangle: 4 times as long as wide or more
+_SHAFT_SLANT_FRAC = 0.45  # a slanted shaft: under 0.45 of the head's size wide,
+_SHAFT_PARALLEL = 0.02    # its long sides parallel (sine of the angle between them under 0.02)
+_LINE_HEAD_SIZES = 4      # an axis's arrowhead: on a straight line 4 times its size or longer (RankPseudo-RankIndependentObs-282)
+_LINE_HEAD_TIP_FRAC = 0.25  # its tip within 0.25 of its size of the line's end
+_LINE_HEAD_OFF_FRAC = 0.2   # its middle within 0.2 of its size of the line
+
+
+_FRAME_MIN_PT = 10    # a callout's frame: a stroked closed upright rectangle 10 pt across or more
+_FROM_FRAME_PT = 2.5  # a slanted shaft starts on it, within 2.5 pt of its edge
+
+
+def _frames(paths: list[Path]) -> list[Box]:
+    """The boxes of stroked closed upright rectangles 10 pt across or
+    more: the frames callouts are written in (a filled box with no stroke
+    is no frame: ITRS_2011ExecSum-031's yellow notes, their borders
+    dashed, the arrow from one to the 2005 triangle that point's line)."""
+    out = []
+    for p in paths:
+        if not p.stroke:
+            continue
+        for sp in p.subpaths:
+            b = upright_rect(sp)
+            if b is not None and min(b[2] - b[0], b[3] - b[1]) >= _FRAME_MIN_PT:
+                out.append(b)
+    return out
+
+
+def _from_box(shaft: tuple[Point, Point], head: Point, frames: list[Box]) -> bool:
+    """Whether a slanted shaft's free end (the one away from the head)
+    lies on a frame's edge, within 2.5 pt: an arrow from a callout - a
+    slanted bar ending at a marker otherwise is a line to it
+    (ITRS_2011ExecSum-031's 2005 triangle)."""
+    a, b = shaft
+    end = a if math.dist(a, head) > math.dist(b, head) else b
+    return any(f[0] - _FROM_FRAME_PT <= end[0] <= f[2] + _FROM_FRAME_PT and
+               f[1] - _FROM_FRAME_PT <= end[1] <= f[3] + _FROM_FRAME_PT and
+               min(abs(end[0] - f[0]), abs(end[0] - f[2]), abs(end[1] - f[1]), abs(end[1] - f[3])) <= _FROM_FRAME_PT
+               for f in frames)
+
+
+def _thin_shaft(q: list[Point], size: float) -> Iterator[tuple[Point, Point]]:
+    """The centre line (end, end) of a slanted four-cornered shaft under
+    0.35 of a head's size wide, 4 times as long or more, its long sides
+    parallel; nothing for any other shape."""
+    e1, e2 = math.dist(q[0], q[1]), math.dist(q[1], q[2])
+    if min(e1, e2) <= 0 or max(e1, e2) < _SHAFT_THIN * min(e1, e2) or min(e1, e2) > _SHAFT_SLANT_FRAC * size:
+        return
+    a, b, c, d = (q[0], q[1], q[2], q[3]) if e1 < e2 else (q[1], q[2], q[3], q[0])
+    s1 = (d[0] - a[0], d[1] - a[1])
+    s2 = (c[0] - b[0], c[1] - b[1])
+    if abs(s1[0] * s2[1] - s1[1] * s2[0]) > _SHAFT_PARALLEL * math.hypot(*s1) * math.hypot(*s2):
+        return
+    yield (((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ((c[0] + d[0]) / 2, (c[1] + d[1]) / 2))
 
 
 def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple[Point, Point, Point, float]] | None = None) -> list[Symbol]:
@@ -564,6 +684,14 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple
     for i, s in enumerate(symbols):
         near.add(i, (s["cx"], s["cy"], s["cx"], s["cy"]))
     gone = set()
+    # (the frames, read only when a slanted shaft asks: most pages have none)
+    known: list[list[Box]] = []
+
+    def frames() -> list[Box]:
+        if not known:
+            known.append(_frames(paths))
+        return known[0]
+
     def shafts(s: Symbol) -> Iterator[tuple[Point, Point]]:
         """Straight stroked lines drawn within two paths of the head, and
         thin filled rectangles in the head's own path (an arrow filled as
@@ -571,26 +699,57 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple
         maps, a 1 pt bar and a triangle), as (end, end)."""
         for d in (-2, -1, 1, 2):
             p = by_idx.get(s["idx"] + d)
-            if p is None or not p.stroke or p.fill or len(p.subpaths) != 1:
+            if p is None:
+                continue
+            if len(p.subpaths) != 1:
+                # (a stroked path of many lines may end in the shaft: gordon_
+                # cpu-014's axes, ticks and the "Predicted" arrow's shaft all
+                # one path - its lines starting by the head)
+                if p.stroke and not p.fill:
+                    c = (s["cx"], s["cy"])
+                    for sp in p.subpaths:
+                        seg = None if sp.closed else single_line(sp)
+                        if seg is not None and min(math.dist(seg[0], c), math.dist(seg[1], c)) <= \
+                                _SHAFT_REACH_SIZES * s["size"]:
+                            yield seg
                 continue
             sp = p.subpaths[0]
-            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
+            if p.fill and not p.stroke:
+                # (or a thin slanted shaft filled in a path of its own, drawn
+                # next to the head: that page's survival-curve callouts)
+                q = vertices(sp)
+                if not sp.segs.has_curves() and len(q) == 4 and \
+                        not all(abs(u[0] - v[0]) < 1e-3 or abs(u[1] - v[1]) < 1e-3 for u, v in zip(q, q[1:] + q[:1])):
+                    yield from (e for e in _thin_shaft(q, s["size"]) if _from_box(e, (s["cx"], s["cy"]), frames()))
                 continue
-            yield sp.start, sp.segs[0][1]
+            if not p.stroke or p.fill:
+                continue
+            seg = None if sp.closed else single_line(sp)
+            if seg is not None:
+                yield seg
         p = by_idx.get(s["idx"])
         if p is not None and p.fill and len(p.subpaths) > 1:
             for sp in p.subpaths:
                 if sp.segs.has_curves() or len(sp.segs) not in (3, 4):
                     continue
                 q = vertices(sp)
-                # (upright or level: a slanted bar ending at a marker is a
-                # line to it, ITRS_2011ExecSum-031's 2005 triangle)
-                if len(q) != 4 or not all(abs(u[0] - v[0]) < 1e-3 or abs(u[1] - v[1]) < 1e-3
-                                          for u, v in zip(q, q[1:] + q[:1])):
+                if len(q) != 4:
                     continue
                 e1, e2 = math.dist(q[0], q[1]), math.dist(q[1], q[2])
                 if min(e1, e2) <= 0 or max(e1, e2) < _SHAFT_THIN * min(e1, e2):
                     continue
+                # (upright or level: a slanted bar ending at a marker is a
+                # line to it, ITRS_2011ExecSum-031's 2005 triangle - unless
+                # far thinner than the head, its sides parallel
+                # Employee_Retention_and_Turnover-239's callout arrows, 1.1 to 1.5
+                # pt shafts under 3.7 pt heads)
+                if not all(abs(u[0] - v[0]) < 1e-3 or abs(u[1] - v[1]) < 1e-3 for u, v in zip(q, q[1:] + q[:1])):
+                    d1 = (q[1][0] - q[0][0], q[1][1] - q[0][1])
+                    d3 = (q[2][0] - q[3][0], q[2][1] - q[3][1])
+                    if min(e1, e2) > _SHAFT_SLANT_FRAC * s["size"] or \
+                            abs(d1[0] * d3[1] - d1[1] * d3[0]) > _SHAFT_PARALLEL * math.hypot(*d1) * math.hypot(*d3) or \
+                            not any(_from_box(e, (s["cx"], s["cy"]), frames()) for e in _thin_shaft(q, s["size"])):
+                        continue
                 if e1 < e2:     # the short sides q0-q1 and q2-q3
                     yield (((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2),
                            ((q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2))
@@ -598,8 +757,21 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple
                     yield (((q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2),
                            ((q[3][0] + q[0][0]) / 2, (q[3][1] + q[0][1]) / 2))
 
+    # (the long straight strokes, read only when a head has no shaft of
+    # its own: most pages have no triangles)
+    long_lines: list[list[tuple[Point, Point]]] = []
+
+    def lines() -> list[tuple[Point, Point]]:
+        if not long_lines:
+            long_lines.append([seg for p in paths if p.stroke and not p.fill for sp in p.subpaths
+                               if not sp.closed and (seg := single_line(sp)) is not None])
+        return long_lines[0]
+
     for s in tri:
         size = s["size"]
+        if _line_end_head(s, by_idx, lines):
+            gone.add(id(s))
+            continue
         for a, b in shafts(s):
             if math.dist(a, b) < size:
                 continue
@@ -627,7 +799,72 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple
                 L = math.dist(b, tip) or 1.0
                 arrows.append((tip, ((tip[0] - b[0]) / L, (tip[1] - b[1]) / L), b, size))
             break
+    if arrows is not None:
+        arrows += _drawn_arrows(paths, {s["idx"] for s in tri}, frames)
     return [s for s in symbols if id(s) not in gone]
+
+
+def _line_end_head(s: Symbol, by_idx: dict[int, Path], lines: Callable[[], list[tuple[Point, Point]]]) -> bool:
+    """Is triangle `s` the arrowhead at the end of a long straight line (an
+    axis drawn as an arrow: RankPseudo-RankIndependentObs-282's x and y
+    axes, each head with a stub shorter than itself drawn next to it, the
+    axis line long before)?  The line is 4 times the head's size or longer
+    and runs under the head: the head's middle within 0.2 of its size of
+    the line, short of its end, and its tip - the corner farthest from the
+    line's other end - within 0.25 of its size of that end.  (A marker on
+    a line's end is centred on it: its tip stands beyond.)"""
+    p = by_idx.get(s["idx"])
+    if p is None or not p.subpaths:
+        return False
+    corners = vertices(p.subpaths[0])
+    size = s["size"]
+    if not corners or size <= 0:
+        return False
+    c = (s["cx"], s["cy"])
+    for a, b in lines():
+        L = math.dist(a, b)
+        if L < _LINE_HEAD_SIZES * size:
+            continue
+        for far, end in ((a, b), (b, a)):
+            if math.dist(end, c) > size:
+                continue
+            u = ((end[0] - far[0]) / L, (end[1] - far[1]) / L)
+            along = (c[0] - far[0]) * u[0] + (c[1] - far[1]) * u[1]
+            off = abs((c[0] - far[0]) * u[1] - (c[1] - far[1]) * u[0])
+            tip = max(corners, key=lambda q: math.dist(q, far))
+            if off <= _LINE_HEAD_OFF_FRAC * size and along < L and \
+                    math.dist(tip, end) <= _LINE_HEAD_TIP_FRAC * size:
+                return True
+    return False
+
+
+def _drawn_arrows(paths: list[Path], seen: set[int], frames: Callable[[], list[Box]]) -> list[tuple[Point, Point, Point, float]]:
+    """Arrows filled as one path of a thin slanted shaft and a triangular
+    head that made no symbol (Employee_Retention_and_Turnover-239's "RJP
+    Nurses" callout: the shaft drawn first): (tip, unit direction, free
+    end, head size) each."""
+    out = []
+    for p in paths:
+        if not p.fill or p.idx in seen or len(p.subpaths) != 2:
+            continue
+        heads = [vertices(sp) for sp in p.subpaths if len(vertices(sp)) == 3 and not sp.segs.has_curves()]
+        quads = [vertices(sp) for sp in p.subpaths if len(vertices(sp)) == 4 and not sp.segs.has_curves()]
+        if len(heads) != 1 or len(quads) != 1:
+            continue
+        h = heads[0]
+        c = (sum(q[0] for q in h) / 3, sum(q[1] for q in h) / 3)
+        size = max(math.dist(u, v) for u in h for v in h)
+        for a, b in _thin_shaft(quads[0], size):
+            if not _from_box((a, b), c, frames()):
+                continue
+            if math.dist(b, c) < math.dist(a, c):
+                a, b = b, a
+            if math.dist(a, c) > _SHAFT_REACH_SIZES * size or math.dist(a, b) < size:
+                continue
+            tip = max(h, key=lambda q: math.dist(q, b))
+            L = math.dist(b, tip) or 1.0
+            out.append((tip, ((tip[0] - b[0]) / L, (tip[1] - b[1]) / L), b, size))
+    return out
 
 
 _TURNED_MIN = 20  # squares turned by an odd angle are markers in groups of 20 or more

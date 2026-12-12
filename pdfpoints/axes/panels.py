@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..geometry import median
+from ..geometry import median, mid_x
 from ..model import Axis, Line, Text, TickGroup, text_of
 from .build import (
     _BORDER_LONGEST_FRAC,
@@ -144,7 +144,7 @@ def _between_facing_axes(axes: list[Axis], debug: bool, *, page: Page) -> None:
                 key=lambda a: (round(a["lo"]), a["pos"]))
 
     def side(a: Axis) -> int:
-        cs = [0.5 * (tx["bbox"][0] + tx["bbox"][2]) for _, tx in a["labels"] if tx.get("bbox")]
+        cs = [mid_x(tx["bbox"]) for _, tx in a["labels"] if tx.get("bbox")]
         return 0 if not cs else (-1 if sum(cs) / len(cs) < a["pos"] else 1)
     for a, b in zip(ys, ys[1:]):
         if abs(a["lo"] - b["lo"]) > 1.0 or b["pos"] - a["pos"] < _FACING_MIN_PT or \

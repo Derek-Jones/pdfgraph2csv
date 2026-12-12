@@ -1,0 +1,1 @@
+page 1 graph 1: corner_pairs > broken_axis_graphs; x: ticks, log, 4 labels; y: ticks, piecewise, 12 labels; figure: y broken in 2 stretches

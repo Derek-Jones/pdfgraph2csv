@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,9,filled-circle,,0,"0.1,beta","4.05474,jsoncpp",black,#000000
+1,9,filled-circle,,0,"0.3,beta","4.07541,jsoncpp",black,#000000
+1,9,filled-circle,,0,"0.5,beta","3.83644,jsoncpp",black,#000000
+1,9,filled-circle,,0,"0.7,beta","3.75232,jsoncpp",black,#000000
+1,9,filled-circle,,0,"1,beta","3.72861,jsoncpp",black,#000000

@@ -112,7 +112,9 @@ drew and measured.
     "thresholds_changed": {"charts.lines._JOIN_PT": 0.02},
                                        PDFPOINTS_SET overrides     [now]
     "processing_time": 3.2,            run time, seconds           [derive]
-    "peak_memory_mb": 214                                          [derive]
+    "peak_memory_mb": 214              the largest process's peak  [derive]
+                                       (--jobs: of the main process
+                                       and those reading pages)
   },
 
   "warnings": [                        what stderr reports today   [now]
@@ -144,8 +146,11 @@ drew and measured.
 3.1 Identity and description
 
   "page": 1                            PDF page number             [now]
-  "graph": 1                           graph number within the PDF [now]
-  "graph_on_page": 1                   number within the page      [derive]
+  "graph": 1                           graph number within the page [now]
+  "graph_on_page": 1                   count of the page's records  [derive]
+                                       (differs from graph only for the
+                                       cells of a facet grid, which share
+                                       one graph number)
   "title": "Effect of size"            title above the plot        [now]
   "figure": "3b"                       figure number or letter     [now]
   "caption": "Figure 3. …"             caption text                [now]

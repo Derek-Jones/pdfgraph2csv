@@ -9,6 +9,7 @@ import re
 import sys
 from typing import cast
 
+from ..geometry import height
 from ..graphs import graph_rotation
 from ..model import GraphGeometry, GraphOut, GraphText, Symbol, Text
 from ..page import Page
@@ -80,9 +81,28 @@ def _share_row_captions(graphs: list[GraphText]) -> None:
         y0, y1 = g["rect"][1], g["rect"][3]
         row = [h for h in graphs if h is not g and h.get("figure") and
                min(y1, h["rect"][3]) - max(y0, h["rect"][1]) >=
-               _ROW_LEVEL_FRAC * min(y1 - y0, h["rect"][3] - h["rect"][1])]
+               _ROW_LEVEL_FRAC * min(y1 - y0, height(h["rect"]))]
         if row and len({(h["figure"], h["caption"]) for h in row}) == 1:
             g["figure"], g["caption"] = row[0]["figure"], row[0]["caption"]
+
+
+def _share_grid_captions(graphs: list[GraphText]) -> None:
+    """The cells of a facet grid with no caption take the one figure and
+    caption its other cells found: the grid is one graph (ICSE24_
+    Extrapolation-009's figure 7a: its bottom left panel, over the
+    sub-caption "(a) ...", found none, and so no share of the legend
+    its figure's top panel holds)."""
+    grids: dict[str, list[GraphText]] = {}
+    for g in graphs:
+        if (f := g.get("facet")) is not None:
+            grids.setdefault(f["grid"], []).append(g)
+    for cells in grids.values():
+        found = {(g["figure"], g["caption"]) for g in cells if g.get("figure")}
+        if len(found) == 1:
+            fig, cap = next(iter(found))
+            for g in cells:
+                if not g.get("figure"):
+                    g["figure"], g["caption"] = fig, cap
 
 
 def for_output(graphs: list[GraphText]) -> list[GraphOut]:
@@ -137,4 +157,5 @@ def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: l
                 print(f'[debug] graph {no} figure {g["figure"]}: {g["caption"]!r}',
                       file=sys.stderr)
     _share_row_captions(graphs)
+    _share_grid_captions(graphs)
     return graphs

@@ -112,7 +112,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 
 | Option | Meaning |
 |---|---|
-| (no `-o`) | a CSV file of its own for each graph with data points, named `INPUT_PAGE_GRAPH.csv`: INPUT the input's file name without `.pdf`, PAGE the page number, GRAPH the graph's count among the graphs with points on that page (1, 2, ...). Each file has its own header and only the columns its rows need; the `graph` column keeps the number counted through the document. Nothing on stdout. Replaced the single CSV of every graph (and the `--individual` option) at the user's request. |
+| (no `-o`) | a CSV file of its own for each graph with data points, named `INPUT_PAGE_GRAPH.csv`: INPUT the input's file name without `.pdf`, PAGE the page number, GRAPH the graph's count among the graphs with points on that page (1, 2, ...). Each file has its own header and only the columns its rows need; the `graph` column holds the same number (counted on each page; it was counted through the document until the user asked for this). Nothing on stdout. Replaced the single CSV of every graph (and the `--individual` option) at the user's request. |
 | `-o FILE`, `--output FILE` | write what the per-graph CSV files would hold to FILE instead, one after another, each with its header; no per-graph files. The file is created only when points are found. |
 | `--dir DIR` | write every CSV file generated to directory DIR (made if missing): the per-graph files, the `-o` file and the `-meta` file, their names taken as relative to DIR; with `--json` and no `-o`, the document goes to DIR/INPUT.json (the input's file name with `.pdf` replaced by `.json`), not stdout. Added at the user's request. |
 | `--namecol` | name the `x_coord` and `y_coord` columns after the graph's x and y axis descriptions (its axis titles: the words beside the axis beyond its tick labels, centred on it within 25% of its length, at most 1.5 times as long, 12 words at most, not a figure caption and not nearer another graph; for a facet grid, of the whole grid), `x_coord` / `y_coord` where there is none; a header of column names before each graph's rows. A name is the description's first four words once small words are left out ("the", "of", "a", "per", ...; any case: "Installs per year (thousands)" gives "Installs year (thousands)"; the user asked for this). For a graph with a scale on both sides the y name is the left (first) scale's; the `axis` column says which scale each value is read against. Added at the user's request. |
@@ -134,6 +134,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `--integer AXIS` | round the values of axis `x` or `y` (may be given twice) to whole numbers: data that can only be integers (counts) drawn with a little jitter. Category labels are left alone. Added at the user's request. |
 | `--password PW` | user or owner password of an encrypted file. |
 | `--max-memory MB` | use at most MB megabytes of address space; default: what is in use at the start plus 90% of the memory free then; 0: no limit. A page that runs out is reported (`warning: page N ran out of memory and was skipped`) and the next page is read. Added at the user's request. |
+| `--jobs N` | read the pages in N processes at once (default 1; 0: one per processor). The output is the same as from one process: files, meta records, JSON, warnings and the record of why each graph exists all in page order (the rows of pages that end early wait in the spill file, `output/spill.py`). With `--debug`, or a developer instrument that writes one record of the run (`PDFPOINTS_ROLES`, `PDFPOINTS_MARGINS`, `PDFPOINTS_SCALED`, `PDFPOINTS_SCALED_LOG`, `PDFPOINTS_RULE_STATS`, `PDFPOINTS_TRACE`), the pages are read in one process. See "Pages read in several processes" below. Added at the user's request. |
 | `--progress` | before each page is processed, print to standard output "page N: S.S s": its number and the seconds, to one decimal, since processing of the PDF began (opening and repairing the file included). Added at the user's request. |
 | `--value-name NAME` | series name of a column of numbers printed beside a horizontal bar chart's categories, one per category (section 12); default: the text just over the column, else none. Added at the user's request (2028-36058-001-007: mean_stereo_valence). |
 | `--debug` | print axis candidates, graph boxes, titles, legends to stderr. |
@@ -160,6 +161,7 @@ error (message `error: ...` on stderr); 2 for usage errors.
 | corrupt stream skipped | `warning: a corrupt <Filter> stream was skipped (<qpdf reason>)` e.g. `ASCII85Decode` |
 | a page failed (a bug) | `warning: page N could not be analysed (<ExceptionType>: <message>)`; with `PDFPOINTS_TRACEBACK=1` set, `page N:` and the traceback follow at once (the other pages are still read; `--debug` stops at the first) |
 | a page ran out of memory | `warning: page N ran out of memory and was skipped` (printed at once, not with the other warnings at the end; the next page is tried) |
+| a page-reading process stopped (`--jobs`) | `warning: page N was skipped: the process reading it stopped (killed by the system - out of memory? - or crashed)` (with the other warnings at the end; the other pages are read) |
 | out of memory reading the file | `error: out of memory reading <file>` |
 | huge content | `note: page N has M MB of drawing instructions; this may take a minute or two` (when the page's content exceeds 15 MB) |
 
@@ -182,6 +184,28 @@ pass: the interpreter's per-operator handler made a page that ran out fail
 operator after operator, four minutes instead of two seconds
 (out-of-memory-two-pages). Where no limit can be set (Windows), MemoryError
 is still caught the same way.
+
+**Pages read in several processes** (`--jobs N`, `parallel.py` and
+`pipeline.read_pages_apart`, at the user's request). Graphs are numbered
+from 1 on each page, so no page depends on another and pages can be read
+side by side. Each process is started afresh ("spawn", on every system)
+and opens the file itself; it is given the main process's settings
+(`context.SETTINGS`), producer profiles and `PDFPOINTS_SET` thresholds.
+A page writes only to its own part of the run's record (`RunInfo.page_part`),
+which the main process merges in page order (`RunInfo.merge`), with the
+page's new warnings; one process works the same way (`extract_pages`), so
+the two give the same record. At most N pages are given out at once, so
+when a process stops (the kernel's out-of-memory killer, a crash) the
+pages it may have been reading are known: each is read again alone, and
+one whose process stops again is a warning and skipped. Without
+`--max-memory` each process's address space is limited to what it uses at
+the start plus its share (1/N) of 90% of the memory free; `--max-memory
+MB` limits each process to MB. `--progress` prints a page as it is given
+out. The drawn-page cache (`read/page_cache.py`) is written whole or not
+at all (a temporary file renamed), and a temporary file is removed as
+left behind only when an hour old, so processes may share it.
+`extractor.peak_memory_mb` in the JSON is the largest process's peak.
+Developer instruments and `--debug` keep one process (see `--jobs`).
 
 
 ## 4. Output files
@@ -254,10 +278,12 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   labels all do (boxer 29, 32 and 45; the user asked for this), is
   written `"min,max"`: "30-39" `30,39`, "(2,4]" `2,4`, "[-Inf,0]"
   `-inf,0`, "< 29" `-inf,29`, "> 60" and "60+" `60,inf`, both ends always
-  (an end at zero is kept). Letters after a number are its unit: an SI
-  unit gives base units ("0-75 um" `0,7.5e-05`, metres), any other is
-  dropped; a label with no unit takes the one its axis's other labels
-  share (boxer 45's "425-2000" with "um" on a line of its own). On an x
+  (an end at zero is kept). Letters after a number are its unit, and the
+  numbers are written in it, as printed (the user asked for output in the
+  units of the input: "0-75 um" `0,75`, gordon_cpu-014's "0-1 year"
+  `0,1`); a label with no unit takes the one its axis's other labels
+  share, however spelt (boxer 45's "425-2000" with "um" on a line of its
+  own; gordon_cpu-014's ">4" after "3-4 years", `4,inf`). On an x
   axis whose labels pair their value with a second number
   in brackets (`50% (71)`) x is written `"percentage,total_amount"`
   (`50,71`; the user asked for this): the value on the axis's scale, then
@@ -265,7 +291,14 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   labels (beyond the outer labels, on from the outer two) - an estimate
   for a point between labelled ticks (2604.19400v1-015: 55% gets 89,
   half-way between 71 and 107), with the digits the positions resolve on
-  that scale. A chart of rows of categories (a category y axis) with a
+  that scale. A horizontal bar with a value printed at its end
+  (naming/barpairs.py: "5032 (166)") has x written as the printed number
+  then the bracketed one, `"5032,(166)"`, when the measured x agrees with
+  the printed number within 3% (or half a unit of its last digit, or
+  0.5% of the axis's span - a bar of 0 measured -0.04); otherwise both
+  are written, the measured x first: `"5021.3,5032,(166)"` (the user
+  asked for this: phd-thesis-048). A bar of its row that takes the
+  bracketed number has x that number, `166` (or `"measured,166"`). A chart of rows of categories (a category y axis) with a
   numeric scale along the bottom and another along the top writes every
   point's x as `"bottom,top"`, each read on its own scale, and no twin
   warning (2609.01527v1-004: `"1.5,0.09"`, percent of pipeline slots and
@@ -416,7 +449,7 @@ Suggested modules (lower layers first; no import cycles):
 ```
 opening the file    document
 drawing             tokenizer  fonts  ->  interpreter
-text                occlusion  text  ->  outlined_text
+text                text (labels, titles, groups)
 axes                scales (labels into a map)  ->  labels  ->  axes/ (segments, ticks, labelled,
                     categories, panels, logs, checks; build shared)
 graphs              titles  ->  graphs/ (pairing, sharing, twins, panels,
@@ -425,12 +458,14 @@ marks               symbols  fragments  charts/ (bars, lines, stems, boxes, area
                     marks/filters/ (drawn: judged from the shapes; placed: by where
                     they sit)
 naming              legend
-tools               tools  styles
+tools               producers (recorded names, styles, profiles)
+habits              producers/habits (one program's rules, plugged into the step lists)
 top                 pipeline  ->  cli  ->  pdfgraph2csv.py
-normalisation       normalise (between drawing and analysis)
+normalisation       normalise/ (between drawing and analysis: occlusion, discs,
+                    outlined_text, fill_stroke, words, drawn_numbers; stage)
 shared              geometry  spatial(indexes, union-find)  colours
                     page(page model)  model(record keys)  context(settings)
-                    thresholds(the constants as data)
+                    thresholds(the constants as data)  parse(values from strings)
 ```
 
 **Split by subject.** Modules hold one subject each, whatever their
@@ -442,8 +477,8 @@ drop rules judged from the shapes alone, once in marks/symbols.py, and
 `marks/filters/placed.py`, those judged by where marks sit, once strays.py -
 so that marks/symbols.py only finds marker shapes; and turning labels into a
 map is scales.py's alone (the month and year axes, '95-style years,
-durations and LabelPairs moved there from text/labels.py, which pairs ticks
-with labels). The splits changed no output.
+durations and LabelPairs moved there from text/labels.py, whose pairing of
+ticks with labels is now text/tick_labels.py). The splits changed no output.
 
 **A cache of drawn pages** (`read/page_cache.py`). With
 `PDFPOINTS_PAGE_CACHE` naming a directory, the record of each drawn page
@@ -471,7 +506,11 @@ next to every expected output (`tests/data/<stem>.why`, 182 files;
 in every case with an expected CSV or meta file, and show its
 differences after those in the points: a change in the output names the
 step behind it ("< page 1 graph 2: row_scale_graphs ..."). `--update`
-writes the records too.
+writes the records too. A line ends with the composites the graph is part
+of that its axes do not show ("figure: y broken in 3 stretches", "figure:
+inset in graph 1") and with what a well-read graph shows and this one
+does not ("checks: 11 of 77 points outside the plot"; section 10.4), so
+that a fragile graph is seen in the records.
 
 **Thresholds as data** (`thresholds.py`). Every tolerance, limit and
 ratio stays a named constant next to the code that uses it, its comment
@@ -534,7 +573,7 @@ several methods, each in its own module, behind one interface
 of more than 500, a curve's steps: RAPL_in_Action_Experiences-023 - all
 lines, the dark lines of panel
 borders, the numbers among the texts, the axes found so far), and the
-`Detector`s of `DETECTORS` run on it in order, each adding axes or
+detectors of `DETECTORS` (`rules.Step`s) run on it in order, each adding axes or
 reworking those found before:
 
 | detector | module | what it finds |
@@ -575,10 +614,12 @@ chosen so far, the graphs made), behind one interface
 | crossing_pairs | `graphs/pairing.py` | axes crossing inside the plot |
 | pair_graphs | `graphs/pairing.py` | each pair a graph, with its plot box |
 | twin_graphs | `graphs/twins.py` | one plot with two scales joined; reading order |
-| panel_graphs | `graphs/panels.py` | panels of small multiples, framed or open |
+| panel_graphs | `producers/habits/r.py` | panels of small multiples, framed or open (an R habit, plugged in) |
 | same_plot_graphs | `graphs/panels.py` | one plot found twice: the graph with more labels stays |
 | facet_graphs | `graphs/facets.py` | the cells of facet grids, named by their column and row strips (section 10.2) |
 | row_scale_graphs | `graphs/sharing.py` | small multiples on one y scale, written beside the first only |
+| grid_cell_graphs | `graphs/sharing.py` | a grid's cell with no labels of its own, not over half covered by a graph |
+| unread_scale_graphs | `graphs/unread.py` | a numeric axis and an unread row of ticks at a corner: values NA (section 10.3a) |
 | no_table_graphs | `graphs/nongraphs.py` | candidates that are tables or text go |
 
 `graphs/lookup.py` answers questions about the graphs once built (reading
@@ -620,7 +661,7 @@ plot and are no tiles (2401.16279-023). `--debug` reports the catalogue
 (colourbar.heat_tiles: inside its box, joined edge rows), from the
 catalogue's rectangles.
 
-**The normalisation stage** (`text/normalise.py`). Between the interpreter
+**The normalisation stage** (`normalise/stage.py`). Between the interpreter
 (what is drawn) and the analysis (axes, graphs, points), the drawing is
 rewritten into one standard form, so that the analysis meets each thing
 one way, by a list of named `Normaliser`s (NORMALISERS, in order) run on a
@@ -640,7 +681,7 @@ steps produce):
 | fill_stroke | a marker shape (at most 20 pt, not a rectangle) filled and then stroked as a separate path of the same outline (every coordinate within 0.01 pt; a stroke left open, ending where it began, counts: monotonicity-025's Stata dots), drawn one right after the other, becomes one path painted both ways, in the first one's place (no.ntnu_inspera_146721987_149459097-037's 11 714 markers: 23 428 paths to 11 714). Bars, frames and tick rectangles are left as drawn: the axes and bars read their pairs as they are (S1383762124002030 lost two graphs when they were joined) |
 | words | glyph runs merged into words and labels |
 | billions | "2.00B" among millions is billions, not bytes |
-| milli | "200m" is 0.2 where the page writes other bare SI prefixes ("1n", read as 1e-9 by parse_number: f, p, n, u, µ), or where a column or row holds two or more such numbers and two or more plain ones, every thousandth below every plain number above zero (640000.640010-007's 0, 200m ... 800m, 1 ... 1.6 volts); a bare "m" otherwise stays unread (minutes, months, millions) |
+| milli_labels (SPICE habit, `producers/habits/spice.py`) | "200m" is 0.2 where the page writes other bare SI prefixes ("1n", read as 1e-9 by parse_number: f, p, n, u, µ), or where a column or row holds two or more such numbers and two or more plain ones, every thousandth below every plain number above zero (640000.640010-007's 0, 200m ... 800m, 1 ... 1.6 volts); a bare "m" otherwise stays unread (minutes, months, millions) |
 | vector_minus | a drawn bar just before a number is its minus sign |
 
 `--debug` reports, per normaliser, the paths, raw texts and words it

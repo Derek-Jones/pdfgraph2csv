@@ -76,7 +76,8 @@ t 'name' --pdf FILE [options] [-- program arguments]
 Stdout must always be empty. Without `--expect` or `--counts` no CSV file
 may be written. Comparison, file by file: the same graphs' files; in each,
 the same rows in the same order; text columns identical; numeric columns within the
-tolerance; at most 10 differences listed, then "... and N more". The CSV
+tolerance (a cell of several comma-separated values agrees part by part, its numbers
+within the tolerance: "0.99999999,a" matches "1.0,a"); at most 10 differences listed, then "... and N more". The CSV
 parser must handle RFC 4180 quoting (a fast path when a line has no quote).
 Check that the checker catches every kind of difference by mutating
 expected files in a copy.
@@ -100,6 +101,15 @@ expected files in a copy.
   (`*.truth.csv`, compared with `--keep`); a rasterised scatter;
   variable-width and Marimekko bars, parallel coordinates, slope and
   dumbbell charts, a ridgeline plot.
+* `make_combination_pdfs.py` (matplotlib, numpy): features the graph
+  steps handle apart, combined in one chart, each written with its true
+  values (`*.truth_P_G.csv`) and compared to 0.0001: a broken y axis over
+  a log x axis with turned labels; an inset with a log scale; outlined x
+  labels turned 60 degrees on a log axis; a 2 x 2 grid with turned
+  labels; strip-named facets each with a broken y axis; plain labels
+  turned 30 degrees on log-log axes; twin scales, linear and log,
+  coloured as their series; a 2 x 2 facet_wrap on a log scale; bars on a
+  log scale with turned names; an inset in each panel of a grid.
 * `make_digit_templates.py` (Pillow + fonts): prints the digit templates
   embedded in the outlined-text reader, and the 'e' and '+' templates.
 * Generators must be deterministic (fixed seeds); re-running the standard-

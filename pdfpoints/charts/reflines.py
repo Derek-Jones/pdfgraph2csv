@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TypedDict
 
-from ..geometry import bbox_of, path_bbox, vertices
+from ..geometry import bbox_of, height, path_bbox, vertices, width
 from ..model import RGB, Box, GraphOut, Path, Point, Text, text_of
 from ..text.items import is_number
 
@@ -35,9 +35,9 @@ def _straight(p: Path) -> tuple[str, Box] | None:
         return None
     pts = vertices(sp)
     b = bbox_of(pts)
-    if b[3] - b[1] <= _REF_LEVEL_PT and b[2] - b[0] > _REF_LEVEL_PT:
+    if height(b) <= _REF_LEVEL_PT and width(b) > _REF_LEVEL_PT:
         return "h", b
-    if b[2] - b[0] <= _REF_LEVEL_PT and b[3] - b[1] > _REF_LEVEL_PT:
+    if width(b) <= _REF_LEVEL_PT and height(b) > _REF_LEVEL_PT:
         return "v", b
     return None
 
@@ -119,11 +119,11 @@ def reference_lines(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
         if st is None:
             continue
         kind, b = st
-        if kind == "h" and y0 <= b[1] <= y1 and b[2] - b[0] >= _REF_SPAN * w and \
-                b[0] <= x0 + (1 - _REF_SPAN) * w and b[2] >= x1 - (1 - _REF_SPAN) * w or kind == "v" and x0 <= b[0] <= x1 and b[3] - b[1] >= _REF_SPAN * h and \
+        if kind == "h" and y0 <= b[1] <= y1 and width(b) >= _REF_SPAN * w and \
+                b[0] <= x0 + (1 - _REF_SPAN) * w and b[2] >= x1 - (1 - _REF_SPAN) * w or kind == "v" and x0 <= b[0] <= x1 and height(b) >= _REF_SPAN * h and \
                 b[1] <= y0 + (1 - _REF_SPAN) * h and b[3] >= y1 - (1 - _REF_SPAN) * h:
             lines.append((p, kind, b))
-        elif kind == "h" and _REF_SAMPLE_MIN <= b[2] - b[0] <= _REF_SAMPLE_MAX and \
+        elif kind == "h" and _REF_SAMPLE_MIN <= width(b) <= _REF_SAMPLE_MAX and \
                 x0 - mx <= b[0] and b[2] <= x1 + mx and y0 - my <= b[1] <= y1 + my:
             samples.append((p, b))
     if not lines:

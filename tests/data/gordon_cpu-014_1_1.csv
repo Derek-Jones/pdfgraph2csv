@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,Sample,0,"0,1",29.312492,dimgray,#666666
+1,1,bar,Predicted,0,"0,1",30.855551,darkgray,#b2b2b2
+1,1,bar,Sample,0,"1,2",27.040037,dimgray,#666666
+1,1,bar,Predicted,0,"1,2",30.035844,darkgray,#b2b2b2
+1,1,bar,Sample,0,"2,3",22.277379,dimgray,#666666
+1,1,bar,Predicted,0,"2,3",16.679645,darkgray,#b2b2b2
+1,1,bar,Sample,0,"3,4",11.71668,dimgray,#666666
+1,1,bar,Predicted,0,"3,4",14.919356,darkgray,#b2b2b2
+1,1,bar,Sample,0,"4,inf",9.852956,dimgray,#666666
+1,1,bar,Predicted,0,"4,inf",8.18954,darkgray,#b2b2b2

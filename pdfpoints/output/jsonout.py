@@ -32,7 +32,7 @@ from .meta import tick_cells
 
 # Imported at run time, not only for type checking: Callable[[Row, str], ...]
 # in the signatures must resolve for typeguard (dyn7, dyn8).
-from .rows import Row
+from .row_record import Row
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -515,7 +515,7 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
 
     for i, r in enumerate(part):
         sym = str(r["symbol"])
-        filled: Any = None
+        filled: bool | None = None
         for pre, f in (("filled-", True), ("open-", False)):
             if sym.startswith(pre):
                 sym, filled = sym[len(pre):], f
@@ -810,8 +810,9 @@ def _find_doi(text: str) -> str:
 
 
 def peak_memory_mb() -> float:
-    """The process's peak resident memory, megabytes."""
-    r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    """The process's peak resident memory, megabytes: with --jobs, the
+    largest of its own and its page-reading processes' peaks."""
+    r = max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
     return round(r / (1024 * 1024) if sys.platform == "darwin" else r / 1024, 1)
 
 

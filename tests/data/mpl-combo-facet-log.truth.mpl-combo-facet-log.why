@@ -1,0 +1,4 @@
+page 1 graph 1: corner_pairs; x: ticks, linear, 3 labels; y: ticks, log, 4 labels
+page 1 graph 1: facet_graphs; x: ticks, linear, 0 labels, shared; y: ticks, log, 0 labels, shared
+page 1 graph 1: corner_pairs; x: ticks, linear, 3 labels; y: ticks, log, 4 labels
+page 1 graph 1: corner_pairs; x: ticks, linear, 3 labels; y: ticks, log, 4 labels

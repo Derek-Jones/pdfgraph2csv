@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from ..geometry import median, vertices
 from ..model import RGB, GraphOut, Path, Point, Symbol, text_of
-from .areas import _band_chains
+from .areas import band_chains
 
 _RIDGE_MIN = 3          # a ridgeline plot has 3 ridges or more
 _RIDGE_EVEN = 0.1       # its baselines evenly spaced within 10%
@@ -84,7 +84,7 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
         ridges = []
         tol = max(1.0, 0.01 * w)
         for p in paths:
-            ch = _band_chains(p, graph["rect"], tol, _RIDGE_POINTS, inside=False, repeats=True)
+            ch = band_chains(p, graph["rect"], tol, _RIDGE_POINTS, inside=False, repeats=True)
             if ch is None or ch[0][-1] - ch[0][0] < _RIDGE_SPAN * w or max(ch[2]) - min(ch[2]) > 0.01 * step:
                 continue
             k = category(min(ch[2]))

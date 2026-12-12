@@ -1,2 +1,2 @@
-page 1 graph 1: corner_pairs; x: ticks, linear, 4 labels; y: ticks, nominal, 29 labels
+page 1 graph 1: corner_pairs; x: ticks, linear, 4 labels; y: ticks, nominal, 29 labels; checks: plot 27% short of its clip box's width
 page 1 graph 2: corner_pairs; x: ticks, linear, 5 labels; y: ticks, nominal, 29 labels

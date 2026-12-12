@@ -6,12 +6,13 @@ from __future__ import annotations
 
 from typing import TypeVar
 
+from ...charts.boxes import BOX_SHAPES
 from ...colours import color_name
 from ...context import PRODUCER
-from ...geometry import rect_distance
+from ...geometry import height, rect_distance, width
 from ...marks.symbols import symbol_signature
-from ...model import BAND_SHAPES, RGB, GraphOut, Legend, Symbol
-from ...text.items import parse_number
+from ...model import BAND_SHAPES, RGB, Box, GraphOut, Legend, Symbol
+from ...parse import parse_number
 
 _K = TypeVar("_K")
 GNo = int                                # a graph number (model.GraphOut's "no")
@@ -22,6 +23,15 @@ def _claim(table: dict[_K, str | None], key: _K, label: str) -> None:
     """Record that `key` is named `label`; a key claimed by two different
     labels is ambiguous (None) and names nothing."""
     table[key] = label if table.get(key, label) == label else None
+
+
+def _seen_colour(s: Symbol) -> str:
+    """The colour a symbol shows, by name: a bar drawn as an outline only
+    shows the white within it (BayesianModelsCog_ReverseEngMind-445's
+    "Model" bars, named by an open square key: _claim of white below)."""
+    if s["shape"] == "bar" and s.get("outline") and not s.get("hatched"):
+        return color_name((1.0, 1.0, 1.0))[1]
+    return color_name(s["rgb"])[1]
 
 
 def _nearest_graph(graphs: list[GraphOut], s: Symbol) -> GraphOut:
@@ -42,6 +52,7 @@ _WHITE = 0.97            # channels over 0.97: white
 _BARS_NAMED_MIN = 3      # bar colours named: 3 bars or more
 _BARS_NAMED_FRAC = 0.75  # with names for 75% of them
 _SWATCH_COLOUR = 0.03    # a colour matching a swatch within 0.03
+_PANEL_SAME = 0.1        # panels sharing a figure's legend: sizes within 10% (2604.07769v1-006)
 
 
 class SeriesNamer:
@@ -70,10 +81,37 @@ class SeriesNamer:
         form_labels: dict[GNo, dict[tuple[str, bool], list[str]]] = {}  # (form_keys, before the check)
         self._shared: dict[object, bool] = {}         # graph no -> shares two page swatch colours
         self.symbols = symbols
+        self.by_line: dict[tuple[GNo, int], str | None] = {}   # (graph no, line's drawing step) -> label
+        # graph no -> its figure number ("" when none: no figure legend shared)
+        self.figure_of: dict[GNo, str] = {g["no"]: g.get("figure") or "" for g in graphs}
+        self.rect_of: dict[GNo, Box] = {g["no"]: g["rect"] for g in graphs}
+        self.keyed_in: dict[str, set[GNo]] = {}      # figure -> its panels with keys
+        # (figure, marker signature) -> label / None: the keys inside one
+        # panel of a figure, for its panels with no keys of their own
+        self.in_figure: dict[tuple[str, Signature], str | None] = {}
+        # (a little box plot in a key is one key: its points take its
+        # median's label - ICSE24_Extrapolation-009's red key's lowest
+        # point, at the edge between two keys, was given the next one's)
+        box_label = {(s["idx"], s["rgb"]): lab for s, lab in legend.items() if s["shape"] == "box-median"}
         for s, label in legend.items():
             g = _nearest_graph(graphs, s)
+            if s["shape"] in BOX_SHAPES:
+                label = box_label.get((s["idx"], s["rgb"]), label)
+                # (and its colour names the boxes of that colour)
+                if label and s["rgb"]:
+                    _claim(self.by_colour, (g["no"], color_name(s["rgb"])[1]), label)
+            if s["shape"] == "line":
+                # (a line's corner keys that line only, not every line of its
+                # look: cbook1_2-1507's 53 black pieces of four lines, one of
+                # whose corners stands by "<header>")
+                _claim(self.by_line, (g["no"], s["idx"]), label)
+                self.keyed.add(g["no"])
+                continue
             # (the same marker with different labels is ambiguous)
             _claim(self.by_marker, (g["no"], symbol_signature(s)), label)
+            if self.figure_of.get(g["no"]):
+                _claim(self.in_figure, (self.figure_of[g["no"]], symbol_signature(s)), label)
+                self.keyed_in.setdefault(self.figure_of[g["no"]], set()).add(g["no"])
             # (a marker drawn as an image is filled, while its key may have
             # been exported as an outline: shape and colour must do)
             _claim(self.by_shape, (g["no"], s["shape"], color_name(s["rgb"])[1]), label)
@@ -149,7 +187,18 @@ class SeriesNamer:
 
     def name(self, s: Symbol, g: GraphOut) -> str:
         """Series name of symbol `s` in graph `g`."""
-        named = self.line_names.get(id(s)) or self.by_marker.get((g["no"], symbol_signature(s)))
+        # (a box plot's points are named by the box's colour, not matched
+        # as markers: ICSE24_Extrapolation-009's red and teal boxes took
+        # either key's name by shape alone)
+        named = self.line_names.get(id(s)) or (self.by_line.get((g["no"], s["idx"])) if s["shape"] == "line" else
+                                                None if s["shape"] in BOX_SHAPES else
+                                                self.by_marker.get((g["no"], symbol_signature(s))))
+        # (a panel with no keys of its own takes the keys one panel of its
+        # figure holds for the whole figure, by marker: 2604.07769v1-006's
+        # eight panels, the legend in the first)
+        if not named and s["shape"] != "line" and g["no"] not in self.keyed and s not in self.legend and \
+                (fig := self.figure_of.get(g["no"])) and self._like_keyed(g, fig):
+            named = self.in_figure.get((fig, symbol_signature(s)))
         if named:
             return named
         if s.get("image"):
@@ -171,7 +220,7 @@ class SeriesNamer:
             # the category, which names the bar - no other graph's key:
             # 1356058.1356080-007's Figure 6, four bars in four greys, two
             # of them the greys of Figure 5's legend and of a triangle key)
-            return self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or \
+            return self.by_colour.get((g["no"], _seen_colour(s))) or \
                 self._by_form(g, s) or self._by_near_swatch(g, s)
         if s.get("label") and g["no"] not in self.keyed and parse_number(s["label"]) is None and \
                 s["shape"] not in ("bar", "tile", "line", "area", "stem", "tick", "errorbar", *BAND_SHAPES):
@@ -181,8 +230,20 @@ class SeriesNamer:
             # s41586-025-09215-4-005's panel a, nine dots each labelled,
             # its grey "Human" no "Control" of panel b's legend)
             return self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or ""
-        return (self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or self._figure_series(s)
+        return (self.by_colour.get((g["no"], _seen_colour(s))) or self._figure_series(s)
                 or self._by_form(g, s) or self._by_near_swatch(g, s) or self._page_swatch(g, s))
+
+    def _like_keyed(self, g: GraphOut, fig: str) -> bool:
+        """Is graph g a panel of the size of every panel of figure `fig`
+        that has keys (within 10% each way)?  Small multiples share one
+        legend; an inset or a panel of another kind does not (log-inset's
+        insets, 2610.30307v1-011's bar chart beside its scatter)."""
+        keyed = self.keyed_in.get(fig)
+        if not keyed:
+            return False
+        w, h = width(g["rect"]), height(g["rect"])
+        return all(abs(width(self.rect_of[k]) - w) <= _PANEL_SAME * w and
+                   abs(height(self.rect_of[k]) - h) <= _PANEL_SAME * h for k in keyed)
 
     def _bar_per_category(self, g: GraphOut) -> bool:
         """Is graph g a bar chart with a category axis, one bar at each of
@@ -224,7 +285,7 @@ class SeriesNamer:
         stand for the whole time)."""
         if g["no"] in self.keyed or not s.get("rgb"):
             return ""
-        name = self.page_colour.get(color_name(s["rgb"])[1])
+        name = self.page_colour.get(_seen_colour(s))
         if not name:
             return ""
         if g["no"] not in self._shared:
@@ -232,7 +293,7 @@ class SeriesNamer:
             x0, y0, x1, y1 = g["rect"]
             for o in self.symbols:
                 if o.get("rgb") and x0 <= o["cx"] <= x1 and y0 <= o["cy"] <= y1:
-                    near.add(color_name(o["rgb"])[1])
+                    near.add(_seen_colour(o))
             self._shared[g["no"]] = sum(1 for c in near if self.page_colour.get(c)) >= 2
         return name if self._shared[g["no"]] else ""
 

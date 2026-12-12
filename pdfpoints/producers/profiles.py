@@ -657,6 +657,13 @@ def configure(spec: str | None) -> Producers:
     return _current
 
 
+def install(producers: Producers) -> None:
+    """Use `producers` as this run's configuration: the one the main
+    process configured, given to a process that reads pages (--jobs)."""
+    global _current
+    _current = producers
+
+
 def current() -> Producers:
     """The configuration of this run (the default, read on first use; a
     shipped file that cannot be read gives no profiles)."""

@@ -20,8 +20,9 @@ each path a role that later steps ask about instead of looking again:
   light_rects  filled rectangles in a light, not white, colour (plot
                backgrounds: seaborn, ggplot2), by colour
   frames       stroked rectangles (legend frames, plot frames)
-  rings        rectangle outlines drawn as filled bands (ring_box): no
-               rectangles, no tiles
+  rings        rectangle outlines drawn as filled bands (ring_box,
+               paired_rings): no rectangles, no tiles; paths of several
+               (ring_groups) no bars either
   pattern_paths the pieces of fill patterns drawn one by one: lattices
                of touching crosses (_pattern_crosses), dots on a lattice
                over a legend swatch (_swatch_patterns)
@@ -40,14 +41,15 @@ paths it was built from: parts_of(page).  `--debug` reports what it holds.
 from __future__ import annotations
 
 import bisect
+import math
 import sys
 from collections.abc import Iterable, Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, TypeVar
 
-from .geometry import median, on_box_outline, outline_corners
+from .geometry import bbox_of, median, on_box_outline, outline_corners, vertices
 from .model import Box, Path, Point, RectPart, Subpath, Symbol
-from .spatial import PointGrid
+from .spatial import DisjointSets, PointGrid
 
 if TYPE_CHECKING:
     from .page import Page
@@ -61,6 +63,8 @@ _TILES_TOUCH = 0.5     # half the tiles touch a neighbour
 _LIGHT_MIN = 0.75      # a light colour: every channel 0.75 or more
 _LIGHT_MAX = 0.995     # and not white
 
+
+_B = TypeVar("_B", bound=tuple[float, ...])   # a box, perhaps with more fields after
 
 def upright_rect(sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of a subpath that is an upright rectangle (3 or 4
@@ -90,6 +94,7 @@ class Parts:
         self.rects: list[RectPart] = []
         self.rings = []                  # boxes of rectangle outlines drawn as filled bands
         self.ring_paths = set()
+        self.ring_groups = set()         # paths outlining several boxes so (paired_rings)
         # (each path's own parts taken from a catalogue of the same page made
         # before, for the paths it has too: the normalisation stage hands
         # on a new list, most or all of its paths the same)
@@ -97,24 +102,29 @@ class Parts:
         # entry for each of 2305.15675v1-015's 612 000 paths took 30 MB;
         # a path the old catalogue has no entry for is looked at again)
         known = reuse.by_path if reuse is not None else {}
-        self.by_path: dict[int, tuple[Path, Box | None, Sequence[RectPart]]] = {}
+        self.by_path: dict[int, tuple[Path, Sequence[Box], Sequence[RectPart]]] = {}
         for p in paths:
             if not (p.fill or p.stroke):
                 continue
             got = known.get(id(p))
             if got is not None and got[0] is p:
-                _p, ring, rects = got
+                _p, rings, rects = got
             else:
-                ring, rects = _path_parts(p)
-            if ring is not None or rects:
-                self.by_path[id(p)] = (p, ring, rects)
-            if ring is not None:
-                self.rings.append(ring)
+                rings, rects = _path_parts(p)
+            if rings or rects:
+                self.by_path[id(p)] = (p, rings, rects)
+            if rings:
+                self.rings += rings
                 self.ring_paths.add(p.idx)
+                if len(rings) > 1:
+                    self.ring_groups.add(p.idx)
                 continue
             if rects:
                 self.rects += rects
-        self.tiles = _tile_blocks([r for r in self.rects if r["filled"] and not r["stroked"] and _shown(r)])
+        # (a tile may be edged in white: seaborn's cell separators, 0.006 pt
+        # white round each of 2610.03095v1-019's 1760 cells)
+        self.tiles = _tile_blocks([r for r in self.rects if r["filled"] and _shown(r) and
+                                   (not r["stroked"] or white_edge(r))])
         self.tile_paths = {r["path"].idx for block in self.tiles for r in block}
         # each heat map's outline: the box of its tiles (its frame's sides)
         self.tile_boxes = [(min(r["box"][0] for r in b), min(r["box"][1] for r in b),
@@ -135,7 +145,8 @@ class Parts:
                 b2 = (xs[0], ys[0], xs[1], ys[1])
                 if b2[2] - b2[0] >= 2 and b2[3] - b2[1] >= 2:
                     self.light_rects.setdefault(tuple(round(c, 2) for c in rgb), []).append(b2)
-        self.frames = [r for r in self.rects if r["stroked"] and len(r["path"].subpaths) == 1]
+        self.frames = [r for r in self.rects if r["stroked"] and len(r["path"].subpaths) == 1 and
+                       r["path"].idx not in self.tile_paths]
         shapes = [(r["box"], fill) for r in self.rects
                   if (fill := r["fill"]) is not None and r["path"].idx not in light and
                   r["path"].idx not in self.tile_paths and min(fill) < _WHITE_MIN]
@@ -174,7 +185,7 @@ _DOT_SAME_PT = 0.05     # of one size, and on even steps, within 0.05 pt
 _DOT_STEP_MAX = 3       # steps up to three dot sizes
 
 
-def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set:
+def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
     """The shapes of a fill pattern drawn over a legend swatch: four or
     more small filled shapes of one colour and size, their middles on even
     steps both ways (two columns and two rows or more), no more than three
@@ -202,8 +213,7 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set:
         sp = p.subpaths[0]
         if not sp.closed or not sp.segs:
             continue
-        pts = [sp.start] + [g[-1] for g in sp.segs]
-        db = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
+        db = bbox_of(vertices(sp))
         if db[2] - db[0] > _DOT_MAX_PT or db[3] - db[1] > _DOT_MAX_PT:
             continue
         cx, cy = (db[0] + db[2]) / 2, (db[1] + db[3]) / 2
@@ -240,7 +250,7 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set:
     return out
 
 
-def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set:
+def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
     """The paths drawing a fill pattern piece by piece: crosses ("+" or
     "x": two straight strokes of one length, 0.5 to 6 pt, at right angles,
     meeting at their middles) of one length set side by side, each with
@@ -354,7 +364,7 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set:
     if not filled:
         return set()
 
-    def by_filled(x: float, y: float, reach: float) -> Any:
+    def by_filled(x: float, y: float, reach: float) -> bool:
         return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach for bx in filled)
     lattice = {c[3] for c in kept if by_filled(c[0], c[1], c[2])}
     if len(lattice) < _PATTERN_MIN:
@@ -422,6 +432,51 @@ def _shown(r: RectPart) -> bool:
 _RING_BAND_PT = 2.0  # a ring: an inner rectangle within 2 pt of the outer one
 
 
+_RING_PAIRS_MIN = 2  # outlines of several boxes in one path: 2 or more
+
+
+def paired_rings(p: Path) -> list[Box]:
+    """The outer boxes of a filled path that draws several rectangle
+    outlines as bands, each an outer contour and an inner one inside it,
+    every side 0.1 to 2 pt in from the outer box (corners may be rounded
+    by curves up to 0.5 pt long): Google-consumer-workloads-data-movement-
+    004's bar segments, outlined by Office in one path for each colour
+    band of seven stacks, read as seven black bars each.  Every contour
+    must pair up, or none counts.  [] when they do not."""
+    sps = p.subpaths
+    if len(sps) < 2 * _RING_PAIRS_MIN or len(sps) % 2:
+        return []
+    boxes = []
+    for sp in sps:
+        prev = sp.start
+        for g in sp.segs:
+            if g[0] == "c" and math.dist(prev, g[-1]) > _RING_CORNER_PT:
+                return []
+            prev = g[-1]
+        boxes.append(bbox_of(vertices(sp)))
+    order = sorted(range(len(boxes)), key=lambda i: -(boxes[i][2] - boxes[i][0]) * (boxes[i][3] - boxes[i][1]))
+    used: set[int] = set()
+    out = []
+    for i in order:
+        if i in used:
+            continue
+        o = boxes[i]
+        mate = next((j for j in order if j != i and j not in used and all(
+            _RING_INNER_PT <= d <= _RING_BAND_PT for d in (boxes[j][0] - o[0], boxes[j][1] - o[1],
+                                                           o[2] - boxes[j][2], o[3] - boxes[j][3]))), None)
+        if mate is None:
+            return []
+        # (a box three times as wide and high as its band, at least: the
+        # band no filled box itself)
+        q = boxes[mate]
+        band = max(q[0] - o[0], q[1] - o[1], o[2] - q[2], o[3] - q[3])
+        if min(o[2] - o[0], o[3] - o[1]) <= 3 * band:
+            return []
+        used |= {i, mate}
+        out.append(o)
+    return out
+
+
 def ring_box(p: Path) -> Box | None:
     """The outer box of a filled path that is a rectangle's outline drawn
     as a band - a stroke turned into a fill: every vertex within 2 pt of
@@ -435,12 +490,18 @@ def ring_box(p: Path) -> Box | None:
     and the frames were unread words and markers."""
     pts = []
     for sp in p.subpaths:
-        if sp.segs.has_curves():
-            return None
-        pts += [sp.start] + [g[-1] for g in sp.segs]
+        pts.append(sp.start)
+        for g in sp.segs:
+            # (corners rounded by tiny curves still make a ring: the
+            # outlines of Google-consumer-workloads-data-movement-004's bar
+            # segments, Office's, 0.13 pt wide with curves 0.2 pt long - a
+            # circle's quarters are no such corners)
+            if g[0] == "c" and math.dist(pts[-1], g[-1]) > _RING_CORNER_PT:
+                return None
+            pts.append(g[-1])
     if len(pts) < 6:
         return None
-    o = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
+    o = bbox_of(pts)
     if o[2] - o[0] <= 3 * _RING_BAND_PT or o[3] - o[1] <= 3 * _RING_BAND_PT:
         return None
     inner = 0
@@ -464,8 +525,7 @@ def ring_box(p: Path) -> Box | None:
     if len(p.subpaths) == 2:
         boxes = []
         for sp in p.subpaths:
-            q = [sp.start] + [g[-1] for g in sp.segs]
-            boxes.append((min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q)))
+            boxes.append(bbox_of(vertices(sp)))
         big, small = sorted(boxes, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))
         gaps = (small[0] - big[0], small[1] - big[1], big[2] - small[2], big[3] - small[3])
         if all(-0.01 <= g <= _RING_BAND_PT for g in gaps) and any(g > 0.01 for g in gaps):
@@ -475,9 +535,19 @@ def ring_box(p: Path) -> Box | None:
 
 _RING_INNER_PT = 0.1    # its inner outline 0.1 pt inside the outer box or more
 _RING_AREA_FRAC = 0.25  # or one contour enclosing a quarter of its box at most
+_RING_CORNER_PT = 0.5   # its corners may be curves up to 0.5 pt long
 
 
 _TILE_APART = 0.5   # tiles more than half a tile apart are in two maps
+
+
+_WHITE_EDGE = 0.97    # a white edge: every channel 0.97 or more
+
+
+def white_edge(r: RectPart) -> bool:
+    """Is a filled rectangle's outline white (a heat map's cell separator)?"""
+    rgb = r["path"].stroke_rgb
+    return rgb is not None and min(rgb) >= _WHITE_EDGE
 
 
 def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
@@ -529,23 +599,17 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
     return out
 
 
-def touching_groups(boxes: list[tuple[float, ...]], gap: float) -> list[list[tuple]]:
+def touching_groups(boxes: Sequence[_B], gap: float) -> list[list[_B]]:
     """Boxes (x0, y0, x1, y1, ...) in groups that touch, or face each other
-    across a gap of `gap` pt at most (each group in the boxes' order).
+    across a gap of `gap` pt at most (each group in the boxes' order, the
+    groups in the order of their first box).
     Two tables of cells side by side are two groups (rationality-handbook-
     244: two heat maps, and two tiled backgrounds, 129 pt apart)."""
-    boxes = list(boxes)
     if len(boxes) < 2:
-        return [boxes]
-    parent = list(range(len(boxes)))
-
-    def find(i: int) -> int:
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
+        return [list(boxes)]
+    sets = DisjointSets(len(boxes))
     size = max(max(b[2] - b[0], b[3] - b[1]) for b in boxes) + gap
-    cells = {}
+    cells: dict[tuple[int, int], list[int]] = {}
     for i, b in enumerate(boxes):
         cells.setdefault((int(b[0] // size), int(b[1] // size)), []).append(i)
     for (cx, cy), members in cells.items():
@@ -556,11 +620,8 @@ def touching_groups(boxes: list[tuple[float, ...]], gap: float) -> list[list[tup
                 if j > i:
                     c = boxes[j]
                     if c[0] - a[2] <= gap and a[0] - c[2] <= gap and c[1] - a[3] <= gap and a[1] - c[3] <= gap:
-                        parent[find(j)] = find(i)
-    groups = {}
-    for i, b in enumerate(boxes):
-        groups.setdefault(find(i), []).append(b)
-    return list(groups.values())
+                        sets.union(i, j)
+    return [[boxes[i] for i in group] for group in sets.groups()]
 
 
 def _full_grid(block: list[RectPart], tw: float, th: float) -> bool:
@@ -585,13 +646,25 @@ def _full_grid(block: list[RectPart], tw: float, th: float) -> bool:
 _NO_RECTS: tuple[RectPart, ...] = ()
 
 
-def _path_parts(p: Path) -> tuple[Box | None, Sequence[RectPart]]:
-    """One path's own parts: the box of the rectangle outline it draws as
-    a filled band (a ring), or else its upright rectangles (one shared
+_NO_RINGS: tuple[Box, ...] = ()
+
+
+def _path_parts(p: Path) -> tuple[Sequence[Box], Sequence[RectPart]]:
+    """One path's own parts: the boxes of the rectangle outlines it draws
+    as filled bands (rings), or else its upright rectangles (one shared
     empty tuple for none: most paths of a big page have none)."""
-    ring = ring_box(p) if p.fill and not p.stroke else None
-    if ring is not None:
-        return ring, _NO_RECTS
+    if p.fill and not p.stroke:
+        ring = ring_box(p)
+        if ring is not None:
+            return (ring,), _NO_RECTS
+        rings = paired_rings(p)
+        if rings:
+            return rings, _NO_RECTS
+    return _NO_RINGS, _upright_rects(p)
+
+
+def _upright_rects(p: Path) -> Sequence[RectPart]:
+    """A path's upright rectangles (the shared empty tuple for none)."""
     rects: list[RectPart] | None = None
     for sp in p.subpaths:
         b = upright_rect(sp)
@@ -604,7 +677,7 @@ def _path_parts(p: Path) -> tuple[Box | None, Sequence[RectPart]]:
                       "filled": bool(p.fill) and p.fill_rgb is not None,
                       "fill": p.fill_rgb if p.fill else None,
                       "stroked": bool(p.stroke)})
-    return None, rects if rects is not None else _NO_RECTS
+    return rects if rects is not None else _NO_RECTS
 
 
 def parts_of(page: Page, debug: bool = False) -> Parts:
@@ -632,9 +705,11 @@ def untiled(paths: list[Path], page: Page) -> list[Path]:
     patterns (parts.py): no markers, no bars (gopinath2014mutations-004's
     63 504 smoothScatter tiles were each a square marker, then checked
     against every bar; heuristics-improve-precision-erroneous-010's
-    cross-hatch tiles were "x" markers)."""
+    cross-hatch tiles were "x" markers), and the outlines of several
+    boxes drawn as filled bands (Google-consumer-workloads-data-movement-
+    004's bar segments' outlines, each a black bar)."""
     tiles: AbstractSet[int] = frozenset()
     if page.drawn is not None and page.drawn.paths is paths:
         pt = parts_of(page)
-        tiles = pt.tile_paths | pt.pattern_paths
+        tiles = pt.tile_paths | pt.pattern_paths | pt.ring_groups
     return [p for p in paths if p.idx not in tiles] if tiles else paths

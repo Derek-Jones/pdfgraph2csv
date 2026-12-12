@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from ..geometry import median
 from ..model import Axis, LinearMap, ScaleTicks, Text, text_of
-from ..text.items import parse_date, parse_number
+from ..parse import parse_date, parse_number
 
 if TYPE_CHECKING:
     from ..page import Page

@@ -217,6 +217,13 @@ files with known true values slightly worse.
   as a ring and strokes that too: circles 0.9 and 1.1 times the disc; an
   open circle three steps after a filled one with no ring between is a
   point of its own, horowitz2014-004).
+* **Dotted outlines**: eight or more small filled squares of one size (2
+  pt at most) in one path, ringing the filled shape drawn just before them
+  (40 pt across at most; each square 0.6 to 1.6 of the way from its middle
+  to its edge, on all four sides), are its dotted outline: neither the
+  squares nor the shape are points (ITRS_2011ExecSum-031: a yellow burst
+  over the plot ringed by 16 black squares, read as points of the black
+  2005 series).
 * **Dots hidden in a line**: a filled circle at most 1.3 × the width of a
   line of its colour that passes within a quarter of the line width of its
   centre cannot be seen (points at the vertices of a model curve): dropped,
@@ -255,11 +262,14 @@ files with known true values slightly worse.
 * A ring painted by a fill (an annulus) has the fill's colour, not the
   stroke colour left over in the graphics state.
 
-* On a page with no text in fonts (all text outlines: Ghostscript
-  `-dNoOutputFonts` copies), a grey or black symbol outside every plot
+* Where no text in fonts stands within 5 pt of a plot (its text all
+  outlines: Ghostscript `-dNoOutputFonts` copies; Gold_1-s2.0-
+  S016764232400131X-main-031, its caption and running head in fonts), a
+  grey or black symbol outside every plot
   whose shape, colour and size (within 25%) no marker inside a plot shares
   is a letter, not a point, when it stands right beside an unread outlined
-  word on its line (within 0.3 of the word's height) or alone at the middle
+  word on its line (within 0.3 of the word's height, or as far into it:
+  the "o" of "FN of HS-method", 0.6 pt into its "f") or alone at the middle
   of a plot's side, beyond it (an axis title): the "x" of "step-x" and of
   the x axis title in the user's test copies.
 * A hatch's tiles may leave gaps of whole steps (tiles that run past the
@@ -346,6 +356,78 @@ another, are centred in a graph that holds no other markers and none of
 them stands on its bottom edge (bars do). They are reported as
 `filled-rectangle`, and lines and boxes are not drawn from them; a box is
 at least 1.5 pt thick, so a dash with an error bar across it is no box.
+
+**Stroke markers** (`marks/stroke_markers.py`, Bach-PhD-132: pgfplots'
+"|" mark at each of a line's 233 vertices, 1.6 pt long): upright or level
+strokes of one segment drawn alone, 6 pt long or less and at least a
+tenth as wide as long (hairlines are the pixel columns of a marker drawn
+in strokes: 2021-GPCE), of one colour, direction and length (within 5%),
+none capped by a crossing stroke of its colour at an end (error bars)
+nor beside a parallel stroke of its colour (within half its length
+across, overlapping along), are markers when their middles lie on the
+vertices of a stroked line of their colour (within 0.5 pt) at five or
+more of them and 80% of its vertices or more. Every stroke of such a set
+on the page is then a marker (its legend sample too), symbol `open-vline`
+(upright) or `open-hline` (level), matplotlib's names for its "|" and "_"
+markers. Copies on one spot are judged once (ThomasBockPhD-073's 49 000
+plus markers on one spot each carry a stroke).
+
+**Markers set as text** (`marks/text_markers.py`, cbook1_2-1507: troff's
+"×" of the Symbol font at each point): a text of one marker character (×,
+∗, •, ●, ○, ■, □, ▲, △, ◆, ◇ and their small forms; not the ASCII "*" and
+"+", stars of significance and notes), upright, its middle inside a plot
+or on its edge, three or more of one character in a graph, is a marker of
+its shape at its middle (× and ∗ a quarter of the font size above the
+baseline, the others a third), moved to a stroked line's vertex within
+0.15 of a font size (the line joining the marks passes through the
+points) - not onto another line farther off (cbook1_2-083's dashed line).
+A glyph on a marker found already is that marker's dot (Seongmin-PhD-044).
+
+**Far shapes**: a shape outside every graph, farther than half the
+nearest graph's smaller side (and 30 pt), like no shape inside a graph,
+five of its kind on the page or fewer, with no label just right of it
+(within 2 font sizes; unread words count), and no square or rectangle, is
+no point (BanditAlgorithms_book-102's flask icon in the margin hid the
+graph's lines). Far shapes six or more of one kind in an evenly spaced row or
+column (middles in line within 0.5 pt, every gap within 10% of the
+median) are a diagram's dotted rule, whatever their kind and number
+(Google-consumer-workloads-data-movement-004's tiny squares down a
+diagram's columns, 60 pt from the bar chart they were given to).
+
+**Oblong box markers** (Employee_Retention_and_Turnover-239: open
+boxes 4.2 x 1.9 pt, too thin for shapes, which take boxes under 1 : 2 for
+none): closed upright rectangles of 6 pt or less, 0.3 to 0.85 as wide as
+long, of one fill, colour and shorter side (within 0.2 pt), whose
+middles lie on the vertices of a stroked line of their colour (within
+0.5 pt) - five or more, at 80% of its vertices or more - are markers
+(rectangles marked so; one path may draw them all).
+
+A stroke lying along the line at that vertex (both ends on its
+segments, within 0.1 pt) is a piece of the line, no marker
+(langdon_2022_TELO-019's gnuplot steps).
+
+**Plus markers as arms** (logpaper4DynamicCodecoveraage-007): rays out
+from one hub count as one marker when their lengths agree within 15%
+(arms 3.2 pt across and 3.5 pt up and down).
+
+**Letters on grid points** (fmcad-2016-proceedings-140: "X" on the
+inactive vertices of six tiny routing grids): a capital X set upright
+with its middle on a crossing of an x and a y tick of a graph (within a
+quarter of its size), three or more on the page in one size, is a cross
+at the crossing. It counts as a marker however big for its plot, and
+the letter is no longer text (no data label, legend name or title).
+
+**Shafts in many-line paths** (gordon_cpu-014): a stroked path of many
+lines drawn next to a head may hold its shaft (the axes, ticks and the
+"Predicted" arrow in one path): its lines starting by the head count.
+
+**Callout arrows** (the same Employee page): an arrow's shaft may be a
+thin slanted bar (under 0.45 of the head's size wide, its long sides
+parallel) when its free end lies on a stroked frame 10 pt across or more
+(within 2.5 pt) - in the head's path, in a path drawn next to it, or with
+the head in one path that made no shape; its head is no point. A filled
+box with no stroke is no frame (ITRS_2011ExecSum-031's yellow notes: the
+slanted bar from one to the 2005 triangle leaves that triangle a point).
 
 **Dotted lines drawn as pieces** (logpaper5Rediscoveries-007, PScript5
 and Distiller): each dot of a dotted curve is a small filled shape turned

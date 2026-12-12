@@ -1,1 +1,1 @@
-page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 7 labels
+page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 7 labels; checks: kept over a rival on the same plot (same_plot_graphs) by 5% (fragile)

@@ -1,0 +1,37 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,freetype,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R,2404,1000,1e+07,1e-08,1
+1,2,json,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R,1912,1000,1e+09,1e-08,1
+1,3,libcap,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R,2468,1000,1e+09,1e-08,1
+1,4,libpng,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R,928,1000,1e+09,1e-08,1
+1,5,libxml,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R,1580,1000,1e+07,1e-08,1
+1,6,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R,489,1000,1e+09,1e-08,1
+1,7,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),160,1000,1e+07,-4,1
+1,8,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),160,1000,1e+09,-4,1
+1,9,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),160,1000,1e+09,-4,1
+1,10,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),160,1000,1e+09,-4,1
+1,11,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),160,1000,1e+07,-4,1
+1,12,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),160,1000,1e+09,-4,1
+1,13,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),80,1000,1e+07,0,0.6
+1,14,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),80,1000,1e+09,0,0.6
+1,15,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),80,1000,1e+09,0,0.6
+1,16,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),80,1000,1e+09,0,0.6
+1,17,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),80,1000,1e+07,0,0.6
+1,18,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),80,1000,1e+09,0,0.6
+1,19,freetype,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),2404,1000,1e+07,1e-08,1
+1,20,json,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),1912,1000,1e+09,1e-08,1
+1,21,libcap,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),2468,1000,1e+09,1e-08,1
+1,22,libpng,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),928,1000,1e+09,1e-08,1
+1,23,libxml,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),1580,1000,1e+07,1e-08,1
+1,24,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),3,1000,1e+09,1e-08,1
+1,25,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+07,-1,3
+1,26,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,-1,3
+1,27,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,-1,3
+1,28,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,-1,3
+1,29,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+07,-1,3
+1,30,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,-1,3
+1,31,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+07,0,1.5
+1,32,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,0,1.5
+1,33,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,0,1.5
+1,34,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,0,1.5
+1,35,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+07,0,1.5
+1,36,,3.4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,R 3.6.3,R (ggplot2),320,1000,1e+09,0,1.5

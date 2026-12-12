@@ -1,0 +1,1171 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex,label,axis
+1,1,cross,best of 10 random shuffles,0,0,29.595642,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,0,1.299774255,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,0,34.524394,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,0,45.414958,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,0,34.875778,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,0.9999958,1.409816966,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,0.9999988,32.761832,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,0.9999988,39.07696,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,0.9999988,55.735719,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,0.9999988,39.441542,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,1.9999946,36.333732,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,1.9999946,62.54962,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,1.9999946,41.325593,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,2.0000004,36.333732,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,2.0000004,1.509471212,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,2.9999934,36.551088,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,2.9999963,39.748109,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,2.9999963,66.670289,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,2.9999963,46.470406,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,2.9999992,1.431205229,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,3.9999979,1.44989539,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,3.9999979,43.840757,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,3.9999979,69.690031,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,3.9999979,47.945577,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,4.0000008,39.094493,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,4.9999996,41.61603,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,4.9999996,1.452267387,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,4.9999996,43.325983,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,4.9999996,72.009909,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,4.9999996,49.460239,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,5.9999954,39.595647,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,5.9999954,46.432142,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,5.9999954,73.664055,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,5.9999954,49.829617,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,6.0000013,1.474492024,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,6.9999971,1.461316218,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,7.0000029,41.277004,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,7.0000029,47.208701,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,7.0000029,75.191756,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,7.0000029,51.324145,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,7.9999988,48.18247,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,7.9999988,1.457144257,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,7.9999988,53.266279,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,7.9999988,76.588431,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,7.9999988,52.427979,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,8.9999946,42.693367,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,8.9999946,46.802135,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,8.9999946,77.683819,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,8.9999946,53.818989,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,9.0000004,1.439879535,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,9.9999963,1.459271029,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,10.0000021,48.830889,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,10.0000021,49.581115,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,10.0000021,79.615288,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,10.0000021,54.420131,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,10.999998,45.019546,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,10.999998,1.471439949,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,10.999998,51.937578,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,10.999998,80.712433,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,10.999998,54.711317,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,11.9999967,51.426858,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,11.9999996,1.470283241,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,11.9999996,51.506048,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,11.9999996,81.769536,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,11.9999996,55.471728,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,12.9999984,1.477977489,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,13.0000013,50.561595,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,13.0000013,52.165142,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,13.0000013,82.713425,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,13.0000013,55.818326,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,13.9999971,1.477980867,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,13.9999971,55.304154,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,13.9999971,83.571994,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,13.9999971,56.397589,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,14.0000001,50.235789,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,14.9999988,48.971747,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,14.9999988,51.866513,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,14.9999988,84.393189,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,14.9999988,57.134949,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,15.0000017,1.473268458,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,15.9999947,48.265032,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,15.9999947,54.698531,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,15.9999947,85.173733,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,15.9999947,57.668832,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,16.0000005,1.473130066,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,16.9999963,1.465635805,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,17.0000021,55.701234,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,17.0000021,57.270593,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,17.0000021,85.880555,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,17.0000021,58.446359,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,17.999998,52.518581,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,17.999998,1.422063161,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,17.999998,56.232178,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,17.999998,86.526886,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,17.999998,60.700712,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,18.9999938,55.626312,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,18.9999938,56.289308,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,18.9999938,87.444144,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,18.9999938,60.70846,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,18.9999997,1.436871347,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,19.9999955,1.430931261,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,20.0000013,60.202339,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,20.0000013,60.202339,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,20.0000013,88.115946,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,20.0000013,61.430236,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,20.9999972,57.377332,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,20.9999972,1.417444664,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,20.9999972,61.285318,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,20.9999972,88.82547,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,20.9999972,62.517415,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,21.999993,61.08009,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,21.999993,89.454899,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,21.999993,62.786,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,21.9999959,52.972019,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,21.9999988,1.421360449,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,22.9999976,1.410412422,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,23.0000005,58.496823,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,23.0000005,61.441417,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,23.0000005,90.011719,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,23.0000005,63.670029,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,23.9999963,61.167359,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,23.9999963,90.626498,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,23.9999963,63.888291,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,23.9999993,59.312393,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,23.9999993,1.415165988,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,24.9999951,55.235437,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,24.999998,60.705273,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,24.999998,91.214454,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,24.999998,64.026784,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,25.0000009,1.421232305,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,25.9999968,1.424343358,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,25.9999997,62.926368,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,25.9999997,91.733158,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,25.9999997,64.249427,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,26.0000026,54.789217,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,26.9999955,1.418000736,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,27.0000013,59.407049,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,27.0000013,59.694902,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,27.0000013,92.210108,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,27.0000013,64.874014,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,27.9999972,58.09627,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,27.9999972,61.868365,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,27.9999972,92.646092,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,27.9999972,65.715207,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,28.0000001,1.406533628,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,28.9999989,61.050695,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,28.9999989,1.396725614,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,29.0000047,64.005311,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,29.0000047,93.067607,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,29.0000047,66.480392,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,29.9999947,1.395339867,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,30.0000005,60.42849,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,30.0000005,64.596217,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,30.0000005,93.494267,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,30.0000005,66.851888,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,30.9999964,59.897287,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,30.9999964,65.256533,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,30.9999964,93.861303,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,30.9999964,67.003353,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,31.0000022,1.397637968,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,31.9999922,65.191154,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,31.9999922,94.221842,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,31.9999922,66.927952,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,31.9999951,63.612178,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,31.999998,1.404547133,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,32.9999939,1.39214056,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,32.9999997,65.455084,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,32.9999997,94.523106,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,32.9999997,67.743754,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,33.0000026,60.099902,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,33.9999956,61.36341,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,33.9999956,64.454774,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,33.9999956,94.826745,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,33.9999956,68.114855,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,33.9999985,1.38902216,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,34.9999943,66.684455,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,34.9999972,1.390371816,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,34.9999972,67.017276,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,34.9999972,95.119823,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,34.9999972,68.258651,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,35.9999989,1.387166429,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,35.9999989,67.127297,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,35.9999989,95.409409,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,35.9999989,68.625609,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,36.0000018,66.948593,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,36.9999976,1.37397573,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,37.0000006,61.741797,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,37.0000006,67.924181,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,37.0000006,95.685291,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,37.0000006,69.488636,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,37.9999935,68.11133,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,37.9999964,68.111319,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,37.9999964,95.927888,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,37.9999964,69.530694,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,38.0000022,1.376610435,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,38.9999981,1.369788398,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,39.000001,61.758102,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,39.0000039,67.44816,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,39.0000039,96.148639,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,39.0000039,70.039816,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,39.9999997,1.366859287,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,39.9999997,68.103009,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,39.9999997,96.354942,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,39.9999997,70.341417,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,39.9999997,65.453524,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,40.9999956,67.073112,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,40.9999956,69.968492,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,40.9999956,96.554006,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,40.9999956,70.583056,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,41.0000014,1.365004879,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,41.9999972,1.364799994,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,42.0000031,66.515604,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,42.0000031,70.443111,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,42.0000031,96.753654,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,42.0000031,70.739679,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,42.999996,1.36500471,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,42.9999989,69.489475,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,42.9999989,70.366297,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,42.9999989,96.915896,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,42.9999989,70.847611,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,43.9999948,68.076755,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,43.9999948,97.067868,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,43.9999948,71.184379,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,43.9999977,65.896287,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,44.0000006,1.360702915,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,44.9999964,70.434665,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,44.9999964,97.206113,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,44.9999964,71.449665,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,44.9999964,66.455191,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,44.9999993,1.357599294,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,45.9999952,1.36073968,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,45.9999981,70.293498,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,45.9999981,97.330891,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,45.9999981,71.375323,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,46.000001,67.049538,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,46.9999969,66.019933,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,46.9999998,1.35613098,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,46.9999998,69.60605,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,46.9999998,97.454655,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,46.9999998,71.710402,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,47.9999956,65.921117,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,47.9999956,69.572989,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,47.9999956,97.571055,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,47.9999956,71.858309,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,48.0000014,1.354962815,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,48.9999973,1.351647891,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,49.0000002,71.33666,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,49.0000031,73.723882,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,49.0000031,97.680721,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,49.0000031,72.116546,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,49.9999989,69.954151,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,49.9999989,1.343278406,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,49.9999989,72.474709,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,49.9999989,97.784193,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,49.9999989,72.64544,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,50.9999948,72.375633,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,50.9999948,97.879964,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,50.9999948,72.685303,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,50.9999977,67.139864,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,51.0000006,1.343853593,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,51.9999965,1.333821157,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,52.0000023,68.040209,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,52.0000023,72.735772,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,52.0000023,97.964553,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,52.0000023,73.298572,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,52.9999981,74.0351,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,52.9999981,1.341145188,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,52.9999981,74.035105,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,52.9999981,98.046563,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,52.9999981,72.95694,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,53.999994,74.681126,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,53.999994,98.118462,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,53.999994,74.230548,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,53.9999969,68.606967,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,53.9999998,1.319232383,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,54.9999956,1.318507882,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,55.0000015,72.369952,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,55.0000015,98.184808,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,55.0000015,74.321803,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,55.0000015,71.378724,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,55.9999973,1.324178588,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,55.9999973,73.048645,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,55.9999973,98.249849,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,55.9999973,74.050605,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,56.0000002,71.508929,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,56.9999961,71.307197,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,56.999999,74.661206,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,56.999999,98.311692,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,56.999999,74.333829,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,56.999999,1.319989089,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,58.0000006,71.237123,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,58.0000006,1.320133279,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,58.0000065,74.811534,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,58.0000065,98.373005,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,58.0000065,74.372025,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,58.9999965,76.566473,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,58.9999965,98.433531,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,58.9999965,75.352567,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,58.9999965,1.303855598,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,58.9999994,75.934009,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,59.9999981,69.947722,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,59.9999981,75.141714,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,59.9999981,98.493988,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,59.9999981,74.658763,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,60.000004,1.31670119,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,60.999994,72.334684,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,60.999994,77.063005,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,60.999994,98.552802,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,60.999994,75.31069,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,60.9999998,1.306147111,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,61.9999957,1.309527205,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,62.0000015,69.017193,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,62.0000015,75.59772,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,62.0000015,98.607021,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,62.0000015,75.156432,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,62.9999973,76.134013,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,62.9999973,76.134002,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,62.9999973,98.664123,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,62.9999973,74.972987,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,63.0000002,1.313467285,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,63.9999932,78.055179,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,63.9999932,98.717712,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,63.9999932,75.532465,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,63.9999961,71.991869,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,63.999999,1.304501388,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,64.9999948,1.31076192,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,65.0000007,73.368421,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,65.0000007,78.898118,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,65.0000007,98.770659,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,65.0000007,75.209818,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,65.9999965,77.164777,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,65.9999965,98.819608,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,65.9999965,75.571382,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,65.9999994,73.024672,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,65.9999994,1.305171275,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,66.9999953,76.700439,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,66.9999982,1.297024186,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,66.9999982,78.85561,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,66.9999982,98.863952,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,66.9999982,76.083172,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,67.9999998,1.284194077,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,67.9999998,76.859218,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,67.9999998,98.909613,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,67.9999998,76.883546,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,68.0000028,73.77385,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,68.9999986,71.500123,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,68.9999986,1.299644618,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,69.0000015,77.472031,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,69.0000015,98.95157,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,69.0000015,75.996083,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,69.9999974,76.097844,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,69.9999974,77.889925,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,69.9999974,98.99382,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,69.9999974,76.205866,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,70.0000032,1.296638795,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,70.999999,1.279757663,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,71.0000019,78.222617,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,71.0000048,78.992881,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,71.0000048,99.03447,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,71.0000048,77.249129,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,71.9999949,1.279646353,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,72.0000007,78.668471,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,72.0000007,99.072722,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,72.0000007,77.285726,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,72.0000007,76.595249,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,72.9999965,72.820339,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,72.9999965,80.2506,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,72.9999965,99.113181,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,72.9999965,77.343965,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,73.0000024,1.279207897,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,73.9999924,79.339023,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,73.9999924,99.150949,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,73.9999924,76.622809,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,73.9999982,73.737541,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,73.9999982,1.291660919,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,74.999994,1.29197033,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,74.9999999,81.490343,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,74.9999999,81.490331,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,74.9999999,99.187106,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,74.9999999,76.63229,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,75.9999986,72.806533,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,76.0000015,1.288400102,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,76.0000015,80.246766,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,76.0000015,99.22171,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,76.0000015,76.872781,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,76.9999916,78.898799,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,76.9999916,99.254095,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,76.9999916,76.642425,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,76.9999945,74.191941,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,76.9999974,1.292667721,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,77.999999,1.284351105,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,77.999999,81.192514,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,77.999999,99.284712,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,77.999999,77.16561,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,78.000002,76.535298,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,78.9999978,78.29826,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,78.9999978,1.287505342,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,79.0000007,82.068575,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,79.0000007,99.314012,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,79.0000007,76.99811,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,79.9999966,80.654723,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,79.9999966,80.654734,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,79.9999966,99.342208,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,79.9999966,85.394112,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,80.0000024,1.162030922,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,80.9999982,1.168459799,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,81.0000011,78.258848,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,81.000004,79.805855,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,81.000004,99.368884,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,81.000004,84.943861,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,81.9999999,78.224424,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,81.9999999,1.168599063,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,81.9999999,81.644246,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,81.9999999,99.395313,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,81.9999999,84.956259,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,82.9999957,76.990904,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,82.9999957,80.324706,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,82.9999957,99.419951,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,82.9999957,84.788308,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,83.0000016,1.171186052,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,83.9999974,1.150290887,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,84.0000003,78.387882,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,84.0000032,83.424937,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,84.0000032,99.443542,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,84.0000032,86.359791,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,84.9999991,76.947742,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,84.9999991,1.155998162,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,84.9999991,83.77944,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,84.9999991,99.466085,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,84.9999991,85.94992,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,85.9999949,82.611822,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,85.9999949,99.488257,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,85.9999949,86.456913,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,85.9999978,82.328012,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,86.0000007,1.149520331,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,86.9999966,1.150917816,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,87.0000024,78.849979,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,87.0000024,83.676176,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,87.0000024,99.508335,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,87.0000024,86.368642,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,87.9999983,1.163807042,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,87.9999983,82.188229,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,87.9999983,99.530439,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,87.9999983,85.424437,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,88.0000012,81.159582,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,88.999997,77.746883,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,88.9999999,82.87927,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,88.9999999,99.549188,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,88.9999999,85.658171,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,89.0000028,1.160870358,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,89.9999958,80.254429,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,89.9999958,85.127441,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,89.9999958,99.568162,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,89.9999958,86.902986,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,89.9999987,1.14457314,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,90.9999974,1.142180451,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,91.0000003,83.176277,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,91.0000033,83.572393,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,91.0000033,99.585447,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,91.0000033,87.101442,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,91.9999991,84.031208,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,91.9999991,1.142220679,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,91.9999991,84.031208,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,91.9999991,99.602855,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,91.9999991,87.113592,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,92.9999949,84.625729,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,92.9999949,84.625724,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,92.9999949,99.619847,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,92.9999949,86.624739,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,93.0000008,1.148815873,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,93.9999966,1.130498717,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,94.0000024,84.272549,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,94.0000024,85.014301,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,94.0000024,99.636344,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,94.0000024,88.052864,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,94.9999983,80.584998,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,94.9999983,1.144377094,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,94.9999983,86.006312,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,94.9999983,99.651625,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,94.9999983,86.990841,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,95.9999941,84.951023,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,95.9999941,99.665216,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,95.9999941,88.418853,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,95.999997,81.935206,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,95.9999999,1.126176568,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,96.9999958,1.12614898,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,97.0000016,85.074528,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,97.0000016,99.680733,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,97.0000016,88.434787,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,97.0000045,82.594931,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,97.9999975,83.976741,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,97.9999975,85.12806,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,97.9999975,99.692613,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,97.9999975,88.570172,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,98.0000004,1.124573016,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,98.9999962,83.509306,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,98.9999991,1.11547858,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,98.9999991,88.182557,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,98.9999991,99.703321,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,98.9999991,89.307116,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,99.9999979,1.120785094,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,100.0000008,86.472447,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,100.0000008,99.715213,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,100.0000008,88.891806,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,100.0000037,83.055035,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,100.9999966,1.114515356,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,101.0000025,82.525791,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,101.0000025,87.17209,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,101.0000025,99.725606,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,101.0000025,89.404789,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,101.9999954,84.769475,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,101.9999983,88.33601,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,101.9999983,99.735921,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,101.9999983,89.058506,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,102.0000041,1.118932825,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,103,83.379231,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,103,1.109926475,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,103.0000058,86.312773,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,103.0000058,99.746641,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,103.0000058,89.796047,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,103.9999958,1.109261823,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,104.0000016,83.057152,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,104.0000016,86.703157,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,104.0000016,99.755593,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,104.0000016,89.858317,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,104.9999975,85.895667,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,104.9999975,85.974332,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,104.9999975,99.763937,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,104.9999975,89.149232,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,105.0000033,1.11811413,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,105.9999933,85.877706,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,105.9999933,86.668081,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,105.9999933,99.773159,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,105.9999933,89.99859,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,105.9999992,1.10773898,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,106.9999979,1.105240302,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,107.0000008,84.459558,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,107.0000008,87.102038,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,107.0000008,99.781244,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,107.0000008,90.21085,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,107.9999967,1.107071373,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,107.9999967,85.343947,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,107.9999967,87.763813,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,107.9999967,99.789667,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,107.9999967,90.068168,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,108.9999954,83.369777,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,108.9999983,1.104407756,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,108.9999983,88.487176,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,108.9999983,99.797707,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,108.9999983,90.294245,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,109.9999971,1.106453115,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,110,87.237812,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,110,89.772816,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,110,99.805747,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,110,90.133378,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,110.9999988,83.513664,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,110.9999988,1.10339037,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,111.0000017,87.872741,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,111.0000017,99.812965,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,111.0000017,90.391919,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,111.9999975,83.352842,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,111.9999975,89.788919,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,111.9999975,99.820397,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,111.9999975,90.174929,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,112.0000004,1.106108093,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,112.9999992,1.103995988,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,113.0000021,87.240683,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,113.000005,87.595001,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,113.000005,99.827683,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,113.000005,90.355322,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,114.0000008,87.471884,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,114.0000008,87.797386,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,114.0000008,99.834709,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,114.0000008,90.584553,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,114.0000008,1.101299294,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,114.9999967,83.941017,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,114.9999967,90.08708,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,114.9999967,99.841995,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,114.9999967,90.374544,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,115.0000025,1.103919726,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,115.9999984,1.102116187,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,116.0000042,88.147452,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,116.0000042,88.188142,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,116.0000042,99.848909,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,116.0000042,90.529781,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,116.9999942,1.099405839,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,117,87.839686,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,117,91.732651,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,117,99.855507,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,117,90.760588,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,117.9999959,88.879312,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,117.9999959,89.183295,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,117.9999959,99.862275,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,117.9999959,90.64742,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,118.0000017,1.100842399,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,118.9999975,1.09838133,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,118.9999975,89.920295,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,118.9999975,99.868412,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,118.9999975,90.85762,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,119.0000004,87.733505,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,119.9999963,1.099371607,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,119.9999992,85.719648,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,119.9999992,90.207117,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,119.9999992,99.874143,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,119.9999992,90.780406,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,120.999998,88.907542,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,120.999998,1.098826824,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,121.0000009,88.907548,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,121.0000009,99.880044,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,121.0000009,90.831079,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,121.9999967,85.46413,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,121.9999967,91.318698,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,121.9999967,99.885505,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,121.9999967,90.840774,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,121.9999996,1.098769987,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,122.9999984,1.095877416,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,122.9999984,90.066693,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,122.9999984,99.89064,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,122.9999984,91.086996,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,123.0000013,88.005683,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,124.0000001,1.098756024,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,124.0000001,87.183463,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,124.0000001,90.092249,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,124.0000001,99.895268,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,124.0000001,90.85083,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,124.9999959,87.505322,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,124.9999959,90.872923,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,124.9999959,99.899401,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,124.9999959,91.050771,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,125.0000017,1.096405703,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,125.9999976,1.093479547,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,126.0000034,85.147862,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,126.0000034,90.898022,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,126.0000034,99.9035,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,126.0000034,91.299966,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,126.9999992,89.594658,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,126.9999992,1.090887379,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,126.9999992,90.348031,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,126.9999992,99.907261,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,126.9999992,91.521978,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,127.9999951,91.16229,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,127.9999951,91.162284,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,127.9999951,99.911247,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,127.9999951,91.461172,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,128.0000009,1.091650447,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,128.9999967,1.088838698,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,129.0000026,87.869329,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,129.0000026,91.989042,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,129.0000026,99.914614,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,129.0000026,91.702203,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,129.9999955,1.091103074,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,129.9999984,88.154963,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,129.9999984,90.048699,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,129.9999984,99.91887,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,129.9999984,91.514355,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,130.9999972,89.405927,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,131.0000001,1.088477799,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,131.0000001,91.235657,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,131.0000001,99.922361,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,131.0000001,91.739914,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,131.9999988,1.087895518,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,132.0000017,90.90041,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,132.0000017,92.253697,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,132.0000017,99.925852,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,132.0000017,91.792602,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,132.9999976,90.506208,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,132.9999976,1.087730327,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,133.0000034,91.576192,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,133.0000034,99.929083,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,133.0000034,91.809628,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,133.9999993,89.605294,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,133.9999993,92.809595,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,133.9999993,99.932045,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,133.9999993,91.577594,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,134.0000022,1.090498187,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,134.9999951,92.821503,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,134.9999951,92.821503,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,134.9999951,99.935006,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,134.9999951,92.540964,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,135.0000009,1.079260624,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,135.9999968,1.078641718,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,136.0000026,91.760093,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,136.0000026,93.250629,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,136.0000026,99.937585,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,136.0000026,92.596884,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,136.9999984,92.334334,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,136.9999984,1.076124798,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,136.9999984,92.35342,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,136.9999984,99.940175,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,136.9999984,92.817477,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,137.9999943,92.295992,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,137.9999943,92.79624,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,137.9999943,99.942754,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,137.9999943,92.644336,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,138.0000001,1.078148818,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,138.999996,1.075350216,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,139.0000018,90.316344,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,139.0000018,92.004046,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,139.0000018,99.945231,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,139.0000018,92.889522,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,139.9999976,1.074960687,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,139.9999976,90.757733,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,140.0000034,92.095076,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,140.0000034,99.947382,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,140.0000034,92.925443,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,140.9999935,94.541798,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,140.9999935,99.949442,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,140.9999935,93.438562,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,140.9999964,91.759023,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,140.9999993,1.069123325,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,141.999998,1.070842832,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,142.000001,90.422784,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,142.000001,94.27185,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,142.000001,99.951255,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,142.000001,93.289101,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,142.9999968,93.371404,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,142.9999968,99.953181,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,142.9999968,93.502127,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,142.9999997,91.909734,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,142.9999997,1.068441585,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,143.9999985,93.883582,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,143.9999985,94.370087,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,143.9999985,99.95487,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,143.9999985,93.504751,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,144.0000043,1.068429762,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,144.9999972,1.0680989,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,145.0000001,92.016292,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,145.0000001,99.956874,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,145.0000001,93.53583,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,145.000003,91.577909,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,145.999996,1.068028494,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,146.0000018,93.405884,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,146.0000018,94.301296,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,146.0000018,99.958541,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,146.0000018,93.543588,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,146.9999976,91.490212,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,146.9999976,95.068137,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,146.9999976,99.959993,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,146.9999976,93.562382,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,147.0000035,1.067830646,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,147.9999935,94.735406,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,147.9999935,99.961469,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,147.9999935,93.569994,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,147.9999993,1.067760381,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,147.9999993,91.925318,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,148.9999952,1.067499841,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,149.000001,90.69186,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,149.000001,94.235591,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,149.000001,99.962978,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,149.000001,93.594407,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,149.9999968,95.040019,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,149.9999968,99.965365,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,149.9999968,93.596501,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,149.9999997,92.886555,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,150.0000026,1.067501671,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,150.9999927,91.991176,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,150.9999927,95.443241,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,150.9999927,99.966806,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,150.9999927,93.632152,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,150.9999985,1.06711324,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,151.9999972,1.06743667,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,152.0000002,92.742685,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,152.0000002,96.045498,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,152.0000002,99.968304,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,152.0000002,93.604981,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,152.999996,95.610004,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,152.999996,99.969779,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,152.999996,94.416852,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,152.9999989,91.964674,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,153.0000018,1.058342431,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,153.9999977,91.408185,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,153.9999977,1.058303864,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,153.9999977,94.832973,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,153.9999977,99.97104,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,153.9999977,94.421491,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,154.9999993,1.058301386,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,154.9999993,95.918767,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,154.9999993,99.972358,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,154.9999993,94.422966,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,155.0000022,95.497748,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,156.000001,1.058227574,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,156.000001,95.409482,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,156.000001,95.409482,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,156.000001,99.97336,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,156.000001,94.430522,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,156.9999969,91.350075,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,156.9999969,94.624636,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,156.9999969,99.974745,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,156.9999969,94.436682,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,157.0000027,1.05817403,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,157.9999985,1.051606508,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,157.9999985,95.058076,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,157.9999985,99.975814,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,157.9999985,95.031968,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,158.0000043,92.147443,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,159.0000002,94.689671,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,159.0000002,95.441502,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,159.0000002,99.976963,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,159.0000002,95.009841,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,159.0000002,1.051861784,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,159.999996,94.45869,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,159.999996,96.473009,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,159.999996,99.978067,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,159.999996,95.009841,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,160.0000019,1.051873157,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,160.9999977,1.051540297,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,161.0000035,96.949599,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,161.0000035,99.978799,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,161.0000035,95.040853,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,161.0000035,96.949587,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,161.9999994,93.744633,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,161.9999994,1.051531654,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,161.9999994,97.02818,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,161.9999994,99.97953,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,161.9999994,95.042328,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,162.9999952,96.764442,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,162.9999952,99.980139,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,162.9999952,95.042328,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,162.9999981,95.46601,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,163.000001,1.051538157,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,163.9999969,95.464529,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,163.9999969,98.682658,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,163.9999969,99.981433,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,163.9999969,95.063903,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,163.9999998,1.051314692,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,164.9999985,96.249814,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,164.9999985,99.982773,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,164.9999985,95.067337,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,164.9999985,1.051291045,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,165.0000044,95.62167,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,165.9999973,94.405816,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,166.0000002,96.969913,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,166.0000002,99.983595,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,166.0000002,95.076211,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,166.0000002,1.051202312,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,166.9999961,96.580063,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,166.9999961,99.984316,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,166.9999961,95.076357,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,166.9999961,95.572197,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,167.0000019,1.051208449,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,167.9999977,1.051505023,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,168.0000035,94.973245,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,168.0000035,96.91062,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,168.0000035,99.985037,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,168.0000035,95.049996,0,lightpink,#ffbfbf,,left
+1,1,filled-square,Overlap-Aware Greedy (OAG),1,168.054,72.7857,,aqua,#00ffff,,left
+1,1,filled-square,Standard Greedy (SG),1,168.054,62.408,,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,1,168.0539356,52.202589,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,1,168.0545119,1.159814742,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,1,168.0545178,42.168352,,crimson,#bf0040,,left
+1,1,cross,best of 10 random shuffles,0,168.9999994,95.108326,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,168.9999994,1.051170783,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,168.9999994,96.972851,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,168.9999994,99.985622,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,168.9999994,95.081019,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,169.9999952,95.604396,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,169.9999952,97.181892,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,169.9999952,99.986985,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,169.9999952,95.094824,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,170.0000011,1.051033236,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,170.9999998,1.050838007,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,171.0000027,96.222057,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,171.0000027,96.680461,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,171.0000027,99.988347,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,171.0000027,95.113945,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,171.9999986,1.050706343,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,171.9999986,96.100207,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,171.9999986,96.949249,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,171.9999986,99.989091,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,171.9999986,95.126658,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,172.9999944,96.939701,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,172.9999944,99.989676,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,172.9999944,95.095646,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,172.9999973,94.954839,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,173.0000002,1.05105266,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,173.999999,1.043230943,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,174.0000019,96.564444,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,174.0000019,97.121991,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,174.0000019,99.990971,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,174.0000019,95.815362,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,174.9999978,1.043238038,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,175.0000007,96.699795,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,175.0000036,96.72945,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,175.0000036,99.991658,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,175.0000036,95.815362,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,175.9999936,98.699706,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,175.9999936,99.992379,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,175.9999936,95.8258,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,175.9999965,96.882751,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,176.0000023,1.043132696,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,176.9999953,97.270917,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,176.9999953,99.992942,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,176.9999953,95.8258,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,177.0000011,1.043138776,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,177.0000011,96.681114,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,177.9999969,1.043104516,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,177.9999998,96.759701,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,178.0000028,97.573982,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,178.0000028,99.993516,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,178.0000028,95.829516,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,178.9999986,96.301134,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,178.9999986,98.427945,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,178.9999986,99.993921,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,178.9999986,96.150587,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,179.0000044,1.039652129,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,179.9999944,96.913385,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,179.9999944,98.172805,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,179.9999944,99.994304,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,179.9999944,96.181621,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,180.0000003,1.039323266,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,180.9999961,1.039295734,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,181.0000019,98.522764,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,181.0000019,99.994676,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,181.0000019,96.184549,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,181.0000019,96.92692,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,181.9999978,98.289368,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,181.9999978,99.996737,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,181.9999978,96.165068,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,181.9999978,97.370274,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,181.9999978,1.039525899,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,182.9999936,97.897891,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,182.9999936,99.997311,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,182.9999936,96.196068,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,182.9999965,97.042993,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,182.9999994,1.039199457,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,183.9999953,1.039175472,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,184.0000011,97.862234,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,184.0000011,98.2378,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,184.0000011,99.997761,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,184.0000011,96.198725,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,184.999997,98.251775,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,184.999997,99.998133,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,184.999997,96.169797,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,184.9999999,97.657839,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,184.9999999,1.039489584,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,185.9999957,97.340496,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,185.9999986,1.039121027,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,185.9999986,98.3785,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,185.9999986,99.998482,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,185.9999986,96.20448,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,187.0000003,1.039102194,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,187.0000003,98.84678,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,187.0000003,99.99882,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,187.0000003,96.206574,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,187.0000032,98.846791,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,187.999999,98.559057,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,188.000002,1.039104418,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,188.000002,98.586392,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,188.000002,99.999045,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,188.000002,96.206574,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,188.9999978,97.936188,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,188.9999978,98.690597,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,188.9999978,99.999158,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,188.9999978,96.206574,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,189.0000007,1.039105713,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,189.9999995,1.015166664,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,190.0000024,98.28581,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,190.0000053,98.554119,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,190.0000053,99.999281,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,190.0000053,98.493425,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,190.9999953,1.015170436,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,191.0000011,98.755074,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,191.0000011,99.332975,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,191.0000011,99.999664,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,191.0000011,98.493425,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,191.999997,98.63694,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,191.999997,98.894547,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,191.999997,99.999788,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,191.999997,99.975938,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,192.0000028,1.000236611,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,192.9999957,97.956992,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,192.9999987,1.000237878,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,192.9999987,99.472954,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,192.9999987,99.999923,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,192.9999987,99.975938,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,193.9999945,1.000238498,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,194.0000003,98.648133,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,194.0000003,99.746213,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,194.0000003,99.999968,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,194.0000003,99.975938,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,194.9999962,99.362173,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,194.9999962,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,194.9999962,99.976591,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,194.9999991,99.362184,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,194.9999991,1.000232304,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,195.9999949,98.841364,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,195.9999978,99.571343,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,195.9999978,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,195.9999978,99.976591,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,195.9999978,1.000232304,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,196.9999995,99.617325,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,196.9999995,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,196.9999995,99.976591,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,196.9999995,98.48753,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,196.9999995,1.000232304,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,197.9999983,99.114346,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,197.9999983,1.000232304,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,198.0000012,99.351087,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,198.0000012,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,198.0000012,99.976591,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,198.999997,99.659541,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,198.999997,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,198.999997,99.983404,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,198.999997,98.655672,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,199.0000028,1.000164516,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,199.9999987,1.000164516,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,200.0000045,98.975989,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,200.0000045,99.6707,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,200.0000045,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,200.0000045,99.983404,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,200.9999974,99.40913,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,201.0000003,1.000164516,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,201.0000003,99.830757,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,201.0000003,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,201.0000003,99.983404,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,201.9999962,99.352084,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,201.9999962,99.80631,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,201.9999962,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,201.9999962,99.983404,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,202.000002,1.000164516,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,202.9999979,1.000133859,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,203.0000037,99.566568,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,203.0000037,99.86219,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,203.0000037,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,203.0000037,99.986523,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,203.9999937,1.000133859,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,203.9999995,99.644919,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,203.9999995,99.753999,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,203.9999995,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,203.9999995,99.986523,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,204.9999954,99.925024,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,204.9999954,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,204.9999954,99.986523,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,204.9999983,99.761296,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,205.0000012,1.000133859,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,205.999997,99.418977,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,205.9999999,1.000133859,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,206.0000029,99.916021,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,206.0000029,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,206.0000029,99.986523,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,206.9999958,1.000089943,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,206.9999987,99.990284,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,206.9999987,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,206.9999987,99.990937,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,207.0000016,99.990284,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,207.9999975,99.766915,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,208.0000004,99.952393,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,208.0000004,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,208.0000004,99.990554,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,208.0000033,1.000093659,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,208.9999962,99.957792,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,208.9999962,99.969982,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,208.9999962,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,208.9999962,99.990554,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,208.9999991,1.000093659,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,209.9999979,1.000093659,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,210.0000008,99.848306,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,210.0000037,99.989057,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,210.0000037,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,210.0000037,99.990554,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,210.9999996,99.955619,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,210.9999996,99.992649,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,210.9999996,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,210.9999996,99.990554,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,210.9999996,1.000093659,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,211.9999954,99.987069,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,211.9999954,99.994011,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,211.9999954,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,211.9999954,99.990554,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,212.0000012,1.000093659,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,212.9999971,1.000049743,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,213.0000029,99.979193,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,213.0000029,99.995954,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,213.0000029,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,213.0000029,99.994991,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,213.9999987,1.000049743,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,213.9999987,99.995954,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,213.9999987,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,213.9999987,99.994991,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,214.0000016,99.963529,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,214.9999946,99.999473,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,214.9999946,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,214.9999946,99.994991,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,214.9999946,99.989113,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,215.0000004,1.000049743,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,215.9999962,1.000049743,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,216.0000021,99.997221,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,216.0000021,99.999884,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,216.0000021,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,216.0000021,99.994991,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,216.9999979,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,216.9999979,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,216.9999979,99.994991,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,217.0000008,99.99985,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,217.0000008,1.000049743,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,217.9999996,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,217.9999996,1,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,217.9999996,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,217.9999996,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,217.9999996,100.000002,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,219.0000012,1,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,219.0000012,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,219.0000012,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,219.0000012,100.000002,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,219.0000042,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,219.9999971,1,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,220,100.000008,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,220.0000029,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,220.0000029,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,220.0000029,100.000002,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,220.9999988,100.000008,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,220.9999988,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,220.9999988,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,220.9999988,100.000002,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,221.0000046,1,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,221.9999946,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,221.9999946,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,221.9999946,100.000002,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,222.0000004,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,222.0000004,1,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,222.9999963,1,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,223.0000021,100.000008,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,223.0000021,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,223.0000021,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,223.0000021,100.000002,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,223.9999979,100.000008,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,223.9999979,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,223.9999979,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,223.9999979,100.000002,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,224.0000038,1,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,224.9999938,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,224.9999938,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,224.9999938,100.000002,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,224.9999967,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,224.9999996,1,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,225.9999984,1,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,226.0000013,100.000008,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,226.0000013,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,226.0000013,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,226.0000013,100.000002,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,226.9999971,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,226.9999971,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,226.9999971,100.000002,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,226.9999971,1,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,227,100.000008,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,227.9999959,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,227.9999988,1,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,227.9999988,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,227.9999988,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,227.9999988,100.000002,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,229.0000004,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,229.0000004,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,229.0000004,100.000002,0,lightpink,#ffbfbf,,left
+1,1,filled-circle,ratio=OAG/SG,0,229.0000004,1,,mediumblue,#0000cc,,right
+1,1,cross,best of 10 random shuffles,0,229.0000034,100.000008,,olive,#808000,,left
+1,1,cross,best of 10 random shuffles,0,229.9999992,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,229.9999992,1,,mediumblue,#0000cc,,right
+1,1,open-vline,best of 100 random shuffles,0,230.0000021,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,230.0000021,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,230.0000021,100.000002,0,lightpink,#ffbfbf,,left
+1,1,open-vline,best of 100 random shuffles,0,230.999998,100.000008,,crimson,#bf0040,,left
+1,1,area,Overlap-Aware Greedy (OAG),0,230.999998,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,230.999998,100.000002,0,lightpink,#ffbfbf,,left
+1,1,cross,best of 10 random shuffles,0,230.999998,100.000008,,olive,#808000,,left
+1,1,filled-circle,ratio=OAG/SG,0,231.0000038,1,,mediumblue,#0000cc,,right
+1,1,filled-circle,ratio=OAG/SG,0,231.9999996,1,,mediumblue,#0000cc,1,right
+1,1,cross,best of 10 random shuffles,0,232.0000025,100.000008,,olive,#808000,,left
+1,1,open-vline,best of 100 random shuffles,0,232.0000055,100.000008,,crimson,#bf0040,1.5,left
+1,1,area,Overlap-Aware Greedy (OAG),0,232.0000055,100.000002,0,aqua,#00ffff,,left
+1,1,area,Standard Greedy (SG),0,232.0000055,100.000002,0,lightpink,#ffbfbf,,left

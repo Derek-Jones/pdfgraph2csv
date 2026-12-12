@@ -1,0 +1,6 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,,,,,6,0,100,0,5
+1,2,,,,,,6,10,90,0,5
+2,1,,,,,,6,10,90,0,5
+2,2,,,,,,6,10,90,0,5
+2,3,,,,,,6,10,90,0,5

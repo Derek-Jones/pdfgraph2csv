@@ -63,7 +63,7 @@ class DisjointSets:
 
     def groups(self) -> list[list[int]]:
         """The sets as lists of items, in order of their first item."""
-        out = {}
+        out: dict[int, list[int]] = {}
         for i in range(len(self.parent)):
             out.setdefault(self.find(i), []).append(i)
         return list(out.values())
@@ -103,22 +103,24 @@ class BoxGrid(Generic[_H]):
     def near(self, box: Box, reach: float = 0.0) -> set[_H]:
         """The items filed in the cells that `box` grown by `reach` touches
         (a superset of those within `reach`; each item once)."""
-        xs, ys = self._span(box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
+        c = self.cell
+        floor = math.floor
+        x0, x1 = floor((box[0] - reach) / c), floor((box[2] + reach) / c)
+        y0, y1 = floor((box[1] - reach) / c), floor((box[3] + reach) / c)
         cells = self.cells
         out: set[_H] = set()
         if self.big:
-            x0, x1, y0, y1 = xs.start, xs.stop - 1, ys.start, ys.stop - 1
             out.update(it for it, a0, a1, b0, b1 in self.big if a0 <= x1 and x0 <= a1 and b0 <= y1 and y0 <= b1)
-        if len(xs) * len(ys) > len(cells):
+        if (x1 - x0 + 1) * (y1 - y0 + 1) > len(cells):
             # a big area over a sparse grid: walk the occupied cells instead
-            x0, x1, y0, y1 = xs.start, xs.stop, ys.start, ys.stop
             for (gx, gy), got in cells.items():
-                if x0 <= gx < x1 and y0 <= gy < y1:
+                if x0 <= gx <= x1 and y0 <= gy <= y1:
                     out.update(got)
             return out
-        for gx in xs:
-            for gy in ys:
-                hit = cells.get((gx, gy))
+        get = cells.get
+        for gx in range(x0, x1 + 1):
+            for gy in range(y0, y1 + 1):
+                hit = get((gx, gy))
                 if hit:
                     out.update(hit)
         return out

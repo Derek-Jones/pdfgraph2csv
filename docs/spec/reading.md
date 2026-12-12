@@ -1,5 +1,10 @@
 # pdfgraph2csv specification — Reading the PDF: opening the file, executing the drawing operators
 
+Separation colours (BehavioralNetworkScience-303): the tint transform
+into the alternate space is evaluated (exponential functions, and the
+PostScript calculator's stack and arithmetic operators: `read/tint.py`);
+failing that, a colorant named Black or All is grey (1 - tint).
+
 Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFICATION.md).
 
 ## 6. Opening the file
@@ -87,6 +92,19 @@ killed). Write a **streaming tokenizer** that yields one
   `stroke_rgb`, `opaque` (fill opacity /ca ≥ 0.99), `clip` (current clipping
   box), `idx` (drawing step), `res` (section 16), `tool` (section 15.1),
   `style` (section 15.2; share equal tuples to save memory).
+* **Smooth shadings** (`sh`): painted inside a clip box (and not over
+  half the page: a backdrop), an axial or radial shading is recorded as a
+  filled rectangle, the clip box cut to the shading's BBox, coloured as
+  the shading's function gives at the middle of the stretch of its axis
+  the box shows (functions: sampled, exponential, stitching; DeviceRGB,
+  Gray, CMYK) - read.shading. A Separation colour space over one of
+  those is read through its tint transform, and a fill with a shading
+  pattern (PatternType 2) takes the shading's middle colour
+  (experimental_psychology-book-450's shiny balls, radial gradients, the
+  grey ones in /Black). Office draws gradient bars so
+  (argumentative_theory-predictions_evidence-007: a clip rectangle and an
+  axial shading per bar, shadow pictures round it); before, the bars were
+  not seen at all.
 * **Clipping** (pdfminer ignores it): `W`/`W*` makes the next painted (or
   `n`) path a clip; intersect its bounding box with the current clip; save
   and restore with q/Q.

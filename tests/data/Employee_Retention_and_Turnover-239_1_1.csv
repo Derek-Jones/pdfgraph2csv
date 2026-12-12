@@ -1,0 +1,25 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,open-rectangle,Control Nurses,0,-0.0184499,-5.10231e-05,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,-0.0184499,0.012309563,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,1.0027639,-5.10231e-05,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,1.0027639,-5.10231e-05,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,1.9809329,0.013247601,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,1.9809329,-5.10231e-05,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,3.0013911,0.040806614,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,3.0013911,0.012460976,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,3.97956,0.028148631,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,3.97956,-5.10231e-05,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,5.0007739,-5.10231e-05,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,5.0007739,0.012624253,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,5.9789176,0.029885157,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,5.9789176,-5.10231e-05,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,7.0001566,-5.10231e-05,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,7.0001566,0.025608186,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,7.9783256,0.015322344,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,7.9783256,0.013102019,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,8.9776518,0.015643066,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,8.9776518,-5.10231e-05,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,9.9769779,0.032251667,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,9.9769779,-5.10231e-05,darkgray,#aaaaaa
+1,1,open-rectangle,Control Nurses,0,10.9770345,-5.10231e-05,darkslategray,#515151
+1,1,open-rectangle,RJP Nurses,0,10.9770345,-5.10231e-05,darkgray,#aaaaaa

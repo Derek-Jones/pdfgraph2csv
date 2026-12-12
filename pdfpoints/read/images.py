@@ -170,6 +170,22 @@ def rows_uneven(xobj: Any, samples: int = _ROW_SAMPLES) -> bool:
 _WHITE = 0.95  # pixels lighter than 0.95 in every channel are background
 
 
+def _rgb_pixels(data: bytes, comps: int, count: int) -> list[RGB]:
+    """The first `count` pixels of 8-bit data of 1 (grey), 3 (RGB) or 4
+    (CMYK) components each, as RGB 0..1."""
+    rgb: list[RGB] = []
+    for k in range(count):
+        px = data[k * comps:(k + 1) * comps]
+        if comps == 1:
+            rgb.append((px[0] / 255.0,) * 3)
+        elif comps == 3:
+            rgb.append((px[0] / 255.0, px[1] / 255.0, px[2] / 255.0))
+        else:
+            c, m, y, kk = (v / 255.0 for v in px)
+            rgb.append(((1 - c) * (1 - kk), (1 - m) * (1 - kk), (1 - y) * (1 - kk)))
+    return rgb
+
+
 def read_image(xobj: Any) -> tuple | None:
     """(width, height, [(r, g, b)] per pixel, [alpha 0..1] per pixel), rows
     top to bottom; None if the image cannot be read."""
@@ -195,16 +211,7 @@ def read_image(xobj: Any) -> tuple | None:
         # (an indexed image: matplotlib's colour bars, 2308.04785-006)
         data = bytes(b for k in range(w * h) for b in palette[min(data[k], len(palette) - 1)])
         n = len(palette[0])
-    rgb = []
-    for k in range(w * h):
-        px = data[k * n:(k + 1) * n]
-        if n == 1:
-            rgb.append((px[0] / 255.0,) * 3)
-        elif n == 3:
-            rgb.append((px[0] / 255.0, px[1] / 255.0, px[2] / 255.0))
-        else:
-            c, m, y, kk = (v / 255.0 for v in px)
-            rgb.append(((1 - c) * (1 - kk), (1 - m) * (1 - kk), (1 - y) * (1 - kk)))
+    rgb = _rgb_pixels(data, n, w * h)
     alpha = [1.0] * (w * h)
     sm = resolve1(xobj.get("SMask"))
     if sm is not None:
@@ -262,17 +269,7 @@ def strip_pixels(data: bytes, w: int, h: int, predictor: int = 1) -> list[RGB] |
     comps = len(data) // n if n else 0
     if comps not in (1, 3, 4) or comps * n != len(data):
         return None
-    rgb = []
-    for k in range(n):
-        px = data[k * comps:(k + 1) * comps]
-        if comps == 1:
-            rgb.append((px[0] / 255.0,) * 3)
-        elif comps == 3:
-            rgb.append((px[0] / 255.0, px[1] / 255.0, px[2] / 255.0))
-        else:
-            c, m, y, kk = (v / 255.0 for v in px)
-            rgb.append(((1 - c) * (1 - kk), (1 - m) * (1 - kk), (1 - y) * (1 - kk)))
-    return rgb
+    return _rgb_pixels(data, comps, n)
 
 
 _STRIP_EVEN = 0.02  # a strip's rows are even within 0.02 (of 1)

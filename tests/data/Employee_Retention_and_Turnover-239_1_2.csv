@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,line,Control Nurses,0,-0.00210277,0.99997058,dimgray,#5a5a5a
+1,2,line,RJP Nurses,0,-0.00210277,0.99997058,gray,#828282
+1,2,line,RJP Nurses,0,0.9781597,0.98797193,gray,#828282
+1,2,line,Control Nurses,0,2.9776182,0.9873234,dimgray,#5a5a5a
+1,2,line,Control Nurses,0,4.0014491,0.94742155,dimgray,#5a5a5a
+1,2,line,RJP Nurses,0,4.0014491,0.97597164,gray,#828282
+1,2,line,Control Nurses,0,4.9770766,0.92082522,dimgray,#5a5a5a
+1,2,line,RJP Nurses,0,6.0007985,0.96397136,gray,#828282
+1,2,line,Control Nurses,0,6.9811155,0.89423215,dimgray,#5a5a5a
+1,2,line,RJP Nurses,0,8.000366,0.9392128,gray,#828282
+1,2,line,Control Nurses,0,8.9806284,0.88038919,dimgray,#5a5a5a
+1,2,line,RJP Nurses,0,8.9806284,0.92721415,gray,#828282
+1,2,line,Control Nurses,0,10.0000425,0.86709511,dimgray,#5a5a5a
+1,2,line,Control Nurses,0,10.9804141,0.83920008,dimgray,#5a5a5a
+1,2,line,Control Nurses,0,11.9995555,0.82589619,dimgray,#5a5a5a
+1,2,line,RJP Nurses,0,11.9995555,0.9152155,gray,#828282

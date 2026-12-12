@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Callable
 
+from ..geometry import mid_x, mid_y
 from ..graphs.lookup import graph_for_symbol
 from ..model import RGB, AxisMap, GraphOut, Symbol, Text
 from ..parts import parts_of
@@ -58,7 +59,7 @@ def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         lines = []
         for t in texts:
             b = t["bbox"]
-            cx, cy = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
+            cx, cy = mid_x(b), mid_y(b)
             m = _LINE.match(t.get("text") or "")
             if m and x0 <= cx <= x1 and y0 <= cy <= y1 and not t.get("rotated"):
                 lines.append((float(m.group(1)), m.group(2), t))

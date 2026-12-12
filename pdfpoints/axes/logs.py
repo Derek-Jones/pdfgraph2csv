@@ -6,9 +6,10 @@ from __future__ import annotations
 import math
 import re
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from ..model import Axis, Line, LogMap, ScaleTicks, Text, text_of
+from ..geometry import tolerance
+from ..model import Axis, Line, LogMap, ScaleAxis, ScaleTicks, Text, text_of
 from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
 
 if TYPE_CHECKING:
@@ -94,7 +95,8 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
             lm["between_step"] = m["between_step"]
         if "between_at" in m:
             lm["between_at"] = m["between_at"]
-        a["map"] = lm
+        # (an axis of numbers: its map was checked linear above)
+        cast(ScaleAxis, a)["map"] = lm
         if debug:
             print("[debug] {}-axis at {:.2f}: labels {:g}, {:g} only, 0 inside the line: log scale".format(a["orient"], a["pos"], v1, v2), file=sys.stderr)
 
@@ -173,7 +175,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
                 D = (p - p0) / L
                 if D <= 1.0:
                     continue
-                tol = max(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC * D)
+                tol = tolerance(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC, D)
                 hits = []
                 for q in minor:
                     r = (q - p0) / D
@@ -259,7 +261,7 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
             continue
         # (the decade at the 0's tick, by the nearest power of ten above it)
         k0 = math.log10(pos[0][1]) - round((pos[0][0] - c0) / D)
-        if abs((pos[0][0] - c0) / D - round((pos[0][0] - c0) / D)) * D > max(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC * D):
+        if abs((pos[0][0] - c0) / D - round((pos[0][0] - c0) / D)) * D > tolerance(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC, D):
             continue
         orient, X = a["orient"], a["pos"]
         segs = hs_open if orient == "y" else vs_open
@@ -267,7 +269,7 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
                      if (abs(s_lo - X) <= 0.5 or abs(s_hi - X) <= 0.5) and a["lo"] - 0.5 <= p <= a["hi"] + 0.5})
         labelled = [c for c, _ in nums]
         minor = [p for p in on if all(abs(p - c) > _TICK_SAME_PT for c in labelled)]
-        tol = max(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC * D)
+        tol = tolerance(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC, D)
         hits, mants = 0, set()
         for p in minor:
             r = (p - c0) / D
@@ -280,12 +282,13 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
             continue
         v0 = 10.0 ** round(k0)
         pairs = [(c, v0 if v == 0 else v) for c, v in ticks]
-        a["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
-        a["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in labs]
+        sa = cast(ScaleAxis, a)              # (an axis of numbers: its map was checked linear above)
+        sa["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
+        sa["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in labs]
         la = 1.0 / D
         lm: LogMap = {"kind": "log", "a": la, "b": round(k0) - la * c0, "n": m["n"], "resid": m["resid"],
                       "range": m["range"]}
-        a["map"] = lm
+        sa["map"] = lm
         if debug:
             print(f"[debug] {orient}-axis at {X:.2f}: label 0 at {c0:.2f} on a log scale ({hits} minor ticks on its "
                   f"decades of {D:.2f} pt): read as {v0:g}", file=sys.stderr)

@@ -101,8 +101,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,band-lower,,0,15.99999999,196.4999999,salmon,#fa8072
 1,2,filled-triangle,YarpGen,0,16,165.6069337,darkslateblue,#5a5b9f
 1,2,filled-polygon,Fuzz4All,0,16,206.7772667,indianred,#d94f70
-1,2,filled-triangle,YarpGen,1,16.75887491859,120.37068888121,darkslateblue,#5a5b9f
-1,2,filled-polygon,Fuzz4All,1,16.75887491859,107.96946299504,indianred,#d94f70
+1,2,filled-triangle,YarpGen,1,16.75887491859,120.3706888812,darkslateblue,#5a5b9f
+1,2,filled-polygon,Fuzz4All,1,16.75887491859,107.969462995,indianred,#d94f70
 1,2,band-upper,,0,16.99999998,166.0537918,blue,#0000ff
 1,2,band-lower,,0,16.99999998,164.9089586,blue,#0000ff
 1,2,band-upper,,0,16.99999998,220.3275001,salmon,#fa8072

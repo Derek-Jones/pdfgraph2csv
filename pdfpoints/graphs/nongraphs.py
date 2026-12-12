@@ -20,8 +20,31 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Callable
 
 from ..context import SETTINGS
-from ..geometry import box_of, encloses, fmt_rect, median, overlap_area, rect_area
-from ..model import Box, GraphGeometry, Label, NominalMap, Path, Point, Text, text_of
+from ..geometry import (
+    box_of,
+    encloses,
+    fmt_rect,
+    height,
+    median,
+    mid_x,
+    mid_y,
+    overlap_area,
+    rect_area,
+    tolerance,
+    width,
+)
+from ..model import (
+    Axis,
+    Box,
+    GraphGeometry,
+    Label,
+    NominalMap,
+    Path,
+    Point,
+    Text,
+    pieces_of,
+    text_of,
+)
 from ..text.items import WORD_RE
 
 if TYPE_CHECKING:
@@ -40,10 +63,17 @@ def axis_labels(g: GraphGeometry) -> list[Label]:
     return [t for k in ("x", "y") for _, t in g[k].get("labels", ())]
 
 
+def axis_label_ids(g: GraphGeometry) -> set[int]:
+    """The ids of the page texts labelling a graph's axes: each label and,
+    for a label read from words or fragments of texts
+    (axes.tick_reading), those texts."""
+    return {id(t) for tx in axis_labels(g) for t in (tx, *pieces_of(tx))}
+
+
 def texts_inside(g: GraphGeometry, texts: list[Text]) -> list[Text]:
     """The text items centred inside a graph's plot box, other than its own
     axis labels (which may sit just inside the box)."""
-    own = {id(t) for t in axis_labels(g)}
+    own = axis_label_ids(g)
     x0, y0, x1, y1 = g["rect"]
     return [t for t in texts if id(t) not in own
             and x0 <= t["center"][0] <= x1 and y0 <= t["center"][1] <= y1]
@@ -62,7 +92,7 @@ def text_boxes(paths: list[Path]) -> list[Box]:
             b = box_of(sp)
             if b is None or not (p.fill or sp.closed or len(sp.segs) == 4):
                 continue        # (an open 4-point outline is no box: 3 sides)
-            if min(b[2] - b[0], b[3] - b[1]) >= _NOTE_BOX_MIN_PT:
+            if min(width(b), height(b)) >= _NOTE_BOX_MIN_PT:
                 out.append(b)
     return out
 
@@ -72,6 +102,14 @@ _PROSE_LEVEL_EMS = 0.3  # words of a line: level within 0.3 of a font size
 _PROSE_BACK_EMS = 0.5   # from half a font size back
 _PROSE_GAP_EMS = 1.5    # to 1.5 font sizes apart
 _PROSE_WORDS = 3        # a line of 3 words or more
+
+
+class _ProseLine:
+    """A line of words being gathered: its baseline, right end and text."""
+    __slots__ = ("right", "text", "y")
+
+    def __init__(self, y: float, right: float, text: str) -> None:
+        self.y, self.right, self.text = y, right, text
 
 
 def prose_inside(g: GraphGeometry, texts: list[Text], boxes: Sequence[Box] = ()) -> int:
@@ -100,18 +138,19 @@ def prose_in_box(rect: Box, texts: list[Text], boxes: Sequence[Box] = ()) -> int
                     text_of(t).strip() and not t.get("rotated")
                     and not any(encloses(b, t["bbox"]) for b in notes)),
                    key=lambda t: (-round(t["p0"][1], 1), t["p0"][0]))
-    lines: list[list[Any]] = []           # [baseline y, right end, text]
+    lines: list[_ProseLine] = []
     for t in items:
         size = t.get("size") or 1.0
         # (only recent lines can continue: items are sorted top to bottom)
         for ln in lines[-8:]:
-            if abs(ln[0] - t["p0"][1]) <= _PROSE_LEVEL_EMS * size and -_PROSE_BACK_EMS * size <= t["p0"][0] - ln[1] <= _PROSE_GAP_EMS * size:
-                ln[1] = max(ln[1], t["p1"][0])
-                ln[2] += " " + text_of(t)
+            if abs(ln.y - t["p0"][1]) <= _PROSE_LEVEL_EMS * size and \
+                    -_PROSE_BACK_EMS * size <= t["p0"][0] - ln.right <= _PROSE_GAP_EMS * size:
+                ln.right = max(ln.right, t["p1"][0])
+                ln.text += " " + text_of(t)
                 break
         else:
-            lines.append([t["p0"][1], t["p1"][0], text_of(t)])
-    return sum(len(WORD_RE.findall(ln[2])) for ln in lines if len(ln[2].split()) >= _PROSE_WORDS)
+            lines.append(_ProseLine(t["p0"][1], t["p1"][0], text_of(t)))
+    return sum(len(WORD_RE.findall(ln.text)) for ln in lines if len(ln.text.split()) >= _PROSE_WORDS)
 
 
 _GRID_MIN_PT = 3.0      # a table's numbers are 3 pt or more
@@ -133,7 +172,7 @@ def numeric_grid(g: GraphGeometry, texts: list[Text]) -> bool:
     rules pass for axes).  Only real text counts: at least 3 pt and 60% of
     the axis labels' size (slivers of flattened markers can be read as the
     glyph '1')."""
-    least = max(_GRID_MIN_PT, _GRID_LABEL_FRAC * median((t["size"] for t in axis_labels(g)), 0.0))
+    least = tolerance(_GRID_MIN_PT, _GRID_LABEL_FRAC, median((t["size"] for t in axis_labels(g)), 0.0))
     x0, y0, x1, y1 = g["rect"]
     inner = [t for t in axis_labels(g)
              if x0 + _CELL_INSIDE_EMS * t["size"] < t["center"][0] < x1 - _CELL_INSIDE_EMS * t["size"] and
@@ -209,7 +248,7 @@ def _cell_numbers_boxed(g: GraphGeometry, texts: list[Text], paths: Sequence[Pat
             r = box_of(sp)
             if r is None or not (x0 - 1 <= r[0] and r[2] <= x1 + 1 and y0 - 1 <= r[1] and r[3] <= y1 + 1):
                 continue
-            if r[2] - r[0] > _CELL_MAX_FRAC * (x1 - x0):
+            if width(r) > _CELL_MAX_FRAC * (x1 - x0):
                 continue
             cells.setdefault((int((r[0] + r[2]) / _CELL_GRID_PT), int((r[1] + r[3]) / _CELL_GRID_PT)), []).append(r)
     held, widths = 0, []
@@ -219,13 +258,13 @@ def _cell_numbers_boxed(g: GraphGeometry, texts: list[Text], paths: Sequence[Pat
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
                 for r in cells.get((int(cx / _NUM_GRID_PT) + i, int(cy / _NUM_GRID_PT) + j), ()):
-                    w, h = r[2] - r[0], r[3] - r[1]
-                    if (abs((r[0] + r[2]) / 2 - cx) <= _CELL_CENTRE * w and abs((r[1] + r[3]) / 2 - cy) <= _CELL_CENTRE * h
+                    w, h = width(r), height(r)
+                    if (abs(mid_x(r) - cx) <= _CELL_CENTRE * w and abs(mid_y(r) - cy) <= _CELL_CENTRE * h
                             and h >= t["size"] * _CELL_FITS):
                         best = r
         if best is not None:
             held += 1
-            widths.append(best[2] - best[0])
+            widths.append(width(best))
     if held < _GRID_MIN_NUMS or held < _CELLS_HELD * len(nums):
         return False
     mw = median(widths)
@@ -380,6 +419,51 @@ def _one_name(m: NominalMap) -> bool:
     return len(m.get("ticks", ())) >= 2 and len(names) == 1
 
 
+_PHRASE_GAP_EMS = 0.4  # words of one heading: under 0.4 of a font size apart (a space)
+_PHRASE_LEVEL_EMS = 0.2  # on one baseline within 0.2 of a size
+
+
+def _one_phrase(a: Axis) -> bool:
+    """Are the names of a category axis without ticks the words of one
+    heading: all of letters only, on one baseline, each a space from the
+    next?  download-documents-144's table heading "Other Technology Needs",
+    set in small capitals word by word, made three categories of a ruled
+    table's cell."""
+    labs = sorted((tx for _, tx in a.get("labels") or ()), key=lambda t: t["bbox"][0])
+    if len(labs) < 2 or "tickless" not in a.get("made_by", "") or \
+            not all(text_of(t).strip().isalpha() for t in labs):
+        return False
+    size = max(t.get("size") or 1.0 for t in labs)
+    return all(abs(u["bbox"][1] - t["bbox"][1]) <= _PHRASE_LEVEL_EMS * size and
+               0 <= u["bbox"][0] - t["bbox"][2] <= _PHRASE_GAP_EMS * size for t, u in zip(labs, labs[1:]))
+
+
+_ASTRAY_FRAC = 0.25  # an axis line astray: beyond its box by a quarter of the box's size
+_ASTRAY_PT = 10.0    # (and 10 pt)
+
+
+def _axis_astray(g: GraphGeometry) -> bool:
+    """Does an axis of g lie well outside g's box - an x axis beyond its
+    foot or top, a y axis beyond its sides, by a quarter of the box's
+    height (width) and 10 pt?  Memory_systems_cacheDRAMdisk-342: a circuit's
+    "csel" taps in Figure 6.6 paired with the words of a box in Figure 6.5,
+    215 pt above.  Judged for two category axes, one read from words
+    without ticks."""
+    # (only a pair of category axes, one of them read from words without
+    # ticks: a panel of a grid takes axes drawn by other panels far off)
+    if g.get("radial") or g.get("timeline") or g.get("facet") or \
+            not (g["x"]["map"]["kind"] == "nominal" and g["y"]["map"]["kind"] == "nominal") or \
+            not any("tickless" in g[a].get("made_by", "") for a in ("x", "y")):
+        return False
+    x0, y0, x1, y1 = g["rect"]
+    w, h = x1 - x0, y1 - y0
+    xp, yp = g["x"]["pos"], g["y"]["pos"]
+    far_y = max(_ASTRAY_FRAC * h, _ASTRAY_PT)
+    far_x = max(_ASTRAY_FRAC * w, _ASTRAY_PT)
+    return (g["x"].get("orient") == "x" and not y0 - far_y <= xp <= y1 + far_y) or \
+        (g["y"].get("orient") == "y" and not x0 - far_x <= yp <= x1 + far_x)
+
+
 _NAMES_MIN = 3          # names inside judged with 3 or more
 _NAME_INSIDE_EMS = 0.5  # inside the box by half a font size
 _NAMES_INSIDE = 0.8     # 80% of the names inside: a table
@@ -413,6 +497,25 @@ _TABLE_NUMS_MIN = 4     # a table holds 4 numbers or more
 _TABLE_NUMS_HELD = 0.5  # half of them in it
 
 
+_SLIVER_PT = 12.0   # a sliver: under 12 pt across (plus-symbols-log-axes: 8.4 pt)
+_SLIVER_LABELS = 2  # its scales each fitted to two labels at most
+
+
+def _two_label_sliver(g: GraphGeometry) -> bool:
+    """A plot under 12 pt across whose scales each rest on two labels:
+    strokes of markers taken for ticks and the numbers of a legend for
+    their labels (plus-symbols-log-axes: '+' markers and the legend's 7
+    and 5, 2 and 4, a plot 60 by 8.4 pt)."""
+    x0, y0, x1, y1 = g["rect"]
+    if min(x1 - x0, y1 - y0) >= _SLIVER_PT:
+        return False
+    for a in (g["x"], g["y"]):
+        m = a.get("map")
+        if m is None or m["kind"] not in ("linear", "log") or m.get("n", 0) > _SLIVER_LABELS:
+            return False
+    return True
+
+
 def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = False, boxes: Sequence[Box] = (), paths: Sequence[Path] = (), *,
                 page: Page) -> list[GraphGeometry]:
     """The graphs that are graphs.  Dropped:
@@ -435,7 +538,9 @@ def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = Fa
     - a graph lying 70% or more within ruled tables of numbers twice its
       size or more together: a column of cells running through tables one
       above another (w21074-035: one column of two regression tables, its
-      x categories two words of the note below)."""
+      x categories two words of the note below);
+    - a plot under 12 pt across between scales of two labels each
+      (_two_label_sliver)."""
     out = []
     tables = None
     for g in graphs:
@@ -463,12 +568,20 @@ def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = Fa
             why = "holds a grid of numbers: a table"
         elif mx["kind"] == "nominal" and my["kind"] == "nominal":
             held, n = _text_in_cells(g, texts)
-            if n >= _TABLE_NUMS_MIN and held >= _TABLE_NUMS_HELD * n:
+            # (numbers each in its own coloured cell: an annotated heat
+            # map's values - 2604.07769v1-006's 5 x 5 correlations)
+            if n >= _TABLE_NUMS_MIN and held >= _TABLE_NUMS_HELD * n and not _cell_numbers_boxed(g, texts, paths):
                 why = f"is a table: text in {int(held)} of its {int(n)} cells"
             elif _one_name(mx) or _one_name(my):
                 why = "is a table: a category axis naming one category over and over"
             elif _names_inside(g):
                 why = "is a table: a category axis's names stand inside its box"
+        if why is None and (_one_phrase(g["x"]) or _one_phrase(g["y"])):
+            why = "is no graph: a category axis's names are the words of one heading"
+        if why is None and _axis_astray(g):
+            why = "is no graph: an axis lies far outside its box"
+        if why is None and _two_label_sliver(g):
+            why = "is no graph: a sliver between two-label scales"
         if why is None:
             out.append(g)
         elif debug:

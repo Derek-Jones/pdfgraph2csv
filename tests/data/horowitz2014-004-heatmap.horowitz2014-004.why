@@ -3,6 +3,6 @@ page 1 graph 2: corner_pairs; x: ticks, linear, 7 labels; y: ticks, log, 5 label
 page 1 graph 3: corner_pairs; x: ticks, linear, 7 labels; y: ticks, log, 7 labels
 page 1 graph 4: corner_pairs; x: ticks, linear, 7 labels; y: ticks, log, 5 labels
 page 1 graph 5: corner_pairs; x: ticks, linear, 6 labels; y: ticks, log, 9 labels
-page 1 graph 6: corner_pairs; x: ticks, linear, 4 labels; y: ticks, linear, 5 labels
+page 1 graph 6: corner_pairs; x: ticks, linear, 4 labels; y: ticks, linear, 5 labels; figure: inset in graph 5
 page 1 graph 7: corner_pairs; x: ticks, log, 7 labels; y: ticks, log, 7 labels
 page 1 graph 8: corner_pairs; x: ticks, log, 7 labels; y: ticks, log, 7 labels

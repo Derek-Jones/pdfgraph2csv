@@ -8,6 +8,7 @@ import collections
 import math
 from typing import Any, Callable
 
+from ..geometry import height, width
 from ..model import Matrix, Point, Text, text_of
 from ..read.interpreter import Interpreter
 
@@ -37,7 +38,7 @@ def scanned_page(it: Interpreter, pdf_page: Any) -> bool:
     except (TypeError, ValueError):
         return False
     area = abs((x1 - x0) * (y1 - y0))
-    return area > 0 and any((b[2] - b[0]) * (b[3] - b[1]) >= _SCAN_COVER * area for b, _ in it.images)
+    return area > 0 and any((width(b)) * (height(b)) >= _SCAN_COVER * area for b, _ in it.images)
 
 
 def page_turn(texts: list[Text]) -> int:

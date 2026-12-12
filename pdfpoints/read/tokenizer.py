@@ -276,7 +276,7 @@ def _literal_string(data: bytes, pos: int) -> tuple[bytes, int]:
     return bytes(out), n
 
 
-def operators(data: bytes, images: Any = True) -> Iterator[tuple[str, Any]]:  # (operator, operands)
+def operators(data: bytes, images: bool = True) -> Iterator[tuple[str, Any]]:  # (operator, operands)
     """Yield (operator name, operands) for each operator of the content
     stream `data` (bytes); an inline image as ("BI", (dict, raw data))."""
     operands = []

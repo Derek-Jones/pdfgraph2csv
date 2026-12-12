@@ -101,7 +101,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,6,band-lower,,0,15.99999999,33.9843596,salmon,#fa8072
 1,6,filled-triangle,MorphQ,0,16,19.9279068,darkslateblue,#5a5b9f
 1,6,filled-polygon,Fuzz4All,0,16,34.1552478,indianred,#d94f70
-1,6,filled-triangle,MorphQ,1,16.9302473736,9.51790950381,darkslateblue,#5a5b9f
+1,6,filled-triangle,MorphQ,1,16.9302473736,9.5179095038,darkslateblue,#5a5b9f
 1,6,filled-polygon,Fuzz4All,1,16.9302473736,6.4835035735,indianred,#d94f70
 1,6,band-upper,,0,16.99999998,19.9459902,blue,#0000ff
 1,6,band-lower,,0,16.99999998,19.9098234,blue,#0000ff

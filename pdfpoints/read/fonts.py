@@ -239,7 +239,8 @@ class FontInfo:
             if not u:
                 # a made-up name ("s4": PostScript copies of TrueType
                 # subsets): the glyph is known by its outline
-                return outline_twin(self._spec, self.base, self.diffs[c]) or "?"
+                return outline_twin(self._spec, self.base, self.diffs[c]) or \
+                    outline_ligature(self._spec, self.diffs[c]) or "?"
         if "CMSY" in self.base.upper() and c in (0, 0xA1):
             return "-"                       # TeX's minus sign
         if c in (0x96, 0x97, 0xAD):
@@ -795,6 +796,44 @@ def _ligature(c: int, glyphs: dict[int, dict[str, Any]], umap: Any) -> str:
                 abs(g["advance"] - sum(m["advance"] for m in ms)) <= _LIGATURE_ADVANCE * g["advance"]:
             fits.append(seq)
     return fits[0] if len(fits) == 1 else ""
+
+
+def outline_ligature(spec: FontSpec, name: str) -> str:
+    """The letters of glyph `name` (a made-up name, no character, no
+    ToUnicode entry) when its outline is a standard ligature of the font's
+    own named letters: the same tests as _ligature, on the outlines of the
+    embedded CFF or TrueType program (argumentative_theory-predictions_
+    evidence-007: Office's Calibri subset encodes its "ti" ligature as
+    /g415 with no ToUnicode entry - "Lie detec?on", "Forecas?ng").  ""
+    unless exactly one ligature fits."""
+    outs = _outlines(spec)
+    mine = outs.get(name)
+    if mine is None or not mine[0]:
+        return ""
+
+    def metrics(o: Any) -> dict[str, Any] | None:
+        coords = o[1]
+        if not o[0] or len(coords) < 2:
+            return None
+        xs, ys = coords[0::2], coords[1::2]
+        return {"contours": 1, "advance": o[2], "upem": 1000,
+                "xmin": min(xs), "ymin": min(ys), "xmax": max(xs), "ymax": max(ys)}
+    glyphs: dict[int, dict[str, Any]] = {}
+    chars: dict[int, str] = {}
+    for k, (gname, o) in enumerate(outs.items()):
+        u = toUnicode(gname.split(".")[0])
+        m = metrics(o)
+        if m is not None and u and len(u) == 1 and not _controls(u):
+            glyphs[k + 1] = m
+            chars[k + 1] = u
+    me = metrics(mine)
+    if me is None:
+        return ""
+    glyphs[0] = me
+
+    class _Map:
+        cid2unichr = chars
+    return _ligature(0, glyphs, _Map())
 
 
 def _simple_glyph_metrics(spec: FontSpec) -> dict[int, dict[str, Any]] | None:

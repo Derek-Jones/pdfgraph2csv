@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the digit templates embedded in pdfpoints/text/outlined_text/digits.py (_DIGIT_TEMPLATES),
+"""Generate the digit templates embedded in pdfpoints/normalise/outlined_text/digits.py (_DIGIT_TEMPLATES),
 and the templates of the shorter glyphs 'e' and '+' of e-notation labels
 and the multiplication sign of "×10^n" multipliers (_SHORT_TEMPLATES,
 Liberation Sans and DejaVu Sans).

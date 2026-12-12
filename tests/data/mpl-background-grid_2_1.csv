@@ -1,6 +1,6 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-2,2,filled-square,,0,0.5,5,black,#000000
-2,2,filled-square,,0,1.5,12,black,#000000
-2,2,filled-square,,0,2.5,18,black,#000000
-2,2,filled-square,,0,3.5,27,black,#000000
-2,2,filled-square,,0,4.5,35,black,#000000
+2,1,filled-square,,0,0.5,5,black,#000000
+2,1,filled-square,,0,1.5,12,black,#000000
+2,1,filled-square,,0,2.5,18,black,#000000
+2,1,filled-square,,0,3.5,27,black,#000000
+2,1,filled-square,,0,4.5,35,black,#000000

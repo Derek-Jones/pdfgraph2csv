@@ -1,8 +1,8 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,axis
 1,2,filled-circle,Normalized Time,0,0,1.0000000004,teal,#025196,left
 1,2,filled-square,L1 Cache Misses,0,0,624828337.6,sandybrown,#fdb338,right
-1,2,filled-circle,Normalized Time,1,5.32912708097,1.08771881070238,teal,#025196,left
-1,2,filled-square,L1 Cache Misses,1,5.32912708097,702116088.51839,sandybrown,#fdb338,right
+1,2,filled-circle,Normalized Time,1,5.329127080969,1.08771881070238,teal,#025196,left
+1,2,filled-square,L1 Cache Misses,1,5.329127080969,702116088.518389,sandybrown,#fdb338,right
 1,2,filled-circle,Normalized Time,0,10.0000002,1.0163923613,teal,#025196,left
 1,2,filled-square,L1 Cache Misses,0,10.0000002,641530596.1,sandybrown,#fdb338,right
 1,2,filled-circle,Normalized Time,0,20.0000002,1.0212806797,teal,#025196,left

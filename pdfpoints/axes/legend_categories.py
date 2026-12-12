@@ -8,7 +8,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import median
+from ..geometry import median, mid_y
 from ..model import RGB, Axis, Label, Line, RectPart, Text, text_of
 from ..parts import parts_of
 from .build import axes_from_group, label_tick_group
@@ -178,7 +178,7 @@ def _side_entry(s: AxisSearch, rects: list[RectPart], bar: RectPart, ya: Axis) -
                 size = tx.get("size") or 1.0
                 if not text_of(tx).strip() or tx.get("rotated"):
                     continue
-                mid = (b[1] + b[3]) / 2
+                mid = mid_y(b)
                 if not r["box"][1] - _SIDE_LINE_EMS * size <= mid <= r["box"][3] + _SIDE_LINE_EMS * size:
                     continue
                 gap = r["box"][0] - b[2] if side < 0 else b[0] - r["box"][2]
@@ -219,7 +219,7 @@ def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo:
             size = tx.get("size") or 1.0
             if max(r["w"], r["h"]) > _LEGCAT_SWATCH_EMS * size or not text_of(tx).strip():
                 continue
-            if abs((b[1] + b[3]) / 2 - r["cy"]) <= _LEGCAT_LEVEL_EMS * size and b[0] >= r["box"][2] - 0.5:
+            if abs(mid_y(b) - r["cy"]) <= _LEGCAT_LEVEL_EMS * size and b[0] >= r["box"][2] - 0.5:
                 words.append(tx)
         words.sort(key=lambda t: t["bbox"][0])
         if not words or words[0]["bbox"][0] - r["box"][2] > _LEGCAT_GAP_EMS * (words[0].get("size") or 1.0):

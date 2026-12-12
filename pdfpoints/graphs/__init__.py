@@ -14,24 +14,33 @@ The steps of building graphs (GRAPH_STEPS) run in order on one search
   twin_graphs       one plot with two scales joined; reading order (twins.py)
   panel_graphs      panels of small multiples, framed or open (panels.py)
   same_plot_graphs  one plot found twice (panels.py)
+  broken_axis_graphs  two stretches of one broken axis joined (broken.py)
   facet_graphs      the cells of facet grids, named by their strips (facets.py)
   row_scale_graphs  small multiples on one y scale (sharing.py)
   grid_cell_graphs  a grid's cell with no labels of its own (sharing.py)
   no_table_graphs   tables and text are no graphs (nongraphs.py)
+  resolve_graphs    the proposals made one consistent set (resolve.py)
 
-`--debug` reports the axes, pairs and graphs after each step that changes
-them.  lookup.py answers questions about the graphs once built: reading
+same_plot_graphs, broken_axis_graphs and twin_graphs propose alternatives
+that the resolver settles (resolve.settle), each rejection noted on the
+graph kept; resolve_graphs, last, settles the whole set.  The plot boxes
+(plotboxes.py), found before any pairing, are evidence in corner_pairs and
+panel_graphs.  `--debug` reports the axes, pairs and graphs after each step
+that changes them.  lookup.py answers questions about the graphs once built: reading
 order, turned graphs, plot backgrounds, the graph of a symbol.
 """
 
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Callable
 
+from ..geometry import fmt_rect
 from ..model import CHECKING, Axis, Box, GraphGeometry, Path, Text, check_step
+from ..rules import Step
 from .broken import broken_axis_graphs
 from .facets import facet_graphs
+from .invariants import strict_problems
 from .lookup import GraphLocator as GraphLocator
 from .lookup import clip_graph as clip_graph
 from .lookup import graph_for_symbol as graph_for_symbol
@@ -41,9 +50,11 @@ from .lookup import graphs_at as graphs_at
 from .lookup import nearest_to_frame as nearest_to_frame
 from .lookup import set_graph_backgrounds as set_graph_backgrounds
 from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs
-from .panels import panel_graphs, same_plot_graphs
+from .panels import same_plot_graphs
+from .plotboxes import find_plot_boxes, match_plot_boxes
 from .sharing import grid_cell_graphs, row_panels, row_scale_graphs, stacked_panels
 from .twins import twin_graphs
+from .unread import unread_scale_graphs
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -63,6 +74,30 @@ class GraphSearch:
         self.pairs = set()
         self.pair_by = {}        # pair -> the step that chose it
         self.graphs = []
+        # the regions that look like plots, found from the drawing before
+        # any pairing (graphs.plotboxes)
+        self.plot_boxes = find_plot_boxes(paths, page)
+
+
+def resolve_graphs(s: GraphSearch) -> None:
+    """The graphs the steps proposed made one consistent set: no two the
+    same pair of axes, no plot read twice; of each conflicting pair the
+    better-scored kept, the decision and its margin noted on it
+    (graphs.resolve)."""
+    from .resolve import note_decisions, resolve
+    for g in s.graphs:
+        # (the plot box each fits: evidence for the scores)
+        g.pop("plot_box", None)
+        g.pop("plot_reach", None)
+    match_plot_boxes(s.graphs, s.plot_boxes, checks=False)
+    kept, decisions = resolve(s.graphs, s.plot_boxes)
+    if s.debug:
+        for d in decisions:
+            print(f"[debug] page {s.page.number} resolve: kept {fmt_rect(d.kept['rect'])} over "
+                  f"{fmt_rect(d.dropped['rect'])} ({d.why}), margin {100 * d.margin:.0f}%", file=sys.stderr)
+    if decisions:
+        note_decisions(decisions)
+        s.graphs = kept
 
 
 def no_table_graphs(s: GraphSearch) -> None:
@@ -72,18 +107,13 @@ def no_table_graphs(s: GraphSearch) -> None:
     s.graphs = drop_tables(s.graphs, s.texts, s.debug, s.boxes, s.paths, page=s.page)
 
 
-class GraphStep:
-    """One step of building graphs: a name, a function that changes the
-    search's pairs or graphs, and why it exists."""
-
-    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
-        self.name, self.run, self.why = name, run, why
-
-
-# the steps of building graphs, in order (each sees what those before made)
-GRAPH_STEPS = [GraphStep(f.__name__, f, f.__doc__) for f in (
+# the steps of building graphs, in order (each sees what those before made;
+# producers/habits/r.py plugs panel_graphs in after twin_graphs)
+GRAPH_STEPS: list[Step[Callable[[GraphSearch], None]]] = [Step(f.__name__, f, f.__doc__) for f in (
     lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs,
-    panel_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, no_table_graphs)]
+    same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, unread_scale_graphs,
+    no_table_graphs,
+    resolve_graphs)]
 
 
 def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], boxes: list[Box], debug: bool = False, *,
@@ -99,6 +129,9 @@ def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], bo
         step.run(s)
         if CHECKING:
             check_step("graph step " + step.name, graphs=s.graphs)
+            broken = strict_problems(s.graphs)
+            if broken:
+                raise ValueError(f"page {page.number} graph step {step.name}: " + "; ".join(broken))
         # (the record of why each graph exists: the step that chose each
         # pair, then those that made or remade each graph)
         for p in s.pairs - pairs:
@@ -114,4 +147,7 @@ def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], bo
         after = (len(s.xs), len(s.ys), len(s.pairs), len(s.graphs))
         if debug and after != before:
             print(f"[debug] page {page.number} graphs {step.name}: axes {before[0]}+{before[1]} -> {after[0]}+{after[1]}, pairs {before[2]} -> {after[2]}, graphs {before[3]} -> {after[3]}", file=sys.stderr)
+    # (each graph matched with the plot box its rect fits; a rect well
+    # short of its box is a check - graphs.plotboxes)
+    match_plot_boxes(s.graphs, s.plot_boxes)
     return s.graphs

@@ -1,2 +1,2 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
-1,9,filled-square,,0,480,256000000,white,#ffffff,256 MB
+1,9,filled-square,,0,480,255999999.95505,white,#ffffff,256 MB

@@ -10,9 +10,9 @@ from __future__ import annotations
 import bisect
 import math
 from statistics import NormalDist
-from typing import TYPE_CHECKING, Any, Callable, overload
+from typing import TYPE_CHECKING, Callable, Protocol, overload
 
-from .geometry import bbox_of, control_points, median
+from .geometry import bbox_of, control_points, height, least_squares, median, width
 from .model import (
     AxisMap,
     Box,
@@ -32,6 +32,13 @@ from .scope import PageCache
 if TYPE_CHECKING:
     from .page import Page
 
+
+class LeastSquares(Protocol):
+    """A least-squares line through (position, value) pairs, of the values
+    or (logv) of their logarithms: (slope, intercept, residuals), or None
+    (fit_axis's lsq)."""
+
+    def __call__(self, pp: list[Point], logv: bool = ...) -> tuple[float, float, list[float]] | None: ...
 
 def fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMap | LogMap | FuncMap | None:
     """See _fit_axis; when no scale fits, labels whose unit's SI prefix
@@ -82,6 +89,14 @@ def _prefix_steps(pairs: ScaleTicks | list[Point]) -> list[Point] | None:
     return out if falls else None
 
 
+def prefix_stepped(pairs: list[Point]) -> list[Point]:
+    """The (position, value) pairs of a scale whose map has prefix_steps
+    with each value in the unit of the lowest labels (10, ... 500 MHz,
+    1 GHz -> 1000), as fit_axis fitted them; the pairs unchanged if their
+    values do not step (stages.validate, horowitz2014-004)."""
+    return _prefix_steps(pairs) or list(pairs)
+
+
 _LINEAR_SPREAD = 0.01  # a linear fit off by over 0.01 may be log
 _FIT_RESID = 0.02      # a fit's residuals within 0.02 of the range
 _RESCUE_MIN = 4        # a misread label is dropped from 4 labels or more
@@ -115,13 +130,10 @@ def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMa
         """(a, b, relative residual of each pair) or None."""
         xs = [c for c, _ in pp]
         ys = [math.log10(v) if logv else v for _, v in pp]
-        n = len(xs)
-        mx, my = sum(xs) / n, sum(ys) / n
-        sxx = sum((x - mx) ** 2 for x in xs)
-        if sxx <= 0:
+        line = least_squares(xs, ys)
+        if line is None:
             return None
-        a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
-        b = my - a * mx
+        a, b = line
         rng = max(ys) - min(ys)
         if rng <= 0:
             return None
@@ -189,7 +201,7 @@ def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMa
     return None
 
 
-def _linear_or_log_fits(pairs: list[Point], lsq: Callable[..., Any]) -> bool:
+def _linear_or_log_fits(pairs: list[Point], lsq: LeastSquares) -> bool:
     """Whether a linear scale, or a log one, fits every label within
     _FIT_RESID."""
     if len({v for _, v in pairs}) < 2:
@@ -207,13 +219,29 @@ def _linear_or_log_fits(pairs: list[Point], lsq: Callable[..., Any]) -> bool:
 _FUNC_MIN = 4          # another scale judged with 4 labels or more
 _FUNC_RESID = 0.003    # fitting every label within 0.003 of the range
 _FUNC_BETTER = 5       # and 5 times better than the next other scale
-_SYMLOG_MIN = 4        # a symlog scale judged with 4 labels or more
-_SYMLOG_MIN_PLAIN = 5  # (5 unless they are 0 and decades)
-_SYMLOG_REFINE = 60    # golden-section steps narrowing its threshold
-_SYMLOG_EXACT = 1e-6   # (not narrowed when the grid fits within 1e-6
-_SYMLOG_GAIN = 0.5     # and only to halve the residual)
-_SYMLOG_GRID = 120     # linear-part thresholds tried between the labels
-_SYMLOG_ZERO = 1e-6    # a symlog value within 1e-6 of lt of 0 is 0
+
+
+class FuncScale:
+    """A scale kind plugged in by a program's habit (producers.habits;
+    matplotlib's symlog): `fit(pairs)` the best fit to the labels, (a, b,
+    largest residual as a share of the range, lt, k), or None when the
+    labels cannot be on such a scale; `value(m, t)` the label value at
+    transformed value t of a FuncMap of the kind and `transform(m, v)` the
+    transformed value of label value v (lt and k: the scale's two
+    parameters, kept on the FuncMap; lt in label units)."""
+
+    __slots__ = ("fit", "name", "tool", "transform", "value")
+
+    def __init__(self, name: str, fit: Callable[[list[Point]], tuple[float, float, float, float, float] | None],
+                 value: Callable[[FuncMap, float], float],
+                 transform: Callable[[FuncMap, float], float | None]) -> None:
+        self.name, self.fit, self.value, self.transform = name, fit, value, transform
+        self.tool = ""
+
+
+# the scale kinds plugged in by habits, tried after sqrt, reciprocal,
+# logit and probit (func_fit)
+FUNC_SCALES: list[FuncScale] = []
 _NORMAL = NormalDist()
 
 
@@ -231,15 +259,7 @@ def _transform(fn: str, p: float) -> float | None:
     return _NORMAL.inv_cdf(p)            # probit
 
 
-def _symlog_t(v: float, lt: float, k: float) -> float:
-    """symlog transform: sign(v) * (k + log10(|v| / lt)) beyond lt, k * v /
-    lt within (matplotlib's SymmetricalLogScale, scaled)."""
-    if abs(v) >= lt:
-        return math.copysign(k + math.log10(abs(v) / lt), v)
-    return k * v / lt
-
-
-def _lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | None:
+def lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | None:
     """t = a * c + b by least squares: (a, b, largest residual as a share
     of the range of t), or None."""
     n = len(cs)
@@ -251,101 +271,6 @@ def _lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | N
     a = sum((c - mc) * (t - mt) for c, t in zip(cs, ts)) / scc
     b = mt - a * mc
     return a, b, max(abs(a * c + b - t) for c, t in zip(cs, ts)) / rng
-
-
-def _nice_magnitude(v: float) -> bool:
-    """1, 2 or 5 times a power of ten (symlog labels)."""
-    e = math.floor(math.log10(v) + 1e-9)
-    m = v / 10 ** e
-    return any(abs(m - k) < 1e-6 for k in (1, 2, 5, 10))
-
-
-def _symlog_fit(pairs: list[Point]) -> tuple[float, float, float, float, float] | None:
-    """(a, b, resid, lt, k) of the best symlog fit, or None when the labels
-    cannot be a symlog scale's: 5 or more (4 when they are 0 and decades), 1, 2 or 5 times a power of ten
-    or 0, some negative or 0 (else a log scale serves), spanning 2 decades
-    or more.  For each threshold lt tried, c = p * u + q * w + r is linear
-    in (p, q, r) with u = sign(v) log10(|v| / lt) (0 within lt) and w =
-    sign(v) beyond lt, v / lt within: then t = u + k w with k = q / p."""
-    vals = [v for _, v in pairs]
-    mags = sorted({abs(v) for v in vals if v != 0})
-    if len(pairs) < _SYMLOG_MIN or len(mags) < 2 or all(v > 0 for v in vals) or \
-            not all(_nice_magnitude(m) for m in mags) or mags[-1] < 100 * mags[0]:
-        return None
-    if len(pairs) < _SYMLOG_MIN_PLAIN and not all(
-            abs(math.log10(m) - round(math.log10(m))) < 1e-9 for m in mags):
-        return None                       # (four labels: 0 and decades only)
-
-    def trial(lt: float) -> tuple[float, float, float, float, float] | None:
-        rows = []
-        for c, v in pairs:
-            if abs(v) >= lt:
-                rows.append((math.copysign(math.log10(abs(v) / lt), v), math.copysign(1.0, v), c))
-            else:
-                rows.append((0.0, v / lt, c))
-        sol = _solve3(rows)
-        if sol is None:
-            return None
-        p, q, _r = sol
-        if p == 0 or q / p <= 0:
-            return None
-        k = q / p
-        fit = _lsq_fit([c for c, _ in pairs], [_symlog_t(v, lt, k) for v in vals])
-        return None if fit is None else (fit[0], fit[1], fit[2], lt, k)
-
-    lo, hi = math.log10(mags[0]) - 2, math.log10(mags[-1])
-    grid = sorted({math.log10(m) for m in mags} |
-                  {lo + (hi - lo) * i / _SYMLOG_GRID for i in range(_SYMLOG_GRID + 1)}, reverse=True)
-    best, at = None, 0
-    # (largest first: when every label lies beyond lt, all lt up to the
-    # smallest label fit alike - matplotlib puts a tick at lt itself)
-    for i, e in enumerate(grid):
-        f = trial(10 ** e)
-        if f is not None and (best is None or f[2] < best[2] - 1e-12):
-            best, at = f, i
-    if best is None or best[2] <= _SYMLOG_EXACT:
-        return best
-    # a label within lt (matplotlib's default lt 2 holds the label 1)
-    # places lt between grid points: narrowed by golden section
-    a_e, b_e = grid[min(at + 1, len(grid) - 1)], grid[max(at - 1, 0)]
-    g = (math.sqrt(5) - 1) / 2
-    for _ in range(_SYMLOG_REFINE):
-        m1, m2 = b_e - g * (b_e - a_e), a_e + g * (b_e - a_e)
-        f1, f2 = trial(10 ** m1), trial(10 ** m2)
-        r1 = f1[2] if f1 else math.inf
-        r2 = f2[2] if f2 else math.inf
-        for f in (f1, f2):
-            # (a real gain only: where every lt fits alike, rounding noise
-            # would pull lt off the label it stands on)
-            if f is not None and f[2] < _SYMLOG_GAIN * best[2]:
-                best = f
-        if r1 < r2:
-            b_e = m2
-        else:
-            a_e = m1
-    return best
-
-
-def _solve3(rows: list[tuple[float, float, float]]) -> tuple[float, float, float] | None:
-    """Least squares c = p u + q w + r over rows (u, w, c): (p, q, r), or
-    None when singular."""
-    m = [[0.0] * 4 for _ in range(3)]
-    for u, w, c in rows:
-        f = (u, w, 1.0)
-        for i in range(3):
-            for j in range(3):
-                m[i][j] += f[i] * f[j]
-            m[i][3] += f[i] * c
-    for i in range(3):                    # Gauss-Jordan with partial pivoting
-        piv = max(range(i, 3), key=lambda r: abs(m[r][i]))
-        if abs(m[piv][i]) < 1e-12:
-            return None
-        m[i], m[piv] = m[piv], m[i]
-        for r in range(3):
-            if r != i:
-                k = m[r][i] / m[i][i]
-                m[r] = [x - k * y for x, y in zip(m[r], m[i])]
-    return m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]
 
 
 def func_fit(pairs: ScaleTicks | list[Point]) -> FuncMap | None:
@@ -374,15 +299,16 @@ def func_fit(pairs: ScaleTicks | list[Point]) -> FuncMap | None:
             ts = [_transform(fn, v / mult) for v in vals]
             if any(t is None for t in ts):
                 continue
-            fit = _lsq_fit(cs, [t for t in ts if t is not None])
+            fit = lsq_fit(cs, [t for t in ts if t is not None])
             if fit is not None:
                 fits.append((fit[2], FuncMap(kind="func", fn=fn, mult=mult, a=fit[0], b=fit[1],
                                              n=len(pairs), resid=fit[2], range=rng)))
-    sym = _symlog_fit(pairs)
-    if sym is not None:
-        a, b, res, lt, k = sym
-        fits.append((res, FuncMap(kind="func", fn="symlog", mult=1.0, a=a, b=b, n=len(pairs),
-                                  resid=res, range=rng, lt=lt, k=k)))
+    for fs in FUNC_SCALES:
+        got = fs.fit(pairs)
+        if got is not None:
+            a, b, res, lt, k = got
+            fits.append((res, FuncMap(kind="func", fn=fs.name, mult=1.0, a=a, b=b, n=len(pairs),
+                                      resid=res, range=rng, lt=lt, k=k)))
     if not fits:
         return None
     fits.sort(key=lambda f: f[0])
@@ -395,15 +321,9 @@ def func_fit(pairs: ScaleTicks | list[Point]) -> FuncMap | None:
 def func_value(m: FuncMap, t: float) -> float:
     """The label value at transformed value t of a FuncMap."""
     fn = m["fn"]
-    if fn == "symlog":
-        lt, k = m.get("lt", 1.0), m.get("k", 1.0)
-        if abs(t) >= k:
-            try:
-                return math.copysign(lt * 10 ** (abs(t) - k), t)
-            except OverflowError:
-                return math.copysign(math.inf, t)
-        v = t * lt / k
-        return 0.0 if abs(v) < _SYMLOG_ZERO * lt else v     # (fitting noise at 0)
+    for fs in FUNC_SCALES:
+        if fs.name == fn:
+            return fs.value(m, t)
     if fn == "sqrt":
         p = math.copysign(t * t, t)
     elif fn == "reciprocal":
@@ -418,8 +338,9 @@ def func_value(m: FuncMap, t: float) -> float:
 def func_transform(m: FuncMap, v: float) -> float | None:
     """The transformed value t of label value v on a FuncMap (None outside
     its domain)."""
-    if m["fn"] == "symlog":
-        return _symlog_t(v, m.get("lt", 1.0), m.get("k", 1.0))
+    for fs in FUNC_SCALES:
+        if fs.name == m["fn"]:
+            return fs.transform(m, v)
     return _transform(m["fn"], v / m["mult"])
 
 
@@ -429,7 +350,7 @@ _DECADE_FIT = 1e-3  # decades fitted within 0.001
 _ROUNDED_OFF = 0.1  # labels within 10% of the decade fit
 
 
-def _rounded_log_steps(pairs: list[Point], lsq: Callable[..., Any]) -> LogMap | None:
+def _rounded_log_steps(pairs: list[Point], lsq: LeastSquares) -> LogMap | None:
     """A log axis whose ticks step evenly (a constant ratio) but whose
     labels between the decades are rounded names: 1x, 2x, 5x, 10x at equal
     spacing are 1, 2.15, 4.64, 10.  With 2+ labels that are exact powers of
@@ -497,8 +418,10 @@ def map_number(m: AxisMap, c: float) -> float:
     scale): a number.  Values closer to zero than the fit's own error are
     reported as 0."""
     assert m["kind"] != "nominal", "a nominal axis read as a number"
-    if m["kind"] == "piecewise" and c > m["cut"]:
-        return m["a2"] * c + m["b2"]
+    if m["kind"] == "piecewise":
+        for cut, a, b in reversed(m["pieces"]):
+            if c > cut:
+                return a * c + b
     v = m["a"] * c + m["b"]
     if m["kind"] == "func":
         return func_value(m, v)
@@ -578,8 +501,8 @@ def find_break_marks(paths: list[Path]) -> list[Box]:
             b = bbox_of(pts)
             ends = math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1])
             # an open stroke whose ends are well apart (not a circle)
-            if b[2] - b[0] < _BREAK_MAX_PT and b[3] - b[1] < _BREAK_MAX_PT and \
-                    ends > _BREAK_ENDS * max(b[2] - b[0], b[3] - b[1]):
+            if width(b) < _BREAK_MAX_PT and height(b) < _BREAK_MAX_PT and \
+                    ends > _BREAK_ENDS * max(width(b), height(b)):
                 out.append(b)
     return out
 
@@ -637,9 +560,8 @@ def piecewise_axis(pairs: ScaleTicks, orient: str, apos: float, *, page: Page) -
         return None
     cut, m1, m2 = found
     vals = [v for _, v in pp]
-    return {"kind": "piecewise", "a": m1["a"], "b": m1["b"], "a2": m2["a"], "b2": m2["b"],
-            "cut": cut, "n": n, "resid": max(m1["resid"], m2["resid"]),
-            "range": max(vals) - min(vals)}
+    return {"kind": "piecewise", "a": m1["a"], "b": m1["b"], "pieces": [(cut, m2["a"], m2["b"])],
+            "n": n, "resid": max(m1["resid"], m2["resid"]), "range": max(vals) - min(vals)}
 
 
 def value_digits(m: AxisMap, v: float | None, res: float | None, least: int = 6, most: int = 15, guard: int = 1) -> int:
@@ -656,7 +578,7 @@ def value_digits(m: AxisMap, v: float | None, res: float | None, least: int = 6,
     if kind == "log":
         rv = abs(v) * math.log(10) * abs(m["a"]) * res
     elif m["kind"] == "piecewise":
-        rv = max(abs(m["a"]), abs(m["a2"])) * res
+        rv = max([abs(m["a"])] + [abs(a) for _c, a, _b in m["pieces"]]) * res
     elif kind == "linear":
         rv = abs(m["a"]) * res
     elif m["kind"] == "func":

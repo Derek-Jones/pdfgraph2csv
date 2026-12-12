@@ -6,74 +6,105 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
 
+from ..geometry import tolerance
 from ..model import Axis, AxisMap, GraphGeometry
 from ..scales import map_number
 from .lookup import order_graphs
+from .resolve import Decision, Proposal, settle
 
 if TYPE_CHECKING:
     from . import GraphSearch
 
 
 def twin_graphs(s: GraphSearch) -> None:
-    """Graphs of one plot with two scales joined (merge_twin_axes); then in
-    reading order."""
-    s.graphs = order_graphs(merge_twin_axes(s.graphs))
+    """Graphs of one plot with two scales joined (merge_twin_axes, settled
+    by the resolver); then in reading order."""
+    from .resolve import note_decisions
+    graphs, decisions = merge_twin_axes(s.graphs)
+    note_decisions(decisions)
+    s.graphs = order_graphs(graphs)
 
 
 _TWIN_TOL_FRAC = 0.02  # twin axes line up within 2% of the span
 _TWIN_APART = 0.8      # on opposite sides: 80% of the span apart
 
+Twin = tuple[Literal["x", "y"], Literal["x", "y"], Literal["x2", "y2"]]
 
-def merge_twin_axes(graphs: list[GraphGeometry]) -> list[GraphGeometry]:
+
+def merge_twin_axes(graphs: list[GraphGeometry]) -> tuple[list[GraphGeometry], list[Decision]]:
     """A graph with a scale on both sides (a left and a right y axis over
     one x axis, or a bottom and a top x axis beside one y axis) is found as
     two graphs with the same plot box.  Merge them: the axis at the left
     (bottom) stays the graph's "y" ("x"), the other becomes "y2" ("x2"),
     and each series is later mapped through the one it belongs to
-    (twin.assign_twin_axes)."""
+    (twin.assign_twin_axes).  The joins are proposed (twin_proposals) and
+    settled by the resolver, round after round (a graph that took in a
+    mirrored copy of its scale may then join a second scale); y scales
+    first, then x."""
     out = list(graphs)
-    shared: Literal["x", "y"]
-    other: Literal["x", "y"]
-    other2: Literal["x2", "y2"]
-    for shared, other, other2 in (("x", "y", "y2"), ("y", "x", "x2")):
-        i = 0
-        while i < len(out):
-            g = out[i]
-            j = i + 1
-            while j < len(out):
-                h = out[j]
-                a, b = g[other], h[other]
-                span = g[shared]["hi"] - g[shared]["lo"]
-                tol = max(1.0, _TWIN_TOL_FRAC * span)
-                ends = (g[shared]["lo"], g[shared]["hi"])
-                # (the far ends may differ when both axes start on the shared
-                # axis line: R draws each axis() only as far as its last
-                # tick - Seongmin-PhD-036's 0 ... 2000 left, 0 ... 25000
-                # right, 22 pt higher)
-                base = g[shared]["pos"]
-                if h[shared] is g[shared] and a is not b and \
-                        abs(a["lo"] - b["lo"]) <= tol and (
-                            abs(a["hi"] - b["hi"]) <= tol or
-                            abs(a["lo"] - base) <= tol and abs(b["lo"] - base) <= tol) and \
-                        abs(a["pos"] - b["pos"]) > _TWIN_APART * span and \
-                        all(min(abs(ax["pos"] - e) for e in ends) <= tol for ax in (a, b)) and \
-                        other2 not in g and other2 not in h:
-                    first, second = (a, b) if a["pos"] < b["pos"] else (b, a)
-                    if _mirrored(first, second):
-                        # the same scale drawn on both sides: one graph
-                        if g[other] is second:
-                            g[other] = first
-                        del out[j]
-                        continue
-                    g[other], g[other2] = first, second
-                    lo = min(first["lo"], second["lo"])
-                    hi = max(first["hi"], second["hi"])
-                    r = g["rect"]
-                    g["rect"] = (r[0], lo, r[2], hi) if other == "y" else (lo, r[1], hi, r[3])
-                    del out[j]
-                    continue
-                j += 1
-            i += 1
+    decisions: list[Decision] = []
+    kinds: tuple[Twin, Twin] = (("x", "y", "y2"), ("y", "x", "x2"))
+    for kind in kinds:
+        while True:
+            props = twin_proposals(out, kind)
+            if not props:
+                break
+            out, more = settle(out, props, in_place=True)
+            # (a join that lost to a mirrored copy taken in by the same
+            # graph is put off, not lost: it is proposed again next round
+            # against the graph as joined)
+            decisions += [d for d in more if not (d.same_first and d.beat_by == _MIRROR_WHY)]
+    return out, decisions
+
+
+_MIRROR_WHY = "a scale drawn on both sides"
+
+
+def twin_proposals(graphs: list[GraphGeometry], kind: Twin, only_first: bool = False) -> list[Proposal]:
+    """Every join of a graph with a later one (in list order) of the same
+    plot whose `other` axes stand on opposite sides of one shared axis:
+    a mirrored copy of the scale (one graph, the near axis kept) or a
+    second scale (the far axis its "y2" / "x2", the rect spanning both),
+    ranked by the first graph's place, then the second's.  `only_first`:
+    the joins of the first graph only."""
+    shared, other, other2 = kind
+    out: list[Proposal] = []
+    for i, g in enumerate(graphs):
+        if only_first and i > 0:
+            break
+        for j in range(i + 1, len(graphs)):
+            h = graphs[j]
+            a, b = g[other], h[other]
+            span = g[shared]["hi"] - g[shared]["lo"]
+            tol = max(1.0, _TWIN_TOL_FRAC * span)
+            ends = (g[shared]["lo"], g[shared]["hi"])
+            # (the far ends may differ when both axes start on the shared
+            # axis line: R draws each axis() only as far as its last
+            # tick - Seongmin-PhD-036's 0 ... 2000 left, 0 ... 25000
+            # right, 22 pt higher)
+            base = g[shared]["pos"]
+            if not (h[shared] is g[shared] and a is not b and
+                    abs(a["lo"] - b["lo"]) <= tol and (
+                        abs(a["hi"] - b["hi"]) <= tol or
+                        abs(a["lo"] - base) <= tol and abs(b["lo"] - base) <= tol) and
+                    abs(a["pos"] - b["pos"]) > _TWIN_APART * span and
+                    all(min(abs(ax["pos"] - e) for e in ends) <= tol for ax in (a, b)) and
+                    other2 not in g and other2 not in h):
+                continue
+            first, second = (a, b) if a["pos"] < b["pos"] else (b, a)
+            made: GraphGeometry = {**g}
+            if _mirrored(first, second):
+                # the same scale drawn on both sides: one graph
+                if g[other] is second:
+                    made[other] = first
+                out.append(Proposal("twin_graphs", _MIRROR_WHY, (id(g), id(h)), made, (i, j)))
+                continue
+            made[other], made[other2] = first, second
+            lo = min(first["lo"], second["lo"])
+            hi = max(first["hi"], second["hi"])
+            r = g["rect"]
+            made["rect"] = (r[0], lo, r[2], hi) if other == "y" else (lo, r[1], hi, r[3])
+            out.append(Proposal("twin_graphs", f"a second {other} scale", (id(g), id(h)), made, (i, j)))
     return out
 
 
@@ -124,7 +155,7 @@ def _mirrored(a: Axis, b: Axis) -> bool:
     small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
     if len(small) < _MIRROR_MIN:
         return _same_values(a, b)
-    tol = max(_MIRROR_TOL_PT, _MIRROR_TOL_FRAC * (max(big) - min(big) if big else 0))
+    tol = tolerance(_MIRROR_TOL_PT, _MIRROR_TOL_FRAC, (max(big) - min(big) if big else 0))
     # (a tick at an end of the axis may be lost in the frame's corner)
     big = [*list(big), a["lo"], a["hi"], b["lo"], b["hi"]]
     if sum(1 for p in small if any(abs(p - q) <= tol for q in big)) < _MIRROR_FRAC * len(small):

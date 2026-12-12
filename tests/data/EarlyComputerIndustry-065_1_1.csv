@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,RCA,"21.537554,30.000263",darkgray,#99979a,504
+1,1,bar,,0,RCA,"17.447387,21.537554",silver,#b9b9b9,503
+1,1,bar,,0,RCA,"10.000184,17.447387",gray,#787878,502
+1,1,bar,,0,IBM,"17.938585,22.456334",darkgray,#99979a,7070
+1,1,bar,,0,IBM,"22.456334,40.000184",darkgray,#a4a4a4,7070 + 1401
+1,1,bar,,0,IBM,"12.54297,12.883994",silver,#b9b9b9,
+1,1,bar,,0,IBM,"5.1619854,12.54297",gray,#787878,1401
+1,1,bar,,0,Honeywell,"22.45657,39.999947",gray,#787878,800
+1,1,bar,,0,Sperry,"8.1699553,12.032142",gray,#787878,80/90
+1,1,bar,,0,Philco,"20.000105,39.999947",gray,#787878,2000

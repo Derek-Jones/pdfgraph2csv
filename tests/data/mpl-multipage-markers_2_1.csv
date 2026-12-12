@@ -1,7 +1,7 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-2,2,open-circle,,0,-5.00000001,1,purple,#800080
-2,2,cross,,0,-2.00000001577,1.5,black,#000000
-2,2,open-circle,,0,0,-1,purple,#800080
-2,2,filled-diamond,,0,1.00000000789,0.5,orange,#ffa500
-2,2,filled-diamond,,0,1.99999999606,0.5,orange,#ffa500
-2,2,open-circle,,0,5.00000001,2,purple,#800080
+2,1,open-circle,,0,-5.00000001,1,purple,#800080
+2,1,cross,,0,-2.00000001577,1.5,black,#000000
+2,1,open-circle,,0,0,-1,purple,#800080
+2,1,filled-diamond,,0,1.00000000789,0.5,orange,#ffa500
+2,1,filled-diamond,,0,1.99999999606,0.5,orange,#ffa500
+2,1,open-circle,,0,5.00000001,2,purple,#800080

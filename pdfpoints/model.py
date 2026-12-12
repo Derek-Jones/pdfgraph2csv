@@ -64,6 +64,7 @@ from typing import (
     TypedDict,
     TypeVar,
     Union,
+    cast,
     overload,
 )
 
@@ -108,6 +109,7 @@ Seg = Union[LineSeg, CurveSeg]                     # (Union: runs on Python 3.9)
 
 
 _L, _C = ord("l"), ord("c")
+_ONE_LINE = bytes([_L])                   # the kinds of a single straight segment
 
 
 class Segs(_abc.Sequence[Seg]):
@@ -186,6 +188,15 @@ class Segs(_abc.Sequence[Seg]):
         xs = c[0::2]
         ys = c[1::2]
         return min(x, min(xs)), min(y, min(ys)), max(x, max(xs)), max(y, max(ys))
+
+    def single_line_end(self) -> Point | None:
+        """The end point when the segments are one straight line, else
+        None (read from the coordinates without making a segment tuple:
+        sp.segs[0][0] == "l" made one for every stroke of every page)."""
+        if self.kinds == _ONE_LINE:
+            c = self.coords
+            return (c[0], c[1])
+        return None
 
     def has_curves(self) -> bool:
         """Whether any segment is a curve."""
@@ -308,11 +319,12 @@ class Subpath:
     bytes, the slots 80 (460-201's 600 000 subpaths).  The memos are set
     only once worked out (geometry.memoized: getattr with a default)."""
 
-    __slots__ = ("_cls", "_flat", "_thin", "closed", "segs", "start")
+    __slots__ = ("_box", "_cls", "_flat", "_thin", "closed", "segs", "start")
 
     start: Point            # (x, y) of its first point
     segs: Segs              # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
     closed: bool            # closed with h (or by being filled)
+    _box: tuple[float, float, float, float]  # memo: its box (geometry.subpath_bbox)
     _cls: tuple[Any, ...] | None  # memo: classify_subpath's result, packed (shapes._classify_packed)
     _flat: Poly             # memo: the subpath's vertices with curves flattened
     _thin: tuple[Point, Point] | None  # memo: thin_rect_line's result (a stroke drawn as an outline)
@@ -467,8 +479,9 @@ class Text(TypedDict, total=False):
     (outlined_text.py).  A word drawn as outlines that could not be read
     is a Blob, not a Text."""
     parts: list[Text]       # the words of a name set over several lines (axes.brackets)
+    pieces: list[Text]      # a tick label read from a word or fragments of texts: those texts (axes.tick_reading)
     text: Required[str]     # its characters
-    value: float | None     # its number (text.parse_number), or None
+    value: float | None     # its number (parse.parse_number), or None
     idx: Required[int]      # drawing step
     p0: Required[Point]     # baseline start and end, page coordinates
     p1: Required[Point]
@@ -484,12 +497,12 @@ class Text(TypedDict, total=False):
     form_box: Box | None
     glyphs: list[tuple[str, Point, Point]]  # [(char, start, end)] along the baseline (occlusion.py)
     date: bool              # the value was read as a date (decimal year)
-    pair: float             # the number in brackets after the value: "50% (71)" (text.parse_pair)
+    pair: float             # the number in brackets after the value: "50% (71)" (parse.parse_pair)
     outlined: bool          # read from glyph outlines
     apart: bool             # a number set apart from the one before it in its TJ (interpreter.py): not merged
     month: int              # a month name's number, 1 to 12, on the copy read as a number (axes)
-    _sub: bool              # while joining subscripts: a word ending with one (text.items.join_subscripts)
-    _minus_x0: float        # while joining minus signs: where the sign began (text.items)
+    _sub: bool              # while joining subscripts: a word ending with one (normalise.words.join_subscripts)
+    _minus_x0: float        # while joining minus signs: where the sign began (normalise.drawn_numbers)
 
 
 
@@ -536,7 +549,7 @@ class LabelPairs(list[tuple[float, TickValue]], Generic[TickValue]):
         list.__init__(self, pairs)
         self.angles = angles
         self.items: list[Label] = list(items)
-        self.between: float = 0.0         # labels set between the ticks: the value step (labels._between_ticks)
+        self.between: float = 0.0         # labels set between the ticks: the value step (tick_labels._between_ticks)
 
     @staticmethod
     def of(labelled: Sequence[Labelled]) -> Ticks:
@@ -574,6 +587,13 @@ def label_rgb(t: Label) -> RGB | None:
     """A label's colour: a Text's, None for a Blob (which has none)."""
     c = t.get("rgb")
     return c if isinstance(c, tuple) else None
+
+
+def pieces_of(t: Label) -> list[Text]:
+    """The texts a tick label was read from when it is a word or fragments
+    of them (axes.tick_reading), [] for any other label."""
+    p = t.get("pieces")
+    return p if isinstance(p, list) else []
 
 
 def centres_of(t: Label) -> list[Point]:
@@ -644,9 +664,9 @@ class Symbol(TypedDict, total=False):
     base: float             # a bar's foot (the end opposite its value)
     base_y: float           # the foot of a stacked area band
     base_x: float           # the near end of a floating horizontal stack segment
-    floor_y: float          # the bottom of an upright bar standing on nothing (charts.bars._floating_columns)
+    floor_y: float          # the bottom of an upright bar standing on nothing (charts.bar_ranges.floating_columns)
     ridge: tuple[str, float] # a ridgeline plot's corner: its category and height over its baseline (charts.ridges)
-    span_x: Point           # a bar whose width carries a value: its left and right edges (charts.bars._spans)
+    span_x: Point           # a bar whose width carries a value: its left and right edges (charts.bar_ranges.span_bars)
     span_y: Point           # a horizontal bin's bottom and top edges (charts.bars._numeric_hbars)
     vbar: Point             # (low, high) of a lone capped error bar
     label: str              # its data label (datalabels.py)
@@ -656,6 +676,7 @@ class Symbol(TypedDict, total=False):
     x_rank: int             # its place in that group
     x_value: float | None   # a printed value, its x as written (charts.valuecol)
     x_text: str             # that value's text
+    x_printed: tuple[str, str]  # a value printed at a bar's end and a bracketed one after it, or "" (naming.barpairs)
     series_name: str        # that value column's series (--value-name or its heading); a joined line's name (stages.naming)
     value_column: bool      # a point of a printed value column
 
@@ -690,11 +711,11 @@ class NominalMap(_ScaleFit, total=False):
 
 
 class PiecewiseMap(_ScaleFit, total=False):
-    """An axis broken at `cut`: (a, b) below it, (a2, b2) above."""
+    """An axis broken into stretches: (a, b) up to the first cut, then for
+    each cut (in order along the axis) the scale (a, b) beyond it - one
+    piece for an axis broken once, two for one broken twice (scales.pieces)."""
     kind: Required[Literal["piecewise"]]
-    a2: Required[float]
-    b2: Required[float]
-    cut: Required[float]
+    pieces: Required[list[tuple[float, float, float]]]   # [(cut, a, b)], cuts ascending
 
 
 class FuncMap(_ScaleFit, total=False):
@@ -753,6 +774,8 @@ class FacetInfo(TypedDict, total=False):
     names: Required[list[str]]
     title: Required[str]
     series: bool            # a bar's series is written between (titled_facet_rows)
+    x_names: list[str]      # the name in its strip on top, a strip grid's: a second x value (output.rows)
+    y_names: list[str]      # the name in its strip at its side: a second y value
 
 
 class Picture(TypedDict):
@@ -820,21 +843,18 @@ class BareAxis(TypedDict):
     tick_len: float | None
 
 
-class Axis(TypedDict, total=False):
-    """An axis: tick marks, their labels and the map from page position to
-    value (the axes package)."""
+class _AxisBase(TypedDict, total=False):
+    """The keys every axis has, whatever its kind (Axis)."""
     orient: Required[str]   # "x" (ticks along x) or "y"
     pos: Required[float]    # position of the axis line across
     brackets: bool          # a category axis made of brackets (axes.brackets)
     legend_names: bool      # a category x axis named by a legend (axes.legend_categories)
     lo: Required[float]     # extent along
     hi: Required[float]
-    ticks: Required[Ticks]  # tick positions along, with their numbers or names
     tick_pos: list[float]   # tick positions of the labelled ticks
     tick_len: float
     tick_unc: float         # uncertainty of the tick positions
     labels: list[Labelled]  # [((tick position, its value or name), its label)]
-    map: AxisMap            # page position -> value
     has_line: bool          # an axis line runs along the ticks
     inside: int             # the ticks point into the plot
     label_ticks: bool       # ticks found from the labels alone
@@ -847,6 +867,80 @@ class Axis(TypedDict, total=False):
     number_categories: bool # categories named by numbers
     shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.sharing.share_row_scales)
     made_by: str            # the axis detectors that made and reworked it, in order ("ticks > panels")
+    unread: bool            # its labels could not be read: every value unknown, written NA (graphs.unread)
+
+
+class AnyAxis(_AxisBase, total=False):
+    """An axis: tick marks, their labels and the map from page position to
+    value (the axes package).  The record as it is at run time, declaring
+    every key (the record checks, typeguard); mypy sees an axis as one of
+    its two kinds (Axis below)."""
+    ticks: Required[Ticks]  # tick positions along, with their numbers or names
+    map: AxisMap            # page position -> value
+
+
+if TYPE_CHECKING:
+    class ScaleAxis(_AxisBase, total=False):
+        """An axis of numbers: a scale (linear, log, piecewise or another
+        function) and ticks with numbers."""
+        ticks: Required[ScaleTicks]
+        map: ScaleMap
+
+    class CategoryAxis(_AxisBase, total=False):
+        """An axis of categories: a nominal map and ticks with names."""
+        ticks: Required[NameTicks]
+        map: NominalMap
+
+    # an axis is one kind or the other: its map and its ticks agree
+    Axis = Union[ScaleAxis, CategoryAxis]
+else:
+    ScaleAxis = CategoryAxis = Axis = AnyAxis
+
+@overload
+def axis_copy(a: ScaleAxis, **changes: object) -> ScaleAxis: ...
+@overload
+def axis_copy(a: CategoryAxis, **changes: object) -> CategoryAxis: ...
+@overload
+def axis_copy(a: Axis, **changes: object) -> Axis: ...
+
+
+def axis_copy(a: Axis, **changes: object) -> Axis:
+    """A copy of axis `a` with some keys changed (moved, its labels left
+    out, marked shared ...): an axis of the same kind.  The keys are
+    checked as records are (check_records), not by mypy."""
+    return cast("Axis", {**a, **changes})
+
+
+def new_axis(record: AnyAxis) -> Axis:
+    """An axis record as built from a map and ticks of either kind: its
+    kind follows its map (a nominal map and names, or a scale and numbers;
+    checked with PDFPOINTS_CHECK_MODEL only)."""
+    if CHECKING:
+        m = record.get("map")
+        if m is not None and (m["kind"] == "nominal") != isinstance(record["ticks"], NameTicks) and record["ticks"]:
+            raise TypeError(f"axis of a {m['kind']} map with {type(record['ticks']).__name__}")
+    return cast("Axis", record)
+
+
+def as_scale(a: Axis) -> ScaleAxis | None:
+    """Axis `a` if it is an axis of numbers (ticks with numbers, a map that
+    is not nominal), else None."""
+    # (the map first: a category axis without labels has empty ScaleTicks)
+    m = a.get("map")
+    if m is not None and m["kind"] == "nominal":
+        return None
+    return a if isinstance(a["ticks"], ScaleTicks) else None
+
+
+def as_category(a: Axis) -> CategoryAxis | None:
+    """Axis `a` if it is an axis of categories (ticks with names, or a
+    nominal map), else None."""
+    return None if as_scale(a) is not None else cast("CategoryAxis", a)
+
+
+# an event timeline's tick: (x, y on the page, its date as a decimal year,
+# the event's name, the tick's drawing step, its colour) - graphs.timeline
+TimelineEvent = tuple[float, float, float, str, int, Optional[RGB]]
 
 
 class _GraphGeometry(TypedDict, total=False):
@@ -873,9 +967,14 @@ class _GraphGeometry(TypedDict, total=False):
     paper: Box | None       # the background box it is drawn on (graphs.set_graph_backgrounds)
     bg: int                 # drawing step of its plot background (-1: none)
     facet: FacetInfo        # a cell of a facet grid (facets; facet grids without strips: titles stage)
+    strip_names: dict[str, str]  # a panel of its own named by strips: "x" over its column, "y" beside its row (facets.strip_named_panels)
     made_by: str            # the graph steps that made and remade it, in order ("corner_pairs > twin_graphs")
     radial: str             # a polar, radar or ternary chart (graphs.radial): its kind
+    timeline: list[TimelineEvent]  # an event timeline's ticks (graphs.timeline)
     third: Axis             # a ternary chart's left side (its z scale)
+    checks: list[str]       # what a well-read graph shows and this one does not (graphs.invariants, stages.validate)
+    plot_box: list[str]     # the evidence of the plot box its rect fits: frame, background, clip (graphs.plotboxes)
+    plot_reach: Box         # the rect stretched over plot boxes standing on its sides (graphs.plotboxes)
 
 
 class _GraphText(_GraphGeometry, total=False):
@@ -919,9 +1018,14 @@ class AnyGraph(TypedDict, total=False):
     paper: Box | None
     bg: int
     facet: FacetInfo
+    strip_names: dict[str, str]
     made_by: str
     radial: str
+    timeline: list[TimelineEvent]
     third: Axis
+    checks: list[str]
+    plot_box: list[str]
+    plot_reach: Box
     no: int
     rot: int
     title: str
@@ -1007,7 +1111,7 @@ class Legend:
 
 _DECLARED: dict[str, set[str]] = {"path": set(Path.__slots__), "subpath": set(Subpath.__slots__),
              "text": set(Text.__annotations__), "symbol": set(Symbol.__annotations__),
-             "axis": set(Axis.__annotations__), "graph": set(_GraphGeometry.__annotations__),
+             "axis": set(AnyAxis.__annotations__), "graph": set(_GraphGeometry.__annotations__),
              "graph out": set(_GraphOut.__annotations__)}
 
 
@@ -1019,12 +1123,12 @@ def _required(record_type: type) -> set[str]:
 
 
 _REQUIRED: dict[str, set[str]] = {"path": {"idx", "subpaths", "fill", "stroke", "fill_rgb", "stroke_rgb", "draw"}, "subpath": {"start", "segs", "closed"}, "text": _required(Text),
-             "symbol": _required(Symbol), "axis": _required(Axis), "graph": _required(_GraphGeometry),
+             "symbol": _required(Symbol), "axis": _required(AnyAxis), "graph": _required(_GraphGeometry),
              "graph out": _required(_GraphOut)}
 
 CHECKING = bool(os.environ.get("PDFPOINTS_CHECK_MODEL"))
 
-_KINDS = {"path": Path, "subpath": Subpath, "text": Text, "symbol": Symbol, "axis": Axis, "graph": _GraphGeometry, "graph out": _GraphOut}
+_KINDS = {"path": Path, "subpath": Subpath, "text": Text, "symbol": Symbol, "axis": AnyAxis, "graph": _GraphGeometry, "graph out": _GraphOut}
 _SAMPLE = 32            # a long list: 32 of its items checked, spread through it
 
 
@@ -1131,6 +1235,9 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
     if name == "Labelled":
         return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
             and isinstance(v[1], dict)
+    if name == "TimelineEvent":
+        return lambda v: isinstance(v, tuple) and len(v) == 6 and all(num(x) for x in v[:3]) and \
+            isinstance(v[3], str) and isinstance(v[4], int)
     if name == "Ticks":
         return lambda v: (isinstance(v, ScaleTicks) and all(num(x) for _, x in _items(v))) or \
             (isinstance(v, NameTicks) and all(isinstance(x, str) for _, x in _items(v)))
@@ -1141,8 +1248,9 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, tuple) and (
             (line and len(v) == 2 and v[0] == "l" and pt(v[1])) or
             (curve and len(v) == 4 and v[0] == "c" and all(pt(q) for q in v[1:])))
-    if name in ("AxisMap", "LinearMap", "LogMap", "NominalMap", "PiecewiseMap", "FuncMap"):
-        map_kinds = {"AxisMap": ("linear", "log", "nominal", "piecewise", "func"), "LinearMap": ("linear",),
+    if name in ("AxisMap", "ScaleMap", "LinearMap", "LogMap", "NominalMap", "PiecewiseMap", "FuncMap"):
+        map_kinds = {"AxisMap": ("linear", "log", "nominal", "piecewise", "func"),
+                     "ScaleMap": ("linear", "log", "piecewise", "func"), "LinearMap": ("linear",),
                      "LogMap": ("log",), "NominalMap": ("nominal",), "PiecewiseMap": ("piecewise",),
                      "FuncMap": ("func",)}[name]
         return lambda v: isinstance(v, dict) and v.get("kind") in map_kinds and num(v.get("a")) and num(v.get("b"))
@@ -1156,7 +1264,7 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, Subpath)
     if name == "Path":
         return lambda v: isinstance(v, Path)
-    if name in ("Text", "Blob", "Label", "Symbol", "Axis", "GraphGeometry", "GraphText", "GraphOut", "TickGroup", "TwinInfo", "FacetInfo",
+    if name in ("Text", "Blob", "Label", "Symbol", "Axis", "AnyAxis", "ScaleAxis", "CategoryAxis", "GraphGeometry", "GraphText", "GraphOut", "TickGroup", "TwinInfo", "FacetInfo",
                 "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis"):
         return lambda v: isinstance(v, dict)   # (checked as records of their own)
     raise ValueError(f"model.py: cannot check the type {name!r} in {text!r}")

@@ -31,7 +31,7 @@ flowchart TD
     E -->|picture over the page,<br/>only invisible OCR text| SKIP
     E -->|no| F{text turned?<br/>stages.setup.page_turn}
     F -->|yes: drawn again upright| D
-    F -->|no| G[normalise the drawing<br/>text/normalise.py]
+    F -->|no| G[normalise the drawing<br/>normalise/stage.py]
     G --> H[find axes<br/>axes/]
     H --> I[build graphs<br/>graphs/]
     I --> R[polar, radar, ternary charts<br/>graphs/radial.py]
@@ -80,7 +80,7 @@ flowchart LR
         rawtext[text runs<br/>glyph boxes, font, size, angle]
         images[images and<br/>image marks]
     end
-    subgraph norm [Normalised page: text/normalise.py]
+    subgraph norm [Normalised page: normalise/stage.py]
         words[words and labels<br/>numbers parsed]
         blobs[blobs<br/>unread outlined words]
         clean[paths as seen<br/>hidden ones dropped]
@@ -130,7 +130,7 @@ size and angle). `read/tokenizer.py` streams very large content streams without
 holding their tokens in memory. `read/fonts.py` gives glyph widths and Unicode
 values, including from broken ToUnicode maps and Type 3 fonts.
 
-**3. Normalising the drawing** (`text/normalise.py`). The same thing can be drawn
+**3. Normalising the drawing** (`normalise/stage.py`). The same thing can be drawn
 in many ways. These steps rewrite each variant into one form, so that the
 analysis meets each thing one way. They run in the order of the list
 `NORMALISERS`:
@@ -142,17 +142,20 @@ flowchart LR
     h --> i[words] --> i2[fractions] --> j[billions] --> k[vector_minus]
 ```
 
-Hidden text and paths are found by `text/occlusion.py` (text painted over by a
-white box, or clipped out of view). Discs drawn as fans of triangles are
-handled in `marks/fragments.py`. Axis-break wiggles are found by `scales.py`.
-Glyphs drawn as filled outlines are read by `text/outlined_text/`: numbers
+Hidden text and paths are found by `normalise/occlusion.py` (text painted over by a
+white box, or clipped out of view). Axis-break wiggles are found by `scales.py`.
+Glyphs drawn as filled outlines are read by `normalise/outlined_text/`: numbers
 are recognised by their shape, and unread words are kept as blobs, which
-can still serve as category or legend labels. Words, numbers, minus signs
-and dates are handled in `text/items.py`.
+can still serve as category or legend labels. Glyph runs become words in
+`normalise/words.py`; numbers partly drawn as paths (stacked fractions, minus
+signs drawn as dashes, dates split by dashes) are joined in
+`normalise/drawn_numbers.py`; fill and stroke drawn separately are paired in
+`normalise/fill_stroke.py`; discs drawn as fans or pixels are rebuilt in
+`normalise/discs.py`. Values are parsed from strings in `parse.py`.
 
 **4. Finding axes** (`axes/`). Several detectors run in order, each seeing the
 axes found before it: tick marks, panels, category brackets, axis lines
-without ticks, and log axes. `text/labels.py` pairs ticks with their labels and
+without ticks, and log axes. `text/tick_labels.py` pairs ticks with their labels and
 `scales.py` fits the labels into a map (linear, log, dates, durations,
 categories or broken axes). See `axes/README.md`.
 
@@ -187,7 +190,7 @@ flowchart LR
     subgraph GRAPH_RULES
         g1[drop_plot_backgrounds] --> g2[drop_unread_name_letters] --> g3[drop_corner_ticks] --> g4[drop_symbols_in_prose]
         g4 --> g5[drop_box_dashes] --> g6[drop_rule_joints] --> g7[drop_pattern_dashes] --> g8[add_dash_markers]
-        g8 --> g9[drop_foreign_crowds] --> g10[mark_legend_frames] --> g11[fill_circles_under_dots] --> g12[merge_crossed_squares] --> g13[drop_diagram_icons]
+        g8 --> g8b[add_stroke_markers] --> g8d[mark_line_rectangles] --> g8c[add_text_markers] --> g9[drop_foreign_crowds] --> g10[mark_legend_frames] --> g11[fill_circles_under_dots] --> g12[merge_crossed_squares] --> g13[drop_diagram_icons] --> g14[drop_far_symbols]
     end
     FIND_RULES --> GRAPH_RULES
 ```
@@ -290,11 +293,11 @@ shares stays at the top of the package:
 | `read/memory.py` | Running out of memory without being killed: a limit on the address space a little under the memory free at the start (or `--max-memory`), so that running out raises MemoryError, and a reserve given up so that `extract` can report the page and go on with the next. |
 | `model.py` | The records that pass between the steps (paths, texts, symbols, axes, graphs, rows) and the keys each may carry; `PDFPOINTS_CHECK_MODEL=1` checks them. |
 | `thresholds.py` | The program's thresholds as data: the catalogue behind `docs/THRESHOLDS.md` (`python3 -m pdfpoints.thresholds --markdown`) and the overrides of `PDFPOINTS_SET`. |
-| `roles.py` | The role record: what each step decided each drawn item is, how sure, and by which step (only with `PDFPOINTS_ROLES`; three bytes an item, subpaths only where they differ). It watches each page as an observer (`observe.py`); no step reads it or knows of it. |
-| `roles_report.py` | Summary of role files: items by role and level, items claimed for two roles, points on firm furniture, items nothing claims (`tests/roles.sh`). |
-| `margins.py` | Developer tool, loaded only with `PDFPOINTS_MARGINS`: rewrites the modules as they load so that comparisons with thresholds record their margins, measured values and the pages' properties. |
-| `margins_report.py` | Summaries of the margins files (ranges, scaling with page properties, pairs, routes or sizes of one source: exponents on res, scale, line width, text, marker, tick and plot size), `--verify`, the search for where a file's output changes (`tests/margins.sh`; `-k` named thresholds, `--scaled` with per-page forms), and `--verify-form`, a per-page form tried on copies of a chart drawn at other sizes. |
-| `scaled.py` | Thresholds worked out page by page from other thresholds and the page's sizes, and orderings kept between thresholds (`PDFPOINTS_SCALED`, a developer tool for trying forms without editing code). |
+| `devtools/roles.py` | The role record: what each step decided each drawn item is, how sure, and by which step (only with `PDFPOINTS_ROLES`; three bytes an item, subpaths only where they differ). It watches each page as an observer (`observe.py`); no step reads it or knows of it. |
+| `devtools/roles_report.py` | Summary of role files: items by role and level, items claimed for two roles, points on firm furniture, items nothing claims (`tests/roles.sh`). |
+| `devtools/margins.py` | Developer tool, loaded only with `PDFPOINTS_MARGINS`: rewrites the modules as they load so that comparisons with thresholds record their margins, measured values and the pages' properties. |
+| `devtools/margins_report.py` | Summaries of the margins files (ranges, scaling with page properties, pairs, routes or sizes of one source: exponents on res, scale, line width, text, marker, tick and plot size), `--verify`, the search for where a file's output changes (`tests/margins.sh`; `-k` named thresholds, `--scaled` with per-page forms), and `--verify-form`, a per-page form tried on copies of a chart drawn at other sizes. |
+| `devtools/scaled.py` | Thresholds worked out page by page from other thresholds and the page's sizes, and orderings kept between thresholds (`PDFPOINTS_SCALED`, a developer tool for trying forms without editing code). |
 
 ### Reading the PDF
 
@@ -302,6 +305,7 @@ shares stays at the top of the package:
 |---|---|
 | `read/document.py` | Opening a file: repair, decryption, page list, the fast check for painted paths (`has_vector_graphics`); `forget_page`, which lets pdfminer's fonts and every page cache (`scope.py`: outlines, form tools, scratch content, axis lookups) go once a page is read. |
 | `read/tokenizer.py` | A streaming tokenizer for content streams, for streams of tens of megabytes. |
+| `read/tint.py` | Tint transforms of Separation colour spaces (exponential functions and the PostScript calculator's stack and arithmetic operators). |
 | `read/interpreter.py` | Carries out a page's drawing operators: paths, clipping, colours, forms, patterns, shadings, images and text. It records every path and glyph run, ZapfDingbats markers, colour strips, pictures and image marks. |
 | `read/fonts.py` | Glyph widths and Unicode values: simple, CID and Type 3 fonts, broken ToUnicode maps, standard glyph orders. |
 
@@ -309,34 +313,49 @@ shares stays at the top of the package:
 
 | File | What it does |
 |---|---|
-| `text/normalise.py` | The normalisation stage: the drawing rewritten into one standard form by the steps of `NORMALISERS`. |
-| `text/occlusion.py` | What is hidden: text and glyph outlines painted over by a later opaque box or image, and text clipped out of view. |
-| `text/items.py` | Glyph runs merged into words and labels; numbers (10^n, percentages, '95-style years, months, dates), minus signs drawn as dashes, repeated text. |
-| `text/outlined_text/` | Text drawn as filled glyph outlines: glyphs grouped into words, digits read by template in four reading directions, unread words kept as blobs. |
-| `marks/fragments.py` | Markers flattened into clipped fragments, rebuilt into circles; discs drawn as fans of triangles; points counted from overlapping translucent layers. |
+| `normalise/stage.py` | The normalisation stage: the drawing rewritten into one standard form by the steps of `NORMALISERS`. |
+| `normalise/occlusion.py` | What is hidden: text and glyph outlines painted over by a later opaque box or image, and text clipped out of view. |
+| `normalise/words.py` | Glyph runs merged into words and labels: subscripts, superscripts, numbers split from words, wide gaps split. |
+| `normalise/drawn_numbers.py` | Numbers partly drawn as paths: stacked fractions, minus signs drawn as dashes, dates split by dashes. |
+| `normalise/fill_stroke.py` | A shape filled and stroked as two paths becomes one. |
+| `normalise/discs.py` | Discs drawn as fans of triangles or as rows of pixels become filled circles. |
+| `text/items.py` | The word pattern and `is_number`, used by every stage. |
+| `parse.py` | Values parsed from strings, with no page or drawing: numbers (10^n, percentages, SI prefixes, units, '95-style years), quantities, durations, months and dates, pairs and ranges. |
+| `normalise/outlined_text/` | Text drawn as filled glyph outlines: glyphs grouped into words, digits read by template in four reading directions, unread words kept as blobs. |
+| `marks/fragments.py` | Markers flattened into clipped fragments, rebuilt into circles; points counted from overlapping translucent layers. |
 
 ### Finding axes and graphs
 
 | File | What it does |
 |---|---|
 | `axes/` | Finding axes: tick marks, panels, brackets, tickless lines, legend-named categories, bare bar charts, log axes (see `axes/README.md`). |
-| `text/labels.py` | Tick labels: pairing ticks with labels, splitting strings that hold several labels, category labels, labels shared by neighbouring axes, axis multipliers such as "×10^-9". |
+| `text/labels.py` | Category labels (nominal axes) and labels shared by neighbouring axes. |
+| `text/label_pieces.py` | Tick labels in pieces or run together: pieces of one label joined, one string of several labels cut at the ticks. |
+| `text/tick_labels.py` | Numeric tick labels paired with their ticks, and labels set between the ticks that part categories. |
+| `text/axis_notes.py` | Notes written once at a scale's end: powers of ten and offsets such as "×10^-9" or "+1e6" (axes and colour bars). |
+| `text/label_values.py` | Tick label values read as one run: mixed-unit durations, month names with their years, two-digit years given their century. |
 | `scales.py` | Labels into a map: linear and log fits (failing both, symlog, logit, probit, square-root or reciprocal: `func_fit`), months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
 | `graphs/` | Building graphs from axes (see `graphs/README.md`). |
 | `graphs/nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
 | `graphs/twin_axes.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
-| `graphs/radial.py` | Polar plots, radar charts, ternary plots and parallel coordinates: found apart from the graphs of axes, their markers and lines read, their rows made. |
+| `graphs/unread.py` | A numeric axis meeting at a plot's corner a row of ticks whose labels cannot be read: a graph whose unread axis reads NA, kept only for a scatter plot of more than four points. |
+| `graphs/timeline.py` | Event timelines: a line with dated ticks not in proportion to the dates, one point per tick at its decimal-year date, named by the event over it; a graph found along the same line gives way. |
+| `graphs/radial.py` | The charts with no x and y axes - polar plots, radar charts, ternary plots and parallel coordinates - found apart from the graphs of axes (`find_radial`), and the symbols they take. |
+| `graphs/radial_common.py`, `graphs/polar.py`, `graphs/ternary.py`, `graphs/parallel.py` | Their shared records (`Chart`, `Ring`) and the finder of each kind. |
+| `graphs/radial_rows.py` | Their output: data lines, wedges and parallel lines read into rows, named by their legend; each chart as a graph for the meta file. |
 | `text/titles.py` | Graph titles and figure captions, for the `-meta` file. |
-| `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `charts/colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles and pattern pieces). |
+| `parts.py` | The catalogue of a page's graph parts (rectangles, heat-map tiles, light blocks, frames, the pieces of fill patterns), built once per page; the tile helpers that `charts/colourbar.py` shares (a tile's place, its neighbours, its point) and `untiled` (the paths less the tiles, pattern pieces and paths outlining several boxes as bands). |
 
 ### Finding data points
 
 | File | What it does |
 |---|---|
 | `marks/symbols.py` | Marker symbols drawn as vector paths: the shape classifier, crossing strokes as plus signs and crosses, asterisks, fills merged with their outlines. |
-| `rules.py` | The symbol filter chain as a list of named rules, with the per-rule statistics and the trace. |
+| `rules.py` | The symbol filter chain as a list of named rules, with the per-rule statistics and the trace; and `Step`, the name, function and reason of one step of the other ordered lists (axis detectors, graph steps, chart steps, naming steps). |
 | `marks/filters/` | The filters the rules run (see `marks/filters/README.md`). |
 | `marks/image_marks.py` | Markers drawn as small images. |
+| `marks/text_markers.py` | Markers set as text: one marker character (×, ●, □ ...) at each point, three or more in a graph (graph rule `add_text_markers`). Capital X on grid points (`_grid_letters`). |
+| `marks/stroke_markers.py` | Markers drawn as one short stroke ("|", "_") at the vertices of a line of their colour (graph rule `add_stroke_markers`), and oblong boxes on a line's vertices marked markers (graph rule `mark_line_rectangles`). |
 | `charts/` | Bars, lines, box plots, stems and stacked areas (see `charts/README.md`). |
 | `text/grouplabels.py` | A second row of x labels naming groups of bars; categories that stand for sets of groups; axes that name only every k-th bar. |
 | `charts/colourbar.py` | Heat maps: tiles (or pictures) coloured by a value read off a colour bar. |
@@ -350,7 +369,10 @@ shares stays at the top of the package:
 
 | File | What it does |
 |---|---|
-| `output/rows.py` | Output rows (`Row`: slots, read like a dict): each symbol mapped through its graph's axes, with the digits its position justifies; error bar ends; ranges for axes without ticks; ordering. |
+| `output/rows.py` | `make_rows`: each reported symbol mapped through its graph's axes into a row, with the digits its position justifies, in order along x. |
+| `output/row_record.py` | The output row (`Row`: slots, read like a dict) and a symbol's reported size. |
+| `output/row_values.py` | A row's values worked out from its point and graph: exponent form, ranges written min,max, offsets, uncertainties, category values between numeric labels, error bar ends, the sort key along x. |
+| `output/box_slots.py` | Series names for box plots dodged by series. |
 | `output/meta.py` | The records of the `-meta` file, one per graph. |
 | `output/spill.py` | A document's rows held page by page: each page's written to a temporary file as it ends (`RowStore`), the optional columns they use gathered as they go (`ColumnUse`). |
 | `colours.py` | The nearest CSS colour name for an RGB colour. |
@@ -365,11 +387,31 @@ shares stays at the top of the package:
 | `producers/profiles.py` | Producer profiles read from pdf-habits.json (`--producers FILE`, `PDFPOINTS_PRODUCERS`, else the file shipped here): the routes a Producer/Creator pair matches, their accuracy and habits. |
 | `producers/pdf-habits.json` | The profiles shipped: pdf-habits.sh's measurements on Linux Mint 22 (98 routes used, 18 left out: rasters and failed measurements). |
 
+### The habits of single programs (`producers/habits/`)
+
+Rules written for one program's way of drawing live apart from the
+analysis, which knows no program. Each module holds one program's rules
+and an `install()` that plugs each into a list of steps of the analysis
+(`rules.plug`), just after a named step, tagged with the program; the
+pipeline installs them on import. They still run on every page, whatever
+program drew it. `PDFPOINTS_HABITS="-r,-excel.low_category_labels"` (a
+developer switch) leaves habits out for one run; `rules.HABITS` lists those
+plugged in.
+
+| File | Habit | Plugged into |
+|---|---|---|
+| `producers/habits/spice.py` | numbers with bare SI prefixes ("200m" among "1n" labels) | `normalise.stage.NORMALISERS`, after `billions` |
+| `producers/habits/r.py` | lattice panels sharing their column's and row's axes; facet strips trimmed off | `graphs.GRAPH_STEPS`, after `twin_graphs` |
+| `producers/habits/matplotlib.py` | the symmetrical log scale (`symlog`) | `scales.FUNC_SCALES` |
+| `producers/habits/gnuplot.py` | ticks mirrored on the opposite side among a second scale's | `axes.ticks.TICK_REREADS` |
+| `producers/habits/excel.py` | category labels set low, at the foot of the y axis | `axes.build.CATEGORY_LABELS` |
+
 ### Shared helpers
 
 | File | What it does |
 |---|---|
-| `geometry.py` | Bounding boxes, Bezier flattening, axis-aligned segments and rectangles, areas, distances, frame rotations. |
+| `geometry.py` | Bounding boxes (a subpath's worked out once: `subpath_bbox`; of points: `bbox_of`; of boxes: `union_box`; `width`, `height`, `mid_x`, `mid_y`), tolerances (`tolerance(pt, frac, span)`), single straight strokes (`single_line`), Bezier flattening, axis-aligned segments and rectangles, areas, distances, frame rotations. |
+| `model.py` (axes) | An axis is one of two kinds for mypy: `ScaleAxis` (a scale map, ticks with numbers) or `CategoryAxis` (a nominal map, ticks with names); `Axis` is either, `AnyAxis` the record at run time. Build one with `new_axis`, copy one with `axis_copy`, narrow one with `as_scale` / `as_category`. |
 | `spatial.py` | Spatial indexes and grouping: grids of boxes and points, sorted indexes, disjoint sets, the page's shared indexes. |
 
 ## How the modules depend on each other
@@ -377,7 +419,7 @@ shares stays at the top of the package:
 The arrows point from a module to the modules it imports. The diagram
 leaves out `pipeline.py`, which calls nearly every stage. It also leaves out
 the helpers used everywhere (`geometry.py`, `spatial.py`, `model.py`,
-`page.py`, `context.py`, `colours.py`, `text/items.py`).
+`page.py`, `context.py`, `colours.py`, `text/items.py`, `parse.py`).
 
 ```mermaid
 flowchart TD
@@ -406,6 +448,7 @@ flowchart TD
 - `PDFPOINTS_WHY=FILE` writes one line per graph: the step that made it and, for each axis, the detector that made it, its kind of scale and its number of labels. The regression tests keep these records next to their expected outputs.
 - `PDFPOINTS_TRACE=x,y[,r]` follows every symbol near one point through the rules.
 - `PDFPOINTS_TRACEBACK=1` prints the traceback of a page that could not be analysed (with `PDFPOINTS_TYPEGUARD=1`, the call that broke an annotation), and goes on to the next page.
+- `PDFPOINTS_HABITS="-tool,-tool.habit"` leaves the habits of a program, or one habit, out of a run (`producers/habits/`), to measure which files each habit changes.
 - `PDFPOINTS_SET="name=value"` changes a threshold for one run (one that would break an ordering of `thresholds.ORDERINGS` is clamped to its partner, with a note); `tests/sensitivity.sh` uses it to show how far a threshold can move before a test case changes.
 - `PDFPOINTS_ROLES=FILE` records, per page, the role each step gives each drawn item (grid line, frame, tick, tick label, axis title, legend key or label, colour bar, title, caption, data ...), how sure it was (guess, likely, firm, certain) and which step said so, with the items claimed for two roles and the points written on items firmly claimed as furniture (`roles.py`, a developer tool: recorded, never read, so the output is unchanged). `tests/roles.sh` runs it over PDFs and summarises (`roles_report.py`).
 - `PDFPOINTS_SCALED="module._NAME=EXPR,module._A<module._B"` sets thresholds again on every page from an expression of numbers, other thresholds, `base` (its own value) and the page's sizes (`text`, `width`, `res`, `scale`, `tick`, `plot`, `marker`, `mindot`), and keeps orderings between thresholds (`scaled.py`, a developer tool); `PDFPOINTS_SCALED_LOG=FILE` writes each page's sizes and the values set. `margins_report --verify-form` and `--verify --scaled` use it.

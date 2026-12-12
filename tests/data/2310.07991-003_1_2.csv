@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,2,bar,,0,Cg1,13,lightgray,#d3d3d3,13
+1,2,bar,,0,Cg2,2,lightgray,#d3d3d3,2
+1,2,bar,,0,Cg3,13,lightgray,#d3d3d3,13
+1,2,bar,,0,Cg4,4,lightgray,#d3d3d3,4
+1,2,bar,,0,Cg5,4,lightgray,#d3d3d3,4
+1,2,bar,,0,Cg6,11,lightgray,#d3d3d3,11

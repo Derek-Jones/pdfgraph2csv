@@ -7,7 +7,7 @@ from __future__ import annotations
 import bisect
 import math
 
-from ..geometry import inside_rect, vertices
+from ..geometry import height, inside_rect, vertices, width
 from ..model import Box, GraphOut, Path, Subpath, Symbol
 from .common import _LINE_TOL_FRAC
 
@@ -41,8 +41,12 @@ def _curves_straight(sp: Subpath) -> bool:
     return True
 
 
-def _band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POINTS,
-                 inside: bool = True, repeats: bool = False) -> tuple | None:
+# a band's x positions and its top and bottom edge at each (band_chains)
+BandChain = tuple[list[float], list[float], list[float]]
+
+
+def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POINTS,
+                 inside: bool = True, repeats: bool = False) -> BandChain | None:
     """A filled path that is one band of a stacked area chart: a closed
     polygon of straight segments running left to right along one edge and
     back along the other at the same x positions (plotly / matplotlib
@@ -125,30 +129,103 @@ def _band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POI
 _BAND_SAME_PT = 0.05  # bands share an edge within 0.05 pt
 
 
+
+def _same_run(u: list[float], v: list[float]) -> bool:
+    """Two runs of coordinates alike, point for point (within 0.05 pt)."""
+    return len(u) == len(v) and all(abs(s - t) <= _BAND_SAME_PT for s, t in zip(u, v))
+
+
+def _on_another_band(p: Path, ch: BandChain, bands: list[tuple[Path, BandChain]]) -> bool:
+    """Does band ch (its xs, top and bottom) share its xs with another band
+    and its top or bottom with that band's bottom or top?  Bands stacked
+    on one another (a stacked area chart)."""
+    xs, top, bot = ch
+    return any(q is not p and _same_run(xs, xs2) and (_same_run(top, bot2) or _same_run(bot, top2))
+               for q, (xs2, top2, bot2) in bands)
+
 def find_stacked_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     """The bands of a stacked area chart (economies-open-intelligence-005:
     shares of downloads by developer and by country, one translucent band
-    per series): two or more bands of the shape _band_chains reads, inside
+    per series): two or more bands of the shape band_chains reads, inside
     the plot, each sharing a boundary with another (one's bottom the
     other's top, within 0.05 pt at the same x positions) - a lone
     fill_between (a confidence band) is no stack.  Each vertex of a band's
     top is a point ("area") at the band's top, with the band's bottom in
     "base_y": the series' own share is the difference."""
     rect = graph["rect"]
-    tol = max(1.0, _LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
-    bands = []
+    tol = max(1.0, _LINE_TOL_FRAC * max(width(rect), height(rect)))
+    bands: list[tuple[Path, BandChain]] = []
     for p in paths:
-        ch = _band_chains(p, rect, tol)
+        ch = band_chains(p, rect, tol)
         if ch:
             bands.append((p, ch))
 
-    def same(u: list[float], v: list[float]) -> bool:
-        return len(u) == len(v) and all(abs(s - t) <= _BAND_SAME_PT for s, t in zip(u, v))
-    stacked = [(p, (xs, top, bot)) for p, (xs, top, bot) in bands if any(
-        q is not p and same(xs, xs2) and (same(top, bot2) or same(bot, top2))
-        for q, (xs2, top2, bot2) in bands)]
+    stacked = [(p, ch) for p, ch in bands if _on_another_band(p, ch, bands)]
     out: list[Symbol] = []
     for p, (xs, top, bot) in stacked:
+        for x, t, b in zip(xs, top, bot):
+            out.append({"shape": "area", "cx": x, "cy": t, "size": 0.0, "filled": True,
+                        "rgb": p.fill_rgb, "idx": p.idx, "base_y": b})
+    return out
+
+
+_BASE_FLAT_PT = 0.05    # areas on a baseline: each bottom level within 0.05 pt
+_BASE_SAME_PT = 0.5     # all on one level within 0.5 pt
+_BASE_MIN = 2           # two areas or more
+_BASE_TRACED_PT = 0.05  # a top traced by a line of its own: its vertices within 0.05 pt
+_BASE_TRACED = 0.8      # at 80% of them or more
+
+
+def _traced_tops(bands: list[tuple[Path, BandChain]], paths: list[Path]) -> set[int]:
+    """The ids of the bands whose top a separate stroked line traces (at
+    80% of its vertices, within 0.05 pt): a line drawn over its own fill,
+    reported as the line (1209.1411v2-012's four distributions)."""
+    cell = _BASE_TRACED_PT
+    seen: set[tuple[int, int]] = set()
+    for p in paths:
+        if not p.stroke or p.fill:
+            continue
+        for sp in p.subpaths:
+            if len(sp.segs) < _BAND_MIN_POINTS:
+                continue
+            for q in vertices(sp):
+                seen.add((round(q[0] / cell), round(q[1] / cell)))
+    out = set()
+    for p, (xs, top, _bot) in bands:
+        hit = sum(1 for x, y in zip(xs, top) if any((round(x / cell) + dx, round(y / cell) + dy) in seen
+                                                    for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+        if hit >= _BASE_TRACED * len(xs):
+            out.add(id(p))
+    return out
+
+
+def find_baseline_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
+    """Filled areas standing on one baseline and drawn over one another
+    (Bach-PhD-132's "Overlap-Aware Greedy" and "Standard Greedy" coverage,
+    pgfplots fills down to the axis, the second over the first): two or
+    more bands of the shape band_chains reads, inside the plot and
+    spanning half of it, of different fill colours, each bottom level
+    (within 0.05 pt) and all on one level (within 0.5 pt), none stacked
+    on another (find_stacked_areas reads those), and none traced by a
+    line of its own (_traced_tops: the line is reported).  Each vertex of a band's
+    top is a point ("area") with the baseline in "base_y"."""
+    rect = graph["rect"]
+    tol = max(1.0, _LINE_TOL_FRAC * max(width(rect), height(rect)))
+    bands: list[tuple[Path, BandChain]] = []
+    for p in paths:
+        ch = band_chains(p, rect, tol)
+        if ch and max(ch[2]) - min(ch[2]) <= _BASE_FLAT_PT:
+            bands.append((p, ch))
+    if bands:
+        traced = _traced_tops(bands, paths)
+        bands = [(p, ch) for p, ch in bands if id(p) not in traced]
+    if len(bands) < _BASE_MIN or len({p.fill_rgb for p, _ in bands}) < len(bands):
+        return []
+    if max(ch[2][0] for _, ch in bands) - min(ch[2][0] for _, ch in bands) > _BASE_SAME_PT or \
+            any(_on_another_band(p, ch, bands) for p, ch in bands):
+        return []
+    out: list[Symbol] = []
+    for p, (xs, top, bot) in bands:
         for x, t, b in zip(xs, top, bot):
             out.append({"shape": "area", "cx": x, "cy": t, "size": 0.0, "filled": True,
                         "rgb": p.fill_rgb, "idx": p.idx, "base_y": b})
@@ -165,7 +242,7 @@ _CI_TOUCH_PT = 0.01     # edges apart by 0.01 pt or more at most x positions
 def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path, list[Symbol]]]:
     """Confidence bands round lines (mpl-bands, mpl-band-scatter:
     matplotlib's fill_between, seaborn's regplot, ggplot2's geom_ribbon and
-    geom_smooth): a filled polygon of the shape _band_chains reads (one
+    geom_smooth): a filled polygon of the shape band_chains reads (one
     edge left to right, the other back at the same x positions), 5 x
     positions or more spanning a fifth of the plot, half its vertices or
     more inside the plot, that shares no edge with another such band (a
@@ -176,19 +253,16 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
     if graph.get("rot"):
         return []
     rect = graph["rect"]
-    tol = max(1.0, _LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
-    bands = []
+    tol = max(1.0, _LINE_TOL_FRAC * max(width(rect), height(rect)))
+    bands: list[tuple[Path, BandChain]] = []
     for p in paths:
-        ch = _band_chains(p, rect, tol, _CI_MIN_POINTS, inside=False, repeats=True)
-        if ch and ch[0][-1] - ch[0][0] >= _CI_SPAN_FRAC * (rect[2] - rect[0]):
+        ch = band_chains(p, rect, tol, _CI_MIN_POINTS, inside=False, repeats=True)
+        if ch and ch[0][-1] - ch[0][0] >= _CI_SPAN_FRAC * (width(rect)):
             bands.append((p, ch))
 
-    def same(u: list[float], v: list[float]) -> bool:
-        return len(u) == len(v) and all(abs(s - t) <= _BAND_SAME_PT for s, t in zip(u, v))
     out: list[tuple[Path, list[Symbol]]] = []
     for p, (xs, top, bot) in bands:
-        if any(q is not p and same(xs, xs2) and (same(top, bot2) or same(bot, top2))
-               for q, (xs2, top2, bot2) in bands):
+        if _on_another_band(p, (xs, top, bot), bands):
             continue                      # a stacked area chart's band
         if max(top) - min(top) <= _CI_FLAT_PT or max(bot) - min(bot) <= _CI_FLAT_PT:
             continue                      # filled down to a baseline: an area

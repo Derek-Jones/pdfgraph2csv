@@ -1,11 +1,11 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,axis
-2,2,filled-diamond,Cost (left axis),0,1,100,black,#000000,left
-2,2,filled-circle,Speed (right axis),0,1,5,darkorange,#ff7f0e,right
-2,2,filled-diamond,Cost (left axis),1,1.88765933257,408.14778841,black,#000000,left
-2,2,filled-circle,Speed (right axis),1,1.88765933257,7.81442343345,darkorange,#ff7f0e,right
-2,2,filled-diamond,Cost (left axis),0,2,300,black,#000000,left
-2,2,filled-circle,Speed (right axis),0,2,7,darkorange,#ff7f0e,right
-2,2,filled-diamond,Cost (left axis),0,3,200,black,#000000,left
-2,2,filled-circle,Speed (right axis),0,3,6,darkorange,#ff7f0e,right
-2,2,filled-diamond,Cost (left axis),0,4.00000001,400,black,#000000,left
-2,2,filled-circle,Speed (right axis),0,4.00000001,8,darkorange,#ff7f0e,right
+2,1,filled-diamond,Cost (left axis),0,1,100,black,#000000,left
+2,1,filled-circle,Speed (right axis),0,1,5,darkorange,#ff7f0e,right
+2,1,filled-diamond,Cost (left axis),1,1.88765933257,408.14778841,black,#000000,left
+2,1,filled-circle,Speed (right axis),1,1.88765933257,7.81442343345,darkorange,#ff7f0e,right
+2,1,filled-diamond,Cost (left axis),0,2,300,black,#000000,left
+2,1,filled-circle,Speed (right axis),0,2,7,darkorange,#ff7f0e,right
+2,1,filled-diamond,Cost (left axis),0,3,200,black,#000000,left
+2,1,filled-circle,Speed (right axis),0,3,6,darkorange,#ff7f0e,right
+2,1,filled-diamond,Cost (left axis),0,4.00000001,400,black,#000000,left
+2,1,filled-circle,Speed (right axis),0,4.00000001,8,darkorange,#ff7f0e,right

@@ -1,0 +1,157 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,Language,0,1,"allocateInstance,Alloc",black,#000000,
+1,1,bar,Application,0,"180,(1)","allocateInstance,Alloc",darkgray,#999999,180 (1)
+1,1,bar,Language,0,12,"arrayIndexScale,Array",black,#000000,
+1,1,bar,Language,0,17,"arrayBaseOffset,Array",black,#000000,
+1,1,bar,Application,0,"1037,(12)","arrayIndexScale,Array",darkgray,#999999,1037 (12)
+1,1,bar,Application,0,"1578,(17)","arrayBaseOffset,Array",darkgray,#999999,1578 (17)
+1,1,bar,Language,0,80,"compareAndSwapObject,CAS",black,#000000,
+1,1,bar,Language,0,88,"compareAndSwapLong,CAS",black,#000000,
+1,1,bar,Language,0,166,"compareAndSwapInt,CAS",black,#000000,
+1,1,bar,Application,0,"2857,(80)","compareAndSwapObject,CAS",darkgray,#999999,2857 (80)
+1,1,bar,Application,0,"3275,(88)","compareAndSwapLong,CAS",darkgray,#999999,3275 (88)
+1,1,bar,Application,0,"5032,(166)","compareAndSwapInt,CAS",darkgray,#999999,5032 (166)
+1,1,bar,Application,0,"0,(0)","defineAnonymousClass,Class",darkgray,#999999,0 (0)
+1,1,bar,Language,0,0,"defineAnonymousClass,Class",black,#000000,
+1,1,bar,Application,0,"0,(0)","shouldBeInitialized,Class",darkgray,#999999,0 (0)
+1,1,bar,Language,0,0,"shouldBeInitialized,Class",black,#000000,
+1,1,bar,Application,0,"9,(0)","ensureClassInitialized,Class",darkgray,#999999,9 (0)
+1,1,bar,Application,0,"30,(0)","defineClass,Class",darkgray,#999999,30 (0)
+1,1,bar,Language,0,1,"fullFence,Fence",black,#000000,
+1,1,bar,Language,0,1,"loadFence,Fence",black,#000000,
+1,1,bar,Language,0,1,"storeFence,Fence",black,#000000,
+1,1,bar,Application,0,"7,(1)","fullFence,Fence",darkgray,#999999,7 (1)
+1,1,bar,Application,0,"10,(1)","loadFence,Fence",darkgray,#999999,10 (1)
+1,1,bar,Application,0,"10,(1)","storeFence,Fence",darkgray,#999999,10 (1)
+1,1,bar,Application,0,"1,(0)","getAndSetObject,Fetch & Add",darkgray,#999999,1 (0)
+1,1,bar,Application,0,"4,(0)","getAndAddInt,Fetch & Add",darkgray,#999999,4 (0)
+1,1,bar,Application,0,"4,(0)","getAndSetInt,Fetch & Add",darkgray,#999999,4 (0)
+1,1,bar,Application,0,"4,(0)","getAndSetLong,Fetch & Add",darkgray,#999999,4 (0)
+1,1,bar,Application,0,"5,(0)","getAndAddLong,Fetch & Add",darkgray,#999999,5 (0)
+1,1,bar,Language,0,2,"copyMemory (Heap),Heap",black,#000000,
+1,1,bar,Application,0,"9,(0)","setMemory (Heap),Heap",darkgray,#999999,9 (0)
+1,1,bar,Application,0,"883,(2)","copyMemory (Heap),Heap",darkgray,#999999,883 (2)
+1,1,bar,Language,0,2,"getChar (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getBoolean,Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getByte (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getDouble (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getFloat (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getShort (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,6,"getInt (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,8,"getLong (Heap),Heap Get",black,#000000,
+1,1,bar,Language,0,39,"getObject,Heap Get",black,#000000,
+1,1,bar,Application,0,"171,(3)","getBoolean,Heap Get",darkgray,#999999,171 (3)
+1,1,bar,Application,0,"197,(3)","getFloat (Heap),Heap Get",darkgray,#999999,197 (3)
+1,1,bar,Application,0,"199,(3)","getDouble (Heap),Heap Get",darkgray,#999999,199 (3)
+1,1,bar,Application,0,"764,(2)","getChar (Heap),Heap Get",darkgray,#999999,764 (2)
+1,1,bar,Application,0,"811,(3)","getByte (Heap),Heap Get",darkgray,#999999,811 (3)
+1,1,bar,Application,0,"837,(3)","getShort (Heap),Heap Get",darkgray,#999999,837 (3)
+1,1,bar,Application,0,"957,(39)","getObject,Heap Get",darkgray,#999999,957 (39)
+1,1,bar,Application,0,"1725,(6)","getInt (Heap),Heap Get",darkgray,#999999,1725 (6)
+1,1,bar,Application,0,"1734,(8)","getLong (Heap),Heap Get",darkgray,#999999,1734 (8)
+1,1,bar,Language,0,2,"putChar (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putBoolean,Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putByte (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putDouble (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putFloat (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putLong (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putShort (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,4,"putInt (Heap),Heap Put",black,#000000,
+1,1,bar,Language,0,43,"putObject,Heap Put",black,#000000,
+1,1,bar,Application,0,"228,(3)","putBoolean,Heap Put",darkgray,#999999,228 (3)
+1,1,bar,Application,0,"245,(3)","putDouble (Heap),Heap Put",darkgray,#999999,245 (3)
+1,1,bar,Application,0,"258,(3)","putFloat (Heap),Heap Put",darkgray,#999999,258 (3)
+1,1,bar,Application,0,"1015,(3)","putLong (Heap),Heap Put",darkgray,#999999,1015 (3)
+1,1,bar,Application,0,"1162,(43)","putObject,Heap Put",darkgray,#999999,1162 (43)
+1,1,bar,Application,0,"1174,(3)","putByte (Heap),Heap Put",darkgray,#999999,1174 (3)
+1,1,bar,Application,0,"1820,(2)","putChar (Heap),Heap Put",darkgray,#999999,1820 (2)
+1,1,bar,Application,0,"1866,(3)","putShort (Heap),Heap Put",darkgray,#999999,1866 (3)
+1,1,bar,Application,0,"3692,(4)","putInt (Heap),Heap Put",darkgray,#999999,3692 (4)
+1,1,bar,Application,0,"0,(0)","getLoadAverage,Misc",darkgray,#999999,0 (0)
+1,1,bar,Language,0,0,"getLoadAverage,Misc",black,#000000,
+1,1,bar,Application,0,"0,(0)","tryMonitorEnter,Monitor",darkgray,#999999,0 (0)
+1,1,bar,Language,0,0,"tryMonitorEnter,Monitor",black,#000000,
+1,1,bar,Application,0,"73,(0)","monitorEnter,Monitor",darkgray,#999999,73 (0)
+1,1,bar,Application,0,"92,(0)","monitorExit,Monitor",darkgray,#999999,92 (0)
+1,1,bar,Language,0,1,"addressSize,Off−Heap",black,#000000,
+1,1,bar,Language,0,1,"allocateMemory,Off−Heap",black,#000000,
+1,1,bar,Language,0,1,"freeMemory,Off−Heap",black,#000000,
+1,1,bar,Language,0,1,"setMemory (Off−Heap),Off−Heap",black,#000000,
+1,1,bar,Language,0,2,"copyMemory (Off−Heap),Off−Heap",black,#000000,
+1,1,bar,Application,0,"9,(0)","reallocateMemory,Off−Heap",darkgray,#999999,9 (0)
+1,1,bar,Application,0,"11,(0)","getAddress,Off−Heap",darkgray,#999999,11 (0)
+1,1,bar,Application,0,"14,(0)","putAddress,Off−Heap",darkgray,#999999,14 (0)
+1,1,bar,Application,0,"25,(0)","pageSize,Off−Heap",darkgray,#999999,25 (0)
+1,1,bar,Application,0,"62,(1)","addressSize,Off−Heap",darkgray,#999999,62 (1)
+1,1,bar,Application,0,"79,(1)","freeMemory,Off−Heap",darkgray,#999999,79 (1)
+1,1,bar,Application,0,"79,(1)","setMemory (Off−Heap),Off−Heap",darkgray,#999999,79 (1)
+1,1,bar,Application,0,"95,(1)","allocateMemory,Off−Heap",darkgray,#999999,95 (1)
+1,1,bar,Application,0,"109,(2)","copyMemory (Off−Heap),Off−Heap",darkgray,#999999,109 (2)
+1,1,bar,Language,0,1,"getDouble (Off−Heap),Off−Heap Get",black,#000000,
+1,1,bar,Language,0,1,"getFloat (Off−Heap),Off−Heap Get",black,#000000,
+1,1,bar,Language,0,2,"getByte (Off−Heap),Off−Heap Get",black,#000000,
+1,1,bar,Language,0,2,"getShort (Off−Heap),Off−Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getInt (Off−Heap),Off−Heap Get",black,#000000,
+1,1,bar,Language,0,3,"getLong (Off−Heap),Off−Heap Get",black,#000000,
+1,1,bar,Application,0,"42,(0)","getChar (Off−Heap),Off−Heap Get",darkgray,#999999,42 (0)
+1,1,bar,Application,0,"85,(1)","getFloat (Off−Heap),Off−Heap Get",darkgray,#999999,85 (1)
+1,1,bar,Application,0,"103,(1)","getDouble (Off−Heap),Off−Heap Get",darkgray,#999999,103 (1)
+1,1,bar,Application,0,"122,(2)","getShort (Off−Heap),Off−Heap Get",darkgray,#999999,122 (2)
+1,1,bar,Application,0,"207,(3)","getInt (Off−Heap),Off−Heap Get",darkgray,#999999,207 (3)
+1,1,bar,Application,0,"236,(3)","getLong (Off−Heap),Off−Heap Get",darkgray,#999999,236 (3)
+1,1,bar,Application,0,"549,(2)","getByte (Off−Heap),Off−Heap Get",darkgray,#999999,549 (2)
+1,1,bar,Language,0,1,"putDouble (Off−Heap),Off−Heap Put",black,#000000,
+1,1,bar,Language,0,1,"putFloat (Off−Heap),Off−Heap Put",black,#000000,
+1,1,bar,Language,0,2,"putByte (Off−Heap),Off−Heap Put",black,#000000,
+1,1,bar,Language,0,2,"putShort (Off−Heap),Off−Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putInt (Off−Heap),Off−Heap Put",black,#000000,
+1,1,bar,Language,0,3,"putLong (Off−Heap),Off−Heap Put",black,#000000,
+1,1,bar,Application,0,"38,(0)","putChar (Off−Heap),Off−Heap Put",darkgray,#999999,38 (0)
+1,1,bar,Application,0,"79,(1)","putFloat (Off−Heap),Off−Heap Put",darkgray,#999999,79 (1)
+1,1,bar,Application,0,"87,(1)","putDouble (Off−Heap),Off−Heap Put",darkgray,#999999,87 (1)
+1,1,bar,Application,0,"116,(2)","putShort (Off−Heap),Off−Heap Put",darkgray,#999999,116 (2)
+1,1,bar,Application,0,"171,(3)","putInt (Off−Heap),Off−Heap Put",darkgray,#999999,171 (3)
+1,1,bar,Application,0,"194,(3)","putLong (Off−Heap),Off−Heap Put",darkgray,#999999,194 (3)
+1,1,bar,Application,0,"344,(2)","putByte (Off−Heap),Off−Heap Put",darkgray,#999999,344 (2)
+1,1,bar,Application,0,"0,(0)","fieldOffset,Offset",darkgray,#999999,0 (0)
+1,1,bar,Language,0,0,"fieldOffset,Offset",black,#000000,
+1,1,bar,Application,0,"24,(0)","staticFieldBase,Offset",darkgray,#999999,24 (0)
+1,1,bar,Application,0,"29,(0)","staticFieldOffset,Offset",darkgray,#999999,29 (0)
+1,1,bar,Language,0,80,"objectFieldOffset,Offset",black,#000000,
+1,1,bar,Application,0,"5265,(80)","objectFieldOffset,Offset",darkgray,#999999,5265 (80)
+1,1,bar,Language,0,1,"putOrderedLong,Ordered Put",black,#000000,
+1,1,bar,Language,0,8,"putOrderedInt,Ordered Put",black,#000000,
+1,1,bar,Language,0,17,"putOrderedObject,Ordered Put",black,#000000,
+1,1,bar,Application,0,"144,(1)","putOrderedLong,Ordered Put",darkgray,#999999,144 (1)
+1,1,bar,Application,0,"366,(8)","putOrderedInt,Ordered Put",darkgray,#999999,366 (8)
+1,1,bar,Application,0,"503,(17)","putOrderedObject,Ordered Put",darkgray,#999999,503 (17)
+1,1,bar,Language,0,7,"park,Park",black,#000000,
+1,1,bar,Language,0,27,"unpark,Park",black,#000000,
+1,1,bar,Application,0,"163,(7)","park,Park",darkgray,#999999,163 (7)
+1,1,bar,Application,0,"506,(27)","unpark,Park",darkgray,#999999,506 (27)
+1,1,bar,Language,0,2,"throwException,Throw",black,#000000,
+1,1,bar,Application,0,"119,(2)","throwException,Throw",darkgray,#999999,119 (2)
+1,1,bar,Language,0,1,"getIntVolatile,Volatile Get",black,#000000,
+1,1,bar,Language,0,1,"getLongVolatile,Volatile Get",black,#000000,
+1,1,bar,Application,0,"5,(0)","getBooleanVolatile,Volatile Get",darkgray,#999999,5 (0)
+1,1,bar,Application,0,"15,(0)","getCharVolatile,Volatile Get",darkgray,#999999,15 (0)
+1,1,bar,Application,0,"15,(0)","getDoubleVolatile,Volatile Get",darkgray,#999999,15 (0)
+1,1,bar,Application,0,"15,(0)","getFloatVolatile,Volatile Get",darkgray,#999999,15 (0)
+1,1,bar,Application,0,"20,(0)","getShortVolatile,Volatile Get",darkgray,#999999,20 (0)
+1,1,bar,Application,0,"24,(0)","getByteVolatile,Volatile Get",darkgray,#999999,24 (0)
+1,1,bar,Language,0,33,"getObjectVolatile,Volatile Get",black,#000000,
+1,1,bar,Application,0,"173,(1)","getIntVolatile,Volatile Get",darkgray,#999999,173 (1)
+1,1,bar,Application,0,"225,(1)","getLongVolatile,Volatile Get",darkgray,#999999,225 (1)
+1,1,bar,Application,0,"1054,(33)","getObjectVolatile,Volatile Get",darkgray,#999999,1054 (33)
+1,1,bar,Language,0,1,"putIntVolatile,Volatile Put",black,#000000,
+1,1,bar,Language,0,1,"putLongVolatile,Volatile Put",black,#000000,
+1,1,bar,Application,0,"6,(0)","putBooleanVolatile,Volatile Put",darkgray,#999999,6 (0)
+1,1,bar,Language,0,10,"putObjectVolatile,Volatile Put",black,#000000,
+1,1,bar,Application,0,"16,(0)","putCharVolatile,Volatile Put",darkgray,#999999,16 (0)
+1,1,bar,Application,0,"16,(0)","putDoubleVolatile,Volatile Put",darkgray,#999999,16 (0)
+1,1,bar,Application,0,"16,(0)","putFloatVolatile,Volatile Put",darkgray,#999999,16 (0)
+1,1,bar,Application,0,"21,(0)","putShortVolatile,Volatile Put",darkgray,#999999,21 (0)
+1,1,bar,Application,0,"25,(0)","putByteVolatile,Volatile Put",darkgray,#999999,25 (0)
+1,1,bar,Application,0,"89,(1)","putLongVolatile,Volatile Put",darkgray,#999999,89 (1)
+1,1,bar,Application,0,"92,(1)","putIntVolatile,Volatile Put",darkgray,#999999,92 (1)
+1,1,bar,Application,0,"412,(10)","putObjectVolatile,Volatile Put",darkgray,#999999,412 (10)

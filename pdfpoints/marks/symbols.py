@@ -95,7 +95,7 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
             boxes = [subpath_bbox(sp) for sp in p.subpaths]
             for k, m in _containers(boxes):
                 sp = p.subpaths[k]
-                if p.stroke and not sp.closed and len(sp.segs) == 1 and sp.segs[0][0] == "l":
+                if p.stroke and not sp.closed and sp.segs.single_line_end() is not None:
                     # (a single stroke inside paints no hole: pgfplots'
                     # oplus* marks, a circle filled and stroked with a
                     # cross in it - agentic-compiler-auto-tuning-
@@ -156,9 +156,8 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
                     verts = vertices(sp)
                     for a, b in zip(verts, verts[1:] + verts[:1]):
                         marker_edges.add(_edge_key(a, b))
-            elif (p.stroke and not sp.closed and len(sp.segs) == 1
-                  and sp.segs[0][0] == "l"):
-                open_lines.append((p.idx, sp.start, sp.segs[0][1], p.stroke_rgb))
+            elif p.stroke and not sp.closed and (end := sp.segs.single_line_end()) is not None:
+                open_lines.append((p.idx, sp.start, end, p.stroke_rgb))
             elif p.fill and not p.stroke and len(p.subpaths) == 1:
                 ln = _outlined_stroke(sp)
                 if ln:
@@ -286,7 +285,8 @@ resolve_named_tuple(_Stroke)   # (its annotations as types: model.resolve_named_
 
 
 _HUB_SAME_PT = 0.01      # rays from one hub: their inner ends within 0.01 pt
-_HUB_RAY_EVEN = 0.1      # their lengths within 10% of each other
+_HUB_RAY_EVEN = 0.15     # their lengths within 15% of each other (logpaper4DynamicCodecoveraage-007's
+                         # "+": arms 3.2 pt across, 3.54 pt up and down)
 _HUB_APART_DEG = 20.0    # their directions at least 20 degrees apart
 _HUB_MAX_PT = 20.0       # and the marker at most 20 pt across (not a radar chart's spokes)
 

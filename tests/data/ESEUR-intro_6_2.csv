@@ -1,34 +1,34 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-6,4,line,Intangibles,0,1990,47.902,red,#ff0000
-6,4,line,Tangibles,0,1990,66.898,yellow,#ccff00
-6,4,line,Economic competencies,0,1990,22.498,springgreen,#00ff66
-6,4,line,Innovative property,0,1990,18.099,dodgerblue,#0066ff
-6,4,line,Software,0,1990,7.3,fuchsia,#cc00ff
-6,4,filled-rectangle,Economic competencies,1,1991.346,131.942,springgreen,#00ff66
-6,4,filled-rectangle,Innovative property,1,1991.346,123.889,dodgerblue,#0066ff
-6,4,filled-rectangle,Software,1,1991.346,115.828,fuchsia,#cc00ff
-6,4,line,Intangibles,0,1995,63.897,red,#ff0000
-6,4,line,Tangibles,0,1995,66.499,yellow,#ccff00
-6,4,line,Economic competencies,0,1995,32.797,springgreen,#00ff66
-6,4,line,Innovative property,0,1995,20.099,dodgerblue,#0066ff
-6,4,line,Software,0,1995,11.004,fuchsia,#cc00ff
-6,4,line,Intangibles,0,2000.001,92.098,red,#ff0000
-6,4,line,Tangibles,0,2000.001,93.802,yellow,#ccff00
-6,4,line,Economic competencies,0,2000.001,48.199,springgreen,#00ff66
-6,4,line,Innovative property,0,2000.001,26.702,dodgerblue,#0066ff
-6,4,line,Software,0,2000.001,17.2,fuchsia,#cc00ff
-6,4,line,Intangibles,1,2005,118.095,red,#ff0000
-6,4,line,Tangibles,1,2005,100.1,yellow,#ccff00
-6,4,line,Economic competencies,0,2005,62.6,springgreen,#00ff66
-6,4,line,Innovative property,0,2005,33.204,dodgerblue,#0066ff
-6,4,line,Software,0,2005,22.303,fuchsia,#cc00ff
-6,4,line,Intangibles,0,2010,127.598,red,#ff0000
-6,4,line,Tangibles,0,2010,94.404,yellow,#ccff00
-6,4,line,Economic competencies,0,2010,67.796,springgreen,#00ff66
-6,4,line,Innovative property,0,2010,36.298,dodgerblue,#0066ff
-6,4,line,Software,0,2010,23.303,fuchsia,#cc00ff
-6,4,line,Intangibles,0,2010.999,126.902,red,#ff0000
-6,4,line,Tangibles,0,2010.999,87.902,yellow,#ccff00
-6,4,line,Economic competencies,0,2010.999,64.499,springgreen,#00ff66
-6,4,line,Innovative property,0,2010.999,38.103,dodgerblue,#0066ff
-6,4,line,Software,0,2010.999,24.202,fuchsia,#cc00ff
+6,2,line,Intangibles,0,1990,47.902,red,#ff0000
+6,2,line,Tangibles,0,1990,66.898,yellow,#ccff00
+6,2,line,Economic competencies,0,1990,22.498,springgreen,#00ff66
+6,2,line,Innovative property,0,1990,18.099,dodgerblue,#0066ff
+6,2,line,Software,0,1990,7.3,fuchsia,#cc00ff
+6,2,filled-rectangle,Economic competencies,1,1991.346,131.942,springgreen,#00ff66
+6,2,filled-rectangle,Innovative property,1,1991.346,123.889,dodgerblue,#0066ff
+6,2,filled-rectangle,Software,1,1991.346,115.828,fuchsia,#cc00ff
+6,2,line,Intangibles,0,1995,63.897,red,#ff0000
+6,2,line,Tangibles,0,1995,66.499,yellow,#ccff00
+6,2,line,Economic competencies,0,1995,32.797,springgreen,#00ff66
+6,2,line,Innovative property,0,1995,20.099,dodgerblue,#0066ff
+6,2,line,Software,0,1995,11.004,fuchsia,#cc00ff
+6,2,line,Intangibles,0,2000.001,92.098,red,#ff0000
+6,2,line,Tangibles,0,2000.001,93.802,yellow,#ccff00
+6,2,line,Economic competencies,0,2000.001,48.199,springgreen,#00ff66
+6,2,line,Innovative property,0,2000.001,26.702,dodgerblue,#0066ff
+6,2,line,Software,0,2000.001,17.2,fuchsia,#cc00ff
+6,2,line,Intangibles,1,2005,118.095,red,#ff0000
+6,2,line,Tangibles,1,2005,100.1,yellow,#ccff00
+6,2,line,Economic competencies,0,2005,62.6,springgreen,#00ff66
+6,2,line,Innovative property,0,2005,33.204,dodgerblue,#0066ff
+6,2,line,Software,0,2005,22.303,fuchsia,#cc00ff
+6,2,line,Intangibles,0,2010,127.598,red,#ff0000
+6,2,line,Tangibles,0,2010,94.404,yellow,#ccff00
+6,2,line,Economic competencies,0,2010,67.796,springgreen,#00ff66
+6,2,line,Innovative property,0,2010,36.298,dodgerblue,#0066ff
+6,2,line,Software,0,2010,23.303,fuchsia,#cc00ff
+6,2,line,Intangibles,0,2010.999,126.902,red,#ff0000
+6,2,line,Tangibles,0,2010.999,87.902,yellow,#ccff00
+6,2,line,Economic competencies,0,2010.999,64.499,springgreen,#00ff66
+6,2,line,Innovative property,0,2010.999,38.103,dodgerblue,#0066ff
+6,2,line,Software,0,2010.999,24.202,fuchsia,#cc00ff

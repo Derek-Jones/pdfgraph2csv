@@ -11,13 +11,17 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
 from ...charts.line_legend import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...geometry import median, thin_rect_line
+from ...geometry import median, single_line, thin_rect_line
+from ...marks.text_markers import MARK_CHARS
 from ...model import BAND_SHAPES, Line, Path, Symbol, Text, text_of
 from ...spatial import BoxGrid, SortedIndex
 from ...text.items import is_number
 
 if TYPE_CHECKING:
     from ...page import Page
+
+
+_SAMPLE_MAX_SEGS = 3   # a line sample of up to three level segments, running one way
 
 
 def legend_line_samples(paths: list[Path]) -> list[Line]:
@@ -34,9 +38,17 @@ def legend_line_samples(paths: list[Path]) -> list[Line]:
                         out.append(Line(min(ax, bx), max(ax, bx), (ay + by) / 2))
             continue
         for sp in p.subpaths:
-            if sp.closed or len(sp.segs) != 1 or sp.segs[0][0] != "l":
+            seg = None if sp.closed else single_line(sp)
+            if seg is None and not sp.closed and 2 <= len(sp.segs) <= _SAMPLE_MAX_SEGS and not sp.segs.has_curves():
+                # (a sample drawn through its marker's place: pgfplots' three
+                # points on one level, start, middle and end - Bach-PhD-132)
+                q = [sp.start] + [g[-1] for g in sp.segs]
+                if all(abs(v[1] - q[0][1]) < _SAMPLE_LEVEL_PT for v in q) and \
+                        all((v[0] - u[0]) * (q[-1][0] - q[0][0]) > 0 for u, v in zip(q, q[1:])):
+                    seg = (q[0], q[-1])
+            if seg is None:
                 continue
-            a, b = sp.start, sp.segs[0][1]
+            a, b = seg
             if abs(a[1] - b[1]) < _SAMPLE_LEVEL_PT and 2 < abs(a[0] - b[0]) < _SAMPLE_MAX_PT:
                 out.append(Line(min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2))
     return out
@@ -123,8 +135,9 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
     # the page, so each marker only looks at the texts on its own line
     # (a lead-in to a value - "RMSE: 2.14", in a fit annotation beside a
     # stray data point, ThomasBockPhD-073 - names no series)
+    # (a marker set as text, "×", names nothing - cbook1_2-1507)
     labels = SortedIndex([t for t in texts
-                          if not (is_number(t) or t["rotated"] or not text_of(t).strip()
+                          if not (is_number(t) or t["rotated"] or not text_of(t).strip() or text_of(t).strip() in MARK_CHARS
                                   or len(text_of(t).strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)],
                          key=lambda t: t["center"][1])
     reach = _LABEL_LEVEL_EMS * max((t["size"] or 1.0 for t in labels.items), default=1.0)
@@ -136,6 +149,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
     by_left = sorted(texts, key=lambda o: o["bbox"][0])     # (for label continuations)
     by_y = SortedIndex(symbols, key=lambda u: u["cy"])
     keys_by_label = {}
+    rights: dict[int, float] = {}
     for i, s in enumerate(symbols):
         # (a bar stands on the baseline: never a key - the tallest bars of
         # Memory_systems_cacheDRAMdisk-051 reach the subtitle beside them.
@@ -148,6 +162,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         for x0, x1, y in hl_grid.near((s["cx"], s["cy"] - tol, s["cx"], s["cy"] + tol)):
             if x0 - _SAMPLE_REACH_PT <= s["cx"] <= x1 + _SAMPLE_REACH_PT and abs(y - s["cy"]) < tol:
                 right = max(right, x1)
+        rights[i] = right
         best = None
         for t in labels.between(s["cy"] - reach, s["cy"] + reach):
             size = t["size"] or 1.0
@@ -158,8 +173,12 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                 continue
             # text outside the graph that holds the marker (a data point at
             # the edge of the plot next to the body text) is no legend label
+            # (its left end inside counts: a legend over the plot's top
+            # right corner, its labels running out of the box -
+            # BayesianModelsCog_ReverseEngMind-445's "Human" and "Model")
             if any(r[0] < s["cx"] < r[2] and r[1] < s["cy"] < r[3] and
-                   not (r[0] <= t["center"][0] <= r[2] and r[1] <= t["center"][1] <= r[3])
+                   not (r[0] <= t["center"][0] <= r[2] and r[1] <= t["center"][1] <= r[3]) and
+                   not (r[0] <= t["bbox"][0] <= r[2] and r[1] <= t["center"][1] <= r[3])
                    for r in page.graph_facts.graph_rects):
                 continue
             if best is None or gap < best[0]:
@@ -219,6 +238,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
             if s.get("patch") and s.get("h", 0.0) > s.get("w", 0.0):
                 label = _stacked_label(s, t, label, labels)
             entries[i] = (label, t)
+    _centred_labels(symbols, entries, rights, labels, reach, page=page)
     keys = {i: e[0] for i, e in entries.items()}
     # a label with a marker for its key is not named also by corners of
     # lines that pass beside it (ESEUR-213: its curves run through both
@@ -328,6 +348,44 @@ _STACK_LEFT_EMS = 0.5   # lines of a label beside an upright patch: flush left w
 _STACK_STEP_EMS = 1.6   # each within 1.6 sizes of the next
 
 
+_CENTRED_GAP_EMS = 12   # a centred label: up to 12 font sizes after its key
+
+
+def _centred_labels(symbols: list[Symbol], entries: dict[int, tuple[str, Text]], rights: dict[int, float],
+                    labels: SortedIndex[Text], reach: float, *, page: Page) -> None:
+    """Labels centred in a legend's column (pgfplots centres them: Bach-
+    PhD-132's "ratio=OAG/SG", 24 pt past its sample, under four longer
+    names): a key with no label within reach takes the text level with
+    it (within 0.6 of a font size) that starts after it (within 12 font
+    sizes of its right end, its sample's when it has one) and is centred
+    (within 1.5 pt) on the label of a key found in its column (keys
+    within 1.5 pt across), in the same graph as it.  Adds to `entries`."""
+    if not entries:
+        return
+    taken = {id(e[1]) for e in entries.values()}
+    for i, right in rights.items():
+        if i in entries:
+            continue
+        s = symbols[i]
+        col = [entries[j][1] for j in entries if abs(symbols[j]["cx"] - s["cx"]) <= _STACKED_PT]
+        if not col:
+            continue
+        for t in labels.between(s["cy"] - reach, s["cy"] + reach):
+            size = t["size"] or 1.0
+            gap = t["bbox"][0] - right
+            if id(t) in taken or not _LABEL_AFTER_EMS * size < gap <= _CENTRED_GAP_EMS * size or \
+                    abs(t["center"][1] - s["cy"]) > _LABEL_LEVEL_EMS * size or \
+                    not any(abs(t["center"][0] - c["center"][0]) <= _STACKED_PT for c in col):
+                continue
+            if any(r[0] < s["cx"] < r[2] and r[1] < s["cy"] < r[3] and
+                   not (r[0] <= t["center"][0] <= r[2] and r[1] <= t["center"][1] <= r[3])
+                   for r in page.graph_facts.graph_rects):
+                continue
+            entries[i] = (text_of(t).strip(), t)
+            taken.add(id(t))
+            break
+
+
 def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
     """The label of an upright legend patch set on two lines or more
     beside it (2411.16433v1-050: "Main Verb +" over "All Nouns" beside a
@@ -404,8 +462,16 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
 
 def clean_label(label: str) -> str:
     """A legend name: one unknown character between numbers ("85\ufffd90",
-    a dash in a font that cannot be read) is a range dash."""
-    return re.sub(r"(?<=\d)\ufffd(?=\d)", "\u2013", label) if label else label
+    a dash in a font that cannot be read) is a range dash; a bracket left
+    open or closed alone at its start or end, apart from its words, is
+    dropped (phd-thesis-048's "Application (" and "Language )", of the
+    legend "Application (Language)" with a key before each word)."""
+    if not label:
+        return label
+    label = re.sub(r"(?<=\d)\ufffd(?=\d)", "\u2013", label)
+    if label.count("(") != label.count(")"):
+        label = re.sub(r"\s+\($|^\)\s+|\s+\)$", "", label) or label
+    return label
 
 
 _NUMERIC_LEVEL_EMS = 0.4   # a numeric key's label level within 0.4 of a font size

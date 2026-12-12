@@ -1,130 +1,130 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,15,filled-diamond,Codeface,0,0.814852,829.42,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,0.938624,1898.79,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,1.188754,328.62,silver,#beaed4
-1,15,filled-diamond,Codeface,0,1.815365,1058.94,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,1.939139,2503.91,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,2.189269,678.14,silver,#beaed4
-1,15,filled-diamond,Codeface,0,2.81588,1105.89,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,2.939654,20464.26,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,3.189786,772.03,silver,#beaed4
-1,15,filled-diamond,Codeface,0,3.813817,250.38,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,3.940171,2243.09,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,4.18772,140.84,silver,#beaed4
-1,15,filled-diamond,Codeface,0,4.814334,1757.95,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,4.940689,15054.76,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,5.188235,1210.22,silver,#beaed4
-1,15,filled-diamond,Codeface,0,5.814849,537.29,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,5.938623,3703.7,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,6.188755,354.71,silver,#beaed4
-1,15,filled-diamond,Codeface,0,6.812786,636.41,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,6.939136,2196.13,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,7.189273,521.64,silver,#beaed4
-1,15,filled-diamond,Codeface,0,7.813303,970.26,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,7.939658,10005.21,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,8.189785,620.75,silver,#beaed4
-1,15,filled-diamond,Codeface,0,8.813818,1523.2,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,8.937598,12550.85,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,9.190302,1105.89,silver,#beaed4
-1,15,filled-diamond,Codeface,0,9.814333,1398,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,9.93811,8283.77,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,10.190815,1032.85,silver,#beaed4
-1,15,filled-diamond,Codeface,0,10.814848,975.48,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,10.938625,8513.3,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,11.188757,646.84,silver,#beaed4
-1,15,filled-diamond,Codeface,0,11.815368,359.92,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,11.93914,9629.62,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,12.189269,213.86,silver,#beaed4
-1,15,filled-diamond,Codeface,0,12.8133,1079.8,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,12.939657,5884.19,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,13.189789,594.67,silver,#beaed4
-1,15,filled-diamond,Codeface,0,13.81382,3755.86,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,13.940175,40422.54,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,14.187723,1836.2,silver,#beaed4
-1,15,filled-diamond,Codeface,0,14.814337,427.75,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,14.940689,3922.79,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,15.188238,245.16,silver,#beaed4
-1,15,filled-diamond,Codeface,0,15.814852,2170.05,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,15.938626,6447.57,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,16.188753,1032.85,silver,#beaed4
-1,15,filled-diamond,Codeface,0,16.812791,803.33,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,16.939139,6953.57,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,17.189276,479.9,silver,#beaed4
-1,15,filled-diamond,Codeface,0,17.813306,193.01,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,17.939659,6270.2,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,18.189788,93.88,silver,#beaed4
-1,15,filled-diamond,Codeface,0,18.813821,2159.61,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,18.937596,5972.86,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,19.190303,991.13,silver,#beaed4
-1,15,filled-diamond,Codeface,0,19.814336,2545.64,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,19.938113,7683.88,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,20.18824,1126.75,silver,#beaed4
-1,15,filled-diamond,Codeface,0,20.814853,563.37,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,20.938625,13849.77,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,21.18876,245.16,silver,#beaed4
-1,15,filled-diamond,Codeface,0,21.815371,1257.16,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,21.939145,4788.72,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,22.189272,490.35,silver,#beaed4
-1,15,filled-diamond,Codeface,0,22.813303,3943.65,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,22.93966,8440.27,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,23.189792,1554.5,silver,#beaed4
-1,15,filled-diamond,Codeface,0,23.813823,2034.42,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,23.940178,68951.49,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,24.187727,1069.37,silver,#beaed4
-1,15,filled-diamond,Codeface,0,24.814335,2086.59,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,24.938117,4178.4,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,25.188241,1038.07,silver,#beaed4
-1,15,filled-diamond,Codeface,0,25.812275,1491.91,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,25.938629,3813.25,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,26.188756,751.17,silver,#beaed4
-1,15,filled-diamond,Codeface,0,26.812787,2295.25,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,26.939142,7589.98,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,27.189274,949.4,silver,#beaed4
-1,15,filled-diamond,Codeface,0,27.813309,1387.58,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,27.939662,62097.04,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,28.189791,740.73,silver,#beaed4
-1,15,filled-diamond,Codeface,0,28.813822,3364.62,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,28.937599,7276.99,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,29.190306,1664.05,silver,#beaed4
-1,15,filled-diamond,Codeface,0,29.814337,3312.45,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,29.938116,7000.51,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,30.188243,2232.65,silver,#beaed4
-1,15,filled-diamond,Codeface,0,30.814857,2128.32,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,30.938628,5086.06,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,31.188758,1011.99,silver,#beaed4
-1,15,filled-diamond,Codeface,0,31.815374,4371.41,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,31.939146,53703.7,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,32.189275,1721.44,silver,#beaed4
-1,15,filled-diamond,Codeface,0,32.813306,2545.64,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,32.939661,6718.83,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,33.187212,1330.2,silver,#beaed4
-1,15,filled-diamond,Codeface,0,33.813823,3364.62,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,33.940176,6984.86,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,34.18773,1742.29,silver,#beaed4
-1,15,filled-diamond,Codeface,0,34.814338,4668.75,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,34.938115,12441.3,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,35.188244,1690.13,silver,#beaed4
-1,15,filled-diamond,Codeface,0,35.812278,4329.68,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,35.938633,8534.16,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,36.188759,2389.15,silver,#beaed4
-1,15,filled-diamond,Codeface,0,36.81279,2436.08,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,36.939145,6713.61,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,37.189277,1267.6,silver,#beaed4
-1,15,filled-diamond,Codeface,0,37.813313,2754.3,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,37.937082,56750.14,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,38.189794,1298.89,silver,#beaed4
-1,15,filled-diamond,Codeface,0,38.813825,4037.55,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,38.937604,7057.89,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,39.190307,1867.5,silver,#beaed4
-1,15,filled-diamond,Codeface,0,39.81434,6692.75,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,39.938119,14214.91,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,40.188246,2425.67,silver,#beaed4
-1,15,filled-diamond,Codeface,0,40.814855,2728.21,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,40.938632,68440.28,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,41.188758,1684.92,silver,#beaed4
-1,15,filled-diamond,Codeface,0,41.812797,2962.95,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,41.939149,5951.99,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,42.189278,1528.43,silver,#beaed4
-1,15,filled-diamond,Codeface,0,42.813309,2430.87,darkgoldenrod,#cc8c00
-1,15,filled-diamond,git2net,0,42.939661,12070.94,darkgreen,#184d1f
-1,15,filled-diamond,Kaiaulu,0,43.187213,1272.82,silver,#beaed4
+1,15,filled-diamond,Codeface,0,"0.814852,Django","829.42,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"0.938624,Django","1898.79,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"1.188754,Django","328.62,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"1.815365,Django","1058.94,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"1.939139,Django","2503.91,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"2.189269,Django","678.14,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"2.81588,Django","1105.89,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"2.939654,Django","20464.26,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"3.189786,Django","772.03,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"3.813817,Django","250.38,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"3.940171,Django","2243.09,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"4.18772,Django","140.84,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"4.814334,Django","1757.95,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"4.940689,Django","15054.76,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"5.188235,Django","1210.22,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"5.814849,Django","537.29,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"5.938623,Django","3703.7,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"6.188755,Django","354.71,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"6.812786,Django","636.41,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"6.939136,Django","2196.13,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"7.189273,Django","521.64,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"7.813303,Django","970.26,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"7.939658,Django","10005.21,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"8.189785,Django","620.75,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"8.813818,Django","1523.2,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"8.937598,Django","12550.85,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"9.190302,Django","1105.89,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"9.814333,Django","1398,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"9.93811,Django","8283.77,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"10.190815,Django","1032.85,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"10.814848,Django","975.48,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"10.938625,Django","8513.3,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"11.188757,Django","646.84,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"11.815368,Django","359.92,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"11.93914,Django","9629.62,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"12.189269,Django","213.86,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"12.8133,Django","1079.8,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"12.939657,Django","5884.19,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"13.189789,Django","594.67,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"13.81382,Django","3755.86,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"13.940175,Django","40422.54,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"14.187723,Django","1836.2,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"14.814337,Django","427.75,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"14.940689,Django","3922.79,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"15.188238,Django","245.16,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"15.814852,Django","2170.05,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"15.938626,Django","6447.57,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"16.188753,Django","1032.85,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"16.812791,Django","803.33,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"16.939139,Django","6953.57,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"17.189276,Django","479.9,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"17.813306,Django","193.01,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"17.939659,Django","6270.2,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"18.189788,Django","93.88,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"18.813821,Django","2159.61,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"18.937596,Django","5972.86,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"19.190303,Django","991.13,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"19.814336,Django","2545.64,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"19.938113,Django","7683.88,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"20.18824,Django","1126.75,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"20.814853,Django","563.37,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"20.938625,Django","13849.77,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"21.18876,Django","245.16,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"21.815371,Django","1257.16,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"21.939145,Django","4788.72,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"22.189272,Django","490.35,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"22.813303,Django","3943.65,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"22.93966,Django","8440.27,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"23.189792,Django","1554.5,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"23.813823,Django","2034.42,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"23.940178,Django","68951.49,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"24.187727,Django","1069.37,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"24.814335,Django","2086.59,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"24.938117,Django","4178.4,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"25.188241,Django","1038.07,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"25.812275,Django","1491.91,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"25.938629,Django","3813.25,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"26.188756,Django","751.17,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"26.812787,Django","2295.25,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"26.939142,Django","7589.98,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"27.189274,Django","949.4,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"27.813309,Django","1387.58,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"27.939662,Django","62097.04,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"28.189791,Django","740.73,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"28.813822,Django","3364.62,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"28.937599,Django","7276.99,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"29.190306,Django","1664.05,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"29.814337,Django","3312.45,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"29.938116,Django","7000.51,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"30.188243,Django","2232.65,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"30.814857,Django","2128.32,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"30.938628,Django","5086.06,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"31.188758,Django","1011.99,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"31.815374,Django","4371.41,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"31.939146,Django","53703.7,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"32.189275,Django","1721.44,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"32.813306,Django","2545.64,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"32.939661,Django","6718.83,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"33.187212,Django","1330.2,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"33.813823,Django","3364.62,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"33.940176,Django","6984.86,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"34.18773,Django","1742.29,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"34.814338,Django","4668.75,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"34.938115,Django","12441.3,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"35.188244,Django","1690.13,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"35.812278,Django","4329.68,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"35.938633,Django","8534.16,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"36.188759,Django","2389.15,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"36.81279,Django","2436.08,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"36.939145,Django","6713.61,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"37.189277,Django","1267.6,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"37.813313,Django","2754.3,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"37.937082,Django","56750.14,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"38.189794,Django","1298.89,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"38.813825,Django","4037.55,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"38.937604,Django","7057.89,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"39.190307,Django","1867.5,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"39.81434,Django","6692.75,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"39.938119,Django","14214.91,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"40.188246,Django","2425.67,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"40.814855,Django","2728.21,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"40.938632,Django","68440.28,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"41.188758,Django","1684.92,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"41.812797,Django","2962.95,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"41.939149,Django","5951.99,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"42.189278,Django","1528.43,Entity Blocks",silver,#beaed4
+1,15,filled-diamond,Codeface,0,"42.813309,Django","2430.87,Entity Blocks",darkgoldenrod,#cc8c00
+1,15,filled-diamond,git2net,0,"42.939661,Django","12070.94,Entity Blocks",darkgreen,#184d1f
+1,15,filled-diamond,Kaiaulu,0,"43.187213,Django","1272.82,Entity Blocks",silver,#beaed4

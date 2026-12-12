@@ -79,11 +79,12 @@ def _address_space() -> int:
         return 0
 
 
-def set_memory_limit(mb: Any = None) -> int | None:
+def set_memory_limit(mb: float | None = None, share: float = 1.0) -> int | None:
     """Limit the address space: to `mb` megabytes if given (0: no limit
     of ours), else to what is in use plus 90% of the memory and swap free
-    now.  An existing lower limit is kept.  Returns the limit set in bytes,
-    or None if none was set."""
+    now - times `share`, the part of it this process may have (each of
+    --jobs N processes reading pages has 1/N).  An existing lower limit is
+    kept.  Returns the limit set in bytes, or None if none was set."""
     if not _HAVE_RESOURCE or mb == 0:
         return None
     if mb is None:
@@ -94,7 +95,7 @@ def set_memory_limit(mb: Any = None) -> int | None:
             free = min(free, group) if free else group
         if not free:
             return None
-        limit = _address_space() + int(_FREE_SHARE * free)
+        limit = _address_space() + int(_FREE_SHARE * free * share)
     else:
         limit = int(mb) << 20
     try:
