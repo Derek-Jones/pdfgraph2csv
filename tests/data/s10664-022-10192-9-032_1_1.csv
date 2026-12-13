@@ -1,0 +1,67 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,x_top_group,y_coord,color,color_hex,label
+1,1,bar,work items with unchanged SP,0,task adding,Changing scope,DM,6,sandybrown,#f1a340,6
+1,1,bar,work items with changed SP,0,task adding,Changing scope,DM,41,mediumpurple,#998ec3,41
+1,1,bar,work items with unchanged SP,0,task changing,Changing scope,DM,7,sandybrown,#f1a340,7
+1,1,bar,work items with changed SP,0,task changing,Changing scope,DM,14,mediumpurple,#998ec3,14
+1,1,bar,work items with unchanged SP,0,task removing,Changing scope,DM,4,sandybrown,#f1a340,4
+1,1,bar,work items with changed SP,0,task removing,Changing scope,DM,9,mediumpurple,#998ec3,9
+1,1,bar,work items with unchanged SP,0,details improving,Clarification,DM,43,sandybrown,#f1a340,43
+1,1,bar,work items with changed SP,0,details improving,Clarification,DM,30,mediumpurple,#998ec3,30
+1,1,bar,work items with unchanged SP,0,rephrasing,Clarification,DM,10,sandybrown,#f1a340,10
+1,1,bar,work items with changed SP,0,rephrasing,Clarification,DM,5,mediumpurple,#998ec3,5
+1,1,bar,work items with unchanged SP,0,text formatting,Clarification,DM,7,sandybrown,#f1a340,7
+1,1,bar,work items with changed SP,0,text formatting,Clarification,DM,3,mediumpurple,#998ec3,3
+1,1,bar,work items with unchanged SP,0,work logging,Other,DM,12,sandybrown,#f1a340,12
+1,1,bar,work items with changed SP,0,work logging,Other,DM,2,mediumpurple,#998ec3,2
+1,1,bar,work items with unchanged SP,0,typo fixing,Other,DM,20,sandybrown,#f1a340,20
+1,1,bar,work items with changed SP,0,typo fixing,Other,DM,8,mediumpurple,#998ec3,8
+1,1,bar,work items with unchanged SP,0,work items organizing,Other,DM,1,sandybrown,#f1a340,1
+1,1,bar,work items with changed SP,0,work items organizing,Other,DM,1,mediumpurple,#998ec3,1
+1,1,bar,work items with unchanged SP,0,task adding,Changing scope,MU,10,sandybrown,#f1a340,10
+1,1,bar,work items with changed SP,0,task adding,Changing scope,MU,14,mediumpurple,#998ec3,14
+1,1,bar,work items with unchanged SP,0,task changing,Changing scope,MU,10,sandybrown,#f1a340,10
+1,1,bar,work items with changed SP,0,task changing,Changing scope,MU,29,mediumpurple,#998ec3,29
+1,1,bar,work items with unchanged SP,0,task removing,Changing scope,MU,1,sandybrown,#f1a340,1
+1,1,bar,work items with changed SP,0,task removing,Changing scope,MU,12,mediumpurple,#998ec3,12
+1,1,bar,work items with unchanged SP,0,details improving,Clarification,MU,31,sandybrown,#f1a340,31
+1,1,bar,work items with changed SP,0,details improving,Clarification,MU,20,mediumpurple,#998ec3,20
+1,1,bar,work items with unchanged SP,0,rephrasing,Clarification,MU,37,sandybrown,#f1a340,37
+1,1,bar,work items with changed SP,0,rephrasing,Clarification,MU,16,mediumpurple,#998ec3,16
+1,1,bar,work items with unchanged SP,0,text formatting,Clarification,MU,3,sandybrown,#f1a340,3
+1,1,bar,work items with changed SP,0,text formatting,Clarification,MU,2,mediumpurple,#998ec3,2
+1,1,bar,work items with unchanged SP,0,work logging,Other,MU,1,sandybrown,#f1a340,1
+1,1,bar,work items with changed SP,0,work logging,Other,MU,0,mediumpurple,#998ec3,0
+1,1,bar,work items with unchanged SP,0,typo fixing,Other,MU,11,sandybrown,#f1a340,11
+1,1,bar,work items with changed SP,0,typo fixing,Other,MU,4,mediumpurple,#998ec3,4
+1,1,bar,work items with changed SP,0,work items organizing,Other,MU,2,mediumpurple,#998ec3,2
+1,1,bar,work items with unchanged SP,0,work items organizing,Other,MU,0,sandybrown,#f1a340,0
+1,1,bar,work items with unchanged SP,0,task adding,Changing scope,TI,3,sandybrown,#f1a340,3
+1,1,bar,work items with changed SP,0,task adding,Changing scope,TI,7,mediumpurple,#998ec3,7
+1,1,bar,work items with changed SP,0,task changing,Changing scope,TI,7,mediumpurple,#998ec3,7
+1,1,bar,work items with unchanged SP,0,task changing,Changing scope,TI,0,sandybrown,#f1a340,0
+1,1,bar,work items with unchanged SP,0,details improving,Clarification,TI,57,sandybrown,#f1a340,57
+1,1,bar,work items with changed SP,0,details improving,Clarification,TI,24,mediumpurple,#998ec3,24
+1,1,bar,work items with unchanged SP,0,rephrasing,Clarification,TI,18,sandybrown,#f1a340,18
+1,1,bar,work items with changed SP,0,rephrasing,Clarification,TI,5,mediumpurple,#998ec3,5
+1,1,bar,work items with unchanged SP,0,text formatting,Clarification,TI,6,sandybrown,#f1a340,6
+1,1,bar,work items with changed SP,0,text formatting,Clarification,TI,0,mediumpurple,#998ec3,0
+1,1,bar,work items with unchanged SP,0,typo fixing,Other,TI,9,sandybrown,#f1a340,9
+1,1,bar,work items with changed SP,0,typo fixing,Other,TI,5,mediumpurple,#998ec3,5
+1,1,bar,work items with unchanged SP,0,work items organizing,Other,TI,10,sandybrown,#f1a340,10
+1,1,bar,work items with changed SP,0,work items organizing,Other,TI,2,mediumpurple,#998ec3,2
+1,1,bar,work items with unchanged SP,0,task adding,Changing scope,XD,1,sandybrown,#f1a340,1
+1,1,bar,work items with changed SP,0,task adding,Changing scope,XD,10,mediumpurple,#998ec3,10
+1,1,bar,work items with unchanged SP,0,task changing,Changing scope,XD,15,sandybrown,#f1a340,15
+1,1,bar,work items with changed SP,0,task changing,Changing scope,XD,20,mediumpurple,#998ec3,20
+1,1,bar,work items with unchanged SP,0,task removing,Changing scope,XD,4,sandybrown,#f1a340,4
+1,1,bar,work items with changed SP,0,task removing,Changing scope,XD,7,mediumpurple,#998ec3,7
+1,1,bar,work items with unchanged SP,0,details improving,Clarification,XD,24,sandybrown,#f1a340,24
+1,1,bar,work items with changed SP,0,details improving,Clarification,XD,20,mediumpurple,#998ec3,20
+1,1,bar,work items with unchanged SP,0,rephrasing,Clarification,XD,38,sandybrown,#f1a340,38
+1,1,bar,work items with changed SP,0,rephrasing,Clarification,XD,22,mediumpurple,#998ec3,22
+1,1,bar,work items with unchanged SP,0,text formatting,Clarification,XD,6,sandybrown,#f1a340,6
+1,1,bar,work items with changed SP,0,text formatting,Clarification,XD,10,mediumpurple,#998ec3,10
+1,1,bar,work items with unchanged SP,0,typo fixing,Other,XD,9,sandybrown,#f1a340,9
+1,1,bar,work items with changed SP,0,typo fixing,Other,XD,7,mediumpurple,#998ec3,7
+1,1,bar,work items with unchanged SP,0,work items organizing,Other,XD,3,sandybrown,#f1a340,3
+1,1,bar,work items with changed SP,0,work items organizing,Other,XD,2,mediumpurple,#998ec3,2

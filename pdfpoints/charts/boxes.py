@@ -7,7 +7,7 @@ from __future__ import annotations
 import bisect
 import collections
 import math
-from typing import Any, Literal
+from typing import Literal, TypedDict
 
 from ..geometry import (
     height,
@@ -21,10 +21,15 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import RGB, Box, GraphOut, Path, Subpath, Symbol
+from ..model import RGB, Box, GraphOut, Path, Subpath, Symbol, is_nominal
+from ..scope import PageCache
 from ..spatial import SortedIndex
 
 BOX_SHAPES = ("box-min", "box-q1", "box-median", "box-q3", "box-max")
+
+# an upright stroke or thin piece of a violin: (x, low end, high end, width, path)
+_Upright = tuple[float, float, float, float, Path]
+
 _BOX_CLOSE_PT = 0.01  # a box's outline closed within 0.01 pt
 _BOX_MIN_PT = 0.5     # a box is 0.5 pt or more one way
 
@@ -81,7 +86,7 @@ def find_violins(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     down on the rows of a category y axis (2355585.2355594-022: seven lying
     violins of one row each, their inner boxes along x)."""
     out = _violins(graph, paths, False)
-    if out or graph["y"]["map"]["kind"] != "nominal":
+    if out or not is_nominal(graph["y"]):
         return out                      # (lying violins stand on the rows of a category y axis)
     return _violins(graph, paths, True)
 
@@ -118,7 +123,9 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
     def turn(b: Box) -> Box:
         return (b[1], b[0], b[3], b[2]) if lying else b
     x0, y0, x1, y1 = turn(graph["rect"])
-    ups, levels, outlines = [], [], []
+    ups: list[_Upright] = []
+    levels: list[tuple[float, float, float, float, Path]] = []   # level marks: (x, y, width, thickness, path)
+    outlines: list[Box] = []
     for p in paths:
         for sp in p.subpaths:
             if not sp.segs:
@@ -157,7 +164,8 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
     if len(ups) < _VIOLINS_MIN_STROKES or not outlines:
         return []
     ups.sort(key=lambda u: u[0])
-    groups, cur = [], [ups[0]]
+    groups: list[list[_Upright]] = []
+    cur = [ups[0]]
     for u in ups[1:]:
         if u[0] - cur[-1][0] <= _VIOLIN_EDGE_PT:
             cur.append(u)
@@ -167,9 +175,9 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
     groups.append(cur)
     # (groups round one violin outline are one: an off-centre sliver may
     # break a chain of pieces - the IPC panel's #16)
-    by_box = {}
+    by_box: dict[Box, list[_Upright]] = {}
 
-    def colour(u: tuple) -> RGB:
+    def colour(u: _Upright) -> RGB:
         p = u[4]
         return (p.fill_rgb if p.fill else p.stroke_rgb) or (0.0, 0.0, 0.0)
     for grp in groups:
@@ -433,6 +441,23 @@ _BOX_MARK_FRAC = 0.3     # a median square at most 0.3 of its box's width (RankP
 _BOXES_MIN = 3           # 3 boxes or more
 
 
+class _FoundBox(TypedDict):
+    """A box of a box plot found by _boxes_upright, before the boxes of
+    one width are kept."""
+    rect: Box
+    cx: float
+    w: float
+    med: float
+    min: float              # whisker ends (the box's edges without whiskers)
+    max: float
+    whisker: bool
+    inside: bool            # its median inside the box (or clipped at an end)
+    clipped_med: bool
+    rgb: RGB | None
+    idx: int
+    clip: Box | None
+
+
 def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, float]], vs: list[tuple[float, float, float]], span: float, tol: float,
                    swapped: bool = False) -> list[BoxPoints]:
     """The upright boxes among rects [(rect, path)] with the horizontal
@@ -443,7 +468,7 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
     strokes.  Medians are taken in their drawn order, as before.)
     `swapped`: rects and strokes are in the frame with x and y swapped
     (horizontal boxes), and so must the paths' clip boxes be."""
-    found: list[dict[str, Any]] = []
+    found: list[_FoundBox] = []
     h_ix = SortedIndex(list(enumerate(hs)), key=lambda e: e[1][0])
     v_ix = SortedIndex(vs, key=lambda v: v[0])
     # small squares, by their middle's x: a box's median drawn as a square
@@ -491,7 +516,11 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
         # (within a tenth of the box's length of its ends: a whisker stub
         # beside a box 0.25 pt long is no such stroke, 2305.15675v1-015)
         end_tol = min(tol, _BOX_EDGE_FRAC * (by1 - by0))
-        near = v_ix.between(cx - tol, cx + tol)
+        # (the strokes at the box's x reaching its height: every test below
+        # needs one - ESEUR page 161's columns of thousands of ticks, read
+        # four times for each box)
+        near = [(x, lo, hi) for x, lo, hi in v_ix.between(cx - tol, cx + tol)
+                if abs(x - cx) <= tol and hi >= by0 - tol and lo <= by1 + tol]
         if any(abs(x - cx) <= tol and lo >= by0 - end_tol and hi <= by1 + end_tol and
                hi - lo >= _BOX_WHISKER_FRAC * (by1 - by0) for x, lo, hi in near):
             continue
@@ -582,6 +611,27 @@ def find_plain_violins(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     return []
 
 
+# (each path list's candidate subpaths, made once for all graphs and both
+# orientations: ESEUR page 161's 20 graphs each read every path twice) -
+# by id of the list, kept with the list (so that its id stays its own)
+# and its length (a list grown in place is another), for the page
+_VIOLIN_PARTS: PageCache[int, tuple[list[Path], int, list[tuple[Path, Subpath, Box]]]] = PageCache()
+
+
+def _violin_parts(paths: list[Path]) -> list[tuple[Path, Subpath, Box]]:
+    """The subpaths that may be a violin's body or a one-line stroke, with
+    their boxes, in drawing order: only those can count (the box of others
+    is never needed - S1383762124002030's 472 000 circles were each boxed
+    four times over)."""
+    got = _VIOLIN_PARTS.get(id(paths))
+    if got is not None and got[0] is paths and got[1] == len(paths):
+        return got[2]
+    out = [(p, sp, subpath_bbox(sp)) for p in paths for sp in p.subpaths
+           if (p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS) or (p.stroke and len(sp.segs) == 1)]
+    _VIOLIN_PARTS[id(paths)] = (paths, len(paths), out)
+    return out
+
+
 def _plain_violins(graph: GraphOut, paths: list[Path], horizontal: bool) -> list[BoxPoints]:
     """find_plain_violins in one orientation: lying violins are found as
     upright ones with x and y swapped, and swapped back."""
@@ -591,30 +641,23 @@ def _plain_violins(graph: GraphOut, paths: list[Path], horizontal: bool) -> list
     bodies: list[tuple[Box, Path]] = []
     bars: list[tuple[float, float, float, Path]] = []      # (x, lo, hi, path)
     marks: list[tuple[float, float, float]] = []           # (x middle, y, length)
-    for p in paths:
-        for sp in p.subpaths:
-            n = len(sp.segs)
-            # (only a body or a one-line stroke can count: the box of
-            # others is never needed - S1383762124002030's 472 000 circles
-            # were each boxed four times over)
-            if not ((p.fill and n >= _PLAIN_BODY_SEGS) or (p.stroke and n == 1)):
-                continue
-            b = sw(subpath_bbox(sp))
-            w, h = width(b), height(b)
-            cx, cy = mid_x(b), mid_y(b)
-            if not (x0 <= cx <= x1 and y0 <= cy <= y1):
-                continue
-            if p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS and w > 2 and h > 2 and \
-                    w <= _PLAIN_BODY_MAX_FRAC * (x1 - x0):
-                # (no wider than half the plot: two violins or more stand
-                # side by side - Bach-PhD-132's filled areas across the
-                # whole plot, a grid line down their middle, were none)
-                bodies.append((b, p))
-            elif p.stroke and sp.segs.single_line_end() is not None:
-                if w <= _PLAIN_THIN_PT and h > _PLAIN_END_PT:
-                    bars.append((cx, b[1], b[3], p))
-                elif h <= _PLAIN_THIN_PT and w > _PLAIN_END_PT:
-                    marks.append((cx, cy, w))
+    for p, sp, box in _violin_parts(paths):
+        b = sw(box)
+        w, h = width(b), height(b)
+        cx, cy = mid_x(b), mid_y(b)
+        if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+            continue
+        if p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS and w > 2 and h > 2 and \
+                w <= _PLAIN_BODY_MAX_FRAC * (x1 - x0):
+            # (no wider than half the plot: two violins or more stand
+            # side by side - Bach-PhD-132's filled areas across the
+            # whole plot, a grid line down their middle, were none)
+            bodies.append((b, p))
+        elif p.stroke and sp.segs.single_line_end() is not None:
+            if w <= _PLAIN_THIN_PT and h > _PLAIN_END_PT:
+                bars.append((cx, b[1], b[3], p))
+            elif h <= _PLAIN_THIN_PT and w > _PLAIN_END_PT:
+                marks.append((cx, cy, w))
     out: list[BoxPoints] = []
     for b, _body in bodies:
         mid = mid_x(b)

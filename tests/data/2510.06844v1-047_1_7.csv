@@ -1,0 +1,148 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,7,tile,,0,Total A,Codeface,#1,Ansible,midnightblue,#104985
+1,7,tile,,0,Total A,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,Total A,Codeface,#20,Ansible,steelblue,#1c6eaa
+1,7,tile,,0,Total A,Codeface,#21,Ansible,teal,#155894
+1,7,tile,,0,INA,Codeface,#1,Ansible,skyblue,#7aaed3
+1,7,tile,,0,INA,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,INA,Codeface,#20,Ansible,steelblue,#1c6eaa
+1,7,tile,,0,INA,Codeface,#21,Ansible,steelblue,#1d73af
+1,7,tile,,0,ENA,Codeface,#1,Ansible,teal,#18639e
+1,7,tile,,0,ENA,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ENA,Codeface,#20,Ansible,cornflowerblue,#62a0cb
+1,7,tile,,0,ENA,Codeface,#21,Ansible,teal,#17609b
+1,7,tile,,0,ILA,Codeface,#1,Ansible,lavender,#deebf7
+1,7,tile,,0,ILA,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ILA,Codeface,#20,Ansible,lavender,#deebf7
+1,7,tile,,0,ILA,Codeface,#21,Ansible,steelblue,#1d71ad
+1,7,tile,,0,ELA,Codeface,#1,Ansible,teal,#165c98
+1,7,tile,,0,ELA,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,ELA,Codeface,#20,Ansible,lavender,#deebf7
+1,7,tile,,0,ELA,Codeface,#21,Ansible,teal,#18629e
+1,7,tile,,0,StA,Codeface,#1,Ansible,midnightblue,#104a86
+1,7,tile,,0,StA,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,StA,Codeface,#20,Ansible,lavender,#deebf7
+1,7,tile,,0,StA,Codeface,#21,Ansible,teal,#1965a1
+1,7,tile,,0,BugFixes,Codeface,#1,Ansible,steelblue,#3485bb
+1,7,tile,,0,BugFixes,Codeface,#2,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#18,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#7,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#5,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#19,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#15,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#9,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#6,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#14,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#10,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#4,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#11,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#3,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#12,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#13,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#16,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#8,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#17,Ansible,lightgray,#d3d3d3
+1,7,tile,,0,BugFixes,Codeface,#20,Ansible,lavender,#deebf7
+1,7,tile,,0,BugFixes,Codeface,#21,Ansible,lavender,#deebf7

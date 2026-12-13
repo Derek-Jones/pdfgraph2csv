@@ -43,7 +43,23 @@ def _nearest_graph(graphs: list[GraphOut], s: Symbol) -> GraphOut:
     if s.get("frame") and not any(rect_distance(g["rect"], s["cx"], s["cy"]) == 0 for g in graphs):
         from ...graphs import nearest_to_frame
         return nearest_to_frame(graphs, s["frame"])
+    # (outside every graph: the nearest graph with its tick labels - a
+    # legend under a chart's slanted labels is that chart's, though the
+    # plot below stands nearer: electronics-11-03827-016's Excel legends)
+    if not any(rect_distance(g["rect"], s["cx"], s["cy"]) == 0 for g in graphs):
+        return min(graphs, key=lambda g: rect_distance(_with_labels(g), s["cx"], s["cy"]))
     return min(graphs, key=lambda g: rect_distance(g["rect"], s["cx"], s["cy"]))
+
+
+def _with_labels(g: GraphOut) -> Box:
+    """A graph's plot box grown by the boxes of its axes' labels."""
+    x0, y0, x1, y1 = g["rect"]
+    for k in ("x", "y"):
+        for _, t in g[k].get("labels") or ():
+            b = t.get("bbox")
+            if b:
+                x0, y0, x1, y1 = min(x0, b[0]), min(y0, b[1]), max(x1, b[2]), max(y1, b[3])
+    return (x0, y0, x1, y1)
 
 
 _OUTSIDE_SIZES = 0.5     # a key outside every graph by half its size
@@ -186,7 +202,12 @@ class SeriesNamer:
             self.by_marker.setdefault(key, label)
 
     def name(self, s: Symbol, g: GraphOut) -> str:
-        """Series name of symbol `s` in graph `g`."""
+        """Series name of symbol `s` in graph `g`.  A heat map's tile has
+        none: its colour is its value (3030207.3030221-007's cells, shaded
+        on Excel's colour scale, took the names of a bar chart's white key
+        and of the colour key's pure red by colour alone)."""
+        if s["shape"] == "tile":
+            return ""
         # (a box plot's points are named by the box's colour, not matched
         # as markers: ICSE24_Extrapolation-009's red and teal boxes took
         # either key's name by shape alone)

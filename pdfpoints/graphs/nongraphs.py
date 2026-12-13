@@ -23,17 +23,23 @@ from ..context import SETTINGS
 from ..geometry import (
     box_of,
     encloses,
+    flatten_subpath,
     fmt_rect,
     height,
     median,
     mid_x,
     mid_y,
     overlap_area,
+    point_in_polys,
     rect_area,
+    subpath_bbox,
     tolerance,
+    union_box,
+    vertices,
     width,
 )
 from ..model import (
+    RGB,
     Axis,
     Box,
     GraphGeometry,
@@ -41,10 +47,13 @@ from ..model import (
     NominalMap,
     Path,
     Point,
+    Subpath,
     Text,
+    is_nominal,
     pieces_of,
     text_of,
 )
+from ..parts import parts_of
 from ..text.items import WORD_RE
 
 if TYPE_CHECKING:
@@ -61,6 +70,13 @@ _CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?\.?\d[\d ]*%?[*\u2020\u2021]*|"
 def axis_labels(g: GraphGeometry) -> list[Label]:
     """The text items labelling a graph's x and y axes."""
     return [t for k in ("x", "y") for _, t in g[k].get("labels", ())]
+
+
+def labelled_box(g: GraphGeometry) -> Box:
+    """A graph's plot box grown to take in its axis labels (a legend
+    under long slanted names is within reach of them:
+    1-s2.0-S2001037021003627-main, Ernkvist_PhD-090)."""
+    return union_box([g["rect"], *(t["bbox"] for t in axis_labels(g) if t.get("bbox"))])
 
 
 def axis_label_ids(g: GraphGeometry) -> set[int]:
@@ -80,21 +96,53 @@ def texts_inside(g: GraphGeometry, texts: list[Text]) -> list[Text]:
 
 
 _NOTE_BOX_MIN_PT = 3  # a note box is 3 pt or more each way
+_BOX_SIDE_PT = 0.5    # a rounded box's edges on its sides within 0.5 pt
 
 
-def text_boxes(paths: list[Path]) -> list[Box]:
+def text_boxes(paths: list[Path], rounded: bool = False) -> list[Box]:
     """Axis-aligned rectangles that may enclose text: filled boxes and
-    closed outlines (call-outs with a border, notes on a coloured ground).
-    Boxes under 3 pt across are rules or markers, not boxes."""
+    closed outlines (call-outs with a border, notes on a coloured ground);
+    with `rounded`, boxes with rounded corners too (_rounded_box: call-outs,
+    but also ggplot's geom_label round each value - small-steps-OBHDP-
+    ECformat-034).  Boxes under 3 pt across are rules or markers, not
+    boxes."""
     out = []
     for p in paths:
         for sp in p.subpaths:
             b = box_of(sp)
+            if b is None and rounded and (p.fill or sp.closed):
+                b = _rounded_box(sp)
             if b is None or not (p.fill or sp.closed or len(sp.segs) == 4):
                 continue        # (an open 4-point outline is no box: 3 sides)
             if min(width(b), height(b)) >= _NOTE_BOX_MIN_PT:
                 out.append(b)
     return out
+
+
+_ROUND_CORNER_FRAC = 0.25  # a rounded box's corners within a quarter of its smaller side
+
+
+def _rounded_box(sp: Subpath) -> Box | None:
+    """The box of a closed outline that is a rectangle with rounded or cut
+    corners (matplotlib's round call-outs, Fuchs_PhD-062's notes): every
+    edge (curves flattened) along a side of its bounding box (within 0.5
+    pt) or inside a corner's square of a quarter of the smaller side.
+    None for any other shape."""
+    pts = list(flatten_subpath(sp))
+    if len(pts) < 5:
+        return None
+    x0, y0, x1, y1 = subpath_bbox(sp)
+    r = _ROUND_CORNER_FRAC * min(x1 - x0, y1 - y0)
+    tol = _BOX_SIDE_PT
+
+    def corner(q: Point) -> bool:
+        return min(abs(q[0] - x0), abs(q[0] - x1)) <= r and min(abs(q[1] - y0), abs(q[1] - y1)) <= r
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        same_side = any(abs(a[0] - v) <= tol and abs(b[0] - v) <= tol for v in (x0, x1)) or \
+            any(abs(a[1] - v) <= tol and abs(b[1] - v) <= tol for v in (y0, y1))
+        if not same_side and not (corner(a) and corner(b)):
+            return None
+    return x0, y0, x1, y1
 
 
 _PROSE_AREA = 0.5       # prose counted in boxes up to half the graph
@@ -266,9 +314,44 @@ def _cell_numbers_boxed(g: GraphGeometry, texts: list[Text], paths: Sequence[Pat
             held += 1
             widths.append(width(best))
     if held < _GRID_MIN_NUMS or held < _CELLS_HELD * len(nums):
-        return False
+        return numbers_on_colour(g, nums, paths)
     mw = median(widths)
     return all(_CELL_WIDTH_LO * mw <= w <= _CELL_WIDTH_HI * mw for w in widths)
+
+
+_ON_COLOURS_MIN = 3   # coloured cells in 3 colours or more (2510.06844v1-039)
+
+
+def numbers_on_colour(g: GraphGeometry, nums: list[Text], paths: Sequence[Path]) -> bool:
+    """Whether the plot's numbers (9 or more), 80% of them, each stand on a
+    filled shape that is not white and under half the plot wide, in three
+    colours or more: the values of a heat map whose cells are drawn as
+    triangles (2510.06844v1-039's four values a cell, one in each quarter,
+    each quarter its own colour).  A table's numbers stand on its page."""
+    x0, y0, x1, y1 = g["rect"]
+    shapes: dict[tuple[int, int], list[tuple[Box, list[Point], RGB]]] = {}
+    for p in paths:
+        if not p.fill or not (fc := p.fill_rgb) or min(fc) > _WHITE:
+            continue
+        for sp in p.subpaths:
+            r = subpath_bbox(sp)
+            if not (x0 - 1 <= r[0] and r[2] <= x1 + 1 and y0 - 1 <= r[1] and r[3] <= y1 + 1) or \
+                    width(r) > _CELL_MAX_FRAC * (x1 - x0):
+                continue
+            item = (r, vertices(sp), fc)
+            for i in range(int(r[0] // _CELL_GRID_PT), int(r[2] // _CELL_GRID_PT) + 1):
+                for j in range(int(r[1] // _CELL_GRID_PT), int(r[3] // _CELL_GRID_PT) + 1):
+                    shapes.setdefault((i, j), []).append(item)
+    held = 0
+    colours: set[RGB] = set()
+    for t in nums:
+        cx, cy = t["center"]
+        under = [it for it in shapes.get((int(cx // _CELL_GRID_PT), int(cy // _CELL_GRID_PT)), ())
+                 if it[0][0] <= cx <= it[0][2] and it[0][1] <= cy <= it[0][3] and point_in_polys([it[1]], cx, cy)]
+        if under:
+            held += 1
+            colours.add(under[-1][2])          # (the last drawn: on top)
+    return held >= _GRID_MIN_NUMS and held >= _CELLS_HELD * len(nums) and len(colours) >= _ON_COLOURS_MIN
 
 
 _RULE_JOIN_PT = 0.5  # pieces of a rule join within 0.5 pt
@@ -442,7 +525,10 @@ _ASTRAY_FRAC = 0.25  # an axis line astray: beyond its box by a quarter of the b
 _ASTRAY_PT = 10.0    # (and 10 pt)
 
 
-def _axis_astray(g: GraphGeometry) -> bool:
+_ASTRAY_TILES_FRAC = 0.8  # a heat map's tiles over 80% of the box (2510.06844v1-039)
+
+
+def _axis_astray(g: GraphGeometry, tile_boxes: Sequence[Box] = ()) -> bool:
     """Does an axis of g lie well outside g's box - an x axis beyond its
     foot or top, a y axis beyond its sides, by a quarter of the box's
     height (width) and 10 pt?  Memory_systems_cacheDRAMdisk-342: a circuit's
@@ -452,11 +538,16 @@ def _axis_astray(g: GraphGeometry) -> bool:
     # (only a pair of category axes, one of them read from words without
     # ticks: a panel of a grid takes axes drawn by other panels far off)
     if g.get("radial") or g.get("timeline") or g.get("facet") or \
-            not (g["x"]["map"]["kind"] == "nominal" and g["y"]["map"]["kind"] == "nominal") or \
+            not (is_nominal(g["x"]) and is_nominal(g["y"])) or \
             not any("tickless" in g[a].get("made_by", "") for a in ("x", "y")):
         return False
     x0, y0, x1, y1 = g["rect"]
     w, h = x1 - x0, y1 - y0
+    # (a heat map's block of tiles filling the box: a matrix over another
+    # in one column, named by the labels under the lower one - 2510.
+    # 06844v1-039's two correlation matrices)
+    if any(overlap_area(b, g["rect"]) >= _ASTRAY_TILES_FRAC * w * h for b in tile_boxes):
+        return False
     xp, yp = g["x"]["pos"], g["y"]["pos"]
     far_y = max(_ASTRAY_FRAC * h, _ASTRAY_PT)
     far_x = max(_ASTRAY_FRAC * w, _ASTRAY_PT)
@@ -490,6 +581,20 @@ def _names_inside(g: GraphGeometry) -> bool:
         if sum(1 for t in labs if inside(t)) >= _NAMES_INSIDE * len(labs):
             return True
     return False
+
+
+_TILED_PLOT = 0.5       # a plot half covered by a heat map's tiles is no table of words
+
+
+def _mostly_tiles(g: GraphGeometry, page: Page) -> bool:
+    """Is half of graph g's plot or more covered by one heat map's tiles?
+    A table of coloured cells is a heat map, its row names within its frame
+    (3030207.3030221-007: Excel tables of speedups, coloured by rule, the
+    library names in the first column of the ruled table)."""
+    if page.drawn is None:
+        return False
+    a = rect_area(g["rect"])
+    return a > 0 and any(overlap_area(b, g["rect"]) >= _TILED_PLOT * a for b in parts_of(page).tile_boxes)
 
 
 _TABLE_GRAPH = 0.5      # a graph under half a table is part of it
@@ -574,11 +679,11 @@ def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = Fa
                 why = f"is a table: text in {int(held)} of its {int(n)} cells"
             elif _one_name(mx) or _one_name(my):
                 why = "is a table: a category axis naming one category over and over"
-            elif _names_inside(g):
+            elif _names_inside(g) and not _mostly_tiles(g, page):
                 why = "is a table: a category axis's names stand inside its box"
         if why is None and (_one_phrase(g["x"]) or _one_phrase(g["y"])):
             why = "is no graph: a category axis's names are the words of one heading"
-        if why is None and _axis_astray(g):
+        if why is None and _axis_astray(g, parts_of(page).tile_boxes if page.drawn is not None else ()):
             why = "is no graph: an axis lies far outside its box"
         if why is None and _two_label_sliver(g):
             why = "is no graph: a sliver between two-label scales"

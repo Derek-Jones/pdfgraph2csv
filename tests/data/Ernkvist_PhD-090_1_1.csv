@@ -1,0 +1,79 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,Las Vegas strip gaming machines,0,1975,18.005291,dimgray,#5f5f5f
+1,1,line,Las Vegas strip gaming machines,0,1976,19.609279,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1976,31.95595,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1977,23.107042,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1977,34.739059,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1978,32.300633,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1978,37.522169,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1979,29.720201,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1979,39.357291,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1980,32.305814,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1980,41.162875,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1981,32.661842,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1981,42.96846,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1982,34.015999,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1982,45.135629,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1983,40.013613,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1983,49.36626,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1984,41.518176,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1984,51.882197,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1985,41.274759,dimgray,#5f5f5f
+1,1,line,Nevada statewide gaming machines,0,1985,51.974322,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1986,43.017636,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1986,74.739016,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1986,53.553372,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1987,44.760512,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1987,77.593546,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1987,55.132423,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1988,45.200459,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1988,79.103847,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1988,56.711473,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1990,46.048608,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1990,80.866803,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1990,56.508154,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1991,46.503415,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1991,81.728291,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1991,57.244037,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1992,50.606564,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1992,82.589779,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1992,60.23688,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1993,50.6923,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1993,83.451267,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1993,61.212581,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1994,50.014191,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1994,84.070111,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1994,60.511745,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1995,48.68765,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1995,82.749255,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1995,59.743831,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1996,47.891868,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1996,83.168641,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1996,60.013275,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1997,48.395738,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1997,85.183431,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1997,60.989155,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1998,48.899608,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1998,84.955834,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1998,61.965034,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,1999,48.804281,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,1999,85.838633,black,#000000
+1,1,line,Nevada statewide gaming machines,0,1999,62.113542,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,2000,48.771079,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,2000,86.745109,black,#000000
+1,1,line,Nevada statewide gaming machines,0,2000,62.258674,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,2001,50.428501,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,2001,86.25937,black,#000000
+1,1,line,Nevada statewide gaming machines,0,2001,63.719766,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,2002,53.100297,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,2002,85.71379,black,#000000
+1,1,line,Nevada statewide gaming machines,0,2002,65.238315,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,2003,53.548932,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,2003,84.042218,black,#000000
+1,1,line,Nevada statewide gaming machines,0,2003,65.369071,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,2004,53.997568,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,2004,85.6463,black,#000000
+1,1,line,Nevada statewide gaming machines,0,2004,65.459665,gray,#7e7e7e
+1,1,line,Las Vegas strip gaming machines,0,2005,54.409617,dimgray,#5f5f5f
+1,1,line,Las Vegas Boulder strip gaming machines,0,2005,86.09218,black,#000000
+1,1,line,Nevada statewide gaming machines,0,2005,66.5118,gray,#7e7e7e

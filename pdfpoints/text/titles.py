@@ -11,6 +11,7 @@ the later lines of another graph's caption.
 
 from __future__ import annotations
 
+import bisect
 import re
 from typing import TYPE_CHECKING, Literal, TypedDict, overload
 
@@ -99,9 +100,10 @@ def _line_span(t: Text, texts: list[Text], lo_x: float, hi_x: float) -> tuple[fl
     tenth either side: the words over the next panel belong to its title -
     histogram's "(s: 107.1 p: 0.00)" ends just before "f4")."""
     s = t["size"] or 1.0
-    same = [o for o in texts if not o["rotated"] and text_of(o).strip() and
-            abs(o["p0"][1] - t["p0"][1]) < _LEVEL_EMS * s and abs(o["size"] - s) <= _SIZE_SAME * s and
-            o["bbox"][0] >= lo_x and o["bbox"][2] <= hi_x]
+    # (the baseline first, the cheapest test: cbook1_2's pages of text)
+    same = [o for o in texts if abs(o["p0"][1] - t["p0"][1]) < _LEVEL_EMS * s and not o["rotated"] and
+            abs(o["size"] - s) <= _SIZE_SAME * s and o["bbox"][0] >= lo_x and o["bbox"][2] <= hi_x and
+            text_of(o).strip()]
     lo, hi = t["bbox"][0], t["bbox"][2]
     grown = True
     while grown:
@@ -311,6 +313,12 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             continue                  # (stars of significance over bars: boxer 3's "***")
         if frame and not encloses(frame, t["bbox"], 1):
             continue                  # outside the box drawn round the chart
+        # (in another graph's plot: that graph's words - w11093-031's
+        # stacked bands, each band's name inside it, over the band below;
+        # but an inset's title lies in the plot holding the inset)
+        if any(r != tuple(rect) and encloses(r, t["bbox"], 0) and not encloses(r, rect)
+               for r in page.graph_facts.graph_rects):
+            continue
         cx = (t["bbox"][0] + t["bbox"][2]) / 2
         def under(o: Text, zb: float, t: Text = t) -> bool | str:
             # a line between the labels above and t (that graph's own axis
@@ -594,6 +602,11 @@ _FIGURE_RE = re.compile(r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[
 
 _LINES_LEVEL_EMS = 0.3  # text lines: baselines within 0.3 of a font size
 _SPACE_EMS = 0.15       # a gap over 0.15 of a font size is a space
+_LINE_SIZE = 0.15       # ESEUR-161: items across a space join only within 15% in size
+_LINE_MARK_CHARS = 4    # (unless one has at most 4 characters: a script, a footnote mark)
+_LINE_GUTTER_EMS = 0.5  # (and over half a font size apart, wider than a word space: ESEUR-161, 0.86)
+_BRIDGE_EMS = 3.0       # ESEUR-161: a gap up to 3 font sizes filled by a stacked script
+_BRIDGE_HOLE_EMS = 0.6   # (no hole over 0.6 of a font size: ESEUR-161, 4.2 pt = 0.53 between "to" and π)
 
 
 class PageLine(TypedDict, total=False):
@@ -610,6 +623,62 @@ class CaptionPlace(TypedDict, total=False):
     the boxes of all its lines."""
     box: Box
     boxes: list[Box]
+
+
+def _other_size(a: Text, b: Text, gap: float) -> bool:
+    """Are a and b, over _LINE_GUTTER_EMS apart (more than a word space),
+    set in sizes over _LINE_SIZE apart, both longer than a script or
+    mark?  Then they belong to two columns: ESEUR-161's 8 pt margin
+    caption line "struction on ... val-" and the 10 pt body line "battery
+    power). ..." 6.9 pt (0.86 em) right of it, 1.3 pt off its baseline.  A
+    word in another font a space away stays (ESEUR-slowpages'
+    "smoothScatter", cbook1_2-1507's "#include")."""
+    sa, sb = max(a["size"], 1e-6), max(b["size"], 1e-6)
+    return gap > _LINE_GUTTER_EMS * min(sa, sb) and abs(sa - sb) > _LINE_SIZE * min(sa, sb) and \
+        len(text_of(a).strip()) > _LINE_MARK_CHARS and len(text_of(b).strip()) > _LINE_MARK_CHARS
+
+
+def _stacked_bridge(box: Box, t: Text, row: list[Text], by_x: list[Text], xs: list[float]) -> list[Text]:
+    """The items of other rows filling the gap between a line (box) and
+    the next item t of its row, when the gap is up to _BRIDGE_EMS font
+    sizes: small items over the line's height leaving no hole wider than
+    _BRIDGE_HOLE_EMS - a stacked fraction such as ESEUR-161's caption "values close
+    to π/2. Data ...", whose π and 2 sit above and below the baseline in
+    rows of their own.  [] if they do not fill it."""
+    s = max(t["size"], 1e-6)
+    x1, x0 = box[2], t["bbox"][0]
+    if x0 - x1 > _BRIDGE_EMS * s:
+        return []
+    lo = bisect.bisect_left(xs, x1 - _SPACE_EMS * s)
+    hi = bisect.bisect_right(xs, x0)
+    fill = [u for u in by_x[lo:hi]
+            if u not in row and not u["rotated"] and u["size"] < s and
+            u["bbox"][2] <= x0 + _SPACE_EMS * s and
+            u["bbox"][1] < box[3] and u["bbox"][3] > box[1] and
+            len(text_of(u).strip()) <= _LINE_MARK_CHARS]
+    if not any(u["p0"][1] < t["p0"][1] - _SPACE_EMS * s for u in fill):
+        return []      # (no script below the baseline: a reference mark, "release.¹⁸⁶² Github-Local")
+    reach = x1
+    for u in sorted(fill, key=lambda u: u["bbox"][0]):
+        if u["bbox"][0] - reach > _BRIDGE_HOLE_EMS * s:
+            return []
+        reach = max(reach, u["bbox"][2])
+    return fill if x0 - reach <= _BRIDGE_HOLE_EMS * s else []
+
+
+def _stacked_text(items: list[Text]) -> str:
+    """The text of a bridge: items one above another over the same x are
+    a fraction (upper/lower), others follow left to right."""
+    out: list[str] = []
+    rest = sorted(items, key=lambda u: u["bbox"][0])
+    while rest:
+        u = rest.pop(0)
+        under = [v for v in rest if v["bbox"][0] < u["bbox"][2] and u["bbox"][0] < v["bbox"][2]]
+        col = sorted([u] + under, key=lambda v: -v["p0"][1])
+        for v in under:
+            rest.remove(v)
+        out.append("/".join(text_of(v).strip() for v in col))
+    return "".join(out)
 
 
 def text_lines(texts: list[Text]) -> list[PageLine]:
@@ -630,17 +699,30 @@ def text_lines(texts: list[Text]) -> list[PageLine]:
         rows.append(cur)
     lines: list[PageLine] = []
     sizes: list[list[tuple[int, float]]] = []   # each line's (characters, size) of its items
+    by_x = sorted(items, key=lambda t: t["bbox"][0])
+    xs = [t["bbox"][0] for t in by_x]
     for row in rows:
         row.sort(key=lambda t: t["bbox"][0])
         line: PageLine | None = None
+        last: Text | None = None     # the line's last item
         big = 0.0        # the line's largest size (kept as it grows: a max over
         #                  all its items made a line of many items quadratic)
         for t in row:
             s = max(t["size"], 1e-6)
-            if line is not None and t["bbox"][0] - line["bbox"][2] <= 1.0 * max(s, big):
+            bridge: list[Text] = []
+            if line is not None and last is not None and \
+                    t["bbox"][0] - line["bbox"][2] > 1.0 * max(s, big):
+                bridge = _stacked_bridge(line["bbox"], t, row, by_x, xs)
+            if line is not None and last is not None and \
+                    (t["bbox"][0] - line["bbox"][2] <= 1.0 * max(s, big) or bridge) and \
+                    not _other_size(last, t, t["bbox"][0] - line["bbox"][2]):
                 gap = t["bbox"][0] - line["bbox"][2]
+                if bridge:
+                    line["text"] += " " + _stacked_text(bridge)
+                    gap = t["bbox"][0] - max(u["bbox"][2] for u in bridge)
                 line["text"] += (" " if gap > _SPACE_EMS * s and not line["text"].endswith(" ")
                                  else "") + text_of(t).strip()
+                last = t
                 b = line["bbox"]
                 line["bbox"] = (b[0], min(b[1], t["bbox"][1]), max(b[2], t["bbox"][2]),
                                 max(b[3], t["bbox"][3]))
@@ -649,6 +731,7 @@ def text_lines(texts: list[Text]) -> list[PageLine]:
                 continue
             x0, y0, x1, y1 = t["bbox"]
             line = {"text": text_of(t).strip(), "bbox": (x0, y0, x1, y1), "y": t["p0"][1]}
+            last = t
             lines.append(line)
             sizes.append([(len(text_of(t).strip()), t["size"])])
             big = t["size"]
@@ -683,6 +766,12 @@ def _caption_head(ln: PageLine, m: re.Match[str], lines: list[PageLine]) -> Page
                 0 <= o["bbox"][0] - head["bbox"][2] <= _HEAD_GAP_EMS * s:
             if _FIGURE_RE.match(o["text"]):
                 break
+            # (the joined line takes the size of most of its text: a label
+            # set smaller, Employee_Retention_and_Turnover-239's 7.5 pt
+            # "FIGURE 8.5" before 9.5 pt text, a line of its own since
+            # ESEUR-161, must not stop the next line of the text)
+            if len(o["text"]) > len(head["text"]):
+                head["size"] = o["size"]
             head["text"] += " " + o["text"]
             b = head["bbox"]
             head["bbox"] = (b[0], min(b[1], o["bbox"][1]), max(b[2], o["bbox"][2]),
@@ -716,6 +805,18 @@ def _tighter_below(ln: PageLine, dy: float, lines: list[PageLine]) -> bool:
     return any(o is not ln and abs(o["size"] - ln["size"]) <= _CAPTION_SIZE * s and
                abs(o["bbox"][0] - ln["bbox"][0]) <= _SPACING_MIN_EMS * s and
                _SPACING_MIN_EMS * s < ln["y"] - o["y"] < _SPACING_LO * dy for o in lines)
+
+
+_TAG_WORDS = 2   # ESEUR-161: a caption's last line of at most 2 words may be a link tag
+
+
+def _link_tag(last: str, before: str) -> bool:
+    """Is a caption's short last line a tag set under it rather than its
+    text: at most _TAG_WORDS words with no end punctuation, after a line
+    ending a sentence?  ESEUR's "Github–Local" (links to the data) under
+    "... Data kindly provided by Duplichan."."""
+    return len(last.split()) <= _TAG_WORDS and last[-1:] not in ".!?)]:;," and \
+        before.rstrip().endswith((".", "!", "?"))
 
 
 def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box], where: CaptionPlace | None = None) -> tuple[str, str]:
@@ -817,6 +918,11 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
         parts.append(prev["text"].strip())
         if where is not None:
             where["boxes"].append(prev["bbox"])
+    if len(parts) > 2 and _link_tag(parts[-1], parts[-2]) and \
+            prev["bbox"][2] < first["bbox"][2] - _CAPTION_SHORT_EMS * s:
+        parts.pop()
+        if where is not None:
+            where["boxes"].pop()
     caption = ""
     for p in parts:
         if caption.endswith("-") and p[:1].islower():

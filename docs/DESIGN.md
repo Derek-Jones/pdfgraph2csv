@@ -62,7 +62,8 @@ text/       items  →  labels  titles  grouplabels   (python-dateutil in parse)
 axes/       finding axes
 graphs/     graphs  →  nongraphs  twin_axes  radial
 marks/      symbols  fragments  image_marks  →  filters/
-charts/     bars  lines  line_legend  areas  boxes  ...  colourbar  errbars
+charts/     bars  lines/  line_legend  areas  boxes  ...  colourbar  errbars
+            lines/: shared  →  stroked  resample  outlined  dashed  →  __init__ (find_line_series)
 naming/     legend  endnames  barlist  datalabels
 output/     rows  meta  jsonout
 stages/     the stages of a page
@@ -78,8 +79,9 @@ subpath shapes to `shapes.py`, picture decoding to `read/images.py`,
 the turned-frame copies of texts and symbols to `geometry`, the label
 readings of whole axes (durations, months under years, short years) to
 `text/labels`, `value_digits` to `scales`, `LabelPairs` to `model`, the
-line legends to `charts/line_legend`.  Their thresholds keep their old
-names as aliases (`thresholds.MOVED`).  No import goes up a layer: the
+line legends to `charts/line_legend`.  A threshold is named by the
+module it is in now; when code moves, every use of the old name is
+changed to the new one (no aliases).  No import goes up a layer: the
 role record, the last to do so, watches the pages as an observer.
 
 **Tool-specific code apart from common code** (2026-12-11).  The ways of
@@ -106,6 +108,24 @@ the run itself (`step.run(run)`), and the rule chains' contexts are
 views made from it (`run.graph_context()`, `run.chart_context()`), so
 adding an input to a step no longer means passing it through the
 pipeline's argument lists.
+
+**One step runner** (`rules.run_steps`, 2026-12-13).  The normalisers,
+axis detectors, graph steps, chart steps and naming steps run through one
+loop: for each step, `before` notes what it needs to compare, the step
+runs, its records are checked under PDFPOINTS_CHECK_MODEL ("<list>
+<step>"), and `after` records what it did (`rules.note_made_by` for the
+made_by provenance of axes and graphs, --debug counts); a chart step that
+finishes its graph stops the list.  The symbol rules (`rules.run_rules`)
+keep their own loop: each returns the new symbol list.
+
+**Legend line samples found once** (`charts/samples.py`, 2026-12-13): the
+line legends (`charts.line_legend`) and the marker legends
+(`naming.legend.keys`) read the same samples - strokes, filled dashes and
+dots, thin bands, round-capped outlines.
+
+**Axes by kind**: `model.is_nominal(axis)` (a TypeIs) tells category
+axes from scale axes, so mypy narrows an axis to `CategoryAxis` or
+`ScaleAxis` in both branches of the test.
 
 **One way to change the symbols.** Every step that adds or drops
 symbols before naming is a rule of a chain run by `rules.run_rules`:
@@ -565,13 +585,16 @@ steps need is done once:
   through the chart rules).  A box kept for every subpath of the page was
   measured and not kept: it would save 2-3% of the time on the files of
   most subpaths but hold 11-32 MB through the stages where they peak.
-* **Rows written page by page** (`output.spill`): each page's rows go to
-  a temporary file as the page ends, all but the last page's, and the
-  columns the CSV needs are gathered as they go (`ColumnUse`); the CSV is
-  written by reading the pages back one at a time.  A long document no
-  longer holds every point of every page to the end; a document of one
-  page never touches the file.  `--json` reads them all back to build its
-  document.
+* **Rows written page by page** (`cli._PageFiles`): each page's CSV
+  files are written as the page ends (the user asked for this), each
+  graph's columns from its own rows; with `-o` the one file is opened with
+  the first rows and the graphs follow one another in it.  With `-j N` the
+  pages come back in page order, each once it and the pages before it have
+  ended and its part of the record is merged, so the output is the same.
+  For `--json` and `--habits` each page's rows go to a temporary file as
+  the page ends (`output.spill`), all but the last page's, and are read
+  back to build the document; a document of one page never touches the
+  file.
 * **Legends**: line samples in a grid by height and x cell; texts sorted
   once.  **Crossing strokes**: identical strokes (stacks of duplicate
   points) merged before the neighbour search; strokes filed by length class

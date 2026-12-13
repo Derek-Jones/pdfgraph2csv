@@ -1,0 +1,23 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,filled-square,Union KS,0,acct,72.96746408,black,#000000
+1,2,filled-circle,CB,0,acct,46.58057213,red,#ff0000
+1,2,filled-square,Union KS,0,EPWIC,83.74162993,black,#000000
+1,2,filled-circle,CB,0,EPWIC,66.00001852,red,#ff0000
+1,2,filled-square,Union KS,0,space,58.77370412,black,#000000
+1,2,filled-circle,CB,0,space,49.41926083,red,#ff0000
+1,2,filled-square,Union KS,0,oracolo2,90.25769326,black,#000000
+1,2,filled-circle,CB,0,oracolo2,52.25794953,red,#ff0000
+1,2,filled-square,Union KS,0,CADP,77.99972635,black,#000000
+1,2,filled-circle,CB,0,CADP,57.16116717,red,#ff0000
+1,2,filled-square,Union KS,0,userv,56.25795505,black,#000000
+1,2,filled-circle,CB,0,userv,35.0322388,red,#ff0000
+1,2,filled-square,Union KS,0,indent,90.32221944,black,#000000
+1,2,filled-circle,CB,0,indent,68.38671524,red,#ff0000
+1,2,filled-square,Union KS,0,bc,92.8381306,black,#000000
+1,2,filled-circle,CB,0,bc,81.29009829,red,#ff0000
+1,2,filled-square,Union KS,0,diffutils,86.70922433,black,#000000
+1,2,filled-circle,CB,0,diffutils,56.1289027,red,#ff0000
+1,2,filled-square,Union KS,0,findutils,54.3223241,black,#000000
+1,2,filled-circle,CB,0,findutils,34.32245085,red,#ff0000
+1,2,filled-square,Union KS,1,findutils,115.80605364,black,#000000
+1,2,filled-circle,CB,1,findutils,109.16123897,red,#ff0000

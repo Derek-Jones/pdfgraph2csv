@@ -14,10 +14,11 @@ from typing import TYPE_CHECKING
 from ..geometry import (
     height,
     path_bbox,
+    rect_area,
     rect_of,
     width,
 )
-from ..model import Box, Path, Text
+from ..model import Box, Drawn, Path, Text
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -134,6 +135,8 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page) ->
 
 
 _WINDOW_SLACK_PT = 0.5  # a path outside its form window by 0.5 pt is not seen
+_WINDOW_HIDDEN = 0.25   # a window hiding a quarter of what it draws or more (3030207.3030221-007: half; ESEUR-intro: 11% at most)
+_WINDOW_SHEET = 2.0     # a form twice its window's area or more is seen through it (3030207.3030221-007: 6.9 times)
 
 
 def drop_hidden_paths(paths: list[Path]) -> list[Path]:
@@ -143,20 +146,57 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
     the form's box (by more than 0.5 pt) is not seen.  3832783.3834484-004
     places one drawing of three Excel charts in three forms, each form's
     box showing one chart; read whole, each chart came three times,
-    shifted, and no graph was found.  Paths of other forms outside their
-    boxes stay: marks clipped out of view are reported (plus-symbols-log-
-    axes, ESEUR-intro)."""
+    shifted, and no graph was found.  So too, for a form drawing a sheet
+    at least twice the size of the window of an outer form it is drawn in,
+    the paths outside the window when a quarter or more of its paths are
+    (3030207.3030221-007: each of four Excel tables drawn as the whole
+    sheet, its own copy, in a window onto one table, half its paths
+    outside; hidden copies of the others showed as heat maps over and
+    beside it; ESEUR-intro's cropped R pages keep their lines past the
+    crop, 11% of their paths at most).  Paths of other forms
+    outside their boxes stay: marks clipped out of view are reported
+    (plus-symbols-log-axes, ESEUR-intro)."""
     boxes = {}
     for p in paths:
         fk, fb = p.draw.form_key, p.draw.form_box
         if fk and fb:
             boxes.setdefault(fk, set()).add(tuple(round(v, 1) for v in fb))
     windowed = {k for k, v in boxes.items() if len(v) >= 2}
-    if not windowed:
+
+    def through_window(d: Drawn) -> bool:
+        """Is the drawing a form within a window much smaller than it (its
+        own box twice the window's area or more)?"""
+        f, sh = d.form_box, d.sheet
+        return f is not None and sh is not None and rect_area(sh) >= _WINDOW_SHEET * rect_area(f)
+    if not windowed and not any(through_window(p.draw) for p in paths):
         return paths
+
+    def outside(p: Path, f: Box) -> bool:
+        b = path_bbox(p)
+        return b[0] > f[2] + _WINDOW_SLACK_PT or b[2] < f[0] - _WINDOW_SLACK_PT or \
+            b[1] > f[3] + _WINDOW_SLACK_PT or b[3] < f[1] - _WINDOW_SLACK_PT
+
+    # (through a window onto a larger sheet, what lies outside is hidden
+    # when a quarter of what the window draws or more lies outside it - a
+    # window onto a larger drawing, 3030207.3030221-007's Excel sheets, each
+    # window showing one of their tables, half their paths outside; a
+    # sheet's own marks beyond its crop are kept: ESEUR-intro's R pages,
+    # cropped, at most 11% of their paths past the crop)
+    count: dict[Box, list[int]] = {}
+    for p in paths:
+        f = p.draw.form_box
+        if through_window(p.draw) and f and p.subpaths:
+            c = count.setdefault(f, [0, 0])
+            c[0] += 1
+            c[1] += outside(p, f)
+    hiding = {f for f, (n, o) in count.items() if o >= _WINDOW_HIDDEN * n}
     out = []
     for p in paths:
         f = p.draw.form_box
+        if f in hiding and p.draw.form_key not in windowed and p.subpaths:
+            if not outside(p, f):
+                out.append(p)
+            continue
         if p.draw.form_key in windowed and f and p.subpaths:
             b = path_bbox(p)
             if b[0] > f[2] + _WINDOW_SLACK_PT or b[2] < f[0] - _WINDOW_SLACK_PT or b[1] > f[3] + _WINDOW_SLACK_PT or b[3] < f[1] - _WINDOW_SLACK_PT:

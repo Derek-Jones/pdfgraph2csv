@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Callable
 
 from ...axes.build import CATEGORY_LABELS
-from ...model import Axis, AxisMap, Labelled, Line, TickGroup
+from ...model import Axis, AxisMap, Labelled, Line, TickGroup, is_nominal
 from ...rules import Step, plug
 from ...text.labels import nominal_axis
 
@@ -39,7 +39,7 @@ def low_category_labels(g: TickGroup, orient: str, line: Line | None, m: AxisMap
         return None
     alo, ahi, apos = line
     for y in axes:
-        if y["orient"] != "y" or not y["has_line"] or y["map"]["kind"] == "nominal" or \
+        if y["orient"] != "y" or not y["has_line"] or is_nominal(y) or \
                 abs(y["pos"] - alo) > _LOW_LABEL_LINE_PT or not y["lo"] < apos - _LOW_LABEL_DROP_PT < y["hi"]:
             continue
         lab = nominal_axis(g, orient, Line(alo, ahi, y["lo"]), debug, page=page)

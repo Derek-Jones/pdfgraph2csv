@@ -6,6 +6,7 @@ Each becomes part of the number's text.
 
 from __future__ import annotations
 
+import math
 import re
 from typing import cast
 
@@ -103,6 +104,8 @@ _ON_RULE_PT = 0.3         # a dash on a rule's end within 0.3 pt is the rule's
 _RULE_ROW_PT = 0.1        # rows of dashes level within 0.1 pt
 _DASH_ROW_GAP_PT = 8.0    # dashes of a row 2 to 8 pt apart
 _DASH_ALIKE_PT = 0.05     # dashes alike within 0.05 pt
+_DASH_ROW_MIN = 3         # ticks in a sloped row: three or more (dm-book-640: five)
+_DASH_LINE_PT = 0.5       # their middles on one line within 0.5 pt (dm-book-640)
 
 
 def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
@@ -202,9 +205,24 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     for t, b in found:
         cols.setdefault((round(b[0], 1), round(b[2], 1)), []).append(t)
     ticks = {k for k, ts in cols.items() if len(ts) >= 2 and any(t["value"] == 0 for t in ts)}
-    for t, (x0, y0, x1, y1) in found:
-        if (round(x0, 1), round(x1, 1)) in ticks:
+    # (and dashes of one length in a straight row along a slanted side, one
+    # before a 0: dm-book-640's ternary plot, its right side's ticks before
+    # 0 ... 0.8 read as -0 ... -0.8)
+    rows: dict[float, list[tuple[Text, Box]]] = {}
+    for t, b in found:
+        rows.setdefault(round(width(b), 1), []).append((t, b))
+    sloped = set()
+    for grp in rows.values():
+        if len(grp) >= _DASH_ROW_MIN and any(t["value"] == 0 for t, _ in grp):
+            ms = [(mid_x(b), mid_y(b)) for _, b in grp]
+            (ax, ay), (bx, by) = ms[0], max(ms, key=lambda q: math.dist(q, ms[0]))
+            ln = math.dist((ax, ay), (bx, by))
+            if ln > 0 and all(abs((q[0] - ax) * (by - ay) - (q[1] - ay) * (bx - ax)) / ln <= _DASH_LINE_PT for q in ms):
+                sloped |= {id(b) for _, b in grp}
+    for t, b in found:
+        if (round(b[0], 1), round(b[2], 1)) in ticks or id(b) in sloped:
             continue
+        x0 = b[0]
         t["value"] = -cast(float, t["value"])
         t["text"] = "-" + text_of(t)
         t["bbox"] = (x0, t["bbox"][1], t["bbox"][2], t["bbox"][3])

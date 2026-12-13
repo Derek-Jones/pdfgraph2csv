@@ -42,7 +42,7 @@ from collections.abc import Set as AbstractSet
 from typing import TYPE_CHECKING, Callable, TypedDict, cast
 
 from ..geometry import encloses, height, median, mid_x, mid_y, rect_area, width
-from ..graphs.nongraphs import axis_label_ids, axis_labels
+from ..graphs.nongraphs import axis_label_ids, axis_labels, text_boxes
 from ..marks.symbols import symbol_signature
 from ..model import Box, GraphOut, Legend, Symbol, Text, text_of
 from ..spatial import BoxGrid
@@ -379,7 +379,7 @@ def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], ma
 
 _LABEL_MIN_PT = 3.0       # data labels are 3 pt or more
 _LABEL_MIN_TICK = 0.6     # and 0.6 of the tick labels' size
-_LABEL_MAX_TICK = 1.25    # and at most 1.25 times it
+_LABEL_MAX_TICK = 1.26    # and at most 1.25 times it, and rounding (SoftwareCostEstMetricsManualDefenseSystems-103: LaTeX's 10 over 8 pt, 9.963 / 7.97 = 1.2501)
 _NOTE_BOX_FRAC = 0.5      # a note box is under half the graph
 _BAR_END_PT = 0.5         # a box on a bar's top or end: within 0.5 pt
 _LABEL_CELL_PT = 10.0     # marks filed in cells of 10 pt or their size
@@ -389,14 +389,16 @@ _OVER_BAR_EMS = 2.5       # a label on a bar above the plot: its lines within 2.
 _RANK_MARGIN = 0.6        # the nearest point nearer than the next by 40%
 
 
-_RUN_VALUES = re.compile(r"(?:[-\u2212]?\d+(?:\.\d+)?%){2,}")
-_RUN_VALUE = re.compile(r"[-\u2212]?\d+(?:\.\d+)?%")
+_RUN_VALUES = re.compile(r"(?:[-\u2212]?\d+(?:\.\d+)?%){2,}|(?:[-\u2212]\d+(?:\.\d+)?){2,}")
+_RUN_VALUE = re.compile(r"[-\u2212]?\d+(?:\.\d+)?%|[-\u2212]\d+(?:\.\d+)?")
 
 
 def split_run_values(texts: list[Text]) -> list[Text]:
     """Upright words that are two or more percentages run together ("5%2%":
     the labels of two points so close that the PDF set them as one word,
-    small-steps-OBHDP-ECformat-034's last two bins of panel D) split into
+    small-steps-OBHDP-ECformat-034's last two bins of panel D), or two or
+    more negative numbers ("-14-14": the values of two neighbouring cells,
+    3030207.3030221-007), split into
     their values, each given its share of the word's box by its number of
     characters.  Other texts as they
     are; the list is new only when one is split."""
@@ -423,12 +425,12 @@ def split_run_values(texts: list[Text]) -> list[Text]:
     return texts if out is None else out
 
 
-_TILE_LABEL_FRAC = 0.5   # a number centred in a heat-map tile: up to half the tile high (2604.07769v1-006)
+_TILE_LABEL_FRAC = 0.85  # a number centred in a heat-map tile: its font up to 0.85 of the tile (2604.07769v1-006; 3030207.3030221-007: 5.75 pt in 7.0 pt cells)
 
 
 def _in_tile_most(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
     """The largest size of a data label centred in a heat-map tile (within
-    a quarter of the tile): half the tile's size - a cell's value may be
+    a quarter of the tile): 0.85 of the tile's size - a cell's value may be
     set larger than the tick labels (2604.07769v1-006's 7 pt values by
     5.5 pt row and column names); 0 when in no tile."""
     cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
@@ -481,8 +483,10 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     # (horizontal bars: their far ends - 2305.15675v1 page 7's segments)
     bar_ends = [(s["cx"], s["cy"]) for s in symbols if s["shape"] == "bar" and s.get("horizontal")]
     # (and heat-map tiles: a cell's value printed in it, 2308.04785-006)
-    marker_boxes = [(s["cx"], s["cy"], s["size"]) for s in symbols
-                    if s["shape"] in ("square", "tile") and is_marker(s)]
+    # (a tile by its larger side: 3030207.3030221-007's cells 6.1 pt wide,
+    # 7.1 high, each red one with its number in it)
+    marker_boxes = [(s["cx"], s["cy"], max(s["size"], s.get("w", 0.0), s.get("h", 0.0)) if s["shape"] == "tile" else s["size"])
+                    for s in symbols if s["shape"] in ("square", "tile") and is_marker(s)]
     tiles = [(x, y, sz) for (x, y, sz), s in zip(marker_boxes, (s for s in symbols
              if s["shape"] in ("square", "tile") and is_marker(s))) if s["shape"] == "tile"]
     small_boxes = [b for b in boxes if any(rect_area(b) < _NOTE_BOX_FRAC * rect_area(g["rect"]) for g in graphs)
@@ -528,9 +532,23 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     got = {}                               # symbol index -> [lines]
     arrowed = set()
     marks0 = [k for k, s in enumerate(symbols) if is_marker(s)]
+    # (a line in a box with rounded corners holding other words too is a
+    # note: Fuchs_PhD-062's call-outs "Best Energy Efficiency" and
+    # "Simplification Power Saving", arrows leading from them; a box
+    # round one value is ggplot's geom_label - small-steps-OBHDP-
+    # ECformat-034)
+    rounded = [b for b in text_boxes(page.drawn.paths, rounded=True) if b not in boxes and
+               any(rect_area(b) < _NOTE_BOX_FRAC * rect_area(g["rect"]) for g in graphs)] \
+        if page.drawn is not None else []
+
+    def in_note(ln: LabelLine) -> bool:
+        mine = {id(t) for t in ln["items"]}
+        return any(encloses(b, ln["bbox"]) for b in small_boxes) or any(
+            encloses(b, ln["bbox"]) and any(id(t) not in mine and text_of(t).strip() and encloses(b, t["bbox"])
+                                            for t in texts) for b in rounded)
     for ln in lines:
         if least <= ln["size"] <= 2 * (most / _LABEL_MAX_TICK) and len(ln["text"]) <= MAX_CHARS and \
-                not any(id(t) in own for t in ln["items"]) and \
+                not any(id(t) in own for t in ln["items"]) and not in_note(ln) and \
                 _arrow_label(ln, symbols, marks0, keys.keys(), got, page=page):
             arrowed.add(id(ln))
     lines = [ln for ln in lines if id(ln) not in arrowed]
@@ -553,7 +571,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             continue
         if txt in titles:
             continue                       # a graph's title ("E5" over its bars)
-        if any(encloses(b, ln["bbox"]) for b in small_boxes):
+        if in_note(ln):
             continue
         cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
         if any(g["rect"][0] - em <= cx <= g["rect"][2] + em and

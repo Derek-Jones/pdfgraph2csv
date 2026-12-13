@@ -9,7 +9,18 @@ import re
 from typing import TYPE_CHECKING, Any, cast
 
 from ..geometry import height, median, mid_x, mid_y
-from ..model import Axis, Box, Label, Line, Path, ScaleTicks, Text, centres_of, text_of
+from ..model import (
+    Axis,
+    Box,
+    Label,
+    Line,
+    Path,
+    ScaleTicks,
+    Text,
+    centres_of,
+    is_nominal,
+    text_of,
+)
 from ..parts import parts_of
 from ..scales import fit_axis
 from ..spatial import SortedIndex
@@ -41,7 +52,7 @@ def drop_part_category_axes(axes: list[Axis]) -> list[Axis]:
     stay together (2411.16433v1-066: the lower edge of the green band over
     the last categories of chart B, nearer the labels than the axis line,
     took four of its eight names)."""
-    noms = [a for a in axes if a["map"]["kind"] == "nominal"]
+    noms = [a for a in axes if is_nominal(a)]
     # (each axis's labels as a set once: BehavioralNetworkScience-319 made
     # them again for every pair, a million times)
     labs = [frozenset(id(tx) for _, tx in a.get("labels", ())) for a in noms]
@@ -129,8 +140,8 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     # that fit no scale, made a second y axis once a misread log axis
     # among its slanted labels was gone - Energy-Efficient_GPU_AllocFreqMan-002)
     boxes = [(xa["lo"], ya["lo"], xa["hi"], ya["hi"])
-             for xa in axes if xa["orient"] == "x" and (xa["map"]["kind"] != "nominal" or orient == "y")
-             for ya in axes if ya["orient"] == "y" and ya["map"]["kind"] != "nominal"]
+             for xa in axes if xa["orient"] == "x" and (not is_nominal(xa) or orient == "y")
+             for ya in axes if ya["orient"] == "y" and not is_nominal(ya)]
     # names inside a framed box shorter than the line (a legend standing on
     # the axis line) are no category labels: heuristics-improve-precision-
     # erroneous-010's seven legend names, in a box 0.2 pt above the axis,
@@ -139,13 +150,20 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
               if r["box"][k + 2] - r["box"][k] < _FRAMED_FRAC * (hi - lo)] if page.drawn is not None else []
     near: list[NearLabel] = []
     keys = None
+    gap_ems = _CAT_GAP_X_EMS if orient == "x" else _CAT_GAP_Y_EMS
     for t in page.text_facts.nominal_labels:
+        b, size = t["bbox"], t.get("size") or 1.0
+        # (beside the line first: the cheapest test, failed by nearly every
+        # word of a page of text - cbook1_2's 1600 pages, each line against
+        # every word)
+        g0 = max((b[1] if orient == "x" else b[0]) - pos, pos - (b[3] if orient == "x" else b[2]))
+        if not 0 <= g0 <= gap_ems * size:
+            continue
         # (a name that reads as a quantity with a unit, "2mm", is a word
         # among words: 3485513-020's benchmark names)
         if id(t) in taken or (t.get("value") is not None and not numbers and
                               not re.search(r"[A-Za-z]", text_of(t))):
             continue
-        b, size = t["bbox"], t.get("size") or 1.0
         # a name with a small filled box just before it, at its height, is
         # a legend entry, not a category: 2003.04755v1-024's Java ... Ruby,
         # keyed by swatches beside the plot's right side, read as a
@@ -212,13 +230,15 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
                 kept.append(r)
                 continue
             ls = r[2]
-            if any(u is not r[3] and not same_label(u, b) and
-                   u.get("value") is None and
-                   abs((u.get("size") or 1.0) - ls) > _BLOCK_SIZE_FRAC * max(u.get("size") or 1.0, ls) and
-                   u["bbox"][k] < b[k + 2] and b[k] < u["bbox"][k + 2] and
+            # (the place first, the cheapest test: cbook1_2's pages of
+            # text, every word against every word)
+            if any(u["bbox"][k] < b[k + 2] and b[k] < u["bbox"][k + 2] and
                    ((up and u["bbox"][1 - k] >= pos - 0.5 and u["bbox"][3 - k] <= lo3 + 0.5) or
-                    (not up and u["bbox"][3 - k] <= pos + 0.5 and u["bbox"][1 - k] >= hi3 - 0.5))
-                   for u in page.text_facts.nominal_labels if text_of(u).strip()):
+                    (not up and u["bbox"][3 - k] <= pos + 0.5 and u["bbox"][1 - k] >= hi3 - 0.5)) and
+                   u is not r[3] and u.get("value") is None and
+                   abs((u.get("size") or 1.0) - ls) > _BLOCK_SIZE_FRAC * max(u.get("size") or 1.0, ls) and
+                   text_of(u).strip() and not same_label(u, b)
+                   for u in page.text_facts.nominal_labels):
                 continue
             kept.append(r)
         near = kept
@@ -443,8 +463,9 @@ def grouped_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug
     Both rows lie within 4 label sizes of the line, on either side; the
     inner row's labels are as many as two or more for each group name.
     The inner labels' centres are the category positions, each named by
-    its two labels, the lower first ("P,M": the user's rule for a label
-    over another, as for a facet strip over an x value)."""
+    its two labels ("P,M", to keep the categories apart), written apart:
+    the inner label as the category, the outer one in the group column
+    (the user asked for each value in its own column)."""
     if orient != "x":
         return False
     lo, hi, pos = line
@@ -495,6 +516,8 @@ def grouped_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug
                     # (every label here is read text: words were asked for)
                     label = cast("Text", dict(t))
                     label["text"] = f"{text_of(low).strip()},{text_of(up).strip()}"
+                    # (written apart: the group's name in the group column)
+                    label["group_name"] = (text_of(o).strip(), text_of(t).strip())
                     label["pieces"] = [cast("Text", t), cast("Text", o)]   # (both rows in use: labels_in_use)
                     pairs.append((mid_x(t["bbox"]), label))
             g = label_tick_group(line, [c for c, _ in pairs], median(t.get("size") or 1.0 for t in ins),

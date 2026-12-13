@@ -9,8 +9,8 @@ import sys
 from typing import TYPE_CHECKING
 
 from ..geometry import median
-from ..model import Line
-from ..parts import parts_of
+from ..model import Line, is_nominal
+from ..parts import filled_rects
 from .build import axes_from_group, label_tick_group
 
 if TYPE_CHECKING:
@@ -40,9 +40,7 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
     category at each row named by the label to its left.  Not where an
     axis already runs along the bars."""
     axes, debug, page = s.axes, s.debug, s.page
-    parts = parts_of(page)
-    rects = [r for r in parts.rects if r["filled"] and r["path"].fill_rgb is not None and
-             r["w"] > 0 and r["h"] > 0]
+    rects = [r for r in filled_rects(page) if r["w"] > 0 and r["h"] > 0]
     # (by height on the page, so that a row looks only at the rectangles
     # level with it: ESEUR-161's thousands of rectangles against every row
     # of every group of feet took 10 s)
@@ -51,6 +49,11 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
     by_foot = {}
     for r in rects:
         by_foot.setdefault(round(r["box"][0] / _BARE_FOOT_PT), []).append(r)
+    # (the numbers by their lower edge, for the test of numbers under a
+    # row: those within reach looked up)
+    nums_by_foot = sorted(s.numeric, key=lambda t: t["bbox"][3])
+    foot_keys = [t["bbox"][3] for t in nums_by_foot]
+    below = _BARE_BELOW_EMS * max((t.get("size") or 1.0 for t in nums_by_foot), default=1.0)
     done = []
     for key in sorted(by_foot):
         feet = by_foot.get(key - 1, []) + by_foot[key] + by_foot.get(key + 1, [])
@@ -79,6 +82,14 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
         if len(run) < _BARE_ROWS_MIN:
             continue
         ylo, yhi = run[0]["box"][1], run[-1]["box"][3]
+        # (no number under the rows at all, wherever their far end: no
+        # axis - before that end is looked for, which took ESEUR page 30's
+        # diagram of 189 000 little boxes 11 s)
+        if not any(ylo - t["bbox"][3] <= _BARE_BELOW_EMS * (t.get("size") or 1.0) and
+                   xb - 2 * (t.get("size") or 1.0) <= t["center"][0]
+                   for t in nums_by_foot[bisect.bisect_left(foot_keys, ylo - below):
+                                         bisect.bisect_right(foot_keys, ylo)]):
+            continue
         cys = [r["cy"] for r in run]
         # the bars' far ends: every rectangle as thick as the bars level
         # with a row (within a quarter of their thickness), past the feet
@@ -112,7 +123,7 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
         # drawing of wire stacks, "130nm", "90nm" ... under its layers, fits
         # two)
         if not axes_from_group(g, "x", line, nums, axes, debug, page=page) or \
-                not any(a["orient"] == "x" and a["map"]["kind"] != "nominal" and
+                not any(a["orient"] == "x" and not is_nominal(a) and
                         a["map"].get("n", 0) >= _BARE_LABELS_MIN for a in axes[n0:]):
             del axes[n0:]
             continue
@@ -120,7 +131,7 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
         yline = Line(ylo, yhi, xb)
         gy = label_tick_group(yline, cys, size, extended=True)
         if not axes_from_group(gy, "y", yline, [], axes, debug, page=page) or \
-                not any(a["orient"] == "y" and a["map"]["kind"] == "nominal" for a in axes[n1:]):
+                not any(a["orient"] == "y" and is_nominal(a) for a in axes[n1:]):
             del axes[n0:]
             continue
         done.append(xb)

@@ -52,6 +52,7 @@ class RunInfo:
         "page_rules",
         "page_why",
         "pages_read",
+        "twin_names",
         "warnings",
         "why",
     )
@@ -63,6 +64,9 @@ class RunInfo:
         self.out_of_memory: list[int] = []
         self.meta: list[MetaRecord] = []
         self.axis_names: dict[tuple[int, int], tuple[str, str]] = {}
+        # the top x axis's and right y axis's descriptions, "" where none:
+        # the names of their columns (cli.twin_heads)
+        self.twin_names: dict[tuple[int, int], tuple[str, str]] = {}
         self.why: list[str] = []
         # --json: each graph's record (output/jsonout.graph_records), the
         # pages read, and each page's PDFPOINTS_WHY lines
@@ -94,6 +98,7 @@ class RunInfo:
         self.graph_pages += part.graph_pages
         self.meta += part.meta
         self.axis_names.update(part.axis_names)
+        self.twin_names.update(part.twin_names)
         self.why += part.why
         self.json_graphs += part.json_graphs
         self.page_why.update(part.page_why)

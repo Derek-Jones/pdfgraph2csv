@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5.20,"The average Impact for KSUnion and the associated functions. (Note that lines connecting points are included only as a visual aid; strictly speaking, no intermediate values exist.)",,,22,acct,findutils,0,100
+1,2,,5.21,"The average Impact for KSUnion and the associated concept bindings. (Note that lines connecting points are included only as a visual aid; strictly speaking, no intermediate values exist.)",,,22,acct,findutils,0,100

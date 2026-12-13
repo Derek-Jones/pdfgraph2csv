@@ -126,9 +126,12 @@ def fix_short_year_centuries(pairs: ScaleTicks) -> ScaleTicks:
         yy = int(v) % 100
 
         def misfit(cand: int, c: float = c) -> tuple[int, float]:
-            """The full-year labels on the wrong side of year `cand`, then
-            its distance from the nearest one."""
-            bad = sum(1 for f in full if (out[f][0] - c) * (out[f][1] - cand) < 0)
+            """The full-year labels on the wrong side of year `cand` (or
+            that year itself, elsewhere on the axis: w11093-031's "'00"
+            after 1890, not the 2000 at the axis's end), then its distance
+            from the nearest one."""
+            bad = sum(1 for f in full if (out[f][0] - c) * (out[f][1] - cand) < 0 or
+                      (out[f][1] == cand and out[f][0] != c))
             return bad, min(abs(out[f][1] - cand) for f in full)
         # (the first of equal misfits, as min gives)
         out[k] = (c, float(min((cent + yy for cent in (1800, 1900, 2000, 2100)), key=misfit)))

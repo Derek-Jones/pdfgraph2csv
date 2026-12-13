@@ -336,3 +336,15 @@ no single point.
   The points of such a key take the label of its median: ICSE24_
   Extrapolation-009's red key's lowest point, on the edge between two
   keys, had the next key's label, and the red named nothing.
+
+* A legend key outside every graph belongs to the nearest graph measured
+  with its tick labels (`namer._nearest_graph`): an Excel legend under a
+  chart's slanted labels stands nearer the chart below
+  (electronics-11-03827-016).
+
+* A number with a unit ("45nm") may name a series: kept as a legend name
+  when three keys of different looks or more are named so (Fuchs_PhD-062).
+
+* A line of words in a box with rounded corners that holds other words
+  too is a note, no data label, arrow or not (Fuchs_PhD-062's call-outs);
+  a rounded box round one value is ggplot's geom_label, its value a label.

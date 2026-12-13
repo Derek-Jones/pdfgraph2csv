@@ -1,0 +1,15 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,2,bar,,0,Rare,Shift cipher encoding,-2e-05,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Shift cipher encoding,0.20996,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Rare,Shift cipher decoding,0.02998,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Shift cipher decoding,0.50992,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Rare,Pig Latin encoding,0.12994,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Pig Latin encoding,0.38994,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Rare,Pig Latin decoding,0.62999,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Pig Latin decoding,0.82991,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Rare,Acronyms,0.02998,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Acronyms,0.75995,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Rare,Linear function,-2e-05,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Linear function,0.32995,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Rare,Sorting,0.31997,GPT−4,darkturquoise,#00bfc4
+1,2,bar,,0,Common,Sorting,0.79992,GPT−4,darkturquoise,#00bfc4

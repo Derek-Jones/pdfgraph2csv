@@ -482,6 +482,9 @@ def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], p
 
 
 _PERCENT_MIN = 4   # a '%' is stripped from words of 4 glyphs or more
+_PERCENT_MERGED_MIN = 3   # (3 when its slash holds a ring: 10.1515_lingvan-2022-0035-004's "0%")
+_MERGED_POLYS = 2         # (that slash: two outlines or more - 10.1515_lingvan-2022-0035-004)
+_FOOT_FRAC = 0.2          # (the other ring at its foot, within 0.2 of the tallest - 10.1515_lingvan-2022-0035-004)
 _SLASH_FRAC = 0.8  # its slash 0.8 of the tallest glyph
 _RING_LO = 0.3     # its rings 0.3 to 0.65 of it
 _RING_HI = 0.65    # (the biggest ring)
@@ -491,9 +494,19 @@ def _strip_percent(fr: list[FramedGlyph]) -> tuple[list[FramedGlyph], bool]:
     """A trailing '%' drawn as three separate shapes (two small rings and a
     slash): drop it from the glyph list [(polys, bbox)], sorted along the
     line.  Returns (glyphs, found)."""
-    if len(fr) < _PERCENT_MIN:
+    if len(fr) < _PERCENT_MERGED_MIN:
         return fr, False
     hmax = max(b[3] - b[1] for _, b in fr)
+    # (its slash grouped with one ring, which lies in the slash's box, the
+    # other ring apart, at the slash's foot:
+    # 10.1515_lingvan-2022-0035-004's colour bar labels "0%" ... "100%")
+    (ga, ba), (gb, bb) = fr[-2], fr[-1]
+    if ba[3] - ba[1] >= _SLASH_FRAC * hmax and len(ga["polys"]) >= _MERGED_POLYS and \
+            len(gb["polys"]) == 2 and _RING_LO * hmax <= bb[3] - bb[1] <= _RING_HI * hmax and \
+            ba[0] < bb[0] <= ba[2] < bb[2] and abs(bb[1] - ba[1]) <= _FOOT_FRAC * hmax:
+        return fr[:-2], True
+    if len(fr) < _PERCENT_MIN:
+        return fr, False
     tail = fr[-3:]
     # (the rings' holes may be counted with the slash, whose box holds them)
     slash = [g for g in tail if g[1][3] - g[1][1] >= _SLASH_FRAC * hmax]

@@ -18,7 +18,7 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import RGB, Box, GraphOut, Path, Point, Symbol
+from ..model import RGB, Box, GraphOut, Path, Point, Symbol, is_nominal
 from .bar_ranges import (
     floating_columns,
     floating_stacks,
@@ -60,7 +60,7 @@ def find_bars(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     graph's baseline (its x axis line, or the line of value 0).  Each bar is
     one data point at the middle of its top edge (its value is its height;
     a bar going down from 0 has its value at its bottom edge)."""
-    if graph["y"]["map"]["kind"] == "nominal" and graph["x"]["map"]["kind"] in ("linear", "log"):
+    if is_nominal(graph["y"]) and graph["x"]["map"]["kind"] in ("linear", "log"):
         # (bars along a log x axis too, standing on the plot's left edge:
         # 2503.15021v1-004's forges by SBOM files, 10^2 to 10^4)
         return _find_hbars(graph, paths)
@@ -237,6 +237,8 @@ def find_bars(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     # dashes standing on the x axis (21 "bars" of 0.17)
     if bars and all(abs(b["cy"] - b.get("base", y0)) <= _FLAT_BARS_PT for b in bars):
         return []
+    if cs:
+        _zero_bars(bars, paths, bases, tol)
     bars = _drop_bands(bars, y1, tol, paths)
     if bars and loose and cs and not graph.get("rot"):
         bars += waterfall_steps(bars, loose, cs, step, graph["rect"], tol)
@@ -254,6 +256,67 @@ _HBAR_END_PT = 0.1  # a horizontal bar's end beyond a marker's centre: by 0.1 pt
 _FACET_ROW_FRAC = 0.95  # in a facet panel a horizontal bar up to 95% of its row thick (phd-thesis-048)
 _ZERO_BAR_SAME = 0.1    # a bar of no length: as thick as a bar within 10% (phd-thesis-048)
 _ZERO_ROW_FRAC = 0.5    # (or, with no bar, half its facet panel's row) (phd-thesis-048)
+
+
+_ZERO_FLAT_PT = 1e-3  # a bar of no height: level within 0.001 pt (s10664-022-10192-9-032)
+_ZERO_LINE_POINTS = 3  # drawn there and back: 3 vertices at most (s10664-022-10192-9-032)
+_ZERO_BOX_POINTS = 5   # or, outlined, a rectangle of no height: 5 vertices at most (2309.13638-013)
+_ZERO_EDGE_WHITE = 0.97  # its outline not white: some channel under 0.97 (2403.16218v4-016)
+
+
+def _zero_bars(bars: list[Symbol], paths: list[Path], bases: list[float], tol: float) -> None:
+    """Bars of value 0 standing among bars on a category axis: a filled
+    level line drawn there and back (two or three vertices, no rectangle)
+    on a baseline, as wide as the bars (within _ZERO_BAR_SAME), where no
+    bar stands.  R draws geom_col's zeros so: s10664-022-10192-9-032's
+    bars printed "0" in MU's and TI's panels.  A rectangle of no height
+    filled and outlined is one too: its outline draws a line on the
+    baseline (2309.13638-013, ggplot2's geom_col with a black outline).
+    (Rectangles of no height not outlined - matplotlib's empty bins,
+    2403.16218v4-016's bar not drawn - are left as they were.)  With fewer
+    than three bars (a facet panel of one or two) a zero bar must also be
+    filled in a bar's colour (2309.13638-013).  Appended to bars."""
+    if not bars:
+        return
+    few = len(bars) < _BARS_MIN
+    colours = {b["rgb"] for b in bars}
+    wm = median(b["size"] for b in bars)
+    spans = [(b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2) for b in bars]
+    done: set[tuple[float, float]] = set()
+    # (the boxes of no height outlined, not in white: by the filled path
+    # itself or by a stroke of the same box drawn after it - 2309.13638-013;
+    # seaborn's white bar edges draw no zero: 2403.16218v4-016)
+    outlined: set[tuple[float, ...]] = set()
+    for p in paths:
+        if p.stroke and (rgb := p.stroke_rgb) is not None and min(rgb) < _ZERO_EDGE_WHITE:
+            for sp in p.subpaths:
+                if sp.segs and not sp.segs.has_curves() and len(pts := vertices(sp)) <= _ZERO_BOX_POINTS:
+                    b = bbox_of(pts)
+                    if b[3] - b[1] <= _ZERO_FLAT_PT:
+                        outlined.add(tuple(round(v, 2) for v in b))
+    for p in paths:
+        if not p.fill or (few and p.fill_rgb not in colours):
+            continue
+        for sp in p.subpaths:
+            if not sp.segs or sp.segs.has_curves():
+                continue
+            pts = vertices(sp)
+            if len(pts) > _ZERO_BOX_POINTS or (len(pts) > _ZERO_LINE_POINTS and
+                                               tuple(round(v, 2) for v in bbox_of(pts)) not in outlined):
+                continue                         # (a rectangle of no height, not outlined: four corners)
+            fx0, fy0, fx1, fy1 = bbox_of(pts)
+            fw = fx1 - fx0
+            if fy1 - fy0 > _ZERO_FLAT_PT or abs(fw - wm) > _ZERO_BAR_SAME * wm or \
+                    not any(abs(fy0 - base) <= tol for base in bases):
+                continue
+            if any(min(fx1, b1) - max(fx0, b0) > 0.5 * fw for b0, b1 in spans):
+                continue                         # (a bar's own foot)
+            key = (round(fx0, 2), round(fx1, 2))
+            if key in done:
+                continue
+            done.add(key)
+            bars.append({"shape": "bar", "cx": (fx0 + fx1) / 2, "cy": fy0, "size": fw, "filled": True,
+                         "rgb": p.fill_rgb, "idx": p.idx, "base": fy0})
 
 
 def _flat_bar_boxes(p: Path) -> Iterator[tuple[Box, bool]]:

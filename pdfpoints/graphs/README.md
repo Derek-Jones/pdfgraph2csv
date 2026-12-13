@@ -26,7 +26,8 @@ flowchart TD
     s4 --> s5[crossing_pairs<br/>pairing.py]
     s5 --> s6[pair_graphs<br/>pairing.py]
     s6 --> s7[twin_graphs<br/>twins.py]
-    s7 --> s8[panel_graphs<br/>producers/habits/r.py]
+    s7 --> s7a[stacked_band_graphs<br/>bands.py]
+    s7a --> s8[panel_graphs<br/>producers/habits/r.py]
     s8 --> s9[same_plot_graphs<br/>panels.py]
     s9 --> s9a[broken_axis_graphs<br/>broken.py]
     s9a --> s9b[facet_graphs<br/>facets.py]
@@ -51,6 +52,7 @@ each step that changes them, and the reason a graph was dropped.
 | `pairing.py` | Pairing x and y axes. Steps: `lined_axes` (axes with lines preferred), `corner_pairs` (axes meeting at a corner, an axis borrowed along a row or column when it shares the scale), `crossing_pairs` (axes crossing inside the plot) and `pair_graphs` (each pair a graph with its plot box). |
 | `sharing.py` | Panels sharing another panel's axis. Steps: `stacked_panels` (panels stacked on the bottom one's x axis), `row_panels` (a row of panels on the first one's y axis) and `row_scale_graphs` (small multiples on one y scale). |
 | `twins.py` | Step `twin_graphs`: graphs of one plot with two scales (a second y axis on the right, a second x axis on top) joined into one; graphs put in reading order. |
+| `bands.py` | Step `stacked_band_graphs`: one frame divided by full-width rules into bands, each with a y scale of its own on the frame's left or right side (w11093-031): a graph per band on the shared x axis. |
 | `unread.py` | Step `unread_scale_graphs`: a numeric axis meeting at a corner a row of ticks whose labels cannot be read makes a graph whose unread axis reads NA (output keeps it only for a scatter plot of more than four points). |
 | `panels.py` | Small multiples. Steps: `panel_graphs` (panels framed, or drawn open, between a column's x axis and a row's y axis) and `same_plot_graphs` (one plot found twice kept once). |
 | `broken.py` | Step `broken_axis_graphs`: a plot with a broken y axis drawn as two plots stacked on one x axis, with break marks across both ends of the gap, read as one graph on a piecewise scale. |

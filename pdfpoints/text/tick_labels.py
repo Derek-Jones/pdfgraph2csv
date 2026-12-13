@@ -6,15 +6,20 @@ between the ticks that part categories.
 from __future__ import annotations
 
 import bisect
+import math
+from typing import cast
 
 from ..model import (
+    Label,
     ScaleTicks,
     Text,
+    centres_of,
 )
 
 _SLANT_DEG = 15     # turned labels within 15 degrees of upright
 _SIDEWAYS_DEG = 75  # sideways labels: within 75 degrees of vertical
 _ENDS_TURN_DEG = 1.0  # x labels paired by their ends: all turned by 1 degree or more
+_ANCHOR_UP = 0.35   # a turned label's anchor: 0.35 of its size up from its end (3485513-020)
 
 
 def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text]) -> ScaleTicks:
@@ -66,6 +71,20 @@ _SHIFT_TOL_PT = 0.5     # labels at one offset from their ticks: within 0.5 pt o
 _SHIFT_MIN = 3          # three labels or more at it
 
 
+def _points_at(tx: Label, outer: float) -> float | None:
+    """Where a slanted x label points along the axis: an outlined word's
+    glyph nearest the axis, else the middle of its end nearer it
+    (_oblique_ref, moved up 0.35 of its size); None if it is not slanted."""
+    if tx.get("rotated") and centres_of(tx):
+        return min(centres_of(tx), key=lambda c: abs(c[1] - outer))[0]
+    ref = _oblique_ref(cast(Text, tx), outer)    # (an unread word's box ends as its baseline's)
+    up = tx.get("up")
+    if ref is not None and isinstance(up, tuple) and (up[0] or up[1]):
+        # (the middle of its end, as labels.label_anchor)
+        ref += up[0] / math.hypot(up[0], up[1]) * _ANCHOR_UP * (tx.get("size") or 0.0)
+    return ref
+
+
 def _oblique_ref(tx: Text, outer: float) -> float | None:
     """Where an oblique x label points along the axis: the end of its
     baseline nearer the axis (None: not oblique)."""
@@ -102,6 +121,7 @@ def _common_offset(ticks: list[float], outer: float, numeric: list[Text]) -> flo
 
 _BETWEEN_MIN = 3        # labels between ticks: three or more
 _BETWEEN_NEARER = 0.5   # their mean offset from the midpoints under half that from the ticks
+_BETWEEN_SPARSE = 2     # slanted labels as many at the ticks: on every other one at most (Ernkvist_PhD-090)
 
 
 def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], centred: ScaleTicks) -> ScaleTicks | None:
@@ -120,7 +140,14 @@ def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, num
     # (more labels than at the ticks: 19 years against 12 - labels that
     # pair as well at the ticks are at the ticks, swed-bank's and
     # 2407.03385v3's category numbers)
-    if len(halves) < _BETWEEN_MIN or len(halves) <= len(centred):
+    # (slanted labels pairing as many either way, at most every other tick
+    # labelled: where they point decides, below - Ernkvist_PhD-090's years
+    # turned 45 degrees, each centred in its year, all 13 also paired with
+    # the tick after it, 32 ticks; 2407.03385v3's four numbers under five
+    # ticks stay categories)
+    oblique = orient == "x" and _BETWEEN_SPARSE * len(halves) <= len(ticks) and \
+        all(_points_at(tx, outer) is not None for tx in halves.items)
+    if len(halves) < _BETWEEN_MIN or len(halves) < len(centred) or (len(halves) == len(centred) and not oblique):
         return None
     # (and only labels already made a scale at the ticks, leaving some out:
     # fewer go on to be read as categories midway between the ticks,
@@ -130,7 +157,10 @@ def _between_ticks(ticks: list[float], orient: str, outer: float, sign: int, num
     k = 0 if orient == "x" else 1
 
     def off(pairs: ScaleTicks) -> float:
-        total: float = sum(abs(tx["center"][k] - t) for (t, _), tx in zip(pairs, pairs.items))
+        total = 0.0
+        for (t, _), tx in zip(pairs, pairs.items):
+            at = _points_at(tx, outer) if oblique else None
+            total += abs((tx["center"][k] if at is None else at) - t)
         return total / len(pairs)
     if centred and off(halves) >= _BETWEEN_NEARER * off(centred):
         return None

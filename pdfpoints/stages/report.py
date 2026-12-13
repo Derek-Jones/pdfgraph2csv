@@ -85,7 +85,9 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
     grid's strip names (Strategies of Deception UnderLies-016).  Words
     nearer another graph than this one are that graph's (the next grid's
     title and strips); a figure caption ("Fig. 5. ...", 2308.08991-009)
-    or a line of more than 12 words ("Source: ...") is no title."""
+    or a line of more than 12 words ("Source: ...") is no title.  A
+    second scale's too, along the top or at the right: the name of its
+    column (info.twin_names: (top name, right name))."""
     names = info.axis_names
     grids = {}
     for g in graphs:
@@ -107,29 +109,43 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
         got: list[str] = []
         for k in ("x", "y"):
             axes: list[Axis] = [c[k] for c in cells]
-            a = axis_copy(min(axes, key=lambda a: a["pos"]),
-                          labels=[lab for a in axes for lab in a.get("labels") or ()])
-            if a["orient"] == "x":
-                a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
-            else:
-                a["lo"], a["hi"], mid = y0, y1, 0.5 * (x0 + x1)
-            words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if text_of(t).strip() and
-                     not any(_gap_to(r, t) < _gap_to(box, t) for r in others)]
-            j = 0 if a["orient"] == "x" else 1          # along the axis
-            span = a["hi"] - a["lo"]
-            if words:
-                lo = min(t["bbox"][j] for t in words)
-                hi = max(t["bbox"][j + 2] for t in words)
-                if abs(0.5 * (lo + hi) - 0.5 * (a["lo"] + a["hi"])) > _NAME_CENTRE_FRAC * span or \
-                        hi - lo > _NAME_WIDTH_FRAC * span:
-                    words = []
-            name = " ".join(text_of(t).strip() for t in words)
-            if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
-                name = ""
-            if name and page is not None and page.observers:
-                found(page, "axis title", words=words)
-            got.append(name)
+            got.append(_axis_name(axes, box, others, texts, page))
         names[(pno, g["no"])] = (got[0], got[1])
+        # (a second scale, along the top or at the right: its column's name)
+        if "x2" in g or "y2" in g:
+            top = _axis_name([g["x2"]], g["rect"], others, texts, page) if "x2" in g else ""
+            right = _axis_name([g["y2"]], g["rect"], others, texts, page) if "y2" in g else ""
+            info.twin_names[(pno, g["no"])] = (top, right)
+
+
+def _axis_name(axes: list[Axis], box: Box, others: list[Box], texts: list[Text], page: Page | None) -> str:
+    """The description of an axis drawn in each of a grid's cells (or of
+    one graph's axis: one), the cells spanning `box`, the other graphs on
+    the page at `others` (axis_names: not 2610.30307v1-003's panel tag
+    nor 2308.08991-009's figure caption)."""
+    x0, y0, x1, y1 = box
+    a = axis_copy(min(axes, key=lambda a: a["pos"]),
+                  labels=[lab for a in axes for lab in a.get("labels") or ()])
+    if a["orient"] == "x":
+        a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
+    else:
+        a["lo"], a["hi"], mid = y0, y1, 0.5 * (x0 + x1)
+    words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if text_of(t).strip() and
+             not any(_gap_to(r, t) < _gap_to(box, t) for r in others)]
+    j = 0 if a["orient"] == "x" else 1          # along the axis
+    span = a["hi"] - a["lo"]
+    if words:
+        lo = min(t["bbox"][j] for t in words)
+        hi = max(t["bbox"][j + 2] for t in words)
+        if abs(0.5 * (lo + hi) - 0.5 * (a["lo"] + a["hi"])) > _NAME_CENTRE_FRAC * span or \
+                hi - lo > _NAME_WIDTH_FRAC * span:
+            words = []
+    name = " ".join(text_of(t).strip() for t in words)
+    if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
+        name = ""
+    if name and page is not None and page.observers:
+        found(page, "axis title", words=words)
+    return name
 
 
 def renumber_graphs(graphs: list[GraphOut], rows: list[Row]) -> None:

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,10,The number (in percentage) of sampled work items with changed SP and with unchanged SP for each type of information change. Note that 51 work items are found with multiple types of information changes,,,66,task adding,task removing,0,60

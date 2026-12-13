@@ -1,0 +1,211 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,4,tile,,0,Total A,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,Total A,GrimoireLab,#21,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,Total A,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,Total A,GrimoireLab,#23,AngularJS,steelblue,#3a88bd
+1,4,tile,,0,Total A,GrimoireLab,#27,AngularJS,steelblue,#579ac7
+1,4,tile,,0,Total A,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,Total A,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,Total A,GrimoireLab,#15,AngularJS,steelblue,#1c71ad
+1,4,tile,,0,Total A,GrimoireLab,#12,AngularJS,teal,#165e9a
+1,4,tile,,0,Total A,GrimoireLab,#18,AngularJS,teal,#145591
+1,4,tile,,0,Total A,GrimoireLab,#7,AngularJS,midnightblue,#104985
+1,4,tile,,0,Total A,GrimoireLab,#16,AngularJS,teal,#1865a0
+1,4,tile,,0,Total A,GrimoireLab,#4,AngularJS,teal,#18639e
+1,4,tile,,0,Total A,GrimoireLab,#26,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,Total A,GrimoireLab,#9,AngularJS,teal,#18639e
+1,4,tile,,0,Total A,GrimoireLab,#2,AngularJS,darkcyan,#1a68a4
+1,4,tile,,0,Total A,GrimoireLab,#5,AngularJS,teal,#165e99
+1,4,tile,,0,Total A,GrimoireLab,#14,AngularJS,steelblue,#1b6eaa
+1,4,tile,,0,Total A,GrimoireLab,#10,AngularJS,darkcyan,#1a6aa5
+1,4,tile,,0,Total A,GrimoireLab,#3,AngularJS,teal,#165e99
+1,4,tile,,0,Total A,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,Total A,GrimoireLab,#13,AngularJS,steelblue,#1b6eaa
+1,4,tile,,0,Total A,GrimoireLab,#6,AngularJS,teal,#1865a0
+1,4,tile,,0,Total A,GrimoireLab,#17,AngularJS,steelblue,#1b6da9
+1,4,tile,,0,Total A,GrimoireLab,#20,AngularJS,darkcyan,#1a6ba6
+1,4,tile,,0,Total A,GrimoireLab,#8,AngularJS,darkcyan,#1b6ba7
+1,4,tile,,0,Total A,GrimoireLab,#29,AngularJS,steelblue,#267cb6
+1,4,tile,,0,Total A,GrimoireLab,#25,AngularJS,steelblue,#1d72ae
+1,4,tile,,0,Total A,GrimoireLab,#22,AngularJS,steelblue,#5397c6
+1,4,tile,,0,Total A,GrimoireLab,#19,AngularJS,steelblue,#1b6ca8
+1,4,tile,,0,INA,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,INA,GrimoireLab,#21,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,INA,GrimoireLab,#23,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#27,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,INA,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,INA,GrimoireLab,#15,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#12,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#18,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#7,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#16,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#4,AngularJS,steelblue,#277db7
+1,4,tile,,0,INA,GrimoireLab,#26,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#9,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,INA,GrimoireLab,#2,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#5,AngularJS,steelblue,#247bb6
+1,4,tile,,0,INA,GrimoireLab,#14,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#10,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#3,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,INA,GrimoireLab,#13,AngularJS,cornflowerblue,#5c9cc9
+1,4,tile,,0,INA,GrimoireLab,#6,AngularJS,steelblue,#237ab5
+1,4,tile,,0,INA,GrimoireLab,#17,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#20,AngularJS,steelblue,#3988bd
+1,4,tile,,0,INA,GrimoireLab,#8,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#29,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#25,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#22,AngularJS,lavender,#deebf7
+1,4,tile,,0,INA,GrimoireLab,#19,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,ENA,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ENA,GrimoireLab,#21,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,ENA,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ENA,GrimoireLab,#23,AngularJS,lavender,#deebf7
+1,4,tile,,0,ENA,GrimoireLab,#27,AngularJS,lavender,#deebf7
+1,4,tile,,0,ENA,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ENA,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ENA,GrimoireLab,#15,AngularJS,steelblue,#3a88bd
+1,4,tile,,0,ENA,GrimoireLab,#12,AngularJS,lavender,#deebf7
+1,4,tile,,0,ENA,GrimoireLab,#18,AngularJS,steelblue,#4d93c4
+1,4,tile,,0,ENA,GrimoireLab,#7,AngularJS,steelblue,#2079b4
+1,4,tile,,0,ENA,GrimoireLab,#16,AngularJS,lavender,#deebf7
+1,4,tile,,0,ENA,GrimoireLab,#4,AngularJS,steelblue,#448ec1
+1,4,tile,,0,ENA,GrimoireLab,#26,AngularJS,lavender,#deebf7
+1,4,tile,,0,ENA,GrimoireLab,#9,AngularJS,steelblue,#1e76b2
+1,4,tile,,0,ENA,GrimoireLab,#2,AngularJS,steelblue,#1e76b2
+1,4,tile,,0,ENA,GrimoireLab,#5,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,ENA,GrimoireLab,#14,AngularJS,steelblue,#2e81b9
+1,4,tile,,0,ENA,GrimoireLab,#10,AngularJS,steelblue,#1e76b2
+1,4,tile,,0,ENA,GrimoireLab,#3,AngularJS,steelblue,#1e76b2
+1,4,tile,,0,ENA,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ENA,GrimoireLab,#13,AngularJS,steelblue,#4891c2
+1,4,tile,,0,ENA,GrimoireLab,#6,AngularJS,steelblue,#267cb6
+1,4,tile,,0,ENA,GrimoireLab,#17,AngularJS,steelblue,#3988bd
+1,4,tile,,0,ENA,GrimoireLab,#20,AngularJS,steelblue,#1b6da9
+1,4,tile,,0,ENA,GrimoireLab,#8,AngularJS,steelblue,#1e76b2
+1,4,tile,,0,ENA,GrimoireLab,#29,AngularJS,cornflowerblue,#5c9cc9
+1,4,tile,,0,ENA,GrimoireLab,#25,AngularJS,steelblue,#3082ba
+1,4,tile,,0,ENA,GrimoireLab,#22,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,ENA,GrimoireLab,#19,AngularJS,steelblue,#267cb6
+1,4,tile,,0,ILA,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ILA,GrimoireLab,#21,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,ILA,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ILA,GrimoireLab,#23,AngularJS,steelblue,#3a88bd
+1,4,tile,,0,ILA,GrimoireLab,#27,AngularJS,steelblue,#579ac7
+1,4,tile,,0,ILA,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ILA,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ILA,GrimoireLab,#15,AngularJS,steelblue,#1f78b4
+1,4,tile,,0,ILA,GrimoireLab,#12,AngularJS,teal,#165e9a
+1,4,tile,,0,ILA,GrimoireLab,#18,AngularJS,teal,#145591
+1,4,tile,,0,ILA,GrimoireLab,#7,AngularJS,teal,#12518d
+1,4,tile,,0,ILA,GrimoireLab,#16,AngularJS,darkcyan,#1a68a4
+1,4,tile,,0,ILA,GrimoireLab,#4,AngularJS,steelblue,#1b6da9
+1,4,tile,,0,ILA,GrimoireLab,#26,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,ILA,GrimoireLab,#9,AngularJS,steelblue,#1d73ae
+1,4,tile,,0,ILA,GrimoireLab,#2,AngularJS,steelblue,#1d72ae
+1,4,tile,,0,ILA,GrimoireLab,#5,AngularJS,teal,#1966a2
+1,4,tile,,0,ILA,GrimoireLab,#14,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,ILA,GrimoireLab,#10,AngularJS,steelblue,#1b6ca8
+1,4,tile,,0,ILA,GrimoireLab,#3,AngularJS,lavender,#deebf7
+1,4,tile,,0,ILA,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ILA,GrimoireLab,#13,AngularJS,steelblue,#1e76b2
+1,4,tile,,0,ILA,GrimoireLab,#6,AngularJS,teal,#1967a2
+1,4,tile,,0,ILA,GrimoireLab,#17,AngularJS,steelblue,#1b6ea9
+1,4,tile,,0,ILA,GrimoireLab,#20,AngularJS,steelblue,#2c80b8
+1,4,tile,,0,ILA,GrimoireLab,#8,AngularJS,lavender,#deebf7
+1,4,tile,,0,ILA,GrimoireLab,#29,AngularJS,steelblue,#287db7
+1,4,tile,,0,ILA,GrimoireLab,#25,AngularJS,steelblue,#1d74b0
+1,4,tile,,0,ILA,GrimoireLab,#22,AngularJS,cornflowerblue,#5c9cc9
+1,4,tile,,0,ILA,GrimoireLab,#19,AngularJS,steelblue,#3485bb
+1,4,tile,,0,ELA,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ELA,GrimoireLab,#21,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ELA,GrimoireLab,#23,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#27,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ELA,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ELA,GrimoireLab,#15,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#12,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#18,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#7,AngularJS,steelblue,#3183ba
+1,4,tile,,0,ELA,GrimoireLab,#16,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#4,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#26,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#9,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#2,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#5,AngularJS,steelblue,#418cc0
+1,4,tile,,0,ELA,GrimoireLab,#14,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#10,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#3,AngularJS,steelblue,#4d93c4
+1,4,tile,,0,ELA,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,ELA,GrimoireLab,#13,AngularJS,steelblue,#579ac7
+1,4,tile,,0,ELA,GrimoireLab,#6,AngularJS,steelblue,#3182ba
+1,4,tile,,0,ELA,GrimoireLab,#17,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#20,AngularJS,steelblue,#5397c6
+1,4,tile,,0,ELA,GrimoireLab,#8,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#29,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#25,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#22,AngularJS,lavender,#deebf7
+1,4,tile,,0,ELA,GrimoireLab,#19,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,StA,GrimoireLab,#21,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,StA,GrimoireLab,#23,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#27,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,StA,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,StA,GrimoireLab,#15,AngularJS,steelblue,#1e77b3
+1,4,tile,,0,StA,GrimoireLab,#12,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#18,AngularJS,steelblue,#4b92c3
+1,4,tile,,0,StA,GrimoireLab,#7,AngularJS,teal,#114d89
+1,4,tile,,0,StA,GrimoireLab,#16,AngularJS,steelblue,#1b6da9
+1,4,tile,,0,StA,GrimoireLab,#4,AngularJS,teal,#1966a1
+1,4,tile,,0,StA,GrimoireLab,#26,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#9,AngularJS,teal,#1965a1
+1,4,tile,,0,StA,GrimoireLab,#2,AngularJS,steelblue,#1b6eaa
+1,4,tile,,0,StA,GrimoireLab,#5,AngularJS,teal,#18649f
+1,4,tile,,0,StA,GrimoireLab,#14,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#10,AngularJS,steelblue,#3786bc
+1,4,tile,,0,StA,GrimoireLab,#3,AngularJS,teal,#165e9a
+1,4,tile,,0,StA,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,StA,GrimoireLab,#13,AngularJS,steelblue,#1d73ae
+1,4,tile,,0,StA,GrimoireLab,#6,AngularJS,steelblue,#3887bd
+1,4,tile,,0,StA,GrimoireLab,#17,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#20,AngularJS,steelblue,#408bbf
+1,4,tile,,0,StA,GrimoireLab,#8,AngularJS,steelblue,#1b6eaa
+1,4,tile,,0,StA,GrimoireLab,#29,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#25,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#22,AngularJS,lavender,#deebf7
+1,4,tile,,0,StA,GrimoireLab,#19,AngularJS,steelblue,#1c6fab
+1,4,tile,,0,BugFixes,GrimoireLab,#1,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,BugFixes,GrimoireLab,#21,AngularJS,skyblue,#7aaed3
+1,4,tile,,0,BugFixes,GrimoireLab,#24,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,BugFixes,GrimoireLab,#23,AngularJS,lavender,#deebf7
+1,4,tile,,0,BugFixes,GrimoireLab,#27,AngularJS,lavender,#deebf7
+1,4,tile,,0,BugFixes,GrimoireLab,#28,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,BugFixes,GrimoireLab,#30,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,BugFixes,GrimoireLab,#15,AngularJS,cornflowerblue,#62a0cb
+1,4,tile,,0,BugFixes,GrimoireLab,#12,AngularJS,lavender,#deebf7
+1,4,tile,,0,BugFixes,GrimoireLab,#18,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,BugFixes,GrimoireLab,#7,AngularJS,steelblue,#4891c2
+1,4,tile,,0,BugFixes,GrimoireLab,#16,AngularJS,steelblue,#5397c6
+1,4,tile,,0,BugFixes,GrimoireLab,#4,AngularJS,steelblue,#408bbf
+1,4,tile,,0,BugFixes,GrimoireLab,#26,AngularJS,lavender,#deebf7
+1,4,tile,,0,BugFixes,GrimoireLab,#9,AngularJS,steelblue,#468fc1
+1,4,tile,,0,BugFixes,GrimoireLab,#2,AngularJS,cornflowerblue,#5c9cc9
+1,4,tile,,0,BugFixes,GrimoireLab,#5,AngularJS,steelblue,#408bbf
+1,4,tile,,0,BugFixes,GrimoireLab,#14,AngularJS,steelblue,#4d93c4
+1,4,tile,,0,BugFixes,GrimoireLab,#10,AngularJS,skyblue,#7aaed3
+1,4,tile,,0,BugFixes,GrimoireLab,#3,AngularJS,steelblue,#4891c2
+1,4,tile,,0,BugFixes,GrimoireLab,#11,AngularJS,lightgray,#d3d3d3
+1,4,tile,,0,BugFixes,GrimoireLab,#13,AngularJS,steelblue,#579ac7
+1,4,tile,,0,BugFixes,GrimoireLab,#6,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,BugFixes,GrimoireLab,#17,AngularJS,cornflowerblue,#6ba5ce
+1,4,tile,,0,BugFixes,GrimoireLab,#20,AngularJS,steelblue,#4d93c4
+1,4,tile,,0,BugFixes,GrimoireLab,#8,AngularJS,cornflowerblue,#62a0cb
+1,4,tile,,0,BugFixes,GrimoireLab,#29,AngularJS,skyblue,#7aaed3
+1,4,tile,,0,BugFixes,GrimoireLab,#25,AngularJS,lavender,#deebf7
+1,4,tile,,0,BugFixes,GrimoireLab,#22,AngularJS,lavender,#deebf7
+1,4,tile,,0,BugFixes,GrimoireLab,#19,AngularJS,steelblue,#579ac7

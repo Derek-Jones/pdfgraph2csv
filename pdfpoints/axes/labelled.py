@@ -8,7 +8,7 @@ import math
 from typing import TYPE_CHECKING, Callable, cast
 
 from ..geometry import least_squares, median, mid_y, path_bbox
-from ..model import Axis, Line, Path, Text
+from ..model import Axis, Line, Path, Text, is_nominal
 from ..text.labels import label_anchor
 from .build import (
     _FRAME_MIN_PT,
@@ -53,7 +53,7 @@ def detect_tickless_axes(s: AxisSearch) -> None:
             there = axes_on(axes, orient, Line(lo, hi, pos), max(1.0, _LINE_TOL_FRAC * (hi - lo)))
             # (an axis made of two "ticks" - the frame's side lines - and
             # two labels near them gives way to a longer row of labels)
-            if any(b["map"]["kind"] == "nominal" or b["map"].get("n", 0) > 2 for b in there):
+            if any(is_nominal(b) or b["map"].get("n", 0) > 2 for b in there):
                 continue
             others = [b for b in axes if not any(b is t for t in there)]
             trial = list(others)
@@ -324,7 +324,7 @@ def _at_foot(line: Line, axes: list[Axis]) -> bool:
     category names under a plot's foot; not at its top, where two words
     are a heading or a legend.)"""
     lo, hi, pos = line
-    return any(a["orient"] == "y" and a["has_line"] and a["map"]["kind"] != "nominal" and
+    return any(a["orient"] == "y" and a["has_line"] and not is_nominal(a) and
                a["map"].get("n", 0) >= 3 and abs(min(a["lo"], a["hi"]) - pos) <= _CORNER_PT and
                min(abs(a["pos"] - lo), abs(a["pos"] - hi)) <= _CORNER_PT for a in axes)
 
@@ -334,7 +334,7 @@ def _at_corner(orient: str, line: Line, axes: list[Axis]) -> bool:
     have its line end where `line` (lo, hi, pos) runs, near one of its ends?"""
     lo, hi, pos = line
     for a in axes:
-        if a["orient"] == orient or not a["has_line"] or a["map"]["kind"] == "nominal" or \
+        if a["orient"] == orient or not a["has_line"] or is_nominal(a) or \
                 a["map"].get("n", 0) < 3:
             continue
         if min(abs(a["lo"] - pos), abs(a["hi"] - pos)) <= _CORNER_PT and \

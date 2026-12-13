@@ -3,8 +3,10 @@ to a spill file as the page ends (but the last page's, kept), so that a
 long document no longer holds every point of every page until the CSV is
 written (claude/refactor-2026-12-07.md section 3.7).  The CSV's columns
 depend on all the rows - label appears if any row has one - so what the
-pages use is gathered as they are added (ColumnUse), and the CSV is
-written at the end by reading the pages back one at a time.
+pages use is gathered as they are added (ColumnUse), and the JSON
+document (--json, --habits) is built at the end by reading the pages
+back.  The CSV files are written page by page as each page ends
+(cli._PageFiles), so for them no rows are kept, only their counts.
 
 A document of one page never touches the file.  The spill is a temporary
 file (deleted when closed), one pickle a page of Row.pack tuples: the
@@ -41,8 +43,13 @@ class ColumnUse:
         "low",
         "value",
         "valued",
+        "x_coord_2",
         "x_group",
+        "x_printed",
+        "x_top",
+        "x_top_group",
         "y_base",
+        "y_right",
         "z",
     )
 
@@ -51,6 +58,7 @@ class ColumnUse:
         self.value = False                      # some row has a colour-bar value
         self.valued: set[tuple[int, int]] = set()  # (page, graph) of the rows with one
         self.z = self.y_base = self.x_group = self.label = self.axis = self.confidence = self.low = False
+        self.x_coord_2 = self.x_printed = self.x_top = self.x_top_group = self.y_right = False
         self.first_keys: frozenset[str] = frozenset()  # the keys of the first row
 
     @classmethod
@@ -74,10 +82,27 @@ class ColumnUse:
                 self.y_base = True
             if not self.x_group and g("x_group"):
                 self.x_group = True
+            if not self.x_coord_2 and g("x_coord_2", "") != "":
+                self.x_coord_2 = True
+            if not self.x_printed and g("x_printed", "") != "":
+                self.x_printed = True
+            if not self.x_top and g("x_top", "") != "":
+                self.x_top = True
+            if not self.x_top_group and g("x_top_group"):
+                self.x_top_group = True
+            if not self.y_right and g("y_right", "") != "":
+                self.y_right = True
             if not self.label and g("label"):
                 self.label = True
-            if not self.axis and g("axis"):
+            ax = g("axis")
+            if not self.axis and ax:
                 self.axis = True
+            # (a series read on the right or top scale: its values in that
+            # axis's column - cli._cell_writer)
+            if ax == "right":
+                self.y_right = True
+            elif ax == "top":
+                self.x_top = True
             if not self.confidence and g("confidence", "") != "":
                 self.confidence = True
             if not self.low and (g("x_coord_low", "") != "" or g("y_coord_low", "") != ""):
@@ -87,10 +112,13 @@ class ColumnUse:
 class RowStore:
     """A document's rows, page by page (see the module's docstring)."""
 
-    __slots__ = ("_file", "_held", "_spilled", "use")
+    __slots__ = ("_file", "_held", "_keep", "_spilled", "use")
 
-    def __init__(self) -> None:
+    def __init__(self, keep: bool = True) -> None:
+        """`keep` False: only what the rows use is gathered, the rows not
+        kept (the CSV files are written page by page: cli._PageFiles)."""
         self.use = ColumnUse()
+        self._keep = keep
         self._file: _Spill | None = None
         self._spilled: list[tuple[int, int]] = []  # (page, offset) of each page written to the file
         self._held: list[Row] = []             # the last page's rows
@@ -102,6 +130,8 @@ class RowStore:
         if not rows:
             return
         self.use.add(rows)
+        if not self._keep:
+            return
         if last:
             self._held = rows
             return

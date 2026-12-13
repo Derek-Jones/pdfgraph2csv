@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,filled-circle,neg,0,adj,abs_log_ratio: 0.167,7.33728,appropriateness: high,salmon,#f8766d
+1,1,filled-triangle,pos,0,adj,abs_log_ratio: 0.167,7.22939,appropriateness: high,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,quant,abs_log_ratio: 0.167,7.4861,appropriateness: high,salmon,#f8766d
+1,1,filled-triangle,pos,0,quant,abs_log_ratio: 0.167,7.33028,appropriateness: high,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,adj,abs_log_ratio: 0.336,7.24529,appropriateness: high,salmon,#f8766d
+1,1,filled-triangle,pos,0,adj,abs_log_ratio: 0.336,7.10089,appropriateness: high,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,quant,abs_log_ratio: 0.336,7.3206,appropriateness: high,salmon,#f8766d
+1,1,filled-triangle,pos,0,quant,abs_log_ratio: 0.336,7.16309,appropriateness: high,darkturquoise,#00bfc4
+1,1,filled-rectangle,neg,1,quant,abs_log_ratio: 0.336,7.05661,appropriateness: high,white,#ffffff
+1,1,filled-circle,neg,1,quant,abs_log_ratio: 0.336,7.05662,appropriateness: high,salmon,#f8766d
+1,1,filled-rectangle,pos,1,quant,abs_log_ratio: 0.336,7.01626,appropriateness: high,white,#ffffff
+1,1,filled-triangle,pos,1,quant,abs_log_ratio: 0.336,7.01626,appropriateness: high,darkturquoise,#00bfc4

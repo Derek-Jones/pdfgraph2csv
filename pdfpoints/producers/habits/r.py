@@ -160,16 +160,21 @@ def trim_strips(graphs: list[GraphGeometry], paths: list[Path], texts: list[Text
     cut = []
     for g in graphs:
         x0, y0, x1, y1 = g["rect"]
+        top, right = y1, x1
         for b in strips:
-            if abs(b[3] - y1) <= 1.0 and abs(b[0] - x0) <= 1.0 and abs(b[2] - x1) <= 1.0 and \
+            # (a strip may stop short of the box's far corner by the other
+            # strip's breadth: the top right panel of a grid with strips on
+            # top and at the right, the corner between them empty -
+            # FSE21-010's zlib panels)
+            if abs(b[3] - y1) <= 1.0 and abs(b[0] - x0) <= 1.0 and -1.0 <= x1 - b[2] <= _STRIP_MAX_FRAC * (x1 - x0) and \
                     0 < height(b) <= _STRIP_MAX_FRAC * (y1 - y0):
-                y1 = b[1]
+                top = min(top, b[1])
                 cut.append(b)
-            elif abs(b[2] - x1) <= 1.0 and abs(b[1] - y0) <= 1.0 and abs(b[3] - y1) <= 1.0 and \
+            elif abs(b[2] - x1) <= 1.0 and abs(b[1] - y0) <= 1.0 and -1.0 <= y1 - b[3] <= _STRIP_MAX_FRAC * (y1 - y0) and \
                     0 < width(b) <= _STRIP_MAX_FRAC * (x1 - x0):
-                x1 = b[0]
+                right = min(right, b[0])
                 cut.append(b)
-        g["rect"] = (x0, y0, x1, y1)
+        g["rect"] = (x0, y0, right, top)
     return cut
 
 

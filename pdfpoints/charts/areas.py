@@ -8,7 +8,7 @@ import bisect
 import math
 
 from ..geometry import height, inside_rect, vertices, width
-from ..model import Box, GraphOut, Path, Subpath, Symbol
+from ..model import Box, GraphOut, Path, Point, Subpath, Symbol
 from .common import _LINE_TOL_FRAC
 
 _BAND_MIN_SEGS = 20    # a band's outline has 20 segments or more
@@ -43,6 +43,40 @@ def _curves_straight(sp: Subpath) -> bool:
 
 # a band's x positions and its top and bottom edge at each (band_chains)
 BandChain = tuple[list[float], list[float], list[float]]
+
+
+def _paired_edges(pts: list[Point]) -> BandChain | None:
+    """A band whose edges run through the same x positions, some of them
+    more than once (a step up or down at one x), read vertex by vertex:
+    the outline from its first leftmost vertex rightwards is one edge, the
+    rest, walked back, the other; the two are paired in order, a vertex
+    at either end shared when the band is of no thickness there.  Excel
+    draws two values of one month so (electronics-11-03827-016's Project
+    P2: DEV 681.4 then 679.4 at one x, over a bottom edge 675.1 twice).
+    (xs, top, bottom), xs repeated at such steps, or None."""
+    n = len(pts)
+    left = min(q[0] for q in pts)
+    splits = []
+    # (from each leftmost vertex: the outline may start at either left
+    # corner; each split: the first edge and the other, both left to right)
+    for k0 in (k for k, q in enumerate(pts) if q[0] - left <= _BAND_STEP_PT):
+        walk = pts[k0:] + pts[:k0]
+        if n % 2 == 0:
+            splits.append((walk[:n // 2], walk[n // 2:][::-1]))
+        else:
+            h = n // 2
+            splits.append((walk[:h + 1], [walk[0]] + walk[h + 1:][::-1]))   # no thickness at the left end
+            splits.append((walk[:h + 1], walk[h:][::-1]))                   # or at the right end
+    for fwd, back in splits:
+        if len(fwd) != len(back):
+            continue
+        if any(q[0] < o[0] - _BAND_STEP_PT for o, q in zip(fwd, fwd[1:])):
+            continue                             # (the first edge must run rightwards)
+        if any(abs(o[0] - q[0]) > _BAND_STEP_PT for o, q in zip(fwd, back)):
+            continue
+        return ([o[0] for o in fwd], [max(o[1], q[1]) for o, q in zip(fwd, back)],
+                [min(o[1], q[1]) for o, q in zip(fwd, back)])
+    return None
 
 
 def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POINTS,
@@ -115,7 +149,11 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
         if max(max(v) - min(v) for v in ys) < _BAND_THIN_PT:
             return None
     if any(not 1 <= len(v) <= 2 for v in ys):
-        return None
+        paired = _paired_edges(pts) if inside else None
+        if paired is None:
+            return None
+        xs, top, bot = paired
+        ys = [[t, b] for t, b in zip(top, bot)]
     x0, y0, x1, y1 = rect
     if inside:
         if xs[-1] - xs[0] < _BAND_SPAN_FRAC * (x1 - x0) or not all(

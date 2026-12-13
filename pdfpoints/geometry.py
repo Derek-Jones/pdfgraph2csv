@@ -219,6 +219,22 @@ def principal_axis(pts: Sequence[Point]) -> tuple[float, float, float]:
     return 0.5 * math.atan2(2 * sxy, sxx - syy), mx, my
 
 
+def strip_ends(pts: Sequence[Point]) -> tuple[Point, Point, float] | None:
+    """The two ends of a thin shape along its longest spread (principal
+    axis, through its middle) and its thickness across it: a dash bent
+    where its line turns (Ernkvist_PhD-109's six-cornered dashes, square
+    capped: their farthest corners lie across a diagonal, so capsule()
+    does not do).  None for fewer than three points."""
+    if len(pts) < 3:
+        return None
+    ang, mx, my = principal_axis(pts)
+    ux, uy = math.cos(ang), math.sin(ang)
+    along = [(p[0] - mx) * ux + (p[1] - my) * uy for p in pts]
+    across = [-(p[0] - mx) * uy + (p[1] - my) * ux for p in pts]
+    t0, t1 = min(along), max(along)
+    return (mx + t0 * ux, my + t0 * uy), (mx + t1 * ux, my + t1 * uy), max(across) - min(across)
+
+
 def transform_box(m: Sequence[float], box: Box = (0.0, 0.0, 1.0, 1.0)) -> Box:
     """The upright box round a box mapped by matrix m (a, b, c, d, e, f) -
     by default the unit square, where a picture is drawn."""
@@ -509,6 +525,38 @@ def _flatten(sp: Subpath, steps: int) -> list[Point]:
                 pts.append(bezier_point(cur, p1, p2, p3, k / float(steps)))
             cur = p3
     return pts
+
+
+_CAPSULE_MAX_PTS = 64    # a round-capped dash: 64 points or fewer, flattened (Ernkvist_PhD-090: 27 - 31)
+_CAPSULE_CLOSE_PT = 0.01  # its outline closed within 0.01 pt (Ernkvist_PhD-090)
+
+
+def capsule(sp: Subpath) -> tuple[Point, Point, float] | None:
+    """A dash with round caps drawn as a filled outline (Ernkvist_PhD-090's
+    Excel dashed line, 39 such dashes): its centre line's ends - the two
+    points farthest apart, each moved in by half its thickness - and its
+    thickness (twice the farthest any point lies off the line between
+    them); None if the contour is not closed or has too many points."""
+    flat = flatten_subpath(sp)
+    if len(flat) < 4 or len(flat) > _CAPSULE_MAX_PTS:
+        return None
+    # (closed by a line back to its start, or by closepath alone -
+    # Ernkvist_PhD-109's bent dashes)
+    pts: Sequence[Point]
+    if math.dist(flat[0], flat[-1]) <= _CAPSULE_CLOSE_PT:
+        pts = flat[:-1]
+    elif sp.closed:
+        pts = flat
+    else:
+        return None
+    d, u, v = max((math.dist(u, v), u, v) for i, u in enumerate(pts) for v in pts[i + 1:])
+    if d <= 0:
+        return None
+    ex, ey = (v[0] - u[0]) / d, (v[1] - u[1]) / d
+    r = max(abs((q[0] - u[0]) * ey - (q[1] - u[1]) * ex) for q in pts)
+    if r <= 0 or 2 * r >= d:
+        return None
+    return (u[0] + ex * r, u[1] + ey * r), (v[0] - ex * r, v[1] - ey * r), 2 * r
 
 
 def thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:

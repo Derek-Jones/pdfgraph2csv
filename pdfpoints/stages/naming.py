@@ -19,7 +19,7 @@ from ..geometry import mid_y, vertices
 from ..graphs import graph_for_symbol, graph_locator
 from ..graphs.lookup import clip_graph
 from ..graphs.twin_axes import twin_axes
-from ..model import BAND_SHAPES, GraphOut, Legend, Path, Point, Symbol, Text
+from ..model import BAND_SHAPES, GraphOut, Legend, Path, Point, Symbol, Text, is_nominal
 from ..naming.barlist import bar_list_labels, category_value
 from ..naming.barpairs import bar_end_pairs
 from ..naming.datalabels import add_data_labels
@@ -37,8 +37,8 @@ from ..scales import map_value
 # Callable[[PageRun], None] must resolve for typeguard (dyn7, dyn8).
 from .run import PageRun
 
-# (the name kept for the steps of this list: pipeline imports it)
-NamingStep = Step
+# a step of NAMING_STEPS (pipeline runs them)
+NamingStep = Step[Callable[[PageRun], None]]
 
 
 def _swatches(n: PageRun) -> None:
@@ -194,7 +194,7 @@ def _without_own_value(name: str, s: Symbol, g: GraphOut) -> str:
     in one string), without the value."""
     head, _, last = name.rpartition(" ")
     v = parse_number(last) if head.strip() else None
-    if v is None or g["y"]["map"]["kind"] == "nominal":
+    if v is None or is_nominal(g["y"]):
         return name
     y = map_value(g["y"]["map"], s["cy"])
     dec = len(last.split(".")[1]) if "." in last else 0
@@ -286,7 +286,7 @@ def _bar_lists(n: PageRun) -> None:
     bar_list_labels(n.graphs, n.symbols, n.texts, category_value, page=n.page)
 
 
-NAMING_STEPS: list[Step[Callable[[PageRun], None]]] = [Step(name, fn, fn.__doc__) for name, fn in (
+NAMING_STEPS: list[NamingStep] = [Step(name, fn, fn.__doc__) for name, fn in (
     ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend),
     ("end_names", _end_names), ("data_labels", _data_labels), ("bar_end_pairs", _bar_end_pairs),
     ("joined_labels", _joined_label_names),

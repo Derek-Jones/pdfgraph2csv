@@ -1,0 +1,15 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,bar,,0,Rare,Shift cipher encoding,-2e-05,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Shift cipher encoding,0.02001,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Rare,Shift cipher decoding,-2e-05,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Shift cipher decoding,0.20997,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Rare,Pig Latin encoding,-2e-05,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Pig Latin encoding,0.29997,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Rare,Pig Latin decoding,0.38996,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Pig Latin decoding,0.53996,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Rare,Acronyms,-2e-05,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Acronyms,0.39099,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Rare,Linear function,-2e-05,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Linear function,0.46999,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Rare,Sorting,0.14998,GPT−3.5,violet,#c77cff
+1,1,bar,,0,Common,Sorting,0.76,GPT−3.5,violet,#c77cff

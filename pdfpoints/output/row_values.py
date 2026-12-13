@@ -15,7 +15,7 @@ from ..charts import BOX_SHAPES
 from ..charts.finance import PRICE_SHAPES
 from ..colours import color_name
 from ..marks.symbols import LINE_SHAPES
-from ..model import Axis, AxisMap, GraphOut, Symbol, text_of
+from ..model import Axis, AxisMap, GraphOut, Symbol, is_nominal, text_of
 from ..parse import category_ranges, parse_range, range_text, range_unit
 from ..scales import (
     map_number,
@@ -213,7 +213,7 @@ def unsure_pair(g: GraphOut, series: str) -> str:
         first, second, k = g["x"], g["x2"], "x"
     else:
         return ""
-    if first["map"]["kind"] == "nominal" or second["map"]["kind"] == "nominal":
+    if is_nominal(first) or is_nominal(second):
         return ""
     return k
 

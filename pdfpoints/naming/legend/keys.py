@@ -10,8 +10,8 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
-from ...charts.line_legend import _SAMPLE_LEVEL_PT, _SAMPLE_MAX_PT
-from ...geometry import median, single_line, thin_rect_line
+from ...charts.samples import legend_samples
+from ...geometry import median, mid_y, width
 from ...marks.text_markers import MARK_CHARS
 from ...model import BAND_SHAPES, Line, Path, Symbol, Text, text_of
 from ...spatial import BoxGrid, SortedIndex
@@ -21,37 +21,15 @@ if TYPE_CHECKING:
     from ...page import Page
 
 
-_SAMPLE_MAX_SEGS = 3   # a line sample of up to three level segments, running one way
+_KEY_SAMPLE_MIN_PT = 2   # a sample beside a marker legend key: over 2 pt long (Bach-PhD-132)
 
 
 def legend_line_samples(paths: list[Path]) -> list[Line]:
-    """Short horizontal strokes: the line samples of legend entries; also
-    such strokes converted to thin filled rectangles (Inkscape, cairo)."""
-    out = []
-    for p in paths:
-        if not p.stroke:
-            if p.fill and len(p.subpaths) == 1:
-                ln = thin_rect_line(p.subpaths[0])
-                if ln is not None:
-                    (ax, ay), (bx, by) = ln
-                    if abs(ay - by) < _SAMPLE_LEVEL_PT and 2 < abs(ax - bx) < _SAMPLE_MAX_PT:
-                        out.append(Line(min(ax, bx), max(ax, bx), (ay + by) / 2))
-            continue
-        for sp in p.subpaths:
-            seg = None if sp.closed else single_line(sp)
-            if seg is None and not sp.closed and 2 <= len(sp.segs) <= _SAMPLE_MAX_SEGS and not sp.segs.has_curves():
-                # (a sample drawn through its marker's place: pgfplots' three
-                # points on one level, start, middle and end - Bach-PhD-132)
-                q = [sp.start] + [g[-1] for g in sp.segs]
-                if all(abs(v[1] - q[0][1]) < _SAMPLE_LEVEL_PT for v in q) and \
-                        all((v[0] - u[0]) * (q[-1][0] - q[0][0]) > 0 for u, v in zip(q, q[1:])):
-                    seg = (q[0], q[-1])
-            if seg is None:
-                continue
-            a, b = seg
-            if abs(a[1] - b[1]) < _SAMPLE_LEVEL_PT and 2 < abs(a[0] - b[0]) < _SAMPLE_MAX_PT:
-                out.append(Line(min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2))
-    return out
+    """The line samples of legend entries (charts.samples: level strokes,
+    filled dashes and bands, round-capped outlines) over 2 pt long, as
+    (left, right, level)."""
+    return [Line(sm.box[0], sm.box[2], mid_y(sm.box)) for sm in legend_samples(paths)
+            if width(sm.box) > _KEY_SAMPLE_MIN_PT]
 
 
 def find_legend(symbols: list[Symbol], texts: list[Text], hlines: Sequence[Line] | tuple = (), *, page: Page) -> dict[int, str]:
@@ -100,6 +78,7 @@ def _reads_out_value(t: Text, texts: list[Text]) -> bool:
 
 
 _LABEL_MAX_CHARS = 60       # a legend label is at most 60 characters
+_UNIT_KEYS_MIN = 3          # numbers with units name series for 3 keys of different looks or more (Fuchs_PhD-062)
 _LABEL_LEVEL_EMS = 0.6      # a label level with its key: within 0.6 of a font size
 _SAMPLE_CELL_PT = 8.0       # line samples filed in cells of 8 pt
 _SAMPLE_REACH_PT = 0.5      # a key on a sample: within 0.5 pt of its ends
@@ -136,8 +115,13 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
     # (a lead-in to a value - "RMSE: 2.14", in a fit annotation beside a
     # stray data point, ThomasBockPhD-073 - names no series)
     # (a marker set as text, "×", names nothing - cbook1_2-1507)
+    # (a number with its unit may name a series - Fuchs_PhD-062's "45nm"
+    # ... "5nm", one per process - kept below only when three keys of
+    # different looks or more are named so)
+    with_unit = {id(t) for t in texts if is_number(t) and any(ch.isalpha() for ch in text_of(t))}
     labels = SortedIndex([t for t in texts
-                          if not (is_number(t) or t["rotated"] or not text_of(t).strip() or text_of(t).strip() in MARK_CHARS
+                          if not ((is_number(t) and id(t) not in with_unit) or t["rotated"] or not text_of(t).strip()
+                                  or text_of(t).strip() in MARK_CHARS
                                   or len(text_of(t).strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)],
                          key=lambda t: t["center"][1])
     reach = _LABEL_LEVEL_EMS * max((t["size"] or 1.0 for t in labels.items), default=1.0)
@@ -149,6 +133,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
     by_left = sorted(texts, key=lambda o: o["bbox"][0])     # (for label continuations)
     by_y = SortedIndex(symbols, key=lambda u: u["cy"])
     keys_by_label = {}
+    whole_by_label: dict[int, str] = {}
     rights: dict[int, float] = {}
     for i, s in enumerate(symbols):
         # (a bar stands on the baseline: never a key - the tallest bars of
@@ -197,6 +182,14 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                     if u["size"] < 2 * t["size"] and abs(u["cy"] - ty) < reach_y
                     and t["bbox"][2] < u["cx"] < t["bbox"][2] + _NEAR_KEYS_EMS * t["size"]]
             # subscripts / superscripts that continue the label: f + 16
+            # (found once per label: they depend on it alone - ESEUR page
+            # 308's thousands of points beside one label each read every
+            # word of the page again)
+            got = whole_by_label.get(id(t))
+            if got is not None:
+                label = _label_lines(s, t, got, labels)
+                entries[i] = (label, t)
+                continue
             end = t["bbox"][2]
             whole = label       # (the label up to its last word that is no number)
             joined = set()
@@ -235,9 +228,14 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                     if o["value"] is None:
                         whole = label
             label = whole
-            if s.get("patch") and s.get("h", 0.0) > s.get("w", 0.0):
-                label = _stacked_label(s, t, label, labels)
+            whole_by_label[id(t)] = whole
+            label = _label_lines(s, t, label, labels)
             entries[i] = (label, t)
+    if with_unit:
+        unit_keys = [i for i, e in entries.items() if id(e[1]) in with_unit]
+        if len({(symbols[i]["shape"], symbols[i].get("rgb")) for i in unit_keys}) < _UNIT_KEYS_MIN:
+            for i in unit_keys:
+                del entries[i]
     _centred_labels(symbols, entries, rights, labels, reach, page=page)
     keys = {i: e[0] for i, e in entries.items()}
     # a label with a marker for its key is not named also by corners of
@@ -384,6 +382,47 @@ def _centred_labels(symbols: list[Symbol], entries: dict[int, tuple[str, Text]],
             entries[i] = (text_of(t).strip(), t)
             taken.add(id(t))
             break
+
+
+def _label_lines(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
+    """A key's label with its other lines: those beside an upright patch
+    (_stacked_label), or the line above or below a label of two lines
+    centred on its key (_two_line_label)."""
+    if s.get("patch") and s.get("h", 0.0) > s.get("w", 0.0):
+        return _stacked_label(s, t, label, labels)
+    return _two_line_label(s, t, label, labels)
+
+
+_TWO_LINES_OFF_EMS = 0.25  # a label of two lines: each line off its key's level by over 0.25 of a size
+_TWO_LINES_MID_EMS = 0.25  # and their middle level with it within 0.25 (s10664-022-10192-9-033)
+
+
+def _two_line_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
+    """The label set on two lines, flush left, centred on the key's level
+    (s10664-022-10192-9-033: "LR" over "(ours)" beside each box-plot key,
+    the key between the lines): the line found joined with the other, of
+    its size, within 1.6 sizes of it, read top down.  A label level with
+    its key is one line; so is the label of a line's vertex (2610.30307v1-
+    003's vertices beside a note of two lines, "Actual: 986" over "in Sep
+    2026", each named by the line nearest it)."""
+    size = t["size"] or 1.0
+    ty = t["center"][1]
+    if s["shape"] == "line" or abs(ty - s["cy"]) <= _TWO_LINES_OFF_EMS * size:
+        return label
+    best = None
+    for o in labels.between(ty - _STACK_STEP_EMS * size, ty + _STACK_STEP_EMS * size):
+        if o is t or abs(o["bbox"][0] - t["bbox"][0]) > _STACK_LEFT_EMS * size or \
+                abs((o["size"] or 1.0) - size) > 0.1 * size or o.get("rotated"):
+            continue
+        oy = o["center"][1]
+        if (oy - s["cy"]) * (ty - s["cy"]) >= 0 or abs((oy + ty) / 2 - s["cy"]) > _TWO_LINES_MID_EMS * size:
+            continue                    # (not on the key's other side, or not centred on it)
+        if best is None or abs(oy - ty) < abs(best["center"][1] - ty):
+            best = o
+    if best is None:
+        return label
+    other = text_of(best).strip()
+    return f"{other} {label}" if best["center"][1] > ty else f"{label} {other}"
 
 
 def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:

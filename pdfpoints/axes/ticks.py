@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
 from ..geometry import median, tolerance
-from ..model import Axis, Box, Line, Text, TickGroup
+from ..model import Axis, Box, Line, Text, TickGroup, is_nominal
 from ..parts import parts_of
 from ..rules import Step
 from ..spatial import PointGrid, SortedIndex
@@ -143,11 +143,14 @@ def _stacked_grids(pos: list[float], L: float) -> list[list[float]]:
 
 def _even_runs(pos: list[float]) -> list[list[float]] | None:
     """Split sorted tick positions into runs of even spacing (within 3%;
-    each run starts at the tick that breaks the last one's step); None
+    each run starts at the tick that breaks the last one's mean step); None
     unless there are two or more runs, each of two or more ticks."""
     runs, cur = [], [pos[0]]
     for p in pos[1:]:
-        if len(cur) >= 2 and abs((p - cur[-1]) - (cur[1] - cur[0])) > _EVEN_RUN_FRAC * (cur[1] - cur[0]):
+        # (against the run's mean step so far: Excel's rounded places step
+        # 10.4, 10.8, 10.7 ... - electronics-11-03827-016)
+        step = (cur[-1] - cur[0]) / (len(cur) - 1) if len(cur) >= 2 else 0.0
+        if len(cur) >= 2 and abs((p - cur[-1]) - step) > _EVEN_RUN_FRAC * step:
             runs.append(cur)
             cur = [p]
         else:
@@ -159,9 +162,38 @@ def _even_runs(pos: list[float]) -> list[list[float]] | None:
 
 
 _SPLIT_MIN_TICKS = 6  # a tick group is split into even runs only with 6 ticks or more
+_PANEL_GAP_STEPS = 2.0  # grid line ends of panels one above another: a gap of 2 steps or more (electronics-11-03827-016)
 
 
-def _split_even_runs(g: TickGroup, orient: str, line: Line | None, numeric: list[Text], axes: list[Axis], debug: bool, segs: Sequence[Line] = (), *, page: Page) -> bool:
+def _gap_runs(pos: list[float]) -> list[list[float]]:
+    """Sorted grid line ends cut at each gap twice the usual step or more:
+    one run per chart (_panel_gap); [] unless every run has three ticks
+    or more (a chart's own)."""
+    steps = [b - a for a, b in zip(pos, pos[1:])]
+    cut = _PANEL_GAP_STEPS * median(steps)
+    runs, cur = [], [pos[0]]
+    for a, b in zip(pos, pos[1:]):
+        if b - a >= cut:
+            runs.append(cur)
+            cur = []
+        cur.append(b)
+    runs.append(cur)
+    return runs if all(len(r) >= _RUN_MIN_TICKS for r in runs) else []
+
+
+def _panel_gap(pos: list[float]) -> bool:
+    """Does a row of grid line ends (sorted) hold a gap twice its usual
+    step or more - the grid lines of charts one above another, Excel's,
+    their left ends on one line with no axis line (electronics-11-03827-
+    016's four charts in a column)?"""
+    if len(pos) < _SPLIT_MIN_TICKS:
+        return False
+    steps = [b - a for a, b in zip(pos, pos[1:])]
+    return max(steps) >= _PANEL_GAP_STEPS * median(steps)
+
+
+def _split_even_runs(g: TickGroup, orient: str, line: Line | None, numeric: list[Text], axes: list[Axis], debug: bool, segs: Sequence[Line] = (), *, page: Page,
+                     runs: list[list[float]] | None = None) -> bool:
     """Ticks of panels side by side (or one above another) with no axis
     lines of their own (at most the edges of the panels' backgrounds, run
     together) form one row: Seongmin-PhD-044's ggplot panels (no axis
@@ -175,23 +207,36 @@ def _split_even_runs(g: TickGroup, orient: str, line: Line | None, numeric: list
     if the split was used."""
     if len(g["pos"]) < _SPLIT_MIN_TICKS:
         return False
-    runs = _even_runs(g["pos"])
+    if runs is None:
+        runs = _even_runs(g["pos"])
     # (runs of two ticks only are no panels: Memory_systems_cacheDRAMdisk-051's
     # category ticks 0.8, 1.6 ... 25.6 are spaced 24, 35, 41, 35, 24 pt)
     if not runs or max(len(r) for r in runs) < _RUN_MIN_TICKS:
         return False
+    if line is not None and segs:
+        # (only the pieces at the line's position can hold its runs: looked
+        # up by position, not every line of the page read for each run -
+        # ESEUR page 308's 525 runs, 7 s)
+        all_segs = segs
+
+        def build() -> tuple[list[Line], list[float]]:
+            ordered = sorted(all_segs, key=lambda ln: ln[2])
+            return ordered, [ln[2] for ln in ordered]
+        ordered, keys = page.index.get("segments by position " + orient, all_segs, build)
+        segs = ordered[bisect.bisect_left(keys, line[2] - _CLIP_TOL_PT):
+                       bisect.bisect_right(keys, line[2] + _CLIP_TOL_PT)]
     whole = []
     nb = len(page.axis_facts.bare_axes)
     axes_from_group({**g}, orient, line, numeric, whole, False, page=page)
     del page.axis_facts.bare_axes[nb:]
-    n_whole = whole[-1]["map"].get("n", 0) if whole and whole[-1]["map"]["kind"] != "nominal" else 0
+    n_whole = whole[-1]["map"].get("n", 0) if whole and not is_nominal(whole[-1]) else 0
     trial = []
     for r in runs:
         nb = len(page.axis_facts.bare_axes)
         before = len(trial)
         axes_from_group({**g, "pos": r}, orient, _clip_line(line, runs, r, segs), numeric, trial, False, page=page)
         del page.axis_facts.bare_axes[nb:]
-        if len(trial) != before + 1 or trial[-1]["map"]["kind"] == "nominal" or \
+        if len(trial) != before + 1 or is_nominal(trial[-1]) or \
                 trial[-1]["map"].get("n", 0) < min(_RUN_MIN_TICKS, len(r)):
             return False
         # (a run's scale explains every label of the run: 2021-GPCE_Gabriela-
@@ -610,6 +655,13 @@ def detect_tick_axes(s: AxisSearch) -> None:
                         if any(a["orient"] == orient and abs(a["pos"] - line[2]) <= 1.0 and
                                a["lo"] < line[1] and line[0] < a["hi"] for a in axes):
                             continue
+                        # (the grid ends of charts one above another, no
+                        # axis lines: one axis per chart - electronics-11-
+                        # 03827-016's four Excel charts in a column)
+                        if _panel_gap(sub) and _split_even_runs(
+                                {**g0, "pos": sub, "implicit": True}, orient, line, numeric, axes, debug,
+                                vs_all if orient == "y" else hs_all, page=page, runs=_gap_runs(sub)):
+                            continue
                         axes_from_group({**g0, "pos": sub, "implicit": True}, orient, line,
                                         numeric, axes, debug, page=page)
                         continue
@@ -640,7 +692,7 @@ def detect_tick_axes(s: AxisSearch) -> None:
                 # stepping back at each border: 2355585.2355594-006's four
                 # log panels): try the split below as well
                 nominal_made = made and len(axes) > n0 and \
-                    all(a["map"]["kind"] == "nominal" for a in axes[n0:])
+                    all(is_nominal(a) for a in axes[n0:])
                 if made and not nominal_made:
                     continue
                 # one long frame line shared by a column (row) of panels, as
@@ -669,5 +721,5 @@ def detect_tick_axes(s: AxisSearch) -> None:
                                         numeric, trial, debug, page=page)
                 if nominal_made:
                     new = trial[n0:]
-                    if sum(1 for a in new if a["map"]["kind"] != "nominal") >= 2:
+                    if sum(1 for a in new if not is_nominal(a)) >= 2:
                         axes[:] = trial

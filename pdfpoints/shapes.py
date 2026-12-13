@@ -6,8 +6,7 @@ circle (disc_subpath: normalise.discs).
 A layer below everything that reads the drawing: the text reader tells
 glyphs from markers by it, the style guess counts the markers, the marker
 finder (marks.symbols) builds symbols from it.  Moved here from
-marks/symbols.py (2026-12-08); the thresholds' old names still work
-(thresholds.MOVED).
+marks/symbols.py (2026-12-08); its thresholds are named by this module.
 """
 
 from __future__ import annotations

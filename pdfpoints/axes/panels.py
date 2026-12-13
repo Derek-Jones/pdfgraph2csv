@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..geometry import median, mid_x
-from ..model import Axis, Line, Text, TickGroup, text_of
+from ..model import Axis, Line, Text, TickGroup, is_nominal, text_of
 from .build import (
     _BORDER_LONGEST_FRAC,
     _GRID_TOL_PT,
@@ -59,7 +59,7 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
     with no tick and a text in it is a strip, a panel's title box: the axis
     ends below it."""
     for a in axes:
-        if not a["has_line"] or not a.get("ticks") or a["map"]["kind"] == "nominal":
+        if not a["has_line"] or not a.get("ticks") or is_nominal(a):
             continue
         lo, hi, pos = a["lo"], a["hi"], a["pos"]
         perp = hs_dark if a["orient"] == "y" else vs_dark

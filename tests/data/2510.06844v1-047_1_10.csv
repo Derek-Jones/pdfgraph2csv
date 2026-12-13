@@ -1,0 +1,148 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,10,tile,,0,Total A,Kaiaulu,#1,Ansible,midnightblue,#0c3e79
+1,10,tile,,0,Total A,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,Total A,Kaiaulu,#20,Ansible,teal,#1966a2
+1,10,tile,,0,Total A,Kaiaulu,#21,Ansible,teal,#114f8a
+1,10,tile,,0,INA,Kaiaulu,#1,Ansible,teal,#17619c
+1,10,tile,,0,INA,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,INA,Kaiaulu,#20,Ansible,steelblue,#1b6eaa
+1,10,tile,,0,INA,Kaiaulu,#21,Ansible,steelblue,#1c71ad
+1,10,tile,,0,ENA,Kaiaulu,#1,Ansible,teal,#145591
+1,10,tile,,0,ENA,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ENA,Kaiaulu,#20,Ansible,steelblue,#1b6da9
+1,10,tile,,0,ENA,Kaiaulu,#21,Ansible,teal,#155b97
+1,10,tile,,0,ILA,Kaiaulu,#1,Ansible,lavender,#deebf7
+1,10,tile,,0,ILA,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ILA,Kaiaulu,#20,Ansible,lavender,#deebf7
+1,10,tile,,0,ILA,Kaiaulu,#21,Ansible,steelblue,#1c70ac
+1,10,tile,,0,ELA,Kaiaulu,#1,Ansible,teal,#145793
+1,10,tile,,0,ELA,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,ELA,Kaiaulu,#20,Ansible,lavender,#deebf7
+1,10,tile,,0,ELA,Kaiaulu,#21,Ansible,teal,#17619d
+1,10,tile,,0,StA,Kaiaulu,#1,Ansible,midnightblue,#0c3f7a
+1,10,tile,,0,StA,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,StA,Kaiaulu,#20,Ansible,steelblue,#1d72ae
+1,10,tile,,0,StA,Kaiaulu,#21,Ansible,teal,#13528e
+1,10,tile,,0,BugFixes,Kaiaulu,#1,Ansible,steelblue,#3384bb
+1,10,tile,,0,BugFixes,Kaiaulu,#2,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#18,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#7,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#5,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#19,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#15,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#9,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#6,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#14,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#10,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#4,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#11,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#3,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#12,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#13,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#16,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#8,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#17,Ansible,lightgray,#d3d3d3
+1,10,tile,,0,BugFixes,Kaiaulu,#20,Ansible,lavender,#deebf7
+1,10,tile,,0,BugFixes,Kaiaulu,#21,Ansible,lavender,#deebf7

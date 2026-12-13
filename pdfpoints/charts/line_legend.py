@@ -4,43 +4,33 @@ and each series' line matched to its sample.
 
 from __future__ import annotations
 
+import bisect
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ..geometry import (
-    bbox_of,
     height,
     median,
     mid_x,
     mid_y,
     rect_distance,
-    rect_of,
-    vertices,
     width,
 )
 from ..model import RGB, Box, LineSeries, Path, Point, Text, text_of
 from ..text.items import is_number
+from .samples import legend_samples
 
 if TYPE_CHECKING:
     from ..page import Page
 
 
-_SAMPLE_LEVEL_PT = 0.05  # a line sample is level within 0.05 pt
-_SAMPLE_MAX_PT = 60      # and under 60 pt long
 _GRAPH_REACH_FRAC = 0.25     # samples within a quarter of the graph's size of it
-_DASH_FILL_PT = 1.5          # a filled dash is under 1.5 pt thick
-_SAMPLE_SEGS = 3             # a stroked sample: up to 3 straight segments
-_DASH_MAX_PT = 10            # and 1 to 10 pt long
-_BAND_MAX_PT = 3             # a band sample is under 3 pt thick
-_BAND_MIN_PT = 10            # and 10 to 60 pt long
-_BAND_ASPECT = 5             # at least 5 times as long as thick
 _ROW_GAP_PT = 6              # dashes of a row under 6 pt apart
 _ROW_LEVEL_PT = 0.5          # level within 0.5 pt
 _STROKED_GAP_PT = 0.3        # stroked dashes at least 0.3 pt apart
 _STROKED_DASH_PT = 10        # and under 10 pt long
 _SOLID_MIN_PT = 3            # a solid sample is over 3 pt long
 _ON_LINE_CELL = 0.05         # a sample's end on a data line's vertex: the same 0.05 pt cell
-_DOT_MIN_PT = 0.2            # a dot of a dotted sample: 0.2 to 1 pt
 _DOT_ROW_MIN = 4             # in a row of four or more
 _TEXT_SAMPLE_MIN = 3         # a sample set as text: 3 underscores, dashes or stops or more
 _LINE_LABEL_AFTER_EMS = 0.2  # a line's label from 0.2 of a font size before its sample's end
@@ -62,7 +52,8 @@ class _SampleRow:
         self.dot = False
 
 
-def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: list[Text], rect: Box | None = None, *, page: Page) -> dict[int, str]:
+def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: list[Text], rect: Box | None = None, *, page: Page,
+                     labelled: Box | None = None, grid: bool = False) -> dict[int, str]:
     """Legend entries of line series: a short horizontal line sample (or a
     row of dashes) in the series' style with a label just to its right (or,
     with none there, just to its left).
@@ -73,15 +64,22 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
     quarter of its size off, or half when no other graph is nearer) count:
     logpaper5Rediscoveries-007's right graph took the names of the left
     one's legend (D-Lognormal for its solid line) instead of its own (Year
-    1, 2, 3)."""
+    1, 2, 3).  The reach is measured from `labelled`, the graph with its
+    axis labels, when given: Ernkvist_PhD-090's legend under years turned
+    45 degrees, its last sample 22 pt below the plot's reach; `grid`: it
+    is a facet grid's, and the reach is a quarter of the grid's size
+    (FSE21-010's legend under 18 panels)."""
     names = {}
     samples: list[tuple[tuple[str, ...], RGB | None, Box]] = []    # (style, colour, box) of each piece
     dashed: list[tuple[RGB | None, Box, list[float]]] = []    # samples stroked with a dash pattern
     dots: set[Box] = set()                                     # dashes under 1 pt (dots)
     if rect is not None:
-        mx, my = _GRAPH_REACH_FRAC * (width(rect)), _GRAPH_REACH_FRAC * (height(rect))
-        area = (rect[0] - mx, rect[1] - my, rect[2] + mx, rect[3] + my)
-        far = (rect[0] - 2 * mx, rect[1] - 2 * my, rect[2] + 2 * mx, rect[3] + 2 * my)
+        o = labelled or rect
+        # (a panel of a facet grid: the grid's size - FSE21-010)
+        sized = o if grid else rect
+        mx, my = _GRAPH_REACH_FRAC * (width(sized)), _GRAPH_REACH_FRAC * (height(sized))
+        area = (o[0] - mx, o[1] - my, o[2] + mx, o[3] + my)
+        far = (o[0] - 2 * mx, o[1] - 2 * my, o[2] + 2 * mx, o[3] + 2 * my)
         box: Box = rect                     # (near_graph is asked only with a rect)
 
     def near_graph(cx: float, cy: float) -> bool:
@@ -93,55 +91,32 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
             return True
         if not (far[0] <= cx <= far[2] and far[1] <= cy <= far[3]):
             return False
+        if grid:
+            return False                      # (a grid's panels: within its reach only - lattice-panels' 216)
         d = rect_distance(box, cx, cy)
         return all(rect_distance(r, cx, cy) > d for r in page.graph_facts.graph_rects if tuple(r) != tuple(box))
     # (a piece of a data line is no sample: both its ends are the line's
     # vertices - cbook1_2-1507's lines of short pieces, one level piece
     # beside the label "<header>" named all 53 of them)
     corners = {(round(q[0] / _ON_LINE_CELL), round(q[1] / _ON_LINE_CELL)) for s in series for q in s["points"]}
-    for p in paths:
-        for sp in p.subpaths:
-            pts = vertices(sp)
-            b = bbox_of(pts)
-            if rect is not None and not near_graph(mid_x(b), mid_y(b)):
-                continue
-            if len(pts) >= 2 and all((round(q[0] / _ON_LINE_CELL), round(q[1] / _ON_LINE_CELL)) in corners
-                                     for q in (pts[0], pts[-1])):
-                continue
-            # (a level stroke of up to three straight segments: matplotlib
-            # draws each sample as two, through its middle - 2406.11717v3-011)
-            # (or straight curves, their control points level too:
-            # BanditAlgorithms_book-102's pgfplots samples, two "c" segments)
-            if p.stroke and not sp.closed and len(sp.segs) <= _SAMPLE_SEGS and \
-                    (not sp.segs.has_curves() or all(abs(c[1] - sp.start[1]) < _SAMPLE_LEVEL_PT
-                                                     for seg in sp.segs for c in seg[1:])) and \
-                    abs(height(b)) < _SAMPLE_LEVEL_PT and 1 < width(b) < _SAMPLE_MAX_PT:
-                # (strokes of 1 to 3 pt only as dashes of a row: a dash
-                # pattern may end on a short one)
-                dash = [d for d in (p.dash or ()) if d > 0]
-                if dash:
-                    # (stroked with a dash pattern: a dashed sample, its
-                    # dashes the pattern's - BanditAlgorithms_book-102's
-                    # dotted "Upper bound in (6.6)" over the solid "ETC")
-                    dashed.append((p.stroke_rgb, b, list(p.dash or ())[0::2]))
-                else:
-                    samples.append((("solid",), p.stroke_rgb, b))
-            elif p.fill and len(sp.segs) in (3, 4) and abs(height(b)) < _DASH_FILL_PT and 1 < width(b) < _DASH_MAX_PT:
-                samples.append((("dashed",), p.fill_rgb, b))
-            elif p.fill and not p.stroke and len(sp.segs) in (3, 4) and \
-                    _DOT_MIN_PT <= max(width(b), height(b)) <= 1 and abs(height(b)) < _DASH_FILL_PT:
-                # (a dot of a dotted sample, under 1 pt: in rows of four or
-                # more only - BassModelWithExplanatoryParameters-003's Excel
-                # dots, 0.66 x 0.3 pt)
-                samples.append((("dashed",), p.fill_rgb, b))
-                dots.add(b)
-            elif p.fill and not p.stroke and len(sp.segs) in (3, 4) and \
-                    0 < height(b) < _BAND_MAX_PT and _BAND_MIN_PT <= width(b) < _SAMPLE_MAX_PT and width(b) >= _BAND_ASPECT * (height(b)) and \
-                    rect_of(sp):
-                # a line sample filled as a thin band, its height the line's
-                # width (2020.01.30.927558.full-012's "True value" and
-                # "Slider value", 12.8 x 1.7 pt, for 0.7 pt strokes)
-                samples.append((("solid",), p.fill_rgb, b))
+    for sm in legend_samples(paths):
+        b = sm.outline
+        if rect is not None and not near_graph(mid_x(b), mid_y(b)):
+            continue
+        if sm.ends is not None and all((round(q[0] / _ON_LINE_CELL), round(q[1] / _ON_LINE_CELL)) in corners
+                                       for q in sm.ends):
+            continue
+        if sm.dash:
+            # (stroked with a dash pattern: a dashed sample, its dashes the
+            # pattern's - BanditAlgorithms_book-102's dotted "Upper bound in
+            # (6.6)" over the solid "ETC")
+            dashed.append((sm.rgb, sm.box, sm.dash))
+            continue
+        # (strokes of 1 to 3 pt only as dashes of a row: a dash pattern may
+        # end on a short one)
+        samples.append((sm.style, sm.rgb, sm.box))
+        if sm.kind == "dot":
+            dots.add(sm.box)            # (in rows of four or more only)
     # rows of dashes form one sample; so do short strokes in a row with gaps
     # between them, dashes stroked one by one (Sovinsky-paper-017's
     # "- - - - -" key, five strokes 2.5 pt apart)
@@ -204,14 +179,22 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
         sample_texts.add(id(t))
         rows.append(_SampleRow(style, t.get("rgb") or (0.0, 0.0, 0.0), b, 2))
     found = []                 # (style, colour, dash lengths, name)
+    # (the words a label may be, by height, so that a row looks only at
+    # those level with it, in their order on the page: ESEUR page 308's
+    # thousand rows against every word made 4 million tests)
+    words = [(k, t) for k, t in enumerate(texts)
+             if not t["rotated"] and text_of(t).strip() and not is_number(t) and id(t) not in sample_texts]
+    words.sort(key=lambda kt: kt[1]["center"][1])
+    word_ys = [t["center"][1] for _k, t in words]
+    level = _LINE_LABEL_LEVEL_EMS * max((t["size"] for _k, t in words), default=0.0)
     for r in rows:
         if r.n < 2:
             continue
         cy = mid_y(r.box)
         best = None
-        for t in texts:
-            if t["rotated"] or not text_of(t).strip() or is_number(t) or id(t) in sample_texts:
-                continue
+        beside = [t for _k, t in sorted(words[bisect.bisect_left(word_ys, cy - level):
+                                              bisect.bisect_right(word_ys, cy + level)], key=lambda kt: kt[0])]
+        for t in beside:
             gap = t["bbox"][0] - r.box[2]
             if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"] and \
                     (best is None or gap < best[0]):
@@ -220,9 +203,7 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
             # (or, with none to its right, a label ending just before it:
             # gnuplot sets the names flush right, left of their samples -
             # RAPL_in_Action_Experiences-013's "Power" and "Temperature")
-            for t in texts:
-                if t["rotated"] or not text_of(t).strip() or is_number(t) or id(t) in sample_texts:
-                    continue
+            for t in beside:
                 gap = r.box[0] - t["bbox"][2]
                 if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and \
                         abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"] and \

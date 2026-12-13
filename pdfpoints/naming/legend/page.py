@@ -9,6 +9,7 @@ import re
 from typing import TYPE_CHECKING
 
 from ...geometry import frame_symbols, frame_texts, height, rect_distance
+from ...graphs.nongraphs import labelled_box
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, Blob, Box, GraphOut, Line, Path, Symbol, Text, text_of
 from .keys import (
@@ -126,12 +127,7 @@ def _unreadable_legend_keys(symbols: list[Symbol], texts: list[Text], blobs: lis
     cands, inner, far = {}, {}, {}
     # (each graph with its axis labels: a legend under long slanted names,
     # 1-s2.0-S2001037021003627-main's second chart, is within reach of them)
-    labelled = []
-    for g in graphs:
-        r = g["rect"]
-        bs = [t["bbox"] for k in ("x", "y") for _, t in g[k].get("labels", ()) if t.get("bbox")]
-        labelled.append((min([r[0]] + [b[0] for b in bs]), min([r[1]] + [b[1] for b in bs]),
-                         max([r[2]] + [b[2] for b in bs]), max([r[3]] + [b[3] for b in bs])))
+    labelled = [labelled_box(g) for g in graphs]
     for i, label in find_legend(symbols, texts + unread, hlines, page=page).items():
         s = symbols[i]
         if label != "\x00" or i in legend or s["shape"] in ("line", "bar", "stem", "tick", *BAND_SHAPES) or s["shape"].startswith("box-"):

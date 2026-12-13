@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Literal
 
 from ..colours import color_name
 from ..geometry import mid_x, mid_y
-from ..model import Axis, GraphOut, Symbol, Text, label_rgb, text_of
+from ..model import Axis, GraphOut, Symbol, Text, is_nominal, label_rgb, text_of
 from . import graph_for_symbol
 
 if TYPE_CHECKING:
@@ -254,10 +254,10 @@ def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings
             continue                    # (every point read on both)
         unsure = g.get("twin_unsure", ())
         # (the key of an unnamed series is its colour, as in twin_key)
-        # (rows read on both scales, "left,right", are no guess: rows.unsure_pair)
+        # (rows read on both scales, each in its column, are no guess)
         names = sorted({r["series"] or r["color_hex"] for r in rows if r["graph"] == g["no"]
                            and (r["series"] or "#colour " + r["color_hex"]) in unsure
-                           and r.get("y_pair", "") == "" and r.get("x_pair", "") == ""})
+                           and r.get("y_right", "") == "" and r.get("x_top", "") == ""})
         if names:
             warnings.append("page {} graph {} has a scale on both sides; not known which one "
                             "series {} use{}: read against the {} one".format(
@@ -292,10 +292,10 @@ def twin_view(g: GraphOut, series: str, s: Symbol | None = None) -> tuple[GraphO
 
 
 def both_x_scales(g: GraphOut) -> bool:
-    """Whether every point of a graph is read on both its x scales, written
-    "bottom,top": a chart of rows of categories (a category y axis) with a
+    """Whether every point of a graph is read on both its x scales, the
+    top one's reading in a column of its own: a chart of rows of categories (a category y axis) with a
     scale along the bottom and another along the top - 2609.01527v1-004's
     stacked bars of pipeline slots in percent under a top scale of IPC,
     one marker per row, the two read alike across the rows."""
-    return "x2" in g and not g["rot"] and g["y"]["map"]["kind"] == "nominal" and \
+    return "x2" in g and not g["rot"] and is_nominal(g["y"]) and \
         g["x"]["map"]["kind"] in ("linear", "log") and g["x2"]["map"]["kind"] in ("linear", "log")

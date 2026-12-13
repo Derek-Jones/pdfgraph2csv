@@ -182,6 +182,8 @@
             "y_err": {"anyOf": [{"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}}, {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}]},
             "x_bounds": {"anyOf": [{"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}}, {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}]},
             "y_bounds": {"anyOf": [{"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}}, {"oneOf": [{"$ref": "#/$defs/pair"}, {"type": "null"}]}]},
+            "x_top": {"anyOf": [{"type": "array", "items": {"type": ["number", "string", "null"]}}, {"type": ["number", "string", "null"]}]},
+            "y_right": {"anyOf": [{"type": "array", "items": {"type": ["number", "string", "null"]}}, {"type": ["number", "string", "null"]}]},
             "x_unc": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"], "minimum": 0}}, {"type": ["number", "null"], "minimum": 0}]},
             "y_unc": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"], "minimum": 0}}, {"type": ["number", "null"], "minimum": 0}]},
             "color_hex": {"anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": ["string", "null"]}]}

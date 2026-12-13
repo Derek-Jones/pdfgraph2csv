@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from ..context import SETTINGS
 from ..geometry import median
-from ..model import GraphOut, Symbol, Text, text_of
+from ..model import GraphOut, Symbol, Text, is_nominal, text_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -37,7 +37,7 @@ def value_column(graphs: list[GraphOut], texts: list[Text], *, page: Page, debug
     out: list[Symbol] = []
     numeric = [t for t in texts if t.get("value") is not None and not t.get("rotated")]
     for g in graphs:
-        if g.get("rot") or g["y"]["map"]["kind"] != "nominal" or \
+        if g.get("rot") or not is_nominal(g["y"]) or \
                 g["x"]["map"]["kind"] not in ("linear", "log"):
             continue
         ticks = sorted(g["y"]["map"].get("ticks") or ())

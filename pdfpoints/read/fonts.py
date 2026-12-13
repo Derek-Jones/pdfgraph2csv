@@ -250,6 +250,11 @@ class FontInfo:
             if u:
                 return u
         if not self.two_byte:
+            name = self._builtin_names().get(c)
+            if name:
+                u = toUnicode(name.split(".")[0])
+                if isinstance(u, str) and u and not _controls(u):
+                    return u
             u = getattr(self.font, "cid2unicode", {}).get(c)
             if isinstance(u, str) and u and not _controls(u):
                 return u
@@ -266,6 +271,33 @@ class FontInfo:
                 # tells which characters they are
                 return "\ufffd"
         return chr(c) if 0 <= c < 0x110000 else "?"
+
+    def _builtin_names(self) -> dict[int, str]:
+        """{code: glyph name} of the encoding built into an embedded CFF
+        program (FontFile3/Type1C) of a simple font whose dictionary names
+        no /Encoding: such a font's codes mean what its program says, not
+        the standard encoding's (pdfminer reads the built-in encoding of
+        Type 1 programs only).  SoftwareCostEstMetricsManualDefenseSystems-
+        103's pgfplots tick labels in TeX's math italic CMMI: code 58 is
+        "period" there, not ":" ("0.5" read "0:5").  {} otherwise."""
+        if not hasattr(self, "_builtin"):
+            self._builtin: dict[int, str] = {}
+            if "Encoding" not in self._spec and not self.two_byte:
+                try:
+                    fd = resolve1(self._spec.get("FontDescriptor")) or {}
+                    st = resolve1(fd.get("FontFile3"))
+                    if isinstance(st, PDFStream) and literal_name(resolve1(st.get("Subtype"))) == "Type1C":
+                        from fontTools.cffLib import CFFFontSet
+                        cff = CFFFontSet()
+                        cff.decompile(io.BytesIO(st.get_data()), None)
+                        enc = getattr(cff[cff.fontNames[0]], "Encoding", None)
+                        if isinstance(enc, list):
+                            self._builtin = {k: n for k, n in enumerate(enc) if n and n != ".notdef"}
+                except MemoryError:            # (running out is no fault of the file: memory.py)
+                    raise
+                except Exception:  # noqa: BLE001 - a broken font program: no help from it
+                    self._builtin = {}
+        return self._builtin
 
     def _renumbered_glyphs(self) -> bool:
         """Do glyph-number names ("uni00000013") stand at codes below the
@@ -918,10 +950,12 @@ def _type3_em(spec: FontSpec, diffs: dict[int, str]) -> float:
     by Adobe Glyph List names (marker glyphs - short-years's font "A",
     glyphs a0, a1 ... - keep their size).  no.ntnu_inspera_146721987_
     149459097-040's matplotlib labels (glyphs zero, one, A ..., a matrix of
-    0.004883) were 0.6 pt and read as no labels."""
+    0.004883) were 0.6 pt and read as no labels; zheng-phd-143's labels,
+    glyphs named by their codes (s97 ...), 0.7 pt (_code_named)."""
     try:
         if getattr(resolve1(spec.get("Subtype")), "name", None) != "Type3" or not diffs or \
-                not all(re.fullmatch(r"uni[0-9A-Fa-f]{8}", v) or v in AGL2UV for v in diffs.values()):
+                not all(re.fullmatch(r"uni[0-9A-Fa-f]{8}", v) or v in AGL2UV or _code_named(k, v)
+                        for k, v in diffs.items()):
             return 1.0                    # (only copies of TrueType text fonts)
         m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
         d = math.hypot(m[2], m[3])
@@ -932,6 +966,16 @@ def _type3_em(spec: FontSpec, diffs: dict[int, str]) -> float:
         return h / _BBOX_EMS if h > 0 else 1.0
     except (TypeError, ValueError, IndexError):
         return 1.0
+
+
+_CODE_NAMED_MIN = 32   # glyphs named by their own code: printable codes only (zheng-phd-143)
+
+
+def _code_named(code: int, name: str) -> bool:
+    """A glyph named "s" and its own code ("s97" at code 97): Origin's
+    Type 3 copies of text fonts (zheng-phd-143's labels, 2 048 units to
+    the em); a marker font's "a0", "a1" ... are named otherwise."""
+    return code >= _CODE_NAMED_MIN and name == f"s{code}"
 
 
 def _differences(spec: FontSpec) -> dict[int, str]:

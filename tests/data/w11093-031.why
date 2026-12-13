@@ -1,0 +1,3 @@
+page 1 graph 1: stacked_band_graphs; x: ticks, linear, 12 labels; y: ticks, linear, 3 labels
+page 1 graph 2: stacked_band_graphs; x: ticks, linear, 12 labels; y: ticks, linear, 3 labels
+page 1 graph 3: stacked_band_graphs; x: ticks, linear, 12 labels; y: ticks, linear, 3 labels

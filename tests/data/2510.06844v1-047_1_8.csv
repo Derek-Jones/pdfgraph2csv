@@ -1,0 +1,148 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,8,tile,,0,Total A,git2net,#1,Ansible,midnightblue,#0d407b
+1,8,tile,,0,Total A,git2net,#2,Ansible,midnightblue,#0e437e
+1,8,tile,,0,Total A,git2net,#18,Ansible,steelblue,#1b6eaa
+1,8,tile,,0,Total A,git2net,#7,Ansible,teal,#17609c
+1,8,tile,,0,Total A,git2net,#5,Ansible,teal,#145591
+1,8,tile,,0,Total A,git2net,#19,Ansible,steelblue,#3887bd
+1,8,tile,,0,Total A,git2net,#15,Ansible,steelblue,#1b6eaa
+1,8,tile,,0,Total A,git2net,#9,Ansible,teal,#165c98
+1,8,tile,,0,Total A,git2net,#6,Ansible,teal,#145691
+1,8,tile,,0,Total A,git2net,#14,Ansible,darkcyan,#1a69a5
+1,8,tile,,0,Total A,git2net,#10,Ansible,teal,#165e9a
+1,8,tile,,0,Total A,git2net,#4,Ansible,teal,#12508c
+1,8,tile,,0,Total A,git2net,#11,Ansible,teal,#165d98
+1,8,tile,,0,Total A,git2net,#3,Ansible,teal,#114d89
+1,8,tile,,0,Total A,git2net,#12,Ansible,teal,#165c97
+1,8,tile,,0,Total A,git2net,#13,Ansible,teal,#17619c
+1,8,tile,,0,Total A,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,Total A,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,Total A,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,Total A,git2net,#20,Ansible,steelblue,#1b6da9
+1,8,tile,,0,Total A,git2net,#21,Ansible,teal,#145692
+1,8,tile,,0,INA,git2net,#1,Ansible,teal,#17609c
+1,8,tile,,0,INA,git2net,#2,Ansible,steelblue,#1b6da9
+1,8,tile,,0,INA,git2net,#18,Ansible,steelblue,#227ab5
+1,8,tile,,0,INA,git2net,#7,Ansible,steelblue,#1c71ad
+1,8,tile,,0,INA,git2net,#5,Ansible,steelblue,#277db7
+1,8,tile,,0,INA,git2net,#19,Ansible,cornflowerblue,#5c9cc9
+1,8,tile,,0,INA,git2net,#15,Ansible,lavender,#deebf7
+1,8,tile,,0,INA,git2net,#9,Ansible,teal,#18639e
+1,8,tile,,0,INA,git2net,#6,Ansible,darkcyan,#1a68a4
+1,8,tile,,0,INA,git2net,#14,Ansible,steelblue,#418cc0
+1,8,tile,,0,INA,git2net,#10,Ansible,darkcyan,#1a6aa6
+1,8,tile,,0,INA,git2net,#4,Ansible,steelblue,#1d73af
+1,8,tile,,0,INA,git2net,#11,Ansible,steelblue,#1c6fab
+1,8,tile,,0,INA,git2net,#3,Ansible,darkcyan,#1a69a4
+1,8,tile,,0,INA,git2net,#12,Ansible,steelblue,#297eb7
+1,8,tile,,0,INA,git2net,#13,Ansible,darkcyan,#1a6aa6
+1,8,tile,,0,INA,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,INA,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,INA,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,INA,git2net,#20,Ansible,steelblue,#1b6eaa
+1,8,tile,,0,INA,git2net,#21,Ansible,steelblue,#1c6fab
+1,8,tile,,0,ENA,git2net,#1,Ansible,teal,#165d99
+1,8,tile,,0,ENA,git2net,#2,Ansible,teal,#12528d
+1,8,tile,,0,ENA,git2net,#18,Ansible,steelblue,#3183ba
+1,8,tile,,0,ENA,git2net,#7,Ansible,steelblue,#2179b4
+1,8,tile,,0,ENA,git2net,#5,Ansible,steelblue,#1c70ac
+1,8,tile,,0,ENA,git2net,#19,Ansible,lavender,#deebf7
+1,8,tile,,0,ENA,git2net,#15,Ansible,lavender,#deebf7
+1,8,tile,,0,ENA,git2net,#9,Ansible,teal,#17619d
+1,8,tile,,0,ENA,git2net,#6,Ansible,teal,#17619c
+1,8,tile,,0,ENA,git2net,#14,Ansible,steelblue,#3585bb
+1,8,tile,,0,ENA,git2net,#10,Ansible,teal,#1865a0
+1,8,tile,,0,ENA,git2net,#4,Ansible,teal,#18639e
+1,8,tile,,0,ENA,git2net,#11,Ansible,steelblue,#2c80b8
+1,8,tile,,0,ENA,git2net,#3,Ansible,teal,#17619c
+1,8,tile,,0,ENA,git2net,#12,Ansible,steelblue,#1b6da8
+1,8,tile,,0,ENA,git2net,#13,Ansible,steelblue,#1c71ad
+1,8,tile,,0,ENA,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ENA,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ENA,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ENA,git2net,#20,Ansible,steelblue,#3182ba
+1,8,tile,,0,ENA,git2net,#21,Ansible,teal,#165e99
+1,8,tile,,0,ILA,git2net,#1,Ansible,steelblue,#1d74b0
+1,8,tile,,0,ILA,git2net,#2,Ansible,teal,#18639f
+1,8,tile,,0,ILA,git2net,#18,Ansible,cornflowerblue,#62a0cb
+1,8,tile,,0,ILA,git2net,#7,Ansible,darkcyan,#1b6ba7
+1,8,tile,,0,ILA,git2net,#5,Ansible,steelblue,#1e77b3
+1,8,tile,,0,ILA,git2net,#19,Ansible,steelblue,#3d8abe
+1,8,tile,,0,ILA,git2net,#15,Ansible,lavender,#deebf7
+1,8,tile,,0,ILA,git2net,#9,Ansible,steelblue,#3b89be
+1,8,tile,,0,ILA,git2net,#6,Ansible,steelblue,#1d74b0
+1,8,tile,,0,ILA,git2net,#14,Ansible,steelblue,#3485bb
+1,8,tile,,0,ILA,git2net,#10,Ansible,steelblue,#1d72ae
+1,8,tile,,0,ILA,git2net,#4,Ansible,teal,#18629e
+1,8,tile,,0,ILA,git2net,#11,Ansible,steelblue,#1d72ae
+1,8,tile,,0,ILA,git2net,#3,Ansible,steelblue,#237ab5
+1,8,tile,,0,ILA,git2net,#12,Ansible,steelblue,#1d74b0
+1,8,tile,,0,ILA,git2net,#13,Ansible,steelblue,#4891c2
+1,8,tile,,0,ILA,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ILA,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ILA,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ILA,git2net,#20,Ansible,lavender,#deebf7
+1,8,tile,,0,ILA,git2net,#21,Ansible,darkcyan,#1a69a5
+1,8,tile,,0,ELA,git2net,#1,Ansible,teal,#165c97
+1,8,tile,,0,ELA,git2net,#2,Ansible,teal,#13538e
+1,8,tile,,0,ELA,git2net,#18,Ansible,steelblue,#2b7fb8
+1,8,tile,,0,ELA,git2net,#7,Ansible,darkcyan,#1a6aa6
+1,8,tile,,0,ELA,git2net,#5,Ansible,teal,#18629e
+1,8,tile,,0,ELA,git2net,#19,Ansible,lavender,#deebf7
+1,8,tile,,0,ELA,git2net,#15,Ansible,steelblue,#1c6fab
+1,8,tile,,0,ELA,git2net,#9,Ansible,steelblue,#3182ba
+1,8,tile,,0,ELA,git2net,#6,Ansible,lavender,#deebf7
+1,8,tile,,0,ELA,git2net,#14,Ansible,steelblue,#1d73ae
+1,8,tile,,0,ELA,git2net,#10,Ansible,steelblue,#1c70ac
+1,8,tile,,0,ELA,git2net,#4,Ansible,teal,#175e9a
+1,8,tile,,0,ELA,git2net,#11,Ansible,teal,#18649f
+1,8,tile,,0,ELA,git2net,#3,Ansible,teal,#175e9a
+1,8,tile,,0,ELA,git2net,#12,Ansible,steelblue,#1c70ab
+1,8,tile,,0,ELA,git2net,#13,Ansible,teal,#1966a2
+1,8,tile,,0,ELA,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ELA,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ELA,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,ELA,git2net,#20,Ansible,lavender,#deebf7
+1,8,tile,,0,ELA,git2net,#21,Ansible,teal,#18649f
+1,8,tile,,0,StA,git2net,#1,Ansible,midnightblue,#0d417c
+1,8,tile,,0,StA,git2net,#2,Ansible,midnightblue,#0f4682
+1,8,tile,,0,StA,git2net,#18,Ansible,steelblue,#1e75b1
+1,8,tile,,0,StA,git2net,#7,Ansible,steelblue,#1b6ca8
+1,8,tile,,0,StA,git2net,#5,Ansible,teal,#145894
+1,8,tile,,0,StA,git2net,#19,Ansible,lavender,#deebf7
+1,8,tile,,0,StA,git2net,#15,Ansible,steelblue,#438dc0
+1,8,tile,,0,StA,git2net,#9,Ansible,steelblue,#3c89be
+1,8,tile,,0,StA,git2net,#6,Ansible,teal,#155995
+1,8,tile,,0,StA,git2net,#14,Ansible,steelblue,#1c6fab
+1,8,tile,,0,StA,git2net,#10,Ansible,steelblue,#1c70ac
+1,8,tile,,0,StA,git2net,#4,Ansible,teal,#135590
+1,8,tile,,0,StA,git2net,#11,Ansible,teal,#1865a0
+1,8,tile,,0,StA,git2net,#3,Ansible,teal,#12508b
+1,8,tile,,0,StA,git2net,#12,Ansible,teal,#175e9a
+1,8,tile,,0,StA,git2net,#13,Ansible,steelblue,#1f78b4
+1,8,tile,,0,StA,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,StA,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,StA,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,StA,git2net,#20,Ansible,lavender,#deebf7
+1,8,tile,,0,StA,git2net,#21,Ansible,teal,#18629e
+1,8,tile,,0,BugFixes,git2net,#1,Ansible,steelblue,#3384bb
+1,8,tile,,0,BugFixes,git2net,#2,Ansible,steelblue,#5095c5
+1,8,tile,,0,BugFixes,git2net,#18,Ansible,skyblue,#7aaed3
+1,8,tile,,0,BugFixes,git2net,#7,Ansible,cornflowerblue,#5c9cc9
+1,8,tile,,0,BugFixes,git2net,#5,Ansible,cornflowerblue,#6ba5ce
+1,8,tile,,0,BugFixes,git2net,#19,Ansible,lavender,#deebf7
+1,8,tile,,0,BugFixes,git2net,#15,Ansible,lavender,#deebf7
+1,8,tile,,0,BugFixes,git2net,#9,Ansible,cornflowerblue,#6ba5ce
+1,8,tile,,0,BugFixes,git2net,#6,Ansible,skyblue,#7aaed3
+1,8,tile,,0,BugFixes,git2net,#14,Ansible,lavender,#deebf7
+1,8,tile,,0,BugFixes,git2net,#10,Ansible,skyblue,#7aaed3
+1,8,tile,,0,BugFixes,git2net,#4,Ansible,steelblue,#4891c2
+1,8,tile,,0,BugFixes,git2net,#11,Ansible,cornflowerblue,#62a0cb
+1,8,tile,,0,BugFixes,git2net,#3,Ansible,cornflowerblue,#5c9cc9
+1,8,tile,,0,BugFixes,git2net,#12,Ansible,skyblue,#7aaed3
+1,8,tile,,0,BugFixes,git2net,#13,Ansible,skyblue,#7aaed3
+1,8,tile,,0,BugFixes,git2net,#16,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,BugFixes,git2net,#8,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,BugFixes,git2net,#17,Ansible,lightgray,#d3d3d3
+1,8,tile,,0,BugFixes,git2net,#20,Ansible,lavender,#deebf7
+1,8,tile,,0,BugFixes,git2net,#21,Ansible,lavender,#deebf7

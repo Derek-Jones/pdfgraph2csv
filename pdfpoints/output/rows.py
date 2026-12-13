@@ -18,7 +18,7 @@ from ..geometry import overlap_area, rect_area
 from ..graphs import clip_graph, graph_locator
 from ..graphs.twin_axes import both_x_scales, twin_key, twin_view
 from ..marks.symbols import LINE_SHAPES
-from ..model import Drawn, GraphOut, Legend, LinearMap, Symbol
+from ..model import RGB, Drawn, GraphOut, Legend, LinearMap, Symbol, is_nominal
 from ..producers import resolution
 from ..producers.recorded import tool_accuracy
 from ..scales import (
@@ -217,47 +217,42 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
         # a category that names a range of values ("30-39", "(2,4]",
         # "0-75 um"): written "min,max" (the user asked for this: boxer 29,
         # 32 and 45)
-        if x_cat is not None and g["x"]["map"]["kind"] == "nominal":
+        if x_cat is not None and is_nominal(g["x"]):
             x_cat = range_category(g["x"]["map"], x_cat)
-        if y_cat is not None and g["y"]["map"]["kind"] == "nominal":
+        if y_cat is not None and is_nominal(g["y"]):
             y_cat = range_category(g["y"]["map"], y_cat)
-        strip_x = strip_y = ""
+        # a facet strip's name (or a titled or numbered panel's), in a
+        # column of its own: one on top with the top axis's values, one at
+        # the side with the right axis's (the user asked for each value in
+        # its own column: BayesianModelsCog_ReverseEngMind-505's 25
+        # numbered panels, 460-066's lattice "Mokotow", Strategies of
+        # Deception UnderLies-016's "win" under "all" beside "cooperative")
+        strip_x = strip_y = top_group = ""
         if g.get("facet"):
-            # a cell of a facet grid: its category joined to the names of
-            # its column and row ("win,all,cooperative"; graphs/facets.py)
-            if g["x"]["map"]["kind"] == "nominal" and x_cat is not None:
-                # (with the bar's series between: "ACT,Core,A. Semantic
-                # Similarity (§7.1.1)" - titled_facet_rows)
-                mid = [series] if g["facet"].get("series") and series and s["shape"] == "bar" else []
-                x_cat = ",".join([x_cat] + mid + g["facet"]["names"])
-            elif g["y"]["map"]["kind"] == "nominal" and y_cat is not None:
-                y_cat = ",".join([y_cat] + g["facet"]["names"])
-            elif "x_names" in g["facet"] or "y_names" in g["facet"]:
-                # (no category to carry them: a strip's name is a second
-                # value of the axis on its side, as a top or right axis's
-                # value is - "x,strip" for the strip on top, "y,strip" for
-                # one at the side; the user's rule, BayesianModelsCog_
-                # ReverseEngMind-505's 25 numbered panels; 460-066's
-                # lattice "Mokotow")
-                strip_x = ",".join(g["facet"].get("x_names", []))
-                strip_y = ",".join(g["facet"].get("y_names", []))
-            elif g["facet"]["names"]:
-                # (no strip: the panels numbered or titled go with the
-                # series)
-                series = ",".join(([series] if series else []) + g["facet"]["names"])
+            f = g["facet"]
+            if "x_names" in f or "y_names" in f:
+                strip_x = ",".join(f.get("x_names", []))
+                strip_y = ",".join(f.get("y_names", []))
+                # (and the group named over the strip: s10664-022-10192-9-
+                # 032's DM, MU, TI, XD over three strips each)
+                top_group = f.get("x_group", "")
+            elif f["names"] and ((is_nominal(g["x"]) and x_cat is not None) or
+                                 (is_nominal(g["y"]) and y_cat is not None)):
+                strip_x = ",".join(f["names"])
+            elif f["names"]:
+                # (no strip and no category: the panels numbered or titled
+                # go with the series)
+                series = ",".join(([series] if series else []) + f["names"])
         elif sn := g.get("strip_names"):
-            # (a panel of its own named by its grid's strips: the name with
-            # the value of the axis on its side - facets.strip_named_panels)
-            if (nx := sn.get("x")) is not None:
-                if x_cat is not None:
-                    x_cat = f"{x_cat},{nx}"
-                else:
-                    strip_x = nx
-            if (ny := sn.get("y")) is not None:
-                if y_cat is not None:
-                    y_cat = f"{y_cat},{ny}"
-                else:
-                    strip_y = ny
+            # (a panel of its own named by its grid's strips - facets.strip_named_panels)
+            strip_x = sn.get("x") or ""
+            strip_y = sn.get("y") or ""
+        # (a category of two rows of labels: the outer one its group's
+        # name - axes.categories.grouped_category_ticks_axis)
+        group = s.get("x_group", "")
+        if x_cat is not None and (mx0 := g["x"]["map"])["kind"] == "nominal" and \
+                (grp2 := mx0.get("groups", {}).get(x_cat)) is not None:
+            group, x_cat = grp2
         if s["shape"] == "bar" and g["x"].get("legend_names") and not g["rot"] and x_cat is not None:
             # (bars named by the legend under their own chart: the name of
             # their category is their series, whatever key of their colour
@@ -303,8 +298,8 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             extra["label"] = lab
         if (conf := s.get("confidence", "")) != "":
             extra["confidence"] = conf
-        if (grp := s.get("x_group", "")) != "":
-            extra["x_group"] = grp
+        if group != "":
+            extra["x_group"] = group
         # (a legend key's colour names its series, not a value)
         if (val := s.get("value")) is not None and \
                 not (is_key and s["shape"] != "tile"):
@@ -368,37 +363,44 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             row["x_base"] = map_value(g["x"]["map"], s["base_x"])
         if (pr := s.get("x_printed")) is not None and isinstance(row.get("x_coord"), float) and not g["rot"]:
             # a value printed at the bar's end, "5032 (166)": the printed
-            # number where the measured one agrees with it, else both, then
-            # the bracketed one - "5032,(166)" (the user asked for this:
-            # phd-thesis-048; naming.barpairs)
+            # number where the measured one agrees with it, else the
+            # measured one and the printed in x_printed; the bracketed one
+            # in x_coord_2 (the user asked for this: phd-thesis-048;
+            # naming.barpairs)
             _printed_x(row, pr, g)
         for col, cv in label_tick_ranges(g, xc, yc).items():
             if cv != "":
                 row[col] = cv
-        if pr is None and s["shape"] in ("bar", "tile") and s.get("label") and not is_key:
+        if pr is None and (s["shape"] in ("bar", "tile") or s.get("cell")) and s.get("label") and not is_key:
             if s["shape"] == "tile" and tile_span is None:
                 tv = [v for t in symbols if t["shape"] == "tile" and isinstance(v := t.get("value"), float)]
                 tile_span = max(tv) - min(tv) if tv else 0.0
             _printed_value(row, s, g, tile_span or 0.0)
+        # the reading on the other scale of a graph with two, each in a
+        # column of its own (the right or top axis's: cli.twin_columns)
         if unsure == "y" and y_num is not None:
+            # (a series whose scale is not known: both readings)
             yp = map_value(g["y2"]["map"], yc)
-            row["y_pair"] = yp
-            row["y_pair_digits"] = value_digits(g["y2"]["map"], yp if isinstance(yp, float) else None, d_res, d_least, guard=d_guard)
+            row["y_right"] = yp
+            row["y_right_digits"] = value_digits(g["y2"]["map"], yp if isinstance(yp, float) else None, d_res, d_least, guard=d_guard)
         if (both or unsure == "x") and x_num is not None:
-            # (both scales' readings, bottom first: "38.5,2.31")
             xp2 = map_value(g["x2"]["map"], xc)
-            row["x_pair"] = xp2
-            row["x_pair_digits"] = value_digits(g["x2"]["map"], xp2 if isinstance(xp2, float) else None, d_res, d_least, guard=d_guard)
+            row["x_top"] = xp2
+            row["x_top_digits"] = value_digits(g["x2"]["map"], xp2 if isinstance(xp2, float) else None, d_res, d_least, guard=d_guard)
         elif x_num is not None and (xp := pair_value(g["x"], xc)) is not None:
-            # written with x: "50,71" (cli.x_cell), with the digits the
-            # positions resolve on its own scale
-            row["x_pair"] = xp[0]
-            row["x_pair_digits"] = value_digits(LinearMap(kind="linear", a=xp[1], b=0.0, n=0, resid=0.0, range=0.0), xp[0], d_res, d_least, guard=d_guard)
-        # (a facet strip's name after the value of the axis on its side)
-        if strip_x and x_num is not None:
-            row["x_pair"] = strip_x if row.get("x_pair", "") == "" else f"{row['x_pair']},{strip_x}"
-        if strip_y and y_num is not None:
-            row["y_pair"] = strip_y if row.get("y_pair", "") == "" else f"{row['y_pair']},{strip_y}"
+            # an axis labelled "50% (71)": the bracketed number in x_coord_2,
+            # with the digits the positions resolve on its own scale
+            row["x_coord_2"] = xp[0]
+            row["x_coord_2_digits"] = value_digits(LinearMap(kind="linear", a=xp[1], b=0.0, n=0, resid=0.0, range=0.0), xp[0], d_res, d_least, guard=d_guard)
+        if strip_x:
+            row["x_top"] = strip_x if row.get("x_top", "") == "" else f"{row['x_top']},{strip_x}"
+        elif (spans := g.get("x_top_spans")) and row.get("x_top", "") == "":
+            # (names over groups of columns: the one over this point's)
+            row["x_top"] = next((n for a, b, n in spans if a <= s["cx"] <= b), "")
+        if top_group:
+            row["x_top_group"] = top_group
+        if strip_y:
+            row["y_right"] = strip_y if row.get("y_right", "") == "" else f"{row['y_right']},{strip_y}"
         if s.get("x_value") is not None and row.get("x_coord_low") is not None:
             row["x_coord_low"] = row["x_coord_high"] = ""     # (printed: exact)
         if opts.errbars:
@@ -455,13 +457,13 @@ def _touching_boxes(symbols: list[Symbol], legend: Legend,
     order at two places or more (dodging repeats them) and that has space
     before and after it.  A box with space beside it keeps its own place.
     By id of each point: (page axis "x" or "y", coordinate)."""
-    by_box: dict[tuple[int, int, Any], list[Symbol]] = {}
+    by_box: dict[tuple[int, int, RGB | None], list[Symbol]] = {}
     for s in symbols:
         if s["shape"] in BOX_SHAPES and s not in legend:
             _d, g = locate(s)
             by_box.setdefault((id(g), s["idx"], s["rgb"]), []).append(s)
     # (graph, page axis) -> boxes as (centre, width, colour, points)
-    lines: dict[tuple[int, str], list[tuple[float, float, Any, list[Symbol]]]] = {}
+    lines: dict[tuple[int, str], list[tuple[float, float, RGB | None, list[Symbol]]]] = {}
     for (gid, _i, rgb), pts in by_box.items():
         if len(pts) < 2:
             continue
@@ -567,10 +569,13 @@ def _printed_x(row: Row, printed: tuple[str, str], g: GraphOut) -> None:
     got = _agreed(row["x_coord"], text, _axis_span(g, "x"))
     if got is not None:
         row["x_coord"], row.x_digits = got
-        if after:
-            row["x_pair"] = after
     else:
-        row["x_pair"] = ",".join([text] + ([after] if after else []))
+        row["x_printed"] = text
+    if after:
+        row["x_coord_2"] = _BRACKETED.sub(r"\1", after)
+
+
+_BRACKETED = re.compile(r"^\((.*)\)$")   # "(166)": the number in brackets
 
 
 _NO_VALUE = ("-", "\u2013", "\u2014")   # a cell printed with a dash holds no value
@@ -589,10 +594,25 @@ def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> 
     if s["shape"] == "tile" and text in _NO_VALUE:
         row["value"] = ""               # (a cell marked empty: 2610.03095v1-019's "-")
         return
+    if s.get("cell") and row.get("value", "") == "":
+        # (a framed cell with no colour bar: its number is its value -
+        # 2510.06844v1-039's upper matrix, each cell's coefficient; its
+        # lower one's four, "top,right,bottom,left": add_number_cells)
+        if _PLAIN_NUMBER.fullmatch(text):
+            row["value"] = float(text)
+        elif all(_PLAIN_NUMBER.fullmatch(q) for q in text.split(",")):
+            row["value"] = text
+        return
     if not _PLAIN_NUMBER.fullmatch(text):
         return
     if s["shape"] == "tile":
         measured = row.get("value")
+        if measured in (None, "") and _PLAIN_NUMBER.fullmatch(text):
+            # (no colour bar to read the colour on: the number printed in
+            # the cell is its value - 3030207.3030221-007's speedups over
+            # 2x, rounded and printed, the key giving only ranges)
+            row["value"] = float(text)
+            return
         # (a colour read off a bar: within 5% of the values the tiles span
         # - near-white cells read coarsely, 2610.03095v1-019's .029 for .02)
         if isinstance(measured, float) and \
@@ -601,10 +621,8 @@ def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> 
         return
     if g["rot"]:
         return
-    col, pair, ends = ("x_coord", "x_pair", ("x_base",)) if s.get("horizontal") else \
-        ("y_coord", "y_pair", ("y_floor", "y_base"))
-    if not isinstance(row.get(col), float) or row.get(pair, "") != "" or \
-            any(row.get(e, "") != "" for e in ends):
+    col, ends = ("x_coord", ("x_base",)) if s.get("horizontal") else ("y_coord", ("y_floor", "y_base"))
+    if not isinstance(row.get(col), float) or any(row.get(e, "") != "" for e in ends):
         return
     got = _agreed(row[col], text, _axis_span(g, col[0]))
     if got is None:
@@ -630,14 +648,20 @@ _DENSE_BARS = 2  # bars in more places than twice the categories: each between t
 
 
 def _dense_bars(g: GraphOut, symbols: list[Symbol], known: dict[int, bool]) -> bool:
-    """Do graph g's upright bars stand in more places than twice its x
-    categories?  (Cached in `known` by graph.)"""
+    """Do graph g's upright bars of one colour stand in more places than
+    twice its x categories?  (Bars dodged by series are no histogram:
+    3030207.3030221-007's four series at five sizes, 20 places, each colour
+    at five.)  (Cached in `known` by graph.)"""
     if id(g) not in known:
         x0, y0, x1, y1 = g["rect"]
-        places = {round(s["cx"], 1) for s in symbols if s["shape"] == "bar" and not s.get("horizontal")
-                  and x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1}
+        places: dict[object, set[float]] = {}
+        for s in symbols:
+            if s["shape"] == "bar" and not s.get("horizontal") and x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1:
+                rgb = s.get("rgb")
+                places.setdefault(tuple(rgb) if rgb is not None else None, set()).add(round(s["cx"], 1))
         m = g["x"]["map"]
-        known[id(g)] = not g["rot"] and m["kind"] == "nominal" and len(places) > _DENSE_BARS * len(m["ticks"])
+        most = max((len(v) for v in places.values()), default=0)
+        known[id(g)] = not g["rot"] and m["kind"] == "nominal" and most > _DENSE_BARS * len(m["ticks"])
     return known[id(g)]
 
 _BETWEEN_FRAC = 0.25          # a point this share of the label spacing from every label stands between categories

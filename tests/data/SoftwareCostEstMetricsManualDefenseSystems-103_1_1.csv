@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,Aerial Vehicle,23,gray,#808080,23
+1,1,bar,,0,Ground Site,21,gray,#808080,21
+1,1,bar,,0,Ground Vehicle,3,gray,#808080,3
+1,1,bar,,0,Maritime Vessel,5,gray,#808080,5
+1,1,bar,,0,Ordnance Vehicle,5,gray,#808080,5

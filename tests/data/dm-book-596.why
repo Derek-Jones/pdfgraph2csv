@@ -1,0 +1,7 @@
+page 1 graph 1: corner_pairs; x: ticks, linear, 6 labels; y: ticks, linear, 3 labels
+page 1 graph 2: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 3: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 5 labels; checks: kept over a rival on the same plot by 26%
+page 1 graph 4: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 5 labels; checks: kept over a rival on the same plot by 26%
+page 1 graph -: radial (ternary); x: radial, linear, 0 labels; y: radial, linear, 0 labels
+page 1 graph -: radial (ternary); x: radial, linear, 0 labels; y: radial, linear, 0 labels
+page 1 graph -: radial (ternary); x: radial, linear, 0 labels; y: radial, linear, 0 labels

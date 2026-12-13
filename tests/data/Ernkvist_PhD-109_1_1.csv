@@ -1,0 +1,34 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,US,0,1968,16.32493,black,#000000
+1,1,line,Total international market (excluding US),0,1968,14.04357,darkgray,#afafaf
+1,1,line,US,0,1969,19.71043,black,#000000
+1,1,line,Total international market (excluding US),0,1969,17.47052,darkgray,#afafaf
+1,1,line,US,0,1970,23.09593,black,#000000
+1,1,line,Total international market (excluding US),0,1970,20.89748,darkgray,#afafaf
+1,1,line,US,0,1971,26.65401,black,#000000
+1,1,line,Total international market (excluding US),0,1971,24.32443,darkgray,#afafaf
+1,1,line,US,0,1972,37.83823,black,#000000
+1,1,line,Total international market (excluding US),0,1972,50.25684,darkgray,#afafaf
+1,1,line,US,0,1973,49.02244,black,#000000
+1,1,line,Total international market (excluding US),0,1973,76.41764,darkgray,#afafaf
+1,1,line,US,0,1974,60.20666,black,#000000
+1,1,line,Total international market (excluding US),0,1974,102.57827,darkgray,#afafaf
+1,1,line,US,0,1975,74.39641,black,#000000
+1,1,line,Total international market (excluding US),0,1975,95.40405,darkgray,#afafaf
+1,1,line,US,0,1976,114.67045,black,#000000
+1,1,line,Total international market (excluding US),0,1976,88.22983,darkgray,#afafaf
+1,1,line,Western Europe,0,1977,75.42806,black,#000000
+1,1,line,US,0,1977,162.29977,black,#000000
+1,1,line,Total international market (excluding US),0,1977,81.05561,darkgray,#afafaf
+1,1,line,Western Europe,0,1978,94.07271,black,#000000
+1,1,line,US,0,1978,209.9291,black,#000000
+1,1,line,Total international market (excluding US),0,1978,105.9608,darkgray,#afafaf
+1,1,line,Western Europe,0,1979,112.71735,black,#000000
+1,1,line,US,0,1979,263.81182,black,#000000
+1,1,line,Total international market (excluding US),0,1979,131.87001,darkgray,#afafaf
+1,1,line,Western Europe,0,1980,131.362,black,#000000
+1,1,line,US,0,1980,535.90568,black,#000000
+1,1,line,Total international market (excluding US),0,1980,154.41784,darkgray,#afafaf
+1,1,line,Western Europe,0,1981,84.98631,black,#000000
+1,1,line,US,0,1981,786.49008,black,#000000
+1,1,line,Total international market (excluding US),0,1981,98.56004,darkgray,#afafaf

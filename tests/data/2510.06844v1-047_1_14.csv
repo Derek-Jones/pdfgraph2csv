@@ -1,0 +1,169 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,14,tile,,0,Total A,GrimoireLab,#7,JQuery,teal,#155a96
+1,14,tile,,0,Total A,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,Total A,GrimoireLab,#22,JQuery,steelblue,#1d72ae
+1,14,tile,,0,Total A,GrimoireLab,#19,JQuery,darkcyan,#1a69a5
+1,14,tile,,0,Total A,GrimoireLab,#10,JQuery,teal,#17609b
+1,14,tile,,0,Total A,GrimoireLab,#11,JQuery,steelblue,#1b6ca8
+1,14,tile,,0,Total A,GrimoireLab,#6,JQuery,teal,#155a96
+1,14,tile,,0,Total A,GrimoireLab,#4,JQuery,teal,#155994
+1,14,tile,,0,Total A,GrimoireLab,#12,JQuery,teal,#165c97
+1,14,tile,,0,Total A,GrimoireLab,#9,JQuery,darkcyan,#1a68a4
+1,14,tile,,0,Total A,GrimoireLab,#18,JQuery,steelblue,#1b6ca8
+1,14,tile,,0,Total A,GrimoireLab,#14,JQuery,steelblue,#1b6eaa
+1,14,tile,,0,Total A,GrimoireLab,#2,JQuery,teal,#155995
+1,14,tile,,0,Total A,GrimoireLab,#1,JQuery,teal,#155b96
+1,14,tile,,0,Total A,GrimoireLab,#20,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,Total A,GrimoireLab,#21,JQuery,steelblue,#3182ba
+1,14,tile,,0,Total A,GrimoireLab,#3,JQuery,teal,#12528d
+1,14,tile,,0,Total A,GrimoireLab,#8,JQuery,darkcyan,#1a6ba6
+1,14,tile,,0,Total A,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,Total A,GrimoireLab,#17,JQuery,steelblue,#1c71ad
+1,14,tile,,0,Total A,GrimoireLab,#16,JQuery,steelblue,#1d72ae
+1,14,tile,,0,Total A,GrimoireLab,#23,JQuery,cornflowerblue,#62a0cb
+1,14,tile,,0,Total A,GrimoireLab,#5,JQuery,teal,#17619d
+1,14,tile,,0,Total A,GrimoireLab,#13,JQuery,teal,#1967a3
+1,14,tile,,0,INA,GrimoireLab,#7,JQuery,cornflowerblue,#62a0cb
+1,14,tile,,0,INA,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,INA,GrimoireLab,#22,JQuery,steelblue,#1d73ae
+1,14,tile,,0,INA,GrimoireLab,#19,JQuery,steelblue,#277cb6
+1,14,tile,,0,INA,GrimoireLab,#10,JQuery,steelblue,#3988bd
+1,14,tile,,0,INA,GrimoireLab,#11,JQuery,steelblue,#3b89be
+1,14,tile,,0,INA,GrimoireLab,#6,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#4,JQuery,steelblue,#297eb7
+1,14,tile,,0,INA,GrimoireLab,#12,JQuery,steelblue,#277db7
+1,14,tile,,0,INA,GrimoireLab,#9,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#18,JQuery,steelblue,#4d93c4
+1,14,tile,,0,INA,GrimoireLab,#14,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#2,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,INA,GrimoireLab,#1,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#20,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#21,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,INA,GrimoireLab,#3,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#8,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,INA,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,INA,GrimoireLab,#17,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#16,JQuery,steelblue,#2a7eb7
+1,14,tile,,0,INA,GrimoireLab,#23,JQuery,lavender,#deebf7
+1,14,tile,,0,INA,GrimoireLab,#5,JQuery,steelblue,#1c6fab
+1,14,tile,,0,INA,GrimoireLab,#13,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#7,JQuery,steelblue,#3484bb
+1,14,tile,,0,ENA,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,ENA,GrimoireLab,#22,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#19,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#10,JQuery,steelblue,#3686bc
+1,14,tile,,0,ENA,GrimoireLab,#11,JQuery,steelblue,#4891c2
+1,14,tile,,0,ENA,GrimoireLab,#6,JQuery,steelblue,#247bb5
+1,14,tile,,0,ENA,GrimoireLab,#4,JQuery,steelblue,#468fc1
+1,14,tile,,0,ENA,GrimoireLab,#12,JQuery,darkcyan,#1a6ba7
+1,14,tile,,0,ENA,GrimoireLab,#9,JQuery,steelblue,#1e75b1
+1,14,tile,,0,ENA,GrimoireLab,#18,JQuery,steelblue,#1e75b1
+1,14,tile,,0,ENA,GrimoireLab,#14,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#2,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,ENA,GrimoireLab,#1,JQuery,steelblue,#2179b4
+1,14,tile,,0,ENA,GrimoireLab,#20,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#21,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#3,JQuery,steelblue,#1c6fab
+1,14,tile,,0,ENA,GrimoireLab,#8,JQuery,steelblue,#1e77b3
+1,14,tile,,0,ENA,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,ENA,GrimoireLab,#17,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,ENA,GrimoireLab,#16,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#23,JQuery,lavender,#deebf7
+1,14,tile,,0,ENA,GrimoireLab,#5,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,ENA,GrimoireLab,#13,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,ILA,GrimoireLab,#7,JQuery,steelblue,#1d74b0
+1,14,tile,,0,ILA,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,ILA,GrimoireLab,#22,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,ILA,GrimoireLab,#19,JQuery,steelblue,#468fc1
+1,14,tile,,0,ILA,GrimoireLab,#10,JQuery,lavender,#deebf7
+1,14,tile,,0,ILA,GrimoireLab,#11,JQuery,steelblue,#3786bc
+1,14,tile,,0,ILA,GrimoireLab,#6,JQuery,steelblue,#1d74b0
+1,14,tile,,0,ILA,GrimoireLab,#4,JQuery,steelblue,#3183ba
+1,14,tile,,0,ILA,GrimoireLab,#12,JQuery,steelblue,#4d93c4
+1,14,tile,,0,ILA,GrimoireLab,#9,JQuery,steelblue,#1e76b2
+1,14,tile,,0,ILA,GrimoireLab,#18,JQuery,steelblue,#287db7
+1,14,tile,,0,ILA,GrimoireLab,#14,JQuery,steelblue,#1d72ae
+1,14,tile,,0,ILA,GrimoireLab,#2,JQuery,steelblue,#448ec1
+1,14,tile,,0,ILA,GrimoireLab,#1,JQuery,steelblue,#3283ba
+1,14,tile,,0,ILA,GrimoireLab,#20,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,ILA,GrimoireLab,#21,JQuery,steelblue,#4b92c3
+1,14,tile,,0,ILA,GrimoireLab,#3,JQuery,steelblue,#448ec1
+1,14,tile,,0,ILA,GrimoireLab,#8,JQuery,steelblue,#2179b4
+1,14,tile,,0,ILA,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,ILA,GrimoireLab,#17,JQuery,steelblue,#3b89be
+1,14,tile,,0,ILA,GrimoireLab,#16,JQuery,steelblue,#1e74b0
+1,14,tile,,0,ILA,GrimoireLab,#23,JQuery,cornflowerblue,#62a0cb
+1,14,tile,,0,ILA,GrimoireLab,#5,JQuery,steelblue,#1d72ae
+1,14,tile,,0,ILA,GrimoireLab,#13,JQuery,steelblue,#3183ba
+1,14,tile,,0,ELA,GrimoireLab,#7,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,ELA,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,ELA,GrimoireLab,#22,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#19,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,ELA,GrimoireLab,#10,JQuery,steelblue,#438dc0
+1,14,tile,,0,ELA,GrimoireLab,#11,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#6,JQuery,cornflowerblue,#5c9cc9
+1,14,tile,,0,ELA,GrimoireLab,#4,JQuery,steelblue,#4d93c4
+1,14,tile,,0,ELA,GrimoireLab,#12,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#9,JQuery,steelblue,#5397c6
+1,14,tile,,0,ELA,GrimoireLab,#18,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#14,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#2,JQuery,steelblue,#277db7
+1,14,tile,,0,ELA,GrimoireLab,#1,JQuery,steelblue,#4891c2
+1,14,tile,,0,ELA,GrimoireLab,#20,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#21,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#3,JQuery,steelblue,#237ab5
+1,14,tile,,0,ELA,GrimoireLab,#8,JQuery,steelblue,#5397c6
+1,14,tile,,0,ELA,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,ELA,GrimoireLab,#17,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#16,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#23,JQuery,lavender,#deebf7
+1,14,tile,,0,ELA,GrimoireLab,#5,JQuery,steelblue,#2279b5
+1,14,tile,,0,ELA,GrimoireLab,#13,JQuery,steelblue,#418cc0
+1,14,tile,,0,StA,GrimoireLab,#7,JQuery,teal,#155b96
+1,14,tile,,0,StA,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,StA,GrimoireLab,#22,JQuery,lavender,#deebf7
+1,14,tile,,0,StA,GrimoireLab,#19,JQuery,darkcyan,#1a6aa6
+1,14,tile,,0,StA,GrimoireLab,#10,JQuery,teal,#17609b
+1,14,tile,,0,StA,GrimoireLab,#11,JQuery,steelblue,#1b6eaa
+1,14,tile,,0,StA,GrimoireLab,#6,JQuery,teal,#155b96
+1,14,tile,,0,StA,GrimoireLab,#4,JQuery,teal,#155995
+1,14,tile,,0,StA,GrimoireLab,#12,JQuery,teal,#165d99
+1,14,tile,,0,StA,GrimoireLab,#9,JQuery,steelblue,#1b6ca8
+1,14,tile,,0,StA,GrimoireLab,#18,JQuery,steelblue,#1d72ae
+1,14,tile,,0,StA,GrimoireLab,#14,JQuery,steelblue,#1e75b1
+1,14,tile,,0,StA,GrimoireLab,#2,JQuery,teal,#155995
+1,14,tile,,0,StA,GrimoireLab,#1,JQuery,teal,#155b97
+1,14,tile,,0,StA,GrimoireLab,#20,JQuery,lavender,#deebf7
+1,14,tile,,0,StA,GrimoireLab,#21,JQuery,steelblue,#3a88bd
+1,14,tile,,0,StA,GrimoireLab,#3,JQuery,teal,#13528d
+1,14,tile,,0,StA,GrimoireLab,#8,JQuery,steelblue,#1c6fab
+1,14,tile,,0,StA,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,StA,GrimoireLab,#17,JQuery,steelblue,#1d72ae
+1,14,tile,,0,StA,GrimoireLab,#16,JQuery,lavender,#deebf7
+1,14,tile,,0,StA,GrimoireLab,#23,JQuery,lavender,#deebf7
+1,14,tile,,0,StA,GrimoireLab,#5,JQuery,teal,#1965a1
+1,14,tile,,0,StA,GrimoireLab,#13,JQuery,darkcyan,#1a68a4
+1,14,tile,,0,BugFixes,GrimoireLab,#7,JQuery,cornflowerblue,#62a0cb
+1,14,tile,,0,BugFixes,GrimoireLab,#15,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,BugFixes,GrimoireLab,#22,JQuery,lavender,#deebf7
+1,14,tile,,0,BugFixes,GrimoireLab,#19,JQuery,lavender,#deebf7
+1,14,tile,,0,BugFixes,GrimoireLab,#10,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,BugFixes,GrimoireLab,#11,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,BugFixes,GrimoireLab,#6,JQuery,steelblue,#5095c5
+1,14,tile,,0,BugFixes,GrimoireLab,#4,JQuery,steelblue,#5095c5
+1,14,tile,,0,BugFixes,GrimoireLab,#12,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,BugFixes,GrimoireLab,#9,JQuery,skyblue,#7aaed3
+1,14,tile,,0,BugFixes,GrimoireLab,#18,JQuery,skyblue,#7aaed3
+1,14,tile,,0,BugFixes,GrimoireLab,#14,JQuery,skyblue,#7aaed3
+1,14,tile,,0,BugFixes,GrimoireLab,#2,JQuery,steelblue,#5397c6
+1,14,tile,,0,BugFixes,GrimoireLab,#1,JQuery,steelblue,#5095c5
+1,14,tile,,0,BugFixes,GrimoireLab,#20,JQuery,lavender,#deebf7
+1,14,tile,,0,BugFixes,GrimoireLab,#21,JQuery,lavender,#deebf7
+1,14,tile,,0,BugFixes,GrimoireLab,#3,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,BugFixes,GrimoireLab,#8,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,BugFixes,GrimoireLab,#24,JQuery,lightgray,#d3d3d3
+1,14,tile,,0,BugFixes,GrimoireLab,#17,JQuery,skyblue,#7aaed3
+1,14,tile,,0,BugFixes,GrimoireLab,#16,JQuery,lavender,#deebf7
+1,14,tile,,0,BugFixes,GrimoireLab,#23,JQuery,lavender,#deebf7
+1,14,tile,,0,BugFixes,GrimoireLab,#5,JQuery,cornflowerblue,#6ba5ce
+1,14,tile,,0,BugFixes,GrimoireLab,#13,JQuery,lavender,#deebf7

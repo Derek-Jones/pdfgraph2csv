@@ -22,7 +22,17 @@ from collections.abc import Sequence
 from typing import Callable
 
 from .. import parts as partsmod
-from ..geometry import height, median, mid_x, mid_y, transform_box, vertices, width
+from ..geometry import (
+    height,
+    median,
+    mid_x,
+    mid_y,
+    path_bbox,
+    transform_box,
+    vertices,
+    width,
+)
+from ..graphs.nongraphs import numbers_on_colour
 from ..model import (
     RGB,
     AxisMap,
@@ -34,9 +44,11 @@ from ..model import (
     Path,
     Picture,
     Point,
+    RectPart,
     ScaleTicks,
     Symbol,
     Text,
+    is_nominal,
     text_of,
 )
 from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol, white_edge
@@ -316,9 +328,21 @@ def _on_tile(s: Symbol, grid: PointGrid[Symbol]) -> bool:
 _IN_TILE = 1.1  # a mark in a tile: at most 1.1 times its smaller side
 
 
-_TILE_MAX_FRAC = 0.2    # a tile is at most a fifth of the plot
+_TILE_MAX_FRAC = 0.2    # a tile is at most a fifth of the plot one way
+_TILE_HALF = 0.5        # and half of it the other (3030207.3030221-007: three rows)
+_TILE_COLUMN_FRAC = 0.25  # a column's cells up to a quarter wider or narrower (3030207.3030221-007)
+_TILE_ABUT_PT = 0.5     # side by side with a tile within 0.5 pt (3030207.3030221-007)
 _TILE_EDGE_FRAC = 0.05  # tiles past the plot box: within 5% of its size
 _ON_BOX_PT = 1.0        # a small map's tile middles on the plot box: within 1 pt
+_TILE_FRAME_MAX = 0.1   # a tile's own outline: at most 0.1 of its smaller side wide (2016syllogisms-indvl-diffs-003)
+
+
+def _thin_frame(r: RectPart) -> bool:
+    """Is a filled rectangle's outline thin, at most a tenth of its smaller
+    side (the cell frames of 2016syllogisms-indvl-diffs-003's grey tables,
+    each cell filled and outlined in one path, 0.16 pt round 6 x 5.4 pt)?"""
+    st = r["path"].style
+    return st is not None and st[0] is not None and float(st[0]) <= _TILE_FRAME_MAX * min(r["w"], r["h"])
 
 
 def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> list[Symbol]:
@@ -344,8 +368,8 @@ def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> li
     # (the page's upright rectangles, read once: parts.py)
     rects = parts.rects if parts is not None else Parts(paths).rects
     for r in rects:
-        if not r["filled"] or (r["stroked"] and not white_edge(r)):
-            continue                    # (a white edge parts cells: parts.white_edge)
+        if not r["filled"] or (r["stroked"] and not white_edge(r) and not _thin_frame(r)):
+            continue                    # (a white edge parts cells: parts.white_edge; a thin frame outlines one)
         if x0 < r["cx"] < x1 and y0 < r["cy"] < y1:
             cands.append(r)
         elif x0 - mx < r["cx"] < x1 + mx and y0 - my < r["cy"] < y1 + my:
@@ -354,11 +378,32 @@ def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> li
         return []
     tw = median(r["w"] for r in cands)
     th = median(r["h"] for r in cands)
-    if tw <= 0 or th <= 0 or tw > _TILE_MAX_FRAC * (x1 - x0) or th > _TILE_MAX_FRAC * (y1 - y0):
+    # (a fifth of the plot one way at most - a map of three rows has tall
+    # tiles, its 35 columns narrow: 3030207.3030221-007's table (a) - and
+    # half of it either way)
+    if tw <= 0 or th <= 0 or (tw > _TILE_MAX_FRAC * (x1 - x0) and th > _TILE_MAX_FRAC * (y1 - y0)) or \
+            tw > _TILE_HALF * (x1 - x0) or th > _TILE_HALF * (y1 - y0):
         return []
     tiles = [r for r in cands if tile_sized(r, tw, th)]
     if len(tiles) < partsmod._TILES_MIN or len({r["path"].fill_rgb for r in tiles}) < partsmod._TILE_COLOURS_MIN:
         return []
+    # (a spreadsheet's columns differ in width: cells of the tiles' height,
+    # up to a quarter wider or narrower, side by side with a tile on its
+    # row - 3030207.3030221-007's "remove 1M" column 5.3 pt wide, the
+    # others 6.1)
+    have = {id(r) for r in tiles}
+    odd = [r for r in cands if id(r) not in have and abs(r["h"] - th) <= partsmod._TILE_SAME * th and
+           abs(r["w"] - tw) <= _TILE_COLUMN_FRAC * tw]
+    grew = True
+    while odd and grew:
+        grew = False
+        for r in list(odd):
+            if any(abs(t["cy"] - r["cy"]) <= _TILE_ABUT_PT and
+                   min(abs((t["cx"] - t["w"] / 2) - (r["cx"] + r["w"] / 2)), abs((t["cx"] + t["w"] / 2) - (r["cx"] - r["w"] / 2)))
+                   <= _TILE_ABUT_PT for t in tiles):
+                tiles.append(r)
+                odd.remove(r)
+                grew = True
     # tiles abut: half of them or more have a neighbour one tile across or
     # up (the dots of dotted grid lines, 2355585.2355594-006, stand apart)
     at = {tile_place(r, tw, th) for r in tiles}
@@ -387,6 +432,7 @@ _HEX_SIDES = 0.15      # a hexagon's sides equal within 15%
 _HEX_SAME = 0.05       # hexagons of one size within 5%
 _HEX_TOUCH = 0.5       # half of them beside another
 _HEX_NEXT = 0.1        # (centres one hexagon width apart, within 10%)
+_HEX_OVERLAP = 0.1     # at most 10% of them over another (nearer than 0.9 of a width: Fuchs_PhD-062's markers)
 _HEX_MERGE_PT = 0.01   # (a vertex repeated within 0.01 pt is one)
 
 
@@ -424,7 +470,8 @@ def hex_tiles(g: GraphOut, paths: list[Path]) -> list[Symbol]:
     hexbin, a hexagon per bin, coloured by its count): five or more filled
     hexagons of one size (within 5%) centred in the plot (or within 5% of
     its size past it), half of them or more one hexagon width or height
-    (within 10%) from another.  Each is a tile (a heat map's: valued by a
+    (within 10%) from another, at most a tenth of them over another (their
+    centres nearer than 0.9 of a width).  Each is a tile (a heat map's: valued by a
     colour bar) at its centre.  Returns [tile symbol] or []."""
     x0, y0, x1, y1 = g["rect"]
     mx, my = _TILE_EDGE_FRAC * (x1 - x0), _TILE_EDGE_FRAC * (y1 - y0)
@@ -453,6 +500,12 @@ def hex_tiles(g: GraphOut, paths: list[Path]) -> list[Symbol]:
         return any(o is not h and any(abs(math.dist(o[:2], h[:2]) - d) <= _HEX_NEXT * d for d in steps)
                    for o in grid.near(h[0], h[1]))
     if sum(1 for _p, h in hexes if beside(h)) < _HEX_TOUCH * len(hexes):
+        return []
+    # (bins tile the plane: hexagons over each other are markers -
+    # Fuchs_PhD-062's 5nm series, columns of overlapping hexagons)
+    close = min(hw, hh) * (1 - _HEX_NEXT)
+    if sum(1 for _p, h in hexes if any(o is not h and math.dist(o[:2], h[:2]) < close
+                                       for o in grid.near(h[0], h[1]))) > _HEX_OVERLAP * len(hexes):
         return []
     out: list[Symbol] = []
     for p, (cx, cy, w, hgt) in hexes:
@@ -636,9 +689,9 @@ def image_tiles(g: GraphOut, pictures: Sequence[Picture]) -> list[Symbol]:
         ys = _cells(g["y"]["map"], by0, by1, h)
         if len(xs) < 2 or len(ys) < 2 or len(xs) * len(ys) > _PICTURE_MAX_CELLS:
             continue
-        cw = (bx1 - bx0) / len(xs) if g["x"]["map"]["kind"] != "nominal" else \
+        cw = (bx1 - bx0) / len(xs) if not is_nominal(g["x"]) else \
             min(q - p for p, q in zip(xs, xs[1:]))
-        ch = (by1 - by0) / len(ys) if g["y"]["map"]["kind"] != "nominal" else \
+        ch = (by1 - by0) / len(ys) if not is_nominal(g["y"]) else \
             min(q - p for p, q in zip(ys, ys[1:]))
         tiles: list[Symbol] = []
         for cy in ys:
@@ -808,3 +861,61 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
         outlines = _cell_outlines(symbols, tiles, (ax0, ay0, ax1, ay1))
         symbols[:] = [s for s in symbols if not _on_tile(s, grid) and not cell(s) and id(s) not in outlines]
         symbols += tiles
+
+
+_CELL_NUMBER = re.compile(r"^[+-\u2212]?(\d+\.?\d*|\.\d+)%?$")
+
+
+def add_number_cells(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], paths: list[Path]) -> None:
+    """Heat maps drawn without tiles: a graph with a category axis each
+    way, no tiles, whose numbers stand on coloured shapes in three colours
+    or more (graphs.nongraphs.numbers_on_colour) - 2510.06844v1-039's lower
+    matrix, each cell cut into four triangles, a value in each.  Every
+    crossing of the two axes' categories is a cell: a point there whose
+    value is the numbers in the cell (half the categories' spacing each
+    way), read clockwise from the top ("top,right,bottom,left", as that
+    figure's caption names the four: the user asked that each cell's
+    contents be reported).  The graph's other marks (the triangles read
+    as bars) go."""
+    for g in graphs:
+        mx, my = g["x"]["map"], g["y"]["map"]
+        if mx["kind"] != "nominal" or my["kind"] != "nominal" or g.get("rot"):
+            continue
+        x0, y0, x1, y1 = g["rect"]
+        mine = [s for s in symbols if x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1]
+        if any(s["shape"] == "tile" or s.get("cell") for s in mine):
+            continue
+        nums = [t for t in texts if _CELL_NUMBER.match(text_of(t).strip()) and
+                x0 <= t["center"][0] <= x1 and y0 <= t["center"][1] <= y1]
+        if not numbers_on_colour(g, nums, paths):
+            continue
+        xs = sorted(p for p, _n in mx["ticks"])
+        ys = sorted(p for p, _n in my["ticks"])
+        if len(xs) < 2 or len(ys) < 2:
+            continue
+        hx = median([b - a for a, b in zip(xs, xs[1:])]) / 2
+        hy = median([b - a for a, b in zip(ys, ys[1:])]) / 2
+        fills = [p for p in paths if p.fill and p.fill_rgb is not None]
+        cells: list[Symbol] = []
+        for cx in xs:
+            for cy in ys:
+                inside = [t for t in nums if abs(t["center"][0] - cx) < hx and abs(t["center"][1] - cy) < hy]
+                if not inside:
+                    continue
+                # (clockwise from the top: the quarter round the top first)
+                def turn(t: Text, cx: float = cx, cy: float = cy) -> float:
+                    return (math.atan2(t["center"][0] - cx, t["center"][1] - cy) + math.pi / 4) % (2 * math.pi)
+                inside.sort(key=turn)
+                words = [text_of(t).strip().replace("\u2212", "-") for t in inside]
+                # (the colour under the first number: the cell's top)
+                tx, ty = inside[0]["center"]
+                under = [p for p in fills if (b := path_bbox(p))[0] <= tx <= b[2] and b[1] <= ty <= b[3]]
+                top = under[-1] if under else None
+                cells.append({"shape": "square", "cx": cx, "cy": cy, "size": 2 * min(hx, hy), "w": 2 * hx, "h": 2 * hy,
+                              "filled": True, "rgb": top.fill_rgb if top is not None else None,
+                              "idx": top.idx if top is not None else inside[0].get("idx", 0),
+                              "cell": True, "label": ",".join(words)})
+        if not cells:
+            continue
+        gone = {id(s) for s in mine}
+        symbols[:] = [s for s in symbols if id(s) not in gone] + cells

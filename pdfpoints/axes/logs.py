@@ -9,7 +9,7 @@ import sys
 from typing import TYPE_CHECKING, cast
 
 from ..geometry import tolerance
-from ..model import Axis, Line, LogMap, ScaleAxis, ScaleTicks, Text, text_of
+from ..model import Axis, Line, LogMap, ScaleAxis, ScaleTicks, Text, is_nominal, text_of
 from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
 
 if TYPE_CHECKING:
@@ -135,7 +135,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
     for b in list(page.axis_facts.bare_axes):
         orient, X, lo, hi = b["orient"], b["pos"], b["lo"], b["hi"]
         line = Line(lo, hi, X)
-        if any(a["map"]["kind"] != "nominal" for a in axes_on(axes + out, orient, line, 1.0)):
+        if any(not is_nominal(a) for a in axes_on(axes + out, orient, line, 1.0)):
             continue
         ax = 1 if orient == "y" else 0         # coordinate along the axis
         near = []

@@ -12,6 +12,7 @@ The steps of building graphs (GRAPH_STEPS) run in order on one search
   crossing_pairs    axes crossing inside the plot (pairing.py)
   pair_graphs       each pair a graph with its plot box (pairing.py)
   twin_graphs       one plot with two scales joined; reading order (twins.py)
+  stacked_band_graphs  one frame divided into bands, a scale each (bands.py)
   panel_graphs      panels of small multiples, framed or open (panels.py)
   same_plot_graphs  one plot found twice (panels.py)
   broken_axis_graphs  two stretches of one broken axis joined (broken.py)
@@ -36,8 +37,9 @@ import sys
 from typing import TYPE_CHECKING, Callable
 
 from ..geometry import fmt_rect
-from ..model import CHECKING, Axis, Box, GraphGeometry, Path, Text, check_step
-from ..rules import Step
+from ..model import Axis, Box, GraphGeometry, Path, Text, check_step
+from ..rules import Step, note_made_by, run_steps
+from .bands import stacked_band_graphs
 from .broken import broken_axis_graphs
 from .facets import facet_graphs
 from .invariants import strict_problems
@@ -71,8 +73,8 @@ class GraphSearch:
             axes, paths, texts, boxes, debug, page
         self.xs = [a for a in axes if a["orient"] == "x"]
         self.ys = [a for a in axes if a["orient"] == "y"]
-        self.pairs = set()
-        self.pair_by = {}        # pair -> the step that chose it
+        self.pairs: set[tuple[int, int]] = set()
+        self.pair_by: dict[tuple[int, int], str] = {}        # pair -> the step that chose it
         self.graphs = []
         # the regions that look like plots, found from the drawing before
         # any pairing (graphs.plotboxes)
@@ -109,9 +111,10 @@ def no_table_graphs(s: GraphSearch) -> None:
 
 # the steps of building graphs, in order (each sees what those before made;
 # producers/habits/r.py plugs panel_graphs in after twin_graphs)
-GRAPH_STEPS: list[Step[Callable[[GraphSearch], None]]] = [Step(f.__name__, f, f.__doc__) for f in (
+GraphStep = Step[Callable[[GraphSearch], None]]
+GRAPH_STEPS: list[GraphStep] = [Step(f.__name__, f, f.__doc__) for f in (
     lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs,
-    same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, unread_scale_graphs,
+    stacked_band_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, unread_scale_graphs,
     no_table_graphs,
     resolve_graphs)]
 
@@ -122,31 +125,28 @@ def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], bo
     order on one search (GraphSearch).  `--debug` reports the pairs and
     graphs after each step that changes them."""
     s = GraphSearch(axes, paths, texts, boxes, debug, page=page)
-    for step in GRAPH_STEPS:
-        before = (len(s.xs), len(s.ys), len(s.pairs), len(s.graphs))
-        pairs = set(s.pairs)
-        graphs = {id(g) for g in s.graphs}
-        step.run(s)
-        if CHECKING:
-            check_step("graph step " + step.name, graphs=s.graphs)
-            broken = strict_problems(s.graphs)
-            if broken:
-                raise ValueError(f"page {page.number} graph step {step.name}: " + "; ".join(broken))
+
+    def held(_st: GraphStep) -> tuple[tuple[int, int, int, int], set[tuple[int, int]], set[int]]:
+        return (len(s.xs), len(s.ys), len(s.pairs), len(s.graphs)), set(s.pairs), {id(g) for g in s.graphs}
+
+    def checked(where: str, _held: object) -> None:
+        check_step(where, graphs=s.graphs)
+        broken = strict_problems(s.graphs)
+        if broken:
+            raise ValueError(f"page {page.number} {where}: " + "; ".join(broken))
+
+    def noted(step: GraphStep, was: tuple[tuple[int, int, int, int], set[tuple[int, int]], set[int]], _r: None) -> bool:
         # (the record of why each graph exists: the step that chose each
         # pair, then those that made or remade each graph)
+        before, pairs, graphs = was
         for p in s.pairs - pairs:
             s.pair_by[p] = step.name
-        for g in s.graphs:
-            if id(g) in graphs:
-                continue
-            old = g.get("made_by")
-            if not old:
-                g["made_by"] = step.name
-            elif not old.endswith(step.name) and step.name != "pair_graphs":
-                g["made_by"] = old + " > " + step.name
+        note_made_by(s.graphs, graphs, step.name, extend=step.name != "pair_graphs")
         after = (len(s.xs), len(s.ys), len(s.pairs), len(s.graphs))
         if debug and after != before:
             print(f"[debug] page {page.number} graphs {step.name}: axes {before[0]}+{before[1]} -> {after[0]}+{after[1]}, pairs {before[2]} -> {after[2]}, graphs {before[3]} -> {after[3]}", file=sys.stderr)
+        return False
+    run_steps(GRAPH_STEPS, lambda st: st.run(s), where="graph step", before=held, after=noted, check=checked)
     # (each graph matched with the plot box its rect fits; a rect well
     # short of its box is a check - graphs.plotboxes)
     match_plot_boxes(s.graphs, s.plot_boxes)

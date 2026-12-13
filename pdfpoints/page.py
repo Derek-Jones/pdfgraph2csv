@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Set as AbstractSet
 from typing import TYPE_CHECKING, Any, Callable
 
-from .model import Axis, BareAxis, Box, Label, Line, PartKey, Point
+from .model import Axis, BareAxis, Box, Label, Line, PartKey, Point, Text
 from .spatial import PageIndex
 
 if TYPE_CHECKING:
@@ -33,6 +33,7 @@ class TextFacts:
         "break_marks",
         "clock_times",
         "hiding_paths",
+        "joined_labels",
         "minus_paths",
         "nominal_labels",
         "subscripts",
@@ -54,6 +55,10 @@ class TextFacts:
         # non-numeric label candidates: short texts and unread words; read
         # by axes (category axes, titles), labels.nominal_axis
         self.nominal_labels: list[Label] = []
+        # level texts too long to be a label, of two words or more: perhaps
+        # labels set close together and read as one (labels._words_on_places
+        # splits them when each word lies on a tick - zheng-phd-143)
+        self.joined_labels: list[Text] = []
         # ids of the small numbers joined as subscripts to the words before
         # them in nominal_labels ("N" + "2": text.join_subscripts); read by
         # axes.find_axes (no tick numbers)

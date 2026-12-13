@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,9,"Pearson correlation between the transformed productivity and network metrics, calculated by the original study (top plot) and by the replication (bottom plot) using data extracted by Codeface (top tile), git2net (right tile), GrimoireLab (bottom tile) and Kaiaulu (left tile).",TeX,,49,Commits (log),FModR,Commits (log),FModR
+1,2,,9,"Pearson correlation between the transformed productivity and network metrics, calculated by the original study (top plot) and by the replication (bottom plot) using data extracted by Codeface (top tile), git2net (right tile), GrimoireLab (bottom tile) and Kaiaulu (left tile).",TeX,,49,Commits (log),FModR,Commits (log),FModR

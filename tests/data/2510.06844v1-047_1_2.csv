@@ -1,0 +1,211 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,2,tile,,0,Total A,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,Total A,Codeface,#21,AngularJS,steelblue,#2f82b9
+1,2,tile,,0,Total A,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,Total A,Codeface,#23,AngularJS,steelblue,#5095c5
+1,2,tile,,0,Total A,Codeface,#27,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,Total A,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,Total A,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,Total A,Codeface,#15,AngularJS,steelblue,#1b6eaa
+1,2,tile,,0,Total A,Codeface,#12,AngularJS,teal,#165e9a
+1,2,tile,,0,Total A,Codeface,#18,AngularJS,darkcyan,#1a68a4
+1,2,tile,,0,Total A,Codeface,#7,AngularJS,teal,#13548f
+1,2,tile,,0,Total A,Codeface,#16,AngularJS,steelblue,#1b6da9
+1,2,tile,,0,Total A,Codeface,#4,AngularJS,teal,#17609c
+1,2,tile,,0,Total A,Codeface,#26,AngularJS,steelblue,#267cb6
+1,2,tile,,0,Total A,Codeface,#9,AngularJS,teal,#18639e
+1,2,tile,,0,Total A,Codeface,#2,AngularJS,teal,#1864a0
+1,2,tile,,0,Total A,Codeface,#5,AngularJS,teal,#18629e
+1,2,tile,,0,Total A,Codeface,#14,AngularJS,steelblue,#1e75b1
+1,2,tile,,0,Total A,Codeface,#10,AngularJS,teal,#1966a1
+1,2,tile,,0,Total A,Codeface,#3,AngularJS,teal,#155b96
+1,2,tile,,0,Total A,Codeface,#11,AngularJS,darkcyan,#1b6ba7
+1,2,tile,,0,Total A,Codeface,#13,AngularJS,steelblue,#1c70ac
+1,2,tile,,0,Total A,Codeface,#6,AngularJS,teal,#17629d
+1,2,tile,,0,Total A,Codeface,#17,AngularJS,steelblue,#1b6ca8
+1,2,tile,,0,Total A,Codeface,#20,AngularJS,steelblue,#1d74b0
+1,2,tile,,0,Total A,Codeface,#8,AngularJS,steelblue,#1b6da9
+1,2,tile,,0,Total A,Codeface,#29,AngularJS,steelblue,#3484bb
+1,2,tile,,0,Total A,Codeface,#25,AngularJS,steelblue,#277db7
+1,2,tile,,0,Total A,Codeface,#22,AngularJS,steelblue,#1d73af
+1,2,tile,,0,Total A,Codeface,#19,AngularJS,steelblue,#1d73af
+1,2,tile,,0,INA,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,INA,Codeface,#21,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,INA,Codeface,#23,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#27,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,INA,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,INA,Codeface,#15,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#12,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#18,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#7,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#16,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#4,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#26,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#9,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,INA,Codeface,#2,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#5,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#14,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#10,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#3,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#11,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#13,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#6,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#17,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#20,AngularJS,steelblue,#579ac7
+1,2,tile,,0,INA,Codeface,#8,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#29,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#25,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#22,AngularJS,lavender,#deebf7
+1,2,tile,,0,INA,Codeface,#19,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,ENA,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ENA,Codeface,#21,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ENA,Codeface,#23,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#27,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ENA,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ENA,Codeface,#15,AngularJS,steelblue,#5397c6
+1,2,tile,,0,ENA,Codeface,#12,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#18,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,ENA,Codeface,#7,AngularJS,steelblue,#408bbf
+1,2,tile,,0,ENA,Codeface,#16,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#4,AngularJS,cornflowerblue,#62a0cb
+1,2,tile,,0,ENA,Codeface,#26,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#9,AngularJS,steelblue,#277db7
+1,2,tile,,0,ENA,Codeface,#2,AngularJS,steelblue,#267cb6
+1,2,tile,,0,ENA,Codeface,#5,AngularJS,steelblue,#3786bc
+1,2,tile,,0,ENA,Codeface,#14,AngularJS,steelblue,#468fc1
+1,2,tile,,0,ENA,Codeface,#10,AngularJS,steelblue,#2179b4
+1,2,tile,,0,ENA,Codeface,#3,AngularJS,steelblue,#3585bb
+1,2,tile,,0,ENA,Codeface,#11,AngularJS,lavender,#deebf7
+1,2,tile,,0,ENA,Codeface,#13,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,ENA,Codeface,#6,AngularJS,steelblue,#3887bd
+1,2,tile,,0,ENA,Codeface,#17,AngularJS,steelblue,#4b92c3
+1,2,tile,,0,ENA,Codeface,#20,AngularJS,steelblue,#3686bc
+1,2,tile,,0,ENA,Codeface,#8,AngularJS,steelblue,#3988bd
+1,2,tile,,0,ENA,Codeface,#29,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,ENA,Codeface,#25,AngularJS,steelblue,#3484bb
+1,2,tile,,0,ENA,Codeface,#22,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,ENA,Codeface,#19,AngularJS,steelblue,#418cc0
+1,2,tile,,0,ILA,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ILA,Codeface,#21,AngularJS,steelblue,#2f82b9
+1,2,tile,,0,ILA,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ILA,Codeface,#23,AngularJS,steelblue,#5095c5
+1,2,tile,,0,ILA,Codeface,#27,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,ILA,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ILA,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ILA,Codeface,#15,AngularJS,steelblue,#1e76b2
+1,2,tile,,0,ILA,Codeface,#12,AngularJS,teal,#165e9a
+1,2,tile,,0,ILA,Codeface,#18,AngularJS,darkcyan,#1a68a4
+1,2,tile,,0,ILA,Codeface,#7,AngularJS,teal,#155994
+1,2,tile,,0,ILA,Codeface,#16,AngularJS,steelblue,#1c70ac
+1,2,tile,,0,ILA,Codeface,#4,AngularJS,teal,#1864a0
+1,2,tile,,0,ILA,Codeface,#26,AngularJS,steelblue,#267cb6
+1,2,tile,,0,ILA,Codeface,#9,AngularJS,darkcyan,#1a6aa5
+1,2,tile,,0,ILA,Codeface,#2,AngularJS,darkcyan,#1a68a4
+1,2,tile,,0,ILA,Codeface,#5,AngularJS,teal,#1967a3
+1,2,tile,,0,ILA,Codeface,#14,AngularJS,steelblue,#1e76b2
+1,2,tile,,0,ILA,Codeface,#10,AngularJS,teal,#1967a3
+1,2,tile,,0,ILA,Codeface,#3,AngularJS,lavender,#deebf7
+1,2,tile,,0,ILA,Codeface,#11,AngularJS,darkcyan,#1b6ba7
+1,2,tile,,0,ILA,Codeface,#13,AngularJS,steelblue,#1c71ac
+1,2,tile,,0,ILA,Codeface,#6,AngularJS,teal,#18629e
+1,2,tile,,0,ILA,Codeface,#17,AngularJS,steelblue,#1b6da8
+1,2,tile,,0,ILA,Codeface,#20,AngularJS,steelblue,#227ab5
+1,2,tile,,0,ILA,Codeface,#8,AngularJS,lavender,#deebf7
+1,2,tile,,0,ILA,Codeface,#29,AngularJS,steelblue,#3485bb
+1,2,tile,,0,ILA,Codeface,#25,AngularJS,steelblue,#3988bd
+1,2,tile,,0,ILA,Codeface,#22,AngularJS,steelblue,#1d73af
+1,2,tile,,0,ILA,Codeface,#19,AngularJS,steelblue,#1d74b0
+1,2,tile,,0,ELA,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ELA,Codeface,#21,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ELA,Codeface,#23,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#27,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ELA,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,ELA,Codeface,#15,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,ELA,Codeface,#12,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#18,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#7,AngularJS,steelblue,#438dc0
+1,2,tile,,0,ELA,Codeface,#16,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#4,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,ELA,Codeface,#26,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#9,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#2,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#5,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,ELA,Codeface,#14,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#10,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,ELA,Codeface,#3,AngularJS,steelblue,#468fc1
+1,2,tile,,0,ELA,Codeface,#11,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#13,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,ELA,Codeface,#6,AngularJS,steelblue,#4b92c3
+1,2,tile,,0,ELA,Codeface,#17,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#20,AngularJS,cornflowerblue,#5c9cc9
+1,2,tile,,0,ELA,Codeface,#8,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#29,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#25,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#22,AngularJS,lavender,#deebf7
+1,2,tile,,0,ELA,Codeface,#19,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,StA,Codeface,#21,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,StA,Codeface,#23,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#27,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,StA,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,StA,Codeface,#15,AngularJS,steelblue,#1d72ae
+1,2,tile,,0,StA,Codeface,#12,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#18,AngularJS,cornflowerblue,#66a3cd
+1,2,tile,,0,StA,Codeface,#7,AngularJS,teal,#155a96
+1,2,tile,,0,StA,Codeface,#16,AngularJS,steelblue,#1e77b3
+1,2,tile,,0,StA,Codeface,#4,AngularJS,darkcyan,#1a68a4
+1,2,tile,,0,StA,Codeface,#26,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#9,AngularJS,darkcyan,#1a68a4
+1,2,tile,,0,StA,Codeface,#2,AngularJS,steelblue,#1b6da9
+1,2,tile,,0,StA,Codeface,#5,AngularJS,darkcyan,#1a69a5
+1,2,tile,,0,StA,Codeface,#14,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#10,AngularJS,steelblue,#2f81b9
+1,2,tile,,0,StA,Codeface,#3,AngularJS,teal,#155b97
+1,2,tile,,0,StA,Codeface,#11,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#13,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,StA,Codeface,#6,AngularJS,steelblue,#227ab5
+1,2,tile,,0,StA,Codeface,#17,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#20,AngularJS,steelblue,#3d8abe
+1,2,tile,,0,StA,Codeface,#8,AngularJS,steelblue,#1b6eaa
+1,2,tile,,0,StA,Codeface,#29,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#25,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#22,AngularJS,lavender,#deebf7
+1,2,tile,,0,StA,Codeface,#19,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#1,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,BugFixes,Codeface,#21,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#24,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,BugFixes,Codeface,#23,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#27,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#28,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,BugFixes,Codeface,#30,AngularJS,lightgray,#d3d3d3
+1,2,tile,,0,BugFixes,Codeface,#15,AngularJS,cornflowerblue,#62a0cb
+1,2,tile,,0,BugFixes,Codeface,#12,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#18,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,BugFixes,Codeface,#7,AngularJS,steelblue,#4d93c4
+1,2,tile,,0,BugFixes,Codeface,#16,AngularJS,steelblue,#5397c6
+1,2,tile,,0,BugFixes,Codeface,#4,AngularJS,steelblue,#418cc0
+1,2,tile,,0,BugFixes,Codeface,#26,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#9,AngularJS,steelblue,#468fc1
+1,2,tile,,0,BugFixes,Codeface,#2,AngularJS,cornflowerblue,#5c9cc9
+1,2,tile,,0,BugFixes,Codeface,#5,AngularJS,steelblue,#418cc0
+1,2,tile,,0,BugFixes,Codeface,#14,AngularJS,steelblue,#5095c5
+1,2,tile,,0,BugFixes,Codeface,#10,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,BugFixes,Codeface,#3,AngularJS,steelblue,#4b92c3
+1,2,tile,,0,BugFixes,Codeface,#11,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,BugFixes,Codeface,#13,AngularJS,steelblue,#579ac7
+1,2,tile,,0,BugFixes,Codeface,#6,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,BugFixes,Codeface,#17,AngularJS,cornflowerblue,#6ba5ce
+1,2,tile,,0,BugFixes,Codeface,#20,AngularJS,steelblue,#4d93c4
+1,2,tile,,0,BugFixes,Codeface,#8,AngularJS,cornflowerblue,#62a0cb
+1,2,tile,,0,BugFixes,Codeface,#29,AngularJS,skyblue,#7aaed3
+1,2,tile,,0,BugFixes,Codeface,#25,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#22,AngularJS,lavender,#deebf7
+1,2,tile,,0,BugFixes,Codeface,#19,AngularJS,steelblue,#579ac7

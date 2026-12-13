@@ -10,7 +10,7 @@ from __future__ import annotations
 import bisect
 import math
 from statistics import NormalDist
-from typing import TYPE_CHECKING, Callable, Protocol, overload
+from typing import TYPE_CHECKING, Callable, Protocol, cast, overload
 
 from .geometry import bbox_of, control_points, height, least_squares, median, width
 from .model import (
@@ -473,13 +473,21 @@ def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, str]], int]:
 
 
 def nominal_map(labelled: list[Labelled]) -> NominalMap:
-    """Mapping of a category axis: [((position, label), text item)]."""
+    """Mapping of a category axis: [((position, label), text item)].  Names
+    of two rows (axes.categories.grouped_category_ticks_axis) are kept with
+    their group's name and their own apart, for the group column."""
     ticks: list[tuple[float, str]] = []
-    for (p, v), _ in labelled:
+    groups: dict[str, tuple[str, str]] = {}
+    for (p, v), t in labelled:
         assert isinstance(v, str), "a category axis's names are text"
         ticks.append((p, v))
-    return {"kind": "nominal", "ticks": ticks, "a": 0.0, "b": 0.0,
-            "n": len(labelled), "resid": 0.0, "range": 1.0}
+        if (gn := t.get("group_name")) is not None:
+            groups[v] = cast("tuple[str, str]", gn)
+    m: NominalMap = {"kind": "nominal", "ticks": ticks, "a": 0.0, "b": 0.0,
+                     "n": len(labelled), "resid": 0.0, "range": 1.0}
+    if groups:
+        m["groups"] = groups
+    return m
 
 
 _BREAK_MAX_PT = 20  # an axis-break wiggle is under 20 pt

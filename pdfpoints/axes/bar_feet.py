@@ -12,8 +12,14 @@ from typing import TYPE_CHECKING
 
 from ..geometry import median
 from ..model import Axis, Label, Line, RectPart
-from ..parts import parts_of
-from .build import _LINE_TOL_FRAC, axes_from_group, axes_on, label_tick_group
+from ..parts import filled_rects
+from .build import (
+    _LINE_TOL_FRAC,
+    axes_from_group,
+    axes_on,
+    label_tick_group,
+    zero_lines,
+)
 from .categories import category_label_ticks_axis, number_category_ticks_axis
 from .labelled import label_ticks_axis
 
@@ -40,13 +46,8 @@ def detect_bar_feet_axes(s: AxisSearch) -> None:
     bars under each).  boxer 16, 25, 29 and 45 (R and Excel bar charts with
     no x axis line); boxer 1 and 31 (two categories)."""
     axes, debug, page = s.axes, s.debug, s.page
-    parts = parts_of(page)
-    rects = [r for r in parts.rects if r["filled"] and r["path"].fill_rgb is not None]
-    for ya in [a for a in axes if a["orient"] == "y" and a["map"]["kind"] == "linear"]:
-        m = ya["map"]
-        if not m.get("a"):
-            continue
-        y0 = -m["b"] / m["a"]
+    rects = filled_rects(page)
+    for ya, y0 in zero_lines(axes):
         span = ya["hi"] - ya["lo"]
         if not ya["lo"] - _FEET_PT <= y0 <= ya["hi"]:
             continue
@@ -80,14 +81,29 @@ def detect_bar_feet_axes(s: AxisSearch) -> None:
                 file=sys.stderr)
 
 
+_WHITE_MIN = 0.99  # white: every component over 0.99
+
+
+def _white_background(r: RectPart, ya: Axis) -> bool:
+    """Is rectangle r white, with no outline, its top at the top of y axis
+    ya's line (within _FEET_PT)?  Then it is the plot's background."""
+    rgb = r["path"].fill_rgb
+    return rgb is not None and min(rgb) >= _WHITE_MIN and not r["path"].stroke and \
+        abs(r["box"][3] - ya["hi"]) <= _FEET_PT
+
+
 def _bars_on(rects: list[RectPart], ya: Axis, y0: float, span: float) -> list[RectPart]:
     """The bars standing on the zero level y0 right of the y axis: filled
     rectangles, their feet at y0 (two or more taller than 0.1 pt), one chart's run (gaps under four bar
     widths), the first no further from the axis than the row is wide."""
     # (bars of height 0 count for the row, not as bars: boxer 29's flat
     # bars between its two tall groups)
+    # (a white box with no outline up to the axis's top is a plot's
+    # background, no bar: 2612.13254v1-029's top row of matplotlib panels,
+    # each panel's white axes box standing on the shared zero level)
     cands = sorted((r for r in rects if abs(r["box"][1] - y0) <= _FEET_PT and r["h"] >= 0
-                    and r["box"][0] >= ya["pos"] - _FEET_PT and r["box"][3] - y0 <= _FEET_TALL * span),
+                    and r["box"][0] >= ya["pos"] - _FEET_PT and r["box"][3] - y0 <= _FEET_TALL * span
+                    and not _white_background(r, ya)),
                    key=lambda r: r["box"][0])
     # (a box over two bars' middles or more is the plot's background, no
     # bar: boxer 45's white plot area stands on the zero level too)

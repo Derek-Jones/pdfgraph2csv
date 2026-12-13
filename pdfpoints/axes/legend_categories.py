@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING
 
 from ..geometry import median, mid_y
 from ..model import RGB, Axis, Label, Line, RectPart, Text, text_of
-from ..parts import parts_of
-from .build import axes_from_group, label_tick_group
+from ..parts import filled_rects
+from .build import axes_from_group, label_tick_group, zero_lines
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -43,13 +43,8 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
     to its right).  The zero line becomes a category x axis, a category at
     each bar's middle named by its legend entry."""
     axes, debug, page = s.axes, s.debug, s.page
-    parts = parts_of(page)
-    rects = [r for r in parts.rects if r["filled"] and r["path"].fill_rgb is not None]
-    for ya in [a for a in axes if a["orient"] == "y" and a["map"]["kind"] == "linear"]:
-        m = ya["map"]
-        if not m.get("a"):
-            continue
-        y0 = -m["b"] / m["a"]
+    rects = filled_rects(page)
+    for ya, y0 in zero_lines(axes):
         if not ya["lo"] - _LEGCAT_BASE_PT <= y0 <= ya["hi"] + _LEGCAT_BASE_PT:
             continue
         if any(a["orient"] == "x" and abs(a["pos"] - y0) <= _LEGCAT_BASE_PT and

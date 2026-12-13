@@ -158,6 +158,7 @@
       ]
      },
      "position": "right",
+     "quantity": "Temperature",
      "reversed": false,
      "scale": "linear",
      "tick_max": 80.0,
@@ -167,6 +168,9 @@
       "implicit": false,
       "labelled": 7
      },
+     "title": "Temperature (\u00b0C)",
+     "unit": "\u00b0C",
+     "unit_source": "title",
      "value_max": 80.0028,
      "value_min": 19.9972
     }
@@ -8760,6 +8764,7 @@
       ]
      },
      "position": "right",
+     "quantity": "Temperature",
      "reversed": false,
      "scale": "linear",
      "tick_max": 50.0,
@@ -8769,6 +8774,9 @@
       "implicit": false,
       "labelled": 7
      },
+     "title": "Temperature (\u00b0C)",
+     "unit": "\u00b0C",
+     "unit_source": "title",
      "value_max": 50.0014,
      "value_min": 19.9958
     }

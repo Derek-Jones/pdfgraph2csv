@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ..geometry import overlap_area, rect_area, tolerance
-from ..model import Axis, GraphGeometry, axis_copy
+from ..model import Axis, GraphGeometry, axis_copy, is_nominal
 from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
 from .lookup import order_graphs
 
@@ -42,7 +42,7 @@ def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Pag
     out = list(graphs)
     for g in graphs:
         a = g["y"]
-        if not a["has_line"] or a["map"]["kind"] == "nominal" or a.get("shared"):
+        if not a["has_line"] or is_nominal(a) or a.get("shared"):
             continue
         span = a["hi"] - a["lo"]
         ttol = tolerance(_TICK_TOL_PT, _TICK_TOL_FRAC, span)
@@ -144,9 +144,9 @@ def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeo
             if any(overlap_area(cell, g["rect"]) > _CELL_COVERED * rect_area(cell) for g in out):
                 continue
             in_row = [g for g in graphs if same(g["rect"][1], y0) and same(g["rect"][3], y1)
-                      and g["y"]["map"]["kind"] != "nominal"]
+                      and not is_nominal(g["y"])]
             in_col = [g for g in graphs if same(g["rect"][0], x0) and same(g["rect"][2], x1)
-                      and g["x"]["map"]["kind"] != "nominal"]
+                      and not is_nominal(g["x"])]
             if not in_row or not in_col:
                 continue
             ya0, xa0 = in_row[0]["y"], in_col[0]["x"]
@@ -182,7 +182,7 @@ def row_on_shared_y(xs: list[Axis], ys: list[Axis], pairs: set[tuple[int, int]])
                 # 2020.01.30.927558.full-048 beside its heat map's rows)
                 gap = xa["lo"] - xb["hi"]
                 if abs(xb["pos"] - xa["pos"]) <= 1.0 and (abs(gap) <= 2.0 or (
-                        ys[j]["map"]["kind"] == "nominal" and 0 < gap <= _ROW_GAP_FRAC * (xa["hi"] - xa["lo"]))):
+                        is_nominal(ys[j]) and 0 < gap <= _ROW_GAP_FRAC * (xa["hi"] - xa["lo"]))):
                     pairs.add((i, j))
                     changed = True
                     break

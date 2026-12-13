@@ -82,7 +82,7 @@ from ..scope import on_page_end
 from . import page_cache
 from .fonts import FontInfo, FontSpec, register_fonts
 from .images import colour_strip, read_image, rows_uneven, strip_pixels
-from .shading import axis_fraction, shading_bbox, shading_colour
+from .shading import axis_ends, axis_fraction, shading_bbox, shading_colour
 from .tint import tint_function
 from .tokenizer import (
     Floats,
@@ -135,7 +135,7 @@ class Interpreter:
         self.fonts: dict[int, FontInfo] = {}          # id(pdfminer font) -> FontInfo
         self.notes: list[str] = []  # messages printed while drawing (again on a cache hit)
         self.drawn: dict[tuple[float | None, float | None, str | None, Box | None, str | None,
-                               tuple[str, str] | None], Drawn] = {}  # one Drawn per drawing state (model.Drawn)
+                               tuple[str, str] | None, Box | None], Drawn] = {}  # one Drawn per drawing state (model.Drawn)
 
     def run_page(self, page: Any, ctm: Matrix | None = None) -> None:
         """Execute a pdfminer PDFPage.  Page coordinates are the PDF's own
@@ -171,7 +171,14 @@ class Interpreter:
         """FontInfo for a pdfminer font (cached)."""
         key = id(font)
         if key not in self.fonts:
-            self.fonts[key] = FontInfo(font, spec)
+            # (kept on the font itself, which lives on from page to page
+            # when it is small (Document.forget_page): what it holds is the
+            # font's alone - cbook1_2's 11 500 made for 600 fonts)
+            info = getattr(font, "_pdfpoints_info", None)
+            if info is None:
+                info = FontInfo(font, spec)
+                font._pdfpoints_info = info
+            self.fonts[key] = info
         return self.fonts[key]
 
 
@@ -191,6 +198,7 @@ class ExtraState:
         self.clip: Box | None = None      # clipping box (x0, y0, x1, y1), None = page
         self.form_box: Box | None = None  # the /BBox of the Form XObjects being run (page space)
         self.form_key: str | None = None  # digest of the innermost form's content (repeated drawings)
+        self.form_sheet: Box | None = None  # the innermost form's own /BBox (page space), not cut to its windows
         self.font: FontInfo | None = None  # FontInfo of the current font
         self.gs_name = ""                 # name of the last ExtGState set (drawing style)
         self.fill_pattern: str | None = None  # name of the fill colour's pattern, if one
@@ -204,6 +212,9 @@ class ExtraState:
 _BIG_STREAM = 15000000     # a stream over 15 MB gets a note that it may take a while
 _OPAQUE_ALPHA = 0.99       # fill alpha 0.99 or more is opaque
 _SHADE_PAGE_FRAC = 0.5     # a shading over half the page is a backdrop (do_sh; argumentative_theory-predictions_evidence-007's bars are small)
+_SHADE_STRIP_LONG = 3.0   # dm-book-596: a shaded box three times as long as wide is a colour bar
+_SHADE_STRIP_SPAN = 0.5   # (its length showing half the shading's axis or more)
+_SHADE_STRIP_PX = 256     # sampled as a strip of 256 colours
 _NUMBER_GAP_EMS = 0.6      # a gap over 0.6 em splits numbers set in one string
 _SPACE_EMS = 0.15          # a gap over 0.15 em is a space
 _TJ_SPLIT_EMS = 0.1        # a TJ move right of 0.1 em up to a space between digit strings splits numbers
@@ -477,7 +488,8 @@ class ContentInterpreter(PDFPageInterpreter):
         do_sh)."""
         e = self.extra
         key = (_resolution(self.unit, self.ctm), _resolution(1.0, self.ctm), self.tool,
-               getattr(e, "form_box", None), getattr(e, "form_key", None), self.source)
+               getattr(e, "form_box", None), getattr(e, "form_key", None), self.source,
+               e.form_sheet)
         draw = self.page.drawn.get(key)
         if draw is None:
             draw = self.page.drawn[key] = Drawn(*key)
@@ -520,6 +532,33 @@ class ContentInterpreter(PDFPageInterpreter):
             return
         rect = [("m", x0, y0), ("l", x1, y0), ("l", x1, y1), ("l", x0, y1), ("h",)]
         self._record(build_subpaths(rect, IDENTITY), True, False, rgb)
+        self._shaded_strip(sh, (x0, y0, x1, y1))
+
+    def _shaded_strip(self, sh: Any, box: tuple[float, float, float, float]) -> None:
+        """An axial shading painted in a long, narrow box (three times as
+        long as wide or more) along the box's length: a colour bar drawn
+        as a gradient (dm-book-596: pgfplots' colour bars, each a form of
+        one "sh" whose colours run up the bar) is recorded as a colour
+        strip of _SHADE_STRIP_PX colours sampled along the box, as if it
+        were the one-pixel image other programs draw (colourbar.py)."""
+        x0, y0, x1, y1 = box
+        w, h = x1 - x0, y1 - y0
+        upright = h >= w
+        if min(w, h) <= 0 or max(w, h) < _SHADE_STRIP_LONG * min(w, h):
+            return
+        ends = axis_ends(sh, tuple(self.ctm), box, upright)
+        if ends is None or abs(ends[1] - ends[0]) < _SHADE_STRIP_SPAN:
+            return
+        t0, t1 = ends
+        n = _SHADE_STRIP_PX
+        # (an image's rows run top to bottom, its columns left to right)
+        ts = [t1 + (t0 - t1) * (k + 0.5) / n for k in range(n)] if upright else \
+            [t0 + (t1 - t0) * (k + 0.5) / n for k in range(n)]
+        rgb = [shading_colour(sh, t) for t in ts]
+        if any(c is None for c in rgb) or len(set(rgb)) < 2:
+            return
+        self.page.record("colour_strips", {"ctm": (w, 0.0, 0.0, h, x0, y0), "w": 1 if upright else n,
+                                           "h": n if upright else 1, "rgb": [c for c in rgb if c is not None]})
 
     def _dash(self) -> tuple[float, ...] | None:
         """The current dash pattern in page points (its dashes and gaps),
@@ -738,6 +777,13 @@ class ContentInterpreter(PDFPageInterpreter):
                 pen += (w * fs + tc + (tw if (code == 32 and not font.two_byte) else 0)) * th
         size = math.hypot(base[2] * efs, base[3] * efs)
         for txt, s0, s1, gl, apart in pieces:
+            # (invisible text with no letter or digit is no label, only a
+            # mark: TikZ's position marks, a "." in mode 3 at every picture
+            # - SoftwareCostEstMetricsManualDefenseSystems-103's ". ." ended
+            # the caption and named a series; invisible words stay, OCR text
+            # over a scan or over glyphs drawn as outlines)
+            if ts.render == 3 and not any(ch.isalnum() for ch in txt):
+                continue
             p0 = apply_matrix_pt(base, (s0, rise))
             top = apply_matrix_pt(base, (s0, rise + _CAP_HEIGHT * efs))
             text: Text = {
@@ -917,6 +963,7 @@ class ContentInterpreter(PDFPageInterpreter):
                         raise
                     except Exception:  # noqa: BLE001 - (an unreadable stream: no key)
                         extra.form_key = None
+                    extra.form_sheet = b
                     c = getattr(extra, "form_box", None)
                     extra.form_box = b if c is None else (max(b[0], c[0]), max(b[1], c[1]),
                                                           min(b[2], c[2]), min(b[3], c[3]))

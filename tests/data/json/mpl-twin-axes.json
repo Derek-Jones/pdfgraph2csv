@@ -152,6 +152,7 @@
       ]
      },
      "position": "right",
+     "quantity": "Pitch and Gate length",
      "reversed": false,
      "scale": "linear",
      "tick_max": 0.5,
@@ -161,6 +162,9 @@
       "implicit": false,
       "labelled": 9
      },
+     "title": "Pitch and Gate length (um)",
+     "unit": "um",
+     "unit_source": "title",
      "value_max": 0.52,
      "value_min": 0.08
     }
@@ -652,6 +656,7 @@
       ]
      },
      "position": "right",
+     "quantity": "value",
      "reversed": false,
      "scale": "linear",
      "tick_max": 8.0,
@@ -661,6 +666,7 @@
       "implicit": false,
       "labelled": 7
      },
+     "title": "value",
      "value_max": 8.15,
      "value_min": 4.85
     }

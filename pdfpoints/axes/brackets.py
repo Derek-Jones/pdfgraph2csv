@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import collections
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, cast
 
-from ..geometry import median, mid_x, mid_y
-from ..model import Box, Line, Text, text_of
+from ..geometry import median, mid_x, mid_y, union_box
+from ..model import Box, Label, Line, Text, is_nominal, text_of
+
+Piece = tuple[float, float, float]   # a straight stroke: (low end, high end, place across)
 from .build import axes_from_group, label_tick_group
 
 if TYPE_CHECKING:
@@ -42,19 +44,20 @@ def detect_bracket_axes(s: AxisSearch) -> None:
     # cells of 1 pt: ThomasBockPhD-073 strokes 49 000 markers on one spot)
     hs = {(round(a, 2), round(b, 2), round(p, 2)) for a, b, p in s.hs_all}
     vs = {(round(a, 2), round(b, 2), round(p, 2)) for a, b, p in s.vs_all}
-    ends = collections.defaultdict(list)      # (side, cell x, cell y) -> pieces
-    column = collections.defaultdict(list)    # (side, cell x) -> pieces
+    ends: dict[tuple[int, int, int], list[Piece]] = collections.defaultdict(list)   # (side, cell x, cell y) -> pieces
+    column: dict[tuple[int, int], list[Piece]] = collections.defaultdict(list)      # (side, cell x) -> pieces
     for a, b, p in hs:
         for side, xe in ((1, a), (-1, b)):
             ends[(side, round(xe), round(p))].append((a, b, p))
             column[(side, round(xe))].append((a, b, p))
-    uprights = collections.defaultdict(list)  # cell x -> upright pieces
+    uprights: dict[int, list[Piece]] = collections.defaultdict(list)  # cell x -> upright pieces
     for a, b, p in vs:
         uprights[round(p)].append((a, b, p))
 
-    def near(table: Any, key: tuple[float, float, float]) -> list[tuple[float, float, float]]:
-        *head, cx, cy = key
-        return [sg for i in (-1, 0, 1) for j in (-1, 0, 1) for sg in table.get((*head, cx + i, cy + j), ())]
+    def near(key: tuple[int, int, int]) -> list[Piece]:
+        """The level pieces ending in the cell `key` or one beside it."""
+        side, cx, cy = key
+        return [sg for i in (-1, 0, 1) for j in (-1, 0, 1) for sg in ends.get((side, cx + i, cy + j), ())]
 
     def free(xe: float, y: float) -> bool:
         """No upright line meets a tick's far end (a frame's side does)."""
@@ -68,7 +71,7 @@ def detect_bracket_axes(s: AxisSearch) -> None:
         for side in (1, -1):
             lens = []
             for y in (lo, hi):
-                ticks = [(a, b) for a, b, p in near(ends, (side, round(x), round(y)))
+                ticks = [(a, b) for a, b, p in near((side, round(x), round(y)))
                          if abs(p - y) <= t and abs((a if side == 1 else b) - x) <= t]
                 spans = [b - a for a, b in ticks if 2 * t < b - a < _BRACKET_TICK_MAX * h
                          and free(b if side == 1 else a, y)]
@@ -115,9 +118,9 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
     L = median(b[3] for b in brs)
     # (no line that already carries a scale, or names of three or more)
     if any(a["orient"] == "y" and abs(a["pos"] - x) <= 1.0 and a["lo"] < brs[-1][1] and brs[0][0] < a["hi"]
-           and (a["map"]["kind"] != "nominal" or a["map"].get("n", 0) > 2) for a in axes):
+           and (not is_nominal(a) or a["map"].get("n", 0) > 2) for a in axes):
         return
-    pairs: list[tuple[float, Any]] = []
+    pairs: list[tuple[float, Label]] = []
     for lo, hi, _, _ in brs:
         words = []
         for tx in s.texts:
@@ -136,11 +139,11 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
         # round both "bugs (unrelated to perf.)" groups)
         for block in _name_blocks(words):
             name = _lines_joined(block)
-            b = (min(w["bbox"][0] for w in block), min(w["bbox"][1] for w in block),
-                 max(w["bbox"][2] for w in block), max(w["bbox"][3] for w in block))
+            b = union_box(w["bbox"] for w in block)
             size = median(w.get("size") or 1.0 for w in block)
-            label = dict(block[0], text=name, bbox=b, size=size, value=None, rotated=False, angle=0.0,
-                         center=(mid_x(b), mid_y(b)), parts=block)
+            # (the first word's keys, its text, box and place the name's)
+            label = cast(Text, dict(block[0], text=name, bbox=b, size=size, value=None, rotated=False, angle=0.0,
+                                    center=(mid_x(b), mid_y(b)), parts=block))
             pairs.append((mid_y(b), label))
     pairs.sort(key=lambda p: p[0])
     line = Line(brs[0][0], brs[-1][1], x)
@@ -155,7 +158,7 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
         for a in axes[n0:]:
             a["brackets"] = True
         if debug:
-            print("[debug] bracket y-axis at x={:.2f}: {}".format(x, [lab["text"] for _, lab in pairs]),
+            print(f"[debug] bracket y-axis at x={x:.2f}: {[text_of(lab) for _, lab in pairs]}",
                   file=sys.stderr)
 
 
@@ -179,14 +182,14 @@ def _name_blocks(words: list[Text]) -> list[list[Text]]:
 def _lines_joined(words: list[Text]) -> str:
     """The words of a name set over several lines, read line by line from
     the top, left to right, joined by spaces."""
-    rows: list[list[Any]] = []
+    rows: list[tuple[float, list[Text]]] = []     # (baseline, its words)
     for w in sorted(words, key=lambda w: -w["p0"][1]):
         size = w.get("size") or 1.0
-        for r in rows:
-            if abs(r[0] - w["p0"][1]) <= _BRACKET_LINE_EMS * size:
-                r[1].append(w)
+        for base, row in rows:
+            if abs(base - w["p0"][1]) <= _BRACKET_LINE_EMS * size:
+                row.append(w)
                 break
         else:
-            rows.append([w["p0"][1], [w]])
-    return " ".join(" ".join(text_of(w).strip() for w in sorted(r[1], key=lambda w: w["bbox"][0]))
-                    for r in rows)
+            rows.append((w["p0"][1], [w]))
+    return " ".join(" ".join(text_of(w).strip() for w in sorted(row, key=lambda w: w["bbox"][0]))
+                    for _, row in rows)

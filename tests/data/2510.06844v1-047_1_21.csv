@@ -1,0 +1,442 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,21,tile,,0,Total A,Original,#15,Rails,darkcyan,#1a6ba6
+1,21,tile,,0,Total A,Original,#17,Rails,darkcyan,#1b6ba7
+1,21,tile,,0,Total A,Original,#16,Rails,darkcyan,#1a6ba7
+1,21,tile,,0,Total A,Original,#24,Rails,steelblue,#1c6fab
+1,21,tile,,0,Total A,Original,#2,Rails,teal,#114e8a
+1,21,tile,,0,Total A,Original,#9,Rails,teal,#1864a0
+1,21,tile,,0,Total A,Original,#10,Rails,teal,#1864a0
+1,21,tile,,0,Total A,Original,#38,Rails,steelblue,#2b7fb8
+1,21,tile,,0,Total A,Original,#3,Rails,teal,#145591
+1,21,tile,,0,Total A,Original,#4,Rails,teal,#145691
+1,21,tile,,0,Total A,Original,#31,Rails,steelblue,#1e75b1
+1,21,tile,,0,Total A,Original,#28,Rails,steelblue,#1d73af
+1,21,tile,,0,Total A,Original,#18,Rails,darkcyan,#1b6ca7
+1,21,tile,,0,Total A,Original,#50,Rails,steelblue,#4891c2
+1,21,tile,,0,Total A,Original,#44,Rails,steelblue,#3988bd
+1,21,tile,,0,Total A,Original,#1,Rails,teal,#114d89
+1,21,tile,,0,Total A,Original,#52,Rails,steelblue,#4d93c4
+1,21,tile,,0,Total A,Original,#22,Rails,steelblue,#1b6eaa
+1,21,tile,,0,Total A,Original,#48,Rails,steelblue,#468fc1
+1,21,tile,,0,Total A,Original,#32,Rails,steelblue,#1e77b3
+1,21,tile,,0,Total A,Original,#13,Rails,darkcyan,#1a69a5
+1,21,tile,,0,Total A,Original,#23,Rails,steelblue,#1b6eaa
+1,21,tile,,0,Total A,Original,#56,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,Total A,Original,#41,Rails,steelblue,#2e81b9
+1,21,tile,,0,Total A,Original,#51,Rails,steelblue,#4b92c3
+1,21,tile,,0,Total A,Original,#27,Rails,steelblue,#1c71ad
+1,21,tile,,0,Total A,Original,#35,Rails,steelblue,#237ab5
+1,21,tile,,0,Total A,Original,#47,Rails,steelblue,#3e8abf
+1,21,tile,,0,Total A,Original,#36,Rails,steelblue,#247bb5
+1,21,tile,,0,Total A,Original,#42,Rails,steelblue,#3082ba
+1,21,tile,,0,Total A,Original,#20,Rails,steelblue,#1b6ca8
+1,21,tile,,0,Total A,Original,#37,Rails,steelblue,#287db7
+1,21,tile,,0,Total A,Original,#55,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,Total A,Original,#21,Rails,steelblue,#1b6da9
+1,21,tile,,0,Total A,Original,#49,Rails,steelblue,#4891c2
+1,21,tile,,0,Total A,Original,#30,Rails,steelblue,#1e75b1
+1,21,tile,,0,Total A,Original,#54,Rails,steelblue,#5397c6
+1,21,tile,,0,Total A,Original,#26,Rails,steelblue,#1c70ac
+1,21,tile,,0,Total A,Original,#40,Rails,steelblue,#2c80b8
+1,21,tile,,0,Total A,Original,#5,Rails,teal,#155a95
+1,21,tile,,0,Total A,Original,#39,Rails,steelblue,#2c80b8
+1,21,tile,,0,Total A,Original,#29,Rails,steelblue,#1e75b1
+1,21,tile,,0,Total A,Original,#8,Rails,teal,#18629e
+1,21,tile,,0,Total A,Original,#45,Rails,steelblue,#3b89be
+1,21,tile,,0,Total A,Original,#6,Rails,teal,#175f9b
+1,21,tile,,0,Total A,Original,#43,Rails,steelblue,#3988bd
+1,21,tile,,0,Total A,Original,#46,Rails,steelblue,#3e8abf
+1,21,tile,,0,Total A,Original,#57,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,Total A,Original,#33,Rails,steelblue,#1e77b3
+1,21,tile,,0,Total A,Original,#14,Rails,darkcyan,#1a6aa6
+1,21,tile,,0,Total A,Original,#53,Rails,steelblue,#5095c5
+1,21,tile,,0,Total A,Original,#19,Rails,darkcyan,#1b6ca7
+1,21,tile,,0,Total A,Original,#12,Rails,teal,#1967a2
+1,21,tile,,0,Total A,Original,#7,Rails,teal,#17619c
+1,21,tile,,0,Total A,Original,#11,Rails,teal,#1965a1
+1,21,tile,,0,Total A,Original,#34,Rails,steelblue,#1e77b3
+1,21,tile,,0,Total A,Original,#25,Rails,steelblue,#1c70ac
+1,21,tile,,0,Total A,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,Total A,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,Total A,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,Total A,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,Total A,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,Total A,Original,#63,Rails,lightgray,#d3d3d3
+1,21,tile,,0,INA,Original,#15,Rails,steelblue,#448ec1
+1,21,tile,,0,INA,Original,#17,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#16,Rails,steelblue,#448ec1
+1,21,tile,,0,INA,Original,#24,Rails,steelblue,#3887bd
+1,21,tile,,0,INA,Original,#2,Rails,steelblue,#1d71ad
+1,21,tile,,0,INA,Original,#9,Rails,steelblue,#1c6fab
+1,21,tile,,0,INA,Original,#10,Rails,teal,#1965a1
+1,21,tile,,0,INA,Original,#38,Rails,steelblue,#2b7fb8
+1,21,tile,,0,INA,Original,#3,Rails,darkcyan,#1a68a4
+1,21,tile,,0,INA,Original,#4,Rails,steelblue,#1c70ac
+1,21,tile,,0,INA,Original,#31,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,INA,Original,#28,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,INA,Original,#18,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#50,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#44,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#1,Rails,steelblue,#448ec1
+1,21,tile,,0,INA,Original,#52,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#22,Rails,steelblue,#4b92c3
+1,21,tile,,0,INA,Original,#48,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#32,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,INA,Original,#13,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#23,Rails,steelblue,#3484bb
+1,21,tile,,0,INA,Original,#56,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#41,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#51,Rails,steelblue,#4b92c3
+1,21,tile,,0,INA,Original,#27,Rails,steelblue,#1c71ad
+1,21,tile,,0,INA,Original,#35,Rails,steelblue,#5397c6
+1,21,tile,,0,INA,Original,#47,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,INA,Original,#36,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,INA,Original,#42,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#20,Rails,steelblue,#468fc1
+1,21,tile,,0,INA,Original,#37,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#55,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#21,Rails,steelblue,#1e77b3
+1,21,tile,,0,INA,Original,#49,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#30,Rails,steelblue,#3484bb
+1,21,tile,,0,INA,Original,#54,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,INA,Original,#26,Rails,steelblue,#4891c2
+1,21,tile,,0,INA,Original,#40,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#5,Rails,steelblue,#1c6fab
+1,21,tile,,0,INA,Original,#39,Rails,steelblue,#408bbf
+1,21,tile,,0,INA,Original,#29,Rails,steelblue,#1e76b2
+1,21,tile,,0,INA,Original,#8,Rails,steelblue,#3484bb
+1,21,tile,,0,INA,Original,#45,Rails,skyblue,#7aaed3
+1,21,tile,,0,INA,Original,#6,Rails,teal,#18639e
+1,21,tile,,0,INA,Original,#43,Rails,steelblue,#3988bd
+1,21,tile,,0,INA,Original,#46,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,INA,Original,#57,Rails,lavender,#deebf7
+1,21,tile,,0,INA,Original,#33,Rails,skyblue,#7aaed3
+1,21,tile,,0,INA,Original,#14,Rails,darkcyan,#1a6aa6
+1,21,tile,,0,INA,Original,#53,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,INA,Original,#19,Rails,steelblue,#297eb7
+1,21,tile,,0,INA,Original,#12,Rails,steelblue,#3183ba
+1,21,tile,,0,INA,Original,#7,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,INA,Original,#11,Rails,steelblue,#1b6eaa
+1,21,tile,,0,INA,Original,#34,Rails,steelblue,#1f78b4
+1,21,tile,,0,INA,Original,#25,Rails,steelblue,#1e76b2
+1,21,tile,,0,INA,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,INA,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,INA,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,INA,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,INA,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,INA,Original,#63,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ENA,Original,#15,Rails,steelblue,#4891c2
+1,21,tile,,0,ENA,Original,#17,Rails,skyblue,#7aaed3
+1,21,tile,,0,ENA,Original,#16,Rails,steelblue,#277db7
+1,21,tile,,0,ENA,Original,#24,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,ENA,Original,#2,Rails,darkcyan,#1a69a5
+1,21,tile,,0,ENA,Original,#9,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,ENA,Original,#10,Rails,steelblue,#1e76b2
+1,21,tile,,0,ENA,Original,#38,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#3,Rails,steelblue,#1b6da9
+1,21,tile,,0,ENA,Original,#4,Rails,darkcyan,#1b6ba7
+1,21,tile,,0,ENA,Original,#31,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#28,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#18,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#50,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#44,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#1,Rails,teal,#1966a1
+1,21,tile,,0,ENA,Original,#52,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#22,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ENA,Original,#48,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#32,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#13,Rails,steelblue,#1b6eaa
+1,21,tile,,0,ENA,Original,#23,Rails,steelblue,#3e8abf
+1,21,tile,,0,ENA,Original,#56,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#41,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#51,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#27,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#35,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#47,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#36,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ENA,Original,#42,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#20,Rails,steelblue,#1c71ad
+1,21,tile,,0,ENA,Original,#37,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#55,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#21,Rails,steelblue,#3283ba
+1,21,tile,,0,ENA,Original,#49,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#30,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#54,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#26,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#40,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ENA,Original,#5,Rails,steelblue,#1e75b1
+1,21,tile,,0,ENA,Original,#39,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#29,Rails,steelblue,#468fc1
+1,21,tile,,0,ENA,Original,#8,Rails,steelblue,#4d93c4
+1,21,tile,,0,ENA,Original,#45,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#6,Rails,darkcyan,#1a68a4
+1,21,tile,,0,ENA,Original,#43,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#46,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#57,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#33,Rails,skyblue,#7aaed3
+1,21,tile,,0,ENA,Original,#14,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#53,Rails,lavender,#deebf7
+1,21,tile,,0,ENA,Original,#19,Rails,steelblue,#287db7
+1,21,tile,,0,ENA,Original,#12,Rails,steelblue,#3686bc
+1,21,tile,,0,ENA,Original,#7,Rails,teal,#1966a1
+1,21,tile,,0,ENA,Original,#11,Rails,steelblue,#4b92c3
+1,21,tile,,0,ENA,Original,#34,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ENA,Original,#25,Rails,steelblue,#3988bd
+1,21,tile,,0,ENA,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ENA,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ENA,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ENA,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ENA,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ENA,Original,#63,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ILA,Original,#15,Rails,steelblue,#3585bb
+1,21,tile,,0,ILA,Original,#17,Rails,steelblue,#3e8abf
+1,21,tile,,0,ILA,Original,#16,Rails,steelblue,#1c6eaa
+1,21,tile,,0,ILA,Original,#24,Rails,steelblue,#1e77b3
+1,21,tile,,0,ILA,Original,#2,Rails,steelblue,#3283ba
+1,21,tile,,0,ILA,Original,#9,Rails,steelblue,#277db7
+1,21,tile,,0,ILA,Original,#10,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#38,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#3,Rails,darkcyan,#1a6aa6
+1,21,tile,,0,ILA,Original,#4,Rails,steelblue,#3182ba
+1,21,tile,,0,ILA,Original,#31,Rails,steelblue,#3e8abf
+1,21,tile,,0,ILA,Original,#28,Rails,steelblue,#418cc0
+1,21,tile,,0,ILA,Original,#18,Rails,steelblue,#408bbf
+1,21,tile,,0,ILA,Original,#50,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ILA,Original,#44,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#1,Rails,teal,#1865a0
+1,21,tile,,0,ILA,Original,#52,Rails,steelblue,#4d93c4
+1,21,tile,,0,ILA,Original,#22,Rails,steelblue,#2a7eb7
+1,21,tile,,0,ILA,Original,#48,Rails,steelblue,#468fc1
+1,21,tile,,0,ILA,Original,#32,Rails,steelblue,#3686bc
+1,21,tile,,0,ILA,Original,#13,Rails,steelblue,#1e77b3
+1,21,tile,,0,ILA,Original,#23,Rails,steelblue,#1e76b2
+1,21,tile,,0,ILA,Original,#56,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,ILA,Original,#41,Rails,steelblue,#2e81b9
+1,21,tile,,0,ILA,Original,#51,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#27,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#35,Rails,steelblue,#2d80b9
+1,21,tile,,0,ILA,Original,#47,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#36,Rails,steelblue,#267cb6
+1,21,tile,,0,ILA,Original,#42,Rails,steelblue,#3082ba
+1,21,tile,,0,ILA,Original,#20,Rails,steelblue,#3182ba
+1,21,tile,,0,ILA,Original,#37,Rails,steelblue,#287db7
+1,21,tile,,0,ILA,Original,#55,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,ILA,Original,#21,Rails,steelblue,#267cb6
+1,21,tile,,0,ILA,Original,#49,Rails,steelblue,#4891c2
+1,21,tile,,0,ILA,Original,#30,Rails,steelblue,#438dc0
+1,21,tile,,0,ILA,Original,#54,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,ILA,Original,#26,Rails,steelblue,#1c71ad
+1,21,tile,,0,ILA,Original,#40,Rails,steelblue,#3d8abe
+1,21,tile,,0,ILA,Original,#5,Rails,darkcyan,#1a69a5
+1,21,tile,,0,ILA,Original,#39,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#29,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#8,Rails,teal,#18639e
+1,21,tile,,0,ILA,Original,#45,Rails,steelblue,#5397c6
+1,21,tile,,0,ILA,Original,#6,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#43,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#46,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#57,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ILA,Original,#33,Rails,steelblue,#468fc1
+1,21,tile,,0,ILA,Original,#14,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#53,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#19,Rails,steelblue,#1e76b2
+1,21,tile,,0,ILA,Original,#12,Rails,steelblue,#448ec1
+1,21,tile,,0,ILA,Original,#7,Rails,steelblue,#1c70ab
+1,21,tile,,0,ILA,Original,#11,Rails,steelblue,#5397c6
+1,21,tile,,0,ILA,Original,#34,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ILA,Original,#25,Rails,lavender,#deebf7
+1,21,tile,,0,ILA,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ILA,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ILA,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ILA,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ILA,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ILA,Original,#63,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ELA,Original,#15,Rails,steelblue,#257cb6
+1,21,tile,,0,ELA,Original,#17,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,ELA,Original,#16,Rails,steelblue,#4891c2
+1,21,tile,,0,ELA,Original,#24,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#2,Rails,steelblue,#1b6ca8
+1,21,tile,,0,ELA,Original,#9,Rails,steelblue,#287db7
+1,21,tile,,0,ELA,Original,#10,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,ELA,Original,#38,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#3,Rails,teal,#165e99
+1,21,tile,,0,ELA,Original,#4,Rails,steelblue,#1b6ca8
+1,21,tile,,0,ELA,Original,#31,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,ELA,Original,#28,Rails,steelblue,#1d74b0
+1,21,tile,,0,ELA,Original,#18,Rails,steelblue,#1b6ca8
+1,21,tile,,0,ELA,Original,#50,Rails,steelblue,#4d93c4
+1,21,tile,,0,ELA,Original,#44,Rails,steelblue,#3988bd
+1,21,tile,,0,ELA,Original,#1,Rails,teal,#155a95
+1,21,tile,,0,ELA,Original,#52,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#22,Rails,steelblue,#3b89be
+1,21,tile,,0,ELA,Original,#48,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#32,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,ELA,Original,#13,Rails,steelblue,#468fc1
+1,21,tile,,0,ELA,Original,#23,Rails,steelblue,#277cb6
+1,21,tile,,0,ELA,Original,#56,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#41,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#51,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#27,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#35,Rails,steelblue,#408bbf
+1,21,tile,,0,ELA,Original,#47,Rails,steelblue,#418cc0
+1,21,tile,,0,ELA,Original,#36,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#42,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#20,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,ELA,Original,#37,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#55,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#21,Rails,steelblue,#1e76b2
+1,21,tile,,0,ELA,Original,#49,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#30,Rails,steelblue,#3686bc
+1,21,tile,,0,ELA,Original,#54,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#26,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#40,Rails,steelblue,#3d8abe
+1,21,tile,,0,ELA,Original,#5,Rails,steelblue,#1d72ae
+1,21,tile,,0,ELA,Original,#39,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#29,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#8,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#45,Rails,steelblue,#468fc1
+1,21,tile,,0,ELA,Original,#6,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#43,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#46,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ELA,Original,#57,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#33,Rails,steelblue,#448ec1
+1,21,tile,,0,ELA,Original,#14,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#53,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#19,Rails,steelblue,#3686bc
+1,21,tile,,0,ELA,Original,#12,Rails,steelblue,#4b92c3
+1,21,tile,,0,ELA,Original,#7,Rails,steelblue,#1e77b3
+1,21,tile,,0,ELA,Original,#11,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,ELA,Original,#34,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#25,Rails,lavender,#deebf7
+1,21,tile,,0,ELA,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ELA,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ELA,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ELA,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ELA,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,ELA,Original,#63,Rails,lightgray,#d3d3d3
+1,21,tile,,0,StA,Original,#15,Rails,steelblue,#1b6da9
+1,21,tile,,0,StA,Original,#17,Rails,darkcyan,#1b6ca7
+1,21,tile,,0,StA,Original,#16,Rails,steelblue,#267cb6
+1,21,tile,,0,StA,Original,#24,Rails,steelblue,#1d74b0
+1,21,tile,,0,StA,Original,#2,Rails,teal,#124f8b
+1,21,tile,,0,StA,Original,#9,Rails,darkcyan,#1a68a4
+1,21,tile,,0,StA,Original,#10,Rails,cornflowerblue,#66a3cd
+1,21,tile,,0,StA,Original,#38,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#3,Rails,teal,#165c98
+1,21,tile,,0,StA,Original,#4,Rails,teal,#145893
+1,21,tile,,0,StA,Original,#31,Rails,steelblue,#1f78b4
+1,21,tile,,0,StA,Original,#28,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#18,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#50,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#44,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#1,Rails,teal,#12518c
+1,21,tile,,0,StA,Original,#52,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#22,Rails,steelblue,#1c71ad
+1,21,tile,,0,StA,Original,#48,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#32,Rails,steelblue,#267cb6
+1,21,tile,,0,StA,Original,#13,Rails,steelblue,#1e76b2
+1,21,tile,,0,StA,Original,#23,Rails,steelblue,#247bb5
+1,21,tile,,0,StA,Original,#56,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#41,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#51,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#27,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#35,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#47,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#36,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#42,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#20,Rails,steelblue,#1e77b3
+1,21,tile,,0,StA,Original,#37,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#55,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#21,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#49,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#30,Rails,steelblue,#2e81b9
+1,21,tile,,0,StA,Original,#54,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#26,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#40,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#5,Rails,teal,#165c98
+1,21,tile,,0,StA,Original,#39,Rails,steelblue,#3887bc
+1,21,tile,,0,StA,Original,#29,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#8,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#45,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#6,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#43,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#46,Rails,steelblue,#448ec1
+1,21,tile,,0,StA,Original,#57,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#33,Rails,steelblue,#267cb6
+1,21,tile,,0,StA,Original,#14,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#53,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,StA,Original,#19,Rails,steelblue,#1d74b0
+1,21,tile,,0,StA,Original,#12,Rails,darkcyan,#1968a3
+1,21,tile,,0,StA,Original,#7,Rails,steelblue,#1b6da9
+1,21,tile,,0,StA,Original,#11,Rails,darkcyan,#1a69a5
+1,21,tile,,0,StA,Original,#34,Rails,lavender,#deebf7
+1,21,tile,,0,StA,Original,#25,Rails,steelblue,#1e77b3
+1,21,tile,,0,StA,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,StA,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,StA,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,StA,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,StA,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,StA,Original,#63,Rails,lightgray,#d3d3d3
+1,21,tile,,0,BugFixes,Original,#15,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#17,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,BugFixes,Original,#16,Rails,cornflowerblue,#5c9cc9
+1,21,tile,,0,BugFixes,Original,#24,Rails,steelblue,#5397c6
+1,21,tile,,0,BugFixes,Original,#2,Rails,steelblue,#247bb6
+1,21,tile,,0,BugFixes,Original,#9,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#10,Rails,steelblue,#4b92c3
+1,21,tile,,0,BugFixes,Original,#38,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#3,Rails,steelblue,#247bb5
+1,21,tile,,0,BugFixes,Original,#4,Rails,steelblue,#4b92c3
+1,21,tile,,0,BugFixes,Original,#31,Rails,steelblue,#579ac7
+1,21,tile,,0,BugFixes,Original,#28,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#18,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#50,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#44,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#1,Rails,steelblue,#1d72ae
+1,21,tile,,0,BugFixes,Original,#52,Rails,skyblue,#7aaed3
+1,21,tile,,0,BugFixes,Original,#22,Rails,steelblue,#468fc1
+1,21,tile,,0,BugFixes,Original,#48,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#32,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#13,Rails,steelblue,#579ac7
+1,21,tile,,0,BugFixes,Original,#23,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#56,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#41,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#51,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#27,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#35,Rails,skyblue,#7aaed3
+1,21,tile,,0,BugFixes,Original,#47,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#36,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#42,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#20,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#37,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#55,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#21,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#49,Rails,skyblue,#7aaed3
+1,21,tile,,0,BugFixes,Original,#30,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#54,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#26,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#40,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#5,Rails,steelblue,#3283ba
+1,21,tile,,0,BugFixes,Original,#39,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#29,Rails,steelblue,#5397c6
+1,21,tile,,0,BugFixes,Original,#8,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#45,Rails,cornflowerblue,#62a0cb
+1,21,tile,,0,BugFixes,Original,#6,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#43,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#46,Rails,skyblue,#7aaed3
+1,21,tile,,0,BugFixes,Original,#57,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#33,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#14,Rails,skyblue,#7aaed3
+1,21,tile,,0,BugFixes,Original,#53,Rails,lavender,#deebf7
+1,21,tile,,0,BugFixes,Original,#19,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#12,Rails,steelblue,#579ac7
+1,21,tile,,0,BugFixes,Original,#7,Rails,steelblue,#5397c6
+1,21,tile,,0,BugFixes,Original,#11,Rails,steelblue,#4d93c4
+1,21,tile,,0,BugFixes,Original,#34,Rails,skyblue,#7aaed3
+1,21,tile,,0,BugFixes,Original,#25,Rails,cornflowerblue,#6ba5ce
+1,21,tile,,0,BugFixes,Original,#58,Rails,lightgray,#d3d3d3
+1,21,tile,,0,BugFixes,Original,#59,Rails,lightgray,#d3d3d3
+1,21,tile,,0,BugFixes,Original,#60,Rails,lightgray,#d3d3d3
+1,21,tile,,0,BugFixes,Original,#61,Rails,lightgray,#d3d3d3
+1,21,tile,,0,BugFixes,Original,#62,Rails,lightgray,#d3d3d3
+1,21,tile,,0,BugFixes,Original,#63,Rails,lightgray,#d3d3d3

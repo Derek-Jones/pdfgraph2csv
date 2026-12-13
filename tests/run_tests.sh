@@ -294,7 +294,7 @@ compare_csv() {
       for (i = 1; i <= en; i++) E[erows, ecol[i]] = f[i]
       for (i = en + 1; i <= necol; i++) E[erows, ecol[i]] = "<none>" }
     function report(msg) { nd++; if (nd <= max) print msg }
-    # cells of several values ("1.0,a", "5032,(166)") agree part by part,
+    # cells of several values (a range "16,18") agree part by part,
     # numbers within the tolerance
     function agree(av, ev,    n, m, P, Q, i, d) {
         if (index(av, ",") == 0 || index(ev, ",") == 0) return av == ev
@@ -899,7 +899,7 @@ t_help() {
 # t_thresholds: docs/THRESHOLDS.md is the catalogue of thresholds as the
 # program has it now, and PDFPOINTS_SET changes one for a run
 t_thresholds() {
-    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); the constants keep every ordering; PDFPOINTS_SET changes a threshold for one run (noted on stderr), clamps one that would break an ordering to its partner, takes a name from before its code moved, and refuses an unknown or ambiguous name'
+    local name='thresholds as data: docs/THRESHOLDS.md is current (python3 -m pdfpoints.thresholds --markdown); the constants keep every ordering; PDFPOINTS_SET changes a threshold for one run (noted on stderr), clamps one that would break an ordering to its partner, and refuses an unknown or ambiguous name'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
     local root ok=1
@@ -908,15 +908,13 @@ t_thresholds() {
     "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import markdown; sys.stdout.write(markdown())' \
         "$root" >"$TMP/thresholds_now" 2>&1
     diff "$root/docs/THRESHOLDS.md" "$TMP/thresholds_now" >>"$TMP/why" || ok=0
-    # (named by its name from before the move to normalise/words.py)
-    PDFPOINTS_SET="text.items._SUB_MAX=0.4" "$PYTHON" -I "$PROGRAM" -o "$TMP/set.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err"
+    PDFPOINTS_SET="normalise.words._SUB_MAX=0.4" "$PYTHON" -I "$PROGRAM" -o "$TMP/set.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err"
     grep -qF 'note: pdfpoints.normalise.words._SUB_MAX = 0.4 (was 0.8)' "$TMP/set_err" ||
         { echo "no note of the change:"; cat "$TMP/set_err"; } >>"$TMP/why"
     grep -qF 'note: pdfpoints.normalise.words._SUB_MAX' "$TMP/set_err" || ok=0
     "$PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pdfpoints.thresholds import broken_orderings; b = broken_orderings(); print(b) if b else None; sys.exit(1 if b else 0)' \
         "$root" >>"$TMP/why" 2>&1 || { ok=0; echo "the constants break an ordering"; } >>"$TMP/why"
-    PDFPOINTS_SET="marks.symbols._RECT_ASPECT=0.9" "$PYTHON" -I "$PROGRAM" -o "$TMP/set4.csv" "$DATA/month-axis.pdf" 2>"$TMP/set_err4"
-    # (named by its name from before the move to shapes.py: thresholds.MOVED)
+    PDFPOINTS_SET="shapes._RECT_ASPECT=0.9" "$PYTHON" -I "$PROGRAM" -o "$TMP/set4.csv" "$DATA/month-axis.pdf" 2>"$TMP/set_err4"
     grep -qF 'note: pdfpoints.shapes._RECT_ASPECT = 0.85 (was 0.9) (kept at or below shapes._SQUARE_ASPECT)' "$TMP/set_err4" ||
         { ok=0; echo "ordering not kept:"; cat "$TMP/set_err4"; } >>"$TMP/why"
     PDFPOINTS_SET="_NO_SUCH_PT=1" "$PYTHON" -I "$PROGRAM" -o "$TMP/set2.csv" "$DATA/2411.16433v1-066.pdf" 2>"$TMP/set_err2"
@@ -1295,12 +1293,12 @@ t_scaled() {
     local t0 why="" log="$TMP/scaled.log"
     t0=$(date +%s)
     rm -f "$TMP/sc.csv" "$log"
-    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bar_shapes._THICK_STROKE_PT=base,charts.lines._DASH_GAPS_MIN=charts.lines._DASHES_MIN-1,read.interpreter._TJ_SPLIT_EMS<read.interpreter._SPACE_EMS' \
+    PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bar_shapes._THICK_STROKE_PT=base,charts.lines.stroked._DASH_GAPS_MIN=charts.lines.stroked._DASHES_MIN-1,read.interpreter._TJ_SPLIT_EMS<read.interpreter._SPACE_EMS' \
         "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1 || why="$why exit status $?;"
     cmp -s "$TMP/sc.csv" <(joined month-axis) || why="$why output differs;"
     grep -q '^1,read,width,' "$log" 2>/dev/null || why="$why no line width logged;"
     grep -q '^1,graphs,tick,' "$log" 2>/dev/null || why="$why no tick length logged;"
-    grep -q '^1,start,charts.lines._DASH_GAPS_MIN,5$' "$log" 2>/dev/null || why="$why derived count not set at the start;"
+    grep -q '^1,start,charts.lines.stroked._DASH_GAPS_MIN,5$' "$log" 2>/dev/null || why="$why derived count not set at the start;"
     rm -f "$log"
     PDFPOINTS_SCALED_LOG="$log" PDFPOINTS_SCALED='charts.bar_shapes._THICK_STROKE_PT=width' \
         "$PYTHON" -I "$PROGRAM" "$DATA/month-axis.pdf" -o "$TMP/sc.csv" >/dev/null 2>&1
@@ -3041,7 +3039,7 @@ t '2003.04755v1-024, with meta file: an R box plot of five languages at four dat
   --meta 2003.04755v1-024.meta.csv \
   --no-stderr 'scale on both sides'
 
-t '2401.16228v1-004, with meta file: two ggplot facets of stacked bars without strips, the y scale beside the first only (one graph, x written category,panel); bars 98 percent of the category spacing wide; words in the bars of the left panel are no category axis of the right one; the caption is no title' \
+t '2401.16228v1-004, with meta file: two ggplot facets of stacked bars without strips, the y scale beside the first only (one graph, the panel number in x_top_coord); bars 98 percent of the category spacing wide; words in the bars of the left panel are no category axis of the right one; the caption is no title' \
   --pdf 2401.16228v1-004.pdf \
   --expect 2401.16228v1-004.csv \
   --meta 2401.16228v1-004.meta.csv \
@@ -3075,7 +3073,7 @@ t '2605.17119v1-005, with meta file: a matplotlib bar chart on a log scale whose
   --meta 2605.17119v1-005.meta.csv \
   --counts '1 bar=29|2 filled-circle=11|2 filled-square=11|3 filled-circle=11|3 filled-square=11'
 
-t 's10664-022-10192-9-024, with meta file: a ggplot facet row of seven bar panels named by strips above them only, one y scale left of the first; x written category,panel; the percentages in the bars are labels, no scales; a panel of two categories (UG) is read too' \
+t 's10664-022-10192-9-024, with meta file: a ggplot facet row of seven bar panels named by strips above them only, one y scale left of the first; each strip name in x_top_coord; the percentages in the bars are labels, no scales; a panel of two categories (UG) is read too' \
   --pdf s10664-022-10192-9-024.pdf \
   --expect s10664-022-10192-9-024.csv \
   --meta s10664-022-10192-9-024.meta.csv \
@@ -3091,12 +3089,12 @@ t '2607.25333v1-009, with meta file: a matplotlib histogram of two series on the
   --expect 2607.25333v1-009.csv \
   --meta 2607.25333v1-009.meta.csv
 
-t '2609.01527v1-004, with meta file: two stacked horizontal bar charts of 26 benchmarks with a percent scale below and an IPC scale above, every point written percent,IPC; the two legends on one baseline name all seven series, SMT included' \
+t '2609.01527v1-004, with meta file: two stacked horizontal bar charts of 26 benchmarks with a percent scale below and an IPC scale above, every point read on both, the IPC reading in a column named IPC; the two legends on one baseline name all seven series, SMT included' \
   --pdf 2609.01527v1-004.pdf \
   --expect 2609.01527v1-004.csv \
   --meta 2609.01527v1-004.meta.csv
 
-t '2411.16433v1-050, with meta file: three titled bar panels on one y scale labelled beside the first only, one graph with x written category,legend name,panel title; upright legend patches under each panel, one hatched, some names on two lines; the x axes are the frames feet, not the legend boxes tops under the labels' \
+t '2411.16433v1-050, with meta file: three titled bar panels on one y scale labelled beside the first only, one graph, each panel title in x_top_coord; upright legend patches under each panel, one hatched, some names on two lines; the x axes are the frames feet, not the legend boxes tops under the labels' \
   --pdf 2411.16433v1-050.pdf \
   --expect 2411.16433v1-050.csv \
   --meta 2411.16433v1-050.meta.csv
@@ -3237,7 +3235,7 @@ t 'dm-book-433, with meta file: a log y axis labelled 10^0, 10^154 and 10^338 (b
   --expect dm-book-433.csv \
   --meta dm-book-433.meta.csv
 
-t '2605.01575v1-024, with meta file: 13 perf plots in two columns, each an IPC scale on the left and a percent scale on the right; the legend names are outlines (unread), so no series has a known scale: every y is read on both, written value,percentage; a plot title read as a top x axis (809. and an outlined s taken for 5) and the spikes of a jagged line up into its legend read as category axes are no axes' \
+t '2605.01575v1-024, with meta file: 13 perf plots in two columns, each an IPC scale on the left and a percent scale on the right; the legend names are outlines (unread), so no series has a known scale: every y is read on both, the percentage in y_right_coord; a plot title read as a top x axis (809. and an outlined s taken for 5) and the spikes of a jagged line up into its legend read as category axes are no axes' \
   --pdf 2605.01575v1-024.pdf \
   --expect 2605.01575v1-024.csv \
   --meta 2605.01575v1-024.meta.csv
@@ -3623,7 +3621,7 @@ t '2609.19924v1-0017, with meta file: twelve matplotlib panels in three rows of 
   --expect 2609.19924v1-0017.csv \
   --meta 2609.19924v1-0017.meta.csv
 
-t '460-066, with meta file: an R scatter of four districts with a legend, and an R lattice of four panels (2 x 2) with labels on alternate sides (x under the left column and over the right one, y left of the top row and right of the bottom one), one graph whose points carry the panel names after x; the top labels over the right column are not cut into pieces at the panels grid lines' \
+t '460-066, with meta file: an R scatter of four districts with a legend, and an R lattice of four panels (2 x 2) with labels on alternate sides (x under the left column and over the right one, y left of the top row and right of the bottom one), one graph whose points carry the panel names in x_top_coord; the top labels over the right column are not cut into pieces at the panels grid lines' \
   --pdf 460-066.pdf \
   --expect 460-066.csv \
   --meta 460-066.meta.csv
@@ -3727,7 +3725,7 @@ t 'Memory_systems_cacheDRAMdisk-342: two diagrams (a block diagram and a circuit
   --pdf Memory_systems_cacheDRAMdisk-342.pdf \
   --stderr 'No vector graphics found'
 
-t 'phd-thesis-048, with meta file: a ggplot column of sixteen panels of horizontal bars, each named by a shaded strip on its right, one x scale under the last; y written method,strip; a grey bar and a black bar drawn over it per method (two series, the legend names without their brackets); x the value printed at the bar end and the bracketed number after it, 5032,(166), the black bar its bracketed number; empty methods bars of 0; the printed values under each panel no x scales and the grid lines no ticks' \
+t 'phd-thesis-048, with meta file: a ggplot column of sixteen panels of horizontal bars, each named by a shaded strip on its right, one x scale under the last; each strip name in y_right_coord; a grey bar and a black bar drawn over it per method (two series, the legend names without their brackets); x the value printed at the bar end and the bracketed number in x_coord_2 (5032 and 166), the black bar its bracketed number; empty methods bars of 0; the printed values under each panel no x scales and the grid lines no ticks' \
   --pdf phd-thesis-048.pdf \
   --expect phd-thesis-048.csv \
   --meta phd-thesis-048.meta.csv
@@ -3770,7 +3768,7 @@ t 'mpl-combo-facet-broken: features combined - two strip-named facet panels side
   --expect mpl-combo-facet-broken.truth.csv \
   --keep \
   --tol 0.0001 \
-  --cols page,graph,x_coord,y_coord
+  --cols page,graph,x_coord,x_top_coord,y_coord
 
 t 'mpl-combo-slanted-log: features combined - a log-log scatter whose x labels, plain text, are turned 30 degrees: paired with their ticks; known values; known values' \
   --pdf mpl-combo-slanted-log.pdf \
@@ -3784,14 +3782,14 @@ t 'mpl-combo-twin-log: features combined - one x axis, a linear scale on the lef
   --expect mpl-combo-twin-log.truth.csv \
   --keep \
   --tol 0.0001 \
-  --cols page,graph,x_coord,y_coord
+  --cols page,graph,x_coord,y_coord,size
 
 t 'mpl-combo-facet-log: features combined - a 2 x 2 facet_wrap of strip-named panels on one log y scale, labels only along the left and the bottom: one graph, each panel named by its strip (the upper strip row ends at the lower one); known values' \
   --pdf mpl-combo-facet-log.pdf \
   --expect mpl-combo-facet-log.truth.csv \
   --keep \
   --tol 0.0001 \
-  --cols page,graph,x_coord,y_coord
+  --cols page,graph,x_coord,x_top_coord,y_coord
 
 t 'mpl-combo-bars-slanted-log: features combined - bars on a log y scale standing on 1, category names turned 45 degrees: each bar read at its top; known values' \
   --pdf mpl-combo-bars-slanted-log.pdf \
@@ -3884,20 +3882,55 @@ t 'Thesis_SJ_Final2020-147, with meta file: a Word bar chart of three series in 
   --expect Thesis_SJ_Final2020-147.csv \
   --meta Thesis_SJ_Final2020-147.meta.csv
 
-t 'RankPseudo-RankIndependentObs-282, with meta file: ten Statistica box plots by dose and sex with no x ticks, named in two rows (M F over the axis line inside the plot, P D1 D2 D3 D4 under it) as P,M ... D4,F; medians drawn as small squares, whiskers one stroke under each box; the axis arrowheads no points' \
+t 'RankPseudo-RankIndependentObs-282, with meta file: ten Statistica box plots by dose and sex with no x ticks, named in two rows (M F over the axis line inside the plot, P D1 D2 D3 D4 under it) x the inner name (M, F) and x_group the outer one (P ... D4); medians drawn as small squares, whiskers one stroke under each box; the axis arrowheads no points' \
   --pdf RankPseudo-RankIndependentObs-282.pdf \
   --expect RankPseudo-RankIndependentObs-282.csv \
   --meta RankPseudo-RankIndependentObs-282.meta.csv
 
-t 'BayesianModelsCog_ReverseEngMind-505, with meta file: a five by five ggplot facet_wrap of MCMC traces, the x and y scales shared by each column and row; each panel number in the strip over it written after x (x,panel), the chains told apart by colour' \
+t 'BayesianModelsCog_ReverseEngMind-505, with meta file: a five by five ggplot facet_wrap of MCMC traces, the x and y scales shared by each column and row; each panel number in the strip over it in x_top_coord, the chains told apart by colour' \
   --pdf BayesianModelsCog_ReverseEngMind-505.pdf \
   --expect BayesianModelsCog_ReverseEngMind-505.csv \
   --meta BayesianModelsCog_ReverseEngMind-505.meta.csv
 
-t 'ICSE24_Extrapolation-009, with meta file: two ggplot lattices; figure 7a five rows named by strips down the right of the second of two columns of box plots, one graph, x written with the y title of its column (25,Relative bias), y with its row (0.9,freetype2), the dodged red and teal boxes named by the legend of little box plots in the top left panel; figure 8 ten panels of their own on their own y scales, x with the strip over the column (0.1,alpha), y with the strip right of the row' \
+t 'ICSE24_Extrapolation-009, with meta file: two ggplot lattices; figure 7a five rows named by strips down the right of the second of two columns of box plots, one graph, the y title of its column in x_top_coord (Relative bias), its row in y_right_coord (freetype2), the dodged red and teal boxes named by the legend of little box plots in the top left panel; figure 8 ten panels of their own on their own y scales, the strip over the column in x_top_coord (alpha), the strip right of the row in y_right_coord' \
   --pdf ICSE24_Extrapolation-009.pdf \
   --expect ICSE24_Extrapolation-009.csv \
   --meta ICSE24_Extrapolation-009.meta.csv
+
+t '2510.06844v1-039, with meta file: two correlation matrices without colour bars: the upper of 7 x 7 cells outlined in grey (tiles may have any outline), its column names under the lower one only; the lower cells cut into four triangles, each cell written with its four printed values top,right,bottom,left as the caption orders them' \
+  --pdf 2510.06844v1-039.pdf \
+  --expect 2510.06844v1-039.csv \
+  --meta 2510.06844v1-039.meta.csv
+
+t 'electronics-11-03827-016, with meta file: twelve Excel stacked area charts in two figures, each with its title over it and its legend under it; a third figure drawn below the page and never seen is left out; the y labels of charts one above another on one line split at the gaps; month labels 2014-02 drawn as slanted outlines read and made a time scale; each legend named the chart above it; Project P2 in both figures has two values in some months, drawn as steps at one x, read as two points there (both edges of each band paired vertex by vertex)' \
+  --pdf electronics-11-03827-016.pdf \
+  --expect electronics-11-03827-016.csv \
+  --meta electronics-11-03827-016.meta.csv
+
+t '011315f5f112ab2d754ce2d45a6d3e13585f-012, with meta file: an Excel line chart of four series joined by solid lines, its legend inside the plot, each key a marker on a line; the table under it no graph' \
+  --pdf 011315f5f112ab2d754ce2d45a6d3e13585f-012.pdf \
+  --expect 011315f5f112ab2d754ce2d45a6d3e13585f-012.csv \
+  --meta 011315f5f112ab2d754ce2d45a6d3e13585f-012.meta.csv
+
+t '0307278v2-007, with meta file: two scatter plots of open circles, a fitted diagonal and a slope triangle numbered 0.92 and 1.15 in each, none of them points' \
+  --pdf 0307278v2-007.pdf \
+  --expect 0307278v2-007.csv \
+  --meta 0307278v2-007.meta.csv
+
+t '0609184v2-003, with meta file: a line chart with an inset, the last vertex of the inset curve just past its box kept in the inset; six panels of markers with fitted lines, each titled inside its top right corner (LoveLetter ... W32/Ska)' \
+  --pdf 0609184v2-003.pdf \
+  --expect 0609184v2-003.csv \
+  --meta 0609184v2-003.meta.csv
+
+t '0905.3296v1-006, with meta file: two log-log CCDF plots of stars and crosses on dotted grids, a small line over each read as its title' \
+  --pdf 0905.3296v1-006.pdf \
+  --expect 0905.3296v1-006.csv \
+  --meta 0905.3296v1-006.meta.csv
+
+t '0802.2306v1-004, with meta file: fourteen panels of dots with fitted solid and dashed curves (not points), each titled inside its top right corner (netbeans-4.1: AC ...), x labelled degree on a log scale' \
+  --pdf 0802.2306v1-004.pdf \
+  --expect 0802.2306v1-004.csv \
+  --meta 0802.2306v1-004.meta.csv
 
 t 'ESEUR-intro, --jobs 2, with meta file: the seven pages of the ESEUR-intro case read in two processes give the same files, meta records and record of why each graph exists as one process' \
   --pdf ESEUR-intro.pdf \
@@ -3905,11 +3938,117 @@ t 'ESEUR-intro, --jobs 2, with meta file: the seven pages of the ESEUR-intro cas
   --meta ESEUR-intro.meta.csv \
   -- --pages 2,6,7,9,10,11,16 --jobs 2
 
-t 'ESEUR-intro, --jobs 0 and -o: the seven pages of the ESEUR-intro case read in one process per processor, the graphs written one after another to one file, as by one process' \
+t 'ESEUR-intro, -j 0 (as --jobs 0) and -o: the seven pages of the ESEUR-intro case read in one process per processor, the graphs written one after another to one file, as by one process' \
   --pdf ESEUR-intro.pdf \
   --expect ESEUR-intro.csv \
   --out all.csv \
-  -- --pages 2,6,7,9,10,11,16 --jobs 0
+  -- --pages 2,6,7,9,10,11,16 -j 0
+
+t 's10664-022-10192-9-032, with meta file: twelve ggplot bar panels in four groups (DM, MU, TI, XD) of three strips (Changing scope, Clarification, Other), one y scale left of the first; turned bar values by the bars feet are no x scale, the slanted names under the outward ticks are; one graph, each strip name in x_top_coord and its group in x_top_group; bars of 0 drawn as level lines read; slanted names set as words without spaces joined (task adding, typo fixing)' \
+  --pdf s10664-022-10192-9-032.pdf \
+  --expect s10664-022-10192-9-032.csv \
+  --meta s10664-022-10192-9-032.meta.csv \
+  --counts '1 bar=66'
+
+t '2612.13254v1-029, with meta file: six matplotlib stacked area panels in two rows sharing their axes, the numbers under the bottom row only; the top row panels white plot boxes are no bars, so their bare ticks take the shared x axis; seven series, one legend above' \
+  --pdf 2612.13254v1-029.pdf \
+  --expect 2612.13254v1-029.csv \
+  --meta 2612.13254v1-029.meta.csv
+
+t 'SoftwareCostEstMetricsManualDefenseSystems-103, with meta file: pgfplots bar chart with counts over the bars and two-line names set flush left, a residual scatter and a log scatter with a fitted line and bounds (not output); math italic decimal points read from the font program built-in encoding; invisible TikZ marks dropped' \
+  --pdf SoftwareCostEstMetricsManualDefenseSystems-103.pdf \
+  --expect SoftwareCostEstMetricsManualDefenseSystems-103.csv \
+  --meta SoftwareCostEstMetricsManualDefenseSystems-103.meta.csv
+
+t 'dm-book-596, with meta file: pgfplots Beta densities (one flat at 1, kept as a sampled line), three Gaussian heat maps of vector tiles valued by a colour bar drawn as an axial shading, three ternary plots (pictures and a flat triangle, not read)' \
+  --pdf dm-book-596.pdf \
+  --expect dm-book-596.csv \
+  --meta dm-book-596.meta.csv
+
+t 'AnalAppTypeDomainProductivity-133, with meta file: JMP report of tables drawn as outlines and one plot of four standard deviations; its category ticks stand between the categories, the axis line ends bounding the outer two; the outlined names numbered #1 to #4' \
+  --pdf AnalAppTypeDomainProductivity-133.pdf \
+  --expect AnalAppTypeDomainProductivity-133.csv \
+  --meta AnalAppTypeDomainProductivity-133.meta.csv
+
+t '2016syllogisms-indvl-diffs-003, with meta file: three grey tables of 64 syllogisms by 9 responses, no colour bar; each cell filled and outlined in one path, written as a filled square in its grey; the response names turned 55 degrees about their middles, on the cell centres; each map titled by the name set under it' \
+  --pdf 2016syllogisms-indvl-diffs-003.pdf \
+  --expect 2016syllogisms-indvl-diffs-003.csv \
+  --meta 2016syllogisms-indvl-diffs-003.meta.csv
+
+t 'w11093-031, with meta file: three series stacked in one frame divided by two rules, one x axis of years under it (1890, then 00 for 1900), scales right, left and right; a graph per band titled by the words centred in it; thick lines drawn as filled outlines in pieces, read along their middles; shaded periods and arrowed notes no data' \
+  --pdf w11093-031.pdf \
+  --expect w11093-031.csv \
+  --meta w11093-031.meta.csv
+
+t 'Fuchs_PhD-062, with meta file: a stencil diagram of green grids over a matplotlib log-log scatter; the grids no graphs and their cells no points of the plot; the turned y labels set off their decades, the log scale from the minor ticks; seven series named by a legend of process sizes (45nm ... 5nm), overlapping hexagon markers no hexbin; the call-out boxes and arrows no labels' \
+  --pdf Fuchs_PhD-062.pdf \
+  --expect Fuchs_PhD-062.csv \
+  --meta Fuchs_PhD-062.meta.csv
+
+t '2510.06844v1-047, with meta file: a ggplot grid of 25 heat maps, five tools across by five projects down, no colour bar; each project row ticked but not named on the left, its modules numbered #1 up; the seven metric names turned under each column; tool strips on top, project strips at the right; one colour per cell, no dashed lines read from cells of one colour, no bar from a strip box' \
+  --pdf 2510.06844v1-047.pdf \
+  --expect 2510.06844v1-047.csv \
+  --meta 2510.06844v1-047.meta.csv
+
+t '3030207.3030221-007, with meta file: four Excel tables of shaded cells, two over two, hidden copies drawn outside their windows dropped; scenario names over groups of columns; printed cell values used, the rest valued by colour; four bar charts of dodged series with error bars and a legend' \
+  --pdf 3030207.3030221-007.pdf \
+  --expect 3030207.3030221-007.csv \
+  --meta 3030207.3030221-007.meta.csv
+
+t 'dm-book-640, with meta file: pgfplots ternary plot of four filled regions parted by white lines; each region by its corners, named by the legend patch of its colour; the ticks of the slanted right side no minus signs' \
+  --pdf dm-book-640.pdf \
+  --expect dm-book-640.csv \
+  --meta dm-book-640.meta.csv
+
+t '10.1515_lingvan-2022-0035-004, with meta file: two TikZ heat maps of 7 by 9 cells, all text drawn as outlines; the colour bar a JPEG picture 58 pixels wide; its percent labels read with a slash holding one ring; cell numbers used as values, none taken for names; the outlined names numbered #1 down and across' \
+  --pdf 10.1515_lingvan-2022-0035-004.pdf \
+  --expect 10.1515_lingvan-2022-0035-004.csv \
+  --meta 10.1515_lingvan-2022-0035-004.meta.csv
+
+t 'Ernkvist_PhD-090, with meta file: Excel line chart of three series, every line a filled outline with round caps, one dashed; years turned 45 degrees between the ticks; each line read at every year it spans, none across a missing year; legend under the axis labels' \
+  --pdf Ernkvist_PhD-090.pdf \
+  --expect Ernkvist_PhD-090.csv \
+  --meta Ernkvist_PhD-090.meta.csv
+
+t 'zheng-phd-143, with meta file: two Origin line charts of two series each, in forms; labels in Type 3 fonts whose glyphs are named by their codes and whose em is 10 text units; program names set close together, read as one string and split at the ticks; each chart named by its own legend' \
+  --pdf zheng-phd-143.pdf \
+  --expect zheng-phd-143.csv \
+  --meta zheng-phd-143.meta.csv
+
+t 'Ernkvist_PhD-109, with meta file: Excel line chart of three series drawn as filled outlines, a solid line of 13 segments round-capped, a dashed one with dashes bent round its corners; years turned between the ticks, each line read at every year; legend under the axis labels, its dashes 1.5 pt thick' \
+  --pdf Ernkvist_PhD-109.pdf \
+  --expect Ernkvist_PhD-109.csv \
+  --meta Ernkvist_PhD-109.meta.csv
+
+t '3688844-018, with meta file: six Origin scatter plots in two rows of three, in a form, each with a legend inside and a fitted line (not output); Type 3 labels named by their codes' \
+  --pdf 3688844-018.pdf \
+  --expect 3688844-018.csv \
+  --meta 3688844-018.meta.csv
+
+t 'FSE21-010, with meta file: two ggplot facet grids of three rows by six panels, subjects in strips on top and measures in strips at the right; estimator lines named by the legend under each grid, beside the campaigns markers; the top right panels cut free of both strips' \
+  --pdf FSE21-010.pdf \
+  --expect FSE21-010.csv \
+  --meta FSE21-010.meta.csv
+
+t 's10664-022-10192-9-033, with meta file: ggplot facet_wrap of seven box plot panels in four rows, XD alone in the last row; boxes named by the two line labels of the legend under the panels, one box missing from each AUC group' \
+  --pdf s10664-022-10192-9-033.pdf \
+  --expect s10664-022-10192-9-033.csv \
+  --meta s10664-022-10192-9-033.meta.csv
+
+t '2309.13638-013, with meta file: ggplot facet grid of two rows by seven bar charts with error bars, outlined strips; each row one graph, the two line task strips over the columns in x_top_coord, GPT strips at the right in y_right_coord; zero bars drawn as outlined boxes of no height' \
+  --pdf 2309.13638-013.pdf \
+  --expect 2309.13638-013.csv \
+  --meta 2309.13638-013.meta.csv
+
+t 'dpqv-022, with meta file: ggplot facet grid of two rows by two panels, outlined strips on top and at the right; each row one graph, its strips in x_top_coord and y_right_coord; tiny markers where lines meet error bars, named by the legend at the right' \
+  --pdf dpqv-022.pdf \
+  --expect dpqv-022.csv \
+  --meta dpqv-022.meta.csv
+
+t 'Google-consumer-workloads-data-movement-005, with meta file: two Excel line charts in a figure turned on the page, x labels turned; each line a filled outline with round caps and joins in two runs, its spikes turning back' \
+  --pdf Google-consumer-workloads-data-movement-005.pdf \
+  --expect Google-consumer-workloads-data-movement-005.csv \
+  --meta Google-consumer-workloads-data-movement-005.meta.csv
 
 t_help
 t_progress

@@ -27,7 +27,7 @@ the output with and without).  Two kinds of item:
                                 lines, ticks, tiles and the like left out)
                         mindot  the smallest filled circle (pt)
                       e.g. charts.bar_shapes._THICK_STROKE_PT=base*(width/1.0)**1
-                      or charts.lines._DASH_GAPS_MIN=charts.lines._DASHES_MIN-1.
+                      or charts.lines.stroked._DASH_GAPS_MIN=charts.lines.stroked._DASHES_MIN-1.
   module._A<module._B an ordering kept on every page: when A comes out above
                       B, the one further from its constant (the one changed)
                       is clamped to the other's value, never its partner

@@ -13,6 +13,7 @@ import re
 from dateutil import parser as dateparser
 
 from .context import SETTINGS
+from .scope import PageCache
 
 _NUMTXT_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
 
@@ -212,7 +213,23 @@ def _in_float_range(v: float, mantissa: str) -> float | None:
 _OTHER_POWER_RE = re.compile(r"(2|e|2\.71828\d*)\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))")
 
 
+# (each string's value read once a page: cbook1_2's pages of words were
+# read three times over, 357 000 times in all)
+_NUMBERS: PageCache[tuple[str, bool], float | None] = PageCache()
+
+
 def parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
+    """_parse_number, remembered for the page."""
+    dc = SETTINGS.decimal_comma if decimal_comma is None else decimal_comma
+    key = (s, bool(dc))
+    try:
+        return _NUMBERS[key]
+    except KeyError:
+        v = _NUMBERS[key] = _parse_number(s, bool(dc))
+        return v
+
+
+def _parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
     """Numeric value of a label: plain numbers, 1,000 / $5 / 25%, 10^3 and
     2x10^3, unicode minus signs, sizes and scaled numbers (10kB, 1MB, 2KiB,
     10k, 1.5x: see _SUFFIX), durations (in seconds, see parse_duration),

@@ -48,7 +48,19 @@ def csv_rows(program, pdf, opts):
     rows, part = [], []
     for line in text.splitlines(keepends=True) + ["page,"]:
         if line.startswith("page,") and part:
-            rows += list(csv.DictReader(io.StringIO("".join(part))))
+            got = list(csv.DictReader(io.StringIO("".join(part))))
+            heads = got[0].keys() if got else []
+            # (a series on the right or top scale: its value in that
+            # axis's own column, the one after y_coord or before it -
+            # copied back here)
+            hs = list(heads)
+            if "y_coord" in hs:
+                at = hs.index("y_coord")
+                for k, side, col in (("x", "top", hs[at - 1]), ("y", "right", hs[at + 1] if at + 1 < len(hs) else "")):
+                    for r in got:
+                        if r.get("axis") == side and col:
+                            r[k + "_coord"] = r[col]
+            rows += got
             part = []
         part.append(line)
     return rows
@@ -99,19 +111,15 @@ def cell_matches(text, data, i, axis):
     """The CSV's x_coord or y_coord cell against the JSON's columns."""
     num, cat = data.get(axis + "_coord", []), data.get(axis + "_cat", [])
     rng = data.get(axis + "_range", [])
-    pair = data.get(axis + "_pair" if axis == "x" else "y_right", [])
     n = num[i] if i < len(num) else None
     c = cat[i] if i < len(cat) else None
     r = rng[i] if i < len(rng) else None
-    p = pair[i] if i < len(pair) else None
     if c is not None:
         return text == c
     if n is None:
         return text in ("", "nan")
     if "," in text:
         lo, _, hi = text.partition(",")
-        if p is not None:
-            return same_number(lo, n) and same_number(hi, p)
         return r is not None and same_number(lo, r[0]) and same_number(hi, r[1])
     if r is not None:     # (one end zero: the CSV writes only the other)
         return same_number(text, r[1]) or same_number(text, r[0])
@@ -174,6 +182,11 @@ def main():
                 for axis in ("x", "y"):
                     if not cell_matches(r[axis + "_coord"], data, i, axis):
                         problems.append(f'row {k}: {axis}_coord {r[axis + "_coord"]!r} differs')
+                # (the second readings, each in its column: the JSON's alike)
+                for col, key in (("x_coord_2", "x_pair"), ("x_printed", "x_printed")):
+                    want = data.get(key, [None] * (i + 1))[i]
+                    if r.get(col, "") != "" and not same_number(r[col], want) and r[col] != str(want):
+                        problems.append(f'row {k}: {col} {r[col]!r} differs')
                 if len(problems) > 10:
                     break
     if update:

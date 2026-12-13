@@ -26,7 +26,7 @@ def symbol_size(s: Symbol) -> float:
 # columns a row leaves out when empty (the CSV writes "" for a missing
 # one): most rows have none of them
 OPTIONAL_COLUMNS = frozenset((
-    "z_coord", "y_pair", "label", "confidence", "x_group", "value", "axis", "y_base",
+    "z_coord", "x_coord_2", "x_printed", "x_top", "x_top_group", "y_right", "label", "confidence", "x_group", "value", "axis", "y_base",
     "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high",
     "x_low", "x_high", "y_low", "y_high"))
 

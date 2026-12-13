@@ -122,6 +122,32 @@ def axis_fraction(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, floa
     return 0.5 * (lo + hi) if hi >= lo else min(1.0, max(0.0, 0.5 * (min(ts) + max(ts))))
 
 
+def axis_ends(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, float, float],
+              upright: bool) -> tuple[float, float] | None:
+    """Where along an axial shading's axis (0 .. 1, clamped) the two ends
+    of a page box lie: its bottom and top (upright) or its left and right
+    sides, each end's middle projected on the axis (mapped by ctm).  None
+    for any other shading."""
+    sh = resolve1(sh)
+    d = sh.attrs if isinstance(sh, PDFStream) else sh
+    if not isinstance(d, dict) or resolve1(d.get("ShadingType")) != 2:
+        return None
+    c = numbers_of(d.get("Coords"))
+    if not c or len(c) != 4:
+        return None
+    a, b, cc, dd, e, f = ctm
+    p0 = (a * c[0] + cc * c[1] + e, b * c[0] + dd * c[1] + f)
+    p1 = (a * c[2] + cc * c[3] + e, b * c[2] + dd * c[3] + f)
+    vx, vy = p1[0] - p0[0], p1[1] - p0[1]
+    n2 = vx * vx + vy * vy
+    if n2 <= 0:
+        return None
+    mx, my = 0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3])
+    ends = [(mx, box[1]), (mx, box[3])] if upright else [(box[0], my), (box[2], my)]
+    t0, t1 = (min(1.0, max(0.0, ((x - p0[0]) * vx + (y - p0[1]) * vy) / n2)) for x, y in ends)
+    return t0, t1
+
+
 def shading_colour(sh: Any, t: float = 0.5) -> RGB | None:
     """The colour an axial or radial shading shows at fraction t of its
     domain (by default its middle; see the module's notes), or None."""

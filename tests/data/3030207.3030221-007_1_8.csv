@@ -1,0 +1,19 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,8,filled-square,LinkedList JCF,1,100,1.46003,darkslategray,#1f4e79
+1,8,bar,LinkedList JCF,0,100,1.00054,darkslategray,#1f4e79
+1,8,bar,ArrayList JCF,0,100,0.743339,deepskyblue,#00b0f0
+1,8,bar,ArrayList GS,0,100,0.741835,powderblue,#bdd7ee
+1,8,filled-square,ArrayList JCF,1,1000,1.46003,deepskyblue,#00b0f0
+1,8,bar,LinkedList JCF,0,1000,1.00054,darkslategray,#1f4e79
+1,8,bar,ArrayList JCF,0,1000,0.272562,deepskyblue,#00b0f0
+1,8,bar,ArrayList GS,0,1000,0.272562,powderblue,#bdd7ee
+1,8,bar,LinkedList JCF,0,10000,1.00054,darkslategray,#1f4e79
+1,8,bar,ArrayList JCF,0,10000,0.158251,deepskyblue,#00b0f0
+1,8,bar,ArrayList GS,0,10000,0.164268,powderblue,#bdd7ee
+1,8,filled-square,ArrayList GS,1,100000,1.46003,powderblue,#bdd7ee
+1,8,bar,LinkedList JCF,0,100000,1.00054,darkslategray,#1f4e79
+1,8,bar,ArrayList JCF,0,100000,0.320692,deepskyblue,#00b0f0
+1,8,bar,ArrayList GS,0,100000,0.353782,powderblue,#bdd7ee
+1,8,bar,LinkedList JCF,0,1000000,1.00054,darkslategray,#1f4e79
+1,8,bar,ArrayList JCF,0,1000000,0.481629,deepskyblue,#00b0f0
+1,8,bar,ArrayList GS,0,1000000,0.505694,powderblue,#bdd7ee

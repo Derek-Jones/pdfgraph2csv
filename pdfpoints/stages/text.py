@@ -33,4 +33,6 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
     page.text_facts.nominal_labels = [u for t in labels if text_of(t).strip()
                                       and len(text_of(t).strip()) <= _NOMINAL_MAX_CHARS
                                       for v in split_wide_gaps(t) for u in split_numbers(v)] + d.blobs
+    page.text_facts.joined_labels = [t for t in labels if len(text_of(t).strip()) > _NOMINAL_MAX_CHARS and
+                                     not t.get("rotated") and " " in text_of(t).strip()]
     return texts, d.text_parts, d.blobs

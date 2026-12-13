@@ -1,0 +1,13 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Project P1,8,Stateful tasks created in the development process of the researched projects.,Microsoft® Word for Microsoft 365,Excel,285,2014.08,2021.67,0,1400
+1,2,Project P2,8,Stateful tasks created in the development process of the researched projects.,Microsoft® Word for Microsoft 365,Excel,111,2014.75,2017.75,0,2500
+1,3,Project P3,8,Stateful tasks created in the development process of the researched projects.,Microsoft® Word for Microsoft 365,Excel,87,2016,2018.33,0,4000
+1,4,Project P4,8,Stateful tasks created in the development process of the researched projects.,Microsoft® Word for Microsoft 365,Excel,54,2019.83,2021,0,900
+1,5,Project P5,8,Stateful tasks created in the development process of the researched projects.,Microsoft® Word for Microsoft 365,Excel,132,2016.92,2020.17,0,3000
+1,6,Project P6,8,Stateful tasks created in the development process of the researched projects.,Microsoft® Word for Microsoft 365,Excel,57,2020.08,2021.42,0,3500
+1,7,Project P1,9,Work on stateful tasks in the researched projects.,Microsoft® Word for Microsoft 365,Excel,285,2014.08,2021.67,0,400
+1,8,Project P2,9,Work on stateful tasks in the researched projects.,Microsoft® Word for Microsoft 365,Excel,111,2014.75,2017.75,0,140
+1,9,Project P3,9,Work on stateful tasks in the researched projects.,Microsoft® Word for Microsoft 365,Excel,84,2016,2018.25,0,2000
+1,10,Project P4,9,Work on stateful tasks in the researched projects.,Microsoft® Word for Microsoft 365,Excel,54,2019.83,2021,0,120
+1,11,Project P5,9,Work on stateful tasks in the researched projects.,Microsoft® Word for Microsoft 365,Excel,132,2016.92,2020.17,0,1800
+1,12,Project P6,9,Work on stateful tasks in the researched projects.,Microsoft® Word for Microsoft 365,Excel,57,2020.08,2021.42,0,1000

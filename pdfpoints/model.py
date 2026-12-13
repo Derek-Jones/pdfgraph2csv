@@ -68,8 +68,8 @@ from typing import (
     overload,
 )
 
-if TYPE_CHECKING:                       # (typing has it from Python 3.11)
-    from typing_extensions import Required
+if TYPE_CHECKING:                       # (typing has them from Python 3.11 and 3.10)
+    from typing_extensions import Required, TypeIs
 else:
     # (the names the annotations use, for readers of them at run time -
     # typeguard)
@@ -78,6 +78,13 @@ else:
     except ImportError:
         try:
             from typing_extensions import Required
+        except ImportError:
+            pass
+    try:
+        from typing import TypeIs
+    except ImportError:
+        try:
+            from typing_extensions import TypeIs
         except ImportError:
             pass
 
@@ -361,6 +368,7 @@ class Drawn(NamedTuple):
     form_box: Box | None    # /BBox of the form drawing it, in page coordinates
     form_key: str | None    # hash of the form's content (a form drawn through several windows)
     source: tuple[str, str] | None = None  # (Creator, Producer) of the embedded graphic (None: the document's)
+    sheet: Box | None = None  # the innermost form's own /BBox, in page coordinates (form_box: cut to the windows round it)
 
 
 class Path:
@@ -480,6 +488,7 @@ class Text(TypedDict, total=False):
     is a Blob, not a Text."""
     parts: list[Text]       # the words of a name set over several lines (axes.brackets)
     pieces: list[Text]      # a tick label read from a word or fragments of texts: those texts (axes.tick_reading)
+    group_name: tuple[str, str]  # a label of two rows: (its group's name, its own) (axes.categories)
     text: Required[str]     # its characters
     value: float | None     # its number (parse.parse_number), or None
     idx: Required[int]      # drawing step
@@ -708,6 +717,7 @@ class NominalMap(_ScaleFit, total=False):
     """A category axis: each tick named; a and b are 0."""
     kind: Required[Literal["nominal"]]
     ticks: Required[list[tuple[float, str]]]   # [(position, name)]
+    groups: dict[str, tuple[str, str]]          # a name of two rows -> (group, own name): written apart
 
 
 class PiecewiseMap(_ScaleFit, total=False):
@@ -736,6 +746,29 @@ ScaleMap = LinearMap | LogMap | PiecewiseMap | FuncMap    # (a number at every p
 AxisMap = LinearMap | LogMap | NominalMap | PiecewiseMap | FuncMap
 
 
+class RowValues(TypedDict, total=False):
+    """The columns of an output row as a step that cannot build
+    output.Row (a lower layer: graphs.radial_rows) gives them; Row(values)
+    reads them.  x is a number or a category's name."""
+    page: Required[int]
+    graph: Required[int]
+    symbol: Required[str]
+    series: str
+    color: str
+    color_hex: str
+    rotation: float
+    symbol_size: float
+    legend_key: int
+    pdf_x: float
+    pdf_y: float
+    x_coord: float | str
+    y_coord: float
+    z_coord: float
+    x_digits: int
+    y_digits: int
+    z_digits: int
+
+
 class LinePiece(TypedDict, total=False):
     """A data line, or a piece of one, as charts.lines finds it: its
     corners in drawing order, colour and style."""
@@ -749,6 +782,8 @@ class LinePiece(TypedDict, total=False):
     pieces: int             # pieces (or dashes) joined into it
     last: int               # drawing step of its last piece
     dash_lens: list[float]  # its dashes' lengths (a dashed line)
+    steps: list[int]        # the drawing steps of its dashes (a dashed line)
+    holes: list[tuple[float, float]]  # x ranges of gaps far wider than its dash gaps (a dashed line)
 
 
 class LineSeries(LinePiece, total=False):
@@ -775,6 +810,7 @@ class FacetInfo(TypedDict, total=False):
     title: Required[str]
     series: bool            # a bar's series is written between (titled_facet_rows)
     x_names: list[str]      # the name in its strip on top, a strip grid's: a second x value (output.rows)
+    x_group: str            # the group named over that strip (output.rows' x_top_group)
     y_names: list[str]      # the name in its strip at its side: a second y value
 
 
@@ -932,6 +968,12 @@ def as_scale(a: Axis) -> ScaleAxis | None:
     return a if isinstance(a["ticks"], ScaleTicks) else None
 
 
+def is_nominal(a: Axis) -> TypeIs[CategoryAxis]:
+    """Whether axis `a` maps positions to categories (its map is nominal):
+    mypy then sees it as a CategoryAxis, and when not as a ScaleAxis."""
+    return a["map"]["kind"] == "nominal"
+
+
 def as_category(a: Axis) -> CategoryAxis | None:
     """Axis `a` if it is an axis of categories (ticks with names, or a
     nominal map), else None."""
@@ -988,6 +1030,7 @@ class _GraphText(_GraphGeometry, total=False):
     figure: Required[str]
     caption: Required[str]
     caption_box: Box        # the box of the caption's first line (stages.naming._not_past_caption)
+    x_top_spans: list[tuple[float, float, str]]  # names over groups of columns: (from, to, name) (stages.titles._top_spans)
     tool: Required[str]     # the program recorded as drawing it
     tool_guess: str         # styles.guess_tool (not for radial charts)
     tool_scores: dict[str, float]  # --habits: each program's score (styles.score_tool)
@@ -1019,6 +1062,7 @@ class AnyGraph(TypedDict, total=False):
     bg: int
     facet: FacetInfo
     strip_names: dict[str, str]
+    x_top_spans: list[tuple[float, float, str]]
     made_by: str
     radial: str
     timeline: list[TimelineEvent]

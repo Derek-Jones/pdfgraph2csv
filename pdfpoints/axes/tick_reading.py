@@ -22,6 +22,7 @@ the later stages' own-label checks count them as used).
 
 from __future__ import annotations
 
+import bisect
 import math
 import re
 import sys
@@ -35,6 +36,7 @@ from ..model import (
     Box,
     Label,
     Labelled,
+    Line,
     ScaleAxis,
     ScaleTicks,
     Text,
@@ -380,11 +382,20 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
 def _plot_side(b: BareAxis, *, page: Page) -> int:
     """The side (+1, -1) of a bare row's line on which its plot lies, from
     the page lines across it that meet its ends (within 1 pt) and run on
-    from it (by over 5 pt); 0 when unknown."""
-    perp = page.axis_facts.all_lines[0 if b["orient"] == "y" else 1]
+    from it (by over 5 pt); 0 when unknown.  (The lines by position, the
+    ends looked up: ESEUR page 308's 9000 bare rows against every line
+    took 58 s.)"""
+    key = "x" if b["orient"] == "y" else "y"
+    lines = page.axis_facts.all_lines[0 if key == "x" else 1]
+
+    def build() -> tuple[list[Line], list[float]]:
+        ordered = sorted(lines, key=lambda ln: ln[2])
+        return ordered, [ln[2] for ln in ordered]
+    perp_all, keys = page.index.get("lines by position " + key, lines, build)
     side = 0
     for end in (b["lo"], b["hi"]):
-        for lo, hi, pos in perp:
+        for lo, hi, pos in perp_all[bisect.bisect_left(keys, end - _FRAME_MEET_PT):
+                                    bisect.bisect_right(keys, end + _FRAME_MEET_PT)]:
             if abs(pos - end) > _FRAME_MEET_PT:
                 continue
             if abs(lo - b["pos"]) <= _FRAME_MEET_PT and hi - b["pos"] > _FRAME_INTO_PT:

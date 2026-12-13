@@ -1,0 +1,50 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,value,color,color_hex,label
+1,1,filled-square,,0,Commits (log),TS (log),-0.57,khaki,#f2cf70,-0.57
+1,1,filled-square,,0,Commits (log),Commits (log),1,midnightblue,#053061,1
+1,1,filled-square,,0,Commits (log),HalEff (log),0.81,steelblue,#2064a9,0.81
+1,1,filled-square,,0,Commits (log),FModR,-0.62,sandybrown,#f1c962,-0.62
+1,1,filled-square,,0,Commits (log),Functions (log),0.88,darkslateblue,#154f8d,0.88
+1,1,filled-square,,0,Commits (log),InD (log),0.15,lavender,#dbeaf3,0.15
+1,1,filled-square,,0,Commits (log),N (log),-0.56,khaki,#f3d072,-0.56
+1,1,filled-square,,0,Functions (log),TS (log),-0.49,khaki,#f5d783,-0.49
+1,1,filled-square,,0,Functions (log),Commits (log),0.88,darkslateblue,#154f8d,0.88
+1,1,filled-square,,0,Functions (log),HalEff (log),0.73,steelblue,#2d77b4,0.73
+1,1,filled-square,,0,Functions (log),FModR,-0.57,khaki,#f2cf70,-0.57
+1,1,filled-square,,0,Functions (log),Functions (log),1,midnightblue,#053061,1
+1,1,filled-square,,0,Functions (log),InD (log),0.19,lavender,#d4e6f1,0.19
+1,1,filled-square,,0,Functions (log),N (log),-0.5,khaki,#f5d782,-0.5
+1,1,filled-square,,0,HalEff (log),TS (log),-0.26,blanchedalmond,#fdf2c1,-0.26
+1,1,filled-square,,0,HalEff (log),Commits (log),0.81,steelblue,#2064a9,0.81
+1,1,filled-square,,0,HalEff (log),HalEff (log),1,midnightblue,#053061,1
+1,1,filled-square,,0,HalEff (log),FModR,-0.56,khaki,#f3d072,-0.56
+1,1,filled-square,,0,HalEff (log),Functions (log),0.73,steelblue,#2d77b4,0.73
+1,1,filled-square,,0,HalEff (log),InD (log),0.32,lightblue,#acd2e5,0.32
+1,1,filled-square,,0,HalEff (log),N (log),-0.25,lemonchiffon,#fdf3c2,-0.25
+1,1,filled-square,,0,TS (log),TS (log),1,midnightblue,#053061,1
+1,1,filled-square,,0,TS (log),Commits (log),-0.57,khaki,#f2cf70,-0.57
+1,1,filled-square,,0,TS (log),HalEff (log),-0.26,blanchedalmond,#fdf2c1,-0.26
+1,1,filled-square,,0,TS (log),FModR,0.6,steelblue,#4292c3,0.6
+1,1,filled-square,,0,TS (log),Functions (log),-0.49,khaki,#f5d783,-0.49
+1,1,filled-square,,0,TS (log),InD (log),0.5,cornflowerblue,#6bacd0,0.5
+1,1,filled-square,,0,TS (log),N (log),0.98,midnightblue,#08366a,0.98
+1,1,filled-square,,0,N (log),TS (log),0.98,midnightblue,#08366a,0.98
+1,1,filled-square,,0,N (log),Commits (log),-0.56,khaki,#f3d072,-0.56
+1,1,filled-square,,0,N (log),HalEff (log),-0.25,lemonchiffon,#fdf3c2,-0.25
+1,1,filled-square,,0,N (log),FModR,0.62,steelblue,#3f8dc0,0.62
+1,1,filled-square,,0,N (log),Functions (log),-0.5,khaki,#f5d782,-0.5
+1,1,filled-square,,0,N (log),InD (log),0.51,cornflowerblue,#67aacf,0.51
+1,1,filled-square,,0,N (log),N (log),1,midnightblue,#053061,1
+1,1,filled-square,,0,InD (log),TS (log),0.5,cornflowerblue,#6bacd0,0.5
+1,1,filled-square,,0,InD (log),Commits (log),0.15,lavender,#dbeaf3,0.15
+1,1,filled-square,,0,InD (log),HalEff (log),0.32,lightblue,#acd2e5,0.32
+1,1,filled-square,,0,InD (log),FModR,0.07,aliceblue,#eff6fa,0.07
+1,1,filled-square,,0,InD (log),Functions (log),0.19,lavender,#d4e6f1,0.19
+1,1,filled-square,,0,InD (log),InD (log),1,midnightblue,#053061,1
+1,1,filled-square,,0,InD (log),N (log),0.51,cornflowerblue,#67aacf,0.51
+1,1,filled-square,,0,FModR,TS (log),0.6,steelblue,#4292c3,0.6
+1,1,filled-square,,0,FModR,Commits (log),-0.62,sandybrown,#f1c962,-0.62
+1,1,filled-square,,0,FModR,HalEff (log),-0.56,khaki,#f3d072,-0.56
+1,1,filled-square,,0,FModR,FModR,1,midnightblue,#053061,1
+1,1,filled-square,,0,FModR,Functions (log),-0.57,khaki,#f2cf70,-0.57
+1,1,filled-square,,0,FModR,InD (log),0.07,aliceblue,#eff6fa,0.07
+1,1,filled-square,,0,FModR,N (log),0.62,steelblue,#3f8dc0,0.62

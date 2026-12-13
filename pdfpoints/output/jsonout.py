@@ -135,10 +135,11 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts
     xk, yk = "x", "y"
     axes[xk] = axis_record(g["x"], g["rect"], "x", names[0], internal)
     axes[yk] = axis_record(g["y"], g["rect"], "y", names[1], internal)
+    top, right = info.twin_names.get((pno, g["no"]), ("", ""))
     if "x2" in g:
-        axes["x_top"] = axis_record(g["x2"], g["rect"], "x", "", internal)
+        axes["x_top"] = axis_record(g["x2"], g["rect"], "x", top, internal)
     if "y2" in g:
-        axes["y_right"] = axis_record(g["y2"], g["rect"], "y", "", internal)
+        axes["y_right"] = axis_record(g["y2"], g["rect"], "y", right, internal)
     if g.get("third"):
         axes["z"] = axis_record(g["third"], g["rect"], "x", "", internal)
     rec["axes"] = axes
@@ -534,8 +535,10 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
             put("x_coord", i, _number(cell(r, "x_coord")))
             if r.get("x_base", "") != "":
                 put("x_range", i, [_number(cell(r, "x_base")), _number(cell(r, "x_coord"))])
-            if r.get("x_pair", "") != "":
-                put("x_pair", i, _number(cell(r, "x_pair")))
+            if r.get("x_coord_2", "") != "":
+                put("x_pair", i, _number(cell(r, "x_coord_2")))
+            if r.get("x_printed", "") != "":
+                put("x_printed", i, _number(cell(r, "x_printed")))
         else:
             xc = r.x_category()
             put("x_cat", i, xc)
@@ -544,10 +547,15 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
             put("y_coord", i, _number(cell(r, "y_coord")))
             if r.get("y_floor", "") != "":
                 put("y_range", i, [_number(cell(r, "y_floor")), _number(cell(r, "y_coord"))])
-            if r.get("y_pair", "") != "":
-                put("y_right", i, _number(cell(r, "y_pair")))
         else:
             put("y_cat", i, yv if yv != "" else None)
+        # the top and right axes' values (a second scale; a facet strip's name)
+        if r.get("x_top", "") != "":
+            put("x_top", i, _number(cell(r, "x_top")))
+        if r.get("x_top_group"):
+            put("top_group", i, r["x_top_group"])
+        if r.get("y_right", "") != "":
+            put("y_right", i, _number(cell(r, "y_right")))
         if r.get("y_base", "") != "":
             put("y_base", i, _number(cell(r, "y_base")))
         if r.get("z_coord", "") != "":

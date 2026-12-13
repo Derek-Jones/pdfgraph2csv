@@ -36,7 +36,7 @@ from typing import TYPE_CHECKING, Callable, Optional
 
 from ..geometry import single_line, thin_rect_line, tolerance
 from ..model import GraphOut, Path, Point, Symbol
-from ..spatial import SortedIndex
+from ..spatial import BoxGrid
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -205,8 +205,15 @@ def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[
     # (the symbols sorted across, so that a stroke looks only at those that
     # may stand on it: every stroke against every symbol took minutes on
     # ESEUR-slowpages' plots of thousands of points)
-    marks = SortedIndex([s for s in symbols if not s["shape"].startswith("box-")], key=lambda s: s["cx"])
-    reach = max([_ON_BAR_PT] + [_ON_BAR_SIZES * s["size"] for s in marks.items])
+    marks = [s for s in symbols if not s["shape"].startswith("box-")]
+    reach = max([_ON_BAR_PT] + [_ON_BAR_SIZES * s["size"] for s in marks])
+    along = _ON_BAR_ALONG * max([s["size"] for s in marks], default=0.0)
+    # (filed by place, so that a bar looks only at the symbols near it:
+    # ESEUR page 308's 50 000 marks, dense across, 530 looked at for each
+    # of 36 000 bars)
+    grid: BoxGrid[int] = BoxGrid(max(reach, _ON_BAR_PT))
+    for k, s in enumerate(marks):
+        grid.add(k, (s["cx"], s["cy"], s["cx"], s["cy"]))
     out: list[Symbol] = []
     seen = set()
     for p in paths:
@@ -239,7 +246,8 @@ def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[
             # jittered dots, a seventh of the caps' length, fall on it by
             # chance and off its middle)
             cap, mid = max(c_lo, c_hi), (lo + hi) / 2
-            on = [s for s in marks.between(x - reach, x + reach) if abs(s["cx"] - x) <= max(_ON_BAR_PT, _ON_BAR_SIZES * s["size"]) and
+            near = sorted(grid.near((x - reach, lo - along, x + reach, hi + along)))
+            on = [s for s in (marks[k] for k in near) if abs(s["cx"] - x) <= max(_ON_BAR_PT, _ON_BAR_SIZES * s["size"]) and
                   lo - _ON_BAR_ALONG * s["size"] <= s["cy"] <= hi + _ON_BAR_ALONG * s["size"]]
             if any(s["size"] >= _OWNER_CAP_FRAC * cap or s["shape"] in ("line", "bar", "stem") or
                    (len(on) == 1 and abs(s["cy"] - mid) <= max(_ON_BAR_PT, _ON_BAR_SIZES * s["size"]))

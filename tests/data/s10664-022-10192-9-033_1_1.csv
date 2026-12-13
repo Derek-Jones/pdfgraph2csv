@@ -1,0 +1,1998 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,AUC,AS,0.516230001466,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.485015907011,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.494078335483,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.984015246432,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.931703129679,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.891303563234,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.879210881811,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.260370551936,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.219230024867,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.705633562483,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.128390098666,darkslategray,#333333
+1,1,filled-circle,,0,AUC,AS,0.720471151671,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,AS,0.550189428659,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,AS,0.746650600754,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,AS,0.813923795493,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,AS,0.883419192653,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,AS,0.956639230596,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,AS,0.468648810317,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,AS,0.622914815158,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,AS,0.702100198421,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,AS,0.759930384882,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,AS,0.94708309421,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,AS,0.545705503128,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,AS,0.695259937526,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,AS,0.763539632773,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,AS,0.797280681367,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,AS,0.885280608584,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,AS,0.298480909514,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,AS,0.500033627315,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,AS,0.511945815857,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,AS,0.650822945843,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,AS,0.85374376141,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,AS,0.30929091043,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,AS,0.482916161441,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,AS,0.54447155206,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,AS,0.603555218659,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,AS,0.783013636362,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,AS,0.186904639664,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,AS,0.421096390499,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,AS,0.517531429797,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,AS,0.594493659434,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,AS,0.799656317518,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,AS,0.179589851459,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,AS,0.349871405766,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,AS,0.404472898362,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,AS,0.468515641744,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,AS,0.625517309978,peru,#bf812d
+1,1,filled-circle,,0,BACC,AS,0.961663291496,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0.748322866555,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0.696381234741,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0.689370341868,darkslategray,#333333
+1,1,filled-circle,,0,BACC,AS,0.697018057357,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,AS,0.46180953055,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,AS,0.556762917633,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,AS,0.63507399055,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,AS,0.713384710973,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,AS,0.943492191188,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,AS,0,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,AS,0,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,AS,0,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,AS,0.497678845173,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,AS,0.622915195484,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,AS,0.458826504255,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,AS,0.487134650857,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,AS,0.548061558458,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,AS,0.577357467035,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,AS,0.710021715363,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,AS,0,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,AS,0,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,AS,0.495455673442,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,AS,0.596982853871,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,AS,0.90304459102,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,AS,0.284460134915,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,AS,0.427555155225,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,AS,0.494828349965,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,AS,0.546218388111,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,AS,0.679149955454,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,AS,0.303459361632,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,AS,0.436124324238,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,AS,0.48316314831,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,AS,0.535162337398,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,AS,0.66113899542,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,AS,0.291034549808,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,AS,0.404606248084,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,AS,0.464658845338,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,AS,0.503150305612,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,AS,0.643394651331,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,AS,0,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,AS,0,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,AS,0.243614869639,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,AS,0.564704781711,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,AS,0.625024291778,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,AS,0.530316769107,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.606092277107,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707115131219,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707115131219,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.636385279803,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.61870698442,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707238981802,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.589211946451,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.589211946451,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.589211946451,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.565692710662,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.707124982871,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.636385279803,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.307610379276,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.137024602068,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.258205471958,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.236736519441,darkslategray,#333333
+1,1,filled-circle,,0,D2H,AS,0.183665250833,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,AS,0.054125786246,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,AS,0.357299564991,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,AS,0.47347500122,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,AS,0.589762479027,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,AS,0.709166638987,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,AS,0.707058488902,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,AS,0.707058488902,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,AS,0.707058488902,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,AS,0.707058488902,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,AS,0.707058488902,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,AS,0.358059421853,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,AS,0.566679498596,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,AS,0.619305096186,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,AS,0.707304742931,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,AS,0.707304742931,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,AS,0.274904711231,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,AS,0.531818402912,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,AS,0.707058488902,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,AS,0.707172488404,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,AS,0.707172488404,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,AS,0.321069804897,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,AS,0.51517519822,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,AS,0.5880340069,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,AS,0.713745180191,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,AS,0.769980586615,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,AS,0.305054503302,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,AS,0.526346426119,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,AS,0.631103647562,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,AS,0.711028668809,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,AS,0.759797408249,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,AS,0.366875373655,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,AS,0.513067113072,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,AS,0.593372624719,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,AS,0.645124134604,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,AS,0.766370923308,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,AS,0.530317652375,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,AS,0.606025783139,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,AS,0.707058488902,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,AS,0.707058615716,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,AS,0.707058615716,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,AS,0.189383500216,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.153515458781,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.133301245949,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.155937024766,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.022207950803,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.104728014017,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.114368665415,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.151340165367,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.114368665415,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.193801035566,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.365193469572,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.334777775834,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.216997282089,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.185602704004,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.20745082428,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.20745082428,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.172883858662,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.107710409512,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.16735488742,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.199994612922,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.288858291642,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.506617402202,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.413031408658,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.444948819699,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.434746540998,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.439097665857,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.436675292806,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.431089678866,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.540871332246,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.458152937414,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.784144126596,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.790157220323,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.865485090699,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.004207835005,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.008805501451,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.008434664,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.017353798331,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.008624656038,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.017981121808,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.017174112478,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.021951464796,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.00837766917,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.008548301147,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.022256253542,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.012965474713,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.025182006719,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.004464321012,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.004464321012,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.021771778943,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.013089325276,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.012785343578,darkslategray,#333333
+1,1,filled-circle,,0,FAR,AS,0.044227064841,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,AS,0.004464348844,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,AS,0.0408270505,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,AS,0.058076706536,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,AS,0.076695796962,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,AS,0.121132775498,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,AS,0,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,AS,0,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,AS,0,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,AS,0.004217621701,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,AS,0.004217621701,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,AS,-1.9652641e-05,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,AS,0.020460489671,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,AS,0.031518080422,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,AS,0.051997629038,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,AS,0.096549237325,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,AS,0,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,AS,0,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,AS,0.013032330446,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,AS,0.042936109671,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,AS,0.096054317378,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,AS,0.072971735835,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,AS,0.163194552013,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,AS,0.208752614414,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,AS,0.256647075235,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,AS,0.381370882532,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,AS,0.008662810296,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,AS,0.103122242185,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,AS,0.160097359793,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,AS,0.233317432597,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,AS,0.421228743722,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,AS,0.126090806235,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,AS,0.248097739378,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,AS,0.352721611099,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,AS,0.447047693266,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,AS,0.73660014131,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,AS,0,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,AS,0,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,AS,0,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,AS,0,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,AS,0,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,AS,0.999945273636,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.999945273636,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.999945273636,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.249949783801,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.142857202896,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.099968055153,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.124960065547,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.166613926415,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.166613926415,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.166613926415,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.199994612922,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.099968055153,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.571401015625,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.999945273636,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.999945273636,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.999945273636,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.857116572441,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.666658560673,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.666658560673,darkslategray,#333333
+1,1,filled-circle,,0,Recall,AS,0.666658560673,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,AS,0,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,AS,0.166670921245,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,AS,0.333362710356,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,AS,0.50003368298,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,AS,0.833263401112,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,AS,0,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,AS,0,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,AS,0,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,AS,0,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,AS,0,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,AS,0,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,AS,0,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,AS,0.124969564685,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,AS,0.199937868546,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,AS,0.500034388272,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,AS,0,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,AS,0,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,AS,0,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,AS,0.249960323342,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,AS,0.625004263813,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,AS,0,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,AS,0,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,AS,0.199937618092,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,AS,0.333362766002,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,AS,0.750013912609,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,AS,0,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,AS,0,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,AS,0.142847703758,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,AS,0.285715079554,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,AS,0.666591849288,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,AS,-1.9773223e-05,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,AS,0.138383387013,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,AS,0.267818423735,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,AS,0.500053581072,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,AS,0.999954265463,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,AS,0,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,AS,0,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,AS,0,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,AS,0.142848046981,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,AS,0.249959987946,saddlebrown,#8c510a
+1,1,filled-circle,,0,AUC,DM,0.72710135544,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.652999272801,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.727974858739,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.748512858593,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.542865780247,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.591947355001,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.577917220463,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.552536088619,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.591025901533,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.573642895776,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.536709837659,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.567544309822,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.539008629143,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.561540715214,darkslategray,#333333
+1,1,filled-circle,,0,AUC,DM,0.576246114241,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,DM,0.664749215301,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,DM,0.685096369676,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,DM,0.694025003164,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,DM,0.701852849749,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,DM,0.724195184965,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,DM,0.677535408051,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,DM,0.70158651211,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,DM,0.710287871265,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,DM,0.718210004246,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,DM,0.739089824648,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,DM,0.66957414679,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,DM,0.689674323567,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,DM,0.697996505712,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,DM,0.707171736433,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,DM,0.729134133946,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,DM,0.601313709583,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,DM,0.637809399176,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,DM,0.654052554703,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,DM,0.664122012443,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,DM,0.687832047317,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,DM,0.570783887041,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,DM,0.603555914395,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,DM,0.616075713823,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,DM,0.630229494921,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,DM,0.658289791942,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,DM,0.473987101251,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,DM,0.507728485982,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,DM,0.523858004381,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,DM,0.534668042381,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,DM,0.563221858606,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,DM,0.552393759248,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,DM,0.575742641346,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,DM,0.583930314191,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,DM,0.595462852589,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,DM,0.611497425979,peru,#bf812d
+1,1,filled-circle,,0,BACC,DM,0.672927695145,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.667589513336,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.679444261767,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.539322917027,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.527771352539,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.536709837659,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.535532259893,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.625945151607,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.540262562162,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.547938422172,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.651687983548,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.647355856965,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.629003892721,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.637619407118,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.645123921234,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.625128197875,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.657786569521,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.643024175664,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.63699324322,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.642093223001,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.646729693067,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.659134695768,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.651953523431,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.640099136784,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.642578504666,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.628671061094,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.634456166211,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.66218474479,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.631170141531,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.630609673806,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.64042211676,darkslategray,#333333
+1,1,filled-circle,,0,BACC,DM,0.63277556085,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,DM,0.606006886902,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,DM,0.627759468473,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,DM,0.635434614585,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,DM,0.643395050219,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,DM,0.663362647238,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,DM,0.548688594359,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,DM,0.57190448852,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,DM,0.58096647171,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,DM,0.591016754907,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,DM,0.612864420631,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,DM,0.613225536322,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,DM,0.632964745842,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,DM,0.639291320406,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,DM,0.649474248318,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,DM,0.673184450167,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,DM,0.544223785977,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,DM,0.597095990109,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,DM,0.611231060489,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,DM,0.633211714168,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,DM,0.666971670455,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,DM,0.548061697602,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,DM,0.573139422882,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,DM,0.582581742681,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,DM,0.593486577257,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,DM,0.617576086028,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,DM,0.486126990809,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,DM,0.505125267536,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,DM,0.512439789594,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,DM,0.519013007824,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,DM,0.537137707045,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,DM,0.528949728062,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,DM,0.55018935618,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,DM,0.557864502274,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,DM,0.566945836254,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,DM,0.590009391688,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,DM,0.510083669329,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,DM,0.534420461816,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,DM,0.544338202339,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,DM,0.567192489171,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,DM,0.604543796953,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,DM,0.327093130603,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.321060686085,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.416508223172,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.329012030759,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.600022550333,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.541307847348,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.489052743967,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.476780738474,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.646311712417,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.518841912003,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.647176171112,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.537764640906,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.538268113781,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.51058774519,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.59733347784,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.34838043066,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.352731110238,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.603679050681,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.342281844687,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.585982564088,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.353215584856,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.341911007236,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.348247795236,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.598273929641,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.614213455983,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.337770032251,darkslategray,#333333
+1,1,filled-circle,,0,D2H,DM,0.5993290854,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,DM,0.332735581687,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,DM,0.359295172552,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,DM,0.366875234493,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,DM,0.37741952855,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,DM,0.40460567293,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,DM,0.490743896715,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,DM,0.520894161881,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,DM,0.540253063024,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,DM,0.554274134091,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,DM,0.590523207871,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,DM,0.339080653601,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,DM,0.36178359429,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,DM,0.373201809077,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,DM,0.381389815873,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,DM,0.407075152056,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,DM,0.335964852739,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,DM,0.376165651557,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,DM,0.403978924606,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,DM,0.433255473122,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,DM,0.503890713501,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,DM,0.38946448237,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,DM,0.415150152505,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,DM,0.424212135715,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,DM,0.435630294817,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,DM,0.464792705258,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,DM,0.541241436858,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,DM,0.578725036841,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,DM,0.592384686497,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,DM,0.605398617366,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,DM,0.639405375003,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,DM,0.410285897927,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,DM,0.434642402628,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,DM,0.446421241791,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,DM,0.456110455329,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,DM,0.481282550826,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,DM,0.354944411433,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,DM,0.440588640963,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,DM,0.476590746436,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,DM,0.498305405661,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,DM,0.583568985149,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,DM,0.269879365686,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.212779599719,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.101887307823,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.482603478379,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.258822136718,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.269565884848,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.281401718481,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.292715795334,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.46989332513,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.135466325928,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.031451586454,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.024307696373,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.167221889831,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.13687225407,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.128209605747,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.118653648819,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.148546954864,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.159290702994,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.146447209294,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.24226513855,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.133908856853,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.170404936063,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.110702304126,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.090288600155,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.13657777151,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.095921357274,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.116772392702,darkslategray,#333333
+1,1,filled-circle,,0,FAR,DM,0.130298692618,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,DM,0.28011032732,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,DM,0.303934166336,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,DM,0.313737110151,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,DM,0.32515524144,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,DM,0.354317679714,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,DM,0.053232108866,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,DM,0.073712251179,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,DM,0.079925188596,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,DM,0.088226934598,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,DM,0.108840788416,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,DM,0.221898828213,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,DM,0.252315069253,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,DM,0.266469852207,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,DM,0.277373796257,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,DM,0.313243127124,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,DM,0.16156093642,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,DM,0.243006099175,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,DM,0.300476350099,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,DM,0.33423582402,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,DM,0.416878806977,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,DM,0.249940520203,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,DM,0.348751268112,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,DM,0.385360984469,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,DM,0.504271158932,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,DM,0.547435199751,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,DM,0.081787270188,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,DM,0.126965172246,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,DM,0.146324072989,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,DM,0.176474681397,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,DM,0.247717402788,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,DM,0.314116992207,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,DM,0.363759489296,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,DM,0.380648521239,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,DM,0.399267268499,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,DM,0.451018926799,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,DM,0.302832349783,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,DM,0.310886904818,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,DM,0.334103670981,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,DM,0.352702111895,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,DM,0.378673257109,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,DM,0.666658560673,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.475906780641,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.660588833899,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.469987973271,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.458570918064,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.634893859434,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.157561794876,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.805365285178,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.317527322023,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.275825965464,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.280233639872,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.339869416056,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.208429272635,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.155747839775,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.659961510422,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.638160524053,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.146571059877,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.651583845539,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.648468100323,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.214024385732,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.644382960609,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.181195827371,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.640355622791,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.64948409995,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.686702141508,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.665547124381,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.653691930687,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.215012333226,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.166613926415,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.182059479019,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.136008602423,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.202596671751,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.662440433041,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.157846425785,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.639975286201,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.20893274553,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.19266153785,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.641523256138,darkslategray,#333333
+1,1,filled-circle,,0,Recall,DM,0.639595302124,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,DM,0.509608944322,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,DM,0.564324426579,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,DM,0.588661330377,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,DM,0.604030824939,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,DM,0.652343507592,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,DM,0.167792580244,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,DM,0.220170829181,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,DM,0.240384327716,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,DM,0.268692427943,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,DM,0.313736488623,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,DM,0.4899845408,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,DM,0.529082994305,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,DM,0.545212512685,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,DM,0.563583864842,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,DM,0.611991075055,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,DM,0.256666221926,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,DM,0.437871785352,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,DM,0.515669171958,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,DM,0.583322591976,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,DM,0.711162107404,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,DM,0.360776954658,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,DM,0.513826626692,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,DM,0.562842505329,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,DM,0.663628038687,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,DM,0.764148548155,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,DM,0.091837581218,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,DM,0.154265918544,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,DM,0.177842149144,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,DM,0.201932594853,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,DM,0.271180784764,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,DM,0.411559060773,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,DM,0.46813637413,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,DM,0.495322323721,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,DM,0.528322914802,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,DM,0.598711650678,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,DM,0.228472686494,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,DM,0.378407086427,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,DM,0.411293446683,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,DM,0.480427830267,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,DM,0.632964903546,saddlebrown,#8c510a
+1,1,filled-circle,,0,AUC,ME,0.652493210648,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.652113588512,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.798799372807,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.627358942649,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.609358028322,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.600115204004,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.40134589549,darkslategray,#333333
+1,1,filled-circle,,0,AUC,ME,0.408422926536,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,ME,0.619844891311,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,ME,0.679290471625,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,ME,0.699390903461,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,ME,0.727831046154,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,ME,0.77709341572,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,ME,0.668746623103,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,ME,0.714038493818,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,ME,0.736627346239,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,ME,0.749793234039,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,ME,0.783799915606,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,ME,0.630028185555,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,ME,0.689967720835,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,ME,0.712062599747,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,ME,0.730567019374,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,ME,0.778100560467,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,ME,0.475496019206,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,ME,0.527627266372,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,ME,0.651495764478,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,ME,0.706723938029,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,ME,0.756499434892,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,ME,0.481594592738,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,ME,0.560646381249,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,ME,0.590302765601,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,ME,0.623815622074,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,ME,0.690708755323,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,ME,0.425872779953,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,ME,0.478118016726,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,ME,0.504544440424,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,ME,0.522668954993,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,ME,0.575655147411,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,ME,0.479599918727,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,ME,0.531351200535,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,ME,0.552705119166,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,ME,0.573679341455,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,ME,0.617736264474,peru,#bf812d
+1,1,filled-circle,,0,BACC,ME,0.727384656429,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.533782626353,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.663417446612,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.614943639672,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.646290489523,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.684638595354,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.626181003834,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.62021519056,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.632573489633,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.633248090484,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.643611497199,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.613024387892,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.649634087291,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.644542449431,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.61314810391,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.595394403442,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.663597939428,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.659000275114,darkslategray,#333333
+1,1,filled-circle,,0,BACC,ME,0.638586715079,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,ME,0.565851897387,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,ME,0.612644631268,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,ME,0.634112766764,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,ME,0.655219749671,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,ME,0.701271500073,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,ME,0.501827743776,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,ME,0.525024628904,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,ME,0.546739751173,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,ME,0.56026641589,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,ME,0.60382965294,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,ME,0.547005810421,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,ME,0.605957435769,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,ME,0.632022655809,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,ME,0.650622363643,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,ME,0.703361226066,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,ME,0.475496278951,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,ME,0.52266897819,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,ME,0.619597946296,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,ME,0.692589486443,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,ME,0.736266509021,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,ME,0.462843362946,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,ME,0.52912831971,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,ME,0.549228171757,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,ME,0.578010863061,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,ME,0.633618756152,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,ME,0.430317961852,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,ME,0.484937982114,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,ME,0.503803480142,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,ME,0.524891339545,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,ME,0.583729492551,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,ME,0.4567636853,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,ME,0.499205815828,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,ME,0.523542708341,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,ME,0.546378515067,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,ME,0.586844858199,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,ME,0.46172258574,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,ME,0.499092178733,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,ME,0.514727716107,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,ME,0.537563671266,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,ME,0.563876156366,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,ME,0.338793894273,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.612967611093,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.585894865941,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.588317372377,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.494741501154,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.456887234342,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.365477156372,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.483200155434,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.490960572187,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.470167255529,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.473767339166,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.459927203028,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.484937982114,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.417722393145,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.454037610101,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.489963344004,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.518698057254,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.42325100971,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.431068555775,darkslategray,#333333
+1,1,filled-circle,,0,D2H,ME,0.464895352128,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,ME,0.274570298233,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,ME,0.359093589937,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,ME,0.392473908452,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,ME,0.424257648894,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,ME,0.496735901855,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,ME,0.551584202817,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,ME,0.604456382431,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,ME,0.627178004722,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,ME,0.650755161346,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,ME,0.694565389804,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,ME,0.334642842324,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,ME,0.4036445514,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,ME,0.439019316972,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,ME,0.483950229887,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,ME,0.580746785899,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,ME,0.263760318631,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,ME,0.307836300199,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,ME,0.465939714197,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,ME,0.627045197748,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,ME,0.69730082961,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,ME,0.377826202148,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,ME,0.435295962599,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,ME,0.472893609014,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,ME,0.494627553305,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,ME,0.581240387706,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,ME,0.433794640245,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,ME,0.493126230951,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,ME,0.525024628904,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,ME,0.558423277783,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,ME,0.65124903745,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,ME,0.419659966018,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,ME,0.477490693559,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,ME,0.524891859033,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,ME,0.587338678657,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,ME,0.709820757739,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,ME,0.567979842537,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,ME,0.602100731717,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,ME,0.635480470443,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,ME,0.654098991007,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,ME,0.707104149225,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,ME,0.107014970035,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.051910475379,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.049545325531,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.050979523148,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.262098127893,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.229829472431,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.220387291537,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.523409938471,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.509322597573,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.096784416668,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.49381019641,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.605567600202,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.613518361419,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.008651660533,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.047446160724,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.130791260575,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.123030709333,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.047256396031,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.005241350841,darkslategray,#333333
+1,1,filled-circle,,0,FAR,ME,0.111119106104,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,ME,0.135427102346,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,ME,0.20581568498,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,ME,0.232242117968,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,ME,0.257566966787,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,ME,0.305214611477,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,ME,0.003503296903,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,ME,0.017657006502,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,ME,0.021760697308,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,ME,0.030062875452,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,ME,0.043228382906,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,ME,0.068914277678,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,ME,0.104042075057,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,ME,0.125016237046,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,ME,0.146370215977,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,ME,0.192022993483,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,ME,0.00711308839,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,ME,0.075487854624,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,ME,0.100432357759,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,ME,0.266135470269,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,ME,0.350145303708,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,ME,0.174411523472,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,ME,0.273696468417,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,ME,0.308083286953,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,ME,0.361563457535,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,ME,0.486800039646,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,ME,0.139283546635,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,ME,0.283252420913,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,ME,0.346421893651,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,ME,0.412079675661,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,ME,0.600371620321,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,ME,0.013192228004,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,ME,0.167078198135,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,ME,0.25570528031,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,ME,0.338727545862,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,ME,0.572197324362,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,ME,0.052271841357,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,ME,0.072030039991,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,ME,0.079458195771,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,ME,0.08654471668,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,ME,0.103300752992,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,ME,0.760042785654,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.304350433446,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.357156137665,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.500022769181,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.319995469953,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.309071233989,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.33929758494,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.333331998941,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.352938011988,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.320736430234,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.422263062674,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.362067064685,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.312491186594,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.270837345042,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.406807656314,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.395333031808,darkslategray,#333333
+1,1,filled-circle,,0,Recall,ME,0.346184387488,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,ME,0.321477135407,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,ME,0.441736171324,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,ME,0.499946776109,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,ME,0.557663602156,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,ME,0.658582202669,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,ME,0.017903608275,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,ME,0.080084939169,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,ME,0.11321827093,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,ME,0.145495975608,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,ME,0.219969635762,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,ME,0.183720699392,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,ME,0.326929642954,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,ME,0.394088598885,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,ME,0.44893651952,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,ME,0.553198967457,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,ME,0.016174959126,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,ME,0.114832961362,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,ME,0.346688013199,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,ME,0.659684286966,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,ME,0.785776097253,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,ME,0.150948691452,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,ME,0.356737925316,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,ME,0.419147318903,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,ME,0.50914203055,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,ME,0.714304395932,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,ME,0.111109542034,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,ME,0.285114677889,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,ME,0.353754965322,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,ME,0.428589597202,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,ME,0.619104262644,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,ME,2.6224258e-05,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,ME,0.194891458287,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,ME,0.308444490591,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,ME,0.431077925036,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,ME,0.682900096154,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,ME,2.6201061e-05,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,ME,0.079096992133,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,ME,0.105277008847,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,ME,0.151689373846,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,ME,0.199983244543,saddlebrown,#8c510a
+1,1,filled-circle,,0,AUC,MU,0.657888830047,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.766986601568,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.500022769181,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.512608973243,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.500022769181,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.500022769181,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.512742188394,darkslategray,#333333
+1,1,filled-circle,,0,AUC,MU,0.663778204987,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,MU,0.671235015855,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,MU,0.699162469693,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,MU,0.713297533537,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,MU,0.72336626302,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,MU,0.752034978624,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,MU,0.681285113509,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,MU,0.707844692057,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,MU,0.72123879562,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,MU,0.738868863567,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,MU,0.771128418782,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,MU,0.638957005247,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,MU,0.681399135774,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,MU,0.699390903461,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,MU,0.713791182574,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,MU,0.744454711483,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,MU,0.520179954619,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,MU,0.599117757816,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,MU,0.636354200594,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,MU,0.653604790203,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,MU,0.721504815484,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,MU,0.531844918953,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,MU,0.58323523367,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,MU,0.605083125847,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,MU,0.626304307038,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,MU,0.680658319082,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,MU,0.445098957514,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,MU,0.482202574757,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,MU,0.50218878971,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,MU,0.519439179875,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,MU,0.56609876354,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,MU,0.520560249294,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,MU,0.554453159258,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,MU,0.574553011325,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,MU,0.592905653523,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,MU,0.627672224087,peru,#bf812d
+1,1,filled-circle,,0,BACC,MU,0.604086124921,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,0.69841245556,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,0.629344243275,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,MU,-3.055256e-05,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,MU,0.594026407551,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,MU,0.625430544419,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,MU,0.637836121157,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,MU,0.654231918582,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,MU,0.684875957757,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,MU,0.528121151766,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,MU,0.55071009232,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,MU,0.560038190838,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,MU,0.571437202618,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,MU,0.596021026239,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,MU,0.579017400206,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,MU,0.618989755904,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,MU,0.633618793256,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,MU,0.648266086765,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,MU,0.685616978338,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,MU,0.507033004806,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,MU,0.576167701757,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,MU,0.616367985641,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,MU,0.634245406781,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,MU,0.69840268741,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,MU,0.506406539695,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,MU,0.552078375769,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,MU,0.569955346991,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,MU,0.588080093472,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,MU,0.623321671744,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,MU,0.460240210625,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,MU,0.492632257424,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,MU,0.504050466915,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,MU,0.517083028234,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,MU,0.548848470779,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,MU,0.500820677872,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,MU,0.537449338417,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,MU,0.55492800001,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,MU,0.568093544568,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,MU,0.601112645538,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,MU,0.485185084834,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,MU,0.517957096991,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,MU,0.53668924536,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,MU,0.549475223466,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,MU,0.574419884306,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,MU,0.303609338657,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.60123592091,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.639831148003,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.593845627158,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.58993206281,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.593475151853,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.383477843612,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.534333594646,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.541591118528,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,filled-circle,,0,D2H,MU,0.707094232642,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,MU,0.317506251594,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,MU,0.353260991814,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,MU,0.368763759317,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,MU,0.384399152931,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,MU,0.421901877579,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,MU,0.519819154505,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,MU,0.572691334119,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,MU,0.594026119975,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,MU,0.608427076071,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,MU,0.648019113917,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,MU,0.319862333663,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,MU,0.365914135095,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,MU,0.386394323575,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,MU,0.405259547952,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,MU,0.460867172027,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,MU,0.320356437044,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,MU,0.372240706726,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,MU,0.393594625358,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,MU,0.458378853464,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,MU,0.556181867264,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,MU,0.380314882477,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,MU,0.413827827083,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,MU,0.437898600067,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,MU,0.469682734761,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,MU,0.53222507912,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,MU,0.503176611527,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,MU,0.560399394495,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,MU,0.580252259788,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,MU,0.59911786451,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,MU,0.6560935633,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,MU,0.399293948047,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,MU,0.439266303745,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,MU,0.453172933802,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,MU,0.476008953898,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,MU,0.519191835973,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,MU,0.573812129886,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,MU,0.603221448622,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,MU,0.625430544419,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,MU,0.640705031223,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,MU,0.689853395262,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,MU,0.168018784009,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.326445312339,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.33544079739,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.348407421382,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.178325413925,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.501076992149,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.261167175661,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,0.283014933293,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,MU,-3.055256e-05,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,MU,0.237713804627,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,MU,0.27517838896,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,MU,0.294917617159,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,MU,0.308083388993,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,MU,0.34716272406,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,MU,0.01889165735,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,MU,0.033919287273,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,MU,0.041613562601,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,MU,0.049801839252,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,MU,0.063081600712,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,MU,0.182732501884,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,MU,0.228784303316,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,MU,0.247270044719,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,MU,0.267122805826,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,MU,0.319748112144,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,MU,0.042354328074,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,MU,0.210526995679,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,MU,0.293055939972,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,MU,0.338727307586,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,MU,0.492879564223,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,MU,0.244781359736,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,MU,0.29592469697,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,MU,0.368403135469,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,MU,0.410218272847,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,MU,0.484311354663,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,MU,0.093858813281,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,MU,0.157161041982,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,MU,0.188052360123,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,MU,0.223066033387,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,MU,0.296912189662,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,MU,0.220463256776,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,MU,0.324212797873,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,MU,0.35512324879,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,MU,0.394582382239,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,MU,0.4913977457,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,MU,0.006485816232,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,MU,0.034660247554,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,MU,0.03876393836,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,MU,0.056508255659,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,MU,0.089033174406,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,MU,0.708775996802,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,0.365116398015,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,0.17987361042,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,0.290889701438,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,0.288287063951,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,MU,-3.055256e-05,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,MU,0.473653425761,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,MU,0.530363253499,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,MU,0.572064010951,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,MU,0.600979815348,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,MU,0.690974230147,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,MU,0.084055925041,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,MU,0.140404787684,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,MU,0.161131962918,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,MU,0.191548124918,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,MU,0.267369947796,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,MU,0.390497559829,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,MU,0.475761786242,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,MU,0.511117998828,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,MU,0.554566597061,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,MU,0.663654850754,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,MU,0.098209440705,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,MU,0.388009014008,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,MU,0.535207904587,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,MU,0.59279134389,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,MU,0.719015678228,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,MU,0.303979605228,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,MU,0.419280088793,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,MU,0.50205544005,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,MU,0.565737736168,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,MU,0.678302756501,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,MU,0.076988657489,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,MU,0.170061172017,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,MU,0.199223003072,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,MU,0.236099151298,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,MU,0.32806943697,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,MU,0.34184300882,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,MU,0.421388752734,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,MU,0.470537378511,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,MU,0.509502719335,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,MU,0.623815306665,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,MU,0.026092024088,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,MU,0.095093733164,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,MU,0.116067895152,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,MU,0.14785192317,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,MU,0.189667263926,saddlebrown,#8c510a
+1,1,filled-circle,,0,AUC,TI,0.642129886896,darkslategray,#333333
+1,1,filled-circle,,0,AUC,TI,0.630331914246,darkslategray,#333333
+1,1,filled-circle,,0,AUC,TI,0.813398930957,darkslategray,#333333
+1,1,filled-circle,,0,AUC,TI,0.489773252375,darkslategray,#333333
+1,1,filled-circle,,0,AUC,TI,0.475258300767,darkslategray,#333333
+1,1,filled-circle,,0,AUC,TI,0.482449681536,darkslategray,#333333
+1,1,filled-circle,,0,AUC,TI,0.682890763297,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,TI,0.683261215529,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,TI,0.743086747322,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,TI,0.772249151382,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,TI,0.794477050118,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,TI,0.853542396262,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,TI,0.662914001083,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,TI,0.741110853691,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,TI,0.767404501419,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,TI,0.802418250039,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,TI,0.866328213698,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,TI,0.686490560764,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,TI,0.761951661204,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,TI,0.787276494878,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,TI,0.815317783404,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,TI,0.861236985196,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,TI,0.484311177409,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,TI,0.592297307201,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,TI,0.626798334618,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,TI,0.676060651018,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,TI,0.774604575053,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,TI,0.525898622051,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,TI,0.592905497452,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,TI,0.630635886462,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,TI,0.654839836495,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,TI,0.711929224092,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,TI,0.367282166398,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,TI,0.470651718157,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,TI,0.501428812275,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,TI,0.540793307037,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,TI,0.637969156161,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,TI,0.434175015114,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,TI,0.505285515433,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,TI,0.537563662541,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,TI,0.564997055499,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,TI,0.63635463743,peru,#bf812d
+1,1,filled-circle,,0,BACC,TI,0.583538959289,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.579748884581,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.784978066777,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.580803325309,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.569451839665,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.76983614464,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.390051543476,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.627102316124,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.606308651776,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.640819178325,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.60786656503,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.638586798884,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.588811441256,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.617982764659,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.6391472662,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.61065919382,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.60339217249,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.609424260317,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.616738911794,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.598187126038,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.604323124506,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.6464612034,darkslategray,#333333
+1,1,filled-circle,,0,BACC,TI,0.673961421743,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,TI,0.588060634138,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,TI,0.651248858573,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,TI,0.676060586082,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,TI,0.69604676393,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,TI,0.75672725005,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,TI,0.492005580806,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,TI,0.553578952842,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,TI,0.578257910512,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,TI,0.595014165558,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,TI,0.646271457331,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,TI,0.551830913156,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,TI,0.623074401319,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,TI,0.650982739105,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,TI,0.691582139537,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,TI,0.746183492107,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,TI,0.484311367581,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,TI,0.572425313742,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,TI,0.610915814156,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,TI,0.648019404249,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,TI,0.741110969657,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,TI,0.477624064527,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,TI,0.558024713309,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,TI,0.589808887194,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,TI,0.617109310831,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,TI,0.683773941367,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,TI,0.404385566319,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,TI,0.48184148665,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,TI,0.506520448936,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,TI,0.537050438473,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,TI,0.601967622771,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,TI,0.456137086575,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,TI,0.482449681536,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,TI,0.508135138994,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,TI,0.528748449711,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,TI,0.594520078802,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,TI,0.47749064774,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,TI,0.487293751711,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,TI,0.502055555527,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,TI,0.525518257894,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,TI,0.58074666447,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,TI,0.533583243394,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.563496106695,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.257129798575,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.585277499863,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.373855542376,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.555554846455,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.493060207071,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.545561917553,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.495235011951,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.536442366106,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.495235011951,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.536632710525,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.547613586233,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.549969236401,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.53048649861,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.565661546951,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.55710304261,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.485118812323,darkslategray,#333333
+1,1,filled-circle,,0,D2H,TI,0.448014795529,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,TI,0.214992108423,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,TI,0.331033498163,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,TI,0.376952152653,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,TI,0.410465237899,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,TI,0.510491088099,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,TI,0.492005279322,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,TI,0.565737540006,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,TI,0.589314913781,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,TI,0.625183106529,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,TI,0.707218143338,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,TI,0.270714025444,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,TI,0.375337462594,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,TI,0.436416810208,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,TI,0.491017889108,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,TI,0.603962361597,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,TI,0.279396139099,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,TI,0.460734564304,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,TI,0.520427075786,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,TI,0.582494435142,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,TI,0.707464947576,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,TI,0.316518639323,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,TI,0.392587686418,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,TI,0.424865833526,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,TI,0.466927891534,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,TI,0.550083181488,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,TI,0.403264652319,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,TI,0.506159245382,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,TI,0.543148693015,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,TI,0.598129839035,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,TI,0.723974401463,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,TI,0.418159172856,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,TI,0.509008868962,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,TI,0.544630613043,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,TI,0.576908660487,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,TI,0.634359508987,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,TI,0.580252449875,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,TI,0.656340495233,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,TI,0.68561711615,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,TI,0.707350832758,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,TI,0.707350832758,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,TI,0.283746560561,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.110491989228,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.134695526676,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.192839623827,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.126497780417,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.115516904709,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.130962673826,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.105713833206,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.109864800714,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.126431286495,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.443047009365,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.446523594183,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.45813192744,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.458559045127,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.186067155698,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.445469287963,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.616054946475,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.434545499624,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.631576356152,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.097459092346,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.507964145351,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.001641364239,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.001764634947,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.001698141025,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.001698141025,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,0.00169835903,darkslategray,#333333
+1,1,filled-circle,,0,FAR,TI,-3.0320609e-05,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,TI,0.064202845422,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,TI,0.126878116743,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,TI,0.153304515767,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,TI,0.185829728415,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,TI,0.273563649005,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,TI,0.005478934626,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,TI,0.005478934626,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,TI,0.010209367732,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,TI,0.013553196617,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,TI,0.023850603298,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,TI,0.031544825813,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,TI,0.063822875517,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,TI,0.080826112643,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,TI,0.107632871171,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,TI,0.162119886283,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,TI,0.006846712384,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,TI,0.030195578238,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,TI,0.040853691992,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,TI,0.056375185355,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,TI,0.093365207743,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,TI,0.19886227514,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,TI,0.282511627039,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,TI,0.314143898123,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,TI,0.346288797643,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,TI,0.424238570785,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,TI,0.064810585775,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,TI,0.187938331585,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,TI,0.253102236301,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,TI,0.331907172466,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,TI,0.508401096141,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,TI,0.173917710519,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,TI,0.236839959265,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,TI,0.258802063022,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,TI,0.289579138769,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,TI,0.354990178577,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,TI,0.003389394655,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,TI,0.019765897801,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,TI,0.025465144942,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,TI,0.031544821177,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,TI,0.045071492028,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,TI,0.781254119571,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.205872520917,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.655162783797,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.655162783797,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.666694400622,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.640999671119,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.696978100926,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.599982081594,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.214241612952,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.303048805558,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.228575357489,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.299999338427,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.241361494951,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.299999338427,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.241361494951,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.225792455108,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.222192372305,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.249995992366,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.199973648022,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.212132369692,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.314276667982,darkslategray,#333333
+1,1,filled-circle,,0,Recall,TI,0.366655242245,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,TI,0.249986493443,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,TI,0.43628346077,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,TI,0.499946892057,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,TI,0.566839527612,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,TI,0.727337033803,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,TI,2.6479373e-05,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,TI,0.115953883312,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,TI,0.166717187747,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,TI,0.199964204555,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,TI,0.304340608615,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,TI,0.147111369421,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,TI,0.307703690873,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,TI,0.390479022947,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,TI,0.482696696066,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,TI,0.652237167733,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,TI,2.6275294e-05,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,TI,0.177014098155,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,TI,0.26488106689,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,TI,0.350278259184,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,TI,0.6086741272,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,TI,0.206917355649,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,TI,0.40712105652,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,TI,0.482696668233,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,TI,0.576034613476,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,TI,0.696920980899,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,TI,2.6437634e-05,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,TI,0.175399408097,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,TI,0.277913963791,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,TI,0.369998621232,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,TI,0.629648103117,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,TI,0.10812679819,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,TI,0.222192372305,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,TI,0.27580530032,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,TI,0.335744993306,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,TI,0.499946783349,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,TI,2.6674181e-05,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,TI,2.6674181e-05,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,TI,0.030803768299,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,TI,0.072011094621,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,TI,0.179503297395,saddlebrown,#8c510a
+1,1,filled-circle,,0,AUC,UG,0.793593565928,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,UG,0.497724093288,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,UG,0.615000371239,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,UG,0.670741095496,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,UG,0.72460135343,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,UG,0.863858281737,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,UG,0.425359680106,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,UG,0.578637667048,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,UG,0.64553047866,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,UG,0.714779221254,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,UG,0.831827237633,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,UG,0.480093488721,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,UG,0.606944894179,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,UG,0.646537558238,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,UG,0.711929298337,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,UG,0.845981064188,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,UG,0.380675877237,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,UG,0.504544555323,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,UG,0.56163442994,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,UG,0.621953820549,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,UG,0.789252383854,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,UG,0.371119398178,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,UG,0.523656455902,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,UG,0.587452657237,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,UG,0.635480234923,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,UG,0.784293953044,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,UG,0.355236872549,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,UG,0.452906941341,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,UG,0.519059372424,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,UG,0.575901699306,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,UG,0.722226306111,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,UG,0.337245832927,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,UG,0.441242327382,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,UG,0.511003895345,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,UG,0.548468526633,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,UG,0.653965540683,peru,#bf812d
+1,1,filled-circle,,0,BACC,UG,0.80737692188,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.687478792924,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.676440922407,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.750030561606,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.709089192431,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.716156857211,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.6500048712,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,0.697785202445,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,UG,-3.0320609e-05,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,UG,0.390612094289,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,UG,0.537563662541,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,UG,0.608179827663,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,UG,0.641940122266,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,UG,0.760223080413,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,UG,0.436530716292,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,UG,0.500687852166,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,UG,0.528254119169,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,UG,0.570810442782,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,UG,0.657708678719,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,UG,0.423117951525,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,UG,0.538931365883,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,UG,0.574800096681,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,UG,0.618477091344,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,UG,0.698402428441,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,UG,0.380675682428,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,UG,0.51360653221,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,UG,0.550463209794,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,UG,0.611390591362,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,UG,0.75710732665,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,UG,0.347542567088,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,UG,0.49671693217,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,UG,0.548601533039,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,UG,0.607552801489,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,UG,0.764307756634,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,UG,0.344313001301,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,UG,0.458739537921,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,UG,0.505038528717,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,UG,0.556789571604,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,UG,0.685749992684,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,UG,0.36950496549,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,UG,0.470651718157,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,UG,0.503917232282,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,UG,0.539539421645,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,UG,0.636107149787,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,UG,0.367149187825,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,UG,0.470898704854,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,UG,0.52886230942,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,UG,0.594520405515,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,UG,0.72917987587,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,UG,0.364422719025,darkslategray,#333333
+1,1,filled-circle,,0,D2H,UG,0.393157434898,darkslategray,#333333
+1,1,filled-circle,,0,D2H,UG,0.295914781344,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,UG,0.198976573158,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,UG,0.377465258836,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,UG,0.451805357258,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,UG,0.534086943215,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,UG,0.723841367243,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,UG,0.407615131953,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,UG,0.552818859962,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,UG,0.635233568271,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,UG,0.65212278333,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,UG,0.712803621962,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,UG,0.26351344239,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,UG,0.444091937055,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,UG,0.517824438921,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,UG,0.579625545593,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,UG,0.715406200027,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,UG,0.246642822053,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,UG,0.456022684199,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,UG,0.544023002563,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,UG,0.623815343304,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,UG,0.715785955082,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,UG,0.238454866739,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,UG,0.416183613176,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,UG,0.48803471182,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,UG,0.558290624233,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,UG,0.730927471662,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,UG,0.310686301727,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,UG,0.480226801227,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,UG,0.528748092562,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,UG,0.600352821402,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,UG,0.740597965512,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,UG,0.35348924938,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,UG,0.517957208761,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,UG,0.600238567442,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,UG,0.65111603436,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,UG,0.730794801469,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,UG,0.277914126131,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,UG,0.48184148665,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,UG,0.591423577252,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,UG,0.707103897091,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,UG,0.716526938388,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,UG,0.243223296961,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.283746560561,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.412697167442,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.391903707192,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.838714265499,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.338243297426,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.612901206919,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.521737784356,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.58732938653,darkslategray,#333333
+1,1,filled-circle,,0,FAR,UG,0.475372652132,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,UG,0.040853796083,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,UG,0.144622309343,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,UG,0.207544785346,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,UG,0.253957315845,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,UG,0.354876185139,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,UG,2.6409801e-05,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,UG,0.032171471661,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,UG,0.052537438532,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,UG,0.091617038184,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,UG,0.177375157949,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,UG,2.6405166e-05,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,UG,0.09497972619,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,UG,0.134686027545,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,UG,0.166717169205,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,UG,0.263893301251,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,UG,2.6409801e-05,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,UG,0.084416696314,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,UG,0.126991753811,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,UG,0.183834605482,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,UG,0.298280181117,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,UG,0.03080393138,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,UG,0.215486045587,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,UG,0.300008837559,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,UG,0.361810671143,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,UG,0.537316550607,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,UG,0.029815676574,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,UG,0.21822145231,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,UG,0.366655242245,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,UG,0.488908710804,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,UG,0.772743070422,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,UG,0.014921303502,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,UG,0.090021439158,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,UG,0.207411435737,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,UG,0.27381063629,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,UG,0.476255769902,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,UG,2.6729846e-05,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,UG,0.056128601992,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,UG,0.141772690399,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,UG,0.191282245621,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,UG,0.391846596436,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,UG,0.500022885111,darkslategray,#333333
+1,1,filled-circle,,0,Recall,UG,0.500022885111,darkslategray,#333333
+1,1,filled-circle,,0,Recall,UG,0.799986407392,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,UG,2.6423708e-05,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,UG,0.271207637053,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,UG,0.400034963975,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,UG,0.508400950443,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,UG,0.857152381738,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,UG,2.6311827e-05,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,UG,0.081699842592,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,UG,0.105523623295,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,UG,0.22219200125,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,UG,0.428589507081,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,UG,2.6660274e-05,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,UG,0.18607665483,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,UG,0.285722454173,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,UG,0.400035098482,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,UG,0.666637595814,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,UG,2.6465466e-05,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,UG,0.140518624124,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,UG,0.249986493234,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,UG,0.374976186562,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,UG,0.666637595814,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,UG,2.6619827e-05,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,UG,0.272708690043,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,UG,0.392340699702,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,UG,0.499946919889,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,UG,0.818167805853,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,UG,2.6423708e-05,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,UG,0.19996414889,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,UG,0.374976254405,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,UG,0.559525284085,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,UG,0.999999916001,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,UG,2.6511119e-05,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,UG,0.097696579912,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,UG,0.166717187747,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,UG,0.333275040181,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,UG,0.599991544496,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,UG,2.6674181e-05,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,UG,2.6674181e-05,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,UG,0.183340668318,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,UG,0.340836507637,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,UG,0.666637656095,saddlebrown,#8c510a
+1,1,filled-circle,,0,AUC,XD,0.663094223421,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.539539073984,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.562004640038,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.553189208675,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.500004002803,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.535625512359,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.786269398492,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.797440613438,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.508011535247,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.559895977374,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.701442219092,darkslategray,#333333
+1,1,filled-circle,,0,AUC,XD,0.712489801585,darkslategray,#333333
+1,1,box-min,LR (ours),0,AUC,XD,0.664015578473,teal,#01665e
+1,1,box-q1,LR (ours),0,AUC,XD,0.72197925356,teal,#01665e
+1,1,box-median,LR (ours),0,AUC,XD,0.742953400955,teal,#01665e
+1,1,box-q3,LR (ours),0,AUC,XD,0.761210649514,teal,#01665e
+1,1,box-max,LR (ours),0,AUC,XD,0.818053473968,teal,#01665e
+1,1,box-min,RF (ours),0,AUC,XD,0.697775555935,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,AUC,XD,0.751388630696,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,AUC,XD,0.772495547869,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,AUC,XD,0.789499129623,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,AUC,XD,0.826488958779,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,AUC,XD,0.693197180632,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,AUC,XD,0.728324953571,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,AUC,XD,0.747912265476,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,AUC,XD,0.77162197603,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,AUC,XD,0.811708133746,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,AUC,XD,0.572804911477,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,AUC,XD,0.649500865698,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,AUC,XD,0.677048566734,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,AUC,XD,0.701252111499,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,AUC,XD,0.774490364613,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,AUC,XD,0.568340437379,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,AUC,XD,0.62765298855,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,AUC,XD,0.649634215075,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,AUC,XD,0.672469871386,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,AUC,XD,0.721732512796,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,AUC,XD,0.473387517541,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,AUC,XD,0.529109398574,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,AUC,XD,0.553445694385,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,AUC,XD,0.569822656247,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,AUC,XD,0.62442316467,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,AUC,XD,0.587453036114,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,AUC,XD,0.627539351535,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,AUC,XD,0.642053582153,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,AUC,XD,0.659437421175,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,AUC,XD,0.693064053706,peru,#bf812d
+1,1,filled-circle,,0,BACC,XD,0.758845547705,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.707160679831,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.533269728776,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.541714230369,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.546673094871,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,-3.0552535e-05,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.526753169729,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.504477595493,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.538608349677,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.513169663438,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.525451742888,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.68307092534,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.511668972928,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.672089702213,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.602898267313,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.694555268266,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.667435398827,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.63504327716,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.694498626015,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.638149385128,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.627349007204,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.647268487084,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.624052893511,darkslategray,#333333
+1,1,filled-circle,,0,BACC,XD,0.673334268797,darkslategray,#333333
+1,1,box-min,LR (ours),0,BACC,XD,0.620718505003,teal,#01665e
+1,1,box-q1,LR (ours),0,BACC,XD,0.657689108648,teal,#01665e
+1,1,box-median,LR (ours),0,BACC,XD,0.677048566734,teal,#01665e
+1,1,box-q3,LR (ours),0,BACC,XD,0.696293562197,teal,#01665e
+1,1,box-max,LR (ours),0,BACC,XD,0.750533825181,teal,#01665e
+1,1,box-min,RF (ours),0,BACC,XD,0.561007115701,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,BACC,XD,0.602841272549,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,BACC,XD,0.619464745411,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,BACC,XD,0.635233296811,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,BACC,XD,0.677428745178,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,BACC,XD,0.598377025936,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,BACC,XD,0.654725849374,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,BACC,XD,0.678929375388,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,BACC,XD,0.70262044947,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,BACC,XD,0.738128113296,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,BACC,XD,0.554053578234,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,BACC,XD,0.629020691277,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,BACC,XD,0.662780742947,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,BACC,XD,0.683640673538,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,BACC,XD,0.739229566787,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,BACC,XD,0.539406438714,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,BACC,XD,0.591670637392,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,BACC,XD,0.607419800921,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,BACC,XD,0.627292364953,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,BACC,XD,0.674958985993,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,BACC,XD,0.492993702484,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,BACC,XD,0.52042718227,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,BACC,XD,0.527133505878,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,BACC,XD,0.541021290364,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,BACC,XD,0.569708358112,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,BACC,XD,0.554186853594,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,BACC,XD,0.58918163875,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,BACC,XD,0.607306163905,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,BACC,XD,0.619844821834,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,BACC,XD,0.659683839671,peru,#bf812d
+1,1,box-min,OneR (baseline),0,BACC,XD,0.492746572104,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,BACC,XD,0.522288858161,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,BACC,XD,0.535207532213,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,BACC,XD,0.554053940018,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,BACC,XD,0.592658337902,saddlebrown,#8c510a
+1,1,filled-circle,,0,D2H,XD,0.38216709612,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.487417589493,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.579321711537,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.707094185939,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.57963519201,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.612397218416,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.606621846391,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.541030492643,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.316879505713,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.558280708466,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.699513687506,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.343011781318,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.372297669779,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.413998750711,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.346165166917,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.411766599582,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.423241216104,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.39277784401,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.43305422745,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.369761528013,darkslategray,#333333
+1,1,filled-circle,,0,D2H,XD,0.698773173022,darkslategray,#333333
+1,1,box-min,LR (ours),0,D2H,XD,0.242045593822,teal,#01665e
+1,1,box-q1,LR (ours),0,D2H,XD,0.31068628805,teal,#01665e
+1,1,box-median,LR (ours),0,D2H,XD,0.331774072461,teal,#01665e
+1,1,box-q3,LR (ours),0,D2H,XD,0.356605069658,teal,#01665e
+1,1,box-max,LR (ours),0,D2H,XD,0.401402805806,teal,#01665e
+1,1,box-min,RF (ours),0,D2H,XD,0.414055624893,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,D2H,XD,0.479599603605,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,D2H,XD,0.508268020957,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,D2H,XD,0.532205770867,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,D2H,XD,0.588687818635,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,D2H,XD,0.272461827428,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,D2H,XD,0.311427247816,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,D2H,XD,0.345187299467,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,D2H,XD,0.375337376624,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,D2H,XD,0.44447170543,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,D2H,XD,0.277420237397,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,D2H,XD,0.341463353988,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,D2H,XD,0.380922664062,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,D2H,XD,0.435276735693,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,D2H,XD,0.575160676309,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,D2H,XD,0.32556207453,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,D2H,XD,0.380068067262,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,D2H,XD,0.398419866468,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,D2H,XD,0.419774419583,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,D2H,XD,0.478725934172,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,D2H,XD,0.531730666067,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,D2H,XD,0.577763437203,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,D2H,XD,0.599972517547,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,D2H,XD,0.618476694876,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,D2H,XD,0.659684013505,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,D2H,XD,0.327917315446,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,D2H,XD,0.38105543384,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,D2H,XD,0.401270068496,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,D2H,XD,0.419032944984,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,D2H,XD,0.464952171854,peru,#bf812d
+1,1,box-min,OneR (baseline),0,D2H,XD,0.454408149368,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,D2H,XD,0.53433380267,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,D2H,XD,0.558157572304,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,D2H,XD,0.5987378861,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,D2H,XD,0.671728879171,saddlebrown,#8c510a
+1,1,filled-circle,,0,FAR,XD,0.173167161666,darkslategray,#333333
+1,1,filled-circle,,0,FAR,XD,0.321667158666,darkslategray,#333333
+1,1,filled-circle,,0,FAR,XD,0.084540275662,darkslategray,#333333
+1,1,filled-circle,,0,FAR,XD,0.322655105014,darkslategray,#333333
+1,1,filled-circle,,0,FAR,XD,-3.0552535e-05,darkslategray,#333333
+1,1,filled-circle,,0,FAR,XD,0.346668639209,darkslategray,#333333
+1,1,filled-circle,,0,FAR,XD,0.217471240039,darkslategray,#333333
+1,1,box-min,LR (ours),0,FAR,XD,0.178002491138,teal,#01665e
+1,1,box-q1,LR (ours),0,FAR,XD,0.229126794534,teal,#01665e
+1,1,box-median,LR (ours),0,FAR,XD,0.246756766736,teal,#01665e
+1,1,box-q3,LR (ours),0,FAR,XD,0.266002406905,teal,#01665e
+1,1,box-max,LR (ours),0,FAR,XD,0.309299030477,teal,#01665e
+1,1,box-min,RF (ours),0,FAR,XD,0.020373846662,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,FAR,XD,0.039372101362,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,FAR,XD,0.04794010088,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,FAR,XD,0.055995574223,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,FAR,XD,0.079211441466,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,FAR,XD,0.125509970182,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,FAR,XD,0.179616999565,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,FAR,XD,0.197114781759,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,FAR,XD,0.218468430425,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,FAR,XD,0.26263962769,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,FAR,XD,0.039239222895,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,FAR,XD,0.121767638686,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,FAR,XD,0.150321839233,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,FAR,XD,0.199223523095,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,FAR,XD,0.297140445248,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,FAR,XD,0.22540304848,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,FAR,XD,0.287337358799,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,FAR,XD,0.319976114554,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,FAR,XD,0.368763874146,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,FAR,XD,0.480587809697,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,FAR,XD,0.046192293916,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,FAR,XD,0.076114545067,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,FAR,XD,0.096708936083,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,FAR,XD,0.130829518601,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,FAR,XD,0.196981534232,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,FAR,XD,0.253463336163,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,FAR,XD,0.325314735435,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,FAR,XD,0.355237218498,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,FAR,XD,0.394449384285,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,FAR,XD,0.490257726531,peru,#bf812d
+1,1,box-min,OneR (baseline),0,FAR,XD,2.688751e-05,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,FAR,XD,0.057002653353,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,FAR,XD,0.163734486469,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,FAR,XD,0.182106160547,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,FAR,XD,0.230133581451,saddlebrown,#8c510a
+1,1,filled-circle,,0,Recall,XD,0.461532073214,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.322218121978,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,-3.0552535e-05,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.14455573906,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.14473623177,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.277106947077,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.749964067713,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.240924752441,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.01070368401,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.538427856967,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.500004002803,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.439570559241,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.531597817427,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.441555371294,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.426660804546,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.474318204745,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.500004002803,darkslategray,#333333
+1,1,filled-circle,,0,Recall,XD,0.01175812425,darkslategray,#333333
+1,1,box-min,LR (ours),0,Recall,XD,0.480454852654,teal,#01665e
+1,1,box-q1,LR (ours),0,Recall,XD,0.56423715297,teal,#01665e
+1,1,box-median,LR (ours),0,Recall,XD,0.599972517547,teal,#01665e
+1,1,box-q3,LR (ours),0,Recall,XD,0.640819117663,teal,#01665e
+1,1,box-max,LR (ours),0,Recall,XD,0.737500767349,teal,#01665e
+1,1,box-min,RF (ours),0,Recall,XD,0.168807326592,mediumseagreen,#35978f
+1,1,box-q1,RF (ours),0,Recall,XD,0.24787806265,mediumseagreen,#35978f
+1,1,box-median,RF (ours),0,Recall,XD,0.283005817028,mediumseagreen,#35978f
+1,1,box-q3,RF (ours),0,Recall,XD,0.323206142533,mediumseagreen,#35978f
+1,1,box-max,RF (ours),0,Recall,XD,0.417665395326,mediumseagreen,#35978f
+1,1,box-min,SVM (ours),0,Recall,XD,0.395817574033,mediumaquamarine,#80cdc1
+1,1,box-q1,SVM (ours),0,Recall,XD,0.499947008039,mediumaquamarine,#80cdc1
+1,1,box-median,SVM (ours),0,Recall,XD,0.55889853207,mediumaquamarine,#80cdc1
+1,1,box-q3,SVM (ours),0,Recall,XD,0.606812190722,mediumaquamarine,#80cdc1
+1,1,box-max,SVM (ours),0,Recall,XD,0.707350951094,mediumaquamarine,#80cdc1
+1,1,box-min,CART (ours),0,Recall,XD,0.18185926527,powderblue,#c7eae5
+1,1,box-q1,CART (ours),0,Recall,XD,0.396197566959,powderblue,#c7eae5
+1,1,box-median,CART (ours),0,Recall,XD,0.48195525268,powderblue,#c7eae5
+1,1,box-q3,CART (ours),0,Recall,XD,0.562508283086,powderblue,#c7eae5
+1,1,box-max,CART (ours),0,Recall,XD,0.65385185545,powderblue,#c7eae5
+1,1,box-min,Majority Vote (baseline),0,Recall,XD,0.379307919088,bisque,#f6e8c3
+1,1,box-q1,Majority Vote (baseline),0,Recall,XD,0.501314710766,bisque,#f6e8c3
+1,1,box-median,Majority Vote (baseline),0,Recall,XD,0.535074762416,bisque,#f6e8c3
+1,1,box-q3,Majority Vote (baseline),0,Recall,XD,0.591670410115,bisque,#f6e8c3
+1,1,box-max,Majority Vote (baseline),0,Recall,XD,0.700017683941,bisque,#f6e8c3
+1,1,box-min,LDA−RF (baseline),0,Recall,XD,0.068173529712,burlywood,#dfc27d
+1,1,box-q1,LDA−RF (baseline),0,Recall,XD,0.12921492206,burlywood,#dfc27d
+1,1,box-median,LDA−RF (baseline),0,Recall,XD,0.160371758265,burlywood,#dfc27d
+1,1,box-q3,LDA−RF (baseline),0,Recall,XD,0.192270129407,burlywood,#dfc27d
+1,1,box-max,LDA−RF (baseline),0,Recall,XD,0.272708744439,burlywood,#dfc27d
+1,1,box-min,Text Classifier (baseline),0,Recall,XD,0.407862068625,peru,#bf812d
+1,1,box-q1,Text Classifier (baseline),0,Recall,XD,0.517823966824,peru,#bf812d
+1,1,box-median,Text Classifier (baseline),0,Recall,XD,0.580613639231,peru,#bf812d
+1,1,box-q3,Text Classifier (baseline),0,Recall,XD,0.618590709748,peru,#bf812d
+1,1,box-max,Text Classifier (baseline),0,Recall,XD,0.700017531214,peru,#bf812d
+1,1,box-min,OneR (baseline),0,Recall,XD,0.050656930145,saddlebrown,#8c510a
+1,1,box-q1,OneR (baseline),0,Recall,XD,0.165216405981,saddlebrown,#8c510a
+1,1,box-median,OneR (baseline),0,Recall,XD,0.231615213387,saddlebrown,#8c510a
+1,1,box-q3,OneR (baseline),0,Recall,XD,0.264007326788,saddlebrown,#8c510a
+1,1,box-max,OneR (baseline),0,Recall,XD,0.409097233467,saddlebrown,#8c510a

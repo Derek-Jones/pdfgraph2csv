@@ -331,13 +331,17 @@ order:
    series (only series that are output).
 
 The graph is reported once; its rows carry `axis` (section 4.1), and the
-meta file the second scale's range.
+meta file the second scale's range.  A right (top) series' values are
+written in the right (top) axis's column, `y_coord` (`x_coord`) empty
+(Seongmin-PhD-036's bars under the column Executions).
 
 A series none of these rules places (2605.01575v1-024: the legend
-names drawn as outlines, unread) is read on both scales and written
-`"left,right"` (`rows.unsure_pair`), not guessed to be the left one; the
-warning names only series still guessed.  (Seongmin-PhD-036's bars,
-whose scale nothing tells, changed so: their y is written left,right.)
+names drawn as outlines, unread) is read on both scales, the right one's
+reading in its own column (`rows.unsure_pair`; `cli.twin_heads` names it
+after the right axis's description, else `y_right_coord`), not guessed
+to be the left one; the warning names only series still guessed.
+(Seongmin-PhD-036's points, whose scale nothing tells, changed so: their
+right readings in a column named Executions or Time(sec).)
 
 ### 10.2 Facet grids
 
@@ -347,7 +351,9 @@ right side; the x axis is drawn under the bottom row only and the y axis
 left of the first column only (Strategies of Deception UnderLies-016:
 four grids of bar charts, columns all, none, number, ad_hoc, some, rows
 cooperative, unstrategic, strategic). The strips are light filled
-blocks (parts.py) holding words, at most 0.35 as thick as long:
+blocks (parts.py) holding words, at most 0.35 as thick as long; a
+strip's words are read line by line from the top ("Pig Latin" over
+"encoding": 2309.13638-013):
 
 * the column strips: two or more level strips in one row (within 0.5
   pt), each within 2 strip thicknesses of the next (grids side by side
@@ -378,6 +384,12 @@ and unlabelled otherwise ran down to the lower row's axis and took its
 panels (mpl-combo-facet-log: panel d read as b; the rows are then joined,
 `_join_stacked_rows`, into one grid).
 
+The last row of a `facet_wrap` may be short: a strip alone in its line,
+of the width of a column strip of a row above and under it (within 0.5
+pt), is a row of one panel, and the rows stacked above it join it, its
+strips under their first columns (s10664-022-10192-9-033: XD alone under
+AS, ME and TI; one graph of seven panels).
+
 A column of panels each named by a strip down its right side and none
 along the top (ggplot2's `facet_grid(rows ~ .)`; phd-thesis-048's
 sixteen panels Alloc ... Volatile Put, the x axis under the last one
@@ -404,20 +416,28 @@ one, their columns lined up (within half a strip's thickness, at least
 1 pt), are one grid (460-066: four districts in 2 x 2). When neither axis
 of a cell holds categories, the name in its strip is a second value of
 the axis on that strip's side, as a top or right axis's is (the user's
-rule, 2026-12-11): the strip over a panel is written after x ("x,
-Mokotow"; BayesianModelsCog_ReverseEngMind-505's "3.2786802,1" in panel 1),
-one at its side after y. (Before, these names went with the series.)
-Panels without strips, numbered or titled, still put their number or
-title with the series.
+rule, 2026-12-11): the strip over a panel is written in the top column,
+`x_top_coord` (460-066's "Mokotow"; BayesianModelsCog_ReverseEngMind-505's
+"1" in panel 1), one at its side in `y_right_coord`; so too when an axis
+holds categories (Strategies of Deception UnderLies-016: x "win", top
+"all", right "cooperative"; once joined, "win,all,cooperative", until the
+user asked for a column each, 2026-12-12). Strips in groups, a word
+over the first strip of each (s10664-022-10192-9-032: DM, MU, TI, XD
+over three strips each), make one grid whose groups name each strip's
+panel in a column of their own, `x_top_group` (the user asked for the
+panels as one graph with the group names, and for each value in its own
+column). Panels without strips,
+numbered or titled, put their number or title in the top column when an
+axis holds categories, else with the series.
 
 A column of row strips beside a column of panels (`_side_strip_grids`)
 takes in the columns of panels further left whose frames are level with
 every row's (within 1 pt), each within half a panel's width of the next
 (`_columns_left`): one grid. Such columns, named by no strip, are named by
 the turned words left of each, between it and the column before (its y
-axis title; `_column_title`), written after x (the user's choice,
-ICSE24_Extrapolation-009's figure 7a: "25,Relative bias", "25,Difference
-in Rel. bias"). The cells of a grid with no caption take the one figure
+axis title; `_column_title`), written in the top column (the user's
+choice, ICSE24_Extrapolation-009's figure 7a: "Relative bias",
+"Difference in Rel. bias"). The cells of a grid with no caption take the one figure
 and caption the grid's other cells found (`stages/titles.
 _share_grid_captions`).
 
@@ -429,7 +449,12 @@ spanning 90% of it) names every panel of its column under it; one on a
 panel's right side every panel of its row left of it. The names are
 written as a facet cell's are (`strip_names`: "0.1,alpha", "0.78,
 freetype2" in ICSE24_Extrapolation-009's figure 8). This reaches
-2510.06844v1-028 and Liyanage_PhD-051 too.
+2510.06844v1-028 and Liyanage_PhD-051 too. Panels joined into a row with
+no strips found (numbered or titled: `unnamed_facet_grids`,
+`titled_facet_rows`) are named so too, the strips' names replacing the
+numbers and titles (2309.13638-013: the task strips over the columns and
+GPT-3.5, GPT-4 down the right; dpqv-022's outlined strips; each row one
+graph).
 
 Each cell (a column strip's span across, a row strip's span up) that
 holds no graph becomes one (graph step `facet_graphs`, after
@@ -692,3 +717,36 @@ completes and arbitrates them without changing a well-read page's output.
 * All of these are written at the end of the graph's line in the record
   of why each graph exists ("figure: ...", "checks: ..."); none changes
   the points.
+
+Drawing wholly outside the page's crop box (or media box, by more than
+1 pt) is dropped before anything is read (`pipeline._drop_off_page`):
+electronics-11-03827-016 draws a whole figure below its page.
+
+A heat map's block of tiles filling a graph's box lets it take column
+names from the labels under another matrix below it (`nongraphs.
+_axis_astray`: 2510.06844v1-039's upper matrix).
+
+A graph with no title takes as its title the one line of words inside its
+plot at the top (within 2 font sizes), not a number, with no legend key
+level with it before it and no line under it (`stages.titles.
+_inner_title`): 0609184v2-003's "LoveLetter" ..., 0802.2306v1-004's
+"netbeans-4.1: AC" ...
+
+A row of strips holding words, each standing on a panel's frame of its
+width, is a row of column strips even when not thin; words over the row,
+each starting over a strip, name groups of strips (`facets._grouped_columns`:
+s10664-022-10192-9-032's DM, MU, TI, XD). That page's panels are not yet
+read as one graph.
+
+Stacked bands (w11093-031, `bands.stacked_band_graphs`): graphs on one x
+axis whose y scales stand on the frame's sides, labelled over stretches
+that do not overlap, in a frame cut by full-width rules into as many
+bands, each scale's labels in a band of its own: a graph per band, its
+plot the band, read on its own scale, in reading order. A band is titled
+by the one block of lines centred in it (`stages.titles._band_title`); a
+title candidate inside another graph's plot is that graph's (unless this
+graph is an inset in it).
+
+Panels on one category y axis with the same category x names, each named
+by different words set under its x names, are titled by them
+(`facets.under_named_rows`: 2016syllogisms-indvl-diffs-003's three tables).

@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import math
-from typing import Any
 
 from ..geometry import union_box, vertices
 from ..model import (
@@ -15,7 +14,7 @@ from ..model import (
     Text,
 )
 from ..scales import fit_axis, map_number
-from .radial_common import Chart, distinct_corners
+from .radial_common import Chart, TernarySide, distinct_corners
 
 _TRI_SIDES = 0.06        # a ternary triangle's sides equal within 6%
 _TRI_MIN_PT = 40         # and 40 pt or more long
@@ -165,7 +164,7 @@ def ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], texts
                 # the next side's first label near it too)
                 if dd <= _TICK_LABEL_EMS * s and (u not in at_ticks[best[1]] or dd < at_ticks[best[1]][u][0]):
                     at_ticks[best[1]][u] = (dd, float(v))
-    fits: list[dict[str, Any]] = []
+    fits: list[TernarySide] = []
     for k, a, b, length, _u, _n in sides:
         pairs = labels[k]
         if len(at_ticks[k]) >= _TRI_LABELS_MIN:
@@ -178,7 +177,8 @@ def ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], texts
         lo, hi = map_number(m, 0.0), map_number(m, length)
         # (the corner its values rise towards: b at the side's end, else a)
         rise = (k + 1) % 3 if hi > lo else k
-        fits.append({"side": k, "corner": rise, "v0": min(lo, hi), "top": max(lo, hi), "map": m, "ticks": sorted(pairs), "a": a, "b": b, "length": length})
+        fits.append(TernarySide(side=k, corner=rise, v0=min(lo, hi), top=max(lo, hi), map=m, ticks=sorted(pairs),
+                                a=a, b=b, length=length))
     # bottom, right, left
     level = min(fits, key=lambda f: abs(f["b"][1] - f["a"][1]) / f["length"])
     rest = [f for f in fits if f is not level]

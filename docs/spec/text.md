@@ -40,6 +40,12 @@ The form's box is not made the clip of the paths and markers it draws:
 every mark of a figure then carried the figure's box, and the markers of
 log-inset's insets went to the main graph.
 
+Invisible text (render mode 3) with no letter or digit is dropped: it is
+no label, only a mark (SoftwareCostEstMetricsManualDefenseSystems-103:
+TikZ writes an invisible "." at every picture, which ended the caption and
+named a series). Invisible words stay: OCR text laid over a scan, or over
+glyphs drawn as outlines.
+
 ### 8.1a Broken ToUnicode entries
 
 Office for Mac (via Quartz) maps codes of Calibri subset glyphs it cannot
@@ -70,6 +76,13 @@ stays a space).
   its upper half ("×" at 0xB4, "−" at 0x2D, "±", "°", "≤" ...). R's pdf()
   writes "2.5 × 10^-5" so (the user's ggplot2-pdf styles page axis-sci,
   whose "×" had read "´" and the labels "10^-5" as categories).
+
+A simple font whose dictionary names no /Encoding and whose embedded
+program is CFF (FontFile3/Type1C) uses the encoding built into that
+program: its codes are read as the program's glyph names (Adobe Glyph
+List) before pdfminer's standard-encoding guess. pgfplots sets tick
+numbers in TeX's math italic CMMI, where code 58 is "period" (the standard
+encoding's ":"): "0.5" was read "0:5" (SoftwareCostEstMetricsManualDefenseSystems-103).
 
 ### 8.1b Glyphs known by their outlines
 
@@ -153,6 +166,13 @@ quadratic).
   a piece that ends where the previous one begins on its baseline goes in
   front of it, with a space for a gap of 0.15 to 0.45 em (the spaces are
   moves, not glyphs): "1 chan x 1 byte", "Cycles per Instruction (CPI)".
+* A slanted or turned piece that begins on the baseline of the one drawn
+  before it (within 0.1 of a font size, running the same way, as large)
+  0.15 to 0.5 em beyond its end is its next word, joined with a space,
+  when a letter stands on each side of the gap (s10664-022-10192-9-032:
+  Distiller kept R's slanted names "typo fixing", "task adding" as words
+  1.47 pt apart at 5.3 pt, no space; 2610.03095v1-019's cell values,
+  turned in a column of small cells, stay apart).
 * Quantities with SI units are read in the base unit: a number, an
   optional space, an optional prefix (p n u µ m k K M G T) and a unit (W,
   Hz, V, A, J, F, Ω), or a prefixed metre (22 nm, 0.18 um).  300 mW → 0.3.
@@ -566,7 +586,20 @@ and caption: the caption starts under the left panels
 * Build text lines: items sharing a baseline joined left to right, **not**
   across a gap of more than one em (the gap between page columns). A line's
   size is the size of most of its text (a monospaced word may be set larger
-  and must not change the line's size).
+  and must not change the line's size). Items over half a font size
+  apart (more than a word space) whose sizes differ by over 15%, each
+  longer than 4 characters (no script or footnote mark), are two columns:
+  ESEUR-161's 8 pt margin caption line and the 10 pt body line 6.9 pt
+  right of it, 1.3 pt off its baseline (a word in another font a space
+  away stays: ESEUR-slowpages' "smoothScatter", cbook1_2-1507's
+  "#include"). A caption head joined to the text after its label takes
+  the size of most of its text (Employee_Retention_and_Turnover-239's
+  7.5 pt "FIGURE 8.5" before 9.5 pt text). A
+  gap of up to 3 font sizes is crossed when smaller items of other rows,
+  one of them below the baseline, fill it leaving no hole over 0.6 of a
+  font size: a stacked fraction, written "π/2" (ESEUR-161's "values close
+  to π/2. Data ..."); a superscript reference alone does not
+  ("release.¹⁸⁶²  Github-Local" stays apart).
 * Caption head: a line starting `Fig.`/`Figure`/`FIG.`/`FIGURE` + number
   (`5`, `3.2`, `S3`, `4a`). Reject in-text references: the text after the
   number starts with `)`, `]`, `,` or `;` (e.g. "(see Fig. 2).").
@@ -596,5 +629,18 @@ and caption: the caption starts under the left panels
   edge (justified text, also with a hanging indent under the text after
   "Figure 3.3:"), or be centred under it: the first line of the right-hand
   column below a short centred caption is none of these. Join a word
-  hyphenated at a line end.
+  hyphenated at a line end. A short last line of at most two words with
+  no end punctuation, after a line ending a sentence, is a tag set under
+  the caption, not its text (ESEUR's "Github–Local").
 * Output the number and the text without the label.
+
+* A title that is an earlier figure's caption, set over the graph, is
+  none (Fuchs_PhD-062: "Figure 3.12: ..." over Figure 3.13's plot).
+* **Type 3 fonts named by codes** (zheng-phd-143): a Type 3 font whose
+  glyphs are named "s" and their code takes its em from its box, as one
+  of Unicode or glyph-list names does; text is tiny (not seen) only when
+  under 1 pt high and advancing under 1 pt a glyph.
+* **Category labels read as one string** (zheng-phd-143): a level text
+  whose words each lie on a different tick (middles within a quarter of
+  the spacing) is split into its words; texts too long to be labels are
+  kept for this only (`page.text_facts.joined_labels`).

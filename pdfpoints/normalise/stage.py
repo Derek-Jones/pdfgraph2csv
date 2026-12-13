@@ -34,9 +34,11 @@ round letters from markers - stay in the symbol rules of pipeline.py.)
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Any, Callable
 
-from ..model import CHECKING, Blob, PartKey, Text, check_step
+from ..model import Blob, PartKey, Path, Text, check_step
+from ..rules import run_steps
 from ..scales import find_break_marks
 from .discs import pixel_discs_as_paths, strip_discs_as_paths
 from .drawn_numbers import attach_vector_minus, join_dashed_dates, stacked_fractions
@@ -95,6 +97,24 @@ class Normaliser:
 
 def _drop_clipped_texts(d: Drawing) -> None:
     d.it.texts = drop_clipped_texts(d.it.texts)
+
+
+_TINY_TEXT_PT = 1.0  # text under 1 pt high, advancing under 1 pt a glyph, is not seen (3030207.3030221-007: 0.35 pt cell values; zheng-phd-143)
+
+
+def _drop_tiny_texts(d: Drawing) -> None:
+    """Text under 1 pt high whose glyphs advance under 1 pt each is not
+    seen: 3030207.3030221-007's Excel tables keep each cell's level (-1,
+    0, 1, 2) in 0.35 pt text along the table's foot, read as the size
+    names.  (A size under 1 pt alone is no sign: zheng-phd-143's labels,
+    in a form scaled more across than up, have a size of 0.7 and run 2.6
+    pt a letter.)"""
+    def tiny(t: Text) -> bool:
+        s = str(t.get("text", "")).strip()
+        if not s or (t.get("size") or 0.0) >= _TINY_TEXT_PT:
+            return False
+        return math.dist(t["p0"], t["p1"]) < _TINY_TEXT_PT * len(s)
+    d.it.texts = [t for t in d.it.texts if not tiny(t)]
 
 
 def _drop_repeated_texts(d: Drawing) -> None:
@@ -163,6 +183,7 @@ def _dashed_dates(d: Drawing) -> None:
 NORMALISERS = [
     Normaliser("drop_clipped_texts", _drop_clipped_texts,
                "text whose middle is outside its clipping box or form is not seen"),
+    Normaliser("drop_tiny_texts", _drop_tiny_texts, "text under 1 pt high is not seen"),
     Normaliser("drop_repeated_texts", _drop_repeated_texts,
                "text drawn again in the same place is one text"),
     Normaliser("drop_hidden_glyphs", _drop_hidden_glyphs,
@@ -191,14 +212,19 @@ def normalise_page(it: Interpreter, page: Page, tracer: Tracer | None = None) ->
     """Run NORMALISERS on the interpreter's record of a page.  Returns the
     Drawing (its words, text_parts and blobs for the analysis)."""
     d = Drawing(it, page)
-    for step in NORMALISERS:
-        if tracer is not None and tracer.active:
-            before = (list(d.it.paths), list(d.it.texts), list(d.words or ()))
-            step.run(d)
+    tracing = tracer is not None and tracer.active
+
+    def held(_step: Normaliser) -> tuple[list[Path], list[Text], list[Text]] | None:
+        # (the drawing before the step, for the tracer)
+        return (list(d.it.paths), list(d.it.texts), list(d.words or ())) if tracing else None
+
+    def traced(step: Normaliser, before: tuple[list[Path], list[Text], list[Text]] | None, _r: None) -> bool:
+        if tracer is not None and before is not None:
             tracer.note_drawing(step, before, (d.it.paths, d.it.texts, d.words or ()))
-        else:
-            step.run(d)
-        if CHECKING:
-            check_step("normaliser " + step.name, paths=d.it.paths, texts=d.it.texts)
-            check_step("normaliser " + step.name, texts=d.words or ())
+        return False
+
+    def checked(where: str, _held: object) -> None:
+        check_step(where, paths=d.it.paths, texts=d.it.texts)
+        check_step(where, texts=d.words or ())
+    run_steps(NORMALISERS, lambda step: step.run(d), where="normaliser", before=held, after=traced, check=checked)
     return d

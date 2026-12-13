@@ -185,7 +185,7 @@ written by `--update` with `gzip -n`) and compared whole.
 | 2518106-005.pdf | Paper page (Fig. 1): a bar chart of papers per year, all text outlined, years turned a quarter between the ticks; the next figure under the caption |
 | ESEUR-213.pdf | Book page: a colour-term diagram and two R line charts, each with a legend of coloured squares over its lines (Python versions against the y axis; Java features in the middle); within 60 s |
 | madsk-mysql-on-itanium-020.pdf | Thesis page (Figure 3): two stacked bar charts of cycle categories, all text outlined, a shared legend of shaded and hatched boxes under them |
-| ESEUR-161.pdf | Book page: cos errors as 52 473 small squares on a log axis, two scatter plots of plus markers with fitted lines; point counts and meta file, within 50 s |
+| ESEUR-161.pdf | Book page: cos errors as 52 473 small squares on a log axis, two scatter plots of plus markers with fitted lines; point counts and meta file (the margin captions read in full), within 50 s |
 | RAPL_in_Action_Experiences-023.pdf | Journal page (Fig. 10): a gnuplot line chart of power readings (two lines, 164 044 corners) and a table; point counts and meta file, within 12 s |
 | RAPL_in_Action_Experiences-013.pdf | Journal page (Fig. 3): two gnuplot panels, power on the left axis and temperature on the right, legend names to the left of their line samples; expected CSV and meta file |
 | heuristics-improve-precision-erroneous-010.pdf | Journal page 10 (Fig. 2): a pgfplots stacked bar chart under a table, all text outlined, grid and cross-hatch patterns drawn tile by tile, the legend box over the bars; expected CSV, meta file and bar count |
@@ -208,17 +208,17 @@ written by `--update` with `gzip -n`) and compared whole.
 | SensitizationDegenChanges-010.pdf | Journal page (Fig. 1): an Excel scatter of three series (filled circles, open squares, open triangles) with the legend on the right; expected CSV and meta file. Each triangle repeats a corner and turns back at its apex; those at 0 lie a hair below the x axis, clipped only by the page |
 | 2604.19400v1-015.pdf | Journal page (Fig. 3): two matplotlib line charts of four series whose x labels pair a share and a total amount, 50% (71) ... 90% (639), on every other tick; expected CSV and meta file, x written percentage,total_amount |
 | 2003.04755v1-024.pdf | Journal page (Fig. 15): an R box plot of five languages at four dates with its legend close on the right; expected CSV and meta file, the legend names no second scale |
-| 2401.16228v1-004.pdf | Conference page (Fig. 2): two ggplot facets of stacked bars, without strips, wide bars with text in them, the y scale beside the first only; expected CSV and meta file, one graph with categories written category,panel |
+| 2401.16228v1-004.pdf | Conference page (Fig. 2): two ggplot facets of stacked bars, without strips, wide bars with text in them, the y scale beside the first only; expected CSV and meta file, one graph, the panel number in x_top_coord |
 | pgag090_supplementary_data-003.pdf (page in warning) | the warning for graphs without points names the page |
 | 2204.06531-006.pdf | Conference page (Figs. 5 to 9): an R line chart of two series and four ggplot histograms; expected CSV and meta file, the line legend's keys in front of its background box (no stray point) |
 | 2406.11717v3-011.pdf | Paper page (Fig. 11): two matplotlib line charts of five series with legends inside, a table above; expected CSV and meta file, every line named, no top axis from the table |
 | 2403.16218v4-016.pdf | Journal page (Fig. 15): two matplotlib grouped bar charts of five series with legends inside and titles above; expected CSV and meta file |
 | 2605.17119v1-005.pdf | Workshop page (Figs. 1 to 3): a matplotlib log bar chart whose x labels, turned a quarter, are size bins read as categories, two line charts with second scales, two diagrams; expected CSV and meta file |
-| s10664-022-10192-9-024.pdf | Journal page (Fig. 8): a ggplot facet row of seven bar panels with strips above only and one y scale; expected CSV and meta file, x written category,panel, percentages in the bars as labels |
+| s10664-022-10192-9-024.pdf | Journal page (Fig. 8): a ggplot facet row of seven bar panels with strips above only and one y scale; expected CSV and meta file, each strip name in x_top_coord, percentages in the bars as labels |
 | 2604.20779v1-029.pdf | Preprint page (Fig. 29): four seaborn box plots with no x labels, boxes named by colour from one legend under the row; expected CSV and meta file |
 | 2607.25333v1-009.pdf | Preprint page (Fig. 8): a matplotlib histogram of two series with an orange cumulative line on the orange right scale; expected CSV and meta file |
-| 2609.01527v1-004.pdf | Preprint page (Figs. 2, 3): two stacked horizontal bar charts with a percent scale below and an IPC scale above; expected CSV and meta file, x written percent,IPC |
-| 2411.16433v1-050.pdf | Thesis page (Fig. 2.3): three titled bar panels on one y scale with legends of upright patches under each; expected CSV and meta file, x written category,legend name,panel title |
+| 2609.01527v1-004.pdf | Preprint page (Figs. 2, 3): two stacked horizontal bar charts with a percent scale below and an IPC scale above; expected CSV and meta file, the IPC reading in its own column |
+| 2411.16433v1-050.pdf | Thesis page (Fig. 2.3): three titled bar panels on one y scale with legends of upright patches under each; expected CSV and meta file, the panel title in x_top_coord |
 | (no PDF: mypy over pdfpoints/) | static types, record keys checked against pdfpoints/model.py; skipped when mypy is not installed (requirements-dev.txt) |
 | (record checks: month-axis, mpl-twin-axes) | PDFPOINTS_CHECK_MODEL: bad records refused with the step named; two cases checked after every step give their usual output |
 | (typeguard: five small cases) | PDFPOINTS_TYPEGUARD: every annotated call checked as it runs, output unchanged; skipped when typeguard is not installed (requirements-dev.txt) |
@@ -241,7 +241,7 @@ written by `--update` with `gzip -n`) and compared whole.
 | mpl-ternary.pdf | made by `tests/make_chart_kinds_pdfs.py`: a ternary plot with ticks and labels on its three sides (x, y, z the bottom, right and left components); compared with the known values |
 | mpl-rasterised.pdf | made by `tests/make_chart_kinds_pdfs.py`: a dense scatter drawn rasterised beside a panel of vector markers; the picture in the plot must be warned of |
 | dm-book-433.pdf | Book page: a log y axis labelled up to 10^338, beyond the range of a float; points up to 9×10^307 |
-| 2605.01575v1-024.pdf | Paper page (Fig. 6): 13 perf plots with an IPC scale on the left and a percent scale on the right, legend names in outlines; y written value,percentage |
+| 2605.01575v1-024.pdf | Paper page (Fig. 6): 13 perf plots with an IPC scale on the left and a percent scale on the right, legend names in outlines; the percentage in y_right_coord |
 | 1209.1411v2-012.pdf | Preprint page (Fig. 2): three panels and an inset drawn inside the middle one; a log y axis labelled 0, 1, 100; marker series and lines; expected CSV and meta file |
 | 2021-GPCE_Gabriela-010.pdf | Paper page: eight line charts in two rows of four, each with its own legend, markers drawn as rows of hairline strokes (1.2 MB); expected CSV and meta file |
 | 2355585.2355594-027.pdf | Paper page: two violin plots stacked, sharing the categories of the lower; expected CSV and meta file |
@@ -286,6 +286,34 @@ written by `--update` with `gzip -n`) and compared whole.
 | RankPseudo-RankIndependentObs-282.pdf | Book page: ten Statistica box plots by dose and sex, categories named in two rows (M F over the axis line, P D1 ... D4 under it), median squares, arrowed axes; expected CSV and meta file |
 | BayesianModelsCog_ReverseEngMind-505.pdf | Book page: a 5 x 5 ggplot facet_wrap of MCMC traces, numbered strips over the panels, shared scales; expected CSV (gzipped) and meta file |
 | ICSE24_Extrapolation-009.pdf | Paper page (553 KB): two ggplot lattices, box plots in two columns named by row strips (one graph), and a 2 x 5 facet_grid of line charts on their own y scales (ten graphs) named by strips; expected CSVs and meta file |
+| 2510.06844v1-039.pdf | Paper page: two 7 x 7 correlation matrices without colour bars, the lower one with each cell cut into four valued triangles; expected CSV and meta file |
+| electronics-11-03827-016.pdf | Journal page (1.6 MB): twelve Excel stacked area charts with slanted outlined month labels and a legend under each, and a figure drawn below the page; expected CSV and meta file |
+| 011315f5f112ab2d754ce2d45a6d3e13585f-012.pdf | Paper page: an Excel line chart of four series with markers and an inside legend, over a table; expected CSV and meta file |
+| 0307278v2-007.pdf | Paper page: two scatter plots with a fitted line and a slope triangle each; expected CSV and meta file |
+| 0609184v2-003.pdf | Paper page: a line chart with an inset, and six panels titled inside their top right corners; expected CSV and meta file |
+| 0905.3296v1-006.pdf | Paper page: two log-log CCDF plots of stars and crosses on dotted grids; expected CSV and meta file |
+| 0802.2306v1-004.pdf | Paper page: fourteen panels of dots and fitted curves, titled inside their top right corners; expected CSV and meta file |
+| s10664-022-10192-9-032.pdf | Journal page (Fig. 10): twelve ggplot bar panels in four groups of three strips, value printed on each bar, slanted category names; expected CSV and meta file, one graph with each strip name in x_top_coord and its group in x_top_group, bars of 0 read |
+| 2612.13254v1-029.pdf | Paper page (Fig. 15): six matplotlib stacked area panels in two rows, the x numbers under the bottom row only; expected CSV and meta file, six graphs of seven series |
+| SoftwareCostEstMetricsManualDefenseSystems-103.pdf | Book page (Fig. 5.19): pgfplots bar chart with printed counts and two-line names, a residual scatter and a log scatter with a fitted line; expected CSV and meta file |
+| dm-book-596.pdf | Book page: pgfplots Beta densities, three Gaussian heat maps with a shaded colour bar, three ternary plots (not read); expected CSV and meta file |
+| AnalAppTypeDomainProductivity-133.pdf | JMP report page drawn as outlines: one plot of four points on a category axis whose ticks stand between the categories; expected CSV and meta file, names #1 to #4 |
+| 2016syllogisms-indvl-diffs-003.pdf | Conference page (843 KB): three grey tables of 64 syllogisms by 9 responses, no colour bar, each cell filled and outlined in one path, names turned 55 degrees about their middles, each table named under it; expected CSVs and meta file |
+| w11093-031.pdf | Working paper page: three series stacked in one frame divided by rules, scales right, left, right, thick lines drawn as filled outlines in pieces, years 1890 then 00 ... 2000; expected CSVs and meta file |
+| Fuchs_PhD-062.pdf | Thesis page: a stencil diagram of green grids over a matplotlib log-log scatter of seven series (hexagon markers among them) named by a legend of process sizes, turned y labels off their decades, call-out boxes and arrows; expected CSV and meta file |
+| 2510.06844v1-047.pdf | Paper page: a ggplot grid of 25 heat maps (tools by projects), no colour bar, rows ticked but unnamed, strips on top and at the right; expected CSVs and meta file |
+| 3030207.3030221-007.pdf | Paper page: four Excel tables of shaded cells (two over two, scenario names over groups of columns, some cells with printed values) and four bar charts with error bars and a legend; expected CSVs and meta file |
+| dm-book-640.pdf | Book page: a pgfplots ternary plot of four filled regions parted by white lines, legend at the top right; expected CSV and meta file |
+| 10.1515_lingvan-2022-0035-004.pdf | Paper page: two TikZ heat maps with all text drawn as outlines, a JPEG colour bar on the right, x labels at the top; expected CSVs and meta file |
+| Ernkvist_PhD-090.pdf | Thesis page: an Excel line chart of three series drawn as round-capped outlines (one dashed), years turned between the ticks, legend under the axis; expected CSV and meta file |
+| zheng-phd-143.pdf | Thesis page: two Origin line charts in forms, each with its own legend, program names close together under the ticks; expected CSVs and meta file |
+| Ernkvist_PhD-109.pdf | Thesis page: an Excel line chart of three series drawn as filled outlines (one dashed, its dashes bent round the corners), legend under the axis; expected CSV and meta file |
+| 3688844-018.pdf | Paper page: six Origin scatter plots with fitted lines and a legend inside each, drawn in a form; expected CSVs and meta file |
+| FSE21-010.pdf | Paper page: two ggplot facet grids of three rows by six panels, strips on top and at the right, a legend under each grid; expected CSVs and meta file |
+| s10664-022-10192-9-033.pdf | Journal page: ggplot facet_wrap of seven box-plot panels in four rows (XD alone in the last), a legend of two-line labels underneath; expected CSV and meta file |
+| 2309.13638-013.pdf | Paper page: ggplot facet grid of two rows by seven bar charts with error bars, outlined strips, zero bars; expected CSVs and meta file |
+| dpqv-022.pdf | Paper page: ggplot facet grid of two by two panels, lines between error bars with tiny markers, outlined strips, legend at the right; expected CSVs and meta file |
+| Google-consumer-workloads-data-movement-005.pdf | Paper page: two Excel line charts, x labels turned, lines filled outlines with round caps and joins; expected CSVs and meta file |
 | ssrn-1029383-026.pdf | Paper page: an Excel stacked area chart (Imports over Net US production) on a grey background; must be read as stacked areas, not a confidence band |
 | mpl-varwidth.pdf, mpl-marimekko.pdf | made by `tests/make_chart_kinds_pdfs.py`: a histogram of unequal bins and a Marimekko chart, bars whose width carries a value (x written min,max); compared with the known values |
 | mpl-varwidth-horizontal.pdf, mpl-dumbbell-upright.pdf | made by `tests/make_chart_kinds_pdfs.py`: the unequal bins turned on their side (y written as the bin top with y_base) and a dumbbell chart standing up; compared with the known values |

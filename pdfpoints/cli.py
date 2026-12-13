@@ -10,8 +10,8 @@ import math
 import os
 import sys
 import time
-from collections.abc import Iterator, Mapping
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Mapping
+from typing import IO, TYPE_CHECKING, Any, Callable
 
 from .context import SETTINGS
 from .output import jsonout
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 # users first, then those for developers (what the program saw and why).
 HELP = """\
 usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
-                   [-h] [--inside-only] [--integer AXIS] [--jobs N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                   [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
                    [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
                    [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                    [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
@@ -56,7 +56,7 @@ options:
   -h, --help            show this help message and exit
   --inside-only         only report data points inside the axis rectangle
   --integer AXIS        round axis values (x or y) to whole numbers
-  --jobs N              read pages in N processes at once (default 1; 0: one per processor)
+  -j N, --jobs N        read pages in N processes at once (default 1; 0: one per processor)
   --json                output json instead of csv, one document to OUTPUT, DIR/pdf-filename.json with --dir, else stdout
   --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as fraction of plot area's smaller side (default 0.1)
   --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
@@ -152,7 +152,7 @@ def main() -> None:
     ap.add_argument("--max-memory", type=int, default=None, metavar="MB",
                     help="use at most MB megabytes of memory (default: a little under what is free "
                          "at the start; 0: no limit); a page that runs out is reported and skipped")
-    ap.add_argument("--jobs", type=int, default=1, metavar="N",
+    ap.add_argument("-j", "--jobs", type=int, default=1, metavar="N",
                     help="read the pages in N processes at once (default 1; 0: one per processor)")
     ap.add_argument("--json", action="store_true",
                     help="write the points and what is known of each graph, its axes and legend as "
@@ -237,10 +237,12 @@ def main() -> None:
         # extras are gathered as for --json; the CSV leaves them out)
         info.habits = True
         info.json = SETTINGS.json = True
-    # (the rows page by page: each page's go to a spill file as the page
-    # ends, all but the last page's - output/spill.py - and the CSV is
-    # written from them at the end, its columns from what all the pages use)
-    store = RowStore()
+    # (the rows page by page: each page's CSV files written as the page
+    # ends - each graph's columns are its own rows' - the user asked for
+    # this; and kept, in a spill file all but the last page's (output/
+    # spill.py), for the JSON document, the habit record and the counts)
+    store = RowStore(keep=bool(args.json or args.habits))
+    files = None if args.json or args.meta_only else _PageFiles(args, info, num)
     try:
         for page_rows, last in extract_pages(args.pdf, pages, args.inside_only, args.max_symbol_frac, args.debug,
                                              args.exclude_legend, args.password.encode("utf-8"), info,
@@ -250,20 +252,68 @@ def main() -> None:
             for axis in set(args.integer):
                 round_values(page_rows, axis + "_coord")
             store.add(page_rows, last)
+            if files is not None:
+                files.page(page_rows)
     except (OSError, ValueError) as e:
+        if files is not None:
+            files.close()
+        store.close()
         sys.exit(f"error: {e}")
     except MemoryError:
         # (out of memory outside a page: reading the file itself)
         release()
+        if files is not None:
+            files.close()
+        store.close()
         sys.exit(f"error: out of memory reading {args.pdf}")
     try:
         try:
+            if files is not None:
+                files.close()
             _write_output(args, info, store, num, start)
         finally:
             if args.habits:
                 _write_habits(args, info, store, num, start)
     finally:
         store.close()
+
+
+class _PageFiles:
+    """The CSV output written page by page, as each page ends: a file a
+    graph, INPUT_PAGE_GRAPH.csv (in --dir DIR, if given), GRAPH counting
+    the graphs with points on its page from 1 - or, with -o, every graph
+    one after another in that one file, opened with the first rows (no
+    points, no file).  Each graph's columns are those its own rows use."""
+
+    __slots__ = ("_args", "_info", "_joined", "_names", "_num", "_stem")
+
+    def __init__(self, args: argparse.Namespace, info: RunInfo, num: str) -> None:
+        self._args = args
+        self._info = info
+        self._num = num
+        self._stem = _csv_name(args.pdf)[:-len(".csv")]
+        self._joined: IO[str] | None = None
+        self._names = info.axis_names if args.namecol else None
+
+    def page(self, rows: list[Row]) -> None:
+        """One page's rows (in page order: extract_pages), its files written."""
+        args = self._args
+        if args.output and self._joined is None and rows:
+            self._joined = open(args.output, "w", newline="")  # noqa: SIM115 - closed by close()
+        count: dict[int, int] = {}
+        for (pno, _gno), part in _by_graph(rows):
+            count[pno] = count.get(pno, 0) + 1
+            path = f"{self._stem}_{pno}_{count[pno]}.csv"
+            path = os.path.join(args.dir, path) if args.dir else path
+            with open(path, "w", newline="") if self._joined is None else contextlib.nullcontext(self._joined) as out:
+                cols = _columns(part, args, self._info)
+                _write_rows(csv.writer(out, lineterminator="\n"), part, cols, self._names, self._num,
+                            args.digits, heads=twin_heads(part, cols, self._info))
+
+    def close(self) -> None:
+        if self._joined is not None:
+            self._joined.close()
+            self._joined = None
 
 
 def _write_output(args: argparse.Namespace, info: RunInfo, store: RowStore, num: str, start: float) -> None:
@@ -294,34 +344,7 @@ def _write_output(args: argparse.Namespace, info: RunInfo, store: RowStore, num:
         return
     if args.json:
         _write_json(args, info, store.all(), num, time.monotonic() - start)
-        return
-    names = info.axis_names if args.namecol else None
-    # a csv per graph, each with its own header and only the columns its
-    # rows need (the user asked for this): a file each, INPUT_PAGE_GRAPH.csv,
-    # GRAPH counting the graphs with points on that page from 1 - or, with
-    # -o, all of them one after another in that one file
-    try:
-        cm = open(args.output, "w", newline="") if args.output else contextlib.nullcontext(None)  # noqa: SIM115 - closed by the with below
-        with cm as joined:
-            for path, part in _graph_files(args, store):
-                with open(path, "w", newline="") if joined is None else contextlib.nullcontext(joined) as out:
-                    _write_rows(csv.writer(out, lineterminator="\n"), part, _columns(part, args, info), names, num,
-                                args.digits)
-    except OSError as e:
-        sys.exit(f"error: {e}")
-
-
-def _graph_files(args: argparse.Namespace, store: RowStore) -> Iterator[tuple[str, list[Row]]]:
-    """Each graph's csv file name, INPUT_PAGE_GRAPH.csv (in --dir DIR,
-    if given), and its rows, in order; GRAPH counts the graphs with
-    points on page PAGE from 1."""
-    stem = _csv_name(args.pdf)[:-len(".csv")]
-    count: dict[int, int] = {}
-    for rows in store.pages():
-        for (pno, _gno), part in _by_graph(rows):
-            count[pno] = count.get(pno, 0) + 1
-            path = f"{stem}_{pno}_{count[pno]}.csv"
-            yield (os.path.join(args.dir, path) if args.dir else path), part
+    # (the CSV files were written page by page: _PageFiles)
 
 
 def _write_habits(args: argparse.Namespace, info: RunInfo, store: RowStore, num: str, start: float) -> None:
@@ -380,7 +403,7 @@ def _write_json(args: argparse.Namespace, info: RunInfo, rows: list[Row], num: s
     cols = _columns(rows, args, info)
     base = ["page", "graph", "symbol", "series", "legend_key", "x_coord", "y_coord", "color", "color_hex"]
     extra = [c for c in cols if c not in base]
-    std = {"z_coord", "y_base", "x_group", "label", "axis", "confidence", "rotation", "symbol_size",
+    std = {"z_coord", "y_base", "x_group", "x_coord_2", "x_printed", "x_top", "x_top_group", "y_right", "label", "axis", "confidence", "rotation", "symbol_size",
            "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high", "x_low", "x_high", "y_low", "y_high",
            "pdf_x", "pdf_y"}
     vnames = [c for c in extra if c not in std]
@@ -457,18 +480,21 @@ def short_name(text: str) -> str:
 
 
 def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int], tuple[str, str]] | None, num: str,
-                digits: int | None, header: bool = True) -> None:
+                digits: int | None, header: bool = True, heads: dict[str, str] | None = None) -> None:
     """The header (unless `header` is false) and rows; with --namecol
     (`names`: (page, graph) -> (x name, y name)) a header before each
     graph's rows, x_coord and y_coord named after its axes' descriptions
-    (short_name; or left as they are)."""
+    (short_name; or left as they are).  `heads`: the names written for
+    columns named otherwise than their field (the top and right axes'
+    columns: twin_heads)."""
+    heads = heads or {}
     if names is None and header:
-        w.writerow(cols)
+        w.writerow([heads.get(c, c) for c in cols])
     # (without --namecol one run of every row, its key unused)
     for key, part in _by_graph(rows) if names is not None else [((0, 0), rows)]:
         if names is not None:
             xn, yn = (short_name(n) for n in names.get(key, ("", "")))
-            w.writerow([xn or c if c == "x_coord" else yn or c if c == "y_coord" else c for c in cols])
+            w.writerow([xn or c if c == "x_coord" else yn or c if c == "y_coord" else heads.get(c, c) for c in cols])
         # (the column tests once, not per cell: 4 million cells on
         # S1383762124002030's page 9)
         cells = [_cell_writer(c, num, digits) for c in cols]
@@ -476,11 +502,18 @@ def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int,
 
 
 def _cell_writer(col: str, num: str, digits: int | None) -> Callable[[Row], int | str]:
-    """The function writing column `col`'s cell of a row."""
+    """The function writing column `col`'s cell of a row.  A series read on
+    a graph's right y scale has its y in the right axis's column, y_coord
+    empty, and one read on the top x scale its x in the top axis's column
+    (the user's rule, 2026-12-12: each axis's values in its own column)."""
     if col == "x_coord":
-        return lambda r: x_cell(r, num, digits)
+        return lambda r: "" if r.get("axis") == "top" else x_cell(r, num, digits)
     if col == "y_coord":
-        return lambda r: y_cell(r, num, digits)
+        return lambda r: "" if r.get("axis") == "right" else y_cell(r, num, digits)
+    if col == "x_top":
+        return lambda r: x_cell(r, num, digits) if r.get("axis") == "top" else cell(r, col, num, digits)
+    if col == "y_right":
+        return lambda r: y_cell(r, num, digits) if r.get("axis") == "right" else cell(r, col, num, digits)
     return lambda r: cell(r, col, num, digits)
 
 
@@ -491,6 +524,21 @@ def _columns(rows: list[Row], args: argparse.Namespace, info: RunInfo) -> list[s
     if value_name is not None:
         _name_values(rows, value_name)
     return cols
+
+
+def twin_heads(rows: list[Row], cols: list[str], info: RunInfo) -> dict[str, str]:
+    """The names written for the top and right axes' columns of one
+    graph's rows: each axis's description where it has one and it is no
+    other column's name, else x_top_coord and y_right_coord (the user's
+    names)."""
+    heads = {"x_top": "x_top_coord", "y_right": "y_right_coord"}
+    if rows:
+        top, right = info.twin_names.get((rows[0]["page"], rows[0]["graph"]), ("", ""))
+        for col, name in (("x_top", top), ("y_right", right)):
+            name = name.strip()
+            if name and name not in cols and name not in heads.values():
+                heads[col] = name
+    return heads
 
 
 def _name_values(rows: list[Row], name: str) -> None:
@@ -516,9 +564,29 @@ def _columns_of(use: ColumnUse, args: argparse.Namespace, info: RunInfo) -> tupl
     if use.y_base:
         # stacked areas: each band's bottom (its own share is y_coord - y_base)
         cols.insert(cols.index("y_coord") + 1, "y_base")
+    # (after x_coord, in order: x_group, x_coord_2, x_printed, x_top,
+    # x_top_group)
+    if use.x_top_group:
+        # the group named over a facet strip on top (DM, MU ... over three
+        # strips each: s10664-022-10192-9-032)
+        cols.insert(cols.index("x_coord") + 1, "x_top_group")
+    if use.x_top:
+        # the top axis's values (a second scale along the top, or the
+        # name in a facet strip on top): a column of their own
+        cols.insert(cols.index("x_coord") + 1, "x_top")
+    if use.x_printed:
+        # the number printed at a bar's end, where it is not the measured one
+        cols.insert(cols.index("x_coord") + 1, "x_printed")
+    if use.x_coord_2:
+        # a second number printed with x, in brackets: "50% (71)", "5032 (166)"
+        cols.insert(cols.index("x_coord") + 1, "x_coord_2")
     if use.x_group:
         # a second row of x labels: the name of each bar's group of bars
         cols.insert(cols.index("x_coord") + 1, "x_group")
+    if use.y_right:
+        # the right axis's values (a series read on both scales) or the
+        # name in a facet strip at the side
+        cols.insert(cols.index("y_coord") + 1, "y_right")
     if use.label:
         # text printed beside points (values, names): the data labels
         cols.append("label")
@@ -567,7 +635,7 @@ def round_values(rows: list[Row], col: str) -> None:
 
 # columns holding data values: written with the digits the PDF's precision
 # justifies for that axis (x_digits / y_digits, see scales.value_digits)
-VALUE_COLUMNS = {"x_coord", "x_pair", "x_base", "y_coord", "y_pair", "y_floor", "z_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
+VALUE_COLUMNS = {"x_coord", "x_coord_2", "x_top", "x_base", "y_coord", "y_right", "y_floor", "z_coord", "y_base", "x_low", "x_high", "y_low", "y_high",
                  "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"}
 
 
@@ -577,25 +645,16 @@ def x_cell(row: Row, num: str, digits: int | None) -> int | str:
     with the digits of x (the user asked for the range so: discrate-023's
     model cells, 3368089.3417046-009's Likert shares).  When one end is
     zero only the other is written (the user asked for this)."""
-    if row.get("x_pair", "") != "" and row.x_value() is not None:
-        # an axis labelled with a second number in brackets, "50% (71)":
-        # both, "percentage,total_amount" (the user asked for this:
-        # 2604.19400v1-015)
-        return "{},{}".format(cell(row, "x_coord", num, digits), cell(row, "x_pair", num, digits))
     if row.get("x_base", "") != "" and row.x_value() is not None:
         return _range_cell(row, "x_base", "x_coord", num, digits)
     return cell(row, "x_coord", num, digits)
 
 
 def y_cell(row: Row, num: str, digits: int | None) -> int | str:
-    """The y_coord cell: a point's y, or for a series whose scale is not
-    known in a graph with a scale on each side both readings, "left,right"
-    (the user asked for "value,percentage": 2605.01575v1-024)."""
-    if row.get("y_pair", "") != "" and isinstance(row.get("y_coord"), float):
-        return "{},{}".format(cell(row, "y_coord", num, digits), cell(row, "y_pair", num, digits))
+    """The y_coord cell: a point's y, or for an upright bar standing on
+    nothing its range "min,max", as a floating horizontal bar's x (x_cell);
+    one end zero, only the other."""
     if row.get("y_floor", "") != "" and isinstance(row.get("y_coord"), float):
-        # an upright bar standing on nothing: "min,max", as a floating
-        # horizontal bar's x (x_cell); one end zero, only the other
         return _range_cell(row, "y_floor", "y_coord", num, digits)
     return cell(row, "y_coord", num, digits)
 
@@ -631,7 +690,7 @@ def cell(row: Row, col: str, num: str, digits: int | None) -> int | str:
     # (a value of an axis labelled in exponent form: written so too)
     exp = col in VALUE_COLUMNS and row.get(col[0] + "_exp", False)
     if digits is None and col in VALUE_COLUMNS:
-        n = row.get(col + "_digits", row.get(col[0] + "_digits", 6))   # (x_pair: its own)
+        n = row.get(col + "_digits", row.get(col[0] + "_digits", 6))   # (x_top, x_coord_2: their own)
         if exp:
             return exp_text(v, n)
         if math.isfinite(v) and abs(v) >= 10 ** n:

@@ -14,6 +14,7 @@ from ..model import (
     Label,
     Labelled,
     Text,
+    is_nominal,
     text_of,
 )
 
@@ -98,7 +99,7 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
     found = scale_notes(texts)
     for a in axes:
         labels = a.get("labels") or []
-        if a["map"]["kind"] == "nominal" or not labels:
+        if is_nominal(a) or not labels:
             continue
         if any(_MULT_RE.match(_plain(tx)) for _, tx in labels):
             continue                 # labels are powers of ten themselves

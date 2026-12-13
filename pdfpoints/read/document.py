@@ -224,7 +224,14 @@ class Document:
         outlines and family members noted for glyphs read by shape, and
         the tools of form XObjects, go with them (kept by id, an id freed
         may come back as another object's)."""
-        self.rsrcmgr._cached_fonts.clear()
+        # (small fonts stay for the pages after: a book's few fonts were
+        # read again on every page - cbook1_2's 1600 pages, 11 500 fonts
+        # made; a font with a large map goes, and at most _KEEP_FONTS stay)
+        cache = self.rsrcmgr._cached_fonts
+        kept = {k: f for k, f in cache.items() if _font_codes(f) <= _KEEP_FONT_CODES}
+        cache.clear()
+        if len(kept) <= _KEEP_FONTS:
+            cache.update(kept)
         scope.forget_page()
 
     def warn(self, msg: str) -> None:
@@ -234,6 +241,32 @@ class Document:
 
     def pages(self) -> list[Any]:
         return self._pages
+
+
+_KEEP_FONTS = 64          # cbook1_2: up to 64 fonts kept from page to page
+_KEEP_FONT_CODES = 4096   # each mapping up to 4096 codes (Phister_DataProcessingTechEcon_2ed_1979-265-272's 65 000 go)
+
+
+def _font_codes(font: Any) -> int:
+    """How many codes a pdfminer font maps (its widths, its CMap's and its
+    ToUnicode map's entries, nested maps counted whole): its size, roughly.
+    Counted once and kept on the font."""
+    got = getattr(font, "_pdfpoints_codes", None)
+    if got is not None:
+        return int(got)
+
+    def count(d: Any) -> int:
+        if not isinstance(d, dict):
+            return 0
+        return sum(count(v) if isinstance(v, dict) else 1 for v in d.values())
+    n = count(getattr(font, "widths", None))
+    n += count(getattr(getattr(font, "cmap", None), "code2cid", None))
+    n += count(getattr(getattr(font, "unicode_map", None), "cid2unichr", None))
+    try:
+        font._pdfpoints_codes = n
+    except AttributeError:          # (an object that takes no attributes)
+        pass
+    return n
 
 
 # a path painted: S s f F f* B B* b b* as an operator (a whole token, not

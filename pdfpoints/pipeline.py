@@ -14,7 +14,13 @@ from typing import Any, Callable
 
 from . import observe
 from .context import PRODUCER, SETTINGS
-from .graphs.facets import strip_named_panels, titled_facet_rows, unnamed_facet_grids
+from .geometry import path_bbox
+from .graphs.facets import (
+    strip_named_panels,
+    titled_facet_rows,
+    under_named_rows,
+    unnamed_facet_grids,
+)
 from .graphs.lookup import order_graphs
 from .graphs.nongraphs import text_boxes
 from .graphs.radial import drop_covered_graphs, find_radial, take_symbols
@@ -47,10 +53,10 @@ from .producers.styles import score_tool
 from .read import memory
 from .read.document import Document, has_vector_graphics
 from .read.interpreter import Interpreter
-from .rules import run_rules
+from .rules import run_rules, run_steps
 from .stages.charts import CHART_RULES
 from .stages.graphs import find_page_graphs
-from .stages.naming import NAMING_STEPS, NamingStep  # noqa: F401
+from .stages.naming import NAMING_STEPS, NamingStep
 from .stages.report import (
     axis_names,
     renumber_graphs,
@@ -253,11 +259,13 @@ def read_pages_apart(setup: _Setup, wanted: list[int], info: RunInfo,
                      progress: Callable[[int, float], object] | None,
                      start: float) -> Iterator[tuple[list[Row], bool]]:
     """extract_pages with the pages read in `setup.jobs` processes
-    (parallel.py): the rows of each page as it ends.  Each page's part of
-    the record, its warnings and whether it ran out of memory go to `info`
-    in page order, as in one process; a page whose process stopped (the
-    system killed it, or it crashed) is a warning, and skipped."""
-    parts: dict[int, tuple[RunInfo, list[str], bool]] = {}
+    (parallel.py): the rows of each page in page order, each as soon as
+    it and the pages before it have ended, its part of the record, its
+    warnings and whether it ran out of memory gone to `info` first, as in
+    one process (so each page's CSV files can be written then: cli.main);
+    a page whose process stopped (the system killed it, or it crashed) is
+    a warning, and skipped."""
+    parts: dict[int, tuple[RunInfo, list[str], bool, list[Row]]] = {}
     nxt = 0                                # (the first page not yet merged)
     left = len(wanted)
 
@@ -270,14 +278,12 @@ def read_pages_apart(setup: _Setup, wanted: list[int], info: RunInfo,
         if isinstance(result, Stopped):
             stopped = (f"page {pno} was skipped: the process reading it stopped "
                        "(killed by the system - out of memory? - or crashed)")
-            parts[pno] = (info.page_part(), [stopped], False)
-            rows: list[Row] = []
+            parts[pno] = (info.page_part(), [stopped], False, [])
         else:
             packed, part, warnings, out_of_memory = result
-            parts[pno] = (part, warnings, out_of_memory)
-            rows = [Row.unpack(t) for t in packed]
+            parts[pno] = (part, warnings, out_of_memory, [Row.unpack(t) for t in packed])
         while nxt < len(wanted) and wanted[nxt] in parts:
-            part, warnings, out_of_memory = parts.pop(wanted[nxt])
+            part, warnings, out_of_memory, rows = parts.pop(wanted[nxt])
             info.merge(part)
             for w in warnings:
                 if w not in info.warnings:
@@ -285,8 +291,8 @@ def read_pages_apart(setup: _Setup, wanted: list[int], info: RunInfo,
             if out_of_memory:
                 info.out_of_memory.append(wanted[nxt])
             nxt += 1
-        if rows:
-            yield rows, left == 0
+            if rows:
+                yield rows, left == 0 and nxt == len(wanted)
 
 
 _COLUMN_FRAC = 0.1  # a graph's paths: those within its width plus 10%
@@ -314,6 +320,7 @@ def _page_rows(run: PageRun, pdf_page: Any) -> list[Row]:
     page.debug = opts.debug
     it = Interpreter(pdf, pno)
     it.run_page(pdf_page)
+    _drop_off_page(it, pdf_page)
     if scanned_page(it, pdf_page):
         if opts.debug:
             print(f"[debug] page {pno}: a scanned page (one picture over the page, its text invisible "
@@ -428,6 +435,30 @@ def _page_rows(run: PageRun, pdf_page: Any) -> list[Row]:
     return rows
 
 
+_OFF_PAGE_PT = 1.0  # wholly outside the page's box by more than 1 pt (electronics-11-03827-016)
+
+
+def _drop_off_page(it: Interpreter, pdf_page: Any) -> None:
+    """Drawing wholly outside the page's crop box (or media box) is never
+    seen: electronics-11-03827-016's page holds a whole figure of six
+    charts drawn below it (y down to -260), whose date labels made x axes
+    of the charts above.  Its paths and text go."""
+    box = None
+    try:
+        box = tuple(float(v) for v in pdf_page.cropbox)
+    except (AttributeError, TypeError, ValueError):
+        box = _mediabox(pdf_page)
+    if box is None or len(box) != 4:
+        return
+    x0, y0, x1, y1 = min(box[0], box[2]), min(box[1], box[3]), max(box[0], box[2]), max(box[1], box[3])
+    m = _OFF_PAGE_PT
+
+    def off(b: Box) -> bool:
+        return b[2] < x0 - m or b[0] > x1 + m or b[3] < y0 - m or b[1] > y1 + m
+    it.paths[:] = [p for p in it.paths if not off(path_bbox(p))]
+    it.texts[:] = [t for t in it.texts if not t.get("bbox") or not off(t["bbox"])]
+
+
 def _mediabox(pdf_page: Any) -> Box | None:
     """A page's MediaBox (pdfminer's page), or None."""
     try:
@@ -482,6 +513,8 @@ def _graph_rows(run: PageRun) -> list[Row]:
     share_pair_titles(graphs, texts, run.symbols, page=page)
     # (facet panels without strips or titles: one graph, once titles are known)
     unnamed_facet_grids(graphs, page=page)
+    # (panels named under their x names: titled, then a titled row)
+    under_named_rows(graphs, texts)
     titled_facet_rows(graphs, page=page)
     # (panels of their own named by their grid's strips)
     strip_named_panels(graphs, texts, page=page)
@@ -519,16 +552,18 @@ def _graph_rows(run: PageRun) -> list[Row]:
     # than ten - for the drawing steps of the symbols there now)
     wanted = {s["idx"] for s in run.symbols}
     run.drawn = {p.idx: p.draw for p in it.paths if p.idx in wanted}
-    for step in NAMING_STEPS:
-        before = len(run.symbols)
+    def call(step: NamingStep) -> None:
         with observe.changes(page, run.symbols, "naming " + step.name):
             step.run(run)
+
+    def noted(step: NamingStep, before: int, _r: None) -> bool:
         observe.found(page, "naming step", step=step.name, run=run)
         if opts.debug:
             print(f"[debug] page {run.pno} naming {step.name}: symbols {before} -> {len(run.symbols)}",
                   file=sys.stderr)
-        if CHECKING:
-            check_step("naming step " + step.name, symbols=run.symbols, described=graphs_out)
+        return False
+    run_steps(NAMING_STEPS, call, where="naming step", before=lambda _st: len(run.symbols), after=noted,
+              check=lambda where, _n: check_step(where, symbols=run.symbols, described=graphs_out))
     assert run.namer is not None              # (the series_namer step always runs)
     rows = make_rows(run.pno, graphs_out, run.symbols, run.legend, run.namer, opts, run.errbars, run.drawn, page=page)
     # (a graph with an unread axis and no rows - not a scatter plot of more

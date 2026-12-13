@@ -1,0 +1,148 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,9,tile,,0,Total A,GrimoireLab,#1,Ansible,midnightblue,#0c3c77
+1,9,tile,,0,Total A,GrimoireLab,#2,Ansible,midnightblue,#0b3c77
+1,9,tile,,0,Total A,GrimoireLab,#18,Ansible,darkcyan,#1a69a5
+1,9,tile,,0,Total A,GrimoireLab,#7,Ansible,teal,#145692
+1,9,tile,,0,Total A,GrimoireLab,#5,Ansible,teal,#12508b
+1,9,tile,,0,Total A,GrimoireLab,#19,Ansible,steelblue,#2d80b9
+1,9,tile,,0,Total A,GrimoireLab,#15,Ansible,darkcyan,#1b6ba7
+1,9,tile,,0,Total A,GrimoireLab,#9,Ansible,teal,#145691
+1,9,tile,,0,Total A,GrimoireLab,#6,Ansible,teal,#114d89
+1,9,tile,,0,Total A,GrimoireLab,#14,Ansible,teal,#18639e
+1,9,tile,,0,Total A,GrimoireLab,#10,Ansible,teal,#145692
+1,9,tile,,0,Total A,GrimoireLab,#4,Ansible,midnightblue,#0f4883
+1,9,tile,,0,Total A,GrimoireLab,#11,Ansible,teal,#145591
+1,9,tile,,0,Total A,GrimoireLab,#3,Ansible,midnightblue,#0f4682
+1,9,tile,,0,Total A,GrimoireLab,#12,Ansible,teal,#13548f
+1,9,tile,,0,Total A,GrimoireLab,#13,Ansible,teal,#155995
+1,9,tile,,0,Total A,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,Total A,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,Total A,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,Total A,GrimoireLab,#20,Ansible,teal,#1966a2
+1,9,tile,,0,Total A,GrimoireLab,#21,Ansible,teal,#124f8a
+1,9,tile,,0,INA,GrimoireLab,#1,Ansible,teal,#17609c
+1,9,tile,,0,INA,GrimoireLab,#2,Ansible,darkcyan,#1b6ba7
+1,9,tile,,0,INA,GrimoireLab,#18,Ansible,steelblue,#227ab5
+1,9,tile,,0,INA,GrimoireLab,#7,Ansible,steelblue,#1c71ad
+1,9,tile,,0,INA,GrimoireLab,#5,Ansible,steelblue,#277db7
+1,9,tile,,0,INA,GrimoireLab,#19,Ansible,cornflowerblue,#5c9cc9
+1,9,tile,,0,INA,GrimoireLab,#15,Ansible,cornflowerblue,#6ba5ce
+1,9,tile,,0,INA,GrimoireLab,#9,Ansible,teal,#18639f
+1,9,tile,,0,INA,GrimoireLab,#6,Ansible,darkcyan,#1b6ba7
+1,9,tile,,0,INA,GrimoireLab,#14,Ansible,cornflowerblue,#5c9cc9
+1,9,tile,,0,INA,GrimoireLab,#10,Ansible,teal,#1965a1
+1,9,tile,,0,INA,GrimoireLab,#4,Ansible,steelblue,#1e75b1
+1,9,tile,,0,INA,GrimoireLab,#11,Ansible,lavender,#deebf7
+1,9,tile,,0,INA,GrimoireLab,#3,Ansible,darkcyan,#1a69a5
+1,9,tile,,0,INA,GrimoireLab,#12,Ansible,steelblue,#287db7
+1,9,tile,,0,INA,GrimoireLab,#13,Ansible,darkcyan,#1a6aa6
+1,9,tile,,0,INA,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,INA,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,INA,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,INA,GrimoireLab,#20,Ansible,steelblue,#1b6eaa
+1,9,tile,,0,INA,GrimoireLab,#21,Ansible,steelblue,#1c71ad
+1,9,tile,,0,ENA,GrimoireLab,#1,Ansible,teal,#145591
+1,9,tile,,0,ENA,GrimoireLab,#2,Ansible,teal,#114d89
+1,9,tile,,0,ENA,GrimoireLab,#18,Ansible,steelblue,#2b7fb8
+1,9,tile,,0,ENA,GrimoireLab,#7,Ansible,darkcyan,#1a6ba7
+1,9,tile,,0,ENA,GrimoireLab,#5,Ansible,teal,#18639f
+1,9,tile,,0,ENA,GrimoireLab,#19,Ansible,cornflowerblue,#6ba5ce
+1,9,tile,,0,ENA,GrimoireLab,#15,Ansible,steelblue,#579ac7
+1,9,tile,,0,ENA,GrimoireLab,#9,Ansible,teal,#165d99
+1,9,tile,,0,ENA,GrimoireLab,#6,Ansible,teal,#145894
+1,9,tile,,0,ENA,GrimoireLab,#14,Ansible,steelblue,#1c6fab
+1,9,tile,,0,ENA,GrimoireLab,#10,Ansible,teal,#165d99
+1,9,tile,,0,ENA,GrimoireLab,#4,Ansible,teal,#145691
+1,9,tile,,0,ENA,GrimoireLab,#11,Ansible,darkcyan,#1a6ba7
+1,9,tile,,0,ENA,GrimoireLab,#3,Ansible,teal,#145591
+1,9,tile,,0,ENA,GrimoireLab,#12,Ansible,teal,#1865a0
+1,9,tile,,0,ENA,GrimoireLab,#13,Ansible,teal,#18649f
+1,9,tile,,0,ENA,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ENA,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ENA,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ENA,GrimoireLab,#20,Ansible,steelblue,#1b6da9
+1,9,tile,,0,ENA,GrimoireLab,#21,Ansible,teal,#155b97
+1,9,tile,,0,ILA,GrimoireLab,#1,Ansible,steelblue,#1e77b3
+1,9,tile,,0,ILA,GrimoireLab,#2,Ansible,teal,#1864a0
+1,9,tile,,0,ILA,GrimoireLab,#18,Ansible,steelblue,#2b7fb8
+1,9,tile,,0,ILA,GrimoireLab,#7,Ansible,steelblue,#1c70ac
+1,9,tile,,0,ILA,GrimoireLab,#5,Ansible,steelblue,#1f78b4
+1,9,tile,,0,ILA,GrimoireLab,#19,Ansible,steelblue,#3585bb
+1,9,tile,,0,ILA,GrimoireLab,#15,Ansible,lavender,#deebf7
+1,9,tile,,0,ILA,GrimoireLab,#9,Ansible,steelblue,#3b89be
+1,9,tile,,0,ILA,GrimoireLab,#6,Ansible,teal,#165c98
+1,9,tile,,0,ILA,GrimoireLab,#14,Ansible,steelblue,#1f78b4
+1,9,tile,,0,ILA,GrimoireLab,#10,Ansible,steelblue,#1d72ae
+1,9,tile,,0,ILA,GrimoireLab,#4,Ansible,teal,#18629e
+1,9,tile,,0,ILA,GrimoireLab,#11,Ansible,steelblue,#1d72ae
+1,9,tile,,0,ILA,GrimoireLab,#3,Ansible,steelblue,#237ab5
+1,9,tile,,0,ILA,GrimoireLab,#12,Ansible,steelblue,#1c6fab
+1,9,tile,,0,ILA,GrimoireLab,#13,Ansible,cornflowerblue,#6ba5ce
+1,9,tile,,0,ILA,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ILA,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ILA,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ILA,GrimoireLab,#20,Ansible,lavender,#deebf7
+1,9,tile,,0,ILA,GrimoireLab,#21,Ansible,steelblue,#1e75b1
+1,9,tile,,0,ELA,GrimoireLab,#1,Ansible,teal,#145793
+1,9,tile,,0,ELA,GrimoireLab,#2,Ansible,teal,#12508b
+1,9,tile,,0,ELA,GrimoireLab,#18,Ansible,steelblue,#227ab5
+1,9,tile,,0,ELA,GrimoireLab,#7,Ansible,darkcyan,#1a69a5
+1,9,tile,,0,ELA,GrimoireLab,#5,Ansible,teal,#17629d
+1,9,tile,,0,ELA,GrimoireLab,#19,Ansible,steelblue,#579ac7
+1,9,tile,,0,ELA,GrimoireLab,#15,Ansible,steelblue,#1c6fab
+1,9,tile,,0,ELA,GrimoireLab,#9,Ansible,steelblue,#3182ba
+1,9,tile,,0,ELA,GrimoireLab,#6,Ansible,darkcyan,#1b6ba7
+1,9,tile,,0,ELA,GrimoireLab,#14,Ansible,steelblue,#1d72ae
+1,9,tile,,0,ELA,GrimoireLab,#10,Ansible,steelblue,#1c70ac
+1,9,tile,,0,ELA,GrimoireLab,#4,Ansible,teal,#165e99
+1,9,tile,,0,ELA,GrimoireLab,#11,Ansible,teal,#18639f
+1,9,tile,,0,ELA,GrimoireLab,#3,Ansible,teal,#165c98
+1,9,tile,,0,ELA,GrimoireLab,#12,Ansible,steelblue,#1b6da9
+1,9,tile,,0,ELA,GrimoireLab,#13,Ansible,teal,#1966a2
+1,9,tile,,0,ELA,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ELA,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ELA,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,ELA,GrimoireLab,#20,Ansible,lavender,#deebf7
+1,9,tile,,0,ELA,GrimoireLab,#21,Ansible,teal,#175f9b
+1,9,tile,,0,StA,GrimoireLab,#1,Ansible,midnightblue,#0c3d78
+1,9,tile,,0,StA,GrimoireLab,#2,Ansible,midnightblue,#0c3e79
+1,9,tile,,0,StA,GrimoireLab,#18,Ansible,steelblue,#1c6eaa
+1,9,tile,,0,StA,GrimoireLab,#7,Ansible,teal,#155894
+1,9,tile,,0,StA,GrimoireLab,#5,Ansible,teal,#12528d
+1,9,tile,,0,StA,GrimoireLab,#19,Ansible,lavender,#deebf7
+1,9,tile,,0,StA,GrimoireLab,#15,Ansible,steelblue,#1e75b1
+1,9,tile,,0,StA,GrimoireLab,#9,Ansible,teal,#165d99
+1,9,tile,,0,StA,GrimoireLab,#6,Ansible,teal,#13538e
+1,9,tile,,0,StA,GrimoireLab,#14,Ansible,teal,#1967a3
+1,9,tile,,0,StA,GrimoireLab,#10,Ansible,teal,#175e9a
+1,9,tile,,0,StA,GrimoireLab,#4,Ansible,midnightblue,#104a86
+1,9,tile,,0,StA,GrimoireLab,#11,Ansible,teal,#145894
+1,9,tile,,0,StA,GrimoireLab,#3,Ansible,midnightblue,#104984
+1,9,tile,,0,StA,GrimoireLab,#12,Ansible,teal,#145591
+1,9,tile,,0,StA,GrimoireLab,#13,Ansible,teal,#17619c
+1,9,tile,,0,StA,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,StA,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,StA,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,StA,GrimoireLab,#20,Ansible,steelblue,#1d72ae
+1,9,tile,,0,StA,GrimoireLab,#21,Ansible,teal,#13538e
+1,9,tile,,0,BugFixes,GrimoireLab,#1,Ansible,steelblue,#3384bb
+1,9,tile,,0,BugFixes,GrimoireLab,#2,Ansible,steelblue,#5095c5
+1,9,tile,,0,BugFixes,GrimoireLab,#18,Ansible,skyblue,#7aaed3
+1,9,tile,,0,BugFixes,GrimoireLab,#7,Ansible,cornflowerblue,#5c9cc9
+1,9,tile,,0,BugFixes,GrimoireLab,#5,Ansible,cornflowerblue,#6ba5ce
+1,9,tile,,0,BugFixes,GrimoireLab,#19,Ansible,lavender,#deebf7
+1,9,tile,,0,BugFixes,GrimoireLab,#15,Ansible,lavender,#deebf7
+1,9,tile,,0,BugFixes,GrimoireLab,#9,Ansible,cornflowerblue,#6ba5ce
+1,9,tile,,0,BugFixes,GrimoireLab,#6,Ansible,skyblue,#7aaed3
+1,9,tile,,0,BugFixes,GrimoireLab,#14,Ansible,lavender,#deebf7
+1,9,tile,,0,BugFixes,GrimoireLab,#10,Ansible,skyblue,#7aaed3
+1,9,tile,,0,BugFixes,GrimoireLab,#4,Ansible,steelblue,#4891c2
+1,9,tile,,0,BugFixes,GrimoireLab,#11,Ansible,cornflowerblue,#62a0cb
+1,9,tile,,0,BugFixes,GrimoireLab,#3,Ansible,cornflowerblue,#5c9cc9
+1,9,tile,,0,BugFixes,GrimoireLab,#12,Ansible,skyblue,#7aaed3
+1,9,tile,,0,BugFixes,GrimoireLab,#13,Ansible,skyblue,#7aaed3
+1,9,tile,,0,BugFixes,GrimoireLab,#16,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,BugFixes,GrimoireLab,#8,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,BugFixes,GrimoireLab,#17,Ansible,lightgray,#d3d3d3
+1,9,tile,,0,BugFixes,GrimoireLab,#20,Ansible,lavender,#deebf7
+1,9,tile,,0,BugFixes,GrimoireLab,#21,Ansible,lavender,#deebf7

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import sys
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
 from ..geometry import median, mid_x, mid_y
@@ -24,20 +25,23 @@ from ..model import (
     Text,
     TickGroup,
     centres_of,
+    is_nominal,
     new_axis,
     resolve_named_tuple,
     text_of,
 )
+from ..normalise.outlined_text.common import readable as outline_readable
+from ..normalise.words import split_into_words
 from ..parse import parse_number
+from ..parts import parts_of
 from ..scales import fit_axis, map_number, nominal_map
 from .axis_notes import ScaleNote
-from .tick_labels import _SIDEWAYS_DEG, _SLANT_DEG
+from .tick_labels import _ANCHOR_UP, _SIDEWAYS_DEG, _SLANT_DEG
 
 if TYPE_CHECKING:
     from ..page import Page
 
 
-_ANCHOR_UP = 0.35   # a turned label's anchor: 0.35 of its size up from its end
 
 
 def label_anchor(tx: Label, orient: str, axis_pos: float) -> float:
@@ -117,10 +121,16 @@ _NOM_REACH_LO = 0.3      # category labels from 0.3 of a font size inside
 _NOM_REACH_EMS = 4       # to 4 font sizes outside the axis
 _NOM_OVER_EMS = 0.5    # (names known to lie beyond the line may cross it by half a size)
 _NOM_ON_TICK = 0.3       # a label on a tick within 0.3 of the spacing or font size
+_NOM_ANCHOR_EMS = 1.0    # (its anchor within a font size of its box along the axis: ESEUR page 308)
 _NOM_ROW_SIZE = 0.25     # labels of a row: sizes within 25%
 _NOM_ROW_GAP = 0.6       # rows within 0.6 of the median size
 _END_TICK_PT = 0.5       # a tick at an axis end: within 0.5 pt
 _NOM_MIN_PLACES = 0.6    # labels on 60% of the places
+_GAP_FILL_MIN = 4        # a run of ticks filled and extended: four or more (3030207.3030221-007: 28; table (d)'s rows, 5)
+_GAP_FILL_K = 3          # a gap of up to three steps (3030207.3030221-007)
+_GAP_FILL_FRAC = 0.05    # each gap a whole number of steps within 5% (3030207.3030221-007)
+_GAP_FILL_ONES = 0.6     # most gaps (60%) one step (3030207.3030221-007: 21 of 27)
+_NOM_MIDDLE_FIT = 0.25   # slanted names by their middles: each within a quarter step of its tick (2016syllogisms-indvl-diffs-003: up to 0.21, "NVC")
 _NOM_SIDE = 0.8          # labels mostly on one side: 80%
 _NOM_FRACTION_STEP = 20  # coverage compared in steps of 1/20
 _NOM_COVERED = 0.85      # candidate rows both covering 85% of places
@@ -133,11 +143,14 @@ _NOM_TWO_CENTRE = 0.5    # two names on the only two ticks: each within half a f
 _END_PLACE_FRAC = 0.25  # a place between the last tick and the axis end: the end a spacing away, within 25%
 _END_PLACE_FULL = 0.8   # when names fill 80% of the places between the ticks
 _END_PLACE_ROW = 5      # of five places or more
+_END_BOTH_FRAC = 0.1    # AnalAppTypeDomainProductivity-133: both ends a spacing beyond the outer ticks, within 10% (61.2 and 57.5 pt for 57.6)
+_END_BOTH_CELLS = 3     # (a name in every cell, three or more)
 _NOM_TWO_GRID = 0        # two names on grid lines standing in for ticks: no category axis (1: they may be)
 
 
 _LINE_GAP_EMS = 0.6    # a category name's second line: under 0.6 of a font size from the first
 _LINE_ALIGN_EMS = 0.5  # centred on it (x) or level with it on the axis side (y), within half a size
+_LINE_EDGE_EMS = 0.1   # (an x name's: or flush with it, an edge level within 0.1 size)
 _LINE_SIZE_FRAC = 0.1  # in the same size, within 10%
 _LINE_LEVEL_EMS = 0.3  # and alone on its line: no word level with it (within 0.3 size)
 _LINE_WORD_EMS = 0.5   # half a size away or nearer (a space is about a quarter)
@@ -147,12 +160,15 @@ _LINE_WORD_EMS = 0.5   # half a size away or nearer (a space is about a quarter)
 _Placed = tuple[float, Label, float]
 
 
+_LEVEL_OFF_DEG = 15.0   # a slanted name: turned 15 to 75 degrees (electronics-11-03827-016)
+
+
 def _join_second_lines(pairs: list[_Placed], orient: str, apos: float | None, *, page: Page) -> list[_Placed]:
     """Category names of two lines joined (2602.04824v1-010: seaborn's
     "Strongly" over "Disagree", at the top of its heat maps and beside
     them): a label line of the same size that no category took, next to
-    a paired name - under an x axis's name (or over it), centred on it,
-    the far side from the axis line; beside a y axis's name, above or
+    a paired name - under an x axis's name (or over it), centred on it or
+    flush with it, the far side from the axis line; beside a y axis's name, above or
     below it, its edge on the axis side level with the name's, bringing
     the pair's middle nearer the tick; alone on its line.  Lines read top
     to bottom."""
@@ -165,7 +181,11 @@ def _join_second_lines(pairs: list[_Placed], orient: str, apos: float | None, *,
     taken = set()
     for place, tx, d in pairs:
         t0 = text_of(tx).strip()
-        if not t0 or (parse_number(t0) is not None and not any(ch.isalpha() for ch in t0)):
+        # (nor a slanted name: its next line would stand beside it, not
+        # under it - electronics-11-03827-016's "2015-10" took the legend's
+        # "DEV" below its end)
+        if not t0 or (parse_number(t0) is not None and not any(ch.isalpha() for ch in t0)) or \
+                (tx.get("rotated") and 0 < abs(tx.get("angle") or 0.0) % 180 < 90 - _LEVEL_OFF_DEG):
             # (an unread name, outlines: no line of words to join to it -
             # Memory_systems_cacheDRAMdisk-095's diagram failed the page;
             # nor a number, whose line below is the axis title:
@@ -184,7 +204,11 @@ def _join_second_lines(pairs: list[_Placed], orient: str, apos: float | None, *,
             if not 0 <= gap <= _LINE_GAP_EMS * size:
                 continue
             if orient == "x":
-                if abs(mid_x(c) - mid_x(b)) > _LINE_ALIGN_EMS * size:
+                # (or set flush with it, left or right: SoftwareCostEstMetrics-
+                # ManualDefenseSystems-103's pgfplots names "Ground" over
+                # "Site", "Maritime" over "Vessel", their left edges level)
+                if abs(mid_x(c) - mid_x(b)) > _LINE_ALIGN_EMS * size and \
+                        abs(c[0] - b[0]) > _LINE_EDGE_EMS * size and abs(c[2] - b[2]) > _LINE_EDGE_EMS * size:
                     continue
                 # (the far side: away from the axis line)
                 if apos is not None and abs(mid_y(c) - apos) < abs(mid_y(b) - apos):
@@ -229,6 +253,55 @@ def _join_second_lines(pairs: list[_Placed], orient: str, apos: float | None, *,
     return out
 
 
+_NOM_WORD_ON = 0.05  # a joined label's word on a place: its middle within 5% of the spacing (zheng-phd-143: 0.5%; 2020.01.30.927558.full-012's prose, 25%)
+_NOM_JOINED_WORDS = 3  # a text too long to be a label: three words or more on places (zheng-phd-143: 7)
+
+
+def _nearest_place(places: list[float], x: float) -> int:
+    """The index of the place nearest x."""
+    return min(range(len(places)), key=lambda i: abs(places[i] - x))
+
+
+def _words_on_places(labels: list[Label], places: list[float], orient: str, joined: Sequence[Text] = ()) -> list[Label]:
+    """The labels, those that are several x labels set close together and
+    read as one text split into their words: a level text of two words or
+    more whose words' middles each lie on a different place (within 5% of
+    the places' spacing: words of prose fall within a quarter by chance,
+    2020.01.30.927558.full-012) - zheng-phd-143's "acct EPWIC space
+    oracolo2 CADP userv indent", seven programs under seven ticks.  A name
+    of several words over one place stays whole.  The `joined` texts, too
+    long to be labels, are added only so split, three words or more."""
+    if orient != "x" or len(places) < 2:
+        return labels
+    spacing = min(b - a for a, b in zip(places, places[1:]))
+    if spacing <= 0:
+        return labels
+    out: list[Label] = []
+    # (joined texts within the places' span only, with no more words than
+    # places: a line of prose crosses the page)
+    lo, hi = places[0] - spacing, places[-1] + spacing
+    near = [j for j in joined if lo <= j["bbox"][0] and j["bbox"][2] <= hi and
+            _NOM_JOINED_WORDS <= len(text_of(j).split()) <= len(places)]
+    for tx in [*labels, *near]:
+        alone = not any(tx is j for j in near)          # (a joined text is no label whole)
+        if tx.get("rotated") or " " not in text_of(tx).strip() or "glyphs" not in tx or \
+                tx["bbox"][2] - tx["bbox"][0] < spacing:
+            if alone:
+                out.append(tx)
+            continue
+        words = split_into_words(cast(Text, tx))
+        at = [_nearest_place(places, mid_x(w["bbox"])) for w in words]
+        if len(words) >= 2 and len(set(at)) == len(words) and \
+                all(abs(places[i] - mid_x(w["bbox"])) <= _NOM_WORD_ON * spacing for i, w in zip(at, words)):
+            out.extend(words)
+        elif alone:
+            out.append(tx)
+    return out
+
+
+_NOM_SCALE_MIN = 3   # three fractions or more on a scale beside a heat map are its scale (2610.03095v1-019)
+
+
 def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, page: Page) -> list[Labelled] | None:
     """Ticks labelled with words (category names): the axis maps a position
     to the label of the nearest category.  Categories sit at the ticks or,
@@ -239,6 +312,7 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
         return None
     alo, ahi, apos = line
     ticks = g["pos"]
+    maps = parts_of(page).tile_boxes if page.drawn is not None else []
 
     def gap_of(tx: Label) -> float:
         """Distance of a label from the axis line (for grid lines standing
@@ -264,16 +338,31 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
         if fl:
             g = {**g, "flush_left": fl}
 
-    def match(places: list[float]) -> list[_Placed]:
+    def match(places: list[float], centred: bool = False) -> list[_Placed]:
         """Pair category positions with label candidates beside the axis:
-        [(position, text item, off-centre distance)]."""
+        [(position, text item, off-centre distance)]; `centred`: slanted
+        labels by the middles of their boxes, not their ends."""
         if len(places) < 2:
             return []
         spacing = min(b - a for a, b in zip(places, places[1:]))
         cands = []
-        for j, tx in enumerate(page.text_facts.nominal_labels):
+        p_lo, p_hi = min(places), max(places)
+        k_along = 0 if orient == "x" else 1
+        labels = _words_on_places(page.text_facts.nominal_labels, places, orient, page.text_facts.joined_labels)
+        for j, tx in enumerate(labels):
             b = tx["bbox"]
+            # (a word within a heat map's block of tiles is a cell's value,
+            # no name: 10.1515_lingvan-2022-0035-004's last column "29", "0"
+            # ... read as the names of the rows - as axes.build's numbers)
+            if maps and any(m[0] < tx["center"][0] < m[2] and m[1] < tx["center"][1] < m[3] for m in maps):
+                continue
             s = tx["size"] or 1.0
+            # (no anchor of a label lies over a font size beyond its box
+            # along the axis: one out of reach of every place is none -
+            # ESEUR page 308's 19 000 matches each read every label, 11 s)
+            reach = max(_NOM_ON_TICK * spacing, _NOM_ON_TICK * s) + _NOM_ANCHOR_EMS * s
+            if b[k_along + 2] + reach < p_lo or b[k_along] - reach > p_hi:
+                continue
             lo, hi = (b[1], b[3]) if orient == "x" else (b[0], b[2])
             gp = gap_of(tx)
             side = g.get("label_side")
@@ -291,6 +380,9 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
             # where along the axis the label points (for unreadable outlined
             # words any of its glyphs or ends may be the anchor)
             ancs = [label_anchor(tx, orient, apos)]
+            if centred and orient == "x" and tx.get("rotated") and not centres_of(tx) and \
+                    abs(abs(tx.get("angle", 0.0)) % 180 - 90) > _SLANT_DEG:
+                ancs = [0.5 * (b[0] + b[2])]   # (slanted, turned about its middle)
             if centres_of(tx) and not tx.get("glyph"):     # short outlined word
                 k = 0 if orient == "x" else 1
                 ancs += [c[k] for c in centres_of(tx)] + [b[k], b[k + 2]]
@@ -331,7 +423,7 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
                 continue
             used_t.add(i)
             used_l.add(j)
-            pairs.append((places[i], page.text_facts.nominal_labels[j], d))
+            pairs.append((places[i], labels[j], d))
         return pairs
 
     # labels at the ticks, or (Excel) midway between ticks: keep the layout
@@ -367,6 +459,47 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
                 best = (key, pairs, layout, n_places)
         elif key > best[0]:
             best = (key, pairs, layout, n_places)
+    # slanted names turned about their middles, each box's middle on its
+    # tick, their ends all half a step off (2016syllogisms-indvl-diffs-003:
+    # names turned 55 degrees on nine cell centres, their top ends between
+    # the ticks for eight, the first left out): the names by their middles,
+    # when that places more of them, a name on every tick (not a bar's
+    # value among them: s10664-022-10192-9-024's "2%"), every one within a
+    # quarter step
+    # (only when the ticks are not all named already: no second pass over
+    # the page's words for every axis of a book - ESEUR, cbook1_2)
+    if orient == "x" and len(ticks) >= 2 and (best is None or len(best[1]) < len(ticks)) and \
+            any(tx.get("rotated") and abs(abs(tx.get("angle", 0.0)) % 180 - 90) > _SLANT_DEG
+                for tx in page.text_facts.nominal_labels):
+        mids = match(ticks, centred=True)
+        step = min(b - a for a, b in zip(ticks, ticks[1:]))
+        if mids and len(mids) > (len(best[1]) if best is not None else 0) and \
+                all(d <= _NOM_MIDDLE_FIT * step for _, _, d in mids) and len(mids) >= n_on:
+            best = ((1.0, -sum(d for _, _, d in mids) / len(mids)), mids, "on", n_on)
+    if best is not None and best[2] == "between" and len(ticks) >= _GAP_FILL_MIN:
+        # (names between the ticks of a run with some missing - longer rules
+        # in their places, taken for ticks of their own - and one step past
+        # either end where the axis line reaches: 3030207.3030221-007's
+        # Excel tables, the sizes 100 ... 1M under five columns per
+        # scenario, the scenarios' rules apart from the cells' lines, and
+        # table (d)'s six libraries by its four inner row lines; the filled
+        # run taken when it names more and keeps every name placed)
+        gaps = [b - a for a, b in zip(ticks, ticks[1:])]
+        step = median(gaps)
+        ks = [round(d / step) if step > 0 else 0 for d in gaps]
+        if step > 0 and all(1 <= k <= _GAP_FILL_K and abs(d - k * step) <= _GAP_FILL_FRAC * step for d, k in zip(gaps, ks)) \
+                and sum(1 for k in ks if k == 1) >= _GAP_FILL_ONES * len(ks):
+            edges = [ticks[0]]
+            for d, k in zip(gaps, ks):
+                edges += [edges[-1] + d * i / k for i in range(1, k + 1)]
+            if ticks[0] - step >= alo - _GAP_FILL_FRAC * step:
+                edges.insert(0, ticks[0] - step)
+            if ticks[-1] + step <= ahi + _GAP_FILL_FRAC * step:
+                edges.append(ticks[-1] + step)
+            filled = match([(a + b) / 2 for a, b in zip(edges, edges[1:])])
+            placed_ids = {id(tx) for _, tx, _ in best[1]}
+            if len(filled) > len(best[1]) and placed_ids <= {id(tx) for _, tx, _ in filled}:
+                best = (best[0], filled, "between", len(edges) - 1)
     if best is not None and best[2] == "between" and len(ticks) - 1 >= _END_PLACE_ROW and \
             len(best[1]) >= _END_PLACE_FULL * (len(ticks) - 1):
         # (names between the ticks: and between an outer tick and the axis
@@ -387,6 +520,24 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
             kept = {(round(p, 6), id(tx)) for p, tx, _ in best[1]}
             if len(wider) > len(best[1]) and kept <= {(round(p, 6), id(tx)) for p, tx, _ in wider}:
                 best = (best[0], wider, "between", len(edges) - 1)
+    if len(ticks) >= 2 and (best is None or best[2] == "between" and len(best[1]) < len(ticks) + 1):
+        # (ticks between the categories, the axis line's ends bounding the
+        # outer two: both ends one spacing beyond the outer ticks (within
+        # 10%), a name in every cell, three cells or more, all on one side -
+        # JMP's category axes, AnalAppTypeDomainProductivity-133's AIS,
+        # ENG, MS, RT (outlined) between three ticks; numbers are no
+        # such names)
+        step = median([b - a for a, b in zip(ticks, ticks[1:])])
+        if step > 0 and abs((ticks[0] - alo) - step) <= _END_BOTH_FRAC * step and \
+                abs((ahi - ticks[-1]) - step) <= _END_BOTH_FRAC * step:
+            edges = [alo] + list(ticks) + [ahi]
+            cells = match([(a + b) / 2 for a, b in zip(edges, edges[1:])])
+            side = [1 if tx["bbox"][1 if orient == "x" else 0] > apos else -1 for _, tx, _ in cells]
+            # (names, not numbers: S1383762124002030's stray stem numbers
+            # 6, 51, 62, 84 filled a row of cells)
+            if len(cells) == len(edges) - 1 >= _END_BOTH_CELLS and abs(sum(side)) == len(side) and \
+                    not any(parse_number(text_of(tx).strip()) is not None for _, tx, _ in cells):
+                best = ((1.0, -sum(d for _, _, d in cells) / len(cells)), cells, "between", len(cells))
     if g.get("label_pairs"):
         # the labels are known: one at each position (axes.
         # number_category_ticks_axis, two alternating rows merged - too
@@ -429,12 +580,26 @@ def nominal_axis(g: TickGroup, orient: str, line: Line | None, debug: bool, *, p
     if (ahi - alo < _NOM_MIN_LENGTH_PT and not g.get("small_multiple")) or min(b[0] - a[0] for a, b in zip(pairs, pairs[1:])) < \
             (1.0 if g.get("label_pairs") else _NOM_MIN_GAP_PT):
         return None
+    # (on a page of heat maps, fractions on a scale beside a map are its
+    # scale, read from its labels later, not names: 2610.03095v1-019's
+    # 0.0 ... 1.0, once its cells' printed values no longer stood among
+    # them - see `maps` above; whole numbers may number the categories,
+    # 2407.03385v3's 1 ... 4)
+    if maps and len(pairs) >= _NOM_SCALE_MIN and \
+            all(isinstance(tx.get("value"), (int, float)) and not tx.get("outlined") for _, tx, _ in pairs) and \
+            not all(float(cast(float, tx["value"])).is_integer() for _, tx, _ in pairs):
+        fm = fit_axis([(t, float(cast(float, tx["value"]))) for t, tx, _ in pairs])
+        if fm is not None and fm["kind"] == "linear" and fm["n"] == len(pairs):
+            return None
     pairs = _join_second_lines(pairs, orient, apos, page=page)
     out: list[Labelled] = []
     # names drawn as outlines cannot be read reliably: number them instead
     # (outlined names read as numbers are read: 2518106-005's years, drawn
     # as outlines and turned a quarter, between the ticks)
-    readable = all(tx.get("text") and (not tx.get("outlined") or tx.get("value") is not None)
+    # (or as dates: electronics-11-03827-016's Excel months "2014-02",
+    # read off slanted outlines - normalise/outlined_text/slanted.py)
+    readable = all(tx.get("text") and (not tx.get("outlined") or tx.get("value") is not None or
+                                       outline_readable(text_of(tx).strip()))
                    for _, tx, _ in pairs)
     if not readable and best[2] == "on":
         # (numbered, the names may as well be the ticks: every tick inside
@@ -568,7 +733,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
             axes[aj]["lo"] - 1.0 <= a["lo"] and a["hi"] <= axes[aj]["hi"] + 1.0 for aj in claims[k])
     owner = {}
     for ai, a in enumerate(axes):
-        cat = 1 if a["map"]["kind"] == "nominal" else 0
+        cat = 1 if is_nominal(a) else 0
         for (tick, v), tx in a.get("labels", ()):
             k = id(tx)
             wk = 1 if weak(a, k) else 0
@@ -600,7 +765,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
             continue
         pairs = LabelPairs.of(kept)
         m: AxisMap | None
-        if a["map"]["kind"] == "nominal":
+        if is_nominal(a):
             m = nominal_map(kept) if len(kept) >= _SHARED_MIN else None
         else:
             assert isinstance(pairs, ScaleTicks)      # (a scale's labels are numbers)

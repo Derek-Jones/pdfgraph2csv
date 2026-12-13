@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,,R,13648,1000,1e+09,-4,1
+1,2,Results for RQ1. Estimator performance for the classical estimators of discovery probability Laplace Δ ˆ 𝐿 and Good-Turing Δ ˆ 𝐺𝑇 .,4,Results for estimator performance (20 campaigns on 6 subjects; up to 7 days per subject in wall-clock time).,,R (ggplot2),17008,1000,1e+09,-1,3

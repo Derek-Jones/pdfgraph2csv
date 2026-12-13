@@ -12,10 +12,10 @@ import sys
 from typing import TYPE_CHECKING, Callable
 
 from ..geometry import merge_collinear
-from ..model import CHECKING, Axis, Path, Text, check_step, text_of
+from ..model import Axis, Path, Text, check_step, text_of
 from ..parse import month_index
 from ..parts import parts_of
-from ..rules import Step
+from ..rules import Step, note_made_by, run_steps
 from .bar_feet import detect_bar_feet_axes
 from .bare_bars import detect_bare_bar_axes
 from .brackets import detect_bracket_axes
@@ -92,37 +92,22 @@ def find_axes(paths: list[Path], texts: list[Text], debug: bool = False, *, page
     the axes are checked (finish_axes).  `--debug` reports the number of
     axes after each way."""
     s = AxisSearch(paths, texts, debug, page)
-    for d in DETECTORS:
-        n = len(s.axes)
-        # (the axes before held while the detector runs: an axis it drops
-        # freed its id for the next one made, which then passed for an old
-        # one and went unnamed - provenance changing with memory layout)
-        before = list(s.axes)
-        seen = {id(a) for a in before}
-        d.run(s)
-        _made_by(s.axes, seen, d.name)
-        del before
-        if CHECKING:
-            check_step("axis detector " + d.name, axes=s.axes)
+
+    # (the axes before held while the detector runs: an axis it drops
+    # freed its id for the next one made, which then passed for an old
+    # one and went unnamed - provenance changing with memory layout)
+    def held(_d: Step[Callable[[AxisSearch], None]]) -> list[Axis]:
+        return list(s.axes)
+
+    def noted(d: Step[Callable[[AxisSearch], None]], before: list[Axis], _r: None) -> bool:
+        note_made_by(s.axes, {id(a) for a in before}, d.name)
         if debug:
-            print(f"[debug] page {page.number} axes {d.name}: {n} -> {len(s.axes)}", file=sys.stderr)
+            print(f"[debug] page {page.number} axes {d.name}: {len(before)} -> {len(s.axes)}", file=sys.stderr)
+        return False
+    run_steps(DETECTORS, lambda d: d.run(s), where="axis detector", before=held, after=noted,
+              check=lambda where, _held: check_step(where, axes=s.axes))
     before = list(s.axes)
-    seen = {id(a) for a in before}
     out = finish_axes(s)
-    _made_by(out, seen, "checks")
+    note_made_by(out, {id(a) for a in before}, "checks")
     del before
     return out
-
-
-def _made_by(axes: list[Axis], seen: set[int], name: str) -> None:
-    """Note on each axis new since `seen` (ids) the detector that made it:
-    "made_by", the detectors that made and reworked it, in order ("ticks >
-    panels"), for the record of why each graph exists (stages.report.why_lines)."""
-    for a in axes:
-        if id(a) in seen:
-            continue
-        old = a.get("made_by")
-        if not old:
-            a["made_by"] = name
-        elif not old.endswith(name):
-            a["made_by"] = old + " > " + name

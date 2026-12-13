@@ -29,11 +29,13 @@ from ..model import (
     Text,
     TickGroup,
     Ticks,
+    is_nominal,
     new_axis,
     pieces_of,
     text_of,
 )
 from ..parse import month_index, parse_date_time, parse_number
+from ..parts import parts_of
 from ..rules import Step
 from ..scales import fit_axis, nominal_map, piecewise_axis
 from ..spatial import SortedIndex
@@ -84,9 +86,20 @@ def labels_in_use(axes: list[Axis], strong: bool = False) -> set[int]:
     axis); a label read from words or fragments of texts (tick_reading)
     counts those texts too."""
     return {id(t) for a in axes
-            if not strong or a["map"]["kind"] == "nominal" or a["map"].get("n", 0) > 2
+            if not strong or is_nominal(a) or a["map"].get("n", 0) > 2
             for _, tx in a.get("labels", ())
             for t in (tx, *pieces_of(tx))}
+
+
+def zero_lines(axes: list[Axis]) -> list[tuple[Axis, float]]:
+    """Each y axis on a linear scale, with the page place of its value 0
+    (where bars stand): (axis, y)."""
+    out = []
+    for ya in axes:
+        m = ya["map"]
+        if ya["orient"] == "y" and m["kind"] == "linear" and m.get("a"):
+            out.append((ya, -m["b"] / m["a"]))
+    return out
 
 
 def axes_on(axes: list[Axis], orient: str, line: Line, tol: float) -> list[Axis]:
@@ -292,6 +305,9 @@ def _has_clock_times(page: Page) -> bool:
 
 
 _CLOCK_RE = re.compile(r"\d:[0-5]\d")
+_YEAR_MONTH_RE = re.compile(r"((?:1[89]|2[01])\d\d)-(0[1-9]|1[0-2])")
+_MONTHS_MIN = 3        # a month axis from 3 read labels or more (electronics-11-03827-016)
+_MONTHS_UNREAD = 0.25  # a quarter of them unread at most
 
 
 def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, ScaleTicks] | None:
@@ -304,6 +320,23 @@ def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, 
     labels as one scale."""
     if len(lab) < 2:
         return None
+    # (year-month labels, "2014-02": a range reads "2010-11", its second
+    # part above the first's last two digits - one label that cannot be a
+    # range makes them all months: electronics-11-03827-016's Excel axes)
+    # (a few left unread, their outlines spoilt, among three or more
+    # read: the scale from the others)
+    read = [(c, tx, m) for c, tx in lab if text_of(tx).strip() and
+            (m := _YEAR_MONTH_RE.fullmatch(text_of(tx).strip())) is not None]
+    unread = sum(1 for _, tx in lab if not text_of(tx).strip())
+    if len(read) + unread == len(lab) and len(read) >= _MONTHS_MIN and unread <= _MONTHS_UNREAD * len(lab) and \
+            any(int(m.group(2)) < int(m.group(1)[2:]) for _c, _tx, m in read):
+        vals = [int(m.group(1)) + (int(m.group(2)) - 1) / 12.0 for _c, _tx, m in read]
+        if all(b > a for a, b in zip(vals, vals[1:])):
+            months: list[Label] = [cast(Text, {**tx, "value": v, "date": True}) for (_c, tx, _m), v in zip(read, vals)]
+            mp = ScaleTicks([(c[0], v) for (c, _tx, _m), v in zip(read, vals)], [0.0] * len(read), months)
+            mm = fit_axis(mp)
+            if mm is not None and mm["n"] == len(read):
+                return mm, mp
     for order in (None, "dm", "md"):
         dt = [parse_date_time(text_of(tx), order) for _, tx in lab]
         vals = [v for v in dt if v is not None]
@@ -360,6 +393,79 @@ def _log_by_tick_pattern(m: AxisMap, pairs: ScaleTicks, pos: list[float], lo: fl
             "range": math.log10(v2) - math.log10(v1)}
 
 
+_DECADE_TICKS = 8         # a log axis by its decades: 8 ticks or more (Fuchs_PhD-062: 34)
+_DECADE_LABELS = 3        # and 3 powers of ten
+_DECADE_BIN_PT = 0.05     # the decade: the commonest distance between two ticks, to 0.05 pt
+_DECADE_HIT_PT = 0.3      # ticks on d x 10^n within 0.3 pt
+_DECADE_HIT_FRAC = 0.8    # 80% of them
+_DECADE_LABEL_FRAC = 0.25  # each power of ten within a quarter decade of its decade
+
+
+def _log_by_decades(pos: list[float], pairs: ScaleTicks, near: list[Text], orient: str,
+                    lo: float, hi: float) -> tuple[LogMap, ScaleTicks] | None:
+    """A log axis whose powers of ten are set off their decades, its ticks
+    all minor ones (Fuchs_PhD-062: matplotlib 2.1's turned labels 0.01 ...
+    10, their top ends 4.1 pt above the decades, their middles up to 8 pt
+    off, nearer the 9 x 10^n ticks than any decade, which have no tick but
+    a grid line): with only two labels fitted to the ticks, the labels in
+    their column (within half a font size across of those two), three or
+    more, all powers of ten; the decade, the commonest distance between two
+    ticks (to 0.05 pt; within half to one and a half times the labels'
+    spacing per decade); the ticks on d x 10^n for one phase (80% of them,
+    within 0.3 pt); each label on the decade of its power, the decades
+    shifted as a whole to put them nearest (each within a quarter decade).
+    The log map and the labels on their decades, or None."""
+    k = 0 if orient == "x" else 1
+    angles = list(pairs.angles)
+    col = [tx["center"][1 - k] for tx in pairs.items]
+    cmid = sum(col) / len(col)
+    labs: list[tuple[float, float, Text]] = []
+    for tx in near:
+        v = tx.get("value")
+        if v is None or v <= 0 or abs(tx["center"][1 - k] - cmid) > 0.5 * (tx.get("size") or 1.0):
+            continue
+        e = math.log10(v)
+        if abs(e - round(e)) > 1e-9 or not lo - 0.5 * (hi - lo) <= tx["center"][k] <= hi + 0.5 * (hi - lo):
+            continue
+        labs.append((float(round(e)), tx["center"][k], tx))
+    if len(labs) < _DECADE_LABELS or len({e for e, _, _ in labs}) != len(labs):
+        return None
+    labs.sort()
+    d0 = (labs[-1][1] - labs[0][1]) / (labs[-1][0] - labs[0][0])
+    if d0 <= 0:
+        return None
+    ticks = sorted(pos)
+    bins: dict[int, list[float]] = {}
+    for i, a in enumerate(ticks):
+        for b in ticks[i + 1:]:
+            if 0.5 * d0 <= b - a <= 1.5 * d0:
+                bins.setdefault(round((b - a) / _DECADE_BIN_PT), []).append(b - a)
+    if not bins:
+        return None
+    top = max(bins.values(), key=len)
+    dec = sum(top) / len(top)
+    steps = [dec * math.log10(d) for d in range(1, 10)]
+
+    def hits(phi: float) -> int:
+        n = 0
+        for t in ticks:
+            r = (t - phi) % dec
+            if any(abs(r - s) <= _DECADE_HIT_PT or abs(r - s - dec) <= _DECADE_HIT_PT for s in steps):
+                n += 1
+        return n
+    phase = max(((t - s) % dec for t in ticks for s in steps), key=hits)
+    got = hits(phase)
+    if got < _DECADE_HIT_FRAC * len(ticks):
+        return None
+    shift = round(sum((c - phase) / dec - e for e, c, _ in labs) / len(labs))
+    placed = [(phase + (e + shift) * dec, 10.0 ** e, tx) for e, _c, tx in labs]
+    if any(abs(c - p) > _DECADE_LABEL_FRAC * dec for (_e, c, _), (p, _v, _t) in zip(labs, placed)):
+        return None
+    lm: LogMap = {"kind": "log", "a": 1.0 / dec, "b": -phase / dec - shift, "n": len(placed) + got, "resid": 0.0,
+                  "range": labs[-1][0] - labs[0][0]}
+    return lm, ScaleTicks([(p, v) for p, v, _ in placed], [angles[0]] * len(placed), [tx for _, _, tx in placed])
+
+
 def _codes(pairs: ScaleTicks) -> bool:
     """Whether the labels of `pairs` are codes: whole numbers written with
     one number of digits (two or more), all different (BayesianModelsCog_
@@ -391,8 +497,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             base = []
             axes_from_group({**g, "extended": True}, orient, line, numeric, base, False, page=page)
             del page.axis_facts.bare_axes[nb:]
-            mt = trial[0]["map"] if trial and trial[0]["map"]["kind"] != "nominal" else None
-            mb = base[0]["map"] if base and base[0]["map"]["kind"] != "nominal" else None
+            mt = trial[0]["map"] if trial and not is_nominal(trial[0]) else None
+            mb = base[0]["map"] if base and not is_nominal(base[0]) else None
             n_ext = mt["n"] if mt else 0
             n_base = mb["n"] if mb else 0
             # more labels, and (unless the ticks alone fit too few) a fit as
@@ -454,6 +560,12 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         # names at its left)
         taken = labels_in_use([a for a in axes if not a["has_line"]], strong=True)
         near = [tx for tx in near if id(tx) not in taken]
+    # (a number within a heat map's block of tiles is a cell's value, no
+    # tick label: 3030207.3030221-007's -9 and -3 printed in table (a)'s
+    # cells, read with the rows of table (c) beside it as a scale)
+    if near and page.drawn is not None and (maps := parts_of(page).tile_boxes):
+        near = [tx for tx in near
+                if not any(b[0] < tx["center"][0] < b[2] and b[1] < tx["center"][1] < b[3] for b in maps)]
     for outer in outers:
         if apos is not None and abs(outer - apos) > 1e-9:
             sign = 1 if outer > apos else -1
@@ -477,6 +589,21 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
         # ranges "1-5", "6-10" ... under bars counted 1,564, 410 ...)
         pairs = ScaleTicks([], [], [])
         g = {**g, "label_side": -1 if far > apos else 1}     # (names on that side only)
+    elif orient == "x" and pairs and (all(tx.get("rotated") for tx in pairs.items) or _on_bars(pairs.items, page=page)) and \
+            line is not None and apos is not None and not g.get("grid") and abs(outer - apos) <= 1e-9 and \
+            abs(far - apos) > 1e-9 and not (g["lo"] + tol < apos < g["hi"] - tol) and \
+            _named_outside(g, orient, apos, far, toward=[c for c, _ in pairs], page=page):
+        # the same with outward ticks: turned numbers on the line's other
+        # side, inside the plot, names beyond the ticks (s10664-022-10192-9-
+        # 032's bar values "6", "7", "4" turned a quarter by the bars' feet,
+        # slanted category names under each panel; upright numbers there
+        # are a heat map's cells, 2610.03095v1-019, unless each stands on
+        # a bar's top: SoftwareCostEstMetricsManualDefenseSystems-103's
+        # "3", "5", "5" over its three short bars).  The names, found at
+        # every numbered tick, may lie under a panel narrower than an axis
+        # and be two: TI's and XD's panels, 19.5 to 28.4 pt wide
+        pairs = ScaleTicks([], [], [])
+        g = {**g, "label_side": -1 if far < apos else 1, "small_multiple": True, "two_known": True}
     pairs = fix_short_year_centuries(pairs)
     pairs = compose_month_axis(pairs, numeric, orient, apos if apos is not None else outer)
     dur = duration_axis(pairs)
@@ -517,6 +644,13 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             if debug:
                 print(f'[debug] {orient}-axis: two labels and {lm["n"] - 2} other ticks on d x 10^n: log scale', file=sys.stderr)
             m = lm
+    if line is not None and m is not None and m["kind"] == "linear" and m["n"] <= 2 and pairs.items and \
+            len(g["pos"]) >= _DECADE_TICKS:
+        dec = _log_by_decades(list(g["pos"]), pairs, near, orient, alo, ahi)
+        if dec is not None:
+            if debug:
+                print(f'[debug] {orient}-axis: powers of ten placed on the decades of the minor ticks: log scale', file=sys.stderr)
+            m, pairs = dec
     if line is None and m is not None and m["kind"] != "nominal" and (
             m["n"] < _FIT_MIN_TICKS):
         # without an axis line, short parallel strokes (e.g. of '+'
@@ -564,6 +698,8 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             # digits inside outlined names: 2355585.2355594-022's rows
             # "[000]-O3 A B C." ... "[006]-O3 C.", read as -3, 8, -3, ...)
             lab = _unread_tick_labels(g, orient, line, page=page)
+            if lab is None and not pairs:
+                lab = _heat_row_labels(g, orient, line, page=page)
     if lab is not None:
         mi = [month_index(w) if (w := text_of(tx)) else None for _, tx in lab]
         dated = None
@@ -634,6 +770,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
 
 
 _UNREAD_MIN = 3          # unread labels: three ticks or more, evenly spaced
+_UNREAD_CELL_FRAC = 0.9  # shapes by a tick 0.9 of a step wide or more are cells, not names (Fuchs_PhD-062)
 _UNREAD_EVEN_FRAC = 0.1  # (within 10%)
 _UNREAD_REACH_LEN = 4.0  # each mark within 4 tick lengths beyond the axis line and its ticks
 _UNREAD_REACH_PT = 12.0  # (or 12 pt)
@@ -643,6 +780,7 @@ _UNREAD_MAX_SHAPES = 40  # and a name is at most 40 of them (not a bitmap traced
 _NAMED_MIN = 3          # numbers inside inward ticks give way to names outside at
 _NAMED_REACH_EMS = 2.0  # every one of 3 ticks or more, within 2 label sizes of the line
 _NAMED_OVER_EMS = 0.5   # (a name may cross it by half a size)
+_NAMED_TOWARD_MIN = 2   # s10664-022-10192-9-032: numbers inside, names beyond outward ticks, at 2 or more
 
 
 def nearest_index(pos: Sequence[float], c: float) -> int:
@@ -682,9 +820,21 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
     # for slivers of names)
     words = [t for t in page.text_facts.nominal_labels if "text" in t and text_of(t).strip() and
              parse_number(text_of(t).strip()) is None]
-    if words and all(any(abs(t["center"][k] - q) <= 0.5 * sp and
-                         abs(t["center"][1 - k] - apos) <= _UNREAD_WORDS_EMS * (t.get("size") or 1.0) +
-                         0.5 * (t["bbox"][2 + 1 - k] - t["bbox"][1 - k]) for t in words) for q in pos):
+    # (a slanted word points at its tick with its end nearest the line:
+    # electronics-11-03827-016's Excel months "2014-02" ..., turned 45
+    # degrees, their middles half a step off)
+    def at(t: Label) -> float:
+        return label_anchor(t, orient, apos) if is_slanted(t, orient) else t["center"][k]
+
+    def off(t: Label) -> float:
+        # (a slanted word's nearer edge from the line; else its middle,
+        # less half its height)
+        b = t["bbox"]
+        if is_slanted(t, orient):
+            return min(abs(b[1 - k] - apos), abs(b[3 - k] - apos))
+        return abs(t["center"][1 - k] - apos) - 0.5 * (b[2 + 1 - k] - b[1 - k])
+    if words and all(any(abs(at(t) - q) <= 0.5 * sp and
+                         off(t) <= _UNREAD_WORDS_EMS * (t.get("size") or 1.0) for t in words) for q in pos):
         return None
     # the plot lies on the side of the line the ticks' far ends do not -
     # or, for ticks pointing in, on theirs: take the side with the marks
@@ -716,6 +866,11 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
             break
     if found is None:
         return None
+    # (cells filling the spaces between the ticks are no names: Fuchs_PhD-
+    # 062's diagram of green grids, each cell as wide as the grid's step,
+    # its grid lines taken for ticks)
+    if sum(1 for bs in found if union_box(bs)[k + 2] - union_box(bs)[k] >= _UNREAD_CELL_FRAC * sp) * 2 >= len(found):
+        return None
     lab: list[Labelled] = []
     for n, (t, bs) in enumerate(zip(pos, found), 1):
         b = union_box(bs)
@@ -727,19 +882,98 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
     return lab
 
 
-def _named_outside(g: TickGroup, orient: str, apos: float, far: float, *, page: Page) -> bool:
+_HEAT_ROW_MIN = 3       # a heat map's unnamed rows: three ticks or more
+_HEAT_ROW_REACH = 2.0   # its tiles within two tick steps of the axis line
+_HEAT_ROW_FIT = 0.25    # each tick within a quarter step of a row's middle
+_HEAT_ROW_ROWS = 0.8    # on 80% of the map's rows or more
+
+
+def _heat_row_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[Labelled] | None:
+    """The rows of a heat map ticked but not named (2510.06844v1-047: each
+    project's modules, one tick per row left of the first panel of each
+    row of the lattice, no label; the user: nominal values can be used): a
+    y axis line with three ticks or more, evenly spaced (10%), no text by
+    them, beside a heat map (its tiles from within two steps of the line,
+    on either side), every tick within a quarter step of the middle of one
+    of its rows, on 80% of its rows or more.  Each row an unnamed category,
+    numbered #1, #2, ... up the axis as unread names are; None otherwise,
+    or when words stand level with half the ticks or more anywhere left of
+    the line (the rows named there, a neighbour's names shared)."""
+    pos = sorted(g["pos"])
+    if orient != "y" or len(pos) < _HEAT_ROW_MIN:
+        return None
+    gaps = [b - a for a, b in zip(pos, pos[1:])]
+    sp = median(gaps)
+    if sp <= 0 or any(abs(d - sp) > _UNREAD_EVEN_FRAC * sp for d in gaps):
+        return None
+    _alo, _ahi, apos = line
+    # (words level with the ticks somewhere left of the line name the rows
+    # already: a map sharing its neighbour's y names - 2016syllogisms-
+    # indvl-diffs-003's second and third tables)
+    named = sum(1 for t in pos if any(tx["bbox"][2] <= apos and tx["bbox"][1] <= t <= tx["bbox"][3]
+                                     for tx in page.text_facts.nominal_labels if "text" in tx and text_of(tx).strip()))
+    if named * 2 >= len(pos):
+        return None
+    pt = parts_of(page)
+    for block, box in zip(pt.tiles, pt.tile_boxes):
+        if min(abs(box[0] - apos), abs(box[2] - apos)) > _HEAT_ROW_REACH * sp or \
+                box[1] > pos[0] + sp or box[3] < pos[-1] - sp:
+            continue
+        rows = sorted({round((r["box"][1] + r["box"][3]) / 2, 2) for r in block})
+        merged: list[float] = []
+        for c in rows:
+            if not merged or c - merged[-1] > _HEAT_ROW_FIT * sp:
+                merged.append(c)
+        hit = [min(merged, key=lambda c: abs(c - t)) for t in pos]
+        if any(abs(c - t) > _HEAT_ROW_FIT * sp for c, t in zip(hit, pos)) or \
+                len(set(hit)) < _HEAT_ROW_ROWS * len(merged):
+            continue
+        lab: list[Labelled] = []
+        for n, t in enumerate(pos, 1):
+            b = (apos - 1.0, t - 0.5, apos, t + 0.5)
+            tx: Blob = {"bbox": b, "center": (apos - 0.5, t), "size": 1.0,
+                        "value": None, "rotated": False, "angle": 0.0, "unread": True, "idx": -1,
+                        "p0": (b[0], b[1]), "p1": (b[2], b[1])}
+            lab.append(((t, f"#{n}"), tx))
+        return lab
+    return None
+
+
+_ON_BAR_EMS = 1.0  # a value on a bar: its foot within a font size above the bar's top
+
+
+def _on_bars(items: Sequence[Text | Blob], *, page: Page) -> bool:
+    """Does every text stand on a filled rectangle's top - over it (its
+    middle within the rectangle's width), its foot at most _ON_BAR_EMS
+    above the top and not below it?  Values printed over bars (a heat
+    map's numbers lie inside their tiles)."""
+    rects = [r for r in parts_of(page).rects if r["filled"]]
+    for tx in items:
+        cx, foot, size = tx["center"][0], tx["bbox"][1], tx.get("size") or 1.0
+        if not any(r["box"][0] <= cx <= r["box"][2] and 0 <= foot - r["box"][3] <= _ON_BAR_EMS * size
+                   for r in rects):
+            return False
+    return bool(items)
+
+
+def _named_outside(g: TickGroup, orient: str, apos: float, far: float, *, toward: list[float] | None = None, page: Page) -> bool:
     """Whether every one of three or more ticks has a word that is no
     number beside the axis line on the side away from its ticks (within
     two label sizes of the line, pointing at the tick within half a
-    spacing)."""
-    pos = g["pos"]
-    if len(pos) < _NAMED_MIN:
+    spacing).  toward: the ticks numbered on the line's other side, two
+    or more, each with such a word on the side of the ticks (the frame's
+    corners, taken as ticks too, need none: s10664-022-10192-9-032's
+    XD panels)."""
+    pos = g["pos"] if toward is None else sorted(toward)
+    if len(pos) < (_NAMED_MIN if toward is None else _NAMED_TOWARD_MIN):
         return False
     sp = min(b - a for a, b in zip(pos, pos[1:]))
     if sp <= 0:
         return False
     k = 0 if orient == "x" else 1
     out = -1 if far > apos else 1
+    if toward is not None:
+        out = -out
     hit = [False] * len(pos)
     for tx in page.text_facts.nominal_labels:
         if tx.get("value") is not None or not text_of(tx).strip():

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Sequence
-from typing import Any
+from typing import NamedTuple
 
 from ..colours import color_name
 from ..geometry import path_bbox, vertices
@@ -22,6 +22,7 @@ from ..model import (
     NominalMap,
     Path,
     Point,
+    RowValues,
     ScaleTicks,
     Symbol,
     Text,
@@ -35,6 +36,8 @@ from .polar import _RING_ROUND
 from .radial_common import Chart, distinct_corners
 
 _EDGE_SLACK = 0.03     # inside it within 3%
+_WHITE = 0.97          # a fill over 0.97 in every channel is white ground (dm-book-640)
+_SAME_CORNER_PT = 0.01  # a region's last corner on its first: once (dm-book-640)
 _LINE_MIN_FRAC = 0.05   # a data line spans 5% of the radius or more
 _OUTLINE_SIZE = 1.5     # a marker's outline at most 1.5 times its size
 _ON_MARK_SHARE = 0.8    # a line joining markers: 80% of its corners on one
@@ -166,10 +169,13 @@ def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Itera
         b = path_bbox(p)
         if b[2] - b[0] > _SAMPLE_MAX_PT or b[3] - b[1] > _SAMPLE_MAX_PT / 2 or b[2] - b[0] <= 0:
             continue
-        if x0 <= 0.5 * (b[0] + b[2]) <= x1 and y0 <= 0.5 * (b[1] + b[3]) <= y1 and c.kind != "ternary" and \
+        # (inside the chart: a ternary triangle's own small regions are no
+        # patches - dm-book-640's red and green slivers by its tick labels)
+        if x0 <= 0.5 * (b[0] + b[2]) <= x1 and y0 <= 0.5 * (b[1] + b[3]) <= y1 and \
                 c.inside(0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])):
             continue
-        rgb = p.stroke_rgb if p.stroke else p.fill_rgb
+        # (a patch by its fill: dm-book-640's patches outlined in white)
+        rgb = p.fill_rgb if p.fill and p.fill_rgb is not None else p.stroke_rgb
         if rgb is None:
             continue
         key = tuple(round(v, 3) for v in rgb)
@@ -244,12 +250,25 @@ def chart_graph(c: Chart) -> GraphGeometry:
     return g
 
 
-def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: list[Path], texts: list[Text]) -> list[dict[str, Any]]:
+class _ChartPoint(NamedTuple):
+    """A point of a radial chart before it is written: its symbol name, the
+    marker it came from (none for a line's corner, a bar's top or a
+    region's corner), its page place, colour, the drawing's resolution
+    and its drawing step."""
+    name: str
+    sym: Symbol | None
+    at: Point
+    rgb: RGB | None
+    res: float | None
+    idx: int
+
+
+def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: list[Path], texts: list[Text]) -> list[RowValues]:
     """The rows of each chart (graphs[i] is charts[i]'s graph record, its
     number in "no"), as dicts of output.rows.Row's columns."""
-    rows: list[dict[str, Any]] = []
+    rows: list[RowValues] = []
     for c, g in zip(charts, graphs):
-        points: list[tuple[str, Symbol | None, Point, RGB | None, float | None, int]] = []
+        points: list[_ChartPoint] = []
         by_idx = {p.idx: p for p in paths} if c.kind == "polar" else {}
         for s in c.symbols:
             name = s["shape"] if s["shape"] in ("bar", "line", "tile") else \
@@ -259,29 +278,42 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: li
             sp = by_idx.get(s["idx"])
             top = _wedge_top(c, sp) if sp is not None else None
             if top is not None:
-                points.append(("bar", None, top, rgb, sp.draw.res if sp is not None else None, s["idx"]))
+                points.append(_ChartPoint("bar", None, top, rgb, sp.draw.res if sp is not None else None, s["idx"]))
                 continue
-            points.append((name, s, (s["cx"], s["cy"]), rgb, s.get("res"), s["idx"]))
+            points.append(_ChartPoint(name, s, (s["cx"], s["cy"]), rgb, s.get("res"), s["idx"]))
         if c.kind == "parallel":
             for p, pts in _parallel_lines(c, paths):
                 rgb = p.stroke_rgb
                 for q in pts:
-                    points.append(("line", None, q, rgb, p.draw.res, p.idx))
-        elif c.kind != "ternary":
+                    points.append(_ChartPoint("line", None, q, rgb, p.draw.res, p.idx))
+        elif c.kind == "ternary":
+            # (regions filled in the triangle: each one's corners, in the
+            # order drawn, named by the legend's patch of its colour -
+            # dm-book-640's policy map, its regions parted by white lines,
+            # which are no data)
+            for p, pts in _data_lines(c, paths, texts):
+                # (filled, perhaps outlined: the white lines are their outlines)
+                if not p.fill or p.fill_rgb is None or all(v > _WHITE for v in p.fill_rgb) or len(pts) < 3:
+                    continue
+                if len(pts) > 3 and math.dist(pts[0], pts[-1]) < _SAME_CORNER_PT:
+                    pts = pts[:-1]         # (closed by a line back to its start: that corner once)
+                for q in pts:
+                    points.append(_ChartPoint("area", None, q, p.fill_rgb, p.draw.res, p.idx))
+        else:
             for p, pts in _data_lines(c, paths, texts):
                 rgb = p.stroke_rgb if p.stroke else p.fill_rgb
                 top = _wedge_top(c, p) if c.kind == "polar" else None
                 if top is not None:
-                    points.append(("bar", None, top, rgb, p.draw.res, p.idx))
+                    points.append(_ChartPoint("bar", None, top, rgb, p.draw.res, p.idx))
                     continue
                 for q in pts:
-                    points.append(("line", None, q, rgb, p.draw.res, p.idx))
-        names = _legend_names(c, paths, texts, [rgb for *_, rgb, _r, _i in points if rgb is not None])
-        out: list[tuple[tuple[float, int], dict[str, Any]]] = []
+                    points.append(_ChartPoint("line", None, q, rgb, p.draw.res, p.idx))
+        names = _legend_names(c, paths, texts, [pt.rgb for pt in points if pt.rgb is not None])
+        out: list[tuple[tuple[float, int], RowValues]] = []
         for n, (name, sym, (x, y), rgb, res, _idx) in enumerate(points):
             cname, hexs = color_name(rgb)
             key = tuple(round(v, 3) for v in rgb) if rgb is not None else None
-            row: dict[str, Any] = {"page": pno, "graph": g["no"], "symbol": name,
+            row: RowValues = {"page": pno, "graph": g["no"], "symbol": name,
                          "series": names.get(key, "") if key is not None else "",
                          "color": cname, "color_hex": hexs, "rotation": 0,
                          "symbol_size": (sym.get("w", sym.get("size", 0.0)) + sym.get("h", sym.get("size", 0.0))) / 2
@@ -302,10 +334,12 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: li
             elif c.kind == "ternary":
                 vals = c.components(x, y)
                 height = c.sides[0]["length"] * math.sqrt(3) / 2
-                for col, v, f in zip(("x", "y", "z"), vals, c.sides):
-                    row[col + "_coord"] = v
-                    row[col + "_digits"] = _digits((f["top"] - f["v0"]) / height, v, res)
-                order = (vals[0], n)
+                (vx, vy, vz), (fx, fy, fz) = vals, c.sides
+                row["x_coord"], row["x_digits"] = vx, _digits((fx["top"] - fx["v0"]) / height, vx, res)
+                row["y_coord"], row["y_digits"] = vy, _digits((fy["top"] - fy["v0"]) / height, vy, res)
+                row["z_coord"], row["z_digits"] = vz, _digits((fz["top"] - fz["v0"]) / height, vz, res)
+                # (markers by x; a region's corners in their order, after)
+                order = (vals[0], n) if name != "area" else (math.inf, n)
             else:
                 assert c.rmap is not None
                 rv = c.radius_value(x, y)

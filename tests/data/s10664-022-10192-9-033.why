@@ -1,0 +1,7 @@
+page 1 graph 1: stacked_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: stacked_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: stacked_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: corner_pairs; x: ticks, nominal, 5 labels; y: ticks, linear, 5 labels

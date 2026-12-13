@@ -109,7 +109,7 @@ drew and measured.
       "decimal_comma": false, "integer": [], "digits": null,
       "value_name": null, "max_symbol_frac": 0.1
     },                                                             [now]
-    "thresholds_changed": {"charts.lines._JOIN_PT": 0.02},
+    "thresholds_changed": {"charts.lines.stroked._JOIN_PT": 0.02},
                                        PDFPOINTS_SET overrides     [now]
     "processing_time": 3.2,            run time, seconds           [derive]
     "peak_memory_mb": 214              the largest process's peak  [derive]
@@ -443,12 +443,22 @@ side, a colour bar's scale).
   Coordinates
     "x_coord", "y_coord":   numeric value                          [now]
     "x_cat", "y_cat":       category name                          [now]
-    "x_pair":               second number of an "x (n)" label, or the
-                            reading on the second x scale (CSV "a,b") [now]
+    "x_pair":               second number of an "x (n)" label or of a
+                            value printed at a bar's end (CSV x_coord_2) [now]
+    "x_printed":            number printed at a bar's end where it is
+                            not the measured x (CSV x_printed)     [now]
+    "x_top":                reading on the top x scale, or the name in
+                            a facet strip on top (CSV x_top_coord, or
+                            the top axis's description)            [now]
+    "top_group":            the group named over that strip, for strips
+                            in groups (CSV x_top_group)            [now]
     "x_text", "y_text":     value as printed beside the point      [new]
     "x_digits", "y_digits": significant digits                     [internal]
     "y_right":              value read on the right-hand scale when
-                            the series' scale is not known (CSV "a,b") [now]
+                            the series' scale is not known, or the name
+                            in a facet strip at the side (CSV
+                            y_right_coord, or the right axis's
+                            description)                           [now]
     "axis":                 which scale the value is read against  [now]
     "z_coord":              ternary third value, colour-bar value  [now]
 

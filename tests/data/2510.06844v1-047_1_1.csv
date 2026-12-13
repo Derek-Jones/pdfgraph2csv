@@ -1,0 +1,211 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,tile,,0,Total A,Original,#1,AngularJS,teal,#12518d
+1,1,tile,,0,Total A,Original,#21,AngularJS,steelblue,#1b6da9
+1,1,tile,,0,Total A,Original,#24,AngularJS,steelblue,#1d73af
+1,1,tile,,0,Total A,Original,#23,AngularJS,steelblue,#1c71ad
+1,1,tile,,0,Total A,Original,#27,AngularJS,steelblue,#2078b4
+1,1,tile,,0,Total A,Original,#28,AngularJS,steelblue,#2079b4
+1,1,tile,,0,Total A,Original,#30,AngularJS,steelblue,#5095c5
+1,1,tile,,0,Total A,Original,#15,AngularJS,teal,#18639e
+1,1,tile,,0,Total A,Original,#12,AngularJS,teal,#165e9a
+1,1,tile,,0,Total A,Original,#18,AngularJS,darkcyan,#1968a3
+1,1,tile,,0,Total A,Original,#7,AngularJS,teal,#155a95
+1,1,tile,,0,Total A,Original,#16,AngularJS,teal,#18639f
+1,1,tile,,0,Total A,Original,#4,AngularJS,teal,#145893
+1,1,tile,,0,Total A,Original,#26,AngularJS,steelblue,#1e77b3
+1,1,tile,,0,Total A,Original,#9,AngularJS,teal,#155a96
+1,1,tile,,0,Total A,Original,#2,AngularJS,teal,#135590
+1,1,tile,,0,Total A,Original,#5,AngularJS,teal,#155994
+1,1,tile,,0,Total A,Original,#14,AngularJS,teal,#17619c
+1,1,tile,,0,Total A,Original,#10,AngularJS,teal,#155b97
+1,1,tile,,0,Total A,Original,#3,AngularJS,teal,#145793
+1,1,tile,,0,Total A,Original,#11,AngularJS,teal,#165b97
+1,1,tile,,0,Total A,Original,#13,AngularJS,teal,#17609c
+1,1,tile,,0,Total A,Original,#6,AngularJS,teal,#155995
+1,1,tile,,0,Total A,Original,#17,AngularJS,teal,#18639f
+1,1,tile,,0,Total A,Original,#20,AngularJS,steelblue,#1b6ca8
+1,1,tile,,0,Total A,Original,#8,AngularJS,teal,#155a95
+1,1,tile,,0,Total A,Original,#29,AngularJS,steelblue,#287db7
+1,1,tile,,0,Total A,Original,#25,AngularJS,steelblue,#1d74b0
+1,1,tile,,0,Total A,Original,#22,AngularJS,steelblue,#1c70ac
+1,1,tile,,0,Total A,Original,#19,AngularJS,darkcyan,#1a6ba7
+1,1,tile,,0,INA,Original,#1,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#21,AngularJS,steelblue,#2079b4
+1,1,tile,,0,INA,Original,#24,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#23,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#27,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#28,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#30,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#15,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#12,AngularJS,teal,#165e9a
+1,1,tile,,0,INA,Original,#18,AngularJS,darkcyan,#1968a3
+1,1,tile,,0,INA,Original,#7,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#16,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#4,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#26,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#9,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#2,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#5,AngularJS,steelblue,#1b6da9
+1,1,tile,,0,INA,Original,#14,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#10,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#3,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#11,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#13,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#6,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#17,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#20,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#8,AngularJS,lavender,#deebf7
+1,1,tile,,0,INA,Original,#29,AngularJS,steelblue,#287db7
+1,1,tile,,0,INA,Original,#25,AngularJS,steelblue,#1d74b0
+1,1,tile,,0,INA,Original,#22,AngularJS,steelblue,#247bb5
+1,1,tile,,0,INA,Original,#19,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#1,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#21,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#24,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#23,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#27,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#28,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#30,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#15,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#12,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#18,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#7,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#16,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#4,AngularJS,steelblue,#579ac7
+1,1,tile,,0,ENA,Original,#26,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#9,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#2,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#5,AngularJS,steelblue,#3b89be
+1,1,tile,,0,ENA,Original,#14,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#10,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#3,AngularJS,steelblue,#4d93c4
+1,1,tile,,0,ENA,Original,#11,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#13,AngularJS,steelblue,#579ac7
+1,1,tile,,0,ENA,Original,#6,AngularJS,steelblue,#3182ba
+1,1,tile,,0,ENA,Original,#17,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#20,AngularJS,steelblue,#5397c6
+1,1,tile,,0,ENA,Original,#8,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#29,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#25,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#22,AngularJS,lavender,#deebf7
+1,1,tile,,0,ENA,Original,#19,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#1,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#21,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#24,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#23,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#27,AngularJS,steelblue,#579ac7
+1,1,tile,,0,ILA,Original,#28,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#30,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#15,AngularJS,steelblue,#237ab5
+1,1,tile,,0,ILA,Original,#12,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#18,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#7,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#16,AngularJS,steelblue,#297eb7
+1,1,tile,,0,ILA,Original,#4,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#26,AngularJS,cornflowerblue,#6ba5ce
+1,1,tile,,0,ILA,Original,#9,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#2,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#5,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#14,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#10,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#3,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#11,AngularJS,darkcyan,#1a68a4
+1,1,tile,,0,ILA,Original,#13,AngularJS,teal,#1864a0
+1,1,tile,,0,ILA,Original,#6,AngularJS,teal,#1864a0
+1,1,tile,,0,ILA,Original,#17,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#20,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#8,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#29,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#25,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#22,AngularJS,lavender,#deebf7
+1,1,tile,,0,ILA,Original,#19,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#1,AngularJS,teal,#12518d
+1,1,tile,,0,ELA,Original,#21,AngularJS,steelblue,#1c70ab
+1,1,tile,,0,ELA,Original,#24,AngularJS,steelblue,#1d73af
+1,1,tile,,0,ELA,Original,#23,AngularJS,steelblue,#1d72ae
+1,1,tile,,0,ELA,Original,#27,AngularJS,steelblue,#2179b5
+1,1,tile,,0,ELA,Original,#28,AngularJS,steelblue,#2079b4
+1,1,tile,,0,ELA,Original,#30,AngularJS,steelblue,#5095c5
+1,1,tile,,0,ELA,Original,#15,AngularJS,steelblue,#4d93c4
+1,1,tile,,0,ELA,Original,#12,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#18,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#7,AngularJS,darkcyan,#1a69a5
+1,1,tile,,0,ELA,Original,#16,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#4,AngularJS,steelblue,#5095c5
+1,1,tile,,0,ELA,Original,#26,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#9,AngularJS,steelblue,#3686bc
+1,1,tile,,0,ELA,Original,#2,AngularJS,steelblue,#1d74af
+1,1,tile,,0,ELA,Original,#5,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#14,AngularJS,steelblue,#1d74b0
+1,1,tile,,0,ELA,Original,#10,AngularJS,cornflowerblue,#6ba5ce
+1,1,tile,,0,ELA,Original,#3,AngularJS,steelblue,#2c80b8
+1,1,tile,,0,ELA,Original,#11,AngularJS,darkcyan,#1a68a4
+1,1,tile,,0,ELA,Original,#13,AngularJS,steelblue,#5397c6
+1,1,tile,,0,ELA,Original,#6,AngularJS,cornflowerblue,#6ba5ce
+1,1,tile,,0,ELA,Original,#17,AngularJS,steelblue,#2a7fb8
+1,1,tile,,0,ELA,Original,#20,AngularJS,cornflowerblue,#5c9cc9
+1,1,tile,,0,ELA,Original,#8,AngularJS,steelblue,#3786bc
+1,1,tile,,0,ELA,Original,#29,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#25,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#22,AngularJS,lavender,#deebf7
+1,1,tile,,0,ELA,Original,#19,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#1,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#21,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#24,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#23,AngularJS,steelblue,#408bbf
+1,1,tile,,0,StA,Original,#27,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#28,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#30,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#15,AngularJS,teal,#18639f
+1,1,tile,,0,StA,Original,#12,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#18,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#7,AngularJS,teal,#155b96
+1,1,tile,,0,StA,Original,#16,AngularJS,teal,#18639f
+1,1,tile,,0,StA,Original,#4,AngularJS,teal,#145893
+1,1,tile,,0,StA,Original,#26,AngularJS,steelblue,#1e77b3
+1,1,tile,,0,StA,Original,#9,AngularJS,teal,#155b96
+1,1,tile,,0,StA,Original,#2,AngularJS,teal,#135590
+1,1,tile,,0,StA,Original,#5,AngularJS,teal,#155a95
+1,1,tile,,0,StA,Original,#14,AngularJS,teal,#18629d
+1,1,tile,,0,StA,Original,#10,AngularJS,teal,#155b97
+1,1,tile,,0,StA,Original,#3,AngularJS,teal,#145793
+1,1,tile,,0,StA,Original,#11,AngularJS,teal,#17609c
+1,1,tile,,0,StA,Original,#13,AngularJS,darkcyan,#1968a3
+1,1,tile,,0,StA,Original,#6,AngularJS,teal,#165c98
+1,1,tile,,0,StA,Original,#17,AngularJS,teal,#1864a0
+1,1,tile,,0,StA,Original,#20,AngularJS,steelblue,#1b6da9
+1,1,tile,,0,StA,Original,#8,AngularJS,teal,#155a95
+1,1,tile,,0,StA,Original,#29,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#25,AngularJS,lavender,#deebf7
+1,1,tile,,0,StA,Original,#22,AngularJS,steelblue,#1d73af
+1,1,tile,,0,StA,Original,#19,AngularJS,darkcyan,#1a6ba7
+1,1,tile,,0,BugFixes,Original,#1,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#21,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#24,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#23,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#27,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#28,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#30,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#15,AngularJS,cornflowerblue,#62a0cb
+1,1,tile,,0,BugFixes,Original,#12,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#18,AngularJS,cornflowerblue,#6ba5ce
+1,1,tile,,0,BugFixes,Original,#7,AngularJS,steelblue,#3e8abf
+1,1,tile,,0,BugFixes,Original,#16,AngularJS,steelblue,#4b92c3
+1,1,tile,,0,BugFixes,Original,#4,AngularJS,steelblue,#3a88bd
+1,1,tile,,0,BugFixes,Original,#26,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#9,AngularJS,steelblue,#438dc0
+1,1,tile,,0,BugFixes,Original,#2,AngularJS,steelblue,#5397c6
+1,1,tile,,0,BugFixes,Original,#5,AngularJS,steelblue,#3b89be
+1,1,tile,,0,BugFixes,Original,#14,AngularJS,steelblue,#4891c2
+1,1,tile,,0,BugFixes,Original,#10,AngularJS,cornflowerblue,#62a0cb
+1,1,tile,,0,BugFixes,Original,#3,AngularJS,steelblue,#438dc0
+1,1,tile,,0,BugFixes,Original,#11,AngularJS,cornflowerblue,#6ba5ce
+1,1,tile,,0,BugFixes,Original,#13,AngularJS,steelblue,#579ac7
+1,1,tile,,0,BugFixes,Original,#6,AngularJS,cornflowerblue,#62a0cb
+1,1,tile,,0,BugFixes,Original,#17,AngularJS,cornflowerblue,#62a0cb
+1,1,tile,,0,BugFixes,Original,#20,AngularJS,steelblue,#4d93c4
+1,1,tile,,0,BugFixes,Original,#8,AngularJS,cornflowerblue,#5c9cc9
+1,1,tile,,0,BugFixes,Original,#29,AngularJS,skyblue,#7aaed3
+1,1,tile,,0,BugFixes,Original,#25,AngularJS,lavender,#deebf7
+1,1,tile,,0,BugFixes,Original,#22,AngularJS,cornflowerblue,#6ba5ce
+1,1,tile,,0,BugFixes,Original,#19,AngularJS,steelblue,#5095c5

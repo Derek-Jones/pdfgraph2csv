@@ -134,7 +134,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `--integer AXIS` | round the values of axis `x` or `y` (may be given twice) to whole numbers: data that can only be integers (counts) drawn with a little jitter. Category labels are left alone. Added at the user's request. |
 | `--password PW` | user or owner password of an encrypted file. |
 | `--max-memory MB` | use at most MB megabytes of address space; default: what is in use at the start plus 90% of the memory free then; 0: no limit. A page that runs out is reported (`warning: page N ran out of memory and was skipped`) and the next page is read. Added at the user's request. |
-| `--jobs N` | read the pages in N processes at once (default 1; 0: one per processor). The output is the same as from one process: files, meta records, JSON, warnings and the record of why each graph exists all in page order (the rows of pages that end early wait in the spill file, `output/spill.py`). With `--debug`, or a developer instrument that writes one record of the run (`PDFPOINTS_ROLES`, `PDFPOINTS_MARGINS`, `PDFPOINTS_SCALED`, `PDFPOINTS_SCALED_LOG`, `PDFPOINTS_RULE_STATS`, `PDFPOINTS_TRACE`), the pages are read in one process. See "Pages read in several processes" below. Added at the user's request. |
+| `-j N`, `--jobs N` | read the pages in N processes at once (default 1; 0: one per processor). The output is the same as from one process: files, meta records, JSON, warnings and the record of why each graph exists all in page order (the rows of pages that end early wait in the spill file, `output/spill.py`). With `--debug`, or a developer instrument that writes one record of the run (`PDFPOINTS_ROLES`, `PDFPOINTS_MARGINS`, `PDFPOINTS_SCALED`, `PDFPOINTS_SCALED_LOG`, `PDFPOINTS_RULE_STATS`, `PDFPOINTS_TRACE`), the pages are read in one process. See "Pages read in several processes" below. Added at the user's request. |
 | `--progress` | before each page is processed, print to standard output "page N: S.S s": its number and the seconds, to one decimal, since processing of the PDF began (opening and repairing the file included). Added at the user's request. |
 | `--value-name NAME` | series name of a column of numbers printed beside a horizontal bar chart's categories, one per category (section 12); default: the text just over the column, else none. Added at the user's request (2028-36058-001-007: mean_stereo_valence). |
 | `--debug` | print axis candidates, graph boxes, titles, legends to stderr. |
@@ -267,6 +267,10 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   for tick marks labelled twice): placed after `x_coord`, the name of the
   group of bars the point belongs to, from a second row of x labels
   (section 12, **Groups of bars**); empty for other points.
+* `x_top_group` — only when some point of the output has one: placed
+  after the top column (`x_top_coord`), the group named over the facet
+  strip of the point's panel (words over the first strip of each group of
+  strips: s10664-022-10192-9-032's DM, MU, TI, XD); empty for other points.
 * `x_coord`, `y_coord` — data values (section 16 for formatting). A
   segment of a floating stack of horizontal bars (section 12) has a range
   of x, written `"min,max"` in `x_coord` (its left and right ends, each
@@ -285,29 +289,35 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   share, however spelt (boxer 45's "425-2000" with "um" on a line of its
   own; gordon_cpu-014's ">4" after "3-4 years", `4,inf`). On an x
   axis whose labels pair their value with a second number
-  in brackets (`50% (71)`) x is written `"percentage,total_amount"`
-  (`50,71`; the user asked for this): the value on the axis's scale, then
-  the bracketed numbers interpolated linearly between the two nearest
+  in brackets (`50% (71)`) x is the value on the axis's scale and
+  `x_coord_2` the bracketed number (`50` and `71`; the user asked for
+  both, each in its own column since 2026-12-12): the bracketed numbers
+  interpolated linearly between the two nearest
   labels (beyond the outer labels, on from the outer two) - an estimate
   for a point between labelled ticks (2604.19400v1-015: 55% gets 89,
   half-way between 71 and 107), with the digits the positions resolve on
   that scale. A horizontal bar with a value printed at its end
-  (naming/barpairs.py: "5032 (166)") has x written as the printed number
-  then the bracketed one, `"5032,(166)"`, when the measured x agrees with
+  (naming/barpairs.py: "5032 (166)") has x the printed number and
+  `x_coord_2` the bracketed one (`5032`, `166`), when the measured x agrees with
   the printed number within 3% (or half a unit of its last digit, or
-  0.5% of the axis's span - a bar of 0 measured -0.04); otherwise both
-  are written, the measured x first: `"5021.3,5032,(166)"` (the user
-  asked for this: phd-thesis-048). A bar of its row that takes the
-  bracketed number has x that number, `166` (or `"measured,166"`). A chart of rows of categories (a category y axis) with a
+  0.5% of the axis's span - a bar of 0 measured -0.04); otherwise x is
+  the measured value and `x_printed` the printed one (`5021.3`, `5032`,
+  `166`; the user asked for this: phd-thesis-048). A bar of its row that takes the
+  bracketed number has x that number, `166` (or the measured x and
+  `x_printed` 166). A chart of rows of categories (a category y axis) with a
   numeric scale along the bottom and another along the top writes every
-  point's x as `"bottom,top"`, each read on its own scale, and no twin
-  warning (2609.01527v1-004: `"1.5,0.09"`, percent of pipeline slots and
-  IPC; the user asked for this). Likewise, in a graph with a scale on
+  point's x read on both scales, the top one's reading in a column of its
+  own named after the top axis's description (else `x_top_coord`), and
+  no twin warning (2609.01527v1-004: `1.5` and IPC `0.09`; the user asked
+  for this). Likewise, in a graph with a scale on
   each side, a series whose scale is not known (no legend label or axis
-  title tells: section 10.1) is read on both and its y written
-  `"left,right"` (x `"bottom,top"` for a second x scale), with no twin
-  warning: 2605.01575v1-024's IPC and percent scales, `"0.869552,16.28445"`
-  (the user asked for "value,percentage"). Category
+  title tells: section 10.1) is read on both, the right scale's reading
+  in a column named after the right axis's description (else
+  `y_right_coord`; a second x scale's: the top column), with no twin
+  warning: 2605.01575v1-024's IPC and percent scales, `0.869552` and
+  `16.28445` (the user asked for both; each in its own column since
+  2026-12-12, when the comma-joined forms went: one csv per graph has
+  room for a column each). Category
   axes give the category label (unreadable outlined labels: `#1`, `#2`,
   ... in axis order; on an axis that names only every k-th bar of an
   evenly spaced row, the bars between are left empty). In a facet grid
@@ -363,6 +373,11 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
 * `axis` — only when some graph of the document has a scale on both sides
   (section 10.1): `left` / `right` (`bottom` / `top` for two x scales), the
   scale the point's value was read against; empty for graphs with one.
+  A point read against the right (top) scale has its value in that
+  axis's column - named after its description, else `y_right_coord`
+  (`x_top_coord`) - and `y_coord` (`x_coord`) empty; its other columns
+  (error bars, ranges) are on that scale too (the user's rule,
+  2026-12-12; `cli._cell_writer`).
 * `confidence` — only when some point of the output was reconstructed (the
   user asked for a measure of how sure such a point is): 0 to 1 for a
   point rebuilt from flattened marker fragments (section 11.5), empty for

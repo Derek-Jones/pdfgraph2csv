@@ -6,7 +6,7 @@ one-column picture read as a colour strip (strip_pixels, colour_strip).
 The interpreter reads pictures as it draws a page; the marker and colour
 bar readers (marks.image_marks, charts.colourbar) take what it found.
 Moved here from marks/image_marks.py and charts/colourbar.py
-(2026-12-08); the thresholds' old names still work (thresholds.MOVED).
+(2026-12-08); its thresholds are named by this module.
 """
 
 from __future__ import annotations
@@ -154,14 +154,18 @@ def rows_uneven(xobj: Any, samples: int = _ROW_SAMPLES) -> bool:
         data = _decoded(xobj)
     if data is None or n is None or len(data) < w * h * n:
         return False
-    lim = _ROW_UNEVEN * 255
+    wide = min(h, w) >= _STRIP_WIDE
+    lim = (_STRIP_EVEN_WIDE if wide else _ROW_UNEVEN) * 255
     count = max(h, w)                 # rows across the strip
     for r in sorted({round(k * (count - 1) / (samples - 1)) for k in range(samples)}):
         if h >= w:
             row = data[r * w * n:(r + 1) * w * n]
         else:
             row = b"".join(data[(c * w + r) * n:(c * w + r + 1) * n] for c in range(h))
-        first = row[:n]
+        if wide:
+            row = row[_STRIP_EDGE * n:len(row) - _STRIP_EDGE * n]   # (colour_strip)
+        mid = (len(row) // n // 2) * n if wide else 0   # (a wide strip's: its middle, colour_strip)
+        first = row[mid:mid + n]
         if any(abs(row[k] - first[k % n]) > lim for k in range(len(row))):
             return True
     return False
@@ -273,6 +277,13 @@ def strip_pixels(data: bytes, w: int, h: int, predictor: int = 1) -> list[RGB] |
 
 
 _STRIP_EVEN = 0.02  # a strip's rows are even within 0.02 (of 1)
+# (a strip 8 pixels across or more: its 2 edge pixels each side may blend
+# into the page, its others be even within 0.06 - JPEG's noise:
+# 10.1515_lingvan-2022-0035-004's 58 x 628 JPEG colour bar, white at one
+# side, its rows up to 13/255 apart within)
+_STRIP_WIDE = 8           # a wide strip: 8 pixels across or more (10.1515_lingvan-2022-0035-004: 58)
+_STRIP_EDGE = 2           # its 2 edge pixels each side may blend into the page (10.1515_lingvan-2022-0035-004)
+_STRIP_EVEN_WIDE = 0.06   # its rows even within 0.06 of their middle pixel (10.1515_lingvan-2022-0035-004: 0.051)
 
 
 def colour_strip(image: tuple | None) -> ColourStrip | None:
@@ -288,8 +299,13 @@ def colour_strip(image: tuple | None) -> ColourStrip | None:
         rows = [rgb[r * w:(r + 1) * w] for r in range(h)]
     else:
         rows = [[rgb[r * w + c] for r in range(h)] for c in range(w)]
+    lim = _STRIP_EVEN
+    if rows and len(rows[0]) >= _STRIP_WIDE:
+        rows = [row[_STRIP_EDGE:len(row) - _STRIP_EDGE] for row in rows]
+        lim = _STRIP_EVEN_WIDE
     for row in rows:
-        if any(max(abs(a - b) for a, b in zip(px, row[0])) > _STRIP_EVEN for px in row):
+        ref = row[len(row) // 2] if lim == _STRIP_EVEN_WIDE else row[0]   # (a wide strip's: its middle)
+        if any(max(abs(a - b) for a, b in zip(px, ref)) > lim for px in row):
             return None
     mid = [row[len(row) // 2] for row in rows]
     return {"w": 1, "h": h, "rgb": mid} if h >= w else {"w": w, "h": 1, "rgb": mid}

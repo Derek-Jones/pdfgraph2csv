@@ -378,8 +378,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   line of the same size (within 10%) that no category took, under 0.6
   of a font size from a paired name, alone on its line (no word level
   with it a size away: 2408.10327v1-008's legend lines), and - for an x
-  axis - centred on the name (within half a size) on the far side from
-  the axis line, or - for a y axis - above or below it, its edge on the
+  axis - centred on the name (within half a size) or flush with it (its
+  left or right edge level within 0.1 size: SoftwareCostEstMetricsManual-
+  DefenseSystems-103's pgfplots "Ground" over "Site") on the far side
+  from the axis line, or - for a y axis - above or below it, its edge on the
   axis side level with the name's, bringing the pair's middle nearer
   the tick. The lines read top to bottom. (A word level with the line
   counts beside it only within half a size: Google-consumer-workloads-
@@ -560,6 +562,16 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   bars of the panel before, once a shared scale of no labels; its
   panels now take the left scale through the facet grid, the same
   points.)
+* Turned numbers matched on the side of an x axis line away from its
+  outward ticks, inside the plot, while a word (no number) stands beyond
+  the ticks at every numbered tick, two or more, are the bars' values
+  (upright numbers there are a heat map's cells, 2610.03095v1-019, unless
+  each stands on a bar's top, its foot within a font size above it:
+  SoftwareCostEstMetricsManualDefenseSystems-103's "3", "5", "5"): no
+  scale, the names on the ticks' side only, and the panel may be
+  narrower than an axis (s10664-022-10192-9-032: turned values "6", "7",
+  "4" by the bars' feet, slanted category names under each of twelve
+  panels 19.5 to 32 pt wide). The mirror of issta21-004's inward ticks.
 * Unread names (outlines) need no words by the ticks: when readable
   words (not numbers) stand by every tick, within 2 font sizes of the
   line beyond their own half, the ticks have names and there are no
@@ -745,7 +757,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   outer tick and the axis line's end when that lies a tick spacing beyond
   it, within 25%, if names fill 80% of five or more places between the
   ticks and every one keeps its place: a frame's corner took the last
-  tick of madsk-mysql-on-itanium-020, whose eleventh bar stands past it); a point gets the nearest category
+  tick of madsk-mysql-on-itanium-020, whose eleventh bar stands past it). Ticks between the
+  categories with the axis line's ends bounding the outer two - both ends one tick spacing beyond
+  the outer ticks (within 10%), a name in every cell, three or more, all on one side - name the
+  cells (JMP: AnalAppTypeDomainProductivity-133's four outlined names between three ticks); a point gets the nearest category
   (binary search over sorted positions; first in axis order on a tie).
 * **Numbers between the ticks**: when pairing the labels with the ticks
   pairs three or more but leaves some out, and pairing them with the
@@ -895,3 +910,48 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * `map_value`: values closer to zero than the fit's own error
   (min(max(2·resid, 1e-9), 2e-6) × range) are 0. A log value that
   overflows becomes inf.
+
+* Grid line ends of charts one above another, no axis line, on one line
+  (Excel: electronics-11-03827-016's four charts a column): split into
+  one axis per chart where a gap is twice the usual step or more
+  (`ticks._panel_gap`, `_gap_runs`). Even runs compare each step with the
+  run's mean step (Excel's rounded places).
+* Year-month labels ("2014-02") make a time scale in decimal years when
+  one of them cannot be a range (its month below its year's last two
+  digits), they rise and fit a line; a quarter of them may be unread
+  (spoilt outlines). Read from slanted outlines (`outlined_text.common.
+  readable` keeps ISO dates). A slanted name is matched to its tick by its
+  end nearest the line (`build._unread_tick_labels`), and joins no second
+  line of words (`labels._join_second_lines`: Excel's legend under the
+  chart).
+
+* Turned powers of ten set off their decades (Fuchs_PhD-062: matplotlib
+  2.1 placed 0.01 ... 10 by their top ends, 4.1 pt above the decades,
+  their middles up to 8 pt off and nearer the 9 x 10^n ticks): when only
+  two labels fit, a run of minor ticks on d x 10^n (80% within 0.3 pt;
+  the decade the commonest distance between ticks) places every power of
+  ten in the labels' column on its decade (`build._log_by_decades`).
+* A short year after a full one is never a full year printed elsewhere on
+  the axis: w11093-031's "'00" after 1890 is 1900, not the 2000 at the end.
+* Filled cells as wide as the tick step by each tick are a grid's cells,
+  not unread names (Fuchs_PhD-062's diagram).
+* Slanted names may be turned about their middles: when their ends leave
+  ticks unnamed, their box middles name every tick, each within a quarter
+  step (2016syllogisms-indvl-diffs-003, 55 degrees).
+* A heat map's rows ticked but not named (2510.06844v1-047): an evenly
+  spaced row of y ticks with no text, each tick on a row middle of the
+  heat map beside it (80% of its rows or more), no words level with the
+  ticks to the left (a neighbour's names shared): the rows are categories
+  numbered #1, #2, ... up the axis (`build._heat_row_labels`).
+* **Slanted labels between ticks** (Ernkvist_PhD-090): labels turned 45
+  degrees that pair as many ticks at the tick middles as at the ticks are
+  set between them when where they point (an outlined word's glyph
+  nearest the axis, else the middle of its end) is under half as far from
+  the middles.
+* **Heat maps' cell values are no names** (10.1515_lingvan-2022-0035-004):
+  words inside a block of tiles are never category names; on a page of
+  heat maps, three numbers or more fitting a linear scale are left to be
+  read as a scale (2610.03095v1-019).
+* **Colour bars as pictures** (10.1515_lingvan-2022-0035-004): a strip 8
+  pixels across or more may have 2 edge pixels each side blended into the
+  page, and its rows even within 0.06 of its middle pixel (JPEG noise).

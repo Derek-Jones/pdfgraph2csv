@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import collections
 import math
+import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -26,6 +27,7 @@ from ...geometry import (
     encloses,
     inside_rect,
     median,
+    overlap_area,
     polyline_distance,
     principal_axis,
     rect_area,
@@ -221,6 +223,7 @@ _FAR_SIDE_FRAC = 0.5  # a symbol far from every graph: farther than half the nea
 _FAR_MIN_PT = 30      # and 30 pt
 _FAR_LABEL_EMS = 2.0  # a key's label: within 2 font sizes right of it
 _FAR_FEW = 5          # five shapes of their kind on the page or fewer (an icon's)
+_FIGURE_LINE = re.compile(r"(?i)\s*fig(?:ure|\.)\s*\d")   # a figure caption's start
 _RULE_DOTS_MIN = 6    # a dotted rule: 6 alike shapes or more in one row or column,
 _RULE_LEVEL_PT = 0.5  # their middles in line within 0.5 pt,
 _RULE_EVEN = 0.1      # evenly spaced (every gap within 10% of the median)
@@ -237,8 +240,9 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     legend stands, or have their label just right of them (within two
     font sizes, on their line: 2411.16433v1-066's "Falcon-7b-instruct"
     triangle, a series with no such points; `texts` holds unread words
-    too); squares and rectangles
-    (bar-legend patches) stay."""
+    too); squares and rectangles (bar-legend patches) stay.  Shapes
+    beyond a figure caption from their nearest graph go, whatever their
+    kind (another figure's)."""
     from ..symbols import symbol_signature
     if not graphs:
         return symbols
@@ -269,6 +273,24 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     # movement-004's tiny squares down the columns of Figure 3, 60 pt
     # from the bar chart they were given to)
     rules = _dotted_rules([s for s in symbols if symbol_signature(s) not in inside and far(s)])
+    # (shapes beyond a figure caption from the graph nearest them, above or
+    # below it, are another figure's: Fuchs_PhD-062's diagram over
+    # "Figure 3.12: ...", its box behind "C0" 81 pt above the scatter plot
+    # of Figure 3.13)
+    caps = [t for t in texts if "text" in t and not t.get("rotated") and _FIGURE_LINE.match(text_of(t))]
+    if caps:
+        for sy in symbols:
+            if any(inside_rect(g["rect"], sy["cx"], sy["cy"]) for g in graphs):
+                continue
+            # (a mark clipped to a plot is that plot's, wherever it stands:
+            # plus-symbols-log-axes's markers beyond the axis ranges)
+            if (clip := sy.get("clip")) is not None and any(overlap_area(clip, g["rect"]) > 0 for g in graphs):
+                continue
+            g = min(graphs, key=lambda g: rect_distance(g["rect"], sy["cx"], sy["cy"]))
+            x0, y0, x1, y1 = g["rect"]
+            lo, hi = (y1, sy["cy"]) if sy["cy"] > y1 else (sy["cy"], y0) if sy["cy"] < y0 else (0.0, 0.0)
+            if hi > lo and any(lo < t["center"][1] < hi and t["bbox"][0] < x1 and t["bbox"][2] > x0 for t in caps):
+                rules.add(id(sy))
     return [s for s in symbols if id(s) not in rules and (
         s["shape"] in ("square", "rectangle") or symbol_signature(s) in inside or
         count[symbol_signature(s)] > _FAR_FEW or not far(s) or labelled(s))]

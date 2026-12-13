@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from typing import Any
+from typing import TypedDict
 
 from ..model import (
     Box,
@@ -44,6 +44,22 @@ _ANGLE_ZERO = 1e-5       # an angle within 1e-5 degrees of 0 (or 360) is 0
 _ANGLE_ZERO_PT = 0.002   # (or within 0.002 pt of its direction)
 
 
+class TernarySide(TypedDict):
+    """A side of a ternary plot (graphs.ternary): its number round the
+    triangle, the corner its values rise towards, its values at its two
+    ends (low v0, high top), the scale and labels along it from its start
+    `a` to its end `b`, and its length."""
+    side: int
+    corner: int
+    v0: float
+    top: float
+    map: LinearMap
+    ticks: list[tuple[float, float]]
+    a: Point
+    b: Point
+    length: float
+
+
 class Chart:
     """A polar, radar or ternary chart found on a page: its kind, region
     (`box`) and the scales that turn a page position into its values."""
@@ -59,7 +75,7 @@ class Chart:
         self.spokes: list[tuple[float, str]] = []           # radar: (direction, category)
         self.grid: set[int] = set()                         # drawing steps of its grid
         self.corners: list[Point] = []                      # ternary: A, B, C
-        self.sides: list[dict[str, Any]] = []               # ternary: per side (bottom, right, left)
+        self.sides: list[TernarySide] = []                  # ternary: per side (bottom, right, left)
         self.symbols: list[Symbol] = []
         self.parallel: list[tuple[float, str, ScaleAxis]] = []  # parallel: (x of each axis, its name, the axis)
         self.label_box: Box = box                           # its box and labels (its graph's box)

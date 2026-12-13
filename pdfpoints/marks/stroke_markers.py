@@ -74,8 +74,11 @@ def _alone(ss: list[_Stroke]) -> list[_Stroke]:
     of their colour (within half their length across, overlapping along:
     one of the stacked hairlines a marker is drawn with - 2021-GPCE's
     discs drawn as rows of pixels)."""
+    # (a partner lies within the longest stroke, or half a stroke and a
+    # cap, of a stroke's middle, either way: one ring of cells that size -
+    # two rings looked at 25 cells, ESEUR page 308's 50 000 strokes 15 s)
     reach = max((s.length for s in ss), default=1.0)
-    grid: PointGrid[_Stroke] = PointGrid(max(reach, _CAP_PT))
+    grid: PointGrid[_Stroke] = PointGrid(max(reach, reach / 2 + _CAP_PT))
     for s in ss:
         grid.add(s, s.mid[0], s.mid[1])
     out = []
@@ -85,7 +88,7 @@ def _alone(ss: list[_Stroke]) -> list[_Stroke]:
             ((s.mid[0] - h, s.mid[1]), (s.mid[0] + h, s.mid[1]))
         k = 0 if s.upright else 1             # across the stroke
         bad = False
-        for o in grid.near(s.mid[0], s.mid[1], 2):
+        for o in grid.near(s.mid[0], s.mid[1]):
             if o is s or o.rgb != s.rgb:
                 continue
             if o.upright != s.upright:

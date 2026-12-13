@@ -37,16 +37,17 @@ def save(fig, name):
     plt.close(fig)
 
 
-def truth(name, rows):
-    """rows: (page, graph, x, y) in the program's row order, written one
-    file a graph (NAME.truth_PAGE_GRAPH.csv), as the program writes them."""
+def truth(name, rows, cols=("page", "graph", "x_coord", "y_coord")):
+    """rows: (page, graph, x, y) in the program's row order (or the
+    columns `cols`), written one file a graph (NAME.truth_PAGE_GRAPH.csv),
+    as the program writes them."""
     by: dict = {}
     for r in rows:
         by.setdefault((r[0], r[1]), []).append(r)
     for (p, g), rs in by.items():
         with open(os.path.join(DATA, f"{name}.truth_{p}_{g}.csv"), "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
-            w.writerow(("page", "graph", "x_coord", "y_coord"))
+            w.writerow(cols)
             for r in rs:
                 w.writerow([repr(v) if isinstance(v, float) else str(v) for v in r])
 
@@ -168,10 +169,10 @@ for c, (name, pts) in enumerate(FB.items()):
     low.set_xticks([1, 2, 3, 4])
     strip(top, name)
 save(fig, "mpl-combo-facet-broken")
-# (each panel's strip name written after x, "1.0,North": the user's rule
-# for a strip over a panel, ICSE24_Extrapolation-009)
-truth("mpl-combo-facet-broken", [(1, g, f"{x!r},{name}", y) for g, (name, pts) in enumerate(FB.items(), 1)
-                                 for x, y in pts])
+# (each panel's strip name in the top column, as a strip over a panel is
+# written: the user's rule, ICSE24_Extrapolation-009)
+truth("mpl-combo-facet-broken", [(1, g, x, name, y) for g, (name, pts) in enumerate(FB.items(), 1)
+                                 for x, y in pts], ("page", "graph", "x_coord", "x_top_coord", "y_coord"))
 
 # --- a log-log scatter whose x labels (plain text) are turned 30 degrees ----
 SL = [(2.0, 0.05), (20.0, 0.4), (200.0, 3.0), (2000.0, 40.0), (20000.0, 300.0)]
@@ -207,7 +208,11 @@ ax.tick_params(axis="y", labelcolor="tab:blue")
 ax2.set_ylabel("size", color="tab:red")
 ax2.tick_params(axis="y", labelcolor="tab:red")
 save(fig, "mpl-combo-twin-log")
-truth("mpl-combo-twin-log", sorted([(1, 1, x, y) for x, y in TL_LEFT + TL_RIGHT]))
+# (the right scale's values in its column, named by its title "size":
+# the user's rule, 2026-12-12)
+truth("mpl-combo-twin-log", [(1, 1, x, "", y) if (x, y) in TL_RIGHT else (1, 1, x, y, "")
+                             for _, _, x, y in sorted([(1, 1, x, y) for x, y in TL_LEFT + TL_RIGHT])],
+      ("page", "graph", "x_coord", "y_coord", "size"))
 
 # --- a 2 x 2 grid of strip-named panels on one log y scale -----------------
 FL = {"a": [(1.0, 2.0), (2.0, 50.0), (3.0, 700.0)], "b": [(1.0, 9.0), (2.0, 4.0), (3.0, 90.0)],
@@ -226,9 +231,10 @@ for k, (name, pts) in enumerate(FL.items()):
     strip(ax, name)
 save(fig, "mpl-combo-facet-log")
 # (strip-named panels on shared scales are one graph, as the user counts a
-# lattice: 460-066; each strip's name written after x, "1.0,a" - the
-# user's rule, BayesianModelsCog_ReverseEngMind-505)
-truth("mpl-combo-facet-log", [(1, 1, f"{x!r},{name}", y) for name, pts in FL.items() for x, y in pts])
+# lattice: 460-066; each strip's name in the top column - the user's
+# rule, BayesianModelsCog_ReverseEngMind-505)
+truth("mpl-combo-facet-log", [(1, 1, x, name, y) for name, pts in FL.items() for x, y in pts],
+      ("page", "graph", "x_coord", "x_top_coord", "y_coord"))
 
 # --- bars on a log y scale, category names turned 45 degrees ---------------
 BL = [("alpha", 3.0), ("beta", 40.0), ("gamma", 500.0), ("delta", 7.0), ("epsilon", 2000.0)]

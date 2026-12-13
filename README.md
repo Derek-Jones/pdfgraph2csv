@@ -6,7 +6,7 @@ The following command writes the x/y coordinates of any detected data points wit
 
 ``python3 pdfgraph2csv.py interesting.pdf``
 
-The page and graph columns of each row hold PAGE and GRAPH; graphs are numbered from 1 on each page.
+The page and graph columns of each row hold PAGE and GRAPH; graphs are numbered from 1 on each page.  The csv files of a page are written as soon as that page has been processed (with ``-j N``, once the pages before it have been processed too).
 
 specifying one output file, holding every graph's csv one after another:
 
@@ -17,7 +17,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
 `python3 pdfgraph2csv.py --help` lists the options.
 
     usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
-                       [-h] [--inside-only] [--integer AXIS] [--jobs N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                       [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
                        [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
                        [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
                        [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
@@ -35,7 +35,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
       -h, --help            show this help message and exit
       --inside-only         only report data points inside the axis rectangle
       --integer AXIS        round axis values (x or y) to whole numbers
-      --jobs N              read pages in N processes at once (default 1; 0: one per processor)
+      -j N, --jobs N        read pages in N processes at once (default 1; 0: one per processor)
       --json                output json instead of csv, one document to OUTPUT, DIR/pdf-filename.json with --dir, else stdout
       --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as fraction of plot area's smaller side (default 0.1)
       --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
@@ -63,11 +63,17 @@ A value printed on a bar, or in a heat-map cell, is used as that bar's or cell's
 
 In a scatter plot of more than four points whose one axis has numeric labels and whose other axis cannot be read, the values along the unread axis are written NA.
 
-In a grid of panels whose x and y values are numbers (a facet grid), the name in the strip above a panel is written after its x value, "x,name" (as a top axis's value is), and the name in a strip at a panel's side after its y value, "y,name".  This holds whether the grid is one graph or each panel is a graph of its own: a strip over the top panel of a column names every panel of that column, and a strip at the end of a row every panel of that row.  Where the rows are named by strips and the columns are not, each column is named by its y axis title, written after x ("25,Relative bias").
+Each value has its own column.  In a graph with a second scale, values read on the right y axis are written in a column named after that axis's description, and values read on the top x axis in a column named after its description; where an axis has no description the columns are `y_right_coord` and `x_top_coord`.  This holds both for series drawn against the right (or top) axis, whose `y_coord` (or `x_coord`) is then empty, and for points read on both scales.  The left and bottom axes' values stay in `y_coord` and `x_coord`, and the `axis` column names the scale each point belongs to.  A graph with one y scale drawn on the right, or one x scale along the top, writes its values in `y_coord` or `x_coord`.
+
+In a grid of panels (a facet grid), the name in the strip above a panel is written in the `x_top_coord` column, and the name in a strip at a panel's side in the `y_right_coord` column; panels without strips, named by a title or numbered, have that name in `x_top_coord`.  This holds whether the grid is one graph or each panel is a graph of its own: a strip over the top panel of a column names every panel of that column, and a strip at the end of a row every panel of that row.  Where the rows are named by strips and the columns are not, each column is named by its y axis title, written in `x_top_coord` ("Relative bias").  Where the strips on top are in groups, each group named over its first strip (DM, MU, TI, XD over three strips each), the panels are one graph and the group's name is written in the `x_top_group` column, after `x_top_coord`.  Names set over groups of a plot's columns with no strips (a table's scenario names, each over its columns) are written in `x_top_coord` for the points under them.
+
+A second number printed in brackets with an x value (an axis label "50% (71)", a value printed at a bar's end "5032 (166)") is written in the `x_coord_2` column.  A number printed at a bar's end that disagrees with the measured value is written in the `x_printed` column, the measured value in `x_coord`.
+
+A heat map with no colour bar whose cells hold printed numbers is written with the printed number as each cell's value.  A cell cut into several parts, each with its own number (four triangles: top, right, bottom, left), is written with all of them, clockwise from the top: "0.38,-0.14,-0.1,0.11".
 
 Box plots dodged side by side (one box per series at each place) with no space between them are written at the position of the sides that touch (x for upright boxes, y for horizontal ones): two related boxes do not share one x, so the place they stand for is where they meet.  Boxes with space between them keep their own positions.
 
-Categories named in two rows of labels (a name for each category, repeated in every group, and a name for each group) are written with both names, the lower label first: "P,M" for M above the axis line over P below it.
+Categories named in two rows of labels (a name for each category, repeated in every group, and a name for each group) are written with the category's name in `x_coord` and its group's name in the `x_group` column: M in `x_coord` and P in `x_group` for M above the axis line over P below it.
 
 The program needs python 3.9+
 

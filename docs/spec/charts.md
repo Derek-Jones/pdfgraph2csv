@@ -133,7 +133,10 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   hatched, keying the hatched bars - 2411.16433v1-050, whose upright
   patches have names of two lines or more, flush left beside them within
   their height, each within 1.6 sizes of the next, read top down: "Main
-  Verb + All Nouns"); one point per bar at the middle
+  Verb + All Nouns"); any key's label set on two lines flush left, the
+  key's level between them and their middle level with it (within a
+  quarter of a font size), is both lines read top down -
+  s10664-022-10192-9-033's "LR (ours)" beside box-plot keys); one point per bar at the middle
   of its top edge, symbol `bar`. A bar's middle (not the whole bar) must be
   within the box: on a category axis the box ends at the outer categories'
   centres. Bars hanging down from the lowest line when it is not 0 (ratios
@@ -206,6 +209,24 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   0.5 pt), left out of the graph's markers, is that bar, no marker - a
   bar 4.3 pt long and 4.7 thick otherwise came back as a square of the
   legend key's look.
+* **Plot backgrounds are no bars**: a white rectangle with no outline
+  standing on the zero level and reaching the top of the y axis is the
+  plot's box (2612.13254v1-029: matplotlib's white axes boxes of the top
+  row, whose x axis is the bottom row's, were read as three bars under
+  the bottom panels' titles).
+* **Upright bars of 0** (s10664-022-10192-9-032): on a category axis,
+  among three bars or more, a filled line of no height (level within
+  0.001 pt, three vertices at most: drawn there and back) on a baseline,
+  as wide as the bars (within 10%), where no bar stands (overlapping none
+  by half its width), is a bar of value 0 in its colour - R draws a zero
+  so (MU's and TI's bars printed "0"). A rectangle of no height filled
+  and outlined (by its own path or a stroke of the same box) is one too:
+  its outline draws the zero (2309.13638-013, geom_col with a black
+  outline). Rectangles of no height not outlined, or outlined in white
+  (four corners: matplotlib's empty bins and bars, seaborn's white bar
+  edges in 2403.16218v4-016) are not read so. In a panel of one or
+  two bars (a facet panel) a zero bar must also be filled in a bar's
+  colour (2309.13638-013: each panel's Rare and Common).
 * **Event timelines** (CPP-11-06-004: Scientific-Atlanta's ERP
   adoption, graphs/timeline.py): a level line 100 pt long or more
   (stroked, or a filled band up to 1.5 pt thick), three ticks or more
@@ -589,7 +610,10 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   0.4 pt of the line so read; of several grids the one reading the most
   lines is used (a coarser one on a tie). Both lines give their 27
   quarters. Axis-parallel straight lines (grid, axes, frames)
-  are not data lines, nor lines inside a dark framed rectangle within the
+  are not data lines - unless sampled: ten distinct vertices or more on
+  one level, each further along than the one before, are a function's
+  values (dm-book-596's Beta(1, 1) density, 100 samples at 1 across the
+  plot, named in the legend) - nor lines inside a dark framed rectangle within the
   plot smaller than a third of it (an inset or a legend). A line legend (a short line sample in the series'
   style with a label to its right; a row of short strokes 0.3 to 6 pt
   apart, each under 10 pt and the last perhaps only 1 pt, is a dashed
@@ -843,6 +867,14 @@ its own value for the other side.
   close as the colour bar's colours allow (matplotlib's 256 colours over
   counts 1 to 50 read 1 as 1.42 and 50 as 50.18).
 
+* **Colour bars drawn as gradients** (dm-book-596): an axial shading
+  painted in a long, narrow box (three times as long as wide or more,
+  showing half its axis or more) is recorded as a colour strip of 256
+  colours sampled along the box, as the one-pixel images other programs
+  draw: pgfplots' colour bars (each a form of one `sh`) value the heat
+  maps beside them. The bottom colour reads a little under the bar's
+  lowest label (half a sample: −0.0001 on 0 ... 0.04).
+
 * **Framed cells with no colour bar** (rationality-handbook-244, at the
   user's request: "if there is a colour bar, extract the data; if there is
   no colour bar but the cells are framed, extract the data"): when 80% of
@@ -1035,3 +1067,82 @@ Colours are read as exactly as the bar's pixels allow: a 64-colour bar
 over 16 years resolves a quarter of a year, so horowitz2014-004's years
 come out as 1992.78 and the like; each lies within its legend series'
 range (85-90 ... 00-05).
+
+* Heat map tiles may be outlined in any colour (parts.Parts.tiles; once
+  only unoutlined or white-edged): 2510.06844v1-039's grey-edged 7 x 7
+  matrix. Framed cells without a colour bar (squares, the user's rule for
+  rationality-handbook-244) take their printed number as their value.
+* A heat map drawn without tiles (`colourbar.add_number_cells`): a graph
+  with a category axis each way, no tiles, whose numbers stand on
+  coloured shapes in three colours or more (`nongraphs.numbers_on_colour`):
+  one point per crossing of the categories, its value the numbers within
+  half the categories' spacing, clockwise from the top
+  ("top,right,bottom,left"), the shape under the first its colour; the
+  graph's other marks go. 2510.06844v1-039's lower matrix, each cell cut
+  into four triangles (the user asked that each cell's contents be
+  reported).
+* Points of a line drawn without a clip keep the graph the line was found
+  in (their clip is its box): 0609184v2-003's inset curve, its last vertex
+  0.1 pt past the inset's box.
+
+* **Thinly framed cells** (2016syllogisms-indvl-diffs-003): a heat map's
+  cell filled and outlined in one path counts as a tile when its outline
+  is at most a tenth of its smaller side wide (`colourbar._thin_frame`:
+  0.16 pt round 6 x 5.4 pt cells); with no colour bar, the framed cells
+  are written as filled squares in their greys, as rationality-handbook-
+  244's.
+
+* **Overlapping hexagons are markers** (Fuchs_PhD-062): hexbin tiles do
+  not overlap; when over a tenth of the hexagons lie over another (centres
+  nearer than 0.9 of a width), they are markers, not a hexbin plot.
+
+* **Strokes outlined as ribbons** (w11093-031): a thick line drawn as
+  filled outlines, each a run of the polyline (one side out, the other
+  back, two caps of parallel edges with no corner between them), is read
+  along its middle: each corner paired with the nearest point of the
+  other side, the joints of the runs joined by colour, simplified within
+  half a width (`lines.outlined._ribbon_lines`). A run with round caps and
+  joins (Google-consumer-workloads-data-movement-005's Excel lines) that
+  is no ribbon as drawn is tried with each run of curves taken as its
+  chord (`_chorded`): its spike tips turn back as its caps do, so the
+  three pairs of turns back farthest apart are tried as the caps, the
+  first whose sides lie within 2 widths at the median and 5 at most
+  taken (the median not held to half a width: its joins loop across to
+  the other side). Runs that are no ribbons but
+  touch, thin and of one colour, are sliced as one outline
+  (`lines.outlined._outlined_pieces`). A chain may go past its plot by 10% when 80%
+  of its points are inside (a peak over a band's rule).
+* **Heat maps have no lines or bars** (2510.06844v1-047): a heat map's tiles
+  are kept out of the line finder (cells of one colour down a column were
+  chained into "dashed lines"), and rectangles found as bars in a plot
+  half covered by tiles (a facet strip's box against its side) are not
+  written; they still finish the graph, as before.
+* **Traced lines on a category axis** (Ernkvist_PhD-090): when the x ticks
+  part categories and the labels stand between them, a line traced from
+  dashes or outlines is read at the middle of every slot it spans (within
+  0.35 of a slot past its ends), as such a chart bends only there; slots
+  in a dashed line's holes (gaps over three times its usual gap, less a
+  usual gap at each end) give no point. Each closed contour of an
+  outlined line is traced as a run of it when the path as a whole spans a
+  fifth of the plot and the run a twentieth. Round-capped dashes are read
+  by their two farthest points, moved in by half their thickness
+  (`geometry.capsule`), in the plot and as legend samples. A line legend
+  is looked for within reach of the graph with its axis labels.
+* **Ternary regions** (dm-book-640): filled regions inside a ternary
+  triangle are written as "area" points, one per corner, a closing corner
+  on the first once; each is named by the legend patch of its fill.
+* **Lines beside markers** (FSE21-010): in a panel of a facet grid with
+  many markers, lines that the grid's legend names by line samples and
+  that join no markers are series of their own, written beside the
+  markers, as in the grid's line panels. Elsewhere a named curve among
+  markers stays a fitted model and is not written (log-inset).
+* **Legends of facet grids** (FSE21-010): a panel of a facet grid looks
+  for its line legend within a quarter of the whole grid's size of the
+  grid with its labels.
+* **Bent dashes** (Ernkvist_PhD-109): a dash folded round a corner of its
+  line - a closed outline of 5 to 8 edges, square-capped - is read by its
+  ends along its spread and never taken for a stub (half a dashed line's
+  dashes at most); filled legend dashes may be up to 2 pt thick. A line
+  drawn as one outline of 30 to 39 edges is read when it has a round cap
+  at each end (two runs of curves); straight-edged or capless outlines
+  need 40 (a stacked area's thin band is no line).

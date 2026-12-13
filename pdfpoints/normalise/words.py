@@ -15,7 +15,7 @@ from ..geometry import (
     mid_x,
     mid_y,
 )
-from ..model import Text, text_of
+from ..model import Point, Text, text_of
 from ..parse import (
     parse_date,
     parse_number,
@@ -223,6 +223,40 @@ def _apart_forms(o: Text, t: Text) -> bool:
     return a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
 
 
+_SLANT_WORD_EMS = 0.5  # s10664-022-10192-9-032: a slanted label's next word within 0.5 of a font size
+_SLANT_OFF_EMS = 0.1   # on its baseline within 0.1 of a font size
+_SLANT_SAME_SIN = 0.1  # running the same way: directions within about 6 degrees
+
+
+def _next_slanted_word(o: Text, t: Text) -> bool:
+    """Is t the next word of o, a slanted or turned text: as large, its
+    start on o's baseline (within _SLANT_OFF_EMS) a word space beyond o's
+    end (up to _SLANT_WORD_EMS)?  Distiller rewrote R's slanted names
+    without their spaces, each word a piece of its own ("typo" and
+    "fixing" 1.47 pt apart at 5.3 pt) - s10664-022-10192-9-032's TI and
+    XD panels.  Neighbouring labels lie side by side, off the baseline.
+    Letters on both sides of the gap: 2610.03095v1-019's cell values,
+    turned in a column of small cells, are numbers of their own."""
+    s = max(o["size"], 1e-6)
+    bx, by = o["p1"][0] - o["p0"][0], o["p1"][1] - o["p0"][1]
+    bl = math.hypot(bx, by)
+    if bl <= 1e-9 or abs(t["size"] - o["size"]) >= _SAME_SIZE_FRAC * s or \
+            not text_of(o).strip()[-1:].isalpha() or not text_of(t).strip()[:1].isalpha():
+        return False                       # (words: numbers turned in a column of cells are not)
+    ux, uy = bx / bl, by / bl
+    ang = math.degrees(math.atan2(uy, ux))
+    if abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG:
+        return False
+    tx, ty = t["p1"][0] - t["p0"][0], t["p1"][1] - t["p0"][1]
+    tl = math.hypot(tx, ty)
+    if tl <= 1e-9 or abs(tx / tl * uy - ty / tl * ux) > _SLANT_SAME_SIN:
+        return False                       # (not running the same way)
+    dx, dy = t["p0"][0] - o["p1"][0], t["p0"][1] - o["p1"][1]
+    along = dx * ux + dy * uy
+    off = abs(dx * uy - dy * ux)
+    return _WORD_GAP_EMS * s <= along <= _SLANT_WORD_EMS * s and off <= _SLANT_OFF_EMS * s
+
+
 def merge_texts(texts: list[Text]) -> list[Text]:
     """Join text pieces that continue each other on the same baseline."""
     out: list[Text] = []
@@ -266,6 +300,14 @@ def merge_texts(texts: list[Text]) -> list[Text]:
                         and not text_of(t).startswith(" "):
                     o["text"] = text_of(o) + " "
                 o["text"] = text_of(o) + text_of(t)
+                o["p1"] = t["p1"]
+                if "glyphs" in o and "glyphs" in t:
+                    o["glyphs"] = o["glyphs"] + t["glyphs"]
+                out[-1] = o
+                continue
+            if _next_slanted_word(o, t):
+                o = o.copy()
+                o["text"] = text_of(o).rstrip() + " " + text_of(t).lstrip()
                 o["p1"] = t["p1"]
                 if "glyphs" in o and "glyphs" in t:
                     o["glyphs"] = o["glyphs"] + t["glyphs"]
@@ -336,18 +378,40 @@ def split_numbers(t: Text) -> list[Text]:
     gl = [g for g in gl if not g[0].isspace()]
     out: list[Text] = []
     k = 0
-    up = t["up"]
     for w in words:
-        part = gl[k:k + len(w)]
+        out.append(_glyph_piece(t, gl[k:k + len(w)], w))
         k += len(w)
-        p0, p1 = part[0][1], part[-1][2]
-        xs = [p0[0], p1[0], p0[0] + up[0], p1[0] + up[0]]
-        ys = [p0[1], p1[1], p0[1] + up[1], p1[1] + up[1]]
-        u: Text = {**t, "text": w, "p0": p0, "p1": p1, "glyphs": part, "value": parse_number(w),
-                   "bbox": (min(xs), min(ys), max(xs), max(ys))}
-        u["center"] = (mid_x(u["bbox"]), mid_y(u["bbox"]))
-        out.append(u)
     return out
+
+
+def split_into_words(t: Text) -> list[Text]:
+    """A level text of two or more words as one item per word, placed by
+    its glyphs (text.labels: category labels set close together, read as
+    one string - zheng-phd-143's "diffutils findutils"); any other text
+    (turned, or without a glyph for each character) as itself."""
+    words = text_of(t).split()
+    gl = [g for g in t.get("glyphs") or [] if not g[0].isspace()]
+    if len(words) < 2 or t.get("rotated") or "up" not in t or len(gl) != sum(len(w) for w in words):
+        return [t]
+    out: list[Text] = []
+    k = 0
+    for w in words:
+        out.append(_glyph_piece(t, gl[k:k + len(w)], w))
+        k += len(w)
+    return out
+
+
+def _glyph_piece(t: Text, part: list[tuple[str, Point, Point]], w: str) -> Text:
+    """A level text's run of glyphs `part` as a text item of its own,
+    reading `w`, boxed by the run's baseline and the text's up vector."""
+    up = t["up"]
+    p0, p1 = part[0][1], part[-1][2]
+    xs = [p0[0], p1[0], p0[0] + up[0], p1[0] + up[0]]
+    ys = [p0[1], p1[1], p0[1] + up[1], p1[1] + up[1]]
+    u: Text = {**t, "text": w, "p0": p0, "p1": p1, "glyphs": part, "value": parse_number(w),
+               "bbox": (min(xs), min(ys), max(xs), max(ys))}
+    u["center"] = (mid_x(u["bbox"]), mid_y(u["bbox"]))
+    return u
 
 
 _WIDE_GAP_EMS = 0.75  # glyphs of one label: under 0.75 of a font size apart
@@ -366,28 +430,16 @@ def split_wide_gaps(t: Text) -> list[Text]:
             len(gl) != sum(len(w) for w in words):
         return [t]
     size = t.get("size") or 1.0
-    # (runs of words: [first glyph, end glyph, words])
-    runs: list[list] = []
+    # (runs of words: (first glyph, end glyph, words))
+    runs: list[tuple[int, int, list[str]]] = []
     k = 0
     for w in words:
         if runs and math.dist(gl[k - 1][2], gl[k][1]) < _WIDE_GAP_EMS * size:
-            runs[-1][1] = k + len(w)
-            runs[-1][2].append(w)
+            a, _e, ws = runs[-1]
+            runs[-1] = (a, k + len(w), [*ws, w])
         else:
-            runs.append([k, k + len(w), [w]])
+            runs.append((k, k + len(w), [w]))
         k += len(w)
     if len(runs) < 2:
         return [t]
-    out: list[Text] = []
-    up = t["up"]
-    for a, e, ws in runs:
-        part = gl[a:e]
-        w = " ".join(ws)
-        p0, p1 = part[0][1], part[-1][2]
-        xs = [p0[0], p1[0], p0[0] + up[0], p1[0] + up[0]]
-        ys = [p0[1], p1[1], p0[1] + up[1], p1[1] + up[1]]
-        u: Text = {**t, "text": w, "p0": p0, "p1": p1, "glyphs": part, "value": parse_number(w),
-                   "bbox": (min(xs), min(ys), max(xs), max(ys))}
-        u["center"] = (mid_x(u["bbox"]), mid_y(u["bbox"]))
-        out.append(u)
-    return out
+    return [_glyph_piece(t, gl[a:e], " ".join(ws)) for a, e, ws in runs]

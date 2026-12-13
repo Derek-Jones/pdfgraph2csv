@@ -67,6 +67,7 @@ from typing import (
 
 from .model import (
     CHECKING,
+    Axis,
     Box,
     GraphGeometry,
     GraphOut,
@@ -206,6 +207,46 @@ class Pluggable(Protocol):
 
 
 _P = TypeVar("_P", bound=Pluggable)
+_R = TypeVar("_R")
+_H = TypeVar("_H")
+
+
+def run_steps(steps: Sequence[_P], call: Callable[[_P], _R], *, where: str,
+              before: Callable[[_P], _H], after: Callable[[_P, _H, _R], bool],
+              check: Callable[[str, _H], None] | None = None) -> _P | None:
+    """Run a list of steps in order, the one runner of the normalisers,
+    axis detectors, graph steps, chart steps and naming steps: for each
+    step, `before` notes what it needs to compare (counts for --debug, the
+    records already there for made_by), `call` runs it, `check` checks the
+    records it leaves when PDFPOINTS_CHECK_MODEL is set (named "<where>
+    <step>"), and `after` records what it did; a true answer from `after`
+    stops the list there.  `check` and `after` are given what `before`
+    noted.  Returns the step that stopped it, or None."""
+    for step in steps:
+        held = before(step)
+        result = call(step)
+        if CHECKING and check is not None:
+            check(f"{where} {step.name}", held)
+        if after(step, held, result):
+            return step
+    return None
+
+
+def note_made_by(records: Sequence[Axis] | Sequence[GraphGeometry], seen: AbstractSet[int], name: str,
+                 extend: bool = True) -> None:
+    """Note on each record new since `seen` (ids) the step that made it:
+    "made_by", the steps that made and reworked it, in order ("ticks >
+    panels"), for the record of why each graph exists
+    (stages.report.why_lines); `extend`: whether this step adds its name
+    to an older record's (the graph step pair_graphs does not)."""
+    for r in records:
+        if id(r) in seen:
+            continue
+        old = r.get("made_by")
+        if not old:
+            r["made_by"] = name
+        elif extend and not old.endswith(name):
+            r["made_by"] = old + " > " + name
 
 
 class Habit:

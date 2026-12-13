@@ -9,7 +9,7 @@ watched the way the filter rules are.
 from __future__ import annotations
 
 from ..charts.assemble import add_bars_and_lines
-from ..charts.colourbar import add_heat_tiles
+from ..charts.colourbar import add_heat_tiles, add_number_cells
 from ..charts.errbars import lone_capped_bars
 from ..graphs import graph_for_symbol
 from ..model import CHECKING, GraphOut, Symbol, check_step
@@ -42,6 +42,7 @@ def heat_tiles(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
     with changes(ctx.page, symbols, "heat_tiles"):
         add_heat_tiles(ctx.graphs, symbols, it.paths, it.colour_strips, ctx.texts, it.pictures,
                        parts_of(ctx.page))
+        add_number_cells(ctx.graphs, symbols, ctx.texts, it.paths)
     found(ctx.page, "colour bars", strips=it.colour_strips, texts=ctx.texts)
     if CHECKING:
         check_step("heat tiles", symbols=symbols)

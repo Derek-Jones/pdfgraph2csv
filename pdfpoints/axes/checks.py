@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from ..geometry import median, tolerance
-from ..model import Axis, Box, ScaleTicks, Text, pieces_of
+from ..model import Axis, Box, ScaleTicks, Text, is_nominal, pieces_of
 from ..parts import parts_of
 from ..spatial import BucketIndex
 from .build import far_from_all, interior_side
@@ -53,17 +53,17 @@ def _category_line_in_plot(a: Axis, axes: list[Axis]) -> bool:
     data and its "categories" words beside it - 2605.01575v1-024's spikes
     of a jagged line up into the legend, its three unread names taken for
     categories."""
-    if a["orient"] != "y" or a["map"]["kind"] != "nominal" or "tickless" not in a.get("made_by", ""):
+    if a["orient"] != "y" or not is_nominal(a) or "tickless" not in a.get("made_by", ""):
         return False
     for b in axes:
-        if b["orient"] != "x" or not b["has_line"] or b["map"]["kind"] == "nominal":
+        if b["orient"] != "x" or not b["has_line"] or is_nominal(b):
             continue
         span = b["hi"] - b["lo"]
         if not b["lo"] + _IN_SPAN_FRAC * span < a["pos"] < b["hi"] - _IN_SPAN_FRAC * span:
             continue
         # (its foot on the x axis line, or inside the plot over it: below
         # the top of a numeric y axis standing on that line at its end)
-        top = max((c["hi"] for c in axes if c["orient"] == "y" and c["map"]["kind"] != "nominal" and
+        top = max((c["hi"] for c in axes if c["orient"] == "y" and not is_nominal(c) and
                    abs(c["lo"] - b["pos"]) <= _ON_AXIS_PT and
                    b["lo"] - _NEAR_END_FRAC * span <= c["pos"] <= b["hi"] + _NEAR_END_FRAC * span),
                   default=b["pos"])
@@ -104,7 +104,7 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
     for a in axes:
         if any(c is not a and c["orient"] == a["orient"] and abs(c["pos"] - a["pos"]) <= 1.0 and
                min(c["hi"], a["hi"]) - max(c["lo"], a["lo"]) > 0.5 * (a["hi"] - a["lo"]) and
-               a["map"]["kind"] != "nominal" and a["map"].get("n", 3) <= 2 for c in numcats):
+               not is_nominal(a) and a["map"].get("n", 3) <= 2 for c in numcats):
             continue
         if _shadowed(a, axes):
             continue
@@ -151,7 +151,7 @@ def _labels_in_frame(a: Axis, frames: list[Box]) -> bool:
     ends in the panel below, reached by the grid lines ending on the panel
     above (phd-thesis-048: "228 (3)", "1174 (3)" ... under each of its
     sixteen stacked ggplot panels, taken for x scales)."""
-    if a["map"]["kind"] == "nominal" or not a.get("labels") or not frames:
+    if is_nominal(a) or not a.get("labels") or not frames:
         return False
     k = 1 if a["orient"] == "x" else 0
     others = [f for f in frames if not f[k] - _FRAME_REACH_PT <= a["pos"] <= f[k + 2] + _FRAME_REACH_PT]
@@ -214,7 +214,7 @@ def _share_out_line(axes: list[Axis]) -> None:
     left on the whole line would be one plot found three times)."""
     groups = []
     for a in axes:
-        if not a["has_line"] or not a.get("tick_pos") or a["map"]["kind"] == "nominal":
+        if not a["has_line"] or not a.get("tick_pos") or is_nominal(a):
             continue
         for gr in groups:
             b = gr[0]
@@ -244,11 +244,11 @@ def _labels_past_plot(a: Axis, axes: list[Axis]) -> bool:
     that y axis's ends: a zero line inside the plot, the panel titles
     above the plot taken for its categories (2020.01.30.927558.full-023:
     "IIAB", "Delta", "M-Avg" over bars hanging from 0)."""
-    if a["orient"] != "x" or a["map"]["kind"] != "nominal" or not a.get("labels") or \
+    if a["orient"] != "x" or not is_nominal(a) or not a.get("labels") or \
             a.get("low_labels"):
         return False            # (labels set low on purpose: producers.habits.excel)
     for y in axes:
-        if y["orient"] != "y" or y["map"]["kind"] == "nominal" or not y["has_line"]:
+        if y["orient"] != "y" or is_nominal(y) or not y["has_line"]:
             continue
         span = y["hi"] - y["lo"]
         if not (y["lo"] + _PAST_PLOT_FRAC * span < a["pos"] < y["hi"] - _PAST_PLOT_FRAC * span) or \
@@ -276,14 +276,14 @@ def _labels_in_other_plot(a: Axis, axes: list[Axis]) -> bool:
     of the panel beside it (2401.16228v1-004: the right panel's grid lines
     took "missing", "29.3%", "newline" ... from the left panel's stacked
     bars for a category y axis)."""
-    if a["map"]["kind"] != "nominal" or not a.get("labels"):
+    if not is_nominal(a) or not a.get("labels"):
         return False
     # (y axes filed by position, so each x axis meets only those at its
     # left end: BehavioralNetworkScience-319, every x axis against every y
     # axis for each of a thousand category axes - 28 s)
     ys = BucketIndex(_CORNER_MEET_PT)
     for ya in axes:
-        if ya is not a and ya["orient"] == "y" and ya["has_line"] and ya["map"]["kind"] != "nominal":
+        if ya is not a and ya["orient"] == "y" and ya["has_line"] and not is_nominal(ya):
             ys.add(ya, ya["pos"])
     if not ys:
         return False
@@ -394,11 +394,11 @@ def _labels_inside(a: Axis) -> bool:
     # RankPseudo-RankIndependentObs-282's M, F over P, D1 ...)
     inside = all((p["center"][k] - a["pos"]) * a["inside"] > 0
                  for _, tx in a["labels"] for p in (pieces_of(tx) or [cast("Text", tx)]))
-    if (a.get("from_labels") or a["map"].get("n", 3) <= 2) and a["map"]["kind"] != "nominal":
+    if (a.get("from_labels") or a["map"].get("n", 3) <= 2) and not is_nominal(a):
         # (or fitted to two labels only: panel (f)'s grid line at 10^-11
         # took the legend's "0.2" and "1" for an x axis)
         return inside
-    if a["orient"] != "x" or a["map"]["kind"] != "nominal":
+    if a["orient"] != "x" or not is_nominal(a):
         return False
     return inside
 
@@ -419,11 +419,11 @@ def drop_duplicate_axes(axes: list[Axis]) -> list[Axis]:
     category axis of grid lines labelled with axis titles still gives way
     to the real axis half a grid line away: 3276496-020.)"""
     def shared(a: Axis, b: Axis) -> bool:
-        return (a["map"]["kind"] == "nominal" or b["map"]["kind"] == "nominal" or
+        return (is_nominal(a) or is_nominal(b) or
                 bool({id(t) for _, t in a.get("labels", ())} & {id(t) for _, t in b.get("labels", ())}))
 
     keep = []
-    order = sorted(axes, key=lambda a: (a["map"]["kind"] == "nominal", -len(a["ticks"]),
+    order = sorted(axes, key=lambda a: (is_nominal(a), -len(a["ticks"]),
                                         -a["tick_len"], a["map"]["resid"]))
     for a in order:
         dup = False

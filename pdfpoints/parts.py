@@ -122,9 +122,15 @@ class Parts:
             if rects:
                 self.rects += rects
         # (a tile may be edged in white: seaborn's cell separators, 0.006 pt
-        # white round each of 2610.03095v1-019's 1760 cells)
-        self.tiles = _tile_blocks([r for r in self.rects if r["filled"] and _shown(r) and
-                                   (not r["stroked"] or white_edge(r))])
+        # white round each of 2610.03095v1-019's 1760 cells; edged in grey
+        # or black only in a full grid - 2510.06844v1-039's correlation
+        # matrix; outlined squares crowding a scatter plot are markers,
+        # horowitz2014-004's)
+        plain = [r for r in self.rects if r["filled"] and _shown(r) and (not r["stroked"] or white_edge(r))]
+        edged = [r for r in self.rects if r["filled"] and _shown(r) and r["stroked"] and not white_edge(r)]
+        self.tiles = _tile_blocks(plain) + [
+            b for b in _tile_blocks(edged)
+            if _full_grid(b, median(r["w"] for r in b), median(r["h"] for r in b))]
         self.tile_paths = {r["path"].idx for block in self.tiles for r in block}
         # each heat map's outline: the box of its tiles (its frame's sides)
         self.tile_boxes = [(min(r["box"][0] for r in b), min(r["box"][1] for r in b),
@@ -595,8 +601,52 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
         for b in blocks.values():
             for grp in touching_groups([r["box"] + (k,) for k, r in enumerate(b)], _TILE_APART * min(tw, th)):
                 split.append([b[q[4]] for q in grp])
-        out += [b for b in split if len(b) >= _TILES_MIN or _full_grid(b, tw, th)]
+        out += [_uneven_columns(b, rects, tw, th) for b in split if len(b) >= _TILES_MIN or _full_grid(b, tw, th)]
     return out
+
+
+_COLUMN_FRAC = 0.25  # a spreadsheet column's cells up to a quarter wider or narrower (3030207.3030221-007)
+_ABUT_PT = 0.5       # side by side with a tile of the block within 0.5 pt
+
+
+def _uneven_columns(block: list[RectPart], rects: list[RectPart], tw: float, th: float) -> list[RectPart]:
+    """A block of tiles with the cells of columns a little wider or
+    narrower (a spreadsheet's column widths: 3030207.3030221-007's "remove
+    1M" column 5.3 pt wide, "copy 100" 6.8, the others 6.1): rectangles of
+    the tiles' height (5%), up to a quarter wider or narrower, side by side
+    with a tile of the block on its row (within 0.5 pt), added until none
+    is left - and the cells of the tiles' own size beyond them, cut off
+    from the block by the odd column (its "copy" columns)."""
+    y0 = min(r["box"][1] for r in block) - _ABUT_PT
+    y1 = max(r["box"][3] for r in block) + _ABUT_PT
+    have = {id(r) for r in block}
+    # (on the block's rows, anywhere along them: each joins only beside a
+    # cell already in)
+    odd = [r for r in rects if id(r) not in have and y0 <= r["cy"] <= y1 and
+           abs(r["h"] - th) <= _TILE_SAME * th and abs(r["w"] - tw) <= _COLUMN_FRAC * tw]
+    if not odd:
+        return block
+    out = list(block)
+    rows: dict[int, list[RectPart]] = {}
+    for r in out:
+        rows.setdefault(round(r["cy"] / th), []).append(r)
+    grew = True
+    while odd and grew:
+        grew = False
+        for r in list(odd):
+            row = rows.get(round(r["cy"] / th), [])
+            if any(abs(t["cy"] - r["cy"]) <= _ABUT_PT and
+                   min(abs(t["box"][0] - r["box"][2]), abs(t["box"][2] - r["box"][0])) <= _ABUT_PT for t in row):
+                out.append(r)
+                row.append(r)
+                rows[round(r["cy"] / th)] = row
+                odd.remove(r)
+                grew = True
+    return out
+
+
+_TOUCH_SPAN_CELLS = 16  # ESEUR page 30: a box over more than 16 grid cells is compared with every box
+_TOUCH_LATTICE_MAX = 64  # (ESEUR page 30: one holding more than 64 lattice points is not joined by them)
 
 
 def touching_groups(boxes: Sequence[_B], gap: float) -> list[list[_B]]:
@@ -608,19 +658,63 @@ def touching_groups(boxes: Sequence[_B], gap: float) -> list[list[_B]]:
     if len(boxes) < 2:
         return [list(boxes)]
     sets = DisjointSets(len(boxes))
-    size = max(max(b[2] - b[0], b[3] - b[1]) for b in boxes) + gap
-    cells: dict[tuple[int, int], list[int]] = {}
+
+    def near(a: _B, c: _B) -> bool:
+        return c[0] - a[2] <= gap and a[0] - c[2] <= gap and c[1] - a[3] <= gap and a[1] - c[3] <= gap
+
+    # (a grid of cells as large as the middle box: sized by the largest
+    # box, one box as large as ESEUR page 30's diagram put its 189 000
+    # little boxes in one cell, compared pair by pair.  A box over more
+    # than _TOUCH_SPAN_CELLS cells is compared with every box.)
+    sides = sorted(max(b[2] - b[0], b[3] - b[1]) for b in boxes)
+    mid = sides[len(sides) // 2]
+    size = max(mid + gap, 1e-3)
+    # (first, boxes holding one point of a lattice, grown by half the gap,
+    # touch: joined at once.  Overlapping boxes packed many to a cell,
+    # page 30's, then need no comparing.)
+    step = max(0.5 * max(mid, gap), 1e-3)
+    h = 0.5 * gap
+    first: dict[tuple[int, int], int] = {}
     for i, b in enumerate(boxes):
-        cells.setdefault((int(b[0] // size), int(b[1] // size)), []).append(i)
-    for (cx, cy), members in cells.items():
-        near = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in cells.get((cx + dx, cy + dy), ())]
+        x0, x1 = math.ceil((b[0] - h) / step), math.floor((b[2] + h) / step)
+        y0, y1 = math.ceil((b[1] - h) / step), math.floor((b[3] + h) / step)
+        if (x1 - x0 + 1) * (y1 - y0 + 1) > _TOUCH_LATTICE_MAX:
+            continue
+        for px in range(x0, x1 + 1):
+            for py in range(y0, y1 + 1):
+                k = first.setdefault((px, py), i)
+                if k != i:
+                    sets.union(min(i, k), max(i, k))
+    cells: dict[tuple[int, int], list[int]] = {}
+    big: list[int] = []
+    for i, b in enumerate(boxes):
+        x0, x1 = int((b[0] - gap) // size), int((b[2] + gap) // size)
+        y0, y1 = int((b[1] - gap) // size), int((b[3] + gap) // size)
+        if (x1 - x0 + 1) * (y1 - y0 + 1) > _TOUCH_SPAN_CELLS:
+            big.append(i)
+            continue
+        for cx in range(x0, x1 + 1):
+            for cy in range(y0, y1 + 1):
+                cells.setdefault((cx, cy), []).append(i)
+    for members in cells.values():
+        # (a cell's members by their set: only boxes of two sets compared,
+        # up to the first pair that touch)
+        by_set: dict[int, list[int]] = {}
         for i in members:
-            a = boxes[i]
-            for j in near:
-                if j > i:
-                    c = boxes[j]
-                    if c[0] - a[2] <= gap and a[0] - c[2] <= gap and c[1] - a[3] <= gap and a[1] - c[3] <= gap:
-                        sets.union(i, j)
+            by_set.setdefault(sets.find(i), []).append(i)
+        groups = list(by_set.values())
+        for x in range(len(groups)):
+            for y in range(x + 1, len(groups)):
+                gx, gy = groups[x], groups[y]
+                if sets.find(gx[0]) == sets.find(gy[0]):
+                    continue
+                if any(near(boxes[i], boxes[j]) for i in gx for j in gy):
+                    sets.union(min(gx[0], gy[0]), max(gx[0], gy[0]))
+    for i in big:
+        a = boxes[i]
+        for j in range(len(boxes)):
+            if j != i and near(a, boxes[j]) and sets.find(i) != sets.find(j):
+                sets.union(min(i, j), max(i, j))
     return [[boxes[i] for i in group] for group in sets.groups()]
 
 
@@ -698,6 +792,13 @@ def parts_of(page: Page, debug: bool = False) -> Parts:
             print(f"[debug] page {page.number} parts: {parts.describe()}", file=sys.stderr)
         return parts
     return page.index.get("parts", paths, build)
+
+
+def filled_rects(page: Page) -> list[RectPart]:
+    """The page's rectangles filled with a colour: bar candidates for the
+    axis steps that read an axis from bars (bar_feet, bare_bars,
+    legend_categories)."""
+    return [r for r in parts_of(page).rects if r["filled"] and r["path"].fill_rgb is not None]
 
 
 def untiled(paths: list[Path], page: Page) -> list[Path]:
