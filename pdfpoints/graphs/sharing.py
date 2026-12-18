@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from ..geometry import overlap_area, rect_area, tolerance
 from ..model import Axis, GraphGeometry, axis_copy, is_nominal
-from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
+from .common import BARE_MIN_TICKS, END_TOL_FRAC, TICK_TOL_FRAC, TICK_TOL_PT
 from .lookup import order_graphs
 
 if TYPE_CHECKING:
@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
 _ROW_STEP = 2      # the panels of a row step at most twice the axis's length
 _ROW_CORNER_PT = 2.0  # a bare axis at the end of an x axis: within 2 pt
+
 
 
 def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Page) -> list[GraphGeometry]:
@@ -45,10 +46,10 @@ def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Pag
         if not a["has_line"] or is_nominal(a) or a.get("shared"):
             continue
         span = a["hi"] - a["lo"]
-        ttol = tolerance(_TICK_TOL_PT, _TICK_TOL_FRAC, span)
-        etol = max(1.0, _END_TOL_FRAC * span)
+        ttol = tolerance(TICK_TOL_PT, TICK_TOL_FRAC, span)
+        etol = max(1.0, END_TOL_FRAC * span)
         want = sorted(a.get("tick_pos") or [])
-        if len(want) < _BARE_MIN_TICKS:
+        if len(want) < BARE_MIN_TICKS:
             continue
         same = [b for b in page.axis_facts.bare_axes if b["orient"] == "y" and b["pos"] > a["pos"] and
                 abs(b["lo"] - a["lo"]) <= etol and abs(b["hi"] - a["hi"]) <= etol and
@@ -121,15 +122,11 @@ def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page) -> list[GraphGeo
     if len(rows) < 2 or len(cols) < 2:
         return graphs
 
-    def agrees(row: Sequence[float], want: Sequence[float]) -> bool:
-        n = sum(1 for t in row if any(abs(t - u) <= 1.0 for u in want))
-        return n >= _COPY_MIN_TICKS and n >= _COPY_AGREE * len(row)
-
     def ticked(orient: str, pos: float, lo: float, hi: float, want: Sequence[float], across: float) -> bool:
         # (the row along its edge, within 5% of the cell across: matplotlib
         # files the tick rows 3.5 pt inside the frame of page 62's cells)
         return any(b["orient"] == orient and abs(b["pos"] - pos) <= tolerance(_CELL_PT, _CELL_EDGE_FRAC, across) and
-                   b["lo"] >= lo - _CELL_PT and b["hi"] <= hi + _CELL_PT and agrees(b["tick_pos"], want)
+                   b["lo"] >= lo - _CELL_PT and b["hi"] <= hi + _CELL_PT and _ticks_agree(b["tick_pos"], want)
                    for b in page.axis_facts.bare_axes)
     out = list(graphs)
     for y0, y1 in rows:
@@ -243,6 +240,13 @@ _COPY_MIN_TICKS = 3  # a copied axis line has a row of 3 ticks or more
 _COPY_AGREE = 0.8    # 80% of them agreeing
 
 
+def _ticks_agree(row: Sequence[float], want: Sequence[float]) -> bool:
+    """Does a row of ticks repeat the ticks `want`: three or more, and 80%
+    of the row, within 1 pt of them?"""
+    n = sum(1 for t in row if any(abs(t - u) <= 1.0 for u in want))
+    return n >= _COPY_MIN_TICKS and n >= _COPY_AGREE * len(row)
+
+
 def _copy_of_axis_line(lo: float, hi: float, pp: float, xa: Axis, *, page: Page) -> bool:
     """Is the horizontal line lo...hi at height pp a copy of the line under
     x axis xa - the same ends (within 2 pt) as a line at xa's own place,
@@ -256,11 +260,7 @@ def _copy_of_axis_line(lo: float, hi: float, pp: float, xa: Axis, *, page: Page)
     # (rows of three ticks or more: the frame's two corners are no row)
     rows = [b.get("tick_pos") or () for b in page.axis_facts.bare_axes
             if b["orient"] == "x" and abs(b["pos"] - pp) <= 1.0 and len(b.get("tick_pos") or ()) >= _COPY_MIN_TICKS]
-
-    def agrees(row: Sequence[float]) -> bool:
-        n = sum(1 for t in row if any(abs(t - u) <= 1.0 for u in ticks))
-        return n >= _COPY_MIN_TICKS and n >= _COPY_AGREE * len(row)
-    if rows and not any(agrees(r) for r in rows):
+    if rows and not any(_ticks_agree(r, ticks) for r in rows):
         return False
     return any(abs(l2 - lo) <= 2.0 and abs(h2 - hi) <= 2.0 and abs(p2 - xa["pos"]) <= 2.0
                for l2, h2, p2 in list(page.axis_facts.dark_lines[0]) + list(page.axis_facts.all_lines[0]))

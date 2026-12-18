@@ -1,0 +1,62 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,ICT-adjusted: software low,0,1980,4.67757,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1980,3.5655,black,#000000
+1,1,line,ICT-adjusted: software low,0,1981,2.66195,black,#000000
+1,1,line,ICT-adjusted: software high,0,1981,2.74883,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1981,1.58463,black,#000000
+1,1,line,ICT-adjusted: software low,0,1982,0.924342,black,#000000
+1,1,line,ICT-adjusted: software high,0,1982,1.07436,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1982,0.773749,black,#000000
+1,1,line,ICT-adjusted: software low,0,1983,1.67151,black,#000000
+1,1,line,ICT-adjusted: software high,0,1983,1.75144,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1983,1.47458,black,#000000
+1,1,line,ICT-adjusted: software low,0,1984,2.17542,black,#000000
+1,1,line,ICT-adjusted: software high,0,1984,2.36655,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1984,1.7708,black,#000000
+1,1,line,ICT-adjusted: software low,0,1985,3.54404,black,#000000
+1,1,line,ICT-adjusted: software high,0,1985,3.72188,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1985,2.88122,black,#000000
+1,1,line,ICT-adjusted: software low,0,1986,4.4343,black,#000000
+1,1,line,ICT-adjusted: software high,0,1986,4.7297,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1986,3.3092,black,#000000
+1,1,line,ICT-adjusted: software low,0,1987,4.48395,black,#000000
+1,1,line,ICT-adjusted: software high,0,1987,4.81658,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1987,2.68558,black,#000000
+1,1,line,ICT-adjusted: software low,0,1988,4.88608,black,#000000
+1,1,line,ICT-adjusted: software high,0,1988,5.21622,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1988,3.16994,black,#000000
+1,1,line,ICT-adjusted: software low,0,1989,6.8322,black,#000000
+1,1,line,ICT-adjusted: software high,0,1989,7.33784,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1989,5.27487,black,#000000
+1,1,line,ICT-adjusted: software low,0,1990,6.8322,black,#000000
+1,1,line,ICT-adjusted: software high,0,1990,7.44036,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1990,5.50169,black,#000000
+1,1,line,ICT-adjusted: software low,0,1991,5.51162,black,#000000
+1,1,line,ICT-adjusted: software high,0,1991,5.98077,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1991,3.97147,black,#000000
+1,1,line,ICT-adjusted: software low,0,1992,3.11372,black,#000000
+1,1,line,ICT-adjusted: software high,0,1992,3.496,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1992,2.29705,black,#000000
+1,1,filled-rectangle,Baseline: not adjusted for ICT,1,1993,-1.16078,black,#000000
+1,1,filled-rectangle,Baseline: not adjusted for ICT,1,1993,-1.16078,black,#000000
+1,1,filled-rectangle,Baseline: not adjusted for ICT,1,1993,-1.16078,black,#000000
+1,1,line,ICT-adjusted: software low,0,1993,2.6715,black,#000000
+1,1,line,ICT-adjusted: software high,0,1993,3.14848,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1993,1.9476,black,#000000
+1,1,line,ICT-adjusted: software low,0,1994,2.14066,black,#000000
+1,1,line,ICT-adjusted: software high,0,1994,2.51599,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1994,1.85106,black,#000000
+1,1,line,ICT-adjusted: software low,0,1995,3.31231,black,#000000
+1,1,line,ICT-adjusted: software high,0,1995,3.76326,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1995,2.25569,black,#000000
+1,1,line,ICT-adjusted: software low,0,1996,4.61799,black,#000000
+1,1,line,ICT-adjusted: software high,0,1996,5.06602,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1996,2.85727,black,#000000
+1,1,line,ICT-adjusted: software low,0,1997,5.06332,black,#000000
+1,1,line,ICT-adjusted: software high,0,1997,5.40736,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1997,3.3454,black,#000000
+1,1,line,ICT-adjusted: software low,0,1998,5.63325,black,#000000
+1,1,line,ICT-adjusted: software high,0,1998,6.05027,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1998,4.12153,black,#000000
+1,1,line,ICT-adjusted: software low,0,1999,7.38823,black,#000000
+1,1,line,Baseline: not adjusted for ICT,0,1999,5.63325,black,#000000

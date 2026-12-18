@@ -7,15 +7,15 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Any, Callable
+from decimal import Decimal
+from typing import TYPE_CHECKING, Any, Callable, cast
 
 from ..charts import BOX_SHAPES
+from ..charts.eligible import legend_looks, reportable
 from ..charts.finance import PRICE_SHAPES
 from ..colours import color_name
 from ..context import SETTINGS
-from ..geometry import overlap_area, rect_area
-from ..graphs import clip_graph, graph_locator
+from ..graphs import graph_locator
 from ..graphs.twin_axes import both_x_scales, twin_key, twin_view
 from ..marks.symbols import LINE_SHAPES
 from ..model import RGB, Drawn, GraphOut, Legend, LinearMap, Symbol, is_nominal
@@ -49,64 +49,6 @@ if TYPE_CHECKING:
     from ..naming.legend.namer import SeriesNamer
     from ..options import Options
     from ..page import Page
-
-
-def legend_looks(legend: Legend) -> set[tuple[str, str]]:
-    """(shape, colour) of the legend keys: markers that look like a key."""
-    return {(k["shape"], color_name(k["rgb"])[1]) for k in legend.symbols()}
-
-
-_MARKER_MAX_PT = 3.5    # markers up to 3.5 pt are reported in any plot
-_MARKER_MAX_SIDE = 0.4  # (or 0.4 of a small plot's side)
-_KEY_MAX_SIDE = 0.25    # a bigger legend-like marker up to a quarter of the side
-
-
-def marker_sized(s: Symbol, g: GraphOut, opts: Options, keyed: AbstractSet[tuple[str, str]] = frozenset()) -> bool:
-    """Whether a symbol is small enough to be a marker of graph g.  Markers
-    are small: at most --max-symbol-frac (0.1) of the plot's shorter side,
-    but in tiny panels (small multiples) a few points of marker are still
-    a large share of the panel, so 3.5 pt (at most 0.4 of the side) always
-    passes.  A shape with the shape and colour of a legend key is a marker
-    up to a quarter of the side (charts that print an id inside each big
-    marker); the keys themselves are not (ggplot draws a big white square
-    behind each key).  Bars, line corners, lone error bars and heat-map
-    tiles have no marker size (2602.04824v1-010: a 5 x 5 map's tiles, 36
-    pt wide)."""
-    if s["shape"] in ("bar", "line", "stem", "tick", "errorbar", "tile") or s["shape"] in BOX_SHAPES or s["shape"] in PRICE_SHAPES or \
-            s.get("cell") or s.get("marker"):
-        return True
-    x0, y0, x1, y1 = g["rect"]
-    side = min(x1 - x0, y1 - y0)
-    if s["size"] <= max(opts.max_frac * side, min(_MARKER_MAX_PT, _MARKER_MAX_SIDE * side)):
-        return True
-    return s["size"] <= _KEY_MAX_SIDE * side and (s["shape"], color_name(s["rgb"])[1]) in keyed
-
-
-_OUTSIDE_SIDES = 0.5  # a point outside its graph by half its size is not reported
-_CLIP_SHARE = 0.1     # a clip sharing under 10% with its graph belongs elsewhere
-_EDGE_SIZES = 0.25    # (unless it holds the graph, the marker's middle within a quarter of its size)
-
-
-def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: Options, key: bool = False, keyed: AbstractSet[tuple[str, str]] = frozenset(), *, page: Page) -> bool:
-    """Whether a symbol at distance d from its graph g may be one of its
-    data points: not far from every graph (more than half the graph's
-    larger side) nor drawn in a plot box that is not a graph found, unless
-    drawn in g or a legend key; and of marker size."""
-    x0, y0, x1, y1 = g["rect"]
-    w, h = x1 - x0, y1 - y0
-    if not key and clip_graph(graphs, s, page=page) is not g:
-        if d > _OUTSIDE_SIDES * max(w, h):
-            return False                  # far from every graph (and not drawn in one)
-        c = s.get("clip")
-        # (a clip holding the whole graph - the page's - is no other plot's
-        # box for a marker on the box's edge, its middle within a quarter
-        # of its size: SensitizationDegenChanges-010's triangles at 0, their
-        # middles 0.04 pt under the x axis, the page their clip; drawings
-        # further off stay out: song2025rigorous-002's stippled hare)
-        if d > 0 and c and overlap_area(g["rect"], c) < _CLIP_SHARE * max(rect_area(c), 1e-9) and \
-                not (d <= _EDGE_SIZES * s["size"] and c[0] <= x0 and c[1] <= y0 and c[2] >= x1 and c[3] >= y1):
-            return False                  # drawn in a plot box that is not a graph found
-    return marker_sized(s, g, opts, keyed if not key else frozenset())
 
 
 def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: Legend, namer: SeriesNamer, opts: Options, bars: dict[int, ErrorBars] | None = None, drawn: dict[int, Drawn] | None = None, *, page: Page) -> list[Row]:
@@ -190,7 +132,10 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
         if (rd := s.get("ridge")) is not None:
             # a ridge's corner: its category and its height over the
             # baseline, in units of the baselines' spacing (charts.ridges)
-            y_num, y_cat = None, f"{rd[0]},{ridge_height(rd[1])}"
+            if s.get("ridge_x"):
+                x_num, x_cat = None, f"{rd[0]},{ridge_height(rd[1])}"   # (a ridgeline turned on its side)
+            else:
+                y_num, y_cat = None, f"{rd[0]},{ridge_height(rd[1])}"
         # (categories that are numbers in order, a marker or line point on
         # them: an estimate of its number, used when some point of the
         # graph stands between categories - after the loop)
@@ -201,8 +146,8 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             if x_cat is not None and not is_key and (s["shape"] not in _AT_CATEGORY_SHAPES or
                                                      (s["shape"] == "bar" and _dense_bars(g, symbols, dense))) and \
             s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES else None
-        if s.get("x_category") is not None and not g["rot"]:
-            x_num, x_cat = None, s["x_category"]     # a whole group of bars in one category
+        if (slot := s.get("slot")) is not None and not g["rot"]:
+            x_num, x_cat = None, slot[0]     # a whole group of bars in one category
         if (xv := s.get("x_value")) is not None:
             x_num, x_cat = xv, None                  # a printed value (charts.valuecol)
         if s["shape"] == "bar":
@@ -244,7 +189,7 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
                 # go with the series)
                 series = ",".join(([series] if series else []) + f["names"])
         elif sn := g.get("strip_names"):
-            # (a panel of its own named by its grid's strips - facets.strip_named_panels)
+            # (a panel of its own named by its grid's strips - facets.strip_named_panels, lattice.find_lattices)
             strip_x = sn.get("x") or ""
             strip_y = sn.get("y") or ""
         # (a category of two rows of labels: the outer one its group's
@@ -304,6 +249,8 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
         if (val := s.get("value")) is not None and \
                 not (is_key and s["shape"] != "tile"):
             extra["value"] = val
+        elif (kv := s.get("key_value")) is not None:
+            extra["value"] = kv             # (a key's range, "a,b")
         mx, my = g["x"]["map"], g["y"]["map"]
         if unturn:
             px, py = unturn((s["cx"], s["cy"]))
@@ -325,13 +272,23 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
                 moves.append((row, "x_coord", map_value(g["x"]["map"], tb[1])))
             elif not data_x and y_num is not None:
                 moves.append((row, "y_coord", map_value(g["y"]["map"], tb[1])))
-        if est is not None and x_cat is not None and s.get("x_category") is None and s.get("x_value") is None \
+        if est is not None and x_cat is not None and "slot" not in s and s.get("x_value") is None \
                 and not g.get("facet"):
             stands_between[id(g)] = stands_between.get(id(g), False) or est[2] > _BETWEEN_FRAC
             estimates.setdefault(id(g), []).append((row, est[0], value_digits(
                 LinearMap(kind="linear", a=est[1], b=0.0, n=0, resid=0.0, range=0.0), est[0], d_res, d_least, guard=d_guard)))
         rows.append(row)
-        orders.append((1, s["x_rank"]) if s.get("x_category") is not None and not g["rot"] else x_order(mx, xc, x_num, x_cat))
+        if s.get("ridge_x"):
+            # (a turned ridge's corners by category, up the y axis within
+            # one: they were made so - its x cell "category,height" is no
+            # number to sort among the graph's others)
+            # (by the category's place along x, so that they sort among
+            # other rows on the same categories: a bean plot's lines,
+            # charts.beans)
+            names = [nm for _, nm in sorted(cast(list[tuple[float, str]], g["x"]["map"].get("ticks") or []))]
+            orders.append((1, names.index(s["ridge"][0]) if s["ridge"][0] in names else 0))
+        else:
+            orders.append((1, slot[1]) if slot is not None and not g["rot"] else x_order(mx, xc, x_num, x_cat))
         # (an axis labelled in exponent form, "10^154" or "2e5": its values
         # written so too - the user asked for this; cli.cell)
         if exponent_labels(g["x"]):
@@ -401,8 +358,8 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             row["x_top_group"] = top_group
         if strip_y:
             row["y_right"] = strip_y if row.get("y_right", "") == "" else f"{row['y_right']},{strip_y}"
-        if s.get("x_value") is not None and row.get("x_coord_low") is not None:
-            row["x_coord_low"] = row["x_coord_high"] = ""     # (printed: exact)
+        if (s.get("x_value") is not None or s.get("ridge_x")) and row.get("x_coord_low") is not None:
+            row["x_coord_low"] = row["x_coord_high"] = ""     # (printed: exact; a turned ridge's x a category)
         if opts.errbars:
             row.update(error_bar_values(g, x_num if x_cat is None else None, y_num if y_cat is None else None,
                                         (bars or {}).get(si)))
@@ -580,6 +537,25 @@ _BRACKETED = re.compile(r"^\((.*)\)$")   # "(166)": the number in brackets
 
 _NO_VALUE = ("-", "\u2013", "\u2014")   # a cell printed with a dash holds no value
 _PLAIN_NUMBER = re.compile(r"-?(?:\d+(?:\.\d*)?|\.\d+)")
+# a number printed in powers of ten, "7·10^-2" (pgfplots' nodes near coords
+# of small values: apiace-jwe-2024-033)
+_POWER_NUMBER = re.compile(r"(-?(?:\d+(?:\.\d*)?|\.\d+))[x\u00d7\u00b7\u22c5*]10\^([+-]?\d+)")
+
+
+def _plain_printed(text: str) -> str:
+    """`text` with a number printed in powers of ten ("7·10^-2") written out
+    as a plain decimal ("0.07"), so its significant digits stay its own,
+    and a number marked by stars ("*** 0.873") as the number; any other
+    text as it is."""
+    # (a number marked significant by stars, "*** 0.873": the number -
+    # ICSE24_Extrapolation-007's heat-map cells)
+    t = text.replace(" ", "").strip("*")
+    if t != text.replace(" ", "") and _PLAIN_NUMBER.fullmatch(t):
+        return t
+    m = _POWER_NUMBER.fullmatch(t)
+    if m is None:
+        return text
+    return format(Decimal(m.group(1) + "e" + m.group(2)), "f")
 
 
 def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> None:
@@ -590,7 +566,7 @@ def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> 
     share) leaves it (the user asked for this: 2310.07991-003's license
     counts over the bars, 2604.07769v1-006's correlations in the cells).
     Bars written as ranges keep their ends."""
-    text = str(s.get("label", "")).strip().replace("\u2212", "-")
+    text = _plain_printed(str(s.get("label", "")).strip().replace("\u2212", "-"))
     if s["shape"] == "tile" and text in _NO_VALUE:
         row["value"] = ""               # (a cell marked empty: 2610.03095v1-019's "-")
         return

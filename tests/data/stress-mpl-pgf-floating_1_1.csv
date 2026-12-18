@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant,"49.9997,97.0001",steelblue,#1f77b4
+1,1,bar,,0,Bee,"0.62995,2.4",steelblue,#1f77b4
+1,1,bar,,0,Cat,"15.0001,28",steelblue,#1f77b4

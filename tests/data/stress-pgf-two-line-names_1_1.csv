@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant setting 1,48.99924,steelblue,#1f77b4
+1,1,bar,,0,Bee setting 2,16.00001,steelblue,#1f77b4
+1,1,bar,,0,Cat setting 3,54.9991,steelblue,#1f77b4
+1,1,bar,,0,Dog setting 4,60.99896,steelblue,#1f77b4
+1,1,bar,,0,Eel setting 5,96.99813,steelblue,#1f77b4
+1,1,bar,,0,Fox setting 6,99.99806,steelblue,#1f77b4
+1,1,bar,,0,Gnu setting 7,85.99838,steelblue,#1f77b4

@@ -60,7 +60,7 @@ def _round_polygon(uniq: list[Point], x0: float, y0: float, x1: float, y1: float
     return r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs)
 
 
-_RAYS_MIN = 3          # rays from a hub: three or more,
+RAYS_MIN = 3          # rays from a hub: three or more,
 _RAYS_EVEN = 0.1       # as long as each other within 10%
 
 
@@ -71,14 +71,14 @@ def _rays_from_hub(sp: Subpath, size: float) -> tuple[str, Point] | None:
     four level and upright rays, "cross" for four diagonal ones, else
     "asterisk", the hub) or None."""
     verts = vertices(sp)
-    if len(verts) > 1 and math.dist(verts[0], verts[-1]) <= _VERTEX_SAME_FRAC * size:
+    if len(verts) > 1 and math.dist(verts[0], verts[-1]) <= VERTEX_SAME_FRAC * size:
         verts = verts[:-1]
-    if len(verts) < 2 * _RAYS_MIN or len(verts) % 2:
+    if len(verts) < 2 * RAYS_MIN or len(verts) % 2:
         return None
     for start in (0, 1):
         hubs, tips = verts[start::2], verts[1 - start::2]
         hub = hubs[0]
-        if all(math.dist(q, hub) <= _VERTEX_SAME_FRAC * size for q in hubs):
+        if all(math.dist(q, hub) <= VERTEX_SAME_FRAC * size for q in hubs):
             break
     else:
         return None
@@ -86,7 +86,7 @@ def _rays_from_hub(sp: Subpath, size: float) -> tuple[str, Point] | None:
     if min(rs) <= 0 or max(rs) > (1 + _RAYS_EVEN) * min(rs):
         return None
     if len(tips) == 4:
-        level = all(abs(q[0] - hub[0]) <= _VERTEX_SAME_FRAC * size or abs(q[1] - hub[1]) <= _VERTEX_SAME_FRAC * size
+        level = all(abs(q[0] - hub[0]) <= VERTEX_SAME_FRAC * size or abs(q[1] - hub[1]) <= VERTEX_SAME_FRAC * size
                     for q in tips)
         return ("plus" if level else "cross"), hub
     return "asterisk", hub
@@ -249,7 +249,7 @@ _RING_INNER_FRAC = 0.9    # a ring's inner radii are under 0.9 of the outer
 _RING_EVEN = 0.1          # inner radii alike within 10% of the outer
 _RING_OUTER = 0.95        # outer radii over 95% of the largest
 _RING_MIN_INNER = 0.3     # the inner over 30% of it
-_VERTEX_SAME_FRAC = 0.01  # vertices within 1% of the size are one
+VERTEX_SAME_FRAC = 0.01  # vertices within 1% of the size are one
 _VERTEX_TIDY_FRAC = 0.05  # (failing a shape, within 5%)
 _VERTEX_TIDY_MAX = 8      # (for 8 vertices or fewer, box aspect 0.8 or more,
 _VERTEX_TIDY_FILL = 0.4   # what is left covering 40% of the box)
@@ -257,7 +257,7 @@ _EQUILATERAL_LO = 0.8     # an equilateral triangle: box aspect 0.8 to 0.93
 _EQUILATERAL_HI = 0.93    # (sqrt(3)/2 is 0.866)
 _RECT_ASPECT = 0.5        # a rectangle (or diamond) has aspect 0.5 or more
 _DIAMOND_TIP_FRAC = 0.12  # a diamond's tips within 12% of the box's middle lines
-_ROUND_POLYGON = 13       # a polygon of 13 corners or more, about round, is a circle
+_ROUND_POLYGON = 10       # a polygon of 10 corners or more, about round, is a circle (ea5a2e23ea0f, pdf-stress: octave's circles are decagons; no marker has 10 corners round)
 _OCTAGON = 8              # (or 8 corners, one at each compass point: _cardinal_octagon)
 _DOT_MAX_PT = 1.0         # a polygon under 1 pt of 8 corners or more, about round, is a dot
 _DOT_CORNERS = 8
@@ -279,6 +279,43 @@ def _radius_spread(uniq: list[Point], x0: float, y0: float, x1: float, y1: float
     return (max(rs) - min(rs)) / r if r > 0 else 0.0
 
 
+_SPUR_MIN_PT = 1e-3  # a spur is 0.001 pt long or more (unified-noise-bayes-019)
+_SPUR_FRAC = 0.1  # a spur out and back at a round shape's start: under a tenth of its size (evolution-debian-linux-software-net-005)
+
+
+def _without_spur(sp: Subpath) -> Subpath | None:
+    """A round shape (three arcs or more) begun with a short line out from
+    its start and ended by the line back to it, a spur under a tenth of the
+    shape's size, the curves of no length dropped: the shape alone, or None
+    if it has none.  A stroke converted to outlines leaves such a slit:
+    evolution-debian-linux-software-net-005's Figure 5 discs each start
+    0.2 pt out at the ring round them (2.1 pt in radius)."""
+    segs = list(sp.segs)
+    if len(segs) < 2 + _CIRCLE_ARCS or segs[0][0] != "l" or segs[-1][0] != "l":
+        return None
+    first, last = segs[0][1], segs[-1][1]
+    if math.hypot(last[0] - sp.start[0], last[1] - sp.start[1]) > 1e-6:
+        return None
+    pt = first
+    inner: list[Seg] = []
+    for seg in segs[1:-1]:
+        if seg[0] == "c" and all(math.hypot(q[0] - pt[0], q[1] - pt[1]) <= 1e-6 for q in seg[1:]):
+            continue                        # (a curve of no length)
+        inner.append(seg)
+        pt = seg[-1]
+    if sum(1 for seg in inner if seg[0] == "c") < _CIRCLE_ARCS or \
+            math.hypot(pt[0] - first[0], pt[1] - first[1]) > 1e-6:
+        return None
+    x0, y0, x1, y1 = bbox_of([first, *(q for seg in inner for q in seg[1:])])
+    spur = math.hypot(first[0] - sp.start[0], first[1] - sp.start[1])
+    # (a line of no length is no spur: unified-noise-bayes-019's MATLAB
+    # circles, a line to their start at each end, are rebuilt from their
+    # fragments as before)
+    if spur < _SPUR_MIN_PT or spur >= _SPUR_FRAC * max(x1 - x0, y1 - y0):
+        return None
+    return Subpath(first, Segs(inner), True)
+
+
 def _classify_subpath(sp: Subpath) -> Symbol | None:
     pts = [sp.start]
     curves = lines = 0
@@ -288,6 +325,8 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
             curves += 1
         else:
             lines += 1
+    if lines == 2 and curves >= _CIRCLE_ARCS and (bare := _without_spur(sp)) is not None:
+        return _classify_subpath(bare)
     end = pts[-1]
     x0, y0, x1, y1 = bbox_of(pts)
     w, h = x1 - x0, y1 - y0
@@ -339,8 +378,8 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
         # 5%: SensitizationDegenChanges-010's triangles each repeat a corner
         # 0.05 pt off and turn back 0.1 pt at the apex - seven corners)
         n = 0
-        for vtol in (_VERTEX_SAME_FRAC, _VERTEX_TIDY_FRAC):
-            if shape is not None or (vtol != _VERTEX_SAME_FRAC and (n > _VERTEX_TIDY_MAX or aspect < _EQUILATERAL_LO)):
+        for vtol in (VERTEX_SAME_FRAC, _VERTEX_TIDY_FRAC):
+            if shape is not None or (vtol != VERTEX_SAME_FRAC and (n > _VERTEX_TIDY_MAX or aspect < _EQUILATERAL_LO)):
                 break           # (compact shapes only: not the slivers and specks of
                                 # LogicProbPragSyllogistic_Reasoning-013's traced bitmap)
             verts = vertices(sp)
@@ -351,7 +390,7 @@ def _classify_subpath(sp: Subpath) -> Symbol | None:
             if len(uniq) > 1 and math.hypot(uniq[-1][0] - uniq[0][0], uniq[-1][1] - uniq[0][1]) <= vtol * size:
                 uniq.pop()
             n = len(uniq)
-            if vtol != _VERTEX_SAME_FRAC and abs(polygon_area(uniq)) < _VERTEX_TIDY_FILL * w * h:
+            if vtol != VERTEX_SAME_FRAC and abs(polygon_area(uniq)) < _VERTEX_TIDY_FILL * w * h:
                 break           # (what is left must fill its box as a marker does)
             if n == 3:
                 shape = "triangle"

@@ -1,0 +1,422 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,Agent-authored code (%),y_base,color,color_hex,axis
+1,2,area,Vibe coding,0,2026.059139785,50.0000003,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.059139785,50.0000003,,50.0000003,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.059139785,99.9999999,,50.0000003,mediumseagreen,#55a868,left
+1,2,area,Vibe coding,0,2026.0618279575,66.6666671,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0618279575,66.6666671,,66.6666671,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0618279575,99.9999999,,66.6666671,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0622462598,,75.6483687,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0622462598,,75.6483687,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0672043017,74.9999997,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0672043017,74.9999997,,74.9999997,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0672043017,99.9999999,,74.9999997,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0672043017,,83.3333331,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0672043017,,83.3333331,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0725806451,46.153846,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0725806451,61.5384614,,46.153846,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0725806451,99.9999999,,61.5384614,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0725806451,,74.477386,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0725806451,,75.9214743,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0752688176,33.3333334,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0752688176,52.3809527,,33.3333334,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0752688176,99.9999999,,52.3809527,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0752688176,,63.6276656,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0752688176,,60.7371799,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0779569893,32.0000004,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0779569893,55.9999997,,32.0000004,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0779569893,99.9999999,,55.9999997,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0779569893,,60.5739723,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0779569893,,57.382818,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0833333334,34.6153849,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0833333334,57.692308,,34.6153849,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0833333334,99.9999999,,57.692308,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0833333334,,66.2062617,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0833333334,,63.4709871,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0863095244,31.0344832,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0863095244,55.1724141,,31.0344832,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0863095244,99.9999999,,55.1724141,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0863095244,,57.9504158,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0863095244,,55.5371134,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0892857145,33.3333334,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0892857145,61.5384614,,33.3333334,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0892857145,99.9999999,,61.5384614,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0892857145,,60.2646372,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0892857145,,60.1407342,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0922619055,32.0754715,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0922619055,56.603774,,32.0754715,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0922619055,99.9999999,,56.603774,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0922619055,,57.1393008,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0922619055,,54.1266609,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0952380956,31.6666668,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0952380956,60.0000003,,31.6666668,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0952380956,99.9999999,,60.0000003,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0952380956,,56.1807458,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0952380956,,53.0115523,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.0982142856,33.7837842,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.0982142856,58.1081079,,33.7837842,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.0982142856,99.9999999,,58.1081079,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.0982142856,,55.624156,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.0982142856,,52.469892,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1011904766,33.3333334,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1011904766,56.4102565,,33.3333334,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1011904766,99.9999999,,56.4102565,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1011904766,,53.2684511,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1011904766,,48.4337463,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1041666667,32.5581397,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1041666667,55.8139535,,32.5581397,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1041666667,99.9999999,,55.8139535,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1041666667,,52.0771316,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1041666667,,45.0108142,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1071428577,30.0000001,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1071428577,51.8181819,,30.0000001,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1071428577,99.9999999,,51.8181819,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1071428577,,50.7474379,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1071428577,,41.4393856,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1101190477,28.6821708,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1101190477,57.3643411,,28.6821708,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1101190477,99.9999999,,57.3643411,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1101190477,,47.3423795,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1101190477,,38.3754495,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1130952387,28.0898875,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1130952387,64.6067416,,28.0898875,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1130952387,99.9999999,,64.6067416,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1130952387,,43.7511008,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1130952387,,34.5022736,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1160714288,27.3148149,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1160714288,67.12963,,27.3148149,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1160714288,99.9999999,,67.12963,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1160714288,,43.8655445,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1160714288,,34.1397885,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1190476189,26.3157899,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1190476189,70.676692,,26.3157899,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1190476189,99.9999999,,70.676692,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1190476189,,45.344788,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1190476189,,36.3016525,,rebeccapurple,#6a0dad,right
+1,2,filled-square,Human-only,1,2026.12,93.2915,,,mediumseagreen,#55a868,left
+1,2,filled-square,Collaborative,1,2026.12,85.8116,,,steelblue,#4c72b0,left
+1,2,filled-square,Vibe coding,1,2026.12,78.3322,,,indianred,#c44e52,left
+1,2,area,Vibe coding,0,2026.1220238099,25.9615382,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1220238099,70.1923081,,25.9615382,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1220238099,99.9999999,,70.1923081,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1220238099,,45.1530784,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1220238099,,34.8830294,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1249999999,24.0331495,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1249999999,71.270718,,24.0331495,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1249999999,99.9999999,,71.270718,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1249999999,,40.3279149,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1249999999,,28.8500475,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1279761909,22.0224717,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1279761909,73.258427,,22.0224717,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1279761909,99.9999999,,73.258427,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1279761909,,42.7454893,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1279761909,,29.2481885,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.130952381,21.2723659,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.130952381,73.359841,,21.2723659,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.130952381,99.9999999,,73.359841,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.130952381,,40.2746254,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.130952381,,24.7008718,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.133928572,21.2802773,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.133928572,72.8373699,,21.2802773,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.133928572,99.9999999,,72.8373699,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.133928572,,41.0041488,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.133928572,,25.9153174,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.136904762,22.8228233,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.136904762,72.5225224,,22.8228233,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.136904762,99.9999999,,72.5225224,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.136904762,,41.0209046,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.136904762,,24.7773365,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.139880953,25.6050953,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.139880953,72.9936306,,25.6050953,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.139880953,99.9999999,,72.9936306,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.139880953,,41.3996831,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.139880953,,26.8122207,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1428571431,25.1756439,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1428571431,71.7798596,,25.1756439,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1428571431,99.9999999,,71.7798596,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1428571431,,42.3418864,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1428571431,,27.3594555,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1458333332,25.6830605,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1458333332,71.4754098,,25.6830605,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1458333332,99.9999999,,71.4754098,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1458333332,,42.941881,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1458333332,,29.1679203,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1488095242,25.5767305,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1488095242,71.9157473,,25.5767305,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1488095242,99.9999999,,71.9157473,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1488095242,,43.810523,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1488095242,,31.7439695,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1517857142,25.5083182,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1517857142,71.16451,,25.5083182,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1517857142,99.9999999,,71.16451,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1517857142,,43.2474371,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1517857142,,30.0460008,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1547619052,27.0079439,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1547619052,70.1676961,,27.0079439,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1547619052,99.9999999,,70.1676961,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1547619052,,43.6557711,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1547619052,,31.6232582,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1577380953,27.6456116,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1577380953,69.7292861,,27.6456116,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1577380953,99.9999999,,69.7292861,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1577380953,,43.2546999,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1577380953,,29.1714439,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1607142863,29.2851654,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1607142863,70.1767874,,29.2851654,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1607142863,99.9999999,,70.1767874,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1607142863,,44.294368,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1607142863,,32.5907527,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1636904763,29.833837,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1636904763,70.468278,,29.833837,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1636904763,99.9999999,,70.468278,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1636904763,,44.8755207,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1636904763,,34.4699336,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1666666664,31.4801445,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1666666664,70.7581226,,31.4801445,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1666666664,99.9999999,,70.7581226,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1666666664,,46.4766064,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1666666664,,37.6624372,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1693548389,33.699382,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1693548389,71.6540836,,33.699382,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1693548389,99.9999999,,71.6540836,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1693548389,,48.258935,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1693548389,,42.1769239,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1720430106,36.4221368,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1720430106,72.5868729,,36.4221368,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1720430106,99.9999999,,72.5868729,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1720430106,,49.8579224,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1720430106,,46.940691,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1747311831,38.6138613,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1747311831,74.4430695,,38.6138613,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1747311831,99.9999999,,74.4430695,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1747311831,,51.7568338,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1747311831,,52.8691026,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1774193548,40.4307695,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1774193548,75.3230767,,40.4307695,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1774193548,99.9999999,,75.3230767,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1774193548,,53.7183054,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1774193548,,58.159907,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1801075273,42.1276595,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1801075273,76.6565347,,42.1276595,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1801075273,99.9999999,,76.6565347,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1801075273,,54.8061992,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1801075273,,59.9456213,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.182795699,43.809524,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.182795699,78.0952378,,43.809524,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.182795699,99.9999999,,78.0952378,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.182795699,,56.7303972,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.182795699,,66.5294568,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1854838715,43.3776752,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1854838715,78.8895319,,43.3776752,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1854838715,99.9999999,,78.8895319,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1854838715,,57.3721367,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1854838715,,68.7199562,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1881720432,44.8093839,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1881720432,79.1788857,,44.8093839,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1881720432,99.9999999,,79.1788857,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1881720432,,58.4672464,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1881720432,,73.057304,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1908602148,46.5427079,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1908602148,80.3021503,,46.5427079,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1908602148,99.9999999,,80.3021503,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1908602148,,60.1418774,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1908602148,,77.8153241,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1935483873,47.1620834,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1935483873,81.9777649,,47.1620834,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1935483873,99.9999999,,81.9777649,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1935483873,,61.4834852,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1935483873,,80.1112418,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.196236559,46.6550318,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.196236559,80.7446191,,46.6550318,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.196236559,99.9999999,,80.7446191,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.196236559,,60.8504797,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.196236559,,79.1312941,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.1989247315,47.1607892,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.1989247315,80.9922296,,47.1607892,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.1989247315,99.9999999,,80.9922296,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.1989247315,,61.47279,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.1989247315,,80.2573233,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2016129032,48.0215827,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2016129032,81.2350123,,48.0215827,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2016129032,99.9999999,,81.2350123,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2016129032,,62.6362868,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2016129032,,84.0388358,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2043010757,48.1067661,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2043010757,81.6883926,,48.1067661,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2043010757,99.9999999,,81.6883926,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2043010757,,63.2079134,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2043010757,,86.1529218,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2069892474,49.2508145,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2069892474,81.6938107,,49.2508145,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2069892474,99.9999999,,81.6938107,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2069892474,,64.1296127,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2069892474,,88.3831504,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2096774191,48.4121382,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2096774191,81.3690899,,48.4121382,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2096774191,99.9999999,,81.3690899,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2096774191,,62.8503458,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2096774191,,84.2673368,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2123655916,47.9259257,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2123655916,80.9629632,,47.9259257,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2123655916,99.9999999,,80.9629632,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2123655916,,63.2257318,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2123655916,,84.1324779,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2150537632,46.2178515,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2150537632,80.0302575,,46.2178515,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2150537632,99.9999999,,80.0302575,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2150537632,,61.7066118,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2150537632,,81.7865398,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2177419357,44.5625516,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2177419357,79.2313979,,44.5625516,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2177419357,99.9999999,,79.2313979,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2177419357,,61.3682088,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2177419357,,81.467484,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2204301074,43.3829975,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2204301074,78.26468,,43.3829975,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2204301074,99.9999999,,78.26468,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2204301074,,59.261713,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2204301074,,74.5587138,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2231182799,43.9736347,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2231182799,77.5894535,,43.9736347,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2231182799,99.9999999,,77.5894535,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2231182799,,58.1471825,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2231182799,,71.5671261,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2258064516,44.6808509,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2258064516,78.239845,,44.6808509,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2258064516,99.9999999,,78.239845,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2258064516,,58.9141827,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2258064516,,71.7965862,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2284946241,43.4873954,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2284946241,77.1008406,,43.4873954,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2284946241,99.9999999,,77.1008406,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2284946241,,58.1476333,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2284946241,,70.8496748,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2311827958,41.4741476,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2311827958,74.4774481,,41.4741476,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2311827958,99.9999999,,74.4774481,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2311827958,,55.6966846,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2311827958,,65.054926,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2338709675,43.956044,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2338709675,78.8766793,,43.956044,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2338709675,99.9999999,,78.8766793,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2338709675,,57.2548401,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2338709675,,71.2049423,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.23655914,43.1424765,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.23655914,78.2956056,,43.1424765,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.23655914,99.9999999,,78.2956056,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.23655914,,56.7997847,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.23655914,,70.7398702,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2392473116,42.9539294,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2392473116,78.3197836,,42.9539294,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2392473116,99.9999999,,78.3197836,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2392473116,,56.4156087,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2392473116,,70.7398702,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2419354841,43.5326846,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2419354841,77.8859529,,43.5326846,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2419354841,99.9999999,,77.8859529,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2419354841,,56.2155308,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2419354841,,71.123679,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2446236558,41.1764707,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2446236558,75.735294,,41.1764707,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2446236558,99.9999999,,75.735294,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2446236558,,53.9060628,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2446236558,,64.0117434,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2473118283,41.4523448,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2473118283,76.2481087,,41.4523448,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2473118283,99.9999999,,76.2481087,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2473118283,,54.3926004,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2473118283,,64.5561293,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.25,40.6976743,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.25,75.2491696,,40.6976743,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.25,99.9999999,,75.2491696,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.25,,54.2717963,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.25,,64.1118372,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2527777774,40.1408452,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2527777774,75.3521124,,40.1408452,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2527777774,99.9999999,,75.3521124,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2527777774,,53.4384215,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2527777774,,60.746837,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2555555557,41.0018557,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2555555557,74.9536179,,41.0018557,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2555555557,99.9999999,,74.9536179,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2555555557,,54.4757183,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2555555557,,61.0658927,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2583333331,40.9926471,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2583333331,73.8970591,,40.9926471,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2583333331,99.9999999,,73.8970591,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2583333331,,54.8365612,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2583333331,,60.8435934,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2611111113,41.9642855,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2611111113,74.6428568,,41.9642855,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2611111113,99.9999999,,74.6428568,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2611111113,,55.7949131,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2611111113,,62.085309,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2638888887,43.2885909,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2638888887,76.3422822,,43.2885909,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2638888887,99.9999999,,76.3422822,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2638888887,,56.1968767,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2638888887,,62.085309,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.266666667,44.4078948,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.266666667,77.1381579,,44.4078948,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.266666667,99.9999999,,77.1381579,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.266666667,,56.8321915,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.266666667,,63.036106,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2694444444,47.192716,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2694444444,80.1213957,,47.192716,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2694444444,99.9999999,,80.1213957,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2694444444,,58.8513626,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2694444444,,68.830854,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2722222226,47.3437503,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2722222226,79.9999998,,47.3437503,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2722222226,99.9999999,,79.9999998,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2722222226,,58.5024531,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2722222226,,66.8724552,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.275,46.5976336,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.275,81.5088755,,46.5976336,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.275,99.9999999,,81.5088755,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.275,,57.5267605,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.275,,62.1278965,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2777777774,46.3636362,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2777777774,81.9696971,,46.3636362,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2777777774,99.9999999,,81.9696971,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2777777774,,58.5070677,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2777777774,,62.1278965,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2805555557,46.3157893,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2805555557,80.7518796,,46.3157893,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2805555557,99.9999999,,80.7518796,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2805555557,,58.2743369,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2805555557,,61.8932789,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2833333331,46.2249616,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2833333331,82.126348,,46.2249616,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2833333331,99.9999999,,82.126348,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2833333331,,58.3031894,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2833333331,,62.7685404,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2861111113,45.269287,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2861111113,82.2416305,,45.269287,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2861111113,99.9999999,,82.2416305,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2861111113,,58.0844604,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2861111113,,63.3532007,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2888888887,45.7917259,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2888888887,82.1683306,,45.7917259,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2888888887,99.9999999,,82.1683306,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2888888887,,57.5438751,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2888888887,,63.8665996,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.291666667,48.3870969,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.291666667,83.2844573,,48.3870969,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.291666667,99.9999999,,83.2844573,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.291666667,,60.9273699,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.291666667,,69.5775381,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2944444444,48.3453237,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2944444444,83.5971221,,48.3453237,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2944444444,99.9999999,,83.5971221,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2944444444,,60.218474,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2944444444,,69.5775381,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.2972222218,49.0000001,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.2972222218,85.1428574,,49.0000001,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.2972222218,99.9999999,,85.1428574,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.2972222218,,61.8359099,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.2972222218,,76.5912704,,rebeccapurple,#6a0dad,right
+1,2,area,Vibe coding,0,2026.3,49.62406,,0,indianred,#c44e52,left
+1,2,area,Collaborative,0,2026.3,85.4135342,,49.62406,steelblue,#4c72b0,left
+1,2,area,Human-only,0,2026.3,99.9999999,,85.4135342,mediumseagreen,#55a868,left
+1,2,line,Mean agent %,0,2026.3,,62.4608215,,rebeccapurple,#6a0dad,right
+1,2,line,Median agent %,0,2026.3,,79.5289131,,rebeccapurple,#6a0dad,right

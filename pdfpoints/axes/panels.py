@@ -9,13 +9,13 @@ from typing import TYPE_CHECKING
 from ..geometry import median, mid_x
 from ..model import Axis, Line, Text, TickGroup, is_nominal, text_of
 from .build import (
-    _BORDER_LONGEST_FRAC,
-    _GRID_TOL_PT,
-    _GROUP_TOL_TICKS,
-    _LINE_TOL_FRAC,
-    _PANEL_BORDER_TICKS,
-    _RUN_MIN_TICKS,
-    _TICK_SAME_PT,
+    BORDER_LONGEST_FRAC,
+    GRID_TOL_PT,
+    GROUP_TOL_TICKS,
+    LINE_TOL_FRAC,
+    PANEL_BORDER_TICKS,
+    RUN_MIN_TICKS,
+    TICK_SAME_PT,
     axes_from_group,
     axes_on,
     far_from_all,
@@ -63,16 +63,16 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
             continue
         lo, hi, pos = a["lo"], a["hi"], a["pos"]
         perp = hs_dark if a["orient"] == "y" else vs_dark
-        tol = max(_GRID_TOL_PT, _GROUP_TOL_TICKS * (a.get("tick_len") or 1.0))
+        tol = max(GRID_TOL_PT, GROUP_TOL_TICKS * (a.get("tick_len") or 1.0))
         allpos = sorted(a.get("tick_pos") or [c for c, _ in a["ticks"]])
         # (a border ends on the axis line: it does not cross it)
         meet = [Line(plo, phi, pp) for plo, phi, pp in perp
                 if lo + tol < pp < hi - tol and (abs(plo - pos) <= tol or abs(phi - pos) <= tol)
-                and far_from_all(pp, allpos, _PANEL_BORDER_TICKS)]
+                and far_from_all(pp, allpos, PANEL_BORDER_TICKS)]
         if not meet:
             continue
         longest = max(phi - plo for plo, phi, _ in meet)
-        cuts = sorted({round(pp, 3) for plo, phi, pp in meet if phi - plo >= _BORDER_LONGEST_FRAC * longest})
+        cuts = sorted({round(pp, 3) for plo, phi, pp in meet if phi - plo >= BORDER_LONGEST_FRAC * longest})
         lab = sorted(c for c, _ in a["ticks"])
         if len(lab) < 2:
             continue
@@ -89,12 +89,12 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
         for b_lo, b_hi in ((lo, new_lo), (new_hi, hi)):
             if b_hi - b_lo <= 1.0:
                 continue
-            rest = [t for t in allpos if b_lo + _PANEL_BORDER_TICKS < t < b_hi - _PANEL_BORDER_TICKS]
+            rest = [t for t in allpos if b_lo + PANEL_BORDER_TICKS < t < b_hi - PANEL_BORDER_TICKS]
             if not rest and b_hi - b_lo <= _PANEL_TITLE_FRAC * (hi - lo) and _titled(a, b_lo, b_hi, meet, page=page):
                 strip = True
                 continue        # a strip (panel title box) at the line's end
             gaps = [q - p for p, q in zip(rest, rest[1:])]
-            if len(rest) < _RUN_MIN_TICKS or any(abs(g - step) > _STEP_TOL_FRAC * step + _STEP_TOL_PT for g in gaps):
+            if len(rest) < RUN_MIN_TICKS or any(abs(g - step) > _STEP_TOL_FRAC * step + _STEP_TOL_PT for g in gaps):
                 uneven = True
                 break
             beyond.append((b_lo, b_hi, rest))
@@ -105,7 +105,7 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
                                    "tick_pos": rest, "tick_len": a.get("tick_len")})
         a["lo"], a["hi"] = new_lo, new_hi
         if a.get("tick_pos"):
-            a["tick_pos"] = [t for t in a["tick_pos"] if new_lo - _PANEL_BORDER_TICKS <= t <= new_hi + _PANEL_BORDER_TICKS]
+            a["tick_pos"] = [t for t in a["tick_pos"] if new_lo - PANEL_BORDER_TICKS <= t <= new_hi + PANEL_BORDER_TICKS]
 
 
 _TITLED_PT = 0.5  # a border within 0.5 pt of the strip's ends
@@ -178,7 +178,7 @@ def _frame_side_axes(axes: list[Axis], hs_lines: list[Line], vs_lines: list[Line
         lines = vs_lines if orient == "y" else hs_lines
         ticks = hs_open if orient == "y" else vs_open
         span = a["hi"] - a["lo"]
-        tol = max(1.0, _LINE_TOL_FRAC * span)
+        tol = max(1.0, LINE_TOL_FRAC * span)
         for end in (a["lo"], a["hi"]):
             for lo, hi, pos in lines:
                 if abs(pos - end) > tol or hi - lo < _FRAME_SIDE_MIN_PT:
@@ -194,7 +194,7 @@ def _frame_side_axes(axes: list[Axis], hs_lines: list[Line], vs_lines: list[Line
                 L = max([thi - tlo for tlo, thi, _ in own] or [2.0])
                 tp = []
                 for q in sorted([lo, hi] + [t for _, _, t in own]):
-                    if not tp or q - tp[-1] > _TICK_SAME_PT:
+                    if not tp or q - tp[-1] > TICK_SAME_PT:
                         tp.append(q)
                 g: TickGroup = {"lo": pos - L, "hi": pos + L, "len": L, "grid": False, "frame_ends": True,
                      "pos": tp}

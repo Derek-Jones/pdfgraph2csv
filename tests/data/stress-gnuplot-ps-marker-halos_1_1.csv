@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label,x_low,x_high,y_low,y_high
+1,1,filled-circle,,0,-0.0007,68,steelblue,#1f78b5,,,,61.87,74.13
+1,1,filled-circle,,0,10.001,100,steelblue,#1f78b5,Response,,,90.553,109.45
+1,1,filled-circle,,0,20,85,steelblue,#1f78b5,,,,78.33,91.67

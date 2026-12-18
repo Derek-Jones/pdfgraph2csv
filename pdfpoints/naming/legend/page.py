@@ -71,7 +71,7 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
     legend = find_legend(symbols, texts, hlines, page=page)
     for i, label in numbered_legend(symbols, texts).items():
         legend.setdefault(i, label)
-    keys, heads = numeric_legend(symbols, texts, legend)
+    keys, heads = numeric_legend(symbols, texts, legend, hlines)
     for i, label in keys.items():
         legend.setdefault(i, label)
     for i in [i for i, label in legend.items() if label in heads and i not in keys]:
@@ -95,7 +95,14 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
     for i in _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, page=page):
         legend[i] = ""
     for rot in sorted({g["rot"] for g in graphs} - {0}):
-        for i, label in find_legend(frame_symbols(symbols, rot), frame_texts(texts, rot), page=page).items():
+        fs, ft = frame_symbols(symbols, rot), frame_texts(texts, rot)
+        for i, label in find_legend(fs, ft, page=page).items():
+            legend.setdefault(i, label)
+        # (and legends named by numbers, in the graph's frame: pdf-stress
+        # bundle of 2026-12-16, seed 11, e1d8a896c31c - keys 1, 2, 3 on a
+        # page turned upside down)
+        nkeys, _heads = numeric_legend(fs, ft, legend)
+        for i, label in {**numbered_legend(fs, ft), **nkeys}.items():
             legend.setdefault(i, label)
     return legend
 

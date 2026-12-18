@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,open-circle,alpha,0,1990.0001,48.9999,steelblue,#1f77b4
+1,1,open-circle,beta,0,1990.0001,76,darkorange,#ff7f0e
+1,1,open-circle,alpha,0,2000,38.0001,steelblue,#1f77b4
+1,1,open-circle,beta,0,2000,81.0001,darkorange,#ff7f0e
+1,1,open-circle,alpha,0,2010,59,steelblue,#1f77b4
+1,1,open-circle,beta,0,2010,59,darkorange,#ff7f0e
+1,1,open-circle,alpha,0,2019.9999,59,steelblue,#1f77b4
+1,1,open-circle,beta,0,2019.9999,85.9997,darkorange,#ff7f0e
+1,1,open-circle,alpha,0,2029.9999,78.9999,steelblue,#1f77b4
+1,1,open-circle,beta,0,2029.9999,25.0001,darkorange,#ff7f0e
+1,1,open-circle,alpha,0,2040.0001,60.0002,steelblue,#1f77b4
+1,1,open-circle,beta,0,2040.0001,54,darkorange,#ff7f0e
+1,1,open-circle,alpha,1,2043.1187,98.9058,steelblue,#1f77b4
+1,1,open-circle,beta,1,2043.1187,92.7136,darkorange,#ff7f0e
+1,1,open-circle,alpha,0,2050,60.0002,steelblue,#1f77b4
+1,1,open-circle,beta,0,2050,44.9999,darkorange,#ff7f0e

@@ -6,9 +6,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-from ..geometry import median, tolerance
+from ..geometry import least_squares, median, tolerance
 from ..model import Axis, Box, ScaleTicks, Text, is_nominal, pieces_of
 from ..parts import parts_of
+from ..scales import year_to_day
 from ..spatial import BucketIndex
 from .build import far_from_all, interior_side
 from .categories import drop_part_category_axes
@@ -97,7 +98,7 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
 
     def frames() -> list[Box]:
         if not known:
-            known.append([r["box"] for r in parts_of(page).frames if max(r["w"], r["h"]) >= _FRAME_MIN_PT and
+            known.append([r["box"] for r in parts_of(page).frames if max(r["w"], r["h"]) >= FRAME_MIN_PT and
                           min(r["w"], r["h"]) >= _FRAME_THIN_PT]
                          if page.drawn is not None else [])
         return known[0]
@@ -108,7 +109,7 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
             continue
         if _shadowed(a, axes):
             continue
-        if a.get("legend_names"):
+        if a.get("legend_names") or a.get("inside_names"):
             # (its names are the legend's, wherever it stands - beside the
             # chart, above the line: boxer 28 - not labels by the line)
             out.append(a)
@@ -135,10 +136,51 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
                                    "tick_len": a["tick_len"]})
     out = _drop_mirror_misfits(out)
     _share_out_line(out)
-    return drop_part_category_axes(out)
+    out = drop_part_category_axes(out)
+    for a in out:
+        date_days(a)
+    return out
 
 
-_FRAME_MIN_PT = 20        # a plot's frame: a stroked rectangle 20 pt long or more, (phd-thesis-048)
+_YEAR_LO = 1000        # dates read in days between years 1000 and 9000 (the calendar's own range is 1 to 9999)
+_YEAR_HI = 9000
+_DATE_LABELS_MIN = 3          # a date axis drawn in days: 3 labels or more (pdf-stress bundle of 2026-12-17, seed 14, 86ea5ee5c901)
+_DAYS_BETTER = 0.5     # its labels fit a scale of days with under half the largest residual of a scale of twelfths
+_DAYS_RESID = 1.0      # and within a day
+
+
+def date_days(a: Axis) -> None:
+    """A linear axis labelled with dates (each label a date or a month)
+    whose labels stand in proportion to the days between them: read in
+    days (map "days": day number = a * position + b), each day written as
+    a decimal year.  A date's decimal year counts months as twelfths, so on
+    an axis drawn in days (matplotlib's, Excel's date axes) a straight line
+    through month labels is off by up to a day (pdf-stress bundle of
+    2026-12-17, seed 14, 86ea5ee5c901: Jan to Apr 2020, two values 0.0016
+    of a year off).  Labels evenly spaced by month (months as categories,
+    quarters) keep their scale of twelfths (synthetic-date-axis,
+    diss_finalfinal-067)."""
+    m = a.get("map")
+    labels = a.get("labels") or ()
+    if not m or m["kind"] != "linear" or len(labels) < _DATE_LABELS_MIN or \
+            not all(t.get("date") or t.get("month") for _, t in labels):
+        return
+    pts = [(float(pv[0]), float(pv[1])) for pv, _t in labels if isinstance(pv[1], (int, float))]
+    if len(pts) != len(labels) or len({c for c, _ in pts}) < _DATE_LABELS_MIN or \
+            not all(_YEAR_LO <= v < _YEAR_HI for _, v in pts):
+        return
+    days = [(c, year_to_day(v)) for c, v in pts]
+    fd = least_squares([c for c, _ in days], [d for _, d in days])
+    fy = least_squares([c for c, _ in pts], [v for _, v in pts])
+    if fd is None or fy is None:
+        return
+    rd = max(abs(fd[0] * c + fd[1] - d) for c, d in days)
+    ry = max(abs(fy[0] * c + fy[1] - v) for c, v in pts) * 365.25    # (in days)
+    if rd <= _DAYS_RESID and rd < _DAYS_BETTER * ry:
+        m["days"] = (fd[0], fd[1])
+
+
+FRAME_MIN_PT = 20        # a plot's frame: a stroked rectangle 20 pt long or more, (phd-thesis-048)
 _FRAME_THIN_PT = 5        # 5 pt across or more (a ggplot panel of one bar: 5.2) (phd-thesis-048)
 _IN_FRAME_FRAC = 0.5      # a scale whose labels, over half of them, stand inside one
 _FRAME_REACH_PT = 0.25    # that does not reach its line within 0.25 pt
@@ -511,12 +553,12 @@ def merge_tickless_labels(axes: list[Axis]) -> list[Axis]:
             if b1 < a0 or a1 < b0 or not all(b["lo"] - 1 <= t <= b["hi"] + 1 for (t, _v), _tx in alabs):
                 continue
             m, rng = b["map"], b["map"].get("range") or 0.0
-            if not rng or not all(isinstance(v, (int, float)) and abs(m["a"] * t + m["b"] - v) <= _MERGE_FIT_FRAC * rng
+            if not rng or not all(abs(m["a"] * t + m["b"] - v) <= _MERGE_FIT_FRAC * rng
                                   for (t, v), _tx in alabs):
                 continue
             labs = sorted(list(blabs) + list(alabs), key=lambda lab: lab[0][0])
             b["labels"] = labs
-            b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs if isinstance(v, (int, float))],
+            b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs],
                                     [tx.get("angle", 0.0) for _, tx in labs], [tx for _, tx in labs])
             b["tick_pos"] = sorted(set(list(b.get("tick_pos") or ()) + [t for (t, _v), _tx in alabs]))
             out = [x for x in out if x is not a]

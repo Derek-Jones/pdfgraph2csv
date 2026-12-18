@@ -17,6 +17,16 @@ _RIDGE_BASE = 0.25      # its lowest corner within a quarter of the spacing abov
 _RIDGE_SHARE = 0.5      # ridges at half the categories or more
 
 
+def _even_step(places: list[float]) -> float | None:
+    """The spacing of evenly spaced places (each gap within the allowed
+    share of the median gap), or None."""
+    gaps = [b - a for a, b in zip(places, places[1:])]
+    step = median(gaps)
+    if step <= 0 or any(abs(g - step) > _RIDGE_EVEN * step for g in gaps):
+        return None
+    return step
+
+
 def _curve(p: Path) -> list[Point] | None:
     """The corners of a stroked line running left to right (or right to
     left) with no curves, or None."""
@@ -60,9 +70,8 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     if len(ticks) < _RIDGE_MIN:
         return []
     places = [p for p, _ in ticks]
-    gaps = [b - a for a, b in zip(places, places[1:])]
-    step = median(gaps)
-    if step <= 0 or any(abs(g - step) > _RIDGE_EVEN * step for g in gaps):
+    step = _even_step(places)
+    if step is None:
         return []
     x0, _y0, x1, _y1 = graph["rect"]
     w = x1 - x0
@@ -98,4 +107,72 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
         for x, y in pts:
             out.append({"shape": "line", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": rgb,
                         "idx": idx, "ridge": (name, (y - places[k]) / step)})
+    return out
+
+
+_TURNED_BASE_PT = 0.02  # a turned ridge's baseline: corners level in x within 0.02 pt (Maj-Petr_PhD-135)
+
+
+def find_turned_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
+    """A ridgeline plot turned on its side (Maj-Petr_PhD-135: a density of
+    coefficients for each year, each a filled area left of an upright
+    baseline at its year, the coefficients up a y scale): the labels of
+    the x axis (3 or more, evenly spaced within 10%) are the categories;
+    a ridge is a filled closed outline of one contour with 5 corners or
+    more on an upright straight side (its baseline: corners level in x
+    within 0.02 pt) and the rest on one side of it, no wider than the
+    spacing, spanning 30% of the plot's height or more, its baseline
+    within a quarter of the spacing of a label's place (slanted labels
+    are placed by their ends).  Ridges at half the categories or more
+    (three at least), at different categories.  Each corner off the
+    baseline - the curve, the leftmost at each height - is a point
+    ("line") recording its category and its distance from the baseline
+    in units of the spacing (`ridge`, `ridge_x`: written x
+    "category,height").  [] otherwise."""
+    if graph.get("rot") or graph["y"]["map"]["kind"] == "nominal":
+        return []
+    labs = sorted((t, text_of(tx).strip()) for (t, _v), tx in (graph["x"].get("labels") or ()))
+    if len(labs) < _RIDGE_MIN:
+        return []
+    places = [t for t, _ in labs]
+    step = _even_step(places)
+    if step is None:
+        return []
+    x0, y0, x1, y1 = graph["rect"]
+    ridges: list[tuple[int, list[Point], float, RGB | None, int]] = []
+    for p in paths:
+        if not p.fill or len(p.subpaths) != 1:
+            continue
+        pts = vertices(p.subpaths[0])
+        if len(pts) < 2 * _RIDGE_POINTS:
+            continue
+        xs = [q[0] for q in pts]
+        ys = [q[1] for q in pts]
+        lo, hi = min(xs), max(xs)
+        if hi - lo > step or hi - lo <= 0 or max(ys) - min(ys) < _RIDGE_SPAN * (y1 - y0) or \
+                lo < x0 - 1 or hi > x1 + 1:
+            continue
+        for base, sign in ((hi, -1.0), (lo, 1.0)):
+            if sum(1 for x in xs if abs(x - base) <= _TURNED_BASE_PT) >= _RIDGE_POINTS:
+                break
+        else:
+            continue
+        k = min(range(len(places)), key=lambda i: abs(places[i] - base))
+        if abs(places[k] - base) > _RIDGE_BASE * step:
+            continue
+        # (the curve: the corner farthest from the baseline at each height)
+        far: dict[float, Point] = {}
+        for q in pts:
+            key = round(q[1], 3)
+            if key not in far or sign * (q[0] - far[key][0]) > 0:
+                far[key] = q
+        ridges.append((k, sorted(far.values(), key=lambda q: q[1]), base, p.fill_rgb, p.idx))
+    cats = {k for k, *_ in ridges}
+    if len(cats) < max(_RIDGE_MIN, _RIDGE_SHARE * len(places)) or len(cats) < len(ridges):
+        return []
+    out: list[Symbol] = []
+    for k, pts, base, rgb, idx in ridges:
+        for x, y in pts:
+            out.append({"shape": "line", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": rgb,
+                        "idx": idx, "ridge": (labs[k][1], abs(x - base) / step), "ridge_x": True})
     return out

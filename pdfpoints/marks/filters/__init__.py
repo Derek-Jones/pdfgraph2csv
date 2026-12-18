@@ -21,10 +21,12 @@ from .drawn import drop_hidden_dots as drop_hidden_dots
 from .drawn import drop_highlight_boxes as drop_highlight_boxes
 from .drawn import drop_lone_turned as drop_lone_turned
 from .drawn import drop_marker_faces as drop_marker_faces
+from .drawn import drop_marker_halos as drop_marker_halos
 from .drawn import drop_outline_rings as drop_outline_rings
 from .drawn import drop_specks as drop_specks
 from .placed import add_dash_markers as add_dash_markers
 from .placed import drop_box_dashes as drop_box_dashes
+from .placed import drop_caption_marks as drop_caption_marks
 from .placed import drop_corner_ticks as drop_corner_ticks
 from .placed import drop_diagram_icons as drop_diagram_icons
 from .placed import drop_far_symbols as drop_far_symbols
@@ -32,6 +34,7 @@ from .placed import drop_foreign_crowds as drop_foreign_crowds
 from .placed import drop_pattern_dashes as drop_pattern_dashes
 from .placed import drop_plot_backgrounds as drop_plot_backgrounds
 from .placed import drop_rule_joints as drop_rule_joints
+from .placed import drop_sample_dashes as drop_sample_dashes
 from .placed import drop_symbols_in_prose as drop_symbols_in_prose
 from .placed import fill_circles_under_dots as fill_circles_under_dots
 from .placed import mark_legend_frames as mark_legend_frames

@@ -35,8 +35,8 @@ from ..model import (
     BareAxis,
     Box,
     Label,
-    Labelled,
     Line,
+    NumberLabel,
     ScaleAxis,
     ScaleTicks,
     Text,
@@ -310,7 +310,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
         a = as_scale(a0)
         if a is None or a["map"]["kind"] not in ("linear", "log"):
             continue
-        labs = [(t, float(v), tx) for (t, v), tx in a.get("labels") or () if isinstance(v, (int, float))]
+        labs = [(t, float(v), tx) for (t, v), tx in a.get("labels") or ()]
         if len(labs) < 2 or any("bbox" not in tx for _, _, tx in labs):
             continue
         k = _along(a["orient"])
@@ -344,7 +344,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
                     and t["bbox"][k + 2] >= a["lo"] - sp and t["bbox"][k] <= a["hi"] + sp]
         if not near_all:
             continue
-        new: list[Labelled] = []
+        new: list[NumberLabel] = []
         hidden: list[float] = []
         for p, hid in places:
             near = [t for t in near_all if used.free(t) and
@@ -367,7 +367,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
             continue
         all_labs = sorted(list(a.get("labels") or ()) + new, key=lambda lab: lab[0][0])
         old = a["ticks"]
-        nt = ScaleTicks([(t, float(v)) for (t, v), _tx in all_labs if isinstance(v, (int, float))],
+        nt = ScaleTicks([(t, float(v)) for (t, v), _tx in all_labs],
                         [tx.get("angle", 0.0) for _, tx in all_labs], [tx for _, tx in all_labs])
         nt.between = old.between
         a["labels"] = all_labs
@@ -479,7 +479,7 @@ def read_bare_rows(axes: list[Axis], texts: list[Text], debug: bool = False, *, 
         m = fit_axis(pairs)
         if m is None or m["kind"] != "linear" or m["n"] != len(pairs):
             continue
-        labels: list[Labelled] = [(r[0], r[1]) for r in best]
+        labels: list[NumberLabel] = [(r[0], r[1]) for r in best]
         ax = new_axis({"orient": orient, "pos": b["pos"], "lo": b["lo"], "hi": b["hi"],
                        "ticks": pairs, "tick_pos": pos, "tick_len": tlen, "labels": labels, "map": m,
                        "has_line": True, "label_angle": snapped_angle(pairs.angles), "made_by": "read_labels"})

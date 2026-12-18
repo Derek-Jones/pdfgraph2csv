@@ -5,16 +5,17 @@
 from __future__ import annotations
 
 import math
+import sys
 from typing import TYPE_CHECKING, Callable, cast
 
 from ..geometry import least_squares, median, mid_y, path_bbox
-from ..model import Axis, Line, Path, Text, is_nominal
+from ..model import Axis, Line, Path, Text, is_nominal, text_of
 from ..text.labels import label_anchor
 from .build import (
-    _FRAME_MIN_PT,
-    _LABEL_LEVEL_EMS,
-    _LINE_TOL_FRAC,
-    _RUN_MIN_TICKS,
+    FRAME_MIN_PT,
+    LABEL_LEVEL_EMS,
+    LINE_TOL_FRAC,
+    RUN_MIN_TICKS,
     advance_centre,
     axes_from_group,
     axes_on,
@@ -25,12 +26,21 @@ from .build import (
     labels_in_use,
 )
 from .categories import (
-    _CATS_MIN,
+    CATS_MIN,
     category_label_ticks_axis,
     grouped_category_ticks_axis,
     number_category_ticks_axis,
     small_multiple_lines,
 )
+
+_TURNED_OFF_DEG = 2.0  # numbers turned a quarter: within 2 degrees of 90 (HasanHassan-PhDMarch2023-054: 0)
+# labels beside a line without ticks: within 2 font sizes of it; x labels
+# within 2.75 (pdf-stress bundle of 2026-12-17, seed 16, 00a61cb14ae1: base
+# R with tcl = 0 sets its x labels a margin line further out, 2.54 sizes;
+# a floor in points took labels of neighbouring plots in boxer-45, y at
+# 2.34 sizes, and 2411.16433v1-066, x at 3.6 sizes of 3 pt)
+_LABEL_GAP_EMS = 2.0   # labels within 2 font sizes of a line without ticks
+_LABEL_GAP_X_EMS = 2.75  # x labels within 2.75 (seed 16's 00a61cb14ae1: base R, 2.54)
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -48,9 +58,9 @@ def detect_tickless_axes(s: AxisSearch) -> None:
     for orient, lines in (("x", hs_lines), ("y", vs_lines)):
         small = small_multiple_lines(lines)
         for lo, hi, pos in lines:
-            if hi - lo < _FRAME_MIN_PT and (lo, hi, pos) not in small:
+            if hi - lo < FRAME_MIN_PT and (lo, hi, pos) not in small:
                 continue
-            there = axes_on(axes, orient, Line(lo, hi, pos), max(1.0, _LINE_TOL_FRAC * (hi - lo)))
+            there = axes_on(axes, orient, Line(lo, hi, pos), max(1.0, LINE_TOL_FRAC * (hi - lo)))
             # (an axis made of two "ticks" - the frame's side lines - and
             # two labels near them gives way to a longer row of labels)
             if any(is_nominal(b) or b["map"].get("n", 0) > 2 for b in there):
@@ -66,7 +76,7 @@ def detect_tickless_axes(s: AxisSearch) -> None:
                 # (two names do at a plot's corner, as two numbers do:
                 # BEHROOZI_PhD-107's seaborn box plot, "public" and
                 # "private" under its grey panel, no ticks)
-                least = _CORNER_CATS if orient == "x" and _at_foot(Line(lo, hi, pos), axes) else _CATS_MIN
+                least = _CORNER_CATS if orient == "x" and _at_foot(Line(lo, hi, pos), axes, page=page) else CATS_MIN
                 if not category_label_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page,
                                                   small=(lo, hi, pos) in small, least=least):
                     if not grouped_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page):
@@ -82,10 +92,14 @@ def detect_tickless_axes(s: AxisSearch) -> None:
     # a panel whose y axis is its labels 70 ... 80)
     for lo, hi, pos in hs_lines:
         line = Line(lo, hi, pos)
-        if hi - lo < _FRAME_MIN_PT or axes_on(axes, "x", line, max(1.0, _LINE_TOL_FRAC * (hi - lo))) or \
-                not _at_foot(line, axes):
+        if hi - lo < FRAME_MIN_PT or axes_on(axes, "x", line, max(1.0, LINE_TOL_FRAC * (hi - lo))) or \
+                not _at_foot(line, axes, page=page):
             continue
-        category_label_ticks_axis("x", line, axes, debug, page=page, least=_CORNER_CATS)
+        # (and two numbers there, as two names: pdf-stress bundle of
+        # 2026-12-16, seed 11, c4440a9efcd0 - reportlab, no ticks, "5" and
+        # "10" under the frame, the y axis's 20 ... 80 found after it)
+        if not label_ticks_axis("x", line, numeric, axes, debug, page=page):
+            category_label_ticks_axis("x", line, axes, debug, page=page, least=_CORNER_CATS)
 
 
 _RIVAL_GAP_EMS = 0.5  # a rival line: as near the labels as the axis line, within half a label size
@@ -140,7 +154,7 @@ def label_ticks_axis(orient: str, line: Line, numeric: list[Text], axes: list[Ax
     (cheyette2024limited-011's panel (a): y labels 40% and 60% only, no
     ticks, under an x axis 40% ... 80%)."""
     lo, hi, pos = line
-    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    tol = max(1.0, LINE_TOL_FRAC * (hi - lo))
     # (numbers that follow no scale, perhaps in two alternating rows, are
     # categories: of two rows only two labels might share a baseline and
     # pass for a corner's scale - VaskeBeaman2006-Lessonslearned-003)
@@ -152,21 +166,28 @@ def label_ticks_axis(orient: str, line: Line, numeric: list[Text], axes: list[Ax
     # of panel (d), 36 pt away; the labels go to the nearer axis line later
     # (labels.resolve_shared_labels)
     taken = labels_in_use(axes, strong=True)
-    least = 2 if _at_corner(orient, line, axes) else _RUN_MIN_TICKS
+    least = 2 if _at_corner(orient, line, axes) else RUN_MIN_TICKS
     row = []
     for t in numeric:
         slant = is_slanted(t, orient)
-        if (t.get("rotated") and not slant) or t.get("month") is not None or id(t) in taken:
+        # (numbers turned a quarter under an x axis mark their places by
+        # their middles: HasanHassan-PhDMarch2023-054's Excel refresh
+        # intervals 8, 40 ... 488, set upright)
+        # (as text: outlined glyphs turned a quarter are misread pieces of
+        # names - Peruma_PhD-096's "0", "10")
+        turned = orient == "x" and bool(t.get("rotated")) and not slant and not t.get("outlined") and \
+            abs(abs(t.get("angle", 0.0)) % 180 - 90) <= _TURNED_OFF_DEG
+        if (t.get("rotated") and not slant and not turned) or t.get("month") is not None or id(t) in taken:
             continue
         b, size = t["bbox"], t["size"] or 1.0
         # (a slanted label points at its place with its end nearest the
         # line: Energy-Efficient_GPU_AllocFreqMan-008's "500MHz" ...
         # "1700MHz" at 70 degrees under the execution time plot)
-        c = label_anchor(t, orient, pos) if slant else \
+        c = label_anchor(t, orient, pos) if slant else (b[0] + b[2]) / 2 if turned else \
             advance_centre(t) if orient == "x" else mid_y(b)
         near, far = (b[1], b[3]) if orient == "x" else (b[0], b[2])
         gap = max(near - pos, pos - far)
-        if lo - tol <= c <= hi + tol and 0 <= gap <= 2 * size and \
+        if lo - tol <= c <= hi + tol and 0 <= gap <= (_LABEL_GAP_X_EMS if orient == "x" else _LABEL_GAP_EMS) * size and \
                 not _nearer_line_beyond(orient, line, c, near, far, gap, page=page):
             row.append((c, t, -1 if far <= pos + 0.5 * size else 1))
     if len(row) < least:
@@ -175,16 +196,23 @@ def label_ticks_axis(orient: str, line: Line, numeric: list[Text], axes: list[Ax
     side = max((-1, 1), key=lambda k: sum(1 for r in row if r[2] == k))
     row = sorted((r for r in row if r[2] == side), key=lambda r: r[0])
     slanted = sum(1 for _, t, _ in row if is_slanted(t, orient)) > 0.5 * len(row)
+    turned_row = not slanted and orient == "x" and sum(1 for _, t, _ in row if t.get("rotated")) > 0.5 * len(row)
     key: Callable[[Text], float]
-    if slanted:
+    if slanted or turned_row:
         # (slanted labels end level at the line, their other ends ragged)
         key = (lambda t: t["bbox"][3]) if side < 0 else (lambda t: t["bbox"][1])
     else:
         key = (lambda t: t["bbox"][1]) if orient == "x" else \
             (lambda t: t["bbox"][2] if side < 0 else t["bbox"][0])
     ref = median(key(t) for _, t, _ in row)
-    row = [r for r in row if abs(key(r[1]) - ref) <= _LABEL_LEVEL_EMS * (r[1]["size"] or 1.0)]
+    row = [r for r in row if abs(key(r[1]) - ref) <= LABEL_LEVEL_EMS * (r[1]["size"] or 1.0)]
     if len(row) < least:
+        return False
+    if orient == "y" and _legend_names([t for _, t, _ in row], page=page):
+        if debug:
+            names = [text_of(t) for _, t, _ in row]
+            print(f"[debug] y-axis candidate: labels {names} are a legend's names (a coloured line sample before each)",
+                  file=sys.stderr)
         return False
     cs = [c for c, _, _ in row]
     if slanted:
@@ -214,6 +242,64 @@ def label_ticks_axis(orient: str, line: Line, numeric: list[Text], axes: list[Ax
     for a in axes[n:]:
         a["from_labels"] = True           # (placed by its labels: _labels_inside)
     return ok
+
+
+_SAMPLE_GAP_EMS = 1.5     # a legend name's line sample ends within 1.5 font sizes before it
+_SAMPLE_LEVEL_EMS = 0.5   # level with its middle within half a font size
+_SAMPLE_LEN_PT = (5.0, 60.0)  # a line sample 5 to 60 pt long
+_SAMPLE_COLOUR = 0.2      # clearly coloured: channels differ by over 0.2
+_SAMPLE_NAMES_MIN = 3     # three names or more, each with a sample of its own colour
+
+
+def _legend_names(labels: list[Text], *, page: Page) -> bool:
+    """Are a column's numbers a legend's names: each with a short level
+    coloured stroke - its line sample - ending just before it, each sample
+    in a colour of its own (pdf-stress seed 8, dbf8840a727e: matplotlib's
+    legend "3", "2", "1" in the plot's top right corner taken for a right
+    y axis 1 ... 3 along the frame, its keys then read as data)."""
+    if len(labels) < _SAMPLE_NAMES_MIN or page.drawn is None:
+        return False
+    samples = _line_samples(page)
+    colours = set()
+    for t in labels:
+        size = t["size"] or 1.0
+        x0, cy = t["bbox"][0], mid_y(t["bbox"])
+        hit = [c for x1, y, c in samples.get(round(cy), []) + samples.get(round(cy) - 1, []) + samples.get(round(cy) + 1, [])
+               if 0 <= x0 - x1 <= _SAMPLE_GAP_EMS * size and abs(y - cy) <= _SAMPLE_LEVEL_EMS * size]
+        if not hit:
+            return False
+        colours.add(hit[0])
+    return len(colours) == len(labels)
+
+
+_SAMPLES_CACHE: dict[tuple[int, int, int], dict[int, list[tuple[float, float, tuple[float, ...]]]]] = {}
+
+
+def _line_samples(page: Page) -> dict[int, list[tuple[float, float, tuple[float, ...]]]]:
+    """The page's short level coloured strokes - legend line samples - as
+    (right end, level, colour), filed by rounded level; made once a page
+    (a page of 26 MB of drawing looked at every path for each candidate
+    axis: ThomasBockPhD-073, ESEUR-161)."""
+    drawn = page.drawn
+    assert drawn is not None
+    key = (id(page), id(drawn), len(drawn.paths))
+    got = _SAMPLES_CACHE.get(key)
+    if got is not None:
+        return got
+    out: dict[int, list[tuple[float, float, tuple[float, ...]]]] = {}
+    for p in drawn.paths:
+        c = p.stroke_rgb
+        if not p.stroke or c is None or max(c) - min(c) <= _SAMPLE_COLOUR:
+            continue
+        for sp in p.subpaths:
+            if len(sp.segs) != 1:
+                continue
+            (ax, ay), (bx, by) = sp.start, sp.segs[0][-1]
+            if abs(ay - by) <= 0.1 and _SAMPLE_LEN_PT[0] <= abs(bx - ax) <= _SAMPLE_LEN_PT[1]:
+                out.setdefault(round((ay + by) / 2), []).append((max(ax, bx), (ay + by) / 2, c))
+    _SAMPLES_CACHE.clear()          # (one page's at a time)
+    _SAMPLES_CACHE[key] = out
+    return out
 
 
 _BEYOND_ENDS = 0.05  # a line beyond a label: its ends those of the axis line, within 5%
@@ -258,7 +344,7 @@ def _snap_to_columns(cs: list[float], orient: str, line: Line, size: float, *, p
     label on the column that puts all of them on columns, nearest their
     anchors (within 0.8 of a font size on average).  Else the places as
     they are."""
-    if orient != "x" or len(cs) < _RUN_MIN_TICKS:
+    if orient != "x" or len(cs) < RUN_MIN_TICKS:
         return cs
     lo, hi, pos = line
     # (only the plot standing on the line, up to the top of its frame side
@@ -315,18 +401,54 @@ def _snap_on(cs: list[float], cols: list[float], size: float) -> list[float] | N
 
 
 _CORNER_PT = 1.5  # an axis at a corner: within 1.5 pt
+_FOOT_LABELS_MIN = 2  # the y axis standing on the line: fitted to 2 labels or more (pdf-stress seed 8, dc4e96dc5cb4: one box, y labels 5 and 10)
+_FOOT_TICK_PT = 8.0  # a y line run on below the x line by the x line's tick at the corner: up to 8 pt (pdf-stress seed 6, 1fc75b2d70f7: 5)
 _CORNER_CATS = 2  # two category names under a plot's foot make an axis (BEHROOZI_PhD-107)
 
 
-def _at_foot(line: Line, axes: list[Axis]) -> bool:
-    """Does a y axis fitted to three labels or more stand on x line `line`:
+def _at_foot(line: Line, axes: list[Axis], *, page: Page) -> bool:
+    """Does a y axis fitted to two labels or more stand on x line `line`:
     its lower end on the line, its line at one of the line's ends?  (Two
     category names under a plot's foot; not at its top, where two words
     are a heading or a legend.)"""
     lo, hi, pos = line
+    # (not along a line ticked twice or more, its ticks unlabelled: the
+    # upper panels of 2020.01.30.927558.full-012 redraw the lower x axis,
+    # their titles under them no categories)
+    # (ticks at the line's far end or at a y axis do not count: reportlab
+    # bounds its one category by ticks at the corner and at the far end -
+    # pdf-stress seed 6, 1fc75b2d70f7)
+    ys = [a["pos"] for a in axes if a["orient"] == "y"]
+
+    def inner(t: float) -> bool:
+        return lo + _CORNER_PT < t < hi - _CORNER_PT and all(abs(t - y) > _CORNER_PT for y in ys)
+    ticked = any(b["orient"] == "x" and abs(b["pos"] - pos) <= _CORNER_PT and
+                 sum(1 for t in b["tick_pos"] if inner(t)) >= 2 for b in page.axis_facts.bare_axes)
+
+    def reach(a: Axis) -> float:
+        """How far the y axis stands from an end of the line - none when
+        the line starts left of it by its own tick's length, that tick at
+        the corner, outwards, on a line not otherwise ticked: matplotlib's tick of 0 at the foot of a
+        one-bar chart ran the x line 3.5 pt left of the y axis (one-bar-
+        134656f72cc6, pdf-stress)."""
+        L = a.get("tick_len") or 0.0
+        if L and abs(a["pos"] - lo - L) <= _CORNER_PT and not ticked and \
+                any(abs(t - pos) <= _CORNER_PT for t in a.get("tick_pos") or ()):
+            return 0.0
+        return min(abs(a["pos"] - lo), abs(a["pos"] - hi))
+    x_ticks = [t for b in page.axis_facts.bare_axes if b["orient"] == "x" and abs(b["pos"] - pos) <= _CORNER_PT
+               for t in b["tick_pos"]]
+
+    def foot(a: Axis) -> bool:
+        """The y axis's lower end on the line - or below it by a tick of
+        the line's at the y axis, which runs the y line on down: reportlab's
+        tick bounding its one category at the corner (pdf-stress seed 6,
+        1fc75b2d70f7, the y line 5 pt under the x line)."""
+        low = min(a["lo"], a["hi"])
+        return abs(low - pos) <= _CORNER_PT or (
+            pos - _FOOT_TICK_PT <= low < pos and any(abs(t - a["pos"]) <= _CORNER_PT for t in x_ticks))
     return any(a["orient"] == "y" and a["has_line"] and not is_nominal(a) and
-               a["map"].get("n", 0) >= 3 and abs(min(a["lo"], a["hi"]) - pos) <= _CORNER_PT and
-               min(abs(a["pos"] - lo), abs(a["pos"] - hi)) <= _CORNER_PT for a in axes)
+               a["map"].get("n", 0) >= _FOOT_LABELS_MIN and foot(a) and reach(a) <= _CORNER_PT for a in axes)
 
 
 def _at_corner(orient: str, line: Line, axes: list[Axis]) -> bool:

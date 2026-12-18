@@ -1,0 +1,50 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,filled-rectangle,Major version number,1,SwaggerHub,-18.530969,lavender,#d3d3ff,
+1,1,filled-rectangle,Snapshot,1,SwaggerHub,-22.751689,peru,#c3843a,
+1,1,bar,Major version number,0,SwaggerHub,6.21,lavender,#d3d3ff,6.21
+1,1,bar,SemVer,0,SwaggerHub,86.43,lightgray,#cccccc,86.43
+1,1,bar,Tag,0,SwaggerHub,0.07,chartreuse,#7eff1a,7·10^−2
+1,1,bar,Date,0,SwaggerHub,0.26,pink,#ffc2e4,0.26
+1,1,bar,Develop,0,SwaggerHub,0.04,black,#191919,4·10^−2
+1,1,bar,Snapshot,0,SwaggerHub,0.24,peru,#c3843a,0.24
+1,1,bar,Preview,0,SwaggerHub,0.04,mediumslateblue,#6c79ff,4·10^−2
+1,1,bar,Alpha,0,SwaggerHub,0.1,deeppink,#ff407a,0.1
+1,1,bar,Beta,0,SwaggerHub,0.11,khaki,#ffff4d,0.11
+1,1,bar,Release Candidate,0,SwaggerHub,0.09,gray,#808080,9·10^−2
+1,1,filled-rectangle,SemVer,1,BigQuery,-18.530969,lightgray,#cccccc,
+1,1,filled-rectangle,Preview,1,BigQuery,-22.751689,mediumslateblue,#6c79ff,
+1,1,bar,Major version number,0,BigQuery,5.82,lavender,#d3d3ff,5.82
+1,1,bar,SemVer,0,BigQuery,27.22,lightgray,#cccccc,27.22
+1,1,bar,Tag,0,BigQuery,0.15,chartreuse,#7eff1a,0.15
+1,1,bar,Date,0,BigQuery,32.59,pink,#ffc2e4,32.59
+1,1,bar,Develop,0,BigQuery,0.06,black,#191919,6·10^−2
+1,1,bar,Snapshot,0,BigQuery,0.1,peru,#c3843a,0.1
+1,1,bar,Preview,0,BigQuery,19.48,mediumslateblue,#6c79ff,19.48
+1,1,bar,Alpha,0,BigQuery,0.33,deeppink,#ff407a,0.33
+1,1,bar,Beta,0,BigQuery,1.12,khaki,#ffff4d,1.12
+1,1,bar,Release Candidate,0,BigQuery,0.13,gray,#808080,0.13
+1,1,filled-rectangle,Tag,1,GitHub,-18.530969,chartreuse,#7eff1a,
+1,1,filled-rectangle,Date,1,GitHub,-18.530969,pink,#ffc2e4,
+1,1,filled-rectangle,Develop,1,GitHub,-18.530969,black,#191919,
+1,1,filled-rectangle,Alpha,1,GitHub,-22.751689,deeppink,#ff407a,
+1,1,filled-rectangle,Beta,1,GitHub,-22.751689,khaki,#ffff4d,
+1,1,filled-rectangle,Release Candidate,1,GitHub,-22.751689,gray,#808080,
+1,1,bar,Major version number,0,GitHub,6.25,lavender,#d3d3ff,6.25
+1,1,bar,SemVer,0,GitHub,92.02,lightgray,#cccccc,92.02
+1,1,bar,Tag,0,GitHub,0.15,chartreuse,#7eff1a,0.15
+1,1,bar,Date,0,GitHub,1.02,pink,#ffc2e4,1.02
+1,1,bar,Develop,0,GitHub,4.2,black,#191919,4.2
+1,1,bar,Snapshot,0,GitHub,1.23,peru,#c3843a,1.23
+1,1,bar,Preview,0,GitHub,0.1,mediumslateblue,#6c79ff,0.1
+1,1,bar,Alpha,0,GitHub,2.78,deeppink,#ff407a,2.78
+1,1,bar,Beta,0,GitHub,0.81,khaki,#ffff4d,0.81
+1,1,bar,Release Candidate,0,GitHub,5.1,gray,#808080,5.1
+1,1,bar,Major version number,0,APIs.guru,12.83,lavender,#d3d3ff,12.83
+1,1,bar,SemVer,0,APIs.guru,29.1,lightgray,#cccccc,29.1
+1,1,bar,Tag,0,APIs.guru,0.03,chartreuse,#7eff1a,3·10^−2
+1,1,bar,Date,0,APIs.guru,40.8,pink,#ffc2e4,40.8
+1,1,bar,Develop,0,APIs.guru,0.05,black,#191919,5·10^−2
+1,1,bar,Snapshot,0,APIs.guru,0.03,peru,#c3843a,3·10^−2
+1,1,bar,Preview,0,APIs.guru,12.26,mediumslateblue,#6c79ff,12.26
+1,1,bar,Alpha,0,APIs.guru,1.13,deeppink,#ff407a,1.13
+1,1,bar,Beta,0,APIs.guru,3.31,khaki,#ffff4d,3.31

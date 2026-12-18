@@ -3,9 +3,9 @@
 Each module and subpackage of pdfpoints belongs to one layer (LAYERS,
 lowest first).  A module may import, at run time, from its own layer and
 the layers below; an import made only for annotations (under
-`if TYPE_CHECKING:`) may name any layer.  Shared helpers are public: no
-function or class whose name starts with an underscore is imported from
-another module.  Prints each import that breaks a rule and exits 1 if
+`if TYPE_CHECKING:`) may name any layer.  Shared names are public: no
+function, class or constant (a threshold) whose name starts with an
+underscore is imported from another module.  Prints each import that breaks a rule and exits 1 if
 there is one.  (claude/refactor-2026-12-07.md section 4:
 the helpers that crossed upwards were moved down - shapes.py,
 read/images.py, charts/line_legend.py and others.)
@@ -20,8 +20,8 @@ import sys
 LAYERS: list[set[str]] = [
     # the records, geometry, indexes, settings and caches every layer uses
     {"model", "geometry", "spatial", "colours", "context", "options", "scope", "thresholds",
-     "page", "parts", "shapes", "rules", "observe", "parse"},
-    {"scales"},                 # axis mappings (no text, no drawing)
+     "page", "parts", "shapes", "rules", "observe", "parse", "timing"},
+    {"funcscales", "scales"},   # axis mappings (no text, no drawing)
     {"producers"},              # the programs that write PDFs: names, styles, profiles
     {"read"},                   # opening the file, drawing a page
     # the drawing rewritten into one standard form: one module per way of
@@ -42,7 +42,7 @@ LAYERS: list[set[str]] = [
     {"producers.habits"},
     {"pipeline", "parallel"},
     # the command line, and the developer tools that run the pipeline
-    {"cli", "__init__", "__main__", "devtools"},
+    {"cli", "__init__", "__main__", "devtools", "release"},
 ]
 
 # imports up the layers allowed for now: (from, to) - none since the role
@@ -82,11 +82,10 @@ def upward_imports(root: str) -> list[str]:
                 base = base[:len(base) - node.level + 1]
                 target = ".".join(base + ([node.module] if node.module else []))
                 targets = [target + "." + a.name for a in node.names] if not node.module else [target]
-                # shared helpers are public: no function or class with a
-                # leading underscore is imported from another module
-                # (thresholds, _UPPER_CASE, may be)
+                # shared names are public: no function, class or constant
+                # with a leading underscore is imported from another module
                 for a in node.names:
-                    if a.name.startswith("_") and not a.name.startswith("__") and not a.name[1:2].isupper():
+                    if a.name.startswith("_") and not a.name.startswith("__"):
                         out.append(f"{os.path.relpath(path, root)}:{node.lineno}: imports the private {a.name} "
                                    f"from {target}: make it public")
                 for t in targets:

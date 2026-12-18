@@ -18,6 +18,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * Collect axis-aligned straight segments of stroked paths; also thin filled
   axis-aligned shapes (strokes converted to outlines, with butt, round or
   square ends) except minus-sign dashes. Merge collinear pieces into lines.
+  A stroked piece drawn in a clip box counts only as far as it lies
+  inside it (within 0.5 pt of its sides): 2604.20779v1-027's stacked
+  areas start 54 pt left of the plot, clipped at its side, and their
+  bottom edge had made the x axis line run out there.
   (Pieces are taken in runs of positions each within 0.05 pt of the
   run's first, then along the line: sorting by position rounded to 0.1 pt
   put 2310.07991-003's first axis line, 465.058, after the third's,
@@ -31,7 +35,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * Two category names under the foot of a y axis fitted to three labels or
   more make a category axis on that line (a second look after the y axes
   found from labels alone): BEHROOZI_PhD-107, experimental_psychology-
-  book-450, ISCME2019Zeinab-008.  Three numbers or more read from outlines
+  book-450, ISCME2019Zeinab-008. The two must stand on one row (within 0.6 of
+  their size) in one size (within 25%); else the nearer alone names one
+  category when centred on the line's middle within half its size
+  (ggplot2's lone category: icsme22-007's violin, its title "Partially
+  Correct Rules" under it, the subfigure caption below no category).  Three numbers or more read from outlines
   that fit no scale at a row of ticks are digits inside outlined names:
   the names are numbered (2355585.2355594-022's "[000]-O3 A B C." rows).
 * An x axis line without ticks named in two rows (`axes/categories.
@@ -192,7 +200,12 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   wander with their last letters (0.36 to 1.06 pt in 3485513-020, 60°),
   so evenly spaced positions are fitted to them (least squares on their
   order), each within 15% of a step of its place; slanted boxes overlap,
-  so they are not joined as pieces of one word. A word that reads as a
+  so they are not joined as pieces of one word. When the ends fit no
+  such grid, the middles of the names' boxes are tried (matplotlib's
+  `ha="center"` turns names about their middles: 2604.20779v1-027's
+  "Expert Nitpicker" ... "Mind Changer", 30°); their row is then judged by
+  their nearer edges as well as their middles (the middles hang as deep as
+  the names are long: its short "Other"). A word that reads as a
   quantity with a unit ("2mm", a benchmark's name) is a category among
   words.
   A row of four or more level numbers beside a tickless x axis line (within
@@ -391,6 +404,18 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   "mation" is "Animation"), before a capital it stays ("Word-Press").
 * A number takes no second line: the line under it is the axis title
   (1217935.1217942-011's "n" under "30" made "30 n").
+* One line joined to one name of three or more, centred on the axis's
+  middle (within half a size), is the axis title under the middle name,
+  not its second line (ggplot-title-joined-de3c9fa27f81, pdf-stress:
+  "Dog Time (s)"); so is a line joined to a lone name (ggplot2 4.0 sets
+  the title 0.55 of a size under the one category's name: stress-ggplot-
+  one-box, "Ant Time (s)").
+* A lone category: one name nearest the line, alone on its row (the axis
+  title's words on a farther row), centred under the one tick, names it on
+  an x or a y line, up to 3 font sizes off (base R: stress-baser-one-box,
+  stress-baser-one-hbar; matplotlib's title in two words: stress-mpl-svg-
+  one-bar); a number centred nearer the line than that name is the name
+  instead (seaborn's "2013": stress-seaborn-boxen-year).
 * Range categories in one unit however spelt ("year", "years") take it
   for a range without one (gordon_cpu-014's ">4" after "3-4 years"); the
   numbers are written as printed, in that unit.
@@ -603,6 +628,21 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (Memory_systems_cacheDRAMdisk-095, a diagram of boxes: not a test, at
   the user's request).
 
+* Names run together into one word, each capitalised ("AntBeeCat..."),
+  are cut at their capitals when every piece then lies on a place
+  (ggplot2's 25 names under a 248 pt heat map), or three pieces or more
+  all lie off their places alike (within 5% of the spacing of each other,
+  their offset a quarter of the spacing at most: glyph widths a little
+  off - stress-gnuplot-cairolatex-joined-names, each 0.5 pt left). A lone category's tick
+  may be one piece of a path of several (gnuplot draws a tick and its
+  mirror as one path).
+
+* Quarters are dates: "Q1'14", "Q1 2014", "2014 Q1", "2014-Q1" read as
+  the year plus a quarter for each quarter after the first
+  (diss_finalfinal-067's Q1'14 ... Q1'18); and an ISO date written with
+  minus signs (U+2212, matplotlib's "2026-02-15") is a date too
+  (2604.20779v1-027).
+
 * Category labels that are a date and a clock time in two lines joined
   as words ("01 Mar" over "00:00": matplotlib's "%d %b\n%H:%M"; pgfplots'
   "01/03" over "00:00") make a date-time axis, read as the day of the year
@@ -647,14 +687,28 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   before any label is dropped (dropping labels one by one would read a
   square-root axis as linear through three of them). With 4 labels or
   more (all different), `t = a·c + b` is fitted to the labels transformed
-  by each of: square root (ggplot2's `scale_*_sqrt`); reciprocal `1/v`
-  (an Arrhenius plot's temperatures); logit `ln(p/(1−p))` and probit
-  (the standard normal quantile of p) for labels between 0 and 1, or in
-  percent between 0 and 100 (normal probability paper); and symlog
-  (matplotlib's, a habit plugged in from producers/habits/matplotlib.py as a scale kind of scales.FUNC_SCALES: `sign(v)·(k + log10(|v|/lt))` beyond the threshold `lt`,
-  `k·v/lt` within). The best one is accepted when it fits every label
-  within 0.3% of the range and five times better than the next (logit and
-  probit look alike over a few labels). Symlog needs labels that are 0
+  by each kind of `funcscales.FUNC_SCALES` (p = v / `mult`): square root
+  (ggplot2's `scale_*_sqrt`); reciprocal `1/v` (an Arrhenius plot's
+  temperatures); logit `ln(p/(1−p))` and probit (the standard normal
+  quantile of p) for labels between 0 and 1, or in percent between 0 and
+  100 (normal probability paper); log1p `log10(1+v)` (labels with 0);
+  arcsine square root `asin(√p)` (proportions, or percent); atanh (labels
+  between −1 and 1); asinh `asinh(v/w)` (matplotlib's asinh scale; ggplot2's
+  pseudo_log(σ) is the same reading with w = 2σ); Box-Cox `(v^λ−1)/λ`
+  (v > 0), modulus `sign(v)((|v|+1)^λ−1)/λ` and Yeo-Johnson, λ between −3
+  and 3; and symlog (matplotlib's, a habit plugged in from
+  producers/habits/matplotlib.py: `sign(v)·(k + log10(|v|/lt))` beyond the
+  threshold `lt`, `k·v/lt` within). A kind with a parameter (w, λ) needs 5
+  labels; the parameter is searched on 60 points of its range, then
+  narrowed by golden section. The best fit is accepted when it fits every
+  label within 0.3% of the range and every fit within five times its
+  residual reads every position between the labels alike (within 0.3%:
+  logit and probit part over more labels); the simplest of those names
+  the scale (square root before Box-Cox with λ 0.5, asinh and symlog
+  before Box-Cox). None is accepted when a linear or log fit reads the
+  labels alike, or when, with 5 labels or more, all but one fit a linear
+  or log scale (gnuplot's 0 at the foot of a log scale,
+  langdon_2022_TELO-019, is no asinh axis). Symlog needs labels that are 0
   or 1, 2 or 5 times a power of ten, some negative or 0, spanning two
   decades or more, five or more of them (four when they are 0 and
   decades); `lt` is searched on a grid between the labels (largest
@@ -662,11 +716,14 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   smallest label fit alike - it stands on the smallest label, where
   matplotlib puts a tick), then narrowed by golden section when a label
   lies within it (matplotlib's default `lt` 2 holds the label 1), taking
-  only steps that halve the residual. Values within 10^-6 lt of 0 are 0.
-  The map's kind is `func`, its transform `fn`, `mult` 100 for labels in
-  percent; an axis multiplier (×10^k) scales `mult` (and `lt`). Made for
-  the generated mpl-scale-symlog, -logit, -logit-labels, -probit, -sqrt
-  and -reciprocal (`tests/make_chart_kinds_pdfs.py`).
+  it only when it halves the residual. Values within 10^-6 lt of 0 are 0.
+  The map's kind is `func`, its transform `fn`, `params` its parameters,
+  `mult` 100 for labels in percent; an axis multiplier (×10^k) scales
+  `mult`. JSON reports `scale_parameters` (width, lambda, linthresh).
+  Made for the generated mpl-scale-symlog, -logit, -logit-labels,
+  -probit, -sqrt and -reciprocal (`tests/make_chart_kinds_pdfs.py`) and
+  mpl-scale-asinh, -pseudolog, -asn, -atanh, -boxcox, -modulus, -yj and
+  -log1p (`tests/make_func_scale_pdfs.py`).
 * Accept a fit when every label lies within 2% of the value range of the
   line; otherwise drop the worst label (a misread or misassigned one) and
   refit while more than half the labels remain. Record `n` labels used and
@@ -704,6 +761,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   or shorter) with no labels at all, at the foot of a labelled y axis
   (within 3 pt), where no x axis stands and no labelled x axis covers half
   its stretch, is numbered 1, 2, 3 ... from the left (the user's choice).
+  Unread outlined words under two of its ticks or more (the row nearest
+  the line, each word spanning a tick or centred on one within a quarter
+  of the spacing) make categories #1, #2 ... at those ticks only: the
+  others are letter stems (s10664-023-10339-2-027's "Non Confusing" and
+  "Confusing").
 * **A range in the axis description** (`axes/numbered.py`, the user's
   suggestion, Bach-PhD-132): a labelled y axis with no x axis at its foot,
   a dark line along its foot, and under the line (within 3 font sizes,
@@ -916,6 +978,16 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   one axis per chart where a gap is twice the usual step or more
   (`ticks._panel_gap`, `_gap_runs`). Even runs compare each step with the
   run's mean step (Excel's rounded places).
+* **Date axes drawn in days** (`axes.checks.date_days`): a linear axis
+  whose labels are all dates or months, three or more, whose places fit a
+  scale of days (day numbers) with under half the largest residual of a
+  scale of decimal years, and within a day, is read in days: each place's
+  day, written as a decimal year of twelfths (year + (month - 1 + fraction
+  of the month) / 12, as labels are read). A straight line through month
+  labels on an axis drawn in days is up to a day off (pdf-stress seed 14,
+  86ea5ee5c901: Jan to Apr 2020, values 0.0016 of a year off; now exact).
+  Labels evenly spaced by month or quarter (synthetic-date-axis,
+  diss_finalfinal-067) keep the straight line.
 * Year-month labels ("2014-02") make a time scale in decimal years when
   one of them cannot be a range (its month below its year's last two
   digits), they rise and fit a line; a quarter of them may be unread
@@ -955,3 +1027,61 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * **Colour bars as pictures** (10.1515_lingvan-2022-0035-004): a strip 8
   pixels across or more may have 2 edge pixels each side blended into the
   page, and its rows even within 0.06 of its middle pixel (JPEG noise).
+
+**Axes found in halves** (Teaching-disciplined-softdev-009): two linear
+labelled axes on one line (within 1 pt), end to end within two and a half
+tick steps, their slopes within 1% and each one's map placing the other's
+first tick within a tenth of a step, are one axis: ticks and labels joined
+and fitted again (axes step "joined", after "logs").
+
+**Names of several lines** (technology-and-development-exploration-data-031):
+a y category's name is the longest run of three lines or more through its
+paired line - same size, edges on the axis side level, each at the usual
+gap between lines (within 0.5 pt), alone on its line - whose middle lies
+on the tick (within half a size) and whose lines are all nearer it than
+the next tick.
+
+**Filled ticks** (zheng-phd-129): a filled rectangle up to 0.6 times as
+wide as long, at most 12 pt long, standing with one end on a stroked line
+30 pt long or more (within 0.2 pt), is a tick mark. For a row of fewer than three names along x, names beside
+another plot's numeric y axis (within its span and the line's length of
+it) are that plot's; and an unread outlined word whose guessed size is
+off the row's may still join a row of five places or more when as tall
+as the row's labels (within 25%).
+
+**Names inside the plot** (Mohamed_Rakha_PhD-101): a frame drawn as one
+stroked rectangle, a numeric y axis on its left side (within 1 pt), no
+labelled x axis along its bottom, holding exactly two names (no numbers,
+not turned) and two filled areas of 20 edges or more, of two colours (not
+white), meeting on one upright line (within 0.5 pt) between the names: a
+category x axis along the bottom, the names placed at the middles of their
+areas (axes step "inside_names", after "ticks"); its labels inside the
+plot pass the checks of labels standing outside it.
+
+**Slanted names turned about their middles** (LLMisBoxChocolatesNon-
+determinis-05): matched to ticks by their middles, their row is measured by
+their middles too (names of different lengths hang to different depths).
+
+**One name alone** (fuzzing-effectiveness-004): for a facet-like row of
+fewer than three names, one name centred on the line's middle (within half
+its size), over a tick at that middle (a stroke of 8 pt or less ending on
+the line within 1 pt), names its one category; a text longer than a
+category label is taken to be (40 characters; 48 for a level name,
+capitalised and not ending a sentence or clause: pdf-stress seed 14,
+9a8250f2c416's horizontal bars named "Configuration Ant with a rather long
+name") may be that name.
+The tick at the middle must be the line's only tick inside it: a ticked
+axis with unlabelled ticks has its title under the middle (3626717-019's
+"Datasets").  The y axis may stand away from the line's end by its own
+tick's length when that tick is at the corner (matplotlib's tick of 0
+carries the x line on: one-bar-134656f72cc6, pdf-stress).
+
+**Numbers turned a quarter** (HasanHassan-PhDMarch2023-054): numbers set as
+text (not outlines) turned within 2 degrees of 90 under an x axis without
+ticks mark their places by their middles, their row by their ends nearest
+the line.
+
+**Grid panels** (C61-008): an x and a y axis whose ticks are grid lines
+running inward across the other's span (80% of it or more), each lying
+within the other's grid lines, meet at the panel's corner though no axis
+line is drawn.

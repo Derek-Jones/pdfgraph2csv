@@ -59,9 +59,12 @@ bars and markers may share one plot.)
 | `line_legend.py` | The legend of a line chart: each line sample named by the text beside it, each series matched to its sample (`legend_for_lines`). |
 | `common.py` | Thresholds the chart readers share. |
 | `assemble.py` | `add_bars_and_lines`, called once per page by the pipeline: for each graph, the steps of `CHART_STEPS` - the readers above in turn (only the paths near the graph), the squares that are short bars, bars under line series in a graph with two scales, line vertices and their legend names, and reference lines. |
+| `assembly.py` | What the chart steps of a page share: `Assembly` (the graphs, symbols, paths and texts, each graph's markers and bars, the paths near each plot, the line series named so far; `add_line_points`, `share_line_names`) and `Chart` (one graph as the steps see it). |
+| `line_naming.py` | Lines named or set apart before a chart is read: by line samples of a legend read first (`legend_named_lines`), by a word beside them (`text_tagged_lines`), legends of swatches (`swatch_keys`), lines joining markers (`mark_grid`, `joins`), lines inside a confidence band (`in_band`). |
 
 ## Related modules outside this directory
 
 - `text/grouplabels.py`: a second row of labels naming groups of bars; categories standing for sets of groups; axes that name only every k-th bar, whose other bars get an empty x.
-- `charts/colourbar.py`: heat maps (tiles, hexbin hexagons or pictures) read against a colour bar.
+- `charts/colourbar.py`: colour bars found beside graphs and colours read off them (`colour_bars`, `bar_value`, `graph_bar`, `value_name`, markers valued by colour: `heatmap_values`).
+- `charts/heat_tiles.py`: heat maps' tiles (rectangles, hexbin hexagons or picture cells) valued against a colour bar, framed and numbered cells (`add_heat_tiles`, `add_number_cells`).
 - `charts/errbars.py`: error bars and capped bars drawn without a marker.

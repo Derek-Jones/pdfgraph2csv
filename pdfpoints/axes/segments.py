@@ -14,13 +14,14 @@ from ..geometry import (
     axis_aligned,
     height,
     straight_segments,
+    subpath_bbox,
     thin_rect_line,
     vertices,
     width,
 )
 from ..model import Box, Line, Path, Subpath
 from ..parts import parts_of, touching_groups
-from .build import _LINE_TOL_FRAC
+from .build import LINE_TOL_FRAC
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -73,8 +74,52 @@ def page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list[
 _DARK_SUM = 1.5    # a dark line: its colour's channels sum under 1.5
 _TICK_MAX_PT = 12  # tick candidates are at most 12 pt long
 _CHAIN_TICKS_MAX = 500  # pieces of an open chain of 500 or fewer may be ticks
+_STUB_FRAC = 0.6         # a filled tick may be stubby: as wide as 0.6 of its length (zheng-phd-129: 0.48)
+_STUB_AXIS_MIN_PT = 30   # when it stands on a stroked line 30 pt long or more (zheng-phd-129: 302)
+_STUB_ON_PT = 0.2        # its end on the line within 0.2 pt (zheng-phd-129: 0)
 _RING_MIN_SEGS = 3      # an open path of 3 segments or more
 _RING_END_PT = 0.01     # ending at its start (within 0.01 pt) is an outline
+
+
+def _stub_ticks(paths: Sequence[Path]) -> dict[tuple[int, int], tuple[str, Line]]:
+    """Filled rectangles too stubby for thin_rect_line (up to 0.6 times as
+    wide as long), at most 12 pt long, standing on a long stroked line with
+    one end: tick marks, {(path idx, subpath no): (direction, centre line)}.
+    zheng-phd-129's x ticks, 0.9 to 1.1 pt wide and 2.3 pt long: those
+    over 0.4 of their length (thin_rect_line) were lost, four of ten."""
+    flat: list[Line] = []
+    upright: list[Line] = []
+    for p in paths:
+        if p.stroke and len(p.subpaths) == 1 and len(p.subpaths[0].segs) == 1 and p.subpaths[0].segs[0][0] == "l":
+            (ax, ay), (bx, by) = p.subpaths[0].start, p.subpaths[0].segs[0][1]
+            if abs(ay - by) < _STUB_ON_PT and abs(ax - bx) >= _STUB_AXIS_MIN_PT:
+                flat.append(Line(min(ax, bx), max(ax, bx), ay))
+            elif abs(ax - bx) < _STUB_ON_PT and abs(ay - by) >= _STUB_AXIS_MIN_PT:
+                upright.append(Line(min(ay, by), max(ay, by), ax))
+    out: dict[tuple[int, int], tuple[str, Line]] = {}
+    if not flat and not upright:
+        return out
+    for p in paths:
+        if not p.fill or p.stroke:
+            continue
+        for k, sp in enumerate(p.subpaths):
+            if len(sp.segs) not in (3, 4) or any(q[0] != "l" for q in sp.segs):
+                continue
+            vs = vertices(sp)
+            if any(abs(a[0] - b[0]) > _STUB_ON_PT and abs(a[1] - b[1]) > _STUB_ON_PT
+                   for a, b in zip(vs, vs[1:] + vs[:1])):
+                continue
+            x0, y0, x1, y1 = subpath_bbox(sp)
+            w, h = x1 - x0, y1 - y0
+            if h >= w and 0 < h <= _TICK_MAX_PT and w <= _STUB_FRAC * h and any(
+                    ln[0] <= x0 and x1 <= ln[1] and (abs(y0 - ln[2]) <= _STUB_ON_PT or abs(y1 - ln[2]) <= _STUB_ON_PT)
+                    for ln in flat):
+                out[(p.idx, k)] = ("v", Line(y0, y1, (x0 + x1) / 2))
+            elif w > h and 0 < w <= _TICK_MAX_PT and h <= _STUB_FRAC * w and any(
+                    ln[0] <= y0 and y1 <= ln[1] and (abs(x0 - ln[2]) <= _STUB_ON_PT or abs(x1 - ln[2]) <= _STUB_ON_PT)
+                    for ln in upright):
+                out[(p.idx, k)] = ("h", Line(x0, x1, (y0 + y1) / 2))
+    return out
 
 
 def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list[Line]], dict[str, list[Line]], dict[str, list[Line]]]:
@@ -101,6 +146,7 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
     # line samples of a legend (one colour each) from tick marks
     tick_colours: dict[str, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
     page.axis_facts.tick_colours = tick_colours
+    stubs = _stub_ticks(paths)
     for p in paths:
         if p.idx in skip:
             continue
@@ -108,9 +154,12 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
             if p.fill and p.idx not in page.text_facts.minus_paths:
                 # strokes converted to thin filled rectangles
                 wide = []
-                for sp in p.subpaths:
+                for ki, sp in enumerate(p.subpaths):
                     ln = thin_rect_line(sp)
                     aa = axis_aligned(*ln) if ln else None
+                    if aa is None and (p.idx, ki) in stubs:
+                        d, stub = stubs[(p.idx, ki)]
+                        aa = (d, stub[0], stub[1], stub[2])
                     if aa:
                         piece = Line(aa[1], aa[2], aa[3])
                         all_[aa[0]].append(piece)
@@ -155,6 +204,15 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
                 aa = axis_aligned(a, b)
                 if not aa:
                     continue
+                # (only the part inside its clip box is drawn:
+                # 2604.20779v1-027's stacked areas, a rolling average
+                # starting 54 pt left of the plot, gave the x axis line
+                # their bottom edge out there, and the y axes stood
+                # within it, no twin scales)
+                if p.clip is not None:
+                    aa = _clipped(aa, p.clip)
+                    if aa is None:
+                        continue
                 piece = Line(aa[1], aa[2], aa[3])
                 all_[aa[0]].append(piece)
                 if dark:
@@ -172,6 +230,20 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
         all_["h"] += [Line(x0, x1, y0), Line(x0, x1, y1)]
         all_["v"] += [Line(y0, y1, x0), Line(y0, y1, x1)]
     return open_, all_, dark_
+
+
+_CLIP_EDGE_PT = 0.5  # a line on a clip box's side (within 0.5 pt) is half drawn: kept
+
+
+def _clipped(aa: tuple[str, float, float, float], clip: Box) -> tuple[str, float, float, float] | None:
+    """An axis-aligned piece (direction, lo, hi, pos) cut to the clip box
+    it is drawn in; None when none of it is inside."""
+    k, lo, hi, pos = aa
+    a0, p0, a1, p1 = (clip[0], clip[1], clip[2], clip[3]) if k == "h" else (clip[1], clip[0], clip[3], clip[2])
+    if not p0 - _CLIP_EDGE_PT <= pos <= p1 + _CLIP_EDGE_PT:
+        return None
+    lo, hi = max(lo, a0), min(hi, a1)
+    return (k, lo, hi, pos) if hi > lo else None
 
 
 _LIGHT_MIN = 0.75   # a light background block: channels 0.75 to 0.995
@@ -251,7 +323,7 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
         big = [r for r in rs if width(r) >= _BLOCK_MIN_PT and height(r) >= _BLOCK_MIN_PT]
         for r in big:
             x0, y0, x1, y1 = r
-            tol = max(1.0, _LINE_TOL_FRAC * max(x1 - x0, y1 - y0))
+            tol = max(1.0, LINE_TOL_FRAC * max(x1 - x0, y1 - y0))
             across = sum(1 for lo, hi, pos in vs_open
                          if abs(lo - y0) <= tol and abs(hi - y1) <= tol and x0 < pos < x1) + \
                 sum(1 for lo, hi, pos in hs_open

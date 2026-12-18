@@ -15,7 +15,7 @@ from dateutil import parser as dateparser
 from .context import SETTINGS
 from .scope import PageCache
 
-_NUMTXT_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
+NUMTXT_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
 
 
 # a number followed by a unit or scale suffix: byte sizes (SI kB, MB, ...
@@ -69,7 +69,7 @@ _SI_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))\s*([pnu\u00b5\u03bcmkKMGT]?)(W|
 # a bare SI prefix that cannot be anything else (HSPICE's "1n", "3n"
 # seconds: 640000.640010-007); a bare "m" is milli only where the page
 # says so (milli_labels)
-_BARE_PREFIX_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))([fpnu\u00b5\u03bc])")
+BARE_PREFIX_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))([fpnu\u00b5\u03bc])")
 
 
 def parse_quantity(s: str) -> float | None:
@@ -273,11 +273,13 @@ def _parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
     if m:  # 1-10^-2: matplotlib's logit labels near 1
         near_one: float = 1.0 - 10.0 ** float(m.group(1))
         return near_one
-    m = re.fullmatch(r"([+-]?[\d.]+|[+-])?[x\u00d7\*]?10\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))", t)
+    # (the times sign may be a dot: pgfplots' "4·10^1", \cdot - pdf-stress
+    # seed 6, da580a822ef5)
+    m = re.fullmatch(r"([+-]?[\d.]+|[+-])?[x\u00d7\u00b7\u22c5\*]?10\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))", t)
     if m:  # 10^3, 2x10^3 or -10^3
         mant_s, exp_s = m.group(1) or "1", m.group(2)
         if mant_s in "+-":
-            if t[1:2] in "x\u00d7*":
+            if t[1:2] in "x\u00d7\u00b7\u22c5*":
                 return None               # ("-x10^2")
             mant_s += "1"
         try:
@@ -290,9 +292,9 @@ def _parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
         except (ValueError, OverflowError):   # e.g. "1.2.3"
             return None
         return _in_float_range(v, mant_s)
-    if _NUMTXT_RE.match(t):
+    if NUMTXT_RE.match(t):
         return _in_float_range(float(t), re.split(r"[eE]", t)[0])
-    m = _BARE_PREFIX_RE.fullmatch(t)
+    m = BARE_PREFIX_RE.fullmatch(t)
     if m:  # 3n, 10p, 2u: SPICE's numbers, a prefix and no unit
         return float(m.group(1)) * _SI_PREFIX[m.group(2)]
     m = _SUFFIX_RE.fullmatch(t)
@@ -340,6 +342,11 @@ _DATE_RES = [re.compile(p) for p in (
     r"\d{1,2}[\s\-]*" + _MONTH_WORD + r"[\s\-]*\d{4}",
     _MONTH_WORD + r"\s*\d{1,2},?\s*\d{4}")]
 
+
+# quarters of a year: Q1'14, Q1 2014, Q1-14 (= the start of 2014), 2014 Q1,
+# 2014-Q1 (diss_finalfinal-067's "Q1\u201914" ... "Q1\u201918")
+_QUARTER_RE = re.compile(r"[Qq]([1-4])[\s\-/]*['\u2019]?(\d\d|\d{4})")
+_YEAR_QUARTER_RE = re.compile(r"(\d{4})[\s\-/]*[Qq]([1-4])")
 
 # Excel's "mmm-yy" style: Jan-10, Jan '10 (= January 2010)
 _MONTH_YY_RE = re.compile(r"(" + _MONTH_WORD + r")[\s\-]*['\u2019]?(\d\d)")
@@ -427,9 +434,16 @@ def parse_date(s: str) -> float | None:
     date.  Only unambiguous forms with a month name or a full ISO date are
     accepted (so ranges such as 2010-11 stay unparsed).  A date and a clock
     time are read by parse_date_time."""
-    s = s.strip()
+    # (matplotlib draws the dashes of ISO dates as minus signs, U+2212:
+    # 2604.20779v1-027's "2026\u221202\u221215")
+    s = s.strip().replace("\u2212", "-")
     if ":" in s:
         return parse_date_time(s)
+    m = _QUARTER_RE.fullmatch(s) or _YEAR_QUARTER_RE.fullmatch(s)
+    if m:
+        q, y = (m.group(1), m.group(2)) if m.re is _QUARTER_RE else (m.group(2), m.group(1))
+        year = int(y) if len(y) == 4 else (1900 + int(y) if int(y) >= _CENTURY_PIVOT else 2000 + int(y))
+        return year + (int(q) - 1) / 4.0
     m = _MONTH_YY_RE.fullmatch(s)
     if m and (mi := month_index(m.group(1))) is not None:
         yy = int(m.group(2))

@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 from ..geometry import tolerance
-from ..model import Axis, AxisMap, GraphGeometry
+from ..model import Axis, AxisMap, GraphGeometry, label_rgb
 from ..scales import map_number
 from .lookup import order_graphs
 from .resolve import Decision, Proposal, settle
@@ -88,7 +88,11 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin, only_first: bool = F
                         abs(a["hi"] - b["hi"]) <= tol or
                         abs(a["lo"] - base) <= tol and abs(b["lo"] - base) <= tol) and
                     abs(a["pos"] - b["pos"]) > _TWIN_APART * span and
-                    all(min(abs(ax["pos"] - e) for e in ends) <= tol for ax in (a, b)) and
+                    # (the shared line may run on by the other axes' own
+                    # end ticks, drawn along it: 2604.20779v1-027's 0%
+                    # ticks, 5.4 pt each side of a plot 217 pt wide)
+                    all(min(abs(ax["pos"] - e) for e in ends) <= tol + (ax.get("tick_len") or 0.0)
+                        for ax in (a, b)) and
                     other2 not in g and other2 not in h):
                 continue
             first, second = (a, b) if a["pos"] < b["pos"] else (b, a)
@@ -132,7 +136,7 @@ def _same_values(a: Axis, b: Axis, tol: float = 0.5) -> bool:
     return all(_agree(ma, mb, p, tol) for p, _ in pts)
 
 
-_MIRROR_MIN = 3           # a mirrored axis has 3 ticks or more
+MIRROR_MIN = 3           # a mirrored axis has 3 ticks or more
 _MIRROR_TOL_PT = 0.5      # mirrored ticks agree within 0.5 pt
 _MIRROR_TOL_FRAC = 0.005  # or 0.5% of the span
 _MIRROR_FRAC = 0.9        # 90% of them
@@ -153,7 +157,7 @@ def _mirrored(a: Axis, b: Axis) -> bool:
     the same places."""
     ta, tb = a.get("tick_pos") or [], b.get("tick_pos") or []
     small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
-    if len(small) < _MIRROR_MIN:
+    if len(small) < MIRROR_MIN:
         return _same_values(a, b)
     tol = tolerance(_MIRROR_TOL_PT, _MIRROR_TOL_FRAC, (max(big) - min(big) if big else 0))
     # (a tick at an end of the axis may be lost in the frame's corner)
@@ -163,9 +167,32 @@ def _mirrored(a: Axis, b: Axis) -> bool:
     ma, mb = a.get("map"), b.get("map")
     if not ma or not mb:
         return True
+    if _inked_apart(a, b):
+        return False
     if (ma["kind"] == "nominal") != (mb["kind"] == "nominal"):
         return True                      # words opposite numbers: not a scale
     if ma["kind"] == "nominal" and mb["kind"] == "nominal":
         return [v for _, v in ma["ticks"]] == [v for _, v in mb["ticks"]]
     # (other values: a second scale)
     return all(_agree(ma, mb, p, tol) for p, _ in b.get("ticks", ()))
+
+
+_INK_GREY = 0.1   # a colour whose channels differ by over 0.1: not black or grey
+
+
+def _label_inks(axis: Axis) -> set[tuple[float, ...]]:
+    """The colours of an axis's labels, rounded to two places."""
+    return {tuple(round(v, 2) for v in rgb) for _, tx in axis.get("labels", ()) if (rgb := label_rgb(tx))}
+
+
+def _inked_apart(a: Axis, b: Axis) -> bool:
+    """Are the labels of two opposite axes each of one colour, those
+    colours different, one of them neither black nor grey?  A side
+    labelled in a series' colour is that series' scale even when it gives
+    the same values as the other (2604.20779v1-027: 0% ... 100% at the
+    right in purple, for its two purple lines; the same at the left in
+    black, for its stacked areas)."""
+    ia, ib = _label_inks(a), _label_inks(b)
+    if len(ia) != 1 or len(ib) != 1 or ia == ib:
+        return False
+    return any(max(c) - min(c) > _INK_GREY for c in ia | ib)

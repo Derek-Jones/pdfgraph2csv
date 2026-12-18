@@ -11,20 +11,20 @@ at category slots); shared holds the helpers they share.
 
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from ...geometry import (
     axis_aligned,
     inside_rect,
     vertices,
 )
-from ...model import Box, GraphOut, LineSeries, Path, Point
+from ...model import Box, GraphOut, LinePiece, LineSeries, Path, Point
 from ..bars import inner_frames
-from ..common import _LINE_TOL_FRAC
+from ..common import LINE_TOL_FRAC
 from .dashed import dashed_lines
 from .outlined import outlined_lines
 from .resample import at_slots, regrid
-from .shared import _SAME_POINT_PT
+from .shared import SAME_POINT_PT
 from .stroked import drop_arrowheads, on_frame, staircase, step_points, stroked_lines
 
 _SERIES_MIN = 3        # a line series has 3 points or more
@@ -47,14 +47,7 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
     inside the plot boxes `insets` of graphs found within this one
     (1209.1411v2-012's inset, its axes drawn as lines with no frame: its
     curves went to the panel around it as well)."""
-    rect = graph["rect"]
-    tol = max(1.0, _LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
-    frames = inner_frames(rect, paths) + list(insets)
-
-    def inside(q: Point) -> bool:
-        return inside_rect(rect, q[0], q[1], tol) and not any(
-            inside_rect(f, q[0], q[1]) for f in frames)
-
+    rect, tol, inside = _plot_inside(graph, paths, insets)
     stroked = regrid(stroked_lines(paths, inside, rect, tol))
     drawn = {id(s) for s in stroked}
     dashed = dashed_lines(graph, paths, inside)
@@ -64,6 +57,7 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
     traced = dashed + outlined_lines(graph, [p for p in paths if p.idx not in steps], inside)
     series = stroked + [at_slots(graph, s) for s in traced]
     out: list[LineSeries] = []
+    pieces: list[LineSeries] = []       # (straight pieces of two corners)
     for s in series:
         # every vertex of a stroked line is a data point, a repeated one
         # too (points with the same x and y are all reported); the corners
@@ -71,19 +65,48 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
         # and are taken once
         if id(s) in drawn:
             pts = list(s["pts"])
-            if all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= _SAME_POINT_PT
+            if all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= SAME_POINT_PT
                    for a, b in zip(pts, pts[1:])) and staircase(pts):
                 pts = step_points(pts)
         else:
             pts = []
             for q in s["pts"]:
-                if not pts or math.hypot(q[0] - pts[-1][0], q[1] - pts[-1][1]) > _SAME_POINT_PT:
+                if not pts or math.hypot(q[0] - pts[-1][0], q[1] - pts[-1][1]) > SAME_POINT_PT:
                     pts.append(q)
-        if len(pts) >= _SERIES_MIN and not on_frame(pts, rect, tol):
+        # (a line of a few corners along one side of the plot, within 2 pt
+        # of it and half its height long, is that side's axis line with a tick joined on: ssrn-
+        # 282172-031's right axis and its first tick, slanted 0.75 pt on
+        # Excel's coarse grid)
+        side = len(pts) <= _SIDE_LINE_CORNERS and \
+            max(q[1] for q in pts) - min(q[1] for q in pts) >= _SIDE_LINE_SPAN * (rect[3] - rect[1]) and \
+            any(all(abs(q[0] - e) <= _SIDE_LINE_PT for q in pts) for e in (rect[0], rect[2]))
+        if len(pts) >= _SERIES_MIN and not on_frame(pts, rect, tol) and not side:
             out.append({**s, "points": pts})
-    return drop_arrowheads(out, rect)
+        elif len(pts) == _SERIES_MIN - 1 and id(s) in drawn and not on_frame(pts, rect, tol) and not side and \
+                not axis_aligned(pts[0], pts[1]):
+            pieces.append({**s, "points": pts})
+    # (a straight piece of two corners in the colour and style of a line
+    # kept is that line's, cut off by a missing value: pdf-stress bundle of
+    # 2026-12-17, seed 15, matplotlib ln with special=nan - its last two
+    # values, after the gap, were lost)
+    # (beyond the line's ends along x: no chord, arrowhead or drop line
+    # within its span - ESEUR-intro's chords, mpl-line-errorbars' drop
+    # lines, stress-mpl-annotate-arrow's head)
+    spans: dict[tuple, list[tuple[float, float]]] = {}
+    for s in out:
+        xs = [q[0] for q in s["points"]]
+        spans.setdefault((s["rgb"], s.get("style")), []).append((min(xs), max(xs)))
+    for s in pieces:
+        lo, hi = sorted((s["points"][0][0], s["points"][1][0]))
+        own = spans.get((s["rgb"], s.get("style")))
+        if own and all(lo > b or hi < a for a, b in own):
+            out.append(s)
+    return drop_arrowheads(out, rect, paths)
 
 
+_SIDE_LINE_PT = 2.0   # a line wholly within 2 pt of the plot's left or right side is its axis (ssrn-282172-031)
+_SIDE_LINE_CORNERS = 3  # of 3 corners at most (ssrn-282172-031: 3; 2308.00088v1-005's spectrum rises along its side)
+_SIDE_LINE_SPAN = 0.5   # running half the plot's height or more (ssrn-282172-031: all of it)
 _SLOPE_END_PT = 1.0   # a slope line's ends on two categories' places within 1 pt
 
 
@@ -115,3 +138,53 @@ def slope_lines(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
         out.append({"pts": [a, b], "points": [a, b], "rgb": p.stroke_rgb, "style": ("solid", 1.0),
                     "idx": p.idx})
     return out if len(out) >= _SLOPE_MIN else []
+
+
+def lone_segment(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
+    """A graph whose only data is one straight stroke of two corners (under
+    the 3 corners a line series needs): matplotlib's plot of two values -
+    mpl-tests' tight-layout tests, ax.plot([1, 2]) alone in each plot,
+    read as no data.  The stroke, not level or upright, inside the plot
+    and on none of its sides, is a series of its two ends when no other
+    stroke of two or more corners lies across the plot.  [] otherwise."""
+    rect, found = _strokes_across(graph, paths)
+    if len(found) != 1 or not _two_corner(found[0]):
+        return []
+    s = found[0]
+    return drop_arrowheads([{**s, "points": list(s["pts"])}], rect, paths)
+
+
+def two_corner_lines(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
+    """The straight strokes of two corners across a graph's plot, neither
+    level nor upright, on none of its sides (under the 3 corners a line
+    series needs): fitted lines and their kin, for charts.assemble's
+    lines tagged by a word (0609184v2-002's "1/tau")."""
+    _rect, found = _strokes_across(graph, paths)
+    return [{**s, "points": list(s["pts"])} for s in found if _two_corner(s)]
+
+
+def _plot_inside(graph: GraphOut, paths: list[Path], insets: Sequence[Box] = ()) \
+        -> tuple[Box, float, Callable[[Point], bool]]:
+    """A graph's plot, the tolerance its lines are read with and the test
+    of a point inside it and in none of its inner frames or insets."""
+    rect = graph["rect"]
+    tol = max(1.0, LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
+    frames = inner_frames(rect, paths) + list(insets)
+
+    def inside(q: Point) -> bool:
+        return inside_rect(rect, q[0], q[1], tol) and not any(inside_rect(f, q[0], q[1]) for f in frames)
+    return rect, tol, inside
+
+
+def _strokes_across(graph: GraphOut, paths: list[Path]) -> tuple[Box, list[LinePiece]]:
+    """The plot and the stroked lines inside it, neither level nor on
+    any of its sides."""
+    rect, tol, inside = _plot_inside(graph, paths)
+    return rect, [s for s in stroked_lines(paths, inside, rect, tol)
+                  if not s["flat"] and not on_frame(s["pts"], rect, tol)]
+
+
+def _two_corner(s: LinePiece) -> bool:
+    """A straight stroke of two corners (under the 3 a line series needs),
+    neither level nor upright."""
+    return len(s["pts"]) == _SERIES_MIN - 1 and not axis_aligned(s["pts"][0], s["pts"][1])

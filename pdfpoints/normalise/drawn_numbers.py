@@ -25,7 +25,7 @@ from ..parse import (
     parse_date,
     parse_number,
 )
-from .words import _SUPER_RAISE_HI, _SUPER_RAISE_LO, power_base
+from .words import SUPER_RAISE_HI, SUPER_RAISE_LO, power_base
 
 _FRAC_ALIGN_EMS = 0.25  # a fraction's numbers centred within 0.25 of their size
 _FRAC_STEP_LO = 0.7     # baselines 0.7 to 1.4 sizes apart
@@ -93,6 +93,7 @@ _RULE_AXIS_PT = 0.1       # an axis-aligned rule: ends within 0.1 pt across
 _RULE_MIN_PT = 20         # rules 20 pt or more long
 _CLIP_SLACK_PT = 0.5      # inside its clip within 0.5 pt
 _MINUS_ASPECT = 2.5       # a minus is 2.5 times as long as thick
+_MINUS_WORD_CURVES = 2    # not in a path of two curved contours or more, a word (s10664-023-10339-2-027)
 _MINUS_CELL_PT = 8.0      # minus candidates filed in cells of 8 pt
 _MINUS_BEFORE_EMS = 0.5   # a minus ends within 0.5 of a font size before the number
 _MINUS_OVERLAP_EMS = 0.1  # or overlaps it by 0.1
@@ -128,10 +129,14 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
                     if ly1 - ly0 < _RULE_MIN_PT:
                         continue
                 axis_lines.append((a[0], ly0, ly1))
+        # (a path of curved contours is an outlined word: its bars are
+        # letters' strokes, no minus - s10664-023-10339-2-027's turned
+        # "Characteristic-1", whose hyphen made "0.75" negative)
+        word = sum(1 for sp in p.subpaths if sp.segs.has_curves()) >= _MINUS_WORD_CURVES
         for sp in p.subpaths:
             x0, y0, x1, y1 = subpath_bbox(sp)
             w, h = x1 - x0, y1 - y0
-            if w > 0 and w > _MINUS_ASPECT * h:
+            if w > 0 and w > _MINUS_ASPECT * h and not word:
                 bars.append((x0, y0, x1, y1))
             elif h > 0 and h > _MINUS_ASPECT * w:
                 uprights.add((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)))
@@ -258,7 +263,7 @@ def _join_vector_minus_exponents(texts: list[Text]) -> None:
                 continue
             raise_ = t["p0"][1] - o["p0"][1]
             if (o["bbox"][2] - _EXP_BEFORE_EMS * s <= x0 <= o["bbox"][2] + _EXP_AFTER_EMS * s
-                    and _SUPER_RAISE_LO * s < raise_ < _SUPER_RAISE_HI * s):
+                    and SUPER_RAISE_LO * s < raise_ < SUPER_RAISE_HI * s):
                 o["text"] = text_of(o).strip() + "^" + text_of(t).strip()
                 o["value"] = parse_number(text_of(o))
                 o["p1"] = (t["p1"][0], o["p1"][1])

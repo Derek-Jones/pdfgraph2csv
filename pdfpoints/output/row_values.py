@@ -130,6 +130,8 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
     accuracy (producers.resolution), when known: the uncertainties are
     then of that step where it is coarser than the coordinates'."""
     out: dict[str, Any] = {"d": d, "res": res, "idx": s.get("idx")}
+    if s.get("made_by"):
+        out["made_by"] = s["made_by"]   # (PDFPOINTS_PROVENANCE: devtools/provenance.py)
     if s["shape"] not in ("bar", "line", "stem", "tick", "tile", "errorbar", "area", "band-upper", "band-lower") \
             and s["shape"] not in BOX_SHAPES and s["shape"] not in PRICE_SHAPES and s["shape"] not in LINE_SHAPES:
         out["filled"] = bool(s.get("filled"))
@@ -154,8 +156,8 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
         out["picture"] = 1
     if s.get("x_text"):
         out["x_text"] = s["x_text"]
-    if s.get("x_rank") is not None:
-        out["rank"] = s["x_rank"]
+    if (slot := s.get("slot")) is not None:
+        out["rank"] = slot[1]
     # a marker cut by the plot's edge: its middle inside, its extent across
     x0, y0, x1, y1 = g["rect"]
     r = (s.get("size") or 0.0) / 2

@@ -114,6 +114,83 @@ def _embedded_cmap(font: Any, spec: FontSpec) -> None:
     font.vertical = new.is_vertical()
 
 
+_CURVE_STEPS = 8   # a curve of a glyph outline flattened into 8 lines (stress-mpl-wkhtml-no-tounicode's digits read by shape)
+
+
+def _cid_outlines(spec: FontSpec) -> tuple[dict[int, list[list[tuple[float, float]]]], dict[int, int] | None] | None:
+    """({glyph id: contours in 1/1000 em}, CID -> glyph id or None for
+    the identity) of a Type 0 font's embedded TrueType (FontFile2) or CFF
+    (FontFile3) program; None if there is none or fontTools cannot read
+    it (FontInfo.glyph_outline)."""
+    try:
+        from fontTools.pens.basePen import BasePen
+        spec = resolve1(spec) if spec else {}
+        dfs = resolve1(spec.get("DescendantFonts")) if isinstance(spec, dict) else None
+        d = resolve1(dfs[0]) if isinstance(dfs, list) and dfs else None
+        if not isinstance(d, dict):
+            return None
+        fd = resolve1(d.get("FontDescriptor")) or {}
+        cid_to_gid = None
+        m = resolve1(d.get("CIDToGIDMap"))
+        if isinstance(m, PDFStream):
+            raw = m.get_data()
+            cid_to_gid = {k // 2: (raw[k] << 8) | raw[k + 1] for k in range(0, len(raw) - 1, 2)}
+
+        class Flat(BasePen):  # type: ignore[misc,no-any-unimported]
+            def __init__(self, glyphset: Any, k: float) -> None:
+                super().__init__(glyphset)
+                self.k = k
+                self.out: list[list[tuple[float, float]]] = []
+
+            def _moveTo(self, pt: tuple[float, float]) -> None:
+                self.out.append([(pt[0] * self.k, pt[1] * self.k)])
+
+            def _lineTo(self, pt: tuple[float, float]) -> None:
+                self.out[-1].append((pt[0] * self.k, pt[1] * self.k))
+
+            def _curveToOne(self, p1: tuple[float, float], p2: tuple[float, float], p3: tuple[float, float]) -> None:
+                p0 = self._getCurrentPoint()
+                for i in range(1, _CURVE_STEPS + 1):
+                    t = i / _CURVE_STEPS
+                    u = 1 - t
+                    x = u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0]
+                    y = u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]
+                    self.out[-1].append((x * self.k, y * self.k))
+
+            def _closePath(self) -> None:
+                pass
+
+        st = resolve1(fd.get("FontFile2"))
+        out: dict[int, list[list[tuple[float, float]]]] = {}
+        if isinstance(st, PDFStream):
+            from fontTools.ttLib import TTFont
+            tt = TTFont(io.BytesIO(st.get_data()))
+            gs = tt.getGlyphSet()
+            k = 1000.0 / tt["head"].unitsPerEm
+            for gid, name in enumerate(tt.getGlyphOrder()):
+                pen = Flat(gs, k)
+                gs[name].draw(pen)
+                out[gid] = [c for c in pen.out if len(c) >= 3]
+            return out, cid_to_gid
+        st = resolve1(fd.get("FontFile3"))
+        if isinstance(st, PDFStream):
+            from fontTools.cffLib import CFFFontSet
+            cff = CFFFontSet()
+            cff.decompile(io.BytesIO(st.get_data()), None)
+            top = cff[cff.fontNames[0]]
+            cs = top.CharStrings
+            for gid, name in enumerate(top.getGlyphOrder()):
+                pen = Flat(None, 1.0)
+                cs[name].draw(pen)
+                out[gid] = [c for c in pen.out if len(c) >= 3]
+            return out, cid_to_gid
+    except MemoryError:            # (running out is no fault of the file: memory.py)
+        raise
+    except Exception:  # noqa: BLE001 - no program, or one fontTools cannot read
+        return None
+    return None
+
+
 _RENUMBERED_SAME = 0.25  # a subset is renumbered when at most a quarter of its codes map to themselves
 
 
@@ -126,6 +203,13 @@ class FontInfo:
         spec = resolve1(spec) if spec else {}
         spec = spec if isinstance(spec, dict) else {}
         self.base = str(getattr(font, "basefont", "") or "")
+        # (/BaseFont an indirect object: pdfminer writes its reference,
+        # "<PDFObjRef:22>" - the name is the object's (pdf-stress invariance
+        # check, matplotlib pgf-pdflatex 5c7e952bbb73's font names changed
+        # by qpdf, which numbers the objects anew)
+        if self.base.startswith("<PDFObjRef"):
+            v = resolve1(spec.get("BaseFont"))
+            self.base = str(getattr(v, "name", None) or "") if v is not None else ""
         # the font's name without a subset prefix ("ABCDEF+DejaVuSans")
         name = self.base
         if not name:                      # Type 3 fonts (matplotlib): /BaseFont or /Name
@@ -186,6 +270,30 @@ class FontInfo:
             self._program_read = True
         return self._program
 
+    def glyph_outline(self, code: int) -> list[list[tuple[float, float]]] | None:
+        """The outline of a CID font's glyph (curves flattened), in
+        1/1000 em from its origin, for a glyph that nothing names: no
+        ToUnicode entry, no cmap table, no glyph names (wkhtmltopdf's Inter
+        subsets once the ToUnicode map is gone - pdf-stress bundle of
+        2026-12-16, seed 12, 0a974017c9aa).  The text reader draws such a
+        glyph as a filled path, to be read by its shape as outlined text is
+        (normalise.outlined_text).  None when the font program is not
+        embedded or cannot be read, [] for a glyph with no outline."""
+        if not self.two_byte:
+            # (a Type 3 glyph: its procedure's path - pdftocairo's copies of
+            # matplotlib's Type 3 fonts map every glyph to U+FFFD: pdf-stress
+            # bundle of 2026-12-17, seed 14, f53a29eb9b63's labels lost)
+            if self.diffs.get(code) is None or getattr(resolve1(self._spec.get("Subtype")), "name", None) != "Type3":
+                return None
+            return _type3_outline(self._spec, self.diffs[code])
+        if not hasattr(self, "_cid_outlines"):
+            self._cid_outlines = _cid_outlines(self._spec)
+        table = self._cid_outlines
+        if table is None:
+            return None
+        gid = code if table[1] is None else table[1].get(code)
+        return table[0].get(gid, []) if gid is not None else []
+
     def _pair_unicode(self, code: int) -> str:
         key = ("pair", code)
         u = self._unicode_cache.get(key)
@@ -212,6 +320,8 @@ class FontInfo:
                 pass
             else:
                 return self._checked(c, u, umap)
+        if c in self.diffs and (lig := _pk_ligature(self._spec, self.diffs[c], c)) is not None:
+            return lig
         if c in self.diffs:
             u = toUnicode(self.diffs[c])
             if isinstance(u, str) and u and not _controls(u):
@@ -700,6 +810,24 @@ def shape_char(spec: FontSpec, cid: int) -> str:
 _T3_NUM = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
 
 
+# TeX's ligatures in its text fonts: Cork (T1) codes 27 to 31, the
+# original (OT1) 11 to 15 - ff, fi, fl, ffi, ffl
+_TEX_LIGATURES = {27: "ff", 28: "fi", 29: "fl", 30: "ffi", 31: "ffl",
+                  11: "ff", 12: "fi", 13: "fl", 14: "ffi", 15: "ffl"}
+
+
+def _pk_ligature(spec: FontSpec, name: Any, c: int) -> str | None:
+    """The ligature a dvips bitmap (PK) font's glyph "aNN" at code NN draws
+    (a Type 3 font),
+    where NN is one of TeX's ligature codes, as its letters; else None.
+    dvips names each glyph by its code, so "a28" is no dingbat but the T1
+    font's "fi" (pdf-stress bundle of 2026-12-16, seed 11, 55e5155da0cc:
+    pgfplots' turned names "Configuration ..." read "Con?guration")."""
+    if not (isinstance(name, str) and name == f"a{c}" and c in _TEX_LIGATURES):
+        return None
+    return _TEX_LIGATURES[c] if getattr(resolve1(spec.get("Subtype")), "name", None) == "Type3" else None
+
+
 def type3_shape_char(spec: FontSpec, name: Any) -> str:
     """The character Type 3 glyph `name` draws, known by its procedure's
     outline alone (_shape_of): one path of m, l and h, filled.  For a
@@ -738,6 +866,68 @@ def type3_shape_char(spec: FontSpec, name: Any) -> str:
         nums = []
     drawn = [sp for sp in subs if len(sp) > 1]
     return _shape_of(drawn[0]) if len(drawn) == 1 else ""
+
+
+def _type3_outline(spec: FontSpec, name: Any) -> list[list[tuple[float, float]]] | None:
+    """The filled outline Type 3 glyph `name`'s procedure draws (m, l, c,
+    v, y, re and h, in q ... Q; curves flattened), through the font's
+    matrix, in 1/1000 em from its origin (FontInfo.glyph_outline); None
+    when the procedure does more than fill one path (strokes, images,
+    colours, other operators)."""
+    try:
+        procs = resolve1(spec.get("CharProcs")) or {}
+        st = resolve1(procs.get(name))
+        if not isinstance(st, PDFStream):
+            return None
+        m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
+        data = st.get_data()
+        d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
+        toks = re.findall(rb"(" + _T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
+    except MemoryError:
+        raise
+    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        return None
+
+    def put(x: float, y: float) -> tuple[float, float]:
+        return ((m[0] * x + m[2] * y + m[4]) * 1000.0, (m[1] * x + m[3] * y + m[5]) * 1000.0)
+
+    subs: list[list[tuple[float, float]]] = []
+    nums: list[float] = []
+    cur = (0.0, 0.0)
+    filled = False
+    for num, op in toks:
+        if num:
+            nums.append(float(num))
+            continue
+        if op == b"m" and len(nums) == 2:
+            cur = (nums[0], nums[1])
+            subs.append([put(*cur)])
+        elif op == b"l" and len(nums) == 2 and subs:
+            cur = (nums[0], nums[1])
+            subs[-1].append(put(*cur))
+        elif op in (b"c", b"v", b"y") and len(nums) in (4, 6) and subs:
+            if op == b"c":
+                p1, p2, p3 = (nums[0], nums[1]), (nums[2], nums[3]), (nums[4], nums[5])
+            elif op == b"v":
+                p1, p2, p3 = cur, (nums[0], nums[1]), (nums[2], nums[3])
+            else:
+                p1, p2, p3 = (nums[0], nums[1]), (nums[2], nums[3]), (nums[2], nums[3])
+            p0 = cur
+            for i in range(1, _CURVE_STEPS + 1):
+                t = i / _CURVE_STEPS
+                u = 1 - t
+                subs[-1].append(put(u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+                                    u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]))
+            cur = p3
+        elif op == b"re" and len(nums) == 4:
+            x, y, w, h = nums
+            subs.append([put(x, y), put(x + w, y), put(x + w, y + h), put(x, y + h)])
+        elif op in (b"f", b"f*", b"F"):
+            filled = True
+        elif op not in (b"h", b"q", b"Q", b"n") or nums:
+            return None
+        nums = []
+    return [sp for sp in subs if len(sp) > 2] if filled else None
 
 
 def _shape_of(pts: list[tuple[float, float]]) -> str:

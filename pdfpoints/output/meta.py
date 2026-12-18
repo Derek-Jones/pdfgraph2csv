@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypedDict, Union
 
 from ..graphs.lookup import facet_grid
 from ..model import Axis, GraphOut
@@ -12,24 +12,37 @@ if TYPE_CHECKING:
     from .row_record import Row
 
 
+# an axis's lowest and highest labelled ticks: values on a scale, names on
+# a category axis, None if unknown (a run-time alias: no X | Y on Python 3.9)
+TickEnds = Union[tuple[float, float], tuple[str, str], None]
+
+
 class MetaRecord(TypedDict, total=False):
-    """One graph's row of the --meta file (graph_meta)."""
+    """One graph's row of the --meta file (graph_meta; meta_cells writes
+    it as the file's cells)."""
     page: int
-    graph: int | str
+    graph: int | None         # (None: a graph left unnumbered)
     title: str
     figure: str
     caption: str
     tool: str
     tool_guess: str
     points: int
-    x_tick_min: float | str   # the lowest and highest labelled tick ("" if unknown)
-    x_tick_max: float | str
-    y_tick_min: float | str
-    y_tick_max: float | str
+    x_ticks: TickEnds
+    y_ticks: TickEnds
     axis2: str
-    axis2_tick_min: float | str
-    axis2_tick_max: float | str
+    axis2_ticks: TickEnds
     value_name: str
+
+
+def meta_cells(m: MetaRecord) -> dict[str, object]:
+    """A record as the --meta file's cells: each axis's ends as its
+    _tick_min and _tick_max columns, "" where unknown."""
+    out: dict[str, object] = {k: v for k, v in m.items() if not k.endswith("_ticks")}
+    out["graph"] = "" if m.get("graph") is None else m.get("graph")
+    for axis, ends in (("x", m.get("x_ticks")), ("y", m.get("y_ticks")), ("axis2", m.get("axis2_ticks"))):
+        out[f"{axis}_tick_min"], out[f"{axis}_tick_max"] = ("", "") if ends is None else ends
+    return out
 
 
 class RunInfo:
@@ -122,28 +135,21 @@ def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRe
             # (the cells of a facet grid are one graph: the lowest and
             # highest ticks over its cells)
             m = seen[(grid, g["no"])]
-            xr = tick_range(g["x"])
-            old_lo, old_hi = m["x_tick_min"], m["x_tick_max"]
-            if xr is not None and isinstance(old_lo, (int, float)) and isinstance(old_hi, (int, float)):
-                m["x_tick_min"], m["x_tick_max"] = min(old_lo, xr[0]), max(old_hi, xr[1])
-            yr = tick_range(g["y"])
-            old_lo, old_hi = m["y_tick_min"], m["y_tick_max"]
-            if yr is not None and isinstance(old_lo, (int, float)) and isinstance(old_hi, (int, float)):
-                m["y_tick_min"], m["y_tick_max"] = min(old_lo, yr[0]), max(old_hi, yr[1])
+            m["x_ticks"] = _wider(m["x_ticks"], tick_range(g["x"]))
+            m["y_ticks"] = _wider(m["y_ticks"], tick_range(g["y"]))
             continue
-        m = {"page": pno, "graph": g["no"] or "", "title": g["title"],
+        m = {"page": pno, "graph": g["no"] or None, "title": g["title"],
              "figure": g.get("figure", ""), "caption": g.get("caption", ""),
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
              "points": counts.get(g["no"], 0)}
-        m["x_tick_min"], m["x_tick_max"] = tick_cells(g["x"])
-        m["y_tick_min"], m["y_tick_max"] = tick_cells(g["y"])
+        m["x_ticks"], m["y_ticks"] = tick_ends(g["x"]), tick_ends(g["y"])
         k2: Literal["x2", "y2"] | None = "y2" if "y2" in g else "x2" if "x2" in g else None
         m["axis2"] = ("{} {}".format(k2[0], g["twin"]["sides"][1])) if k2 and g.get("twin") else ""
-        m["axis2_tick_min"], m["axis2_tick_max"] = tick_cells(g[k2]) if k2 else ("", "")
+        m["axis2_ticks"] = tick_ends(g[k2]) if k2 else None
         if "third" in g:
             # a ternary chart: its left side's scale, the z_coord column
             m["axis2"] = "z left"
-            m["axis2_tick_min"], m["axis2_tick_max"] = tick_cells(g["third"])
+            m["axis2_ticks"] = tick_ends(g["third"])
         # heat maps: what the tiles' value column holds (the colour bar's title)
         m["value_name"] = g.get("value_name", "")
         out.append(m)
@@ -155,10 +161,21 @@ def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRe
 _TICK_AGREE = 0.02  # a labelled tick agrees with its value within 2% of the range
 
 
-def tick_cells(axis: Axis) -> tuple[float | str, float | str]:
-    """tick_range or category_range as the CSV and JSON write them: ("",
-    "") if unknown."""
-    return tick_range(axis) or category_range(axis) or ("", "")
+def tick_ends(axis: Axis) -> TickEnds:
+    """tick_range, or category_range on a category axis; None if
+    unknown."""
+    return tick_range(axis) or category_range(axis)
+
+
+def _wider(ends: TickEnds, more: tuple[float, float] | None) -> TickEnds:
+    """A scale's tick ends widened to take in another cell's (a facet
+    grid's); names or unknown ends are kept."""
+    if more is None or ends is None:
+        return ends
+    lo, hi = ends
+    if isinstance(lo, str) or isinstance(hi, str):
+        return ends
+    return min(lo, more[0]), max(hi, more[1])
 
 
 def category_range(axis: Axis) -> tuple[str, str] | None:
@@ -173,24 +190,26 @@ def category_range(axis: Axis) -> tuple[str, str] | None:
 
 def tick_range(axis: Axis) -> tuple[float, float] | None:
     """The values of a scale's lowest and highest labelled ticks, with the
-    axis multiplier (e.g. x10^-9) applied; None if unknown or a category
-    axis (category_range)."""
+    axis multiplier (e.g. x10^-9) and offset (matplotlib's "+1e6",
+    "1e-12+10e-1") applied; None if unknown or a category axis
+    (category_range)."""
     m = axis.get("map")
     if not m or m["kind"] == "nominal":
         return None
     scale = 10.0 ** axis.get("multiplier", 0)
+    off = axis.get("offset", 0.0)
     ticks = [(c, v) for c, v in axis.get("ticks", ())
              if isinstance(v, (int, float)) and not isinstance(v, bool)]
     if not ticks:
         return None
-    vals = [v * scale for _, v in ticks]
+    vals = [v * scale + off for _, v in ticks]
     if m.get("n", len(ticks)) < len(ticks):
         # the fit set a misread label aside (e.g. "0.5" for -0.5): such a
         # tick's value comes from the mapping, rounded to the decimals of
         # the labels that fit
         mapped = [map_number(m, c) for c, _ in ticks]
         rng = m.get("range") or 1.0
-        good = [abs(mv - v * scale) <= _TICK_AGREE * abs(rng) * scale for mv, v in zip(mapped, (v for _, v in ticks))]
+        good = [abs(mv - (v * scale + off)) <= _TICK_AGREE * abs(rng) * scale for mv, v in zip(mapped, (v for _, v in ticks))]
         places = max((len(repr(float(v)).split(".")[1].rstrip("0")) for (c, v), ok in zip(ticks, good)
                       if ok and "e" not in repr(float(v))), default=6)
         vals = [v if ok else round(mv, min(places, 10))

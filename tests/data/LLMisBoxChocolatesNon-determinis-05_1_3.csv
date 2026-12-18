@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,box-min,,0,CodeContests,0,steelblue,#3274a1
+1,3,box-q1,,0,CodeContests,0,steelblue,#3274a1
+1,3,box-median,,0,CodeContests,0.064676616807,steelblue,#3274a1
+1,3,box-q3,,0,CodeContests,0.477192984217,steelblue,#3274a1
+1,3,box-max,,0,CodeContests,1,steelblue,#3274a1
+1,3,box-min,,0,APPS,0,peru,#e1812c
+1,3,box-q1,,0,APPS,0,peru,#e1812c
+1,3,box-median,,0,APPS,0.288690475541,peru,#e1812c
+1,3,box-q3,,0,APPS,0.666666668485,peru,#e1812c
+1,3,box-max,,0,APPS,1,peru,#e1812c
+1,3,box-min,,0,HumanEval,0,seagreen,#3a923a
+1,3,box-q1,,0,HumanEval,0,seagreen,#3a923a
+1,3,box-median,,0,HumanEval,0.890109885853,seagreen,#3a923a
+1,3,box-q3,,0,HumanEval,1,seagreen,#3a923a
+1,3,box-max,,0,HumanEval,1,seagreen,#3a923a

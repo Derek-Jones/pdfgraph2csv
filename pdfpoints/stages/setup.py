@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import collections
 import math
-from typing import Any, Callable
+from typing import Callable
+
+from pdfminer.pdfpage import PDFPage
 
 from ..geometry import height, width
 from ..model import Matrix, Point, Text, text_of
@@ -14,6 +16,7 @@ from ..read.interpreter import Interpreter
 
 _LEVEL_DEG = 10       # text within 10 degrees of a direction reads that way
 _TURN_MIN_CHARS = 60  # a page is turned with 60 characters or more read one way
+_TURN_LINE_CHARS = 20  # one of its turned texts 20 characters long or more (62fbfcb22d7c, pdf-stress: names of 3 to 5, "Response")
 _TURN_SHARE = 0.6     # 60% of them
 _TURN_OVER = 3        # three times as many as any other way
 
@@ -21,7 +24,7 @@ _TURN_OVER = 3        # three times as many as any other way
 _SCAN_COVER = 0.9  # a scan: one picture over 90% of the page or more
 
 
-def scanned_page(it: Interpreter, pdf_page: Any) -> bool:
+def scanned_page(it: Interpreter, pdf_page: PDFPage) -> bool:
     """Is the page a scan with recognised text: one picture over 90% of
     the page or more, and text only in invisible mode (Tr 3, laid over the
     picture by OCR)?  Its vector strokes, if any, are lines traced from the
@@ -53,6 +56,7 @@ def page_turn(texts: list[Text]) -> int:
     read any other way (Seongmin-PhD-044: 597 up the page, 110 across, 108
     upside down), the page is read in that frame."""
     count = collections.Counter()
+    longest: collections.Counter[int] = collections.Counter()
     for t in texts:
         n = len(text_of(t).strip())
         ux, uy = t["up"]
@@ -62,14 +66,20 @@ def page_turn(texts: list[Text]) -> int:
         r = min((0, 90, -90, 180), key=lambda r: abs((a - r + 180) % 360 - 180))
         if abs((a - r + 180) % 360 - 180) <= _LEVEL_DEG:
             count[r] += n
+            longest[r] = max(longest[r], n)
     total = sum(count.values())
     if total < _TURN_MIN_CHARS:
         return 0
     (r, n), rest = count.most_common(1)[0], count.most_common()[1:]
-    return r if r and n >= _TURN_SHARE * total and all(n >= _TURN_OVER * m for _, m in rest) else 0
+    # (and a line of text among them, a caption or a title: short names
+    # turned under a bar chart's categories are no page set sideways - pdf-
+    # stress bundle of 2026-12-16, seed 11, 62fbfcb22d7c's 25 animals and
+    # "Response" up the page, the numbers and "Time (s)" across)
+    return r if r and n >= _TURN_SHARE * total and all(n >= _TURN_OVER * m for _, m in rest) and \
+        longest[r] >= _TURN_LINE_CHARS else 0
 
 
-def turn_matrix(page: Any, rot: int) -> tuple[Matrix, Callable[[Point], Point]]:
+def turn_matrix(page: PDFPage, rot: int) -> tuple[Matrix, Callable[[Point], Point]]:
     """(ctm drawing the page turned upright, the map from that frame back to
     PDF page points), for content turned by `rot` (geometry.to_frame)."""
     x0, y0, x1, y1 = page.mediabox

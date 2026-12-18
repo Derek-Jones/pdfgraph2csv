@@ -26,7 +26,7 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import Box, GraphGeometry, Path, Symbol, Text
+from ..model import Box, GraphGeometry, Path, Symbol, Text, text_of
 from ..text.titles import find_title
 
 if TYPE_CHECKING:
@@ -83,9 +83,27 @@ def graph_rotation(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *
     t_rot = find_title(frame_rect(g["rect"], rot), frame_texts(texts, rot),
                        frame_symbols(symbols, rot), with_size=True, page=page)
     t_0 = find_title(g["rect"], texts, symbols, with_size=True, page=page)
-    if t_0[0] and (not t_rot[0] or t_0[1] > t_rot[1] * _ROTATION_MARGIN):
+    if t_0[0] and (not t_rot[0] or t_0[1] > t_rot[1] * _ROTATION_MARGIN) and \
+            not _beyond_top_labels(g, t_0[0], texts):
         return 0, t_0[0]
     return rot, t_rot[0]
+
+
+def _beyond_top_labels(g: GraphGeometry, title: str, texts: list[Text]) -> bool:
+    """Is a heading found in the page's frame the description of an axis
+    whose turned labels run along the plot's top - over them, beyond the
+    axis line: the former y title of a graph turned a quarter (pdftocairo
+    bakes a page's /Rotate into its content: pdf-stress bundle of
+    2026-12-17, seed 15, ad2f9736d84e's "Response" over 20 ... 80, read
+    as the title, so the turned graph was read with its axes swapped)."""
+    xa = g["x"]
+    _x0, y0, _x1, y1 = g["rect"]
+    if not xa.get("label_angle") or xa["pos"] < (y0 + y1) / 2:
+        return False
+    tops = [tx["bbox"][3] for _c, tx in xa.get("labels") or () if "bbox" in tx]
+    if not tops:
+        return False
+    return any(text_of(t).strip() == title.strip() and t["bbox"][1] >= max(tops) - 0.5 for t in texts)
 
 
 _BG_MAX_SEGS = 5      # a background box has at most 5 segments

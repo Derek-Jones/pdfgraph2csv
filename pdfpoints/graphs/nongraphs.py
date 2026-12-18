@@ -54,6 +54,7 @@ from ..model import (
     text_of,
 )
 from ..parts import parts_of
+from ..spatial import PointGrid
 from ..text.items import WORD_RE
 
 if TYPE_CHECKING:
@@ -63,8 +64,10 @@ if TYPE_CHECKING:
 # (0.918 6), as some journals set them
 # (regression tables too: significance marks after a number, "-.895**",
 # and standard errors in brackets, "(.177)": w21074-035)
-_CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?\.?\d[\d ]*%?[*\u2020\u2021]*|"
-                       r"[(\[][+-]?(\d[\d ]*)?\.?\d[\d ]*%?[)\]][*\u2020\u2021]*)$")
+# (and with a decimal comma, "0,2946": dasilva2016-007's table of
+# reliability estimates, read as a graph of its rules)
+_CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?[.,]?\d[\d ]*%?[*\u2020\u2021]*|"
+                       r"[(\[][+-]?(\d[\d ]*)?[.,]?\d[\d ]*%?[)\]][*\u2020\u2021]*)$")
 
 
 def axis_labels(g: GraphGeometry) -> list[Label]:
@@ -395,17 +398,23 @@ def ruled_tables(paths: Sequence[Path], *, page: Page) -> list[Box]:
                    for a, b, p in rules[orient])
     out = []
     for orient, other in (("h", "v"), ("v", "h")):
-        groups = []
+        groups: list[tuple[float, float, list[float]]] = []
+        # (the groups found by their first rule's ends in a grid of 1 pt,
+        # the first group made that matches taken, as when each rule was
+        # held against every group before: a dense trace's thousands of
+        # strokes of different extents made that slow)
+        grid: PointGrid[int] = PointGrid(1.0)
         for lo, hi, pos in rules[orient]:
             if hi - lo <= _RULE_MIN_PT:
                 continue        # (no table rule; a trace plot's thousands of
                                 # short strokes made this loop slow)
-            for g in groups:
-                if abs(g[0] - lo) <= 1.0 and abs(g[1] - hi) <= 1.0:
-                    g[2].append(pos)
-                    break
+            k = min((k for k in grid.near(lo, hi)
+                     if abs(groups[k][0] - lo) <= 1.0 and abs(groups[k][1] - hi) <= 1.0), default=None)
+            if k is not None:
+                groups[k][2].append(pos)
             else:
-                groups.append([lo, hi, [pos]])
+                grid.add(len(groups), lo, hi)
+                groups.append((lo, hi, [pos]))
         for lo, hi, ps in groups:
             if len(ps) < _RULES_MIN or hi - lo <= _RULE_MIN_PT:
                 continue

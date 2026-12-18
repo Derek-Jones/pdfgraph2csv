@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,δ-shift,83.9999996912,steelblue,#1f77b4
+1,1,bar,,0,naïve,94.999999614,steelblue,#1f77b4
+1,1,bar,,0,μ-ops,80,steelblue,#1f77b4
+1,1,bar,,0,Éclair,26.9999997169,steelblue,#1f77b4
+1,1,bar,,0,ﬁeld,90.9999999228,steelblue,#1f77b4
+1,1,bar,,0,eﬀect,52.9999997684,steelblue,#1f77b4
+1,1,bar,,0,Größe,54.999999614,steelblue,#1f77b4

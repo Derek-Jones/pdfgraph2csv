@@ -23,8 +23,8 @@ from typing import TYPE_CHECKING
 from ..model import (
     Box,
     GraphGeometry,
-    Labelled,
     LabelPairs,
+    NameLabel,
     NameTicks,
     Path,
     Text,
@@ -168,7 +168,7 @@ def _timeline(line: tuple[float, float, float, Path], upright: list[tuple[float,
         top = max(t["bbox"][3] for k in used for t in blocks[k]) if side < 0 else max(hi for _x, _lo, hi, _q in ticks)
         foot = min(lo for _x, lo, _hi, _q in ticks) if side < 0 else min(t["bbox"][1] for k in used for t in blocks[k])
         foot = min(foot, y)
-        labelled: list[Labelled] = [((x, text_of(t).strip()), t) for (x, _lo, _hi, _q), (t, _d) in zip(ticks, dates)]
+        labelled: list[NameLabel] = [((x, text_of(t).strip()), t) for (x, _lo, _hi, _q), (t, _d) in zip(ticks, dates)]
         xa = new_axis({"orient": "x", "pos": y, "lo": x0, "hi": x1, "has_line": True, "made_by": "event_timeline",
                        "ticks": LabelPairs.of(labelled), "labels": labelled, "tick_pos": [r[0] for r in ticks],
                        "map": {"kind": "nominal", "ticks": [(x, str(v)) for (x, v), _t in labelled],

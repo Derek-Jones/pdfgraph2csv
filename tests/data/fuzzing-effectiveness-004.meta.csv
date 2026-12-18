@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,No discernible asymptote when plotting the average number of branches covered over time in 30x 7-day campaigns on the log-time scale (116.9 CPU years).,R 3.6.3,,21408,1,100,633,450000
+1,2,,3,"Under-counting and over-counting in Fuzz-Introspector static analyzer of reachable coverage in OSS-Fuzz [16], [3].",R 3.6.3,R,20,log10(#Reachable) − log10(#Covered),log10(#Reachable) − log10(#Covered),-2,2
+1,3,,3,"Under-counting and over-counting in Fuzz-Introspector static analyzer of reachable coverage in OSS-Fuzz [16], [3].",R 3.6.3,R,8,#[Reachable and not covered] / #Reachable,#[Reachable and not covered] / #Reachable,0,100

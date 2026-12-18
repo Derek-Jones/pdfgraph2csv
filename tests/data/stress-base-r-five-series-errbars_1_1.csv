@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,filled-circle,,0,1990.0003,32.997,steelblue,#1f77b4,,,27.275,38.72
+1,1,filled-circle,,0,1990.0003,69,darkorange,#ff7f0e,,,55.324,82.675
+1,1,filled-circle,,0,1990.0003,27.999,forestgreen,#2ca02c,,,23.028,32.97
+1,1,filled-circle,,0,1990.0003,83.001,crimson,#d62728,,,77.639,88.363
+1,1,filled-circle,,0,1990.0003,14.998,mediumpurple,#9467bd,,,12.449,17.547
+1,1,filled-circle,,0,2000,52.997,steelblue,#1f77b4,,,46.056,59.939
+1,1,filled-circle,,0,2000,13.994,darkorange,#ff7f0e,,,12.419,15.577
+1,1,filled-circle,,0,2000,92.001,forestgreen,#2ca02c,,,79.701,104.3
+1,1,filled-circle,,0,2000,98.003,crimson,#d62728,,,85.305,110.7
+1,1,filled-circle,,0,2000,59,mediumpurple,#9467bd,,,50.862,67.137
+1,1,filled-circle,,0,2009.9997,76.002,steelblue,#1f77b4,,,71.89,80.115
+1,1,filled-circle,,0,2009.9997,73.001,darkorange,#ff7f0e,,,61.817,84.186
+1,1,filled-circle,,0,2009.9997,30.997,forestgreen,#2ca02c,,,28.632,33.361
+1,1,filled-circle,,0,2009.9997,6.094,crimson,#d62728,,,5.42,6.769
+1,1,filled-circle,,0,2009.9997,97.003,mediumpurple,#9467bd,,,84.4,109.61

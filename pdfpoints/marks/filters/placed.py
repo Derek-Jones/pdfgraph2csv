@@ -32,6 +32,7 @@ from ...geometry import (
     principal_axis,
     rect_area,
     rect_distance,
+    subpath_bbox,
     vertices,
 )
 from ...model import RGB, Box, GraphGeometry, Label, Path, Point, Symbol, Text, text_of
@@ -101,10 +102,23 @@ def drop_symbols_in_prose(symbols: list[Symbol], texts: list[Text], graphs: list
         cy = sum(s["cy"] for s in run) / len(run)
         size = max(s["size"] for s in run)
         if any(_in_line(ln, x0, x1, cy, size) for ln in prose) or \
-                any(_after_text(ln, x0, cy, size) for ln in lines):
+                any(_after_text(ln, x0, cy, size) for ln in lines) or \
+                (len(run) == 1 and any(_ends_prose(ln, x0, cy, size) for ln in prose)):
             drop.update(id(s) for s in run)
     return [s for s in symbols if id(s) not in drop]
 
+
+_END_MARK_EMS = 2.0   # an end mark within two font sizes after a line of prose (SamplingDesign_and_Analysis-318: 1.25)
+
+
+def _ends_prose(ln: TextLine, x0: float, cy: float, msize: float) -> bool:
+    """A lone mark no bigger than the text, within two font sizes after the
+    end of a line of prose, on its line: an end-of-proof or end-of-example
+    square (SamplingDesign_and_Analysis-318's after "... among the
+    strata.")."""
+    base, size, spans, words = ln
+    return words and msize <= size and base - 0.2 * size <= cy <= base + size and \
+        0 <= x0 - spans[-1][1] <= _END_MARK_EMS * size
 
 _PROSE_WORDS = 3  # a line of prose has 3 or more words (of 3 letters or more)
 
@@ -227,6 +241,8 @@ _FIGURE_LINE = re.compile(r"(?i)\s*fig(?:ure|\.)\s*\d")   # a figure caption's s
 _RULE_DOTS_MIN = 6    # a dotted rule: 6 alike shapes or more in one row or column,
 _RULE_LEVEL_PT = 0.5  # their middles in line within 0.5 pt,
 _RULE_EVEN = 0.1      # evenly spaced (every gap within 10% of the median)
+_RULE_FILL = 0.25     # (and a quarter of its places or more taken: 48 dots of 126) (evolution-debian-linux-software-net-005)
+_RULE_LONG_MIN = 12   # near a plot: 12 or more, every gap a whole number of spacings (evolution-debian-linux-software-net-005)
 
 
 def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: Sequence[Label]) -> list[Symbol]:
@@ -273,6 +289,12 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     # movement-004's tiny squares down the columns of Figure 3, 60 pt
     # from the bar chart they were given to)
     rules = _dotted_rules([s for s in symbols if symbol_signature(s) not in inside and far(s)])
+    # (a long rule of dots outside every plot, near one or not: evolution-
+    # debian-linux-software-net-005's 130 dots 2 pt apart down the right
+    # margin, 20 and 33 pt beside two plots, given to them as 46 points)
+    rules |= _dotted_rules([s for s in symbols if symbol_signature(s) not in inside and
+                            not any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs)],
+                           _RULE_LONG_MIN)
     # (shapes beyond a figure caption from the graph nearest them, above or
     # below it, are another figure's: Fuchs_PhD-062's diagram over
     # "Figure 3.12: ...", its box behind "C0" 81 pt above the scatter plot
@@ -296,16 +318,82 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
         count[symbol_signature(s)] > _FAR_FEW or not far(s) or labelled(s))]
 
 
-def _dotted_rules(symbols: list[Symbol]) -> set[int]:
+_SAMPLE_DASH_THIN = 0.6   # a sample's dash: under 0.6 of its marker's size thick (Memory_systems_cacheDRAMdisk-788)
+_SAMPLE_DASH_REACH = 2.0  # within twice the marker's size of it, either side
+_SAMPLE_LEVEL_FRAC = 0.1  # level with its middle within a tenth of its size
+
+
+def drop_sample_dashes(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
+    """Thin filled rectangles level with a marker of their colour on both
+    sides of it, close by, are the dashes of a legend's line sample, no
+    markers: Memory_systems_cacheDRAMdisk-788's "Write cache enabled", a
+    dash, the square key and a short dash by the name (2 x 1.2 pt), which
+    was taken for the key while the square became a point.  A rectangle
+    goes when a dash of its look (a filled rectangle as thick, within 0.1
+    pt, symbol or not) stands level on the marker's other side."""
+    marks = [s for s in symbols if s["shape"] not in ("rectangle", "bar", "line") and s.get("filled")]
+    if not marks:
+        return symbols
+    rects = []
+    for p in paths:
+        if not p.fill or len(p.subpaths) != 1:
+            continue
+        b = subpath_bbox(p.subpaths[0])
+        if len(p.subpaths[0].segs) in (3, 4) and not p.subpaths[0].segs.has_curves():
+            rects.append((b, p.fill_rgb))
+
+    def sample_dash(s: Symbol) -> bool:
+        if s["shape"] != "rectangle":
+            return False
+        th = s.get("h", s["size"])
+        for m in marks:
+            if m["rgb"] != s["rgb"] or th >= _SAMPLE_DASH_THIN * m["size"] or \
+                    abs(s["cy"] - m["cy"]) > _SAMPLE_LEVEL_FRAC * m["size"] or \
+                    abs(s["cx"] - m["cx"]) > (_SAMPLE_DASH_REACH + 0.5) * m["size"] + s["size"]:
+                continue
+            side = 1 if s["cx"] > m["cx"] else -1
+            for b, rgb in rects:
+                c = (b[0] + b[2]) / 2
+                if rgb == s["rgb"] and side * (c - m["cx"]) < 0 and abs((b[1] + b[3]) / 2 - m["cy"]) <= _SAMPLE_LEVEL_FRAC * m["size"] and \
+                        abs((b[3] - b[1]) - th) <= 0.1 and abs(c - m["cx"]) <= (_SAMPLE_DASH_REACH + 0.5) * m["size"] + (b[2] - b[0]):
+                    return True
+        return False
+    return [s for s in symbols if not sample_dash(s)]
+
+
+def drop_caption_marks(symbols: list[Symbol], graphs: list[GraphGeometry], texts: Sequence[Label]) -> list[Symbol]:
+    """Shapes outside every graph with a figure caption ("Figure 5 ...")
+    just right of them, on its line (within two font sizes), are the
+    caption's mark, no points nor keys: Maj-Petr_PhD-135's gold square
+    before "Figure 5 TypeScript over time" (LIPIcs) was a legend key
+    named by the caption."""
+    if not graphs:
+        return symbols
+
+    def caption_mark(s: Symbol) -> bool:
+        if any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs):
+            return False
+        right = s["cx"] + s["size"] / 2
+        return any("text" in t and not t.get("rotated") and _FIGURE_LINE.match(text_of(t)) is not None and
+                   0 <= t["bbox"][0] - right <= _FAR_LABEL_EMS * (t["size"] or 1.0) and
+                   abs(t["center"][1] - s["cy"]) <= 0.6 * (t["size"] or 1.0) for t in texts)
+    return [s for s in symbols if not caption_mark(s)]
+
+
+def _dotted_rules(symbols: list[Symbol], least: int = 0) -> set[int]:
     """ids of the symbols that stand in evenly spaced rows or columns of
-    six or more of one kind (symbol_signature), level within 0.5 pt."""
+    six or more of one kind (symbol_signature), level within 0.5 pt.  With
+    `least`, rows of that many or more whose every gap is a whole number of
+    the smallest (within 10% of it), filling a quarter of the places or
+    more: dots of a rule missing where they were read as no shape or
+    another."""
     from ..symbols import symbol_signature
     out: set[int] = set()
     kinds: dict[tuple[str, bool, str], list[Symbol]] = {}
     for s in symbols:
         kinds.setdefault(symbol_signature(s), []).append(s)
     for group in kinds.values():
-        if len(group) < _RULE_DOTS_MIN:
+        if len(group) < max(least, _RULE_DOTS_MIN):
             continue
         for k in (0, 1):                  # 0: columns (one x), 1: rows (one y)
             def across(s: Symbol, k: int = k) -> float:
@@ -317,12 +405,15 @@ def _dotted_rules(symbols: list[Symbol]) -> set[int]:
             for s in group:
                 lines.setdefault(round(across(s) / _RULE_LEVEL_PT), []).append(s)
             for run in lines.values():
-                if len(run) < _RULE_DOTS_MIN:
+                if len(run) < max(least, _RULE_DOTS_MIN):
                     continue
                 run.sort(key=along)
                 gaps = [along(b) - along(a) for a, b in zip(run, run[1:])]
-                m = median(gaps)
-                if m > 0 and all(abs(gp - m) <= _RULE_EVEN * m for gp in gaps):
+                m = (min(gaps) if least else median(gaps))
+                if least and m > 0 and len(run) - 1 < _RULE_FILL * (along(run[-1]) - along(run[0])) / m:
+                    continue                  # (too few of the rule's places taken)
+                if m > 0 and all(abs(gp - (max(1, round(gp / m)) if least else 1) * m) <= _RULE_EVEN * m
+                                 for gp in gaps):
                     out |= {id(s) for s in run}
     return out
 
@@ -433,6 +524,7 @@ _RULE_MAX_PT = 1.5       # a rule (and its joint square) is at most 1.5 pt thick
 _RULE_MIN_LENGTHS = 3    # and at least 3 times as long as thick
 _JOINT_TOL_SIZES = 0.15  # a joint fits its rule within 0.15 of its size
 _JOINT_TOL_PT = 0.05     # plus 0.05 pt
+_STROKE_JOINT_WIDTHS = 2.0  # a line's joint square within 2 line widths of its end, plus 0.05 pt (EAST_2017_paper_4-006: 0.13 pt off 0.06 pt lines)
 
 
 def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
@@ -441,7 +533,17 @@ def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     A filled square no wider than 1.5 pt, flush against the end of a filled
     rule of its own thickness, is such a joint, not a data point."""
     rules = []          # (x0, y0, x1, y1, thickness, horizontal)
+    # (and stroked lines: a square as wide as a line, centred on one of its
+    # corners or ends, patches the join - EAST_2017_paper_4-006's 0.06 pt
+    # strokes and squares at every tick's end and the frame's corners,
+    # 27 square "markers" in each of 15 panels)
+    ends: PointGrid[tuple[float, float, float]] = PointGrid(1.0)    # (line width, x, y)
     for p in paths:
+        lw = (p.style or (None,))[0]
+        if p.stroke and not p.fill and lw is not None and 0 < lw <= _RULE_MAX_PT:
+            for sp in p.subpaths:
+                for v in [sp.start] + [seg[-1] for seg in sp.segs]:
+                    ends.add((lw, v[0], v[1]), v[0], v[1])
         if not p.fill:
             continue
         for sp in p.subpaths:
@@ -452,13 +554,17 @@ def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
             t = min(w, h)
             if 0 < t <= _RULE_MAX_PT and max(w, h) >= _RULE_MIN_LENGTHS * t:
                 rules.append((*b, t, w > h))
-    if not rules:
+    if not rules and not ends.cells:
         return symbols
 
     def joint(s: Symbol) -> bool:
         if s["shape"] not in ("square", "rectangle") or not s.get("filled", True) or s["size"] > _RULE_MAX_PT:
             return False
         half, tol = s["size"] / 2, _JOINT_TOL_SIZES * s["size"] + _JOINT_TOL_PT
+        if any(abs(lw - s["size"]) <= tol and
+               math.hypot(vx - s["cx"], vy - s["cy"]) <= _STROKE_JOINT_WIDTHS * lw + _JOINT_TOL_PT
+               for lw, vx, vy in ends.near(s["cx"], s["cy"])):
+            return True
         for x0, y0, x1, y1, t, horiz in rules:
             if abs(t - s["size"]) > tol:
                 continue
@@ -595,7 +701,7 @@ def drop_plot_backgrounds(symbols: list[Symbol], graphs: list[GraphGeometry]) ->
 
 _DASH_MAX_PT = 2.0      # a dash of a patterned line is no larger than 2 pt
 _LONG_DASH_MAX_PT = 8.0   # or a long dash up to 8 pt
-_LONG_DASH_RATIO = 3.0    # three times as long as wide
+_LONG_DASH_RATIO = 2.5    # two and a half times as long as wide (logpaper5Rediscoveries-008: the steep dashes of T, 2.7 x 1.06 pt)
 _DASH_ANGLE_DEG = 10    # dash shapes: the longer side's direction to 10 degrees
 _OBLONG_RATIO = 1.6     # an oblong dash: sides 1.6 : 1 or more
 _LEVEL_RUN = 4          # a line sample: 4 or more pieces on one level line
@@ -629,7 +735,7 @@ def _pattern_dash_paths(paths: list[Path]) -> set[int]:
     along the curve - rectangles 0.78 x 1.5 pt, rhombi of 1.07 pt sides,
     longer parallelograms - so that they read as squares, diamonds and
     rectangles.  A colour's fill-only four-sided pieces in the drawing (no
-    larger than 2 pt, or long thin dashes up to 8 pt, three times as long
+    larger than 2 pt, or long thin dashes up to 8 pt, 2.5 times as long
     as wide: MollickMooresLawIEEE-009's diamonds, 2.9 to 3.5 pt
     with corners on a coarse grid, vary in shape too; not only those taken
     for markers) form runs: pieces within 6 pt of one another, not in a

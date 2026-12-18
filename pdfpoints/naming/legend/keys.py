@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
 from ...charts.samples import legend_samples
-from ...geometry import median, mid_y, width
+from ...geometry import median, mid_y, subpath_bbox, width
 from ...marks.text_markers import MARK_CHARS
 from ...model import BAND_SHAPES, Line, Path, Symbol, Text, text_of
 from ...spatial import BoxGrid, SortedIndex
@@ -79,7 +79,7 @@ def _reads_out_value(t: Text, texts: list[Text]) -> bool:
 
 _LABEL_MAX_CHARS = 60       # a legend label is at most 60 characters
 _UNIT_KEYS_MIN = 3          # numbers with units name series for 3 keys of different looks or more (Fuchs_PhD-062)
-_LABEL_LEVEL_EMS = 0.6      # a label level with its key: within 0.6 of a font size
+LABEL_LEVEL_EMS = 0.6      # a label level with its key: within 0.6 of a font size
 _SAMPLE_CELL_PT = 8.0       # line samples filed in cells of 8 pt
 _SAMPLE_REACH_PT = 0.5      # a key on a sample: within 0.5 pt of its ends
 _SAMPLE_LEVEL_SIZES = 0.3   # and 0.3 of the key's size across
@@ -124,7 +124,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
                                   or text_of(t).strip() in MARK_CHARS
                                   or len(text_of(t).strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)],
                          key=lambda t: t["center"][1])
-    reach = _LABEL_LEVEL_EMS * max((t["size"] or 1.0 for t in labels.items), default=1.0)
+    reach = LABEL_LEVEL_EMS * max((t["size"] or 1.0 for t in labels.items), default=1.0)
     # line samples (horizontal), so a marker looks only at the samples
     # around itself
     hl_grid = BoxGrid(_SAMPLE_CELL_PT)
@@ -140,8 +140,9 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         # Memory_systems_cacheDRAMdisk-051 reach the subtitle beside them.
         # A box plot's legend key is read as a little box plot, and must be
         # found as a key: Seongmin-PhD-044)
-        if s["shape"] in ("bar", "stem", "tick", "tile", "errorbar", "area") or s["shape"] in BAND_SHAPES:
-            continue
+        if s["shape"] in ("bar", "stem", "tick", "tile", "errorbar", "area") or s["shape"] in BAND_SHAPES or s.get("bean"):
+            continue                 # (nor a bean plot's point: its category names it -
+                                     # Mohamed_Rakha_PhD-101's "Classical")
         right = s["cx"] + s["size"] / 2
         tol = _SAMPLE_LEVEL_SIZES * max(s["size"], 1.0)
         for x0, x1, y in hl_grid.near((s["cx"], s["cy"] - tol, s["cx"], s["cy"] + tol)):
@@ -154,7 +155,7 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
             gap = t["bbox"][0] - right
             if not (-_LABEL_BEFORE_EMS * size <= gap <= _LABEL_AFTER_EMS * size):
                 continue
-            if abs(t["center"][1] - s["cy"]) > _LABEL_LEVEL_EMS * size:
+            if abs(t["center"][1] - s["cy"]) > LABEL_LEVEL_EMS * size:
                 continue
             # text outside the graph that holds the marker (a data point at
             # the edge of the plot next to the body text) is no legend label
@@ -338,8 +339,37 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         # (a bar-legend patch is a key alone too: patch_swatches found it
         # by its own rules - Energy-Efficient_GPU_AllocFreqMan-008's lone
         # "V-FORGE" patch beside a line sample)
-        keys = {i: v for i, v in keys.items() if i in grouped or i in same_spot or symbols[i].get("patch")}
+        keys = {i: v for i, v in keys.items() if i in grouped or i in same_spot or symbols[i].get("patch") or
+                _framed_alone(symbols, i, entries[i][1], page=page)}
     return keys
+
+
+_FRAME_BEFORE = 3  # a legend's frame: drawn among the 3 paths before its key (va_Pietri_Antoine-217: just before)
+
+
+def _framed_alone(symbols: list[Symbol], i: int, t: Text, *, page: Page) -> bool:
+    """Whether key i and its label stand in a box of their own: a closed
+    path drawn just before the key (within 3 paths) whose box holds them
+    and no other marker - a legend of one entry (va_Pietri_Antoine-217's
+    third plot: matplotlib's framed "dO : forge - p-cliques" alone in its
+    top right corner, dropped as unaligned beside the stacked legend of the
+    figure below)."""
+    if page.drawn is None:
+        return False
+    s = symbols[i]
+    paths = page.drawn.paths
+    by_idx = page.index.get("paths by idx", paths, lambda: {q.idx: q for q in paths})
+    for k in range(s["idx"] - _FRAME_BEFORE, s["idx"]):
+        q = by_idx.get(k)
+        if q is None or len(q.subpaths) != 1 or not q.subpaths[0].closed:
+            continue
+        b = subpath_bbox(q.subpaths[0])
+        tb = t["bbox"]
+        if b[0] <= s["cx"] - s["size"] / 2 and s["cx"] + s["size"] / 2 <= b[2] and b[1] <= s["cy"] <= b[3] and \
+                b[0] <= tb[0] and tb[2] <= b[2] and b[1] <= tb[1] and tb[3] <= b[3] and \
+                not any(j != i and b[0] <= u["cx"] <= b[2] and b[1] <= u["cy"] <= b[3] for j, u in enumerate(symbols)):
+            return True
+    return False
 
 
 _STACK_LEFT_EMS = 0.5   # lines of a label beside an upright patch: flush left within half a size
@@ -372,7 +402,7 @@ def _centred_labels(symbols: list[Symbol], entries: dict[int, tuple[str, Text]],
             size = t["size"] or 1.0
             gap = t["bbox"][0] - right
             if id(t) in taken or not _LABEL_AFTER_EMS * size < gap <= _CENTRED_GAP_EMS * size or \
-                    abs(t["center"][1] - s["cy"]) > _LABEL_LEVEL_EMS * size or \
+                    abs(t["center"][1] - s["cy"]) > LABEL_LEVEL_EMS * size or \
                     not any(abs(t["center"][0] - c["center"][0]) <= _STACKED_PT for c in col):
                 continue
             if any(r[0] < s["cx"] < r[2] and r[1] < s["cy"] < r[3] and
@@ -450,6 +480,7 @@ def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) ->
 
 
 _NUMBERED_RUN = 3  # a numbered legend: runs of 3 or more
+_NUMBERED_MARKS = 2  # (of markers other than swatches, each of its own look: 2 or more)
 _COLUMN_EMS = 1.5  # its labels in one column within 1.5 font sizes
 
 
@@ -458,18 +489,26 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
     whose series names are numbers (find_legend ignores numeric labels).
     Returns {symbol index: label}."""
     cands = []
+    # (the numbers, by height: each key looks only at those level with it)
+    digits = SortedIndex([t for t in texts if t["value"] is not None and not t["rotated"] and
+                          t["value"] == int(t["value"]) and text_of(t).strip().isdigit()],
+                         key=lambda t: t["center"][1])
+    reach = LABEL_LEVEL_EMS * max((t["size"] or 1.0 for t in digits.items), default=1.0)
     for i, s in enumerate(symbols):
-        if s["shape"] not in ("square", "rectangle") or not s["filled"]:
+        swatch = s["shape"] in ("square", "rectangle") and s["filled"]
+        # (or markers of other shapes, in looks of their own - checked by
+        # the run below: pdf-stress bundle of 2026-12-16, seed 11,
+        # e1d8a896c31c's dots keyed 3, 2, 1)
+        if not swatch and (s["shape"] in ("square", "rectangle", "bar", "stem", "tick", "tile", "line", *BAND_SHAPES)
+                           or not s.get("rgb")):
             continue
         right = s["cx"] + s["size"] / 2
         best = None
-        for t in texts:
-            v = t["value"]
-            if v is None or t["rotated"] or v != int(v) or not text_of(t).strip().isdigit():
-                continue
+        for t in digits.between(s["cy"] - reach, s["cy"] + reach):
             size = t["size"] or 1.0
             gap = t["bbox"][0] - right
-            if -_LABEL_BEFORE_EMS * size <= gap <= _LABEL_AFTER_EMS * size and abs(t["center"][1] - s["cy"]) <= _LABEL_LEVEL_EMS * size and \
+            if -_LABEL_BEFORE_EMS * size <= gap <= _LABEL_AFTER_EMS * size and abs(t["center"][1] - s["cy"]) <= LABEL_LEVEL_EMS * size and \
+                    (swatch or s["size"] <= max(_NUMERIC_MAX_PT, _NUMERIC_KEY_EMS * size)) and \
                     (best is None or gap < best[0]):
                 best = (gap, t)
         if best:
@@ -479,22 +518,38 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
     for i, t in cands:
         if i in used:
             continue
+        swatch_i = symbols[i]["shape"] in ("square", "rectangle")
+        # (swatches and other markers in columns of their own: plus-symbols-
+        # log-axes's '+' markers beside numbers broke its run of swatches)
         col = [(j, u) for j, u in cands
                if abs(symbols[j]["cx"] - symbols[i]["cx"]) <= 1.0 and
+               (symbols[j]["shape"] in ("square", "rectangle")) == swatch_i and
                abs(u["bbox"][0] - t["bbox"][0]) <= _COLUMN_EMS * (t["size"] or 1.0)]
         col.sort(key=lambda ju: -symbols[ju[0]]["cy"])          # top down
-        # runs of consecutive numbers (one legend per panel)
-        runs, run = [], []
-        for j, u in col:
-            if run and int(cast(float, u["value"])) != int(cast(float, run[-1][1]["value"])) + 1:
-                runs.append(run)
-                run = []
-            run.append((j, u))
-        runs.append(run)
+        # runs of consecutive numbers (one legend per panel), counting up
+        # or down the column (matplotlib lists the last series first)
+        runs = []
+        for step in (1, -1):
+            run: list[tuple[int, Text]] = []
+            for j, u in col:
+                if run and int(cast(float, u["value"])) != int(cast(float, run[-1][1]["value"])) + step:
+                    runs.append(run)
+                    run = []
+                run.append((j, u))
+            runs.append(run)
         for run in runs:
-            if len(run) >= _NUMBERED_RUN:
+            looks = {(symbols[j]["shape"], symbols[j].get("filled"), symbols[j].get("rgb")) for j, _ in run}
+            swatches = all(symbols[j]["shape"] in ("square", "rectangle") for j, _ in run)
+            # (markers other than swatches: each in a look of its own, two
+            # or more, inside a legend's frame - points of one series
+            # labelled 1, 2, 3 are no legend, nor plus-symbols-log-axes's
+            # coloured '+' markers beside their numbers, nor TSE19-006's
+            # outlier glyphs)
+            if (len(run) >= _NUMBERED_RUN and swatches) or \
+                    (not swatches and len(run) >= _NUMBERED_MARKS and len(looks) == len(run) and
+                     all(symbols[j].get("frame") for j, _ in run)):
                 for j, u in run:
-                    keys[j] = text_of(u).strip()
+                    keys.setdefault(j, text_of(u).strip())
         used.update(j for j, _ in col)
     return keys
 
@@ -515,7 +570,9 @@ def clean_label(label: str) -> str:
 
 _NUMERIC_LEVEL_EMS = 0.4   # a numeric key's label level within 0.4 of a font size
 _NUMERIC_MAX_PT = 8        # numeric legend keys are at most 8 pt
-_NUMERIC_GAP_EMS = 1.5     # the label within 1.5 font sizes
+_NUMERIC_KEY_EMS = 1.2     # or as big as 1.2 of their label's size (e1d8a896c31c, pdf-stress: 16 pt dots, labels 16 pt)
+_NUMERIC_BIG = 4           # (never over 4 times 8 pt)
+_NUMERIC_GAP_EMS = 2.0     # the label within 2 font sizes (matplotlib: a marker in the middle of a slot 2 sizes wide, its name 0.8 after it - up to 1.8 from its edge: pdf-stress seed 9, 0d8dd9ef2fd5)
 _NUMERIC_ROW_EMS = 3       # keys of a column within 3 font sizes
 _NUMERIC_MIN = 3           # 3 keys or more
 _SERIES_MARKS = 3          # (2 framed, or each with 3 more markers of its look)
@@ -527,8 +584,8 @@ _HEADING_BELOW = 0.5       # a heading from half a step below the top
 _HEADING_ABOVE = 1.6       # to 1.6 steps above
 
 
-def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, str] | None = None
-                   ) -> tuple[dict[int, str], set[str]]:
+def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, str] | None = None,
+                   hlines: Sequence[Line] = ()) -> tuple[dict[int, str], set[str]]:
     """Legend keys named by numbers (10.5445IR1000121285-038: V_DS 0.01,
     0.1, 0.2 | 0.4, 0.6, 0.8, 1 in two columns): three or more markers, each
     with a number just to its right on its line (within 1.5 of the number's
@@ -539,6 +596,10 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
     found (`known`, named by words: "2.4.3") stand in the columns too
     (ESEUR-213's Python versions 2.0 ... 3.6.0, some read as numbers, some
     not: the numbers alone left gaps in the column) and keep their names."""
+    # (the gap to a number is measured from the end of the line sample a
+    # marker sits on, `hlines`, as find_legend's: matplotlib's legend "3",
+    # "2", "1", each marker in the middle of its line sample, 12.4 pt short
+    # of its number at 8 pt - pdf-stress seed 8, dbf8840a727e)
     known = known or {}
     found = {}
     # (the numbers sorted by height, so a marker looks only at those level
@@ -547,17 +608,33 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
     nums = SortedIndex([(k, t) for k, t in enumerate(texts) if is_number(t) and not t["rotated"]],
                        key=lambda kt: kt[1]["center"][1])
     reach = _NUMERIC_LEVEL_EMS * max((t["size"] or 1.0 for _, t in nums.items), default=1.0)
+    # (the line samples by rounded level, each under its neighbours' too:
+    # a marker looks only at those level with it - ThomasBockPhD-073's
+    # tens of thousands of markers, each with a sample of its own)
+    by_level: dict[int, list[Line]] = {}
+    for ln in set(hlines):
+        for k in (round(ln.pos) - 1, round(ln.pos), round(ln.pos) + 1):
+            by_level.setdefault(k, []).append(ln)
     for i, s in enumerate(symbols):
-        if s["shape"] in ("bar", "stem", "tick", "tile", "line", *BAND_SHAPES) or s["size"] > _NUMERIC_MAX_PT or \
-                not s.get("rgb"):
+        if s["shape"] in ("bar", "stem", "tick", "tile", "line", *BAND_SHAPES) or \
+                s["size"] > _NUMERIC_MAX_PT * _NUMERIC_BIG or not s.get("rgb"):
             continue
         right = s["cx"] + s["size"] / 2
+        near = sorted(nums.between(s["cy"] - reach, s["cy"] + reach), key=lambda kt: kt[0])
+        if not near:
+            continue
+        for ln in by_level.get(round(s["cy"]), []):
+            if ln.lo <= s["cx"] <= ln.hi and abs(ln.pos - s["cy"]) <= s["size"] / 2:
+                right = max(right, ln.hi)
         best = None
-        for _k, t in sorted(nums.between(s["cy"] - reach, s["cy"] + reach), key=lambda kt: kt[0]):
+        for _k, t in near:
             ts = t["size"] or 1.0
             gap = t["bbox"][0] - right
+            # (a key as big as its label may be bigger than 8 pt: pdf-stress
+            # bundle of 2026-12-16, seed 11, e1d8a896c31c's 16 pt dots
+            # beside numbers 16 pt high, the plot drawn twice the size)
             if 0 <= gap <= _NUMERIC_GAP_EMS * ts and abs(t["center"][1] - s["cy"]) <= _NUMERIC_LEVEL_EMS * ts and \
-                    (best is None or gap < best[0]):
+                    s["size"] <= max(_NUMERIC_MAX_PT, _NUMERIC_KEY_EMS * ts) and (best is None or gap < best[0]):
                 best = (gap, t)
         if best:
             found[i] = best[1]

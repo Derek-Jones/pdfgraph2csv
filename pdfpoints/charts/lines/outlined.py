@@ -19,8 +19,8 @@ from ...geometry import (
     polygon_area,
 )
 from ...model import RGB, Box, GraphOut, LinePiece, Path, Point, Subpath
-from ...spatial import PointGrid
-from .shared import _SAME_POINT_PT, nearest_on_segment, simplify
+from ...spatial import DisjointSets, PointGrid
+from .shared import SAME_POINT_PT, nearest_on_segment, simplify
 
 
 def _round_capped(sp: Subpath) -> bool:
@@ -133,6 +133,9 @@ def outlined_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point],
         whole = path_bbox(p)
         if whole[2] - whole[0] < _OUTLINE_SPAN_FRAC * (x1 - x0) and whole[3] - whole[1] < _OUTLINE_SPAN_FRAC * (y1 - y0):
             continue
+        if (ring := _outlined_ring(p, graph, inside)) is not None:
+            out.append(ring)
+            continue
         for sp in p.subpaths:
             # (a run of a path of several: as a piece - Ernkvist_PhD-090's
             # three years before a gap, 35 edges)
@@ -148,6 +151,55 @@ def outlined_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point],
                 out.append(got)
     done = {p.idx for p in paths if any(r["idx"] == p.idx for r in out)}
     return out + _outlined_pieces(graph, [p for p in paths if p.idx not in done], inside)
+
+
+def _outlined_ring(p: Path, graph: GraphOut, inside: Callable[[Point], bool]) -> LinePiece | None:
+    """A closed line converted to an outline (Modern_Directional_Statistics-
+    054's Mathematica contours: each a filled path of two closed contours,
+    the outer and the inner side of the stroke): two contours of 40 edges or
+    more, the inner inside the outer's box, all inside the plot, the band
+    between them thin (its area over its mean half perimeter... as for
+    outlined lines: 0.05 to 3 pt and 2% of the plot's diagonal).  The line
+    runs through the middle of each inner corner and the nearest point of
+    the outer contour, closed, simplified to within half the width; None
+    otherwise."""
+    if len(p.subpaths) != 2:
+        return None
+    flats: list[list[Point]] = []
+    for sp in p.subpaths:
+        if len(sp.segs) < _OUTLINE_PLAIN_SEGS:
+            return None
+        f = list(flatten_subpath(sp))
+        if len(f) > 2 and math.dist(f[0], f[-1]) < _OUTLINE_CLOSE_PT:
+            f = f[:-1]
+        if not all(inside(q) for q in f):
+            return None
+        flats.append(f)
+    outer, inner = sorted(flats, key=lambda f: -abs(polygon_area(f)))
+    ob, ib = bbox_of(outer), bbox_of(inner)
+    if not (ob[0] <= ib[0] and ob[1] <= ib[1] and ib[2] <= ob[2] and ib[3] <= ob[3]):
+        return None
+    x0, y0, x1, y1 = graph["rect"]
+    diag = math.hypot(x1 - x0, y1 - y0)
+
+    def perim(f: list[Point]) -> float:
+        return sum(math.dist(f[k], f[(k + 1) % len(f)]) for k in range(len(f)))
+    half = (perim(outer) + perim(inner)) / 2
+    width = (abs(polygon_area(outer)) - abs(polygon_area(inner))) / half if half else 0.0
+    if not _OUTLINE_MIN_W_PT <= width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or \
+            half < _OUTLINE_MIN_LENGTHS * width:
+        return None
+    segs = [(outer[k], outer[(k + 1) % len(outer)]) for k in range(len(outer))]
+    grid: PointGrid[int] = PointGrid(max(1.0, 4 * width))
+    for k, (a, _b) in enumerate(segs):
+        grid.add(k, a[0], a[1])
+    mids: list[Point] = []
+    for q in inner:
+        near = [segs[k] for k in grid.near(q[0], q[1])] or segs
+        c = min((nearest_on_segment(q, a, b) for a, b in near), key=lambda c: math.dist(c, q))
+        mids.append(((q[0] + c[0]) / 2, (q[1] + c[1]) / 2))
+    line = simplify(mids + mids[:1], max(SAME_POINT_PT, 0.5 * width))
+    return {"pts": line, "rgb": p.fill_rgb, "style": ("solid", round(width, 2)), "idx": p.idx}
 
 
 def _outline_centre(p: Path, sp: Subpath, graph: GraphOut, inside: Callable[[Point], bool], single: bool) -> LinePiece | None:
@@ -405,7 +457,7 @@ def _ribbon_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], 
                 chain.reverse()
             # (a spike's tip and its sides give a centre point or two off
             # the line: hidden within half a width, as outlined_lines does)
-            chain = simplify(chain, max(_SAME_POINT_PT, 0.5 * w))
+            chain = simplify(chain, max(SAME_POINT_PT, 0.5 * w))
             out.append({"pts": chain, "rgb": rgb, "style": ("solid", round(w, 2)),
                         "idx": min(p.idx for p in parts), "pieces": len(parts)})
             used.update(p.idx for p in parts)
@@ -465,13 +517,7 @@ def _outlined_pieces(graph: GraphOut, paths: list[Path], inside: Callable[[Point
         # chains: pieces whose boxes come within a width of each other
         w_all = sum(a for *_, a, _h in pieces) / sum(h for *_, h in pieces)
         reach = _PIECE_TOUCH_WIDTHS * w_all
-        parent = list(range(len(pieces)))
-
-        def root(i: int, parent: list[int] = parent) -> int:
-            while parent[i] != i:
-                parent[i] = parent[parent[i]]
-                i = parent[i]
-            return i
+        sets = DisjointSets(len(pieces))
         order = sorted(range(len(pieces)), key=lambda i: pieces[i][2][0])
         for a_i, i in enumerate(order):
             bi = pieces[i][2]
@@ -480,11 +526,8 @@ def _outlined_pieces(graph: GraphOut, paths: list[Path], inside: Callable[[Point
                 if bj[0] > bi[2] + reach:
                     break
                 if bj[1] <= bi[3] + reach and bi[1] <= bj[3] + reach:
-                    parent[root(j)] = root(i)
-        chains: dict[int, list[int]] = {}
-        for i in range(len(pieces)):
-            chains.setdefault(root(i), []).append(i)
-        for members in chains.values():
+                    sets.union(i, j)
+        for members in sets.groups():
             if len(members) < _PIECES_MIN or \
                     sum(len(pieces[i][1]) for i in members) < _OUTLINE_PLAIN_SEGS:
                 continue
@@ -571,4 +614,4 @@ def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> li
     # the slices' middles wobble where the outline steps: averaged along
     # the trace over a width either way, the ends kept; then wiggles
     # within half a width are hidden in the line
-    return simplify(_smooth(centre, width), max(_SAME_POINT_PT, 0.5 * width))
+    return simplify(_smooth(centre, width), max(SAME_POINT_PT, 0.5 * width))

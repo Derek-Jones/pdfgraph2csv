@@ -11,7 +11,7 @@ from typing import Callable
 from ...geometry import median, union_box
 from ...model import Box, PartKey
 from ...spatial import BoxGrid, DisjointSets, PointGrid
-from .common import _READ_QUALITY, _WORD_MAX, readable
+from .common import READ_QUALITY, WORD_MAX, readable
 from .glyphs import overlap_test
 from .records import Best, Glyph, Part, Reading, ReadWord
 
@@ -61,16 +61,16 @@ def split_unread(readings: list[Reading], read: ReadWord, markerlike_keys: set[P
     singles: list[list[Glyph]] = []
     for word, best in readings:
         _rot, q, text, _wb = best
-        if (q >= _READ_QUALITY and readable(text)) or len(word) > _SPLIT_MAX or len(word) < 2:
+        if (q >= READ_QUALITY and readable(text)) or len(word) > _SPLIT_MAX or len(word) < 2:
             split.append((word, best, []))
             continue
-        if _rot == 0 and q >= _READ_QUALITY and text.endswith("-") and len(word) >= 3:
+        if _rot == 0 and q >= READ_QUALITY and text.endswith("-") and len(word) >= 3:
             # (a label run into a dash after it - the start of a line drawn
             # from the axis, 2355585.2355594-027's "1.00" and its red line:
             # read "1.00-"): the label without its last glyph
             short = sorted(word, key=lambda g: g["box"][0])[:-1]
             t, qq, bb = read(short, 0)
-            if qq >= _READ_QUALITY and readable(t):
+            if qq >= READ_QUALITY and readable(t):
                 rest = [g for g in word if all(g is not h for h in short)]
                 split.append((word, best, [(short, (0, qq, t, bb)), (rest, (0, 0.0, "", (0.0, 0.0, 0.0, 0.0)))]))
                 continue
@@ -84,7 +84,7 @@ def split_unread(readings: list[Reading], read: ReadWord, markerlike_keys: set[P
             pb: Best | None = None
             # (one glyph alone is no label here: a round fragment of a
             # clipped marker reads as "0" - unless in a column of them)
-            if 2 <= len(piece) <= _WORD_MAX:
+            if 2 <= len(piece) <= WORD_MAX:
                 for r in (0, 90, -90, 180):
                     t, qq, b = read(piece, r)
                     if pb is None or qq > pb[1]:
@@ -102,7 +102,7 @@ def split_unread(readings: list[Reading], read: ReadWord, markerlike_keys: set[P
         got = [(piece, column.get(id(piece), pb)) for piece, pb in got]
         # only a split that frees a number counts (a word of letters stays
         # whole: it may be a category label)
-        if any(b[1] >= _READ_QUALITY and readable(b[2]) for _, b in got):
+        if any(b[1] >= READ_QUALITY and readable(b[2]) for _, b in got):
             out.extend(got)
         else:
             out.append((word, best0))
@@ -132,9 +132,9 @@ def _number_rows(word: list[Glyph], read: ReadWord, markerlike_keys: set[PartKey
     got: list[Reading] = []
     for r in rows:
         for piece in words_with_markerlike(group_words(r.glyphs), markerlike_keys):
-            t, q, bb = read(piece, 0) if 2 <= len(piece) <= _WORD_MAX else ("", 0.0, (0.0, 0.0, 0.0, 0.0))
+            t, q, bb = read(piece, 0) if 2 <= len(piece) <= WORD_MAX else ("", 0.0, (0.0, 0.0, 0.0, 0.0))
             got.append((piece, (0, q, t, bb)))
-    if sum(1 for _, b in got if b[1] >= _READ_QUALITY and readable(b[2])) < _LINES_MIN:
+    if sum(1 for _, b in got if b[1] >= READ_QUALITY and readable(b[2])) < _LINES_MIN:
         return []
     return got
 
@@ -152,7 +152,7 @@ def column_digits(singles: list[list[Glyph]], read: ReadWord) -> dict[int, Best]
     cand: list[tuple[list[Glyph], Best]] = []
     for piece in singles:
         t, q, b = read(piece, 0)
-        if q >= _READ_QUALITY and len(t) == 1 and t.isdigit():
+        if q >= READ_QUALITY and len(t) == 1 and t.isdigit():
             cand.append((piece, (0, q, t, b)))
     out: dict[int, Best] = {}
     used: set[int] = set()

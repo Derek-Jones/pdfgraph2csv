@@ -14,8 +14,8 @@ import math
 from collections.abc import Sequence
 
 from ...geometry import bbox_of, principal_axis
-from ...model import Box, Point, Text
-from .common import _CAP_HEIGHT, _READ_QUALITY, _WORD_MAX, readable
+from ...model import Box, PartKey, Point, Text
+from .common import CAP_HEIGHT, READ_QUALITY, WORD_MAX, readable
 from .digits import read_word
 from .glyphs import is_upright_poly
 from .records import Glyph
@@ -28,6 +28,7 @@ _SLANT_HI = 75.0     # and 75 degrees from level (either way)
 _SNAP_DEG = 4.0      # a slant within 4 degrees of a multiple of 15 is that multiple
 _SNAP_STEP = 15.0    # (multiples of 15 degrees)
 _ALIKE_PT = 0.05     # shapes alike: boxes of one size within 0.05 pt
+_DOT_SIZE_FRAC = 0.45  # a decimal point inside a slanted word: at most 0.45 of its glyphs' size (pdf-stress seed 6, dbc098367e39)
 
 
 def _size(gl: Glyph) -> float:
@@ -100,17 +101,47 @@ def _runs(glyphs: list[Glyph]) -> list[list[Glyph]]:
         run = [gl]
     if run:
         runs.append(run)
-    return [r for r in runs if _RUN_MIN <= len(r) <= _WORD_MAX]
+    return [r for r in runs if _RUN_MIN <= len(r) <= WORD_MAX]
 
 
-def slanted_words(glyphs: list[Glyph]) -> list[tuple[list[Glyph], Text]]:
+def _inner_dots(run: list[Glyph], dots: set[PartKey]) -> list[Glyph] | None:
+    """A run with its `dots` glyphs (diamonds) kept only inside it, each
+    between two other glyphs and at most 0.45 of their middle size: a
+    decimal point turned 45 degrees with its label is a diamond (pdf-stress
+    seed 6, dbc098367e39: R's svg labels "8.650" ... at 45 degrees read
+    8650, their points left as diamond markers).  None when the run has
+    other dots (a run of diamonds along a curve stays no word)."""
+    def dot(gl: Glyph) -> bool:
+        return bool(gl["members"]) and set(gl["members"]) <= dots
+    if not any(dot(gl) for gl in run):
+        return run
+    real = [_size(gl) for gl in run if not dot(gl)]
+    if len(real) < 2:
+        return None
+    real.sort()
+    mid = real[len(real) // 2]
+    for i, gl in enumerate(run):
+        if dot(gl) and not (0 < i < len(run) - 1 and not dot(run[i - 1]) and not dot(run[i + 1])
+                            and _size(gl) <= _DOT_SIZE_FRAC * mid):
+            return None
+    return run
+
+
+def slanted_words(glyphs: list[Glyph], dots: set[PartKey] | None = None) -> list[tuple[list[Glyph], Text]]:
     """The slanted numeric words among glyphs left unread: (the word's
     glyphs, its text item) - Gold_1-s2.0-S016764232400131X-main-031's x
-    labels."""
+    labels.  `dots`: the parts of diamond glyphs, which may only be the
+    decimal points inside a word (_inner_dots)."""
     out: list[tuple[list[Glyph], Text]] = []
-    for run in _runs(glyphs):
-        ang = _slant(run)
-        if ang is None or _markers(run):
+    for whole in _runs(glyphs):
+        run = _inner_dots(whole, dots or set())
+        if run is None:
+            continue
+        # (its slant and shapes from its glyphs less the points: a point
+        # sits on the baseline, off the line through the middles)
+        core = [gl for gl in run if not (gl["members"] and set(gl["members"]) <= (dots or set()))]
+        ang = _slant(core)
+        if ang is None or _markers(core):
             continue
         rad = math.radians(ang)
         c, s = math.cos(rad), math.sin(rad)
@@ -121,7 +152,7 @@ def slanted_words(glyphs: list[Glyph]) -> list[tuple[list[Glyph], Text]]:
             level.append(Glyph(path=gl["path"], box=bbox_of([q for poly in polys for q in poly]),
                                polys=polys, members=gl["members"], rgb=gl["rgb"]))
         text, q, wb = read_word(level, 0)
-        if q < _READ_QUALITY or not readable(text):
+        if q < READ_QUALITY or not readable(text):
             continue
         out.append((run, _text_item(run, text, wb, c, s)))
     return out
@@ -134,5 +165,5 @@ def _text_item(word: list[Glyph], text: str, wb: Box, c: float, s: float) -> Tex
     p1 = _turn((wb[2], wb[1]), c, s)
     top = _turn((wb[0], wb[3]), c, s)
     return {"text": text, "p0": p0, "p1": p1, "up": (top[0] - p0[0], top[1] - p0[1]),
-            "size": (wb[3] - wb[1]) / _CAP_HEIGHT, "idx": min(gl["path"] for gl in word),
+            "size": (wb[3] - wb[1]) / CAP_HEIGHT, "idx": min(gl["path"] for gl in word),
             "rgb": word[0].get("rgb"), "outlined": True}

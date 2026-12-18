@@ -1,0 +1,7 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,jre−1.4.2.04: PP,1,Some examples of degree distributions for ‘in’ metrics that appear to have a power-law distribution. Both axes are logarithmic. Power law distributions appear straight on these axes.,,,83,1,100,1,100
+1,2,jboss−4.0.3−SP1: RP,1,Some examples of degree distributions for ‘in’ metrics that appear to have a power-law distribution. Both axes are logarithmic. Power law distributions appear straight on these axes.,,,24,1,10,1,100
+1,3,geronimo−1.0−M5: SP,1,Some examples of degree distributions for ‘in’ metrics that appear to have a power-law distribution. Both axes are logarithmic. Power law distributions appear straight on these axes.,,,12,1,10,1,10
+1,4,eclipse−SDK−3.1−win32: DO,2,"Some examples of degree distributions for ‘out’ metrics that appear to have an exponential distribution. x-axis is linear, y-axis is logarithmic. Exponential distributions appear straight on these axes.",,,118,0,200,1,1000
+1,5,openoffice−2.0.0: PC,2,"Some examples of degree distributions for ‘out’ metrics that appear to have an exponential distribution. x-axis is linear, y-axis is logarithmic. Exponential distributions appear straight on these axes.",,,18,0,20,1,1000
+1,6,azureus−2.3.0.4: nF,2,"Some examples of degree distributions for ‘out’ metrics that appear to have an exponential distribution. x-axis is linear, y-axis is logarithmic. Exponential distributions appear straight on these axes.",,,44,0,60,1,100

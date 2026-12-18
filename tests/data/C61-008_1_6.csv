@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,6,filled-circle,,0,Ant1.1,29.001,black,#000000
+1,6,filled-circle,,0,Ant1.2,45,black,#000000
+1,6,filled-circle,,0,Ant1.3,46,black,#000000
+1,6,filled-circle,,0,Ant1.4,59.001,black,#000000
+1,6,filled-circle,,0,Ant1.5,77,black,#000000
+1,6,filled-circle,"Nonetheless, when considering the results from a statistical",0,Ant1.6,80.999,black,#000000
+1,6,filled-circle,"Nonetheless, when considering the results from a statistical",0,Ant1.7,100.999,black,#000000

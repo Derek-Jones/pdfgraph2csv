@@ -14,6 +14,7 @@ from ..scope import PageCache
 
 _SAMPLE_LEVEL_PT = 0.05  # a line sample is level within 0.05 pt
 _SAMPLE_MAX_PT = 60      # and under 60 pt long
+_STROKE_MIN_PT = 0.6     # a stroked sample over 0.6 pt long (Liyanage_PhD-075's ggplot keys of 0.87 pt, 1.07 pt wide)
 _DASH_FILL_PT = 2.0          # a filled dash is under 2 pt thick (Ernkvist_PhD-109: 1.54)
 _SAMPLE_SEGS = 3             # a stroked sample: up to 3 straight segments
 _DASH_MAX_PT = 10            # and 1 to 10 pt long
@@ -68,7 +69,7 @@ def sample_piece(p: Path, sp: Subpath) -> Sample | None:
     if p.stroke and not sp.closed and len(sp.segs) <= _SAMPLE_SEGS and \
             (not sp.segs.has_curves() or all(abs(c[1] - sp.start[1]) < _SAMPLE_LEVEL_PT
                                              for seg in sp.segs for c in seg[1:])) and \
-            abs(height(b)) < _SAMPLE_LEVEL_PT and 1 < width(b) < _SAMPLE_MAX_PT:
+            abs(height(b)) < _SAMPLE_LEVEL_PT and _STROKE_MIN_PT < width(b) < _SAMPLE_MAX_PT:
         dash = list(p.dash or ())[0::2] if any(d > 0 for d in (p.dash or ())) else []
         return Sample("stroke", p.stroke_rgb, b, dash, ends, b)
     if not p.fill:

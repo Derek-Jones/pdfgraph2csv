@@ -25,10 +25,11 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from ..colours import color_name
 from ..context import SETTINGS
-from ..model import Axis, GraphOut, Text, text_of
+from ..funcscales import func_parameters
+from ..model import Axis, GraphOut, Labelled, Text, split_labels, text_of
 from ..producers.recorded import tool_accuracy
 from ..scales import map_value
-from .meta import tick_cells
+from .meta import tick_ends
 
 # Imported at run time, not only for type checking: Callable[[Row, str], ...]
 # in the signatures must resolve for typeguard (dyn7, dyn8).
@@ -109,6 +110,8 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts
     if internal:
         if g.get("made_by"):
             rec["made_by"] = g["made_by"]
+        if g.get("chart_by"):
+            rec["chart_by"] = g["chart_by"]
         rec["plot_box"] = _box(g["rect"])
         if g.get("facet"):
             f = g["facet"]
@@ -196,7 +199,7 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
             rec["line_at"] = pos
         rec["extent_page"] = [a.get("lo"), a.get("hi")]
     m = a.get("map")
-    labels = list(a.get("labels") or ())
+    labels: list[Labelled] = [*(a.get("labels") or ())]
     texts = [text_of(t) for _, t in labels]
     lkind = label_kind(texts, labels)
     if m:
@@ -208,9 +211,11 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
             scale = "duration" if kind == "linear" else "log"
         rec["scale"] = scale
         if kind == "log":
-            rec["base"] = log_base(texts)
+            rec["base"] = log_base(texts, [v for (_c, v), _ in split_labels(labels)[0]])
         if kind in ("linear", "log", "func"):
             rec["reversed"] = m["a"] < 0
+        if m["kind"] == "func" and (params := func_parameters(m)):
+            rec["scale_parameters"] = params
         fit: J = {}
         if internal and kind != "nominal":
             fit["a"] = m["a"]
@@ -260,8 +265,9 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
         lab["outlined"] = any(t.get("outlined") for _, t in labels)
     lab["decimal_comma"] = bool(SETTINGS.decimal_comma)
     rec["labels"] = lab
-    lo, hi = tick_cells(a)
-    if lo != "":
+    ends = tick_ends(a)
+    if ends is not None:
+        lo, hi = ends
         rec["tick_min"], rec["tick_max"] = (float(f"{lo:.12g}") if isinstance(lo, float) else lo,
                                             float(f"{hi:.12g}") if isinstance(hi, float) else hi)
     if m and m["kind"] != "nominal" and a.get("lo") is not None:
@@ -359,11 +365,20 @@ def label_kind(texts: list[str], labels: list[Any]) -> str:
     return kinds.pop() if len(kinds) == 1 else "mixed"
 
 
-def log_base(texts: list[str]) -> float:
-    """The base of a log axis's labels: 2 (2^n), e (e^n, or e written
+_POWER_EXACT = 1e-9    # a label a power of two within 1e-9 (in log2)
+
+
+def log_base(texts: list[str], values: list[float]) -> float:
+    """The base of a log axis's labels: 2 (2^n, or labels 3 or more
+    powers of two in succession: 1, 2, 4, 8, ...), e (e^n, or e written
     2.71828...) or 10."""
     joined = " ".join(texts)
     if re.search(r"(^|\s)2\^", joined):
+        return 2
+    exps = sorted(math.log2(v) for v in values if v > 0)
+    if len(exps) >= 3 and len(exps) == len(values) and \
+            all(abs(e - round(e)) < _POWER_EXACT for e in exps) and \
+            all(round(b - a) == 1 for a, b in zip(exps, exps[1:])):
         return 2
     if re.search(r"(^|\s)(e|2\.71828\d*)\^", joined):
         return math.e
@@ -595,6 +610,8 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
                 put("draw_order", i, j["idx"])
             if j.get("rank") is not None:
                 put("category_rank", i, j["rank"])
+            if j.get("made_by"):
+                put("made_by", i, j["made_by"])
     cols = _strip_none(cols)
     digits: J = {}
     for axis in ("x", "y"):

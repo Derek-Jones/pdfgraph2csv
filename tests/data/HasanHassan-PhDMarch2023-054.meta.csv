@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) Module A,3.6,Eect of reducing tRCD on the number of errors at various refresh intervals.,,Excel,135,8,488,0,500
+1,2,(b) Module B,3.6,Eect of reducing tRCD on the number of errors at various refresh intervals.,,Excel,71,8,488,1,1e+06
+1,3,(c) Module C,3.6,Eect of reducing tRCD on the number of errors at various refresh intervals.,,Excel,85,8,488,1,1e+07

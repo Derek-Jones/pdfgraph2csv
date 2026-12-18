@@ -18,9 +18,9 @@ from ..model import Box, GraphOut, Path, Symbol
 from ..parts import ring_box
 from ..spatial import PointGrid
 from .bar_shapes import (
-    _ABUT_PT,
-    _BAR_WIDTH_SAME,
-    _CATEGORY_CENTRED_FRAC,
+    ABUT_PT,
+    BAR_WIDTH_SAME,
+    CATEGORY_CENTRED_FRAC,
     PaintedRect,
     RectOf,
 )
@@ -35,7 +35,8 @@ def _box(r: PaintedRect) -> Box:
     return (r[0], r[1], r[2], r[3])
 
 
-def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rect: Box, tol: float) -> list[Symbol]:
+def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rect: Box, tol: float,
+                     least: int = _COLUMNS_MIN) -> list[Symbol]:
     """Upright bars that each span a stretch of the scale, standing on
     nothing, in a chart with no bar on its baseline: matplotlib's
     bar(bottom=...) - the user's matplotlib-pdf-styles page 28, five
@@ -56,17 +57,17 @@ def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rec
         if key not in seen:                 # (a fill and its outline: one bar)
             seen.add(key)
             rs.append((bx0, by0, bx1, by1, p, paint))
-    if len(rs) < _COLUMNS_MIN:
+    if len(rs) < least:
         return []
     groups: list[tuple[float, list[PaintedRect]]] = []
     for r in sorted(rs, key=lambda r: r[2] - r[0]):
         wd = r[2] - r[0]
-        if groups and wd - groups[-1][0] <= _BAR_WIDTH_SAME * groups[-1][0]:
+        if groups and wd - groups[-1][0] <= BAR_WIDTH_SAME * groups[-1][0]:
             groups[-1][1].append(r)
         else:
             groups.append((wd, [r]))
     cols = max((g for _, g in groups), key=lambda g: sum(height(_box(r)) for r in g))
-    if len(cols) < _COLUMNS_MIN:
+    if len(cols) < least:
         return []
     cols.sort(key=lambda r: r[0])
     # (two or more in one column: a floating stack when they part the
@@ -93,7 +94,7 @@ def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rec
     hs = [height(_box(r)) for r in cols]
     if min(hs) <= 0 or (max(hs) < _COLUMNS_UNEVEN * min(hs) and median(hs) < _COLUMNS_LONG * wd):
         return []
-    if cs and step > 0 and any(min(abs(c - mid_x(_box(r))) for c in cs) > _CATEGORY_CENTRED_FRAC * step
+    if cs and step > 0 and any(min(abs(c - mid_x(_box(r))) for c in cs) > CATEGORY_CENTRED_FRAC * step
                                for r in cols):
         return []
     return [{"shape": "bar", "cx": (bx0 + bx1) / 2, "cy": by1, "size": bx1 - bx0, "filled": True,
@@ -122,10 +123,10 @@ def waterfall_steps(bars: list[Symbol], loose: list[PaintedRect], cs: list[float
     for r in loose:
         bx0, by0, bx1, by1 = r[:4]
         if not (x0 - tol <= bx0 and bx1 <= x1 + tol and y0 - tol <= by0 and by1 <= y1 + tol) or \
-                abs((bx1 - bx0) - wd) > _BAR_WIDTH_SAME * wd:
+                abs((bx1 - bx0) - wd) > BAR_WIDTH_SAME * wd:
             continue
         k = min(range(len(cs)), key=lambda k: abs(cs[k] - (bx0 + bx1) / 2))
-        if k in taken or abs(cs[k] - (bx0 + bx1) / 2) > _CATEGORY_CENTRED_FRAC * step:
+        if k in taken or abs(cs[k] - (bx0 + bx1) / 2) > CATEGORY_CENTRED_FRAC * step:
             continue
         if all(max(abs(a - b) for a, b in zip(q[:4], r[:4])) > tol for q in cand.get(k, [])):
             cand.setdefault(k, []).append(r)     # (a fill and its outline: one)
@@ -326,6 +327,7 @@ def floating_stacks(loose: list[RectOf], flat: list[RectOf], tol: float, min_seg
 
 _STACK_CELL_PT = 0.5  # stacked segments' corners filed in cells of at least 0.5 pt
 _STACK_END_PT = 0.1   # a segment's top above the bar's by 0.1 pt
+_STACK_EDGE_FRAC = 0.1  # its sides on the bar's within a tenth of its width (tests/perf_pdfs.py squares100k)
 _STACK_LIGHT_SUM = 1.5  # (or less, in a light colour: channels summing to 1.5 or more)
 
 
@@ -356,10 +358,19 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
         for b in tops:
             bx0, bx1 = b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2
             by = b["cy"]
+            # (a segment's sides lie on the bar's within a tenth of its
+            # width too: the bars' tolerance grows with the plot's height -
+            # 2 pt in a plot 400 pt high - and squares of a dense scatter,
+            # 2.4 pt across, chained up from those lying on the axis into
+            # "stacks": 99 700 of tests/perf_pdfs.py squares100k's 100 000.
+            # Its foot keeps the whole tolerance: Memory_systems_cacheDRAM
+            # disk-051's segments start up to 0.65 pt above the black ones,
+            # drawn as thick strokes)
+            t = min(tol, _STACK_EDGE_FRAC * b["size"])
             # (the corner's place checked before the candidates are put in
             # order: most fail it)
             for _i, r in sorted((ir for ir in corners.near(bx0, by)
-                                 if abs(ir[1][0] - bx0) <= tol and abs(ir[1][1] - by) <= tol),
+                                 if abs(ir[1][0] - bx0) <= t and abs(ir[1][1] - by) <= tol),
                                 key=lambda ir: ir[0]):
                 rx0, ry0, rx1, ry1, p, rgb = r
                 # (a segment may be thin: Memory_systems_cacheDRAMdisk-051's
@@ -367,7 +378,7 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
                 # (thinner still in a light colour of its own, no edge:
                 # heuristics-improve-precision-erroneous-010's "C Arrays",
                 # 0.04 to 0.07 pt, between two segments)
-                if abs(rx0 - bx0) <= tol and abs(rx1 - bx1) <= tol and abs(ry0 - b["cy"]) <= tol and \
+                if abs(rx0 - bx0) <= t and abs(rx1 - bx1) <= t and abs(ry0 - b["cy"]) <= tol and \
                         (ry1 > b["cy"] + _STACK_END_PT or
                          (ry1 > b["cy"] and rgb != b["rgb"] and rgb is not None and sum(rgb) >= _STACK_LIGHT_SUM)):
                     place = (round(rx0, 2), round(rx1, 2), round(ry1, 2))
@@ -397,7 +408,7 @@ def span_bars(graph: GraphOut, bars: list[Symbol]) -> None:
         return
     lefts = sorted(b["cx"] - b["size"] / 2 for b in bars)
     rights = [b["cx"] + b["size"] / 2 for b in bars]
-    if not all(any(abs(r - lft) <= _ABUT_PT for lft in lefts) or r >= max(rights) - _ABUT_PT for r in rights):
+    if not all(any(abs(r - lft) <= ABUT_PT for lft in lefts) or r >= max(rights) - ABUT_PT for r in rights):
         return                             # (bars standing apart)
     for b in bars:
         b["span_x"] = (b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2)

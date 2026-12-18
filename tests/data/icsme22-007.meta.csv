@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) Edit distance distribution,5,Edit distance distribution of partially correct rules that needs two edit operations.,R 4.0.0,R,6,Partially Correct Rules,Partially Correct Rules,1,4
+1,2,(b) Edit operation per rule,5,Edit distance distribution of partially correct rules that needs two edit operations.,R 4.0.0,,18,0,4,1,8

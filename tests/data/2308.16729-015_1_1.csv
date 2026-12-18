@@ -12,7 +12,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,box-q3,,0,#2,1478.81477065371,black,#000000
 1,1,box-max,,0,#2,1478.81477065371,black,#000000
 1,1,open-diamond,,0,#3,1380.44794467797,black,#000000
-1,1,box-min,,0,#3,1292.3728823632,black,#000000
+1,1,box-min,,0,#3,1193.10896581083,black,#000000
 1,1,box-q1,,0,#3,1292.3728823632,black,#000000
 1,1,box-median,,0,#3,1374.09201371429,black,#000000
 1,1,box-q3,,0,#3,1468.52300342857,black,#000000

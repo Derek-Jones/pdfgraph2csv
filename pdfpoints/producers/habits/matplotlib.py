@@ -2,17 +2,17 @@
 beyond a threshold lt either side of 0, linear within it), which no other
 program draws.
 
-Plugged in as a scale kind (scales.FUNC_SCALES), tried after sqrt,
-reciprocal, logit and probit.
+Plugged in as a function scale kind (funcscales.FUNC_SCALES), after the
+built-in ones.
 """
 
 from __future__ import annotations
 
 import math
 
+from ...funcscales import FUNC_SCALES, FuncScale, golden_min, lsq_fit
 from ...model import FuncMap, Point
 from ...rules import plug
-from ...scales import FUNC_SCALES, FuncScale, lsq_fit
 
 _SYMLOG_MIN = 4        # a symlog scale judged with 4 labels or more
 _SYMLOG_MIN_PLAIN = 5  # (5 unless they are 0 and decades)
@@ -38,8 +38,8 @@ def _nice_magnitude(v: float) -> bool:
     return any(abs(m - k) < 1e-6 for k in (1, 2, 5, 10))
 
 
-def _symlog_fit(pairs: list[Point]) -> tuple[float, float, float, float, float] | None:
-    """(a, b, resid, lt, k) of the best symlog fit, or None when the labels
+def _symlog_fit(pairs: list[Point]) -> FuncMap | None:
+    """The best symlog fit, or None when the labels
     cannot be a symlog scale's: 5 or more (4 when they are 0 and decades), 1, 2 or 5 times a power of ten
     or 0, some negative or 0 (else a log scale serves), spanning 2 decades
     or more.  For each threshold lt tried, c = p * u + q * w + r is linear
@@ -82,26 +82,18 @@ def _symlog_fit(pairs: list[Point]) -> tuple[float, float, float, float, float] 
         if f is not None and (best is None or f[2] < best[2] - 1e-12):
             best, at = f, i
     if best is None or best[2] <= _SYMLOG_EXACT:
-        return best
+        return None if best is None else _as_map(best, pairs)
     # a label within lt (matplotlib's default lt 2 holds the label 1)
     # places lt between grid points: narrowed by golden section
     a_e, b_e = grid[min(at + 1, len(grid) - 1)], grid[max(at - 1, 0)]
-    g = (math.sqrt(5) - 1) / 2
-    for _ in range(_SYMLOG_REFINE):
-        m1, m2 = b_e - g * (b_e - a_e), a_e + g * (b_e - a_e)
-        f1, f2 = trial(10 ** m1), trial(10 ** m2)
-        r1 = f1[2] if f1 else math.inf
-        r2 = f2[2] if f2 else math.inf
-        for f in (f1, f2):
-            # (a real gain only: where every lt fits alike, rounding noise
-            # would pull lt off the label it stands on)
-            if f is not None and f[2] < _SYMLOG_GAIN * best[2]:
-                best = f
-        if r1 < r2:
-            b_e = m2
-        else:
-            a_e = m1
-    return best
+
+    def resid(e: float) -> float:
+        f = trial(10 ** e)
+        return math.inf if f is None else f[2]
+    f = trial(10 ** golden_min(resid, a_e, b_e, _SYMLOG_REFINE))
+    # (a real gain only: where every lt fits alike, rounding noise would
+    # pull lt off the label it stands on)
+    return _as_map(f if f is not None and f[2] < _SYMLOG_GAIN * best[2] else best, pairs)
 
 
 def _solve3(rows: list[tuple[float, float, float]]) -> tuple[float, float, float] | None:
@@ -126,24 +118,37 @@ def _solve3(rows: list[tuple[float, float, float]]) -> tuple[float, float, float
     return m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]
 
 
+def _as_map(fit: tuple[float, float, float, float, float], pairs: list[Point]) -> FuncMap:
+    """A symlog fit (a, b, resid, lt, k) as a FuncMap."""
+    a, b, resid, lt, k = fit
+    vals = [v for _, v in pairs]
+    return FuncMap(kind="func", fn="symlog", mult=1.0, a=a, b=b, n=len(pairs), resid=resid,
+                   range=max(vals) - min(vals), params=(lt, k))
+
+
 def symlog_value(m: FuncMap, t: float) -> float:
-    """The label value at transformed value t of a symlog FuncMap."""
-    lt, k = m.get("lt", 1.0), m.get("k", 1.0)
+    """The label value at transformed value t of a symlog FuncMap (its
+    threshold lt in units of v / mult)."""
+    lt, k = m["params"]
     if abs(t) >= k:
         try:
-            return math.copysign(lt * 10 ** (abs(t) - k), t)
+            return math.copysign(lt * 10 ** (abs(t) - k), t) * m["mult"]
         except OverflowError:
             return math.copysign(math.inf, t)
     v = t * lt / k
-    return 0.0 if abs(v) < _SYMLOG_ZERO * lt else v     # (fitting noise at 0)
+    return 0.0 if abs(v) < _SYMLOG_ZERO * lt else v * m["mult"]     # (fitting noise at 0)
 
 
 def symlog_transform(m: FuncMap, v: float) -> float | None:
     """The transformed value of label value v on a symlog FuncMap."""
-    return _symlog_t(v, m.get("lt", 1.0), m.get("k", 1.0))
+    lt, k = m["params"]
+    return _symlog_t(v / m["mult"], lt, k)
+
+
+_SYMLOG_RANK = 3       # symlog named before Box-Cox and after asinh when both read the labels alike
 
 
 def install() -> None:
     """Plug matplotlib's habits into the analysis."""
-    plug(FUNC_SCALES, FuncScale("symlog", _symlog_fit, symlog_value, symlog_transform), "matplotlib",
-         "FUNC_SCALES")
+    plug(FUNC_SCALES, FuncScale("symlog", _symlog_fit, symlog_value, symlog_transform, _SYMLOG_RANK),
+         "matplotlib")

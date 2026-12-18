@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,filled-circle,,0,#[Reachable and not covered] / #Reachable,95.113,darkslategray,#333333
+1,3,filled-circle,,0,#[Reachable and not covered] / #Reachable,92.132,darkslategray,#333333
+1,3,filled-circle,,0,#[Reachable and not covered] / #Reachable,90.78,darkslategray,#333333
+1,3,box-min,,0,#[Reachable and not covered] / #Reachable,-0.0008,white,#ffffff
+1,3,box-q1,,0,#[Reachable and not covered] / #Reachable,16.157,white,#ffffff
+1,3,box-median,,0,#[Reachable and not covered] / #Reachable,29.567,white,#ffffff
+1,3,box-q3,,0,#[Reachable and not covered] / #Reachable,46.001,white,#ffffff
+1,3,box-max,,0,#[Reachable and not covered] / #Reachable,87.068,white,#ffffff

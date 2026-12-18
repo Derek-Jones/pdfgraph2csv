@@ -30,6 +30,26 @@ def _fill_rgb(p: Path) -> RGB | None:
     return None if rgb is None else (rgb[0], rgb[1], rgb[2])
 
 
+_SWATCH_FRAMED_MAX_W = 30  # in a legend's frame, in a bar's colour: up to 30 pt wide
+_SWATCH_FRAMED_MAX_H = 8   # and 8 pt tall (diss_finalfinal-067: 27.2 x 6.4 pt, edged black)
+
+
+def _framed_big_patch(b: Box, rgb: RGB | None, frames: list[Box], bar_rgbs: list[tuple[float, ...]]) -> bool:
+    """A patch too big for a swatch alone that stands in a legend's frame
+    (a stroked rectangle round it, at most 15 patches wide) in the colour
+    of some bar: a swatch (diss_finalfinal-067's "regular", "regular*",
+    "long-term", 27.2 x 6.4 pt, in a frame over the top right plot).
+    Lying, as wide as tall 1.8 times or more."""
+    w, h = width(b), height(b)
+    if rgb is None or not (_SWATCH_MIN_W <= w <= _SWATCH_FRAMED_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_FRAMED_MAX_H
+                           and w >= _SWATCH_ASPECT * h):
+        return False
+    if not any(max(abs(u - v) for u, v in zip(rgb, q)) <= _SWATCH_BAR_RGB for q in bar_rgbs):
+        return False
+    return any(f[0] < b[0] and b[2] < f[2] and f[1] < b[1] and b[3] < f[3] and width(f) < _SWATCH_FRAME_MAX * w
+               for f in frames)
+
+
 def _touches(f: Box, rects: list[Box]) -> bool:
     """Does frame f start within _SWATCH_PAST of a graph's size past its
     box, across its width (or overlap it)?"""
@@ -56,9 +76,19 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     Excel's outlined patches side by side over the bars, "default-WN",
     "default-BN", "V-FORGE"; one "V-FORGE" patch beside a line sample)."""
     rects = [g["rect"] for g in graphs]
+    # (each graph's reach downwards: past its x labels, turned or not, by
+    # three of their sizes - ARTEAGA_PhD-056's legend "Passed", "Failed"
+    # under the slanted agent names of the middle of three bar charts,
+    # 23 pt under its plot of 100)
+    feet = []
+    for g in graphs:
+        labs = [tx for _, tx in g["x"].get("labels") or () if tx.get("bbox")] if g["x"].get("orient") == "x" else []
+        feet.append(min(tx["bbox"][1] for tx in labs) - _SWATCH_UNDER_EMS * max(tx.get("size") or 1.0 for tx in labs)
+                    if labs else g["rect"][1])
     if parts is None:
         parts = Parts(paths)
     frame_boxes = [f["box"] for f in parts.frames]
+    bar_rgbs = [tuple(rgb) for b in bars if (rgb := b.get("rgb"))]
     cands = []
     far: list[tuple[tuple, list[Text], list[Text]]] = []
     # (the page's upright rectangles and frames, read once: parts.py)
@@ -78,7 +108,8 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         hmax = _SWATCH_OUT_MAX_H if not any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in rects) \
             else _SWATCH_EDGED_MAX_H if edged else _SWATCH_MAX_H
         if not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= hmax and w >= _SWATCH_ASPECT * h) \
-                and not (_SWATCH_MIN_W <= h <= _SWATCH_MAX_W and _SWATCH_MIN_H <= w <= hmax and h >= _SWATCH_ASPECT * w):
+                and not (_SWATCH_MIN_W <= h <= _SWATCH_MAX_W and _SWATCH_MIN_H <= w <= hmax and h >= _SWATCH_ASPECT * w) \
+                and not _framed_big_patch(r["box"], _fill_rgb(p), frame_boxes, bar_rgbs):
             continue
         # (or just past its box: the top patch of 2305.15675v1's legend,
         # its frame reaching above the plot)
@@ -86,7 +117,8 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         # 16433v1-050's legends of two rows under each bar panel)
         below = _SWATCH_BELOW if h > w else _SWATCH_PAST
         if not any(r[0] - _SWATCH_PAST * (width(r)) < cx < r[2] + _SWATCH_PAST * (width(r)) and
-                   r[1] - below * (height(r)) < cy < r[3] + _SWATCH_PAST * (height(r)) for r in rects) and \
+                   min(r[1] - below * (height(r)), foot) < cy < r[3] + _SWATCH_PAST * (height(r))
+                   for r, foot in zip(rects, feet)) and \
                 not any(f[0] <= xs[0] and xs[1] <= f[2] and f[1] <= ys[0] and ys[1] <= f[3] and _touches(f, rects)
                         for f in frame_boxes):
             # (or in a legend's frame starting within that reach: ISCME2019
@@ -122,7 +154,6 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         # "SMT" patches of each)
         own = next((k for k, r in enumerate(rects) if r[0] <= c[1] <= r[2]), -1)
         rows.setdefault((round(c[2] - c[4] / 2, 1), own), []).append(c)
-    bar_rgbs = [tuple(rgb) for b in bars if (rgb := b.get("rgb"))]
     bar_idx = {b.get("idx") for b in bars}
     # (a lone patch that is itself a bar is no key: 2020.01.30.927558.full-
     # 023's short bars with a "*" beside them)
@@ -166,4 +197,5 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
 
 _SWATCH_BAR_RGB = 0.01  # a lone patch of a bar's colour: each channel within 0.01
 _SWATCH_PAST = 0.1      # patches inside a graph or within 10% of its size past it
+_SWATCH_UNDER_EMS = 3   # or under its x labels within 3 of their sizes (ARTEAGA_PhD-056)
 _SWATCH_FRAME_MAX = 15  # a lone patch's legend frame at most 15 patches wide

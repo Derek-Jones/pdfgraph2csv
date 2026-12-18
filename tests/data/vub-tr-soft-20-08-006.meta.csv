@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,3,"Distribution of the number of Ansible role releases per release type, i.e., patch, minor, major.",matplotlib 3.1.0,,64,major,patch,0,30
+1,2,,4,"Distribution of the number of commits used to release initial, patch, minor and major versions.",matplotlib 3.1.0,,76,major,initial,0,40

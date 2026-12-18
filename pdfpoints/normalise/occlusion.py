@@ -18,7 +18,8 @@ from ..geometry import (
     rect_of,
     width,
 )
-from ..model import Box, Drawn, Path, Text
+from ..model import Box, Drawn, Path, Picture, Text
+from ..read.images import read_image
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -80,17 +81,78 @@ class CoverIndex:
 
 
 _GLYPH_GAP_EMS = 0.15  # glyphs of one run within 0.15 em
+_SHOWN_SAMPLES = 5     # a glyph's box sampled 5 x 5 in a picture over it
+_SHOWN_INK = 0.25      # a pixel within 0.25 (mean channel difference) of the text's colour is its ink
+_SHOWN_CONTRAST = 0.3  # and the box's pixels differ by 0.3 or more in brightness
 
 
-def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page) -> list[Text]:
+class _ShownGlyphs:
+    """Pictures painted over text that show the text themselves: the
+    flattened transparency of an Acrobat or Illustrator export, a region of
+    the page drawn again as pixels, its labels included (Flexible-learning-
+    002: the pictures where orange circles overlap took in the "0" and the
+    "5" of "500" under panel A, still printed under them as text)."""
+
+    def __init__(self, pictures: Sequence[Picture], covers: Sequence[Cover]) -> None:
+        boxes = {tuple(round(v, 2) for v in b): i for b, i in covers}
+        self.by_idx: dict[int, Picture] = {}
+        for pic in pictures:
+            i = boxes.get(tuple(round(v, 2) for v in pic["box"]))
+            if i is not None:
+                self.by_idx[i] = pic
+        self.pixels: dict[int, tuple | None] = {}
+
+    def shows(self, idx: int, glyph: tuple, up: tuple[float, float], rgb: tuple | None) -> bool:
+        """Does cover `idx`, a picture, show ink of the text's colour where
+        the glyph lies (its box sampled), among lighter pixels?"""
+        pic = self.by_idx.get(idx)
+        if pic is None:
+            return False
+        if idx not in self.pixels:
+            self.pixels[idx] = read_image(pic["xobj"])
+        img = self.pixels[idx]
+        if img is None:
+            return False
+        w, h, px = img[0], img[1], img[2]
+        a, b, c, d, e, f = pic["ctm"]
+        det = a * d - b * c
+        if abs(det) < 1e-12:
+            return False
+        ink = tuple(rgb) if rgb else (0.0, 0.0, 0.0)
+        _c, p0, p1 = glyph
+        n = _SHOWN_SAMPLES
+        seen, dark = [], False
+        for i in range(n):
+            for j in range(n):
+                s, t = (i + 0.5) / n, (j + 0.5) / n
+                x = p0[0] + s * (p1[0] - p0[0]) + t * up[0]
+                y = p0[1] + s * (p1[1] - p0[1]) + t * up[1]
+                # (page to image space: the unit square, rows top down)
+                u = (d * (x - e) - c * (y - f)) / det
+                v = (-b * (x - e) + a * (y - f)) / det
+                if not (0 <= u < 1 and 0 <= v < 1):
+                    continue
+                q = px[int((1 - v) * h) * w + int(u * w)] if int((1 - v) * h) < h else None
+                if q is None:
+                    continue
+                seen.append(sum(q) / 3)
+                if sum(abs(q[k] - ink[k]) for k in range(3)) / 3 <= _SHOWN_INK:
+                    dark = True
+        return dark and bool(seen) and max(seen) - min(seen) >= _SHOWN_CONTRAST
+
+
+def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page,
+                       pictures: Sequence[Picture] = ()) -> list[Text]:
     """Remove glyphs painted over by a later cover (see cover_rects).  The
     covers that hide text are noted in page.text_facts.hiding_paths: they are boxes,
     not square markers.  A text partly hidden keeps its visible runs of
-    glyphs, split into words."""
+    glyphs, split into words.  A glyph under pictures that show it again
+    (_ShownGlyphs: flattened transparency) is not hidden."""
     if not covers:
         return texts
     last = max(i for _, i in covers)
     ix = CoverIndex(covers)
+    shown = _ShownGlyphs(pictures, covers) if pictures else None
     out: list[Text] = []
     for t in texts:
         if t["idx"] > last:
@@ -102,6 +164,8 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page) ->
             cx = (a[0] + e[0]) / 2 + 0.5 * ux
             cy = (a[1] + e[1]) / 2 + 0.5 * uy
             hid = ix.over(cx, cy, t["idx"])
+            if hid and shown is not None and all(shown.shows(i, (_c, a, e), (ux, uy), t.get("rgb")) for i in hid):
+                hid = []
             page.text_facts.hiding_paths.update(hid)
             keep.append(not hid)
         if all(keep):

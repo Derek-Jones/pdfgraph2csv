@@ -1,17 +1,37 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,line,Linear Fit of Data,0,-3.1846283529,2.1561997173,red,#ff0000
+1,2,line,Linear Fit of Data,0,-2.9636742561,2.4201656382,red,#ff0000
 1,2,filled-square,Data,0,-2.83407554,2.7189674877,black,#000000
+1,2,line,Linear Fit of Data,0,-2.7409093569,2.6870082583,red,#ff0000
+1,2,line,Linear Fit of Data,0,-2.5181444577,2.9510317132,red,#ff0000
+1,2,line,Linear Fit of Data,0,-2.2972265769,3.2149976341,red,#ff0000
+1,2,line,Linear Fit of Data,0,-2.0744616778,3.478906021,red,#ff0000
 1,2,filled-square,Data,0,-2.0379417907,3.3164877928,black,#000000
+1,2,line,Linear Fit of Data,0,-1.8516967786,3.7458061751,red,#ff0000
+1,2,line,Linear Fit of Data,0,-1.6307788978,4.009772096,red,#ff0000
 1,2,filled-square,Data,0,-1.5741531407,3.9894852403,black,#000000
+1,2,line,Linear Fit of Data,0,-1.4079777826,4.2737380169,red,#ff0000
 1,2,filled-square,Data,0,-1.236375906,4.4767761387,black,#000000
+1,2,line,Linear Fit of Data,0,-1.1870599018,4.5377039378,red,#ff0000
+1,2,line,Linear Fit of Data,0,-0.9642950026,4.804546558,red,#ff0000
 1,2,filled-square,Data,0,-0.911353144,4.8771064003,black,#000000
 1,2,filled-square,Data,1,-0.7488526273,2.9017272864,black,#000000
+1,2,line,Linear Fit of Data,0,-0.7415301035,5.0685124789,red,#ff0000
 1,2,filled-square,Data,0,-0.64112252,5.2397037005,black,#000000
+1,2,line,Linear Fit of Data,0,-0.5206122226,5.3325359338,red,#ff0000
 1,2,filled-square,Data,0,-0.4274947459,5.4572505732,black,#000000
+1,2,line,Linear Fit of Data,0,-0.2978111074,5.5964443207,red,#ff0000
 1,2,filled-square,Data,0,-0.2521816327,5.6806198886,black,#000000
 1,2,filled-square,Data,0,-0.0842200092,5.8053485844,black,#000000
+1,2,line,Linear Fit of Data,0,-0.0750462083,5.8633444748,red,#ff0000
 1,2,filled-square,Data,0,0.0764554911,6.2114437517,black,#000000
+1,2,line,Linear Fit of Data,0,0.1458716725,6.1273103957,red,#ff0000
 1,2,filled-square,Data,0,0.2207330046,6.3332605069,black,#000000
 1,2,filled-square,Data,0,0.3466931769,6.4203137781,black,#000000
+1,2,line,Linear Fit of Data,0,0.3686365717,6.3912763166,red,#ff0000
 1,2,filled-square,Data,0,0.4580811029,6.4957333836,black,#000000
 1,2,filled-square,Data,0,0.5767622139,6.5595529826,black,#000000
+1,2,line,Linear Fit of Data,0,0.5914014708,6.6552422375,red,#ff0000
 1,2,filled-square,Data,0,0.6826888522,6.6030508497,black,#000000
+1,2,line,Linear Fit of Data,0,0.8123193517,6.9220848576,red,#ff0000
+1,2,line,Linear Fit of Data,0,1.0350842508,7.1860507785,red,#ff0000

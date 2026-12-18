@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,1,0,4.799990027,2.18051629,orange,#ff9900
+1,1,filled-circle,3,0,7.000014825,30.6698041,royalblue,#3366cc
+1,1,filled-circle,3,1,7.328865546,32.99820989,royalblue,#3366cc
+1,1,filled-circle,2,1,7.328865546,30.91118406,orangered,#dc3912
+1,1,filled-circle,1,1,7.328865546,28.82415823,orange,#ff9900
+1,1,filled-circle,2,0,8.200009973,33.879854,orangered,#dc3912

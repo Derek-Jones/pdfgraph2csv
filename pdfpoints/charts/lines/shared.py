@@ -12,7 +12,7 @@ from ...model import Point
 Dash = tuple[Point, Point, int]
 
 
-_SAME_POINT_PT = 0.05  # consecutive vertices this close (pt) are one point
+SAME_POINT_PT = 0.05  # consecutive vertices this close (pt) are one point
 
 
 _RIGHTWARD_PT = 0.1  # points running rightward, back by 0.1 pt at most

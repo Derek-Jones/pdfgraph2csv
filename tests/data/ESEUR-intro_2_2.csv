@@ -159,10 +159,12 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 2,2,line,railways,0,1879,28.016,yellow,#ffff00
 2,2,line,surfaced roads,0,1879,0.576,blue,#0000ff
 2,2,line,telegraph wire,0,1879,9.204,lime,#00ff00
+2,2,line,oil pipelines,0,1879,0.4,aqua,#00ffff
 2,2,line,canals,0,1880.01,58.022,red,#ff0000
 2,2,line,railways,0,1880.01,31.606,yellow,#ffff00
 2,2,line,surfaced roads,0,1880.01,0.624,blue,#0000ff
 2,2,line,telegraph wire,0,1880.01,10.161,lime,#00ff00
+2,2,line,oil pipelines,0,1880.01,0.691,aqua,#00ffff
 2,2,line,canals,0,1880.99,56.787,red,#ff0000
 2,2,line,railways,0,1880.99,33.998,yellow,#ffff00
 2,2,line,surfaced roads,0,1880.99,0.673,blue,#0000ff

@@ -1,6 +1,6 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
 2,1,,1.4,Tycho Brahe’s observations of Mars and a fitted regression model. Data from Brahe,R 3.6.3,R,923,5360,5410,-30,20
-2,2,,1.5,Growth of transport and product distribution infrastructure in the USA (underlying data is measured in miles). Data from Grübler et al.,R 3.6.3,R,703,1800,2000,0,100
+2,2,,1.5,Growth of transport and product distribution infrastructure in the USA (underlying data is measured in miles). Data from Grübler et al.,R 3.6.3,R,705,1800,2000,0,100
 6,1,,1.9,"Power consumed, in Watts, executing an instruction on a computer available in a given year. Data from Koomey et al.",R 3.6.3,R,84,1950,2010,1e-09,1000
 6,2,,1.10,"Total investment in tangible and intangible assets by UK companies, based on their audited accounts. Data from Goodridge et al.",R 3.6.3,R,33,1990,2010,0,140
 6,3,,1.11,"Quarterly value of newly purchased and own software, and purchased hardware, reported by UK companies as fixed-assets. Data from UK Office for National Statistics.",R 3.6.3,R,252,2000,2015,1.5,4.5

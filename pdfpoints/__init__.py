@@ -199,10 +199,30 @@ if _os.environ.get("PDFPOINTS_TYPEGUARD"):
     # the package checks its arguments and what it returns as it runs - the
     # modules imported from here on are instrumented by typeguard)
     try:
+        import typeguard as _typeguard
         from typeguard import install_import_hook as _install_import_hook
     except ImportError:
         raise SystemExit("PDFPOINTS_TYPEGUARD is set but typeguard is not installed "
                          "(pip install -r requirements-dev.txt)") from None
+    # (every failure is also noted, and printed when the process ends: the
+    # reader catches what a malformed operator raises and goes on, so a
+    # failure there was seen only with --debug - typeguard found a colour
+    # space annotated too narrowly that way, 2026-12-14)
+    _tg_failures: dict[str, int] = {}
+
+    def _tg_fail(exc: Exception, memo: object) -> None:
+        msg = str(exc).splitlines()[0][:300]
+        _tg_failures[msg] = _tg_failures.get(msg, 0) + 1
+        raise exc
+
+    def _tg_report() -> None:
+        import sys as _sys
+        for msg, n in _tg_failures.items():
+            print(f"TypeCheckError ({n} time(s)): {msg}", file=_sys.stderr)
+
+    import atexit as _atexit
+    _atexit.register(_tg_report)
+    _typeguard.config.typecheck_fail_callback = _tg_fail
     _install_import_hook("pdfpoints")
 
 if _os.environ.get("PDFPOINTS_MARGINS"):
@@ -219,6 +239,11 @@ if _os.environ.get("PDFPOINTS_ROLES"):
     # as each page ends - devtools/roles.py watches the pages as an observer,
     # observe.py, and the steps know nothing of it)
     from .devtools import roles as _roles  # noqa: F401
+
+if _os.environ.get("PDFPOINTS_TRACE") or _os.environ.get("PDFPOINTS_PROVENANCE"):
+    # (a developer tool: why each point is there or not - devtools/
+    # provenance.py watches every rule and step as an observer)
+    from .devtools import provenance as _provenance  # noqa: F401
 
 if _os.environ.get("PDFPOINTS_MARGINS"):
     from .devtools.margins import attach as _margins_attach

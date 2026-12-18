@@ -17,6 +17,7 @@ from ..geometry import (
 )
 from ..model import Point, Text, text_of
 from ..parse import (
+    month_index,
     parse_date,
     parse_number,
     parse_pair,
@@ -65,6 +66,7 @@ def _join_exponent_signs(texts: list[Text]) -> list[Text]:
 
 _ACROSS_EMS = 0.1       # texts on one baseline: within 0.1 of a font size across
 _WORD_GAP_EMS = 0.15    # pieces of a word: within 0.15 of a font size
+_TIMES = ("\u00d7", "\u00b7", "\u22c5")  # multiplication signs: ×, middle dot, \cdot
 _SPACED_GAP_EMS = 0.45  # of a spaced word (or across a times sign): 0.45
 
 
@@ -149,9 +151,10 @@ def billions_not_bytes(texts: list[Text]) -> None:
 
 _SMALLCAP_LO = 0.6      # small capitals: 0.6 to 0.85 of the capitals' size
 _SMALLCAP_HI = 0.85     # (the largest small capitals)
+_PLAIN_NUMBER = re.compile(r"^[-\u2212+]?(\d+\.\d*|\d+|\.\d+)$")  # a number and nothing else
 _SUPER_MAX = 0.9        # a superscript is under 0.9 of the base's size
-_SUPER_RAISE_LO = 0.15  # raised by 0.15 to 0.8 of its size
-_SUPER_RAISE_HI = 0.8   # (the highest raise)
+SUPER_RAISE_LO = 0.15  # raised by 0.15 to 0.8 of its size
+SUPER_RAISE_HI = 0.8   # (the highest raise)
 _SUPER_GAP_EMS = 0.3    # within 0.3 of its size after the base
 _UPRIGHT_DEG = 10       # text within 10 degrees of level is not rotated
 _SUB_MAX = 0.8          # a subscript is under 0.8 of the base's size
@@ -276,8 +279,9 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             d = math.hypot(t["p0"][0] - o["p1"][0], t["p0"][1] - o["p1"][1])
             # mathtext spaces a multiplication sign: "3 × 10^1" (matplotlib's
             # log-axis labels)
-            times = (text_of(t).strip() == "\u00d7" and text_of(o).strip()[-1:].isdigit()) or \
-                (text_of(o).strip().endswith("\u00d7") and text_of(t).strip()[:1].isdigit())
+            # (or a dot: pgfplots' "4 · 10^1" - pdf-stress seed 6, da580a822ef5)
+            times = (text_of(t).strip() in _TIMES and text_of(o).strip()[-1:].isdigit()) or \
+                (text_of(o).strip().endswith(_TIMES) and text_of(t).strip()[:1].isdigit())
             # and a minus: "1 \u2212 10^-2" (matplotlib's logit labels)
             times = times or (text_of(t).strip() == "\u2212" and text_of(o).strip() == "1") or \
                 (text_of(o).strip() == "1" and text_of(t).strip() == "\u22121") or \
@@ -288,10 +292,25 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             spaced = (text_of(t).strip() in (":", "=") and text_of(o).strip()[-1:].isalnum()) or \
                 (text_of(o).strip().endswith((":", "=")) and text_of(t).strip()[:1].isalnum()) or \
                 text_of(o).rstrip().endswith(",")
+            # (a month name and its year, set as two words a space apart:
+            # wkhtmltopdf's "Jan" "2020" read as categories "2020" - pdf-
+            # stress bundle of 2026-12-17, seed 14, f4d52c6f2d91)
+            # (the year's first digit, glyphs being set one by one)
+            spaced = spaced or (month_index(text_of(o).strip()) is not None and
+                                text_of(t).strip()[:1].isdigit())
             # (a comma and a word space go on: "M-Avg," and "ε=|Δ|" in two
             # fonts, 2020.01.30.927558.full-026's model names)
             gap = _SPACED_GAP_EMS if times or spaced else _WORD_GAP_EMS
-            if (abs(t["size"] - o["size"]) < _SAME_SIZE_FRAC * max(t["size"], 1e-6) and
+            # (two numbers that join into no number stay apart, however
+            # close: crowded tick labels running into each other,
+            # "1990.001990.25..." - pdf-stress bundle of 2026-12-15, seed 5,
+            # b7dbb40d9aa9's nine x labels, each a text of its own)
+            # (level, of one size, on one baseline: not an exponent)
+            apart_numbers = bool(_PLAIN_NUMBER.match(text_of(o).strip()) and _PLAIN_NUMBER.match(text_of(t).strip())) and \
+                parse_number(text_of(o).strip() + text_of(t).strip()) is None and \
+                abs(t["size"] - o["size"]) < _SAME_SIZE_FRAC * max(t["size"], 1e-6) and \
+                abs(o["up"][0]) < 1e-6 and abs(t["p0"][1] - o["p0"][1]) < SUPER_RAISE_LO * max(o["size"], 1e-6)
+            if not apart_numbers and (abs(t["size"] - o["size"]) < _SAME_SIZE_FRAC * max(t["size"], 1e-6) and
                     d < gap * max(t["size"], 1e-6) and text_of(t).strip() and
                     text_of(o).strip() and not _apart_forms(o, t) and not t.get("apart")):
                 o = o.copy()
@@ -332,7 +351,7 @@ def merge_texts(texts: list[Text]) -> list[Text]:
                 math.hypot(*o["up"]), 1e-9)
             along = math.hypot(t["p0"][0] - o["p1"][0] - (o["up"][0] * raise_ / max(math.hypot(*o["up"]), 1e-9)),
                                t["p0"][1] - o["p1"][1] - (o["up"][1] * raise_ / max(math.hypot(*o["up"]), 1e-9)))
-            if (t["size"] < _SUPER_MAX * o["size"] and _SUPER_RAISE_LO * o["size"] < raise_ < _SUPER_RAISE_HI * o["size"]
+            if (t["size"] < _SUPER_MAX * o["size"] and SUPER_RAISE_LO * o["size"] < raise_ < SUPER_RAISE_HI * o["size"]
                     and along < _SUPER_GAP_EMS * o["size"] and power_base(text_of(o))
                     and re.fullmatch(r"\s*[-\u2212+]?\d+\s*", text_of(t))):
                 o = o.copy()
@@ -399,6 +418,22 @@ def split_into_words(t: Text) -> list[Text]:
         out.append(_glyph_piece(t, gl[k:k + len(w)], w))
         k += len(w)
     return out
+
+
+def split_at_capitals(t: Text) -> list[Text]:
+    """A level text of one run of letters with capitals inside it
+    ("AntBeeCat") as one item per capitalised piece, placed by its glyphs:
+    category names set so close that they run into one string (ggplot2's
+    25 names under a heat map 248 pt wide: pdf-stress bundle of
+    2026-12-15, seed 3, b9fa46601116).  Any other text as itself."""
+    txt = text_of(t)
+    gl = [g for g in t.get("glyphs") or [] if not g[0].isspace()]
+    if t.get("rotated") or "up" not in t or not txt.isalpha() or len(gl) != len(txt):
+        return [t]
+    cuts = [0] + [i for i in range(1, len(txt)) if txt[i].isupper() and txt[i - 1].islower()] + [len(txt)]
+    if len(cuts) < 3:
+        return [t]
+    return [_glyph_piece(t, gl[a:b], txt[a:b]) for a, b in zip(cuts, cuts[1:])]
 
 
 def _glyph_piece(t: Text, part: list[tuple[str, Point, Point]], w: str) -> Text:

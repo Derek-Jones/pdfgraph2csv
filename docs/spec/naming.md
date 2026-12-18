@@ -183,6 +183,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   points too close to set apart, small-steps-OBHDP-ECformat-034) are
   split into their values, each its share of the word's box by its
   characters, before labels are matched to points.
+* Two lines of words set one under the other as one name over the
+  boundary of two segments of a stacked column, each line's middle in a
+  different segment, are one label, of the segment the pair's middle lies
+  in (EarlyComputerIndustry-067: Honeywell's "New" over "System", "New"
+  1.2 pt above the lower range's top). Numbers are left alone.
 * A bar is no legend swatch: a label starting just right of a short bar
   (no longer than twice the text's size) is still a data label
   (phd-thesis-048's "764 (2)" at the end of a bar 9.6 pt long). A
@@ -262,6 +267,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   numbers): a numbered legend.
 * Bar-legend patches up to 8 pt tall (matplotlib's 20 x 7 pt patches at
   its default 10 pt legend font: mpl-marimekko).
+* In a legend's frame (a stroked rectangle round it, at most 15 patches
+  wide), a patch in the colour of some bar may be up to 30 x 8 pt
+  (diss_finalfinal-067's 27.2 x 6.4 pt patches, edged black, naming
+  hatched bars of their ground colours).
 * **Joined points are no keys**: a key joined to another marker of its
   shape and colour by a straight stroke of its colour (from its middle,
   over three marker sizes long, both ends on the markers within 0.5 pt)
@@ -275,7 +284,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   one line's end (2610.30307v1-003's "Actual: 986") names nothing.  A
   slope chart's line without markers takes the word just past either
   end, the same at both when both have one (mpl-slope-lines), and its
-  end is no legend key.
+  end is no legend key.  So does any data line with a short name just
+  past an end (30 characters at most, under half the plot wide, level):
+  matplotlib's inline legends (stress-mpl-inline-label: "alpha" right of
+  the last point, which stays a data point); a line of body text beside
+  the plot names nothing (ESEUR-213).
 * **Size legends** (mpl-bubble's "size" box): markers outside every
   plot, centred in one column (within 1 pt), each with a number to its
   right (starting right of its middle, within 4 of the number's sizes past
@@ -340,7 +353,9 @@ no single point.
 * A legend key outside every graph belongs to the nearest graph measured
   with its tick labels (`namer._nearest_graph`): an Excel legend under a
   chart's slanted labels stands nearer the chart below
-  (electronics-11-03827-016).
+  (electronics-11-03827-016). A key inside two plots belongs to
+  the smaller, an inset (evolution-debian-linux-software-net-005: the
+  inset's Bo, Etch and Stretch keys had named the main plot's circles).
 
 * A number with a unit ("45nm") may name a series: kept as a legend name
   when three keys of different looks or more are named so (Fuchs_PhD-062).
@@ -348,3 +363,8 @@ no single point.
 * A line of words in a box with rounded corners that holds other words
   too is a note, no data label, arrow or not (Fuchs_PhD-062's call-outs);
   a rounded box round one value is ggplot's geom_label, its value a label.
+
+A legend entry standing alone (no other key in its column or row, beside
+aligned legends elsewhere on the page) is kept when a closed path drawn
+among the three paths before its key holds the key and its label and no
+other marker: a framed legend of one entry (va_Pietri_Antoine-217).

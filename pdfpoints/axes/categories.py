@@ -26,9 +26,9 @@ from ..scales import fit_axis
 from ..spatial import SortedIndex
 from ..text.labels import label_anchor
 from .build import (
-    _FRAME_MIN_PT,
-    _LABEL_LEVEL_EMS,
-    _LINE_TOL_FRAC,
+    FRAME_MIN_PT,
+    LABEL_LEVEL_EMS,
+    LINE_TOL_FRAC,
     axes_from_group,
     evenly_spaced,
     fitted_grid,
@@ -77,7 +77,7 @@ def small_multiple_lines(lines: list[Line]) -> set[Line]:
     wide, each with its zero line over its category labels.  Returns a set
     of (lo, hi, pos)."""
     out = set()
-    short = sorted((ln for ln in lines if _SMALL_MIN_PT <= ln[1] - ln[0] < _FRAME_MIN_PT),
+    short = sorted((ln for ln in lines if _SMALL_MIN_PT <= ln[1] - ln[0] < FRAME_MIN_PT),
                    key=lambda ln: (ln[2], ln[0]))
     # (looked up by position: discrate-023's thousands of short column
     # edges were each compared with all the others)
@@ -95,7 +95,7 @@ def small_multiple_lines(lines: list[Line]) -> set[Line]:
 
 _CAT_GAP_X_EMS = 4     # category labels within 4 font sizes of an x axis
 _CAT_GAP_Y_EMS = 25    # or 25 of a y axis (names may be long)
-_CATS_MIN = 3          # a category axis has 3 labels or more
+CATS_MIN = 3          # a category axis has 3 labels or more
 _ROW_SAME_EMS = 0.6    # labels of one row: off the line alike within 0.6 of a font size
 _CAPTION_SIZES = 1.3   # a caption under the labels: in a font 1.3 times theirs or larger
 _WORD_LEVEL_EMS = 0.4  # words of one label: level within 0.4 of a font size
@@ -112,13 +112,17 @@ _FRAMED_FRAC = 0.9  # a frame under 0.9 of the line's length holds no category l
 
 _LABEL_LINE_FRAC = 0.5  # lines of one label overlap by half the narrower's width or more
 _BLOCK_FAR_EMS = 2.0    # (a word between a label and its line counts beyond 2 font sizes off,
+_LONE_TICK_PT = 1.0      # a lone name's tick: at the line's middle within 1 pt, its end on the line (fuzzing-effectiveness-004: 0)
+_LONE_TICK_LEN_PT = 8.0  # and 8 pt long or less (fuzzing-effectiveness-004: 2.7)
+_LONE_GAP_EMS = 3.0     # 5763139c15a4 (pdf-stress): a lone name within 3 sizes of its line (base R: 2.54)
+_LONE_CENTRE_EMS = 0.5  # a lone category's name centred on the axis line within half its size (icsme22-007)
 _BLOCK_SIZE_FRAC = 0.25  # its size another than the label's by over 25%)
 _KEY_GAP_EMS = 1.0  # a legend key: a small filled box ending within a font size before a name,
 _KEY_SIZES = 2.5    # at its height, at most 2.5 font sizes tall
 
 
 def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: bool, *, page: Page, small: bool = False,
-                              least: int = _CATS_MIN, numbers: bool = False) -> bool:
+                              least: int = CATS_MIN, numbers: bool = False) -> bool:
     """An axis line without tick marks whose category labels mark the
     positions: a row of at least three labels (words, or outlined words that
     cannot be read) beside the line, within its span, evenly spaced; the
@@ -129,7 +133,7 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     the layout: graphs/facets.py).  `numbers`: numbers are names too (one
     under each group of bars: axes/bar_feet.py)."""
     lo, hi, pos = line
-    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    tol = max(1.0, LINE_TOL_FRAC * (hi - lo))
     taken = labels_in_use(axes)
     k = 0 if orient == "x" else 1
     # labels inside a plot (the box of a numeric x axis and a numeric y
@@ -148,7 +152,16 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     # outnumbered the six outlined names under it
     framed = [r["box"] for r in parts_of(page).frames
               if r["box"][k + 2] - r["box"][k] < _FRAMED_FRAC * (hi - lo)] if page.drawn is not None else []
+    # nor, for a row of fewer than three names along x, are names beside
+    # another plot's numeric y axis, within its span and the line's length
+    # of it: zheng-phd-129's panel titles "Global PV" and "Union PV", in
+    # the top right corners of the stacked panels under the line, named two
+    # categories of the panel above
+    walled = [(ya["pos"], ya["lo"], ya["pos"] + (hi - lo), ya["hi"]) for ya in axes
+              if ya["orient"] == "y" and not is_nominal(ya) and not ya["lo"] - tol <= pos <= ya["hi"] + tol] \
+        if orient == "x" and least < CATS_MIN else []
     near: list[NearLabel] = []
+    lone_numbers: list[Label] = []        # (numbers beside an x line: no names, unless alone)
     keys = None
     gap_ems = _CAT_GAP_X_EMS if orient == "x" else _CAT_GAP_Y_EMS
     for t in page.text_facts.nominal_labels:
@@ -161,8 +174,11 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
             continue
         # (a name that reads as a quantity with a unit, "2mm", is a word
         # among words: 3485513-020's benchmark names)
-        if id(t) in taken or (t.get("value") is not None and not numbers and
-                              not re.search(r"[A-Za-z]", text_of(t))):
+        if id(t) in taken:
+            continue
+        if t.get("value") is not None and not numbers and not re.search(r"[A-Za-z]", text_of(t)):
+            if orient == "x" and not t.get("rotated"):
+                lone_numbers.append(t)    # (a lone category's name, below)
             continue
         # a name with a small filled box just before it, at its height, is
         # a legend entry, not a category: 2003.04755v1-024's Java ... Ruby,
@@ -195,7 +211,8 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
         # rationality-handbook-579's ternary plot, thousands of frames, made
         # 900 million comparisons first, 47 s)
         if lo - tl <= c <= hi + tl and 0 <= gap <= (_CAT_GAP_X_EMS if orient == "x" else _CAT_GAP_Y_EMS) * size \
-                and not any(x0 <= b[0] and b[2] <= x1 and y0 <= b[1] and b[3] <= y1 for x0, y0, x1, y1 in framed):
+                and not any(x0 <= b[0] and b[2] <= x1 and y0 <= b[1] and b[3] <= y1 for x0, y0, x1, y1 in framed) \
+                and not any(w[0] < mx < w[2] and w[1] < my < w[3] for w in walled):
             near.append((c, gap, size, t))
     # labels stand on one side of the line: the side most of them are on
     # (Peruma_PhD-096: the rounded tops of its lowest bars, read as
@@ -245,7 +262,7 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     # a subfigure caption under the axis ("(a) Code Comprehension", in a
     # larger font, further off than every label) is no category label:
     # 2602.04824v1-008, 19 pt below the axis, its names 4 pt
-    if len(near) > _CATS_MIN:
+    if len(near) > CATS_MIN:
         for r in sorted(near, key=lambda r: -r[1])[:1]:
             rest = [q for q in near if q is not r]
             if r[2] >= _CAPTION_SIZES * median(q[2] for q in rest) and \
@@ -255,6 +272,133 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
                     r[1] > max(q[1] for q in row) + median(q[2] for q in row) and \
                     not any(q[3]["bbox"][k] <= r[0] <= q[3]["bbox"][k + 2] for q in rest):
                 near = rest
+    # (two names at a plot's corner stand on one row, in one size:
+    # icsme22-007's axis title "Partially Correct Rules" and, 9 pt under
+    # it, the subfigure caption "(a) Edit distance distribution" twice its
+    # size, were two categories)
+    # The nearer is kept: alone, it names one category when centred on the
+    # line's middle (ggplot2 puts a lone category there: the violin's, its
+    # tick unlabelled, the axis title under it).
+    lone = False
+    # (one name alone names its one category only under a tick at the
+    # line's middle: ggplot2's, fuzzing-effectiveness-004 - not the axis
+    # title under a scale, Bach-PhD-132's "Time Frame from ...", nor a facet
+    # strip's name under the panel above, s10664-022-10192-9-033's "ME")
+    # (a y line's tick likewise, level: base R's horizontal bar of one
+    # category - pdf-stress bundle of 2026-12-15, seed 2, 303edd45e93f)
+    def mid_tick(at: float | None = None) -> bool:
+        """`at`: the tick's place (else the line's middle)."""
+        if page.drawn is None:
+            return False
+        m = (lo + hi) / 2 if at is None else at
+        mid = False
+        ends = [False, False]       # ticks at the line's two ends
+        # (a tick at a crossing axis is at an end: the line may run on past
+        # the corner by that axis's own tick - reportlab, 1fc75b2d70f7)
+        cross = [a["pos"] for a in axes if a["orient"] != orient]
+        # (each piece of a path on its own: gnuplot draws a tick and its
+        # mirror at the frame's far side as one path of two pieces - pdf-
+        # stress bundle of 2026-12-15, seed 3, 1b5bc16f8c65)
+        for sp in (sp for q in page.drawn.paths if q.stroke for sp in q.subpaths):
+            if len(sp.segs) != 1:
+                continue
+            (ax, ay), (bx, by) = sp.start, sp.segs[0][-1]
+            if orient == "y":
+                (ax, ay), (bx, by) = (ay, ax), (by, bx)
+            if abs(ax - bx) <= 0.1 and 0 < abs(ay - by) <= _LONE_TICK_LEN_PT and \
+                    min(abs(ay - pos), abs(by - pos)) <= _LONE_TICK_PT:
+                at_cross = any(abs(ax - c) <= _LONE_TICK_PT for c in cross)
+                if at_cross or not lo + _LONE_TICK_PT < ax < hi - _LONE_TICK_PT:
+                    if abs(ax - lo) <= _LONE_TICK_PT or (at_cross and ax < m):
+                        ends[0] = True
+                    elif abs(ax - hi) <= _LONE_TICK_PT or (at_cross and ax > m):
+                        ends[1] = True
+                    continue
+                if abs(ax - m) > _LONE_TICK_PT:
+                    # (another tick inside the line: a ticked axis whose
+                    # ticks are unlabelled, its title under the middle -
+                    # 3626717-019's "Datasets")
+                    return False
+                mid = True
+        # (or, for the line's middle, no tick inside and one at each end:
+        # the bounds of its one category - reportlab's bar chart of one
+        # bar, "Ant" between ticks at the ends - pdf-stress seed 6,
+        # 1fc75b2d70f7, 5 of 5 such cases unread)
+        return mid or (at is None and all(ends))
+    if not near and least < CATS_MIN and orient == "x" and mid_tick():
+        # (a lone name may be longer than a category label is taken to be:
+        # fuzzing-effectiveness-004's "#[Reachable and not covered] /
+        # #Reachable", 41 characters, centred under its violin)
+        for t in page.text_facts.joined_labels:
+            b, size = t["bbox"], t.get("size") or 1.0
+            gap = max(b[1] - pos, pos - b[3])
+            if 0 <= gap <= _CAT_GAP_X_EMS * size and abs(mid_x(b) - (lo + hi) / 2) <= _LONE_CENTRE_EMS * size and \
+                    id(t) not in taken:
+                near = [(mid_x(b), gap, size, t)]
+                break
+    if not near and least < CATS_MIN and orient == "x" and len(lone_numbers) == 1:
+        # (or a number alone, centred under the one tick at the line's
+        # middle: matplotlib's box plot of one data set, its box at 1
+        # with only "1" under it, no scale to fit - mpl-tests,
+        # test_boxplot_masked)
+        t = lone_numbers[0]
+        b, size = t["bbox"], t.get("size") or 1.0
+        gap = max(b[1] - pos, pos - b[3])
+        if 0 <= gap <= _CAT_GAP_X_EMS * size and abs(mid_x(b) - (lo + hi) / 2) <= _LONE_CENTRE_EMS * size and \
+                not any(x0 < mid_x(b) < x1 and y0 < mid_y(b) < y1 for x0, y0, x1, y1 in boxes) and mid_tick():
+            near = [(mid_x(b), gap, size, t)]
+
+    def lone_at(r: NearLabel) -> NearLabel:
+        """A lone name with its place: a slanted name's end or its middle,
+        whichever is nearer the line's middle.  Turned about its middle
+        (matplotlib's and seaborn's ha="center"), its end stands off its
+        tick by half its length: pdf-stress bundle of 2026-12-16, seed 10,
+        10f7eb63e8df's one seaborn boxen named "Ant" at 25 degrees, no x
+        axis (297 cases: one category, names at 25 or 45 degrees)."""
+        if not is_slanted(r[3], orient):
+            return r
+        b = r[3]["bbox"]
+        m = (lo + hi) / 2
+        c = min((r[0], 0.5 * (b[k] + b[k + 2])), key=lambda v: abs(v - m))
+        return (c, r[1], r[2], r[3])
+
+    if len(near) == 2 and least < CATS_MIN and (
+            abs(near[0][2] - near[1][2]) > _BLOCK_SIZE_FRAC * max(near[0][2], near[1][2]) or
+            abs(near[0][1] - near[1][1]) > _ROW_SAME_EMS * min(near[0][2], near[1][2])):
+        r = lone_at(min(near, key=lambda r: r[1]))
+        if abs(r[0] - (lo + hi) / 2) > _LONE_CENTRE_EMS * r[2]:
+            return False
+        near, lone = [r], True
+    elif len(near) == 1 and least < CATS_MIN and abs(lone_at(near[0])[0] - (lo + hi) / 2) <= _LONE_CENTRE_EMS * near[0][2] and \
+            mid_tick():
+        # (or one name alone, centred on the line: fuzzing-effectiveness-
+        # 004's ggplot2 violins, each named only by the title under it)
+        near, lone = [lone_at(near[0])], True
+    elif near and (least < CATS_MIN or orient == "y"):
+        # (or one name nearest the line, alone on its row - the axis title's
+        # words on a farther row - centred on it under its one tick: an
+        # upright axis of one category, or the title in two words -
+        # pdf-stress bundle of 2026-12-15, seed 2, 303edd45e93f's base R
+        # bar, 752f198a6fff's "Time" "(s)")
+        g0 = min(r[1] for r in near)
+        row0 = [lone_at(r) for r in near if r[1] <= g0 + _ROW_SAME_EMS * r[2]]
+        if len(row0) == 1 and abs(row0[0][0] - (lo + hi) / 2) <= _LONE_CENTRE_EMS * row0[0][2] and mid_tick(row0[0][0]):
+            near, lone = row0, True
+    if lone:
+        # (a number centred under the lone tick, nearer the line than the
+        # name taken, is the category's name, the word under it the axis
+        # title: seaborn's one group "2013" - pdf-stress bundle of
+        # 2026-12-15, seed 2, 578cabdf8a20)
+        r = near[0]
+        for t in page.text_facts.nominal_labels:
+            if t.get("value") is None or id(t) in taken or t.get("rotated"):
+                continue
+            b, size = t["bbox"], t.get("size") or 1.0
+            gap = max(b[1] - pos, pos - b[3]) if orient == "x" else max(b[0] - pos, pos - b[2])
+            at = mid_x(b) if orient == "x" else mid_y(b)
+            if 0 <= gap < r[1] and abs(at - r[0]) <= _LONE_CENTRE_EMS * size:
+                near = [(at, gap, size, t)]
+                break
     if orient == "x" and len(near) > 2:
         # (one label on a farther row, not the second line of a label of the
         # row nearest the line, is the axis title under the names:
@@ -269,7 +413,7 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     flush = None
     if orient == "y":
         near, flush = _flush_left_column(near, pos)
-    if len(near) < least:
+    if len(near) < least and not lone:
         return False
     slanted = sum(1 for r in near if is_slanted(r[3], orient)) > 0.5 * len(near)
     if slanted:
@@ -312,7 +456,11 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
                 cats[-1] = (c, gap, size, t)
             continue
         cats.append((c, gap, size, t))
-    if len(cats) < least or min(r[1] for r in cats) > 2 * cats[0][2]:
+    # (a lone name under its tick may stand further off: base R sets it a
+    # line under the tick's end, 2.5 sizes from the box - pdf-stress bundle
+    # of 2026-12-15, seed 2, 5763139c15a4)
+    if (len(cats) < least and not lone) or not cats or \
+            min(r[1] for r in cats) > (_LONE_GAP_EMS if lone else 2) * cats[0][2]:
         return False
     cs = [r[0] for r in cats]
     # beside a plot that has a numeric y axis, words level with text inside
@@ -331,11 +479,18 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
     # right axis on the plot's side and a second graph on the box's
     if _framed_words([t for _c, _g, _s, t in cats], orient, line, page):
         return False
-    if slanted:
+    if slanted and not (lone and len(cs) == 1):
+        # (a lone name keeps the place lone_at gave it: one place fits no grid)
         # the ends of slanted words wander with their last letters (0.36 to
         # 1.06 pt in 3485513-020): evenly spaced positions fitted to them,
         # each end within 15% of a step of its place
         fitted = fitted_grid(cs)
+        if fitted is None:
+            # names turned about their middles (matplotlib's ha="center")
+            # point at their categories with their middles, their ends as
+            # uneven as their lengths: 2604.20779v1-027's "Expert
+            # Nitpicker" ... "Mind Changer", turned 30 degrees
+            fitted = fitted_grid([0.5 * (t["bbox"][k] + t["bbox"][k + 2]) for _c, _g, _s, t in cats])
         if fitted is None:
             return False
         cs = fitted
@@ -346,7 +501,7 @@ def category_label_ticks_axis(orient: str, line: Line, axes: list[Axis], debug: 
         g["small_multiple"] = True        # (nominal_axis: shorter than 30 pt)
     if flush:
         g["flush_left"] = flush           # (nominal_axis: one row at the column's gap)
-    if least < _CATS_MIN and len(cats) < _CATS_MIN:
+    if (least < CATS_MIN or lone) and len(cats) < CATS_MIN:
         # (the labels found here, taken as they are: a facet cell's two
         # slanted names, their ends level at the line - nominal_axis's own
         # test for two names wants their baselines level)
@@ -381,7 +536,7 @@ def _level_with_plot_text(cats: list[NearLabel], boxes: list[Box], line: Line, p
     axis, the line one of its vertical sides, along its span), that text
     in the third of the plot nearest the side."""
     lo, hi, pos = line
-    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    tol = max(1.0, LINE_TOL_FRAC * (hi - lo))
     sides = [bx for bx in boxes
              if min(abs(pos - bx[0]), abs(pos - bx[2])) <= tol and bx[1] - tol <= lo and hi <= bx[3] + tol]
     if not sides:
@@ -469,7 +624,7 @@ def grouped_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug
     if orient != "x":
         return False
     lo, hi, pos = line
-    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    tol = max(1.0, LINE_TOL_FRAC * (hi - lo))
     taken = labels_in_use(axes)
     near: list[Label] = []
     for t in page.text_facts.nominal_labels:
@@ -482,7 +637,7 @@ def grouped_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug
     # rows of labels by baseline
     rows: list[list[Label]] = []
     for t in sorted(near, key=lambda t: t["bbox"][1]):
-        if rows and abs(rows[-1][0]["bbox"][1] - t["bbox"][1]) <= _LABEL_LEVEL_EMS * (t.get("size") or 1.0):
+        if rows and abs(rows[-1][0]["bbox"][1] - t["bbox"][1]) <= LABEL_LEVEL_EMS * (t.get("size") or 1.0):
             rows[-1].append(t)
         else:
             rows.append([t])
@@ -542,7 +697,7 @@ def number_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug:
     if orient != "x":
         return False
     lo, hi, pos = line
-    tol = max(1.0, _LINE_TOL_FRAC * (hi - lo))
+    tol = max(1.0, LINE_TOL_FRAC * (hi - lo))
     taken = labels_in_use(axes)
     found: list[tuple[float, Label, float]] = []   # (centre, label, gap from the line)
     # (labels turned a quarter turn count too, read up or down the page,
@@ -571,7 +726,7 @@ def number_category_ticks_axis(orient: str, line: Line, axes: list[Axis], debug:
     # rows of labels by baseline, the nearest the line first
     rows: list[tuple[float, list[tuple[float, Label]]]] = []   # (level, its labels)
     for r in sorted(row, key=lambda r: -level(r[1])):
-        if rows and abs(rows[-1][0] - level(r[1])) <= _LABEL_LEVEL_EMS * (r[1]["size"] or 1.0):
+        if rows and abs(rows[-1][0] - level(r[1])) <= LABEL_LEVEL_EMS * (r[1]["size"] or 1.0):
             rows[-1][1].append(r)
         else:
             rows.append((level(r[1]), [r]))

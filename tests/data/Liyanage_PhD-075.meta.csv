@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,4.11,"Basic block coverage over log-scale time (top), the difference between singletons and doubletons over log-scale time (middle), and the estimator mean bias over log-scale time (bottom). We measure the mean bias as a proportion of the maximum achievable coverage. For instance, a mean bias of -50% indicates the that estimate Sˆ is 50% of the actual asymptote S, on average.",R 3.6.3,,5204,1000,1e+11,-1000,25000

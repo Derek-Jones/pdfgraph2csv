@@ -273,7 +273,7 @@ def dingbat_code(code: int, u: str) -> int | None:
     return code if code in DINGBAT_SYMBOLS else None
 
 
-_GRAPH_MARGIN = 0.05  # a graph's paths: inside its box plus 5%
+GRAPH_MARGIN = 0.05  # a graph's paths: inside its box plus 5%
 
 
 def graph_tool(g: GraphGeometry, paths: list[Path], glyph_symbols: list[Symbol]) -> str:
@@ -283,7 +283,7 @@ def graph_tool(g: GraphGeometry, paths: list[Path], glyph_symbols: list[Symbol])
     several programs, and a graph's box may overlap the document's own
     rules and text).  "" if none is recorded."""
     x0, y0, x1, y1 = g["rect"]
-    mx, my = _GRAPH_MARGIN * (x1 - x0), _GRAPH_MARGIN * (y1 - y0)
+    mx, my = GRAPH_MARGIN * (x1 - x0), GRAPH_MARGIN * (y1 - y0)
     count = {}
     for p in paths:
         t = p.draw.tool

@@ -100,6 +100,9 @@ killed). Write a **streaming tokenizer** that yields one
   Gray, CMYK) - read.shading. A Separation colour space over one of
   those is read through its tint transform, and a fill with a shading
   pattern (PatternType 2) takes the shading's middle colour
+  A tiling pattern whose tile (or the one form it draws) is first filled
+  all over with one colour, then hatched, takes that ground colour
+  (diss_finalfinal-067's hatched bars).
   (experimental_psychology-book-450's shiny balls, radial gradients, the
   grey ones in /Black). Office draws gradient bars so
   (argumentative_theory-predictions_evidence-007: a clip rectangle and an
@@ -194,6 +197,13 @@ killed). Write a **streaming tokenizer** that yields one
   Type 3 glyph procedure (Chrome's and cairo's copies: m/l/h or re,
   filled, cairo's q ... Q and stray move allowed) - matplotlib's offset
   "+1e6" in the user's pgf/XeLaTeX and Chrome sigdigits PDFs.
+* **Glyphs nothing names** (no ToUnicode entry or one of U+FFFD, no cmap,
+  no glyph names) are drawn as their filled outlines and read by shape as
+  outlined text: a CID font's from its TrueType or CFF program, a Type 3
+  font's from its glyph procedure (m, l, c, v, y, re, h and a fill; curves
+  in 8 steps) through its font matrix - pdftocairo's Type 3 copies of
+  matplotlib's fonts map every glyph to U+FFFD (pdf-stress seed 14,
+  f53a29eb9b63: nothing was read; now the digits, the name numbered #1).
 * **Form XObjects**: run with their own matrix and resources, **inheriting
   the caller's graphics state** (pdfminer starts them afresh, which loses
   colours). Guard against a form drawing itself (track stream ids) and limit

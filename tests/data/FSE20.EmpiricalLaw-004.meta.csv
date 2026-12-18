@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) #Vulnerabilities @ FTS. Average number of additional vulnerabilities found when,3,"#Vulns, #Features, #Edges @ FTS benchmark.",,,460,1,256,0,8
+1,2,,4,"#Seeds, %Map Coverage @ Open Source.",,,467,1,1024,0,10000
+1,3,,3,"#Vulns, #Features, #Edges @ FTS benchmark.",,,4414,1,8,0,7500
+1,4,,4,"#Seeds, %Map Coverage @ Open Source.",,,2627,1,64,0,3000

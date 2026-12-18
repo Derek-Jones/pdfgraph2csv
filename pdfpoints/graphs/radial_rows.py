@@ -32,10 +32,10 @@ from ..model import (
     text_of,
 )
 from ..scales import map_number, value_digits
-from .polar import _RING_ROUND
+from .polar import RING_ROUND
 from .radial_common import Chart, distinct_corners
 
-_EDGE_SLACK = 0.03     # inside it within 3%
+EDGE_SLACK = 0.03     # inside it within 3%
 _WHITE = 0.97          # a fill over 0.97 in every channel is white ground (dm-book-640)
 _SAME_CORNER_PT = 0.01  # a region's last corner on its first: once (dm-book-640)
 _LINE_MIN_FRAC = 0.05   # a data line spans 5% of the radius or more
@@ -62,7 +62,7 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
             continue
         sp = p.subpaths[0]
         pts = distinct_corners(vertices(sp))
-        if len(pts) < 2 or not all(c.inside(x, y, _EDGE_SLACK) for x, y in pts):
+        if len(pts) < 2 or not all(c.inside(x, y, EDGE_SLACK) for x, y in pts):
             continue
         b = path_bbox(p)
         if math.hypot(b[2] - b[0], b[3] - b[1]) < _LINE_MIN_FRAC * c.big:
@@ -73,7 +73,7 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
         if rgb is None or (not p.stroke and all(v > 0.97 for v in rgb)):
             continue                       # (a white background)
         ds = [math.hypot(x - c.cx, y - c.cy) for x, y in pts]
-        if len(pts) > 2 and max(ds) - min(ds) <= _RING_ROUND * max(ds):
+        if len(pts) > 2 and max(ds) - min(ds) <= RING_ROUND * max(ds):
             continue                       # (a ring of another kind)
         key = (tuple(sorted((round(x, 1), round(y, 1)) for x, y in pts)), tuple(round(v, 3) for v in rgb))
         if key in seen:

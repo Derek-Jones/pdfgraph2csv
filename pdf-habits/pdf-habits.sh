@@ -12140,23 +12140,23 @@ import sys
 import zlib
 
 BUILTIN = {
-    "charts.bars._BAR_BASE_PT": 0.75, "charts.bar_shapes._ABUT_PT": 0.75, "charts.bar_shapes._BAR_MIN_PT": 0.3,
-    "charts.bars._CATEGORY_WIDTH_FRAC": 0.9, "charts.bar_shapes._BAR_WIDTH_SAME": 0.05,
+    "charts.bars._BAR_BASE_PT": 0.75, "charts.bar_shapes.ABUT_PT": 0.75, "charts.bar_shapes.BAR_MIN_PT": 0.3,
+    "charts.bars._CATEGORY_WIDTH_FRAC": 0.9, "charts.bar_shapes.BAR_WIDTH_SAME": 0.05,
     "output.rows._MARKER_MAX_PT": 3.5, "marks.symbols._DOT_MAX_PT": 1.0,
     "marks.symbols._SQUARE_ASPECT": 0.85, "marks.symbols._ELONGATED": 1.8,
     "marks.symbols._EQUILATERAL_LO": 0.8, "marks.symbols._EQUILATERAL_HI": 0.93,
-    "charts.lines._SAME_POINT_PT": 0.05, "charts.lines._JOIN_PT": 0.01,
+    "charts.lines.SAME_POINT_PT": 0.05, "charts.lines._JOIN_PT": 0.01,
     "charts.lines._DASH_GAP_MIN_PT": 0.05, "charts.lines._DASHES_MIN": 6, "charts.lines._SERIES_MIN": 3,
-    "axes.build._TICK_SAME_PT": 0.05, "axes.segments._TICK_MAX_PT": 12, "axes.build._FRAME_MIN_PT": 30,
+    "axes.build.TICK_SAME_PT": 0.05, "axes.segments._TICK_MAX_PT": 12, "axes.build.FRAME_MIN_PT": 30,
     "axes.build._EVEN_GAPS_FRAC": 0.05, "axes.checks._CORNER_MEET_PT": 1.0,
-    "axes.checks._MIRROR_TICK_PT": 0.1, "charts.errbars._CAP_MIN_PT": 0.5, "charts.errbars._BAR_MIN_PT": 0.5,
+    "axes.checks._MIRROR_TICK_PT": 0.1, "charts.errbars._CAP_MIN_PT": 0.5, "charts.errbars.BAR_MIN_PT": 0.5,
     "charts.stems._STEM_FOOT_PT": 0.25, "read.interpreter._SPACE_EMS": 0.15,
     "read.interpreter._TJ_SPLIT_EMS": 0.1, "read.interpreter._NUMBER_GAP_EMS": 0.6,
     "text.items._UPRIGHT_DEG": 10, "axes.build._SLANT_MIN_DEG": 5, "text.labels._SNAP_DEG": 15,
-    "axes.categories._CATS_MIN": 3, "parts._TILES_MIN": 50, "stages.symbols._HATCH_MIN": 20,
-    "marks.filters.placed._CROWD_MIN": 100, "charts.colourbar._HEX_MIN": 5, "charts.ridges._RIDGE_MIN": 3,
+    "axes.categories.CATS_MIN": 3, "parts._TILES_MIN": 50, "stages.symbols._HATCH_MIN": 20,
+    "marks.filters.placed._CROWD_MIN": 100, "charts.heat_tiles._HEX_MIN": 5, "charts.ridges._RIDGE_MIN": 3,
     "read.tokenizer._DECIMALS_MAX": 12, "read.interpreter._PICTURE_MIN_PT": 30.0,
-    "naming.legend.keys._LABEL_LEVEL_EMS": 0.6, "naming.legend.keys._LABEL_AFTER_EMS": 3,
+    "naming.legend.keys.LABEL_LEVEL_EMS": 0.6, "naming.legend.keys._LABEL_AFTER_EMS": 3,
 }
 RATIOS = (0.9, 0.98, 1.02, 1.1)
 
@@ -12368,7 +12368,7 @@ def _(pg, v):
     return "bar feet raised above the x axis line", bars_at(pg, v_rise=v)
 
 
-@scenario("charts.bar_shapes._ABUT_PT")
+@scenario("charts.bar_shapes.ABUT_PT")
 def _(pg, v):
     pg.frame()
     widths = [40.0, 20, 60, 30, 50, 25]
@@ -12382,7 +12382,7 @@ def _(pg, v):
     return f"variable-width bars with a gap between neighbours", rows
 
 
-@scenario("charts.bar_shapes._BAR_MIN_PT")
+@scenario("charts.bar_shapes.BAR_MIN_PT")
 def _(pg, v):
     pg.frame()
     return "bar width in points", bars_at(pg, widths=[v] * 5)
@@ -12397,7 +12397,7 @@ def _(pg, v):
     return "bar width as a share of the category spacing", bars_at(pg, widths=[w] * 5)
 
 
-@scenario("charts.bar_shapes._BAR_WIDTH_SAME", "fraction")
+@scenario("charts.bar_shapes.BAR_WIDTH_SAME", "fraction")
 def _(pg, v):
     pg.frame()
     return "relative difference between bar widths", bars_at(pg, widths=[24, 24 * (1 + v)] * 2 + [24])
@@ -12476,7 +12476,7 @@ def series(n_=10):
     return [(0.5 + i * 9.0 / (n_ - 1), 5 + 3 * math.sin(i * 0.8)) for i in range(n_)]
 
 
-@scenario("charts.lines._SAME_POINT_PT")
+@scenario("charts.lines.SAME_POINT_PT")
 def _(pg, v):
     pg.frame()
     pts = []
@@ -12534,7 +12534,7 @@ def _(pg, v):
     return "points in a line series", [f"point ({x:.6g}, {y:.6g})" for x, y in pts]
 
 
-@scenario("axes.build._TICK_SAME_PT")
+@scenario("axes.build.TICK_SAME_PT")
 def _(pg, v):
     pg.frame()
     for t in (0, 2, 4, 6, 8, 10):
@@ -12549,7 +12549,7 @@ def _(pg, v):
     return "tick length", [f"ticks {v:g} pt long"]
 
 
-@scenario("axes.build._FRAME_MIN_PT")
+@scenario("axes.build.FRAME_MIN_PT")
 def _(pg, v):
     x0, y0 = pg.X0 + 150, pg.Y0 + 100
     pg.line([(x0, y0), (x0 + v, y0), (x0 + v, y0 + v), (x0, y0 + v), (x0, y0)])
@@ -12615,7 +12615,7 @@ def _(pg, v):
     return "error-bar cap length", rows + [f"error bars +- 0.8 with caps {v:g} pt long"]
 
 
-@scenario("charts.errbars._BAR_MIN_PT")
+@scenario("charts.errbars.BAR_MIN_PT")
 def _(pg, v):
     pg.frame()
     rows = []
@@ -12728,7 +12728,7 @@ def _(pg, v):
     return "y labels turned away from 90 degrees", [f"y labels at {90 - v:g} degrees"]
 
 
-@scenario("axes.categories._CATS_MIN", "count")
+@scenario("axes.categories.CATS_MIN", "count")
 def _(pg, v):
     k = int(v)
     base_y(pg)
@@ -12791,7 +12791,7 @@ def _(pg, v):
     return "symbols on the page", [f"{k} circles of 3 pt at golden-ratio positions"]
 
 
-@scenario("charts.colourbar._HEX_MIN", "count")
+@scenario("charts.heat_tiles._HEX_MIN", "count")
 def _(pg, v):
     k = int(v)
     pg.frame()
@@ -12857,7 +12857,7 @@ def legend(pg, level_ems=0.0, after_ems=0.5, size=8.0):
     return rows
 
 
-@scenario("naming.legend.keys._LABEL_LEVEL_EMS")
+@scenario("naming.legend.keys.LABEL_LEVEL_EMS")
 def _(pg, v):
     pg.frame()
     return "legend label raised from its key's middle", legend(pg, level_ems=v)

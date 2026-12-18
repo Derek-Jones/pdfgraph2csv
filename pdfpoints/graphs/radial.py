@@ -42,7 +42,7 @@ from ..model import (
 from .parallel import parallel_chart
 from .polar import ring_groups, round_chart
 from .radial_common import Chart
-from .radial_rows import _EDGE_SLACK
+from .radial_rows import EDGE_SLACK
 from .ternary import ternary_chart, triangles_of
 
 # --- rings, spokes and triangles ------------------------------------------
@@ -108,7 +108,7 @@ def take_symbols(charts: list[Chart], symbols: list[Symbol]) -> list[Symbol]:
             size = c.big if c.kind not in ("ternary", "parallel") else \
                 c.sides[0]["length"] if c.kind == "ternary" else c.box[3] - c.box[1]
             if s["idx"] not in c.grid and s.get("size", 0.0) <= _MARK_MAX_FRAC * size and \
-                    c.inside(s["cx"], s["cy"], _EDGE_SLACK):
+                    c.inside(s["cx"], s["cy"], EDGE_SLACK):
                 c.symbols.append(s)
                 break
         else:

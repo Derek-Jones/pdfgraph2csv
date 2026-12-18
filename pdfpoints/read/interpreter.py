@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import pikepdf
+from fontTools.agl import toUnicode
 from pdfminer.pdfdevice import PDFDevice
 from pdfminer.pdfinterp import PDFContentParser, PDFPageInterpreter
 from pdfminer.pdftypes import PDFStream, resolve1, stream_value
@@ -220,12 +221,17 @@ _SPACE_EMS = 0.15          # a gap over 0.15 em is a space
 _TJ_SPLIT_EMS = 0.1        # a TJ move right of 0.1 em up to a space between digit strings splits numbers
 _DIGIT_GROUP = re.compile(r"\d{3}(?!\d)")   # a string that starts with a group of three digits
 _UNIT_LABEL_CHARS = 8      # a label of a number and a unit: 8 characters or fewer
-_CAP_HEIGHT = 0.7          # a glyph's top: 0.7 em above the baseline
+# matplotlib's Type 3 glyphs beyond the font's 256 codes, drawn as forms
+# "/F1-DejaVuSans-delta" scaled to the font size / 1000 (pdf-stress bundle of
+# 2026-12-17, seed 16, 375cbdd41def: "δ-shift", "ﬁeld" lost their δ and ﬁ)
+_GLYPH_FORM_RE = re.compile(r"^F\d+-[^-]+-([A-Za-z0-9_.]+)$")
+_GLYPH_FORM_NEAR = 8       # joined to the texts it touches among the last 8 shown (375cbdd41def's "e" "ect")
+CAP_HEIGHT = 0.7          # a glyph's top: 0.7 em above the baseline
 _STRIP_MIN_PT = 20         # a colour strip is 20 pt long or more
 _TILE_MAX_PIXELS = 65536   # a pattern's tile read for its colour: 65 536 pixels at most
 _STRIP_ASPECT = 5          # and 5 times as long as wide
 _PICTURE_MIN_PT = 30.0     # a heat-map picture is 30 pt or more each way
-_PICTURE_MIN_PX = 4        # and 4 pixels or more
+_PICTURE_MIN_PX = 2        # and 2 pixels or more (base R image() of a 3 x 3 matrix through cairo_pdf: one pixel a cell - pdf-stress bundle of 2026-12-15, seed 3, f14fe5c0ec9e)
 _IMAGE_MARK_MAX_PT = 30.0  # an image marker is 1 to 30 pt
 
 
@@ -497,6 +503,12 @@ class ContentInterpreter(PDFPageInterpreter):
         ca, CA = e.ca * e.group_ca, e.CA * e.group_CA
         if (not fill or ca <= 0.0) and (not stroke or CA <= 0.0):
             self.page.invisible.append(self.page.order)
+        elif fill and ca <= 0.0 and stroke:
+            # (filled and stroked with the fill wholly transparent: an
+            # outline only - matplotlib's pgf open markers, fill black at
+            # alpha 0 then "B": pdf-stress bundle of 2026-12-16, seed 12,
+            # 388b07253ecd's open circles read filled and black)
+            fill, fill_rgb = False, None
         self.page.paths.append(Path(self.page.step(), subpaths, fill, stroke, fill_rgb, e.stroke, draw,
                                     style=style, opaque=ca >= _OPAQUE_ALPHA, clip=e.clip,
                                     dash=self._dash() if stroke else None))
@@ -725,6 +737,12 @@ class ContentInterpreter(PDFPageInterpreter):
         efs = fs * getattr(font, "em", 1.0)
         em = abs(efs * th) or 1.0
         tj_move = 0.0                         # TJ moves since the last string, em
+        # (a TJ of single glyphs is one word set glyph by glyph, its moves
+        # hinting: cairo's ggplot2 labels at 3 pt, [(7)-111(5)] - no two
+        # numbers to split; pdf-stress bundle of 2026-12-17, seed 16,
+        # ea2cbfc5b7ad read "7 5")
+        strings = [it for it in items if isinstance(it, bytes)]
+        glyph_by_glyph = len(strings) > 1 and all(len(list(font.decode(it))) == 1 for it in strings)
         for item in items:
             if isinstance(item, (int, float)):        # TJ adjustment, 1/1000 em
                 pen += -item / 1000.0 * fs * th
@@ -742,7 +760,8 @@ class ContentInterpreter(PDFPageInterpreter):
             # (a move of a space or more makes a space, as before: "1990
             # 1995 ..." in one run is cut at its ticks later - 2017_End-of-
             # Moores-Law-004)
-            split_tj = _TJ_SPLIT_EMS <= tj_move < _SPACE_EMS and bool(pieces) and pieces[-1][0][-1:].isdigit() and \
+            split_tj = not glyph_by_glyph and _TJ_SPLIT_EMS <= tj_move < _SPACE_EMS and bool(pieces) and \
+                pieces[-1][0][-1:].isdigit() and \
                 first[:1].isdigit() and not _DIGIT_GROUP.match(first)
             tj_move = 0.0
             for code, u in decoded:
@@ -752,6 +771,18 @@ class ContentInterpreter(PDFPageInterpreter):
                     last_end = None                   # a marker separates text
                 elif not font.dingbats and u.isspace():
                     saw_space = True
+                elif not font.dingbats and u in ("", "\ufffd") and ts.render in (0, 2, 4, 6) and \
+                        (outline := font.glyph_outline(code)):
+                    # a glyph nothing names (no ToUnicode entry, no cmap, no
+                    # glyph names): drawn as the filled outline it is, to be
+                    # read by its shape as outlined text (pdf-stress bundle
+                    # of 2026-12-16, seed 12, 0a974017c9aa's digits)
+                    # (a glyph of no outline stays a character: horowitz2014-
+                    # 004's range dash in an Identity font, read as a dash
+                    # between numbers later)
+                    self._glyph_path(outline, base, pen, fs, th, rise)
+                    last_end = None
+                    saw_space = False
                 elif not font.dingbats:
                     gend = pen + w * fs * th          # end of the visible glyph
                     # (numbers set wider apart than a space, 0.6 em, are
@@ -785,7 +816,7 @@ class ContentInterpreter(PDFPageInterpreter):
             if ts.render == 3 and not any(ch.isalnum() for ch in txt):
                 continue
             p0 = apply_matrix_pt(base, (s0, rise))
-            top = apply_matrix_pt(base, (s0, rise + _CAP_HEIGHT * efs))
+            top = apply_matrix_pt(base, (s0, rise + CAP_HEIGHT * efs))
             text: Text = {
                 "text": txt, "p0": p0, "p1": apply_matrix_pt(base, (s1, rise)),
                 "up": (top[0] - p0[0], top[1] - p0[1]), "size": size,
@@ -799,6 +830,20 @@ class ContentInterpreter(PDFPageInterpreter):
                 text["apart"] = True
             self.page.texts.append(text)
         ts.linematrix = (lx + pen, ly)
+
+    def _glyph_path(self, outline: list[list[tuple[float, float]]], base: Matrix, pen: float, fs: float, th: float,
+                    rise: float) -> None:
+        """A glyph's outline (1/1000 em) at pen position `pen`, recorded as a
+        path filled in the fill colour."""
+        ops: list[tuple[Any, ...]] = []
+        for contour in outline:
+            for k, (gx, gy) in enumerate(contour):
+                x, y = apply_matrix_pt(base, (pen + gx / 1000.0 * fs * th, rise + gy / 1000.0 * fs))
+                ops.append(("m" if k == 0 else "l", x, y))
+            ops.append(("h",))
+        subpaths = build_subpaths(ops, (1.0, 0.0, 0.0, 1.0, 0.0, 0.0))
+        if subpaths:
+            self._record(subpaths, True, False, self.extra.fill)
 
     def dingbat_marker(self, code: int, base: Matrix, pen: float, th: float) -> None:
         """A ZapfDingbats marker glyph at pen position `pen`."""
@@ -852,12 +897,14 @@ class ContentInterpreter(PDFPageInterpreter):
             return known[id(pat)]
         known[id(pat)] = None
         try:
-            m = self._PATTERN_TILE.match(pat.get_data())
+            data = pat.get_data()
+            m = self._PATTERN_TILE.match(data)
+            if not m:
+                known[id(pat)] = _ground_colour(pat, data)
+                return known[id(pat)]
         except MemoryError:            # (running out is no fault of the file: memory.py)
             raise
         except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
-            return None
-        if not m:
             return None
         res = resolve1(pat.get("Resources")) or {}
         xobjs = resolve1(res.get("XObject")) if isinstance(res, dict) else None
@@ -914,6 +961,81 @@ class ContentInterpreter(PDFPageInterpreter):
         if max(abs(a) + abs(c), abs(b) + abs(d)) >= _STRIP_MIN_PT:
             self.page.record("colour_strips", strip)
 
+    def _glyph_form(self, name: str, xobj: PDFStream) -> bool:
+        """A form that is one glyph of matplotlib's Type 3 text (its name
+        "F1-DejaVuSans-uni03BC" naming the glyph, placed upright at the
+        text's start by a scale of size / 1000): recorded as that letter, a
+        text of its own that the words step joins to its neighbours.
+        Whether it was taken."""
+        m = _GLYPH_FORM_RE.match(name)
+        if not m:
+            return False
+        letter = toUnicode(m.group(1))
+        if not letter or len(letter) != 1 or not letter.isprintable() or letter.isspace():
+            return False
+        a, b, c, d, e, f = self.ctm
+        if abs(b) > 1e-9 * abs(a) or abs(c) > 1e-9 * abs(a) or a <= 0 or abs(a - d) > 1e-6 * a:
+            return False                      # (only upright glyphs: no slanted or turned text)
+        try:
+            data = xobj.get_data() or b""
+        except MemoryError:                   # (running out is no fault of the file: memory.py)
+            raise
+        except Exception:  # noqa: BLE001 - (an unreadable glyph: drawn as a form)
+            return False
+        xs = [float(v) for v in re.findall(rb"(-?[\d.]+)\s+-?[\d.]+\s+[mlc]\b", data)]
+        if not xs:
+            return False
+        # (its advance: the outline's extent plus a side bearing as wide as
+        # the left one)
+        width = max(xs) + max(0.0, min(xs))
+        size = a * 1000.0                     # (glyph units: 1/1000 em)
+        p0 = (e, f)
+        p1 = (e + width * a, f)
+        text: Text = {
+            "text": letter, "p0": p0, "p1": p1, "up": (0.0, CAP_HEIGHT * size), "size": size,
+            "font": name.split("-")[1], "rgb": self.extra.fill, "clip": self.extra.clip,
+            "form_box": getattr(self.extra, "form_box", None),
+            "glyphs": [(letter, p0, p1)], "idx": self.page.step()}
+        self._join_glyph(text)
+        return True
+
+    def _join_glyph(self, g: Text) -> None:
+        """A glyph form's letter joined to the texts of its label it touches
+        on its line, before and after ("e" + "ﬀ" + "ect": the text runs
+        either side were set first, the glyph after them), else recorded
+        alone."""
+        texts = self.page.texts
+        size = g["size"]
+        tol = _SPACE_EMS * size
+
+        def level(t: Text) -> bool:
+            return (abs(t["size"] - size) <= 0.05 * size and abs(t["p0"][1] - g["p0"][1]) <= tol
+                    and abs(t["p1"][1] - t["p0"][1]) <= tol and t["p1"][0] > t["p0"][0])
+        left = right = None
+        for k in range(len(texts) - 1, max(-1, len(texts) - 1 - _GLYPH_FORM_NEAR), -1):
+            t = texts[k]
+            if not level(t):
+                continue
+            if left is None and abs(t["p1"][0] - g["p0"][0]) <= tol:
+                left = k
+            elif right is None and abs(t["p0"][0] - g["p1"][0]) <= tol:
+                right = k
+        if left is None and right is None:
+            texts.append(g)
+            return
+        parts = [texts[left]] if left is not None else []
+        parts.append(g)
+        if right is not None:
+            parts.append(texts[right])
+        joined: Text = dict(parts[0])  # type: ignore[assignment]
+        joined["text"] = "".join(t["text"] for t in parts)
+        joined["p0"], joined["p1"] = parts[0]["p0"], parts[-1]["p1"]
+        joined["glyphs"] = [gl for t in parts for gl in t.get("glyphs", [])]
+        joined["idx"] = min(t["idx"] for t in parts)
+        for k in sorted((k for k in (left, right) if k is not None), reverse=True):
+            del texts[k]
+        texts.append(joined)
+
     def do_Do(self, xobjid: Any) -> None:
         """Run a Form XObject (with its own matrix and resources, inheriting
         this graphics state), or note where an image was placed."""
@@ -921,6 +1043,8 @@ class ContentInterpreter(PDFPageInterpreter):
         if not isinstance(xobj, PDFStream):
             return
         subtype = literal_name(xobj.get("Subtype")) if xobj.get("Subtype") else ""
+        if subtype == "Form" and self._glyph_form(literal_name(xobjid), xobj):
+            return
         if subtype == "Form" and is_diagram_program(form_tool(xobj)):
             # a diagram embedded from a program that draws no charts
             # (Graphviz): not read at all, its paths would only cost memory
@@ -991,10 +1115,15 @@ class ContentInterpreter(PDFPageInterpreter):
                 if strip:
                     strip["ctm"] = self.ctm
                     self.page.record("colour_strips", strip)
-            if min(box[2] - box[0], box[3] - box[1]) >= _PICTURE_MIN_PT and isinstance(ww, int) and \
-                    isinstance(hh, int) and min(ww, hh) >= _PICTURE_MIN_PX:
+            # (or a long narrow picture, its pixels varying across: a colour
+            # key whose stretches are labelled - charts.colour_key,
+            # variability-ibm-2006-002's 14 x 106 pixel bar)
+            long_side, short_side = max(box[2] - box[0], box[3] - box[1]), min(box[2] - box[0], box[3] - box[1])
+            if (short_side >= _PICTURE_MIN_PT or
+                    (long_side >= _STRIP_MIN_PT and long_side >= _STRIP_ASPECT * short_side > 0)) and \
+                    isinstance(ww, int) and isinstance(hh, int) and min(ww, hh) >= _PICTURE_MIN_PX:
                 # (a heat map drawn as a picture: read only if a graph's
-                # plot is filled by it - colourbar.image_tiles)
+                # plot is filled by it - heat_tiles.image_tiles)
                 self.page.pictures.append({"box": box, "xobj": xobj, "ctm": self.ctm})
             if 1.0 <= max(box[2] - box[0], box[3] - box[1]) <= _IMAGE_MARK_MAX_PT:
                 # small enough to be a marker drawn as a picture (Excel for
@@ -1166,7 +1295,7 @@ _DEVICE = {"DeviceGray": "gray", "G": "gray", "CalGray": "gray",
            "DeviceCMYK": "cmyk", "CMYK": "cmyk"}
 
 
-def colour_space(name: Any, spec: list[Any] | None) -> ColourSpace:
+def colour_space(name: Any, spec: object) -> ColourSpace:
     """(kind, details) of a colour space given by name and its resource
     entry: kind is gray, rgb, cmyk, indexed (details: base space and lookup
     table), separation (details: colorant name, alternate space, tint
@@ -1178,7 +1307,9 @@ def colour_space(name: Any, spec: list[Any] | None) -> ColourSpace:
     return _colour_space_obj(spec)
 
 
-def _colour_space_obj(cs: list[Any] | None) -> ColourSpace:
+def _colour_space_obj(cs: object) -> ColourSpace:
+    # (an array, a name - PSLiteral, /DeviceRGB given as the resource -, a
+    # reference to either, or None: typeguard found the name, 2026-12-14)
     cs = resolve1(cs)
     if cs is None:
         return ("unknown", None)
@@ -1209,6 +1340,51 @@ def _colour_space_obj(cs: list[Any] | None) -> ColourSpace:
             lookup = lookup.get_data()
         return ("indexed", (base, lookup if isinstance(lookup, bytes) else b""))
     return ("unknown", None)
+
+
+_GROUND_RE = re.compile(rb"([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+rg\s+(?:/\S+\s+gs\s+)?"
+                        rb"([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+re\s+f\*?\s")
+_GROUND_DO_RE = re.compile(rb"^\s*(?:q\s+)?/(\S+)\s+Do\s*(?:Q\s*)?$")
+_GROUND_COVER = 0.99   # a ground fills 99% of the tile's box or more
+
+
+def _ground_colour(pat: Any, data: bytes) -> RGB | None:
+    """The colour of a hatched tiling pattern: its tile filled all over
+    with one colour (in RGB) before the hatching is stroked over it - in
+    the pattern's own content or in the one form it draws
+    (diss_finalfinal-067's bars, blue, orange and dark red under black
+    hatching, each tile a form "0 0 0.545 rg ... 0 0 7200 7200 re f"
+    then its lines); None for any other tile."""
+    box = resolve1(pat.get("BBox"))
+    m = _GROUND_DO_RE.match(data)
+    if m:
+        res = resolve1(pat.get("Resources")) or {}
+        xobjs = resolve1(res.get("XObject")) if isinstance(res, dict) else None
+        form = resolve1(xobjs.get(m.group(1).decode("latin-1"))) if isinstance(xobjs, dict) else None
+        if not isinstance(form, PDFStream) or literal_name(form.get("Subtype") or "") != "Form":
+            return None
+        data = form.get_data()
+        box = resolve1(form.get("BBox")) or box
+    if not isinstance(box, list) or len(box) != 4:
+        return None
+    try:
+        bx0, by0, bx1, by1 = (float(resolve1(v)) for v in box)
+    except (TypeError, ValueError):
+        return None
+    area = abs(bx1 - bx0) * abs(by1 - by0)
+    g = _GROUND_RE.search(data)
+    if not g or area <= 0:
+        return None
+    try:
+        r, gr, b, x, y, w, h = (float(v) for v in g.groups())
+    except ValueError:
+        return None
+    # (the fill covers the box)
+    ox = max(0.0, min(x + max(w, 0), max(bx0, bx1)) - max(x + min(w, 0), min(bx0, bx1)))
+    oy = max(0.0, min(y + max(h, 0), max(by0, by1)) - max(y + min(h, 0), min(by0, by1)))
+    if ox * oy < _GROUND_COVER * area or not all(0 <= c <= 1 for c in (r, gr, b)):
+        return None
+    return (r, gr, b)
 
 
 def to_rgb(cs: ColourSpace, comps: Sequence[object]) -> RGB | None:  # (operands: numbers, or a pattern name)

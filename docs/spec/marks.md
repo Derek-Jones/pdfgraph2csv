@@ -15,7 +15,11 @@ size from its start; a filled subpath counts as closed):
   the centre and size) come from the flattened curve, which must be round
   (every flattened point within 6% of the radius from the centre). Also an outline ring drawn as one contour (outer circle, short
   line inwards, inner circle back) — an open circle whose stroke was
-  converted to a fill.
+  converted to a fill. A round shape (three arcs or more) begun by a line out
+  from its start and ended by the line back, a spur of 0.001 pt up to a
+  tenth of its size, is classified without it, curves of no length
+  dropped (evolution-debian-linux-software-net-005: discs begun 0.2 pt out
+  at the ring round them).
 * **Polygons** (no curves): count distinct vertices (merging those closer
   than 1% of the size, dropping a closing duplicate; when that gives no
   shape, for 8 vertices or fewer in a box of aspect 0.8 or more, merging
@@ -50,6 +54,10 @@ size from its start; a filled subpath counts as closed):
   size), three tips or more as far from it as each other (within 10%) →
   asterisk; four level and upright rays → plus, four diagonal → cross.
   The point is the hub.
+* **Round polygons**: a polygon of 10 corners or more, its corners on one
+  circle about its box's middle, is a circle (Octave's qt toolkit draws
+  its circles as decagons: stress-octave-decagons; no marker has 10
+  corners round - matplotlib's star has 10, not on one circle).
 * **Tiny dots**: a polygon of 8 corners or more under 1 pt, about round
   (aspect > 0.85), whose corners stray from one circle by 6-30% of the
   radius (rounded to a 0.05 pt grid) is a circle (2308.16729-015's ggplot
@@ -208,7 +216,10 @@ files with known true values slightly worse.
   the per-generator markers of the same row coincide with them only now
   and then, and stay.
 * Symbols whose path is a hiding box (section 8.1) are dropped.
-* **Outline rings**: a marker's outline drawn as a filled ring right after
+* **Outline rings**: a marker's outline stroked up to three steps before
+  a filled body of its colour, size and centre is dropped (Octave's qt
+  toolkit strokes each marker, draws its error bar, then fills it:
+  stress-octave-ring-fill). A marker's outline drawn as a filled ring right after
   its filled body (stroke converted to an outline) comes out as an open
   circle round a filled one - same colour and centre, the body 0.5 to 1.2
   times its size, painted within two steps after it - or three, when the
@@ -376,12 +387,18 @@ plus markers on one spot each carry a stroke).
 "×" of the Symbol font at each point): a text of one marker character (×,
 ∗, •, ●, ○, ■, □, ▲, △, ◆, ◇ and their small forms; not the ASCII "*" and
 "+", stars of significance and notes), upright, its middle inside a plot
-or on its edge, three or more of one character in a graph, is a marker of
+or on its edge, three or more of one character in a graph (or any number of a
+bullet, square, triangle or diamond - not × or ∗, which mathematics uses: grap's
+lone "•", stress-grap-one-bullet), is a marker of
 its shape at its middle (× and ∗ a quarter of the font size above the
-baseline, the others a third), moved to a stroked line's vertex within
+baseline, the others a third; • and ◦ of TeX's symbol font CMSY 0.222,
+the middle of their box, as MetaPost's graph.mp centres them:
+stress-metapost-bullets), moved to a stroked line's vertex within
 0.15 of a font size (the line joining the marks passes through the
 points) - not onto another line farther off (cbook1_2-083's dashed line).
-A glyph on a marker found already is that marker's dot (Seongmin-PhD-044).
+A glyph on a marker found already is that marker's dot (Seongmin-PhD-044)
+- a marker at most 3 font sizes across, not the plot's frame taken for a
+square.
 
 **Far shapes**: a shape outside every graph, farther than half the
 nearest graph's smaller side (and 30 pt), like no shape inside a graph,
@@ -392,7 +409,26 @@ graph's lines). Far shapes six or more of one kind in an evenly spaced row or
 column (middles in line within 0.5 pt, every gap within 10% of the
 median) are a diagram's dotted rule, whatever their kind and number
 (Google-consumer-workloads-data-movement-004's tiny squares down a
-diagram's columns, 60 pt from the bar chart they were given to).
+diagram's columns, 60 pt from the bar chart they were given to). Near a plot or
+far, shapes of a kind found in no plot, outside every plot, twelve or
+more in such a column or row whose every gap is a whole number of the
+smallest (within 10% of it), filling a quarter of its places or more, are
+a dotted rule too (evolution-debian-linux-software-net-005: 130 dots 2 pt
+apart down the margin, some read as no shape, 20 and 33 pt beside two
+plots). A shape outside every plot with a figure caption ("Figure 5
+...") just right of it on its line (within two font sizes) is the
+caption's mark, no point or key (Maj-Petr_PhD-135's gold square,
+LIPIcs). A filled contour drawn just after a marker shape of its colour,
+enclosing it, centred on it and at most 1.5 times its size, is that
+marker's edge, no glyph of outlined text: a marker drawn over it later
+hides no text (evolution-debian-linux-software-net-005's triangles). A marker painted over pieces of its own
+colour hides no text either (Memory_systems_cacheDRAMdisk-788's 8KB square
+over two dashes of its line). Thin filled rectangles level with a marker of
+their colour on both sides of it, close by, are a legend sample's dashes,
+no markers (the same page's "Write cache enabled": dash, square, dash). A
+lone mark no bigger than the text within two font sizes after the end of a
+line of prose is an end-of-proof square, no point
+(SamplingDesign_and_Analysis-318).
 
 **Oblong box markers** (Employee_Retention_and_Turnover-239: open
 boxes 4.2 x 1.9 pt, too thin for shapes, which take boxes under 1 : 2 for
@@ -433,7 +469,8 @@ slanted bar from one to the 2005 triangle leaves that triangle a point).
 and Distiller): each dot of a dotted curve is a small filled shape turned
 along the curve, read as squares, diamonds and rectangles. A colour's
 fill-only four-sided pieces no larger than 2 pt (or long thin dashes up
-to 8 pt, three times as long as wide: ssrn-305481-031's Excel lines of
+to 8 pt, 2.5 times as long as wide - logpaper5Rediscoveries-008's steep
+dashes, 2.7 x 1.06 pt: ssrn-305481-031's Excel lines of
 long dashes) are grouped into runs (pieces within 6 pt of one another, a
 long dash reaching further by half its length beyond 2 pt; a crowd of
 more than 12 in a 6 pt square is skipped). A run is a dotted line, not markers, when four or more
@@ -466,3 +503,8 @@ only when rows are written, so it came too late). matplotlib fills each
 axes white; in a figure of two panels side by side the fill is nearly
 square, passed for a marker, and a graph with a marker reports no line
 vertices, so the page gave no points (mpl-line-errorbars).
+
+**Rings are no letters** (zheng-phd-129): an outlined "word" not read as
+text and made only of rings - filled paths of a circle and its concentric
+circular hole (within 0.1 of the size), the outer contour closed for the
+test - is open circle markers, and no letters of a slanted word.

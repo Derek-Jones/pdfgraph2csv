@@ -6,12 +6,31 @@ from __future__ import annotations
 
 from ..model import Blob, PartKey, Text, text_of
 from ..normalise.stage import normalise_page
-from ..normalise.words import join_subscripts, split_numbers, split_wide_gaps
+from ..normalise.words import (
+    join_subscripts,
+    split_at_capitals,
+    split_numbers,
+    split_wide_gaps,
+)
 from ..page import Page
 from ..read.interpreter import Interpreter
 from ..rules import Tracer
+from ..text.items import outline_specks
 
 _NOMINAL_MAX_CHARS = 40  # category label candidates are at most 40 characters
+_LEVEL_MAX_CHARS = 48    # level ones 48 (pdf-stress bundle of 2026-12-17, seed 14, 9a8250f2c416: hbar names "Configuration Ant with a rather long name", 41; joined_labels still from 40)
+_TURNED_MAX_CHARS = 80   # turned or slanted ones 80: no running text is set so (pdf-stress bundle of 2026-12-16, seed 11, 60cecee87129: "Configuration Ant with a rather long name", 41, at 45 degrees)
+
+
+def _label_length(s: str, turned: bool) -> bool:
+    """Is text `s` short enough for a category label: 40 characters, 80
+    turned or slanted, and 48 level when it reads as a name - capitalised,
+    not ending a sentence or a clause (pdf-stress bundle of 2026-12-17,
+    seed 14, 9a8250f2c416's hbar names of 41; not the lines of body text
+    beside Statistical_Test_Coverage_for_Linux's page 5 figure)."""
+    if len(s) <= _NOMINAL_MAX_CHARS or turned and len(s) <= _TURNED_MAX_CHARS:
+        return True
+    return not turned and len(s) <= _LEVEL_MAX_CHARS and s[:1].isupper() and s[-1:] not in ".,;:)"
 
 
 def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None) -> tuple[list[Text], set[PartKey], list[Blob]]:
@@ -30,9 +49,15 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
     # (subscripts joined to their words: "N2", "DT3")
     labels, page.text_facts.subscripts = join_subscripts(texts)
     # (labels run together with a wide gap, one label each)
+    # (no specks of outlines read as "1": text.items.outline_specks)
+    specks = outline_specks(labels)
     page.text_facts.nominal_labels = [u for t in labels if text_of(t).strip()
-                                      and len(text_of(t).strip()) <= _NOMINAL_MAX_CHARS
+                                      and _label_length(text_of(t).strip(), bool(t.get("rotated")))
+                                      and id(t) not in specks
                                       for v in split_wide_gaps(t) for u in split_numbers(v)] + d.blobs
+    # (and names run together with no space, each capitalised:
+    # "AntBeeCatDog..." - normalise.words.split_at_capitals)
     page.text_facts.joined_labels = [t for t in labels if len(text_of(t).strip()) > _NOMINAL_MAX_CHARS and
-                                     not t.get("rotated") and " " in text_of(t).strip()]
+                                     not t.get("rotated") and
+                                     (" " in text_of(t).strip() or len(split_at_capitals(t)) > 1)]
     return texts, d.text_parts, d.blobs

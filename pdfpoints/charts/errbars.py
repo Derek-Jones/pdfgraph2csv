@@ -35,7 +35,7 @@ from collections.abc import Iterator
 from typing import TYPE_CHECKING, Callable, Optional
 
 from ..geometry import single_line, thin_rect_line, tolerance
-from ..model import GraphOut, Path, Point, Symbol
+from ..model import GraphOut, Path, Point, Symbol, is_nominal
 from ..spatial import BoxGrid
 
 if TYPE_CHECKING:
@@ -88,6 +88,31 @@ def _segments(paths: list[Path]) -> Iterator[tuple[str, float, float, float]]:
                 aa = _nearly_aligned(*ln)
                 if aa:
                     yield aa
+
+
+_SegKey = tuple[str, float, float, float]
+
+
+def _key(k: str, lo: float, hi: float, pos: float) -> _SegKey:
+    return (k, round(lo, 2), round(hi, 2), round(pos, 2))
+
+
+def _colours(paths: list[Path]) -> dict[_SegKey, set[tuple[float, ...]]]:
+    """The colours each possible error-bar segment is drawn in, by its
+    rounded (direction, lo, hi, pos): _segments' segments, with colour."""
+    out: dict[_SegKey, set[tuple[float, ...]]] = {}
+    for p in paths:
+        rgb = p.stroke_rgb if p.stroke else p.fill_rgb
+        if rgb is None:
+            continue
+        for seg in _segments([p]):
+            out.setdefault(_key(*seg), set()).add(tuple(rgb))
+    return out
+
+
+def _bar_colours(paths: list[Path], page: Page) -> dict[_SegKey, set[tuple[float, ...]]]:
+    """_colours made once a page (page.index)."""
+    return page.index.get("errbar colours", paths, lambda: _colours(paths))
 
 
 def _bar_index(paths: list[Path], page: Page) -> SegmentIndex:
@@ -177,10 +202,44 @@ _LONE_CAP_FRAC = 0.3
 
 _ON_BAR_PT = 0.3        # a marker on a bar: within 0.3 pt
 _ON_BAR_SIZES = 0.15    # or 0.15 of its size
-_BAR_MIN_PT = 0.5       # an error bar is 0.5 pt long or more
+BAR_MIN_PT = 0.5       # an error bar is 0.5 pt long or more
 _BAR_MAX_FRAC = 0.9     # and under 90% of the plot
 _ON_BAR_ALONG = 0.5     # a marker along a bar within half its size
 _OWNER_CAP_FRAC = 0.25  # a marker owning a bar is a quarter of its caps or bigger
+
+
+_OWN_COLOUR = 0.02   # a bar of its marker's colour: channels within 0.02
+
+
+def _same_rgb(c: tuple[float, ...], rgb: tuple[float, ...]) -> bool:
+    """Two colours alike (a colour without channels, as some markers', is
+    like none)."""
+    return len(c) == len(rgb) > 0 and max(abs(a - b) for a, b in zip(c, rgb)) <= _OWN_COLOUR
+
+
+def _own_colour(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple[float, ...]]],
+                marker_rgbs: list[tuple[float, ...]], coloured: bool) -> list[int] | None:
+    """The pieces (by number) to keep when every piece is drawn in some
+    marker's colour (bars in their series' colours): those in this
+    marker's colour when some are and some are another's; none when all
+    are others' and the marker's bars the other way were its own colour
+    (`coloured`); None to keep all - a piece in no marker's colour (black
+    bars on coloured markers, Statistica's and MATLAB's), or all in this
+    marker's colour (black bars on black and white bars: boxer-1)."""
+    own = s.get("rgb")
+    if not own:
+        return None
+    rgb: tuple[float, ...] = tuple(own)
+    mine: list[int] = []
+    for i, k in enumerate(keys):
+        cs = colours.get(k, set())
+        if any(_same_rgb(c, rgb) for c in cs):
+            mine.append(i)
+        elif not any(_same_rgb(c, m) for c in cs for m in marker_rgbs):
+            return None
+    if mine:
+        return mine if len(mine) < len(keys) else None
+    return [] if coloured else None
 
 
 def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], GraphOut], *,
@@ -236,7 +295,14 @@ def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[
             if id(g) in boxed:
                 continue
             gx0, gy0, gx1, gy1 = g["rect"]
-            if not (gx0 <= x <= gx1) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * (gy1 - gy0):
+            if not (gx0 <= x <= gx1) or hi - lo < BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * (gy1 - gy0):
+                continue
+            # (on the plot's side, or its middle outside the plot: a piece
+            # of the frame between two ticks - 0802.2306v1-003's gnuplot
+            # border at the left foot of two panels, under their y range)
+            # (a category axis's box ends at its outer categories: a bar
+            # there may be the first category's - J3-009's Blob)
+            if (min(x - gx0, gx1 - x) <= _IN_GRAPH_PT and not is_nominal(g["x"])) or not gy0 <= (lo + hi) / 2 <= gy1:
                 continue
             c_lo, c_hi = (_cap_at(hidx, x, e, gx1 - gx0, _LONE_CAP_FRAC) for e in (lo, hi))
             if c_lo is None or c_hi is None or max(c_lo, c_hi) > 2 * min(c_lo, c_hi):
@@ -275,8 +341,15 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
     gives a symbol's graph.  A side without a bar ends at the marker's
     centre."""
     index = _bar_index(paths, page)
+    # (lone capped bars, symbols of their own: (x, low, high))
+    lone_bars = [(s["cx"], *s["vbar"]) for s in symbols if s["shape"] == "errorbar" and s.get("vbar")]
     claims = {}                    # (direction, chain) -> [(score, symbol index, ends)]
     out: dict[int, ErrorBars] = {}
+    # the markers' colours: a piece in another marker's colour is that
+    # marker's bar or cap (pdf-stress seed 9, fede8b28941f: green's top cap
+    # through the blue marker beside it read as blue's x error bar)
+    marker_rgbs = [tuple(c) for s in symbols
+                   if (c := s.get("rgb")) and s["shape"] not in ("errorbar", "line", "stem", "bar")]
     for si, s in enumerate(symbols):
         if s["shape"] == "errorbar":
             out[si] = {"v": s["vbar"], "h": None}     # a lone capped bar: its own ends
@@ -298,8 +371,11 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
             dirs = dirs[1:] if s.get("horizontal") else dirs[:1]
         # k: the bar's direction; centre: the marker's position across the
         # bar, along: its position along it; span: the plot's extent that way
+        coloured = False                          # a bar in the marker's colour
         for k, centre, along, span in dirs:
             pieces = []
+            at: list[float] = []                  # each piece's position across
+            keys: list[_SegKey] = []              # (and its key, for its colours)
             for b in range(math.floor((centre - tol) / _BUCKET),
                            math.floor((centre + tol) / _BUCKET) + 1):
                 for lo, hi, pos in _triples(index.by(k).get(b, _NO_SEGMENTS)):
@@ -311,7 +387,37 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
                     if k == "h" and (hi < x0 - _IN_GRAPH_PT or lo > x1 + _IN_GRAPH_PT):
                         continue
                     pieces.append((lo, hi))
+                    at.append(pos)
+                    keys.append(_key(k, lo, hi, pos))
             if not pieces:
+                continue
+            # (bars of several colours on one line: those of the marker's
+            # colour only - base R's five series at one x, a blue bar inside
+            # an orange one ending where a purple one begins, all chained
+            # into one: pdf-stress seed 9, fede8b28941f; one colour for
+            # every bar, black, matches no marker and keeps them all)
+            # (pieces wholly beyond the plot's edge take no part in the
+            # choice: black tick marks under seaborn's coloured bars at
+            # each x kept every series' bars on every marker - pdf-stress
+            # bundle of 2026-12-17, seed 14, 8cf5fc0d2388)
+            lo_edge, hi_edge = (y0, y1) if k == "v" else (x0, x1)
+            inner = [i for i, (lo, hi) in enumerate(pieces) if hi > lo_edge + _TOL and lo < hi_edge - _TOL]
+            mine = _own_colour(s, [keys[i] for i in inner], _bar_colours(paths, page), marker_rgbs, coloured)
+            if mine is not None:
+                mine = [inner[i] for i in mine]
+            if mine is not None and mine and k == "v":
+                coloured = True
+            if mine is not None and len(mine) < len(pieces):
+                pieces = [pieces[i] for i in mine]
+                at = [at[i] for i in mine]
+                if not pieces:
+                    continue                      # all other markers' bars
+            # strokes either side of the centre and none on it: the two caps
+            # of a bar the other way shorter than the marker, not a bar this
+            # way (pdf-stress case 931e5c4609e7, ggplot2's wide caps 0.8 pt
+            # apart round a dot of 3.5 pt)
+            if not is_bar and min(at) < centre - _TOL and max(at) > centre + _TOL and \
+                    all(abs(q - centre) > _TOL for q in at):
                 continue
             for lo, hi, knots in _chains(pieces, join=max(_BAR_TOL_PT, _JOIN_SIZES * size)):
                 if hi - lo >= _BAR_MAX_FRAC * span:
@@ -321,6 +427,29 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
                 reach = _BAR_BOTH_SIZES * size
                 low = lo if lo < along - reach else None
                 high = hi if hi > along + reach else None
+                # (an end within the marker still counts when it carries a
+                # cap wider than the marker: Teaching-disciplined-softdev-
+                # 009's narrow confidence intervals, their stems hidden
+                # under the dots, their caps - each drawn in two halves -
+                # showing either side)
+                if k == "v" and not is_bar:
+                    if low is None and lo < along and _cap_across(index, centre, lo, size, x1 - x0):
+                        low = lo
+                    if high is None and hi > along and _cap_across(index, centre, hi, size, x1 - x0):
+                        high = hi
+                    # (both ends within the marker, each with a cap of the
+                    # same length, however wide: ggplot2's caps are 0.9 of
+                    # the spacing of the points, pdf-stress case 931e5c4609e7)
+                    # (not a lone capped bar's, a symbol of its own that a dot
+                    # lies on: BehavioralNetworkScience-121's mean and
+                    # standard error over the jittered dots)
+                    if low is None and high is None and lo < along < hi and not any(
+                            abs(bx - centre) <= tol and abs(blo - lo) <= tol and abs(bhi - hi) <= tol
+                            for bx, blo, bhi in lone_bars):
+                        w_lo = _cap_run(index, centre, lo, size, _BAR_MAX_FRAC * (x1 - x0))
+                        w_hi = _cap_run(index, centre, hi, size, _BAR_MAX_FRAC * (x1 - x0))
+                        if w_lo is not None and w_hi is not None and abs(w_lo - w_hi) <= _PAIR_FRAC * max(w_lo, w_hi):
+                            low, high = lo, hi
                 if low is None and high is None:
                     continue                      # inside the marker ('+' stroke)
                 # who owns the chain: a piece starting or ending at the
@@ -340,6 +469,43 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
     for si, ends in _vertex_bars(symbols, graph_of, index, taken).items():
         out.setdefault(si, {"v": None, "h": None})["v"] = ends
     return out
+
+
+_CAP_WIDER = 1.2  # a cap over a marker: 1.2 times its size or wider (Teaching-disciplined-softdev-009: 1.5)
+
+
+_PAIR_FRAC = 0.05  # the two caps of a bar: lengths within 5% (pdf-stress case 931e5c4609e7)
+
+
+def _cap_across(index: SegmentIndex, x: float, y: float, size: float, width: float) -> bool:
+    """Whether level strokes at y, joined end to end (a cap drawn in two
+    halves from its middle), run across x wider than a marker of `size`
+    (1.2 times) and no longer than a cap may be (_CAP_FRAC of the plot's
+    `width`), centred on x within a tenth of their length."""
+    return _cap_run(index, x, y, size, _CAP_FRAC * width) is not None
+
+
+def _cap_run(index: SegmentIndex, x: float, y: float, size: float, longest: float) -> float | None:
+    """The length of the level strokes at y, joined end to end, that run
+    across x wider than a marker of `size` (1.2 times) and no longer than
+    `longest`, centred on x within a tenth of their length; or None."""
+    runs: list[list[float]] = []
+    for b in range(math.floor((y - _TOL) / _BUCKET), math.floor((y + _TOL) / _BUCKET) + 1):
+        for lo, hi, pos in _triples(index.by("h").get(b, _NO_SEGMENTS)):
+            if abs(pos - y) <= _TOL and lo - _TOL <= x + longest and hi + _TOL >= x - longest:
+                runs.append([lo, hi])
+    runs.sort()
+    joined: list[list[float]] = []
+    for r in runs:
+        if joined and r[0] <= joined[-1][1] + _TOL:
+            joined[-1][1] = max(joined[-1][1], r[1])
+        else:
+            joined.append(list(r))
+    for lo, hi in joined:
+        if lo <= x <= hi and _CAP_WIDER * size <= hi - lo <= longest and \
+                abs((lo + hi) / 2 - x) <= max(_TOL, _CAP_CENTRE_FRAC * (hi - lo)):
+            return hi - lo
+    return None
 
 
 # a cap is at most this fraction of the plot's width long
@@ -395,16 +561,25 @@ def _capped_runs(pieces: list[Point], cx: float, cy: float, index: SegmentIndex,
             chains.append([p])
     out = []
     for c in chains:
-        runs = sorted(((c[i][0], c[j][1]) for i in range(len(c)) for j in range(i, len(c))),
-                      key=lambda r: r[0] - r[1])
-        for lo, hi in runs:
-            if not (lo - _TOL <= cy <= hi + _TOL) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height:
-                continue
-            c_lo, c_hi = _cap_at(index, cx, lo, width), _cap_at(index, cx, hi, width)
-            if c_lo is None or c_hi is None or max(c_lo, c_hi) > 2 * min(c_lo, c_hi):
-                continue
-            out.append((lo, hi))
-            break
+        # (the runs are not all listed - a chain of n pieces has n(n+1)/2 -
+        # only the ends with a cap that the vertex lies between; of the runs
+        # between them that pass, the longest, the first of equals in the
+        # order lo then hi, as when every run was sorted by length)
+        los = [(i, p[0], w) for i, p in enumerate(c)
+               if p[0] - _TOL <= cy and (w := _cap_at(index, cx, p[0], width)) is not None]
+        his = [(j, p[1], w) for j, p in enumerate(c)
+               if cy <= p[1] + _TOL and (w := _cap_at(index, cx, p[1], width)) is not None] if los else []
+        best: tuple[float, int, int] | None = None
+        for i, lo, w_lo in los:
+            for j, hi, w_hi in his:
+                if j < i or hi - lo < BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height or \
+                        max(w_lo, w_hi) > 2 * min(w_lo, w_hi):
+                    continue
+                key = (lo - hi, i, j)
+                if best is None or key < best:
+                    best = key
+        if best is not None:
+            out.append((c[best[1]][0], c[best[2]][1]))
     return out
 
 
@@ -508,7 +683,7 @@ def _centred_runs(pieces: list[Point], cx: float, cy: float, height: float) -> l
     out = []
     for c in chains:
         lo, hi = c[0][0], c[-1][1]
-        if not (lo - _TOL <= cy <= hi + _TOL) or hi - lo < _BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height:
+        if not (lo - _TOL <= cy <= hi + _TOL) or hi - lo < BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height:
             continue
         if abs((lo + hi) / 2 - cy) > _CENTRED_FRAC * (hi - lo):
             continue

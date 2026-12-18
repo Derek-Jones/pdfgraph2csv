@@ -21,9 +21,9 @@ from ..model import (
     Box,
     GraphGeometry,
     GraphText,
-    Labelled,
     LabelPairs,
     Line,
+    NameLabel,
     Text,
     axis_copy,
     is_nominal,
@@ -42,6 +42,8 @@ if TYPE_CHECKING:
 _STRIP_THIN = 0.35     # a strip is at most 0.35 as thick as it is long
 _STRIP_SAME_PT = 0.5   # the strips of a row (or column) line up within 0.5 pt
 _STRIPS_MIN = 2        # a grid has two column strips or more
+_PLACED_THIN_PT = 50.0  # (50 pt or less across: no.ntnu_inspera_146721987_149459097-060's panels, 95 pt, hold words; phd-thesis-055's strips 41 pt)
+_PLACED_STRIPS = 3     # strips known by their places: three or more in a line (phd-thesis-055: 4 columns, 11 rows)
 _COLUMN_GAP = 2.0      # the columns of a grid within 2 strip thicknesses of each other
 _TITLE_REACH = 3.0     # its title within 3 strip thicknesses above the strips
 _PANEL_LETTER = re.compile(r"^\(?[A-Za-z0-9]\)?$")
@@ -145,11 +147,22 @@ def find_facet_grids(texts: list[Text], *, page: Page) -> list[FacetGrid]:
                      for f in frames)]
     flat += [b for b in on_frames if sum(1 for q in on_frames if abs(q[1] - b[1]) <= _STRIP_SAME_PT and
                                          abs(q[3] - b[3]) <= _STRIP_SAME_PT) >= _STRIPS_MIN]
-    if len(flat) < _STRIPS_MIN:
+    # (strips are known by their places too: phd-thesis-055's column strips
+    # stand tall, their names turned, and its row strips lie wide - named
+    # blocks level side by side are column strips, blocks one above another
+    # in one column row strips, whatever their shape)
+    # (only for grids with row strips: the one-row search below keeps to
+    # thin strips)
+    named = [b for b in blocks if min(width(b), height(b)) <= _PLACED_THIN_PT and _strip_name(b, texts)]
+    flat_by_place = flat + [b for b in named if b not in flat and sum(
+        1 for q in named if abs(q[1] - b[1]) <= _STRIP_SAME_PT and abs(q[3] - b[3]) <= _STRIP_SAME_PT) >= _PLACED_STRIPS]
+    tall += [b for b in named if b not in tall and sum(
+        1 for q in named if abs(q[0] - b[0]) <= _STRIP_SAME_PT and abs(q[2] - b[2]) <= _STRIP_SAME_PT) >= _PLACED_STRIPS]
+    if len(flat_by_place) < _STRIPS_MIN:
         return []
     grids: list[FacetGrid] = []
-    for line in _lines_of(flat, 1):
-        thick = height(line[0])
+    for line in _lines_of(flat_by_place, 1):
+        thick = min(min(height(b), width(b)) for b in line)
         tol = max(1.0, 0.5 * thick)
         for column in _lines_of(tall, 0):
             # (the rows: the run of strips down from the one meeting the
@@ -381,7 +394,18 @@ def _grid_title(cols: list[Box], rows: list[Box], texts: list[Text]) -> str:
     low = min(t["bbox"][1] for t in cand)
     line = sorted((t for t in cand if t["bbox"][1] - low <= 0.5 * (t.get("size") or thick)),
                   key=lambda t: t["bbox"][0])
+    # (no line of the caption of a figure above, a caption between two
+    # grids: ICSE24_Extrapolation-007's Figure 5 took the last line of
+    # Figure 4's caption, "by another half of ...", for its title)
+    size = max(t.get("size") or thick for t in line)
+    if any(_CAPTION_HEAD.match(text_of(t).strip()) and not t.get("rotated") and
+           0 <= t["bbox"][1] - line[0]["bbox"][3] <= _CAPTION_ABOVE_LINES * size for t in texts):
+        return ""
     return " ".join(text_of(t).strip() for t in line)
+
+
+_CAPTION_HEAD = re.compile(r"(?i)^(fig(ure|\.)?|table)\s*\d")
+_CAPTION_ABOVE_LINES = 3.0  # a caption's head within 3 line heights above a line: that line is the caption's (ICSE24_Extrapolation-007)
 
 
 def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[Text], *, page: Page) -> list[GraphGeometry]:
@@ -401,7 +425,9 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
     out = list(graphs)
     tagged: dict[int, list[tuple[Box, GraphGeometry]]] = {}
     for gi, grid in enumerate(grids):
-        thick = grid["cols"][0][0][3] - grid["cols"][0][0][1]
+        # (a strip's thickness its smaller side: phd-thesis-055's column
+        # strips stand tall, 56 pt, and took the neighbouring rows' graphs)
+        thick = min(min(b[3] - b[1], b[2] - b[0]) for b, _n in grid["cols"])
         # (side strips: the column's box is the panels' span, no strip; its
         # cells stand under 1 pt apart)
         tol = _SIDE_MEET_PT if grid in side else max(1.0, 0.5 * thick)
@@ -484,6 +510,9 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
                     # its own: read with two in the grid, on the line at
                     # its foot - s10664-022-10192-9-024's "UG", Bug and Story)
                     xs = _cell_category_axis(cell, axes, tol, page=page)
+                if not xs and ys and not one_row:
+                    xs = _cell_share_of_axis(cell, axes, tol) or \
+                        _cell_lone_category(cell, axes, texts, min(rb[1] for rb, _rn in grid["rows"]), tol)
                 if not xs or not ys:
                     continue
                 xa = max(xs, key=lambda a: a["pos"])
@@ -531,6 +560,48 @@ def _join_stacked_rows(grids: list[FacetGrid], tagged: dict[int, list[tuple[Box,
         tagged[a] = tagged[a] + tagged[b]
 
 
+def _cell_share_of_axis(cell: Box, axes: list[Axis], tol: float) -> list[Axis]:
+    """The categories of a category x axis under a grid's cell that lie in
+    the cell's span, as the cell's own axis: phd-thesis-055's columns
+    "Off-Heap Get" and "Off-Heap Put", one category each, read as one axis
+    of their names across the two (free x scales, the names slanted under
+    the bottom row).  [] when no such axis has a category in the cell."""
+    for a in sorted((a for a in axes if a["orient"] == "x" and is_nominal(a) and a["pos"] <= cell[1] + tol),
+                    key=lambda a: -a["pos"]):
+        ticks = [(t, n) for t, n in a["map"]["ticks"] if cell[0] - tol <= t <= cell[2] + tol]
+        if ticks and len(ticks) < len(a["map"]["ticks"]):
+            m = {**a["map"], "ticks": ticks, "n": len(ticks)}
+            labels = [lab for lab in (a.get("labels") or []) if cell[0] - tol <= lab[0][0] <= cell[2] + tol]
+            return [axis_copy(a, map=m, labels=labels, lo=cell[0], hi=cell[2])]
+    return []
+
+
+_LONE_END_EMS = 1.0    # a lone category's turned name ends within a font size right of the cell's middle (phd-thesis-055: 0.62)
+_LONE_FOOT_EMS = 2.0   # its top within two sizes under the grid's foot (phd-thesis-055: 0.6)
+
+
+def _cell_lone_category(cell: Box, axes: list[Axis], texts: list[Text], foot: float, tol: float) -> list[Axis]:
+    """A cell of one category, in a grid of free x scales whose names are
+    turned under the bottom row: the category at the cell's middle (where
+    ggplot2 puts a lone one), named by the turned label whose right end
+    stands within a font size right of it and whose top lies within two
+    sizes under the grid's foot (phd-thesis-055's "getLong (Off-Heap)",
+    "putLong (Off-Heap)", "putLongVolatile", one under each narrow
+    column).  The axis is a copy of a category x axis of the grid's, so
+    of its look; [] when there is no such label or axis."""
+    c = mid_x(cell)
+    names = [t for t in texts if (t.get("text") or "").strip() and t.get("up", (0, 1))[0] != 0 and
+             0 <= t["bbox"][2] - c <= _LONE_END_EMS * (t.get("size") or 1.0) and
+             0 <= foot - t["bbox"][3] <= _LONE_FOOT_EMS * (t.get("size") or 1.0)]
+    like = [a for a in axes if a["orient"] == "x" and is_nominal(a) and abs(a["pos"] - foot) <= tol]
+    if len(names) != 1 or not like:
+        return []
+    t = names[0]
+    name = (t.get("text") or "").strip()
+    m = {**like[0]["map"], "ticks": [(c, name)], "n": 1}
+    return [axis_copy(like[0], map=m, labels=[((c, name), t)], lo=cell[0], hi=cell[2], pos=cell[1], shared=True)]
+
+
 _SIDE_NAME_GAP_PT = 8.0  # a side-strip panel's names: ending within 8 pt left of it
 
 
@@ -546,7 +617,7 @@ def _side_names_axis(cell: Box, texts: list[Text]) -> list[Axis]:
                    key=lambda t: mid_y(t["bbox"]))
     if not names:
         return []
-    labelled: list[Labelled] = [((mid_y(t["bbox"]), text_of(t).strip()), t) for t in names]
+    labelled: list[NameLabel] = [((mid_y(t["bbox"]), text_of(t).strip()), t) for t in names]
     ticks: list[tuple[float, str]] = [(c, str(n)) for (c, n), _t in labelled]
     ax = new_axis({"orient": "y", "pos": cell[0], "lo": cell[1], "hi": cell[3], "has_line": True,
                    "made_by": "side_names", "ticks": LabelPairs.of(labelled), "labels": labelled,
@@ -577,96 +648,14 @@ def _cell_category_axis(cell: Box, axes: list[Axis], tol: float, *, page: Page) 
     return axes[n0:]
 
 
-_ROW_SAME_PT = 1.0       # unnamed facet panels: their plots level within 1 pt
-_ROW_GAP_FRAC = 0.25     # side by side, gaps under a quarter of a panel's width
+_ROW_SAME_PT = 1.0       # panels named under their x names: their plots level within 1 pt (2016syllogisms-indvl-diffs-003)
 
 
-def _category_names(g: GraphGeometry) -> list[str]:
+def category_names(g: GraphGeometry) -> list[str]:
     """The names along a graph's category x axis, in order ([] for an x
     axis of numbers)."""
     m = g["x"]["map"]
     return [str(n) for _, n in m.get("ticks") or ()] if m["kind"] == "nominal" else []
-
-
-def unnamed_facet_grids(graphs: list[GraphText], *, page: Page) -> list[GraphText]:
-    """A row of facet panels with no strips naming them: two or more
-    graphs side by side (their plots level within 1 pt, each beginning
-    within a quarter of its width after the one before), every one with a
-    category x axis of the same names in the same order, the later ones on
-    the first one's y scale (the same mapping, with no labels of their
-    own).  They are one graph, as a facet grid is (find_facet_grids), each
-    panel named by its number from the left: "encoding error,2"
-    (2401.16228v1-004: ggplot facets of the research and CRAN datasets,
-    told apart only by colour; the user called the figure one bar graph).
-    Graphs already in a facet grid are left alone, and so are panels with
-    a title (named panels: 2020.01.30.927558.full-030's E1 ... E8), so this
-    runs once the titles are known (pipeline.extract_page)."""
-
-    def same_scale(a: GraphGeometry, b: GraphGeometry) -> bool:
-        ma, mb = a["y"]["map"], b["y"]["map"]
-        return (ma["kind"] == mb["kind"] and ma["kind"] in ("linear", "log") and
-                abs(ma["a"] - mb["a"]) <= 1e-9 * max(abs(ma["a"]), 1.0) and
-                abs(ma["b"] - mb["b"]) <= 1e-6 * max(abs(ma["b"]), 1.0))
-    cand = sorted((g for g in graphs if not g.get("facet") and not g.get("title") and len(_category_names(g)) >= 2),
-                  key=lambda g: g["rect"][0])
-    used: set[int] = set()
-    for i, first in enumerate(cand):
-        if id(first) in used or not first["y"].get("labels"):
-            continue
-        row = [first]
-        for g in cand[i + 1:]:
-            last = row[-1]
-            w = width(last["rect"])
-            if id(g) in used or abs(g["rect"][1] - first["rect"][1]) > _ROW_SAME_PT or \
-                    abs(g["rect"][3] - first["rect"][3]) > _ROW_SAME_PT or \
-                    not 0 <= g["rect"][0] - last["rect"][2] <= _ROW_GAP_FRAC * w or \
-                    _category_names(g) != _category_names(first) or not same_scale(g, first) or \
-                    (g["y"].get("labels") and g["y"] is not first["y"] and not g["y"].get("shared")):
-                continue
-            row.append(g)
-        if len(row) < 2:
-            continue
-        for k, g in enumerate(row, 1):
-            used.add(id(g))
-            g["facet"] = {"grid": f"{page.number}.u{i}", "names": [str(k)], "title": ""}
-    return graphs
-
-
-_TITLED_GAP_FRAC = 0.5   # titled panels of one scale: gaps under half a panel's width
-
-
-def titled_facet_rows(graphs: list[GraphText], *, page: Page) -> list[GraphText]:
-    """Bar panels side by side, each with a title of its own, read on one
-    y scale labelled beside the first only, every one with a category x
-    axis of the same names in the same order: one graph, each panel named
-    by its title (2411.16433v1-050: "A. Semantic Similarity (§7.1.1)",
-    "B. Lexical Overlap (§7.1.2)", "C. Implausible Prime (§7.2)" over
-    panels of ACT, PASS, PO, DO, the scale 0 ... 4 left of A only; the user
-    called the figure one bar graph).  Panels with scales of their own stay
-    apart (2020.01.30.927558.full-030's E1 ... E8)."""
-    cand = sorted((g for g in graphs if not g.get("facet") and g.get("title") and len(_category_names(g)) >= 2),
-                  key=lambda g: g["rect"][0])
-    used: set[int] = set()
-    for i, first in enumerate(cand):
-        if id(first) in used or not first["y"].get("labels") or first["y"]["pos"] > first["rect"][0] + 1.0:
-            continue
-        row = [first]
-        for g in cand[i + 1:]:
-            last = row[-1]
-            w = width(last["rect"])
-            if id(g) in used or abs(g["rect"][1] - first["rect"][1]) > _ROW_SAME_PT or \
-                    abs(g["rect"][3] - first["rect"][3]) > _ROW_SAME_PT or \
-                    not 0 < g["rect"][0] - last["rect"][2] <= _TITLED_GAP_FRAC * w or \
-                    _category_names(g) != _category_names(first) or g["y"] is not first["y"] or g["title"] in [r["title"] for r in row]:
-                continue
-            row.append(g)
-        if len(row) < 2:
-            continue
-        for g in row:
-            used.add(id(g))
-            g["facet"] = {"grid": f"{page.number}.t{i}", "names": [g["title"]], "title": "",
-                          "series": True}
-    return graphs
 
 
 _UNDER_GAP_FRAC = 1.0     # panels named underneath: gaps under one panel's width
@@ -713,9 +702,9 @@ def under_named_rows(graphs: list[GraphText], texts: list[Text]) -> None:
     titled by its name (2016syllogisms-indvl-diffs-003: three grey tables of
     64 syllogisms by 9 responses, "Meta-analysis", "mReasoner (r = 0.82)"
     and "Johnson-Laird & Steedman (1978)" under them - three graphs, the
-    user's three heat maps; titled_facet_rows joins such panels only when
-    closer together)."""
-    cand = sorted((g for g in graphs if not g.get("facet") and not g.get("title") and len(_category_names(g)) >= 2 and
+    user's three heat maps; the lattice step joins such panels only when
+    closer together: lattice.find_lattices)."""
+    cand = sorted((g for g in graphs if not g.get("facet") and not g.get("title") and len(category_names(g)) >= 2 and
                    is_nominal(g["y"])), key=lambda g: g["rect"][0])
     used: set[int] = set()
     for i, first in enumerate(cand):
@@ -727,7 +716,7 @@ def under_named_rows(graphs: list[GraphText], texts: list[Text]) -> None:
             if id(g) in used or abs(g["rect"][1] - first["rect"][1]) > _ROW_SAME_PT or \
                     abs(g["rect"][3] - first["rect"][3]) > _ROW_SAME_PT or \
                     not 0 < g["rect"][0] - last["rect"][2] <= _UNDER_GAP_FRAC * width(last["rect"]) or \
-                    _category_names(g) != _category_names(first) or g["y"] is not first["y"]:
+                    category_names(g) != category_names(first) or g["y"] is not first["y"]:
                 continue
             row.append(g)
         if len(row) < 2:
@@ -746,28 +735,47 @@ _PANEL_TOUCH_PT = 0.5     # (or overlapping it by 0.5 pt: drawn on its side)
 
 
 def strip_named_panels(graphs: list[GraphText], texts: list[Text], *, page: Page) -> None:
-    """Panels that stay graphs of their own (each with its own scale, so no
-    facet grid joins them) named by the strips of their grid: a light
-    strip holding words (outlined or not) just over the top panel of a
-    column names every panel of that column, and one just right of the
-    last panel of a row every panel of that row (ICSE24_Extrapolation-009's
-    figure 8: alpha, beta over two columns of five panels, freetype2 ...
-    readelf down the right; 2510.06844v1-028, Liyanage_PhD-051).  The
-    names are written with the values, as a top or right axis's are (the
-    user's rule): `strip_names` {"x": column, "y": row}."""
+    """Panels named by the strips of their grid, where the graph search
+    found no grid of light strips for them (strips outlined darker, as
+    theme_bw draws them): a light strip holding words (outlined or not)
+    just over the top panel of a column names every panel of that column,
+    and one just right of the last panel of a row every panel of that row
+    (ICSE24_Extrapolation-009's figure 8: alpha, beta over two columns of
+    five panels, freetype2 ... readelf down the right; 2510.06844v1-028,
+    Liyanage_PhD-051): `strip_names` {"x": column, "y": row}.  The names
+    are one of the lattice step's signs of a lattice (lattice.find_lattices),
+    which names a lattice's panels by them; a panel that stays a graph of
+    its own writes them with its values, as a top or right axis's are (the
+    user's rule)."""
     if page.drawn is None:
         return
     pt = parts_of(page)
+    # (light, or white and outlined: theme_bw with a white strip
+    # background - pdf-stress bundle of 2026-12-16, seed 13, 9962afe7b0c4)
+    # (or words drawn as outlines it could not read - ggplot2's strips
+    # through rsvg or with outlined text, "P1" ... "P9": numbered in
+    # reading order, pdf-stress bundle of 2026-12-16, seed 13,
+    # 2f61290195ef, d43a1b910050)
+    blobs = [t["bbox"] for t in page.text_facts.nominal_labels if "text" not in t]
+
+    def unread(b: Box) -> bool:
+        return any(b[0] <= mid_x(q) <= b[2] and b[1] <= mid_y(q) <= b[3] for q in blobs)
     strips = [b for b in dict.fromkeys(_box(r["box"]) for r in pt.rects
-                                       if r["fill"] is not None and _SIDE_LIGHT[0] <= min(r["fill"]) <= _SIDE_LIGHT[1])
-              if _strip_name(b, texts)]
+                                       if r["fill"] is not None and (_SIDE_LIGHT[0] <= min(r["fill"]) <= _SIDE_LIGHT[1] or
+                                                                     min(r["fill"]) > _SIDE_LIGHT[1] and r["path"].stroke))
+              if _strip_name(b, texts) or unread(b)]
     # (strips are thin and come in sets: two or more in a line, of one
     # thickness - not a legend or a note box holding words over a plot,
     # 2205.01842-004's, 2017_End-of-Moores-Law-002's)
     level = [b for b in strips if height(b) <= _STRIP_THIN * width(b)]
     upright = [b for b in strips if width(b) <= _STRIP_THIN * height(b)]
+    # (or level strips stacked in a column, of one span and thickness: a
+    # one-column facet_wrap, a strip over each panel - pdf-stress bundle of
+    # 2026-12-16, seed 13, 3c73b68ee051)
     strips = [b for b in level if sum(1 for q in level if abs(q[1] - b[1]) <= _STRIP_SAME_PT and
-                                      abs(q[3] - b[3]) <= _STRIP_SAME_PT) >= _STRIPS_MIN] + \
+                                      abs(q[3] - b[3]) <= _STRIP_SAME_PT) >= _STRIPS_MIN or
+              sum(1 for q in level if abs(q[0] - b[0]) <= _STRIP_SAME_PT and abs(q[2] - b[2]) <= _STRIP_SAME_PT and
+                  abs(height(q) - height(b)) <= _STRIP_SAME_PT) >= _STRIPS_MIN] + \
              [b for b in upright if sum(1 for q in upright if abs(q[0] - b[0]) <= _STRIP_SAME_PT and
                                         abs(q[2] - b[2]) <= _STRIP_SAME_PT) >= _STRIPS_MIN]
     if not strips:
@@ -790,18 +798,18 @@ def strip_named_panels(graphs: list[GraphText], texts: list[Text], *, page: Page
     # lowest strips first, the leftmost - multiparty-tangrams-005's strip
     # row over each row of panels)
     strips.sort(key=lambda b: b[1] if width(b) > height(b) else b[0])
-    # (panels of their own, and the panels of rows joined with no strips
-    # found - numbered or titled: unnamed_facet_grids, titled_facet_rows -
-    # whose names the strips replace: 2309.13638-013's lower row numbered
-    # 1 ... 7 under the task strips, dpqv-022's outlined strips)
+    # (panels outside the light-strip grids of the graph search, whose
+    # cells carry their names already)
     panels = [g for g in graphs if not g.get("facet") or "x_names" not in g["facet"]]
 
     def across(a: tuple[float, float], b: tuple[float, float]) -> bool:
         over = min(a[1], b[1]) - max(a[0], b[0])
         return over >= _PANEL_SPAN_FRAC * (a[1] - a[0]) and over >= _PANEL_SPAN_FRAC * (b[1] - b[0])
+    numbered = {b: str(k) for k, b in enumerate(sorted((b for b in strips if not _strip_name(b, texts)),
+                                                       key=lambda b: (-round(b[3]), b[0])), 1)}
     for b in strips:
         flat = width(b) > height(b)
-        name = _strip_name(b, texts)
+        name = _strip_name(b, texts) or numbered[b]
         if flat:
             # (over a panel: its foot on the panel's top)
             if not any(-_PANEL_TOUCH_PT <= b[1] - (r := rects[id(g)])[3] <= _PANEL_STRIP_PT and
@@ -820,8 +828,3 @@ def strip_named_panels(graphs: list[GraphText], texts: list[Text], *, page: Page
                 r = rects[id(g)]
                 if r[2] <= b[0] + _PANEL_STRIP_PT and across((b[1], b[3]), (r[1], r[3])):
                     g.setdefault("strip_names", {}).setdefault("y", name)
-    for g in panels:
-        if (f := g.get("facet")) and (sn := g.get("strip_names")):
-            f["x_names"] = [sn["x"]] if sn.get("x") else []
-            f["y_names"] = [sn["y"]] if sn.get("y") else []
-            f["x_group"] = ""

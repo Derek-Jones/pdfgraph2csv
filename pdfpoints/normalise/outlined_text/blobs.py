@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from ...geometry import bbox_of, median, union_box
 from ...model import Blob
-from .common import _CAP_HEIGHT
+from .common import CAP_HEIGHT
 from .records import Glyph
 
 if TYPE_CHECKING:
@@ -82,7 +82,7 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
                  "p0": (b[0], b[1]), "p1": (b[2], b[1]),
                  "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
                  "bbox": b, "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
-                 "size": hmed / _CAP_HEIGHT, "idx": idx, "glyph": True}
+                 "size": hmed / CAP_HEIGHT, "idx": idx, "glyph": True}
                 for b in boxes]
     ub = union_box(gb)
     return [{"value": None, "rotated": True, "angle": 0.0,
@@ -91,4 +91,4 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
                         sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),
              "bbox": union_box(gb),
              "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in gb],
-             "size": hmed / _CAP_HEIGHT, "idx": idx}]
+             "size": hmed / CAP_HEIGHT, "idx": idx}]

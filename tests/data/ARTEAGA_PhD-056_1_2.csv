@@ -1,0 +1,12 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,2,bar,Passed,0,Codex,11,seagreen,#54a24b,11
+1,2,bar,Failed,0,Codex,15,indianred,#e45756,15
+1,2,bar,Passed,0,Claude Code,13,seagreen,#54a24b,13
+1,2,bar,Failed,0,Claude Code,15,indianred,#e45756,15
+1,2,filled-square,Passed,1,Claude Code,-5.90318,seagreen,#54a24b,
+1,2,bar,Passed,0,Cursor,6,seagreen,#54a24b,6
+1,2,bar,Passed,0,OpenCode,10,seagreen,#54a24b,10
+1,2,bar,Failed,0,OpenCode,18,indianred,#e45756,18
+1,2,filled-square,Failed,1,OpenCode,-5.90318,indianred,#e45756,
+1,2,bar,Passed,0,Gemini,8,seagreen,#54a24b,8
+1,2,bar,Failed,0,Gemini,15,indianred,#e45756,15

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, cast
 
 from ...geometry import mid_x, mid_y
 from ...model import Box, Text, text_of
-from ...parse import _BARE_PREFIX_RE, _NUMTXT_RE
+from ...parse import BARE_PREFIX_RE, NUMTXT_RE
 from ...rules import plug
 
 if TYPE_CHECKING:
@@ -38,11 +38,11 @@ def milli_labels(texts: list[Text]) -> None:
         m = _MILLI_RE.fullmatch(text_of(t).strip())
         assert m is not None             # (only the labels that match are read)
         return float(m.group(1)) * 1e-3
-    if any(_BARE_PREFIX_RE.fullmatch(text_of(t).strip()) for t in texts):
+    if any(BARE_PREFIX_RE.fullmatch(text_of(t).strip()) for t in texts):
         for t in cands:
             t["value"] = milli(t)
         return
-    plain = [t for t in texts if t["value"] is not None and _NUMTXT_RE.match(text_of(t).strip())]
+    plain = [t for t in texts if t["value"] is not None and NUMTXT_RE.match(text_of(t).strip())]
     for t in cands:
         size = t.get("size") or 1.0
         b = t["bbox"]
@@ -69,4 +69,4 @@ def install() -> None:
     from ...normalise.stage import NORMALISERS, Normaliser
     plug(NORMALISERS, Normaliser("milli_labels", _milli,
                                  "'200m' among labels with bare SI prefixes is 0.2 (SPICE)"),
-         "spice", "NORMALISERS", after="billions")
+         "spice", after="billions")

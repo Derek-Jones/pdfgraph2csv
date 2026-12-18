@@ -1,7 +1,8 @@
 """Filters judged from the drawn shapes alone: dots hidden in a line of
 their own colour, bits covered by a later marker, one-off specks, outline
 rings and highlight circles drawn round a point, marker faces drawn under
-their outlines, boxes round a point, arrowheads, lone turned shapes.
+their outlines, white halos drawn under markers, boxes round a point,
+arrowheads, lone turned shapes.
 """
 
 from __future__ import annotations
@@ -29,6 +30,45 @@ _HIDDEN_DOT_WIDTHS = 1.3       # a hidden dot is at most 1.3 line widths across
 _HIDDEN_DOT_PT = 0.05          # plus 0.05 pt
 _HIDDEN_ON_LINE_WIDTHS = 0.25  # its centre within a quarter of a width of the line
 _HIDDEN_KIND_FRAC = 0.5        # dropped when half the dots of their kind are so hidden
+
+
+_HALO_WHITE = 0.95             # a halo's fill: every channel 0.95 or more
+_HALO_CENTRE_FRAC = 0.05       # the marker's centre within 5% of the halo's size of its own
+_HALO_SIZE_MIN = 0.3           # the marker 0.3 to 0.95 of the halo's size
+_HALO_SIZE_MAX = 0.95
+_HALO_STEPS = 2                # drawn within 2 drawing steps after it
+
+
+def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
+    """A white filled shape drawn just before a smaller filled marker of
+    its shape in another colour, on the same centre, is the marker's halo,
+    not a point (pdf-stress seed 6 bundle, 0925ca372d63: gnuplot's
+    PostScript draws a white disc 1.6 pt across under each blue one of
+    1.05 pt, every point reported twice)."""
+    if len(symbols) < 2:
+        return symbols
+    grid: dict[tuple[int, int], list[Symbol]] = collections.defaultdict(list)
+    for s in symbols:
+        if s.get("filled") and s.get("rgb") is not None:
+            grid[(int(s["cx"]), int(s["cy"]))].append(s)
+    halos: set[int] = set()
+    for s in symbols:
+        rgb = s.get("rgb")
+        if not s.get("filled") or rgb is None or min(rgb) < _HALO_WHITE:
+            continue
+        cx, cy, size = s["cx"], s["cy"], s["size"]
+        near = _HALO_CENTRE_FRAC * size
+        for gx in (int(cx) - 1, int(cx), int(cx) + 1):
+            for gy in (int(cy) - 1, int(cy), int(cy) + 1):
+                for t in grid.get((gx, gy), ()):
+                    trgb = t.get("rgb")
+                    if t is s or t["shape"] != s["shape"] or trgb is None or min(trgb) >= _HALO_WHITE:
+                        continue
+                    if abs(t["cx"] - cx) <= near and abs(t["cy"] - cy) <= near and \
+                            _HALO_SIZE_MIN * size <= t["size"] <= _HALO_SIZE_MAX * size and \
+                            0 < (t.get("idx") or 0) - (s.get("idx") or 0) <= _HALO_STEPS:
+                        halos.add(id(s))
+    return [s for s in symbols if id(s) not in halos] if halos else symbols
 
 
 def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
@@ -232,7 +272,7 @@ def drop_dotted_outlines(symbols: list[Symbol], paths: list[Path]) -> list[Symbo
 
 def drop_outline_rings(symbols: list[Symbol]) -> list[Symbol]:
     """A marker's outline drawn as a filled ring right after its filled
-    body (a stroke converted to an outline: ggplot2 points through some
+    body (or stroked just before it, ccd7235919f9) (a stroke converted to an outline: ggplot2 points through some
     converters) is found as an open circle round a filled one: the same
     colour, the same centre, a little bigger, painted next.  Drop the ring.
     A ring of another colour painted directly after a body that nearly
@@ -269,6 +309,14 @@ def drop_outline_rings(symbols: list[Symbol]) -> list[Symbol]:
                     if ((f["rgb"] == s["rgb"] and _BODY_MIN_SIZES * s["size"] <= f["size"] <= _BODY_MAX_SIZES * s["size"]) or
                         (d == 1 and s.get("ring") and _RING_BODY_MIN_SIZES * s["size"] <= f["size"] <= s["size"]))
                     and math.hypot(f["cx"] - s["cx"], f["cy"] - s["cy"]) < _RING_CENTRE_SIZES * s["size"]]
+            # (or a filled body of its colour painted just after it, up to
+            # three steps on: Octave's qt toolkit strokes each marker's
+            # outline, then draws its error bar, then fills it - pdf-stress
+            # bundle of 2026-12-15, seed 2, ccd7235919f9)
+            if not body and any(f["rgb"] == s["rgb"] and _BODY_MIN_SIZES * s["size"] <= f["size"] <= _BODY_MAX_SIZES * s["size"]
+                                and math.hypot(f["cx"] - s["cx"], f["cy"] - s["cy"]) < _RING_CENTRE_SIZES * s["size"]
+                                for d in (1, 2, 3) for f in filled.get(s["idx"] + d, ())):
+                continue
             if body:
                 if s.get("ring") and all(min(f["rgb"] or (0.0,)) >= _WHITE_FACE for f in body):
                     # (a white face under a ring is no colour of the
@@ -616,7 +664,7 @@ _LINE_HEAD_TIP_FRAC = 0.25  # its tip within 0.25 of its size of the line's end
 _LINE_HEAD_OFF_FRAC = 0.2   # its middle within 0.2 of its size of the line
 
 
-_FRAME_MIN_PT = 10    # a callout's frame: a stroked closed upright rectangle 10 pt across or more
+FRAME_MIN_PT = 10    # a callout's frame: a stroked closed upright rectangle 10 pt across or more
 _FROM_FRAME_PT = 2.5  # a slanted shaft starts on it, within 2.5 pt of its edge
 
 
@@ -631,7 +679,7 @@ def _frames(paths: list[Path]) -> list[Box]:
             continue
         for sp in p.subpaths:
             b = upright_rect(sp)
-            if b is not None and min(b[2] - b[0], b[3] - b[1]) >= _FRAME_MIN_PT:
+            if b is not None and min(b[2] - b[0], b[3] - b[1]) >= FRAME_MIN_PT:
                 out.append(b)
     return out
 

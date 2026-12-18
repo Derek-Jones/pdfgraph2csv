@@ -26,6 +26,9 @@ _MULT_RE = re.compile(r"^(?:[x\u00d7*\u00b7\u22c5]\s*)?(?:10\^|1e)([+-]?\d+)$")
 # (a "+" or an exponent: a plain negative number beside an axis's end is a
 # value - 2028-36058-001-007's mean valence "-1.55" printed beside its last bar)
 _OFFSET_RE = re.compile(r"^(?:(\+)\s*(\d+(?:\.\d*)?)(?:e([+-]?\d+))?|([+-])\s*(\d+(?:\.\d*)?)e([+-]?\d+))$")
+# matplotlib's power and offset in one text, "1e-11+1" or "1e-12+10e-1":
+# value = label x 10^-11 + 1 (test_autoscale_tiny_range of matplotlib's tests)
+_MULT_OFFSET_RE = re.compile(r"^1e([+-]?\d+)([+-]\s*\d+(?:\.\d*)?(?:e[+-]?\d+)?)$")
 _MULT_BELOW_EMS = 0.5  # a multiplier from half a font size below the axis's end
 _MULT_REACH_EMS = 3    # to 3 font sizes past it
 _MULT_SIDE_EMS = 6     # beside the axis within 6 font sizes
@@ -34,8 +37,8 @@ _MULT_LEVEL_EMS = 2.5  # level with its labels within 2.5 font sizes
 
 class ScaleNote(NamedTuple):
     """A note written once at a scale's end (scale_notes): a power of ten
-    ("x10^-9", "1e7": `power`) or an offset added to every value ("+1e6":
-    `offset`), never both."""
+    ("x10^-9", "1e7": `power`), an offset added to every value ("+1e6":
+    `offset`), or both ("1e-11+1": value = label x 10^power + offset)."""
     text: Text
     power: int | None
     offset: float | None
@@ -52,17 +55,31 @@ def scale_notes(texts: Sequence[Text]) -> list[ScaleNote]:
         if t["rotated"]:
             continue
         s = _plain(t)
+        both = _MULT_OFFSET_RE.match(s)
+        if both:
+            off = _offset_value(both.group(2).replace(" ", ""))
+            if off is not None:
+                out.append(ScaleNote(t, int(both.group(1)), off))
+                continue
         m = _MULT_RE.match(s)
         if m:
             out.append(ScaleNote(t, int(m.group(1)), None))
             continue
-        o = _OFFSET_RE.match(s)
-        if o:
-            sign, mant, ex = (o.group(1), o.group(2), o.group(3)) if o.group(1) else \
-                (o.group(4), o.group(5), o.group(6))
-            v = float(mant) * 10.0 ** int(ex or 0)
-            out.append(ScaleNote(t, None, -v if sign == "-" else v))
+        v = _offset_value(s)
+        if v is not None:
+            out.append(ScaleNote(t, None, v))
     return out
+
+
+def _offset_value(s: str) -> float | None:
+    """An offset text's value ("+1e6", "-2.5e3", "+1000000"), else None."""
+    o = _OFFSET_RE.match(s)
+    if not o:
+        return None
+    sign, mant, ex = (o.group(1), o.group(2), o.group(3)) if o.group(1) else \
+        (o.group(4), o.group(5), o.group(6))
+    v = float(mant) * 10.0 ** int(ex or 0)
+    return -v if sign == "-" else v
 
 
 def _axis_note_distance(a: Axis, labels: Sequence[Labelled], t: Text) -> float | None:
@@ -110,10 +127,15 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
             t = n.text
             if id(t) in used or (n.power is None and not linear):
                 continue
+            if n.power is not None and n.offset is not None and not linear:
+                continue
             d = _axis_note_distance(a, labels, t)
             if d is None:
                 continue
-            if n.power is not None and (best is None or d < best[0]):
+            if n.power is not None and n.offset is not None:
+                if (best is None or d < best[0]) and (offset is None or d < offset[0]):
+                    best, offset = (d, n.power, t), (d, n.offset, t)
+            elif n.power is not None and (best is None or d < best[0]):
                 best = (d, n.power, t)
             elif n.offset is not None and (offset is None or d < offset[0]):
                 # (matplotlib's offset text: the user's matplotlib-pdf-
@@ -135,8 +157,6 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
                 mp["b"] += e
             elif mp["kind"] == "func":
                 mp["mult"] *= 10.0 ** e
-                if "lt" in mp:          # (a threshold in label units: symlog's)
-                    mp["lt"] = mp.get("lt", 1.0) * 10.0 ** e
                 mp["range"] = mp.get("range", 1.0) * 10.0 ** e
             else:
                 mp["a"] *= 10.0 ** e

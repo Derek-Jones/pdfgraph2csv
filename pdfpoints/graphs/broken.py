@@ -7,7 +7,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..geometry import single_line
-from ..model import Axis, GraphGeometry, Path, PiecewiseMap, Point, new_axis
+from ..model import (
+    Axis,
+    GraphGeometry,
+    Path,
+    PiecewiseMap,
+    Point,
+    new_axis,
+    split_labels,
+)
 from .resolve import Decision, Proposal, settle
 
 if TYPE_CHECKING:
@@ -154,7 +162,7 @@ def broken_proposals(graphs: list[GraphGeometry], marks: list[tuple[Point, Point
                                 "resid": max(ma.get("resid", 0.0), mb.get("resid", 0.0)),
                                 "range": (mb["a"] * yb["hi"] + mb["b"]) - (ma["a"] * ya["lo"] + ma["b"])}
             y = new_axis({**ya, "hi": yb["hi"], "map": pm,
-                          "labels": list(ya.get("labels") or ()) + list(yb.get("labels") or ()),
+                          "labels": [*split_labels(ya.get("labels") or ())[0], *split_labels(yb.get("labels") or ())[0]],
                           "tick_pos": list(ya.get("tick_pos") or ()) + list(yb.get("tick_pos") or ())})
             g: GraphGeometry = {**lo, "y": y,
                                 "rect": (min(lo["rect"][0], up["rect"][0]), lo["rect"][1],

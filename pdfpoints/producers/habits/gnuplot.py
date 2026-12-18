@@ -10,7 +10,7 @@ from __future__ import annotations
 import bisect
 from typing import Callable
 
-from ...axes.ticks import _MIRROR_MIN, TICK_REREADS
+from ...axes.ticks import MIRROR_MIN, TICK_REREADS
 from ...model import Axis, Line, TickGroup
 from ...rules import Step, plug
 
@@ -40,7 +40,7 @@ def without_mirrored(g: TickGroup, orient: str, line: Line, axes: list[Axis]) ->
         for t in g["pos"]:
             k = bisect.bisect_left(us, t - _MIRROR_PT)
             (mirrored if k < len(us) and us[k] <= t + _MIRROR_PT else rest).append(t)
-        if len(mirrored) >= _MIRROR_MIN and len(rest) >= _MIRROR_MIN:
+        if len(mirrored) >= MIRROR_MIN and len(rest) >= MIRROR_MIN:
             return rest
     return None
 
@@ -49,4 +49,4 @@ def install() -> None:
     """Plug gnuplot's habits into the analysis."""
     step: Step[Callable[[TickGroup, str, Line, list[Axis]], list[float] | None]]
     step = Step("without_mirrored", without_mirrored, without_mirrored.__doc__)
-    plug(TICK_REREADS, step, "gnuplot", "TICK_REREADS")
+    plug(TICK_REREADS, step, "gnuplot")

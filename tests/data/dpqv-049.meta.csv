@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,11,"Priors for the 12 free model parameters: top: participant level priors; middle: priors for hyper means; bottom: priors for hyper standard deviations. [Growth rate, g, is labeled “sc” and lower asymptotes, Vl are labeled “bound”.]",R 4.0.2,,36000,-5,15,0,20

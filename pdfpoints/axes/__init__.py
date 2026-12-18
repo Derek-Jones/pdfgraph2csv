@@ -16,6 +16,7 @@ from ..model import Axis, Path, Text, check_step, text_of
 from ..parse import month_index
 from ..parts import parts_of
 from ..rules import Step, note_made_by, run_steps
+from ..text.items import outline_specks
 from .bar_feet import detect_bar_feet_axes
 from .bare_bars import detect_bare_bar_axes
 from .brackets import detect_bracket_axes
@@ -27,9 +28,10 @@ from .checks import finish_axes
 from .checks import (
     merge_tickless_labels as merge_tickless_labels,
 )
+from .inside_names import detect_inside_name_axes
 from .labelled import detect_tickless_axes
 from .legend_categories import detect_legend_category_axes
-from .logs import detect_log_axes
+from .logs import detect_log_axes, join_split_axes
 from .panels import detect_panel_axes
 from .segments import background_grid
 from .segments import page_segments as page_segments
@@ -63,7 +65,10 @@ class AxisSearch:
         # 006's correlations 0.26 ... 1 read as the tick numbers of the
         # rows and columns of the map, whose names are CP20B ... CP100B)
         maps = parts_of(page).tile_boxes
+        # (nor a speck of an outline read as a digit: text.items.outline_specks)
+        specks = outline_specks(texts)
         self.numeric = [t for t in texts if t["value"] is not None and id(t) not in page.text_facts.subscripts
+                        and id(t) not in specks
                         and not (maps and "center" in t and any(
                             b[0] < t["center"][0] < b[2] and b[1] < t["center"][1] < b[3] for b in maps))]
         for t in texts:
@@ -76,6 +81,7 @@ class AxisSearch:
 # the ways of finding axes, in order (each sees what those before found)
 DETECTORS: list[Step[Callable[[AxisSearch], None]]] = [
     Step("ticks", detect_tick_axes, detect_tick_axes.__doc__),
+    Step("inside_names", detect_inside_name_axes, detect_inside_name_axes.__doc__),
     Step("panels", detect_panel_axes, detect_panel_axes.__doc__),
     Step("brackets", detect_bracket_axes, detect_bracket_axes.__doc__),
     Step("tickless", detect_tickless_axes, detect_tickless_axes.__doc__),
@@ -83,6 +89,7 @@ DETECTORS: list[Step[Callable[[AxisSearch], None]]] = [
     Step("bar_feet", detect_bar_feet_axes, detect_bar_feet_axes.__doc__),
     Step("bare_bars", detect_bare_bar_axes, detect_bare_bar_axes.__doc__),
     Step("logs", detect_log_axes, detect_log_axes.__doc__),
+    Step("joined", join_split_axes, join_split_axes.__doc__),
 ]
 
 

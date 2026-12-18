@@ -93,6 +93,18 @@ def add_panel_graphs(graphs: list[GraphGeometry], axes: list[Axis], paths: list[
                 continue
             if width(r) <= 0 or height(r) <= 0:
                 continue
+            # (a row's y axis standing right of the panel takes no panel
+            # that a graph already covers by half, a framed one too: the
+            # top left panel of a matplotlib 2x2 grid, its y axis line run
+            # on 3.5 pt below the plot by the x tick of 2, was framed again
+            # with the x axis under its column and the y axis of the panel
+            # to its right - grid-panel-scale-bc2e315b758b, pdf-stress; a
+            # y axis on the left may give a panel its row's scale over a
+            # graph found by its corner, 2020.01.30.927558.full-012)
+            if ya["pos"] > r[2] + _PANEL_COVER_PT and any(
+                    overlap_area(r, g["rect"]) > _PANEL_OVERLAP * min(rect_area(r), rect_area(g["rect"]))
+                    for g in graphs):
+                continue
             if _axis_between(xa, ya, xs):
                 continue
 
@@ -261,4 +273,4 @@ def install() -> None:
     """Plug R's habits into the analysis."""
     from ...graphs import GRAPH_STEPS
     step: Step[Callable[[GraphSearch], None]] = Step("panel_graphs", panel_graphs, panel_graphs.__doc__)
-    plug(GRAPH_STEPS, step, "r", "GRAPH_STEPS", after="twin_graphs")
+    plug(GRAPH_STEPS, step, "r", after="twin_graphs")

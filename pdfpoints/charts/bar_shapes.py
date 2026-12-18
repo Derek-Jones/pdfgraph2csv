@@ -39,8 +39,21 @@ def open_bar_outlines(p: Path) -> list[Box]:
         if len(p.subpaths) > 1 and not sp.segs.has_curves() and all(abs(v[1] - pts[0][1]) < 1e-3 for v in pts) and \
                 (len(sp.segs) == 1 or (len(sp.segs) == 2 and math.dist(pts[0], pts[-1]) < _OUTLINE_END_PT)):
             continue                       # (a bar of no height, out and back, or the axis line drawn with them)
-        ring = sp.closed or (len(sp.segs) == 4 and math.dist(pts[0], pts[-1]) < _OUTLINE_END_PT)
-        if not ring or len(sp.segs) not in (3, 4) or sp.segs.has_curves():
+        # (segments of no length left out: prob-book-232's bars end with a
+        # line to the point already reached, five segments)
+        nseg = len(sp.segs)
+        if not sp.segs.has_curves():
+            pts = [v for k, v in enumerate(pts) if k == 0 or math.dist(v, pts[k - 1]) > 1e-6]
+            nseg = len(pts) - 1
+        ring = sp.closed or (nseg == 4 and math.dist(pts[0], pts[-1]) < _OUTLINE_END_PT)
+        if not ring and nseg == 3 and not sp.segs.has_curves() and _footless(pts):
+            # (an outline without its foot, its two sides ending level: a
+            # bar of a log axis whose foot, at 0, matplotlib drew beyond
+            # the page - mpl-tests' test_hist_log, ten bars of
+            # hist(fill=False, log=True) from y = -1, none read)
+            out.append(bbox_of(pts))
+            continue
+        if not ring or nseg not in (3, 4) or sp.segs.has_curves():
             return []
         if len(pts) > 4 and math.dist(pts[0], pts[-1]) < _OUTLINE_END_PT:
             pts = pts[:-1]
@@ -54,6 +67,15 @@ def open_bar_outlines(p: Path) -> list[Box]:
 _OUTLINE_END_PT = 0.01  # an outline drawn back to its start: within 0.01 pt
 
 
+def _footless(pts: list[Point]) -> bool:
+    """Four corners up, across and down (or the reverse): two upright sides
+    ending level, a level top between them - a bar's outline less its
+    foot."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = pts
+    return abs(ax - bx) < 1e-3 and abs(cx - dx) < 1e-3 and abs(by - cy) < 1e-3 and \
+        abs(ay - dy) < 1e-3 and abs(bx - cx) > 1e-3 and abs(ay - by) > 1e-3
+
+
 # a filled rectangle and the path that drew it: (x0, y0, x1, y1, path)
 RectOf = tuple[float, float, float, float, Path]
 
@@ -62,9 +84,9 @@ RectOf = tuple[float, float, float, float, Path]
 PaintedRect = tuple[float, float, float, float, Path, Optional[RGB]]   # (Optional: a quoted "RGB | None" here was a string typeguard could not resolve, dyn6)
 
 
-_CATEGORY_CENTRED_FRAC = 0.05  # or nearly the whole spacing, centred on its category within 5% of it
-_BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
-_BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
+CATEGORY_CENTRED_FRAC = 0.05  # or nearly the whole spacing, centred on its category within 5% of it
+BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
+BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
 
 
 def rect_corners(sp: Subpath) -> list[Point] | None:
@@ -155,7 +177,7 @@ def rounded_bar_box(sp: Subpath) -> Box | None:
     pts = [sp.start] + [s[-1] for s in segs]
     x0, y0, x1, y1 = bbox_of(pts)
     w, h = x1 - x0, y1 - y0
-    if w <= _BAR_MIN_PT or h <= 0:
+    if w <= BAR_MIN_PT or h <= 0:
         return None
     r = 0.5 * min(w, h)
     e = _ROUNDED_EPS_PT
@@ -209,7 +231,7 @@ def _polygon_rounded_box(sp: Subpath) -> Box | None:
         return None
     x0, y0, x1, y1 = bbox_of(q)
     w, h = x1 - x0, y1 - y0
-    if w <= _BAR_MIN_PT or h <= 0:
+    if w <= BAR_MIN_PT or h <= 0:
         return None
     r = 0.5 * min(w, h)
     e = _ROUNDED_EPS_PT
@@ -249,4 +271,4 @@ def _polygon_rounded_box(sp: Subpath) -> Box | None:
     return (x0, y0, x1, y1)
 
 
-_ABUT_PT = 0.75         # bars abut: an edge on another's within 0.75 pt
+ABUT_PT = 0.75         # bars abut: an edge on another's within 0.75 pt

@@ -16,10 +16,10 @@ from ..model import (
     centres_of,
 )
 
-_SLANT_DEG = 15     # turned labels within 15 degrees of upright
-_SIDEWAYS_DEG = 75  # sideways labels: within 75 degrees of vertical
+SLANT_DEG = 15     # turned labels within 15 degrees of upright
+SIDEWAYS_DEG = 75  # sideways labels: within 75 degrees of vertical
 _ENDS_TURN_DEG = 1.0  # x labels paired by their ends: all turned by 1 degree or more
-_ANCHOR_UP = 0.35   # a turned label's anchor: 0.35 of its size up from its end (3485513-020)
+ANCHOR_UP = 0.35   # a turned label's anchor: 0.35 of its size up from its end (3485513-020)
 
 
 def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text]) -> ScaleTicks:
@@ -49,7 +49,7 @@ def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, nume
     # their ticks; upright or quarter-turned years between the ticks stay
     # centred: 2518106-005, ssrn-305481-031)
     turned = numeric if orient == "y" else \
-        [t for t in numeric if _ENDS_TURN_DEG <= abs(((t.get("angle") or 0.0) + 90) % 180 - 90) <= _SIDEWAYS_DEG]
+        [t for t in numeric if _ENDS_TURN_DEG <= abs(((t.get("angle") or 0.0) + 90) % 180 - 90) <= SIDEWAYS_DEG]
     if not turned:
         return centred
     ends = _assign_labels(ticks, orient, outer, sign, turned, True)
@@ -64,7 +64,34 @@ def assign_labels(ticks: list[float], orient: str, outer: float, sign: int, nume
             shifted = _assign_labels(ticks, orient, outer, sign, numeric, False, shift=shift, tol=_SHIFT_TOL_PT)
             if len(shifted) >= len(best) + 2:
                 return shifted
+    if orient == "x" and any(_oblique_ref(t, outer) is not None for t in numeric):
+        # oblique labels centred on their ticks (matplotlib's rotation=
+        # with its default centring): paired by their middles when that
+        # pairs as many and lies nearer its ticks than their ends do - the
+        # ends of "Jan 2020" ... turned 25 degrees lay half a step past
+        # their ticks, each label taken for the next month (pdf-stress
+        # seed 6 bundle, 99b6a9d72b73; half of its slanted cases failed)
+        # (also where their ends pair none: 3 pt labels turned 45 degrees,
+        # ends 5.5 pt past their ticks - a17585a586c8, drawn here)
+        mid = _assign_labels(ticks, orient, outer, sign, numeric, False, centred_oblique=True)
+        if len(mid) >= max(_MID_MIN, len(best)) and _offset(mid, True, outer) < _MID_NEARER * _offset(best, False, outer):
+            return mid
     return best
+
+
+_MID_MIN = 3          # oblique labels paired by their middles: 3 pairs or more
+_MID_NEARER = 0.5     # their middles under half as far from their ticks as their ends (median)
+
+
+def _offset(st: ScaleTicks, centred: bool, outer: float) -> float:
+    """The median distance along the axis from each tick to its label's
+    middle (`centred`) or the end it points with (oblique labels)."""
+    ds = []
+    for (t, _v), tx in zip(st, st.items):
+        ref = None if centred else _points_at(tx, outer)
+        ds.append(abs((tx["center"][0] if ref is None else ref) - t))
+    ds.sort()
+    return ds[len(ds) // 2] if ds else math.inf
 
 
 _SHIFT_TOL_PT = 0.5     # labels at one offset from their ticks: within 0.5 pt of it
@@ -81,7 +108,7 @@ def _points_at(tx: Label, outer: float) -> float | None:
     up = tx.get("up")
     if ref is not None and isinstance(up, tuple) and (up[0] or up[1]):
         # (the middle of its end, as labels.label_anchor)
-        ref += up[0] / math.hypot(up[0], up[1]) * _ANCHOR_UP * (tx.get("size") or 0.0)
+        ref += up[0] / math.hypot(up[0], up[1]) * ANCHOR_UP * (tx.get("size") or 0.0)
     return ref
 
 
@@ -89,7 +116,7 @@ def _oblique_ref(tx: Text, outer: float) -> float | None:
     """Where an oblique x label points along the axis: the end of its
     baseline nearer the axis (None: not oblique)."""
     ang = abs(tx.get("angle", 0.0)) % 180
-    if not tx["rotated"] or abs(ang - 90) <= _SLANT_DEG:
+    if not tx["rotated"] or abs(ang - 90) <= SLANT_DEG:
         return None
     p0, p1 = tx["p0"], tx["p1"]
     return (p1 if abs(p1[1] - outer) < abs(p0[1] - outer) else p0)[0]
@@ -179,6 +206,10 @@ _PAIR_FAR_EMS = 1.5     # 1.5 font sizes for turned labels
 _PAIR_BEFORE_EMS = 0.5  # a label from half a font size inside
 _PAIR_LOOSE_EMS = 1.0   # (a font size when that pairs more: assign_labels, its middle still outside)
 _PAIR_AFTER_EMS = 5     # to 5 font sizes outside its axis
+# (or to 18 pt: R sets ticks and labels by margin lines whatever the font
+# size - pdf-stress bundle of 2026-12-17, seed 16, 4c450e81b3ef: base R at
+# 3 pt, the x labels 16.6 pt beyond the tick ends, 5.5 sizes)
+_PAIR_AFTER_PT = 18.0   # or to 18 pt outside it (seed 16's 4c450e81b3ef: base R at 3 pt, 16.6 pt)
 _PAIR_LIMIT = 0.5       # at most half a spacing from its tick
 _PAIR_GAP_COST = 0.2    # cost of a label's distance from the axis
 _ROW_MIN = 2            # upright x labels in a row: two or more others
@@ -202,7 +233,8 @@ def _off_row_dropped(trip: list[tuple[float, float, Text]], outer: float, sign: 
 
 
 def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, numeric: list[Text], by_ends: bool,
-                   loose: bool = False, shift: float = 0.0, tol: float | None = None) -> ScaleTicks:
+                   loose: bool = False, shift: float = 0.0, tol: float | None = None,
+                   centred_oblique: bool = False) -> ScaleTicks:
     spacing = min((b - a for a, b in zip(ticks, ticks[1:])), default=0) or 1e9
     ordered = all(a <= b for a, b in zip(ticks, ticks[1:]))
     cands = []
@@ -218,12 +250,12 @@ def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, num
             gap = (outer - x1) if sign < 0 else (x0 - outer)
             ptol = _PAIR_REACH_EMS * size
             ang = abs(tx.get("angle", 0.0)) % 180
-            if by_ends and tx["rotated"] and abs(ang - 90) <= _SLANT_DEG:
+            if by_ends and tx["rotated"] and abs(ang - 90) <= SLANT_DEG:
                 # (either end may point at the tick, at a small cost)
                 refs = [(cy, 0.0), (y0, _PAIR_ENDS_EMS * size), (y1, _PAIR_ENDS_EMS * size)]
         else:                       # tick is vertical, labels below/above
             ang = abs(tx.get("angle", 0.0)) % 180
-            if tx["rotated"] and abs(ang - 90) > _SLANT_DEG:
+            if tx["rotated"] and abs(ang - 90) > SLANT_DEG and not centred_oblique:
                 # oblique labels point at their tick with the end
                 # nearest to the axis
                 p0, p1 = tx["p0"], tx["p1"]
@@ -239,7 +271,7 @@ def _assign_labels(ticks: list[float], orient: str, outer: float, sign: int, num
                     # thr-axes.build._SLANT_MIN_DEG, 4.5 to 5.5 degrees)
                     refs = [(cx, 0.0), (x0, _PAIR_ENDS_EMS * size), (x1, _PAIR_ENDS_EMS * size)]
             gap = (outer - y1) if sign < 0 else (y0 - outer)
-        if gap < -(_PAIR_LOOSE_EMS if loose else _PAIR_BEFORE_EMS) * size or gap > _PAIR_AFTER_EMS * size:
+        if gap < -(_PAIR_LOOSE_EMS if loose else _PAIR_BEFORE_EMS) * size or gap > max(_PAIR_AFTER_EMS * size, _PAIR_AFTER_PT):
             continue                          # on the wrong side, or too far
         if loose and ((cx if orient == "y" else cy) - outer) * sign <= 0:
             continue                          # (its middle on the label side)

@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,value_name
+1,1,,4,Log error L¯ distribution over 30 runs of the predictions for different campaign lengthst if the campaign was extended by another half of the current campaign length (i.e. mt0 = 0.5t0).,R 3.6.3,R (ggplot2),454,25,125,-6,4,
+1,2,,5,Log error L¯ distributions for Chao and Jost’s- and our proposed extrapolator at different prediction points t for varying prediction horizons mt0.,R 3.6.3,R (ggplot2),1550,0.5,3,-6,4,
+1,3,,6,Statistical test results for L¯ distribution differences between the Chao and Jost’s and our extrapolators across different prediction points t0 and varying prediction horizons mt0.,R 3.6.3,,165,0.5,3,25,125,effsize

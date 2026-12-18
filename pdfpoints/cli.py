@@ -8,14 +8,14 @@ import contextlib
 import csv
 import math
 import os
+import re
 import sys
 import time
-from collections.abc import Mapping
 from typing import IO, TYPE_CHECKING, Any, Callable
 
 from .context import SETTINGS
 from .output import jsonout
-from .output.meta import RunInfo
+from .output.meta import RunInfo, meta_cells
 
 # Imported at run time, not only for type checking: `_cell_writer`'s
 # Callable[[Row], ...] must resolve for typeguard (dyn7, dyn8).
@@ -40,7 +40,7 @@ HELP = """\
 usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
                    [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
                    [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
-                   [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
+                   [--progress] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
                    [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
 
 positional arguments:
@@ -70,6 +70,7 @@ options:
   --rotation            output rotation of each point's graph (0, 90, -90 or 180 degrees)
   --sizesymbol          output size of each point's marker in pdf points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
   --value-name NAME     series name of column of numbers appearing beside chart's categories, one per category (default: column's heading, if any)
+  --version             print the program's version (its output format's release and the commit it was made from) and exit
 
 developer options:
   --debug               print axis detection details
@@ -88,6 +89,17 @@ class _Parser(argparse.ArgumentParser):
 
     def format_usage(self) -> str:
         return HELP[:HELP.index("\n\n") + 1]
+
+
+class _Version(argparse.Action):
+    """--version: the release and commit (release.version), worked out
+    only when asked for."""
+
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace, values: object,
+                 option_string: str | None = None) -> None:
+        from .release import version
+        print(version())
+        parser.exit()
 
 
 def _progress(pno: int, seconds: float) -> None:
@@ -158,6 +170,7 @@ def main() -> None:
                     help="write the points and what is known of each graph, its axes and legend as "
                          "JSON (docs/json-output.txt) instead of CSV: one document, to -o OUTPUT, "
                          "DIR/INPUT.json with --dir, else standard output")
+    ap.add_argument("--version", action=_Version, nargs=0, help="print the program's version and exit")
     ap.add_argument("--debug", action="store_true", help="print axis detection details")
     ap.add_argument("--guess-weights", action="store_true",
                     help="weigh the evidence of the program guess as the producer configuration proposes")
@@ -197,6 +210,7 @@ def main() -> None:
             args.output = os.path.join(args.dir, _out_name(args.pdf, True))
     num = f"%.{int(args.digits)}g" if args.digits else "%g"
     pages = {int(p) for p in args.pages.split(",")} if args.pages else None
+    SETTINGS.thaw()                    # (a run before this one in the process froze them)
     SETTINGS.glyph_centre = args.glyph_centre
     SETTINGS.guess_weights = args.guess_weights
     # (what pdf-habits.sh measured of the programs that write PDFs)
@@ -237,6 +251,7 @@ def main() -> None:
         # extras are gathered as for --json; the CSV leaves them out)
         info.habits = True
         info.json = SETTINGS.json = True
+    SETTINGS.freeze()                  # (set for the whole run: context.Settings)
     # (the rows page by page: each page's CSV files written as the page
     # ends - each graph's columns are its own rows' - the user asked for
     # this; and kept, in a spill file all but the last page's (output/
@@ -475,6 +490,9 @@ def short_name(text: str) -> str:
     ignored), the first four kept - "Number of developers" gives "Number
     developers", "New questions per month (thousands)" "New questions month
     (thousands)"."""
+    # (a word broken after a slash is one word: diss_finalfinal-067's "N/ A"
+    # gave "N/", its "A" taken for the article)
+    text = re.sub(r"(?<=\w)/\s+(?=\w)", "/", text)
     words = [wd for wd in text.split() if wd.strip(".,;:()[]{}'\"").lower() not in _NAME_STOP]
     return " ".join(words[:_NAME_WORDS])
 
@@ -643,7 +661,8 @@ def x_cell(row: Row, num: str, digits: int | None) -> int | str:
     """The x_coord cell: a point's x, or for a segment of a floating stack
     of horizontal bars its range "min,max" - its near and far ends, each
     with the digits of x (the user asked for the range so: discrate-023's
-    model cells, 3368089.3417046-009's Likert shares).  When one end is
+    model cells, 3368089.3417046-009's Likert shares), or for an arrow
+    "tail,head" (charts.arrows: its direction kept).  When one end is
     zero only the other is written (the user asked for this)."""
     if row.get("x_base", "") != "" and row.x_value() is not None:
         return _range_cell(row, "x_base", "x_coord", num, digits)
@@ -729,7 +748,7 @@ def write_meta(path: str, records: list[MetaRecord], num: str = "%g") -> None:
                 (["value_name"] if any(r.get("value_name") for r in records) else [])
             w.writerow(cols)
             for record in records:
-                r: Mapping[str, object] = record
+                r = meta_cells(record)
                 w.writerow([num % r[c] if isinstance(r[c], float) else r[c]
                             for c in cols])
     except OSError as e:

@@ -1,0 +1,5 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,Expert Nitpicker,2715,mediumaquamarine,#66c2a5,39.7%
+1,1,bar,,0,Vague Requester,2291,salmon,#fc8d62,33.5%
+1,1,bar,,0,Other,1363,darkgray,#8da0cb,19.9%
+1,1,bar,,0,Mind Changer,478.00001,orchid,#e78ac3,7.0%

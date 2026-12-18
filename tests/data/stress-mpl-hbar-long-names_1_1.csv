@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,33.0000003,Configuration Ant with a rather long name,steelblue,#1f77b4
+1,1,bar,,0,45,Configuration Fox with a rather long name,steelblue,#1f77b4
+1,1,bar,,0,55,Configuration Eel with a rather long name,steelblue,#1f77b4
+1,1,bar,,0,68.0000003,Configuration Dog with a rather long name,steelblue,#1f77b4
+1,1,bar,,0,73.0000003,Configuration Gnu with a rather long name,steelblue,#1f77b4
+1,1,bar,,0,85,Configuration Cat with a rather long name,steelblue,#1f77b4
+1,1,bar,,0,90.9999999,Configuration Bee with a rather long name,steelblue,#1f77b4

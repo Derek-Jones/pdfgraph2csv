@@ -1,6 +1,5 @@
 """Labels into a map: fitting label values against tick positions (linear
-or logarithmic; failing both, symlog, logit, probit, square-root or
-reciprocal: func_fit), month/year and '95-style year axes, durations, category
+or logarithmic; failing both, another function scale: funcscales), month/year and '95-style year axes, durations, category
 (nominal) axes, and broken axes that are mapped piecewise on either side
 of a wiggle line; reading values through a map (map_value).
 """
@@ -8,18 +7,20 @@ of a wiggle line; reading values through a map (map_value).
 from __future__ import annotations
 
 import bisect
+import calendar
+import datetime
 import math
-from statistics import NormalDist
-from typing import TYPE_CHECKING, Callable, Protocol, cast, overload
+from typing import TYPE_CHECKING, Protocol, cast, overload
 
+from .funcscales import FUNC_MIN, func_fit, func_transform, func_value
 from .geometry import bbox_of, control_points, height, least_squares, median, width
 from .model import (
     AxisMap,
     Box,
     FuncMap,
-    Labelled,
     LinearMap,
     LogMap,
+    NameLabel,
     NominalMap,
     Path,
     PiecewiseMap,
@@ -144,7 +145,7 @@ def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMa
     rounded = _rounded_log_steps(pairs, lsq)
     if rounded is not None:
         return rounded
-    if len(pairs) >= _FUNC_MIN and not _linear_or_log_fits(pairs, lsq):
+    if len(pairs) >= FUNC_MIN and not _linear_or_log_fits(pairs, lsq):
         # (linear and log scales are by far the most common: another
         # scale is tried only when neither fits every label, and must fit
         # every label closely - before labels are dropped one by one, which
@@ -216,134 +217,6 @@ def _linear_or_log_fits(pairs: list[Point], lsq: LeastSquares) -> bool:
     return False
 
 
-_FUNC_MIN = 4          # another scale judged with 4 labels or more
-_FUNC_RESID = 0.003    # fitting every label within 0.003 of the range
-_FUNC_BETTER = 5       # and 5 times better than the next other scale
-
-
-class FuncScale:
-    """A scale kind plugged in by a program's habit (producers.habits;
-    matplotlib's symlog): `fit(pairs)` the best fit to the labels, (a, b,
-    largest residual as a share of the range, lt, k), or None when the
-    labels cannot be on such a scale; `value(m, t)` the label value at
-    transformed value t of a FuncMap of the kind and `transform(m, v)` the
-    transformed value of label value v (lt and k: the scale's two
-    parameters, kept on the FuncMap; lt in label units)."""
-
-    __slots__ = ("fit", "name", "tool", "transform", "value")
-
-    def __init__(self, name: str, fit: Callable[[list[Point]], tuple[float, float, float, float, float] | None],
-                 value: Callable[[FuncMap, float], float],
-                 transform: Callable[[FuncMap, float], float | None]) -> None:
-        self.name, self.fit, self.value, self.transform = name, fit, value, transform
-        self.tool = ""
-
-
-# the scale kinds plugged in by habits, tried after sqrt, reciprocal,
-# logit and probit (func_fit)
-FUNC_SCALES: list[FuncScale] = []
-_NORMAL = NormalDist()
-
-
-def _transform(fn: str, p: float) -> float | None:
-    """The transformed value t of p on scale fn (symlog apart), or None
-    outside its domain."""
-    if fn == "sqrt":
-        return math.sqrt(p) if p >= 0 else None
-    if fn == "reciprocal":
-        return 1.0 / p if p != 0 else None
-    if not 0 < p < 1:
-        return None
-    if fn == "logit":
-        return math.log(p / (1 - p))
-    return _NORMAL.inv_cdf(p)            # probit
-
-
-def lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | None:
-    """t = a * c + b by least squares: (a, b, largest residual as a share
-    of the range of t), or None."""
-    n = len(cs)
-    mc, mt = sum(cs) / n, sum(ts) / n
-    scc = sum((c - mc) ** 2 for c in cs)
-    rng = max(ts) - min(ts)
-    if scc <= 0 or rng <= 0:
-        return None
-    a = sum((c - mc) * (t - mt) for c, t in zip(cs, ts)) / scc
-    b = mt - a * mc
-    return a, b, max(abs(a * c + b - t) for c, t in zip(cs, ts)) / rng
-
-
-def func_fit(pairs: ScaleTicks | list[Point]) -> FuncMap | None:
-    """A scale other than linear or log fitted to every label: symlog
-    (matplotlib's symlog: 0 and decades either side), logit or probit
-    (probabilities: labels between 0 and 1, or in percent between 0 and
-    100, packed towards both ends - normal probability paper), square
-    root (ggplot2's scale_*_sqrt: ticks crowding towards 0) or reciprocal
-    (1/T: an Arrhenius plot's temperatures).  Accepted when the best one
-    fits every label within 0.3% of the range and 5 times better than the
-    next (logit and probit look alike over a few labels), with 4 labels or
-    more (symlog 4, 0 and decades; else 5).  Made for mpl-scale-symlog, -logit, -probit, -sqrt and
-    -reciprocal; None otherwise."""
-    pairs = list(pairs)
-    if len(pairs) < _FUNC_MIN or len({v for _, v in pairs}) < len(pairs):
-        return None
-    cs = [c for c, _ in pairs]
-    vals = [v for _, v in pairs]
-    fits: list[tuple[float, FuncMap]] = []
-    rng = max(vals) - min(vals)
-    for fn in ("sqrt", "reciprocal", "logit", "probit"):
-        mults = [1.0]
-        if fn in ("logit", "probit") and max(vals) > 1:
-            mults = [100.0]                # labels in percent
-        for mult in mults:
-            ts = [_transform(fn, v / mult) for v in vals]
-            if any(t is None for t in ts):
-                continue
-            fit = lsq_fit(cs, [t for t in ts if t is not None])
-            if fit is not None:
-                fits.append((fit[2], FuncMap(kind="func", fn=fn, mult=mult, a=fit[0], b=fit[1],
-                                             n=len(pairs), resid=fit[2], range=rng)))
-    for fs in FUNC_SCALES:
-        got = fs.fit(pairs)
-        if got is not None:
-            a, b, res, lt, k = got
-            fits.append((res, FuncMap(kind="func", fn=fs.name, mult=1.0, a=a, b=b, n=len(pairs),
-                                      resid=res, range=rng, lt=lt, k=k)))
-    if not fits:
-        return None
-    fits.sort(key=lambda f: f[0])
-    best = fits[0]
-    if best[0] > _FUNC_RESID or (len(fits) > 1 and fits[1][0] < _FUNC_BETTER * best[0]):
-        return None
-    return best[1]
-
-
-def func_value(m: FuncMap, t: float) -> float:
-    """The label value at transformed value t of a FuncMap."""
-    fn = m["fn"]
-    for fs in FUNC_SCALES:
-        if fs.name == fn:
-            return fs.value(m, t)
-    if fn == "sqrt":
-        p = math.copysign(t * t, t)
-    elif fn == "reciprocal":
-        p = 1.0 / t if t != 0 else math.inf
-    elif fn == "logit":
-        p = 1.0 / (1.0 + math.exp(-t)) if t > -700 else 0.0
-    else:
-        p = _NORMAL.cdf(t)
-    return p * m["mult"]
-
-
-def func_transform(m: FuncMap, v: float) -> float | None:
-    """The transformed value t of label value v on a FuncMap (None outside
-    its domain)."""
-    for fs in FUNC_SCALES:
-        if fs.name == m["fn"]:
-            return fs.transform(m, v)
-    return _transform(m["fn"], v / m["mult"])
-
-
 _ROUNDED_MIN = 4    # rounded log steps judged with 4 labels or more
 _EVEN_FRAC = 0.02   # evenly spaced within 2%
 _DECADE_FIT = 1e-3  # decades fitted within 0.001
@@ -413,6 +286,24 @@ def map_value(m: AxisMap, c: float) -> float | str:
     return map_number(m, c)
 
 
+def year_to_day(v: float) -> float:
+    """A decimal year as dates are written (year + (month - 1 + fraction of
+    the month) / 12: parse.parse_date) -> its day number (proleptic
+    Gregorian ordinal, with the fraction of the day)."""
+    y = math.floor(v)
+    mf = (v - y) * 12.0
+    mo = min(int(mf), 11)
+    dim = calendar.monthrange(y, mo + 1)[1]
+    return datetime.date(y, mo + 1, 1).toordinal() + (mf - mo) * dim
+
+
+def day_to_year(d: float) -> float:
+    """A day number (year_to_day) -> its decimal year, months twelfths."""
+    day = datetime.date.fromordinal(math.floor(d))
+    dim = calendar.monthrange(day.year, day.month)[1]
+    return day.year + (day.month - 1 + (day.day - 1 + d - math.floor(d)) / dim) / 12.0
+
+
 def map_number(m: AxisMap, c: float) -> float:
     """Page coordinate -> value through a mapping that is not nominal (a
     scale): a number.  Values closer to zero than the fit's own error are
@@ -422,6 +313,19 @@ def map_number(m: AxisMap, c: float) -> float:
         for cut, a, b in reversed(m["pieces"]):
             if c > cut:
                 return a * c + b
+    if m["kind"] == "linear" and (months := m.get("months")):
+        # (month names alone: between the ticks of the months either side,
+        # the outer months' beyond - axes.build._month_pieces)
+        k = max(0, min(len(months) - 2, bisect.bisect_right([p for p, _ in months], c) - 1))
+        (c0, v0), (c1, v1) = months[k], months[k + 1]
+        return v0 + (v1 - v0) * (c - c0) / (c1 - c0)
+    if m["kind"] == "linear" and (days := m.get("days")):
+        # (a date axis drawn in days, its labels months of unequal length:
+        # the day, written as a decimal year - axes.checks.date_days)
+        try:
+            return day_to_year(days[0] * c + days[1])
+        except (ValueError, OverflowError):   # (far beyond the calendar: a stray mark)
+            pass
     v = m["a"] * c + m["b"]
     if m["kind"] == "func":
         return func_value(m, v)
@@ -472,14 +376,13 @@ def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, str]], int]:
     return ticks, best
 
 
-def nominal_map(labelled: list[Labelled]) -> NominalMap:
+def nominal_map(labelled: list[NameLabel]) -> NominalMap:
     """Mapping of a category axis: [((position, label), text item)].  Names
     of two rows (axes.categories.grouped_category_ticks_axis) are kept with
     their group's name and their own apart, for the group column."""
     ticks: list[tuple[float, str]] = []
     groups: dict[str, tuple[str, str]] = {}
     for (p, v), t in labelled:
-        assert isinstance(v, str), "a category axis's names are text"
         ticks.append((p, v))
         if (gn := t.get("group_name")) is not None:
             groups[v] = cast("tuple[str, str]", gn)

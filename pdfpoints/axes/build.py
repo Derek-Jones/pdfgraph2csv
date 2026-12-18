@@ -24,6 +24,9 @@ from ..model import (
     Line,
     LinearMap,
     LogMap,
+    NameLabel,
+    NameTicks,
+    NumberLabel,
     Path,
     ScaleTicks,
     Text,
@@ -36,7 +39,7 @@ from ..model import (
 )
 from ..parse import month_index, parse_date_time, parse_number
 from ..parts import parts_of
-from ..rules import Step
+from ..rules import PlugPoint, Step
 from ..scales import fit_axis, nominal_map, piecewise_axis
 from ..spatial import SortedIndex
 from ..text.label_pieces import (
@@ -58,8 +61,8 @@ if TYPE_CHECKING:
     from ..page import Page
 
 
-_TICK_SAME_PT = 0.05         # ticks this close (pt) are one tick (filled and outlined)
-_RUN_MIN_TICKS = 3    # an even run has 3 ticks or more
+TICK_SAME_PT = 0.05         # ticks this close (pt) are one tick (filled and outlined)
+RUN_MIN_TICKS = 3    # an even run has 3 ticks or more
 _INTERIOR_MIN_PT = 5  # a line runs into the plot by more than 5 pt
 
 
@@ -164,20 +167,20 @@ def label_tick_group(line: Line, cs: list[float], size: float, *,
     return g
 
 
-_GROUP_TOL_PT = 0.05        # a tick group's line: within 0.05 pt
-_GROUP_TOL_TICKS = 0.3      # or 0.3 tick lengths
-_GRID_TOL_PT = 0.5           # line tolerances: at least 0.5 pt
-_LINE_TOL_FRAC = 0.01       # positions on a line: within 1% of its length
-_PANEL_BORDER_TICKS = 0.15  # a panel border is 0.15 tick spacings from any tick
-_BORDER_LONGEST_FRAC = 0.4  # panel borders are 40% of the longest crossing line or more
-_FRAME_MIN_PT = 30          # a frame side is 30 pt long or more (phd-thesis-048)
+GROUP_TOL_PT = 0.05        # a tick group's line: within 0.05 pt
+GROUP_TOL_TICKS = 0.3      # or 0.3 tick lengths
+GRID_TOL_PT = 0.5           # line tolerances: at least 0.5 pt
+LINE_TOL_FRAC = 0.01       # positions on a line: within 1% of its length
+PANEL_BORDER_TICKS = 0.15  # a panel border is 0.15 tick spacings from any tick
+BORDER_LONGEST_FRAC = 0.4  # panel borders are 40% of the longest crossing line or more
+FRAME_MIN_PT = 30          # a frame side is 30 pt long or more (phd-thesis-048)
 
 
 # other places a group's category labels may be set, tried first:
 # run(group, orient, line, map, axes, debug, page) -> the labels, or None
 # (Excel's labels set low: producers/habits/excel.py)
-CATEGORY_LABELS: list[Step[Callable[[TickGroup, str, Line | None, AxisMap | None, list[Axis], bool, Page],
-                                    list[Labelled] | None]]] = []
+CATEGORY_LABELS: PlugPoint[Step[Callable[[TickGroup, str, Line | None, AxisMap | None, list[Axis], bool, Page],
+                                         list[NameLabel] | None]]] = PlugPoint("CATEGORY_LABELS")
 
 
 # Helvetica / Arial digit metrics (1/1000 em): advance, ink left, ink right.
@@ -208,7 +211,7 @@ def advance_centre(t: Text) -> float:
     return b[0] + (0.5 * adv - ink_l) * scale
 
 
-_LABEL_LEVEL_EMS = 0.3  # labels in a row: level within 0.3 of a font size
+LABEL_LEVEL_EMS = 0.3  # labels in a row: level within 0.3 of a font size
 _SLANT_MIN_DEG = 5    # slanted labels: 5 to 175 degrees
 _SLANT_MAX_DEG = 175  # (not upright)
 _SLANT_OFF_DEG = 15   # and over 15 degrees from vertical
@@ -228,8 +231,11 @@ _FITTED_FRAC = 0.15  # labels on a fitted grid: within 15% of a step
 def fitted_grid(cs: list[float]) -> list[float] | None:
     """Evenly spaced positions fitted (least squares on their order) to
     the sorted positions cs, or None when one is more than 15% of a step
-    off its place."""
+    off its place; None for fewer than two (LLMisBoxChocolatesNon-
+    determinis-05: one slanted name divided by zero)."""
     n = len(cs)
+    if n < 2:
+        return None
     mi = (n - 1) / 2.0
     mc = sum(cs) / n
     den = sum((i - mi) ** 2 for i in range(n))
@@ -304,13 +310,31 @@ def _has_clock_times(page: Page) -> bool:
     return tf.clock_times
 
 
+def _month_pieces(mm: AxisMap, mp: ScaleTicks) -> AxisMap:
+    """Month names alone, no year (values 0, 1, 2 ...: "Jan Feb Mar",
+    ggplot2's and pgfplots' labels of a span within a year): read month by
+    month, each between its own ticks (the map's "months": scales.map_number)
+    - months differ in length, and one line through them all put a point on
+    the "Mar" tick at 1.98 (pdf-stress bundle of 2026-12-17, seed 16,
+    8608486c40bc).  Beyond the outer ticks the outer months go on.  Else
+    the fit as it is."""
+    if mm["kind"] != "linear" or mm.get("days"):
+        return mm
+    pts = sorted((c, v) for c, v in mp)
+    if len(pts) < 3 or any(v != round(v) for _, v in pts) or \
+            any(not (q[0] > p[0] and q[1] > p[1]) for p, q in zip(pts, pts[1:])):
+        return mm
+    out: LinearMap = {**mm, "months": pts}
+    return out
+
+
 _CLOCK_RE = re.compile(r"\d:[0-5]\d")
 _YEAR_MONTH_RE = re.compile(r"((?:1[89]|2[01])\d\d)-(0[1-9]|1[0-2])")
 _MONTHS_MIN = 3        # a month axis from 3 read labels or more (electronics-11-03827-016)
 _MONTHS_UNREAD = 0.25  # a quarter of them unread at most
 
 
-def _date_time_axis(lab: list[Labelled]) -> tuple[LinearMap | LogMap | FuncMap, ScaleTicks] | None:
+def _date_time_axis(lab: list[NameLabel]) -> tuple[LinearMap | LogMap | FuncMap, ScaleTicks] | None:
     """Category labels that are a date and a clock time, in two lines joined
     as words ("01 Mar" over "00:00": matplotlib's "%d %b\n%H:%M";
     pgfplots' "01/03" over "00:00"): a date-time axis, read as day of the
@@ -369,11 +393,11 @@ def _log_by_tick_pattern(m: AxisMap, pairs: ScaleTicks, pos: list[float], lo: fl
         return None
     at = [c for _, c in nums]
     ticks = sorted(pos)
-    free = [t for t in ticks if all(abs(t - c) > _TICK_SAME_PT for c in at) and
+    free = [t for t in ticks if all(abs(t - c) > TICK_SAME_PT for c in at) and
             lo + _PATTERN_END_PT < t < hi - _PATTERN_END_PT]
     if len(free) < _PATTERN_TICKS:
         return None
-    gaps = [b - x for x, b in zip(ticks, ticks[1:]) if b - x > _TICK_SAME_PT]
+    gaps = [b - x for x, b in zip(ticks, ticks[1:]) if b - x > TICK_SAME_PT]
     if not gaps:
         return None
     mean = sum(gaps) / len(gaps)
@@ -509,7 +533,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
                 g = {**g, "pos": sorted(pos + extra)}
             g = {**g, "extended": True}
     L = g["len"]
-    tol = max(_GROUP_TOL_PT, _GROUP_TOL_TICKS * L)
+    tol = max(GROUP_TOL_PT, GROUP_TOL_TICKS * L)
     tmin, tmax = g["pos"][0], g["pos"][-1]
     # (not for places of labels already found: boxer 3's two slanted
     # names under a chart 20 pt wide, 6.9 pt apart)
@@ -670,7 +694,7 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             orient, [f"{p:.2f}" for p in g["pos"]], line is not None,
             [(round(c, 2), v) for c, v in pairs], m), file=sys.stderr)
     lab = None
-    names: Ticks | None = None
+    names: NameTicks | None = None
     low = None
     for place in CATEGORY_LABELS:
         low = place.run(g, orient, line, m, axes, debug, page)
@@ -711,16 +735,17 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             mp = compose_month_axis(mp, numeric, orient, apos if apos is not None else outer)
             mm = fit_axis(mp)
             if mm is not None and mm["n"] == len(lab):
-                dated = (mm, mp)
+                dated = (_month_pieces(mm, mp), mp)
         if dated is None:
             dated = _date_time_axis(lab)
         if dated:
             m, pairs = dated
-        elif len({text_of(tx).strip().lower() for _, tx in lab}) == 1 and \
+        elif len(lab) > 1 and len({text_of(tx).strip().lower() for _, tx in lab}) == 1 and \
                 text_of(lab[0][1]).strip():
             # (one name at every tick is no category axis: categories
             # differ - Seongmin-PhD-036's "W-ORBS" under each of two charts,
-            # at the feet of their left axes, taken for ticks)
+            # at the feet of their left axes, taken for ticks; a lone
+            # category's one name is its own: icsme22-007)
             m = None
         else:
             m = nominal_map(lab)
@@ -738,8 +763,12 @@ def axes_from_group(g: TickGroup, orient: str, line: Line | None, numeric: list[
             page.axis_facts.bare_axes.append({"orient": orient, "pos": line.pos, "lo": alo, "hi": ahi,
                                    "tick_pos": list(g["pos"]), "tick_len": L})
         return False
+    if names is None and m["kind"] == "linear" and pairs.items and \
+            all(t.get("month") is not None for t in pairs.items):
+        m = _month_pieces(m, pairs)          # (month names alone: month by month)
     ticks: Ticks = pairs if names is None else names
-    labels: list[Labelled] = list(zip(ticks, ticks.items))
+    labels: list[NumberLabel] | list[NameLabel] = list(zip(pairs, pairs.items)) if names is None else \
+        list(zip(names, names.items))
     if g.get("implicit") and labels and m["kind"] == "nominal":
         # (a category axis with no line of its own, grid lines standing
         # in: at the end of the grid its names stand beyond -
@@ -798,7 +827,7 @@ def nearest_index(pos: Sequence[float], c: float) -> int:
 _UNREAD_WORDS_EMS = 2  # words by every tick (within 2 font sizes of the line beyond their own half): names (phd-thesis-048)
 
 
-def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[Labelled] | None:
+def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[NameLabel] | None:
     """Category labels that cannot be read at all: an evenly spaced row of
     ticks on an axis line with no text by them, but under each tick (on the
     side away from the plot) a cluster of small filled shapes - glyph
@@ -871,7 +900,7 @@ def _unread_tick_labels(g: TickGroup, orient: str, line: Line, *, page: Page) ->
     # its grid lines taken for ticks)
     if sum(1 for bs in found if union_box(bs)[k + 2] - union_box(bs)[k] >= _UNREAD_CELL_FRAC * sp) * 2 >= len(found):
         return None
-    lab: list[Labelled] = []
+    lab: list[NameLabel] = []
     for n, (t, bs) in enumerate(zip(pos, found), 1):
         b = union_box(bs)
         size = max(min(width(b), height(b)), 1.0)
@@ -888,7 +917,7 @@ _HEAT_ROW_FIT = 0.25    # each tick within a quarter step of a row's middle
 _HEAT_ROW_ROWS = 0.8    # on 80% of the map's rows or more
 
 
-def _heat_row_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[Labelled] | None:
+def _heat_row_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> list[NameLabel] | None:
     """The rows of a heat map ticked but not named (2510.06844v1-047: each
     project's modules, one tick per row left of the first panel of each
     row of the lattice, no label; the user: nominal values can be used): a
@@ -928,7 +957,7 @@ def _heat_row_labels(g: TickGroup, orient: str, line: Line, *, page: Page) -> li
         if any(abs(c - t) > _HEAT_ROW_FIT * sp for c, t in zip(hit, pos)) or \
                 len(set(hit)) < _HEAT_ROW_ROWS * len(merged):
             continue
-        lab: list[Labelled] = []
+        lab: list[NameLabel] = []
         for n, t in enumerate(pos, 1):
             b = (apos - 1.0, t - 0.5, apos, t + 0.5)
             tx: Blob = {"bbox": b, "center": (apos - 0.5, t), "size": 1.0,
@@ -1016,7 +1045,7 @@ def _small_fills(page: Page) -> tuple[SortedIndex[Box], SortedIndex[Box]]:
 _UNC_EMS = 0.2  # tick uncertainty: 0.2 of the label size
 
 
-def label_tick_uncertainty(m: AxisMap | None, labels: list[Labelled]) -> float | None:
+def label_tick_uncertainty(m: AxisMap | None, labels: Sequence[Labelled]) -> float | None:
     """How far (page points) the true positions may be from an axis whose
     ticks are its label centres: programs centre a label on its cap height,
     its em box or its ink - up to 0.2 of the font size apart (an R plot's

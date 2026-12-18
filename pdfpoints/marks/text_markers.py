@@ -22,10 +22,23 @@ MARK_CHARS: dict[str, tuple[str, bool, float]] = {
     "▵": ("triangle", False, 0.33), "◆": ("diamond", True, 0.33), "♦": ("diamond", True, 0.33),
     "◇": ("diamond", False, 0.33), "◊": ("diamond", False, 0.33), "⋄": ("diamond", False, 0.33),
 }
+# (TeX's symbol font sets these in a box 0.444 of a size tall on the
+# baseline: centred by their box, as MetaPost's graph.mp marks are, their
+# middles 0.222 up - pdf-stress, metapost/mps, read 1 pt high at 0.33)
+CMSY_UP: dict[str, float] = {"•": 0.222, "◦": 0.222}
 _TEXT_MARKS_MIN = 3     # three marks or more of one character in a graph
 _SNAP_EMS = 0.15        # moved to a line's vertex within 0.15 of a font size (the estimate is off by 0.1 pt or so)
 _MARK_SIZE_EMS = 0.6    # a mark is about 0.6 of its font size across
 _EDGE_PT = 0.5          # its middle inside the plot or on its edge (within 0.5 pt)
+_ON_MARK_SIZES = 3.0    # a marker it sits on is at most 3 font sizes across (pdf-stress metapost/mps: the frame, 26)
+
+
+def _up(t: Text, ch: str) -> float:
+    """Height of a marker character's middle over its baseline, in font
+    sizes: TeX's symbol font (CMSY) has its own (CMSY_UP)."""
+    if ch in CMSY_UP and "CMSY" in str(t.get("font") or "").upper():
+        return CMSY_UP[ch]
+    return MARK_CHARS[ch][2]
 
 
 def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[GraphGeometry], texts: Sequence[Text],
@@ -48,26 +61,36 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
             continue
         size = t["size"] or 1.0
         mx = (t["p0"][0] + t["p1"][0]) / 2
-        my = t["p0"][1] + MARK_CHARS[ch][2] * size
+        my = t["p0"][1] + _up(t, ch) * size
         for k, g in enumerate(graphs):
             x0, y0, x1, y1 = g["rect"]
             if inside_rect((x0, y0, x1, y1), mx, my, _EDGE_PT):
                 cands.setdefault((k, ch), []).append(t)
                 break
-    groups = [(ch, ts) for (_k, ch), ts in cands.items() if len(ts) >= _TEXT_MARKS_MIN]
+    # (fewer, down to one, of a character that is nothing but a mark - a
+    # bullet, square, triangle or diamond, not the cross or asterisk that
+    # mathematics uses (2609.00744v2-025's "T \u2217"): grap's "\u2022" for
+    # a scatter of one point - pdf-stress bundle of 2026-12-15, seed 4,
+    # e9edae50b369)
+    groups = [(ch, ts) for (_k, ch), ts in cands.items()
+              if len(ts) >= _TEXT_MARKS_MIN or MARK_CHARS[ch][0] not in ("cross", "asterisk")]
     letters = _grid_letters(graphs, texts)
     if not groups and not letters:
         return symbols
     corners: list[Point] = [v for p in paths if p.stroke and not p.fill for sp in p.subpaths for v in vertices(sp)]
     out = list(symbols)
     for ch, ts in groups:
-        shape, filled, up = MARK_CHARS[ch]
+        shape, filled, _ = MARK_CHARS[ch]
         for t in ts:
             size = t["size"] or 1.0
             mx = (t["p0"][0] + t["p1"][0]) / 2
-            my = t["p0"][1] + up * size
+            my = t["p0"][1] + _up(t, ch) * size
+            # (a marker, not the plot's frame taken for a square of 259 pt:
+            # MetaPost's graph.mp sets its marks as \circ in a frame - pdf-
+            # stress, metapost/mps)
             if any(abs(o["cx"] - mx) <= max(o.get("size", 0.0), _MARK_SIZE_EMS * size) / 2 and
-                   abs(o["cy"] - my) <= max(o.get("size", 0.0), _MARK_SIZE_EMS * size) / 2 for o in symbols):
+                   abs(o["cy"] - my) <= max(o.get("size", 0.0), _MARK_SIZE_EMS * size) / 2 and
+                   o.get("size", 0.0) <= _ON_MARK_SIZES * size for o in symbols):
                 continue           # (a glyph on a marker found already: its dot - Seongmin-PhD-044's outliers)
             near = [v for v in corners if abs(v[0] - mx) <= _SNAP_EMS * size and abs(v[1] - my) <= _SNAP_EMS * size]
             if near:
@@ -80,7 +103,7 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
             used.add(id(t))
         rgb = t.get("rgb")
         # (marked a marker: as big as its letter, too big for a marker of
-        # a plot so small otherwise - output.rows.marker_sized)
+        # a plot so small otherwise - charts.eligible.marker_sized)
         out.append({"shape": "cross", "cx": mx, "cy": my, "size": _MARK_SIZE_EMS * (t["size"] or 1.0), "filled": False,
                     "rgb": rgb if rgb is not None else (0.0, 0.0, 0.0), "idx": t["idx"], "clip": t.get("clip"),
                     "marker": True})

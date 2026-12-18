@@ -126,6 +126,7 @@
         "kind": {"type": "string"},
         "kinds": {"type": "array", "items": {"type": "string"}},
         "made_by": {"type": "string"},
+        "chart_by": {"type": "string"},
         "plot_box": {"$ref": "#/$defs/box"},
         "background": {"type": "string"},
         "rotation": {"enum": [0, 90, -90, 180]},
@@ -204,6 +205,7 @@
         "scale": {"type": "string"},
         "base": {"type": "number"},
         "reversed": {"type": "boolean"},
+        "scale_parameters": {"type": "object", "additionalProperties": {"type": "number"}},
         "fit": {
           "type": "object",
           "properties": {

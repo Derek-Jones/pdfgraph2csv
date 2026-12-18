@@ -92,12 +92,17 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     return picked
 
 
+_GREY_SPREAD = 0.02   # a colour whose channels differ by 0.02 or less is grey (or black)
+
+
 def _axis_colours(axis: Axis, title_items: list[Text]) -> set[str]:
     """The colours (hex) of an axis's labels and title, black apart: an axis
     drawn in its series' colour says which series it carries."""
     cols = [label_rgb(tx) for _, tx in axis.get("labels", ())] + \
         [t.get("rgb") for t in title_items]
-    return {color_name(c)[1] for c in cols if c} - {"#000000"}
+    # (dark greys are black too: seaborn's labels, 0.15 grey, at the left
+    # of 2604.20779v1-027, its right ones purple)
+    return {color_name(c)[1] for c in cols if c and max(c) - min(c) > _GREY_SPREAD} - {"#000000"}
 
 
 _CAT_WORD_MIN = 3  # a category's word matched to an axis title: 3 letters or more

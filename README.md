@@ -19,7 +19,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
     usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
                        [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
                        [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
-                       [--progress] [--rotation] [--sizesymbol] [--value-name NAME]
+                       [--progress] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
                        [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
 
     positional arguments:
@@ -49,6 +49,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
       --rotation            output rotation of each point's graph (0, 90, -90 or 180 degrees)
       --sizesymbol          output size of each point's marker in pdf points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
       --value-name NAME     series name of column of numbers appearing beside chart's categories, one per category (default: column's heading, if any)
+      --version             print the program's version (its output format's release and the commit it was made from) and exit
 
     developer options:
       --debug               print axis detection details
@@ -65,13 +66,27 @@ In a scatter plot of more than four points whose one axis has numeric labels and
 
 Each value has its own column.  In a graph with a second scale, values read on the right y axis are written in a column named after that axis's description, and values read on the top x axis in a column named after its description; where an axis has no description the columns are `y_right_coord` and `x_top_coord`.  This holds both for series drawn against the right (or top) axis, whose `y_coord` (or `x_coord`) is then empty, and for points read on both scales.  The left and bottom axes' values stay in `y_coord` and `x_coord`, and the `axis` column names the scale each point belongs to.  A graph with one y scale drawn on the right, or one x scale along the top, writes its values in `y_coord` or `x_coord`.
 
-In a grid of panels (a facet grid), the name in the strip above a panel is written in the `x_top_coord` column, and the name in a strip at a panel's side in the `y_right_coord` column; panels without strips, named by a title or numbered, have that name in `x_top_coord`.  This holds whether the grid is one graph or each panel is a graph of its own: a strip over the top panel of a column names every panel of that column, and a strip at the end of a row every panel of that row.  Where the rows are named by strips and the columns are not, each column is named by its y axis title, written in `x_top_coord` ("Relative bias").  Where the strips on top are in groups, each group named over its first strip (DM, MU, TI, XD over three strips each), the panels are one graph and the group's name is written in the `x_top_group` column, after `x_top_coord`.  Names set over groups of a plot's columns with no strips (a table's scenario names, each over its columns) are written in `x_top_coord` for the points under them.
+A grid of panels lined up in rows and columns (a lattice, or facet grid), drawn in one style, is one graph when something names its panels apart (strips, whether framed or not; titles of their own over panels on the first panel's scale; or, for panels of one category axis, their numbers) and the panels share their scales as a facet grid's do: the y scale along each row and the x scale along each column, by repeated tick values or by labels on the outer panels only.  Panels each on a scale of their own stay graphs of their own, and a figure caption between two grids keeps them apart.  In a grid of panels (a facet grid), the name in the strip above a panel is written in the `x_top_coord` column, and the name in a strip at a panel's side in the `y_right_coord` column; panels without strips, named by a title or numbered, have that name in `x_top_coord`.  This holds whether the grid is one graph or each panel is a graph of its own: a strip over the top panel of a column names every panel of that column, and a strip at the end of a row every panel of that row.  Where the rows are named by strips and the columns are not, each column is named by its y axis title, written in `x_top_coord` ("Relative bias").  Where the strips on top are in groups, each group named over its first strip (DM, MU, TI, XD over three strips each), the panels are one graph and the group's name is written in the `x_top_group` column, after `x_top_coord`.  Names set over groups of a plot's columns with no strips (a table's scenario names, each over its columns) are written in `x_top_coord` for the points under them.  A lattice of panels in rows and columns, each with scales of its own and a description of its own under its x axis, all sharing one y description, is one graph: each panel's x description is written in `x_top_coord`, its values in `x_coord` and the shared description's column (dpqv-049's 36 density plots).
 
 A second number printed in brackets with an x value (an axis label "50% (71)", a value printed at a bar's end "5032 (166)") is written in the `x_coord_2` column.  A number printed at a bar's end that disagrees with the measured value is written in the `x_printed` column, the measured value in `x_coord`.
 
 A heat map with no colour bar whose cells hold printed numbers is written with the printed number as each cell's value.  A cell cut into several parts, each with its own number (four triangles: top, right, bottom, left), is written with all of them, clockwise from the top: "0.38,-0.14,-0.1,0.11".
 
 Box plots dodged side by side (one box per series at each place) with no space between them are written at the position of the sides that touch (x for upright boxes, y for horizontal ones): two related boxes do not share one x, so the place they stand for is where they meet.  Boxes with space between them keep their own positions.
+
+A ridgeline plot (a density for each category, each drawn over its own baseline) is written with each corner's category and its height over the baseline, in units of the spacing between baselines, in one cell: "Mon,0.0054" in `y_coord` when the categories run up the y axis, and in `x_coord` when the plot is turned on its side and the categories run along x ("2013,0.0003"), with the value read on the other axis in the other column.
+
+An arrow chart (each category an arrow from one value to another) is written with each arrow's tail and head in `x_coord`, "tail,head" (so "1054,597.6" for an arrow pointing left from 1054 to 597.6), with symbol `filled-arrow`.
+
+A letter-value (boxen) plot is written as box-q1, box-median and box-q3 for its widest box and, for each narrower box, its lower and upper ends as lv-8-lower and lv-8-upper (the eighths: 12.5% and 87.5%), lv-16-lower and lv-16-upper (the sixteenths), and so on.
+
+A bean plot of two halves (R's beanplot, side="both"), its two categories named inside the plot over the halves, is written with each half's outline as a ridgeline turned on its side: `x_coord` "Classical,0.73", the category and the corner's distance from the middle line in units of the widest corner of the two halves; the line in each half as symbol `bean-line` at its category; and a line across the plot as symbol `line` at both categories.
+
+A heat map drawn as a picture whose colour key labels each stretch of its colours with a range ("2.50178 to 3") is written with each cell's range in the `value` column, "min,max" ("2.50178,3"); a label that is no range is written as it is ("3+").
+
+Violins drawn as outlines alone (no box inside) are written as box-min and box-max at their ends.
+
+Categories parted into groups by dotted lines across the plot, each group named under the category names, are written with the group's name in the `x_group` column.
 
 Categories named in two rows of labels (a name for each category, repeated in every group, and a name for each group) are written with the category's name in `x_coord` and its group's name in the `x_group` column: M in `x_coord` and P in `x_group` for M above the axis line over P below it.
 
@@ -110,7 +125,7 @@ If a graph is not extracted as an image, and you suspect it has a vector form th
 
 Messages are written to standard error; the csv output is not affected by them.  Those starting `warning:` say that something could not be read, or was read with less certainty than usual; a `note:` is for information only.
 
-* `a picture covers 71% of its plot, most likely many data points drawn as one image (rasterised); they are not read`: the plot holds a raster image, usually because the plotting program drew a large number of points as a picture (e.g., matplotlib's `rasterized=True`, or a scatter plot exported as an image).  Only vector graphics are read, so the points in the picture are not output.
+* `a picture covers 71% of its plot, most likely many data points drawn as one image (rasterised); they are not read`: the plot holds a raster image, usually because the plotting program drew a large number of points as a picture (e.g., matplotlib's `rasterized=True`, or a scatter plot exported as an image).  Only vector graphics are read, so the points in the picture are not output; when the graph's legend is all that is drawn as vector graphics, nothing is output for that graph.
 * `a corrupt ASCII85Decode stream was skipped (...)`, `a corrupt FlateDecode stream was skipped (...)`: a compressed stream in the file cannot be decoded (the file is damaged, or was written by a faulty program).  What it draws is ignored, and the rest of the page is still read; any graph drawn in that stream is lost.
 * `pages 19, 20, 21, 22: graphs found, but no data points in them`: axes were found, but nothing inside them was recognised as a data point, e.g., a line chart with no markers, a picture with axes drawn around it, or a chart kind that is not supported.
 * `page 108 ran out of memory and was skipped`: the page needed more memory than is available; the other pages are still processed.

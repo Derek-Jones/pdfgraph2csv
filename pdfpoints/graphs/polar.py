@@ -19,7 +19,7 @@ from ..scales import fit_axis
 from .radial_common import Chart, Ring, distinct_corners
 
 _RING_MIN_PT = 10        # a ring (grid circle or polygon) is 10 pt across or more
-_RING_ROUND = 0.02       # its corners at one distance from its middle within 2%
+RING_ROUND = 0.02       # its corners at one distance from its middle within 2%
 _RING_CLOSE = 0.02       # closed: its ends within 2% of its radius
 _RING_EVEN_DEG = 3.0     # a polygon's corners evenly spread within 3 degrees
 _POLY_MAX = 16           # a polygon ring has 3 to 16 corners
@@ -48,7 +48,7 @@ def _ring(p: Path) -> Ring | None:
     cx, cy = sum(q[0] for q in pts) / n, sum(q[1] for q in pts) / n
     ds = [math.hypot(q[0] - cx, q[1] - cy) for q in pts]
     r = sum(ds) / n
-    if 2 * r < _RING_MIN_PT or max(abs(d - r) for d in ds) > _RING_ROUND * r:
+    if 2 * r < _RING_MIN_PT or max(abs(d - r) for d in ds) > RING_ROUND * r:
         return None
     if math.dist(raw[0], raw[-1]) > _RING_CLOSE * r and not sp.closed:
         return None

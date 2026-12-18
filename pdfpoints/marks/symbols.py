@@ -33,7 +33,7 @@ from ..geometry import (
     vertices,
 )
 from ..model import RGB, Box, PartKey, Path, Point, Subpath, Symbol, resolve_named_tuple
-from ..shapes import _RAYS_MIN, _VERTEX_SAME_FRAC, as_closed, classify_subpath
+from ..shapes import RAYS_MIN, VERTEX_SAME_FRAC, as_closed, classify_subpath
 from ..spatial import DisjointSets
 
 # a straight stroke that may be an arm of a '+', 'x' or '*': (path idx, one end, the other, colour)
@@ -70,6 +70,7 @@ def _containers(boxes: list[Box]) -> list[tuple[int, int]]:
     return out
 
 
+_MARKER_MIN_PT = 0.05  # a marker is 0.05 pt across or more (tsai2013-002's 0.04 pt dots of a dotted line; song2025rigorous-002's 0.084 pt circles and 2204.07073-010's 0.082 pt squares are markers)
 _WORD_OUTLINES = 3   # a path of 3 outlines or more
 _WORD_FRAC = 0.5     # fewer than half of them marker shapes: a word of outlined letters
 _HOLE_CENTRE = 0.15  # a marker's hole is centred within 0.15 of its size
@@ -123,6 +124,10 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
                         open_lines.append((p.idx, ln[0], ln[1], p.fill_rgb))
                 continue
             c = cls[k]
+            if c and c["size"] < _MARKER_MIN_PT:
+                # (a shape under 0.05 pt is no marker: tsai2013-002's dotted
+                # lines, each dot a filled square 0.04 pt wide)
+                c = None
             if c and k in hole_of:
                 # a marker's hole repeats its shape around the same centre
                 # (an open marker drawn as an outline); any other hole means
@@ -307,7 +312,7 @@ def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
     out: list[Symbol] = []
     for (idx, rgb, _hx, _hy), ks in groups.items():
         ks = [k for k in ks if k not in taken]
-        if len(ks) < _RAYS_MIN:
+        if len(ks) < RAYS_MIN:
             continue
         hub_end = []
         for k in ks:
@@ -326,7 +331,7 @@ def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
         tips = [t for _h, t in hub_end]
         shape = "asterisk"
         if len(tips) == 4:
-            tol = _VERTEX_SAME_FRAC * 2 * max(lens)
+            tol = VERTEX_SAME_FRAC * 2 * max(lens)
             level = all(abs(q[0] - hub[0]) <= tol or abs(q[1] - hub[1]) <= tol for q in tips)
             shape = "plus" if level else "cross"
         out.append({"shape": shape, "cx": hub[0], "cy": hub[1], "size": 2 * max(lens),
@@ -444,6 +449,12 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
                 continue
             aligned = all(axis_aligned(bk[0].a, bk[0].b) for bk in buckets)
             shape = "plus" if aligned else "cross"
+        elif len(buckets) == 3 and (diag := _cross_under_bar(buckets)) is not None:
+            # (a cross with a level or upright stroke through it is no
+            # asterisk - an asterisk's rays are spread evenly - but a cross
+            # marker on an error bar without caps, the bar's line as long
+            # as its arms: pdf-stress seed 8, b1c4a25d78bc, e252287f85cb)
+            buckets, shape = diag, "cross"
         else:
             shape = "asterisk"
         for k in range(min(len(bk) for bk in buckets)):
@@ -457,8 +468,20 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
     return _join_asterisks(stars + out)
 
 
-_ASTERISK_CELL = 0.1     # asterisk parts filed by centre to 0.1 pt
-_ASTERISK_CENTRE = 0.05  # a plus and a cross centred within 5% of the smaller
+def _cross_under_bar(buckets: list[list[_Stroke]]) -> list[list[_Stroke]] | None:
+    """Of strokes in three directions, the two diagonal ones when they are
+    perpendicular and the third is level or upright: a cross with a bar
+    through it.  None otherwise."""
+    straight = [bk for bk in buckets if axis_aligned(bk[0].a, bk[0].b)]
+    diag = [bk for bk in buckets if not axis_aligned(bk[0].a, bk[0].b)]
+    if len(straight) != 1 or len(diag) != 2:
+        return None
+    d = abs(diag[0][0].ang - diag[1][0].ang)
+    return diag if abs(min(d, 180 - d) - 90) < _PERPENDICULAR_DEG else None
+
+
+_ASTERISK_CELL = 0.5     # asterisk parts filed by centre in cells of 0.5 pt (0.1 missed UCL_PhD_LusineTarkhanyan_2015-162's parts 0.28 pt apart)
+_ASTERISK_CENTRE = 0.1   # a plus and a cross centred within 10% of the smaller (UCL_PhD_LusineTarkhanyan_2015-162: SPSS draws the plus's level arm 0.28 pt off its middle, 5.6%)
 _ASTERISK_SIZES = 0.5    # of sizes within a factor 2
 
 
@@ -481,15 +504,15 @@ def _join_asterisks(syms: list[Symbol]) -> list[Symbol]:
     # ESEUR-102's 82 000 pluses each scanned thousands, 8 s)
     cells = collections.defaultdict(list)
     for i, k in marks:
-        cells[(round(syms[k]["cx"], 1), round(syms[k]["cy"], 1))].append((i, k))
+        cells[(round(syms[k]["cx"] / _ASTERISK_CELL), round(syms[k]["cy"] / _ASTERISK_CELL))].append((i, k))
     orders = {c: [i for i, _ in v] for c, v in cells.items()}
     gone = set()
     for k, s in enumerate(syms):
         if k in gone or s["shape"] not in ("plus", "cross"):
             continue
         other = "cross" if s["shape"] == "plus" else "plus"
-        spot = {(round(s["cx"] + dx, 1), round(s["cy"] + dy, 1))
-                for dx in (-_ASTERISK_CELL, 0.0, _ASTERISK_CELL) for dy in (-_ASTERISK_CELL, 0.0, _ASTERISK_CELL)}
+        kx, ky = round(s["cx"] / _ASTERISK_CELL), round(s["cy"] / _ASTERISK_CELL)
+        spot = {(kx + dx, ky + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
         # drawn together: o.idx <= s.last + 2 and o.last >= s.idx - 2
         cands = []
         for c in spot:

@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,"Boxplots of ages, incorporating weights, for the psus in stratum 5. The width of each boxplot",,,,,35,17,49,12,20
+1,2,Age distribution for each psu in Stratum 5. The area of each circle is proportional to the sum,,,,,39,17,49,12,20

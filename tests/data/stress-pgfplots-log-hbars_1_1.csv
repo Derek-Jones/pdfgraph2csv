@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,1.46e-01,Eel,steelblue,#1f77b4
+1,1,bar,,0,4.82e-01,Gnu,steelblue,#1f77b4
+1,1,bar,,0,1.17e+00,Ant,steelblue,#1f77b4
+1,1,bar,,0,7.39e+01,Cat,steelblue,#1f77b4
+1,1,bar,,0,9.47e+01,Bee,steelblue,#1f77b4
+1,1,bar,,0,3.46e+02,Dog,steelblue,#1f77b4
+1,1,bar,,0,5.78e+02,Fox,steelblue,#1f77b4

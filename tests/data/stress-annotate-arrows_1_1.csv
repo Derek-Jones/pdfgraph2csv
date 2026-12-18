@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-arrow,,0,"5.799999931,3.0999999085",Eel,steelblue,#1f77b4
+1,1,filled-arrow,,0,"53.9999999119,10.0000002265",Gnu,steelblue,#1f77b4
+1,1,filled-arrow,,0,"90.999999978,10.9999999107",Bee,steelblue,#1f77b4
+1,1,filled-arrow,,0,"33.9999999853,40.9999999718",Dog,steelblue,#1f77b4
+1,1,filled-arrow,,0,"68.9999999486,74.0000001994",Cat,steelblue,#1f77b4
+1,1,filled-arrow,,0,"49.000000022,83.9999999791",Ant,steelblue,#1f77b4
+1,1,filled-arrow,,0,"90.999999978,87.0000001457",Fox,steelblue,#1f77b4

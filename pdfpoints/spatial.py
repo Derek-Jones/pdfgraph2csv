@@ -33,7 +33,7 @@ from typing import (
     TypeVar,
 )
 
-from .model import Box
+from .model import CHECKING, Box
 
 if TYPE_CHECKING:
     from .page import Page
@@ -227,27 +227,43 @@ class SortedIndex(Generic[_I]):
 _T = TypeVar("_T")
 
 
+def _fingerprint(source: Sequence[Any]) -> tuple[tuple[int, Any], ...]:
+    """What a page index's validity rests on besides the collection and its
+    length (PageIndex.get): which item is at each place, and a graph's
+    box.  With PDFPOINTS_CHECK_MODEL a cached index whose collection no
+    longer matches this is an error (none in the test PDFs, 2026-12-13)."""
+    return tuple((id(x), tuple(x["rect"]) if isinstance(x, dict) and "rect" in x else None) for x in source)
+
+
 class PageIndex:
     """The spatial indexes of one page (page.index), each built once, on
     first use, and shared by the steps that need it.  An index is named
     and built from a collection (the page's paths, its texts, a list of
     symbols); it is rebuilt when asked for a different collection (a new
     list, or one whose length changed), so that a step never sees an
-    index of a list it no longer uses."""
+    index of a list it no longer uses.  An item replaced in place, or a
+    graph's box moved, is not seen; PDFPOINTS_CHECK_MODEL makes it an error
+    (_fingerprint)."""
 
     def __init__(self, page: Page) -> None:
         self.page = page
         self._built = {}                 # name -> (collection, its length, index)
+        self._prints: dict[str, tuple[tuple[int, Any], ...]] = {}   # (PDFPOINTS_CHECK_MODEL: _fingerprint)
 
     def get(self, name: str, source: Sequence[Any], build: Callable[[], _T]) -> _T:
         """The index `name` of `source`, made by `build()` when not yet made
         for this very collection."""
         got = self._built.get(name)
         if got is not None and got[0] is source and got[1] == len(source):
+            if CHECKING and self._prints.get(name) != _fingerprint(source):
+                raise ValueError(f"page index {name!r} is stale: its collection changed in place "
+                                 "(an item replaced, or a graph's box moved) since it was built")
             kept: _T = got[2]
             return kept
         index = build()
         self._built[name] = (source, len(source), index)
+        if CHECKING:
+            self._prints[name] = _fingerprint(source)
         return index
 
     def last(self, name: str, kind: type[_T]) -> _T | None:

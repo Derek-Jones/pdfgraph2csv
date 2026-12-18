@@ -239,7 +239,7 @@ class Document:
         if msg not in self.warnings:
             self.warnings.append(msg)
 
-    def pages(self) -> list[Any]:
+    def pages(self) -> list[PDFPage]:
         return self._pages
 
 
@@ -275,7 +275,7 @@ def _font_codes(font: Any) -> int:
 _PAINT_RE = re.compile(rb"(?<![^\s\]\)>}])(?:S|s|f\*?|F|B\*?|b\*?)(?![^\s\[\(<{/%])")
 
 
-def has_vector_graphics(page: Any) -> bool:
+def has_vector_graphics(page: PDFPage) -> bool:
     """Does the page paint any path - in its content, in the Form XObjects
     of its resources (and theirs) or in the glyphs of its Type 3 fonts?
     A fast look at the decoded streams for a path-painting operator, before
@@ -286,7 +286,7 @@ def has_vector_graphics(page: Any) -> bool:
     try:
         streams = list(_streams(page.contents))
         seen = set()
-        todo = [page.resources]
+        todo: list[Any] = [page.resources]          # (resource dictionaries, unresolved)
         while todo:
             res = resolve1(todo.pop())
             if not isinstance(res, dict) or id(res) in seen:

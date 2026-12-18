@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,Partially Correct Rules,3.99998,darkslategray,#333333
+1,1,box-min,,0,Partially Correct Rules,1,white,#ffffff
+1,1,box-q1,,0,Partially Correct Rules,1,white,#ffffff
+1,1,box-median,,0,Partially Correct Rules,1.5,white,#ffffff
+1,1,box-q3,,0,Partially Correct Rules,2,white,#ffffff
+1,1,box-max,,0,Partially Correct Rules,2,white,#ffffff

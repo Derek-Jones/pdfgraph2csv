@@ -5,6 +5,7 @@ corners where their direction changes, holes where values are missing.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Callable
 
 from ...geometry import (
@@ -16,8 +17,8 @@ from ...geometry import (
 )
 from ...model import RGB, GraphOut, LinePiece, Path, Point, Subpath, is_nominal
 from .resample import slot_places
-from .shared import _SAME_POINT_PT, Dash, simplify
-from .stroked import _DASH_JOIN_PT
+from .shared import SAME_POINT_PT, Dash, nearest_on_segment, simplify
+from .stroked import DASH_JOIN_PT
 
 _BENT_MIN_SEGS = 5       # a dash bent at a corner: a closed outline of 5 to 8 straight edges (Ernkvist_PhD-109: 6)
 _BENT_MAX_SEGS = 8        # (Ernkvist_PhD-109: 5 to 7)
@@ -32,6 +33,7 @@ _SHORT_DASH_ASPECT = 1.8  # (1.8 when one colour draws several dashed lines)
 
 
 _DASH_MAX_FRAC = 0.1     # and under 10% of the plot
+_DASH_RIGHT_MAX_PT = 15  # beside a scale on the right, a line's dashes 15 pt or shorter (ssrn-282172-031: 6; w11093-031's notes 20 to 32)
 
 
 _DASHED_MIN = 6          # 6 dashes or more
@@ -88,11 +90,19 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
     dashes: dict[RGB | None, list[Dash]] = {}   # colour -> its dashes
     bent_ends: set[tuple[Point, Point]] = set()  # (the ends of dashes bent round a corner)
     stubs: dict[RGB | None, list[Dash]] = {}    # (shorter dashes, under 2.5 : 1 - see below)
+    dots: dict[RGB | None, list[tuple[list[Point], int]]] = {}  # (small four-sided pieces: dotted_lines)
     # (the plot box may reach past the axis lines to the ends of ticks
     # drawn outwards as filled dashes: those outside the lines are ticks -
     # Google-consumer-workloads-data-movement-004's y ticks, read as a line)
     ya, xa = graph["y"], graph["x"]
-    left = ya["pos"] if ya.get("has_line") and ya.get("orient") == "y" and ya["pos"] > x0 + 0.5 else None
+    # (a y axis at the right side has its ticks beyond it: ssrn-282172-031's
+    # Excel charts, the scale on the right - every dash lay left of it)
+    left = ya["pos"] if ya.get("has_line") and ya.get("orient") == "y" and x0 + 0.5 < ya["pos"] < (x0 + x1) / 2 \
+        else None
+    # (so, beside a scale on the right, long strokes drawn as filled shapes
+    # are no dashes of a line: w11093-031's arrowed notes and period marks,
+    # 20 to 32 pt, made a line once that scale no longer hid every dash)
+    right = ya.get("has_line") and ya.get("orient") == "y" and ya["pos"] >= (x0 + x1) / 2
     foot = xa["pos"] if xa.get("has_line") and xa.get("orient") == "x" and xa["pos"] > y0 + 0.5 else None
     for p in paths:
         if not p.fill or p.stroke:
@@ -103,7 +113,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
             # (a round-capped dash by its centre line; else one bent where
             # the line turns, 5 to 8 edges, by its spread - Ernkvist_PhD-109's,
             # square-capped, its bend at times rounded)
-            closed = sp.closed or math.dist(sp.start, sp.segs[-1][-1]) <= _SAME_POINT_PT
+            closed = sp.closed or math.dist(sp.start, sp.segs[-1][-1]) <= SAME_POINT_PT
             may_bend = _BENT_MIN_SEGS <= len(sp.segs) <= _BENT_MAX_SEGS and closed
             if sp.segs.has_curves() or may_bend:
                 got = _round_or_bent(sp, may_bend)
@@ -126,6 +136,8 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
                 continue
             e = [math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]) for i in range(4)]
             longs = max(e[0], e[1]), min(e[0], e[1])
+            if 0 < longs[1] and longs[0] <= _DOTTED_PIECE_PT:
+                dots.setdefault(p.fill_rgb, []).append((q, p.idx))   # (perhaps a dot of a dotted line)
             if longs[1] <= 0 or longs[0] / longs[1] < _SHORT_DASH_ASPECT or longs[0] > _DASH_MAX_FRAC * max(w, h):
                 continue        # not slender, or too long for a dash
             stubby = longs[0] / longs[1] < _DASH_ASPECT
@@ -181,6 +193,14 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
             ds = sorted(ds + stubs[rgb])
             chains = _dash_chains(ds)
         groups += [(rgb, c) for c in chains]
+    if right:
+        # (pieces end to end, a solid line drawn in pieces, stay: ssrn-
+        # 282172-031's "software high", a piece from year to year)
+        def joined(ds: list[tuple[Point, Point, int]]) -> bool:
+            gaps = [math.dist(p[1], q[0]) for p, q in zip(ds, ds[1:])]
+            return bool(gaps) and sum(1 for g in gaps if g <= _SOLID_GAP_PT) >= _SOLID_SHARE * len(gaps)
+        groups = [(rgb, ds) for rgb, ds in groups
+                  if median(math.dist(a, b) for a, b, _ in ds) <= _DASH_RIGHT_MAX_PT or joined(ds)]
     for rgb, ds in groups:
         # (bent dashes only among straight ones, half the chain or more: a
         # stacked area's band pieces of five to eight edges are no dashes -
@@ -198,7 +218,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
             ang = abs(math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1[0] * d2[0] + d1[1] * d2[1]))
             if ang > math.radians(2):
                 v = line_intersection(a1, d1, a2, d2)
-                if v and b1[0] - _DASH_JOIN_PT <= v[0] <= a2[0] + _DASH_JOIN_PT:
+                if v and b1[0] - DASH_JOIN_PT <= v[0] <= a2[0] + DASH_JOIN_PT:
                     pts.append(v)              # corner in the gap
                 elif v and a1[0] <= v[0] <= b1[0]:
                     pts.append(v)              # corner inside a dash
@@ -211,7 +231,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
             # BassModelWithExplanatoryParameters-003's Excel dotted curves,
             # 101 parallelograms 0.75 x 0.3 pt each)
             mids = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b, _ in ds]
-            pts = simplify([ds[0][0], *mids, ds[-1][1]], max(_SAME_POINT_PT, _DOT_TOL_FRAC * median(lens)))
+            pts = simplify([ds[0][0], *mids, ds[-1][1]], max(SAME_POINT_PT, _DOT_TOL_FRAC * median(lens)))
         # on a dense labelled x axis (dates, categories) every series has its
         # corners at the label positions: read the dashed line there, as
         # gentle bends between dashes are easy to miss
@@ -234,10 +254,120 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
         # pattern - Ernkvist_PhD-090's 1988, 1.2 pt past its last dash)
         holes = [(u + usual, v - usual) for u, v, g in gaps
                  if usual > 0 and g > _HOLE_GAPS * usual and v - u > 2 * usual]
-        series.append({"pts": pts, "rgb": rgb, "style": ("dashed",), "idx": min(d[2] for d in ds),
+        # (pieces end to end with no gaps are a solid line drawn in pieces,
+        # one a segment: ssrn-282172-031's "software high", named by the
+        # legend's solid sample, not the dashed ones)
+        solid = bool(gaps) and sum(1 for *_, g in gaps if g <= _SOLID_GAP_PT) >= _SOLID_SHARE * len(gaps)
+        series.append({"pts": pts, "rgb": rgb, "style": ("solid", 0.0) if solid else ("dashed",), "idx": min(d[2] for d in ds),
                        "dash_lens": [math.dist(a, b) for a, b, _ in ds], "steps": sorted({d[2] for d in ds}),
                        "holes": holes})
+    used = {i for sr in series for i in sr["steps"]}   # (dashes of a chain too short for a line are free)
+    series += _dotted_lines(dots, dashes, stubs, used, w, series)
     return series
+
+
+_SOLID_GAP_PT = 1.0      # pieces under 1 pt apart end to end: a solid line (ssrn-282172-031)
+_SOLID_SHARE = 0.8       # (80% of the gaps: a piece may be missing)
+_DOTTED_PIECE_PT = 2.0   # a dot of a dotted line: a four-sided piece 2 pt long or less (logpaper5Rediscoveries-008)
+_DOTTED_REACH_PT = 6.0   # dots within 6 pt of one another make one run
+_DOTTED_MIN = 8          # a dotted line: 8 dots or more (a legend's sample has fewer)
+_DOTTED_SPAN_FRAC = 0.1  # spanning a tenth of the plot's width or more
+_DOTTED_SQUARE = 0.1     # a tile: an axis-aligned square, sides equal within 10% (ESEUR-slowpages)
+_DOTTED_CROWD = 5        # a dot with over five others within reach is in a crowd: tiles (gopinath2014mutations-004)
+_DOTTED_STRAY = 2.0      # a dot off the line through its neighbours by over 2 dot sizes is a stray (logpaper5Rediscoveries-007)
+_DOTTED_ON_LINE_PT = 1.0  # a dot within 1 pt of a line found is that line's (BassModelWithExplanatoryParameters-003)
+_DOTTED_JOINT_PT = 0.3   # a piece sharing a corner with a dash (within 0.3 pt) is the dashed line's joint
+
+
+def _tile_like(q: list[Point]) -> bool:
+    """Whether a four-sided piece is an axis-aligned square (sides level or
+    upright, within 0.01 pt, of one length within 10%)."""
+    if len(q) != 4:
+        return False
+    e = [(q[(k + 1) % 4][0] - q[k][0], q[(k + 1) % 4][1] - q[k][1]) for k in range(4)]
+    if not all(abs(dx) <= 0.01 or abs(dy) <= 0.01 for dx, dy in e):
+        return False
+    a, b = math.hypot(*e[0]), math.hypot(*e[1])
+    return max(a, b) > 0 and abs(a - b) <= _DOTTED_SQUARE * max(a, b)
+
+
+def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes: dict[RGB | None, list[Dash]],
+                  stubs: dict[RGB | None, list[Dash]], used: set[int], w: float,
+                  found: Sequence[LinePiece] = ()) -> list[LinePiece]:
+    """Dotted lines of dots too square to show a direction (Excel through
+    PScript5: logpaper5Rediscoveries-008's W and BadFix curves, rectangles
+    0.78 x 1.56 pt and rhombi turned along the curve): per colour, the small
+    four-sided pieces (2 pt or less) that are no dash of a line found, nor a
+    joint of a dashed line (sharing a corner with a dash, within 0.3 pt), in runs of pieces within 6 pt of one another - 8 or more,
+    spanning a tenth of the plot's width.  The line runs through their
+    middles, left to right, simplified to within half a dot."""
+    out: list[LinePiece] = []
+    # (every colour's dots, for the crowds: a heat map's tiles of one colour
+    # stand apart, among others' - ESEUR-slowpages)
+    cell = _DOTTED_REACH_PT
+    grid: dict[tuple[int, int], list[Point]] = {}
+    for qs in dots.values():
+        for q0, _i0 in qs:
+            grid.setdefault((int(q0[0][0] // cell), int(q0[0][1] // cell)), []).append(q0[0])
+    for rgb, ps in dots.items():
+        # (stubs are free: a dotted line's dots may be 2 : 1, chained as
+        # stubs only beside dashes of their own colour)
+        ends = [v for a, b, _ in dashes.get(rgb, []) for v in (a, b)]
+        dash_idx = {d[2] for d in dashes.get(rgb, [])}
+        dash_pts = [q for q, i in ps if i in dash_idx]
+        free = [(q, i) for q, i in ps if i not in used and i not in dash_idx]
+        if len(free) < _DOTTED_MIN:
+            continue
+        # (the corners of every dash of the colour, for the joints)
+        # (dots in a crowd - over five others of any colour within reach - are tiles, no
+        # dotted line: gopinath2014mutations-004's and ESEUR's heat maps; a
+        # dotted line's dot has two or so either side)
+        def crowded(q: list[Point]) -> bool:
+            k = (int(q[0][0] // cell), int(q[0][1] // cell))
+            return sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) for o in grid.get((k[0] + dx, k[1] + dy), ())
+                       if math.dist(o, q[0]) <= _DOTTED_REACH_PT) - 1 > _DOTTED_CROWD
+        free = [(q, i) for q, i in free if not crowded(q)]
+        joints = [v for q in dash_pts for v in q] + ends
+        free = [(q, i) for q, i in free if not any(math.dist(v, c) <= _DOTTED_JOINT_PT for v in q for c in joints)]
+        # (dots on a line found already are its own, left over:
+        # BassModelWithExplanatoryParameters-003's dotted curves, read
+        # through the middles of most of their dots)
+        segs = [(a, b) for sr in found if sr["rgb"] == rgb for a, b in zip(sr["pts"], sr["pts"][1:])]
+        if segs:
+            def on_line(q: list[Point], segs: list[tuple[Point, Point]] = segs) -> bool:
+                c = (sum(v[0] for v in q) / len(q), sum(v[1] for v in q) / len(q))
+                return any(math.dist(c, nearest_on_segment(c, a, b)) <= _DOTTED_ON_LINE_PT for a, b in segs
+                           if min(a[0], b[0]) - 2 <= c[0] <= max(a[0], b[0]) + 2)
+            free = [(q, i) for q, i in free if not on_line(q)]
+        # (axis-aligned squares are tiles: the sparse edges of ESEUR-
+        # slowpages' heat maps; Excel's dots are oblongs and rhombi turned
+        # along the curve)
+        free = [(q, i) for q, i in free if not _tile_like(q)]
+        mids = [((sum(v[0] for v in q) / len(q), sum(v[1] for v in q) / len(q)), max(math.dist(q[k], q[(k + 1) % len(q)]) for k in range(len(q))), i)
+                for q, i in free]
+        mids.sort()
+        runs: list[list[tuple[Point, float, int]]] = []
+        for m in mids:
+            for r in runs:
+                if any(math.dist(m[0], o[0]) <= _DOTTED_REACH_PT for o in r[-4:]):
+                    r.append(m)
+                    break
+            else:
+                runs.append([m])
+        for r in runs:
+            if len(r) < _DOTTED_MIN or r[-1][0][0] - r[0][0][0] < _DOTTED_SPAN_FRAC * w:
+                continue
+            size = median(z for _, z, _ in r)
+            # (a stray dot of a line beside it, off the line through its
+            # neighbours by over two dot sizes, is left out: logpaper5-
+            # Rediscoveries-007's Year 3 took a dot 6.6 pt off at one x)
+            cs = [c for c, _, _ in r]
+            keep = [cs[0]] + [b for a, b, c in zip(cs, cs[1:], cs[2:])
+                              if math.dist(b, nearest_on_segment(b, a, c)) <= _DOTTED_STRAY * size] + [cs[-1]]
+            pts = simplify(keep, max(SAME_POINT_PT, 0.5 * size))
+            out.append({"pts": pts, "rgb": rgb, "style": ("dashed",), "idx": min(i for *_, i in r),
+                        "dash_lens": [z for _, z, _ in r], "steps": sorted({i for *_, i in r}), "holes": []})
+    return out
 
 
 _CHAIN_OVERLAP_FRAC = 0.1  # several lines: 10% of successive dashes side by side in x

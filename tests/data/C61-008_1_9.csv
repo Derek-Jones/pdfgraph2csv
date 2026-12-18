@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,9,filled-circle,,0,jedit3.2.1,132.001,black,#000000
+1,9,filled-circle,,0,jedit4.0,152.999,black,#000000
+1,9,filled-circle,,0,jedit4.1,183.001,black,#000000
+1,9,filled-circle,implementation inheritance does not vary too much over the evolution history when controlled for size.,0,jedit4.2,203.999,black,#000000
+1,9,filled-circle,implementation inheritance does not vary too much over the evolution history when controlled for size.,0,jedit4.3,209.001,black,#000000

@@ -4,9 +4,9 @@ violins.
 
 from __future__ import annotations
 
-import bisect
 import collections
 import math
+from collections.abc import Sequence
 from typing import Literal, TypedDict
 
 from ..geometry import (
@@ -21,11 +21,18 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import RGB, Box, GraphOut, Path, Subpath, Symbol, is_nominal
+from ..model import RGB, Box, GraphOut, Path, Point, Subpath, Symbol, is_nominal
 from ..scope import PageCache
+from ..shapes import subpath_shape
 from ..spatial import SortedIndex
 
-BOX_SHAPES = ("box-min", "box-q1", "box-median", "box-q3", "box-max")
+# a letter-value (boxen) plot's boxes beyond the fourths (charts.letters):
+# the eighths, sixteenths, ... - lv-8-lower is the 12.5th percentile,
+# lv-8-upper the 87.5th (vub-tr-soft-20-08-006: down to the 2048ths)
+LETTER_DEPTHS = tuple(2 ** k for k in range(3, 17))
+LETTER_SHAPES = tuple(f"lv-{d}-{end}" for d in LETTER_DEPTHS for end in ("lower", "upper"))
+# (and a bean plot's line in each half: charts.beans)
+BOX_SHAPES = ("box-min", "box-q1", "box-median", "box-q3", "box-max") + LETTER_SHAPES + ("bean-line",)
 
 # an upright stroke or thin piece of a violin: (x, low end, high end, width, path)
 _Upright = tuple[float, float, float, float, Path]
@@ -34,15 +41,89 @@ _BOX_CLOSE_PT = 0.01  # a box's outline closed within 0.01 pt
 _BOX_MIN_PT = 0.5     # a box is 0.5 pt or more one way
 
 
+_NOTCH_SAME_PT = 0.05  # a notched box's corners level or upright within 0.05 pt (diss_finalfinal-138: 0)
+
+
+def _notched_box(sp: Subpath) -> tuple[Box, float] | None:
+    """A notched box (matplotlib's boxplot(notch=True), diss_finalfinal-138):
+    ten straight edges round from the lower left corner - across the
+    first quartile, up the right side to the notch, in to the median and
+    out again, up to the third quartile, across, and down the left side
+    likewise - its notch ends past the quartiles where the notch is wider
+    than the box (the "hinges").  (box from quartile to quartile, median),
+    else None."""
+    pts = vertices(sp)
+    if len(pts) > 10 and math.dist(pts[0], pts[-1]) <= _NOTCH_SAME_PT:
+        pts = pts[:-1]
+    if len(pts) == 11 and math.dist(pts[0], pts[10]) <= _NOTCH_SAME_PT:
+        pts = pts[:10]
+    if len(pts) != 10 or any(seg[0] != "l" for seg in sp.segs):
+        return None
+    # (from any corner, either way round: ggplot2's geom_boxplot(notch =
+    # TRUE) starts at the upper left corner and goes down - pdf-stress case
+    # 1e83bc6dc7dd)
+    for k in range(10):
+        for order in (pts[k:] + pts[:k], (pts[k:] + pts[:k])[::-1]):
+            got = _notched_from(order)
+            if got is not None:
+                return got
+    return None
+
+
+def _notched_from(pts: list[Point]) -> tuple[Box, float] | None:
+    """_notched_box for ten corners starting at the lower left one and going
+    round to the right."""
+    (ax, q1), (bx, q1b), (cx, _), (dx, med), (ex, _), (fx, q3), (gx, q3b), (hx, _), (ix, medb), (jx, _) = pts
+    t = _NOTCH_SAME_PT
+    x0, x1 = min(ax, bx), max(ax, bx)
+    if abs(q1 - q1b) > t or abs(q3 - q3b) > t or abs(med - medb) > t or x1 - x0 <= t or \
+            any(abs(x - x1) > t for x in (cx, ex, fx) if bx > ax) or \
+            any(abs(x - x0) > t for x in (gx, hx, jx) if bx > ax) or \
+            not (x0 + t < min(dx, ix) and max(dx, ix) < x1 - t) or \
+            abs((dx + ix) / 2 - (x0 + x1) / 2) > t or not (min(q1, q3) < med < max(q1, q3)):
+        return None
+    return (x0, min(q1, q3), x1, max(q1, q3)), med
+
+
+_BOX_RECT_SEGS = 12   # a box outline of 12 segments at most (repeated corners, side midpoints)
+
+
+def _plain_corners(pts: list[Point]) -> list[Point]:
+    """A closed outline's vertices less those repeated (within 0.01 pt) and
+    those on a straight axis-aligned side between their neighbours."""
+    out: list[Point] = []
+    for q in pts:
+        if not out or math.hypot(q[0] - out[-1][0], q[1] - out[-1][1]) > _BOX_CLOSE_PT:
+            out.append(q)
+    if len(out) > 1 and math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) <= _BOX_CLOSE_PT:
+        out.pop()
+    changed = True
+    while changed and len(out) > 4:
+        changed = False
+        for i in range(len(out)):
+            a, b, c = out[i - 1], out[i], out[(i + 1) % len(out)]
+            if (abs(a[0] - b[0]) <= _BOX_CLOSE_PT and abs(b[0] - c[0]) <= _BOX_CLOSE_PT) or \
+                    (abs(a[1] - b[1]) <= _BOX_CLOSE_PT and abs(b[1] - c[1]) <= _BOX_CLOSE_PT):
+                del out[i]
+                changed = True
+                break
+    return out
+
+
 def _box_rect(sp: Subpath) -> Box | None:
     """(x0, y0, x1, y1) of an axis-aligned rectangle traced by a subpath of
     straight segments (closed, or ending where it began), allowing one of
     no height (a box whose quartiles coincide), or None."""
     # (3 or 4 segments: 4 or 5 vertices - tested first, so that the
     # hundreds of thousands of one-stroke marks of a scatter cost nothing)
-    if len(sp.segs) not in (3, 4) or sp.segs.has_curves():
+    if not 3 <= len(sp.segs) <= _BOX_RECT_SEGS or sp.segs.has_curves():
         return None
     pts = vertices(sp)
+    if len(sp.segs) > 4:
+        # (corners given twice and points midway along the sides: lattice's
+        # bwplot boxes, ten segments - pdf-stress bundle of 2026-12-15,
+        # seed 3, e523469b45f1)
+        pts = _plain_corners(pts)
     if len(pts) == 5 and math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) <= _BOX_CLOSE_PT:
         pts = pts[:4]
     if len(pts) != 4:
@@ -63,6 +144,8 @@ def _box_rect(sp: Subpath) -> Box | None:
 # a box (or a violin's box) and its five points: box-min, box-q1, box-median, box-q3, box-max
 BoxPoints = tuple[Box, list[Symbol]]
 
+_CAPPED_TALL_PT = 2.0      # capped boxes: two 2 pt tall or more (LLMisBoxChocolatesNon-determinis-05: 14 and 56)
+_CAP_FOOT_FRAC = 0.9       # a cap at a box's foot: narrower than 90% of the box (LLMisBoxChocolatesNon-determinis-05: 50%)
 _VIOLIN_EDGE_PT = 0.3      # violin pieces at one x, colours and edges within 0.3
 _VIOLIN_MIN_SEGS = 20      # a violin outline has 20 segments or more
 _VIOLIN_LONG_SEGS = 8      # or 8 or more when 3 times as long as wide (2355585.2355594-022)
@@ -74,10 +157,13 @@ _VIOLIN_SQUAT_PT = 0.8     # (not as wide as tall when 0.8 pt or more)
 _VIOLIN_LEVEL_MAX_PT = 12  # level marks at most 12 pt wide
 _VIOLIN_THIN_PT = 0.05     # a hairline: 0.05 pt or less
 _VIOLINS_MIN_STROKES = 6   # 6 upright strokes or more
+_LONE_VIOLIN_STROKES = 2   # e504017ba97c (pdf-stress): 2 for a lone violin (its whisker and box)
 _VIOLIN_THICK = 1.6        # a thick stroke: 1.6 times the thin one or more
 _VIOLIN_MEDIAN_MIN = 1.5   # a median mark 1.5 to 6 times the thick stroke's width
 _VIOLIN_MEDIAN_MAX = 6     # (the widest median mark, in thick widths)
 _VIOLINS_MIN = 3           # 3 violins or more
+_VIOLIN_POLY_SEGS = 40     # seaborn-violin-396006cfc931 (pdf-stress): a violin of straight edges has 40 or more (seaborn 0.13: about 200)
+_VIOLIN_MEDIAN_IN = 0.5    # seaborn-violin-396006cfc931 (pdf-stress): a median mark inside the box, half to all its width (0.83)
 _VIOLIN_REF_FRAC = 0.8     # a reference level in 80% of the violins
 
 
@@ -126,6 +212,7 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
     ups: list[_Upright] = []
     levels: list[tuple[float, float, float, float, Path]] = []   # level marks: (x, y, width, thickness, path)
     outlines: list[Box] = []
+    polygons: set[Box] = set()      # (outlines of straight edges only: need an inner box of thick strokes)
     for p in paths:
         for sp in p.subpaths:
             if not sp.segs:
@@ -141,10 +228,17 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
             # (or of 8 edges or more when three times as long as wide: a
             # violin pointed as a diamond, 2355585.2355594-022's top row -
             # no round marker is so long)
-            if p.fill and w > 2 and h > _VIOLIN_MIN_PT and sp.segs.has_curves() and \
+            # (or of straight edges only, 40 or more, of any width, round
+            # an inner box of thick strokes: seaborn 0.13's violins are
+            # polygons, those of widely spread values narrower than their
+            # boxes, 1.7 pt - seaborn-violin-396006cfc931, pdf-stress)
+            if p.fill and h > _VIOLIN_MIN_PT and w > 2 and sp.segs.has_curves() and \
                     (len(sp.segs) >= _VIOLIN_MIN_SEGS or
                      (len(sp.segs) >= _VIOLIN_LONG_SEGS and h >= _VIOLIN_LONG * w)):
                 outlines.append(b)
+            elif p.fill and h > _VIOLIN_MIN_PT and w > _VIOLIN_MIN_PT and len(sp.segs) >= _VIOLIN_POLY_SEGS:
+                outlines.append(b)
+                polygons.add(b)
             if p.fill and not p.stroke:
                 # (pieces of any height: a flat violin's whisker and box are
                 # specks - not the dots of a dotted grid line, wider than tall)
@@ -152,7 +246,9 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
                     ups.append((cx, b[1], b[3], w, p))
                 elif h <= _VIOLIN_STROKE_PT and w >= _VIOLIN_STROKE_PT * h and w <= _VIOLIN_LEVEL_MAX_PT:
                     levels.append((cx, cy, w, h, p))
-            elif p.stroke and not p.fill and not p.dash and sp.segs.single_line_end() is not None:
+            elif p.stroke and not p.dash and sp.segs.single_line_end() is not None:
+                # (a line filled as well as stroked fills nothing: seaborn
+                # 0.13's median marks - seaborn-violin-396006cfc931)
                 # (no dashed or dotted line: grid lines and reference lines
                 # through the violins - 2355585.2355594-022's dotted rows,
                 # along each lying violin's middle)
@@ -161,7 +257,11 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
                     ups.append((cx, b[1], b[3], lw, p))
                 elif h <= _VIOLIN_THIN_PT and _VIOLIN_STROKE_PT * lw <= w <= _VIOLIN_LEVEL_MAX_PT:
                     levels.append((cx, cy, w, lw, p))
-    if len(ups) < _VIOLINS_MIN_STROKES or not outlines:
+    # (two strokes, a whisker and a box, are enough for a violin on the one
+    # tick of a category axis of one category - pdf-stress case e504017ba97c)
+    lone_axis = graph["y" if lying else "x"]["map"]
+    lone = lone_axis["kind"] == "nominal" and len(lone_axis["ticks"]) == 1
+    if len(ups) < (_LONE_VIOLIN_STROKES if lone else _VIOLINS_MIN_STROKES) or not outlines:
         return []
     ups.sort(key=lambda u: u[0])
     groups: list[list[_Upright]] = []
@@ -212,7 +312,15 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
         widths = collections.Counter(round(u[3], 2) for u in grp)
         thin = min(w for w, n in widths.items() if n == max(widths.values()))
         thick = [u for u in grp if u[3] >= _VIOLIN_THICK * thin]
-        if len(thick) == len(grp):
+        # (a polygon round a bare whisker is left to the box plots: a
+        # matplotlib violin with a box plot drawn over it, its box a
+        # rectangle - pdf-stress case 5cf2ceb07637)
+        if len(thick) == len(grp) or (not thick and box in polygons):
+            continue
+        # (a lone violin needs its inner box of thick strokes: a ggplot2
+        # box plot inside a violin, its box a rectangle, is left to the box
+        # plots - fuzzing-effectiveness-004)
+        if lone and not thick:
             continue
         x = sum(u[0] for u in grp) / len(grp)
         lo, hi = min(u[1] for u in grp), max(u[2] for u in grp)
@@ -223,8 +331,15 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
             # (no box: the quartiles coincide - a median line and the
             # whisker only, reported without them)
             q1, q3, tw = lo, hi, 2 * thin
+        # (or a mark inside the box, narrower than it and of another
+        # colour: seaborn 0.13's white median line across a box 5.6 pt
+        # thick, 4.7 pt long - seaborn-violin-396006cfc931, pdf-stress)
+        box_rgb = colour(thick[0]) if thick else None
         meds = [lv for lv in levels if abs(lv[0] - x) <= _VIOLIN_EDGE_PT and q1 - _VIOLIN_MIN_PT <= lv[1] <= q3 + _VIOLIN_MIN_PT
-                and _VIOLIN_MEDIAN_MIN * tw <= lv[2] <= _VIOLIN_MEDIAN_MAX * tw]
+                and (_VIOLIN_MEDIAN_MIN * tw <= lv[2] <= _VIOLIN_MEDIAN_MAX * tw or
+                     (box_rgb is not None and _VIOLIN_MEDIAN_IN * tw <= lv[2] <= tw and
+                      max(abs(a - b) for a, b in zip(lv[4].fill_rgb or lv[4].stroke_rgb or (0.0, 0.0, 0.0), box_rgb))
+                      > _VIOLIN_EDGE_PT))]
         ys = [lo, q1 if thick else None, None, q3 if thick else None, hi]
         if meds:
             # (the darkest, drawn first: a reference line laid over it is
@@ -260,6 +375,10 @@ def _violins(graph: GraphOut, paths: list[Path], lying: bool) -> list[BoxPoints]
     if len(out) >= _VIOLINS_ON_TICKS_MIN and ticks and \
             all(any(abs((pts[0]["cy"] if lying else pts[0]["cx"]) - t) <= _VIOLIN_TICK_PT for t in ticks)
                 for _, pts in out):
+        return out
+    # (one, on the tick of a category axis of one category: a violin plot of
+    # one group - pdf-stress case e504017ba97c, seaborn)
+    if len(out) == 1 and len(ticks) == 1 and abs((out[0][1][0]["cy"] if lying else out[0][1][0]["cx"]) - ticks[0]) <= _VIOLIN_TICK_PT:
         return out
     return []
 
@@ -329,10 +448,24 @@ def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     tol = _BOX_TOL_PT
     rects = {}
     hs, vs = [], []
+    # (the strokes' colours: a whisker stopping short of its box is of the
+    # box's outline colour - _boxes_upright)
+    h_rgb: dict[tuple[float, float, float], RGB | None] = {}
+    v_rgb: dict[tuple[float, float, float], RGB | None] = {}
     h_paths = {}
     for p in paths:
         for sp in p.subpaths:
+            if p.stroke and not p.fill and (cap := _bracket_cap(sp)) is not None:
+                # (a whisker's cap drawn as a bracket, no box: SamplingDesign_
+                # and_Analysis-318's S-PLUS box plots - its level stroke)
+                hs.append(cap)
+                continue
             r = _box_rect(sp) if (p.fill or p.stroke) else None
+            if r is None and (p.fill or p.stroke) and (nb := _notched_box(sp)) is not None:
+                # (a notched box: its quartiles and median from its corners,
+                # the median line drawn across the notch only)
+                r = nb[0]
+                hs.append((r[0], r[2], nb[1]))
             if r is None and (p.fill or p.stroke):
                 r = _box_rect_flat(sp)
             if r is not None:
@@ -357,6 +490,7 @@ def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
             a, b = seg
             if abs(a[1] - b[1]) <= _BOX_AXIS_PT and abs(a[0] - b[0]) > _BOX_AXIS_PT:
                 hs.append((min(a[0], b[0]), max(a[0], b[0]), a[1]))
+                h_rgb[_stroke_key(a[1], hs[-1][0], hs[-1][1])] = p.stroke_rgb
                 h_paths.setdefault((round(hs[-1][0], 2), round(hs[-1][1], 2), round(a[1], 2)), []).append(p)
             elif abs(a[0] - b[0]) <= _BOX_AXIS_PT and abs(a[1] - b[1]) > _BOX_AXIS_PT:
                 rgb = p.stroke_rgb or (0.0, 0.0, 0.0)
@@ -371,7 +505,26 @@ def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
                                   # MSR23_Anisha-003's whiskers run on past the top,
                                   # clipped, and its moccasin ones are not grey)
                 vs.append(((a[0] + b[0]) / 2, min(a[1], b[1]), max(a[1], b[1])))
+                v_rgb[_stroke_key(*vs[-1])] = p.stroke_rgb
     allr = [rp for lst in rects.values() for rp in lst]
+    # a filled dot inside a box, centred across it, is its median (lattice's
+    # bwplot: a box outline, dashed whiskers and a dot - pdf-stress bundle of
+    # 2026-12-15, seed 3, e523469b45f1): a stroke through it across the
+    # box, level for boxes up a number y axis, upright for lying ones
+    upright = graph["x"]["map"].get("kind") == "nominal"
+    for p in paths:
+        if not p.fill or len(p.subpaths) != 1 or subpath_shape(p.subpaths[0]) != "circle":
+            continue
+        d = subpath_bbox(p.subpaths[0])
+        cx, cy = (d[0] + d[2]) / 2, (d[1] + d[3]) / 2
+        for r, _q in allr:
+            w, h = r[2] - r[0], r[3] - r[1]
+            if upright and r[0] < d[0] and d[2] < r[2] and r[1] + tol < cy < r[3] - tol and \
+                    abs(cx - (r[0] + r[2]) / 2) <= _BOX_EDGE_FRAC * w:
+                hs.append((r[0], r[2], cy))
+            elif not upright and r[1] < d[1] and d[3] < r[3] and r[0] + tol < cx < r[2] - tol and \
+                    abs(cy - (r[1] + r[3]) / 2) <= _BOX_EDGE_FRAC * h:
+                vs.append((cx, r[1], r[3]))
     # a box of no length drawn as strokes only: its two ends and its median
     # one stroke three times over (Energy-Efficient_GPU_AllocFreqMan-008's
     # boxes at 1100 MHz and others, no rectangle drawn)
@@ -387,7 +540,17 @@ def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     def numeric(orient: Literal["x", "y"]) -> bool:
         m = graph[orient].get("map")
         return m is None or m.get("kind") != "nominal"
-    out = _boxes_upright(allr, hs, vs, x1 - x0, tol) if numeric("y") else []
+    # (violin bodies round boxes - filled outlines of 20 edges or more,
+    # straight or curved: ggplot2's geom_violin with a geom_boxplot inside,
+    # icsme22-007's one violin, a polygon of straight pieces)
+    bodies = [b for p, sp, b in _violin_parts(paths)
+              if p.fill and len(sp.segs) >= _PLAIN_BODY_SEGS and
+              width(b) > 2 and height(b) > 2 and x0 - tol <= b[0] and b[2] <= x1 + tol and
+              y0 - tol <= b[1] and b[3] <= y1 + tol]
+    def lone_tick(k: str) -> float | None:
+        mk = (graph["x"] if k == "x" else graph["y"])["map"]
+        return mk["ticks"][0][0] if mk["kind"] == "nominal" and len(mk["ticks"]) == 1 else None
+    out = _boxes_upright(allr, hs, vs, x1 - x0, tol, held=bodies, lone_at=lone_tick("x"), colours=v_rgb) if numeric("y") else []
     # (boxes that all end on the line of value 0 are bars hanging from (or
     # standing on) zero with error bars: the cap inside a bar looked like a
     # median, the bar beyond its end like a whisker -
@@ -395,7 +558,15 @@ def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     m = graph["y"]["map"]
     if out and m.get("kind") == "linear" and m.get("a"):
         yz = -m["b"] / m["a"]
-        if all(min(abs(r[1] - yz), abs(r[3] - yz)) <= tolerance(_BOX_BASE_PT, _BOX_BASE_FRAC, (y1 - y0)) for r, _ in out):
+        base = tolerance(_BOX_BASE_PT, _BOX_BASE_FRAC, (y1 - y0))
+        # (unless a cap stands at a box's foot on 0: a whisker of no
+        # length, which no bar has - LLMisBoxChocolatesNon-determinis-05's
+        # seaborn boxes of mostly zero values, their lower caps on 0)
+        def capped_foot(r: Box) -> bool:
+            cx, foot = (r[0] + r[2]) / 2, (r[1] if abs(r[1] - yz) <= abs(r[3] - yz) else r[3])
+            return any(abs(y - foot) <= tol and lo < cx < hi and hi - lo < _CAP_FOOT_FRAC * (r[2] - r[0]) and
+                       abs((lo + hi) / 2 - cx) <= tol for lo, hi, y in hs)
+        if all(min(abs(r[1] - yz), abs(r[3] - yz)) <= base for r, _ in out) and not any(capped_foot(r) for r, _ in out):
             return []
     if out or not numeric("x"):
         return out
@@ -403,7 +574,8 @@ def find_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     sw = [((r[1], r[0], r[3], r[2]), p) for r, p in allr]
     hs_t = [(lo, hi, x) for x, lo, hi in vs]
     vs_t = [(y, lo, hi) for lo, hi, y in hs]
-    out = _boxes_upright(sw, hs_t, vs_t, y1 - y0, tol, swapped=True)
+    out = _boxes_upright(sw, hs_t, vs_t, y1 - y0, tol, swapped=True, colours=h_rgb,
+                         held=[(b[1], b[0], b[3], b[2]) for b in bodies], lone_at=lone_tick("y"))
     back = []
     for r, pts in out:
         for q in pts:
@@ -439,6 +611,34 @@ _BOX_EDGE_FRAC = 0.1     # box parts line up within 10% of its width
 _BOX_WHISKER_FRAC = 0.9  # a box side spans 90% of it
 _BOX_MARK_FRAC = 0.3     # a median square at most 0.3 of its box's width (RankPseudo-RankIndependentObs-282)
 _BOXES_MIN = 3           # 3 boxes or more
+_BOX_LONE_SPAN = 0.9       # b6a0eb3501f6 (pdf-stress): a lone box on its category's tick up to 0.9 of the plot wide (0.63)
+_BOX_LONE_PT = 1.0        # one-box-966e9c5ccca6 (pdf-stress): a lone box on its category's tick within 1 pt
+_BAND_WHITE = 0.97       # a median band: white (SamplingDesign_and_Analysis-318)
+_BAND_THIN = 0.3         # under 0.3 of its box's length thick
+_BAND_EDGE_PT = 0.05     # at the box's end when within 0.05 pt of it
+_CAP_REACH_PT = 1.0      # a through whisker's cap within 1 pt of its end (SamplingDesign_and_Analysis-318: 0.64 and 0.81)
+_BRACKET_LEG_FRAC = 0.5  # a bracket cap's legs under half its width long
+
+
+def _bracket_cap(sp: Subpath) -> tuple[float, float, float] | None:
+    """The level stroke of a bracket drawn as one open stroke of three
+    straight segments, a short upright leg, the level stroke, a leg back
+    the same way (S-PLUS's whisker caps, SamplingDesign_and_Analysis-318):
+    (lo, hi, y), or None."""
+    if sp.closed or len(sp.segs) != 3 or sp.segs.has_curves():
+        return None
+    q = [sp.start] + [g[-1] for g in sp.segs]
+    a, b = q[1], q[2]
+    if abs(a[1] - b[1]) > _BOX_AXIS_PT or abs(a[0] - b[0]) <= _BOX_AXIS_PT:
+        return None
+    w = abs(b[0] - a[0])
+    for u, v in ((q[0], a), (q[3], b)):
+        if abs(u[0] - v[0]) > _BOX_AXIS_PT or abs(u[1] - v[1]) > _BRACKET_LEG_FRAC * w:
+            return None
+    if (q[0][1] - a[1]) * (q[3][1] - b[1]) <= 0:
+        return None                     # (legs one way: a bracket, not a step)
+    return (min(a[0], b[0]), max(a[0], b[0]), a[1])
+_BOX_IN_VIOLIN_PT = 2.0  # (or one, centred in a violin's body within 2 pt: icsme22-007)
 
 
 class _FoundBox(TypedDict):
@@ -453,13 +653,21 @@ class _FoundBox(TypedDict):
     whisker: bool
     inside: bool            # its median inside the box (or clipped at an end)
     clipped_med: bool
+    band_med: bool          # its median a white band (SamplingDesign_and_Analysis-318)
+    capped: bool            # caps at both whisker ends (LLMisBoxChocolatesNon-determinis-05)
     rgb: RGB | None
     idx: int
     clip: Box | None
 
 
+def _stroke_key(x: float, lo: float, hi: float) -> tuple[float, float, float]:
+    """A stroke's key: its place across and its ends, to 0.01 pt."""
+    return round(x, 2), round(lo, 2), round(hi, 2)
+
+
 def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, float]], vs: list[tuple[float, float, float]], span: float, tol: float,
-                   swapped: bool = False) -> list[BoxPoints]:
+                   swapped: bool = False, held: Sequence[Box] = (), lone_at: float | None = None,
+                   colours: dict[tuple[float, float, float], RGB | None] | None = None) -> list[BoxPoints]:
     """The upright boxes among rects [(rect, path)] with the horizontal
     strokes hs [(lo, hi, y)] and vertical ones vs [(x, lo, hi)]; span is
     the plot's width (boxes are narrower than a third of it).
@@ -467,7 +675,13 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
     every stroke took 317 s of ESEUR-102's 100 000 points and 164 000
     strokes.  Medians are taken in their drawn order, as before.)
     `swapped`: rects and strokes are in the frame with x and y swapped
-    (horizontal boxes), and so must the paths' clip boxes be."""
+    (horizontal boxes), and so must the paths' clip boxes be.  `held`: the
+    boxes of violin bodies; a box with its median inside, held by one and
+    centred on it (within 2 pt), is a box plot alone (a violin's inner
+    box: icsme22-007, one violin, its whiskers of no length).  `lone_at`:
+    the one tick of a category axis of one category, where one box with
+    whiskers and its median inside is enough.  `colours`: the strokes'
+    colours by _stroke_key (a whisker short of its box is of its colour)."""
     found: list[_FoundBox] = []
     h_ix = SortedIndex(list(enumerate(hs)), key=lambda e: e[1][0])
     v_ix = SortedIndex(vs, key=lambda v: v[0])
@@ -477,12 +691,19 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
     squares = SortedIndex([((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, q[2] - q[0])
                            for q, _ in rects if abs((q[2] - q[0]) - (q[3] - q[1])) <= _BOX_TOL_PT],
                           key=lambda e: e[0])
+    # (the white rectangles once, the bands a median may be: every rect
+    # against every other took 239 s of 25 000 square markers - pdf-stress
+    # bundle of 2026-12-15, seed 4, 1897c3b50559, a TIMEOUT)
+    white = [(q, qp) for q, qp in rects if qp.fill and qp.fill_rgb is not None and min(qp.fill_rgb) >= _BAND_WHITE]
     for r, p in rects:
         bx0, by0, bx1, by1 = r
         bw, cx = bx1 - bx0, (bx0 + bx1) / 2
         # (at least 1.5 pt thick: logpaper5Rediscoveries-007's data markers,
         # 0.8 pt dashes with a piece of error bar across, are no boxes)
-        if bw >= span / _BOX_MAX_SPAN or bw < _BOX_MIN_W_PT:
+        # (a lone box on the one category's tick may be wider: ggplot2 4.0
+        # draws it across 0.63 of the plot - pdf-stress case b6a0eb3501f6)
+        wide = span * (_BOX_LONE_SPAN if lone_at is not None and abs(cx - lone_at) <= _BOX_LONE_PT else 1 / _BOX_MAX_SPAN)
+        if bw >= wide or bw < _BOX_MIN_W_PT:
             continue
         et = _BOX_EDGE_FRAC * bw
         meds = [y for _, (lo, hi, y) in sorted(h_ix.between(bx0 - et, bx0 + et))
@@ -493,6 +714,18 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
             meds = [y for x, y, w in squares.between(cx - tol, cx + tol)
                     if abs(x - cx) <= tol and w <= _BOX_MARK_FRAC * bw and by0 + tol < y < by1 - tol]
             square_med = bool(meds)
+        band_med = False
+        if not meds:
+            # (a white band across the box, its median: S-PLUS -
+            # SamplingDesign_and_Analysis-318; at the box's end when it
+            # touches it, else its middle)
+            for q, qp in white:
+                if qp is not p and abs(q[0] - bx0) <= et and abs(q[2] - bx1) <= et and by0 - tol <= q[1] and q[3] <= by1 + tol and \
+                        q[3] - q[1] <= _BAND_THIN * (by1 - by0):
+                    meds = [by1 if abs(q[3] - by1) <= _BAND_EDGE_PT else by0 if abs(q[1] - by0) <= _BAND_EDGE_PT
+                            else (q[1] + q[3]) / 2]
+                    band_med = True
+                    break
         if not meds:
             # (a box running out of its clip box with no median shown has
             # its median at that clipped end: ISCME2019Zeinab-008's boxes
@@ -519,13 +752,25 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
         # (the strokes at the box's x reaching its height: every test below
         # needs one - ESEUR page 161's columns of thousands of ticks, read
         # four times for each box)
+        # (failing a whisker at its end, one stopping up to two line widths
+        # short of the box's outline, outside it: UCL_PhD_LusineTarkhanyan_
+        # 2015-162's SPSS boxes, outlined 0.56 pt wide, their whiskers 0.56
+        # and 1.12 pt off their ends)
+        lw = p.style[0] if p.stroke and p.style is not None and p.style[0] is not None else 0.0
+        reach = tol + min(_WHISKER_GAP_LWS * lw, _WHISKER_GAP_MAX_PT)
         near = [(x, lo, hi) for x, lo, hi in v_ix.between(cx - tol, cx + tol)
-                if abs(x - cx) <= tol and hi >= by0 - tol and lo <= by1 + tol]
+                if abs(x - cx) <= tol and hi >= by0 - reach and lo <= by1 + reach]
         if any(abs(x - cx) <= tol and lo >= by0 - end_tol and hi <= by1 + end_tol and
                hi - lo >= _BOX_WHISKER_FRAC * (by1 - by0) for x, lo, hi in near):
             continue
-        low = [lo for x, lo, hi in near if abs(x - cx) <= tol and abs(hi - by0) <= tol and lo < by0 - tol]
-        high = [hi for x, lo, hi in near if abs(x - cx) <= tol and abs(lo - by1) <= tol and hi > by1 + tol]
+        # (of the outline's colour: not a light grid line broken where the
+        # box stands, 2308.16729-015's)
+        def own(x: float, lo: float, hi: float, p: Path = p) -> bool:
+            return colours is not None and p.stroke and colours.get(_stroke_key(x, lo, hi)) == p.stroke_rgb
+        low = [lo for x, lo, hi in near if abs(x - cx) <= tol and abs(hi - by0) <= tol and lo < by0 - tol] or \
+            [lo for x, lo, hi in near if abs(x - cx) <= tol and by0 - reach <= hi < by0 and lo < by0 - reach and own(x, lo, hi)]
+        high = [hi for x, lo, hi in near if abs(x - cx) <= tol and abs(lo - by1) <= tol and hi > by1 + tol] or \
+            [hi for x, lo, hi in near if abs(x - cx) <= tol and by1 < lo <= by1 + reach and hi > by1 + reach and own(x, lo, hi)]
         # (or one stroke from the lowest value to the highest, through the
         # box, drawn under it, capped at both ends: RankPseudo-
         # RankIndependentObs-282's whiskers - not a grid line along a
@@ -540,10 +785,13 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
             caps = sorted({cy for _, (lo, hi, cy) in h_ix.between(bx0 - bw, bx1)
                            if abs((lo + hi) / 2 - cx) <= tol and hi - lo <= bw + tol})
 
-            def capped(y: float, caps: list[float] = caps) -> bool:
-                i = bisect.bisect_left(caps, y - tol)
-                return i < len(caps) and caps[i] <= y + tol
-            through = [(lo, hi) for lo, hi in through if capped(lo) and capped(hi)]
+            def capped(y: float, caps: list[float] = caps) -> float | None:
+                # (the cap nearest the end, within 1 pt: a dashed whisker's
+                # dashes may stop short of it - SamplingDesign_and_Analysis-318)
+                near = [c for c in caps if abs(c - y) <= max(tol, _CAP_REACH_PT)]
+                return min(near, key=lambda c: abs(c - y)) if near else None
+            through = [(clo, chi) for lo, hi in through
+                       if (clo := capped(lo)) is not None and (chi := capped(hi)) is not None]
         low += [lo for lo, _ in through]
         high += [hi for _, hi in through]
         # (a square counts as a median only in a box with whiskers: a
@@ -551,7 +799,15 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
         # box plot - mpl-background-grid)
         if square_med and not (low or high):
             continue
-        found.append({"rect": r, "cx": cx, "w": bw, "med": med,
+        # (caps narrower than the box at both whisker ends - at the box's
+        # own ends where a whisker has no length: seaborn draws them, a bar
+        # with an error bar has none at its foot.  LLMisBoxChocolatesNon-
+        # determinis-05's boxes of mostly zero values, their medians on 0)
+        ends = (min(low) if low else by0, max(high) if high else by1)
+        end_caps = [cy for _, (lo, hi, cy) in h_ix.between(bx0 - bw, bx1)
+                    if abs((lo + hi) / 2 - cx) <= tol and hi - lo < _CAP_FOOT_FRAC * bw]
+        capped_ends = all(any(abs(c - e) <= tol for c in end_caps) for e in ends)
+        found.append({"rect": r, "cx": cx, "w": bw, "med": med, "band_med": band_med, "capped": capped_ends,
                       "min": min(low) if low else by0, "max": max(high) if high else by1,
                       "whisker": bool(low or high),
                       "inside": by0 + tol < med < by1 - tol or clipped_med,
@@ -563,14 +819,33 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
     # 2401.16279-023's bars with error bars)
     if not any(b["whisker"] and b["inside"] and not b["clipped_med"] for b in found):
         found = [b for b in found if not b["clipped_med"]]
-    sure = [b for b in found if b["whisker"] and b["inside"]]
-    if len(sure) < 2:
+    # (a white band is a median wherever it lies, at the box's end too)
+    sure = [b for b in found if b["whisker"] and (b["inside"] or b["band_med"])]
+    # (two of them 2 pt tall or more: boxes squashed flat, S1383762124002030's
+    # graph 1, are none)
+    if len(sure) < 2 and sum(1 for b in found if b["capped"] and b["rect"][3] - b["rect"][1] >= _CAPPED_TALL_PT) >= 2:
+        sure = [b for b in found if b["capped"]]
+    # (one box with whiskers and a median inside, on the one tick of a
+    # category axis of one category: a box plot of one group - one-box-
+    # 966e9c5ccca6, pdf-stress, matplotlib, base R and ggplot2)
+    lone = len(sure) == 1 and lone_at is not None and abs(sure[0]["cx"] - lone_at) <= _BOX_LONE_PT and \
+        sure[0]["inside"]
+    if len(sure) < 2 and not lone:
         inside = [b for b in found if b["inside"]]
-        if any(b["whisker"] for b in found) or len(inside) < _BOXES_MIN:
+        in_violins = [b for b in inside if any(
+            v[0] - tol <= b["rect"][0] and b["rect"][2] <= v[2] + tol and v[1] - tol <= b["rect"][1] and
+            b["rect"][3] <= v[3] + tol and abs(mid_x(v) - b["cx"]) <= _BOX_IN_VIOLIN_PT for v in held)]
+        if in_violins:
+            sure = in_violins
+        elif any(b["whisker"] for b in found) or len(inside) < _BOXES_MIN:
             return []
-        sure = inside
+        else:
+            sure = inside
     bw = median([b["w"] for b in sure])
-    boxes = [b for b in found if any(b is s for s in sure) or abs(b["w"] - bw) <= _BOX_EDGE_FRAC * bw]
+    # (boxes of any width with a band median and whiskers: widths drawn in
+    # proportion to the counts - SamplingDesign_and_Analysis-318)
+    boxes = [b for b in found if any(b is s for s in sure) or abs(b["w"] - bw) <= _BOX_EDGE_FRAC * bw or
+             (b["band_med"] and b["whisker"])]
     out = []
     for b in sorted(boxes, key=lambda b: b["cx"]):
         ys = (b["min"], b["rect"][1], b["med"], b["rect"][3], b["max"])
@@ -582,6 +857,8 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[tuple[float, float, f
     return out
 
 
+_WHISKER_GAP_LWS = 2.0    # a whisker's gap to its box: up to twice the box's line width (UCL_PhD_LusineTarkhanyan_2015-162: 0.56 and 1.12 pt off boxes outlined 0.56 pt wide)
+_WHISKER_GAP_MAX_PT = 1.5  # and 1.5 pt at most (UCL_PhD_LusineTarkhanyan_2015-162)
 _PLAIN_BODY_SEGS = 20     # a violin's body: a filled outline of 20 edges or more
 _PLAIN_BODY_MAX_FRAC = 0.5  # a violin body at most half the plot wide
 _PLAIN_CENTRE_PT = 0.5    # its bar on its middle line, within 0.5 pt

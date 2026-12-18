@@ -9,8 +9,19 @@ import sys
 from typing import TYPE_CHECKING, cast
 
 from ..geometry import tolerance
-from ..model import Axis, Line, LogMap, ScaleAxis, ScaleTicks, Text, is_nominal, text_of
-from .build import _LINE_TOL_FRAC, _TICK_SAME_PT, axes_on
+from ..model import (
+    Axis,
+    Line,
+    LogMap,
+    ScaleAxis,
+    ScaleTicks,
+    Text,
+    axis_copy,
+    is_nominal,
+    text_of,
+)
+from ..scales import fit_axis
+from .build import LINE_TOL_FRAC, TICK_SAME_PT, axes_on
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -167,7 +178,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         p0 = min(ticks, key=lambda p: abs(p - t["center"][ax]))
         if abs(p0 - t["center"][ax]) > _ONE_LOG_ALIGN_EMS * s:
             continue
-        minor = [p for p in ticks if abs(p - p0) > _TICK_SAME_PT]
+        minor = [p for p in ticks if abs(p - p0) > TICK_SAME_PT]
         logs = sorted({j + math.log10(mm) for j in range(-4, 5) for mm in range(1, 10)} - {0.0})
         best = None
         for p in minor:
@@ -175,7 +186,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
                 D = (p - p0) / L
                 if D <= 1.0:
                     continue
-                tol = tolerance(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC, D)
+                tol = tolerance(_ONE_LOG_TOL_PT, LINE_TOL_FRAC, D)
                 hits = []
                 for q in minor:
                     r = (q - p0) / D
@@ -252,7 +263,7 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
             continue                          # (the 0 below the powers of ten)
         if len(pos) >= 2:
             ds = [(c2 - c1) / (math.log10(v2) - math.log10(v1)) for (c1, v1), (c2, v2) in zip(pos, pos[1:])]
-            if min(ds) <= 0 or max(ds) - min(ds) > _LINE_TOL_FRAC * max(ds) + _ONE_LOG_TOL_PT:
+            if min(ds) <= 0 or max(ds) - min(ds) > LINE_TOL_FRAC * max(ds) + _ONE_LOG_TOL_PT:
                 continue
             D = sum(ds) / len(ds)
         else:
@@ -261,15 +272,15 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
             continue
         # (the decade at the 0's tick, by the nearest power of ten above it)
         k0 = math.log10(pos[0][1]) - round((pos[0][0] - c0) / D)
-        if abs((pos[0][0] - c0) / D - round((pos[0][0] - c0) / D)) * D > tolerance(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC, D):
+        if abs((pos[0][0] - c0) / D - round((pos[0][0] - c0) / D)) * D > tolerance(_ONE_LOG_TOL_PT, LINE_TOL_FRAC, D):
             continue
         orient, X = a["orient"], a["pos"]
         segs = hs_open if orient == "y" else vs_open
         on = sorted({round(p, 3) for s_lo, s_hi, p in segs
                      if (abs(s_lo - X) <= 0.5 or abs(s_hi - X) <= 0.5) and a["lo"] - 0.5 <= p <= a["hi"] + 0.5})
         labelled = [c for c, _ in nums]
-        minor = [p for p in on if all(abs(p - c) > _TICK_SAME_PT for c in labelled)]
-        tol = tolerance(_ONE_LOG_TOL_PT, _LINE_TOL_FRAC, D)
+        minor = [p for p in on if all(abs(p - c) > TICK_SAME_PT for c in labelled)]
+        tol = tolerance(_ONE_LOG_TOL_PT, LINE_TOL_FRAC, D)
         hits, mants = 0, set()
         for p in minor:
             r = (p - c0) / D
@@ -284,7 +295,7 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
         pairs = [(c, v0 if v == 0 else v) for c, v in ticks]
         sa = cast(ScaleAxis, a)              # (an axis of numbers: its map was checked linear above)
         sa["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
-        sa["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in labs]
+        sa["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in sa.get("labels") or ()]
         la = 1.0 / D
         lm: LogMap = {"kind": "log", "a": la, "b": round(k0) - la * c0, "n": m["n"], "resid": m["resid"],
                       "range": m["range"]}
@@ -292,3 +303,52 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
         if debug:
             print(f"[debug] {orient}-axis at {X:.2f}: label 0 at {c0:.2f} on a log scale ({hits} minor ticks on its "
                   f"decades of {D:.2f} pt): read as {v0:g}", file=sys.stderr)
+
+
+_SPLIT_POS_PT = 1.0     # split halves of an axis: on one line within 1 pt
+_SPLIT_GAP_STEPS = 2.5  # end to end within two and a half tick steps: one tick between (Teaching-disciplined-softdev-009: two)
+_SPLIT_SCALE = 0.01     # read on one scale: slopes within 1%, a tick of each on the other's line within a tenth of a step
+
+
+def join_split_axes(s: AxisSearch) -> None:
+    """Two linear axes on one line, end to end (within two and a half tick
+    steps), each labelled, read on one scale, are one axis: Teaching-
+    disciplined-softdev-009's y axes 5 ... 30 and 40 ... 65, its tick at
+    35 found only by a third candidate that gave way to them, made two
+    panels of one plot.  The ticks and labels are joined."""
+    axes = s.axes
+    joined = True
+    while joined:
+        joined = False
+        for i, a in enumerate(axes):
+            for j, b in enumerate(axes):
+                if j <= i or a["orient"] != b["orient"] or abs(a["pos"] - b["pos"]) > _SPLIT_POS_PT or \
+                        is_nominal(a) or is_nominal(b) or a["map"].get("kind") != "linear" or \
+                        b["map"].get("kind") != "linear" or not a.get("labels") or not b.get("labels"):
+                    continue
+                lo, hi = (a, b) if a["lo"] <= b["lo"] else (b, a)
+                ta, tb = sorted(lo["tick_pos"]), sorted(hi["tick_pos"])
+                if len(ta) < 2 or len(tb) < 2:
+                    continue
+                step = min(ta[1] - ta[0], tb[1] - tb[0])
+                ma, mb = lo["map"], hi["map"]
+                if step <= 0 or not 0 <= tb[0] - ta[-1] <= _SPLIT_GAP_STEPS * step or \
+                        abs(ma["a"] - mb["a"]) > _SPLIT_SCALE * abs(ma["a"]) or \
+                        abs((ma["a"] * tb[0] + ma["b"]) - (mb["a"] * tb[0] + mb["b"])) > 0.1 * step * abs(ma["a"]):
+                    continue
+                labels = list(lo["labels"]) + list(hi["labels"])
+                ticks = ScaleTicks(list(lo["ticks"]) + list(hi["ticks"]), list(lo["ticks"].angles) + list(hi["ticks"].angles),
+                                   list(lo["ticks"].items) + list(hi["ticks"].items))
+                m = fit_axis(ticks)
+                if m is None or m.get("kind") != "linear":
+                    continue
+                merged = axis_copy(lo, lo=min(lo["lo"], hi["lo"]), hi=max(lo["hi"], hi["hi"]), ticks=ticks,
+                                   tick_pos=ta + tb, labels=labels, map=m)
+                axes[:] = [x for k, x in enumerate(axes) if k not in (i, j)] + [merged]
+                if s.debug:
+                    print(f"[debug] {a['orient']}-axis halves joined at {round(a['pos'], 2)}: {len(ta)} + {len(tb)} ticks",
+                          file=sys.stderr)
+                joined = True
+                break
+            if joined:
+                break

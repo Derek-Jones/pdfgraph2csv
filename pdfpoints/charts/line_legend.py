@@ -30,6 +30,7 @@ _ROW_LEVEL_PT = 0.5          # level within 0.5 pt
 _STROKED_GAP_PT = 0.3        # stroked dashes at least 0.3 pt apart
 _STROKED_DASH_PT = 10        # and under 10 pt long
 _SOLID_MIN_PT = 3            # a solid sample is over 3 pt long
+_SHORT_KEYS_MIN = 3          # or shorter, three colours or more down one column (Liyanage_PhD-075: 7)
 _ON_LINE_CELL = 0.05         # a sample's end on a data line's vertex: the same 0.05 pt cell
 _DOT_ROW_MIN = 4             # in a row of four or more
 _TEXT_SAMPLE_MIN = 3         # a sample set as text: 3 underscores, dashes or stops or more
@@ -156,7 +157,13 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
         if r.style == ("stroked-dashes",):
             r.style = ("dashed",)
     # (a stroked row's own dash lengths were never gathered: [])
-    kept = [r for r in rows if (r.style == ("dashed",) or width(r.box) > _SOLID_MIN_PT)
+    # (or short solid keys, under 3 pt, three or more of different colours
+    # down one column: ggplot2's keys of a tiny key width - Liyanage_PhD-
+    # 075's seven keys of 0.87 pt)
+    short = [r for r in rows if r.style != ("dashed",) and width(r.box) <= _SOLID_MIN_PT and not r.dot]
+    column = {id(r) for r in short
+              if len({q.rgb for q in short if abs(q.box[0] - r.box[0]) <= _ROW_LEVEL_PT}) >= _SHORT_KEYS_MIN}
+    kept = [r for r in rows if (r.style == ("dashed",) or width(r.box) > _SOLID_MIN_PT or id(r) in column)
             and not (r.dot and r.n < _DOT_ROW_MIN)]
     rows = kept + [_SampleRow(("dashed",), rgb, b, 2, lens=dl) for rgb, b, dl in dashed if width(b) > _SOLID_MIN_PT]
     # samples set as text: a run of underscores or dashes is a solid line,
@@ -178,40 +185,54 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
             continue
         sample_texts.add(id(t))
         rows.append(_SampleRow(style, t.get("rgb") or (0.0, 0.0, 0.0), b, 2))
-    found = []                 # (style, colour, dash lengths, name)
-    # (the words a label may be, by height, so that a row looks only at
-    # those level with it, in their order on the page: ESEUR page 308's
-    # thousand rows against every word made 4 million tests)
-    words = [(k, t) for k, t in enumerate(texts)
-             if not t["rotated"] and text_of(t).strip() and not is_number(t) and id(t) not in sample_texts]
-    words.sort(key=lambda kt: kt[1]["center"][1])
-    word_ys = [t["center"][1] for _k, t in words]
-    level = _LINE_LABEL_LEVEL_EMS * max((t["size"] for _k, t in words), default=0.0)
-    for r in rows:
-        if r.n < 2:
-            continue
-        cy = mid_y(r.box)
-        best = None
-        beside = [t for _k, t in sorted(words[bisect.bisect_left(word_ys, cy - level):
-                                              bisect.bisect_right(word_ys, cy + level)], key=lambda kt: kt[0])]
-        for t in beside:
-            gap = t["bbox"][0] - r.box[2]
-            if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"] and \
-                    (best is None or gap < best[0]):
-                best = (gap, _with_rest(t, texts))
-        if not best:
-            # (or, with none to its right, a label ending just before it:
-            # gnuplot sets the names flush right, left of their samples -
-            # RAPL_in_Action_Experiences-013's "Power" and "Temperature")
+    def matched(numbers: bool) -> list[tuple[tuple[str, ...], RGB | None, list[float], str]]:
+        found = []                 # (style, colour, dash lengths, name)
+        # (the words a label may be, by height, so that a row looks only at
+        # those level with it, in their order on the page: ESEUR page 308's
+        # thousand rows against every word made 4 million tests)
+        words = [(k, t) for k, t in enumerate(texts)
+                 if not t["rotated"] and text_of(t).strip() and (numbers or not is_number(t)) and id(t) not in sample_texts]
+        words.sort(key=lambda kt: kt[1]["center"][1])
+        word_ys = [t["center"][1] for _k, t in words]
+        level = _LINE_LABEL_LEVEL_EMS * max((t["size"] for _k, t in words), default=0.0)
+        for r in rows:
+            if r.n < 2:
+                continue
+            cy = mid_y(r.box)
+            best = None
+            beside = [t for _k, t in sorted(words[bisect.bisect_left(word_ys, cy - level):
+                                                  bisect.bisect_right(word_ys, cy + level)], key=lambda kt: kt[0])]
             for t in beside:
-                gap = r.box[0] - t["bbox"][2]
-                if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and \
-                        abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"] and \
+                gap = t["bbox"][0] - r.box[2]
+                if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"] and \
                         (best is None or gap < best[0]):
-                    best = (gap, text_of(t).strip())
-        if not best:
-            continue
-        found.append((r.style, r.rgb, r.lens, best[1]))
+                    best = (gap, _with_rest(t, texts))
+            if not best:
+                # (or, with none to its right, a label ending just before it:
+                # gnuplot sets the names flush right, left of their samples -
+                # RAPL_in_Action_Experiences-013's "Power" and "Temperature")
+                for t in beside:
+                    gap = r.box[0] - t["bbox"][2]
+                    if -_LINE_LABEL_AFTER_EMS * t["size"] <= gap <= 2 * t["size"] and \
+                            abs(t["center"][1] - cy) < _LINE_LABEL_LEVEL_EMS * t["size"] and \
+                            (best is None or gap < best[0]):
+                        best = (gap, text_of(t).strip())
+            if not best:
+                continue
+            found.append((r.style, r.rgb, r.lens, best[1]))
+        return found
+    found = matched(False)
+    if not found:
+        # (numbers name the lines when only numbers stand beside three
+        # samples or more: HasanHassan-PhDMarch2023-054's tRCD values 6,
+        # 5, 4, 3 under the legend's title)
+        # (each sample a colour of its own and a number of its own: one
+        # tick number beside the ends of several lines names none of them -
+        # 1209.1411v2-012's "3", w11093-031's "1")
+        found = matched(True)
+        if len(found) < _NUMBER_NAMES_MIN or len({f[3] for f in found}) < len(found) or \
+                len({f[1] for f in found}) < len(found):
+            found = []
     for st, rgb, dl, name in found:
         mates = [f for f in found if f[0][0] == st[0] and f[1] == rgb]
         for i, s in enumerate(series):
@@ -229,6 +250,7 @@ def legend_for_lines(series: Sequence[LineSeries], paths: list[Path], texts: lis
 
 
 _SHORT_DASH_PT = 2.5  # dash patterns compared: dashes up to 2.5 pt are short
+_NUMBER_NAMES_MIN = 3  # numbers name lines beside three samples or more (HasanHassan-PhDMarch2023-054: 4; 1209.1411v2-012 two tick numbers)
 
 
 _REST_GAP_EMS = 0.6     # a label's next word: within 0.6 of a font size after it

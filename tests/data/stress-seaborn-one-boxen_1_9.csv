@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,9,open-circle,,0,Ant,46.9799998,dimgray,#737373
+1,9,open-circle,,0,Ant,38.2399998,dimgray,#737373
+1,9,open-circle,,0,Ant,126.5000001,dimgray,#737373
+1,9,open-circle,,0,Ant,24.1099997,dimgray,#737373
+1,9,open-circle,,0,Ant,127.2000001,dimgray,#737373
+1,9,open-circle,,0,Ant,129.1000002,dimgray,#737373
+1,9,open-circle,,0,Ant,34.2399998,dimgray,#737373
+1,9,open-circle,,0,Ant,139.2000002,dimgray,#737373
+1,9,box-q1,,0,Ant,67.3949997729,steelblue,#3274a1
+1,9,box-median,,0,Ant,78.9049994865,steelblue,#3274a1
+1,9,box-q3,,0,Ant,88.712499776,steelblue,#3274a1
+1,9,lv-8-lower,,0,Ant,57.741249382,steelblue,#3274a1
+1,9,lv-8-upper,,0,Ant,112.7500004409,steelblue,#3274a1
+1,9,lv-16-lower,,0,Ant,50.5893749709,steelblue,#3274a1
+1,9,lv-16-upper,,0,Ant,126.4062506006,steelblue,#3274a1

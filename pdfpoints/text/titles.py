@@ -535,6 +535,15 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
             x0 - _TITLE_LINE_ALIGN_FRAC * w <= t["bbox"][0] and end <= x1 + _TITLE_LINE_ALIGN_FRAC * w and
             abs(0.5 * (t["bbox"][0] + end) - (x0 + x1) / 2) <= _TITLE_LINE_ALIGN_FRAC * w)
         if 0 <= gap <= _TITLE_LINE_GAP_EMS * h and centred:
+            if any(o is not t and not o["rotated"] and re.match(r"(?i)fig(ure|\.)(\s*\d|$)", text_of(o).strip()) and
+                   t["bbox"][3] <= o["bbox"][1] and o["bbox"][3] <= y0 and o["bbox"][0] < x1 and
+                   _line_end(o, texts, o["size"] or 1.0) > x0
+                   for o in texts):
+                continue        # (past a figure's caption, its line across the graph: the
+                                # next figure's sub-caption - UCL_PhD_LusineTarkhanyan_2015-
+                                # 162's "b) street junction cases" under Figure 8's caption,
+                                # under the box plot; not a caption in the other column,
+                                # Energy-Efficient_GPU_AllocFreqMan-008's Fig. 7)
             if any(r != tuple(rect) and 0 <= t["bbox"][1] - r[3] < min(gap, 2 * t["size"]) and
                    r[0] - _SIDE_TITLE_EMS * t["size"] <= t["bbox"][0] and t["bbox"][2] <= r[0] + 2 * t["size"]
                    for r in map(tuple, page.graph_facts.graph_rects)):
@@ -795,6 +804,8 @@ _SPACING_MIN_EMS = 0.5         # or half a font size
 _SPACING_MAX_EMS = 2.6         # to 2.6 font sizes apart
 
 
+_CAPTION_TOP_EMS = 2    # a caption over its graph: its last line within 2 font sizes above the top (UCL_PhD_LusineTarkhanyan_2015-162: 1.2)
+_CAPTION_TOP_LINES = 6  # its first line at most 6 font sizes higher (UCL_PhD_LusineTarkhanyan_2015-162: two lines)
 _CAPTION_SIDE_EMS = 3   # a caption beside a graph starts within 3 font sizes right of it
 
 
@@ -817,6 +828,65 @@ def _link_tag(last: str, before: str) -> bool:
     "... Data kindly provided by Duplichan."."""
     return len(last.split()) <= _TAG_WORDS and last[-1:] not in ".!?)]:;," and \
         before.rstrip().endswith((".", "!", "?"))
+
+
+_SUBFIG_RE = re.compile(r"^\(?[a-z]\)")   # a sub-figure's label: "a)", "(b)"
+_SUBFIG_LINES = 4      # a caption's paragraph followed down at most 4 lines
+_SUBFIG_GAP_EMS = 3.0  # sub-figure labels within 3 font sizes under its last line
+
+
+def _heads_subfigures(first: PageLine, lines: list[PageLine]) -> bool:
+    """Does the caption starting with line `first` head sub-figures: a
+    sub-figure's label ("a)", "(b)") within 3 font sizes under its last
+    line (the lines of its size beginning at its left edge, each within 2
+    font sizes of the one before)?  Then it is a caption set over its
+    figure (UCL_PhD_LusineTarkhanyan_2015-162's Figure 8 over its three
+    maps a), b), c)), not under the graph above it."""
+    s = max(first["size"], 1e-6)
+    bx0 = first["bbox"][0]
+    last = first
+    for _ in range(_SUBFIG_LINES):
+        nxt = [q for q in lines if q is not last and abs(q["size"] - first["size"]) <= _CAPTION_SIZE * s and
+               abs(q["bbox"][0] - bx0) <= 2 * s and 0 < last["bbox"][1] - q["bbox"][3] <= 2 * s]
+        if not nxt:
+            break
+        last = max(nxt, key=lambda q: q["bbox"][3])
+        if _SUBFIG_RE.match(last["text"].strip()):
+            return True                 # (set right under it, at its left edge)
+    return any(_SUBFIG_RE.match(q["text"].strip()) and 0 <= last["bbox"][1] - q["bbox"][3] <= _SUBFIG_GAP_EMS * s
+               for q in lines)
+
+
+def _caption_over(rect: Box, lines: list[PageLine], graph_rects: list[Box]) -> tuple[float, PageLine, re.Match[str]] | None:
+    """(gap, first line, its match) of a caption set over the graph: a
+    "Figure N" line across the graph's width, at most 6 font sizes above
+    its top, whose paragraph's last line (lines of its size, beginning
+    at its left edge, between it and the graph) ends within 2 font sizes
+    above the top, and under no other graph within a caption's reach (the
+    caption under a figure over this one is that figure's); else None.  The gap is from the last line to the top."""
+    x0, _y0, x1, y1 = rect
+    best = None
+    for ln in lines:
+        m = _FIGURE_RE.match(ln["text"])
+        if not m or m.group(2)[:1] in (")", "]", ",", ";"):
+            continue
+        ln = _caption_head(ln, m, lines)
+        bx0, by0, bx1, by1 = ln["bbox"]
+        s = max(ln["size"], 1e-6)
+        if bx1 <= x0 or bx0 >= x1 or by0 < y1 or by0 - y1 > _CAPTION_TOP_LINES * s:
+            continue
+        low = min([q["bbox"][1] for q in lines
+                   if q is not ln and abs(q["size"] - ln["size"]) <= _CAPTION_SIZE * s and
+                   abs(q["bbox"][0] - bx0) <= 2 * s and y1 <= q["bbox"][1] and q["bbox"][3] <= by0 + 1e-6] + [by0])
+        gap = low - y1
+        if gap > _CAPTION_TOP_EMS * s:
+            continue
+        if any(r != rect and r[2] > bx0 and r[0] < bx1 and by1 <= r[1] <= by1 + max(2.0 * (r[3] - r[1]), _CAPTION_MIN_REACH_PT)
+               for r in graph_rects):
+            continue        # (within reach under another graph: its caption)
+        if best is None or gap < best[0]:
+            best = (gap, ln, m)
+    return best
 
 
 def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box], where: CaptionPlace | None = None) -> tuple[str, str]:
@@ -862,6 +932,16 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
             continue
         if best is None or gap < best[0]:
             best = (gap, ln, m)
+    # (a caption over the graph, under no other graph within a caption's
+    # reach, when there is none under it - Ernkvist_PhD-090's "FIGURE 22:
+    # ..." - or the one under it is nearer and heads sub-figures of its
+    # own: a thesis setting captions above its figures, UCL_PhD_
+    # LusineTarkhanyan_2015-162's "Figure 7: Boxplot ..." over its box
+    # plot, Figure 8's caption under it over three maps a), b), c); not
+    # the caption of the figure above, ESEUR-intro's 1.19 over 1.20)
+    over = _caption_over(rect, lines, graph_rects)
+    if over is not None and (best is None or (over[0] < best[0] and _heads_subfigures(best[1], lines))):
+        best = over
     if best is None:
         best = side
     if best is None:

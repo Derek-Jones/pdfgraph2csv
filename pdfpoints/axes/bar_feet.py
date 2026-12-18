@@ -14,7 +14,7 @@ from ..geometry import median
 from ..model import Axis, Label, Line, RectPart
 from ..parts import filled_rects
 from .build import (
-    _LINE_TOL_FRAC,
+    LINE_TOL_FRAC,
     axes_from_group,
     axes_on,
     label_tick_group,
@@ -56,8 +56,8 @@ def detect_bar_feet_axes(s: AxisSearch) -> None:
             continue
         lo, hi = min(ya["pos"], bars[0]["box"][0]), bars[-1]["box"][2]
         line = Line(lo, hi, y0)
-        if axes_on(axes, "x", line, max(1.0, _LINE_TOL_FRAC * (hi - lo))) or any(
-                a["orient"] == "x" and abs(a["pos"] - y0) <= _FEET_PT + max(1.0, _LINE_TOL_FRAC * (hi - lo)) and
+        if axes_on(axes, "x", line, max(1.0, LINE_TOL_FRAC * (hi - lo))) or any(
+                a["orient"] == "x" and abs(a["pos"] - y0) <= _FEET_PT + max(1.0, LINE_TOL_FRAC * (hi - lo)) and
                 a["lo"] <= bars[0]["cx"] and bars[-1]["cx"] <= a["hi"] for a in axes):
             continue
         n0 = len(axes)

@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,3,bar,Passed,0,Python,18,seagreen,#54a24b,18
+1,3,bar,Failed,0,Python,23,indianred,#e45756,23
+1,3,bar,Passed,0,Rust,17,seagreen,#54a24b,17
+1,3,bar,Failed,0,Rust,23,indianred,#e45756,23
+1,3,bar,Passed,0,Pascal,13,seagreen,#54a24b,13
+1,3,bar,Failed,0,Pascal,23,indianred,#e45756,23

@@ -102,7 +102,7 @@ Rules that follow:
   (no.ntnu_inspera_146721987_149459097-060's ten scatter plots): the
   stacked-area, violin and box finders get the paths whose bounding box
   comes within a tenth of the plot's size and 5 pt of its box
-  (`charts.assemble._NEAR_PLOT_FRAC`, `_NEAR_PLOT_PT`), as they read only pieces
+  (`charts.assembly._NEAR_PLOT_FRAC`, `_NEAR_PLOT_PT`), as they read only pieces
   inside it; data labels test only bars for a label printed inside one,
   against the markers in reach as a set.
 * Do expensive work only when its result can be used: a word that fails

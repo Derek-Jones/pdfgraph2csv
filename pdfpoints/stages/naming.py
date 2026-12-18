@@ -12,6 +12,7 @@ from typing import Callable
 
 from ..charts.boxes import BOX_SHAPES
 from ..charts.colourbar import heatmap_values
+from ..charts.eligible import legend_looks, marker_sized
 from ..charts.errbars import find_error_bars
 from ..charts.valuecol import value_column
 from ..context import PRODUCER
@@ -26,7 +27,6 @@ from ..naming.datalabels import add_data_labels
 from ..naming.endnames import series_arrow_names, series_end_names
 from ..naming.legend import SeriesNamer, find_page_legend, patch_swatches
 from ..options import Options
-from ..output.rows import legend_looks, marker_sized
 from ..page import Page
 from ..parse import parse_number
 from ..parts import parts_of
@@ -34,14 +34,15 @@ from ..rules import Step
 from ..scales import map_value
 
 # Imported at run time, not only for type checking: NamingStep's
-# Callable[[PageRun], None] must resolve for typeguard (dyn7, dyn8).
-from .run import PageRun
+# Callable[[NamingRun], None] must resolve for typeguard (dyn7, dyn8).
+from .run import NamingRun
 
-# a step of NAMING_STEPS (pipeline runs them)
-NamingStep = Step[Callable[[PageRun], None]]
+# a step of NAMING_STEPS (pipeline runs them): it sees the page's run as a
+# NamingRun, the part of PageRun naming may read and set
+NamingStep = Step[Callable[[NamingRun], None]]
 
 
-def _swatches(n: PageRun) -> None:
+def _swatches(n: NamingRun) -> None:
     """Bar-legend patches, too oblong to be markers, are swatches (of
     filled areas too: Bach-PhD-132's two coverage areas)."""
     # (and the boxes of box plots: ISCME2019Zeinab-008's red and blue
@@ -51,12 +52,12 @@ def _swatches(n: PageRun) -> None:
                                 parts_of(n.page))
 
 
-def _past_caption(n: PageRun) -> None:
+def _past_caption(n: NamingRun) -> None:
     """Symbols past a graph's caption are none of its points."""
     n.symbols[:] = _not_past_caption(n.graphs, n.symbols, page=n.page)
 
 
-def _page_legend(n: PageRun) -> None:
+def _page_legend(n: NamingRun) -> None:
     """The page's legends: each key's label (legend.page)."""
     legend = find_page_legend(n.symbols, n.texts, n.blobs, n.graphs, n.it.paths, page=n.page)
     # (a vertex of a line its legend sample already names is no key of
@@ -180,6 +181,13 @@ def _drop_joined_keys(legend: dict[int, str], symbols: list[Symbol], paths: list
     line's series name: the point's and the joined markers'
     (series_name, taken by rows over the namer's)."""
     joined = _joined(list(legend), symbols, paths)
+    # (two keys of one label joined to each other only are one legend
+    # sample, a marker at each end of its line: 0609184v2-002's "o-o 1
+    # week", the user's two points connected by a line - not a slope line
+    # whose far end has no label or another)
+    joined = {i: o for i, o in joined.items()
+              if not (o and all(legend.get(j) == legend[i] for j in o) and
+                      all(joined.get(j, set()) <= {i} for j in o))}
     for i, others in joined.items():
         if parse_number(legend[i]) is not None:
             continue                       # (a value printed beside it names nothing)
@@ -201,7 +209,7 @@ def _without_own_value(name: str, s: Symbol, g: GraphOut) -> str:
     return head.strip() if abs(y - v) <= 0.5 * 10 ** -dec else name
 
 
-def _joined_label_names(n: PageRun) -> None:
+def _joined_label_names(n: NamingRun) -> None:
     """A marker whose data label is a word, joined to other markers by a
     line (_joined), names that line: the label is its series name
     (mpl-slope's countries beside the right-hand ends)."""
@@ -221,7 +229,7 @@ def _joined_label_names(n: PageRun) -> None:
             n.symbols[j]["series_name"] = name
 
 
-def _end_names(n: PageRun) -> None:
+def _end_names(n: NamingRun) -> None:
     """Marker series named by a description at one end, or by a callout
     whose arrow points at them, in graphs with no keys (naming.endnames)."""
     n.end_names, n.end_texts = series_end_names(n.graphs, n.symbols, n.texts, n.legend)
@@ -236,7 +244,7 @@ def _end_names(n: PageRun) -> None:
     n.end_texts |= used
 
 
-def _data_labels(n: PageRun) -> None:
+def _data_labels(n: NamingRun) -> None:
     """The short texts beside points ("55%"): the label column (no legend
     or series name is a data label)."""
     names = set(n.legend.labels()) | set(n.line_names.values()) | set(n.end_names.values()) | \
@@ -245,42 +253,42 @@ def _data_labels(n: PageRun) -> None:
                     _labellable(n.graphs, n.legend, n.opts, page=n.page), page=n.page)
 
 
-def _bar_end_pairs(n: PageRun) -> None:
+def _bar_end_pairs(n: NamingRun) -> None:
     """Values printed at horizontal bars' ends as "N (M)": each bar's
     printed value (naming.barpairs)."""
     bar_end_pairs(n.symbols)
 
 
-def _value_column(n: PageRun) -> None:
+def _value_column(n: NamingRun) -> None:
     """A column of numbers beside a chart's categories: one more value each."""
     n.symbols += value_column(n.graphs, n.texts, page=n.page, debug=n.opts.debug)
 
 
-def _series_namer(n: PageRun) -> None:
+def _series_namer(n: NamingRun) -> None:
     """Each symbol's series name, from the legend, the line legends and the
     names at series' ends (legend.namer)."""
     n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
 
 
-def _twin_axes(n: PageRun) -> None:
+def _twin_axes(n: NamingRun) -> None:
     """With a scale on both sides, each series is mapped by its own."""
     assert n.namer is not None              # (made by the step before, series_namer)
     twin_axes(n.graphs, n.symbols, n.namer, n.texts, n.opts.debug, page=n.page)
 
 
-def _error_bars(n: PageRun) -> None:
+def _error_bars(n: NamingRun) -> None:
     """The ends of each point's error bars (--errbars only)."""
     if n.opts.errbars:
         n.errbars = find_error_bars(n.symbols, n.it.paths, n.graph_of, page=n.page)
 
 
-def _heatmap_values(n: PageRun) -> None:
+def _heatmap_values(n: NamingRun) -> None:
     """Markers coloured along a colour bar: the value each colour stands
     for."""
     heatmap_values(n.graphs, n.symbols, n.it.colour_strips, n.texts, n.graph_of)
 
 
-def _bar_lists(n: PageRun) -> None:
+def _bar_lists(n: NamingRun) -> None:
     """Bars named by a framed list beside them ("1968 Apollo (8.5K)" ...):
     their labels (naming.barlist)."""
     bar_list_labels(n.graphs, n.symbols, n.texts, category_value, page=n.page)

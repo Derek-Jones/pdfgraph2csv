@@ -50,6 +50,20 @@ def single_line(sp: Subpath) -> tuple[Point, Point] | None:
     return None if end is None else (sp.start, end)
 
 
+def level_line(p: Path, tol: float) -> tuple[float, float, float] | None:
+    """A stroked, unfilled path that is one horizontal segment (its ends'
+    heights within `tol`): (x0, x1, y), else None."""
+    if not p.stroke or p.fill or len(p.subpaths) != 1:
+        return None
+    ends = single_line(p.subpaths[0])
+    if ends is None:
+        return None
+    (ax, ay), (bx, by) = ends
+    if abs(ay - by) > tol:
+        return None
+    return min(ax, bx), max(ax, bx), (ay + by) / 2
+
+
 def is_polygon(sp: Subpath) -> bool:
     """A subpath of straight segments only (and at least one)."""
     return sp.segs.straight()
@@ -125,10 +139,10 @@ def inside_rect(rect: Box, x: float, y: float, slack: float = 0.0) -> bool:
     return rect[0] - slack <= x <= rect[2] + slack and rect[1] - slack <= y <= rect[3] + slack
 
 
-_ENCLOSE_SLACK_PT = 0.5  # a box inside another with 0.5 pt to spare
+ENCLOSE_SLACK_PT = 0.5  # a box inside another with 0.5 pt to spare
 
 
-def encloses(outer: Box, inner: Box, slack: float = _ENCLOSE_SLACK_PT) -> bool:
+def encloses(outer: Box, inner: Box, slack: float = ENCLOSE_SLACK_PT) -> bool:
     """Whether box `outer` (widened by `slack`) contains box `inner`."""
     return (outer[0] - slack <= inner[0] and inner[2] <= outer[2] + slack and
             outer[1] - slack <= inner[1] and inner[3] <= outer[3] + slack)

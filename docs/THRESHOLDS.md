@@ -9,7 +9,7 @@ tests that fail when it is 10% lower or higher; tests/margins.sh, how far each
 can move before a decision it takes on a file flips (pdfpoints/devtools/margins.py).
 *fixed*: worked out when the module is loaded, so not changed by PDFPOINTS_SET.
 
-1944 thresholds in 136 modules.
+2216 thresholds in 148 modules.
 
 ## Orderings (9)
 
@@ -28,7 +28,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | charts.reflines._REF_SAMPLE_MIN | charts.reflines._REF_SAMPLE_MAX | legend samples: a length band |
 | charts.assemble._TICK_LEN_LO | charts.assemble._TICK_LEN_HI | row ticks: a length band |
 
-## Distances in points (410)
+## Distances in points (475)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -38,25 +38,27 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BARE_FOOT_PT | axes.bare_bars | 0.5 | their left ends level within 0.5 pt | 2028-36058-001-007 |
 | _BRACKET_COLUMN_PT | axes.brackets | 0.6 | the brackets of one axis in a column within 0.6 pt | emse-20-perf-bugs-033 |
 | _BRACKET_TOL_PT | axes.brackets | 0.6 | a bracket's ticks meet its ends within 0.6 pt | emse-20-perf-bugs-033 |
+| FRAME_MIN_PT | axes.build | 30 | a frame side is 30 pt long or more (phd-thesis-048) | phd-thesis-048 |
+| GRID_TOL_PT | axes.build | 0.5 | line tolerances: at least 0.5 pt |  |
+| GROUP_TOL_PT | axes.build | 0.05 | a tick group's line: within 0.05 pt |  |
+| TICK_SAME_PT | axes.build | 0.05 | ticks this close (pt) are one tick (filled and outlined) |  |
 | _DECADE_BIN_PT | axes.build | 0.05 | the decade: the commonest distance between two ticks, to 0.05 pt | Fuchs_PhD-062 |
 | _DECADE_HIT_PT | axes.build | 0.3 | ticks on d x 10^n within 0.3 pt | Fuchs_PhD-062 |
-| _FRAME_MIN_PT | axes.build | 30 | a frame side is 30 pt long or more (phd-thesis-048) | phd-thesis-048 |
-| _GRID_TOL_PT | axes.build | 0.5 | line tolerances: at least 0.5 pt |  |
-| _GROUP_TOL_PT | axes.build | 0.05 | a tick group's line: within 0.05 pt |  |
 | _INTERIOR_MIN_PT | axes.build | 5 | a line runs into the plot by more than 5 pt |  |
 | _KEY_BOX_MAX_PT | axes.build | 20 | a legend key box is 1 to 20 pt each way |  |
 | _LONG_TICKS_PT | axes.build | 8.0 | ticks spanning less than 8 pt |  |
 | _PATTERN_END_PT | axes.build | 0.5 | ticks within 0.5 pt of the axis's ends are its frame's corners |  |
-| _TICK_SAME_PT | axes.build | 0.05 | ticks this close (pt) are one tick (filled and outlined) |  |
 | _UNREAD_BIG_PT | axes.build | 30 | its pieces no larger than 30 pt |  |
 | _UNREAD_REACH_MAX_PT | axes.build | 24.0 | but never beyond 24 pt (gridlines taken for ticks: 2510.06844v1-028) | 2510.06844v1-028, 2308.16729-015 |
 | _UNREAD_REACH_PT | axes.build | 12.0 | (or 12 pt) | 2308.16729-015 |
 | _FRAME_SIDE_PT | axes.categories | 1.0 | an axis line within 1 pt of a side of a frame round its labels is no line through it |  |
+| _LONE_TICK_LEN_PT | axes.categories | 8.0 | and 8 pt long or less (fuzzing-effectiveness-004: 2.7) | fuzzing-effectiveness-004 |
+| _LONE_TICK_PT | axes.categories | 1.0 | a lone name's tick: at the line's middle within 1 pt, its end on the line (fuzzing-effectiveness-004: 0) | fuzzing-effectiveness-004 |
 | _SMALL_LEVEL_PT | axes.categories | 0.5 | on one line within 0.5 pt | 2411.16433v1-066 |
 | _SMALL_MIN_PT | axes.categories | 10 | a small multiple's side: 10 pt long or more | 2411.16433v1-066 |
+| FRAME_MIN_PT | axes.checks | 20 | a plot's frame: a stroked rectangle 20 pt long or more, (phd-thesis-048) | phd-thesis-048 |
 | _CORNER_MEET_PT | axes.checks | 1.0 | (a plot box: an x and a y axis meeting at a corner, within 1 pt) | 2401.16228v1-004 |
 | _DUP_MAX_PT | axes.checks | 10.0 | but at most 10 pt | 3276496-020, 3485513-020 |
-| _FRAME_MIN_PT | axes.checks | 20 | a plot's frame: a stroked rectangle 20 pt long or more, (phd-thesis-048) | phd-thesis-048 |
 | _FRAME_REACH_PT | axes.checks | 0.25 | that does not reach its line within 0.25 pt | phd-thesis-048 |
 | _FRAME_THIN_PT | axes.checks | 5 | 5 pt across or more (a ggplot panel of one bar: 5.2) (phd-thesis-048) | phd-thesis-048 |
 | _MIRROR_END_PT | axes.checks | 1.0 | on a line spanning the same stretch (within 1 pt) | 0307278v2-004 |
@@ -64,25 +66,32 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ON_AXIS_PT | axes.checks | 3.0 | starting on the x axis line (within 3 pt) | 2605.01575v1-024 |
 | _SAME_AXIS_PT | axes.checks | 0.5 | the same axis: ends and position within 0.5 pt | jordan-teh-026 |
 | _SCATTER_TOL_PT | axes.checks | 0.1 | gaps alike within 0.1 pt |  |
+| _INSIDE_FRAME_PT | axes.inside_names | 1.0 | the y axis on the frame's left side within 1 pt (Mohamed_Rakha_PhD-101: 0) | Mohamed_Rakha_PhD-101 |
+| _INSIDE_MIDDLE_PT | axes.inside_names | 0.5 | the two areas meet on one upright line within 0.5 pt (Mohamed_Rakha_PhD-101: 0) | Mohamed_Rakha_PhD-101 |
 | _CORNER_PT | axes.labelled | 1.5 | an axis at a corner: within 1.5 pt |  |
+| _FOOT_TICK_PT | axes.labelled | 8.0 | a y line run on below the x line by the x line's tick at the corner: up to 8 pt (pdf-stress seed 6, 1fc75b2d70f7: 5) |  |
 | _LEGBOX_ROW_PT | axes.legend_categories | 1.0 | charts of a row: y axes of one extent within 1 pt | 2604.20779v1-029 |
 | _LEGBOX_WHISKER_PT | axes.legend_categories | 0.75 | a box's whisker: a vertical stroke at its middle, from its top or bottom within 0.75 pt | 2604.20779v1-029 |
 | _LEGCAT_BASE_PT | axes.legend_categories | 0.75 | bars stand on the zero line within 0.75 pt | 2408.10327v1-008, 2604.20779v1-029 |
 | _LEGCAT_BELOW_PT | axes.legend_categories | 80 | the legend below the zero line, within 80 pt |  |
 | _LEGCAT_MIN_PT | axes.legend_categories | 0.1 | a bar taller than 0.1 pt (a count of 1 may be half a point) | 2408.10327v1-008, 2604.20779v1-029 |
 | _ONE_LOG_TOL_PT | axes.logs | 0.15 | minor ticks within 0.15 pt | 2401.16279-023, 1209.1411v2-012 |
-| _NUMBERED_CORNER_PT | axes.numbered | 3.0 | the row starting within 3 pt of the y axis, at its foot | 3626717-019, Bach-PhD-132 |
-| _NUMBERED_TICK_PT | axes.numbered | 5.0 | tick marks, not grid lines: 5 pt long or less | 3626717-019 |
+| _SPLIT_POS_PT | axes.logs | 1.0 | split halves of an axis: on one line within 1 pt |  |
+| _NUMBERED_CORNER_PT | axes.numbered | 3.0 | the row starting within 3 pt of the y axis, at its foot | s10664-023-10339-2-027, 3626717-019, Bach-PhD-132 |
+| _NUMBERED_TICK_PT | axes.numbered | 5.0 | tick marks, not grid lines: 5 pt long or less | s10664-023-10339-2-027, 3626717-019 |
 | _FACING_MIN_PT | axes.panels | 30 | facing axes are 30 pt apart or more | Seongmin-PhD-036 |
 | _FRAME_SIDE_MIN_PT | axes.panels | 20 | a frame side axis runs 20 pt or more |  |
 | _FRAME_TICK_PT | axes.panels | 0.5 | touching it within 0.5 pt |  |
 | _STEP_TOL_PT | axes.panels | 0.1 | plus 0.1 pt | ArianeWuerbach-Phd-064 |
 | _TITLED_PT | axes.panels | 0.5 | a border within 0.5 pt of the strip's ends |  |
 | _BLOCK_MIN_PT | axes.segments | 40 | background blocks are 40 pt or more each way | 2411.16433v1-066 |
+| _CLIP_EDGE_PT | axes.segments | 0.5 | a line on a clip box's side (within 0.5 pt) is half drawn: kept |  |
 | _CLIP_SAME_PT | axes.segments | 0.5 | a block that is a clipping box: its sides within 0.5 pt |  |
 | _OUTLINED_SIDE_PT | axes.segments | 0.01 | and are more than 0.01 pt apart |  |
 | _RING_END_PT | axes.segments | 0.01 | ending at its start (within 0.01 pt) is an outline |  |
-| _TICK_MAX_PT | axes.segments | 12 | tick candidates are at most 12 pt long |  |
+| _STUB_AXIS_MIN_PT | axes.segments | 30 | when it stands on a stroked line 30 pt long or more (zheng-phd-129: 302) | zheng-phd-129 |
+| _STUB_ON_PT | axes.segments | 0.2 | its end on the line within 0.2 pt (zheng-phd-129: 0) | zheng-phd-129 |
+| _TICK_MAX_PT | axes.segments | 12 | tick candidates are at most 12 pt long | zheng-phd-129 |
 | _TILE_GAP_PT | axes.segments | 8.0 | the gaps between tiles at most 8 pt | 2411.16433v1-066 |
 | _BARE_SAME_PT | axes.tick_reading | 3.0 | no axis of that orientation standing there (within 3 pt) |  |
 | _FRAME_INTO_PT | axes.tick_reading | 5.0 | and running into the plot by more than 5 pt |  |
@@ -97,6 +106,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _KEY_SPAN_PT | axes.ticks | 0.3 | the tick group within the box, 0.3 pt to spare | Seongmin-PhD-044, wp_21_1036-019 |
 | _STANDOFF_PT | axes.ticks | 1.0 | ticks standing off their line by over 1 pt | 2411.16433v1-066 |
 | _TABLE_RULE_PT | axes.ticks | 1.0 | a table's cell borders run from rule to rule, within 1 pt (2604.07769v1-006) | 2604.07769v1-006 |
+| _TICK_LINE_GAP_PT | axes.ticks | 0.6 | ticks up to 0.6 pt short of their axis line (UCL_PhD_LusineTarkhanyan_2015-162: 0.56) | UCL_PhD_LusineTarkhanyan_2015-162 |
 | _BAND_SAME_PT | charts.areas | 0.05 | bands share an edge within 0.05 pt |  |
 | _BAND_STEP_PT | charts.areas | 0.01 | band vertices apart by 0.01 pt | electronics-11-03827-016, economies-open-intelligence-005 |
 | _BAND_THIN_PT | charts.areas | 1.0 | a band with a corner given twice: 1 pt thick somewhere | economies-open-intelligence-005 |
@@ -105,43 +115,58 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BASE_TRACED_PT | charts.areas | 0.05 | a top traced by a line of its own: its vertices within 0.05 pt | 1209.1411v2-012 |
 | _CI_FLAT_PT | charts.areas | 0.05 | (an edge level within 0.05 pt is a baseline) | mpl-band-scatter, mpl-bands |
 | _CI_TOUCH_PT | charts.areas | 0.01 | edges apart by 0.01 pt or more at most x positions | mpl-band-scatter, mpl-bands |
+| _PAD_LINE_PT | charts.areas | 0.05 | on the straight piece between its neighbours within 0.05 pt; steps under it none | electronics-11-03827-016 |
 | _STRAIGHT_PT | charts.areas | 0.01 | a curve whose control points lie on its chord within 0.01 pt is straight | ssrn-1029383-026 |
-| _IN_BAND_PT | charts.assemble | 0.5 | (within 0.5 pt of its edges) |  |
+| _ARROW_APEX_PT | charts.arrows | 0.2 | the head's base: two corners on one x within 0.2 pt (technology-and-development-exploration-data-031: 0) | technology-and-development-exploration-data-031 |
+| _ARROW_LEVEL_PT | charts.arrows | 0.5 | the head centred on its line within 0.5 pt (technology-and-development-exploration-data-031: 0) | technology-and-development-exploration-data-031 |
+| _ARROW_TIP_PT | charts.arrows | 0.5 | the line ending at the head's tip within 0.5 pt (technology-and-development-exploration-data-031: 0) | technology-and-development-exploration-data-031 |
 | _IN_BOX_PT | charts.assemble | 0.5 | a mark in a box (violin, box plot): within 0.5 pt |  |
-| _JOIN_PT | charts.assemble | 0.25 | (a marker's middle within 0.25 pt: drawn there) | monotonicity-025 |
-| _NEAR_PLOT_PT | charts.assemble | 5.0 | and 5 pt |  |
 | _ON_BAR_PT | charts.assemble | 0.5 | between its foot and end within 0.5 pt | 2020.01.30.927558.full-026, workload-icse-2023-007 |
 | _ON_LINE_PT | charts.assemble | 0.5 | a cross on a line: its middle within 0.5 pt of it |  |
-| _OUTLINE_PT | charts.assemble | 0.05 | a band's outline: its vertices on its edges within 0.05 pt |  |
 | _STEM_ON_LINE_PT | charts.assemble | 0.5 | a stem at a line's vertex (within 0.5 pt) is its error bar | s41586-025-09215-4-005 |
+| _NEAR_PLOT_PT | charts.assembly | 5.0 | and 5 pt |  |
 | _SPAN_FRAME_PT | charts.bar_ranges | 2.0 | framed by a band within 2 pt of its edges |  |
 | _STACK_CELL_PT | charts.bar_ranges | 0.5 | stacked segments' corners filed in cells of at least 0.5 pt | 2204.07073-010 |
 | _STACK_END_PT | charts.bar_ranges | 0.1 | a segment's top above the bar's by 0.1 pt | 2204.07073-010 |
-| _ABUT_PT | charts.bar_shapes | 0.75 | bars abut: an edge on another's within 0.75 pt |  |
-| _BAR_MIN_PT | charts.bar_shapes | 0.3 | a bar is over 0.3 pt wide | 3485513-020 |
+| ABUT_PT | charts.bar_shapes | 0.75 | bars abut: an edge on another's within 0.75 pt |  |
+| BAR_MIN_PT | charts.bar_shapes | 0.3 | a bar is over 0.3 pt wide | 3485513-020 |
 | _OUTLINE_END_PT | charts.bar_shapes | 0.01 | an outline drawn back to its start: within 0.01 pt | BayesianModelsCog_ReverseEngMind-445, histogram, 460-201 |
 | _ROUNDED_EPS_PT | charts.bar_shapes | 0.01 | corner arcs found within 0.01 pt | 3485513-020 |
 | _THICK_STROKE_PT | charts.bar_shapes | 0.5 | a thick upright stroke drawn as a bar: 0.5 pt wide or more | Memory_systems_cacheDRAMdisk-051, w21074-042 |
 | _UPRIGHT_MIN_PT | charts.bar_shapes | 0.05 | and over 0.05 pt long | Memory_systems_cacheDRAMdisk-051, w21074-042 |
 | _UPRIGHT_PT | charts.bar_shapes | 0.01 | upright: its ends within 0.01 pt across | Memory_systems_cacheDRAMdisk-051, w21074-042 |
-| _AXIS_BAR_PT | charts.bars | 1.0 | a filled strip on the y axis line, up to 1 pt wide, is that line |  |
+| TICK_SAME_PT | charts.bars | 0.5 | hbar-ticks-as-bars-82d907f64160 (pdf-stress): a stroke as long as the y axis's ticks (within 0.5 pt), at one of them, from its line |  |
+| _AXIS_BAR_PT | charts.bars | 1.0 | a filled strip on the y axis line, up to 1 pt wide, is that line | 2020.01.30.927558.full-026 |
+| _BACKGROUND_PT | charts.bars | 0.15 | one-bar-134656f72cc6 (pdf-stress): a rectangle filling the plot box within 0.15 pt is its background (matplotlib: 0; octave's gnuplot, pdf-stress case c947a69e6ca5: 0.1, its frame's corners rounded to 0.05 pt) |  |
 | _BAR_BASE_PT | charts.bars | 0.75 | a bar stands on the baseline: within 0.75 pt | 2020.01.30.927558.full-026, mpl-varwidth-horizontal, histogram |
 | _BAR_CLIP_PT | charts.bars | 1.0 | a clip box that is the plot's own: sides and foot within 1 pt |  |
+| _DASH_FOOT_PT | charts.bars | 0.1 | a dashed line's dashes in one column: sides within 0.1 pt (Memory_systems_cacheDRAMdisk-788) | Memory_systems_cacheDRAMdisk-788 |
+| _DASH_FOOT_W_PT | charts.bars | 1.0 | a dash foot 1 pt wide or less (Memory_systems_cacheDRAMdisk-788: 0.3) | Memory_systems_cacheDRAMdisk-788 |
 | _FLAT_BARS_PT | charts.bars | 1.0 | bars all within 1 pt of the baseline are a line on it |  |
 | _HBAR_END_PT | charts.bars | 0.1 | a horizontal bar's end beyond a marker's centre: by 0.1 pt | 2020.01.30.927558.full-026 |
 | _INNER_FRAME_MIN_PT | charts.bars | 5 | and 5 pt or more across |  |
 | _INNER_FRAME_PT | charts.bars | 0.5 | inside the plot box within 0.5 pt |  |
 | _LAYER_PT | charts.bars | 0.3 | a second layer of a bar (a frame): every side within 0.3 pt |  |
+| _LEFT_STROKE_PT | charts.bars | 1.0 | a level stroke left of the plot under 1 pt thick is no bar (3dc5ac8fab7e, pdf-stress) | 2020.01.30.927558.full-026 |
 | _ZERO_FLAT_PT | charts.bars | 0.001 | a bar of no height: level within 0.001 pt (s10664-022-10192-9-032) | s10664-022-10192-9-032, 2403.16218v4-016, 2309.13638-013 |
-| _BOX_AXIS_PT | charts.boxes | 0.01 | box edges axis-aligned within 0.01 pt | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
+| _BEAN_LINE_PT | charts.beans | 0.5 | a half's line starts at the middle line within 0.5 pt (Mohamed_Rakha_PhD-101: 0) | Mohamed_Rakha_PhD-101 |
+| _BEAN_MIDDLE_PT | charts.beans | 0.5 | the halves meet on one upright line within 0.5 pt (Mohamed_Rakha_PhD-101: 0) | Mohamed_Rakha_PhD-101 |
+| _BEAN_ON_PT | charts.beans | 0.05 | outline corners on the middle line are its side, no density |  |
+| _BAND_EDGE_PT | charts.boxes | 0.05 | at the box's end when within 0.05 pt of it | icsme22-007, ESEUR-102 |
+| _BOX_AXIS_PT | charts.boxes | 0.01 | box edges axis-aligned within 0.01 pt | Statistical_Test_Coverage_for_Linux, sarroRE15-008, SamplingDesign_and_Analysis-318 |
 | _BOX_BASE_PT | charts.boxes | 0.75 | boxes on the baseline: within 0.75 pt | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
 | _BOX_CLOSE_PT | charts.boxes | 0.01 | a box's outline closed within 0.01 pt |  |
 | _BOX_EDGE_PT | charts.boxes | 1.0 | (within 1 pt) | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
 | _BOX_FLAT_PT | charts.boxes | 0.01 | a flat box edge: 0.01 pt thick or less |  |
+| _BOX_IN_VIOLIN_PT | charts.boxes | 2.0 | (or one, centred in a violin's body within 2 pt: icsme22-007) | icsme22-007, ESEUR-102 |
+| _BOX_LONE_PT | charts.boxes | 1.0 | one-box-966e9c5ccca6 (pdf-stress): a lone box on its category's tick within 1 pt | icsme22-007, ESEUR-102 |
 | _BOX_MIN_PT | charts.boxes | 0.5 | a box is 0.5 pt or more one way |  |
-| _BOX_MIN_W_PT | charts.boxes | 1.5 | and 1.5 pt or more | ESEUR-102 |
+| _BOX_MIN_W_PT | charts.boxes | 1.5 | and 1.5 pt or more | icsme22-007, ESEUR-102 |
 | _BOX_SAME_PT | charts.boxes | 0.2 | boxes alike within 0.2 pt | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
-| _BOX_TOL_PT | charts.boxes | 0.3 | box plot parts meet within 0.3 pt | Statistical_Test_Coverage_for_Linux, sarroRE15-008, ESEUR-102 |
+| _BOX_TOL_PT | charts.boxes | 0.3 | box plot parts meet within 0.3 pt | Statistical_Test_Coverage_for_Linux, sarroRE15-008, icsme22-007, ESEUR-102 |
+| _CAPPED_TALL_PT | charts.boxes | 2.0 | capped boxes: two 2 pt tall or more (LLMisBoxChocolatesNon-determinis-05: 14 and 56) | LLMisBoxChocolatesNon-determinis-05, icsme22-007, ESEUR-102 |
+| _CAP_REACH_PT | charts.boxes | 1.0 | a through whisker's cap within 1 pt of its end (SamplingDesign_and_Analysis-318: 0.64 and 0.81) | SamplingDesign_and_Analysis-318, icsme22-007, ESEUR-102 |
+| _NOTCH_SAME_PT | charts.boxes | 0.05 | a notched box's corners level or upright within 0.05 pt (diss_finalfinal-138: 0) | diss_finalfinal-138 |
 | _PLAIN_CENTRE_PT | charts.boxes | 0.5 | its bar on its middle line, within 0.5 pt |  |
 | _PLAIN_END_PT | charts.boxes | 0.5 | a cap at an end of the bar: within 0.5 pt |  |
 | _PLAIN_IN_PT | charts.boxes | 1.0 | and inside it, within 1 pt |  |
@@ -154,48 +179,69 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _VIOLIN_STROKE_PT | charts.boxes | 1.5 | thin upright strokes at most 1.5 pt wide | 2355585.2355594-006 |
 | _VIOLIN_THIN_PT | charts.boxes | 0.05 | a hairline: 0.05 pt or less | 2355585.2355594-006 |
 | _VIOLIN_TICK_PT | charts.boxes | 1.0 | (within 1 pt) | 2355585.2355594-006 |
-| _BAR_MIN_PT | charts.colourbar | 5 | a colour bar is 5 pt long or more |  |
-| _HEX_MERGE_PT | charts.colourbar | 0.01 | (a vertex repeated within 0.01 pt is one) |  |
-| _ON_BOX_PT | charts.colourbar | 1.0 | a small map's tile middles on the plot box: within 1 pt |  |
-| _TILE_ABUT_PT | charts.colourbar | 0.5 | side by side with a tile within 0.5 pt (3030207.3030221-007) | 3030207.3030221-007 |
+| _WHISKER_GAP_MAX_PT | charts.boxes | 1.5 | and 1.5 pt at most (UCL_PhD_LusineTarkhanyan_2015-162) | UCL_PhD_LusineTarkhanyan_2015-162, icsme22-007, ESEUR-102 |
+| BAR_MIN_PT | charts.colourbar | 5 | a colour bar is 5 pt long or more | 460-022 |
+| _STEP_BAR_PT | charts.colourbar | 0.1 | its rectangles share their sides and abut within 0.1 pt | 460-022 |
 | _TITLE_REACH_PT | charts.colourbar | 40 | a turned bar title within 40 pt right of the bar | horowitz2014-004 |
+| _MARKER_MAX_PT | charts.eligible | 3.5 | markers up to 3.5 pt are reported in any plot | 2602.04824v1-010 |
+| BAR_MIN_PT | charts.errbars | 0.5 | an error bar is 0.5 pt long or more | BehavioralNetworkScience-121, 2401.16279-023, mpl-line-errorbars, s41586-025-09215-4-005 |
 | _ALIGNED_PT | charts.errbars | 0.3 | a nearly axis-aligned stroke: off by 0.3 pt |  |
-| _BAR_MIN_PT | charts.errbars | 0.5 | an error bar is 0.5 pt long or more | BehavioralNetworkScience-121, 2401.16279-023, mpl-line-errorbars, s41586-025-09215-4-005 |
 | _BAR_TOL_PT | charts.errbars | 0.3 | or 0.3 pt |  |
 | _CAP_MIN_PT | charts.errbars | 0.5 | a cap is 0.5 pt long or more |  |
-| _IN_GRAPH_PT | charts.errbars | 0.5 | a bar inside its graph within 0.5 pt |  |
+| _IN_GRAPH_PT | charts.errbars | 0.5 | a bar inside its graph within 0.5 pt | BehavioralNetworkScience-121, 2401.16279-023 |
 | _MARK_MIN_PT | charts.errbars | 0.5 | markers counted 0.5 pt at least |  |
 | _ON_BAR_PT | charts.errbars | 0.3 | a marker on a bar: within 0.3 pt | BehavioralNetworkScience-121, 2401.16279-023 |
 | _VERTEX_PT | charts.errbars | 0.5 | a bar on a line vertex: within 0.5 pt | 2204.07073-010 |
+| _BODY_MIN_PT | charts.finance | 0.3 | a candle's body is over 0.3 pt wide (EAST_2017_paper_4-006: dots of 0.06 pt) | EAST_2017_paper_4-006 |
 | _ON_STROKE_PT | charts.finance | 0.5 | a body or tick on its high-low stroke: within 0.5 pt |  |
 | _UPRIGHT_PT | charts.finance | 0.05 | a high-low stroke upright within 0.05 pt |  |
+| _HEX_MERGE_PT | charts.heat_tiles | 0.01 | (a vertex repeated within 0.01 pt is one) |  |
+| _ON_BOX_PT | charts.heat_tiles | 1.0 | a small map's tile middles on the plot box: within 1 pt |  |
+| _TILE_ABUT_PT | charts.heat_tiles | 0.5 | side by side with a tile within 0.5 pt (3030207.3030221-007) | 3030207.3030221-007 |
+| _LV_CENTRE_PT | charts.letters | 0.3 | a stack's boxes centred on one x within 0.3 pt (vub-tr-soft-20-08-006: 0.05) | vub-tr-soft-20-08-006 |
+| _LV_LONE_PT | charts.letters | 1.0 | 8c0cded1ae33 (pdf-stress): or one on a lone category's tick within 1 pt |  |
+| _LV_MEDIAN_PT | charts.letters | 0.5 | the median line as wide as the widest box within 0.5 pt |  |
+| _LV_NEST_PT | charts.letters | 0.3 | and spanning it, within 0.3 pt |  |
 | _ROW_GAP_PT | charts.line_legend | 6 | dashes of a row under 6 pt apart | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _ROW_LEVEL_PT | charts.line_legend | 0.5 | level within 0.5 pt | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _SHORT_DASH_PT | charts.line_legend | 2.5 | dash patterns compared: dashes up to 2.5 pt are short |  |
 | _SOLID_MIN_PT | charts.line_legend | 3 | a solid sample is over 3 pt long | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _STROKED_DASH_PT | charts.line_legend | 10 | and under 10 pt long | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _STROKED_GAP_PT | charts.line_legend | 0.3 | stroked dashes at least 0.3 pt apart | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
+| _FLAT_PT | charts.line_naming | 0.01 | a flat ring: its vertices level within 0.01 pt (J3-009) | J3-009 |
+| _IN_BAND_PT | charts.line_naming | 0.5 | (within 0.5 pt of its edges) |  |
+| _JOIN_PT | charts.line_naming | 0.25 | (a marker's middle within 0.25 pt: drawn there) | Rescaling_reliability_bounds_new_opprof-002, logpaper5Rediscoveries-007, 2205.01842-004, FSE21-010, monotonicity-025 |
+| _OUTLINE_PT | charts.line_naming | 0.05 | a band's outline: its vertices on its edges within 0.05 pt |  |
+| _SIDE_LINE_PT | charts.lines | 2.0 | a line wholly within 2 pt of the plot's left or right side is its axis (ssrn-282172-031) | ssrn-282172-031, 1209.1411v2-012, 2204.07073-010 |
 | _SLOPE_END_PT | charts.lines | 1.0 | a slope line's ends on two categories' places within 1 pt | mpl-slope |
 | _CHAIN_APART_PT | charts.lines.dashed | 2.0 | (more than 2 pt apart across) | ssrn-305481-031 |
 | _CHAIN_BACK_PT | charts.lines.dashed | 10.0 | a dash starting 10 pt left of the last one drawn begins another line | ssrn-305481-031 |
+| _DASH_RIGHT_MAX_PT | charts.lines.dashed | 15 | beside a scale on the right, a line's dashes 15 pt or shorter (ssrn-282172-031: 6; w11093-031's notes 20 to 32) | ssrn-282172-031, w11093-031 |
+| _DOTTED_JOINT_PT | charts.lines.dashed | 0.3 | a piece sharing a corner with a dash (within 0.3 pt) is the dashed line's joint | logpaper5Rediscoveries-008 |
+| _DOTTED_ON_LINE_PT | charts.lines.dashed | 1.0 | a dot within 1 pt of a line found is that line's (BassModelWithExplanatoryParameters-003) | BassModelWithExplanatoryParameters-003, logpaper5Rediscoveries-008 |
+| _DOTTED_PIECE_PT | charts.lines.dashed | 2.0 | a dot of a dotted line: a four-sided piece 2 pt long or less (logpaper5Rediscoveries-008) | logpaper5Rediscoveries-008 |
+| _DOTTED_REACH_PT | charts.lines.dashed | 6.0 | dots within 6 pt of one another make one run | logpaper5Rediscoveries-008 |
 | _DOT_MAX_PT | charts.lines.dashed | 1.5 | dots: dashes 1.5 pt long or less |  |
 | _GRID_ROW_PT | charts.lines.dashed | 0.05 | a dashed grid line: its dashes level and in one row within 0.05 pt, |  |
 | _GRID_ROW_TICK_PT | charts.lines.dashed | 0.5 | on a y tick within 0.5 pt |  |
+| _SOLID_GAP_PT | charts.lines.dashed | 1.0 | pieces under 1 pt apart end to end: a solid line (ssrn-282172-031) | ssrn-282172-031 |
 | _OUTLINE_CLOSE_PT | charts.lines.outlined | 0.01 | its outline closed within 0.01 pt | w11093-031 |
 | _OUTLINE_MAX_W_PT | charts.lines.outlined | 3.0 | an outlined line is at most 3 pt wide | w11093-031 |
 | _OUTLINE_MIN_W_PT | charts.lines.outlined | 0.05 | and at least 0.05 pt | w11093-031 |
+| SAME_POINT_PT | charts.lines.shared | 0.05 | consecutive vertices this close (pt) are one point |  |
 | _RIGHTWARD_PT | charts.lines.shared | 0.1 | points running rightward, back by 0.1 pt at most |  |
-| _SAME_POINT_PT | charts.lines.shared | 0.05 | consecutive vertices this close (pt) are one point |  |
+| DASH_JOIN_PT | charts.lines.stroked | 0.1 | dashes join across a gap within 0.1 pt of a vertex | Sovinsky-paper-017, S1383762124002030 |
 | _DASH_GAP_MIN_PT | charts.lines.stroked | 0.05 | dash gaps are 0.05 pt or more | Sovinsky-paper-017, S1383762124002030 |
-| _DASH_JOIN_PT | charts.lines.stroked | 0.1 | dashes join across a gap within 0.1 pt of a vertex | Sovinsky-paper-017, S1383762124002030 |
 | _DASH_MEASURE_PT | charts.lines.stroked | 0.2 | (dashes shorter than 0.2 pt have no direction to judge) |  |
 | _JOIN_PT | charts.lines.stroked | 0.01 | series pieces meet within 0.01 pt | ESEUR-intro |
-| _LEVEL_SAME_PT | charts.lines.stroked | 0.01 | (all on one level within 0.01 pt) | dm-book-596 |
+| _LEVEL_SAME_PT | charts.lines.stroked | 0.05 | (all on one level within 0.05 pt: HasanHassan-PhDMarch2023-054, 0.02) | HasanHassan-PhDMarch2023-054, dm-book-596 |
 | _ON_LINE_PT | charts.lines.stroked | 0.5 | a point on a line: within 0.5 pt |  |
+| _STAIR_SHORT_LEVEL_PT | charts.lines.stroked | 5.0 | each level 5 pt long or more (2d72549bc375: 130; langdon_2022_TELO-019: 1) | langdon_2022_TELO-019, J41-010 |
 | _STRAIGHT_PT | charts.lines.stroked | 0.02 | a vertex this far (pt) from the chord makes a bend | ArianeWuerbach-Phd-219, 2308.00088v1-005 |
 | _REF_DASH_PT | charts.reflines | 0.05 | dash patterns alike within 0.05 pt |  |
 | _REF_LEVEL_PT | charts.reflines | 0.01 | level (or upright) within 0.01 pt |  |
 | _REF_WIDTH_PT | charts.reflines | 0.05 | line widths alike within 0.05 pt |  |
+| _TURNED_BASE_PT | charts.ridges | 0.02 | a turned ridge's baseline: corners level in x within 0.02 pt (Maj-Petr_PhD-135) | Maj-Petr_PhD-135 |
 | _BAND_MAX_PT | charts.samples | 3 | a band sample is under 3 pt thick | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _BAND_MIN_PT | charts.samples | 10 | and 10 to 60 pt long | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _DASH_FILL_PT | charts.samples | 2.0 | a filled dash is under 2 pt thick (Ernkvist_PhD-109: 1.54) | Ernkvist_PhD-109, BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
@@ -203,6 +249,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DOT_MIN_PT | charts.samples | 0.2 | a dot of a dotted sample: 0.2 to 1 pt | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _SAMPLE_LEVEL_PT | charts.samples | 0.05 | a line sample is level within 0.05 pt | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _SAMPLE_MAX_PT | charts.samples | 60 | and under 60 pt long | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
+| _STROKE_MIN_PT | charts.samples | 0.6 | a stroked sample over 0.6 pt long (Liyanage_PhD-075's ggplot keys of 0.87 pt, 1.07 pt wide) | Liyanage_PhD-075, BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _STEMS_EVEN_PT | charts.stems | 0.05 | gaps equal within 0.05 pt | jordan-teh-026 |
 | _STEM_EDGE_PT | charts.stems | 0.3 | the plot's edge: within 0.3 pt | jordan-teh-026 |
 | _STEM_FOOT_PT | charts.stems | 0.25 | a stem's foot: within 0.25 pt of the zero line | jordan-teh-026 |
@@ -216,27 +263,35 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ON_LINE_PT | charts.strokemarks | 0.5 | a censor tick's middle on its line: within 0.5 pt (or 10% of its length) | s41586-025-09215-4-005, J41-010 |
 | _PLUS_PT | charts.strokemarks | 0.25 | an upright and a level stroke whose middles meet (within a 0.25 pt cell): a plus |  |
 | _ROW_PT | charts.strokemarks | 0.5 | in one row: middles within 0.5 pt across |  |
+| _BOX_CORNER_PT | charts.violin_outlines | 0.1 | a box's corners on its bounding box's within 0.1 pt |  |
+| _OUTLINE_CENTRE_PT | charts.violin_outlines | 0.5 | centred on its category within 0.5 pt (Krueger_PhD-066: 0.05) | Krueger_PhD-066 |
+| _OUTLINE_MIRROR_PT | charts.violin_outlines | 0.5 | its sides mirror each other within 0.5 pt (Krueger_PhD-066: 0.01) | Krueger_PhD-066, S1383762124002030 |
+| ENCLOSE_SLACK_PT *fixed* | geometry | 0.5 | a box inside another with 0.5 pt to spare |  |
 | _ALIGNED_PT | geometry | 0.01 | plus 0.01 pt |  |
 | _BOX_TOL_PT *fixed* | geometry | 0.5 | a rectangle's corners on its box within 0.5 pt |  |
 | _CAPSULE_CLOSE_PT | geometry | 0.01 | its outline closed within 0.01 pt (Ernkvist_PhD-090) | Ernkvist_PhD-090 |
 | _COLLINEAR_PT | geometry | 0.05 | pieces of one line: position and gap within 0.05 pt | 2310.07991-003 |
-| _ENCLOSE_SLACK_PT *fixed* | geometry | 0.5 | a box inside another with 0.5 pt to spare |  |
 | _RECT_CLOSE_PT *fixed* | geometry | 0.01 | a rectangle's outline closed, and its sides axis-aligned, within 0.01 pt | ESEUR-161 |
 | _THIN_MAX_PT | geometry | 2.0 | a stroke drawn as a thin rectangle is at most 2 pt thick |  |
 | _BAND_TOL_PT | graphs.bands | 1.0 | a scale's labelled ticks within its band, to 1 pt | w11093-031 |
 | _BROKEN_POS_PT | graphs.broken | 1.0 | the two y axes on one line: within 1 pt | Gold_1-s2.0-S016764232400131X-main-031, 3626717-019 |
 | _MARK_MAX_PT | graphs.broken | 12.0 | a break mark: a slanted stroke 12 pt long or less (Gold_1-s2.0-S016764232400131X-main-031: 6.3; mpl-combo-broken-log, matplotlib's recipe: 10) | Gold_1-s2.0-S016764232400131X-main-031, mpl-combo-broken-log |
 | _MARK_REACH_PT | graphs.broken | 2.0 | crossing the y axis line's end within 2 pt |  |
-| _TICK_TOL_PT | graphs.common | 0.5 | ticks agree within 0.5 pt |  |
+| TICK_TOL_PT | graphs.common | 0.5 | ticks agree within 0.5 pt |  |
 | _ABOVE_PT | graphs.facets | 3.0 | a column strip over a panel: its foot within 3 pt above the panel's top |  |
 | _PANEL_STRIP_PT | graphs.facets | 3.0 | a strip over (or beside) a panel within 3 pt of its side (ICSE24_Extrapolation-009) | ICSE24_Extrapolation-009, Liyanage_PhD-051, 2510.06844v1-028 |
 | _PANEL_TOUCH_PT | graphs.facets | 0.5 | (or overlapping it by 0.5 pt: drawn on its side) | ICSE24_Extrapolation-009, Liyanage_PhD-051, 2510.06844v1-028 |
-| _ROW_SAME_PT | graphs.facets | 1.0 | unnamed facet panels: their plots level within 1 pt | 2020.01.30.927558.full-030, 2401.16228v1-004, 2411.16433v1-050, 2016syllogisms-indvl-diffs-003 |
+| _PLACED_THIN_PT | graphs.facets | 50.0 | (50 pt or less across: no.ntnu_inspera_146721987_149459097-060's panels, 95 pt, hold words; phd-thesis-055's strips 41 pt) | no.ntnu_inspera_146721987_149459097-060, phd-thesis-055 |
+| _ROW_SAME_PT | graphs.facets | 1.0 | panels named under their x names: their plots level within 1 pt (2016syllogisms-indvl-diffs-003) | 2016syllogisms-indvl-diffs-003 |
 | _SIDE_GAP_PT | graphs.facets | 2.0 | the strips (and panels) of the column within 2 pt of each other | phd-thesis-048, 16016-065 |
 | _SIDE_MEET_PT | graphs.facets | 1.0 | each panel's frame level with its strip and ending on it, within 1 pt | phd-thesis-048, 16016-065 |
 | _SIDE_NAME_GAP_PT | graphs.facets | 8.0 | a side-strip panel's names: ending within 8 pt left of it | phd-thesis-048 |
 | _STRIP_SAME_PT | graphs.facets | 0.5 | the strips of a row (or column) line up within 0.5 pt | ICSE24_Extrapolation-009, Liyanage_PhD-051, 2510.06844v1-028 |
 | _REACH_PT | graphs.invariants | 20.0 | (and more than 20 pt) |  |
+| _CORNER_SAME_PT | graphs.lattice | 1.5 | at one place on every panel of a block, within 1.5 pt (J3-009) | J3-009 |
+| _INSIDE_PT | graphs.lattice | 1.0 | a mark of a panel: its box inside the plot within 1 pt (ICSE24_Extrapolation-007) | ICSE24_Extrapolation-007, 2401.16228v1-004 |
+| _LEVEL_PT | graphs.lattice | 1.5 | panels of a row: tops and feet level within 1.5 pt; of a column, sides (2510.06844v1-047: 0.3) | 2510.06844v1-047, FSE20.EmpiricalLaw-004, FSE21-010 |
+| _OUTER_PT | graphs.lattice | 1.0 | an axis read from another panel: more than 1 pt beyond the panel's side (2401.16228v1-004; madsk-mysql-on-itanium-020's own 3 pt inside) | madsk-mysql-on-itanium-020, 2401.16228v1-004 |
 | _BG_CORNER_PT | graphs.lookup | 0.1 | its corners within 0.1 pt of its box |  |
 | _BG_OUTSIDE_PT | graphs.lookup | 0.5 | it holds the plot within 0.5 pt |  |
 | _BG_TOL_PT | graphs.lookup | 1.5 | a plot background matches its box within 1.5 pt |  |
@@ -283,6 +338,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TITLE_INSIDE_PT | graphs.twin_axes | 0.5 | or 0.5 pt inside it |  |
 | _MIRROR_TOL_PT | graphs.twins | 0.5 | mirrored ticks agree within 0.5 pt | w21074-042 |
 | _CORNER_PT | graphs.unread | 1.5 | the two axes meet at a corner within 1.5 pt (mpl-combo-unread-y) | mpl-combo-unread-y |
+| FRAME_MIN_PT | marks.filters.drawn | 10 | a callout's frame: a stroked closed upright rectangle 10 pt across or more | ITRS_2011ExecSum-031 |
 | _ARROW_CELL_PT | marks.filters.drawn | 5.0 | symbols filed in cells of 5 pt | 1356058.1356080-007 |
 | _COVER_CELL_MIN_PT | marks.filters.drawn | 0.5 | covers filed in cells of their median size, at least 0.5 pt |  |
 | _COVER_MAX_PT | marks.filters.drawn | 20 | an opaque marker that covers bits is at most 20 pt |  |
@@ -290,7 +346,6 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DOT_MAX_PT | marks.filters.drawn | 2.0 | each 2 pt across at most | ITRS_2011ExecSum-031 |
 | _DOT_SAME_PT | marks.filters.drawn | 0.1 | all of one size, within 0.1 pt | ITRS_2011ExecSum-031 |
 | _FACE_CELL_PT | marks.filters.drawn | 4.0 | marker centres filed in cells of 4 pt | cheyette2024limited-011 |
-| _FRAME_MIN_PT | marks.filters.drawn | 10 | a callout's frame: a stroked closed upright rectangle 10 pt across or more | ITRS_2011ExecSum-031 |
 | _FROM_FRAME_PT | marks.filters.drawn | 2.5 | a slanted shaft starts on it, within 2.5 pt of its edge | ITRS_2011ExecSum-031 |
 | _HIDDEN_CELL_PT | marks.filters.drawn | 5.0 | line segments filed in cells of 5 pt | monotonicity-025 |
 | _HIDDEN_DOT_PT | marks.filters.drawn | 0.05 | plus 0.05 pt | monotonicity-025 |
@@ -340,15 +395,18 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _STROKE_MARKER_MAX_PT | marks.stroke_markers | 6.0 | a stroke marker is no longer than 6 pt | Employee_Retention_and_Turnover-239 |
 | _HUB_MAX_PT | marks.symbols | 20.0 | and the marker at most 20 pt across (not a radar chart's spokes) |  |
 | _HUB_SAME_PT | marks.symbols | 0.01 | rays from one hub: their inner ends within 0.01 pt |  |
+| _MARKER_MIN_PT | marks.symbols | 0.05 | a marker is 0.05 pt across or more (tsai2013-002's 0.04 pt dots of a dotted line; song2025rigorous-002's 0.084 pt circles and 2204.07073-010's 0.082 pt squares are markers) | song2025rigorous-002, 2204.07073-010, tsai2013-002, 1356058.1356080-007 |
 | _OUTLINED_MAX_PT | marks.symbols | 30 | at most 30 pt long | 1356058.1356080-007 |
 | _EDGE_PT | marks.text_markers | 0.5 | its middle inside the plot or on its edge (within 0.5 pt) | cbook1_2-1507 |
 | _BASE_PT | naming.barpairs | 0.5 | standing on the same base, within 0.5 pt (phd-thesis-048) | phd-thesis-048 |
 | _ARROW_MIN_PT | naming.datalabels | 8.0 | an arrow's label within 8 pt | 1356058.1356080-007 |
+| _AT_TOP_PT | naming.datalabels | 0.5 | a bar reaching the plot's top: within 0.5 pt of it (apiace-jwe-2024-033's 92.02, the axis ending at the bar) | apiace-jwe-2024-033 |
 | _BAND_TOL_PT | naming.datalabels | 0.5 | plus 0.5 pt | 2204.07073-010 |
 | _BAR_BOX_PT | naming.datalabels | 0.5 | a box is a bar's: its sides within 0.5 pt of the bar's (phd-thesis-048) | phd-thesis-048 |
 | _BAR_END_PT | naming.datalabels | 0.5 | a box on a bar's top or end: within 0.5 pt |  |
 | _LABEL_CELL_PT | naming.datalabels | 10.0 | marks filed in cells of 10 pt or their size |  |
 | _LABEL_MIN_PT | naming.datalabels | 3.0 | data labels are 3 pt or more |  |
+| _PLOT_BOX_PT | naming.datalabels | 1.5 | a plot's own box: each side within 1.5 pt of its graph's (ARTEAGA_PhD-056) | ARTEAGA_PhD-056 |
 | _ARROW_REACH_PT | naming.endnames | 8.0 | the series it points at: within 8 pt of the tip | Employee_Retention_and_Turnover-239, gordon_cpu-014 |
 | _KEY_SAMPLE_MIN_PT | naming.legend.keys | 2 | a sample beside a marker legend key: over 2 pt long (Bach-PhD-132) | Bach-PhD-132 |
 | _NUMERIC_MAX_PT | naming.legend.keys | 8 | numeric legend keys are at most 8 pt | 10.5445IR1000121285-038, ESEUR-213 |
@@ -374,25 +432,28 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _COVER_CELL_PT | normalise.occlusion | 20.0 | covers filed in cells of 20 pt |  |
 | _COVER_MIN_PT | normalise.occlusion | 0.5 | a cover is over 0.5 pt each way | 2305.15675v1-015, histogram |
 | _WINDOW_SLACK_PT | normalise.occlusion | 0.5 | a path outside its form window by 0.5 pt is not seen | plus-symbols-log-axes, 3030207.3030221-007, 3832783.3834484-004, ESEUR-intro |
+| _KEY_BAR_MAX_PT | normalise.outlined_text | 8.0 | (8 pt at most) |  |
+| _KEY_BAR_MIN_PT | normalise.outlined_text | 1.0 | each 1 pt to 8 pt long (apiace-jwe-2024-033: 5.1 and 6.8) | apiace-jwe-2024-033 |
 | _BLOB_MIN_PT | normalise.outlined_text.blobs | 1.5 | unread words of glyphs under 1.5 pt are no labels |  |
 | _BAR_LETTER_MAX_PT | normalise.outlined_text.glyphs | 6 | an upright bar under 6 pt may be a letter |  |
 | _BOXY_MIN_PT | normalise.outlined_text.glyphs | 2.0 | one 2 pt thick or more and twice as long is a bar, no glyph |  |
 | _EMPTY_MIN_PT | normalise.outlined_text.glyphs | 0.5 | a contour of no area 0.5 pt or more long paints nothing |  |
 | _GLYPH_MAX_PT | normalise.outlined_text.glyphs | 30 | a shape over 30 pt is far larger than a glyph |  |
 | _OVERLAP_REACH_PT | normalise.outlined_text.glyphs | 0.05 | the least reach of the overlap grid (pt) |  |
+| _SLIVER_PT | normalise.outlined_text.glyphs | 0.3 | a sliver: a filled piece 0.3 pt thin or less | cheyette2024limited-011, Flexible-learning-002 |
 | _ALIKE_PT | normalise.outlined_text.slanted | 0.05 | shapes alike: boxes of one size within 0.05 pt | 460-201 |
 | _LINES_MIN_PT | normalise.outlined_text.words | 1.5 | each 1.5 pt tall or more (no specks of a marker in pieces) | cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
 | _LONE_CELL_PT | normalise.outlined_text.words | 10 | (filed in cells of 10 pt) |  |
 | _TINY_TEXT_PT | normalise.stage | 1.0 | text under 1 pt high, advancing under 1 pt a glyph, is not seen (3030207.3030221-007: 0.35 pt cell values; zheng-phd-143) | 3030207.3030221-007, zheng-phd-143 |
-| _MARKER_MAX_PT | output.rows | 3.5 | markers up to 3.5 pt are reported in any plot | 2602.04824v1-010 |
 | _TOUCH_PT | output.rows | 0.25 | boxes touch: their sides within 0.25 pt (ICSE24_Extrapolation-009) | ICSE24_Extrapolation-009 |
-| _ABUT_PT | parts | 0.5 | side by side with a tile of the block within 0.5 pt | 3030207.3030221-007 |
+| ABUT_PT | parts | 0.5 | side by side with a tile of the block within 0.5 pt | 3030207.3030221-007 |
 | _CROSS_MAX_PT | parts | 6.0 |  | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _CROSS_MIN_PT | parts | 0.5 | a pattern cross's strokes: 0.5 to 6 pt long | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _CROSS_STEP_PT | parts | 0.1 | neighbours one stroke length apart, within 0.1 pt | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _CROSS_TOL_PT | parts | 0.05 | equal lengths, midpoints together, within 0.05 pt | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _DOT_MAX_PT | parts | 4 | its pattern's shapes up to 4 pt |  |
 | _DOT_SAME_PT | parts | 0.05 | of one size, and on even steps, within 0.05 pt |  |
+| _LATTICE_PT | parts | 0.5 | tile corners in columns and rows within 0.5 pt |  |
 | _RING_BAND_PT | parts | 2.0 | a ring: an inner rectangle within 2 pt of the outer one | rationality-handbook-244 |
 | _RING_CORNER_PT | parts | 0.5 | its corners may be curves up to 0.5 pt long | rationality-handbook-244 |
 | _RING_INNER_PT | parts | 0.1 | its inner outline 0.1 pt inside the outer box or more | rationality-handbook-244 |
@@ -419,9 +480,9 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _IMAGE_MARK_MAX_PT | read.interpreter | 30.0 | an image marker is 1 to 30 pt |  |
 | _PICTURE_MIN_PT | read.interpreter | 30.0 | a heat-map picture is 30 pt or more each way |  |
 | _STRIP_MIN_PT | read.interpreter | 20 | a colour strip is 20 pt long or more |  |
-| _TRACE_RADIUS_PT | rules | 3.0 | PDFPOINTS_TRACE's default radius |  |
 | _BREAK_MAX_PT | scales | 20 | an axis-break wiggle is under 20 pt |  |
 | _DOT_MAX_PT | shapes | 1.0 | a polygon under 1 pt of 8 corners or more, about round, is a dot |  |
+| _SPUR_MIN_PT | shapes | 0.001 | a spur is 0.001 pt long or more (unified-noise-bayes-019) | unified-noise-bayes-019, evolution-debian-linux-software-net-005 |
 | _LEADER_LEVEL_PT | stages.graphs | 0.05 | a leader line's segments upright or level within 0.05 pt | Bach-PhD-132 |
 | _STRIP_AXIS_PT | stages.graphs | 1.5 | an axis along a colour bar: within 1.5 pt | 2020.01.30.927558.full-048 |
 | _JOIN_END_PT | stages.naming | 0.5 | a line's end on a marker's middle within 0.5 pt |  |
@@ -431,13 +492,17 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _HATCH_DOT_MAX_PT | stages.symbols | 3.0 | each 3 pt across or less |  |
 | _HIDDEN_PT | stages.validate | 0.5 | a point out of view: past its clipping box by over 0.5 pt (MSR23_Anisha-003) | MSR23_Anisha-003 |
 | _OUT_MARGIN_PT | stages.validate | 3.0 | (and past 3 pt) |  |
+| _DIVIDER_OFF_PT | text.grouplabels | 1.0 | and stands off every category's place by 1 pt or more | Krueger_PhD-066 |
 | _GROUP_EDGE_PT | text.grouplabels | 0.01 | a bar in its group within 0.01 pt |  |
+| _BLOCK_LEADING_PT | text.labels | 0.5 | its lines at one gap within 0.5 pt (technology-and-development-exploration-data-031: 0.54 within, 3.5 between names) | technology-and-development-exploration-data-031 |
 | _END_TICK_PT | text.labels | 0.5 | a tick at an axis end: within 0.5 pt |  |
+| _IN_BOX_PT | text.labels | 0.5 | a line inside a name's box within 0.5 pt is one of its lines | technology-and-development-exploration-data-031 |
 | _NOM_MIN_GAP_PT | text.labels | 3.0 | labels 3 pt apart or more |  |
 | _NOM_MIN_LENGTH_PT | text.labels | 30 | and is 30 pt long or more |  |
 | _ROWS_SAME_PT | text.labels | 1.0 | two tick rows of one axis: line and ends within 1 pt |  |
 | _SHARED_SLACK_PT | text.labels | 0.5 | a label within an axis's extent: 0.5 pt | Memory_systems_cacheDRAMdisk-051, 2308.04748-008 |
 | _WEAK_NEAR_PT | text.labels | 4.0 | a two-label axis within 4 pt of a stronger one yields | Memory_systems_cacheDRAMdisk-051, 2308.04748-008 |
+| _PAIR_AFTER_PT | text.tick_labels | 18.0 | or to 18 pt outside it (seed 16's 4c450e81b3ef: base R at 3 pt, 16.6 pt) |  |
 | _SHIFT_TOL_PT | text.tick_labels | 0.5 | labels at one offset from their ticks: within 0.5 pt of it | Seongmin-PhD-044, Gold_1-s2.0-S016764232400131X-main-031 |
 | _CALLOUT_IN_PT | text.titles | 1.0 | its other end in the plot (within 1 pt) | Bach-PhD-132 |
 | _CAPTION_MIN_REACH_PT | text.titles | 150.0 | within 150 pt below it (or twice its height) |  |
@@ -449,10 +514,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 |---|---|---|---|---|
 | _MARK_MIN_PX | marks.image_marks | 3 | an image marker is 3 pixels or more each way |  |
 | _SOFT_MIN_PX | marks.image_marks | 5 | an anti-aliased disc is 5 pixels or more | Teaching-disciplined-softdev-008 |
-| _PICTURE_MIN_PX | read.interpreter | 4 | and 4 pixels or more |  |
+| _PICTURE_MIN_PX | read.interpreter | 2 | and 2 pixels or more (base R image() of a 3 x 3 matrix through cairo_pdf: one pixel a cell - pdf-stress bundle of 2026-12-15, seed 3, f14fe5c0ec9e) |  |
 | _SHADE_STRIP_PX | read.interpreter | 256 | sampled as a strip of 256 colours |  |
 
-## Distances in font sizes (251)
+## Distances in font sizes (276)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -464,7 +529,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BRACKET_BLOCK_EMS | axes.brackets | 1.0 | names in one bracket parted by over a font size of space |  |
 | _BRACKET_LABEL_EMS | axes.brackets | 3 | names end within 3 font sizes of the bracket |  |
 | _BRACKET_LINE_EMS | axes.brackets | 0.3 | words of one line: level within 0.3 of a font size |  |
-| _LABEL_LEVEL_EMS | axes.build | 0.3 | labels in a row: level within 0.3 of a font size |  |
+| LABEL_LEVEL_EMS | axes.build | 0.3 | labels in a row: level within 0.3 of a font size |  |
 | _LABEL_REACH_EMS | axes.build | 6 | labels within 6 font sizes across the axis |  |
 | _LABEL_TICK_EMS | axes.build | 0.25 | ticks made up for labels: a quarter of the font size long |  |
 | _NAMED_OVER_EMS | axes.build | 0.5 | (a name may cross it by half a size) | s10664-022-10192-9-032 |
@@ -479,6 +544,8 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _CAT_SAME_EMS | axes.categories | 0.3 | labels at one place within 0.3 of a font size |  |
 | _FLUSH_GAP_EMS | axes.categories | 4 | a flush column within 4 font sizes of its axis |  |
 | _KEY_GAP_EMS | axes.categories | 1.0 | a legend key: a small filled box ending within a font size before a name, |  |
+| _LONE_CENTRE_EMS | axes.categories | 0.5 | a lone category's name centred on the axis line within half its size (icsme22-007) | icsme22-007 |
+| _LONE_GAP_EMS | axes.categories | 3.0 | 5763139c15a4 (pdf-stress): a lone name within 3 sizes of its line (base R: 2.54) |  |
 | _NUMCAT_GAP_EMS | axes.categories | 4 | number categories within 4 font sizes of the axis | VaskeBeaman2006-Lessonslearned-003, Memory_systems_cacheDRAMdisk-051 |
 | _ROW_SAME_EMS | axes.categories | 0.6 | labels of one row: off the line alike within 0.6 of a font size |  |
 | _SECOND_ROW_EMS | axes.categories | 1.8 | a second row within 1.8 font sizes | VaskeBeaman2006-Lessonslearned-003, Memory_systems_cacheDRAMdisk-051 |
@@ -487,7 +554,11 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _WORD_LEVEL_EMS | axes.categories | 0.4 | words of one label: level within 0.4 of a font size |  |
 | _NEARER_EMS | axes.checks | 3 | labels nearer another axis: within 3 font sizes |  |
 | _ROW_LEVEL_EMS | axes.checks | 0.6 | an x scale's two labels level within 0.6 of their size | 2605.01575v1-024 |
+| _LABEL_GAP_EMS | axes.labelled | 2.0 | labels within 2 font sizes of a line without ticks | cheyette2024limited-011 |
+| _LABEL_GAP_X_EMS | axes.labelled | 2.75 | x labels within 2.75 (seed 16's 00a61cb14ae1: base R, 2.54) | cheyette2024limited-011 |
 | _RIVAL_GAP_EMS | axes.labelled | 0.5 | a rival line: as near the labels as the axis line, within half a label size | 2411.16433v1-050 |
+| _SAMPLE_GAP_EMS | axes.labelled | 1.5 | a legend name's line sample ends within 1.5 font sizes before it |  |
+| _SAMPLE_LEVEL_EMS | axes.labelled | 0.5 | level with its middle within half a font size |  |
 | _SNAP_REACH_EMS | axes.labelled | 0.8 | slanted labels within 0.8 of a font size of their columns, on average |  |
 | _LEGCAT_GAP_EMS | axes.legend_categories | 1.5 | its text starting within 1.5 font sizes to its right |  |
 | _LEGCAT_LEVEL_EMS | axes.legend_categories | 0.6 | level with it within 0.6 of a font size |  |
@@ -499,14 +570,17 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ONE_LOG_EMS | axes.logs | 0.5 | a 10^k label within half a font size of the axis's ends | 2401.16279-023 |
 | _ONE_LOG_GAP_EMS | axes.logs | 4 | and 4 font sizes of it | 2401.16279-023 |
 | _DESC_REACH_EMS | axes.numbered | 3.0 | the description within 3 font sizes under the line | Bach-PhD-132 |
+| _NUMBERED_NAME_EMS | axes.numbered | 3.0 | nor words under two ticks or more, within 3 sizes of the line (s10664-023-10339-2-027) | s10664-023-10339-2-027, 3626717-019 |
+| _NUMBERED_ROW_EMS | axes.numbered | 0.5 | in the row nearest the line: off it as the nearest word within half a size | s10664-023-10339-2-027, 3626717-019 |
 | _BARE_LEVEL_EMS | axes.tick_reading | 1.0 | the readings level (their near edges) within a font size |  |
 | _BARE_REACH_EMS | axes.tick_reading | 3.0 | each beyond the ticks within 3 font sizes of their ends |  |
 | _JOIN_GAP_EMS | axes.tick_reading | 0.5 | fragments joined: under half a font size apart |  |
 | _JOIN_LEVEL_EMS | axes.tick_reading | 0.3 | on one baseline, within 0.3 of a font size |  |
 | _JOIN_OVERLAP_EMS | axes.tick_reading | 0.2 | (or overlapping by a fifth of one) |  |
 | _READ_DIST_EMS | axes.tick_reading | 1.0 | at the labels' distance from the axis line, within a font size | Bach-PhD-132 |
-| _SLOPE_LEVEL_EMS | charts.assemble | 0.5 | level with it within half a font size |  |
-| _SLOPE_NAME_EMS | charts.assemble | 1.5 | a slope line's name within 1.5 font sizes past an end |  |
+| _SLOPE_LEVEL_EMS | charts.assemble | 0.5 | level with it within half a font size | ESEUR-213 |
+| _SLOPE_NAME_EMS | charts.assemble | 1.5 | a slope line's name within 1.5 font sizes past an end | ESEUR-213 |
+| _KEY_GAP_EMS | charts.colour_key | 2.0 | starting within 2 font sizes of its side |  |
 | _BAR_LABEL_AFTER_EMS | charts.colourbar | 3 | to 3 font sizes beside it | horowitz2014-004 |
 | _BAR_LABEL_BEFORE_EMS | charts.colourbar | 0.2 | from 0.2 of a font size inside | horowitz2014-004 |
 | _BAR_LABEL_REACH_EMS | charts.colourbar | 0.6 | bar labels within its extent plus 0.6 of a font size |  |
@@ -517,6 +591,9 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _LINE_LABEL_LEVEL_EMS | charts.line_legend | 0.6 | level within 0.6 of a font size | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _REST_GAP_EMS | charts.line_legend | 0.6 | a label's next word: within 0.6 of a font size after it | BanditAlgorithms_book-102 |
 | _REST_LEVEL_EMS | charts.line_legend | 0.2 | on its baseline within 0.2 of a font size | BanditAlgorithms_book-102 |
+| _SWATCH_NAME_EMS | charts.line_naming | 1.5 | a swatch's name starting within 1.5 font sizes right of it, level within half a size (stress-reportlab-line-swatches: 0.6) | stress-reportlab-line-swatches |
+| _TAG_EMS | charts.line_naming | 1.5 | a line's tag: its middle within 1.5 font sizes of the line (0609184v2-002: "1/tau") | 0609184v2-002 |
+| _TAG_END_EMS | charts.line_naming | 3.0 | and over 3 sizes from either end (an arrow's or leader's label stands at its end) | 0609184v2-002 |
 | _OWN_LABEL_EMS | charts.reflines | 1.0 | words along a line: within a font size over or under it | s41586-025-09215-4-005, 2406.11717v3-011 |
 | _REF_LABEL_AFTER_EMS | charts.reflines | 2.0 | to 2 font sizes after it | agentic-compiler-auto-tuning-reinforcement-learning-008 |
 | _REF_LABEL_BEFORE_EMS | charts.reflines | 0.2 | its label from 0.2 of a font size before its end | agentic-compiler-auto-tuning-reinforcement-learning-008 |
@@ -524,8 +601,11 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _VALCOL_ALIGN_EMS | charts.valuecol | 1.0 | one column: their left or right edges within a size | 2028-36058-001-007 |
 | _VALCOL_HEAD_EMS | charts.valuecol | 1.5 | a heading over it within 1.5 sizes | 2028-36058-001-007 |
 | _VALCOL_REACH_EMS | charts.valuecol | 4.0 | starting within 4 label sizes right of the plot | 2028-36058-001-007 |
+| _LONE_END_EMS | graphs.facets | 1.0 | a lone category's turned name ends within a font size right of the cell's middle (phd-thesis-055: 0.62) | phd-thesis-055 |
+| _LONE_FOOT_EMS | graphs.facets | 2.0 | its top within two sizes under the grid's foot (phd-thesis-055: 0.6) | phd-thesis-055 |
 | _UNDER_LINE_EMS | graphs.facets | 1.5 | its next lines within 1.5 sizes of the line before (2016syllogisms-indvl-diffs-003) | 2016syllogisms-indvl-diffs-003 |
 | _UNDER_REACH_EMS | graphs.facets | 1.5 | the name's first line within 1.5 of its size under the x names (2016syllogisms-indvl-diffs-003) | 2016syllogisms-indvl-diffs-003 |
+| _GAP_TITLE_EMS | graphs.lattice | 2.5 | a panel's title: its foot within 2.5 of its size over the plot (RAPL_in_Action_Experiences-022: 0.5) | RAPL_in_Action_Experiences-022, SciCompMATLAB-Octave-379 |
 | _CELL_INSIDE_EMS | graphs.nongraphs | 0.5 | inside the box by half a font size |  |
 | _GRID_LINE_EMS | graphs.nongraphs | 0.5 | numbers of a row or column within half a font size |  |
 | _NAME_INSIDE_EMS | graphs.nongraphs | 0.5 | inside the box by half a font size | no.ntnu_inspera_146721987_149459097-031 |
@@ -549,13 +629,15 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TITLE_LINE_EMS | graphs.twin_axes | 1.6 | title lines within 1.6 font sizes of each other |  |
 | _ABOVE_BASELINE_EMS | marks.filters.placed | 0.9 | to 0.9 of a font size above it |  |
 | _BELOW_BASELINE_EMS | marks.filters.placed | 0.3 | a mark set in a line lies from 0.3 of a font size below its baseline |  |
-| _FAR_LABEL_EMS | marks.filters.placed | 2.0 | a key's label: within 2 font sizes right of it | BanditAlgorithms_book-102, 2411.16433v1-066 |
+| _END_MARK_EMS | marks.filters.placed | 2.0 | an end mark within two font sizes after a line of prose (SamplingDesign_and_Analysis-318: 1.25) | SamplingDesign_and_Analysis-318 |
+| _FAR_LABEL_EMS | marks.filters.placed | 2.0 | a key's label: within 2 font sizes right of it | BanditAlgorithms_book-102, 2411.16433v1-066, Maj-Petr_PhD-135 |
 | _FULL_STOP_EMS | marks.filters.placed | 0.3 | a mark under 0.3 of the font size is a full stop drawn as a shape |  |
 | _TEXT_BEFORE_EMS | marks.filters.placed | 0.75 | text ends at most 0.75 of a font size before a mark set in it |  |
 | _TEXT_OVERLAP_EMS | marks.filters.placed | 0.1 | or overlaps it by 0.1 of a font size |  |
 | _GRID_ON_EMS | marks.text_markers | 0.25 | the letter's middle on a tick crossing within a quarter of its size | fmcad-2016-proceedings-140 |
 | _MARK_SIZE_EMS | marks.text_markers | 0.6 | a mark is about 0.6 of its font size across | cbook1_2-1507 |
 | _SNAP_EMS | marks.text_markers | 0.15 | moved to a line's vertex within 0.15 of a font size (the estimate is off by 0.1 pt or so) | cbook1_2-1507 |
+| _BACKING_EMS | naming.datalabels | 1.0 | a label's own backing box: within a font size of it each way (ARTEAGA_PhD-056) | ARTEAGA_PhD-056 |
 | _FOOT_EMS | naming.datalabels | 0.25 | a label beyond a bar's foot: by a quarter of a font size | 2020.01.30.927558.full-023 |
 | _KEY_LABEL_EMS | naming.datalabels | 6 | a legend name within 6 font sizes right of a key is its label |  |
 | _LINE_BACK_EMS | naming.datalabels | 0.3 | words of a label line from 0.3 of a font size back | 2308.04785-006 |
@@ -574,17 +656,18 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _LINE_OVERLAP_EMS | naming.endnames | 0.4 | (their boxes may overlap by 0.4 of one) |  |
 | _REACH_EMS | naming.endnames | 4.0 | a description within 4 font sizes of its series' end |  |
 | _WORD_GAP_EMS | naming.endnames | 0.5 | words of one line: level, under half a font size apart |  |
+| LABEL_LEVEL_EMS | naming.legend.keys | 0.6 | a label level with its key: within 0.6 of a font size |  |
 | _CENTRED_GAP_EMS | naming.legend.keys | 12 | a centred label: up to 12 font sizes after its key |  |
 | _COLUMN_EMS | naming.legend.keys | 1.5 | its labels in one column within 1.5 font sizes |  |
 | _LABEL_AFTER_EMS | naming.legend.keys | 3 | to 3 font sizes after it |  |
 | _LABEL_BEFORE_EMS | naming.legend.keys | 0.2 | a label starts from 0.2 of a font size before the key's right |  |
-| _LABEL_LEVEL_EMS | naming.legend.keys | 0.6 | a label level with its key: within 0.6 of a font size |  |
 | _LEAD_GAP_EMS | naming.legend.keys | 1.5 | within 1.5 font sizes after it |  |
 | _LEAD_LEVEL_EMS | naming.legend.keys | 0.5 | a value read out after a lead-in: level within half a font size |  |
 | _NEAR_KEYS_EMS | naming.legend.keys | 20 | keys beside a label: within 20 font sizes to its right |  |
 | _NEXT_WORD_GAP_EMS | naming.legend.keys | 0.4 | within 0.4 of a font size after |  |
 | _NEXT_WORD_LEVEL_EMS | naming.legend.keys | 0.1 | on the label's baseline within 0.1 of a font size |  |
-| _NUMERIC_GAP_EMS | naming.legend.keys | 1.5 | the label within 1.5 font sizes | 10.5445IR1000121285-038, ESEUR-213 |
+| _NUMERIC_GAP_EMS | naming.legend.keys | 2.0 | the label within 2 font sizes (matplotlib: a marker in the middle of a slot 2 sizes wide, its name 0.8 after it - up to 1.8 from its edge: pdf-stress seed 9, 0d8dd9ef2fd5) | 10.5445IR1000121285-038, ESEUR-213 |
+| _NUMERIC_KEY_EMS | naming.legend.keys | 1.2 | or as big as 1.2 of their label's size (e1d8a896c31c, pdf-stress: 16 pt dots, labels 16 pt) | 10.5445IR1000121285-038, ESEUR-213 |
 | _NUMERIC_LEVEL_EMS | naming.legend.keys | 0.4 | a numeric key's label level within 0.4 of a font size | 10.5445IR1000121285-038, ESEUR-213 |
 | _NUMERIC_ROW_EMS | naming.legend.keys | 3 | keys of a column within 3 font sizes | 10.5445IR1000121285-038, ESEUR-213 |
 | _STACKED_ROWS_EMS | naming.legend.keys | 4 | rows within 4 font sizes per entry (those between two |  |
@@ -598,6 +681,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _PAGE_LINE_EMS | naming.legend.page | 0.3 | texts of one line within 0.3 of a font size |  |
 | _SWATCH_CENTRED_EMS | naming.legend.swatches | 12 | or, centred on another patch's label, within 12 font sizes | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_LABEL_EMS | naming.legend.swatches | 1.5 | its label within 1.5 font sizes | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_UNDER_EMS | naming.legend.swatches | 3 | or under its x labels within 3 of their sizes (ARTEAGA_PhD-056) | ARTEAGA_PhD-056, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _DATE_DASH_EMS | normalise.drawn_numbers | 0.8 | a date's dash: a drawn bar at most 0.8 of the size long, |  |
 | _DATE_GAP_EMS | normalise.drawn_numbers | 0.8 | in a gap of at most 0.8 of the size between two numbers, |  |
 | _EXP_AFTER_EMS | normalise.drawn_numbers | 0.4 | to 0.4 after it | 2401.16279-023 |
@@ -645,20 +729,24 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _MULT_LEVEL_EMS | text.axis_notes | 2.5 | level with its labels within 2.5 font sizes |  |
 | _MULT_REACH_EMS | text.axis_notes | 3 | to 3 font sizes past it |  |
 | _MULT_SIDE_EMS | text.axis_notes | 6 | beside the axis within 6 font sizes |  |
+| _DIVIDER_REACH_EMS | text.grouplabels | 4 | within 4 font sizes under the plot (Krueger_PhD-066: 3.6; its caption 4.8) | Krueger_PhD-066 |
+| _DIVIDER_ROW_EMS | text.grouplabels | 0.5 | group names on one row: centres level within half a size | Krueger_PhD-066 |
 | _GROUP_LABEL_BELOW_EMS | text.grouplabels | 8 | within 8 font sizes below the axis |  |
 | _JOIN_GAP_EMS | text.label_pieces | 0.5 | digit strings under half a font size apart may be one number |  |
 | _PIECE_GAP_EMS | text.label_pieces | 0.8 | a label's pieces under 0.8 of a font size apart |  |
 | _PIECE_LEVEL_EMS | text.label_pieces | 0.2 | on one baseline within 0.2 of a size |  |
+| _BLOCK_CENTRE_EMS | text.labels | 0.5 | its middle on the tick within half a size (technology-and-development-exploration-data-031: 0.07) | technology-and-development-exploration-data-031 |
 | _FLUSH_GAP_EMS | text.labels | 25 | within 25 font sizes of its axis | 2020.01.30.927558.full-048 |
 | _FLUSH_NEAR_EMS | text.labels | 4 | one of them within 4 font sizes | 2020.01.30.927558.full-048 |
-| _LINE_ALIGN_EMS | text.labels | 0.5 | centred on it (x) or level with it on the axis side (y), within half a size | 2602.04824v1-010 |
+| _LINE_ALIGN_EMS | text.labels | 0.5 | centred on it (x) or level with it on the axis side (y), within half a size | 2408.10327v1-008, 2602.04824v1-010, technology-and-development-exploration-data-031 |
 | _LINE_EDGE_EMS | text.labels | 0.1 | (an x name's: or flush with it, an edge level within 0.1 size) | 2602.04824v1-010 |
-| _LINE_GAP_EMS | text.labels | 0.6 | a category name's second line: under 0.6 of a font size from the first | 2602.04824v1-010 |
-| _LINE_LEVEL_EMS | text.labels | 0.3 | and alone on its line: no word level with it (within 0.3 size) | 2602.04824v1-010 |
-| _LINE_WORD_EMS | text.labels | 0.5 | half a size away or nearer (a space is about a quarter) | 2602.04824v1-010 |
+| _LINE_GAP_EMS | text.labels | 0.6 | a category name's second line: under 0.6 of a font size from the first | 2408.10327v1-008, 2602.04824v1-010, technology-and-development-exploration-data-031 |
+| _LINE_LEVEL_EMS | text.labels | 0.3 | and alone on its line: no word level with it (within 0.3 size) | 2408.10327v1-008, 2602.04824v1-010, technology-and-development-exploration-data-031 |
+| _LINE_WORD_EMS | text.labels | 0.5 | half a size away or nearer (a space is about a quarter) | 2408.10327v1-008, 2602.04824v1-010, technology-and-development-exploration-data-031 |
 | _NOM_ANCHOR_EMS | text.labels | 1.0 | (its anchor within a font size of its box along the axis: ESEUR page 308) |  |
 | _NOM_OVER_EMS | text.labels | 0.5 | (names known to lie beyond the line may cross it by half a size) |  |
 | _NOM_REACH_EMS | text.labels | 4 | to 4 font sizes outside the axis |  |
+| _RUN_SPACE_EMS | text.labels | 0.35 | words of one name set apart: a word space under 0.35 of a size (wkhtmltopdf: 0.28; 2408.10327v1-008's legend entries, further) | 2408.10327v1-008 |
 | _PAIR_AFTER_EMS | text.tick_labels | 5 | to 5 font sizes outside its axis |  |
 | _PAIR_BEFORE_EMS | text.tick_labels | 0.5 | a label from half a font size inside |  |
 | _PAIR_ENDS_EMS | text.tick_labels | 0.3 | a turned label's ends within 0.3 of a font size |  |
@@ -674,6 +762,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _CAPTION_ABOVE_EMS | text.titles | 0.5 | a caption from half a font size above the graph's bottom |  |
 | _CAPTION_SHORT_EMS | text.titles | 3 | a short line (3 font sizes short) ends a paragraph |  |
 | _CAPTION_SIDE_EMS | text.titles | 3 | a caption beside a graph starts within 3 font sizes right of it |  |
+| _CAPTION_TOP_EMS | text.titles | 2 | a caption over its graph: its last line within 2 font sizes above the top (UCL_PhD_LusineTarkhanyan_2015-162: 1.2) | UCL_PhD_LusineTarkhanyan_2015-162 |
 | _CROWD_GAP_EMS | text.titles | 0.5 | half a font size to 3 font sizes away |  |
 | _CROWD_LEVEL_EMS | text.titles | 0.5 | level within half a font size |  |
 | _CROWD_REACH_EMS | text.titles | 3 | (the farthest crowding word) |  |
@@ -698,6 +787,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SPACE_EMS | text.titles | 0.15 | a gap over 0.15 of a font size is a space | ESEUR-161 |
 | _SPACING_MAX_EMS | text.titles | 2.6 | to 2.6 font sizes apart |  |
 | _SPACING_MIN_EMS | text.titles | 0.5 | or half a font size |  |
+| _SUBFIG_GAP_EMS | text.titles | 3.0 | sub-figure labels within 3 font sizes under its last line | UCL_PhD_LusineTarkhanyan_2015-162 |
 | _SUB_BACK_EMS | text.titles | 0.05 | it starts from 0.05 of a font size before the title's end |  |
 | _SUB_GAP_EMS | text.titles | 0.3 | to 0.3 after |  |
 | _SUB_LEVEL_EMS | text.titles | 0.6 | level within 0.6 of a font size |  |
@@ -708,17 +798,17 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _WORD_GAP_EMS | text.titles | 0.5 | words of a line: within half a font size | histogram |
 | _ZONE_EMS | text.titles | 0.1 | within 0.1 of a font size of the zone |  |
 
-## Multiples of a marker's, line's or tick's size (95)
+## Multiples of a marker's, line's or tick's size (99)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
+| GROUP_TOL_TICKS | axes.build | 0.3 | or 0.3 tick lengths |  |
+| PANEL_BORDER_TICKS | axes.build | 0.15 | a panel border is 0.15 tick spacings from any tick |  |
+| RUN_MIN_TICKS | axes.build | 3 | an even run has 3 ticks or more |  |
 | _DECADE_TICKS | axes.build | 8 | a log axis by its decades: 8 ticks or more (Fuchs_PhD-062: 34) | Fuchs_PhD-062 |
 | _FEW_LABELS_TICKS | axes.build | 6 | a two-label scale with 6 ticks or more |  |
 | _FIT_MIN_TICKS | axes.build | 3 | a fitted scale needs 3 ticks |  |
-| _GROUP_TOL_TICKS | axes.build | 0.3 | or 0.3 tick lengths |  |
-| _PANEL_BORDER_TICKS | axes.build | 0.15 | a panel border is 0.15 tick spacings from any tick |  |
 | _PATTERN_TICKS | axes.build | 3 | a log axis by its ticks: 3 unlabelled ticks or more |  |
-| _RUN_MIN_TICKS | axes.build | 3 | an even run has 3 ticks or more |  |
 | _CAPTION_SIZES | axes.categories | 1.3 | a caption under the labels: in a font 1.3 times theirs or larger |  |
 | _KEY_SIZES | axes.categories | 2.5 | at its height, at most 2.5 font sizes tall |  |
 | _DUP_TICKS | axes.checks | 0.5 | duplicate axes: within half a tick length | 3276496-020, 3485513-020 |
@@ -733,18 +823,20 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TICK_GROUP_TOL_TICKS | axes.ticks | 0.1 | ticks of a group share their extent within 0.1 tick length |  |
 | _PILED_SIZES | charts.assemble | 3 | markers piled on one spot: middles within 3 marker sizes |  |
 | _SPAN_WIDTHS | charts.bar_ranges | 0.05 | bars of widths apart by over 5% ... | mpl-marimekko, mpl-varwidth, histogram |
+| _EDGE_SIZES | charts.eligible | 0.25 | (unless it holds the graph, the marker's middle within a quarter of its size) |  |
 | _BAR_BOTH_SIZES | charts.errbars | 0.55 | a bar on both sides: 0.55 of its size each way |  |
 | _BAR_REACH_SIZES | charts.errbars | 0.6 | a bar reaches within 0.6 of the marker's size of it |  |
 | _BAR_TOL_SIZES | charts.errbars | 0.15 | a bar through a marker: within 0.15 of its size |  |
 | _JOIN_SIZES | charts.errbars | 0.1 | pieces of a bar join within 0.1 of the marker's size |  |
 | _ON_BAR_SIZES | charts.errbars | 0.15 | or 0.15 of its size | BehavioralNetworkScience-121, 2401.16279-023 |
+| _SIDE_LINE_CORNERS | charts.lines | 3 | of 3 corners at most (ssrn-282172-031: 3; 2308.00088v1-005's spectrum rises along its side) | 2308.00088v1-005, ssrn-282172-031, 1209.1411v2-012, 2204.07073-010 |
 | _OUTLINE_MIN_LENGTHS | charts.lines.outlined | 15 | and at least 15 widths long (978-3-031-36060-2_2-006) | 978-3-031-36060-2_2-006 |
 | _OUTLINE_REACH_WIDTHS | charts.lines.outlined | 12 | slice middles chained within 12 widths |  |
 | _OUTLINE_SPREAD_WIDTHS | charts.lines.outlined | 6 | a slice's crossings within 6 widths |  |
 | _PIECE_MIN_LENGTHS | charts.lines.outlined | 2 | at least 2 widths long | w11093-031 |
 | _PIECE_TOUCH_WIDTHS | charts.lines.outlined | 1 | pieces of one line within a width of each other | w11093-031 |
 | _FRAME_CORNERS | charts.lines.stroked | 3 | a frame polyline passes three of the plot's corners or more | 1209.1411v2-012 |
-| _BARE_MIN_TICKS | graphs.common | 3 | a bare axis has 3 ticks or more |  |
+| BARE_MIN_TICKS | graphs.common | 3 | a bare axis has 3 ticks or more |  |
 | _W_TICKS | graphs.resolve | 0.2 | each tick (up to 10 a scale) |  |
 | _COPY_MIN_TICKS | graphs.sharing | 3 | a copied axis line has a row of 3 ticks or more | mpl-shared-axes |
 | _BODY_MAX_SIZES | marks.filters.drawn | 1.2 | (the biggest body, in ring sizes) | 2411.16433v1-066 |
@@ -779,11 +871,13 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _PROSE_RUN_GAP_SIZES | marks.filters.placed | 3 | and at most 3 sizes (plus _PROSE_RUN_GAP_PT) apart |  |
 | _PROSE_RUN_LEVEL_SIZES | marks.filters.placed | 0.3 | markers of a run on one baseline: within 0.3 of the bigger one's size |  |
 | _RULE_MIN_LENGTHS | marks.filters.placed | 3 | and at least 3 times as long as thick | 564-010 |
+| _STROKE_JOINT_WIDTHS | marks.filters.placed | 2.0 | a line's joint square within 2 line widths of its end, plus 0.05 pt (EAST_2017_paper_4-006: 0.13 pt off 0.06 pt lines) | EAST_2017_paper_4-006, 564-010 |
 | _MATCH_SIZES | marks.image_marks | 0.15 | an image marker matches a shape within 0.15 of its size |  |
 | _ASTERISK_SIZES | marks.symbols | 0.5 | of sizes within a factor 2 | ThomasBockPhD-073 |
 | _OUTLINED_MAX_CORNERS | marks.symbols | 8 | (the most corners) | 1356058.1356080-007 |
 | _OUTLINED_MIN_CORNERS | marks.symbols | 4 | a stroke drawn as its outline: 4 to 8 corners | 1356058.1356080-007 |
 | _OUTLINED_MIN_WIDTHS | marks.symbols | 3 | and 3 widths or more | 1356058.1356080-007 |
+| _ON_MARK_SIZES | marks.text_markers | 3.0 | a marker it sits on is at most 3 font sizes across (pdf-stress metapost/mps: the frame, 26) | cbook1_2-1507 |
 | _ARROW_SIZES | naming.datalabels | 3 | or 3 sizes of its point | 1356058.1356080-007 |
 | _ARROW_REACH_SIZES | naming.endnames | 3 | (or 3 head sizes) | Employee_Retention_and_Turnover-239, gordon_cpu-014 |
 | _SAMPLE_LEVEL_SIZES | naming.legend.keys | 0.3 | and 0.3 of the key's size across |  |
@@ -797,7 +891,6 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DOT_GAP_SIZES | normalise.outlined_text.glyphs | 0.2 | overlapping it by at most 0.2 of its size |  |
 | _DOT_REACH_SIZES | normalise.outlined_text.glyphs | 1.5 | an i's dot within 1.5 of its size of the stem |  |
 | _STEP_SIZES | normalise.outlined_text.slanted | 1.3 | their middles within 1.3 of the bigger glyph's size | Gold_1-s2.0-S016764232400131X-main-031 |
-| _EDGE_SIZES | output.rows | 0.25 | (unless it holds the graph, the marker's middle within a quarter of its size) |  |
 | _MINUS_BAR_LENGTHS | read.fonts | 3 | a Type 3 minus bar is 3 times as wide as tall |  |
 | _PLUS_CORNERS | read.fonts | 12 | a plus sign: one outline of 12 corners |  |
 | _BREAK_MIN_TICKS | scales | 4 | a broken axis has 4 ticks or more |  |
@@ -806,9 +899,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _LETTER_MIN_SIZES | stages.symbols | 0.67 | letter boxes 0.67 to 2 times the mark's size tall | ITRS_2011ExecSum-031 |
 | _TOUCHES_SIZES | stages.symbols | 0.5 | a symbol touches a box when its centre is within half its size of it | PhysRevResearch.3.033169-009, 2355585.2355594-006, Gold_1-s2.0-S016764232400131X-main-031 |
 | _WORD_SPACE_SIZES | stages.symbols | 0.5 | a word on each side within half its font size |  |
+| _LONE_NAME_TICKS | stages.validate | 3 | a category axis of one name over 3 ticks or more: its other names unread (pdf-stress bundle of 2026-12-17, seed 14) |  |
 | _TITLE_MARKER_SIZES | text.titles | 0.5 | no marker under it (within half its size) |  |
 
-## Angles in degrees (27)
+## Angles in degrees (29)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -816,8 +910,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SLANT_MIN_DEG | axes.build | 5 | slanted labels: 5 to 175 degrees |  |
 | _SLANT_OFF_DEG | axes.build | 15 | and over 15 degrees from vertical |  |
 | _NUMCAT_TURN_DEG | axes.categories | 15 | number categories turned a quarter turn: within 15 degrees of 90 | VaskeBeaman2006-Lessonslearned-003, Memory_systems_cacheDRAMdisk-051 |
+| _TURNED_OFF_DEG | axes.labelled | 2.0 | numbers turned a quarter: within 2 degrees of 90 (HasanHassan-PhDMarch2023-054: 0) | HasanHassan-PhDMarch2023-054, cheyette2024limited-011 |
 | _DOT_SAME_DEG | charts.lines.dashed | 5 | all slanted one way (within 5 degrees) |  |
 | _DASH_ALONG_DEG | charts.lines.stroked | 45 | a dash runs on into its gap: turning by 45 degrees at most |  |
+| _SHAFT_SLACK_DEG | charts.lines.stroked | 10 | and runs between the head's sides, within 10 degrees |  |
 | _UPRIGHT_DEG | geometry | 10 | text within 10 degrees of level is not rotated |  |
 | _ANGLE_FIT_DEG | graphs.polar | 3.0 | angle labels agree with one turn within 3 degrees |  |
 | _RING_EVEN_DEG | graphs.polar | 3.0 | a polygon's corners evenly spread within 3 degrees |  |
@@ -836,11 +932,11 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _GROUP_ANGLE_DEG | text.grouplabels | 30 | labels of a row slanted alike within 30 degrees |  |
 | _LEVEL_OFF_DEG | text.labels | 15.0 | a slanted name: turned 15 to 75 degrees (electronics-11-03827-016) | electronics-11-03827-016, 2602.04824v1-010 |
 | _SNAP_DEG | text.labels | 15 | angles snapped to 0, 90, 180 within 15 degrees |  |
+| SIDEWAYS_DEG | text.tick_labels | 75 | sideways labels: within 75 degrees of vertical | Seongmin-PhD-044 |
+| SLANT_DEG | text.tick_labels | 15 | turned labels within 15 degrees of upright |  |
 | _ENDS_TURN_DEG | text.tick_labels | 1.0 | x labels paired by their ends: all turned by 1 degree or more | Seongmin-PhD-044 |
-| _SIDEWAYS_DEG | text.tick_labels | 75 | sideways labels: within 75 degrees of vertical | Seongmin-PhD-044 |
-| _SLANT_DEG | text.tick_labels | 15 | turned labels within 15 degrees of upright |  |
 
-## Fractions and ratios (494)
+## Fractions and ratios (546)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -851,14 +947,14 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BARE_GAP_FRAC | axes.bare_bars | 0.5 | rows apart by half their thickness at most | 2028-36058-001-007 |
 | _BARE_THICK_FRAC | axes.bare_bars | 0.1 | all as thick as each other within 10% | 2028-36058-001-007 |
 | _BRACKET_TICK_SAME | axes.brackets | 0.1 | all of one length within 10% | emse-20-perf-bugs-033 |
-| _BORDER_LONGEST_FRAC | axes.build | 0.4 | panel borders are 40% of the longest crossing line or more |  |
+| BORDER_LONGEST_FRAC | axes.build | 0.4 | panel borders are 40% of the longest crossing line or more |  |
+| LINE_TOL_FRAC | axes.build | 0.01 | positions on a line: within 1% of its length |  |
 | _DECADE_HIT_FRAC | axes.build | 0.8 | 80% of them | Fuchs_PhD-062 |
 | _DECADE_LABEL_FRAC | axes.build | 0.25 | each power of ten within a quarter decade of its decade | Fuchs_PhD-062 |
 | _EVEN_GAPS_FRAC | axes.build | 0.05 | evenly spaced: every gap within 5% of the median |  |
 | _EXTRA_GAPS_FRAC | axes.build | 0.02 | extra ticks: gaps within 2% of the spacing |  |
 | _EXT_SPACING_FRAC | axes.build | 0.03 | an extended tick: on the spacing within 3% |  |
 | _FITTED_FRAC | axes.build | 0.15 | labels on a fitted grid: within 15% of a step |  |
-| _LINE_TOL_FRAC | axes.build | 0.01 | positions on a line: within 1% of its length |  |
 | _PATTERN_HIT_FRAC | axes.build | 0.8 | 80% of the ticks at d x 10^n |  |
 | _UNREAD_CELL_FRAC | axes.build | 0.9 | shapes by a tick 0.9 of a step wide or more are cells, not names (Fuchs_PhD-062) | Fuchs_PhD-062, 2308.16729-015 |
 | _UNREAD_EVEN_FRAC | axes.build | 0.1 | (within 10%) | 2308.16729-015, 2510.06844v1-047 |
@@ -881,16 +977,20 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SCATTER_TOL_FRAC | axes.checks | 0.01 | or 1% |  |
 | _SHADOW_OVERLAP_FRAC | axes.checks | 0.8 | over 80% of its length | 10.5445IR1000121285-038 |
 | _TICKS_IN_LABELS_FRAC | axes.checks | 0.5 | half the labels with a tick in them | cheyette2024limited-011 |
+| _YEAR_HI | axes.checks | 9000 |  | diss_finalfinal-067, synthetic-date-axis |
+| _YEAR_LO | axes.checks | 1000 | dates read in days between years 1000 and 9000 (the calendar's own range is 1 to 9999) | diss_finalfinal-067, synthetic-date-axis |
 | _SNAP_STEP_FRAC | axes.labelled | 0.05 | labels every k columns: their step k column steps within 5% |  |
 | _LEGCAT_SIDE_FRAC | axes.legend_categories | 0.25 | and starting no more than a quarter of the chart's width to its side |  |
 | _ONE_LOG_HIT_FRAC | axes.logs | 0.8 | 80% of them | 2401.16279-023 |
 | _ZERO_LOG_HIT_FRAC | axes.logs | 0.8 | 80% of the unlabelled ticks | 1209.1411v2-012 |
 | _DESC_CENTRE_FRAC | axes.numbered | 0.25 | centred on it within a quarter of its length | Bach-PhD-132 |
-| _NUMBERED_EVEN | axes.numbered | 0.1 | evenly spaced within 10% | 3626717-019 |
+| _NUMBERED_EVEN | axes.numbered | 0.1 | evenly spaced within 10% | s10664-023-10339-2-027, 3626717-019 |
+| _NUMBERED_NAME_FRAC | axes.numbered | 0.25 | centred on a tick within a quarter of the spacing (or spanning it) | s10664-023-10339-2-027, 3626717-019 |
 | _FRAME_TICK_FRAC | axes.panels | 0.1 | its ticks under 10% of its length |  |
 | _PANEL_TITLE_FRAC | axes.panels | 0.08 | a panel's title strip: 8% of the line or less | ArianeWuerbach-Phd-064 |
 | _STEP_TOL_FRAC | axes.panels | 0.02 | an even step: within 2% | ArianeWuerbach-Phd-064 |
 | _OUTLINED_OVERLAP_FRAC | axes.segments | 0.8 | the two sides of an outlined stroke overlap by 80% |  |
+| _STUB_FRAC | axes.segments | 0.6 | a filled tick may be stubby: as wide as 0.6 of its length (zheng-phd-129: 0.48) | zheng-phd-129 |
 | _TILED_FRAC | axes.segments | 0.8 | covering 80% of their box | 2411.16433v1-066 |
 | _TILE_GAP_FRAC | axes.segments | 0.15 | and 15% of the blocks beside them | 2411.16433v1-066 |
 | _BARE_SHARE | axes.tick_reading | 0.5 | readings at half its ticks or more |  |
@@ -903,21 +1003,22 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _KEY_TICKS_FRAC | axes.ticks | 0.6 | a key's median: 60% of a group's ticks in boxes, over 60% of the box | Seongmin-PhD-044, wp_21_1036-019 |
 | _LONG_TICK_FRAC | axes.ticks | 0.1 | "ticks" over a tenth of the axis across long, on its grid line, are no ticks | 2602.04824v1-008, 2407.03385v3 |
 | _SUBLINE_MIN_FRAC | axes.ticks | 0.5 | a line covers half its ticks' spread or more |  |
+| _BAND_CURVES_FRAC | charts.areas | 0.05 | a band outline may hold curves, 5% of its edges at most (460-314) | 460-314, economies-open-intelligence-005 |
 | _BAND_SPAN_FRAC | charts.areas | 0.5 | spanning half the plot or more | economies-open-intelligence-005 |
 | _CI_SPAN_FRAC | charts.areas | 0.2 | spanning a fifth of the plot or more | mpl-band-scatter, mpl-bands |
+| _PAD_FRAC | charts.areas | 0.02 | ggplot2's stat_align padding: a vertex within 2% of its other step from a neighbour (seed 16's 77ed31ccaa6d) | electronics-11-03827-016 |
 | _BARS_OVER | charts.assemble | 3 | bars outnumber other squares 3 to 1 | Memory_systems_cacheDRAMdisk-051 |
-| _GREY_SPREAD | charts.assemble | 0.02 | a grey band: its red, green and blue within 0.02 | schumpeter-001, mpl-bands |
 | _HEAT_PLOT_FRAC | charts.assemble | 0.5 | a heat map's tiles over half the plot: no bar chart (2510.06844v1-047) | 2510.06844v1-047 |
-| _IN_BAND_SHARE | charts.assemble | 0.8 | a band's line: 80% of its vertices within the band |  |
-| _JOIN_SHARE | charts.assemble | 0.8 | a line joining markers: 80% of its vertices on one | monotonicity-025 |
-| _NEAR_PLOT_FRAC | charts.assemble | 0.1 | paths near a plot: within a tenth of its size |  |
 | _ON_BAR_FRAC | charts.assemble | 0.3 | a shape on a bar: centred within 30% of its width | gopinath2014mutations-004, 2020.01.30.927558.full-026 |
 | _TICK_LEN_HI | charts.assemble | 2.5 |  | workload-icse-2023-007 |
 | _TICK_LEN_LO | charts.assemble | 0.8 | and 0.8 to 2.5 times as long as the row is thick | workload-icse-2023-007 |
 | _TICK_ROW_FRAC | charts.assemble | 0.5 | a tick centred on its row within half the row's thickness | workload-icse-2023-007 |
+| _NEAR_PLOT_FRAC | charts.assembly | 0.1 | paths near a plot: within a tenth of its size |  |
 | _SPANS_SAME | charts.bar_ranges | 0.05 | all of one thickness within 5%, most standing on nothing |  |
-| _BAR_WIDTH_SAME | charts.bar_shapes | 0.05 | bars of one width: within 5% |  |
-| _CATEGORY_CENTRED_FRAC | charts.bar_shapes | 0.05 | or nearly the whole spacing, centred on its category within 5% of it |  |
+| _STACK_EDGE_FRAC | charts.bar_ranges | 0.1 | its sides on the bar's within a tenth of its width (tests/perf_pdfs.py squares100k) | 2204.07073-010 |
+| BAR_WIDTH_SAME | charts.bar_shapes | 0.05 | bars of one width: within 5% |  |
+| CATEGORY_CENTRED_FRAC | charts.bar_shapes | 0.05 | or nearly the whole spacing, centred on its category within 5% of it |  |
+| _AXIS_SPAN_FRAC | charts.bars | 0.9 | 787c29bea4c8 (pdf-stress): a level stroke that thin across 90% of the plot is the x axis line | 2020.01.30.927558.full-026 |
 | _BAR_BASE_FRAC | charts.bars | 0.005 | or 0.5% of the plot's height | 2020.01.30.927558.full-026, mpl-varwidth-horizontal, histogram |
 | _BAR_FOOT_FRAC | charts.bars | 0.1 | an x axis line above the plot box's foot: within 10% of its height |  |
 | _BAR_MAX_FRAC | charts.bars | 0.25 | and at most a quarter of the plot wide (or past the top) | 2020.01.30.927558.full-026 |
@@ -926,32 +1027,31 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _INNER_FRAME_AREA | charts.bars | 3 | an inner frame is under a third of the plot |  |
 | _NEAR_GAP_FRAC | charts.bars | 0.25 | or stand near one of their colour: within a quarter of its width | mpl-marimekko, mpl-varwidth, histogram |
 | _OUTLINE_SAME_FRAC | charts.bars | 0.05 | outlined bars as wide as the filled ones within 5% (a second series) |  |
+| _PLOT_FILL_FRAC | charts.bars | 0.98 | a rectangle over 98% of the plot both ways is its background (pdf-stress seed 14, 37f63b4fab11: 1.0 both ways) | 2020.01.30.927558.full-026 |
+| _ROW_BAR_FRAC | charts.bars | 0.95 | a bar up to 0.95 of its category row thick | 2020.01.30.927558.full-026 |
+| _ROW_ON_TICK_FRAC | charts.bars | 0.1 | a numbered row's bar centred on its tick within a tenth of the tick step (icsme22-007) | icsme22-007 |
+| _ROW_SAME_FRAC | charts.bars | 0.02 | wide bars in a row: widths and gaps alike within 2% of the step (mpl-tests, test_data_kwarg[bar]) | mpl-marimekko, mpl-varwidth, histogram |
+| _ROW_THICK_FRAC | charts.bars | 0.3 | and 0.3 of the step thick or more: icsme22-007's 0.7; Ernkvist_PhD-090's grid bands are none | Ernkvist_PhD-090, icsme22-007 |
 | _WIDE_MAX_FRAC | charts.bars | 0.9 | a wide bar is under 90% of the plot wide | mpl-varwidth-horizontal, histogram |
 | _ZERO_BAR_SAME | charts.bars | 0.1 | a bar of no length: as thick as a bar within 10% (phd-thesis-048) | phd-thesis-048, s10664-022-10192-9-032, 2403.16218v4-016, 2309.13638-013, 2020.01.30.927558.full-026 |
 | _ZERO_ROW_FRAC | charts.bars | 0.5 | (or, with no bar, half its facet panel's row) (phd-thesis-048) | phd-thesis-048, 2020.01.30.927558.full-026 |
 | _BOX_BASE_FRAC | charts.boxes | 0.005 | or 0.5% of the plot's height | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
-| _BOX_EDGE_FRAC | charts.boxes | 0.1 | box parts line up within 10% of its width | ESEUR-102 |
+| _BOX_EDGE_FRAC | charts.boxes | 0.1 | box parts line up within 10% of its width | Statistical_Test_Coverage_for_Linux, sarroRE15-008, icsme22-007, ESEUR-102 |
 | _BOX_GRID_FRAC | charts.boxes | 0.98 | an upright stroke across 98% of the plot is a grid line | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
-| _BOX_MARK_FRAC | charts.boxes | 0.3 | a median square at most 0.3 of its box's width (RankPseudo-RankIndependentObs-282) | RankPseudo-RankIndependentObs-282, ESEUR-102 |
-| _BOX_WHISKER_FRAC | charts.boxes | 0.9 | a box side spans 90% of it | ESEUR-102 |
+| _BOX_MARK_FRAC | charts.boxes | 0.3 | a median square at most 0.3 of its box's width (RankPseudo-RankIndependentObs-282) | RankPseudo-RankIndependentObs-282, icsme22-007, ESEUR-102 |
+| _BOX_WHISKER_FRAC | charts.boxes | 0.9 | a box side spans 90% of it | icsme22-007, ESEUR-102 |
+| _BRACKET_LEG_FRAC | charts.boxes | 0.5 | a bracket cap's legs under half its width long | SamplingDesign_and_Analysis-318 |
+| _CAP_FOOT_FRAC | charts.boxes | 0.9 | a cap at a box's foot: narrower than 90% of the box (LLMisBoxChocolatesNon-determinis-05: 50%) | LLMisBoxChocolatesNon-determinis-05, Statistical_Test_Coverage_for_Linux, sarroRE15-008, icsme22-007, ESEUR-102 |
 | _PLAIN_BAR_FRAC | charts.boxes | 0.5 | the bar spanning half the body's length or more |  |
 | _PLAIN_BODY_MAX_FRAC | charts.boxes | 0.5 | a violin body at most half the plot wide |  |
 | _VIOLIN_REF_FRAC | charts.boxes | 0.8 | a reference level in 80% of the violins | 2355585.2355594-006 |
+| _KEY_ASPECT | charts.colour_key | 3.0 | a key: three times as long as wide or more (variability-ibm-2006-002: 7.6) | variability-ibm-2006-002 |
+| _KEY_COVER | charts.colour_key | 0.9 | the map picture fills 90% of the plot (as heat_tiles._PICTURE_COVER) |  |
+| _KEY_SHARE | charts.colour_key | 0.5 | a map: half its sampled pixels or more match the key |  |
 | _BAR_OVERLAP | charts.colourbar | 0.5 | a bar beside a graph overlaps it by half |  |
 | _BAR_REACH_FRAC | charts.colourbar | 0.5 | within half the graph's width | horowitz2014-004 |
-| _CELLS_EVEN | charts.colourbar | 0.05 | picture cells: a whole number of pixels within 5% |  |
-| _COLOUR_SHARE | charts.colourbar | 0.8 | by colour: 80% |  |
-| _CORNER_FRAC | charts.colourbar | 0.15 | a line's corner on a tile's corner within 0.15 of a tile (2610.03095v1-019) | 2610.03095v1-019 |
-| _HEX_OVERLAP | charts.colourbar | 0.1 | at most 10% of them over another (nearer than 0.9 of a width: Fuchs_PhD-062's markers) | Fuchs_PhD-062, mpl-hexbin |
-| _HEX_SAME | charts.colourbar | 0.05 | hexagons of one size within 5% | mpl-hexbin |
-| _HEX_TOUCH | charts.colourbar | 0.5 | half of them beside another | mpl-hexbin |
-| _LEVEL_OVERLAP | charts.colourbar | 0.5 | a level bar overlaps the picture's rows by half | 2020.01.30.927558.full-048 |
-| _LUMA_SHARE | charts.colourbar | 0.25 | cells valued by brightness: 25% must match |  |
-| _PICTURE_COVER | charts.colourbar | 0.9 | a heat-map picture fills 90% of its graph |  |
-| _TILE_COLUMN_FRAC | charts.colourbar | 0.25 | a column's cells up to a quarter wider or narrower (3030207.3030221-007) | 3030207.3030221-007 |
-| _TILE_EDGE_FRAC | charts.colourbar | 0.05 | tiles past the plot box: within 5% of its size | mpl-hexbin |
-| _TILE_MAX_FRAC | charts.colourbar | 0.2 | a tile is at most a fifth of the plot one way | mpl-hexbin |
-| _LINE_TOL_FRAC | charts.common | 0.01 | positions near a graph: within 1% of its size |  |
+| LINE_TOL_FRAC | charts.common | 0.01 | positions near a graph: within 1% of its size |  |
+| _CLIP_SHARE | charts.eligible | 0.1 | a clip sharing under 10% with its graph belongs elsewhere |  |
 | _ALIGNED_FRAC | charts.errbars | 0.1 | or a tenth of its length |  |
 | _BAR_MAX_FRAC | charts.errbars | 0.9 | and under 90% of the plot | BehavioralNetworkScience-121, 2401.16279-023, mpl-line-errorbars, s41586-025-09215-4-005 |
 | _CAP_CENTRE_FRAC | charts.errbars | 0.1 | a cap centred within a tenth of its length |  |
@@ -959,6 +1059,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _CENTRED_FRAC | charts.errbars | 0.25 | each vertex within a quarter of its bar's length of its middle | s41586-025-09215-4-005 |
 | _LONE_CAP_FRAC | charts.errbars | 0.3 |  | BehavioralNetworkScience-121, 2401.16279-023 |
 | _OWNER_CAP_FRAC | charts.errbars | 0.25 | a marker owning a bar is a quarter of its caps or bigger | BehavioralNetworkScience-121, 2401.16279-023 |
+| _PAIR_FRAC | charts.errbars | 0.05 | the two caps of a bar: lengths within 5% (pdf-stress case 931e5c4609e7) |  |
 | _UNCAPPED_FRAC | charts.errbars | 0.8 | and at 80% of its vertices | 2204.07073-010 |
 | _APART_SHARE | charts.finance | 0.5 | and half the bodies or more apart from the next (heat map tiles abut) |  |
 | _DAYS_SHARE | charts.finance | 0.8 | bodies or tick pairs on 80% of the strokes |  |
@@ -966,15 +1067,36 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SAME_BODY_SHARE | charts.finance | 0.8 | 80% of the bodies or more one height (not zero): markers on error bars |  |
 | _TICK_MAX_FRAC | charts.finance | 0.6 | a tick at most 0.6 of the spacing between days long |  |
 | _WICK_SHARE | charts.finance | 0.5 | half the candles or more with a wick past their body |  |
+| _CELLS_EVEN | charts.heat_tiles | 0.05 | picture cells: a whole number of pixels within 5% |  |
+| _COLOUR_SHARE | charts.heat_tiles | 0.8 | by colour: 80% |  |
+| _CORNER_FRAC | charts.heat_tiles | 0.15 | a line's corner on a tile's corner within 0.15 of a tile (2610.03095v1-019) | 2610.03095v1-019 |
+| _HEX_OVERLAP | charts.heat_tiles | 0.1 | at most 10% of them over another (nearer than 0.9 of a width: Fuchs_PhD-062's markers) | Fuchs_PhD-062, mpl-hexbin |
+| _HEX_SAME | charts.heat_tiles | 0.05 | hexagons of one size within 5% | mpl-hexbin |
+| _HEX_TOUCH | charts.heat_tiles | 0.5 | half of them beside another | mpl-hexbin |
+| _LEVEL_OVERLAP | charts.heat_tiles | 0.5 | a level bar overlaps the picture's rows by half | 2020.01.30.927558.full-048 |
+| _LUMA_SHARE | charts.heat_tiles | 0.25 | cells valued by brightness: 25% must match |  |
+| _PICTURE_COVER | charts.heat_tiles | 0.9 | a heat-map picture fills 90% of its graph |  |
+| _TILE_COLUMN_FRAC | charts.heat_tiles | 0.25 | a column's cells up to a quarter wider or narrower (3030207.3030221-007) | 3030207.3030221-007 |
+| _TILE_EDGE_FRAC | charts.heat_tiles | 0.05 | tiles past the plot box: within 5% of its size | mpl-hexbin |
+| _TILE_MAX_FRAC | charts.heat_tiles | 0.2 | a tile is at most a fifth of the plot one way | mpl-hexbin |
+| _LV_HALF_HI | charts.letters | 0.6 |  |  |
+| _LV_HALF_LO | charts.letters | 0.4 | each box 0.4 to 0.6 times the width of the one under it (vub-tr-soft-20-08-006: 0.5) | vub-tr-soft-20-08-006 |
 | _GRAPH_REACH_FRAC | charts.line_legend | 0.25 | samples within a quarter of the graph's size of it | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _REST_SIZE_FRAC | charts.line_legend | 0.15 | in its size within 15% | BanditAlgorithms_book-102 |
+| GREY_SPREAD | charts.line_naming | 0.02 | a grey band: its red, green and blue within 0.02 |  |
+| _IN_BAND_SHARE | charts.line_naming | 0.8 | a band's line: 80% of its vertices within the band |  |
+| _JOIN_SHARE | charts.line_naming | 0.8 | a line joining markers: 80% of its vertices on one | monotonicity-025 |
+| _PROSE_REACH_FRAC | charts.line_naming | 0.15 | ... reaching past the page's graphs by 15% of their width is a line of prose (J3-009) | J3-009 |
+| _THROUGH_SHARE | charts.line_naming | 0.8 | a line through markers: 80% of its vertices within half a marker of one of its colour (Rescaling_reliability_bounds_new_opprof-002) | Rescaling_reliability_bounds_new_opprof-002 |
 | _BENT_SHARE | charts.lines.dashed | 0.5 | at most half a dashed line's dashes bent (Ernkvist_PhD-109: 3 of 12) | Ernkvist_PhD-109 |
 | _CHAIN_OVERLAP_FRAC | charts.lines.dashed | 0.1 | several lines: 10% of successive dashes side by side in x | ssrn-305481-031 |
 | _DASHED_GAP_FRAC | charts.lines.dashed | 0.05 | a dash gap under 5% of the plot's width |  |
 | _DASH_ASPECT | charts.lines.dashed | 2.5 | a dash is 2.5 times as long as wide or more |  |
 | _DASH_MAX_FRAC | charts.lines.dashed | 0.1 | and under 10% of the plot |  |
+| _DOTTED_SPAN_FRAC | charts.lines.dashed | 0.1 | spanning a tenth of the plot's width or more | logpaper5Rediscoveries-008 |
 | _DOT_TOL_FRAC | charts.lines.dashed | 0.5 | their line's corners kept to within half a dot |  |
 | _SHORT_DASH_ASPECT | charts.lines.dashed | 1.8 | (1.8 when one colour draws several dashed lines) |  |
+| _SOLID_SHARE | charts.lines.dashed | 0.8 | (80% of the gaps: a piece may be missing) |  |
 | _OUTLINE_FOUND_FRAC | charts.lines.outlined | 0.8 | 80% of the slices on the centre line |  |
 | _OUTLINE_MAX_W_FRAC | charts.lines.outlined | 0.02 | and 2% of the plot's diagonal | w11093-031 |
 | _OUTLINE_SPAN_FRAC | charts.lines.outlined | 0.2 | small outlines span under 20% of the plot both ways | 978-3-031-36060-2_2-006, w11093-031 |
@@ -988,9 +1110,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DASH_GAP_MAX_FRAC | charts.lines.stroked | 0.03 | its gaps under 3% of the plot | Sovinsky-paper-017, S1383762124002030 |
 | _HEAD_MAX_FRAC | charts.lines.stroked | 0.05 | an arrowhead's sides are under 5% of the plot's diagonal |  |
 | _HEAD_SIDES_FRAC | charts.lines.stroked | 0.1 | and equal within 10% |  |
+| _LEVEL_SPAN_FRAC | charts.lines.stroked | 0.5 | flat-lines-7f82b6fce9ca (pdf-stress): such lines across half the plot or more (0.84) |  |
 | _REF_NEAR_FRAC | charts.reflines | 0.25 | the sample within a quarter of the graph's size of it | agentic-compiler-auto-tuning-reinforcement-learning-008 |
-| _RIDGE_EVEN | charts.ridges | 0.1 | its baselines evenly spaced within 10% | mpl-ridgeline |
-| _RIDGE_SHARE | charts.ridges | 0.5 | ridges at half the categories or more | mpl-ridgeline |
+| _RIDGE_EVEN | charts.ridges | 0.1 | its baselines evenly spaced within 10% |  |
+| _RIDGE_SHARE | charts.ridges | 0.5 | ridges at half the categories or more | mpl-ridgeline, Maj-Petr_PhD-135 |
 | _BAND_ASPECT | charts.samples | 5 | at least 5 times as long as thick | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _CAPSULE_ASPECT | charts.samples | 1.5 | a round-capped sample's box 1.5 times as long as tall or more (Ernkvist_PhD-090: 3.5) | Ernkvist_PhD-090, BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Bach-PhD-132 |
 | _STEM_EDGE_FRAC | charts.stems | 0.003 | or 0.3% of its width | jordan-teh-026 |
@@ -1001,6 +1124,9 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ON_LINE_FRAC | charts.strokemarks | 0.1 |  | s41586-025-09215-4-005, J41-010 |
 | _STROKE_MAX_FRAC | charts.strokemarks | 0.6 | a mark is under 60% of the plot's height (upright) or width (level) |  |
 | _VALCOL_COVER | charts.valuecol | 0.8 | level with 80% of the categories or more | 2028-36058-001-007 |
+| _OUTLINE_WIDE_FRAC | charts.violin_outlines | 1.0 | each narrower than the spacing of the categories (Krueger_PhD-066: 0.9) | Krueger_PhD-066 |
+| _LAMBDA_HI | funcscales | 3.0 | ... to 3 |  |
+| _LAMBDA_LO | funcscales | -3.0 | Box-Cox family lambdas from -3 ... |  |
 | _ALIGNED_FRAC | geometry | 0.02 | an axis-aligned segment: off by 2% of its length |  |
 | _THIN_FILL | geometry | 0.8 | filling 80% of its box |  |
 | _THIN_FRAC | geometry | 0.4 | and 0.4 of its length |  |
@@ -1008,20 +1134,28 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BAND_RULE_FRAC | graphs.bands | 0.9 | a rule dividing the frame spans 90% of its width | w11093-031 |
 | _BROKEN_GAP_FRAC | graphs.broken | 0.5 | the gap between the plots under half the shorter one's height | Gold_1-s2.0-S016764232400131X-main-031, 3626717-019 |
 | _BROKEN_JUMP_FRAC | graphs.broken | 0.5 | the upper scale jumps by half a label step or more | Gold_1-s2.0-S016764232400131X-main-031, 3626717-019 |
-| _END_TOL_FRAC | graphs.common | 0.01 | ends agree within 1% of the span |  |
-| _TICK_TOL_FRAC | graphs.common | 0.005 | or 0.5% of the span |  |
+| END_TOL_FRAC | graphs.common | 0.01 | ends agree within 1% of the span |  |
+| TICK_TOL_FRAC | graphs.common | 0.005 | or 0.5% of the span |  |
 | _COLUMN_LEFT_GAP_FRAC | graphs.facets | 0.5 | a column further left: within half a panel's width of the next (ICSE24_Extrapolation-009) | ICSE24_Extrapolation-009 |
 | _LINE_SAME | graphs.facets | 0.5 | words of one line of a strip: middles level within half their height (2309.13638-013) | 2309.13638-013 |
 | _PANEL_SPAN_FRAC | graphs.facets | 0.9 | spanning 90% of it, its column (row) the panels over 90% within its span | ICSE24_Extrapolation-009, Liyanage_PhD-051, 2510.06844v1-028 |
-| _ROW_GAP_FRAC | graphs.facets | 0.25 | side by side, gaps under a quarter of a panel's width | 2020.01.30.927558.full-030, 2401.16228v1-004 |
 | _SIDE_THIN_FRAC | graphs.facets | 0.6 | a side strip under 0.6 of its panel's width (phd-thesis-048: 0.42; 16016-065: Stata panels side by side, 1.0) | phd-thesis-048, 16016-065 |
-| _TITLED_GAP_FRAC | graphs.facets | 0.5 | titled panels of one scale: gaps under half a panel's width | 2020.01.30.927558.full-030, 2411.16433v1-050 |
 | _UNDER_CENTRE_FRAC | graphs.facets | 0.15 | each line centred under the panel within 15% of its width (2016syllogisms-indvl-diffs-003) | 2016syllogisms-indvl-diffs-003 |
 | _UNDER_GAP_FRAC | graphs.facets | 1.0 | panels named underneath: gaps under one panel's width | 2016syllogisms-indvl-diffs-003 |
 | _INSET_AREA_FRAC | graphs.figures | 0.5 | and at most half its host's area |  |
 | _INSET_IN_FRAC | graphs.figures | 0.8 | an inset: 80% or more of its plot within its host's (horowitz2014-004's Vdd inset pokes 12 pt out) | horowitz2014-004 |
 | _OVERLAP_FRAC | graphs.invariants | 0.5 | two plots over each other: more than half the smaller's area |  |
 | _REACH_FRAC | graphs.invariants | 0.5 | an axis reaching past its plot by more than half the plot's length |  |
+| _COLUMN_OVERLAP | graphs.lattice | 0.8 | panels of a column: one side level, overlapping by 0.8 of the narrower (Liyanage_PhD-075: 0.91) | Liyanage_PhD-075 |
+| _CORNER_LEFT_FRAC | graphs.lattice | 0.35 | starting from 0.35 of the plot's width left of it, over its y labels (J3-009: 0.3) | J3-009 |
+| _DESCRIBED_CENTRE | graphs.lattice | 0.25 | a description centred on its panel within a quarter of its width (dpqv-049) | dpqv-049 |
+| _GAP_TITLE_CENTRE | graphs.lattice | 0.25 | centred on the panel within a quarter of its width (SciCompMATLAB-Octave-379) | SciCompMATLAB-Octave-379, RAPL_in_Action_Experiences-022 |
+| _OWN_AXIS_FRAC | graphs.lattice | 0.2 | an axis set off from its plot by under a fifth of the plot is its own (J3-009: 0.09) | J3-009, madsk-mysql-on-itanium-020 |
+| _OWN_GAP_FRAC | graphs.lattice | 1.25 | neighbours each with its own labels between them: under 1.25 panels apart (dpqv-049: 0.97 across, 0.95 down) | dpqv-049 |
+| _SCALE_SAME | graphs.lattice | 0.01 | one scale: the values at the panel's edges within 1% of its span (FSE21-010: 0.000) | FSE21-010 |
+| _SHARED_GAP_FRAC | graphs.lattice | 0.5 | neighbours on one scale: under half a panel apart (2411.16433v1-050: 0.43; 2016syllogisms-indvl-diffs-003, three graphs: 0.54) | 2016syllogisms-indvl-diffs-003, 2411.16433v1-050 |
+| _STACK_GAP_FRAC | graphs.lattice | 1.5 | grids stacked as one: the gap between them at most 1.5 times a row gap within (FSE20.EmpiricalLaw-004: 1.0; FSE21-010: legend between) | FSE20.EmpiricalLaw-004, FSE21-010 |
+| _STYLE_SAME | graphs.lattice | 0.5 | one plotting style: half the kinds of mark of the two panels in both (ICSE24_Extrapolation-007: heat maps no line panels) | ICSE24_Extrapolation-007 |
 | _BG_MAX_AREA | graphs.lookup | 4 | and is at most 4 times its area |  |
 | _BG_TOL_FRAC | graphs.lookup | 0.01 | or 1% of its size |  |
 | _CLIP_COVER | graphs.lookup | 0.9 | a clip holding a graph covers 90% of it |  |
@@ -1039,6 +1173,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BORROW_TOL_FRAC | graphs.pairing | 0.08 | a borrowed axis lines up within 8% of the longer span |  |
 | _CORNER_FOOT_FRAC | graphs.pairing | 0.02 | the x line along its foot: within 2% of its length | Energy-Efficient_GPU_AllocFreqMan-008, 2020.01.30.927558.full-048 |
 | _FOOT_FRAC | graphs.pairing | 0.5 | a y axis standing at the foot within half the x axis's length | 2020.01.30.927558.full-048, 978-3-031-36060-2_2-006 |
+| _GRID_SPAN_FRAC | graphs.pairing | 0.8 | grid lines across the other axis's span: 80% of it or more (C61-008: 1.3) | C61-008 |
 | _INSET_HI | graphs.pairing | 0.95 | to 95% of its host |  |
 | _INSET_LO | graphs.pairing | 0.05 | an inset lies from 5% |  |
 | _PAIR_ASPECT_HI | graphs.pairing | 3 | (the most elongated) |  |
@@ -1060,7 +1195,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _FIT_OFF | graphs.resolve | 0.1 | (labels 10% of their range off their scale score no fit) |  |
 | _SAME_PLOT_FRAC | graphs.resolve | 0.8 | one plot read twice: each covers over 80% of the other |  |
 | _CELL_EDGE_FRAC | graphs.sharing | 0.05 | a cell's tick rows along its edges within 5% of it across |  |
-| _COPY_AGREE | graphs.sharing | 0.8 | 80% of them agreeing | mpl-shared-axes |
+| _COPY_AGREE | graphs.sharing | 0.8 | 80% of them agreeing |  |
 | _OWN_LINE_COVER | graphs.sharing | 0.5 | covering half its length | 2020.01.30.927558.full-012 |
 | _OWN_LINE_FRAC | graphs.sharing | 0.05 | a graph's own x line within 5% of its height | 2020.01.30.927558.full-012 |
 | _ROW_GAP_FRAC | graphs.sharing | 0.25 | panels of a row within a quarter of the span | 2020.01.30.927558.full-023 |
@@ -1068,6 +1203,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _STACK_GAP_FRAC | graphs.sharing | 0.5 | panels stacked within half the span | song2025rigorous-002 |
 | _TICK_MAX_FRAC | graphs.ternary | 0.1 | a side's tick is under a tenth of the side long, |  |
 | _TRI_LABEL_FRAC | graphs.ternary | 0.1 | (or a tenth of the side) |  |
+| _GREY_SPREAD | graphs.twin_axes | 0.02 | a colour whose channels differ by 0.02 or less is grey (or black) |  |
 | _AGREE_FRAC | graphs.twins | 0.001 | values agree within 0.1% | w21074-042 |
 | _MIRROR_FRAC | graphs.twins | 0.9 | 90% of them | w21074-042 |
 | _MIRROR_TOL_FRAC | graphs.twins | 0.005 | or 0.5% of the span | w21074-042 |
@@ -1077,6 +1213,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DOT_SHAPE_FRAC | marks.filters.drawn | 0.25 | the dots under a quarter of its smaller side | ITRS_2011ExecSum-031 |
 | _FACE_FILL | marks.filters.drawn | 0.6 | when painted just before it and 0.6 of its size or more |  |
 | _GREY_SPREAD | marks.filters.drawn | 0.05 | a colour whose channels differ by more than 0.05 is no grey |  |
+| _HALO_CENTRE_FRAC | marks.filters.drawn | 0.05 | the marker's centre within 5% of the halo's size of its own |  |
 | _HIDDEN_KIND_FRAC | marks.filters.drawn | 0.5 | dropped when half the dots of their kind are so hidden | monotonicity-025 |
 | _LINE_HEAD_OFF_FRAC | marks.filters.drawn | 0.2 | its middle within 0.2 of its size of the line | RankPseudo-RankIndependentObs-282 |
 | _LINE_HEAD_TIP_FRAC | marks.filters.drawn | 0.25 | its tip within 0.25 of its size of the line's end | RankPseudo-RankIndependentObs-282 |
@@ -1098,7 +1235,9 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ON_STROKE_FRAC | marks.filters.placed | 0.8 | a run of which 80% stand on one is markers on a line | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
 | _PROSE_BEYOND_GRAPHS_FRAC | marks.filters.placed | 0.15 | a line of prose reaches beyond the graphs by 15% of their width |  |
 | _RULE_EVEN | marks.filters.placed | 0.1 | evenly spaced (every gap within 10% of the median) |  |
+| _RULE_FILL | marks.filters.placed | 0.25 | (and a quarter of its places or more taken: 48 dots of 126) (evolution-debian-linux-software-net-005) | evolution-debian-linux-software-net-005 |
 | _RUN_OBLONG_FRAC | marks.filters.placed | 0.4 | two in five of them oblong or more | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
+| _SAMPLE_LEVEL_FRAC | marks.filters.placed | 0.1 | level with its middle within a tenth of its size | Memory_systems_cacheDRAMdisk-788 |
 | _STIPPLE_ALIKE_FRAC | marks.filters.placed | 0.8 | (the share of sizes near the median for one size) |  |
 | _STIPPLE_SIZE_FRAC | marks.filters.placed | 0.25 | a crowd of one size: 80% of its sizes within 25% of the median |  |
 | _ARC_FIT_R | marks.fragments | 0.01 | the Bezier's quarter points within 0.01 of the radius |  |
@@ -1126,7 +1265,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _STACK_FRAC | marks.stroke_markers | 0.5 | a stroke in a stack (a shape drawn in strokes): a parallel one within half its length across |  |
 | _STROKE_SAME_FRAC | marks.stroke_markers | 0.05 | a set's strokes of one length within 5% | Bach-PhD-132 |
 | _STROKE_WIDTH_FRAC | marks.stroke_markers | 0.1 | drawn at least a tenth as wide as it is long (not a hairline) |  |
-| _ASTERISK_CENTRE | marks.symbols | 0.05 | a plus and a cross centred within 5% of the smaller | ThomasBockPhD-073 |
+| _ASTERISK_CENTRE | marks.symbols | 0.1 | a plus and a cross centred within 10% of the smaller (UCL_PhD_LusineTarkhanyan_2015-162: SPSS draws the plus's level arm 0.28 pt off its middle, 5.6%) | UCL_PhD_LusineTarkhanyan_2015-162, ThomasBockPhD-073 |
 | _HOLE_CENTRE | marks.symbols | 0.15 | a marker's hole is centred within 0.15 of its size | 1356058.1356080-007 |
 | _HUB_RAY_EVEN | marks.symbols | 0.15 | their lengths within 15% of each other (logpaper4DynamicCodecoveraage-007's | logpaper4DynamicCodecoveraage-007 |
 | _WORD_FRAC | marks.symbols | 0.5 | fewer than half of them marker shapes: a word of outlined letters | 1356058.1356080-007 |
@@ -1140,7 +1279,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _KEY_SIZE_SAME | naming.legend.namer | 0.1 | keys of one size within 10% |  |
 | _PANEL_SAME | naming.legend.namer | 0.1 | panels sharing a figure's legend: sizes within 10% (2604.07769v1-006) | 2604.07769v1-006 |
 | _UNREAD_REACH_FRAC | naming.legend.page | 0.75 | unread keys within 0.75 of the graph's height | cheyette2024limited-011 |
-| _SWATCH_ASPECT | naming.legend.swatches | 1.8 | and 1.8 times as wide as tall (or as tall as wide) | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_ASPECT | naming.legend.swatches | 1.8 | and 1.8 times as wide as tall (or as tall as wide) | diss_finalfinal-067, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _HALF_HI | normalise.discs | 0.65 |  |  |
 | _HALF_LO | normalise.discs | 0.35 | half a disc: 0.35 to 0.65 as tall as wide |  |
 | _HALF_SAME | normalise.discs | 0.3 | two halves of one disc: centres within 0.3 of its width |  |
@@ -1151,6 +1290,8 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _FRAC_STEP_HI | normalise.drawn_numbers | 1.4 |  | mpl-scale-logit |
 | _FRAC_STEP_LO | normalise.drawn_numbers | 0.7 | baselines 0.7 to 1.4 sizes apart | mpl-scale-logit |
 | _MINUS_ASPECT | normalise.drawn_numbers | 2.5 | a minus is 2.5 times as long as thick |  |
+| _KEY_BAR_ASPECT | normalise.outlined_text | 0.7 | and bars, not squares: under 0.7 as wide as long (apiace-jwe-2024-033: 0.42, 0.56; ITRS_2011ExecSum-031's red squares are bullets) | ITRS_2011ExecSum-031, apiace-jwe-2024-033 |
+| _RING_CENTRE_FRAC | normalise.outlined_text | 0.1 | a ring: a circle and its hole centred within 0.1 of its size (zheng-phd-129: 0) | zheng-phd-129 |
 | _BLOB_GLYPH_FRAC | normalise.outlined_text.blobs | 0.5 | its glyph boxes: those half the median height or more |  |
 | _BASE_FRAC | normalise.outlined_text.digits | 0.75 | the baseline from glyphs 0.75 of the tallest or more |  |
 | _COMMA_ASPECT | normalise.outlined_text.digits | 1.3 | a ',' there is 1.3 times as tall as wide or more |  |
@@ -1204,28 +1345,30 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BAR_LETTER_HI | normalise.outlined_text.glyphs | 1.4 | of 0.6 to 1.4 times its height |  |
 | _BAR_LEVEL_FRAC | normalise.outlined_text.glyphs | 0.7 | level with it over 0.7 of its height |  |
 | _BAR_REACH_FRAC | normalise.outlined_text.glyphs | 0.6 | letters within 0.6 of its height |  |
+| _CUT_THIN_FRAC | normalise.outlined_text.glyphs | 0.5 | half of them slivers | cheyette2024limited-011, Flexible-learning-002 |
+| _OUTLINE_CENTRE | normalise.outlined_text.glyphs | 0.1 | centred on it within a tenth of its size (evolution-debian-linux-software-net-005) | evolution-debian-linux-software-net-005 |
 | _OVERLAP_FRAC | normalise.outlined_text.glyphs | 0.1 | glyphs overlap when they share 10% of the smaller's area |  |
 | _RECT_FILL | normalise.outlined_text.glyphs | 0.98 | a contour filling 98% of its box is an upright rectangle |  |
 | _ROUND_ASPECT | normalise.outlined_text.glyphs | 0.8 | a round blob: sides 0.8 of each other or more |  |
+| _DOT_SIZE_FRAC | normalise.outlined_text.slanted | 0.45 | a decimal point inside a slanted word: at most 0.45 of its glyphs' size (pdf-stress seed 6, dbc098367e39) |  |
 | _SLANT_HI | normalise.outlined_text.slanted | 75.0 | and 75 degrees from level (either way) | Gold_1-s2.0-S016764232400131X-main-031 |
 | _SLANT_LO | normalise.outlined_text.slanted | 15.0 | its slant between 15 | Gold_1-s2.0-S016764232400131X-main-031 |
 | _COLUMN_EVEN | normalise.outlined_text.words | 0.1 | evenly spaced within 10% |  |
 | _LINES_GAP_FRAC | normalise.outlined_text.words | 0.2 | and apart by a fifth of their height or more | cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
 | _LINES_HEIGHT_FRAC | normalise.outlined_text.words | 0.4 | rows as tall as each other within 40% | cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
 | _LINES_OVERLAP | normalise.outlined_text.words | 0.5 | a glyph joins a row overlapping it up by half its height | 2355585.2355594-027, cumulative-evol-hollywood-film-crews-007, 2028-36058-001-007 |
+| SUPER_RAISE_HI | normalise.words | 0.8 | (the highest raise) |  |
+| SUPER_RAISE_LO | normalise.words | 0.15 | raised by 0.15 to 0.8 of its size |  |
 | _SAME_SIZE_FRAC | normalise.words | 0.05 | texts of one size: within 5% | Memory_systems_cacheDRAMdisk-051, s10664-022-10192-9-032, 2610.03095v1-019 |
 | _SMALLCAP_HI | normalise.words | 0.85 | (the largest small capitals) |  |
 | _SMALLCAP_LO | normalise.words | 0.6 | small capitals: 0.6 to 0.85 of the capitals' size |  |
 | _SUB_DROP_HI | normalise.words | 0.5 | (the lowest drop) |  |
 | _SUB_DROP_LO | normalise.words | 0.05 | lowered by 0.05 to 0.5 of the base's size |  |
-| _SUPER_RAISE_HI | normalise.words | 0.8 | (the highest raise) |  |
-| _SUPER_RAISE_LO | normalise.words | 0.15 | raised by 0.15 to 0.8 of its size |  |
 | _SLOT_CENTRE | output.box_slots | 0.02 | centres on a slot within 0.02 | Seongmin-PhD-044 |
 | _POSITION_FRAC | output.jsonout | 0.02 | an axis line within 2% of the plot's side is at that side |  |
 | _TICK_AGREE | output.meta | 0.02 | a labelled tick agrees with its value within 2% of the range |  |
 | _EXP_SHARE | output.row_values | 0.5 | an axis in exponent form: half its labels or more written so | dm-book-433 |
 | _BETWEEN_FRAC | output.rows | 0.25 | a point this share of the label spacing from every label stands between categories |  |
-| _CLIP_SHARE | output.rows | 0.1 | a clip sharing under 10% with its graph belongs elsewhere |  |
 | _PRINTED_AXIS_FRAC | output.rows | 0.005 | or within 0.5% of the axis's span (a zero-length bar's 0) (phd-thesis-048) | phd-thesis-048, 2604.07769v1-006, 2310.07991-003 |
 | _PRINTED_FRAC | output.rows | 0.03 | a printed value agrees with the measured one within 3% (phd-thesis-048) | phd-thesis-048 |
 | _PRINTED_TILE_FRAC | output.rows | 0.05 | a cell's printed value: within 5% of the tiles' values' span (2610.03095v1-019) | 2610.03095v1-019, 2604.07769v1-006, 2310.07991-003 |
@@ -1233,9 +1376,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _COLUMN_FRAC | parts | 0.25 | a spreadsheet column's cells up to a quarter wider or narrower (3030207.3030221-007) | 3030207.3030221-007 |
 | _DOT_SWATCH_FRAC | parts | 0.4 | its pattern's shapes no larger than 0.4 of its smaller side |  |
 | _FILL_FRAC | parts | 0.5 | and at least half as many as there is room for | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
+| _LATTICE_FILL | parts | 4 | the grid of those columns and rows at most 4 times the tiles |  |
 | _RING_AREA_FRAC | parts | 0.25 | or one contour enclosing a quarter of its box at most | rationality-handbook-244 |
 | _TILES_TOUCH | parts | 0.5 | half the tiles touch a neighbour | 2355585.2355594-006 |
-| _TILE_SAME | parts | 0.05 | tiles of one size within 5% | 2355585.2355594-006, 3030207.3030221-007, 2602.04824v1-010 |
+| _TILE_SAME | parts | 0.05 | tiles of one size within 5% | 2355585.2355594-006, 3030207.3030221-007, ICSE24_Extrapolation-007, 2602.04824v1-010 |
 | _COLUMN_FRAC | pipeline | 0.1 | a graph's paths: those within its width plus 10% |  |
 | _COPY_CENTRE | producers | 0.1 | plus 10% of its size |  |
 | _COPY_SIZE_HI | producers | 2.0 | to twice it |  |
@@ -1254,6 +1398,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _PLUS_TURN_FRAC | read.fonts | 0.05 | a plus sign turned a quarter onto itself within 5% of its size |  |
 | _RENUMBERED_SAME | read.fonts | 0.25 | a subset is renumbered when at most a quarter of its codes map to themselves |  |
 | _STRIP_EVEN | read.images | 0.02 | a strip's rows are even within 0.02 (of 1) | 2308.04785-006 |
+| _GROUND_COVER | read.interpreter | 0.99 | a ground fills 99% of the tile's box or more | diss_finalfinal-067 |
 | _SHADE_PAGE_FRAC | read.interpreter | 0.5 | a shading over half the page is a backdrop (do_sh; argumentative_theory-predictions_evidence-007's bars are small) | argumentative_theory-predictions_evidence-007 |
 | _STRIP_ASPECT | read.interpreter | 5 | and 5 times as long as wide |  |
 | _FREE_SHARE | read.memory | 0.9 | the limit: what is in use plus 90% of what is free |  |
@@ -1266,6 +1411,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _PREFIX_HI | scales | 3000 | (a factor of 1000 between prefixes) |  |
 | _PREFIX_LO | scales | 300 | a prefix step is 300 to 3000 times the value |  |
 | _ROUNDED_OFF | scales | 0.1 | labels within 10% of the decade fit |  |
+| VERTEX_SAME_FRAC | shapes | 0.01 | vertices within 1% of the size are one |  |
 | _CLOSED_FRAC | shapes | 0.02 | a subpath ending within 2% of its size of its start is closed |  |
 | _DIAMOND_TIP_FRAC | shapes | 0.12 | a diamond's tips within 12% of the box's middle lines |  |
 | _DOT_ROUGH_HI | shapes | 0.3 | a true polygon that small is a decimal point) but under 30% |  |
@@ -1276,10 +1422,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _RECT_ASPECT | shapes | 0.5 | a rectangle (or diamond) has aspect 0.5 or more |  |
 | _RING_EVEN | shapes | 0.1 | inner radii alike within 10% of the outer |  |
 | _RING_INNER_FRAC | shapes | 0.9 | a ring's inner radii are under 0.9 of the outer |  |
+| _SPUR_FRAC | shapes | 0.1 | a spur out and back at a round shape's start: under a tenth of its size (evolution-debian-linux-software-net-005) | evolution-debian-linux-software-net-005 |
 | _SQUARE_ASPECT | shapes | 0.85 | square (or round) shapes: aspect over 0.85 |  |
 | _SQUASHED_ASPECT | shapes | 0.7 | a circle squashed up to 0.7 (unequal x and y scales) |  |
 | _TIE_CORNER_FRAC | shapes | 0.05 | a bow tie's corners: within 5% of the box's size of its corners |  |
-| _VERTEX_SAME_FRAC | shapes | 0.01 | vertices within 1% of the size are one |  |
 | _VERTEX_TIDY_FILL | shapes | 0.4 | what is left covering 40% of the box) |  |
 | _VERTEX_TIDY_FRAC | shapes | 0.05 | (failing a shape, within 5%) |  |
 | _STRIP_COVER | stages.graphs | 0.8 | over 80% of its length | 2020.01.30.927558.full-048 |
@@ -1299,6 +1445,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _LEFT_PAIR_GAP_FRAC | stages.titles | 0.5 | a pair under a flush-left title: a gap under half their width | Seongmin-PhD-044 |
 | _PAIR_GAP_FRAC | stages.titles | 0.1 | a pair of graphs side by side within a tenth of their width | Seongmin-PhD-044 |
 | _ROW_LEVEL_FRAC | stages.titles | 0.8 | graphs in a row: overlapping up the page by 80% of the smaller | s41586-025-09215-4-005 |
+| _BAR_PLOT_FRAC | stages.validate | 0.9 | a bar nine tenths of its plot's width: a panel, band or legend box read as a bar (suggestions of 2026-12-17, from the seed 2-14 bundles' bar misreadings) |  |
 | _FIT_FRAC | stages.validate | 0.02 | labels off their scale: the largest residual over 2% of their range |  |
 | _OUT_FRAC | stages.validate | 0.1 | many outside: over a tenth of its points |  |
 | _OUT_MARGIN_FRAC | stages.validate | 0.05 | a point outside its plot: past 5% of its width or height |  |
@@ -1310,11 +1457,12 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SLOT_ON_FRAC | text.grouplabels | 0.25 | a label within a quarter of a slot of a group's middle |  |
 | _SLOT_TOUCH_FRAC | text.grouplabels | 0.25 | bars of a group: apart by under a quarter of a bar width |  |
 | _SLOT_WHOLE_FRAC | text.grouplabels | 0.15 | groups' spacings whole numbers of slots, within 0.15 |  |
+| _SPECK_FRAC | text.items | 0.4 | an outlined lone character under 0.4 of the outlined words' size is a speck (Fine_grainedDataSetAndAnalysi-033) | Fine_grainedDataSetAndAnalysi-033 |
 | _SPLIT_OFF | text.label_pieces | 0.12 | a label over 0.12 of a spacing off its tick is between ticks |  |
 | _END_BOTH_FRAC | text.labels | 0.1 | AnalAppTypeDomainProductivity-133: both ends a spacing beyond the outer ticks, within 10% (61.2 and 57.5 pt for 57.6) | AnalAppTypeDomainProductivity-133 |
 | _END_PLACE_FRAC | text.labels | 0.25 | a place between the last tick and the axis end: the end a spacing away, within 25% |  |
 | _GAP_FILL_FRAC | text.labels | 0.05 | each gap a whole number of steps within 5% (3030207.3030221-007) | 3030207.3030221-007 |
-| _LINE_SIZE_FRAC | text.labels | 0.1 | in the same size, within 10% | 2602.04824v1-010 |
+| _LINE_SIZE_FRAC | text.labels | 0.1 | in the same size, within 10% | 2602.04824v1-010, technology-and-development-exploration-data-031 |
 | _MISFIT_FRAC | text.labels | 0.05 | and the label is off it by over 5% of its range (log: 0.05 decade) (2308.04748-008) | 2308.04748-008 |
 | _NOM_REACH_LO | text.labels | 0.3 | category labels from 0.3 of a font size inside |  |
 | _NOM_SPREAD | text.labels | 0.5 | gaps within half of each other |  |
@@ -1339,7 +1487,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TITLE_SIZE_SAME | text.titles | 0.05 | lines of one title: sizes within 5% |  |
 | _TITLE_WIDTH_FRAC | text.titles | 0.1 | a title within the graph's width plus 10% |  |
 
-## Counts and limits (263)
+## Counts and limits (319)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -1354,16 +1502,21 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _NAMED_MIN | axes.build | 3 | numbers inside inward ticks give way to names outside at | s10664-022-10192-9-032 |
 | _NAMED_TOWARD_MIN | axes.build | 2 | s10664-022-10192-9-032: numbers inside, names beyond outward ticks, at 2 or more | s10664-022-10192-9-032 |
 | _UNREAD_MIN | axes.build | 3 | unread labels: three ticks or more, evenly spaced | 2308.16729-015 |
-| _CATS_MIN *fixed* | axes.categories | 3 | a category axis has 3 labels or more |  |
+| CATS_MIN *fixed* | axes.categories | 3 | a category axis has 3 labels or more |  |
 | _FLUSH_MIN | axes.categories | 3 | of 3 labels or more |  |
 | _NUMCAT_ROW_MIN | axes.categories | 4 | a row of 4 numbers or more | VaskeBeaman2006-Lessonslearned-003, Memory_systems_cacheDRAMdisk-051 |
 | _SMALL_ROW_MIN | axes.categories | 3 | in a row of 3 or more | 2411.16433v1-066 |
+| _DATE_LABELS_MIN | axes.checks | 3 | a date axis drawn in days: 3 labels or more (pdf-stress bundle of 2026-12-17, seed 14, 86ea5ee5c901) | diss_finalfinal-067, synthetic-date-axis |
 | _SCATTER_MIN | axes.checks | 4 | scattered ticks: judged with 4 ticks or more |  |
+| _INSIDE_AREA_SEGS | axes.inside_names | 20 | an area: a filled outline of 20 edges or more (Mohamed_Rakha_PhD-101: 513) | Mohamed_Rakha_PhD-101 |
+| _FOOT_LABELS_MIN | axes.labelled | 2 | the y axis standing on the line: fitted to 2 labels or more (pdf-stress seed 8, dc4e96dc5cb4: one box, y labels 5 and 10) |  |
+| _SAMPLE_NAMES_MIN | axes.labelled | 3 | three names or more, each with a sample of its own colour |  |
 | _SNAP_COLS_MIN | axes.labelled | 2 | columns: two or more per label |  |
 | _LEGCAT_BARS_MIN | axes.legend_categories | 2 | two bars or more | 2408.10327v1-008, 2604.20779v1-029 |
 | _LOG_MIN | axes.logs | 3 | a two-label log axis: 3 values or more | Seongmin-PhD-044, jordan-teh-026, histogram |
 | _LOG_REACH_STEP | axes.logs | 0.25 | a label's reach: a quarter step | Seongmin-PhD-044, jordan-teh-026, histogram |
-| _NUMBERED_MIN | axes.numbered | 3 | three ticks or more | 3626717-019 |
+| _SPLIT_GAP_STEPS | axes.logs | 2.5 | end to end within two and a half tick steps: one tick between (Teaching-disciplined-softdev-009: two) | Teaching-disciplined-softdev-009 |
+| _NUMBERED_MIN | axes.numbered | 3 | three ticks or more | s10664-023-10339-2-027, 3626717-019 |
 | _BLOCKS_MIN | axes.segments | 4 | a tiled background has 4 blocks or more | 2411.16433v1-066 |
 | _CHAIN_TICKS_MAX | axes.segments | 500 | pieces of an open chain of 500 or fewer may be ticks |  |
 | _DARK_SUM | axes.segments | 1.5 | a dark line: its colour's channels sum under 1.5 |  |
@@ -1373,17 +1526,21 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BARE_MIN | axes.tick_reading | 3 | a bare row: three readings or more |  |
 | _JOIN_MAX | axes.tick_reading | 3 | at most three fragments |  |
 | _RELATIVE_MIN | axes.tick_reading | 3 | a relative axis: three names or more |  |
+| MIRROR_MIN | axes.ticks | 3 | a group read again with no axis of 3 labels fitted; 3 mirrored ticks, 3 others (RAPL_in_Action_Experiences-013) | RAPL_in_Action_Experiences-013 |
 | _FRAME_SIDE_MIN | axes.ticks | 3 | a frame side shorter than its grid lines: 3 of them or more | Energy-Efficient_GPU_AllocFreqMan-002 |
-| _MIRROR_MIN | axes.ticks | 3 | a group read again with no axis of 3 labels fitted; 3 mirrored ticks, 3 others (RAPL_in_Action_Experiences-013) | RAPL_in_Action_Experiences-013 |
 | _PANEL_GAP_STEPS | axes.ticks | 2.0 | grid line ends of panels one above another: a gap of 2 steps or more (electronics-11-03827-016) | electronics-11-03827-016 |
 | _SAMPLES_MIN | axes.ticks | 3 | a legend's line samples: 3 or more | 2204.07073-010 |
 | _STACK_GAP_STEPS | axes.ticks | 2 | and a gap between them over twice the step of each | Peruma_PhD-096 |
 | _STACK_RUN_MIN | axes.ticks | 3 | grids stacked apart: each run of 3 lines or more | Peruma_PhD-096 |
 | _BAND_MIN_SEGS | charts.areas | 20 | a band's outline has 20 segments or more | economies-open-intelligence-005 |
 | _BASE_MIN | charts.areas | 2 | two areas or more | Bach-PhD-132 |
+| _RESAMPLE_MAX | charts.areas | 2000 | such a band read across at 2000 corners at most (each against every edge; 460-314: 179) | 460-314 |
+| _ARROWS_MIN | charts.arrows | 2 | an arrow chart: two arrows or more |  |
+| _END_NAME_CHARS | charts.assemble | 30 | a line's own name past its end: 30 characters at most (body text beside a plot: ESEUR-213) | ESEUR-213 |
 | _TICKS_MIN | charts.assemble | 3 | three or more of them in the graph | workload-icse-2023-007 |
 | _TWIN_BARS_MIN | charts.assemble | 3 | 3 bars or more under line series |  |
-| _COLUMNS_MIN | charts.bar_ranges | 3 | floating columns: three or more, | Statistical_Test_Coverage_for_Linux |
+| _WHITE_MIN | charts.assemble | 0.95 | a line whose every channel is 0.95 or more: white, the bands' edges | 2604.20779v1-027 |
+| _COLUMNS_MIN *fixed* | charts.bar_ranges | 3 | floating columns: three or more, | Statistical_Test_Coverage_for_Linux |
 | _FLOAT_ROWS_MIN | charts.bar_ranges | 2 | floating stacks: two rows or more | 3368089.3417046-009 |
 | _FLOAT_SEGS_MIN *fixed* | charts.bar_ranges | 2 | each of two segments or more, edge to edge | 3368089.3417046-009 |
 | _RANGES_MIN | charts.bar_ranges | 2 | signed ranges: two bars or more off 0 | workload-icse-2023-007 |
@@ -1396,9 +1553,14 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ROUNDED_SHARP_MIN | charts.bar_shapes | 2 | with two square corners or more |  |
 | _BARS_MIN | charts.bars | 3 | 3 bars or more (outlined, hanging) | s10664-022-10192-9-032, 2403.16218v4-016, 2309.13638-013 |
 | _DARK_SUM | charts.bars | 1.5 | a dark frame: its colour's channels sum under 1.5 |  |
+| _DASH_FOOT_MIN | charts.bars | 3 | three dashes or more above it, each over a gap | Memory_systems_cacheDRAMdisk-788 |
+| _FLAT_LINE_MIN | charts.bars | 5 | on a category axis five of them or more (ssrn-305481-031: 21; s10664-023-10339-2-027: two bars of tiny values) | s10664-023-10339-2-027, ssrn-305481-031 |
 | _HBINS_MIN | charts.bars | 3 | horizontal bins: three bars or more | mpl-varwidth-horizontal, histogram |
-| _BOXES_MIN | charts.boxes | 3 | 3 boxes or more | ESEUR-102 |
-| _PLAIN_BODY_SEGS | charts.boxes | 20 | a violin's body: a filled outline of 20 edges or more | S1383762124002030 |
+| _ROW_WIDE_MAX | charts.bars | 0.5 | each under half the plot wide (matplotlib's three bars 0.8 wide: 27% of the plot) | icsme22-007, mpl-marimekko, mpl-varwidth, histogram |
+| _BEAN_SEGS | charts.beans | 20 | a half: a filled outline of 20 edges or more (Mohamed_Rakha_PhD-101: 513) | Mohamed_Rakha_PhD-101 |
+| _BOXES_MIN | charts.boxes | 3 | 3 boxes or more | icsme22-007, ESEUR-102 |
+| _BOX_RECT_SEGS | charts.boxes | 12 | a box outline of 12 segments at most (repeated corners, side midpoints) |  |
+| _PLAIN_BODY_SEGS | charts.boxes | 20 | a violin's body: a filled outline of 20 edges or more | Statistical_Test_Coverage_for_Linux, sarroRE15-008, S1383762124002030 |
 | _PLAIN_MIN | charts.boxes | 2 | two violins or more |  |
 | _VIOLINS_MIN | charts.boxes | 3 | 3 violins or more | 2355585.2355594-006 |
 | _VIOLINS_ON_TICKS_MIN | charts.boxes | 2 | two violins are enough when each stands on a category tick | 2355585.2355594-006 |
@@ -1406,21 +1568,34 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _VIOLIN_MEDIAN_MAX | charts.boxes | 6 | (the widest median mark, in thick widths) | 2355585.2355594-006 |
 | _VIOLIN_MEDIAN_MIN | charts.boxes | 1.5 | a median mark 1.5 to 6 times the thick stroke's width | 2355585.2355594-006 |
 | _VIOLIN_MIN_SEGS | charts.boxes | 20 | a violin outline has 20 segments or more | 2355585.2355594-006 |
-| _HEX_MIN | charts.colourbar | 5 | a hexbin plot has 5 hexagons or more | mpl-hexbin |
-| _PICTURE_MAX_CELLS | charts.colourbar | 50000 | and has at most 50 000 cells |  |
-| _TILE_FRAME_MAX | charts.colourbar | 0.1 | a tile's own outline: at most 0.1 of its smaller side wide (2016syllogisms-indvl-diffs-003) | 2016syllogisms-indvl-diffs-003 |
+| _VIOLIN_POLY_SEGS | charts.boxes | 40 | seaborn-violin-396006cfc931 (pdf-stress): a violin of straight edges has 40 or more (seaborn 0.13: about 200) | 2355585.2355594-006 |
+| _KEY_LABELS_MIN | charts.colour_key | 3 | with 3 labels or more beside it (variability-ibm-2006-002: 6) | variability-ibm-2006-002 |
+| _KEY_MAX_CELLS | charts.colour_key | 50000 | at most 50 000 tiles: pixels taken in square blocks |  |
+| _STEP_BAR_MIN | charts.colourbar | 3 | a colour bar of rectangles has 3 colours or more (460-022: 9) | 460-022 |
 | _YEAR_MAX | charts.colourbar | 2100 | (the latest year) | horowitz2014-004, 2308.04785-006 |
 | _YEAR_MIN | charts.colourbar | 1800 | colour values 1800 to 2100 are years | horowitz2014-004, 2308.04785-006 |
 | _UNCAPPED_MIN | charts.errbars | 3 | uncapped bars on a line: at 3 vertices or more | 2204.07073-010 |
 | _DAYS_MAX | charts.finance | 5000 | (more upright strokes: no price chart - plus markers, ESEUR-102's 81 942) | ESEUR-102 |
 | _DAYS_MIN | charts.finance | 5 | a price chart has five days or more |  |
+| _HEX_MIN | charts.heat_tiles | 5 | a hexbin plot has 5 hexagons or more | mpl-hexbin |
+| _PICTURE_MAX_CELLS | charts.heat_tiles | 50000 | and has at most 50 000 cells |  |
+| _TILE_FRAME_MAX | charts.heat_tiles | 0.1 | a tile's own outline: at most 0.1 of its smaller side wide (2016syllogisms-indvl-diffs-003) | 2016syllogisms-indvl-diffs-003 |
+| _LV_BOXES_MIN | charts.letters | 3 | a stack of 3 boxes or more (vub-tr-soft-20-08-006: 3 to 10) | vub-tr-soft-20-08-006 |
+| _LV_STACKS_MIN | charts.letters | 2 | in 2 categories or more |  |
 | _DOT_ROW_MIN | charts.line_legend | 4 | in a row of four or more | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
+| _NUMBER_NAMES_MIN | charts.line_legend | 3 | numbers name lines beside three samples or more (HasanHassan-PhDMarch2023-054: 4; 1209.1411v2-012 two tick numbers) | HasanHassan-PhDMarch2023-054, 1209.1411v2-012, logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
+| _SHORT_KEYS_MIN | charts.line_legend | 3 | or shorter, three colours or more down one column (Liyanage_PhD-075: 7) | Liyanage_PhD-075, logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
 | _TEXT_SAMPLE_MIN | charts.line_legend | 3 | a sample set as text: 3 underscores, dashes or stops or more | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
+| _LEGEND_FIRST_MARKS_MAX | charts.line_naming | 1000 | lines named by the legend looked for among 1000 markers at most (ESEUR-161's 14 565: tracing the lines took minutes) | ESEUR-161, Rescaling_reliability_bounds_new_opprof-002, logpaper5Rediscoveries-007, 2205.01842-004, FSE21-010, 0609184v2-002 |
+| _PROSE_NAME_WORDS | charts.line_naming | 5 | a name of 5 words or more ... (J3-009: 8) | J3-009 |
+| _SWATCH_KEYS_MIN | charts.line_naming | 2 | a legend of swatches: two or more (stress-reportlab-line-swatches: three) | stress-reportlab-line-swatches |
+| _TAG_MAX_CHARS | charts.line_naming | 20 | a tag of 20 characters at most | 0609184v2-002 |
 | _SERIES_MIN | charts.lines | 3 | a line series has 3 points or more | 1209.1411v2-012, 2204.07073-010 |
 | _SLOPE_MIN | charts.lines | 2 | a slope chart has 2 such lines or more | mpl-slope |
 | _BENT_MAX_SEGS | charts.lines.dashed | 8 | (Ernkvist_PhD-109: 5 to 7) | Ernkvist_PhD-109 |
 | _BENT_MIN_SEGS | charts.lines.dashed | 5 | a dash bent at a corner: a closed outline of 5 to 8 straight edges (Ernkvist_PhD-109: 6) | Ernkvist_PhD-109 |
 | _DASHED_MIN | charts.lines.dashed | 6 | 6 dashes or more |  |
+| _DOTTED_MIN | charts.lines.dashed | 8 | a dotted line: 8 dots or more (a legend's sample has fewer) | logpaper5Rediscoveries-008 |
 | _OUTLINE_MIN_SEGS | charts.lines.outlined | 30 | an outlined line has 30 segments or more (978-3-031-36060-2_2-006: 1 600 and more; Ernkvist_PhD-109: 34, 13 segments round-capped) | 978-3-031-36060-2_2-006, Ernkvist_PhD-109 |
 | _OUTLINE_PLAIN_SEGS | charts.lines.outlined | 40 | straight-edged: 40 segments or more (978-3-031-36060-2_2-006; 1-s2.0-S0166497225000653-main-010) | 1-s2.0-S0166497225000653-main-010, 978-3-031-36060-2_2-006, w11093-031 |
 | _PIECES_MIN | charts.lines.outlined | 2 | a line outlined in pieces: two or more | w11093-031 |
@@ -1429,23 +1604,33 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DASHES_MIN | charts.lines.stroked | 6 | a dashed line has 6 dashes or more | Sovinsky-paper-017, S1383762124002030 |
 | _DASH_GAPS_MIN | charts.lines.stroked | 5 | (5 gaps or more) | Sovinsky-paper-017, S1383762124002030 |
 | _ENDS_OUT_MIN | charts.lines.stroked | 3 | (three at least) |  |
+| _LEVEL_CURVE_MIN | charts.lines.stroked | 8 | a level line of 8 vertices or more, clipped to the plot, is a curve (dpqv-049: 13) | dpqv-049, ESEUR-intro |
+| _LEVEL_SHARED_MIN | charts.lines.stroked | 4 | flat-lines-7f82b6fce9ca (pdf-stress): level lines of 4 vertices or more at the same places (7) |  |
 | _MOSTLY_STRAIGHT_MIN | charts.lines.stroked | 20 | a line of 20 segments or more | ArianeWuerbach-Phd-219, 2308.00088v1-005 |
 | _SMOOTH_MIN | charts.lines.stroked | 5 | a smooth line: five curves or more | BanditAlgorithms_book-102 |
 | _STAIR_MIN_STEPS | charts.lines.stroked | 8 | a staircase line has 8 axis-parallel steps or more | J41-010 |
+| _STAIR_SHORT_STEPS | charts.lines.stroked | 4 | 2d72549bc375 (pdf-stress): 4 alternating steps or more (a step plot of 3 values) | J41-010 |
 | _REF_SAMPLE_MAX | charts.reflines | 30.0 |  | agentic-compiler-auto-tuning-reinforcement-learning-008 |
 | _REF_SAMPLE_MIN | charts.reflines | 3.0 | a legend sample 3 to 30 pt long | agentic-compiler-auto-tuning-reinforcement-learning-008 |
-| _RIDGE_MIN | charts.ridges | 3 | a ridgeline plot has 3 ridges or more | mpl-ridgeline |
+| _RIDGE_MIN | charts.ridges | 3 | a ridgeline plot has 3 ridges or more | mpl-ridgeline, Maj-Petr_PhD-135 |
 | _SAMPLE_SEGS | charts.samples | 3 | a stroked sample: up to 3 straight segments | BassModelWithExplanatoryParameters-003, 2020.01.30.927558.full-012, BanditAlgorithms_book-102, 2406.11717v3-011, Ernkvist_PhD-090, Bach-PhD-132 |
 | _STEMS_EVEN_MIN | charts.stems | 4 | evenly spaced stems: 4 or more | jordan-teh-026 |
 | _STEM_HEIGHTS_MIN | charts.stems | 3 | 3 heights or more | jordan-teh-026 |
 | _CENSOR_MIN | charts.strokemarks | 2 | two ticks or more, of one length | s41586-025-09215-4-005, J41-010 |
 | _RUG_MIN | charts.strokemarks | 5 | a rug: five ticks or more |  |
 | _VALCOL_MIN | charts.valuecol | 3 | three numbers or more | 2028-36058-001-007 |
+| _OUTLINE_MIN | charts.violin_outlines | 2 | two violins or more |  |
+| _OUTLINE_SEGS | charts.violin_outlines | 20 | a violin's outline: 20 edges or more (Krueger_PhD-066: 490 to 795) | Krueger_PhD-066 |
 | _NAME_WORDS | cli | 4 | a column name: the first four words left (the user asked for this) |  |
+| FUNC_MIN | funcscales | 4 | another scale judged with 4 labels or more | mpl-scale-symlog, langdon_2022_TELO-019 |
+| _PARAM_GRID | funcscales | 60 | a parameter searched on 60 points of its range |  |
+| _PARAM_MIN | funcscales | 5 | one with a parameter searched for: 5 labels or more (3 free numbers: an affine fit and the parameter) |  |
 | _FLATTEN_STEPS *fixed* | geometry | 6 | Bezier curves flattened in 6 steps by default | 460-201 |
 | _CELL_PAIR_MIN | graphs.facets | 2 | a facet cell's category axis: 2 labels or more |  |
 | _SIDE_STRIPS_MIN | graphs.facets | 2 | a column of row strips beside one column of panels: 2 strips or more | phd-thesis-048, 16016-065 |
 | _STRIPS_MIN | graphs.facets | 2 | a grid has two column strips or more | s10664-022-10192-9-032, ICSE24_Extrapolation-009, Liyanage_PhD-051, 2510.06844v1-028 |
+| _DESCRIBED_MIN | graphs.lattice | 2 | described panels: two rows and two columns or more (dpqv-049) | dpqv-049, RAPL_in_Action_Experiences-022, SciCompMATLAB-Octave-379 |
+| _MARKS_MIN | graphs.lattice | 3 | a panel's style judged from 3 marks or more (an empty panel is any style: ICSE24_Extrapolation-007) | ICSE24_Extrapolation-007 |
 | _BG_MAX_SEGS | graphs.lookup | 5 | a background box has at most 5 segments |  |
 | _CLIP_MAX | graphs.lookup | 1.5 | and is at most 1.5 times its area |  |
 | _CELLS_HELD | graphs.nongraphs | 0.8 | 80% of the numbers in cells | 2308.04785-006, 2510.06844v1-039 |
@@ -1467,11 +1652,14 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TRI_SEG_MAX | graphs.ternary | 300 | (triangles of separate lines looked for among 300 long strokes at most) |  |
 | _TICKS_MIN | graphs.timeline | 3 | three or more |  |
 | _CAT_WORD_MIN | graphs.twin_axes | 3 | a category's word matched to an axis title: 3 letters or more |  |
-| _MIRROR_MIN | graphs.twins | 3 | a mirrored axis has 3 ticks or more | w21074-042 |
+| MIRROR_MIN | graphs.twins | 3 | a mirrored axis has 3 ticks or more | w21074-042 |
 | _UNREAD_SCALE_MIN | graphs.unread | 3 | the read axis is fitted to 3 labels or more | mpl-combo-unread-y |
 | _UNREAD_TICKS_MIN | graphs.unread | 3 | the bare axis has 3 ticks or more | mpl-combo-unread-y |
 | _DOTS_MIN | marks.filters.drawn | 8 | a dotted outline: 8 small squares or more in one path | ITRS_2011ExecSum-031 |
 | _FACES_MIN | marks.filters.drawn | 3 | faces of one colour and size on whole rings: 3 or more stand for markers | cheyette2024limited-011 |
+| _HALO_SIZE_MAX | marks.filters.drawn | 0.95 |  |  |
+| _HALO_SIZE_MIN | marks.filters.drawn | 0.3 | the marker 0.3 to 0.95 of the halo's size |  |
+| _HALO_STEPS | marks.filters.drawn | 2 | drawn within 2 drawing steps after it |  |
 | _SPECK_PAGE_MIN | marks.filters.drawn | 100 | only on pages of 100 markers or more |  |
 | _SPECK_RARE_MIN | marks.filters.drawn | 2 | of a look seen at most twice |  |
 | _TURNED_MIN | marks.filters.drawn | 20 | squares turned by an odd angle are markers in groups of 20 or more | month-axis |
@@ -1485,6 +1673,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _LEVEL_RUN | marks.filters.placed | 4 | a line sample: 4 or more pieces on one level line | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
 | _PROSE_WORDS | marks.filters.placed | 3 | a line of prose has 3 or more words (of 3 letters or more) |  |
 | _RULE_DOTS_MIN | marks.filters.placed | 6 | a dotted rule: 6 alike shapes or more in one row or column, |  |
+| _RULE_LONG_MIN | marks.filters.placed | 12 | near a plot: 12 or more, every gap a whole number of spacings (evolution-debian-linux-software-net-005) | evolution-debian-linux-software-net-005, BanditAlgorithms_book-102, 2411.16433v1-066 |
 | _RUN_MIN | marks.filters.placed | 8 | a run of dashes: 8 or more pieces | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
 | _ARCS_MIN | marks.fragments | 40 | 40 arcs or more, the commonest radius 40 times or more |  |
 | _ARC_PATHS_MIN | marks.fragments | 20 | arcs from 20 paths or more |  |
@@ -1511,18 +1700,24 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SUBSCRIPT_MAX | naming.legend.keys | 0.9 | a subscript is under 0.9 of the label's size |  |
 | _UNIT_KEYS_MIN | naming.legend.keys | 3 | numbers with units name series for 3 keys of different looks or more (Fuchs_PhD-062) | Fuchs_PhD-062 |
 | _BARS_NAMED_MIN | naming.legend.namer | 3 | bar colours named: 3 bars or more |  |
-| _SWATCH_FRAME_MAX | naming.legend.swatches | 15 | a lone patch's legend frame at most 15 patches wide | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_FRAME_MAX | naming.legend.swatches | 15 | a lone patch's legend frame at most 15 patches wide | diss_finalfinal-067, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _DISC_AREA_MAX | normalise.discs | 0.92 | (a square of two triangles fills its box) |  |
 | _DISC_AREA_MIN | normalise.discs | 0.6 | its area 0.6 to 0.92 of its box (a disc fills pi/4) |  |
 | _ROW_ROWS_MIN | normalise.discs | 6 | a disc of rows: 6 rows or more |  |
 | _STRIP_PIECES_MIN | normalise.discs | 6 | a disc is a run of 6 or more pieces |  |
 | _DASH_ROW_MIN | normalise.drawn_numbers | 3 | ticks in a sloped row: three or more (dm-book-640: five) | dm-book-640 |
 | _EXP_BASE_MAX | normalise.drawn_numbers | 0.9 | an exponent is under 0.9 of the base's size | 2401.16279-023 |
+| _KEY_BARS_MAX | normalise.outlined_text | 3 | (single specks stay as they were: cumulative-evol-hollywood-film-crews-007) | cumulative-evol-hollywood-film-crews-007 |
+| _KEY_BARS_MIN | normalise.outlined_text | 2 | a legend key of little bars: two (apiace-jwe-2024-033) to three | apiace-jwe-2024-033 |
 | _VOTE_MIN | normalise.outlined_text | 3 | words of 3 real glyphs or more vote for the page's direction |  |
 | _BLOB_MAX | normalise.outlined_text.blobs | 60 | and 60 glyphs |  |
-| _WORD_MAX | normalise.outlined_text.common | 12 | words longer than 12 glyphs are no tick labels |  |
+| WORD_MAX | normalise.outlined_text.common | 12 | words longer than 12 glyphs are no tick labels |  |
 | _PERCENT_MERGED_MIN | normalise.outlined_text.digits | 3 | (3 when its slash holds a ring: 10.1515_lingvan-2022-0035-004's "0%") | 10.1515_lingvan-2022-0035-004 |
 | _PERCENT_MIN | normalise.outlined_text.digits | 4 | a '%' is stripped from words of 4 glyphs or more |  |
+| _BLEND_COLOURS_MIN | normalise.outlined_text.glyphs | 400 | or, with no picture, in 400 colours or more (Fine_grainedDataSetAndAnalysi-033: 592; cheyette2024limited-011: 191) | Fine_grainedDataSetAndAnalysi-033, cheyette2024limited-011, Flexible-learning-002 |
+| _CUT_PARTS_MIN | normalise.outlined_text.glyphs | 50 | and paths of 50 pieces or more | cheyette2024limited-011, Flexible-learning-002 |
+| _SLIVERS_MIN | normalise.outlined_text.glyphs | 1000 | a flattened drawing: 1000 slivers or more on the page | cheyette2024limited-011, Flexible-learning-002 |
+| _SPECK_COLOURS_MIN | normalise.outlined_text.glyphs | 10 | its specks in 10 colours or more | cheyette2024limited-011, Flexible-learning-002 |
 | _RUN_MIN | normalise.outlined_text.slanted | 3 | a slanted word: 3 glyphs or more | Gold_1-s2.0-S016764232400131X-main-031 |
 | _SNAP_STEP | normalise.outlined_text.slanted | 15.0 | (multiples of 15 degrees) | Gold_1-s2.0-S016764232400131X-main-031 |
 | _COLUMN_MIN | normalise.outlined_text.words | 3 | a column of single-digit labels: 3 or more |  |
@@ -1539,14 +1734,15 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _DOTS_MIN | parts | 4 | four or more of them |  |
 | _DOT_STEP_MAX | parts | 3 | steps up to three dot sizes |  |
 | _FILL_MIN | parts | 8 | a patterned shape: 8 lattice crosses inside or more, | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
-| _GRID_SIDE_MIN | parts | 3 | or is a full grid of 3 x 3 tiles or more | 2355585.2355594-006, 2602.04824v1-010 |
+| _GRID_SIDE_MIN | parts | 3 | or is a full grid of 3 x 3 tiles or more | 2355585.2355594-006, ICSE24_Extrapolation-007, 2602.04824v1-010 |
 | _LIGHT_MAX | parts | 0.995 | and not white |  |
 | _LIGHT_MIN | parts | 0.75 | a light colour: every channel 0.75 or more |  |
 | _PATTERN_MIN | parts | 12 | and a pattern twelve such crosses or more | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _RING_PAIRS_MIN | parts | 2 | outlines of several boxes in one path: 2 or more |  |
+| _RUN_MAX | parts | 50 | a run of one colour holds 50 tiles at most (460-022's 50 x 50 mesh) | 460-022 |
 | _TILES_MIN | parts | 50 | a heat map has 50 tiles or more | 2355585.2355594-006 |
-| _TILE_COLOURS_MIN | parts | 3 | of 3 colours or more | 2355585.2355594-006, 2602.04824v1-010 |
-| _TILE_GRID | parts | 0.25 | tile places to a quarter of a tile |  |
+| _TILE_COLOURS_MIN | parts | 3 | of 3 colours or more | 2355585.2355594-006, ICSE24_Extrapolation-007, 2602.04824v1-010 |
+| _TILE_GRID | parts | 0.25 | tile places to a quarter of a tile | ICSE24_Extrapolation-007, 2308.04785-006 |
 | _TOUCH_LATTICE_MAX | parts | 64 | (ESEUR page 30: one holding more than 64 lattice points is not joined by them) |  |
 | _TOUCH_SPAN_CELLS | parts | 16 | ESEUR page 30: a box over more than 16 grid cells is compared with every box |  |
 | _WHITE_MIN | parts | 0.98 | white: every channel 0.98 or more |  |
@@ -1558,28 +1754,32 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _MILLI_MIN | producers.habits.spice | 2 | milli labels: two or more in a column or row | 640000.640010-007 |
 | _DIAMONDS_MIN | producers.styles | 3 | 3 diamonds or more |  |
 | _CODE_NAMED_MIN | read.fonts | 32 | glyphs named by their own code: printable codes only (zheng-phd-143) | zheng-phd-143 |
+| _CURVE_STEPS | read.fonts | 8 | a curve of a glyph outline flattened into 8 lines (stress-mpl-wkhtml-no-tounicode's digits read by shape) | stress-mpl-wkhtml-no-tounicode |
 | _DIGITS_MIN | read.fonts | 3 | a font's digits checked with 3 or more | ArianeWuerbach-Phd-219 |
 | _MINUS_ASPECT_MIN | read.fonts | 2.5 | a minus sign: one rectangle 2.5 times as wide as tall or more |  |
 | _UNIT_LABEL_CHARS | read.interpreter | 8 | a label of a number and a unit: 8 characters or fewer |  |
 | _DECIMALS_MAX | read.tokenizer | 12 | at most 12 decimals |  |
 | _BREAK_SIDE_MIN | scales | 3 | 3 on one side of the break |  |
-| _FUNC_MIN | scales | 4 | another scale judged with 4 labels or more | mpl-scale-symlog |
 | _PREFIX_MIN | scales | 4 | prefixed labels (k, M) judged with 4 or more |  |
 | _RESCUE_MIN | scales | 4 | a misread label is dropped from 4 labels or more |  |
 | _ROUNDED_MIN | scales | 4 | rounded log steps judged with 4 labels or more |  |
+| RAYS_MIN | shapes | 3 | rays from a hub: three or more, |  |
 | _FLAT_STEPS | shapes | 12 | Bezier curves flattened in 12 steps |  |
-| _RAYS_MIN | shapes | 3 | rays from a hub: three or more, |  |
 | _SYMMETRIC_MAX | shapes | 24 | (the most corners: a six-armed asterisk drawn as one thick outline has 18 - |  |
 | _SYMMETRIC_MIN | shapes | 5 | a symmetric polygon (star, hexagon): 5 to 24 corners |  |
 | _VERTEX_TIDY_MAX | shapes | 8 | (for 8 vertices or fewer, box aspect 0.8 or more, |  |
 | _LEADER_MAX_SEGS | stages.graphs | 3 | two or three of them (an elbow) | Bach-PhD-132 |
 | _JOINED_NAMES_MIN | stages.naming | 2 | lines named by their end labels: two or more | mpl-slope |
 | _SIZE_KEYS_MIN | stages.naming | 3 | a size legend: three keys or more |  |
+| _FLAT_SLIVERS_MIN | stages.report | 500 | a plot holding 500 slivers or more of a flattened drawing | Flexible-learning-002 |
 | _NAME_WORDS_MAX | stages.report | 12 | an axis title has at most 12 words | 2610.30307v1-003, 2308.08991-009 |
+| _TURN_LINE_CHARS | stages.setup | 20 | one of its turned texts 20 characters long or more (62fbfcb22d7c, pdf-stress: names of 3 to 5, "Response") | Seongmin-PhD-044 |
 | _TURN_MIN_CHARS | stages.setup | 60 | a page is turned with 60 characters or more read one way | Seongmin-PhD-044 |
 | _HATCH_LOOSE_MAX | stages.symbols | 2000 | unclipped dots looked at on pages of 2000 symbols or fewer |  |
 | _HATCH_MIN | stages.symbols | 20 | a hatch: twenty shapes or more in one clip |  |
-| _NOMINAL_MAX_CHARS | stages.text | 40 | category label candidates are at most 40 characters |  |
+| _LEVEL_MAX_CHARS | stages.text | 48 | level ones 48 (pdf-stress bundle of 2026-12-17, seed 14, 9a8250f2c416: hbar names "Configuration Ant with a rather long name", 41; joined_labels still from 40) | Statistical_Test_Coverage_for_Linux |
+| _NOMINAL_MAX_CHARS | stages.text | 40 | category label candidates are at most 40 characters | Statistical_Test_Coverage_for_Linux |
+| _TURNED_MAX_CHARS | stages.text | 80 | turned or slanted ones 80: no running text is set so (pdf-stress bundle of 2026-12-16, seed 11, 60cecee87129: "Configuration Ant with a rather long name", 41, at 45 degrees) | Statistical_Test_Coverage_for_Linux |
 | _SPAN_COLS_MIN | stages.titles | 2 | each over two columns or more, centres two column steps apart (3030207.3030221-007) | 3030207.3030221-007 |
 | _SPAN_NAMES_MIN | stages.titles | 2 | two names or more (3030207.3030221-007) | 3030207.3030221-007 |
 | _OUT_MIN | stages.validate | 3 | (three or more) |  |
@@ -1589,6 +1789,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _MONTH_RUN_STEPS | text.label_values | 0.6 | a year's months span its run of ticks plus 0.6 of a step |  |
 | _YEAR_MAX | text.label_values | 2999 | (the latest year) |  |
 | _YEAR_MIN | text.label_values | 1000 | a four-digit year: 1000 to 2999 |  |
+| _BLOCK_LINES_MIN | text.labels | 3 | a y name of 3 lines or more, centred on its tick (technology-and-development-exploration-data-031: 3 to 5) | technology-and-development-exploration-data-031 |
 | _END_BOTH_CELLS | text.labels | 3 | (a name in every cell, three or more) |  |
 | _FLUSH_MIN | text.labels | 3 | a flush column has 3 labels or more | 2020.01.30.927558.full-048 |
 | _GAP_FILL_MIN | text.labels | 4 | a run of ticks filled and extended: four or more (3030207.3030221-007: 28; table (d)'s rows, 5) | 3030207.3030221-007 |
@@ -1598,8 +1799,11 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _NOM_MIN | text.labels | 3 | a category axis has 3 labels or more |  |
 | _NOM_SCALE_MIN | text.labels | 3 | three fractions or more on a scale beside a heat map are its scale (2610.03095v1-019) | 2610.03095v1-019 |
 | _NOM_TWO_GRID | text.labels | 0 | two names on grid lines standing in for ticks: no category axis (1: they may be) |  |
+| _RUN_WORDS_MIN | text.labels | 3 | a name of three words or more so set |  |
 | _SHARED_MIN | text.labels | 3 | a shared axis keeps 3 labels or more | Memory_systems_cacheDRAMdisk-051, 2308.04748-008 |
+| _TITLE_NAMES_MIN | text.labels | 3 | ggplot-title-joined-de3c9fa27f81 (pdf-stress): a lone second line centred on an axis of 3 names or more is its title | 2602.04824v1-010 |
 | _BETWEEN_MIN | text.tick_labels | 3 | labels between ticks: three or more | 418878main_FSWC_Final_Report-031 |
+| _MID_MIN | text.tick_labels | 3 | oblique labels paired by their middles: 3 pairs or more | Seongmin-PhD-044 |
 | _ROW_MIN | text.tick_labels | 2 | upright x labels in a row: two or more others | plus-symbols-log-axes |
 | _SHIFT_MIN | text.tick_labels | 3 | three labels or more at it | Gold_1-s2.0-S016764232400131X-main-031 |
 | _DRAWN_STEPS | text.titles | 100 | symbols drawn within 100 steps of the text |  |
@@ -1607,7 +1811,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _LINE_MARK_CHARS | text.titles | 4 | (unless one has at most 4 characters: a script, a footnote mark) | ESEUR-slowpages, cbook1_2-1507, ESEUR-161 |
 | _TAG_WORDS | text.titles | 2 | ESEUR-161: a caption's last line of at most 2 words may be a link tag | ESEUR-161 |
 
-## Other (400)
+## Other (468)
 
 | name | module | value | meaning | tests |
 |---|---|---|---|---|
@@ -1623,12 +1827,17 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _RESID_SLACK | axes.build | 0.0001 | residual allowance when comparing fits |  |
 | _UNREAD_MAX_SHAPES | axes.build | 40 | and a name is at most 40 of them (not a bitmap traced in slivers) | 2308.16729-015 |
 | _UNREAD_REACH_LEN | axes.build | 4.0 | each mark within 4 tick lengths beyond the axis line and its ticks | 2308.16729-015 |
+| _DAYS_BETTER | axes.checks | 0.5 | its labels fit a scale of days with under half the largest residual of a scale of twelfths | diss_finalfinal-067, synthetic-date-axis |
+| _DAYS_RESID | axes.checks | 1.0 | and within a day | diss_finalfinal-067, synthetic-date-axis |
+| _INSIDE_WHITE | axes.inside_names | 0.98 | (white is no area's colour) |  |
 | _BEYOND_ENDS | axes.labelled | 0.05 | a line beyond a label: its ends those of the axis line, within 5% | 2411.16433v1-066 |
 | _CORNER_CATS | axes.labelled | 2 | two category names under a plot's foot make an axis (BEHROOZI_PhD-107) | BEHROOZI_PhD-107 |
+| _SAMPLE_COLOUR | axes.labelled | 0.2 | clearly coloured: channels differ by over 0.2 | ThomasBockPhD-073, ESEUR-161 |
 | _SIDE_LEADING | axes.legend_categories | 1.6 | lines of one name no more than 1.6 font sizes apart |  |
 | _ONE_LOG_HITS | axes.logs | 4 | 4 minor ticks or more on the log pattern | 2401.16279-023 |
+| _SPLIT_SCALE | axes.logs | 0.01 | read on one scale: slopes within 1%, a tick of each on the other's line within a tenth of a step |  |
 | _ZERO_LOG_HITS | axes.logs | 4 | 4 minor ticks or more on the decades' log pattern | 1209.1411v2-012 |
-| _NUMBERED_SHARED | axes.numbered | 0.5 | no labelled x axis covering half its length, above or below | 3626717-019 |
+| _NUMBERED_SHARED | axes.numbered | 0.5 | no labelled x axis covering half its length, above or below | s10664-023-10339-2-027, 3626717-019 |
 | _CLIPPED_BLOCKS | axes.segments | 2 | blocks that are the clipping boxes of drawing: 2 or more | 2411.16433v1-066 |
 | _STEP_MAX_MISSING | axes.tick_reading | 4 | at most 4 values missing in one gap |  |
 | _SAMPLE_COLOUR | axes.ticks | 0.2 | each clearly coloured (channels differ by over 0.2) | 2204.07073-010 |
@@ -1636,12 +1845,18 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TABLE_CELL_IN | axes.ticks | 0.1 | (its middle a tenth of the cell or more inside its borders) | 2604.07769v1-006 |
 | _BAND_MIN_POINTS *fixed* | charts.areas | 10 | a band has 10 x positions or more | economies-open-intelligence-005, 1209.1411v2-012 |
 | _BASE_TRACED | charts.areas | 0.8 | at 80% of them or more | 1209.1411v2-012 |
+| _CI_FEW_POINTS | charts.areas | 3 | or 3 with a line of its colour through each | mpl-band-scatter, mpl-bands |
 | _CI_INSIDE | charts.areas | 0.5 | half its vertices inside the plot (it may be clipped) | economies-open-intelligence-005 |
+| _CI_LINE_RGB | charts.areas | 0.01 | (its colour within 0.01 a channel) |  |
 | _CI_MIN_POINTS | charts.areas | 5 | a confidence band has 5 x positions or more | mpl-band-scatter, mpl-bands |
+| _CI_ON_PLACES | charts.areas | 0.8 | d409beafe707 (pdf-stress): over category places, 80% of its x positions on them | mpl-band-scatter, mpl-bands |
+| _STACK_MIN_POINTS | charts.areas | 4 | stacked bands: 4 x positions or more (stacked-area-mpl-a36e909a5038, pdf-stress: 7) | economies-open-intelligence-005 |
+| _MITRE_LIMIT | charts.arrows | 10.0 | PDF's default mitre limit: a mitre reaches 10 half widths at most | technology-and-development-exploration-data-031 |
+| _END_NAME_WIDTH | charts.assemble | 0.5 | and under half the plot wide | ESEUR-213 |
 | _LONE_MARKS | charts.assemble | 2 | a mark or two among lines is a note on them |  |
 | _LONE_MARKS_LINES | charts.assemble | 3 | (among three lines or more of other colours) |  |
 | _OUTLINE_WIDTH | charts.assemble | 0.2 | a bar's outline as wide within 20% |  |
-| _OUTSIDE_CROWD | charts.assemble | 100 | markers outside a box are its own unless 100 or more |  |
+| _OUTSIDE_CROWD | charts.assembly | 100 | markers outside a box are its own unless 100 or more |  |
 | _COLUMNS_LONG | charts.bar_ranges | 2.0 | or typically twice as tall as wide | Statistical_Test_Coverage_for_Linux |
 | _COLUMNS_UNEVEN | charts.bar_ranges | 1.2 | their heights uneven (the tallest 1.2 times the lowest or more) | Statistical_Test_Coverage_for_Linux |
 | _SPAN_LONG | charts.bar_ranges | 2.0 | spans typically twice as long as thick or more |  |
@@ -1650,31 +1865,53 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ROUNDED_STRAIGHT | charts.bar_shapes | 0.3 | its straight sides 30% of its outline or more | 3485513-020 |
 | _BAND_LIGHT | charts.bars | 0.6 | a band of one light colour (channels 0.6 or more) is no bar | 1209.1411v2-012, 2204.07073-010 |
 | _CATEGORY_WIDTH_SLACK | charts.bars | 0.01 | ... and 1% more (a bar exactly 90% wide, rounded) |  |
+| _FLOAT_LEAST | charts.bars | 2 | two of them floating at least (650cc9906531, pdf-stress) | EarlyComputerIndustry-067 |
+| _FLOAT_WITH_STANDING | charts.bars | 3 | floating columns with standing bars among them: three columns or more | EarlyComputerIndustry-067 |
+| _LEGEND_SAMPLES | charts.bars | 2 | a legend box holds two line samples or more (paper2-011) | paper2-011 |
 | _ZERO_BOX_POINTS | charts.bars | 5 | or, outlined, a rectangle of no height: 5 vertices at most (2309.13638-013) | 2309.13638-013, s10664-022-10192-9-032, 2403.16218v4-016 |
 | _ZERO_EDGE_WHITE | charts.bars | 0.97 | its outline not white: some channel under 0.97 (2403.16218v4-016) | 2403.16218v4-016, s10664-022-10192-9-032, 2309.13638-013 |
 | _ZERO_LINE_POINTS | charts.bars | 3 | drawn there and back: 3 vertices at most (s10664-022-10192-9-032) | s10664-022-10192-9-032, 2403.16218v4-016, 2309.13638-013 |
+| _BEAN_ACROSS | charts.beans | 0.9 | a line across 90% of the plot's width or more is the overall line |  |
+| _BAND_THIN | charts.boxes | 0.3 | under 0.3 of its box's length thick | icsme22-007, ESEUR-102 |
+| _BAND_WHITE | charts.boxes | 0.97 | a median band: white (SamplingDesign_and_Analysis-318) | SamplingDesign_and_Analysis-318, icsme22-007, ESEUR-102 |
 | _BOX_GREY | charts.boxes | 0.05 | (grey: its channels within 0.05) | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
 | _BOX_GRID_LIGHT | charts.boxes | 0.85 | so is a light grey one (85% or more) from an edge of the plot | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
-| _BOX_MAX_SPAN | charts.boxes | 2 | a box is under half the plot wide | ESEUR-102 |
+| _BOX_LONE_SPAN | charts.boxes | 0.9 | b6a0eb3501f6 (pdf-stress): a lone box on its category's tick up to 0.9 of the plot wide (0.63) | icsme22-007, ESEUR-102 |
+| _BOX_MAX_SPAN | charts.boxes | 2 | a box is under half the plot wide | icsme22-007, ESEUR-102 |
 | _FLAT_BOX_STROKES | charts.boxes | 3 | a box of no length as strokes: one stroke three times over | Statistical_Test_Coverage_for_Linux, sarroRE15-008 |
+| _LONE_VIOLIN_STROKES | charts.boxes | 2 | e504017ba97c (pdf-stress): 2 for a lone violin (its whisker and box) | 2355585.2355594-006 |
 | _VIOLINS_MIN_STROKES | charts.boxes | 6 | 6 upright strokes or more | 2355585.2355594-006 |
 | _VIOLIN_LONG | charts.boxes | 3 |  | 2355585.2355594-006 |
+| _VIOLIN_MEDIAN_IN | charts.boxes | 0.5 | seaborn-violin-396006cfc931 (pdf-stress): a median mark inside the box, half to all its width (0.83) | 2355585.2355594-006 |
 | _VIOLIN_THICK | charts.boxes | 1.6 | a thick stroke: 1.6 times the thin one or more | 2355585.2355594-006 |
-| _CELL_BAR_WIDTH | charts.colourbar | 1.05 | a cell's bar is at most 1.05 tile widths wide |  |
-| _CELL_FIT | charts.colourbar | 0.25 | a tile's frame: its middle within a quarter of the tile, its size within 25% | rationality-handbook-244 |
-| _CELL_FRAMED | charts.colourbar | 0.8 | framed cells: 80% of the tiles or more in a frame of their own | rationality-handbook-244 |
-| _CELL_SQUARE | charts.colourbar | 0.85 | a cell is square when its sides are within 15% |  |
+| _WHISKER_GAP_LWS | charts.boxes | 2.0 | a whisker's gap to its box: up to twice the box's line width (UCL_PhD_LusineTarkhanyan_2015-162: 0.56 and 1.12 pt off boxes outlined 0.56 pt wide) | UCL_PhD_LusineTarkhanyan_2015-162, icsme22-007, ESEUR-102 |
+| _KEY_MATCH | charts.colour_key | 0.12 | a pixel matches the key within 0.12 (RGB, 0..1; JPEG noise) |  |
 | _FAR | charts.colourbar | 0.08 |  |  |
-| _HEX_NEXT | charts.colourbar | 0.1 | (centres one hexagon width apart, within 10%) | mpl-hexbin |
-| _HEX_SIDES | charts.colourbar | 0.15 | a hexagon's sides equal within 15% |  |
-| _IN_TILE | charts.colourbar | 1.1 | a mark in a tile: at most 1.1 times its smaller side | Energy-Efficient_GPU_AllocFreqMan-008 |
 | _LUMA_DROP | charts.colourbar | 0.01 | a bar's brightness rises steadily (drops of 0.01 allowed) | 2020.01.30.927558.full-048 |
-| _ON_TILE | charts.colourbar | 0.25 | a mark on a tile: within a quarter of the tile | Energy-Efficient_GPU_AllocFreqMan-008 |
-| _TILE_HALF | charts.colourbar | 0.5 | and half of it the other (3030207.3030221-007: three rows) | 3030207.3030221-007 |
+| _STEP_BAR_APART | charts.colourbar | 1.0 | with no filled rectangle within 1 pt of its long sides (3030207.3030221-007's table rows) | 3030207.3030221-007, 460-022 |
+| _STEP_BAR_LONG | charts.colourbar | 5 | and it is 5 times as long as it is wide, or more | 460-022 |
+| _KEY_MAX_SIDE | charts.eligible | 0.25 | a bigger legend-like marker up to a quarter of the side | 2602.04824v1-010 |
+| _MARKER_MAX_SIDE | charts.eligible | 0.4 | (or 0.4 of a small plot's side) | 2602.04824v1-010 |
+| _OUTSIDE_SIDES | charts.eligible | 0.5 | a point outside its graph by half its size is not reported |  |
 | _BUCKET | charts.errbars | 0.5 | pt: bucket size of the segment index | Eljabri-PhD-155, 2204.07073-010 |
+| _CAP_WIDER | charts.errbars | 1.2 | a cap over a marker: 1.2 times its size or wider (Teaching-disciplined-softdev-009: 1.5) | Teaching-disciplined-softdev-009 |
 | _ON_BAR_ALONG | charts.errbars | 0.5 | a marker along a bar within half its size | BehavioralNetworkScience-121, 2401.16279-023 |
+| _OWN_COLOUR | charts.errbars | 0.02 | a bar of its marker's colour: channels within 0.02 |  |
 | _TOL | charts.errbars | 0.3 | pt | mpl-line-errorbars, 2204.07073-010, s41586-025-09215-4-005 |
+| _CELL_BAR_WIDTH | charts.heat_tiles | 1.05 | a cell's bar is at most 1.05 tile widths wide |  |
+| _CELL_FIT | charts.heat_tiles | 0.25 | a tile's frame: its middle within a quarter of the tile, its size within 25% | rationality-handbook-244 |
+| _CELL_FRAMED | charts.heat_tiles | 0.8 | framed cells: 80% of the tiles or more in a frame of their own | rationality-handbook-244 |
+| _CELL_SQUARE | charts.heat_tiles | 0.85 | a cell is square when its sides are within 15% |  |
+| _HEX_NEXT | charts.heat_tiles | 0.1 | (centres one hexagon width apart, within 10%) | mpl-hexbin |
+| _HEX_SIDES | charts.heat_tiles | 0.15 | a hexagon's sides equal within 15% |  |
+| _IN_TILE | charts.heat_tiles | 1.1 | a mark in a tile: at most 1.1 times its smaller side | Energy-Efficient_GPU_AllocFreqMan-008 |
+| _ON_TILE | charts.heat_tiles | 0.25 | a mark on a tile: within a quarter of the tile | Energy-Efficient_GPU_AllocFreqMan-008 |
+| _TILE_HALF | charts.heat_tiles | 0.5 | and half of it the other (3030207.3030221-007: three rows) | 3030207.3030221-007 |
 | _ON_LINE_CELL | charts.line_legend | 0.05 | a sample's end on a data line's vertex: the same 0.05 pt cell | logpaper5Rediscoveries-007, Ernkvist_PhD-090, FSE21-010, ESEUR-013 |
+| _SIDE_LINE_SPAN | charts.lines | 0.5 | running half the plot's height or more (ssrn-282172-031: all of it) | ssrn-282172-031, 1209.1411v2-012, 2204.07073-010 |
+| _DOTTED_CROWD | charts.lines.dashed | 5 | a dot with over five others within reach is in a crowd: tiles (gopinath2014mutations-004) | gopinath2014mutations-004, logpaper5Rediscoveries-008 |
+| _DOTTED_SQUARE | charts.lines.dashed | 0.1 | a tile: an axis-aligned square, sides equal within 10% (ESEUR-slowpages) | ESEUR-slowpages |
+| _DOTTED_STRAY | charts.lines.dashed | 2.0 | a dot off the line through its neighbours by over 2 dot sizes is a stray (logpaper5Rediscoveries-007) | logpaper5Rediscoveries-007, logpaper5Rediscoveries-008 |
 | _GRID_ROW_SPAN | charts.lines.dashed | 0.8 | across 80% of the plot's width or more, |  |
 | _HOLE_GAPS | charts.lines.dashed | 3 | a gap over 3 times the usual dash gap: a hole in the line (Ernkvist_PhD-090: 8) | Ernkvist_PhD-090 |
 | _CAP_CURVES | charts.lines.outlined | 2 | a round cap: two curves or more in a row (Ernkvist_PhD-109) | Ernkvist_PhD-109 |
@@ -1687,21 +1924,36 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _REGRID_PIECES | charts.lines.resample | 0.8 | pieces of a series stroked one by one: 80% of its segments | Sovinsky-paper-017 |
 | _SLOT_REACH | charts.lines.resample | 0.35 | a traced line read at the slots within 0.35 of one past its ends (Ernkvist_PhD-090) | Ernkvist_PhD-090 |
 | _ENDS_OUT_IN | charts.lines.stroked | 0.8 | a line out of the plot at its ends only: 80% of its vertices in |  |
-| _LEVEL_SAMPLES | charts.lines.stroked | 10 | a level line of 10 vertices or more is a function sampled (dm-book-596) | dm-book-596 |
+| _LEVEL_SAMPLES | charts.lines.stroked | 8 | a level line of 8 vertices or more is a function sampled (dm-book-596: 100; HasanHassan-PhDMarch2023-054: 8) | HasanHassan-PhDMarch2023-054, dm-book-596 |
+| _LEVEL_STEP_RATIO | charts.lines.stroked | 4 | flat-lines-7f82b6fce9ca (pdf-stress): their steps alike within a factor of 4 (1) |  |
 | _MOSTLY_STRAIGHT_RATIO | charts.lines.stroked | 20 | may have one true curve in 20 | ArianeWuerbach-Phd-219, 2308.00088v1-005 |
+| _SHAFT_SIDES | charts.lines.stroked | 2 | an arrow's shaft is over twice its head's sides long |  |
+| _SQUEEZED_TURNS | charts.lines.stroked | 2 | a line squeezed upright turns back twice or more (pdf-stress seed 15, stack2) |  |
 | _REF_SPAN | charts.reflines | 0.9 | across 90% of the plot or more | agentic-compiler-auto-tuning-reinforcement-learning-008 |
-| _RIDGE_BASE | charts.ridges | 0.25 | its lowest corner within a quarter of the spacing above its baseline | mpl-ridgeline |
-| _RIDGE_POINTS | charts.ridges | 5 | a ridge has 5 corners or more | mpl-ridgeline |
-| _RIDGE_SPAN | charts.ridges | 0.3 | spanning 30% of the plot or more | mpl-ridgeline |
+| _RIDGE_BASE | charts.ridges | 0.25 | its lowest corner within a quarter of the spacing above its baseline | mpl-ridgeline, Maj-Petr_PhD-135 |
+| _RIDGE_POINTS | charts.ridges | 5 | a ridge has 5 corners or more | mpl-ridgeline, Maj-Petr_PhD-135 |
+| _RIDGE_SPAN | charts.ridges | 0.3 | spanning 30% of the plot or more | mpl-ridgeline, Maj-Petr_PhD-135 |
 | _LOG_MINOR | charts.stems | 0.02 | a log minor tick: a whole multiple of a power of ten within 2% |  |
 | _EVEN_GAPS | charts.strokemarks | 0.15 | not evenly spaced (tick marks, hatching): gaps vary by more than 15% |  |
 | _SAME_LENGTH | charts.strokemarks | 0.05 | strokes of one kind of mark: lengths within 5% | s41586-025-09215-4-005, J41-010 |
 | _VALCOL_LEVEL | charts.valuecol | 0.3 | each within 0.3 of the categories' spacing of its own | 2028-36058-001-007 |
+| _OUTLINE_REACHES | charts.violin_outlines | 5 | its width varying: five reaches or more (Krueger_PhD-066: over 100) | Krueger_PhD-066, S1383762124002030 |
+| _FUNC_BETTER | funcscales | 5 | and 5 times better than the next other reading | mpl-scale-symlog |
+| _FUNC_RESID | funcscales | 0.003 | fitting every label within 0.003 of the range | mpl-scale-symlog, langdon_2022_TELO-019 |
+| _LAMBDA_ZERO | funcscales | 1e-06 | (lambda 0: the log's limit) |  |
+| _PARAM_REFINE | funcscales | 40 | then narrowed by 40 golden-section steps |  |
+| _SAME_READING | funcscales | 0.003 | two fits read alike: every position between the labels within 0.3% of their range |  |
+| _SAME_SAMPLES | funcscales | 41 | (judged at 41 positions) |  |
+| _WIDTH_DECADES | funcscales | 3 | asinh widths from 3 decades under the smallest label size to its largest |  |
 | _CAPSULE_MAX_PTS | geometry | 64 | a round-capped dash: 64 points or fewer, flattened (Ernkvist_PhD-090: 27 - 31) | Ernkvist_PhD-090 |
+| _CAPTION_ABOVE_LINES | graphs.facets | 3.0 | a caption's head within 3 line heights above a line: that line is the caption's (ICSE24_Extrapolation-007) | ICSE24_Extrapolation-007 |
 | _COLUMN_GAP | graphs.facets | 2.0 | the columns of a grid within 2 strip thicknesses of each other |  |
 | _GROUP_REACH | graphs.facets | 1.5 | a group's name: within 1.5 strip thicknesses over the strips (s10664-022-10192-9-032) | s10664-022-10192-9-032 |
+| _PLACED_STRIPS | graphs.facets | 3 | strips known by their places: three or more in a line (phd-thesis-055: 4 columns, 11 rows) | phd-thesis-055 |
 | _STRIP_THIN | graphs.facets | 0.35 | a strip is at most 0.35 as thick as it is long | ICSE24_Extrapolation-009, Liyanage_PhD-051, 2510.06844v1-028 |
 | _TITLE_REACH | graphs.facets | 3.0 | its title within 3 strip thicknesses above the strips |  |
+| _CORNER_LINES | graphs.lattice | 1.5 | a panel's corner name: its foot within 1.5 of its size over the plot (J3-009) | J3-009 |
+| _STACK_GAP_HEIGHT | graphs.lattice | 0.3 | (or, with no row gap inside, 0.3 of a panel's height: FSE20.EmpiricalLaw-004, 0.27) | FSE20.EmpiricalLaw-004, FSE21-010 |
 | _PAPER_WIDTH | graphs.lookup | 1.6 | paper at most 1.6 times the plot's width |  |
 | _ROTATION_MARGIN | graphs.lookup | 1.05 | turned labels must outnumber upright ones by 5% |  |
 | _CELL_FITS | graphs.nongraphs | 0.7 | the cell at least 0.7 of a font size tall | 2308.04785-006 |
@@ -1715,16 +1967,16 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _PAIR_ALONG | graphs.pairing | 0.5 | a far axis within half its span |  |
 | _SAME_PLOT | graphs.panels | 0.85 | graphs overlapping by 85% are one plot | ArianeWuerbach-Phd-219 |
 | _CLIP_PATHS | graphs.plotboxes | 5 | a clip box: five paths or more drawn in it |  |
+| RING_ROUND | graphs.polar | 0.02 | its corners at one distance from its middle within 2% |  |
 | _CIRCLE_LINES | graphs.polar | 24 | a circle drawn with lines has 24 corners or more |  |
 | _OUTER_IN | graphs.polar | 0.9 | (from 0.9 of its radius) |  |
 | _RADIAL_FIT | graphs.polar | 0.02 | radius labels fit one scale within 2% of their range |  |
 | _RING_CLOSE | graphs.polar | 0.02 | closed: its ends within 2% of its radius |  |
-| _RING_ROUND | graphs.polar | 0.02 | its corners at one distance from its middle within 2% |  |
 | _SPOKE_END | graphs.polar | 0.05 | (starting within 5% of it from the centre) |  |
 | _SPOKE_REACH | graphs.polar | 0.5 | a spoke reaches half the outer ring or more |  |
 | _GRAPH_INSIDE | graphs.radial | 0.5 | a graph of axes half inside a chart is a misreading of it |  |
 | _ANGLE_ZERO | graphs.radial_common | 1e-05 | an angle within 1e-5 degrees of 0 (or 360) is 0 |  |
-| _EDGE_SLACK | graphs.radial_rows | 0.03 | inside it within 3% |  |
+| EDGE_SLACK | graphs.radial_rows | 0.03 | inside it within 3% |  |
 | _OUTLINE_SIZE | graphs.radial_rows | 1.5 | a marker's outline at most 1.5 times its size |  |
 | _WEDGE_DEPTH | graphs.radial_rows | 0.2 | a bar from a bottom value: 20% of its outer radius deep or more |  |
 | _WEDGE_ROUND | graphs.radial_rows | 0.02 | its outer arc round the centre within 2% of its radius |  |
@@ -1737,8 +1989,10 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _CELL_COVERED | graphs.sharing | 0.5 | a cell over half covered by a graph is none (2020.01.30.927558.full-012) | 2020.01.30.927558.full-012 |
 | _TRI_ALONG | graphs.ternary | 0.15 | and along it within 15% past its ends |  |
 | _TRI_SIDES | graphs.ternary | 0.06 | a ternary triangle's sides equal within 6% |  |
+| _INK_GREY | graphs.twins | 0.1 | a colour whose channels differ by over 0.1: not black or grey | 2604.20779v1-027 |
 | _TWIN_APART | graphs.twins | 0.8 | on opposite sides: 80% of the span apart |  |
 | _DOT_SQUARE | marks.filters.drawn | 0.1 | square within 10% | ITRS_2011ExecSum-031 |
+| _HALO_WHITE | marks.filters.drawn | 0.95 | a halo's fill: every channel 0.95 or more |  |
 | _HIGHLIGHT_BIGGER | marks.filters.drawn | 1.02 | a highlight over a marker: 2% bigger or more | 2411.16433v1-066 |
 | _HIGHLIGHT_WHITE | marks.filters.drawn | 0.98 | a white marker inside a ring is its face, not a highlighted point, |  |
 | _SHAFT_PARALLEL | marks.filters.drawn | 0.02 | its long sides parallel (sine of the angle between them under 0.02) | 1356058.1356080-007 |
@@ -1757,10 +2011,12 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _FAR_FEW | marks.filters.placed | 5 | five shapes of their kind on the page or fewer (an icon's) | BanditAlgorithms_book-102, 2411.16433v1-066 |
 | _FRAME_MAX_GRAPHS | marks.filters.placed | 3 | no larger than a third of the largest graph | 3576042-018 |
 | _ICON_LABEL_SIDES | marks.filters.placed | 1.0 | a legend label within a box width beside it | 2308.00088v1-005 |
-| _LONG_DASH_RATIO | marks.filters.placed | 3.0 | three times as long as wide | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
+| _LONG_DASH_RATIO | marks.filters.placed | 2.5 | two and a half times as long as wide (logpaper5Rediscoveries-008: the steep dashes of T, 2.7 x 1.06 pt) | logpaper5Rediscoveries-008, logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
 | _OBLONG_RATIO | marks.filters.placed | 1.6 | an oblong dash: sides 1.6 : 1 or more | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
 | _PROSE_RUN_LOOKBACK | marks.filters.placed | 50 | runs of markers looked back at for one to continue |  |
 | _RUN_SHAPES | marks.filters.placed | 3 | of 3 or more shapes | logpaper5Rediscoveries-007, MollickMooresLawIEEE-009, 2204.07073-010 |
+| _SAMPLE_DASH_REACH | marks.filters.placed | 2.0 | within twice the marker's size of it, either side | Memory_systems_cacheDRAMdisk-788 |
+| _SAMPLE_DASH_THIN | marks.filters.placed | 0.6 | a sample's dash: under 0.6 of its marker's size thick (Memory_systems_cacheDRAMdisk-788) | Memory_systems_cacheDRAMdisk-788 |
 | _CHROMATIC | marks.fragments | 0.15 | a colour whose channels differ by more than 0.15 is no text grey |  |
 | _OTHER_RADIUS_APART | marks.fragments | 0.05 | apart from those taken by 5% of the radius |  |
 | _OUTLINE_BINS | marks.fragments | 72 | an outline found in 72 bins of 5 degrees |  |
@@ -1775,7 +2031,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SOFT_CORNER | marks.image_marks | 0.3 | its corners under 0.3 opaque | Teaching-disciplined-softdev-008 |
 | _SOFT_ENDS | marks.image_marks | 0.75 | its end rows under 0.75 of its width | Teaching-disciplined-softdev-008 |
 | _LINE_MIN_VERTICES | marks.stroke_markers | 5 | a data line of 5 vertices or more | Bach-PhD-132 |
-| _ASTERISK_CELL | marks.symbols | 0.1 | asterisk parts filed by centre to 0.1 pt | ThomasBockPhD-073 |
+| _ASTERISK_CELL | marks.symbols | 0.5 | asterisk parts filed by centre in cells of 0.5 pt (0.1 missed UCL_PhD_LusineTarkhanyan_2015-162's parts 0.28 pt apart) | UCL_PhD_LusineTarkhanyan_2015-162, ThomasBockPhD-073 |
 | _CROSS_CLASS | marks.symbols | 1.2 | strokes filed in length classes 1.2 times apart | 1356058.1356080-007 |
 | _CROSS_CLASSES | marks.symbols | 3 | lengths compared over neighbouring classes | 1356058.1356080-007 |
 | _CROSS_LENGTH | marks.symbols | 0.2 | crossing strokes' lengths within 20% | 1356058.1356080-007 |
@@ -1800,10 +2056,13 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _CURVE_MIN_GAP | naming.legend.keys | 0.25 | from a quarter of its size |  |
 | _CURVE_NEIGHBOUR | naming.legend.keys | 0.5 | a marker on a dense curve has neighbours within half its size across |  |
 | _CURVE_SIZE_RATIO | naming.legend.keys | 2.0 | a neighbour at most twice its size |  |
+| _FRAME_BEFORE | naming.legend.keys | 3 | a legend's frame: drawn among the 3 paths before its key (va_Pietri_Antoine-217: just before) | va_Pietri_Antoine-217 |
 | _HEADING_ABOVE | naming.legend.keys | 1.6 | to 1.6 steps above | 10.5445IR1000121285-038, ESEUR-213 |
 | _HEADING_BELOW | naming.legend.keys | 0.5 | a heading from half a step below the top | 10.5445IR1000121285-038, ESEUR-213 |
 | _HELPER_GLYPH | naming.legend.keys | 0.3 | glyphs under 0.3 of the label's size are invisible helpers |  |
 | _NEXT_WORD_SIZE | naming.legend.keys | 0.05 | the next word of a label: its size within 5% |  |
+| _NUMBERED_MARKS | naming.legend.keys | 2 | (of markers other than swatches, each of its own look: 2 or more) |  |
+| _NUMERIC_BIG | naming.legend.keys | 4 | (never over 4 times 8 pt) | 10.5445IR1000121285-038, ESEUR-213 |
 | _NUMERIC_COLS_LEVEL | naming.legend.keys | 0.3 | columns' rows level within 0.3 of a step | 10.5445IR1000121285-038, ESEUR-213 |
 | _NUMERIC_COLS_REACH | naming.legend.keys | 12 | columns within 12 steps | 10.5445IR1000121285-038, ESEUR-213 |
 | _SERIES_MARKS | naming.legend.keys | 3 | (2 framed, or each with 3 more markers of its look) | 10.5445IR1000121285-038, ESEUR-213 |
@@ -1814,21 +2073,27 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _UNREAD_LEVEL | naming.legend.page | 0.3 | a key on a sample level within 0.3 of its size | cheyette2024limited-011 |
 | _UNREAD_SPACING | naming.legend.page | 0.8 | keys spaced 0.8 of the biggest or more | cheyette2024limited-011 |
 | _UNREAD_WITH_LABELS | naming.legend.page | 1 | the reach measured from the graph with its axis labels (1) or without (0) | cheyette2024limited-011 |
-| _SWATCH_BAR_RGB | naming.legend.swatches | 0.01 | a lone patch of a bar's colour: each channel within 0.01 | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_BAR_RGB | naming.legend.swatches | 0.01 | a lone patch of a bar's colour: each channel within 0.01 | diss_finalfinal-067, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_BELOW | naming.legend.swatches | 0.5 | upright patches: under a graph within half its height | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_EDGED_MAX_H | naming.legend.swatches | 6 | (outlined in another colour: pgfplots' area legend patches, 17 x 5.7 pt, Bach-PhD-132; | Bach-PhD-132, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_FRAMED_MAX_H | naming.legend.swatches | 8 | and 8 pt tall (diss_finalfinal-067: 27.2 x 6.4 pt, edged black) | diss_finalfinal-067 |
+| _SWATCH_FRAMED_MAX_W | naming.legend.swatches | 30 | in a legend's frame, in a bar's colour: up to 30 pt wide | diss_finalfinal-067 |
 | _SWATCH_LEVEL | naming.legend.swatches | 0.5 | level within half its size | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_MAX_H | naming.legend.swatches | 5 | (the tallest) | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_MAX_W | naming.legend.swatches | 24 | (the widest: Excel's 21.8 pt patches, 418878main_FSWC_Final_Report-031) | 418878main_FSWC_Final_Report-031, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
-| _SWATCH_MIN_H | naming.legend.swatches | 1.5 | 1.5 to 5 pt tall | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
-| _SWATCH_MIN_W | naming.legend.swatches | 4 | a bar swatch is 4 to 24 pt wide | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_MIN_H | naming.legend.swatches | 1.5 | 1.5 to 5 pt tall | diss_finalfinal-067, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
+| _SWATCH_MIN_W | naming.legend.swatches | 4 | a bar swatch is 4 to 24 pt wide | diss_finalfinal-067, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_OUT_MAX_H | naming.legend.swatches | 8 | (outside every plot: matplotlib's 20 x 7 pt patches at its default 10 pt font, mpl-marimekko) | mpl-marimekko, Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _SWATCH_PAST | naming.legend.swatches | 0.1 | patches inside a graph or within 10% of its size past it | Energy-Efficient_GPU_AllocFreqMan-008, 2401.16279-023 |
 | _DISC_ROUND | normalise.discs | 0.7 | about round: its sides 0.7 of each other or more |  |
 | _MINUS_MAX_H | normalise.drawn_numbers | 0.2 | and under 0.2 thick |  |
 | _MINUS_MAX_W | normalise.drawn_numbers | 0.9 | a minus is under 0.9 of a font size long |  |
+| _MINUS_WORD_CURVES | normalise.drawn_numbers | 2 | not in a path of two curved contours or more, a word (s10664-023-10339-2-027) | s10664-023-10339-2-027 |
 | _HALO_COVER_H | normalise.occlusion | 0.5 | and half its size up | 3674805.3686691-005 |
 | _HALO_COVER_W | normalise.occlusion | 0.6 | covering 60% of the text's width or more | 3674805.3686691-005 |
+| _SHOWN_CONTRAST | normalise.occlusion | 0.3 | and the box's pixels differ by 0.3 or more in brightness |  |
+| _SHOWN_INK | normalise.occlusion | 0.25 | a pixel within 0.25 (mean channel difference) of the text's colour is its ink |  |
+| _SHOWN_SAMPLES | normalise.occlusion | 5 | a glyph's box sampled 5 x 5 in a picture over it |  |
 | _WINDOW_HIDDEN | normalise.occlusion | 0.25 | a window hiding a quarter of what it draws or more (3030207.3030221-007: half; ESEUR-intro: 11% at most) | 3030207.3030221-007, ESEUR-intro, plus-symbols-log-axes, 3832783.3834484-004 |
 | _WINDOW_SHEET | normalise.occlusion | 2.0 | a form twice its window's area or more is seen through it (3030207.3030221-007: 6.9 times) | 3030207.3030221-007, plus-symbols-log-axes, 3832783.3834484-004, ESEUR-intro |
 | _PAGE_ROT_MARGIN | normalise.outlined_text | 0.1 | a longer word takes the page's direction when it reads within 0.1 as well so |  |
@@ -1837,8 +2102,8 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BLOB_LINE | normalise.outlined_text.blobs | 1.5 | an unread word spans at most 1.5 glyph heights |  |
 | _BLOB_ROW_ALIGN | normalise.outlined_text.blobs | 0.5 | starting within half a glyph height of each other (a column of names) |  |
 | _BLOB_ROW_GAP | normalise.outlined_text.blobs | 0.8 | merged lines: glyph middles in rows over 0.8 glyph heights apart, |  |
-| _CAP_HEIGHT | normalise.outlined_text.common | 0.7 | digits are 0.7 of the font size tall |  |
-| _READ_QUALITY | normalise.outlined_text.common | 0.75 | a word reads as a number at quality 0.75 or more |  |
+| CAP_HEIGHT | normalise.outlined_text.common | 0.7 | digits are 0.7 of the font size tall |  |
+| READ_QUALITY | normalise.outlined_text.common | 0.75 | a word reads as a number at quality 0.75 or more |  |
 | _ASPECT_PENALTY | normalise.outlined_text.digits | 0.5 | quality lost per unit of aspect difference from a template |  |
 | _LINE_PLAIN | normalise.outlined_text.digits | 1.25 | a plain word at most 1.25 times |  |
 | _LINE_SPLIT | normalise.outlined_text.digits | 1.6 | a word with an exponent is at most 1.6 times its tallest glyph |  |
@@ -1850,6 +2115,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BAR_TALL | normalise.outlined_text.glyphs | 2.5 | a tall bar: 2.5 times as tall as wide |  |
 | _BOXY_RATIO | normalise.outlined_text.glyphs | 2.0 |  |  |
 | _DOT_CELL_STEMS | normalise.outlined_text.glyphs | 10 | dots filed in cells of 10 stem widths |  |
+| _OUTLINE_GROW | normalise.outlined_text.glyphs | 1.5 | a marker's outline band: up to 1.5 times its size (evolution-debian-linux-software-net-005) | evolution-debian-linux-software-net-005 |
 | _OVERLAP_MAX_WORD | normalise.outlined_text.glyphs | 64 | words tested glyph by glyph up to 64 glyphs |  |
 | _ROUND_CURVES | normalise.outlined_text.glyphs | 3 | drawn with 3 curves or more |  |
 | _STEM_TALL | normalise.outlined_text.glyphs | 1.8 | a stem is over 1.8 median heights tall |  |
@@ -1867,19 +2133,19 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SLOTS_FILLED | output.box_slots | 3 | a blank slot among 3 or more | Seongmin-PhD-044 |
 | _SLOT_TOL | output.box_slots | 0.03 | slots match within 0.03 | Seongmin-PhD-044 |
 | SCHEMA_VERSION | output.jsonout | 3 | the version of docs/output.schema.json the output follows |  |
+| _POWER_EXACT | output.jsonout | 1e-09 | a label a power of two within 1e-9 (in log2) |  |
 | _RIDGE_DECIMALS | output.row_values | 4 | a ridge's height written to 1e-4 of the baselines' spacing |  |
 | _UNC_DIGITS | output.row_values | 2 | an uncertainty written to 2 significant digits |  |
 | _DENSE_BARS | output.rows | 2 | bars in more places than twice the categories: each between them by its own number | 3030207.3030221-007, histogram |
 | _DODGE_REPEAT | output.rows | 2 | dodged runs: one order of colours at 2 places or more (Energy-Efficient_GPU_AllocFreqMan-002) | Energy-Efficient_GPU_AllocFreqMan-002, ICSE24_Extrapolation-009 |
-| _KEY_MAX_SIDE | output.rows | 0.25 | a bigger legend-like marker up to a quarter of the side | 2602.04824v1-010 |
-| _MARKER_MAX_SIDE | output.rows | 0.4 | (or 0.4 of a small plot's side) | 2602.04824v1-010 |
-| _OUTSIDE_SIDES | output.rows | 0.5 | a point outside its graph by half its size is not reported |  |
 | _CENTURY_PIVOT | parse | 50 | '50 to '99 are 1950 to 1999, '00 to '49 2000 to 2049 | Korotayev_Doomsday_preprint-005 |
 | _DAY *fixed* | parse | 86400.0 |  |  |
 | _MONTH_MIN_LETTERS | parse | 3 | a month name is 3 letters or more |  |
 | _CROSS_NEIGHBOURS | parts | 2 | a lattice cross has two such neighbours or more | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _CROSS_SQUARE | parts | 0.05 | at right angles: cosine under 0.05 | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
 | _FILL_ROOM | parts | 16 | room for 16 (its area over the stroke length squared) | heuristics-improve-precision-erroneous-010, plus-symbols-log-axes, ESEUR-102 |
+| _GRID_FILLED | parts | 0.5 | a grid of tiles: half its places filled or more (ICSE24_Extrapolation-007: the user asked for 50%) | ICSE24_Extrapolation-007, 2602.04824v1-010 |
+| _OWN_CLIP | parts | 1.5 | 32638aae217e (pdf-stress): a clip at most 1.5 tiles across either way is a tile's own (1.01) | 2355585.2355594-006 |
 | _TILE_APART | parts | 0.5 | tiles more than half a tile apart are in two maps | 2355585.2355594-006 |
 | _WHITE_EDGE | parts | 0.97 | a white edge: every channel 0.97 or more |  |
 | _COPY_PARTS | producers | 4 | the visible parts of a marker: within the 4 paths drawn after its copy |  |
@@ -1890,6 +2156,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _SYMLOG_EXACT | producers.habits.matplotlib | 1e-06 | (not narrowed when the grid fits within 1e-6 |  |
 | _SYMLOG_GAIN | producers.habits.matplotlib | 0.5 | and only to halve the residual) |  |
 | _SYMLOG_MIN_PLAIN | producers.habits.matplotlib | 5 | (5 unless they are 0 and decades) |  |
+| _SYMLOG_RANK | producers.habits.matplotlib | 3 | symlog named before Box-Cox and after asinh when both read the labels alike |  |
 | _SYMLOG_REFINE | producers.habits.matplotlib | 60 | golden-section steps narrowing its threshold |  |
 | _SYMLOG_ZERO | producers.habits.matplotlib | 1e-06 | a symlog value within 1e-6 of lt of 0 is 0 |  |
 | OFFSETS_REVISION | producers.profiles | 5 | marker offsets are read from revision 5 on: earlier ones held the graph's shift |  |
@@ -1897,7 +2164,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _ERROR_MAX_FACTOR | producers.profiles | 2.0 | 2 x the maximum \|error\| is the step of a rounding loss |  |
 | _ERROR_MEDIAN_FACTOR | producers.profiles | 4.0 | 4 x the median \|error\| is about the step of a rounding loss |  |
 | _YEAR | producers.profiles | 1900 | a "version" from 1900 up is a year or a date |  |
-| _GRAPH_MARGIN | producers.recorded | 0.05 | a graph's paths: inside its box plus 5% |  |
+| GRAPH_MARGIN | producers.recorded | 0.05 | a graph's paths: inside its box plus 5% |  |
 | _LEAST_SCORE | producers.styles | 2.5 | a guess needs a score of 2.5 |  |
 | _MARGIN_X | producers.styles | 0.1 | a graph's paths: within 10% of its width |  |
 | _MARGIN_Y | producers.styles | 0.15 | and 15% of its height |  |
@@ -1919,8 +2186,9 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _STRIP_EVEN_WIDE | read.images | 0.06 | its rows even within 0.06 of their middle pixel (10.1515_lingvan-2022-0035-004: 0.051) | 10.1515_lingvan-2022-0035-004, 2407.03385v3, 2308.04785-006 |
 | _STRIP_WIDE | read.images | 8 | a wide strip: 8 pixels across or more (10.1515_lingvan-2022-0035-004: 58) | 10.1515_lingvan-2022-0035-004, 2407.03385v3, 2308.04785-006 |
 | _WHITE | read.images | 0.95 | pixels lighter than 0.95 in every channel are background |  |
+| CAP_HEIGHT | read.interpreter | 0.7 | a glyph's top: 0.7 em above the baseline |  |
 | _BIG_STREAM | read.interpreter | 15000000 | a stream over 15 MB gets a note that it may take a while |  |
-| _CAP_HEIGHT | read.interpreter | 0.7 | a glyph's top: 0.7 em above the baseline |  |
+| _GLYPH_FORM_NEAR | read.interpreter | 8 | joined to the texts it touches among the last 8 shown (375cbdd41def's "e" "ect") |  |
 | _OPAQUE_ALPHA | read.interpreter | 0.99 | fill alpha 0.99 or more is opaque |  |
 | _SHADE_STRIP_LONG | read.interpreter | 3.0 | dm-book-596: a shaded box three times as long as wide is a colour bar | dm-book-596 |
 | _SHADE_STRIP_SPAN | read.interpreter | 0.5 | (its length showing half the shading's axis or more) |  |
@@ -1936,18 +2204,16 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _BREAK_GAP | scales | 0.5 | a real gap: half a step or more |  |
 | _DECADE_FIT | scales | 0.001 | decades fitted within 0.001 |  |
 | _FIT_RESID | scales | 0.02 | a fit's residuals within 0.02 of the range |  |
-| _FUNC_BETTER | scales | 5 | and 5 times better than the next other scale | mpl-scale-symlog |
-| _FUNC_RESID | scales | 0.003 | fitting every label within 0.003 of the range | mpl-scale-symlog |
 | _RESCUE_FIT | scales | 3 | the rest fitted with 3 or more |  |
 | _RESCUE_RESID | scales | 0.002 | the rest fitting within 0.002 |  |
-| _CIRCLE_ARCS | shapes | 3 | a circle: 3 Bezier arcs or more, at most 1 line |  |
+| _CIRCLE_ARCS | shapes | 3 | a circle: 3 Bezier arcs or more, at most 1 line | evolution-debian-linux-software-net-005 |
 | _CIRCLE_FIT | shapes | 0.06 | points on a circle within 6% of its radius |  |
 | _DISC_POLYGON | shapes | 24 | a strip disc is redrawn as a 24-gon |  |
 | _ELONGATED | shapes | 1.8 | polygons more elongated than 1.8 are no markers |  |
 | _OCTAGON | shapes | 8 | (or 8 corners, one at each compass point: _cardinal_octagon) |  |
 | _RING_MIN_INNER | shapes | 0.3 | the inner over 30% of it |  |
 | _RING_OUTER | shapes | 0.95 | outer radii over 95% of the largest |  |
-| _ROUND_POLYGON | shapes | 13 | a polygon of 13 corners or more, about round, is a circle |  |
+| _ROUND_POLYGON | shapes | 10 | a polygon of 10 corners or more, about round, is a circle (ea5a2e23ea0f, pdf-stress: octave's circles are decagons; no marker has 10 corners round) |  |
 | _ROUND_RECT_ARCS | shapes | 6 | a rounded shape: 6 arcs or more |  |
 | _ROUND_RECT_LINES | shapes | 3 | and at most 3 lines |  |
 | _SYMMETRY_TOL | shapes | 0.08 | rotational symmetry: corners within 0.08 of the size | Peruma_PhD-096 |
@@ -1955,9 +2221,9 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TURNED_EQUAL | shapes | 0.92 | a turned square: sides and diagonals equal within 8% |  |
 | _STRIP_BAR_THIN | stages.graphs | 0.25 | a colour bar drawn at most a quarter as wide as it is long | 2020.01.30.927558.full-048 |
 | _JOIN_LONG | stages.naming | 3 | the line over 3 marker sizes long |  |
-| _PIC_GROW | stages.report | 0.05 |  | mpl-rasterised |
-| _PIC_HEAT | stages.report | 0.9 | (filling 90% of it: read as a heat map) | mpl-rasterised |
-| _PIC_INSIDE | stages.report | 0.5 | half of it or more inside the plot (grown by 5%) | mpl-rasterised |
+| _PIC_GROW | stages.report | 0.05 |  | Flexible-learning-002 |
+| _PIC_HEAT | stages.report | 0.9 | (filling 90% of it: read as a heat map) |  |
+| _PIC_INSIDE | stages.report | 0.5 | half of it or more inside the plot (grown by 5%) |  |
 | _COVER_AREAS | stages.symbols | 4.0 | a cover hiding a shape is at least 4 times its area |  |
 | _COVER_WHITE | stages.symbols | 0.97 | a cover that erases is white: every channel 0.97 or more |  |
 | _HATCH_PLOT_WIDE | stages.symbols | 0.95 | a clip box 95% as wide as its plot is the plot's (a broken axis's half), no bar |  |
@@ -1965,6 +2231,7 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _TEXT_GREY | stages.symbols | 0.1 | grey or black like text: channels within 0.1 | ITRS_2011ExecSum-031, Gold_1-s2.0-S016764232400131X-main-031 |
 | _SPAN_TILED | stages.titles | 0.5 | a plot half covered by a heat map's tiles: names over the tiles (3030207.3030221-007) | 3030207.3030221-007 |
 | _FIT_LABELS | stages.validate | 3 | (fitted to three labels or more) |  |
+| _DIVIDER_SPAN | text.grouplabels | 0.8 | a divider runs across 80% of the plot's height or more (Krueger_PhD-066: all of it) | Krueger_PhD-066 |
 | _GROUP_FOUND | text.grouplabels | 0.6 | labels for 60% of the groups |  |
 | _GROUP_GAP | text.grouplabels | 1.5 | bars of one group: gaps under 1.5 median gaps |  |
 | _GROUP_LABEL_SIZE | text.grouplabels | 1.5 | and at most 1.5 times the tick labels' size |  |
@@ -1991,23 +2258,28 @@ A threshold changed for a run that would break one is clamped to its partner's v
 | _NOM_ROW_GAP | text.labels | 0.6 | rows within 0.6 of the median size |  |
 | _NOM_ROW_SIZE | text.labels | 0.25 | labels of a row: sizes within 25% |  |
 | _NOM_SIDE | text.labels | 0.8 | labels mostly on one side: 80% |  |
+| _NOM_UNREAD_PLACES | text.labels | 5 | unread words by their height in a row of 5 places or more (zheng-phd-129: 10) | zheng-phd-129 |
 | _NOM_WORD_ON | text.labels | 0.05 | a joined label's word on a place: its middle within 5% of the spacing (zheng-phd-143: 0.5%; 2020.01.30.927558.full-012's prose, 25%) | 2020.01.30.927558.full-012, zheng-phd-143 |
+| _NOM_WORD_SHIFT | text.labels | 0.25 | words all off their places alike: by a quarter of the spacing at most (d96c9f635a0d) | 2020.01.30.927558.full-012, zheng-phd-143 |
 | _OTHER_SIDE_COST | text.labels | 1000.0 | a label on the far side costs this much more | Memory_systems_cacheDRAMdisk-051, 2308.04748-008 |
-| _ANCHOR_UP | text.tick_labels | 0.35 | a turned label's anchor: 0.35 of its size up from its end (3485513-020) | 3485513-020 |
+| ANCHOR_UP | text.tick_labels | 0.35 | a turned label's anchor: 0.35 of its size up from its end (3485513-020) | 3485513-020 |
 | _BETWEEN_NEARER | text.tick_labels | 0.5 | their mean offset from the midpoints under half that from the ticks | 418878main_FSWC_Final_Report-031 |
 | _BETWEEN_SPARSE | text.tick_labels | 2 | slanted labels as many at the ticks: on every other one at most (Ernkvist_PhD-090) | Ernkvist_PhD-090, 418878main_FSWC_Final_Report-031 |
+| _MID_NEARER | text.tick_labels | 0.5 | their middles under half as far from their ticks as their ends (median) | Seongmin-PhD-044 |
 | _PAIR_GAP_COST | text.tick_labels | 0.2 | cost of a label's distance from the axis |  |
 | _PAIR_LIMIT | text.tick_labels | 0.5 | at most half a spacing from its tick |  |
 | _CAPTION_BETWEEN | text.titles | 1.5 | plus 1.5 times the gap between graphs |  |
 | _CAPTION_DEPTH *fixed* | text.titles | 12 | caption lines followed down at most 12 lines |  |
 | _CAPTION_LINES | text.titles | 40 | a caption has at most 40 lines |  |
 | _CAPTION_OTHER_GAPS | text.titles | 4 | a caption nearer another graph by 4 times |  |
-| _CAPTION_SIZE | text.titles | 0.15 | caption lines: sizes within 15% |  |
+| _CAPTION_SIZE | text.titles | 0.15 | caption lines: sizes within 15% | UCL_PhD_LusineTarkhanyan_2015-162 |
+| _CAPTION_TOP_LINES | text.titles | 6 | its first line at most 6 font sizes higher (UCL_PhD_LusineTarkhanyan_2015-162: two lines) | UCL_PhD_LusineTarkhanyan_2015-162 |
 | _CROWD_SIZE | text.titles | 0.85 | words crowding a title are 0.85 of its size or more |  |
 | _LINE_SIZE | text.titles | 0.15 | ESEUR-161: items across a space join only within 15% in size | ESEUR-161, ESEUR-slowpages, cbook1_2-1507 |
 | _NEXT_GRAPH_GAPS | text.titles | 4 | four times the gap |  |
 | _PARA_LINES | text.titles | 2 | a paragraph's line: two lines above it | Bach-PhD-132 |
 | _REST_SIZE | text.titles | 0.15 | the rest of a line: sizes within 15% (2411.16433v1-066: "(s-PE: 1.32)" set 13% smaller than "w-PE(DO)") | 2411.16433v1-066 |
 | _SECTION_SIZE | text.titles | 0.05 | sizes within 5% | ArianeWuerbach-Phd-083 |
+| _SUBFIG_LINES | text.titles | 4 | a caption's paragraph followed down at most 4 lines | UCL_PhD_LusineTarkhanyan_2015-162 |
 | _SUB_SIZE | text.titles | 0.85 | a subscript of a title is under 0.85 of its size |  |
 | _TITLE_LABEL_SIZE | text.titles | 0.85 | a title is set at 0.85 of the tick labels' size or more |  |

@@ -9,12 +9,12 @@ watched the way the filter rules are.
 from __future__ import annotations
 
 from ..charts.assemble import add_bars_and_lines
-from ..charts.colourbar import add_heat_tiles, add_number_cells
+from ..charts.eligible import reportable
 from ..charts.errbars import lone_capped_bars
+from ..charts.heat_tiles import add_heat_tiles, add_number_cells
 from ..graphs import graph_for_symbol
 from ..model import CHECKING, GraphOut, Symbol, check_step
 from ..observe import changes, found
-from ..output.rows import reportable
 from ..parts import parts_of
 from ..rules import ChartContext, Rule
 
@@ -36,7 +36,7 @@ def bars_and_lines(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
 
 def heat_tiles(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
     """Heat maps: a point per tile, valued by the colour bar beside it
-    (charts.colourbar.add_heat_tiles)."""
+    (charts.heat_tiles.add_heat_tiles)."""
     it = ctx.it
     # (told here, not by the chain: the tiles before the colour bars)
     with changes(ctx.page, symbols, "heat_tiles"):

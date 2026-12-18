@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,Ant,32.973,white,#ffffff
+1,1,box-q1,,0,Ant,40.574,white,#ffffff
+1,1,box-median,,0,Ant,44.133,white,#ffffff
+1,1,box-q3,,0,Ant,46.884,white,#ffffff
+1,1,box-max,,0,Ant,56.321,white,#ffffff
+1,1,box-min,,0,Bee,14.38,white,#ffffff
+1,1,box-q1,,0,Bee,46.847,white,#ffffff
+1,1,box-median,,0,Bee,70.602,white,#ffffff
+1,1,box-q3,,0,Bee,85.178,white,#ffffff
+1,1,box-max,,0,Bee,123.798,white,#ffffff
+1,1,box-min,,0,Cat,4.711,white,#ffffff
+1,1,box-q1,,0,Cat,5.626,white,#ffffff
+1,1,box-median,,0,Cat,6.228,white,#ffffff
+1,1,box-q3,,0,Cat,6.748,white,#ffffff
+1,1,box-max,,0,Cat,8.333,white,#ffffff

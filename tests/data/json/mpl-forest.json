@@ -147,6 +147,7 @@
     }
    },
    "background": "#ffffff",
+   "chart_by": "finished by marker_chart",
    "checks": {
     "points_outside": 0,
     "scale_residual_max": 0.0

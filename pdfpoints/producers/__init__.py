@@ -56,10 +56,11 @@ from .profiles import (
     current,
     profile,
 )
-from .recorded import _GRAPH_MARGIN
+from .recorded import GRAPH_MARGIN
 
 if TYPE_CHECKING:
-    from ..model import Box, Path
+    from ..model import Box, GraphOut, Path, ProducerNote
+    from ..output.row_record import Row
 
 _COPY_PARTS = 4        # the visible parts of a marker: within the 4 paths drawn after its copy
 _COPY_SLACK_PT = 0.05  # their centres within 0.05 pt of the copy's
@@ -110,6 +111,7 @@ def merge_invisible_copies(paths: list[Path], invisible: list[int], doc_source: 
     gone_idx = set(invisible) | set(white)
     order = {id(p): k for k, p in enumerate(paths)}
     drop: set[int] = set()
+    swaps: dict[int, Path] = {}             # id(copy) -> the copy in the face's colours
     changed = False
     for p in paths:
         if p.idx not in gone_idx:
@@ -147,13 +149,17 @@ def merge_invisible_copies(paths: list[Path], invisible: list[int], doc_source: 
             drop.add(id(p))
             continue
         edges = [q for q in parts if q is not faces[0]]
-        p.fill, p.fill_rgb, p.opaque = True, faces[0].fill_rgb, True
+        # (a new path in its place: a path's fields are not changed once
+        # drawn - model.Path)
         if edges and edges[0].fill_rgb is not None and edges[0].fill_rgb != faces[0].fill_rgb:
-            p.stroke, p.stroke_rgb = True, edges[0].fill_rgb   # (an edge of another colour)
+            swaps[id(p)] = p.replace(fill=True, fill_rgb=faces[0].fill_rgb, opaque=True,
+                                     stroke=True, stroke_rgb=edges[0].fill_rgb)   # (an edge of another colour)
+        else:
+            swaps[id(p)] = p.replace(fill=True, fill_rgb=faces[0].fill_rgb, opaque=True)
         drop.update(id(q) for q in parts)
     if not changed:
         return paths
-    return [p for p in paths if id(p) not in drop]
+    return [swaps.get(id(p), p) for p in paths if id(p) not in drop]
 
 
 def graph_source(rect: Box, paths: list[Path]) -> tuple[str, str] | None:
@@ -161,7 +167,7 @@ def graph_source(rect: Box, paths: list[Path]) -> tuple[str, str] | None:
     graph's paths were drawn in (inside its box plus 5%); None when they
     were drawn by the document itself."""
     x0, y0, x1, y1 = rect
-    mx, my = _GRAPH_MARGIN * (x1 - x0), _GRAPH_MARGIN * (y1 - y0)
+    mx, my = GRAPH_MARGIN * (x1 - x0), GRAPH_MARGIN * (y1 - y0)
     count: dict[tuple[str, str] | None, int] = {}
     for p in paths:
         x, y = p.subpaths[0].start
@@ -262,7 +268,7 @@ def resolution(tool_acc: float | None, prof: Profile | None, res: float | None,
 _CORNER_PT = 1.0   # a point at a plot corner: within 1 pt of it
 
 
-def producer_notes(g: Any, rows: list[Any], turned: bool) -> list[dict[str, Any]]:
+def producer_notes(g: GraphOut, rows: list[Row], turned: bool) -> list[ProducerNote]:
     """What the habits every route of a graph's producer showed mean for
     its points (each note: the habit, what it means, and what was found):
       coincident_drawn_once   points closer than closer_than_pt may have
@@ -280,7 +286,7 @@ def producer_notes(g: Any, rows: list[Any], turned: bool) -> list[dict[str, Any]
     if prof is None or not prof.routes:
         return []
     every = frozenset.intersection(*(r.habits for r in prof.routes))
-    out: list[dict[str, Any]] = []
+    out: list[ProducerNote] = []
     if prof.version_note:
         out.append({"habit": "version_not_measured", "note": f"the producer's profile was {prof.version_note}: "
                     "its habits and accuracy may differ"})
@@ -310,7 +316,7 @@ def producer_notes(g: Any, rows: list[Any], turned: bool) -> list[dict[str, Any]
     return out
 
 
-def coverage_notes(source: tuple[str, str]) -> list[dict[str, Any]]:
+def coverage_notes(source: tuple[str, str]) -> list[ProducerNote]:
     """For a graph whose producer matches no profile: a note naming the
     measured programs its Producer and Creator name, and their routes
     pdf-habits.sh could not measure (Producers.coverage_note) - a route

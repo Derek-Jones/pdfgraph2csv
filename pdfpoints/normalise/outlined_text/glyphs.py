@@ -77,6 +77,77 @@ _STEM_TALL = 1.8        # a stem is over 1.8 median heights tall
 _STEM_THIN = 4          # and over 4 times as tall as wide
 
 
+_OUTLINE_GROW = 1.5   # a marker's outline band: up to 1.5 times its size (evolution-debian-linux-software-net-005)
+_OUTLINE_CENTRE = 0.1  # centred on it within a tenth of its size (evolution-debian-linux-software-net-005)
+
+
+def _marker_outline(prev: Path, p: Path, box: Box) -> bool:
+    """Whether path p, one contour, is the outline band of the marker drawn
+    just before it: a filled marker shape of its colour that it encloses,
+    centred on it, at most 1.5 times its size - a stroke turned into a fill.
+    evolution-debian-linux-software-net-005's triangles each come with
+    their edge as one contour (outer triangle, a slit, inner triangle back):
+    no glyph, and the squares later drawn over them hid no text."""
+    if len(p.subpaths) != 1 or not prev.fill or prev.fill_rgb != p.fill_rgb or len(prev.subpaths) != 1 or \
+            not is_marker_subpath(prev.subpaths[0]):
+        return False
+    q = subpath_bbox(prev.subpaths[0])
+    size = max(q[2] - q[0], q[3] - q[1])
+    return size > 0 and box[0] <= q[0] and box[1] <= q[1] and q[2] <= box[2] and q[3] <= box[3] and \
+        max(box[2] - box[0], box[3] - box[1]) <= _OUTLINE_GROW * size and \
+        abs((box[0] + box[2]) - (q[0] + q[2])) / 2 <= _OUTLINE_CENTRE * size
+
+
+_SLIVER_PT = 0.3      # a sliver: a filled piece 0.3 pt thin or less
+_SLIVERS_MIN = 1000   # a flattened drawing: 1000 slivers or more on the page
+_SPECK_COLOURS_MIN = 10  # its specks in 10 colours or more
+_BLEND_COLOURS_MIN = 400  # or, with no picture, in 400 colours or more (Fine_grainedDataSetAndAnalysi-033: 592; cheyette2024limited-011: 191)
+_CUT_PARTS_MIN = 50   # and paths of 50 pieces or more
+_CUT_THIN_FRAC = 0.5  # half of them slivers
+
+
+def sliver_paths(paths: Sequence[Path], pictures: int) -> set[int]:
+    """The filled pieces, each 0.3 pt thin or less, of a drawing whose
+    transparency was flattened into thousands of them (an Acrobat or
+    Illustrator export: Flexible-learning-002's range bars cut into
+    0.28 pt strips and 0.05 pt shards wherever they cross a shaded band,
+    a dot or a circle, 9000 pieces) - no glyphs; empty when the page has
+    fewer than 1000, or no picture (`pictures`: how many it has) unless
+    its specks come in 400 colours or more: a flattener draws again as
+    pixels where too much overlaps, while traced or fragmented drawings
+    with none are read piece by piece (LogicProbPragSyllogistic_Reasoning-
+    013, cheyette2024limited-011, cumulative-evol-hollywood-film-crews-
+    007: 14 to 191 colours)."""
+    thin, cut = set(), set()
+    speck_rgbs: dict[tuple[float, ...], int] = {}
+    for p in paths:
+        if not p.fill or p.stroke or not p.subpaths:
+            continue
+        boxes = [subpath_bbox(sp) for sp in p.subpaths]
+        n = sum(1 for b in boxes if min(b[2] - b[0], b[3] - b[1]) <= _SLIVER_PT)
+        if n == len(p.subpaths):
+            thin.add(p.idx)
+            if all(max(b[2] - b[0], b[3] - b[1]) <= _SLIVER_PT for b in boxes):
+                k = tuple(round(c, 2) for c in (p.fill_rgb or ()))
+                speck_rgbs[k] = speck_rgbs.get(k, 0) + 1
+        elif len(p.subpaths) >= _CUT_PARTS_MIN and n >= _CUT_THIN_FRAC * len(p.subpaths):
+            # (a shaded band cut round everything drawn over it, in
+            # hundreds of pieces, most of them slivers: its 528)
+            cut.add(p.idx)
+    # (and specks, 0.3 pt each way or less, a thousand or more in many
+    # colours - the blends where translucent shapes overlap: its 3900 in
+    # 26 colours; not a histogram of thousands of thin bars, nor a
+    # scatter of tiny markers in a few colours)
+    if len(thin) < _SLIVERS_MIN or sum(speck_rgbs.values()) < _SLIVERS_MIN or len(speck_rgbs) < _SPECK_COLOURS_MIN:
+        return set()
+    # (with no picture, only specks in hundreds of blended colours: Fine_
+    # grainedDataSetAndAnalysi-033's translucent lines, 1400 specks in 592
+    # colours; traced drawings have under 200)
+    if pictures < 1 and len(speck_rgbs) < _BLEND_COLOURS_MIN:
+        return set()
+    return thin | cut
+
+
 def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
                 ) -> tuple[list[Part], list[Dash], list[Part], list[Box]]:
     """Contours of filled paths that may be characters:
@@ -85,6 +156,7 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
     marker-like shapes (letters such as 'o' and '.' look like markers;
     see words_with_markerlike)."""
     cover_ix = CoverIndex(covers) if covers else None
+    fill_of = {q.idx: q.fill_rgb for q in paths if q.fill} if covers else {}
     parts: list[Part] = []
     dashes: list[Dash] = []      # short thin shapes: tick marks or minus signs
     markerlike: list[Part] = []  # contours of paths made only of marker shapes (or
@@ -104,6 +176,9 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
         pt = parts_of(page)
         skip = pt.tile_paths | pt.ring_paths
     paths = [p for p in paths if not p.rebuilt and p.idx not in skip]
+    slivers = sliver_paths(paths, len(page.drawn.pictures) if page is not None and page.drawn is not None else 0)
+    if slivers:
+        paths = [p for p in paths if p.idx not in slivers]
     for p in paths:
         if p.fill and len(p.subpaths) == 1 and subpath_shape(p.subpaths[0]) == "circle":
             marker_rgb.add(p.fill_rgb)
@@ -140,6 +215,8 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
         big = max(max(b[2] - b[0], b[3] - b[1]) for _, _, b, _ in info)
         if big > _GLYPH_MAX_PT:                               # far larger than a glyph
             continue
+        if at and _marker_outline(paths[at - 1], p, info[0][2]):
+            continue
         if len(info) == 1 and is_upright_poly(info[0][1], info[0][2]):
             b = info[0][2]
             lo, hi = sorted((b[2] - b[0], b[3] - b[1]))
@@ -174,7 +251,10 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
                 hid = cover_ix.over((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, p.idx)
                 if hid:                            # painted over: not visible
                     if page is not None:
-                        page.text_facts.hiding_paths.update(hid)
+                        # (a cover of the part's own colour is a marker on
+                        # its line, hiding no text: Memory_systems_cacheDRAMdisk-
+                        # 788's 8KB square over two dashes of its line)
+                        page.text_facts.hiding_paths.update(h for h in hid if fill_of.get(h) != p.fill_rgb)
                     continue
             parts.append(Part(p.idx, k, poly, b, p.fill_rgb))
     if not parts:

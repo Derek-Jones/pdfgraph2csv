@@ -17,7 +17,7 @@ from typing import Any
 
 from pdfminer.pdftypes import PDFStream, resolve1
 
-from ..model import RGB
+from ..model import RGB, Point
 from .tint import numbers_of, tint_function
 
 _MAX_SAMPLES = 1 << 16   # a sampled function of at most 65 536 samples (argumentative_theory-predictions_evidence-007: 512)
@@ -98,11 +98,10 @@ def _rgb(comps: list[float], space: str) -> RGB | None:
     return None
 
 
-def axis_fraction(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, float, float]) -> float | None:
-    """Where along an axial shading's axis (0 at its start, 1 at its end)
-    the middle of the stretch a page box shows lies: the box's corners
-    projected on the axis (mapped to the page by ctm), clamped to 0 .. 1.
-    None for any other shading."""
+def _page_axis(sh: Any, ctm: tuple[float, ...]) -> tuple[Point, float, float, float] | None:
+    """An axial shading's axis on the page (mapped by ctm): its start, its
+    direction (vx, vy) and squared length; None for any other shading or
+    an axis of no length."""
     sh = resolve1(sh)
     d = sh.attrs if isinstance(sh, PDFStream) else sh
     if not isinstance(d, dict) or resolve1(d.get("ShadingType")) != 2:
@@ -115,8 +114,18 @@ def axis_fraction(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, floa
     p1 = (a * c[2] + cc * c[3] + e, b * c[2] + dd * c[3] + f)
     vx, vy = p1[0] - p0[0], p1[1] - p0[1]
     n2 = vx * vx + vy * vy
-    if n2 <= 0:
+    return None if n2 <= 0 else (p0, vx, vy, n2)
+
+
+def axis_fraction(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, float, float]) -> float | None:
+    """Where along an axial shading's axis (0 at its start, 1 at its end)
+    the middle of the stretch a page box shows lies: the box's corners
+    projected on the axis (mapped to the page by ctm), clamped to 0 .. 1.
+    None for any other shading."""
+    axis = _page_axis(sh, ctm)
+    if axis is None:
         return None
+    p0, vx, vy, n2 = axis
     ts = [((x - p0[0]) * vx + (y - p0[1]) * vy) / n2 for x in (box[0], box[2]) for y in (box[1], box[3])]
     lo, hi = max(0.0, min(ts)), min(1.0, max(ts))
     return 0.5 * (lo + hi) if hi >= lo else min(1.0, max(0.0, 0.5 * (min(ts) + max(ts))))
@@ -128,20 +137,10 @@ def axis_ends(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, float, f
     of a page box lie: its bottom and top (upright) or its left and right
     sides, each end's middle projected on the axis (mapped by ctm).  None
     for any other shading."""
-    sh = resolve1(sh)
-    d = sh.attrs if isinstance(sh, PDFStream) else sh
-    if not isinstance(d, dict) or resolve1(d.get("ShadingType")) != 2:
+    axis = _page_axis(sh, ctm)
+    if axis is None:
         return None
-    c = numbers_of(d.get("Coords"))
-    if not c or len(c) != 4:
-        return None
-    a, b, cc, dd, e, f = ctm
-    p0 = (a * c[0] + cc * c[1] + e, b * c[0] + dd * c[1] + f)
-    p1 = (a * c[2] + cc * c[3] + e, b * c[2] + dd * c[3] + f)
-    vx, vy = p1[0] - p0[0], p1[1] - p0[1]
-    n2 = vx * vx + vy * vy
-    if n2 <= 0:
-        return None
+    p0, vx, vy, n2 = axis
     mx, my = 0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3])
     ends = [(mx, box[1]), (mx, box[3])] if upright else [(box[0], my), (box[2], my)]
     t0, t1 = (min(1.0, max(0.0, ((x - p0[0]) * vx + (y - p0[1]) * vy) / n2)) for x, y in ends)

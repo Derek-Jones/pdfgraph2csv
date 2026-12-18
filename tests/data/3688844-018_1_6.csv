@@ -1,27 +1,47 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,6,line,Linear Fit of Data,0,-5.0189076321,1.9738979174,red,#ff0000
+1,6,line,Linear Fit of Data,0,-4.6894990763,2.2695690112,red,#ff0000
 1,6,filled-square,Data,0,-4.4996882465,2.973897867,black,#000000
+1,6,line,Linear Fit of Data,0,-4.3628917052,2.5652121386,red,#ff0000
+1,6,line,Linear Fit of Data,0,-4.0334831493,2.863763763,red,#ff0000
+1,6,line,Linear Fit of Data,0,-3.7068757783,3.1594292634,red,#ff0000
 1,6,filled-square,Data,0,-3.385848417,3.4782558196,black,#000000
+1,6,line,Linear Fit of Data,0,-3.3802684072,3.4550723909,red,#ff0000
+1,6,line,Linear Fit of Data,0,-3.0508598513,3.7536240153,red,#ff0000
 1,6,filled-square,Data,0,-2.8107739259,3.947830658,black,#000000
+1,6,line,Linear Fit of Data,0,-2.7242524803,4.0492671427,red,#ff0000
 1,6,filled-square,Data,0,-2.4227400561,4.2144844212,black,#000000
+1,6,line,Linear Fit of Data,0,-2.3948439244,4.3449326431,red,#ff0000
 1,6,filled-square,Data,0,-2.0989313674,4.5333268384,black,#000000
+1,6,line,Linear Fit of Data,0,-2.0681826844,4.6405757706,red,#ff0000
 1,6,filled-square,Data,0,-1.8058076839,4.7159448997,black,#000000
+1,6,line,Linear Fit of Data,0,-1.7387741285,4.939127395,red,#ff0000
 1,6,filled-square,Data,0,-1.5461487567,4.9478270144,black,#000000
 1,6,filled-square,Data,1,-1.420534441,3.6405745024,black,#000000
+1,6,line,Linear Fit of Data,0,-1.4121667574,5.2347928954,red,#ff0000
 1,6,filled-square,Data,0,-1.334004181,5.1014622233,black,#000000
 1,6,filled-square,Data,0,-1.1609161866,5.2724638207,black,#000000
+1,6,line,Linear Fit of Data,0,-1.0855593864,5.5304360228,red,#ff0000
 1,6,filled-square,Data,0,-1.0101847181,5.3826187386,black,#000000
 1,6,filled-square,Data,0,-0.8734058766,5.4550762889,black,#000000
+1,6,line,Linear Fit of Data,0,-0.7561508305,5.82609593,red,#ff0000
 1,6,filled-square,Data,0,-0.7365839381,5.5449287522,black,#000000
 1,6,filled-square,Data,0,-0.6081982213,5.9449317692,black,#000000
 1,6,filled-square,Data,0,-0.4658275547,6.1739108166,black,#000000
+1,6,line,Linear Fit of Data,0,-0.4294895905,6.1246643342,red,#ff0000
 1,6,filled-square,Data,0,-0.3122840124,6.2405798504,black,#000000
 1,6,filled-square,Data,0,-0.1727038712,6.3275516186,black,#000000
+1,6,line,Linear Fit of Data,0,-0.1000810346,6.4203242414,red,#ff0000
 1,6,filled-square,Data,0,-0.0470871313,6.3594319452,black,#000000
 1,6,filled-square,Data,0,0.0617972304,6.8289676323,black,#000000
 1,6,filled-square,Data,0,0.1623207902,6.9014534275,black,#000000
+1,6,line,Linear Fit of Data,0,0.2265263364,6.7159841486,red,#ff0000
 1,6,filled-square,Data,0,0.2599891792,7.0000027879,black,#000000
 1,6,filled-square,Data,0,0.3521088401,7.0232139029,black,#000000
 1,6,filled-square,Data,0,0.4358784732,7.0608550604,black,#000000
 1,6,filled-square,Data,0,0.5251968344,7.0811577947,black,#000000
+1,6,line,Linear Fit of Data,0,0.5559348923,7.0144966202,red,#ff0000
 1,6,filled-square,Data,0,0.606165168,7.1014714354,black,#000000
 1,6,filled-square,Data,0,0.6927253265,7.1014714354,black,#000000
+1,6,line,Linear Fit of Data,0,0.8825422634,7.3101565274,red,#ff0000
+1,6,line,Linear Fit of Data,0,1.2119508192,7.6058164346,red,#ff0000

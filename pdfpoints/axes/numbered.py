@@ -9,8 +9,19 @@ import re
 from typing import TYPE_CHECKING
 
 from ..geometry import median
-from ..model import Axis, LinearMap, ScaleTicks, Text, text_of
+from ..model import (
+    Axis,
+    Label,
+    LabelPairs,
+    LinearMap,
+    NameLabel,
+    ScaleTicks,
+    Text,
+    new_axis,
+    text_of,
+)
 from ..parse import parse_date, parse_number
+from ..scales import nominal_map
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -21,6 +32,9 @@ _NUMBERED_EVEN = 0.1      # evenly spaced within 10%
 _NUMBERED_TICK_PT = 5.0   # tick marks, not grid lines: 5 pt long or less
 _NUMBERED_CORNER_PT = 3.0  # the row starting within 3 pt of the y axis, at its foot
 _NUMBERED_SHARED = 0.5     # no labelled x axis covering half its length, above or below
+_NUMBERED_NAME_EMS = 3.0   # nor words under two ticks or more, within 3 sizes of the line (s10664-023-10339-2-027)
+_NUMBERED_NAME_FRAC = 0.25  # centred on a tick within a quarter of the spacing (or spanning it)
+_NUMBERED_ROW_EMS = 0.5    # in the row nearest the line: off it as the nearest word within half a size
 
 
 def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
@@ -30,7 +44,9 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
     x axis stands and no labelled x axis covers half its stretch (above or
     below: a panel sharing that axis): an axis of the ticks numbered 1, 2, 3 ... from the left,
     one unit apart (3626717-019's datasets, ticked but unnamed: the user
-    asked them numbered from 1).  Returns `axes` with the new ones added."""
+    asked them numbered from 1).  Unread outlined words under two of its
+    ticks or more instead make categories #1, #2 ... at those ticks only
+    (s10664-023-10339-2-027).  Returns `axes` with the new ones added."""
     ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a.get("labels")]
     xs = [a for a in axes if a["orient"] == "x"]
     if not ys:
@@ -56,6 +72,33 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
         if any(x.get("labels") and min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]) >= _NUMBERED_SHARED * (b["hi"] - b["lo"])
                for x in xs):
             continue                         # a labelled axis of its column: a panel sharing it
+        # (names under the ticks, read or not, name them: s10664-023-10339-
+        # 2-027's outlined "Non Confusing" and "Confusing" under two of
+        # three ticks - the third a grid line's stub - were numbered 1 and 3)
+        # (unread, they make categories numbered #1, #2 ... at the named
+        # ticks only: the others are strokes of the letters above)
+        # (the row of words nearest the line only - not the axis title's
+        # letters under it - each word spanning a tick or centred on one)
+        under = [t for t in page.text_facts.nominal_labels
+                 if 0 < b["pos"] - t["bbox"][3] <= _NUMBERED_NAME_EMS * (t.get("size") or 1.0) and
+                 b["lo"] <= t["center"][0] <= b["hi"]]
+        first = min((b["pos"] - t["bbox"][3] for t in under), default=0.0)
+        named: dict[int, Label] = {}
+        for t in under:
+            if b["pos"] - t["bbox"][3] > first + _NUMBERED_ROW_EMS * (t.get("size") or 1.0):
+                continue
+            for k, q in enumerate(pos):
+                if t["bbox"][0] <= q <= t["bbox"][2] or abs(q - t["center"][0]) <= _NUMBERED_NAME_FRAC * sp:
+                    named.setdefault(k, t)
+        # (read words under them are left to the axes they make, as
+        # before: 3626717-019)
+        if len(named) >= 2 and not any("text" in t and text_of(t).strip() for t in named.values()):
+            labs: list[NameLabel] = [((pos[k], f"#{n}"), named[k]) for n, k in enumerate(sorted(named), 1)]
+            made.append(new_axis({"orient": "x", "pos": b["pos"], "lo": min(b["lo"], ya["pos"]), "hi": b["hi"],
+                                  "ticks": LabelPairs.of(labs), "tick_pos": [p for (p, _n), _t in labs],
+                                  "tick_len": b.get("tick_len") or 0.0, "labels": labs, "map": nominal_map(labs),
+                                  "has_line": True, "made_by": "numbered"}))
+            continue
         m: LinearMap = {"kind": "linear", "a": 1.0 / sp, "b": 1.0 - pos[0] / sp, "n": len(pos),
                         "resid": 0.0, "range": float(len(pos) - 1)}
         ax: Axis = {"orient": "x", "pos": b["pos"], "lo": min(b["lo"], ya["pos"]), "hi": b["hi"],

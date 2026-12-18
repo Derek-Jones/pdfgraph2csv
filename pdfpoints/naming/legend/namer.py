@@ -48,7 +48,10 @@ def _nearest_graph(graphs: list[GraphOut], s: Symbol) -> GraphOut:
     # plot below stands nearer: electronics-11-03827-016's Excel legends)
     if not any(rect_distance(g["rect"], s["cx"], s["cy"]) == 0 for g in graphs):
         return min(graphs, key=lambda g: rect_distance(_with_labels(g), s["cx"], s["cy"]))
-    return min(graphs, key=lambda g: rect_distance(g["rect"], s["cx"], s["cy"]))
+    # (inside two plots: the smaller's, an inset's - evolution-debian-linux-
+    # software-net-005's Bo, Etch and Stretch keys in Figure 5's inset named
+    # the main plot's circles "Etch")
+    return min(graphs, key=lambda g: (rect_distance(g["rect"], s["cx"], s["cy"]), width(g["rect"]) * height(g["rect"])))
 
 
 def _with_labels(g: GraphOut) -> Box:
@@ -220,6 +223,12 @@ class SeriesNamer:
         if not named and s["shape"] != "line" and g["no"] not in self.keyed and s not in self.legend and \
                 (fig := self.figure_of.get(g["no"])) and self._like_keyed(g, fig):
             named = self.in_figure.get((fig, symbol_signature(s)))
+        if not named and s["shape"] != "line" and g["no"] not in self.keyed and s not in self.legend and \
+                (col := self._column_keyed(g)) is not None:
+            # (or, read top down, the keys of the one panel of its figure
+            # in its column that has keys: 0609184v2-002's legends in
+            # panels (a) and (b), each over its column of three)
+            named = self.by_marker.get((col, symbol_signature(s)))
         if named:
             return named
         if s.get("image"):
@@ -253,6 +262,21 @@ class SeriesNamer:
             return self.by_colour.get((g["no"], color_name(s["rgb"])[1])) or ""
         return (self.by_colour.get((g["no"], _seen_colour(s))) or self._figure_series(s)
                 or self._by_form(g, s) or self._by_near_swatch(g, s) or self._page_swatch(g, s))
+
+    def _column_keyed(self, g: GraphOut) -> GNo | None:
+        """The one panel of graph g's figure with keys of its own that
+        stands in g's column (its sides within 10% of g's width of g's),
+        or None (none, or two)."""
+        fig = self.figure_of.get(g["no"])
+        if not fig:
+            return None
+        x0, _y0, x1, _y1 = g["rect"]
+        tol = _PANEL_SAME * (x1 - x0)
+        col = [k for k in self.keyed_in.get(fig, ())
+               if abs(self.rect_of[k][0] - x0) <= tol and abs(self.rect_of[k][2] - x1) <= tol]
+        # (a panel of the keyed one's size: 2610.30307v1-011's category
+        # chart under the scatter plot with the legend is none of its kind)
+        return col[0] if len(col) == 1 and self._like_keyed(g, fig) else None
 
     def _like_keyed(self, g: GraphOut, fig: str) -> bool:
         """Is graph g a panel of the size of every panel of figure `fig`

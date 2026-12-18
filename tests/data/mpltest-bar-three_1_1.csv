@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,1,4,blue,#0000ff
+1,1,bar,,0,2,5,blue,#0000ff
+1,1,bar,,0,3,6,blue,#0000ff

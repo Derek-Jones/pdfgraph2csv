@@ -16,6 +16,11 @@ A box covers only what lies within its clipping box (2305.15675v1-015: the
 bars of a log histogram, drawn down to y = -13 826 and clipped to the
 plot, hid the x tick labels and axis title under it; jordan-teh-026's
 last x labels, "5", come back the same way).
+A picture that shows the glyph again hides nothing: where the glyph's box
+(sampled 5 x 5) holds a pixel within 0.25 of the text's colour among
+pixels differing by 0.3 or more in brightness (the flattened transparency
+of an Acrobat or Illustrator export redraws a region as pixels, its
+labels included: Flexible-learning-002's "0" and "5" of "500").
 
 A drawing placed several times through windows - forms of the same
 content (the same stream bytes) with different boxes, each showing a part
@@ -154,7 +159,10 @@ quadratic).
   legend numbers are none (plus-symbols-log-axes)
   (VaskeBeaman2006-Lessonslearned-003's equal values over neighbouring
   bars, "4 4", now label both bars: 22 more of its bars labelled). A
-  small raised number directly after
+  Two plain numbers on one baseline, of one size, touching but each a
+  text of its own, stay apart when joined they would be no number
+  ("1990.00" and "1990.25" crowded under their ticks:
+  stress-mpl-crowded-years).  A small raised number directly after
   "10" is a superscript exponent: "10" + "3" → "10^3".  A raised sign
   drawn on its own (TeX sets the minus of 10^{-3} from a symbol font) is
   first joined to the digits that follow it at its size, within 0.3 of
@@ -258,6 +266,9 @@ quadratic).
   take). Normaliser `dashed_dates`, after `vector_minus`.
 * A thin horizontal filled bar just left of a numeric label is a minus sign
   drawn as a path (matplotlib with Type 3 fonts): make the label negative.
+  Not a bar of a path holding two curved contours or more, an outlined
+  word (s10664-023-10339-2-027: the hyphen of a turned "Characteristic-1"
+  beside "0.75").
   Not a bar that touches a vertical line 20 pt or longer (including the
   closing edge of a rectangle), or that such a line crosses: that is a
   tick on its axis or frame, with the label beside it (Memory
@@ -279,6 +290,12 @@ quadratic).
 ### 8.3 Text drawn as outlines
 
 Some PDF writers convert every character into a filled path. Then:
+
+* The slivers of a drawing whose transparency was flattened (a page of
+  1000 or more filled pieces 0.3 pt thin or less, among them 1000 or more
+  specks in 10 colours or more; and paths of 50 pieces or more, half of
+  them slivers) are no glyphs (Flexible-learning-002: bars cut into
+  strips, shaded bands cut round them, read as hundreds of unread words).
 
 * An unread word turned a quarter turn (glyph middles within 0.6 of the
   widest glyph across, spread further along) is offered glyph by glyph
@@ -636,6 +653,10 @@ and caption: the caption starts under the left panels
 
 * A title that is an earlier figure's caption, set over the graph, is
   none (Fuchs_PhD-062: "Figure 3.12: ..." over Figure 3.13's plot).
+* **A month name and its year set as two words** (wkhtmltopdf sets
+  glyphs one by one, "Jan" a space from "2020"): joined across the gap a
+  spaced operator may have (0.45 em) into one date label (pdf-stress seed
+  14, f4d52c6f2d91: the labels were read as categories "2020").
 * **Type 3 fonts named by codes** (zheng-phd-143): a Type 3 font whose
   glyphs are named "s" and their code takes its em from its box, as one
   of Unicode or glyph-list names does; text is tiny (not seen) only when

@@ -1,103 +1,204 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,Measurement,0,0,0.00876424,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0,0,red,#ff0000
 1,1,open-circle,Measurement,0,0.00999942,4.08471,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.00999942,4.5976,red,#ff0000
 1,1,open-circle,Measurement,0,0.02000029,8.10164,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.02000029,9.11342,red,#ff0000
 1,1,open-circle,Measurement,0,0.02999971,12.05391,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.02999971,13.54593,red,#ff0000
 1,1,open-circle,Measurement,0,0.04000058,16.01673,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.04000058,17.89697,red,#ff0000
 1,1,open-circle,Measurement,0,0.05,19.92298,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.05,22.16703,red,#ff0000
 1,1,open-circle,Measurement,0,0.05999942,23.78224,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.05999942,26.35709,red,#ff0000
 1,1,open-circle,Measurement,1,0.06277056,286.65642,blue,#0000ff
 1,1,open-circle,Measurement,0,0.07000029,27.57733,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.07000029,30.46653,red,#ff0000
 1,1,open-circle,Measurement,0,0.07999971,31.30383,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.07999971,34.49733,red,#ff0000
 1,1,open-circle,Measurement,0,0.09000058,35.02408,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.09000058,38.4496,red,#ff0000
 1,1,open-circle,Measurement,0,0.1,38.69745,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.1,42.32419,red,#ff0000
 1,1,open-circle,Measurement,0,0.10999942,42.25806,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.10999942,46.12125,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.12000029,49.84051,red,#ff0000
 1,1,open-circle,Measurement,0,0.12000029,45.79965,blue,#0000ff
 1,1,open-circle,Measurement,0,0.12999971,49.36554,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.12999971,53.48455,red,#ff0000
 1,1,open-circle,Measurement,0,0.14000058,52.78296,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.14000058,57.05253,red,#ff0000
 1,1,open-circle,Measurement,0,0.15,56.10971,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.15,60.54602,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.15999942,63.96528,red,#ff0000
 1,1,open-circle,Measurement,0,0.15999971,59.5275,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.17,67.3108,red,#ff0000
 1,1,open-circle,Measurement,0,0.17000014,62.83657,blue,#0000ff
 1,1,open-circle,Measurement,0,0.18,66.02442,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.18,70.58295,red,#ff0000
 1,1,open-circle,Measurement,0,0.19,69.21166,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.19,73.78368,red,#ff0000
 1,1,open-circle,Measurement,0,0.2,72.36356,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.2,76.91153,red,#ff0000
 1,1,open-circle,Measurement,0,0.21,75.4554,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.21,79.96822,red,#ff0000
 1,1,open-circle,Measurement,0,0.22,78.42441,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.22,82.95595,red,#ff0000
 1,1,open-circle,Measurement,0,0.23,81.39521,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.23,85.87251,red,#ff0000
 1,1,open-circle,Measurement,0,0.24,84.37558,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.24,88.72036,red,#ff0000
 1,1,open-circle,Measurement,0,0.25,87.16944,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.25,91.50072,red,#ff0000
 1,1,open-circle,Measurement,0,0.26,89.93876,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.26,94.21115,red,#ff0000
 1,1,open-circle,Measurement,0,0.27,92.64919,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.27,96.85655,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.28,99.43446,red,#ff0000
 1,1,open-circle,Measurement,0,0.28,95.37925,blue,#0000ff
 1,1,open-circle,Measurement,0,0.29,97.97925,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.29,101.94612,red,#ff0000
 1,1,open-circle,Measurement,0,0.3,100.54121,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.3,104.39397,red,#ff0000
 1,1,open-circle,Measurement,0,0.31,103.04305,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.31,106.77679,red,#ff0000
 1,1,open-circle,Measurement,0,0.32,105.61728,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.32,109.0958,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.33,111.35102,red,#ff0000
 1,1,open-circle,Measurement,0,0.33,107.89581,blue,#0000ff
 1,1,open-circle,Measurement,0,0.34,110.21482,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.34,113.54488,red,#ff0000
 1,1,open-circle,Measurement,0,0.35,112.47126,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.35,115.67617,red,#ff0000
 1,1,open-circle,Measurement,0,0.36,114.43077,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.36,117.74733,red,#ff0000
 1,1,open-circle,Measurement,0,0.37,116.62341,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.37,119.75837,red,#ff0000
 1,1,open-circle,Measurement,0,0.38,118.86021,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.38,121.70929,red,#ff0000
 1,1,open-circle,Measurement,0,0.39,120.92647,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.39,123.60132,red,#ff0000
 1,1,open-circle,Measurement,0,0.4,122.93138,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.4,125.43567,red,#ff0000
 1,1,open-circle,Measurement,0,0.41,124.81849,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.41,127.21236,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.42,128.9326,red,#ff0000
 1,1,open-circle,Measurement,0,0.42,126.82463,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.43,130.5964,red,#ff0000
 1,1,open-circle,Measurement,0,0.43,128.59518,blue,#0000ff
 1,1,open-circle,Measurement,0,0.44,130.33996,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.44,132.20622,red,#ff0000
 1,1,open-circle,Measurement,0,0.45,132.03076,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.45,133.76204,red,#ff0000
 1,1,open-circle,Measurement,0,0.46,133.71419,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.46,135.26266,red,#ff0000
 1,1,open-circle,Measurement,0,0.47,135.31542,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.47,136.71051,red,#ff0000
 1,1,open-circle,Measurement,0,0.48,136.85529,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.48,138.10683,red,#ff0000
 1,1,open-circle,Measurement,0,0.49,138.35713,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.49,139.45284,red,#ff0000
 1,1,open-circle,Measurement,0,0.5,139.78045,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.5,140.74609,red,#ff0000
 1,1,open-circle,Measurement,0,0.51,141.13259,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.51,141.99026,red,#ff0000
 1,1,open-circle,Measurement,0,0.52,142.36572,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.52,143.18658,red,#ff0000
 1,1,open-circle,Measurement,0,0.53,143.70805,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.53,144.33382,red,#ff0000
 1,1,open-circle,Measurement,0,0.54,144.92523,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.54,145.43443,red,#ff0000
 1,1,open-circle,Measurement,0,0.55,146.10682,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.55,146.48596,red,#ff0000
 1,1,open-circle,Measurement,0,0.56,147.20743,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.56,147.49455,red,#ff0000
 1,1,open-circle,Measurement,0,0.57,148.29946,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.57,148.45651,red,#ff0000
 1,1,open-circle,Measurement,0,0.58,149.28351,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.58,149.37553,red,#ff0000
 1,1,open-circle,Measurement,0,0.59,150.25774,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.59,150.24915,red,#ff0000
 1,1,open-circle,Measurement,0,0.6,151.16203,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.6,151.08228,red,#ff0000
 1,1,open-circle,Measurement,0,0.61,152.09209,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.61,151.87369,red,#ff0000
 1,1,open-circle,Measurement,0,0.62,152.92399,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.62,152.62338,red,#ff0000
 1,1,open-circle,Measurement,0,0.63,153.69455,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.63,153.33258,red,#ff0000
 1,1,open-circle,Measurement,0,0.64,154.44547,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.64,154.00498,red,#ff0000
 1,1,open-circle,Measurement,0,0.65,155.18902,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.65,154.6381,red,#ff0000
 1,1,open-circle,Measurement,0,0.66,155.85896,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.66,155.2332,red,#ff0000
 1,1,open-circle,Measurement,0,0.67,156.44178,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.67,155.79393,red,#ff0000
 1,1,open-circle,Measurement,0,0.68,157.08473,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.68,156.31908,red,#ff0000
 1,1,open-circle,Measurement,0,0.69,157.64914,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.69,156.80865,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.7,157.26632,red,#ff0000
 1,1,open-circle,Measurement,0,0.7,158.16816,blue,#0000ff
 1,1,open-circle,Measurement,0,0.71,158.63319,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.71,157.69209,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.72,158.08718,red,#ff0000
 1,1,open-circle,Measurement,0,0.72,159.10681,blue,#0000ff
 1,1,open-circle,Measurement,0,0.73,159.51049,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.73,158.45282,red,#ff0000
 1,1,open-circle,Measurement,0,0.74,159.93871,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.74,158.79025,red,#ff0000
 1,1,open-circle,Measurement,0,0.75,160.27,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.75,159.1019,red,#ff0000
 1,1,open-circle,Measurement,0,0.76,160.61969,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.76,159.38902,red,#ff0000
 1,1,open-circle,Measurement,0,0.77,160.92399,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.77,159.65037,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.78,159.89331,red,#ff0000
 1,1,open-circle,Measurement,0,0.78,161.22951,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.79,160.11417,red,#ff0000
 1,1,open-circle,Measurement,0,0.79,161.49577,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.8,160.31785,red,#ff0000
 1,1,open-circle,Measurement,0,0.8,161.77429,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.81,160.50558,red,#ff0000
 1,1,open-circle,Measurement,0,0.81,162.04178,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.82,160.67859,red,#ff0000
 1,1,open-circle,Measurement,0,0.82,162.22092,blue,#0000ff
 1,1,open-circle,Measurement,0,0.83,162.40006,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.83,160.83933,red,#ff0000
 1,1,open-circle,Measurement,0,0.84,162.58902,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.84,160.99025,red,#ff0000
 1,1,open-circle,Measurement,0,0.85,162.76816,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.85,161.13012,red,#ff0000
 1,1,open-circle,Measurement,0,0.86,162.38288,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.86,161.26387,red,#ff0000
 1,1,open-circle,Measurement,0,0.87,162.75834,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.87,161.39147,red,#ff0000
 1,1,open-circle,Measurement,0,0.88,162.66877,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.88,161.51295,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.89,161.63074,red,#ff0000
 1,1,open-circle,Measurement,0,0.89,162.66877,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.9,161.74485,red,#ff0000
 1,1,open-circle,Measurement,0,0.9,162.74975,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.91,161.8565,red,#ff0000
 1,1,open-circle,Measurement,0,0.91,163.21478,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.92,161.96571,red,#ff0000
 1,1,open-circle,Measurement,0,0.92,163.30436,blue,#0000ff
 1,1,open-circle,Measurement,0,0.93,163.32153,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.93,162.07368,red,#ff0000
 1,1,open-circle,Measurement,0,0.94,163.52767,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.94,162.1792,red,#ff0000
 1,1,open-circle,Measurement,0,0.95,163.68963,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.95,162.28595,red,#ff0000
 1,1,open-circle,Measurement,0,0.96,163.86755,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.96,162.38902,red,#ff0000
 1,1,open-circle,Measurement,0,0.97,163.95712,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.97,162.49209,red,#ff0000
+1,1,line,Model (Optimized Parameters),0,0.98,162.59515,red,#ff0000
 1,1,open-circle,Measurement,0,0.98,163.9927,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,0.99,162.69822,red,#ff0000
 1,1,open-circle,Measurement,0,0.99,164.30558,blue,#0000ff
 1,1,open-circle,Measurement,0,1,164.33258,blue,#0000ff
+1,1,line,Model (Optimized Parameters),0,1,162.80006,red,#ff0000

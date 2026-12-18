@@ -1,6 +1,16 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,band-upper,,0,1938.85968,0.0044907309,lavender,#cfe3ff
+1,2,band-lower,,0,1938.85968,0.0038489991,lavender,#cfe3ff
 1,2,line,,0,1938.85968,0.0041619886,cornflowerblue,#6b8fff
+1,2,band-upper,,0,1948.89115,0.0037417169,lavender,#cfe3ff
+1,2,band-lower,,0,1948.89115,0.003170903,lavender,#cfe3ff
 1,2,line,,0,1948.89115,0.0034452649,cornflowerblue,#6b8fff
+1,2,band-upper,,0,1964.941371,0.0079064855,lavender,#cfe3ff
+1,2,band-lower,,0,1964.941371,0.0067035967,lavender,#cfe3ff
 1,2,line,,0,1964.941371,0.0072801896,cornflowerblue,#6b8fff
+1,2,band-upper,,0,1976.979004,0.0121340994,lavender,#cfe3ff
+1,2,band-lower,,0,1976.979004,0.0108227967,lavender,#cfe3ff
 1,2,line,,0,1976.979004,0.0114989765,cornflowerblue,#6b8fff
+1,2,band-upper,,0,1991.022931,0.012917139,lavender,#cfe3ff
+1,2,band-lower,,0,1991.022931,0.0115564955,lavender,#cfe3ff
 1,2,line,,0,1991.022931,0.0121954057,cornflowerblue,#6b8fff

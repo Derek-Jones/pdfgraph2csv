@@ -1,0 +1,10 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,value,color,color_hex
+1,1,tile,,0,Ant,R1,6.98633,springgreen,#00c475
+1,1,tile,,0,Ant,R2,8.25618,yellowgreen,#91d74e
+1,1,tile,,0,Ant,R3,8.89111,yellowgreen,#bbdd38
+1,1,tile,,0,Bee,R1,2.85929,teal,#006290
+1,1,tile,,0,Bee,R2,7.46252,mediumseagreen,#4fcc68
+1,1,tile,,0,Bee,R3,4.44661,darkcyan,#008e98
+1,1,tile,,0,Cat,R1,9.20857,greenyellow,#cfe02f
+1,1,tile,,0,Cat,R2,7.77999,mediumseagreen,#6cd05e
+1,1,tile,,0,Cat,R3,7.62125,mediumseagreen,#5fce63

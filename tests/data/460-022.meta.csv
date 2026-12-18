@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,1.9,"The spatial variation in log price of the houses sold in Sydney, Australia, during 2001 based on the dataset SydneyRealEstate within the R package HRW. The averaging was done on a 50 by 50 rectangular longitude by latitude pixel mesh. The pixels where no data were recorded are left blank. Data are present in only 836 out of 2500 pixels.",,,836,150.6,151.4,-34.2,-33.5

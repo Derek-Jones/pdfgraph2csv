@@ -38,7 +38,7 @@ import math
 from typing import TYPE_CHECKING, Any, Callable
 
 from ..model import Blob, PartKey, Path, Text, check_step
-from ..rules import run_steps
+from ..rules import PlugPoint, run_steps
 from ..scales import find_break_marks
 from .discs import pixel_discs_as_paths, strip_discs_as_paths
 from .drawn_numbers import attach_vector_minus, join_dashed_dates, stacked_fractions
@@ -122,7 +122,7 @@ def _drop_repeated_texts(d: Drawing) -> None:
 
 
 def _drop_hidden_glyphs(d: Drawing) -> None:
-    d.it.texts = drop_hidden_glyphs(d.it.texts, d.covers, page=d.page)
+    d.it.texts = drop_hidden_glyphs(d.it.texts, d.covers, page=d.page, pictures=d.it.pictures)
 
 
 def _drop_hidden_paths(d: Drawing) -> None:
@@ -180,7 +180,7 @@ def _dashed_dates(d: Drawing) -> None:
     d.words[:] = join_dashed_dates(d.words, d.it.paths)
 
 
-NORMALISERS = [
+NORMALISERS: PlugPoint[Normaliser] = PlugPoint("NORMALISERS", [
     Normaliser("drop_clipped_texts", _drop_clipped_texts,
                "text whose middle is outside its clipping box or form is not seen"),
     Normaliser("drop_tiny_texts", _drop_tiny_texts, "text under 1 pt high is not seen"),
@@ -205,7 +205,7 @@ NORMALISERS = [
     Normaliser("billions", _billions, "'2.00B' among millions is billions, not bytes"),
     Normaliser("vector_minus", _vector_minus, "a drawn bar just before a number is its minus sign"),
     Normaliser("dashed_dates", _dashed_dates, "numbers joined by drawn dashes into a date (2019-05-13)"),
-]
+])
 
 
 def normalise_page(it: Interpreter, page: Page, tracer: Tracer | None = None) -> Drawing:

@@ -1,0 +1,19 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,Write cache enabled,0,0.5KB,5.13421201,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,0.5KB,0.1168414,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,0,1KB,10.13896591,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,1KB,0.1168414,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,1,1KB,76.81300761,dimgray,#707070
+1,1,filled-square,Write cache enabled,0,2KB,19.11315512,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,2KB,0.21347252,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,0,4KB,34.82572137,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,4KB,0.52573689,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,0,8KB,57.6122507,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,8KB,0.91129929,darkslategray,#3b3b3b
+1,1,filled-diamond,Write cache disabled,1,8KB,76.8011093,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,0,16KB,57.70840442,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,16KB,1.82547624,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,0,32KB,57.70840442,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,32KB,3.51030531,darkslategray,#3b3b3b
+1,1,filled-square,Write cache enabled,0,64KB,57.70840442,dimgray,#707070
+1,1,filled-diamond,Write cache disabled,0,64KB,6.61341096,darkslategray,#3b3b3b

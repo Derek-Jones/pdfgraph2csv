@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,3,Plot of Marginal Score Multiplied by Density for Increasing r,Matplotlib v3.9.4,matplotlib,817,-3,3,-0.4,0.4

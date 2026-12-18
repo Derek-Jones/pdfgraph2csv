@@ -11,9 +11,10 @@ inside the PERL chart).  Each bar is given its group's name ("x_group").
 from __future__ import annotations
 
 import math
+from typing import cast
 
 from ..geometry import median
-from ..model import GraphGeometry, GraphText, Symbol, Text, text_of
+from ..model import GraphGeometry, GraphText, Path, Symbol, Text, text_of
 from ..parse import parse_range, shift_range_label
 
 # the end of a slanted label that points at its group: 0.35 em up from the
@@ -174,7 +175,7 @@ def group_categories(g: GraphGeometry, bars: list[Symbol]) -> None:
     one category as a whole: between two neighbouring category labels the
     sets part at the widest gap between groups (a bar of the first group of
     a set may lie nearer the previous label than its own).  Sets
-    b["x_category"] (and its place along the axis, b["x_rank"]) on every
+    b["slot"] (and its place along the axis) on every
     bar of such groups.  Only when there are more
     groups (of two or more bars) than categories."""
     m = g["x"]["map"]
@@ -194,8 +195,7 @@ def group_categories(g: GraphGeometry, bars: list[Symbol]) -> None:
         c = (lo + hi) / 2
         k = sum(1 for x in cuts if x < c)
         for b in bs:
-            b["x_category"] = ticks[k][1]
-            b["x_rank"] = k
+            b["slot"] = (ticks[k][1], k)
 
 
 _SKIP_STEP_FRAC = 0.2   # bars evenly spaced: steps within 20% of the mean
@@ -210,11 +210,11 @@ def unlabelled_categories(g: GraphText, bars: list[Symbol]) -> None:
     there is no room for them all (Peruma_PhD-096: every second bar of
     Fig. 6.2 named, every third of Fig. 6.1).  The bars between are
     categories of their own whose names are not shown: their x is left
-    empty rather than given the nearest name.  Sets b["x_category"] (the
-    name, or "") and b["x_rank"] (the place along the axis) on every bar."""
+    empty rather than given the nearest name.  Sets b["slot"] (the name,
+    or "", and the place along the axis) on every bar."""
     m = g["x"]["map"]
     if m["kind"] != "nominal" or g["rot"] or not bars or \
-            any(b.get("x_category") is not None for b in bars):
+            any("slot" in b for b in bars):
         return
     ticks = sorted(m["ticks"])
     if len(ticks) < 3 or len({b["rgb"] for b in bars}) != 1:
@@ -241,8 +241,7 @@ def unlabelled_categories(g: GraphText, bars: list[Symbol]) -> None:
     rank = {x: i for i, x in enumerate(xs)}
     for b in bars:
         x = round(b["cx"], 2)
-        b["x_category"] = named.get(x, "")
-        b["x_rank"] = rank[x]
+        b["slot"] = (named.get(x, ""), rank[x])
 
 
 _SLOT_TOUCH_FRAC = 0.25  # bars of a group: apart by under a quarter of a bar width
@@ -261,10 +260,10 @@ def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
     take the range of its neighbour moved by whole bins when the labels
     are ranges stepping by their own width per slot ("(8,10]" between
     "(6,8]" and "(10,12]"), else no name (unlabelled_categories).  Sets
-    b["x_category"] and b["x_rank"] (the slot)."""
+    b["slot"] (the category's name and place)."""
     m = g["x"]["map"]
     if m["kind"] != "nominal" or g["rot"] or len(bars) < 2 or \
-            any(b.get("x_category") is not None for b in bars):
+            any("slot" in b for b in bars):
         return
     ticks = sorted(m["ticks"])
     if len(ticks) < 2:
@@ -320,8 +319,7 @@ def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
     first = min(min(slots.values()), min(named))
     for b in bars:
         j = slots[id(b)]
-        b["x_category"] = named.get(j, names.get(j, ""))
-        b["x_rank"] = j - first
+        b["slot"] = (named.get(j, names.get(j, "")), j - first)
 
 
 def _slot_ranges(named: dict[int, str], slots: set[int]) -> dict[int, str]:
@@ -354,3 +352,60 @@ def _slot_ranges(named: dict[int, str], slots: set[int]) -> dict[int, str]:
 
 
 __all__ = ["bar_groups", "group_categories", "label_bar_groups", "unlabelled_categories", "unlabelled_groups"]
+
+
+_DIVIDER_SPAN = 0.8      # a divider runs across 80% of the plot's height or more (Krueger_PhD-066: all of it)
+_DIVIDER_OFF_PT = 1.0    # and stands off every category's place by 1 pt or more
+_DIVIDER_ROW_EMS = 0.5   # group names on one row: centres level within half a size
+_DIVIDER_REACH_EMS = 4   # within 4 font sizes under the plot (Krueger_PhD-066: 3.6; its caption 4.8)
+
+
+def divider_groups(g: GraphGeometry, symbols: list[Symbol], paths: list[Path], texts: list[Text]) -> None:
+    """Groups of categories parted by dashed upright lines across the plot,
+    each named by a word under the category labels (Krueger_PhD-066's
+    violins: "activities", "benefits" and "costs" under FD ... total, two
+    dotted lines between them): the symbols of each group get its name
+    ("x_group").  The dividers stand between categories (1 pt off each
+    place or more) and run across 80% of the plot or more; every group has
+    a name - the lowest word centred in its span, a word (no number), under
+    the plot, the names level with each other and lower than every other
+    word of their groups."""
+    m = g["x"]["map"]
+    if m.get("kind") != "nominal":
+        return
+    places = sorted(c for c, _ in cast("list[tuple[float, str]]", m.get("ticks") or []))
+    x0, y0, x1, y1 = g["rect"]
+    cuts = []
+    for p in paths:
+        if not p.stroke or not p.dash or len(p.subpaths) != 1 or len(p.subpaths[0].segs) != 1:
+            continue
+        (ax, ay), (bx, by) = p.subpaths[0].start, p.subpaths[0].segs[0][-1]
+        if abs(ax - bx) > 0.1 or not x0 + _DIVIDER_OFF_PT < ax < x1 - _DIVIDER_OFF_PT:
+            continue
+        if min(ay, by) > y0 + (1 - _DIVIDER_SPAN) * (y1 - y0) or max(ay, by) < y1 - (1 - _DIVIDER_SPAN) * (y1 - y0):
+            continue
+        if any(abs(ax - c) < _DIVIDER_OFF_PT for c in places):
+            continue
+        cuts.append(ax)
+    if not cuts:
+        return
+    edges = [x0] + sorted({round(c, 2) for c in cuts}) + [x1]
+    names = []
+    for lo, hi in zip(edges, edges[1:]):
+        under = [t for t in texts if lo < t["center"][0] < hi and t["bbox"][3] < y0 and text_of(t).strip()
+                 and not t.get("rotated") and y0 - t["bbox"][1] <= _DIVIDER_REACH_EMS * (t.get("size") or 1.0)]
+        words = [t for t in under if t.get("value") is None]
+        if not words:
+            return
+        low = min(words, key=lambda t: t["center"][1])
+        size = low.get("size") or 1.0
+        if any(t is not low and t["center"][1] < low["center"][1] + _DIVIDER_ROW_EMS * size for t in under):
+            return
+        names.append((lo, hi, low))
+    ys = [t["center"][1] for _, _, t in names]
+    if max(ys) - min(ys) > _DIVIDER_ROW_EMS * (names[0][2].get("size") or 1.0):
+        return
+    for s in symbols:
+        for lo, hi, t in names:
+            if lo < s["cx"] < hi:
+                s["x_group"] = text_of(t).strip()

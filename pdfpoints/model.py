@@ -57,6 +57,7 @@ from typing import (
     Any,
     Callable,
     ClassVar,
+    Final,
     Generic,
     Literal,
     NamedTuple,
@@ -69,7 +70,10 @@ from typing import (
 )
 
 if TYPE_CHECKING:                       # (typing has them from Python 3.11 and 3.10)
+    from pdfminer.pdftypes import PDFStream
     from typing_extensions import Required, TypeIs
+
+    from .producers.profiles import Profile
 else:
     # (the names the annotations use, for readers of them at run time -
     # typeguard)
@@ -87,6 +91,10 @@ else:
             from typing_extensions import TypeIs
         except ImportError:
             pass
+    from pdfminer.pdftypes import PDFStream
+    # (a producer's profile is a class of a layer above: at run time any
+    # value passes for it - typeguard checks the graph records' other keys)
+    Profile = Any
 
 
 # Shapes of the tuples the records and the steps pass around (page points)
@@ -328,9 +336,9 @@ class Subpath:
 
     __slots__ = ("_box", "_cls", "_flat", "_thin", "closed", "segs", "start")
 
-    start: Point            # (x, y) of its first point
-    segs: Segs              # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
-    closed: bool            # closed with h (or by being filled)
+    start: Final[Point]      # (x, y) of its first point
+    segs: Final[Segs]       # [("l", (x, y)) | ("c", (x1, y1), (x2, y2), (x3, y3)), ...], compactly
+    closed: Final[bool]     # closed with h (or by being filled)
     _box: tuple[float, float, float, float]  # memo: its box (geometry.subpath_bbox)
     _cls: tuple[Any, ...] | None  # memo: classify_subpath's result, packed (shapes._classify_packed)
     _flat: Poly             # memo: the subpath's vertices with curves flattened
@@ -374,7 +382,12 @@ class Drawn(NamedTuple):
 class Path:
     """A painted path (interpreter.py), in drawing order: an object of
     slots, not a dict - a path dict of ten keys took 272 bytes, the slots
-    136 (460-201's 300 000 paths).  Read its fields as attributes.  (Read
+    136 (460-201's 300 000 paths).  Read its fields as attributes.  Its
+    fields are Final, as are a subpath's geometry (Subpath): set when it is
+    made and never changed (mypy rejects an assignment), so that what a
+    step measured of a path - its memos, an index of the page's paths -
+    still holds for the steps after; a change is a new path (replace).
+    Only `hatched`, a note the symbols stage makes, is set later.  (Read
     as a dict too - p["fill"], p.get("clip") - for code that holds a path
     without knowing it: slower, and not visible to mypy, which reports
     every such use so that it is written as an attribute.)"""
@@ -396,19 +409,19 @@ class Path:
         "subpaths",
     )
 
-    idx: int                # drawing step (shared numbering with texts and images)
-    subpaths: list[Subpath]
-    fill: bool
-    stroke: bool
-    fill_rgb: RGB | None    # (r, g, b), 0..1
-    stroke_rgb: RGB | None
-    draw: Drawn             # resolution, scale, tool and form (shared)
-    style: DrawStyle | None  # (line width, cap, join, decimals, form, ExtGState) of a stroke
-    opaque: bool            # fill alpha >= 0.99 (can hide what is under it)
-    clip: Box | None        # (x0, y0, x1, y1) of the clipping path's box, or None
-    dash: tuple[float, ...] | None  # a stroke's dash pattern, in page points (None: solid)
-    rebuilt: str | None     # made by the normalisation stage ("strip disc": a fan of triangles)
-    painted: str | None     # "fill and stroke": two paths of one outline joined (normalise.py)
+    idx: Final[int]                # drawing step (shared numbering with texts and images)
+    subpaths: Final[list[Subpath]]
+    fill: Final[bool]
+    stroke: Final[bool]
+    fill_rgb: Final[RGB | None]    # (r, g, b), 0..1
+    stroke_rgb: Final[RGB | None]
+    draw: Final[Drawn]             # resolution, scale, tool and form (shared)
+    style: Final[DrawStyle | None]  # (line width, cap, join, decimals, form, ExtGState) of a stroke
+    opaque: Final[bool]            # fill alpha >= 0.99 (can hide what is under it)
+    clip: Final[Box | None]        # (x0, y0, x1, y1) of the clipping path's box, or None
+    dash: Final[tuple[float, ...] | None]  # a stroke's dash pattern, in page points (None: solid)
+    rebuilt: Final[str | None]     # made by the normalisation stage ("strip disc": a fan of triangles)
+    painted: Final[str | None]     # "fill and stroke": two paths of one outline joined (normalise.py)
     hatched: bool           # a rectangle holding a hatch pattern (stages.symbols._drop_hatch_dots)
 
     def __init__(self, idx: int, subpaths: list[Subpath], fill: bool, stroke: bool, fill_rgb: RGB | None,
@@ -537,8 +550,25 @@ class Blob(TypedDict, total=False):
 
 # a text or an unread word: whatever may serve as a category or legend label
 Label = Union[Text, Blob]   # (Union: the program runs on Python 3.9 too)
-# a labelled tick: ((tick position, its value or category name), its label)
-Labelled = tuple[tuple[float, Union[float, str]], Label]
+# a labelled tick: ((tick position, its value), its label) on a scale,
+# ((tick position, its category name), its label) on a category axis
+NumberLabel = tuple[tuple[float, float], Label]
+NameLabel = tuple[tuple[float, str], Label]
+# either, while the kind of axis is not yet known (a run-time alias)
+Labelled = Union[NumberLabel, NameLabel]
+
+
+def split_labels(labelled: Sequence[Labelled]) -> tuple[list[NumberLabel], list[NameLabel]]:
+    """Labelled ticks parted into those with numbers and those with names
+    (an axis has one kind or the other: LabelPairs.of)."""
+    nums: list[NumberLabel] = []
+    names: list[NameLabel] = []
+    for (t, v), tx in labelled:
+        if isinstance(v, str):
+            names.append(((t, v), tx))
+        else:
+            nums.append(((t, v), tx))
+    return nums, names
 
 
 # a tick's value: a number on a scale, a name on a category axis
@@ -559,6 +589,16 @@ class LabelPairs(list[tuple[float, TickValue]], Generic[TickValue]):
         self.angles = angles
         self.items: list[Label] = list(items)
         self.between: float = 0.0         # labels set between the ticks: the value step (tick_labels._between_ticks)
+
+    @overload
+    @staticmethod
+    def of(labelled: Sequence[NumberLabel]) -> ScaleTicks: ...
+    @overload
+    @staticmethod
+    def of(labelled: Sequence[NameLabel]) -> NameTicks: ...
+    @overload
+    @staticmethod
+    def of(labelled: Sequence[Labelled]) -> Ticks: ...
 
     @staticmethod
     def of(labelled: Sequence[Labelled]) -> Ticks:
@@ -653,14 +693,16 @@ class Symbol(TypedDict, total=False):
     paint_rgb: RGB | None   # fill colour of a filled-and-stroked marker
     outline_rgb: RGB | None  # its outline colour
     idx: int                # drawing step of its path
+    made_by: str            # PDFPOINTS_PROVENANCE: the first rule or step that added it (devtools/provenance.py)
     last: int               # drawing step of its last piece (line series)
     clip: Box | None        # clipping box: which graph it belongs to
     res: float | None       # coordinate resolution (Path.res; None: a picture)
     scale: float | None     # Path.scale
     tool: str | None        # Path.tool
     image: bool             # a small picture used as a marker
-    picture: bool           # a heat-map cell read from a picture (colourbar.py)
-    cell: bool              # a framed heat-map cell with no colour bar, written as a filled square (colourbar.py)
+    picture: bool           # a heat-map cell read from a picture (charts.heat_tiles)
+    cell: bool              # a framed heat-map cell with no colour bar, written as a filled square (charts.heat_tiles)
+    key_value: str          # a heat-map cell's value read off a key of labelled ranges (charts.colour_key)
     marker: bool            # a dash marker (thin rectangle) rather than a bar
     patch: bool             # a bar-legend swatch
     frame: Box              # the legend frame round it (filters.placed.mark_legend_frames)
@@ -675,14 +717,15 @@ class Symbol(TypedDict, total=False):
     base_x: float           # the near end of a floating horizontal stack segment
     floor_y: float          # the bottom of an upright bar standing on nothing (charts.bar_ranges.floating_columns)
     ridge: tuple[str, float] # a ridgeline plot's corner: its category and height over its baseline (charts.ridges)
+    ridge_x: bool           # ... of a ridgeline turned on its side: the category and height along x (charts.ridges)
+    bean: bool              # a bean plot's point (charts.beans): no legend key
     span_x: Point           # a bar whose width carries a value: its left and right edges (charts.bar_ranges.span_bars)
     span_y: Point           # a horizontal bin's bottom and top edges (charts.bars._numeric_hbars)
     vbar: Point             # (low, high) of a lone capped error bar
     label: str              # its data label (datalabels.py)
-    value: float | None     # its colour-bar value (colourbar.py)
+    value: float | None     # its colour-bar value (colourbar.py); a key's range is key_value
     x_group: str            # the group label of a bar (grouplabels.py)
-    x_category: str         # its category in a group of categories
-    x_rank: int             # its place in that group
+    slot: tuple[str, int]   # its category in a group of categories ("" unnamed) and its place in that group (text.grouplabels)
     x_value: float | None   # a printed value, its x as written (charts.valuecol)
     x_text: str             # that value's text
     x_printed: tuple[str, str]  # a value printed at a bar's end and a bracketed one after it, or "" (naming.barpairs)
@@ -706,6 +749,8 @@ class _ScaleFit(TypedDict, total=False):
 
 class LinearMap(_ScaleFit, total=False):
     kind: Required[Literal["linear"]]
+    days: tuple[float, float]   # a date axis drawn in days: day number = a * position + b (axes.checks.date_days)
+    months: list[tuple[float, float]]  # month names alone, no year: (position, month) at each tick, read between them (axes.build._month_pieces)
 
 
 class LogMap(_ScaleFit, total=False):
@@ -729,17 +774,16 @@ class PiecewiseMap(_ScaleFit, total=False):
 
 
 class FuncMap(_ScaleFit, total=False):
-    """A scale other than linear or log (scales.func_fit): t = a * position
-    + b is the label value v transformed by `fn` - "symlog" (log of |v|
-    beyond `lt`, linear within, t = K at lt, K = `k`), "logit" (ln(p / (1 -
-    p))), "probit" (the standard normal quantile of p), "sqrt" (square
-    root) or "reciprocal" (1 / v); p = v / `mult` (100 for labels in
-    percent)."""
+    """A scale other than linear or log (funcscales.func_fit): t = a *
+    position + b is p = v / `mult` (100 for labels in percent, times an
+    axis multiplier) transformed by the kind `fn` (funcscales's table)
+    with its `params`: () for a kind without, (w,) for asinh's width, (lam,)
+    for the Box-Cox family's, (lt, k) for symlog's (log of |p| beyond lt,
+    linear within, t = k at lt)."""
     kind: Required[Literal["func"]]
     fn: Required[str]
     mult: Required[float]
-    lt: float
-    k: float
+    params: Required[tuple[float, ...]]
 
 
 ScaleMap = LinearMap | LogMap | PiecewiseMap | FuncMap    # (a number at every position)
@@ -802,23 +846,24 @@ class TwinInfo(TypedDict, total=False):
 
 
 class FacetInfo(TypedDict, total=False):
-    """A cell of a facet grid (graphs.facets): its grid, the names it adds
+    """A panel of a lattice read as one graph (graphs.facets, graphs.lattice): its grid, the names it adds
     to its categories (column, row; or the panel's number or title) and
     the grid's title."""
     grid: Required[str]
     names: Required[list[str]]
     title: Required[str]
-    series: bool            # a bar's series is written between (titled_facet_rows)
+    series: bool            # a bar's series is written between (titled panels: lattice.find_lattices)
     x_names: list[str]      # the name in its strip on top, a strip grid's: a second x value (output.rows)
     x_group: str            # the group named over that strip (output.rows' x_top_group)
     y_names: list[str]      # the name in its strip at its side: a second y value
+    axis_titles: tuple[str, str]  # the x and y descriptions of the whole grid (a lattice of described panels)
 
 
 class Picture(TypedDict):
     """An image drawn on the page (interpreter.py): where it lies, its
     pdfminer image XObject, and the matrix placing it."""
     box: Box
-    xobj: Any
+    xobj: PDFStream
     ctm: Matrix
 
 
@@ -837,6 +882,7 @@ class ColourStrip(TypedDict, total=False):
     rgb: Required[list[RGB]]
     ctm: Matrix
     idx: int                # drawing step
+    places: list[float]     # each pixel's centre along the bar, when the steps are uneven (charts.colourbar.rect_strips)
 
 
 class ColourBar(TypedDict, total=False):
@@ -885,12 +931,12 @@ class _AxisBase(TypedDict, total=False):
     pos: Required[float]    # position of the axis line across
     brackets: bool          # a category axis made of brackets (axes.brackets)
     legend_names: bool      # a category x axis named by a legend (axes.legend_categories)
+    inside_names: bool      # a category x axis named inside its frame (axes.inside_names)
     lo: Required[float]     # extent along
     hi: Required[float]
     tick_pos: list[float]   # tick positions of the labelled ticks
     tick_len: float
     tick_unc: float         # uncertainty of the tick positions
-    labels: list[Labelled]  # [((tick position, its value or name), its label)]
     has_line: bool          # an axis line runs along the ticks
     inside: int             # the ticks point into the plot
     label_ticks: bool       # ticks found from the labels alone
@@ -913,6 +959,7 @@ class AnyAxis(_AxisBase, total=False):
     its two kinds (Axis below)."""
     ticks: Required[Ticks]  # tick positions along, with their numbers or names
     map: AxisMap            # page position -> value
+    labels: list[NumberLabel] | list[NameLabel]  # [((tick position, its value or name), its label)]
 
 
 if TYPE_CHECKING:
@@ -921,11 +968,13 @@ if TYPE_CHECKING:
         function) and ticks with numbers."""
         ticks: Required[ScaleTicks]
         map: ScaleMap
+        labels: list[NumberLabel]
 
     class CategoryAxis(_AxisBase, total=False):
         """An axis of categories: a nominal map and ticks with names."""
         ticks: Required[NameTicks]
         map: NominalMap
+        labels: list[NameLabel]
 
     # an axis is one kind or the other: its map and its ticks agree
     Axis = Union[ScaleAxis, CategoryAxis]
@@ -949,12 +998,15 @@ def axis_copy(a: Axis, **changes: object) -> Axis:
 
 def new_axis(record: AnyAxis) -> Axis:
     """An axis record as built from a map and ticks of either kind: its
-    kind follows its map (a nominal map and names, or a scale and numbers;
-    checked with PDFPOINTS_CHECK_MODEL only)."""
+    kind follows its map (a nominal map and names, or a scale and numbers,
+    in its ticks and its labels; checked with PDFPOINTS_CHECK_MODEL only)."""
     if CHECKING:
         m = record.get("map")
         if m is not None and (m["kind"] == "nominal") != isinstance(record["ticks"], NameTicks) and record["ticks"]:
             raise TypeError(f"axis of a {m['kind']} map with {type(record['ticks']).__name__}")
+        if m is not None and any(isinstance(v, str) != (m["kind"] == "nominal")
+                                 for (_t, v), _tx in record.get("labels") or ()):
+            raise TypeError(f"axis of a {m['kind']} map with labels of the other kind")
     return cast("Axis", record)
 
 
@@ -985,6 +1037,17 @@ def as_category(a: Axis) -> CategoryAxis | None:
 TimelineEvent = tuple[float, float, float, str, int, Optional[RGB]]
 
 
+class ProducerNote(TypedDict, total=False):
+    """What a habit of a graph's producer means for its points
+    (producers.producer_notes, coverage_notes; the JSON output's
+    producer_notes): the habit, what it means, and what was found."""
+    habit: Required[str]
+    note: Required[str]
+    closer_than_pt: float | None       # coincident_drawn_once: the separation measured
+    corners_without_points: list[str]  # corner_points_dropped: the corners with no point
+    points_outside: int                # draws_outside_limits: points reported outside the plot
+
+
 class _GraphGeometry(TypedDict, total=False):
     """A graph as the graphs package finds it: a pair of axes and the box
     they span, fixed once the graphs are found (stages.graphs).  Steps
@@ -1008,7 +1071,7 @@ class _GraphGeometry(TypedDict, total=False):
     y2: Axis
     paper: Box | None       # the background box it is drawn on (graphs.set_graph_backgrounds)
     bg: int                 # drawing step of its plot background (-1: none)
-    facet: FacetInfo        # a cell of a facet grid (facets; facet grids without strips: titles stage)
+    facet: FacetInfo        # a panel of a lattice read as one graph (facets: light-strip grids; lattice.find_lattices: all)
     strip_names: dict[str, str]  # a panel of its own named by strips: "x" over its column, "y" beside its row (facets.strip_named_panels)
     made_by: str            # the graph steps that made and remade it, in order ("corner_pairs > twin_graphs")
     radial: str             # a polar, radar or ternary chart (graphs.radial): its kind
@@ -1035,9 +1098,9 @@ class _GraphText(_GraphGeometry, total=False):
     tool_guess: str         # styles.guess_tool (not for radial charts)
     tool_scores: dict[str, float]  # --habits: each program's score (styles.score_tool)
     tool_evidence: list[str]       # --habits: the evidence that scored
-    producer: Any                  # producers.profiles.Profile or None: the producer's profile
-                                   # (producers.graph_profile; Any: producers is a layer above)
-    producer_notes: list[dict[str, Any]]   # what the producer's habits mean for its points (producers.producer_notes)
+    producer: Profile | None       # the producer's profile (producers.graph_profile; imported for
+                                   # annotations only: producers is a layer above)
+    producer_notes: list[ProducerNote]     # what the producer's habits mean for its points (producers.producer_notes)
     producer_guess: dict[str, Any]         # --json, --habits, no profile: the likeliest routes (producers.fingerprint)
 
 
@@ -1045,6 +1108,7 @@ class _GraphOut(_GraphText, total=False):
     """A graph as the chart and naming steps and the writers see it: what
     they add for the output (twin scales, the colour-bar column's name)."""
     twin: TwinInfo          # a scale on both sides (graphs.twin_axes)
+    chart_by: str           # the chart steps that changed its points, and the one that finished it
     twin_map: dict[str, str] # series name -> the scale it is read against
     twin_unsure: set[str]   # the series whose scale is not known (warned about)
     value_name: str         # the colour-bar column's name
@@ -1080,9 +1144,10 @@ class AnyGraph(TypedDict, total=False):
     tool_guess: str
     tool_scores: dict[str, float]
     tool_evidence: list[str]
-    producer: Any
-    producer_notes: list[dict[str, Any]]
+    producer: Profile | None
+    producer_notes: list[ProducerNote]
     producer_guess: dict[str, Any]
+    chart_by: str
     twin: TwinInfo
     twin_map: dict[str, str]
     twin_unsure: set[str]
@@ -1237,7 +1302,7 @@ def _items(seq: Any) -> Any:
 def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str) -> Callable[[Any], bool]:
     def num(v: Any) -> bool:
         return isinstance(v, (int, float))
-    if name == "Required":
+    if name in ("Required", "Final"):
         a = args[0]
         assert a is not None
         return a
@@ -1279,6 +1344,12 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
     if name == "Labelled":
         return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
             and isinstance(v[1], dict)
+    if name == "NumberLabel":
+        return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
+            and num(v[0][1]) and isinstance(v[1], dict)
+    if name == "NameLabel":
+        return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
+            and isinstance(v[0][1], str) and isinstance(v[1], dict)
     if name == "TimelineEvent":
         return lambda v: isinstance(v, tuple) and len(v) == 6 and all(num(x) for x in v[:3]) and \
             isinstance(v[3], str) and isinstance(v[4], int)
@@ -1304,12 +1375,15 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, Poly)
     if name == "Drawn":
         return lambda v: isinstance(v, Drawn)
+    if name in ("Profile", "PDFStream"):
+        # (classes of layers above, or of pdfminer: told by class name)
+        return lambda v: type(v).__name__ == name
     if name == "Subpath":
         return lambda v: isinstance(v, Subpath)
     if name == "Path":
         return lambda v: isinstance(v, Path)
     if name in ("Text", "Blob", "Label", "Symbol", "Axis", "AnyAxis", "ScaleAxis", "CategoryAxis", "GraphGeometry", "GraphText", "GraphOut", "TickGroup", "TwinInfo", "FacetInfo",
-                "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis"):
+                "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis", "ProducerNote"):
         return lambda v: isinstance(v, dict)   # (checked as records of their own)
     raise ValueError(f"model.py: cannot check the type {name!r} in {text!r}")
 

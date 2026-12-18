@@ -1,0 +1,455 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,box-min,Chao and Jost approach,0,24.999,freetype2,-1.4386,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,24.999,freetype2,-1.0535,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,24.999,freetype2,-0.8114,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,24.999,freetype2,-0.4032,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,24.999,freetype2,-0.077,salmon,#f8766d
+1,1,box-min,Our approach,0,24.999,freetype2,-0.1618,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,24.999,freetype2,0.3699,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,24.999,freetype2,0.7055,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,24.999,freetype2,0.9775,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,24.999,freetype2,1.6373,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,37.498,freetype2,-1.5444,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,37.498,freetype2,-0.8866,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,37.498,freetype2,-0.4723,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,37.498,freetype2,-0.273,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,37.498,freetype2,0.4716,salmon,#f8766d
+1,1,box-min,Our approach,0,37.498,freetype2,0.4323,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,37.498,freetype2,0.9917,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,37.498,freetype2,1.2894,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,37.498,freetype2,1.6339,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,37.498,freetype2,2.0007,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,50,freetype2,-1.341,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,50,freetype2,-0.8087,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,50,freetype2,-0.4425,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,50,freetype2,-0.2018,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,50,freetype2,0.4228,salmon,#f8766d
+1,1,box-min,Our approach,0,50,freetype2,0.3326,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,50,freetype2,1.0582,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,50,freetype2,1.5952,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,50,freetype2,1.8258,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,50,freetype2,2.1994,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,62.499,freetype2,-1.8672,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,62.499,freetype2,-1.225,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,62.499,freetype2,-0.8826,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,62.499,freetype2,-0.5042,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,62.499,freetype2,-0.1041,salmon,#f8766d
+1,1,box-min,Our approach,0,62.499,freetype2,-0.315,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,62.499,freetype2,0.456,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,62.499,freetype2,1.0839,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,62.499,freetype2,1.4006,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,62.499,freetype2,2.3635,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,75.001,freetype2,-2.112,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,75.001,freetype2,-1.5539,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,75.001,freetype2,-1.128,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,75.001,freetype2,-0.9511,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,75.001,freetype2,-0.692,salmon,#f8766d
+1,1,box-min,Our approach,0,75.001,freetype2,-0.277,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,75.001,freetype2,0.4262,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,75.001,freetype2,0.635,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,75.001,freetype2,0.9124,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,75.001,freetype2,1.366,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,87.5,freetype2,-2.0496,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,87.5,freetype2,-1.6536,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,87.5,freetype2,-1.3627,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,87.5,freetype2,-1.0874,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,87.5,freetype2,-0.5042,salmon,#f8766d
+1,1,box-min,Our approach,0,87.5,freetype2,0.0105,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,87.5,freetype2,0.2817,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,87.5,freetype2,0.5713,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,87.5,freetype2,0.8751,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,87.5,freetype2,1.5484,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,99.998,freetype2,-2.2652,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,99.998,freetype2,-1.7648,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,99.998,freetype2,-1.461,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,99.998,freetype2,-1.244,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,99.998,freetype2,-0.907,salmon,#f8766d
+1,1,box-min,Our approach,0,99.9979,freetype2,-0.2397,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,99.9979,freetype2,0.3028,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,99.9979,freetype2,0.4662,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,99.9979,freetype2,0.7171,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,99.9979,freetype2,1.2541,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,112.501,freetype2,-2.3927,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,112.501,freetype2,-1.9174,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,112.501,freetype2,-1.6739,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,112.501,freetype2,-1.4074,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,112.501,freetype2,-0.7103,salmon,#f8766d
+1,1,box-min,Our approach,0,112.501,freetype2,-0.4357,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,112.501,freetype2,0.0261,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,112.501,freetype2,0.3299,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,112.501,freetype2,0.616,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,112.501,freetype2,1.0161,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,124.999,freetype2,-2.7609,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,124.999,freetype2,-2.0808,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,124.999,freetype2,-1.8726,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,124.999,freetype2,-1.6258,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,124.999,freetype2,-1.1979,salmon,#f8766d
+1,1,box-min,Our approach,0,124.999,freetype2,-0.6303,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,124.999,freetype2,-0.0546,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,124.999,freetype2,0.1739,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,124.999,freetype2,0.3767,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,124.999,freetype2,1.0202,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,24.999,gif2png,-3.2403,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,24.999,gif2png,-2.3324,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,24.999,gif2png,-1.6197,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,24.999,gif2png,-1.0121,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,24.999,gif2png,0.0261,salmon,#f8766d
+1,1,box-min,Our approach,0,24.999,gif2png,-1.7424,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,24.999,gif2png,0.7191,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,24.999,gif2png,1.6318,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,24.999,gif2png,2.7446,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,24.999,gif2png,3.9862,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,37.501,gif2png,-3.6357,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,37.501,gif2png,-2.4958,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,37.501,gif2png,-1.5573,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,37.501,gif2png,-1.2447,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,37.501,gif2png,-0.3516,salmon,#f8766d
+1,1,box-min,Our approach,0,37.501,gif2png,-2.6619,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,37.501,gif2png,-1.1491,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,37.501,gif2png,0.7394,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,37.501,gif2png,1.7898,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,37.501,gif2png,4.1829,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,49.999,gif2png,-4.684,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,49.999,gif2png,-3.0328,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,49.999,gif2png,-1.6814,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,49.999,gif2png,-1.4861,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,49.999,gif2png,-0.3136,salmon,#f8766d
+1,1,box-min,Our approach,0,49.999,gif2png,-3.7374,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,49.999,gif2png,-1.5763,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,49.999,gif2png,-0.3136,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,49.999,gif2png,1.4386,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,49.999,gif2png,3.9659,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,62.502,gif2png,-5.1045,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,62.502,gif2png,-3.2214,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,62.502,gif2png,-1.9804,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,62.502,gif2png,-1.4006,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,62.502,gif2png,-0.3164,salmon,#f8766d
+1,1,box-min,Our approach,0,62.502,gif2png,-3.9293,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,62.502,gif2png,-3.0566,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,62.502,gif2png,-0.553,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,62.502,gif2png,0.7245,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,62.502,gif2png,2.3866,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,75,gif2png,-4.7017,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,75,gif2png,-3.2295,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,75,gif2png,-1.8882,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,75,gif2png,-1.4915,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,75,gif2png,-0.3028,salmon,#f8766d
+1,1,box-min,Our approach,0,75,gif2png,-4.1863,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,75,gif2png,-2.7202,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,75,gif2png,-0.9422,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,75,gif2png,0.0505,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,75,gif2png,2.1723,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,87.499,gif2png,-4.5769,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,87.499,gif2png,-3.3821,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,87.499,gif2png,-2.0774,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,87.499,gif2png,-1.4617,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,87.499,gif2png,-0.3069,salmon,#f8766d
+1,1,box-min,Our approach,0,87.499,gif2png,-4.3796,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,87.499,gif2png,-3.1013,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,87.499,gif2png,-1.1884,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,87.499,gif2png,-0.4479,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,87.499,gif2png,1.2792,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,100,gif2png,-4.5538,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,100,gif2png,-3.2627,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,100,gif2png,-2.074,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,100,gif2png,-1.4624,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,100,gif2png,-0.298,salmon,#f8766d
+1,1,box-min,Our approach,0,100.001,gif2png,-4.5972,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,100.001,gif2png,-2.8579,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,100.001,gif2png,-1.4902,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,100.001,gif2png,-0.7368,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,100.001,gif2png,0.9978,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,112.499,gif2png,-4.545,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,112.499,gif2png,-2.9989,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,112.499,gif2png,-1.8543,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,112.499,gif2png,-1.4549,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,112.499,gif2png,-0.3014,salmon,#f8766d
+1,1,box-min,Our approach,0,112.499,gif2png,-4.739,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,112.499,gif2png,-2.6267,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,112.499,gif2png,-1.5695,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,112.499,gif2png,-0.7598,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,112.499,gif2png,1.0527,darkturquoise,#00bfc4
+1,1,filled-square,Chao and Jost approach,1,121.901,gif2png,-10.7097,white,#ffffff
+1,1,filled-rectangle,Chao and Jost approach,1,121.901,gif2png,-10.7097,salmon,#f8766d
+1,1,box-min,Chao and Jost approach,0,125.002,gif2png,-4.5301,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,125.002,gif2png,-3.0037,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,125.002,gif2png,-1.8468,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,125.002,gif2png,-1.3559,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,125.002,gif2png,-0.2953,salmon,#f8766d
+1,1,box-min,Our approach,0,125.002,gif2png,-4.7701,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,125.002,gif2png,-2.3703,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,125.002,gif2png,-1.5078,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,125.002,gif2png,-0.6758,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,125.002,gif2png,1.1633,darkturquoise,#00bfc4
+1,1,filled-square,Our approach,1,216.375,gif2png,-10.7097,white,#ffffff
+1,1,filled-rectangle,Our approach,1,216.375,gif2png,-10.7097,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,25.001,jsoncpp,-3.6926,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,25.001,jsoncpp,-2.8389,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,25.001,jsoncpp,-2.4476,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,25.001,jsoncpp,-2.1411,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,25.001,jsoncpp,-1.343,salmon,#f8766d
+1,1,box-min,Our approach,0,25.001,jsoncpp,-2.3452,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,25.001,jsoncpp,-0.4927,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,25.001,jsoncpp,0.9056,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,25.001,jsoncpp,1.9255,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,25.001,jsoncpp,3.6465,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,37.499,jsoncpp,-3.7415,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,37.499,jsoncpp,-2.9393,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,37.499,jsoncpp,-2.6423,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,37.499,jsoncpp,-2.1581,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,37.499,jsoncpp,-0.9979,salmon,#f8766d
+1,1,box-min,Our approach,0,37.499,jsoncpp,-3.1332,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,37.499,jsoncpp,-1.7146,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,37.499,jsoncpp,-0.2018,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,37.499,jsoncpp,1.8936,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,37.499,jsoncpp,3.4302,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,49.998,jsoncpp,-3.7815,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,49.998,jsoncpp,-3.1447,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,49.998,jsoncpp,-2.6307,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,49.998,jsoncpp,-2.1072,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,49.998,jsoncpp,-0.9809,salmon,#f8766d
+1,1,box-min,Our approach,0,49.998,jsoncpp,-3.3143,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,49.998,jsoncpp,-1.7275,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,49.998,jsoncpp,-0.671,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,49.998,jsoncpp,1.0114,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,49.998,jsoncpp,3.6261,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,62.5,jsoncpp,-4.0466,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,62.5,jsoncpp,-3.0735,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,62.5,jsoncpp,-2.5446,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,62.5,jsoncpp,-2.0564,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,62.5,jsoncpp,-0.989,salmon,#f8766d
+1,1,box-min,Our approach,0,62.5,jsoncpp,-3.4573,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,62.5,jsoncpp,-1.8523,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,62.5,jsoncpp,-1.282,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,62.5,jsoncpp,1.3124,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,62.5,jsoncpp,3.5265,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,74.999,jsoncpp,-3.9774,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,74.999,jsoncpp,-3.1759,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,74.999,jsoncpp,-2.6972,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,74.999,jsoncpp,-1.8807,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,74.999,jsoncpp,-0.3062,salmon,#f8766d
+1,1,box-min,Our approach,0,74.999,jsoncpp,-3.5828,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,74.999,jsoncpp,-2.0509,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,74.999,jsoncpp,-1.4983,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,74.999,jsoncpp,1.1043,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,74.999,jsoncpp,2.8246,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,87.501,jsoncpp,-4.1395,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,87.501,jsoncpp,-2.9793,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,87.501,jsoncpp,-2.7094,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,87.501,jsoncpp,-1.7621,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,87.501,jsoncpp,-0.3089,salmon,#f8766d
+1,1,box-min,Our approach,0,87.501,jsoncpp,-3.7977,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,87.501,jsoncpp,-2.1493,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,87.501,jsoncpp,-1.3423,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,87.501,jsoncpp,0.5923,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,87.501,jsoncpp,2.6151,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,100,jsoncpp,-4.2643,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,100,jsoncpp,-2.8762,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,100,jsoncpp,-2.6009,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,100,jsoncpp,-1.6495,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,100,jsoncpp,-0.3001,salmon,#f8766d
+1,1,box-min,Our approach,0,99.9998,jsoncpp,-3.913,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,99.9998,jsoncpp,-2.1554,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,99.9998,jsoncpp,-1.2013,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,99.9998,jsoncpp,0.5204,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,99.9998,jsoncpp,2.8545,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,112.498,jsoncpp,-4.4128,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,112.498,jsoncpp,-2.7989,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,112.498,jsoncpp,-2.3785,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,112.498,jsoncpp,-1.5668,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,112.498,jsoncpp,-0.3035,salmon,#f8766d
+1,1,box-min,Our approach,0,112.498,jsoncpp,-4.7769,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,112.498,jsoncpp,-2.1676,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,112.498,jsoncpp,-1.0433,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,112.498,jsoncpp,0.4709,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,112.498,jsoncpp,3.0837,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,125.001,jsoncpp,-4.6813,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,125.001,jsoncpp,-2.7819,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,125.001,jsoncpp,-2.2612,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,125.001,jsoncpp,-1.478,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,125.001,jsoncpp,-0.2641,salmon,#f8766d
+1,1,box-min,Our approach,0,125.001,jsoncpp,-5.1919,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,125.001,jsoncpp,-2.1506,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,125.001,jsoncpp,-0.9531,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,125.001,jsoncpp,0.3529,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,125.001,jsoncpp,3.1623,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,25.001,jasper,-3.3407,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,25.001,jasper,-2.6043,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,25.001,jasper,-2.39,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,25.001,jasper,-1.7926,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,25.001,jasper,-0.7592,salmon,#f8766d
+1,1,box-min,Our approach,0,25.001,jasper,-3.1915,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,25.001,jasper,-1.8679,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,25.001,jasper,-0.4866,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,25.001,jasper,0.2065,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,25.001,jasper,2.2442,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,37.499,jasper,-5.7344,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,37.499,jasper,-3.5977,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,37.499,jasper,-2.3568,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,37.499,jasper,-1.9099,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,37.499,jasper,0.3787,salmon,#f8766d
+1,1,box-min,Our approach,0,37.499,jasper,-1.8719,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,37.499,jasper,-0.4045,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,37.499,jasper,0.6289,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,37.499,jasper,1.3057,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,37.499,jasper,2.8524,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,50.002,jasper,-5.4299,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,50.002,jasper,-3.4499,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,50.002,jasper,-2.2747,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,50.002,jasper,-1.3864,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,50.002,jasper,0.22,salmon,#f8766d
+1,1,box-min,Our approach,0,50.002,jasper,-2.8389,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,50.002,jasper,-1.3735,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,50.002,jasper,-0.1346,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,50.002,jasper,1.1097,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,50.002,jasper,2.6775,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,62.5,jasper,-5.9765,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,62.5,jasper,-2.8382,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,62.5,jasper,-2.1723,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,62.5,jasper,-0.7124,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,62.5,jasper,0.8785,salmon,#f8766d
+1,1,box-min,Our approach,0,62.5,jasper,-2.8064,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,62.5,jasper,-1.2766,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,62.5,jasper,-0.1272,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,62.5,jasper,1.1443,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,62.5,jasper,2.2103,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,75.002,jasper,-4.8936,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,75.002,jasper,-3.0328,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,75.002,jasper,-1.8929,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,75.002,jasper,-0.7754,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,75.002,jasper,1.3674,salmon,#f8766d
+1,1,box-min,Our approach,0,75.002,jasper,-1.9974,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,75.002,jasper,-1.0528,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,75.002,jasper,0.0797,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,75.002,jasper,1.0663,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,75.002,jasper,2.474,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,87.5,jasper,-3.7794,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,87.5,jasper,-2.607,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,87.5,jasper,-2.074,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,87.5,jasper,-1.0752,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,87.5,jasper,-0.1516,salmon,#f8766d
+1,1,box-min,Our approach,0,87.5,jasper,-1.9635,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,87.5,jasper,-0.7585,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,87.5,jasper,0.1203,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,87.5,jasper,0.9625,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,87.5,jasper,2.4768,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,99.998,jasper,-3.4472,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,99.998,jasper,-2.706,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,99.998,jasper,-2.1757,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,99.998,jasper,-1.2108,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,99.998,jasper,0.06,salmon,#f8766d
+1,1,box-min,Our approach,0,99.9985,jasper,-2.1106,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,99.9985,jasper,-1.0643,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,99.9985,jasper,0.2614,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,99.9985,jasper,1.1185,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,99.9985,jasper,2.9548,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,112.501,jasper,-4.1897,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,112.501,jasper,-3.0091,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,112.501,jasper,-2.4632,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,112.501,jasper,-1.3084,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,112.501,jasper,0.6404,salmon,#f8766d
+1,1,box-min,Our approach,0,112.501,jasper,-2.2957,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,112.501,jasper,-1.1586,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,112.501,jasper,-0.1143,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,112.501,jasper,0.9775,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,112.501,jasper,3.6628,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,124.999,jasper,-4.7376,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,124.999,jasper,-3.0484,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,124.999,jasper,-2.5249,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,124.999,jasper,-1.2718,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,124.999,jasper,0.6832,salmon,#f8766d
+1,1,box-min,Our approach,0,124.999,jasper,-2.5765,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,124.999,jasper,-1.0487,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,124.999,jasper,-0.416,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,124.999,jasper,0.793,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,124.999,jasper,1.7424,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,24.999,readelf,-0.9585,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,24.999,readelf,0.1576,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,24.999,readelf,0.6215,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,24.999,readelf,1.0243,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,24.999,readelf,2.0448,salmon,#f8766d
+1,1,box-min,Our approach,0,24.999,readelf,-1.4027,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,24.999,readelf,-0.3808,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,24.999,readelf,0.1746,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,24.999,readelf,1.3694,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,24.999,readelf,3.8147,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,37.501,readelf,-0.5435,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,37.501,readelf,0.2383,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,37.501,readelf,0.6886,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,37.501,readelf,1.2209,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,37.501,readelf,2.0604,salmon,#f8766d
+1,1,box-min,Our approach,0,37.501,readelf,-1.617,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,37.501,readelf,-0.513,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,37.501,readelf,0.0871,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,37.501,readelf,0.8581,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,37.501,readelf,2.5222,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,49.999,readelf,-0.6046,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,49.999,readelf,0.199,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,49.999,readelf,0.6418,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,49.999,readelf,1.1158,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,49.999,readelf,1.8468,salmon,#f8766d
+1,1,box-min,Our approach,0,49.999,readelf,-1.8862,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,49.999,readelf,-0.5605,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,49.999,readelf,-0.0933,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,49.999,readelf,0.3353,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,49.999,readelf,0.9931,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,62.498,readelf,-0.0058,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,62.498,readelf,0.5631,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,62.498,readelf,0.8303,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,62.498,readelf,0.9761,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,62.498,readelf,1.2941,salmon,#f8766d
+1,1,box-min,Our approach,0,62.498,readelf,-0.5354,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,62.498,readelf,-0.1807,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,62.498,readelf,0.1515,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,62.498,readelf,0.4194,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,62.498,readelf,1.1897,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,75,readelf,-0.3469,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,75,readelf,0.3373,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,75,readelf,0.6181,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,75,readelf,1.0629,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,75,readelf,2.1174,salmon,#f8766d
+1,1,box-min,Our approach,0,75,readelf,-1.2243,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,75,readelf,-0.1767,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,75,readelf,0.2661,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,75,readelf,0.5286,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,75,readelf,1.4148,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,87.499,readelf,-0.3035,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,87.499,readelf,0.317,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,87.499,readelf,0.6011,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,87.499,readelf,0.7808,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,87.499,readelf,1.4277,salmon,#f8766d
+1,1,box-min,Our approach,0,87.499,readelf,-1.0467,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,87.499,readelf,-0.3347,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,87.499,readelf,0.2431,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,87.499,readelf,0.6554,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,87.499,readelf,1.7376,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,100,readelf,-0.4757,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,100,readelf,0.1976,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,100,readelf,0.6452,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,100,readelf,0.8785,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,100,readelf,1.3335,salmon,#f8766d
+1,1,box-min,Our approach,0,100.001,readelf,-1.1796,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,100.001,readelf,0.0112,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,100.001,readelf,0.157,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,100.001,readelf,0.8303,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,100.001,readelf,1.4365,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,112.499,readelf,-0.6317,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,112.499,readelf,0.157,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,112.499,readelf,0.4852,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,112.499,readelf,0.8507,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,112.499,readelf,1.6013,salmon,#f8766d
+1,1,box-min,Our approach,0,112.499,readelf,-0.8961,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,112.499,readelf,0.1142,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,112.499,readelf,0.3523,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,112.499,readelf,0.8527,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,112.499,readelf,1.482,darkturquoise,#00bfc4
+1,1,box-min,Chao and Jost approach,0,125.002,readelf,-0.9775,salmon,#f8766d
+1,1,box-q1,Chao and Jost approach,0,125.002,readelf,0.1434,salmon,#f8766d
+1,1,box-median,Chao and Jost approach,0,125.002,readelf,0.4682,salmon,#f8766d
+1,1,box-q3,Chao and Jost approach,0,125.002,readelf,0.9436,salmon,#f8766d
+1,1,box-max,Chao and Jost approach,0,125.002,readelf,1.8156,salmon,#f8766d
+1,1,box-min,Our approach,0,125.002,readelf,-1.0941,darkturquoise,#00bfc4
+1,1,box-q1,Our approach,0,125.002,readelf,0.0396,darkturquoise,#00bfc4
+1,1,box-median,Our approach,0,125.002,readelf,0.3997,darkturquoise,#00bfc4
+1,1,box-q3,Our approach,0,125.002,readelf,0.8371,darkturquoise,#00bfc4
+1,1,box-max,Our approach,0,125.002,readelf,1.6169,darkturquoise,#00bfc4

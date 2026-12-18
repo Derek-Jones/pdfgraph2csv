@@ -6,14 +6,15 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Callable
 
-from ..geometry import mid_x, mid_y
+from ..geometry import mid_x, mid_y, path_bbox
 from ..graphs.figures import describe, page_figures
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
-from ..model import Axis, Box, GraphOut, Picture, Point, Text, axis_copy, text_of
+from ..model import Axis, Box, GraphOut, Path, Picture, Point, Text, axis_copy, text_of
+from ..normalise.outlined_text.glyphs import sliver_paths
 from ..observe import found
 from ..output.meta import RunInfo
 from ..read.images import one_value
@@ -60,6 +61,35 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
     return out
 
 
+def _axis_brief(a: Axis) -> str:
+    """One axis as the why lines give it: "y: ticks, linear, 4 labels"."""
+    m = a.get("map") or {}
+    return f'{a["orient"]}: {a.get("made_by", "?")}, {m.get("kind", "?")}, {len(a.get("labels") or ())} labels'
+
+
+def _axis_key(a: Axis) -> tuple[str, float, float, float]:
+    return (a["orient"], round(a["pos"], 1), round(a["lo"], 1), round(a["hi"], 1))
+
+
+def unpaired_lines(pno: int, axes: Sequence[Axis], graphs: Sequence[Mapping[str, Any]]) -> list[str]:
+    """What a page's axes came to, for the record of why each graph exists
+    (with PDFPOINTS_PROVENANCE, for pdf-stress): "page 3 none: only y axes;
+    y: ticks, linear, 4 labels" when no graph was made, the reason first -
+    no axis, only x axes, only y axes, or axes not paired; else "page 3
+    unpaired: x: tickless, nominal, 1 labels" for the axes no graph took.
+    pdf-stress names the step of a missing graph by it (seed 14's 311
+    cases of "graph none found", 23 kinds, were one step)."""
+    used = {_axis_key(g[k]) for g in graphs for k in ("x", "y", "x2", "y2") if g.get(k)}
+    left = [a for a in axes if _axis_key(a) not in used]
+    briefs = "; ".join(_axis_brief(a) for a in left[:6]) + ("; ..." if len(left) > 6 else "")
+    if not graphs:
+        orients = {a["orient"] for a in axes}
+        why = "no axis" if not axes else "only x axes" if orients == {"x"} else \
+            "only y axes" if orients == {"y"} else "axes not paired"
+        return [f"page {pno} none: {why}" + (f"; {briefs}" if briefs else "")]
+    return [f"page {pno} unpaired: {briefs}"] if left else []
+
+
 _NAME_CENTRE_FRAC = 0.25  # an axis title centred on its axis within 25% of its length
 _NAME_WIDTH_FRAC = 1.5    # and at most 1.5 times as long
 _NAME_WORDS_MAX = 12      # an axis title has at most 12 words
@@ -104,12 +134,19 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
         x1 = max(c["rect"][2] for c in cells)
         y1 = max(c["rect"][3] for c in cells)
         own = {id(c) for c in cells}
-        others = [h["rect"] for h in graphs if id(h) not in own]
+        # (each with the sides that carry no axis title of its own: a graph
+        # takes a title beyond its right or top side only with a second
+        # scale there)
+        others = [(h["rect"], "y2" in h, "x2" in h) for h in graphs if id(h) not in own]
         box = (x0, y0, x1, y1)
         got: list[str] = []
-        for k in ("x", "y"):
+        f = g.get("facet")
+        titled = f.get("axis_titles") if f else None
+        for i, k in enumerate(("x", "y")):
             axes: list[Axis] = [c[k] for c in cells]
-            got.append(_axis_name(axes, box, others, texts, page))
+            # (a lattice of described panels: its shared descriptions -
+            # lattice.find_lattices)
+            got.append(titled[i] if titled is not None else _axis_name(axes, box, others, texts, page))
         names[(pno, g["no"])] = (got[0], got[1])
         # (a second scale, along the top or at the right: its column's name)
         if "x2" in g or "y2" in g:
@@ -118,7 +155,22 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
             info.twin_names[(pno, g["no"])] = (top, right)
 
 
-def _axis_name(axes: list[Axis], box: Box, others: list[Box], texts: list[Text], page: Page | None) -> str:
+def _titled_side(r: Box, right: bool, top: bool, t: Text, orient: str) -> bool:
+    """May the text t, a y (x) axis title, be the title of the graph whose
+    box is r - not beyond r's right (top) side unless r has a second scale
+    there (`right`, `top`)?  diss_finalfinal-067's "N/ A", 7.5 pt right of
+    the bottom left plot, which has no right scale, and 8.9 pt left of
+    its own labels."""
+    b = t["bbox"]
+    if orient == "y" and b[0] >= r[2]:
+        return right
+    if orient == "x" and b[1] >= r[3]:
+        return top
+    return True
+
+
+def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]], texts: list[Text],
+               page: Page | None) -> str:
     """The description of an axis drawn in each of a grid's cells (or of
     one graph's axis: one), the cells spanning `box`, the other graphs on
     the page at `others` (axis_names: not 2610.30307v1-003's panel tag
@@ -130,8 +182,17 @@ def _axis_name(axes: list[Axis], box: Box, others: list[Box], texts: list[Text],
         a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
     else:
         a["lo"], a["hi"], mid = y0, y1, 0.5 * (x0 + x1)
+    # (the graph's box with its own axes' labels: a title just beyond them
+    # may lie nearer the plot of the next graph than its own -
+    # diss_finalfinal-067's "CWE-664", 9 pt right of the left plot, 3 pt
+    # left of its own labels "0" ... "75", 20 pt left of its own plot)
+    own = box
+    for lab in [tx for ax in axes for _p, tx in ax.get("labels") or () if tx.get("bbox")]:
+        lb = lab["bbox"]
+        own = (min(own[0], lb[0]), min(own[1], lb[1]), max(own[2], lb[2]), max(own[3], lb[3]))
     words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if text_of(t).strip() and
-             not any(_gap_to(r, t) < _gap_to(box, t) for r in others)]
+             not any(_gap_to(r, t) < _gap_to(own, t) and _titled_side(r, right, top, t, a["orient"])
+                     for r, right, top in others)]
     j = 0 if a["orient"] == "x" else 1          # along the axis
     span = a["hi"] - a["lo"]
     if words:
@@ -184,6 +245,92 @@ _PIC_GROW = 0.05
 _PIC_HEAT = 0.9       # (filling 90% of it: read as a heat map)
 
 
+def _picture_cover(g: GraphOut, pictures: list[Picture], tiles: Sequence[Point]) -> tuple[float | None, list[float]]:
+    """(the share of g's plot covered by one picture of data drawn
+    rasterised, else None; the covers of smaller pictures inside it) -
+    warn_pictures' tests."""
+    x0, y0, x1, y1 = g["rect"]
+    pw, ph = x1 - x0, y1 - y0
+    area = pw * ph
+    pieces: list[float] = []          # (the cover of each smaller picture inside the plot)
+    if area <= 0:
+        return None, pieces
+    gx0, gy0, gx1, gy1 = x0 - _PIC_GROW * pw, y0 - _PIC_GROW * ph, x1 + _PIC_GROW * pw, y1 + _PIC_GROW * ph
+    for pic in pictures:
+        bx0, by0, bx1, by1 = pic["box"]
+        pa = (bx1 - bx0) * (by1 - by0)
+        w = min(bx1, gx1) - max(bx0, gx0)
+        h = min(by1, gy1) - max(by0, gy0)
+        holds = w > 0 and h > 0 and (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) >= _PIC_HEAT * area
+        if pa <= 0 or w <= 0 or h <= 0 or (w * h < _PIC_INSIDE * pa and not holds):
+            continue
+        cover = min(1.0, (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) / area) \
+            if min(bx1, x1) > max(bx0, x0) and min(by1, y1) > max(by0, y0) else 0.0
+        if cover < _PIC_COVER:
+            if cover > 0 and not one_value(pic["xobj"]):
+                pieces.append(cover)
+            continue
+        if cover >= _PIC_HEAT and not g.get("radial") and \
+                any(x0 <= tx <= x1 and y0 <= ty <= y1 for tx, ty in tiles):
+            continue                  # (read as a heat map's tiles)
+        if one_value(pic["xobj"]):
+            continue                  # (a plain box, no points: boxer 45)
+        return cover, pieces
+    return None, pieces
+
+
+_FLAT_SLIVERS_MIN = 500   # a plot holding 500 slivers or more of a flattened drawing
+
+
+def drop_flattened(pno: int, graphs: list[GraphOut], rows: list[Row], paths: list[Path],
+                   pictures: list[Picture], warn: Callable[[str], None]) -> list[Row]:
+    """The rows of a graph whose plot holds a drawing flattened into
+    slivers (normalise.outlined_text.glyphs.sliver_paths: 500 or more of
+    them in its box, grown by 5%) dropped, with a warning: what is read
+    there is pieces of shapes cut by the flattening, no data
+    (Flexible-learning-002: range bars, dots and translucent circles over
+    shaded bands, cut into 9000 pieces and seven pictures - violins,
+    ridges and squares were made of them)."""
+    sliv = sliver_paths(paths, len(pictures))
+    if not sliv:
+        return rows
+    mids = []
+    for p in paths:
+        if p.idx in sliv:
+            b = path_bbox(p)
+            mids.append((0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])))
+    gone = set()
+    for g in graphs:
+        x0, y0, x1, y1 = g["rect"]
+        gx, gy = _PIC_GROW * (x1 - x0), _PIC_GROW * (y1 - y0)
+        n = sum(1 for cx, cy in mids if x0 - gx <= cx <= x1 + gx and y0 - gy <= cy <= y1 + gy)
+        if n >= _FLAT_SLIVERS_MIN:
+            gone.add(g["no"])
+            warn(f"page {pno}, a graph with no points: its plot is a drawing whose transparency was flattened "
+                 f"into {n} slivers of shapes (and pictures); its data are not read")
+    return [r for r in rows if r["graph"] not in gone] if gone else rows
+
+
+def drop_raster_legends(graphs: list[GraphOut], rows: list[Row], pictures: list[Picture],
+                        tiles: Sequence[Point] = ()) -> list[Row]:
+    """The rows of a graph whose data are a picture (warn_pictures) and
+    that holds nothing read but its legend - legend keys, and lines (a
+    legend's line samples name them) - dropped: the picture's points are
+    anonymous, so the legend alone says nothing (the user asked for this:
+    va_Pietri_Antoine-217's four scatter plots, yang2010-003's bars)."""
+    by_graph: dict[int, list[Row]] = {}
+    for r in rows:
+        by_graph.setdefault(r["graph"], []).append(r)
+    gone = set()
+    for g in graphs:
+        rs = by_graph.get(g["no"], [])
+        if rs and any(r["legend_key"] for r in rs) and \
+                all(r["legend_key"] or r["symbol"] == "line" for r in rs) and \
+                _picture_cover(g, pictures, tiles)[0] is not None:
+            gone.add(g["no"])
+    return [r for r in rows if r["graph"] not in gone] if gone else rows
+
+
 def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], warn: Callable[[str], None],
                   tiles: Sequence[Point] = ()) -> None:
     """Warn of a picture inside a plot: most likely many data points
@@ -192,36 +339,24 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
     picture covering a fifth of the plot or more, half of it or more
     inside the plot box (grown by 5% each way).  Not a picture read as a
     heat map (filling 90% of the plot, which holds tiles read from a
-    picture, `tiles`: colourbar.image_tiles).  A picture holding 90% of
+    picture, `tiles`: heat_tiles.image_tiles).  A picture holding 90% of
     the plot or more counts however far it reaches past it (one picture
     under all five plots of cultural-macroevolution-arcade-video-games-
-    007's figure).
+    007's figure).  Smaller pictures inside the plot that cover a fifth
+    of it together, two or more, are warned of as one (Modern_Directional_
+    Statistics-054's tiles).
     Made for mpl-rasterised."""
     for g in graphs:
-        x0, y0, x1, y1 = g["rect"]
-        pw, ph = x1 - x0, y1 - y0
-        area = pw * ph
-        if area <= 0:
-            continue
-        gx0, gy0, gx1, gy1 = x0 - _PIC_GROW * pw, y0 - _PIC_GROW * ph, x1 + _PIC_GROW * pw, y1 + _PIC_GROW * ph
-        for pic in pictures:
-            bx0, by0, bx1, by1 = pic["box"]
-            pa = (bx1 - bx0) * (by1 - by0)
-            w = min(bx1, gx1) - max(bx0, gx0)
-            h = min(by1, gy1) - max(by0, gy0)
-            holds = w > 0 and h > 0 and (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) >= _PIC_HEAT * area
-            if pa <= 0 or w <= 0 or h <= 0 or (w * h < _PIC_INSIDE * pa and not holds):
-                continue
-            cover = min(1.0, (min(bx1, x1) - max(bx0, x0)) * (min(by1, y1) - max(by0, y0)) / area) \
-                if min(bx1, x1) > max(bx0, x0) and min(by1, y1) > max(by0, y0) else 0.0
-            if cover < _PIC_COVER:
-                continue
-            if cover >= _PIC_HEAT and not g.get("radial") and \
-                    any(x0 <= tx <= x1 and y0 <= ty <= y1 for tx, ty in tiles):
-                continue                  # (read as a heat map's tiles)
-            if one_value(pic["xobj"]):
-                continue                  # (a plain box, no points: boxer 45)
+        cover, pieces = _picture_cover(g, pictures, tiles)
+        if cover is not None:
             which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
             warn(f"{which}: a picture covers {round(100 * cover)}% of its plot, most likely many data points drawn as "
                  f"one image (rasterised); they are not read")
-            break
+        else:
+            # (pictures in tiles, none a fifth of the plot, a fifth or more
+            # together: Modern_Directional_Statistics-054's contours, five
+            # to eight JPEG 2000 tiles in each plot, a few vector pieces)
+            if len(pieces) >= 2 and sum(pieces) >= _PIC_COVER:
+                which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
+                warn(f"{which}: {len(pieces)} pictures cover {round(100 * min(1.0, sum(pieces)))}% of its plot, most "
+                     f"likely data drawn as images (rasterised); what they show is not read")

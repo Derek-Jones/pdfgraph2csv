@@ -265,7 +265,17 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   starting above 0): when the columns are three or more and each
   column's rectangles stand one over another without overlapping, left
   sides in line, every segment is such a point; a name printed inside a
-  segment is its label.
+  segment is its label.  A bar or two standing on the baseline among
+  floating columns that outnumber them, as wide as they are and each on
+  a category of its own, join them as ranges from the baseline, every
+  segment written "min,max" (EarlyComputerIndustry-067: GE's range from
+  0 among the other makers' stacks).
+* **Horizontal bars in numbered rows** (icsme22-007: rules 1 to 8 up a
+  numeric y axis, ggplot2's geom_col turned flat): when x and y are both
+  scales and no other bars are found, horizontal bars (stacks too) each
+  centred on a labelled y tick within a tenth of the tick step and 0.3 of
+  the step thick or more, in two rows or more (grid lines drawn as thin
+  filled bands at the ticks are none: Ernkvist_PhD-090).
 * **Histograms on numeric categories**: bars standing in more places
   than twice an axis's number categories get their own numbers between
   the labels, as markers do (1217935.1217942-011: counts per n labelled
@@ -292,7 +302,9 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   "markers" made by short bodies go.  An upright stroke reaching from the
   plot's bottom edge to its top (within 1% of its height) is a grid line,
   not a high-low stroke: a scatter plot's squares on vertical grid lines
-  are no candles (osdi23-berger page 8).  Bodies of one height (80% of
+  are no candles (osdi23-berger page 8).  OHLC days whose open and close
+  are level, their ticks of one length (80% of them), are plus markers on
+  error bars (stress-baser-tikz-plus-errbars).  Bodies of one height (80% of
   them, not zero) are markers on error bars, not candles (mpl-errorbars
   graph 2): a day's open and close differ.
 * **Floating stacks of horizontal bars** (3368089.3417046-009: a
@@ -424,7 +436,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   `box-min`, `box-q1`, (`box-median`,) `box-q3`, `box-max` at the violin's
   x; a violin with no inner box gives its minimum and maximum (and median).
   Three violins or more in a graph. The marks inside the violins' outlines
-  are no points.  More (2355585.2355594-022):
+  are no points.  A single box with its median inside, held by a violin's
+  body (a filled outline of 20 edges or more, straight or curved, round
+  the box and centred on it within 2 pt), is a box plot alone: ggplot2's
+  geom_violin with a geom_boxplot inside (icsme22-007, its whiskers of no
+  length: the box ends are the minimum and maximum).  More (2355585.2355594-022):
   * Failing upright ones, violins lying down on the rows of a category y
     axis are found the same way with x and y swapped.
   * The outline holds the middle of the group's main piece (the longest
@@ -435,10 +451,54 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   * Dashed or dotted strokes are no pieces (a grid row along each lying
     violin, a dashed red line across them); the widest pieces' colour is
     the longest one's (a red line's sliver over a box is as wide as it).
+  * (pdf-stress, seaborn-violin-396006cfc931) An outline of straight
+    edges counts at 40 edges or more, whatever its width over 0.5 pt
+    (seaborn 0.13 draws polygons of about 200; violins of widely spread
+    values are narrower than their boxes, 1.7 pt). A median mark may also
+    lie inside the box, half its width to all of it, in another colour
+    (seaborn 0.13's white line). A level line filled and stroked fills
+    nothing and counts as a stroke.
 * **Letters of unread names**: a marker flanked closely (within 0.35 of
   their height) on both sides by letters of unread outlined words is a
   round letter ("o", "e") of one (the same page's slanted names); a legend
   key has its name on one side only.
+* **S-PLUS box plots** (SamplingDesign_and_Analysis-318): a white filled
+  band across a box (under 0.3 of its length thick) is its median, at the
+  box's end when it touches it; a whisker drawn as one dashed stroke
+  through the box counts with caps within 1 pt of its ends, the caps
+  drawn as brackets (their level stroke), the minimum and maximum read at
+  the caps; boxes with a band median and whiskers count whatever their
+  width (drawn in proportion to the counts).
+* **Bars below zero drawn to the plot's foot** (negative-bars-zero-
+  5c238b0bc6d9, pdf-stress): base R's barplot() ends its plot at the
+  lowest negative bar. A bar from the foot up to the line of value 0,
+  among bars standing on that line, goes down from 0: its value is at
+  its bottom. A rectangle filling the plot box (within 0.15 pt, from the
+  y axis line or the box's side) is its background, no bar - a lone
+  category's bar may be as wide as the plot (one-bar-134656f72cc6; Octave's
+  gnuplot background is 0.1 pt off the frame, pdf-stress bundle of
+  2026-12-15, stress-octave-one-bar). A level stroke no thicker than an
+  axis line (1 pt) across 90% of the plot or more is the x axis line, no
+  horizontal bar (LibreOffice's Excel axis, 0.74 pt: stress-excel-hbar-
+  axis). A
+  level stroke as long as the y axis's ticks, at one of them, touching
+  the axis line, is a tick, no horizontal bar (ggplot2's stroked ticks:
+  hbar-ticks-as-bars-82d907f64160).  A lone box with whiskers and its
+  median inside, on the one tick of a category axis of one category, is
+  a box plot (one-box-966e9c5ccca6), up to 0.9 of the plot wide (ggplot2
+  4.0 draws it 0.63 wide: stress-ggplot-one-box). A lone horizontal bar,
+  not in a facet panel, may fill the plot's height (stress-baser-one-hbar).
+  Likewise a lone violin
+  with an inner box of thick strokes - two strokes are enough, a whisker
+  and the box - on that tick (stress-seaborn-one-violin); one held by a
+  violin outline whose inner box is a rectangle is left to the box plots
+  (fuzzing-effectiveness-004).
+* **Bars that are no bars**: a bar 1 pt wide or less with three dashes of
+  its width over it, each above a gap, is the foot of an upright dashed
+  line (Memory_systems_cacheDRAMdisk-788's average); a bar holding line
+  samples of two colours or more is a legend box (paper2-011); flat bars
+  under 1 pt are a line on the axis on a scale, or five or more on a
+  category axis (s10664-023-10339-2-027's two tiny values stay bars).
 * **Box plots** (first, before bars, stems and lines; the graph's other
   markers, such as outliers, stay points; never with their values along a
   category axis: Memory_systems_cacheDRAMdisk-051's stacked bar segments,
@@ -507,7 +567,16 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   (else 2.5 : 1) count, so the line of short dashes is the third. Each
   such line takes the name of the legend sample of its colour whose dashes
   are most like its own (the share of dashes up to 2.5 pt, times 5, plus
-  the difference of the long dashes' median lengths); and **lines converted to outlines**
+  the difference of the long dashes' median lengths); and **lines converted to outlines** (also closed ones: a path of two
+  closed contours, the inner inside the outer, a thin band between them -
+  Modern_Directional_Statistics-054's contour pieces - read along the
+  band's middle; and dotted lines of dots too square for dashes, 2 pt or
+  less, in runs of 8 or more within 6 pt of one another spanning a tenth
+  of the plot, none sharing a corner with a dash or lying on a line found,
+  none in a crowd (over five dots of any colour within 6 pt) nor an
+  axis-aligned square (heat-map tiles: gopinath2014mutations-004,
+  ESEUR-slowpages), strays off the line through their neighbours left out:
+  logpaper5Rediscoveries-008's W and BadFix)
   (978-3-031-36060-2_2-006: each d3 curve is one filled contour of 1 600 to
   2 300 edges, a staircase of 0.42 pt steps, one loop per overlapping
   short stroke): a filled, unstroked single closed contour of 40 edges or
@@ -588,7 +657,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   it touches (the line's level stretches), while a line made only of such
   pieces is a grid line or frame - unless it is a staircase: eight steps
   or more, never turning back along x, some upright (J41-010's
-  Kaplan-Meier curves, level and upright pieces only). A dashed line stroked dash by dash: the
+  Kaplan-Meier curves, level and upright pieces only); or four or more
+  when level and upright pieces alternate throughout, each level 5 pt
+  long or more (a step plot of three values: stress-mpl-short-step;
+  langdon_2022_TELO-019's gnuplot traces, levels a point wide, are joined
+  from pieces instead). A dashed line stroked dash by dash: the
   pieces of one colour and width, in drawing order, whose breaks are five
   or more gaps of one length (0.5 to 1.3 times their median, which is at
   most 3% of the plot's larger side) and otherwise touch, are chained into
@@ -613,7 +686,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   are not data lines - unless sampled: ten distinct vertices or more on
   one level, each further along than the one before, are a function's
   values (dm-book-596's Beta(1, 1) density, 100 samples at 1 across the
-  plot, named in the legend) - nor lines inside a dark framed rectangle within the
+  plot, named in the legend); or four or more, in steps alike (within a
+  factor of 4), at the same places as another such line at another
+  level, across half the plot or more: series of constant values
+  (flat-lines-7f82b6fce9ca, pdf-stress: three of 7 points) - nor lines
+  inside a dark framed rectangle within the
   plot smaller than a third of it (an inset or a legend). A line legend (a short line sample in the series'
   style with a label to its right; a row of short strokes 0.3 to 6 pt
   apart, each under 10 pt and the last perhaps only 1 pt, is a dashed
@@ -626,15 +703,56 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   data lines: two strokes of one length (within 10%), each under 5% of the
   plot's diagonal, whose tip lies on another line (song2025rigorous-002's
   phase plot: an arrowhead on every yearly step; its 21 corners are the
-  (lynx, hare) pairs of panel a).
+  (lynx, hare) pairs of panel a) - or whose tip ends a stroke of its
+  colour more than twice its sides long, running back between them
+  (within 10 degrees): an annotation's arrow, its shaft a curve
+  (stress-mpl-annotate-arrow).
 * A graph's markers - which decide between points and bars, stems or
   lines - are only shapes that could be reported as its points: not more
   than half the graph's larger side away nor drawn in another plot box,
-  and of marker size (as for rows). The circles of a diagram and dots in
+  and of marker size (`charts.eligible.reportable`, asked by the output
+  rows too). The circles of a diagram and dots in
   the other column of Statistical_Test_Coverage_for_Linux's pages 6 and
   11, nearest to the page's only graph, hid its curve; the drawings of
   song2025rigorous-002's panel e hid the phase plot's path.
 
+* **Bars as thick as their rows**: horizontal bars up a category y axis
+  may be 0.95 of the category spacing thick (ggplot2's 90%: three
+  categories make bars over a quarter of the plot). Wide bars (over a
+  quarter of the plot wide) of one colour, edge to edge, with no narrower
+  bar, are bars (a histogram of three bins).
+* **Box outlines and dot medians**: a box outline of up to 12 straight
+  segments (corners repeated, points midway along its sides) is read as
+  its rectangle; a filled dot inside a box, centred across it, is its
+  median (lattice's bwplot), and one such dot per box longer than twice
+  the dot is no marker.
+* **Few-point bands**: a band of three or four x positions is a
+  confidence band when a stroked line of its fill colour has a vertex at
+  each of them between its edges; a fill's closing edge counts whether
+  drawn or not.
+* **Heat-map tiles in columns and rows**: the tiles' distinct left edges
+  times their distinct bottoms (within 0.5 pt) are at most four times the
+  tiles; crowded square markers of one size (25 000 in five colours)
+  scatter, and are markers.
+* **Floating columns among standing bars**: with standing bars among
+  them, two floating columns (with the standing ones three or more) are
+  floating columns (a range starting just above the baseline reads as
+  standing).
+* A level stroke under 1 pt thick wholly left of the plot (an outlined
+  name's stroke) is no horizontal bar.
+* **Lines over stacked areas** (2604.20779v1-027): on a graph with a
+  second scale, the data lines in the colour that scale's labels are
+  drawn in, which no band has, are read beside the bands (and on that
+  scale). A band clipped to a box within the plot may run past the plot,
+  unseen there: its vertices beyond its clip box do not keep it from
+  being a band.
+* **Level curves**: a level polyline of 8 vertices or more drawn clipped
+  to the plot is a curve, not a grid line (dpqv-049's uniform densities).
+* **Flattened drawings**: a plot holding 500 or more slivers of a drawing
+  whose transparency was flattened (glyphs.sliver_paths: a page of 1000
+  or more filled pieces 0.3 pt thin or less, 1000 or more specks in 10
+  colours or more) gives no points, and a warning says so
+  (Flexible-learning-002).
 * **Stacked area charts** (economies-open-intelligence-005: plotly through
   svg2pdf, download shares by developer and by country, 16 and 13
   translucent bands). A band is one filled closed polygon of straight
@@ -656,6 +774,10 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   whose control points lie on its chord (within 0.01 pt) is straight
   (Excel draws that baseline as one).  Before, the lowest band was no
   band, and the one above it was read as a confidence band.
+  Stacked bands need only 4 x positions (pdf-stress's matplotlib
+  stackplot and Octave area() of 7 places, stacked-area-mpl-a36e909a5038
+  and stacked-area-octave-e8716aac8668): the shared edges are evidence
+  enough; a lone band still needs 10.
 * **Areas on one baseline** (`charts.areas.find_baseline_areas`,
   Bach-PhD-132's two coverage curves filled down to the axis, the second
   drawn over the first): two or more bands read as for stacked areas,
@@ -721,8 +843,19 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   its corners or more inside the plot (it may run past it, clipped),
   sharing no edge with another band - whose edges are not level (an
   area filled down to a baseline) and stand apart (0.01 pt) at half its
-  x positions or more, gives two points at each x position, symbols
-  `band-upper` and `band-lower`, at its edges.  The bands are read for
+  x positions or more - over a category x axis, 80% of its x positions
+  on the categories' places (a matplotlib violin's outline round its box
+  plot is none: stress-mpl-one-violin) - gives two points at each x
+  position, symbols `band-upper` and `band-lower`, at its edges.  A band
+  smoothed by its program - a few curves among its edges (at most 5%:
+  460-314's InDesign-drawn credible band, 3 of 178), its two edges'
+  corners at different x positions - is read across at every corner's x
+  position (to 0.01 pt): from the lowest to the highest place the outline
+  crosses there, straight between corners.  Its two edges (from the
+  leftmost corner to the rightmost, and back) must each run one way, and
+  it must be the graph's one band (the 41 bands of
+  1-s2.0-S0166497225000653-main-010's ggplot stack hold a few curves
+  too).  The bands are read for
   every graph (the step `confidence_bands`, after `stacked_areas`, never
   finishes a graph), beside its markers, bars or lines.  A band takes the
   legend name of the line of its colour in its graph; a grey band (red,
@@ -764,11 +897,25 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   `ridgelines`, before every other): each corner is a point, symbol
   `line`, its y written `"category,height"`, the height over the ridge's
   baseline in units of the baselines' spacing, to 1e-4 (a relative
-  height: there is no y scale).
+  height: there is no y scale).  Turned on its side (Maj-Petr_PhD-135: a density of
+  coefficients for each year, left of an upright baseline at the year,
+  the values up a y scale): the x labels (3 or more, evenly spaced) are
+  the categories; a ridge is a filled single contour with 5 corners or
+  more on one upright side (level in x within 0.02 pt) and the rest on
+  one side of it, no wider than the spacing, over 30% of the plot's
+  height, its baseline within a quarter of the spacing of a label's
+  place; at half the categories or more, three at least, each at its own.
+  Each corner of the curve (the farthest from the baseline at each
+  height) is a point whose x is written `"category,height"`.
 * **Slope charts without markers** (mpl-slope-lines): on a category x
   axis, when no line series is found (a series needs 3 corners), two or
   more straight strokes of two corners each from one category's place to
   another's (within 1 pt) are the lines: each end a point.
+
+A lone category's horizontal bar may fill the plot's height, but a filled
+rectangle over 98% of the plot both ways is the plot's own background, no
+bar (`bars._find_hbars`, pdf-stress seed 14, 37f63b4fab11: matplotlib's
+white axes background read as a second bar to the plot's right side).
 
 ### 12.1 Error bars (`--errbars`)
 
@@ -798,6 +945,13 @@ its own value for the other side.
   Excel as two halves that start at the marker's centre. Overlapping pieces
   are not chained (they are the bars of different points at the same x);
   a piece drawn twice is one piece.
+* **Colours.** Where the pieces on a marker's line are of several markers'
+  colours, the marker takes those of its own colour (base R's five series
+  at one x: pdf-stress seed 9, fede8b28941f); a piece in no marker's
+  colour keeps them all (black bars on coloured markers), unless it lies
+  wholly beyond the plot's edge (within 0.3 pt): seaborn's black x tick
+  under each pair of coloured bars at one x kept every series' bars on
+  every marker (pdf-stress seed 14, 8cf5fc0d2388).
 * A chain is not a bar if it spans 90% or more of the plot (grid line,
   axis, frame), does not come within 0.6 x size of the marker's centre, or
   reaches no further than 0.55 x size beyond the centre on either side
@@ -886,7 +1040,9 @@ its own value for the other side.
   marker-size limit. Tiles with a colour bar keep `tile` and their values;
   unframed maps with no bar keep `tile` (the user chose so). Tiles more
   than half a tile apart are two heat maps even when not clipped (the two
-  tables side by side, 129 pt apart).
+  tables side by side, 129 pt apart). A clip at most 1.5 tiles across
+  either way is a tile's own, not a map's: base R's image() through
+  cairo_pdf clips each cell to itself (stress-baser-heat-clips).
 
 The user asked for heat maps to be read, one point per tile with the value
 its colour stands for (Maj-Petr_PhD-077: four ggplot geom_bin2d panels of
@@ -914,6 +1070,23 @@ smoothScatter columns, and the cut cells of its edge columns, were read
 as 16 000 stacked bars). Tiles are no legend keys. Tiles and their
 colour-bar values are always reported (`--heatmap`, which once switched
 the values on, became the default and was removed at the user's request).
+
+Runs of like cells drawn as one rectangle (a tile wide and a whole
+number of tiles high, or the other way round, each within 5%; up to 50)
+are cut into their tiles when fifty single tiles or more make the map
+and the run starts on their columns (rows) a whole number of tiles from
+them (not the segments of madsk-mysql-on-itanium-020's stacked bars):
+460-022's 50 x 50 longitude by latitude mesh,
+836 cells in 509 rectangles (`parts.split_runs`).
+
+A colour bar may also be a stack of filled, unoutlined rectangles of
+one width (or height) abutting along it (within 0.1 pt), in three
+colours or more, five times as long as wide or more, with no filled
+rectangle within 1 pt of its long sides (not a row or column of
+3030207.3030221-007's tables of shaded cells): a stepped legend,
+read as a strip of one pixel per run of one colour at the run's middle,
+so a tile of a step's colour reads the step's middle value (460-022's
+nine steps of log price, `colourbar.rect_strips`).
 
 A colour bar is a gradient image one pixel wide or tall (ggplot draws it
 as an inline image, with a PNG predictor; the interpreter records such
@@ -1072,7 +1245,7 @@ range (85-90 ... 00-05).
   only unoutlined or white-edged): 2510.06844v1-039's grey-edged 7 x 7
   matrix. Framed cells without a colour bar (squares, the user's rule for
   rationality-handbook-244) take their printed number as their value.
-* A heat map drawn without tiles (`colourbar.add_number_cells`): a graph
+* A heat map drawn without tiles (`heat_tiles.add_number_cells`): a graph
   with a category axis each way, no tiles, whose numbers stand on
   coloured shapes in three colours or more (`nongraphs.numbers_on_colour`):
   one point per crossing of the categories, its value the numbers within
@@ -1087,7 +1260,7 @@ range (85-90 ... 00-05).
 
 * **Thinly framed cells** (2016syllogisms-indvl-diffs-003): a heat map's
   cell filled and outlined in one path counts as a tile when its outline
-  is at most a tenth of its smaller side wide (`colourbar._thin_frame`:
+  is at most a tenth of its smaller side wide (`heat_tiles._thin_frame`:
   0.16 pt round 6 x 5.4 pt cells); with no colour bar, the framed cells
   are written as filled squares in their greys, as rationality-handbook-
   244's.
@@ -1146,3 +1319,102 @@ range (85-90 ... 00-05).
   drawn as one outline of 30 to 39 edges is read when it has a round cap
   at each end (two runs of curves); straight-edged or capless outlines
   need 40 (a stacked area's thin band is no line).
+* **Arrow charts** (technology-and-development-exploration-data-031): on
+  a graph whose y axis names categories, a filled triangle with an upright
+  base and its apex left or right (or an open head, two strokes meeting at
+  the apex from the ends of an upright base: base R's arrows(), pdf-stress
+  bundle of 2026-12-15 seed 2, stress-baser-open-arrows), on the end of a stroked level line of
+  its colour drawn next to it (the apex within 0.5 pt of the line's end,
+  centred on it within 0.5 pt), is an arrow: a point of symbol `arrow` at
+  its tip with its tail in base_x (x_coord "tail,head"), two arrows or
+  more; the marks there are dropped and the arrows named by a legend of
+  line samples in their colours.
+  The shaft may be a straight curve, its control points on the line
+  (matplotlib's annotate(): annotate-arrows-f1697a90122f, pdf-stress). On
+  such a shaft (matplotlib's FancyArrowPatch), a head stroked as well as
+  filled with round joins is set back from its point by the reach of a mitre at its apex (half the line
+  width over the sine of the half angle), so its point is that far beyond
+  the apex; a head joined with mitres, or on a straight line (ggplot2's),
+  is at its apex.
+* **Letter-value (boxen) plots** (vub-tr-soft-20-08-006): over x
+  categories, a stack of three filled rectangles or more centred on one x
+  (within 0.3 pt), each 0.4 to 0.6 times as wide as the one under it and
+  spanning it, in two categories or more: box-q1, box-q3 the widest
+  box's ends, box-median a stroked level line as wide as it (within
+  0.5 pt), and lv-8, lv-16, ... lower and upper the narrower boxes' ends.
+  A narrower level may be drawn as two boxes of its width, one under the
+  wider level and one over it, the gap between them exactly that level
+  (within 0.3 pt): seaborn 0.13 (stress-seaborn-boxen). Boxes count by
+  their middles inside the plot across (a plot box made by the outer
+  categories' places: stress-seaborn-boxen-grid); one stack on the tick of
+  a one-category axis is enough (stress-seaborn-one-boxen).
+  Ends beyond the plot (boxes clipped) are reported as drawn.
+* **Error bar caps over a marker** (Teaching-disciplined-softdev-009): an
+  upright bar's end inside the marker (within 0.55 of its size) counts
+  when level strokes there, joined end to end (a cap drawn in two halves),
+  run across the bar 1.2 times the marker's size or wider and centred on
+  it. A bar whose both ends lie within the marker counts when each end
+  carries such a cap of the same length (within 5%), however wide (up to
+  90% of the plot: ggplot2's caps are 0.9 of the points' spacing), unless
+  it is a lone capped bar of its own (BehavioralNetworkScience-121); and
+  strokes either side of a marker's centre, none on it, are those caps,
+  no bar the other way (stress-ggplot-wide-caps).
+* **Dashes beside a scale on the right** (ssrn-282172-031, w11093-031):
+  the rule taking dashes beyond a y axis line for its ticks holds for an
+  axis in the plot's left half only; beside an axis in the right half, a
+  chain whose dashes are over 15 pt long (median) is no dashed line,
+  unless its pieces run end to end (80% of the gaps 1 pt or less: a solid
+  line in pieces, written as solid). A line of 3 corners or fewer within
+  2 pt of the plot's left or right side, running half its height or more,
+  is that side's axis, no series.
+* **Bean plots** (Mohamed_Rakha_PhD-101): over a category x axis of two
+  places, two filled outlines of 20 edges or more, of two colours,
+  meeting on one upright line (within 0.5 pt), inside the plot across
+  (they may run out of it up or down): each half's corners off the middle
+  line, inside the plot, are written like a turned ridgeline (category,
+  distance from the middle line over the widest such distance of the two
+  halves); a level stroke from the middle line into a half is that
+  category's `bean-line`; a level stroke across 90% of the plot or more is
+  a line at both categories. These points are no legend keys.
+* **Boxes standing on 0** (LLMisBoxChocolatesNon-determinis-05): boxes
+  all ending on the line of 0 are still boxes, not bars with error bars,
+  when a cap (a level stroke centred on the box, narrower than 90% of it)
+  stands at a box's foot on 0. Boxes with such caps at both whisker ends
+  (at the box's ends where a whisker has no length), two or more of them
+  2 pt tall or more, are sure boxes though their medians lie on an end.
+* **Violins as outlines** (Krueger_PhD-066): over a category x axis,
+  closed stroked outlines of 20 edges or more, each centred on a category
+  (within 0.5 pt) with its two sides reaching as far about its own middle
+  (within 0.5 pt),
+  narrower than the categories' spacing, its width varying (five reaches
+  or more, to 0.1 pt), two or more - or one on the axis of one category
+  (stress-mpl-violin-outline) - holding no box (a rectangle inside it: a
+  box plot in a violin, left to the box plots - stress-ggplot-violin-
+  boxes): box-min and box-max
+  at each one's ends; the marks inside stay points. Groups of categories
+  parted by dashed upright lines across 80% of the plot or more (1 pt off
+  every place), each named by the lowest word centred in its span within 4
+  font sizes under the plot, the names level: each point's x_group.
+* **Notched boxes** (diss_finalfinal-138): a closed polygon of ten straight
+  edges, from any corner either way round (ggplot2 starts at the upper
+  left: stress-ggplot-one-notched) - across the first quartile, up the right side to the notch, in to
+  the median and out, up to the third quartile, across, down the left
+  side likewise - is a box from quartile to quartile with its median at
+  the notch's waist (its notch may run past the quartiles). Shapes found
+  as ridges in a graph that has boxes are no ridges.
+* **Heat maps against a range key** (variability-ibm-2006-002): a key drawn
+  as an upright picture three times as tall as wide or more, three labels
+  or more beside its right side (within 2 font sizes), each pixel row
+  taking the nearest label; a picture filling the plot (90%) read in square
+  pixel blocks (50 000 at most), each block's middle pixel matching a key
+  colour within 0.12 a tile with that label (a range "a to b" as "a,b"),
+  other blocks none; half the blocks or more must match. Long narrow
+  pictures (as colour strips) are recorded as pictures for this.
+* **Lines of curves and straight pieces** (variability-ibm-2006-002): a
+  polyline of five pieces or more, some of them curves, its joints running
+  one way along x, is read through its joints.
+* **Level lines of samples**: eight corners or more on one level (within
+  0.05 pt), each further along, are a data line (HasanHassan-PhDMarch2023-054).
+* **Numbers as line names**: when no words name the samples of a line
+  legend, numbers beside three samples or more do, each sample of its own
+  colour and number (HasanHassan-PhDMarch2023-054).

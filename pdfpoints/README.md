@@ -157,7 +157,7 @@ signs drawn as dashes, dates split by dashes) are joined in
 axes found before it: tick marks, panels, category brackets, axis lines
 without ticks, and log axes. `text/tick_labels.py` pairs ticks with their labels and
 `scales.py` fits the labels into a map (linear, log, dates, durations,
-categories or broken axes). See `axes/README.md`.
+categories or broken axes; other function scales: `funcscales.py`). See `axes/README.md`.
 
 **5. Building graphs** (`graphs/`). x and y axes are paired into plot boxes.
 The pairing handles axes meeting at corners, axes crossing inside the
@@ -184,7 +184,7 @@ run as the named rules of `FIND_RULES` (`rules.py`). Then the rules of
 flowchart LR
     subgraph FIND_RULES
         f1[find_symbols] --> f2[drop_lone_turned] --> f3[rebuild_fragmented_circles] --> f4[drop_rebuilt_outside]
-        f4 --> f5[drop_painted_over] --> f6[drop_highlight_boxes] --> f7[drop_marker_faces] --> f8[drop_outline_rings]
+        f4 --> f5[drop_painted_over] --> f6[drop_highlight_boxes] --> f7[drop_marker_faces] --> f7h[drop_marker_halos] --> f8[drop_outline_rings]
         f8 --> f9[drop_hidden_dots] --> f10[drop_covered_bits] --> f11[drop_specks] --> f12[drop_arrowheads] --> f13[add_image_symbols]
     end
     subgraph GRAPH_RULES
@@ -265,7 +265,7 @@ shares stays at the top of the package:
 | `charts/` | Bars, lines, box plots, stems, areas, heat maps (`colourbar`), error bars (`errbars`) (see `charts/README.md`). |
 | `naming/` | Legends and series names (`legend/`: `keys`, `swatches`, `page`, `namer`; line legends are read with the lines: `charts/line_legend`), names at a series' end (`endnames`), lists naming bars (`barlist`), data labels (`datalabels`). |
 | `output/` | The CSV rows (`rows`), the `-meta` records (`meta`), the JSON document (`jsonout`) and the rows held page by page (`spill`). |
-| (top) | `cli`, `pipeline`, `options`, `stages`, `thresholds`, and the shared `geometry`, `spatial`, `colours`, `context`, `model`, `page`, `parts`, `rules`, `scales`. |
+| (top) | `cli`, `pipeline`, `options`, `stages`, `thresholds`, and the shared `geometry`, `spatial`, `colours`, `context`, `model`, `page`, `parts`, `rules`, `scales`, `funcscales`. |
 
 ### Running the program
 
@@ -334,7 +334,8 @@ shares stays at the top of the package:
 | `text/tick_labels.py` | Numeric tick labels paired with their ticks, and labels set between the ticks that part categories. |
 | `text/axis_notes.py` | Notes written once at a scale's end: powers of ten and offsets such as "×10^-9" or "+1e6" (axes and colour bars). |
 | `text/label_values.py` | Tick label values read as one run: mixed-unit durations, month names with their years, two-digit years given their century. |
-| `scales.py` | Labels into a map: linear and log fits (failing both, symlog, logit, probit, square-root or reciprocal: `func_fit`), months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
+| `funcscales.py` | The function scales tried when neither a linear nor a log scale fits every label: sqrt, reciprocal, logit, probit, log1p, arcsine square root, atanh, asinh (and pseudo_log), Box-Cox, modulus and Yeo-Johnson (a parameter fitted), and those plugged in by habits (matplotlib's symlog), in one table (`FUNC_SCALES`); fits that read the labels alike are named by the simplest kind. |
+| `scales.py` | Labels into a map: linear and log fits (failing both, a function scale: `funcscales.py`), months and years, durations, categories, broken axes; `map_value` reads a value through a map. |
 | `graphs/` | Building graphs from axes (see `graphs/README.md`). |
 | `graphs/nongraphs.py` | Rejecting "graphs" that are not graphs: running text, ruled tables, grids of numbers, boxes of filled-in forms. |
 | `graphs/twin_axes.py` | Graphs with a scale on both sides: which series (or category) uses which scale. |
@@ -358,7 +359,8 @@ shares stays at the top of the package:
 | `marks/stroke_markers.py` | Markers drawn as one short stroke ("|", "_") at the vertices of a line of their colour (graph rule `add_stroke_markers`), and oblong boxes on a line's vertices marked markers (graph rule `mark_line_rectangles`). |
 | `charts/` | Bars, lines, box plots, stems and stacked areas (see `charts/README.md`). |
 | `text/grouplabels.py` | A second row of x labels naming groups of bars; categories that stand for sets of groups; axes that name only every k-th bar. |
-| `charts/colourbar.py` | Heat maps: tiles (or pictures) coloured by a value read off a colour bar. |
+| `charts/colourbar.py` | Colour bars found and read: the value a colour stands for. |
+| `charts/heat_tiles.py` | Heat maps: tiles (or pictures) coloured by a value read off a colour bar. |
 | `charts/errbars.py` | Error bars (`--errbars`), and capped bars drawn without a marker. |
 | `naming/legend/` | Legends: keys with their labels, colour patches, line samples, and the naming of every symbol's series. |
 | `naming/datalabels.py` | Data labels: the short text set beside a point. |
@@ -391,8 +393,8 @@ shares stays at the top of the package:
 
 Rules written for one program's way of drawing live apart from the
 analysis, which knows no program. Each module holds one program's rules
-and an `install()` that plugs each into a list of steps of the analysis
-(`rules.plug`), just after a named step, tagged with the program; the
+and an `install()` that plugs each into a plug point of the analysis (a
+named list of steps, `rules.PlugPoint`, all in `rules.PLUG_POINTS`; `rules.plug`), just after a named step, tagged with the program; the
 pipeline installs them on import. They still run on every page, whatever
 program drew it. `PDFPOINTS_HABITS="-r,-excel.low_category_labels"` (a
 developer switch) leaves habits out for one run; `rules.HABITS` lists those
@@ -402,7 +404,7 @@ plugged in.
 |---|---|---|
 | `producers/habits/spice.py` | numbers with bare SI prefixes ("200m" among "1n" labels) | `normalise.stage.NORMALISERS`, after `billions` |
 | `producers/habits/r.py` | lattice panels sharing their column's and row's axes; facet strips trimmed off | `graphs.GRAPH_STEPS`, after `twin_graphs` |
-| `producers/habits/matplotlib.py` | the symmetrical log scale (`symlog`) | `scales.FUNC_SCALES` |
+| `producers/habits/matplotlib.py` | the symmetrical log scale (`symlog`) | `funcscales.FUNC_SCALES` |
 | `producers/habits/gnuplot.py` | ticks mirrored on the opposite side among a second scale's | `axes.ticks.TICK_REREADS` |
 | `producers/habits/excel.py` | category labels set low, at the foot of the y axis | `axes.build.CATEGORY_LABELS` |
 

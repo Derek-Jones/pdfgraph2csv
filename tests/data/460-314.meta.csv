@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,6.46,"Estimated contrast function corresponding to the log odds ratio of coral of taxon Porites being alive as a function of log(initial size (cm) +1), compared with coral of taxon Pocillopora. The shaded region corresponds to pointwise 95% credible sets.",,,242,0,4,-1,3

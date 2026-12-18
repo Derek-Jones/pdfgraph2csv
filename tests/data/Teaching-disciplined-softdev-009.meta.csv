@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,"Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",6,"ANOVA repeated measures for defect density (compile phase, test phase, and overall).",,,4,Level 0,Level 3,5,65
+1,2,"Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",6,"ANOVA repeated measures for defect density (compile phase, test phase, and overall).",,,4,Level 0,Level 3,5,50
+1,3,"Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",6,"ANOVA repeated measures for defect density (compile phase, test phase, and overall).",,,4,Level 0,Level 3,40,120

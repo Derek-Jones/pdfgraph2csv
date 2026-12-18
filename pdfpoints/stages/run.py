@@ -12,8 +12,12 @@ contexts and the naming steps read them here.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
+# (imported at run time, not only for type checking: NamingRun's
+# annotations must resolve for typeguard, which checks each naming step's
+# argument against it)
+from ..charts.errbars import ErrorBars
 from ..graphs import graph_for_symbol
 from ..model import (
     Blob,
@@ -26,19 +30,18 @@ from ..model import (
     Symbol,
     Text,
 )
+from ..naming.legend import SeriesNamer
+from ..options import Options
+from ..page import Page
 from ..parts import untiled
+from ..read.interpreter import Interpreter
 from ..rules import ChartContext, GraphContext, Tracer
 
 if TYPE_CHECKING:
-    from ..charts.errbars import ErrorBars
     from ..graphs.radial_common import Chart
-    from ..naming.legend import SeriesNamer
-    from ..options import Options
     from ..output.meta import RunInfo
     from ..output.row_record import Row
-    from ..page import Page
     from ..read.document import Document
-    from ..read.interpreter import Interpreter
 
 
 class PageRun:
@@ -113,3 +116,44 @@ class PageRun:
     def chart_context(self) -> ChartContext:
         """The chart rules' view of the run."""
         return ChartContext(self.page, self.it, self.graphs, self.texts, self.opts)
+
+
+class NamingRun(Protocol):
+    """What a naming step (stages.naming.NAMING_STEPS) may use of the page's
+    run: PageRun has it all, but a step annotated with this one can read
+    only these - mypy rejects a naming step that reaches for the document,
+    the run record, the tracer, the graphs as found or the rows - and can
+    set only the fields that are not properties: the symbols, the legend,
+    the names and texts it finds, the error bars and the namer."""
+
+    symbols: list[Symbol]
+    legend: Legend
+    line_names: dict[int, str]
+    end_names: dict[tuple[int, tuple[str, bool, str]], str]
+    end_texts: set[int]
+    errbars: dict[int, ErrorBars]
+    namer: SeriesNamer | None
+
+    @property
+    def page(self) -> Page: ...
+
+    @property
+    def it(self) -> Interpreter: ...
+
+    @property
+    def opts(self) -> Options: ...
+
+    @property
+    def texts(self) -> list[Text]: ...
+
+    @property
+    def blobs(self) -> list[Blob]: ...
+
+    @property
+    def boxes(self) -> list[Box]: ...
+
+    @property
+    def graphs(self) -> list[GraphOut]: ...
+
+    def graph_of(self, s: Symbol) -> GraphOut: ...
+

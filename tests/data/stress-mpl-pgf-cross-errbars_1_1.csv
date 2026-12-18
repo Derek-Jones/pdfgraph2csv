@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,cross,,0,1989.999999,5.9,steelblue,#1f77b4,,,5.5242,6.2757
+1,1,cross,,0,1990.500002,24,steelblue,#1f77b4,,,22.2203,25.7797
+1,1,cross,,0,1991,9.6,steelblue,#1f77b4,,,7.8918,11.308

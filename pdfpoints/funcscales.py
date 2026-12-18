@@ -1,0 +1,368 @@
+"""Scales other than linear or log, each a function scale: a label value v
+is drawn at position c where t(v / mult) = a * c + b for the scale's
+transform t (FuncMap).  Fitted (func_fit) only when neither a linear nor
+a log scale fits every label (scales.fit_axis).
+
+Every kind is one FuncScale: its fit to the labels, the value at a
+transformed value t and the transformed value of a label value.  The
+kinds without a parameter, or with one searched for (Box-Cox's lambda,
+asinh's linear width), are built here from their transform and its
+inverse (ParamScale); a program's own kind is plugged in by its habit
+(producers.habits: matplotlib's symlog).
+
+| kind | t(p) | parameter |
+|---|---|---|
+| sqrt | sqrt(p) | |
+| reciprocal | 1 / p | |
+| logit | ln(p / (1 - p)), 0 < p < 1 | |
+| probit | the standard normal quantile of p | |
+| log1p | log10(1 + p) | |
+| asn | arcsin(sqrt(p)), 0 <= p <= 1 (arcsine square root) | |
+| atanh | atanh(p), -1 < p < 1 (Fisher's z) | |
+| asinh | asinh(p / w) (matplotlib's asinh; ggplot2's pseudo_log(sigma) is w = 2 sigma) | w |
+| boxcox | (p^lam - 1) / lam, p > 0 | lam |
+| modulus | sign(p) ((abs(p) + 1)^lam - 1) / lam (John and Draper) | lam |
+| yj | Yeo and Johnson's transform | lam |
+
+p = v / mult: mult is 100 for probabilities labelled in percent, and an
+axis multiplier (x10^n, text.axis_notes) scales it too.  Several kinds
+can read the labels alike (Box-Cox with lambda 0.5 is the square root,
+asinh and symlog differ little): fits that read every position between
+the labels alike are one reading, and the simplest kind (`rank`) names it.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Sequence
+from statistics import NormalDist
+
+from .geometry import least_squares
+from .model import FuncMap, Point
+from .rules import PlugPoint
+
+FUNC_MIN = 4           # another scale judged with 4 labels or more
+_PARAM_MIN = 5         # one with a parameter searched for: 5 labels or more (3 free numbers: an affine fit and the parameter)
+_FUNC_RESID = 0.003    # fitting every label within 0.003 of the range
+_FUNC_BETTER = 5       # and 5 times better than the next other reading
+_SAME_READING = 0.003  # two fits read alike: every position between the labels within 0.3% of their range
+_SAME_SAMPLES = 41     # (judged at 41 positions)
+_PARAM_GRID = 60       # a parameter searched on 60 points of its range
+_PARAM_REFINE = 40     # then narrowed by 40 golden-section steps
+_LAMBDA_LO = -3.0      # Box-Cox family lambdas from -3 ...
+_LAMBDA_HI = 3.0       # ... to 3
+_LAMBDA_ZERO = 1e-6    # (lambda 0: the log's limit)
+_WIDTH_DECADES = 3     # asinh widths from 3 decades under the smallest label size to its largest
+
+_NORMAL = NormalDist()
+Transform = Callable[[float, float], "float | None"]   # (p, parameter) -> t, or None outside the domain
+Inverse = Callable[[float, float], float]            # (t, parameter) -> p
+
+
+def lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | None:
+    """t = a * c + b by least squares: (a, b, largest residual as a share
+    of the range of t), or None."""
+    line = least_squares(cs, ts)
+    rng = max(ts) - min(ts)
+    if line is None or rng <= 0:
+        return None
+    a, b = line
+    return a, b, max(abs(a * c + b - t) for c, t in zip(cs, ts)) / rng
+
+
+def golden_min(f: Callable[[float], float], lo: float, hi: float, steps: int) -> float:
+    """The x in [lo, hi] where f is least, by golden-section search
+    (f taken as having one minimum there)."""
+    g = (math.sqrt(5) - 1) / 2
+    for _ in range(steps):
+        m1, m2 = hi - g * (hi - lo), lo + g * (hi - lo)
+        if f(m1) < f(m2):
+            hi = m2
+        else:
+            lo = m1
+    return (lo + hi) / 2
+
+
+class FuncScale:
+    """One kind of function scale: `fit(pairs)` its best fit to the
+    (position, label value) pairs as a FuncMap, or None when the labels
+    cannot be on it; `value(m, t)` the label value at transformed value t
+    of a FuncMap of the kind and `transform(m, v)` the transformed value
+    of label value v (None outside the domain).  `rank`: the simpler kind
+    names a reading several kinds share (lower is simpler)."""
+
+    __slots__ = ("fit", "name", "rank", "tool", "transform", "value")
+
+    def __init__(self, name: str, fit: Callable[[list[Point]], FuncMap | None],
+                 value: Callable[[FuncMap, float], float],
+                 transform: Callable[[FuncMap, float], float | None], rank: int) -> None:
+        self.name, self.fit, self.value, self.transform, self.rank = name, fit, value, transform, rank
+        self.tool = ""          # the program whose habit it is (rules.plug), or ""
+
+
+def _one(m: FuncMap) -> float:
+    """The one parameter of a FuncMap of a ParamScale kind (0 for none)."""
+    return m["params"][0] if m["params"] else 0.0
+
+
+class ParamScale(FuncScale):
+    """A kind built from its transform and inverse, on p = v / mult for
+    each of `mults`, with no parameter (`params` None) or one searched for
+    over the candidates `params(ps)` gives for the labels' p values, then
+    narrowed by golden section between the best candidate's neighbours."""
+
+    __slots__ = ("forward", "inverse", "mults", "params")
+
+    def __init__(self, name: str, forward: Transform, inverse: Inverse, rank: int,
+                 params: Callable[[list[float]], list[float]] | None = None,
+                 mults: Sequence[float] = (1.0,)) -> None:
+        self.forward, self.inverse, self.params, self.mults = forward, inverse, params, tuple(mults)
+        super().__init__(name, self._fit, self._value, self._transform, rank)
+
+    def _value(self, m: FuncMap, t: float) -> float:
+        try:
+            return self.inverse(t, _one(m)) * m["mult"]
+        except (ValueError, OverflowError, ZeroDivisionError):
+            return math.nan             # (beyond the scale's range: a stray mark)
+
+    def _transform(self, m: FuncMap, v: float) -> float | None:
+        return self._t(v / m["mult"], _one(m))
+
+    def _t(self, p: float, q: float) -> float | None:
+        try:
+            return self.forward(p, q)
+        except (ValueError, OverflowError, ZeroDivisionError):
+            return None
+
+    def _fit_at(self, cs: list[float], ps: list[float], q: float) -> tuple[float, float, float] | None:
+        ts = [self._t(p, q) for p in ps]
+        if any(t is None for t in ts):
+            return None
+        return lsq_fit(cs, [t for t in ts if t is not None])
+
+    def _fit(self, pairs: list[Point]) -> FuncMap | None:
+        if self.params is not None and len(pairs) < _PARAM_MIN:
+            return None
+        cs = [c for c, _ in pairs]
+        vals = [v for _, v in pairs]
+        best: tuple[float, float, float, float, float] | None = None    # (resid, a, b, mult, param)
+        for mult in self.mults:
+            if mult != 1.0 and max(abs(v) for v in vals) <= 1:
+                continue                # (percent: labels over 1)
+            ps = [v / mult for v in vals]
+            for q in self._best_param(cs, ps):
+                fit = self._fit_at(cs, ps, q)
+                if fit is not None and (best is None or fit[2] < best[0]):
+                    best = (fit[2], fit[0], fit[1], mult, q)
+        if best is None:
+            return None
+        resid, a, b, mult, q = best
+        return FuncMap(kind="func", fn=self.name, mult=mult, a=a, b=b, n=len(pairs), resid=resid,
+                       range=max(vals) - min(vals), params=() if self.params is None else (q,))
+
+    def _best_param(self, cs: list[float], ps: list[float]) -> list[float]:
+        """The parameter to fit with: [0.0] for none; else the best of the
+        candidates, narrowed between its neighbours ([] when none fits)."""
+        if self.params is None:
+            return [0.0]
+        grid = self.params(ps)
+        scored = [(fit[2], i) for i, q in enumerate(grid) if (fit := self._fit_at(cs, ps, q)) is not None]
+        if not scored:
+            return []
+        _r, i = min(scored)
+        lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
+
+        def resid(q: float) -> float:
+            fit = self._fit_at(cs, ps, q)
+            return math.inf if fit is None else fit[2]
+        return [grid[i], golden_min(resid, lo, hi, _PARAM_REFINE)]
+
+
+def _lambdas(_ps: list[float]) -> list[float]:
+    """Box-Cox family lambdas: -3 to 3, 0 left out (the log's limit, a
+    lambda next to it standing in)."""
+    step = (_LAMBDA_HI - _LAMBDA_LO) / _PARAM_GRID
+    return [q for q in (_LAMBDA_LO + i * step for i in range(_PARAM_GRID + 1)) if abs(q) > _LAMBDA_ZERO]
+
+
+def _widths(ps: list[float]) -> list[float]:
+    """asinh linear widths: log-spaced from 3 decades under the smallest
+    non-zero label size to the largest."""
+    mags = [abs(p) for p in ps if p != 0]
+    if not mags:
+        return []
+    lo, hi = math.log10(min(mags)) - _WIDTH_DECADES, math.log10(max(mags))
+    return [10 ** (lo + (hi - lo) * i / _PARAM_GRID) for i in range(_PARAM_GRID + 1)]
+
+
+def _boxcox(p: float, lam: float) -> float | None:
+    if p <= 0:
+        return None
+    return (math.pow(p, lam) - 1) / lam
+
+
+def _boxcox_inv(t: float, lam: float) -> float:
+    return math.pow(lam * t + 1, 1 / lam)
+
+
+def _modulus(p: float, lam: float) -> float:
+    return math.copysign((math.pow(abs(p) + 1, lam) - 1) / lam, p)
+
+
+def _modulus_inv(t: float, lam: float) -> float:
+    return math.copysign(math.pow(lam * abs(t) + 1, 1 / lam) - 1, t)
+
+
+def _yj(p: float, lam: float) -> float:
+    if p >= 0:
+        return (math.pow(p + 1, lam) - 1) / lam
+    if abs(2 - lam) <= _LAMBDA_ZERO:
+        return -math.log1p(-p)
+    return -(math.pow(1 - p, 2 - lam) - 1) / (2 - lam)
+
+
+def _yj_inv(t: float, lam: float) -> float:
+    if t >= 0:
+        return math.pow(lam * t + 1, 1 / lam) - 1
+    if abs(2 - lam) <= _LAMBDA_ZERO:
+        return -math.expm1(-t)
+    return 1 - math.pow(1 - (2 - lam) * t, 1 / (2 - lam))
+
+
+def _open_unit(f: Callable[[float], float]) -> Transform:
+    """A transform of p in (0, 1) only."""
+    return lambda p, _q: f(p) if 0 < p < 1 else None
+
+
+def _logistic(t: float) -> float:
+    return 1.0 / (1.0 + math.exp(-t)) if t > -700 else 0.0
+
+
+# the built-in kinds, simplest first (rank: the simpler names a shared
+# reading); a program's own kind is plugged in after them (rules.plug)
+FUNC_SCALES: PlugPoint[FuncScale] = PlugPoint("FUNC_SCALES", [
+    ParamScale("sqrt", lambda p, _q: math.sqrt(p) if p >= 0 else None,
+               lambda t, _q: math.copysign(t * t, t), 1),
+    ParamScale("reciprocal", lambda p, _q: 1.0 / p if p != 0 else None,
+               lambda t, _q: 1.0 / t if t != 0 else math.inf, 1),
+    ParamScale("logit", _open_unit(lambda p: math.log(p / (1 - p))), lambda t, _q: _logistic(t), 1,
+               mults=(1.0, 100.0)),
+    ParamScale("probit", _open_unit(_NORMAL.inv_cdf), lambda t, _q: _NORMAL.cdf(t), 1, mults=(1.0, 100.0)),
+    ParamScale("log1p", lambda p, _q: math.log10(1 + p) if p > -1 else None,
+               lambda t, _q: math.pow(10, t) - 1, 2),
+    ParamScale("asn", lambda p, _q: math.asin(math.sqrt(p)) if 0 <= p <= 1 else None,
+               lambda t, _q: math.sin(min(max(t, 0.0), math.pi / 2)) ** 2, 2, mults=(1.0, 100.0)),
+    ParamScale("atanh", lambda p, _q: math.atanh(p) if -1 < p < 1 else None, lambda t, _q: math.tanh(t), 2),
+    ParamScale("asinh", lambda p, w: math.asinh(p / w), lambda t, w: w * math.sinh(t), 3, params=_widths),
+    ParamScale("boxcox", _boxcox, _boxcox_inv, 4, params=_lambdas),
+    ParamScale("modulus", _modulus, _modulus_inv, 5, params=_lambdas),
+    ParamScale("yj", _yj, _yj_inv, 5, params=_lambdas),
+])
+
+
+# linear and log scales as function scales: a family member that reads
+# the labels as one of them does (Box-Cox with lambda 1 or 0) is no
+# other scale (func_fit)
+_PLAIN: list[FuncScale] = [
+    ParamScale("linear", lambda p, _q: p, lambda t, _q: t, 0),
+    ParamScale("log", lambda p, _q: math.log10(p) if p > 0 else None, lambda t, _q: math.pow(10, t), 0),
+]
+
+
+def _kind(fn: str) -> FuncScale:
+    for fs in (*FUNC_SCALES, *_PLAIN):
+        if fs.name == fn:
+            return fs
+    raise KeyError(f"no function scale {fn}")
+
+
+_PARAM_NAMES = {"asinh": "width", "boxcox": "lambda", "modulus": "lambda", "yj": "lambda"}
+
+
+def func_parameters(m: FuncMap) -> dict[str, float]:
+    """A FuncMap's parameters by name, in label units where they have
+    units (asinh's width, symlog's linear threshold): for the JSON
+    report."""
+    if m["fn"] == "symlog":
+        return {"linthresh": m["params"][0] * m["mult"]}
+    if not m["params"]:
+        return {}
+    q = m["params"][0]
+    name = _PARAM_NAMES.get(m["fn"], "parameter")
+    return {name: q * m["mult"] if name == "width" else q}
+
+
+def func_value(m: FuncMap, t: float) -> float:
+    """The label value at transformed value t of a FuncMap."""
+    return _kind(m["fn"]).value(m, t)
+
+
+def func_transform(m: FuncMap, v: float) -> float | None:
+    """The transformed value t of label value v on a FuncMap (None outside
+    its domain)."""
+    return _kind(m["fn"]).transform(m, v)
+
+
+def _same_reading(m1: FuncMap, m2: FuncMap, cs: list[float]) -> bool:
+    """Do two fits read every position between the labels alike (within
+    0.3% of the labels' range)?"""
+    lo, hi = min(cs), max(cs)
+    tol = _SAME_READING * max(m1["range"], 1e-300)
+    for i in range(_SAME_SAMPLES):
+        c = lo + (hi - lo) * i / (_SAME_SAMPLES - 1)
+        v1, v2 = func_value(m1, m1["a"] * c + m1["b"]), func_value(m2, m2["a"] * c + m2["b"])
+        if not (abs(v1 - v2) <= tol):          # (nan: no)
+            return False
+    return True
+
+
+def func_fit(pairs: Sequence[Point]) -> FuncMap | None:
+    """The function scale fitting every label: the best fit of every kind
+    (FUNC_SCALES), accepted when it fits each label within 0.3% of the
+    range, with 4 labels or more (5 for a kind with a parameter), and the
+    fits within 5 times its residual read the labels' span alike (logit
+    and probit look alike over a few labels and part over more; Box-Cox
+    with lambda 0.5 is the square root): then the simplest kind among
+    them names the scale (none when a linear or log scale reads them
+alike: scales.fit_axis's, or all labels but one do).  Made for mpl-scale-symlog, -logit, -probit,
+    -sqrt, -reciprocal and the mpl-scale-funcs cases; None otherwise."""
+    pairs = list(pairs)
+    if len(pairs) < FUNC_MIN or len({v for _, v in pairs}) < len(pairs):
+        return None
+    fits: list[tuple[float, int, FuncMap]] = []
+    for fs in (*FUNC_SCALES, *_PLAIN):
+        m = fs.fit(pairs)
+        if m is not None:
+            fits.append((m["resid"], fs.rank, m))
+    if not fits:
+        return None
+    fits.sort(key=lambda f: f[0])
+    resid, _rank, best = fits[0]
+    if resid > _FUNC_RESID:
+        return None
+    cs = [c for c, _ in pairs]
+    near = [f for f in fits[1:] if f[0] < _FUNC_BETTER * resid]
+    if any(not _same_reading(best, m, cs) for _r, _k, m in near):
+        return None
+    alike = [f for f in [fits[0], *near] if f[0] <= _FUNC_RESID]
+    m = min(alike, key=lambda f: (f[1], f[0]))[2]
+    if any(f[2]["fn"] in ("linear", "log") for f in alike) or _one_label_off(pairs):
+        return None
+    return m
+
+
+def _one_label_off(pairs: list[Point]) -> bool:
+    """Do all labels but one fit a linear or log scale?  Then that one
+    label alone bends the scale: a stray or a label set apart (gnuplot's 0
+    at the foot of a log scale: langdon_2022_TELO-019, fitted by asinh
+    with a narrow width).  Judged only when the rest are 4 or more (three
+    labels of logit's 0.1, 0.5, 0.9 are evenly spaced)."""
+    if len(pairs) <= FUNC_MIN:
+        return False
+    for i in range(len(pairs)):
+        rest = pairs[:i] + pairs[i + 1:]
+        for fs in _PLAIN:
+            m = fs.fit(rest)
+            if m is not None and m["resid"] <= _FUNC_RESID:
+                return True
+    return False

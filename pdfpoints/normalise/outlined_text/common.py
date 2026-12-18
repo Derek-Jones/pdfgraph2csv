@@ -3,10 +3,10 @@
 
 import re
 
-_READ_QUALITY = 0.75        # a word reads as a number at quality 0.75 or more
+READ_QUALITY = 0.75        # a word reads as a number at quality 0.75 or more
 _ISO_DATE = re.compile(r"(1[89]|2[01])\d\d-(0?[1-9]|1[0-2])(-(0?[1-9]|[12]\d|3[01]))?")
-_WORD_MAX = 12      # words longer than 12 glyphs are no tick labels
-_CAP_HEIGHT = 0.7  # digits are 0.7 of the font size tall
+WORD_MAX = 12      # words longer than 12 glyphs are no tick labels
+CAP_HEIGHT = 0.7  # digits are 0.7 of the font size tall
 
 
 def readable(text: str) -> bool:

@@ -265,6 +265,9 @@ drew and measured.
   "kinds": ["line", "band"]            when one plot holds several [new]
   "made_by": "corner_pairs > twin_graphs"
                                        graph steps that built it   [internal]
+  "chart_by": "short_bars -3; finished by bar_chart"
+                                       chart steps that changed its
+                                       points, the one that ended  [internal]
   "plot_box": [90.2, 60.5, 520.0, 380.1]
                                        the plot rectangle          [internal]
   "background": "#eaeaf2"              plot background colour      [new]
@@ -507,6 +510,10 @@ side, a colour bar's scale).
     "pdf_x", "pdf_y":       centre in page coordinates             [internal]
     "x_digits", "y_digits": significant digits of each value       [internal]
     "draw_order":           drawing step in the content stream     [internal]
+    "made_by":              the first rule or step that added the point
+                            ("rule find_symbols", "chart step short_bars",
+                            "naming value_column"), with
+                            PDFPOINTS_PROVENANCE=1 only               [internal]
     "line_vertex":          for line charts: 1 a data vertex,
                             0 a vertex added by smoothing or
                             interpolation (not yet)                [new]

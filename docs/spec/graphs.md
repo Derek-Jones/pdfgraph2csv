@@ -150,7 +150,8 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   of each are one plot; the one whose axes carry more labels stays
   (ArianeWuerbach-Phd-219: a trace plot's own value axis, and the scale of
   the plot at the foot of its column borrowed along the shared iteration
-  axis).
+  axis - a rival the panel step no longer makes, its y axis standing
+  beyond the panel: grid-panel-scale-bc2e315b758b).
 * **A row of small bar charts sharing one y scale** (2411.16433v1-066:
   twelve charts 24 pt wide, grid lines at 0 ... 3 in each, labelled left
   of the first only; each x axis is the chart's zero line, 3.6 pt above
@@ -290,6 +291,12 @@ may merge with the frame) repeats its scale, and the two are one scale
 (the user asked for this) unless the labels differ: numeric labels that
 give other values at those ticks make a second scale; labels that are
 words opposite numbers (body text beside the plot) do not.
+Labels of each side all of one colour, the two colours different and one
+of them neither black nor grey, make a second scale too, whatever their
+values (2604.20779v1-027: 0% ... 100% on both sides, the right ones
+purple for its purple lines). The ends of the shared axis line may run on
+by the other axes' own end ticks drawn along it (their tick length is
+allowed besides the 2%).
 
 Two graphs sharing one x axis whose y axes span the same stretch (within
 2%; or that both start on the x axis line, whatever their far ends: R
@@ -354,6 +361,17 @@ cooperative, unstrategic, strategic). The strips are light filled
 blocks (parts.py) holding words, at most 0.35 as thick as long; a
 strip's words are read line by line from the top ("Pig Latin" over
 "encoding": 2309.13638-013):
+* Strips are known by their places too, for grids with row strips: three
+  named blocks or more level side by side are column strips, three or
+  more one above another in one column row strips, whatever their shape
+  (phd-thesis-055: tall column strips with turned names, wide row strips);
+  a strip's thickness is its smaller side.
+* A cell of a grid with no axis of its own takes the categories of a
+  category x axis under it that fall in its span; failing that, with
+  turned names under the bottom row, one category at its middle named by
+  the turned label whose end stands within a font size right of it
+  (phd-thesis-055's free x scales: "getLong (Off-Heap)" under "Off-Heap
+  Get").  A lone category's bar may fill 90% of its cell.
 
 * the column strips: two or more level strips in one row (within 0.5
   pt), each within 2 strip thicknesses of the next (grids side by side
@@ -441,20 +459,66 @@ choice, ICSE24_Extrapolation-009's figure 7a: "Relative bias",
 and caption the grid's other cells found (`stages/titles.
 _share_grid_captions`).
 
-Panels that stay graphs of their own (their own scales: no facet grid
-joins them) are named by their grid's strips all the same
-(`strip_named_panels`, after the titles): a light strip holding words,
-outlined or not, on a panel's top (within 3 pt, or overlapping by 0.5 pt;
+Strips outlined darker (theme_bw), which the graph search does not take
+for a grid, name the panels under and beside them all the same
+(`strip_named_panels`, after the titles): a light strip - or a white one
+outlined - holding words, outlined or not (or words drawn as outlines it
+could not read: such strips are numbered in reading order), two or more in
+a line or stacked in a column, on a panel's top (within 3 pt, or overlapping by 0.5 pt;
 spanning 90% of it) names every panel of its column under it; one on a
-panel's right side every panel of its row left of it. The names are
-written as a facet cell's are (`strip_names`: "0.1,alpha", "0.78,
-freetype2" in ICSE24_Extrapolation-009's figure 8). This reaches
-2510.06844v1-028 and Liyanage_PhD-051 too. Panels joined into a row with
-no strips found (numbered or titled: `unnamed_facet_grids`,
-`titled_facet_rows`) are named so too, the strips' names replacing the
-numbers and titles (2309.13638-013: the task strips over the columns and
-GPT-3.5, GPT-4 down the right; dpqv-022's outlined strips; each row one
-graph).
+panel's right side every panel of its row left of it (`strip_names`).
+
+Lattices are then judged top down, once the titles are known
+(`lattice.find_lattices`; the user's rule, 2026-12-16: a lattice is known
+by more than how its strips are drawn). The page's graphs are put into
+blocks: neighbours in a row (tops and feet level within 1.5 pt) or a
+column (one side level, overlapping by 0.8 of the narrower: panels whose
+y labels differ in width start apart), under half a panel apart where the second reads the
+first one's scale and under 1.25 panels where each has labels of its own,
+of one figure (a caption between them parts them: ICSE24_Extrapolation-007's
+figures 4 and 5) and of one plotting style (the kinds of mark in each
+plot, filled or stroked, curved or not, half of them shared); the cells of
+one light-strip grid of the graph search are one block, and two such
+grids stay apart. A block is one graph when
+
+- something names its panels apart: the grid's strips, strips outlined
+  darker, titles of their own over panels of one category axis that read
+  the first one's y scale, in a row (`titles`: 2411.16433v1-050), or
+  numbers for such panels untitled, of a value axis, on both scales at
+  once, side by side or in a grid (2401.16228v1-004; matplotlib's sharex
+  and sharey grids; a column alone stays apart, zheng-phd-129); strips over the columns only
+  number the rows from the top (ICSE24_Extrapolation-007's figure 5), and
+  strips beside the rows only number the columns; and
+- its panels share their scales as a facet grid's do: along each row the
+  y scale, along each column the x scale (for panels named by strips, one
+  margin is enough: each column on one x scale with every panel its own y
+  scale is one lattice, the user's Liyanage_PhD-075, its rows named by
+  their own y titles where those differ; ICSE24_Extrapolation-009's
+  figure 7a; only where the strip names repeat down the columns or
+  along the rows: fuzzing-effectiveness-004's 32 panels each named apart,
+  each on its own y scale, stay apart) - the same values at the panels'
+  edges (within 1% of the span), or the same category names; the other
+  axis may differ (free x scales by column: FSE21-010; categories of their
+  own: phd-thesis-055).
+
+A block nothing names apart is judged row by row. A lattice of described
+panels (two rows and two columns or more, untitled, each with scales of
+its own and a description of its own under its x axis, centred on it
+within a quarter of its width; all with one y description and not all
+with one x description) is one graph whatever its scales: each panel's x
+description is written as its top label, in `x_top_coord`, and the graph's
+columns are named x_coord and the shared y description (dpqv-049: 36 base
+R density plots, "density" beside each; the user asked for one lattice).
+Names set over the top left corner of every panel of a block, at one
+place on each, all different, are strips with no box, for untitled panels on both
+scales at once (J3-009's Android, Eclipse, Apache, Overall; 2411.16433v1-
+066's twelve small bar charts of their own categories stay apart).
+The panels of a block that is not one graph stay graphs of their own,
+the cells of a light-strip grid keeping their strips' names as
+`strip_names` (2510.06844v1-028: every panel on a y scale of its own, the
+user's 32 graphs; ICSE24_Extrapolation-009's figure 7a). A lattice read as
+one graph writes its strips' names in `x_top_coord` and `y_right_coord`,
+its titles or numbers as a numbered or titled facet panel's.
 
 Each cell (a column strip's span across, a row strip's span up) that
 holds no graph becomes one (graph step `facet_graphs`, after
@@ -633,7 +697,12 @@ completes and arbitrates them without changing a well-read page's output.
   plot box drawn as a frame (of any shade) or a light background is a
   panel, as one framed by dark lines is, when no graph covers half of it
   (2510.06844v1-028's grey facet cells, found so before the facet step
-  finds them again). A clip box alone is no panel: matplotlib clips every
+  finds them again).  A rectangle framed by dark lines is no panel either when its row's
+  y axis stands right of it and a graph already covers half of it
+  (grid-panel-scale-bc2e315b758b, pdf-stress:
+  the top left panel of a matplotlib 2x2 grid, its y axis line run on
+  below the plot by the x tick of 2, was framed again with the bottom
+  x axis and the y axis of the panel to its right). A clip box alone is no panel: matplotlib clips every
   subplot (2610.30307v1-003's bar chart F paired with the y axis of
   chart E beside it).
 * **Composites** (graphs/figures.py) are records of their own, read once
@@ -749,4 +818,5 @@ graph is an inset in it).
 
 Panels on one category y axis with the same category x names, each named
 by different words set under its x names, are titled by them
-(`facets.under_named_rows`: 2016syllogisms-indvl-diffs-003's three tables).
+(`facets.under_named_rows`: 2016syllogisms-indvl-diffs-003's three tables;
+their gaps over half a panel, the lattice step leaves them apart).

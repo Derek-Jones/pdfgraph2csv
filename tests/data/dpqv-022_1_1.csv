@@ -11,3 +11,11 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,1,filled-circle,neg,1,quant,abs_log_ratio: 0.336,7.05662,appropriateness: high,salmon,#f8766d
 1,1,filled-rectangle,pos,1,quant,abs_log_ratio: 0.336,7.01626,appropriateness: high,white,#ffffff
 1,1,filled-triangle,pos,1,quant,abs_log_ratio: 0.336,7.01626,appropriateness: high,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,adj,abs_log_ratio: 0.167,7.31332,appropriateness: low,salmon,#f8766d
+1,1,filled-triangle,pos,0,adj,abs_log_ratio: 0.167,7.26867,appropriateness: low,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,quant,abs_log_ratio: 0.167,7.5194,appropriateness: low,salmon,#f8766d
+1,1,filled-triangle,pos,0,quant,abs_log_ratio: 0.167,7.39496,appropriateness: low,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,adj,abs_log_ratio: 0.336,7.23494,appropriateness: low,salmon,#f8766d
+1,1,filled-triangle,pos,0,adj,abs_log_ratio: 0.336,7.16392,appropriateness: low,darkturquoise,#00bfc4
+1,1,filled-circle,neg,0,quant,abs_log_ratio: 0.336,7.39011,appropriateness: low,salmon,#f8766d
+1,1,filled-triangle,pos,0,quant,abs_log_ratio: 0.336,7.26066,appropriateness: low,darkturquoise,#00bfc4

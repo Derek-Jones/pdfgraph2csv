@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Callable
 from ...geometry import bbox_of, frame_rect, to_frame
 from ...model import Box, Point, Text
 from ...scope import PageCache
-from .common import _CAP_HEIGHT, _READ_QUALITY
+from .common import CAP_HEIGHT, READ_QUALITY
 from .records import Best, Glyph, Reading, ReadWord
 
 if TYPE_CHECKING:
@@ -280,7 +280,7 @@ def exponent_minus(word: list[Glyph], best: Best, dashes: list[Dash], *, page: P
     10^-2.  Returns the (word, reading) pair, corrected if so."""
     rot, q, text, wb = best
     m = re.fullmatch(r"([\d.]*)\^(\d+)", text)
-    if not m or q < _READ_QUALITY:
+    if not m or q < READ_QUALITY:
         return word, best
     H = wb[3] - wb[1]
     boxes = [bbox_of([to_frame(p, rot) for poly in gl["polys"] for p in poly]) for gl in word]
@@ -335,7 +335,7 @@ def _join_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash],
             continue
         for rot in _rotations(best, page_rot):
             text, q, wb = read(word, rot)
-            if q >= _READ_QUALITY and head(text):
+            if q >= READ_QUALITY and head(text):
                 break
         else:
             continue
@@ -345,7 +345,7 @@ def _join_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash],
             if j == i or j in used:
                 continue
             t2, q2, eb = read(w2, rot)
-            if q2 < _READ_QUALITY or not re.fullmatch(r"\d+", t2):
+            if q2 < READ_QUALITY or not re.fullmatch(r"\d+", t2):
                 continue
             d = place(wb, eb, H)
             if d is not None:
@@ -454,7 +454,7 @@ def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], p
     word_boxes: dict[int, _ByRightEdge] = {}     # reading direction -> words read that way
     for i, (word, best) in enumerate(out):
         rot, q, text, wb = best
-        if q < _READ_QUALITY or not re.fullmatch(r"\d[\d.]*(?:e[-+]?\d+|\^-?\d+)?", text):
+        if q < READ_QUALITY or not re.fullmatch(r"\d[\d.]*(?:e[-+]?\d+|\^-?\d+)?", text):
             continue
         H = wb[3] - wb[1]
         if H <= 0:
@@ -646,7 +646,7 @@ def text_item(word: list[Glyph], rot: int, text: str, wb: Box) -> Text:
     top = to_frame((wb[0], wb[3]), inv)
     return {"text": text, "p0": p0, "p1": p1,
             "up": (top[0] - p0[0], top[1] - p0[1]),
-            "size": (wb[3] - wb[1]) / _CAP_HEIGHT, "idx": min(gl["path"] for gl in word),
+            "size": (wb[3] - wb[1]) / CAP_HEIGHT, "idx": min(gl["path"] for gl in word),
             # (the glyphs of a word share one colour: an axis's labels in
             # its series' colour say which scale the series uses -
             # PhysRevResearch.3.033169-009's blue and red outlined labels)

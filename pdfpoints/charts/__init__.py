@@ -6,7 +6,7 @@
   boxes.py   box plots and violins (find_boxes, find_violins, find_plain_violins, BOX_SHAPES)
   areas.py   stacked area charts (find_stacked_areas), confidence bands (find_confidence_bands),
              overlapping areas on one baseline (find_baseline_areas)
-  ridges.py  ridgeline plots (find_ridges)
+  ridges.py  ridgeline plots (find_ridges, find_turned_ridges)
   finance.py candlestick and OHLC charts (find_price_days)
 """
 
@@ -21,4 +21,5 @@ from .boxes import find_violins as find_violins
 from .finance import find_price_days as find_price_days
 from .lines import find_line_series as find_line_series
 from .ridges import find_ridges as find_ridges
+from .ridges import find_turned_ridges as find_turned_ridges
 from .stems import find_stems as find_stems

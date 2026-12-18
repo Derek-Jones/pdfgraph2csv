@@ -21,6 +21,7 @@ _WICK_SHARE = 0.5      # half the candles or more with a wick past their body
 _APART_SHARE = 0.5     # and half the bodies or more apart from the next (heat map tiles abut)
 _GRID_EDGE_FRAC = 0.01 # an upright reaching both plot edges (within 1% of its height): a grid line
 _SAME_BODY_SHARE = 0.8 # 80% of the bodies or more one height (not zero): markers on error bars
+_BODY_MIN_PT = 0.3     # a candle's body is over 0.3 pt wide (EAST_2017_paper_4-006: dots of 0.06 pt)
 
 
 def _segments(p: Path) -> list[tuple[tuple[float, float], tuple[float, float]]]:
@@ -81,7 +82,9 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
     edge to its top (within 1% of its height) is a grid line, not a day:
     osdi23-berger page 8's white grid lines, one at each x tick, made the
     py-spy squares on them candle bodies.  Bodies of one height (80% of
-    them, not zero) are markers on error bars, not candles.  Returns the points
+    them, not zero) are markers on error bars, not candles; so are OHLC days
+    whose open and close are level, their ticks of one length (80% of
+    them: plus markers).  Returns the points
     and the bodies' boxes ([] and [] for no price chart)."""
     if graph.get("rot"):
         return [], []
@@ -102,6 +105,11 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
             elif abs(a[1] - b[1]) <= _UPRIGHT_PT and abs(a[0] - b[0]) > _UPRIGHT_PT:
                 levels.append((min(a[0], b[0]), max(a[0], b[0]), (a[1] + b[1]) / 2, p.idx))
         for r in _bodies(p):
+            # (no dot of a dotted line: EAST_2017_paper_4-006's fitted
+            # curves, dots 0.06 pt square on the histograms' bar sides,
+            # read as 15 candlestick charts)
+            if width(r) <= _BODY_MIN_PT:
+                continue
             if x0 - tol <= r[0] and r[2] <= x1 + tol and y0 - tol <= r[1] and r[3] <= y1 + tol:
                 bodies.append((r, p.fill_rgb, p.idx))
     if not _DAYS_MIN <= len(ups) <= _DAYS_MAX:
@@ -129,6 +137,7 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
     spacing = median(gaps)
     candles: list[Symbol] = []
     ohlc: list[Symbol] = []
+    ticks: list[tuple[tuple[float, float, float, int], tuple[float, float, float, int]]] = []   # each OHLC day's (open, close) ticks
     used: list[Box] = []
     for x, lo, hi, rgb, idx in ups:
         body = [(r, c, i) for r, c, i in near(by_centre, x)
@@ -147,6 +156,7 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         elif left and right:
             o = min(left, key=lambda lv: lv[0])
             cl = max(right, key=lambda lv: lv[1])
+            ticks.append((o, cl))
             ohlc += [_day("ohlc-open", x, o[2], rgb, idx), _day("ohlc-high", x, hi, rgb, idx),
                      _day("ohlc-low", x, lo, rgb, idx), _day("ohlc-close", x, cl[2], rgb, idx)]
     n = len(candles) // 3
@@ -176,6 +186,12 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         one_size = mh > tol and sum(1 for h in hs if abs(h - mh) <= tol) >= _SAME_BODY_SHARE * len(hs)
         if wicks >= _WICK_SHARE * n and apart >= _APART_SHARE * len(used) and not one_size:
             return candles, used
-    if len(ohlc) // 4 >= max(_DAYS_MIN, _DAYS_SHARE * len(ups)):
+    # (open and close level, ticks of one length either side, on 80% of the
+    # days or more: plus markers on error bars, their bar the stroke -
+    # pdf-stress bundle of 2026-12-15, seed 5, ca92f7664465's base R pch 3
+    # through tikz; a day's open and close differ)
+    if len(ohlc) // 4 >= max(_DAYS_MIN, _DAYS_SHARE * len(ups)) and \
+            sum(1 for o, cl in ticks if abs(o[2] - cl[2]) <= tol and
+                abs((o[1] - o[0]) - (cl[1] - cl[0])) <= tol) < _SAME_BODY_SHARE * len(ticks):
         return ohlc, []
     return [], []

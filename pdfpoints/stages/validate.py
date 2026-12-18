@@ -138,6 +138,40 @@ def _unpaired(g: GraphOut, texts: list[Text], used: set[int], cell: bool) -> lis
     return out
 
 
+_LONE_NAME_TICKS = 3   # a category axis of one name over 3 ticks or more: its other names unread (pdf-stress bundle of 2026-12-17, seed 14)
+
+
+def _lone_name(g: GraphOut) -> list[str]:
+    """'x: 1 name over 6 ticks' for a category axis that names one of its
+    several ticks: the others' names unread, or a title taken for the
+    one category."""
+    out = []
+    for k in _KEYS:
+        a = g["x"] if k == "x" else g["y"]
+        m = a.get("map")
+        n = len(a.get("tick_pos") or ())
+        # (a facet panel's shared axis names its own categories: phd-thesis-055)
+        if m is not None and m["kind"] == "nominal" and len(m.get("ticks") or ()) == 1 and n >= _LONE_NAME_TICKS \
+                and not a.get("shared"):
+            out.append(f"{k}: 1 name over {n} ticks")
+    return out
+
+
+_BAR_PLOT_FRAC = 0.9   # a bar nine tenths of its plot's width: a panel, band or legend box read as a bar (suggestions of 2026-12-17, from the seed 2-14 bundles' bar misreadings)
+
+
+def _plot_bars(g: GraphOut, rows: list[Row]) -> list[str]:
+    """'bars: 1 bar as wide as the plot' when an upright bar spans nine
+    tenths of the plot's width or more: a shaded panel, band or a box
+    behind the bars taken for one."""
+    width = g["rect"][2] - g["rect"][0]
+    if g["x"].get("shared"):
+        return []                   # (facet panels of one category each: phd-thesis-055)
+    n = sum(1 for r in rows if r["symbol"] == "bar" and not r["legend_key"]
+            and width > 0 and float(r.get("symbol_size") or 0) >= _BAR_PLOT_FRAC * width)
+    return [f"bars: {n} bar{'s' if n > 1 else ''} as wide as the plot"] if n else []
+
+
 def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts: list[Text], turned: bool,
                         hidden: set[Point] | None = None) -> list[str]:
     """Put on each numbered graph what its mapped points and its labels
@@ -168,6 +202,8 @@ def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts
                 found.append(o)
         found += _fit(g)
         found += [(n, False) for n in _unpaired(g, texts, used, i in cells)]
+        found += [(n, False) for n in _lone_name(g)]
+        found += [(n, False) for n in _plot_bars(g, by_graph.get(g["no"], []))]
         if found:
             g["checks"] = g.get("checks", []) + [n for n, _bad in found]
             warnings += [f"page {pno} graph {g['no']}: {n}: it may be misread" for n, bad in found if bad]

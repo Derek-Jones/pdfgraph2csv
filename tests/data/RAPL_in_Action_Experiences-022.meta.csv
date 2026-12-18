@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) t2.xlarge,9,PKG power timing gap between consecutive updates,,,39549,0,10000,0.8,1.2

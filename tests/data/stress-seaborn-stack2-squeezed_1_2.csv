@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,line,,0,1990.000002,81.0000001,steelblue,#1f77b4
+1,2,line,,0,1992,44.9999999,steelblue,#1f77b4
+1,2,line,,0,1993.999999,55.0000001,steelblue,#1f77b4
+1,2,line,,0,1995.999997,47.0000001,steelblue,#1f77b4
+1,2,line,,0,1998.000003,22.9999999,steelblue,#1f77b4
+1,2,line,,0,2000.000001,82.0000002,steelblue,#1f77b4
+1,2,line,,0,2001.999999,87.0000003,steelblue,#1f77b4

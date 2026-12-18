@@ -19,6 +19,10 @@ is one; it registers itself when imported, if enabled.
       something a step settled, by name ("text read", "graphs found",
       "titles", "colour bars", "line series", "naming step", "axis title",
       "radial points"), with what it settled as keyword arguments;
+  traced(before, signatures, after, step)
+      every rule's and step's effect (symbols_changed hears only those
+      that tell the role record): `signatures` the symbols' signatures
+      before it, by id;
   emitted(symbol, legend_key)
       a point written to the output (rows.make_rows);
   page_end()
@@ -50,6 +54,12 @@ class Observer:
 
     def symbols_changed(self, before: Sequence[Symbol], after: Sequence[Symbol], step: str, level: int = LIKELY) -> None:
         pass
+
+    def traced(self, before: Sequence[Symbol], signatures: dict[int, tuple[object, ...]], after: Sequence[Symbol],
+               step: str) -> None:
+        """Every rule's and step's effect, whether or not it tells the
+        role record (symbols_changed): `signatures` (signature) of the
+        symbols before it, by id (devtools/provenance.py)."""
 
     def found(self, what: str, **facts: Any) -> None:
         pass
@@ -84,26 +94,41 @@ def found(page: Page, what: str, **facts: Any) -> None:
         o.found(what, **facts)
 
 
+def signature(s: Symbol) -> tuple[object, ...]:
+    """What a step may change in a symbol it keeps."""
+    return (s.get("shape"), s.get("filled"), s.get("cx"), s.get("cy"), s.get("size"), s.get("rgb"), "frame" in s)
+
+
+def traced(page: Page, before: Sequence[Symbol], signatures: dict[int, tuple[object, ...]], after: Sequence[Symbol],
+           step: str) -> None:
+    """Tell the page's observers of any rule's or step's effect."""
+    for o in page.observers:
+        o.traced(before, signatures, after, step)
+
+
 class changes:
     """`with changes(page, symbols, step):` around a step that changes the
     list `symbols` in place: its effect, told to the page's observers.
     The list is copied only when someone watches."""
 
-    __slots__ = ("before", "level", "page", "step", "symbols")
+    __slots__ = ("before", "level", "page", "signatures", "step", "symbols")
 
     def __init__(self, page: Page, symbols: list[Symbol], step: str, level: int = LIKELY) -> None:
         self.page, self.symbols, self.step, self.level = page, symbols, step, level
         self.before: list[Symbol] | None = None
+        self.signatures: dict[int, tuple[object, ...]] = {}
 
     def __enter__(self) -> Self:
         if self.page.observers:
             self.before = list(self.symbols)
+            self.signatures = {id(s): signature(s) for s in self.before}
         return self
 
     def __exit__(self, kind: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
         if self.before is not None and kind is None:
             for o in self.page.observers:
                 o.symbols_changed(self.before, self.symbols, self.step, self.level)
+                o.traced(self.before, self.signatures, self.symbols, self.step)
 
 
 def changed(page: Page, before: Sequence[Symbol], after: Sequence[Symbol], step: str, level: int = LIKELY) -> None:

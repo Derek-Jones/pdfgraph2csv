@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,,0,1990,68,steelblue,#1f77b4
+1,1,line,,0,1991,63,steelblue,#1f77b4
+1,1,line,,0,1992,94,steelblue,#1f77b4

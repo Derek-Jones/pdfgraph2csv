@@ -1,0 +1,21 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-0.9964,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.3089,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.414,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),2.0725,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.0333,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.1896,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-2.4542,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-2.4839,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),1.103,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.037,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.8437,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.176,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),0.8873,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),-1.7737,darkslategray,#333333
+1,2,filled-circle,,0,log10(#Reachable) − log10(#Covered),1.0127,darkslategray,#333333
+1,2,box-min,,0,log10(#Reachable) − log10(#Covered),-0.91,white,#ffffff
+1,2,box-q1,,0,log10(#Reachable) − log10(#Covered),-0.28,white,#ffffff
+1,2,box-median,,0,log10(#Reachable) − log10(#Covered),-0.0009,white,#ffffff
+1,2,box-q3,,0,log10(#Reachable) − log10(#Covered),0.1435,white,#ffffff
+1,2,box-max,,0,log10(#Reachable) − log10(#Covered),0.7028,white,#ffffff

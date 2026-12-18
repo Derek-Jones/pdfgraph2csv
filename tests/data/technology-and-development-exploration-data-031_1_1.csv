@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-arrow,Less Concentrated,0,"1054,597.6",% children who received a MCV1 immunization (1980 − 2019),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"1054,597.6",% children who received a measles immunization (1980 − 2019),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"1011,605.6",% children who received a Pol3 immunization (1980 − 2019),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"1038,648.8",% children who received a DPT immunization (1980 − 2019),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"3211,664.8",Fixed telephone subscriptions (1960 − 2020),darkblue,#00008b
+1,1,filled-arrow,More Concentrated,0,"771.3,831",% children who received a BCG immunization (1980 − 2019),darkred,#8b0000
+1,1,filled-arrow,Less Concentrated,0,"6192,845.6",People with internet access (1990 − 2019),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"1348,926.2",Cellular subscriptions (1985 − 2020),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"1608.4,1033",Newspaper copies circulated daily (1946 − 1999),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"7345.9,1047.3",Passenger car vehicles (1926 − 2015),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"3395.1,1438.5",Television sets (1960 − 1999),darkblue,#00008b
+1,1,filled-arrow,Less Concentrated,0,"3124.5,2160.7",Radios (1938 − 1999),darkblue,#00008b

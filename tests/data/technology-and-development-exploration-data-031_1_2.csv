@@ -1,0 +1,23 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,filled-arrow,Less Concentrated,0,"727.2,501",Pesticide fungicides and bactericides agricultural use tonnes (1990 − 2018),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"2751,732.3",Electricity from other renewables (TWH) (1985 − 2019),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"980.7,736.3",Pesticide insecticides agricultural use tonnes (1990 − 2018),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"1323,782.5",Steel demand in thousand metric tons (1975 − 2019),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"2895,1035.4","Air transport, passengers carried (1970 − 2020)",darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"1684.2,1064.1",Civil aviation passenger−KM traveled (1929 − 1993),darkblue,#00008b
+1,2,filled-arrow,More Concentrated,0,"1125.8,1201.4",Aggregate kg of fertilizer consumed (1961 − 2018),darkred,#8b0000
+1,2,filled-arrow,Less Concentrated,0,"1591.5,1231.7",Pesticide herbicides agricultural use tonnes (1990 − 2018),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"1733.8,1236.1",Electric power consumption (KWH) (1971 − 2014),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"1638.3,1357.3","Electricity Generating Capacity, 1000 kilowatts (1950 − 2002)",darkblue,#00008b
+1,2,filled-arrow,More Concentrated,0,"1306.9,1411",Electricity from nuclear (TWH) (1985 − 2019),darkred,#8b0000
+1,2,filled-arrow,More Concentrated,0,"817.91,1440.1",Electricity from hydro (TWH) (1985 − 2019),darkred,#8b0000
+1,2,filled-arrow,Less Concentrated,0,"7938.1,1471.6",Electricity from wind (TWH) (1987 − 2019),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"9123.5,1525.8",Electricity from solar (TWH) (1990 − 2019),darkblue,#00008b
+1,2,filled-arrow,Less Concentrated,0,"7898.6,2009.3",Agricultural tractors in use (1961 − 2007),darkblue,#00008b
+1,2,filled-arrow,More Concentrated,0,"1981.3,2113.2","Aluminum primary production, in metric tons (1913 − 2012)",darkred,#8b0000
+1,2,filled-arrow,Less Concentrated,0,"2227.9,2136",Gross output of electric energy (TWH) (1927 − 2019),darkblue,#00008b
+1,2,filled-arrow,More Concentrated,0,"1165.3,2266.3",Civil aviation ton− KM of cargo carried (1950 − 2020),darkred,#8b0000
+1,2,filled-arrow,Less Concentrated,0,"6126.4,2662.4",Combine harvesters − threshers in use (1961 − 2006),darkblue,#00008b
+1,2,filled-arrow,More Concentrated,0,"1163.9,3211.4",Steel production in thousand metric tons (1975 − 2019),darkred,#8b0000
+1,2,filled-arrow,More Concentrated,0,"1971,3429.3",Milking machines in use (1961 − 1994),darkred,#8b0000
+1,2,filled-arrow,Less Concentrated,0,"5899,4091.4","Commercial vehicles (bus, taxi) (1926 − 2015)",darkblue,#00008b

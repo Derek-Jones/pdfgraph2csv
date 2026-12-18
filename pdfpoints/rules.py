@@ -13,11 +13,13 @@ shape:
                             symbol kept with another shape, fill, place,
                             size, colour or legend frame)
   PDFPOINTS_TRACE=x,y[,r]   every symbol within r pt (default 3) of the
-                            page point (x, y) that a step drops, adds or
-                            changes,
-                            with the step's name: "why is this point
-                            missing?" (page coordinates are those written
-                            by --internal)
+  PDFPOINTS_TRACE=step:N    page point (x, y), or drawn by drawing step N,
+                            that a rule, chart step or naming step drops,
+                            adds or changes, with the step's name: "why is
+                            this point missing?" (devtools/provenance.py, an
+                            observer: told by run_rules through
+                            observe.traced; page coordinates and drawing
+                            steps are those written by --internal)
   --habits FILE             (cli) the rules and normalisers that changed
                             something on each page, with their counts, in
                             the habit record
@@ -54,10 +56,12 @@ from __future__ import annotations
 import os
 import re
 import sys
-from collections.abc import Sequence
+import time
+from collections.abc import Iterable, Sequence
 from collections.abc import Set as AbstractSet
 from typing import (
     TYPE_CHECKING,
+    Any,
     Callable,
     Generic,
     Protocol,
@@ -77,7 +81,9 @@ from .model import (
     Text,
     check_step,
 )
-from .observe import changed
+from .observe import changed, signature, traced
+from .timing import TIMING
+from .timing import add as add_time
 
 if TYPE_CHECKING:
     from .normalise.stage import Normaliser
@@ -207,6 +213,22 @@ class Pluggable(Protocol):
 
 
 _P = TypeVar("_P", bound=Pluggable)
+
+
+class PlugPoint(list[_P], Generic[_P]):
+    """A list of steps that habits can be plugged into (plug), named as
+    the analysis names it (Habit.into) and recorded in PLUG_POINTS:
+    NORMALISERS, GRAPH_STEPS, TICK_REREADS, CATEGORY_LABELS,
+    FUNC_SCALES."""
+
+    def __init__(self, name: str, steps: Iterable[_P] = ()) -> None:
+        super().__init__(steps)
+        self.name = name
+        PLUG_POINTS[name] = self
+
+
+# every list habits can be plugged into, by name (PlugPoint)
+PLUG_POINTS: dict[str, PlugPoint[Any]] = {}
 _R = TypeVar("_R")
 _H = TypeVar("_H")
 
@@ -224,7 +246,12 @@ def run_steps(steps: Sequence[_P], call: Callable[[_P], _R], *, where: str,
     noted.  Returns the step that stopped it, or None."""
     for step in steps:
         held = before(step)
-        result = call(step)
+        if TIMING:
+            t = time.perf_counter()
+            result = call(step)
+            add_time(f"{where} {step.name}", time.perf_counter() - t)
+        else:
+            result = call(step)
         if CHECKING and check is not None:
             check(f"{where} {step.name}", held)
         if after(step, held, result):
@@ -276,10 +303,10 @@ def habits_off() -> frozenset[str]:
     return frozenset(w.strip()[1:].lower() for w in spec.split(",") if w.strip().startswith("-"))
 
 
-def plug(steps: list[_P], step: _P, tool: str, into: str, *, after: str | None = None) -> None:
-    """Plug `step`, a habit of program `tool`, into the list `steps` (named
-    `into`): just after the step named `after`, or at the end.  Tagged with
-    its tool and recorded in HABITS; left out when PDFPOINTS_HABITS turns it
+def plug(steps: PlugPoint[_P], step: _P, tool: str, *, after: str | None = None) -> None:
+    """Plug `step`, a habit of program `tool`, into the plug point `steps`:
+    just after the step named `after`, or at the end.  Tagged with its
+    tool and recorded in HABITS; left out when PDFPOINTS_HABITS turns it
     off.  A habit plugged in twice (the module imported again) is not
     added again."""
     off = habits_off()
@@ -292,10 +319,10 @@ def plug(steps: list[_P], step: _P, tool: str, into: str, *, after: str | None =
     if after is not None:
         names = [s.name for s in steps]
         if after not in names:
-            raise ValueError(f"plug {tool}.{step.name}: no step {after} in {into}")
+            raise ValueError(f"plug {tool}.{step.name}: no step {after} in {steps.name}")
         at = names.index(after) + 1
     steps.insert(at, step)
-    HABITS.append(Habit(tool, step.name, into, getattr(step, "why", "") or ""))
+    HABITS.append(Habit(tool, step.name, steps.name, getattr(step, "why", "") or ""))
 
 
 class Rule(Generic[C]):
@@ -333,32 +360,16 @@ class Rule(Generic[C]):
         return None
 
 
-_TRACE_RADIUS_PT = 3.0  # PDFPOINTS_TRACE's default radius
-
-
-def _trace_point() -> tuple[float, float, float] | None:
-    spec = os.environ.get("PDFPOINTS_TRACE")
-    if not spec:
-        return None
-    try:
-        v = [float(x) for x in spec.split(",")]
-        return (v[0], v[1], v[2] if len(v) > 2 else _TRACE_RADIUS_PT)
-    except (ValueError, IndexError):
-        print("warning: PDFPOINTS_TRACE should be x,y or x,y,r (page points)", file=sys.stderr)
-        return None
-
-
 class Tracer:
     """Watches a chain run (see the module's docstring)."""
 
     def __init__(self, page_no: int, debug: bool = False, habits: bool = False) -> None:
         self.page_no = page_no
         self.debug = debug
-        self.point = _trace_point()
         self.stats = os.environ.get("PDFPOINTS_RULE_STATS")
         self.habits = habits
         self.fired: list[tuple[str, int, int, int]] = []   # --habits: (step, dropped, added, changed)
-        self.active = bool(debug or self.point or self.stats or habits)
+        self.active = bool(debug or self.stats or habits)
         self.skipped: list[str] = []          # this chain's rules skipped, with their need
 
     def skip(self, rule: Rule, need: Need) -> None:
@@ -389,12 +400,6 @@ class Tracer:
         if self.debug and (dropped or added or changed):
             print(f"[debug] page {self.page_no} rule {rule.name}: dropped {len(dropped)}, added {len(added)}, changed {len(changed)} ({len(after)} symbols)",
                   file=sys.stderr)
-        if self.point:
-            x, y, r = self.point
-            for what, group in (("dropped", dropped), ("added", added), ("changed", changed)):
-                for s in group:
-                    if abs(s.get("cx", 1e18) - x) <= r and abs(s.get("cy", 1e18) - y) <= r:
-                        print(f'[trace] page {self.page_no} rule {rule.name} {what} {s.get("shape")} at ({s["cx"]:.3f}, {s["cy"]:.3f}) size {s.get("size", 0.0):.3g}, drawing step {s.get("idx")}', file=sys.stderr)
 
     def note_drawing(self, step: Normaliser, before: tuple, after: tuple) -> None:
         """note() for a normaliser (normalise.py): the paths, raw texts and
@@ -413,12 +418,6 @@ class Tracer:
             print(f"[debug] page {self.page_no} normaliser {step.name}: paths -{pd} +{pa}, texts -{td} +{ta}, words -{wd} +{wa}", file=sys.stderr)
 
 
-def signature(s: Symbol) -> tuple[object, ...]:
-    """What a step may change in a symbol it keeps."""
-    return (s.get("shape"), s.get("filled"), s.get("cx"), s.get("cy"), s.get("size"),
-            s.get("rgb"), "frame" in s)
-
-
 def run_rules(rules: Sequence[Rule[C]], symbols: list[Symbol], ctx: C, tracer: Tracer | None = None) -> list[Symbol]:
     """Run the rules in order on `symbols`; returns the symbols kept.  The
     page's observers (observe.py) are told each rule's effect, as a guess
@@ -429,7 +428,12 @@ def run_rules(rules: Sequence[Rule[C]], symbols: list[Symbol], ctx: C, tracer: T
         for rule in rules:
             if rule.needs and rule.lacking(symbols, ctx) is not None:
                 continue
-            symbols = rule.run(symbols, ctx)
+            if TIMING:
+                t = time.perf_counter()
+                symbols = rule.run(symbols, ctx)
+                add_time(f"rule {rule.name}", time.perf_counter() - t)
+            else:
+                symbols = rule.run(symbols, ctx)
             if CHECKING:
                 check_step("rule " + rule.name, symbols=symbols)
         return symbols
@@ -440,10 +444,13 @@ def run_rules(rules: Sequence[Rule[C]], symbols: list[Symbol], ctx: C, tracer: T
                 tracer.skip(rule, need)
             continue
         before = list(symbols)
-        signatures = {id(s): signature(s) for s in before} if tracer is not None and tracer.active else {}
+        signatures = {id(s): signature(s) for s in before} \
+            if page.observers or (tracer is not None and tracer.active) else {}
         symbols = rule.run(symbols, ctx)
-        if page.observers and rule.told is not None:
-            changed(page, before, symbols, rule.told, rule.level)
+        if page.observers:
+            if rule.told is not None:
+                changed(page, before, symbols, rule.told, rule.level)
+            traced(page, before, signatures, symbols, "rule " + rule.name)
         if tracer is not None and tracer.active:
             tracer.note(rule, before, signatures, symbols)
         if CHECKING:

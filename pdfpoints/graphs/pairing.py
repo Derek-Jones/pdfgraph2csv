@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Callable
 
 from ..geometry import same_box, tolerance
 from ..model import Axis, GraphGeometry, Point
-from .common import _BARE_MIN_TICKS, _END_TOL_FRAC, _TICK_TOL_FRAC, _TICK_TOL_PT
+from .common import BARE_MIN_TICKS, END_TOL_FRAC, TICK_TOL_FRAC, TICK_TOL_PT
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -44,17 +44,17 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     else:
         edges = (other["lo"], other["hi"])
     # its own ticks decide (rows of two are the frame's side lines)
-    bare = [b for b in page.axis_facts.bare_axes if b["orient"] == k and len(b["tick_pos"]) >= _BARE_MIN_TICKS
+    bare = [b for b in page.axis_facts.bare_axes if b["orient"] == k and len(b["tick_pos"]) >= BARE_MIN_TICKS
             and any(abs(b["pos"] - e) <= tol for e in edges)
             and b["lo"] < shared["hi"] and shared["lo"] < b["hi"]]
     if bare:
-        ttol = tolerance(_TICK_TOL_PT, _TICK_TOL_FRAC, span)
+        ttol = tolerance(TICK_TOL_PT, TICK_TOL_FRAC, span)
         return any(len(b["tick_pos"]) == len(want) and all(
             abs(u - v) <= ttol for u, v in zip(sorted(b["tick_pos"]), want)) for b in bare)
     # no ticks: a plain axis line spanning the same stretch (dark; or, when
     # the labelled axis has no ticks either - ggplot2 facets without ticks,
     # grey panel borders - a line of any shade)
-    etol = max(1.0, _END_TOL_FRAC * span)
+    etol = max(1.0, END_TOL_FRAC * span)
     if not shared.get("tick_len") or shared.get("label_ticks"):
         lines = list(lines) + list(page.axis_facts.all_lines[0 if k == "x" else 1])
     return any(abs(pp - e) <= tol and lo <= shared["lo"] + etol and hi >= shared["hi"] - etol
@@ -105,9 +105,26 @@ def _corner(xa: Axis, ya: Axis) -> Point:
     dx = min(abs(ya["pos"] - xa["lo"]), abs(ya["pos"] - xa["hi"]))
     if not xa["has_line"] and xa["lo"] - 1 <= ya["pos"] <= xa["hi"] + 1:
         dx = 0.0
-    if _foot_of(xa, ya):
+    if _foot_of(xa, ya) or _grid_panel(xa, ya):
         dx = dy = 0.0
     return dx, dy
+
+
+_GRID_SPAN_FRAC = 0.8  # grid lines across the other axis's span: 80% of it or more (C61-008: 1.3)
+
+
+def _grid_panel(xa: Axis, ya: Axis) -> bool:
+    """Axes whose ticks are the grid lines of one panel, with no axis line
+    (ggplot2's theme_minimal: C61-008's nine plots): each axis's ticks run
+    inward across the other's span (80% of it or more), and each axis lies
+    within the other's grid lines (within 1 pt) - the panel's corner, where
+    neither axis line is drawn."""
+    xl, yl = xa.get("tick_len") or 0.0, ya.get("tick_len") or 0.0
+    if xa.get("inside") != 1 or ya.get("inside") != 1 or \
+            xl < _GRID_SPAN_FRAC * (ya["hi"] - ya["lo"]) or yl < _GRID_SPAN_FRAC * (xa["hi"] - xa["lo"]):
+        return False
+    return ya["pos"] - 1 <= xa["lo"] and xa["hi"] <= ya["pos"] + yl + 1 and \
+        xa["pos"] - 1 <= ya["lo"] and ya["hi"] <= xa["pos"] + xl + 1
 
 
 def _pair_tol(xa: Axis, ya: Axis) -> float:

@@ -90,8 +90,8 @@ form by `normalise/`, one module each, so that the analysis (text, axes,
 graphs, marks, charts, naming: the core layers, which know no program)
 meets each thing one way.  Rules written for one program live in
 `producers/habits/<tool>.py`, a layer above the stages, and plug into the
-core's step lists (`rules.plug`): NORMALISERS, GRAPH_STEPS, and three plug
-points made for helpers once called directly - `scales.FUNC_SCALES`
+core's plug points (`rules.PlugPoint`, all in `rules.PLUG_POINTS`; `rules.plug`): NORMALISERS, GRAPH_STEPS, and three
+made for helpers once called directly - `funcscales.FUNC_SCALES`
 (matplotlib's symlog), `axes.ticks.TICK_REREADS` (gnuplot's mirrored ticks)
 and `axes.build.CATEGORY_LABELS` (Excel's labels set low).  The core
 packages stay at the top level rather than under a `core/` directory: the
@@ -296,7 +296,11 @@ of thousands of bars, which are copied and given keys over and over, a
 copy took 3.6 us against 0.06 us for a dict, a missing field cost an
 exception where a dict's get costs nothing, and discrate-023 took 30%
 longer.)  mypy checks every field and key read and written, and
-`PDFPOINTS_CHECK_MODEL=1` checks the records at run time.  Coordinates are PDF page points (1/72 inch, y upwards).
+`PDFPOINTS_CHECK_MODEL=1` checks the records at run time (and that no
+page index is used after its collection changed in place:
+spatial.PageIndex).  `PDFPOINTS_TIMES=1` adds up the time spent in each
+page phase, step and rule and prints the totals, slowest first, when the
+process ends (pdfpoints/timing.py; tests/perf.sh uses it).  Coordinates are PDF page points (1/72 inch, y upwards).
 
 Where one value may be of two kinds, the kinds are kept apart rather than
 in one variable: an axis map is one of four types told apart by `kind`
@@ -307,6 +311,49 @@ The NamedTuples (`Line`, `Drawn`, `symbols._Stroke`) carry their
 annotations as types, not strings (`model.resolve_named_tuple`): typeguard
 read "Box | None" in the module of the function it checked, where Box was
 not imported, and warned that it could not resolve it.
+
+Checks that catch mistakes early (2026-12-14):
+
+* **Each naming step sees only what it may use**: the steps are annotated
+  with `stages.run.NamingRun`, a Protocol that PageRun satisfies; mypy
+  rejects a naming step that reads the document, the run record, the
+  tracer, the graphs as found or the rows, and one that sets a field the
+  protocol gives as a property (the page, the texts, the graphs ...).
+* **Settings are frozen once set** (`context.Settings.freeze`, by cli.main
+  and each -j worker): a later write raises.  The producer tolerances
+  (`context.PRODUCER`) are set for one page (`start`) and back to the
+  defaults as it ends (`end`); with PDFPOINTS_CHECK_MODEL reading them
+  with no page being read raises.
+* **Paths are not changed once made**: every field of `model.Path` and a
+  subpath's geometry are `Final` (mypy rejects an assignment), except the
+  symbols stage's note `hatched`; a change is a new path (`Path.replace`:
+  `producers.merge_invisible_copies`).
+* **Fewer `Any` where stages meet**: a graph record's `producer` is a
+  `Profile`, its `producer_notes` `ProducerNote`s, a picture's `xobj` a
+  pdfminer `PDFStream`, a page a pdfminer `PDFPage` (`pipeline`,
+  `stages.setup`, `read.document`).
+* **typeguard over one PDF of each program** (tests/run_tests.sh
+  t_typeguard, 29 cases), and every failure it finds reported when the
+  process ends, also those the reader catches and goes past (pdfpoints/
+  __init__.py): that way it found the colour space of `cs`/`CS` given as a
+  name, annotated as an array only (`read.interpreter.colour_space`).
+
+**Why a point was made or lost** (developer tools, no effect on the
+output otherwise):
+
+* `PDFPOINTS_TRACE="x,y[,r];step:N"` follows the symbols at a place on
+  the page or from one drawing step through every rule, chart step and
+  naming step, printing each that added, dropped or changed it
+  (`devtools/provenance.py`, through the observers' `traced` hook, fed by
+  `rules.run_rules` and `observe.changes`).
+* `PDFPOINTS_PROVENANCE=1` marks each symbol with the first rule or step
+  that added it, written as `made_by` in `--json --internal`.
+* Each graph's `chart_by` (`charts/assemble.add_bars_and_lines`) lists
+  the chart steps that changed its number of symbols and the step that
+  finished it ("short_bars -3; finished by bar_chart"), printed with
+  `--debug` and written in `--json --internal`.  Found this way:
+  tests/perf_pdfs.py squares100k, its squares read as stacked bars
+  (`charts/bar_ranges.stacked_bars`).
 
 **Path** (`Interpreter.paths`, a `model.Path`)
 : `subpaths` — list of `Subpath(start, segs, closed)` where `segs` (a `Segs`)
@@ -493,7 +540,9 @@ markers (`fragments`): one shade ladder per hue (`_hue_family`), only
 shades that stacks of the marker colour give (`_stack_shade`); whole
 markers on the same page are kept.  `symbols.drop_outline_rings` and
 `symbols.drop_hidden_dots` remove outline rings (also a black border
-round a coloured disc) and dots hidden in lines;
+round a coloured disc) and dots hidden in lines, and
+`drawn.drop_marker_halos` the white discs drawn under smaller markers on
+their centres (gnuplot PostScript);
 `outlined_text._split_unread` frees labels run into nearby words.
 Marks in text: `strays.drop_symbols_in_prose` drops markers set in a
 line of running text outside every graph (a caption's sample markers,
@@ -648,7 +697,7 @@ more decimals than their coordinates: R's "0.000 0.000 0.000 RG" beside
 path and Dingbats glyph (`res`: one unit of the last decimal, scaled by the
 transformation matrix).  `scales.value_digits` carries it through the axis
 mapping (|a| for a linear axis; |v| ln 10 |a| for a log axis; for the other
-scales of `scales.func_fit`, the change of value over one unit of
+scales of `funcscales.func_fit`, the change of value over one unit of
 resolution where the value lies) and writes each
 x/y value down to that resolution plus one guard digit, so that rounding the
 output adds at most a tenth of the coordinates' own rounding (a value so
@@ -803,7 +852,7 @@ What the profiles change:
   fill and stroke (`normalise._same_outline`), fill and outline and
   pattern overlays (`symbols._same_place`), arcs at one centre
   (`fragments`), a line's ends on markers (`stages.naming`) and a line
-  joining markers (`charts.assemble._joins`).  Half the step of their
+  joining markers (`charts.line_naming.joins`).  Half the step of their
   coarsest colour decimals widens the legend colour matches
   (`namer._SWATCH_COLOUR`, `swatches._SWATCH_BAR_RGB`).  A tolerance only
   ever widens a constant (context.PRODUCER, set for each page).  The

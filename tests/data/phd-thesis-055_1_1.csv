@@ -1,0 +1,37 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,bar,,0,setMemory (Off−Heap),Off−Heap,1,HashLookup*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1,HashLookup*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,3,HashLookup*,darkslategray,#333333
+1,1,bar,,0,putLongVolatile,Volatile Put,1,HashLookup*,darkslategray,#333333
+1,1,bar,,0,setMemory (Off−Heap),Off−Heap,1,CompiledReplicatedMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1,CompiledReplicatedMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,3,CompiledReplicatedMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,putLongVolatile,Volatile Put,1,CompiledReplicatedMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,setMemory (Off−Heap),Off−Heap,1,CompiledReplicatedMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1,CompiledReplicatedMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,3,CompiledReplicatedMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,putLongVolatile,Volatile Put,1,CompiledReplicatedMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,setMemory (Off−Heap),Off−Heap,1,CompiledMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1,CompiledMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,3,CompiledMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,putLongVolatile,Volatile Put,1,CompiledMapIterationContext*,darkslategray,#333333
+1,1,bar,,0,setMemory (Off−Heap),Off−Heap,1.001,CompiledMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1.001,CompiledMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,3.002,CompiledMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,putLongVolatile,Volatile Put,1.001,CompiledMapQueryContext*,darkslategray,#333333
+1,1,bar,,0,copyMemory (Off−Heap),Off−Heap,1,OffHeapMemory*,darkslategray,#333333
+1,1,bar,,0,freeMemory,Off−Heap,1,OffHeapMemory*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,2,OffHeapMemory*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,1,OffHeapMemory*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1,NullsColumn*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,1,NullsColumn*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1,LLongArray*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,1,LLongArray*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,1.001,MappedFileImpl*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,1.001,MappedFileImpl*,darkslategray,#333333
+1,1,bar,,0,setMemory (Off−Heap),Off−Heap,1,KVIndex*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,7.002,KVIndex*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,5.001,KVIndex*,darkslategray,#333333
+1,1,bar,,0,allocateMemory,Off−Heap,1,LongLargeArray*,darkslategray,#333333
+1,1,bar,,0,getLong (Off−Heap),Off−Heap Get,15,LongLargeArray*,darkslategray,#333333
+1,1,bar,,0,putLong (Off−Heap),Off−Heap Put,8.002,LongLargeArray*,darkslategray,#333333
