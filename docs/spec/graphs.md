@@ -237,7 +237,18 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   thesis page set sideways, no /Rotate) turns four ggplot figures 90°
   anticlockwise: their value labels, turned in each panel's own frame as R
   draws them, read across or upside down on the page and defeated the
-  turned-graph test of each graph.
+  turned-graph test of each graph. With fewer characters, or other ways
+  mixed in, the texts of a turned page are told by what an upright one never
+  has: a caption alone reading down the page; five texts or more reading
+  down it (or upside down), words among them and a row of numbers, while at
+  most one title and no other words but a category axis's names read any
+  other way (an upright chart's x title is level); eight numbers and nothing
+  else reading down it. A page turned anticlockwise reads up, as an upright
+  chart's y title does: it is one when no text is level and either some are
+  upside down or every one, two numbers at least, reads up
+  (`stages.setup.page_turn`; pg2c-turned-names, pg2c-turned-names-up).
+  Not told: a few numbers alone reading up, and numbers alone reading both
+  down and level.
 * **Titles over panel pairs**: a graph left without a title looks for one
   over the union of its box and a neighbour's of the same height (to 2 pt)
   a little way off (gap under a tenth of their width); both take it
@@ -511,8 +522,50 @@ columns are named x_coord and the shared y description (dpqv-049: 36 base
 R density plots, "density" beside each; the user asked for one lattice).
 Names set over the top left corner of every panel of a block, at one
 place on each, all different, are strips with no box, for untitled panels on both
-scales at once (J3-009's Android, Eclipse, Apache, Overall; 2411.16433v1-
-066's twelve small bar charts of their own categories stay apart).
+scales at once (J3-009's Android, Eclipse, Apache, Overall).
+
+Lines of words over a row of panels name them too (`graphs/panel_headings.py`,
+2411.16433v1-211, 2411.16433v1-066):
+
+- a line over each panel from its left side, and a heading over each group
+  of two panels or more from its first one's ("PO (s-PE: -0.55)" and "DO
+  (s-PE: 2.16)" under "A. Core"): the line is written in `x_top_coord`, the
+  heading in `x_top_group`;
+- a row of untitled panels under such a row, each as wide as one group and
+  under it, takes the groups' headings, in `x_top_coord`;
+- a line centred over each panel, all different, for panels of one size on
+  one scale both ways (heat maps of one category axis too), is their
+  titles; a heading centred over the whole row is the lattice's title.
+  So where every row of a grid has such lines, all different
+  (460-149's strips, 2607.05188v1-008);
+- a row with no such lines under a row of as many panels that has them, each
+  under one of them, of one figure and on their scales, takes their names,
+  in `x_top_coord` (Fuchs_PhD-046);
+- four panels or more, each under a numbered figure caption of its own, the
+  numbers running on and the captions the same but for the last word, are
+  one graph whatever their scales, named by that word (monotonicity-026);
+- two figures side by side, as wide, level over 0.95 of the taller, on the
+  same y labels, with three words or more of a legend under each the same,
+  whose captions differ in one word, are one graph named by it
+  (3297663.3310314-007's "Speed" and "Rate" benchmarks).
+
+Titled plots up to 40 pt high, both sides level, on one scale each way, are
+neighbours in a column up to 60 pt apart (Stated Preference Methods Using R-189: seven plots 12 pt
+high). Letters beside the panels' corners may stand up to 3 pt off one
+place, not 1.5, where the panels of each column share an x description
+(Complex networks_Principles methods apps-181). A grid of panels on one
+scale each way, each described differently under its x axis, needs no y
+description beside each (Teaching-disciplined-softdev-012).
+
+Also one graph: a full grid of titled panels on one x scale of numbers with
+a y description at the start of each row (21584_ProofOptimizer_Training_-
+007); panels one over another on one row of category names, each with a y
+description of its own, written in `x_top_coord` (2355585.2355594-011);
+untitled panels side by side of one size on one x scale of numbers, one x
+description, each with its own y description and the same legend repeated in
+every plot, named by the y descriptions (cheyette2024limited-010-12). Rows
+named by strips whose top row's panels are titled have their columns named
+by the titles (the same file's third page).
 The panels of a block that is not one graph stay graphs of their own,
 the cells of a light-strip grid keeping their strips' names as
 `strip_names` (2510.06844v1-028: every panel on a y scale of its own, the
@@ -556,6 +609,23 @@ title; a bar's category is written with its series between:
 `"ACT,Core,A. Semantic Similarity (§7.1.1)"` (2411.16433v1-050: the user
 called the figure one bar graph). Panels with scales of their own stay
 apart (2020.01.30.927558.full-030).
+
+Also one lattice (the user's figures of 2026-12-25):
+
+* six titled panels or more, lettered subfigures too, in three rows or more,
+  each row's y numbers written beside its first panel only, all on one y
+  scale and each on an x scale of its own (`lattice_names.
+  _titled_served_rows`, JSS2023_microservice_evolution-011);
+* fewer panels than a row holds, titled and of one size, set in the middle
+  under the full rows (`lattice._centred_rows`, NameRecall22ICPC-006: three
+  over two);
+* a full grid of untitled panels that repeat the same legend, named by their
+  y descriptions, rows of them as well as one row
+  (`lattice_names._one_legend`, Rodrigues_PhD-169: three rows of two);
+* titled panels side by side on the same scales both ways with one x
+  description, nothing written in any, each with a y description of its own:
+  two measures of the same categories (`lattice_names._titled_measures`,
+  s10664-023-10339-2-019).
 
 ### 10.3 Polar, radar and ternary charts
 

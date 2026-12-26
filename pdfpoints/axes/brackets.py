@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import collections
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from ..geometry import median, mid_x, mid_y, union_box
-from ..model import Box, Label, Line, Text, is_nominal, text_of
+from ..model import Box, Label, Line, Text, above_0, is_nominal, text_copy, text_of
 
 Piece = tuple[float, float, float]   # a straight stroke: (low end, high end, place across)
-from .build import axes_from_group, label_tick_group
+from .build import axes_from_group
+from .group_tools import label_tick_group
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -63,7 +64,7 @@ def detect_bracket_axes(s: AxisSearch) -> None:
         """No upright line meets a tick's far end (a frame's side does)."""
         return not any(abs(p - xe) <= t and a - t <= y <= b + t
                        for i in (-1, 0, 1) for a, b, p in uprights.get(round(xe) + i, ()))
-    by_x = {}
+    by_x: dict[tuple[int, int], list[Box]] = {}
     for lo, hi, x in sorted(vs):
         h = hi - lo
         if h <= 2 * t:
@@ -95,6 +96,7 @@ def detect_bracket_axes(s: AxisSearch) -> None:
         # a column of brackets through several plots one above another:
         # one axis per plot, parted where an x axis runs between brackets
         cuts = sorted(a["pos"] for a in axes if a["orient"] == "x" and a["lo"] - t <= brs[0][2] + 50 * t)
+        cur: list[Box]
         runs, cur = [], []
         for br in brs:
             if cur and any(cur[-1][1] < c < br[0] for c in cuts):
@@ -124,10 +126,10 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
     for lo, hi, _, _ in brs:
         words = []
         for tx in s.texts:
-            b = tx["bbox"]
-            size = tx.get("size") or 1.0
+            b = tx.bbox
+            size = tx.size
             cy = mid_y(b)
-            if not text_of(tx).strip() or tx.get("value") is not None or not lo - t <= cy <= hi + t:
+            if not tx.text.strip() or tx.value is not None or not lo - t <= cy <= hi + t:
                 continue                  # (numbers are tick labels, no names)
             gap = x - b[2] if side == 1 else b[0] - x
             if 0 <= gap <= _BRACKET_LABEL_EMS * size:
@@ -139,18 +141,18 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
         # round both "bugs (unrelated to perf.)" groups)
         for block in _name_blocks(words):
             name = _lines_joined(block)
-            b = union_box(w["bbox"] for w in block)
-            size = median(w.get("size") or 1.0 for w in block)
+            b = union_box(w.bbox for w in block)
+            size = above_0(median(w.size for w in block))
             # (the first word's keys, its text, box and place the name's)
-            label = cast(Text, dict(block[0], text=name, bbox=b, size=size, value=None, rotated=False, angle=0.0,
-                                    center=(mid_x(b), mid_y(b)), parts=block))
+            label = text_copy(block[0], text=name, bbox=b, size=size, value=None, rotated=False, angle=0.0,
+                              center=(mid_x(b), mid_y(b)), parts=block)
             pairs.append((mid_y(b), label))
     pairs.sort(key=lambda p: p[0])
     line = Line(brs[0][0], brs[-1][1], x)
     axes[:] = [a for a in axes if not (a["orient"] == "y" and abs(a["pos"] - x) <= 1.0 and
                                        a["lo"] < line[1] and line[0] < a["hi"])]
     cs = [c for c, _ in pairs]
-    g = label_tick_group(line, cs, median(lab["size"] for _, lab in pairs), extended=True)
+    g = label_tick_group(line, cs, median(lab.size for _, lab in pairs), extended=True)
     g["label_pairs"] = pairs
     g["lo"], g["hi"], g["len"] = (x, x + L, L) if side == 1 else (x - L, x, L)
     n0 = len(axes)
@@ -168,11 +170,11 @@ _BRACKET_BLOCK_EMS = 1.0  # names in one bracket parted by over a font size of s
 def _name_blocks(words: list[Text]) -> list[list[Text]]:
     """The words beside one bracket parted into names: runs of lines no
     more than a font size apart (top to bottom)."""
-    ws = sorted(words, key=lambda w: -w["bbox"][3])
+    ws = sorted(words, key=lambda w: -w.bbox[3])
     out = [[ws[0]]]
     for w in ws[1:]:
-        lowest = min(u["bbox"][1] for u in out[-1])
-        if lowest - w["bbox"][3] > _BRACKET_BLOCK_EMS * (w.get("size") or 1.0):
+        lowest = min(u.bbox[1] for u in out[-1])
+        if lowest - w.bbox[3] > _BRACKET_BLOCK_EMS * w.size:
             out.append([w])
         else:
             out[-1].append(w)
@@ -183,13 +185,13 @@ def _lines_joined(words: list[Text]) -> str:
     """The words of a name set over several lines, read line by line from
     the top, left to right, joined by spaces."""
     rows: list[tuple[float, list[Text]]] = []     # (baseline, its words)
-    for w in sorted(words, key=lambda w: -w["p0"][1]):
-        size = w.get("size") or 1.0
+    for w in sorted(words, key=lambda w: -w.p0[1]):
+        size = w.size
         for base, row in rows:
-            if abs(base - w["p0"][1]) <= _BRACKET_LINE_EMS * size:
+            if abs(base - w.p0[1]) <= _BRACKET_LINE_EMS * size:
                 row.append(w)
                 break
         else:
-            rows.append((w["p0"][1], [w]))
-    return " ".join(" ".join(text_of(w).strip() for w in sorted(row, key=lambda w: w["bbox"][0]))
+            rows.append((w.p0[1], [w]))
+    return " ".join(" ".join(w.text.strip() for w in sorted(row, key=lambda w: w.bbox[0]))
                     for _, row in rows)

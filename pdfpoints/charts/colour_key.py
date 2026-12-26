@@ -11,7 +11,7 @@ import math
 import re
 from collections.abc import Sequence
 
-from ..model import RGB, GraphOut, Picture, Symbol, Text, text_of
+from ..model import RGB, GraphOut, Picture, Symbol, Text, Tile
 from ..read.images import read_image
 
 _KEY_ASPECT = 3.0       # a key: three times as long as wide or more (variability-ibm-2006-002: 7.6)
@@ -45,9 +45,9 @@ def find_range_keys(pictures: Sequence[Picture], texts: list[Text]) -> list[Key]
         bx0, by0, bx1, by1 = pic["box"]
         if bx1 - bx0 <= 0 or by1 - by0 < _KEY_ASPECT * (bx1 - bx0):
             continue
-        labels = [t for t in texts if text_of(t).strip() and not t.get("rotated") and
-                  0 <= t["bbox"][0] - bx1 <= _KEY_GAP_EMS * (t.get("size") or 1.0) and
-                  by0 - 0.5 * (t.get("size") or 1.0) <= t["center"][1] <= by1 + 0.5 * (t.get("size") or 1.0)]
+        labels = [t for t in texts if t.text.strip() and not t.rotated and
+                  0 <= t.bbox[0] - bx1 <= _KEY_GAP_EMS * t.size and
+                  by0 - 0.5 * t.size <= t.center[1] <= by1 + 0.5 * t.size]
         if len(labels) < _KEY_LABELS_MIN:
             continue
         img = read_image(pic["xobj"])
@@ -57,8 +57,8 @@ def find_range_keys(pictures: Sequence[Picture], texts: list[Text]) -> list[Key]
         key: Key = []
         for r in range(h):
             y = by1 - (r + 0.5) / h * (by1 - by0)
-            near = min(labels, key=lambda t: abs(t["center"][1] - y))
-            key.append((rgb[r * w + w // 2], text_of(near).strip()))
+            near = min(labels, key=lambda t: abs(t.center[1] - y))
+            key.append((rgb[r * w + w // 2], near.text.strip()))
         out.append(key)
     return out
 
@@ -104,9 +104,9 @@ def key_tiles(g: GraphOut, pictures: Sequence[Picture], keys: list[Key]) -> list
                     label = _match(key, col)
                     if label is None:
                         continue
-                    tiles.append({"shape": "tile", "cx": bx0 + (px + 0.5) / w * (bx1 - bx0), "cy": cy,
-                                  "size": min(cw, ch), "w": cw, "h": ch, "filled": True, "rgb": col, "idx": 0,
-                                  "picture": True, "key_value": range_value(label)})
+                    tiles.append(Tile(shape="tile", cx=bx0 + (px + 0.5) / w * (bx1 - bx0), cy=cy,
+                                  size=min(cw, ch), w=cw, h=ch, filled=True, rgb=col, idx=0,
+                                  picture=True, key_value=range_value(label)))
             if len(tiles) >= _KEY_SHARE * cols * rows:
                 return tiles
     return []

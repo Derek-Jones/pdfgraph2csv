@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,Naïve,3,steelblue,#1f77b4
+1,1,bar,,0,Entraîné,5,darkorange,#ff7f0e
+1,1,bar,,0,Größe,2,forestgreen,#2ca02c
+1,1,bar,,0,Año,6,crimson,#d62728
+1,1,bar,,0,Übung,4,mediumpurple,#9467bd
+1,1,bar,,0,Citroën,1,sienna,#8c564b

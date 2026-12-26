@@ -25,6 +25,7 @@ matplotlib.use("pdf")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -71,6 +72,20 @@ ax.xaxis.set_major_formatter(FuncFormatter(
     lambda v, p: f'{(int(v) - 1) % 12 + 1} {("AM" if v < 12 else "PM")}'))
 save(fig, "mpl-tick-ampm")
 truth("mpl-tick-ampm", [(1, 1, h, y) for h, y in zip(HRS, Y)])
+
+# a linear axis labelled at powers of ten (1, 10, 100, 1000 on 0 .. 1100),
+# with tick marks and with labels alone: no log axis, no categories
+DEC = [143.0, 341.0, 517.0, 682.0, 968.0]
+with PdfPages(os.path.join(DATA, "mpl-linear-decades.pdf"), metadata=META) as pdf:
+    for length in (3.5, 0):
+        fig, ax = plt.subplots()
+        ax.plot(DEC, Y[:5], "o")
+        ax.set_xlim(0, 1100)
+        ax.xaxis.set_major_locator(FixedLocator([1, 10, 100, 1000]))
+        ax.tick_params(axis="x", length=length)
+        pdf.savefig(fig)
+        plt.close(fig)
+truth("mpl-linear-decades", [(p, 1, x, y) for p in (1, 2) for x, y in zip(DEC, Y)])
 
 # dates with times and no year ("01 Mar 06:00"): the value is the day of
 # the year plus the fraction of the day (1 March is day 60)
@@ -253,3 +268,22 @@ ax.bar(np.radians(PA), PV, width=0.6)
 save(fig, "mpl-polar-bars")
 truth("mpl-polar-bars", [(1, 1, "bar", float(a), v) for a, v in zip(PA, PV)],
       ("page", "graph", "symbol", "x_coord", "y_coord"))
+
+# labels turned about their middles (matplotlib's own way, ha = "center"),
+# no tick marks: their middles mark the places, not their ends (these up to
+# 2.5% of the axis off); the names on a plot so narrow that the last one's
+# end stands past the axis
+TX, TY = [156.0, 372.0, 564.0, 744.0, 1056.0], [2.0, 5.0, 3.0, 7.0, 6.0]
+fig, ax = plt.subplots()
+ax.plot(TX, TY, "o")
+ax.set_xlim(0, 1200)
+ax.set_xticks(range(0, 1201, 200))
+ax.tick_params(axis="x", length=0, rotation=45)
+save(fig, "mpl-middle-turned-numbers")
+truth("mpl-middle-turned-numbers", [(1, 1, x, y) for x, y in zip(TX, TY)])
+TN = ["Go", "Kotlin", "C", "JavaScript", "R", "TypeScript", "Ada", "Objective-C"]
+fig, ax = plt.subplots(figsize=(2.2, 4.8), layout="tight")
+ax.plot(TN, Y, "o")
+ax.tick_params(axis="x", length=0, rotation=45, labelsize=8)
+save(fig, "mpl-middle-turned-names")
+truth("mpl-middle-turned-names", [(1, 1, n, y) for n, y in zip(TN, Y)])

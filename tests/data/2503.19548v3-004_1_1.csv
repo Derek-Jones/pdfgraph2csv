@@ -1,0 +1,34 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,(C) Created Contracts,1,2014.99946236317,40404657.051622,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,1,2014.99946236317,37205128.559005,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),1,2014.99946236317,34005600.066387,green,#008000
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2015,5307,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2015,5901,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2015,594,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2016,167251,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2016,230758,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2016,21966285,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2017,3800568,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2017,3733699,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2017,100382,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2018,9051296,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2018,8052342,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2018,2802027,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2019,12842960,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2019,8416970,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2019,4625306,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2020,19152723,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2020,16430978,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2020,10121216,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2021,21360465,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2021,11213714,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2021,9005972,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2022,28636206,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2022,7772189,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2022,496442,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2023,37408098,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2023,9220735,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2023,448823,crimson,#dc143c
+1,1,filled-triangle,(A) Alive Contracts (Cumulative),0,2024,41199792,green,#008000
+1,1,filled-circle,(C) Created Contracts,0,2024,4030534,dodgerblue,#1e90ff
+1,1,filled-square,(D) Destructed Contracts,0,2024,2775689,crimson,#dc143c

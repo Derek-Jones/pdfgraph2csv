@@ -1,0 +1,7 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,6,Model Predictions and Data From Estimation Task (Experiment 2),,,96,4,12,0,12
+2,1,,7,Data From Experiment 3,,,100,40,80,40,60
+2,2,,7,Data From Experiment 3,,,303,10,40,10,40
+2,3,,,,,,32,4,12,-4,0
+2,4,,,,,,32,4,12,0,4
+3,1,,8,Group-Level Psychophysical Curves From Estimation and Localization,,,2430,5,15,0,1

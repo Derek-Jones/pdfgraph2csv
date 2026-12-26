@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,4,bar,,0,Ant setting 1,11,steelblue,#1f77b4,11
+1,4,bar,,0,Ant setting 1,63,darkorange,#ff7f0e,52
+1,4,bar,,0,Ant setting 1,81.999,forestgreen,#2ca02c,19

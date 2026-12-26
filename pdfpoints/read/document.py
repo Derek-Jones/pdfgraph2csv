@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import os
 import re
 import zlib
 from collections.abc import Iterator
@@ -28,6 +29,7 @@ from pdfminer.pdftypes import PDFStream, resolve1
 
 from .. import scope
 from ..producers.recorded import document_record
+from ..untrusted import tolerate
 from .page_cache import cache_dir as page_cache_dir
 
 # pdfminer reports every oddity of a file through logging; the program
@@ -88,9 +90,11 @@ class Document:
         scope.forget_document()       # (nothing of an earlier document stays: scope.py)
         if not data.startswith(b"%PDF") and b"%PDF" not in data[:1024]:
             raise ValueError("not a PDF file")
-        self.warnings = []
-        # (the file's identity, for the cache of drawn pages: page_cache.py)
-        self.digest = hashlib.sha256(data).hexdigest() if page_cache_dir() else None
+        self.warnings: list[str] = []
+        # (the file's identity, for the cache of drawn pages: page_cache.py;
+        # and of the text and graph stages: stages/stage_cache.py)
+        self.digest = hashlib.sha256(data).hexdigest() \
+            if page_cache_dir() or os.environ.get("PDFPOINTS_STAGE_CACHE") else None
         pdf = self._open(data, password)
         self.tool, self.source = document_record(pdf)
         self.fonts = self._fonts(pdf)
@@ -115,12 +119,12 @@ class Document:
         out = set()
         for page in pdf.pages:
             try:
-                for font in page.Resources.get("/Font", {}).values():
+                # (items: a pikepdf 9 dictionary, the newest for Python 3.9, has no values)
+                for _, font in page.Resources.get("/Font", {}).items():  # noqa: PERF102
                     base = str(font.get("/BaseFont", ""))
                     out.add((re.sub(r"^/([A-Z]{6}\+)?", "", base), str(font.get("/Subtype", ""))[1:]))
-            except MemoryError:            # (running out is no fault of the file: memory.py)
-                raise
-            except Exception:  # noqa: BLE001, S112 - malformed PDF data can raise anything
+            except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+                tolerate(fault, "read.document.Document._fonts")
                 continue
         return sorted(out)
 
@@ -132,9 +136,8 @@ class Document:
         out: dict[str, int] = {}
         try:
             pdf = pikepdf.open(io.BytesIO(self._repaired.getbuffer()))
-        except MemoryError:
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.document.Document.operator_pairs")
             return out
         seen: set[tuple[int, int]] = set()
 
@@ -154,10 +157,8 @@ class Document:
         try:
             page = pdf.pages[pno - 1]
             walk(page, page.get("/Resources"), 0)
-        except MemoryError:
-            raise
-        except Exception:  # noqa: BLE001, S110 - malformed PDF data can raise anything
-            pass
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.document.Document.operator_pairs")
         finally:
             pdf.close()
         return out
@@ -258,7 +259,7 @@ def _font_codes(font: Any) -> int:
     def count(d: Any) -> int:
         if not isinstance(d, dict):
             return 0
-        return sum(count(v) if isinstance(v, dict) else 1 for v in d.values())
+        return sum(count(v) if isinstance(v, dict) else 1 for v in d.values())  # whole numbers
     n = count(getattr(font, "widths", None))
     n += count(getattr(getattr(font, "cmap", None), "code2cid", None))
     n += count(getattr(getattr(font, "unicode_map", None), "cid2unichr", None))
@@ -312,15 +313,14 @@ def has_vector_graphics(page: PDFPage) -> bool:
                 # (decoding drops the raw bytes, by which the interpreter
                 # knows a form drawn again - 3832783.3834484-004: keep them)
                 raw = st.rawdata
-                data = st.get_data() or b""
+                data = st.get_data()
                 if st.rawdata is None:
                     st.rawdata = raw
                 if _PAINT_RE.search(data):
                     return True
         return False
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "read.document.has_vector_graphics")
         return True
 
 

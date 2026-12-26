@@ -10,8 +10,9 @@ import sys
 from typing import TYPE_CHECKING
 
 from ..geometry import subpath_bbox
-from ..model import Axis, Box, Label, Line, is_nominal, text_of
-from .build import axes_from_group, label_tick_group
+from ..model import Axis, Box, Line, Text, is_nominal, text_of
+from .build import axes_from_group
+from .group_tools import label_tick_group
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -54,11 +55,11 @@ def detect_inside_name_axes(s: AxisSearch) -> None:
                  a["lo"] < f[2] and a["hi"] > f[0]]
         # (an axis there read from no labels - the frames' corners in a row
         # taken for ticks, a scale of nothing - gives way)
-        if any(is_nominal(a) or (a.get("map") or {}).get("n", 0) > 0 for a in along):
+        if any(is_nominal(a) or ((m := a.get("map")) is not None and m.get("n", 0) > 0) for a in along):
             continue
-        names: list[Label] = [t for t in s.page.text_facts.nominal_labels
-                             if f[0] < t["bbox"][0] and t["bbox"][2] < f[2] and f[1] < t["bbox"][1] and t["bbox"][3] < f[3]
-                             and text_of(t).strip() and t.get("value") is None and not t.get("rotated")]
+        names: list[Text] = [t for t in s.page.text_facts.nominal_texts
+                             if f[0] < t.bbox[0] and t.bbox[2] < f[2] and f[1] < t.bbox[1] and t.bbox[3] < f[3]
+                             and t.text.strip() and t.value is None and not t.rotated]
         # (an empty word - an unread outline - is none of them)
         if len(names) != 2:
             continue
@@ -76,12 +77,12 @@ def detect_inside_name_axes(s: AxisSearch) -> None:
         if abs(left[2] - right[0]) > _INSIDE_MIDDLE_PT:
             continue
         middle = (left[2] + right[0]) / 2
-        ln, rn = sorted(names, key=lambda t: t["center"][0])
-        if not (ln["center"][0] < middle < rn["center"][0]):
+        ln, rn = sorted(names, key=lambda t: t.center[0])
+        if not (ln.center[0] < middle < rn.center[0]):
             continue
         cs = [(left[0] + left[2]) / 2, (right[0] + right[2]) / 2]
         line = Line(f[0], f[2], f[1])
-        g = label_tick_group(line, cs, max(ln.get("size") or 1.0, rn.get("size") or 1.0), extended=True)
+        g = label_tick_group(line, cs, max(ln.size, rn.size), extended=True)
         g["label_pairs"] = list(zip(cs, [ln, rn]))
         g["two_known"] = True
         made: list[Axis] = []
@@ -91,4 +92,4 @@ def detect_inside_name_axes(s: AxisSearch) -> None:
             axes[:] = [a for a in axes if not any(a is b for b in along)] + made
             if s.debug:
                 print(f"[debug] x-axis of names inside the frame at {round(f[1], 2)}: "
-                      f"{text_of(ln).strip()}, {text_of(rn).strip()}", file=sys.stderr)
+                      f"{ln.text.strip()}, {text_of(rn).strip()}", file=sys.stderr)

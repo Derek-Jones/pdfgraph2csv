@@ -241,7 +241,7 @@ files with known true values slightly worse.
   provided such dots are at least half the filled circles of their colour
   and size. A few dots of a scatter that happen to lie under the smooth
   drawn through it are data (monotonicity-025: 194 of 9 928 Stata dots
-  under the lowess curves).
+  under the lowess curves). The outline of a dot is no such line.
 * Glyph outlines that are text are never markers.
 * **Markers drawn in layers** (cheyette2024limited-011: strokes converted
   to outlines, each layer painted for every marker in turn): a smaller
@@ -371,13 +371,14 @@ at least 1.5 pt thick, so a dash with an error bar across it is no box.
 **Stroke markers** (`marks/stroke_markers.py`, Bach-PhD-132: pgfplots'
 "|" mark at each of a line's 233 vertices, 1.6 pt long): upright or level
 strokes of one segment drawn alone, 6 pt long or less and at least a
-tenth as wide as long (hairlines are the pixel columns of a marker drawn
-in strokes: 2021-GPCE), of one colour, direction and length (within 5%),
+tenth as wide as long and over 0.15 pt wide (hairlines are the pixel
+columns of a marker drawn in strokes: 2021-GPCE, 0.14 pt), of one colour, direction and length (within 5%),
 none capped by a crossing stroke of its colour at an end (error bars)
 nor beside a parallel stroke of its colour (within half its length
 across, overlapping along), are markers when their middles lie on the
 vertices of a stroked line of their colour (within 0.5 pt) at five or
-more of them and 80% of its vertices or more. Every stroke of such a set
+more of them and 80% of its vertices or more, by five different strokes or
+more (12-BA715-028: eleven vertices by one tick mark). Every stroke of such a set
 on the page is then a marker (its legend sample too), symbol `open-vline`
 (upright) or `open-hline` (level), matplotlib's names for its "|" and "_"
 markers. Copies on one spot are judged once (ThomasBockPhD-073's 49 000

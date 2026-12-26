@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5.7,The optimal b to minimize IWAE (1:1) with equal arrivals.,,R,2962,0,1,0,0.5

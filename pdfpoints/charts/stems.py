@@ -5,9 +5,16 @@ a marker.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
-from ..geometry import median, single_line, tolerance
-from ..model import Axis, GraphOut, Path, Symbol
+from ..geometry import (
+    flatten_subpath,
+    line_strokes,
+    median,
+    polyline_distance,
+    tolerance,
+)
+from ..model import Axis, Bar, GraphOut, Path, Symbol
 from ..scales import map_number
 
 _STEM_FOOT_PT = 0.25     # a stem's foot: within 0.25 pt of the zero line
@@ -21,6 +28,7 @@ _STEMS_EVEN_PT = 0.05    # gaps equal within 0.05 pt
 _STEM_HEIGHTS_MIN = 3    # 3 heights or more
 _STEM_SPINE_PT = 2.5     # an axis line set in from the plot box's side by up to 2.5 pt
 _STEM_ON_AXIS_PT = 0.5   # a stroke on the y axis's own line (within 0.5 pt) is that line
+_STEM_TICK_FRAC = 0.2    # pdf-stress seed 20, f5eea0990eb8: an x axis's ticks are at most a fifth of the plot high (its grid lines: 1)
 _STEM_LEVEL_FRAC = 0.5   # stems of one height on the zero line: over half the plot high
 
 
@@ -40,7 +48,41 @@ def _log_minor(xa: Axis, x: float) -> bool:
     return bool(abs(k - round(k)) <= _LOG_MINOR * k)
 
 
-def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
+_DROP_ON_PT = 0.5     # a drop line's top on another line within 0.5 pt
+_DROP_SHARE = 0.75    # three quarters of the stems or more
+_DROP_LINE_VERTS = 3  # that line of three points or more
+_DROP_LINE_SPAN = 0.25  # across a quarter of the plot or more
+
+
+def _drop_lines(stems: list[Symbol], paths: list[Path], rect: tuple[float, float, float, float]) -> bool:
+    """Are the stems drop lines: strokes from the x axis up to a line
+    drawn across the plot, marking its points (the user's
+    ReliabilityCompSystems-Networks-447: dashed verticals from the line of
+    a success function down to the axis)?  So when the tops of three
+    quarters of them or more lie on one stroked line of three points or
+    more (within 0.5 pt), not upright.  The line is the data; the drops
+    are none."""
+    x0, _y0, x1, _y1 = rect
+    for p in paths:
+        if not p.stroke or p.fill:
+            continue
+        for sp in p.subpaths:
+            if len(sp.segs) + 1 < _DROP_LINE_VERTS:
+                continue
+            pts = flatten_subpath(sp)
+            xs = [q[0] for q in pts]
+            if max(xs) - min(xs) < _DROP_LINE_SPAN * (x1 - x0):
+                continue
+            # (through the stems' tops, not their feet: a path drawing the
+            # stems themselves up and down - jordan-teh-026 - is no line)
+            on = sum(1 for st in stems if polyline_distance((st.cx, st.cy), pts) <= _DROP_ON_PT and
+                     polyline_distance((st.cx, st.foot()), pts) > _DROP_ON_PT)
+            if on >= _DROP_SHARE * len(stems):
+                return True
+    return False
+
+
+def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> tuple[list[Symbol], set[int]]:
     """Stems of a stem plot: thin vertical strokes standing on the graph's
     baseline (its x axis line, or the line of value 0), each one data point
     at its free end (jordan-teh-026: the atoms of a Dirichlet process
@@ -76,6 +118,8 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
     edge = tolerance(_STEM_EDGE_PT, _STEM_EDGE_FRAC, w)
     xa = graph["x"]
     tick_len = xa.get("tick_len") or 0.0
+    if tick_len > _STEM_TICK_FRAC * h:
+        tick_len = 0.0          # (grid lines for ticks: no stem is told from a tick by them - f5eea0990eb8)
     labelled: list[float] = sorted(p for p, _ in xa.get("ticks", ()))
     step = median([b - a for a, b in zip(labelled, labelled[1:])]) if len(labelled) >= 2 else None
 
@@ -93,65 +137,64 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
     found: dict[tuple, Symbol] = {}                # (x, base, top) -> stem
     yax = graph["y"]
     ya_line = yax["pos"] if yax.get("has_line") else None
-    for p in paths:
-        if not p.stroke or p.fill:
+    for p, seg in line_strokes(paths, open_only=True):
+        a, b = seg
+        if abs(a[0] - b[0]) > _STEM_UPRIGHT_PT:
             continue
-        for sp in p.subpaths:
-            seg = None if sp.closed else single_line(sp)
-            if seg is None:
+        x = (a[0] + b[0]) / 2
+        if not (x0 + edge < x < x1 - edge):
+            continue
+        spine = min(x - x0, x1 - x) <= _STEM_SPINE_PT
+        if ya_line is not None and abs(x - ya_line) <= _STEM_ON_AXIS_PT:
+            # (the y axis line itself, from 0 to the top label, 2.6 pt
+            # in from the plot box's side: BassModelWithExplanatory-
+            # Parameters-003's Excel axes, read as one stem)
+            continue
+        for base in bases:
+            if abs(a[1] - base) <= tol:
+                top = b[1]
+            elif abs(b[1] - base) <= tol:
+                top = a[1]
+            else:
                 continue
-            a, b = seg
-            if abs(a[0] - b[0]) > _STEM_UPRIGHT_PT:
-                continue
-            x = (a[0] + b[0]) / 2
-            if not (x0 + edge < x < x1 - edge):
-                continue
-            spine = min(x - x0, x1 - x) <= _STEM_SPINE_PT
-            if ya_line is not None and abs(x - ya_line) <= _STEM_ON_AXIS_PT:
-                # (the y axis line itself, from 0 to the top label, 2.6 pt
-                # in from the plot box's side: BassModelWithExplanatory-
-                # Parameters-003's Excel axes, read as one stem)
-                continue
-            for base in bases:
-                if abs(a[1] - base) <= tol:
-                    top = b[1]
-                elif abs(b[1] - base) <= tol:
-                    top = a[1]
-                else:
-                    continue
-                if not (y0 - tol <= top <= y1 + tol) or abs(top - base) >= _STEM_MAX_FRAC * h:
-                    break
-                if spine and abs(top - y1) <= _STEM_EDGE_PT:
-                    # (an axis line set apart from the plot box, up to its
-                    # top: 2609.19924v1-0017's spines, 2 pt in)
-                    break
-                if p.dash and abs(top - y1) <= _STEM_EDGE_PT:
-                    # (a dotted grid line from the line of value 0 to the
-                    # plot's top: 2609.19924v1-0017's TP panels)
-                    break
-                # (the foot the plot box's, or a line of value 0 on it:
-                # langdon_2022_TELO-019's log axis labels its foot "0")
-                if (tick_len and abs(base - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
-                        and on_tick_run(x)):
-                    break                          # a tick mark of the x axis
-                key = (round(x, 2), round(base, 2), round(top, 2))
-                found.setdefault(key, {"shape": "stem", "cx": x, "cy": top, "size": 0.0,
-                                       "filled": False, "rgb": p.stroke_rgb,
-                                       "idx": p.idx, "base": base})
+            # (past the plot's top where its clipping box cuts it: the
+            # value the stroke was drawn to - f5eea0990eb8's second row)
+            cut = top > y1 + tol and p.clip is not None and abs(p.clip[3] - y1) <= _STEM_EDGE_PT
+            if not (y0 - tol <= top <= y1 + tol or cut) or (not cut and abs(top - base) >= _STEM_MAX_FRAC * h):
                 break
+            if spine and abs(top - y1) <= _STEM_EDGE_PT:
+                # (an axis line set apart from the plot box, up to its
+                # top: 2609.19924v1-0017's spines, 2 pt in)
+                break
+            if p.dash and abs(top - y1) <= _STEM_EDGE_PT:
+                # (a dotted grid line from the line of value 0 to the
+                # plot's top: 2609.19924v1-0017's TP panels)
+                break
+            # (the foot the plot box's, or a line of value 0 on it:
+            # langdon_2022_TELO-019's log axis labels its foot "0")
+            if (tick_len and abs(base - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
+                    and on_tick_run(x)):
+                break                          # a tick mark of the x axis
+            key = (round(x, 2), round(base, 2), round(top, 2))
+            found.setdefault(key, Bar(shape="stem", cx=x, cy=top, size=0.0,
+                                   filled=False, rgb=p.stroke_rgb,
+                                   idx=p.idx, base=base))
+            if cut:
+                found[key].clip = p.clip
+            break
     stems = list(found.values())
     # rows of equal, evenly spaced strokes on the axis line: (minor) tick
     # marks.  (Not on a line of value 0 inside the plot, where no ticks
     # stand: three stems of S1383762124002030's autocorrelations two lags
     # apart are all 0.5 pt long.)
-    by_len = {}
+    by_len: dict[float, list[Symbol]] = {}
     for s in stems:
-        n = abs(s["cy"] - s["base"])
-        if n > tol and abs(s["base"] - y0) <= _STEM_FOOT_PT:
+        n = abs(s.cy - s.foot())
+        if n > tol and abs(s.foot() - y0) <= _STEM_FOOT_PT:
             by_len.setdefault(round(n, 2), []).append(s)
-    ticks = set()
+    ticks: set[int] = set()
     for group in by_len.values():
-        xs = sorted(s["cx"] for s in group)
+        xs = sorted(s.cx for s in group)
         gaps = [b - a for a, b in zip(xs, xs[1:])]
         if len(xs) >= _STEMS_EVEN_MIN and max(gaps) - min(gaps) <= _STEMS_EVEN_PT:
             ticks.update(id(s) for s in group)
@@ -160,23 +203,25 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: list[Symbol] | tuple[S
             # langdon_2022_TELO-019's gnuplot minor ticks at 2, 3 ... 9)
             ticks.update(id(s) for s in group)
     stems = [s for s in stems if id(s) not in ticks]
-    heights = sorted(abs(s["cy"] - s["base"]) for s in stems if abs(s["cy"] - s["base"]) > tol)
+    if stems and _drop_lines(stems, paths, graph["rect"]):
+        return [], set()
+    heights = sorted(abs(s.cy - s.foot()) for s in stems if abs(s.cy - s.foot()) > tol)
     # (stems of one height are data when they stand on the line of value 0
     # inside the plot and rise over half its height, short of its top:
     # 2609.19924v1-0017's transfers of 50 MB every 1.5 ms)
     level = len(heights) >= _STEM_HEIGHTS_MIN and all(
-        s["base"] != y0 and _STEM_LEVEL_FRAC * h <= abs(s["cy"] - s["base"]) and abs(s["cy"] - y1) > _STEM_EDGE_PT
+        s.foot() != y0 and _STEM_LEVEL_FRAC * h <= abs(s.cy - s.foot()) and abs(s.cy - y1) > _STEM_EDGE_PT
         for s in stems)
     if len(heights) < _STEM_HEIGHTS_MIN or (heights[-1] - heights[0] <= max(1.0, tick_len) and not level):
         return [], set()
     dots = set()
     for m in marks:
-        if (m["shape"] == "circle" and m.get("filled") and m["size"] <= 1.0
-                and x0 + edge < m["cx"] < x1 - edge
-                and any(abs(m["cy"] - base) <= tol for base in bases)):
-            base = min(bases, key=lambda bb: abs(m["cy"] - bb))
+        if (m.shape == "circle" and m.filled and m.size <= 1.0
+                and x0 + edge < m.cx < x1 - edge
+                and any(abs(m.cy - base) <= tol for base in bases)):
+            base = min(bases, key=lambda bb: abs(m.cy - bb))
             dots.add(id(m))
-            stems.append({"shape": "stem", "cx": m["cx"], "cy": base, "size": 0.0,
-                          "filled": False, "rgb": m["rgb"], "idx": m["idx"], "base": base})
-    stems.sort(key=lambda s: (s["idx"], s["cx"]))
+            stems.append(Bar(shape="stem", cx=m.cx, cy=base, size=0.0,
+                          filled=False, rgb=m.rgb, idx=m.idx, base=base))
+    stems.sort(key=lambda s: (s.idx, s.cx))
     return stems, dots

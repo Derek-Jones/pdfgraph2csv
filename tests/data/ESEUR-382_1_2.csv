@@ -1,0 +1,91 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,CPU,0,SPEC_CPU2006_FP,14.8,red,#ff0000
+1,2,bar,Memory,0,SPEC_CPU2006_FP,18.2,yellow,#ffff00
+1,2,bar,Memory Controller,0,SPEC_CPU2006_FP,20.7,lime,#00ff00
+1,2,bar,GPU,0,SPEC_CPU2006_FP,21.6,aqua,#00ffff
+1,2,bar,Disk,0,SPEC_CPU2006_FP,22.5,blue,#0000ff
+1,2,bar,Chipset,0,SPEC_CPU2006_FP,25.4,fuchsia,#ff00ff
+1,2,bar,CPU,0,,14.1,red,#ff0000
+1,2,bar,Memory,0,,17.1,yellow,#ffff00
+1,2,bar,Memory Controller,0,,19.499,lime,#00ff00
+1,2,bar,GPU,0,,20.4,aqua,#00ffff
+1,2,bar,Disk,0,,21.3,blue,#0000ff
+1,2,bar,Chipset,0,,24,fuchsia,#ff00ff
+1,2,bar,CPU,0,,10.199,red,#ff0000
+1,2,bar,Memory,0,,13.699,yellow,#ffff00
+1,2,bar,Memory Controller,0,,16.2,lime,#00ff00
+1,2,bar,GPU,0,,20.2,aqua,#00ffff
+1,2,bar,Disk,0,,21.598,blue,#0000ff
+1,2,bar,Chipset,0,,24.9,fuchsia,#ff00ff
+1,2,bar,CPU,0,,10.6,red,#ff0000
+1,2,bar,Memory,0,,13.601,yellow,#ffff00
+1,2,bar,Memory Controller,0,,16,lime,#00ff00
+1,2,bar,GPU,0,,19.8,aqua,#00ffff
+1,2,bar,Disk,0,,21.199,blue,#0000ff
+1,2,bar,Chipset,0,,24.499,fuchsia,#ff00ff
+1,2,filled-rectangle,Chipset,1,VC,24.427,fuchsia,#ff00ff
+1,2,filled-rectangle,Disk,1,VC,22.172,blue,#0000ff
+1,2,filled-rectangle,GPU,1,VC,19.917,aqua,#00ffff
+1,2,filled-rectangle,Memory Controller,1,VC,17.662,lime,#00ff00
+1,2,filled-rectangle,Memory,1,VC,15.407,yellow,#ffff00
+1,2,filled-rectangle,CPU,1,VC,13.153,red,#ff0000
+1,2,bar,CPU,0,gt1,10.199,red,#ff0000
+1,2,bar,Memory,0,gt1,13.5,yellow,#ffff00
+1,2,bar,Memory Controller,0,gt1,15.9,lime,#00ff00
+1,2,bar,GPU,0,gt1,19.7,aqua,#00ffff
+1,2,bar,Disk,0,gt1,21.099,blue,#0000ff
+1,2,bar,Chipset,0,gt1,24.4,fuchsia,#ff00ff
+1,2,bar,CPU,0,,10.499,red,#ff0000
+1,2,bar,Memory,0,,13.399,yellow,#ffff00
+1,2,bar,Memory Controller,0,,15.7,lime,#00ff00
+1,2,bar,GPU,0,,19.4,aqua,#00ffff
+1,2,bar,Disk,0,,20.799,blue,#0000ff
+1,2,bar,Chipset,0,,23.999,fuchsia,#ff00ff
+1,2,bar,CPU,0,cpu1,14.3,red,#ff0000
+1,2,bar,Memory,0,cpu1,15.899,yellow,#ffff00
+1,2,bar,Memory Controller,0,cpu1,17.9,lime,#00ff00
+1,2,bar,GPU,0,cpu1,19.199,aqua,#00ffff
+1,2,bar,Disk,0,cpu1,20.499,blue,#0000ff
+1,2,bar,Chipset,0,cpu1,23.399,fuchsia,#ff00ff
+1,2,bar,CPU,0,,14.199,red,#ff0000
+1,2,bar,Memory,0,,15.799,yellow,#ffff00
+1,2,bar,Memory Controller,0,,17.799,lime,#00ff00
+1,2,bar,GPU,0,,19.1,aqua,#00ffff
+1,2,bar,Disk,0,,20.4,blue,#0000ff
+1,2,bar,Chipset,0,,23.299,fuchsia,#ff00ff
+1,2,bar,CPU,0,X3D,11.9,red,#ff0000
+1,2,bar,Memory,0,X3D,13.2,yellow,#ffff00
+1,2,bar,Memory Controller,0,X3D,15.1,lime,#00ff00
+1,2,bar,GPU,0,X3D,16.2,aqua,#00ffff
+1,2,bar,Disk,0,X3D,17.6,blue,#0000ff
+1,2,bar,Chipset,0,X3D,20.199,fuchsia,#ff00ff
+1,2,bar,CPU,0,,11.099,red,#ff0000
+1,2,bar,Memory,0,,12.799,yellow,#ffff00
+1,2,bar,Memory Controller,0,,14.8,lime,#00ff00
+1,2,bar,GPU,0,,15.9,aqua,#00ffff
+1,2,bar,Disk,0,,17.2,blue,#0000ff
+1,2,bar,Chipset,0,,20.1,fuchsia,#ff00ff
+1,2,bar,CPU,0,VC,11,red,#ff0000
+1,2,bar,Memory,0,VC,12.1,yellow,#ffff00
+1,2,bar,Memory Controller,0,VC,13.999,lime,#00ff00
+1,2,bar,GPU,0,VC,15.101,aqua,#00ffff
+1,2,bar,Disk,0,VC,16.799,blue,#0000ff
+1,2,bar,Chipset,0,VC,19.599,fuchsia,#ff00ff
+1,2,bar,CPU,0,,10.6,red,#ff0000
+1,2,bar,Memory,0,,11.999,yellow,#ffff00
+1,2,bar,Memory Controller,0,,13.999,lime,#00ff00
+1,2,bar,GPU,0,,15.101,aqua,#00ffff
+1,2,bar,Disk,0,,16.499,blue,#0000ff
+1,2,bar,Chipset,0,,19.098,fuchsia,#ff00ff
+1,2,bar,CPU,0,PR,10.3,red,#ff0000
+1,2,bar,Memory,0,PR,11.5,yellow,#ffff00
+1,2,bar,Memory Controller,0,PR,13.4,lime,#00ff00
+1,2,bar,GPU,0,PR,14.501,aqua,#00ffff
+1,2,bar,Disk,0,PR,16.099,blue,#0000ff
+1,2,bar,Chipset,0,PR,18.899,fuchsia,#ff00ff
+1,2,bar,CPU,0,,0.6,red,#ff0000
+1,2,bar,Memory,0,,0.801,yellow,#ffff00
+1,2,bar,Memory Controller,0,,1.301,lime,#00ff00
+1,2,bar,GPU,0,,2.2,aqua,#00ffff
+1,2,bar,Disk,0,,3.001,blue,#0000ff
+1,2,bar,Chipset,0,,3.501,fuchsia,#ff00ff

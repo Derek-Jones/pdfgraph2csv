@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,Return Period,y_coord,color,color_hex
+1,1,filled-circle,,0,0.045,22.214,0.179999,black,#000000
+1,1,filled-circle,,0,0.09,11.1184,0.290001,black,#000000
+1,1,filled-circle,,0,0.135999,7.3851,0.350005,black,#000000
+1,1,filled-circle,,0,0.180995,5.5376,0.460006,black,#000000
+1,1,filled-circle,,0,0.227,4.3818,0.500006,black,#000000
+1,1,filled-circle,,0,0.271998,3.6129,0.500006,black,#000000
+1,1,filled-circle,,0,0.318003,3.0394,0.510003,black,#000000

@@ -63,11 +63,12 @@ import statistics
 from typing import Any, Callable
 
 from .. import thresholds
+from ..model import Shape
 
 ENV = "PDFPOINTS_SCALED"
 LOG_ENV = "PDFPOINTS_SCALED_LOG"
 PAGE_VALUES = ("text", "width", "res", "scale", "tick", "plot", "marker", "mindot")
-_NOT_MARKERS = ("bar", "line", "stem", "tick", "tile", "rectangle", "area", "errorbar")
+_NOT_MARKERS: tuple[Shape, ...] = ("bar", "line", "stem", "tick", "tile", "rectangle", "area", "errorbar")
 _FUNCS: dict[str, Callable[..., float]] = {"min": min, "max": max, "sqrt": math.sqrt}
 
 
@@ -207,6 +208,7 @@ _LOG: list[Any] = []                   # [csv writer, file] when logging
 
 def split_items(spec: str) -> list[str]:
     """The items of a spec: split at commas outside parentheses (max(a, b))."""
+    cur: list[str]
     items, depth, cur = [], 0, []
     for ch in spec:
         if ch == "," and depth == 0:
@@ -321,7 +323,7 @@ def drawn_values(texts: list[Any], paths: list[Any]) -> dict[str, float | None]:
     scale (also margins.py's page features)."""
     return {"res": positive_median([p["draw"].res for p in paths]),
             "scale": positive_median([p["draw"].scale for p in paths]),
-            "width": positive_median([p["style"][0] for p in paths if p["stroke"] and p.get("style")]),
+            "width": positive_median([p["style"].width for p in paths if p["stroke"] and p.get("style")]),
             "text": positive_median([t.get("size") for t in texts])}
 
 

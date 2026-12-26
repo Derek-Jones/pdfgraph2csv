@@ -6,13 +6,7 @@ the drawing.
 
 from __future__ import annotations
 
-from ..geometry import (
-    bbox_of,
-    is_polygon,
-    polygon_area,
-    union_box,
-    vertices,
-)
+from ..geometry import bbox_of, exact_sum, is_polygon, polygon_area, union_box, vertices
 from ..model import Box, Path, Point
 from ..shapes import disc_subpath
 from ..spatial import PointGrid
@@ -41,7 +35,7 @@ def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
     if not discs:
         return paths
     first_of: dict[int, Path] = {}
-    gone = set()
+    gone: set[int] = set()
     for run, (cx, cy, size, w, h) in discs:
         first: Path = run[0][0]
         sp = disc_subpath(cx, cy, size, w, h)
@@ -54,6 +48,7 @@ def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
 def _strip_disc_runs(paths: list[Path]) -> list[tuple[list[tuple[Path, list[Point], Box]], tuple[float, float, float, float, float]]]:
     """[(run of (path, vertices, box), (cx, cy, size, width, height))] of
     the strip discs (strip_discs_as_paths)."""
+    cur: list[tuple[Path, list[Point], Box]]
     runs, cur = [], []
     box: Box | None = None             # (the run's union so far: set while cur is not empty)
     for p in paths:
@@ -93,16 +88,16 @@ def _strip_disc_runs(paths: list[Path]) -> list[tuple[list[tuple[Path, list[Poin
         # printed to PDF at unequal scales)
         if min(w, h) <= 0 or min(w, h) < _DISC_ROUND * max(w, h):
             continue
-        area = sum(abs(polygon_area(v)) for _, v, _ in run)
+        area = exact_sum(abs(polygon_area(v)) for _, v, _ in run)
         if not _DISC_AREA_MIN * w * h <= area <= _DISC_AREA_MAX * w * h:
             continue
         discs.append((run, ((x0 + x1) / 2, (y0 + y1) / 2, max(w, h), w, h)))
     return discs
 
 
-_ROW_WIDTH_PT = 0.1        # a pixel row: a stroke 0.1 pt wide or thinner
+_ROW_WIDTH_PT = 0.2        # a pixel row: a stroke 0.2 pt wide or thinner (2021-GPCE_Gabriela-010: 0.138)
 _ROW_PIECE_MAX_PT = 8      # of one segment, its box at most 8 pt
-_ROW_STEP_LO = 0.3         # rows of a block: each the next pixel down, 0.3 to 3 line widths below
+_ROW_STEP_LO = 0.1         # rows of a block: each the next pixel down, 0.1 to 3 line widths below (2021-GPCE_Gabriela-010: 0.32)
 _ROW_STEP_HI = 3.0
 _ROW_ROWS_MIN = 6          # a disc of rows: 6 rows or more
 _HALF_LO = 0.35            # half a disc: 0.35 to 0.65 as tall as wide
@@ -112,11 +107,11 @@ _HALF_SAME = 0.3           # two halves of one disc: centres within 0.3 of its w
 
 def pixel_discs_as_paths(paths: list[Path]) -> list[Path]:
     """Discs painted as rows of pixels (2021-GPCE_Gabriela-010: each round
-    marker of a figure traced from a bitmap is 19 horizontal strokes 0.04
+    marker of a figure traced from a bitmap is 19 horizontal strokes 0.14
     pt wide, one per pixel row from the top down, then its outline in
     single-pixel steps - some 60 paths a marker): a block of six or more
     consecutive one-segment horizontal strokes of one colour, each no
-    wider than 0.1 pt, each the next row down (0.3 to 3 line widths
+    wider than 0.2 pt, each the next row down (0.1 to 3 line widths
     below the last), whose box is about square and whose rows fill about
     the area of the disc in it (strip discs' limits), is one filled
     circle.  The tiny strokes after it up to the next block, within its
@@ -151,8 +146,7 @@ def _pixel_piece(p: Path) -> Box | None:
 
 def _line_width(p: Path) -> float:
     """A stroke's line width (pt; 1 when not known)."""
-    w = p.style[0] if p.style is not None else None
-    return float(w) if isinstance(w, (int, float)) else 1.0
+    return 1.0 if p.line_width is None else p.line_width
 
 
 def _pixel_disc_runs(paths: list[Path]) -> list[tuple[list[Path], tuple[float, float, float, float, float]]]:
@@ -188,7 +182,7 @@ def _pixel_disc_runs(paths: list[Path]) -> list[tuple[list[Path], tuple[float, f
         x0, y0, x1, y1 = union_box(bb for _, bb in rows)
         w, h = x1 - x0, y1 - y0
         step = h / (len(rows) - 1)
-        area = sum(bb[2] - bb[0] for _, bb in rows) * step
+        area = exact_sum(bb[2] - bb[0] for _, bb in rows) * step
         h += step                       # (each row stands for a pixel row)
         cy = (y0 + y1) / 2
         if min(w, h) <= 0 or not _DISC_AREA_MIN * w * h <= area <= _DISC_AREA_MAX * w * h:

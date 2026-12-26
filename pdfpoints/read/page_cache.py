@@ -18,16 +18,12 @@ A file's name holds two hashes:
     the files of other code are deleted when the first new one is written;
   * the page: the PDF's bytes, the page number, the matrix it is drawn
     with (a turned page is drawn turned) and --glyph-centre.
-A file that cannot be read is a miss; one that cannot be written is
-skipped.  Files are pickles compressed with zlib at its fastest level (a
-fifth of the size: tests/.cache went from 775 MB to about 140 MB; reading
-the largest, 111 MB unpacked, takes 0.26 s longer).  The cache is kept
-under PDFPOINTS_PAGE_CACHE_MB megabytes (default 300; 0: no limit): when
-a file written takes it over, the files read or written longest ago go
-(a hit marks its file as used).  Files left by an interrupted write
-(*.tmp an hour old: a younger one may be another process's write) go
-when the other code's files are pruned.  Messages printed while drawing
-(the size note) are kept and printed again on a hit.  Pages with pictures or image markers are not
+The files are written and read by diskcache.py (a miss for a file that
+cannot be read, compressed pickles: reading the largest, 111 MB
+unpacked, takes 0.26 s longer than an uncompressed one), kept under
+PDFPOINTS_PAGE_CACHE_MB megabytes (default 300; 0: no limit).  Messages
+printed while drawing (the size note) are kept and printed again on a
+hit.  Pages with pictures or image markers are not
 kept: those records hold the PDF's image objects, read later from the
 open document (2014_JPL-State_of_SW_Jun-29-031's image markers, read back
 from a copy, lost their labels).
@@ -37,14 +33,11 @@ from __future__ import annotations
 
 import hashlib
 import os
-import pickle
 import sys
-import tempfile
-import time
-import zlib
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ..context import SETTINGS
+from ..diskcache import read_entry, write_entry
 
 if TYPE_CHECKING:
     from ..model import Matrix
@@ -54,18 +47,14 @@ ENV = "PDFPOINTS_PAGE_CACHE"
 SIZE_ENV = "PDFPOINTS_PAGE_CACHE_MB"
 _DEFAULT_MB = 300
 _MAGIC = b"pdfpoints-page-cache zlib 1\n"
-# (a younger *.tmp file may be another process's write in progress:
-# --jobs, or the tests' cases run side by side)
-_TMP_AGE_S = 3600  # a *.tmp file an hour old was left by an interrupted write
 # the Interpreter's record of a drawn page: everything the later steps read
 STATE = ("paths", "texts", "glyph_symbols", "image_marks", "colour_strips", "pictures", "images",
-         "text_shown", "op_errors", "skipped_forms", "order", "notes", "invisible")
+         "text_shown", "op_errors", "skipped_forms", "order", "notes", "invisible", "turned_forms")
 # the modules whose code decides what a page's drawing gives (relative to
 # the package)
-_CODE = ("read", "producers/recorded.py", "model.py", "context.py", "geometry.py", "charts/colourbar.py", "marks/image_marks.py")
+_CODE = ("read", "producers/recorded.py", "model", "context.py", "geometry.py", "charts/colourbar.py", "marks/image_marks.py")
 
 _fingerprint: str | None = None
-_pruned = False
 
 
 def cache_dir() -> str | None:
@@ -112,23 +101,10 @@ def _path(it: Interpreter, ctm: Matrix | None) -> str | None:
 def load(it: Interpreter, ctm: Matrix | None) -> bool:
     """Fill `it` with the cached drawing of its page, if there is one."""
     path = _path(it, ctm)
-    if path is None or not os.path.exists(path):
+    if path is None:
         return False
-    try:
-        with open(path, "rb") as f:
-            data = f.read()
-        if not data.startswith(_MAGIC):
-            return False
-        state: dict[str, Any] = pickle.loads(zlib.decompress(data[len(_MAGIC):]))
-    except MemoryError:
-        raise
-    except Exception:  # noqa: BLE001 - a bad cache entry is a miss
-        return False
-    try:
-        os.utime(path)          # (used now: the size limit removes the least recently used)
-    except OSError:
-        pass
-    if set(state) != set(STATE):
+    state = read_entry(path, _MAGIC)
+    if not isinstance(state, dict) or set(state) != set(STATE):
         return False
     for k, v in state.items():
         setattr(it, k, v)
@@ -139,79 +115,10 @@ def load(it: Interpreter, ctm: Matrix | None) -> bool:
 
 def save(it: Interpreter, ctm: Matrix | None) -> None:
     """Keep the drawing of `it`'s page (written whole or not at all)."""
-    global _pruned
     path = _path(it, ctm)
     # (pictures and image markers hold the PDF's image objects, read from
     # the open document later: a pickled copy cannot be read - such pages
     # are drawn each time; they are small)
     if path is None or it.pictures or it.image_marks:
         return
-    d = os.path.dirname(path)
-    try:
-        os.makedirs(d, exist_ok=True)
-        if not _pruned:
-            # (the files of other code are no use any more)
-            _pruned = True
-            mine = fingerprint() + "-"
-            now = time.time()
-            for name in os.listdir(d):
-                p = os.path.join(d, name)
-                try:
-                    if (name.endswith(".pkl") and not name.startswith(mine)) or (
-                            name.endswith(".tmp") and now - os.path.getmtime(p) > _TMP_AGE_S):
-                        os.remove(p)
-                except OSError:
-                    pass
-        fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
-        try:
-            data = zlib.compress(pickle.dumps({k: getattr(it, k) for k in STATE},
-                                              protocol=pickle.HIGHEST_PROTOCOL), 1)
-            with os.fdopen(fd, "wb") as f:
-                f.write(_MAGIC)
-                f.write(data)
-            os.replace(tmp, path)
-        except BaseException:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
-            raise
-        _limit(d, path)
-    except MemoryError:
-        raise
-    except Exception:  # noqa: BLE001, S110 - a bad cache entry is a miss
-        pass
-
-
-def _limit(d: str, keep: str) -> None:
-    """The cache under its size limit: the files used longest ago removed
-    (not `keep`, the file just written)."""
-    try:
-        mb = float(os.environ.get(SIZE_ENV, _DEFAULT_MB))
-    except ValueError:
-        mb = _DEFAULT_MB
-    if mb <= 0:
-        return
-    files = []
-    total = 0
-    for name in os.listdir(d):
-        if not name.endswith(".pkl"):
-            continue
-        p = os.path.join(d, name)
-        try:
-            st = os.stat(p)
-        except OSError:
-            continue
-        files.append((st.st_mtime, st.st_size, p))
-        total += st.st_size
-    limit = mb * 1e6
-    for _t, size, p in sorted(files):
-        if total <= limit:
-            break
-        if p == keep:
-            continue
-        try:
-            os.remove(p)
-            total -= size
-        except OSError:
-            pass
+    write_entry(path, _MAGIC, {k: getattr(it, k) for k in STATE}, fingerprint(), SIZE_ENV, _DEFAULT_MB)

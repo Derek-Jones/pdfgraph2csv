@@ -8,7 +8,7 @@ categories)."""
 from __future__ import annotations
 
 from ..geometry import level_line, subpath_bbox, vertices
-from ..model import GraphOut, Path, Point, Symbol, is_nominal
+from ..model import AreaPoint, GraphOut, Path, Point, Symbol, is_nominal
 
 _BEAN_SEGS = 20        # a half: a filled outline of 20 edges or more (Mohamed_Rakha_PhD-101: 513)
 _BEAN_MIDDLE_PT = 0.5  # the halves meet on one upright line within 0.5 pt (Mohamed_Rakha_PhD-101: 0)
@@ -55,8 +55,8 @@ def find_beans(g: GraphOut, paths: list[Path]) -> list[Symbol]:
     out: list[Symbol] = []
     for name, pts, p in sides:
         for x, y in pts:
-            out.append({"shape": "line", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": p.fill_rgb,
-                        "idx": p.idx, "ridge": (name, abs(x - mid) / widest), "ridge_x": True})
+            out.append(AreaPoint(shape="line", cx=x, cy=y, size=0.0, filled=False, rgb=p.fill_rgb,
+                        idx=p.idx, ridge=(name, abs(x - mid) / widest), ridge_x=True))
     for p in paths:
         lv = level_line(p, _BEAN_ON_PT)
         if lv is None or not (y0 <= lv[2] <= y1):
@@ -64,14 +64,14 @@ def find_beans(g: GraphOut, paths: list[Path]) -> list[Symbol]:
         lo, hi, y = lv
         if hi - lo >= _BEAN_ACROSS * (x1 - x0):
             for cx, _name in places:
-                out.append({"shape": "line", "cx": cx, "cy": y, "size": 0.0, "filled": False, "rgb": p.stroke_rgb,
-                            "idx": p.idx})
+                out.append(Symbol(shape="line", cx=cx, cy=y, size=0.0, filled=False, rgb=p.stroke_rgb,
+                            idx=p.idx))
         elif abs(hi - mid) <= _BEAN_LINE_PT and lo >= x0 - _BEAN_LINE_PT:
-            out.append({"shape": "bean-line", "cx": places[0][0], "cy": y, "size": hi - lo, "filled": True,
-                        "rgb": p.stroke_rgb, "idx": p.idx})
+            out.append(Symbol(shape="bean-line", cx=places[0][0], cy=y, size=hi - lo, filled=True,
+                        rgb=p.stroke_rgb, idx=p.idx))
         elif abs(lo - mid) <= _BEAN_LINE_PT and hi <= x1 + _BEAN_LINE_PT:
-            out.append({"shape": "bean-line", "cx": places[1][0], "cy": y, "size": hi - lo, "filled": True,
-                        "rgb": p.stroke_rgb, "idx": p.idx})
+            out.append(Symbol(shape="bean-line", cx=places[1][0], cy=y, size=hi - lo, filled=True,
+                        rgb=p.stroke_rgb, idx=p.idx))
     for sym in out:
-        sym["bean"] = True        # (no legend key: naming.legend.keys)
+        sym.bean = True        # (no legend key: naming.legend.keys)
     return out

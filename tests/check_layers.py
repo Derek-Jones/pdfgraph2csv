@@ -6,7 +6,8 @@ the layers below; an import made only for annotations (under
 `if TYPE_CHECKING:`) may name any layer.  Shared names are public: no
 function, class or constant (a threshold) whose name starts with an
 underscore is imported from another module.  Prints each import that breaks a rule and exits 1 if
-there is one.  (claude/refactor-2026-12-07.md section 4:
+there is one.  Also: what works on some Pythons only (old_pythons), and named
+tuples whose field types typeguard cannot read (unread_tuples).  (claude/refactor-2026-12-07.md section 4:
 the helpers that crossed upwards were moved down - shapes.py,
 read/images.py, charts/line_legend.py and others.)
 """
@@ -20,7 +21,7 @@ import sys
 LAYERS: list[set[str]] = [
     # the records, geometry, indexes, settings and caches every layer uses
     {"model", "geometry", "spatial", "colours", "context", "options", "scope", "thresholds",
-     "page", "parts", "shapes", "rules", "observe", "parse", "timing"},
+     "page", "parts", "outlined_strokes", "panel_grid", "shapes", "rules", "observe", "parse", "timing", "diskcache", "typing_compat", "untrusted", "letterforms", "letter_shapes"},
     {"funcscales", "scales"},   # axis mappings (no text, no drawing)
     {"producers"},              # the programs that write PDFs: names, styles, profiles
     {"read"},                   # opening the file, drawing a page
@@ -99,10 +100,107 @@ def upward_imports(root: str) -> list[str]:
     return out
 
 
+_TYPES = {"int", "float", "str", "bytes", "bool", "list", "dict", "set", "tuple", "type", "object", "frozenset"}
+
+
+def _is_type(node: ast.expr) -> bool:
+    """Does an operand of "|" look like a type (Box, list[int], None)?"""
+    if isinstance(node, ast.Subscript):
+        node = node.value
+    if isinstance(node, ast.Constant):
+        return node.value is None
+    return isinstance(node, ast.Name) and (node.id in _TYPES or node.id[:1].isupper() and not node.id.isupper())
+
+
+def _whole(node: ast.expr) -> bool:
+    """Is what is added surely a whole number: a count, a length, a test?"""
+    if isinstance(node, (ast.GeneratorExp, ast.ListComp)):
+        node = node.elt
+    if isinstance(node, ast.Constant):
+        return isinstance(node.value, int)
+    if isinstance(node, ast.IfExp):
+        return _whole(node.body) and _whole(node.orelse)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr.startswith("is"):
+        return True                           # (ch.isalpha())
+    return isinstance(node, ast.Compare) or \
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("len", "int", "bool", "any", "all")
+
+
+def old_pythons(root: str) -> list[str]:
+    """What gives another result, or none, on the older Pythons the program
+    runs on (3.9 and later): sum() of decimals (rounded otherwise before
+    3.12: geometry.exact_sum, or "whole numbers" said beside it), and
+    types joined by "|" where the program evaluates them (3.10;
+    annotations are strings, never evaluated)."""
+    out = []
+    for dirpath, _dirs, files in os.walk(os.path.join(root, "pdfpoints")):
+        for f in sorted(files):
+            if not f.endswith(".py"):
+                continue
+            path = os.path.join(dirpath, f)
+            with open(path, encoding="utf-8") as fh:
+                source = fh.read()
+            lines, tree = source.split("\n"), ast.parse(source)
+            quiet = set()          # (annotations, and code for the type checker only)
+            for node in ast.walk(tree):
+                parts = [getattr(node, "annotation", None), getattr(node, "returns", None)]
+                if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.dump(node.test):
+                    parts += node.body
+                for part in parts:
+                    if isinstance(part, ast.AST):
+                        quiet.update(id(n) for n in ast.walk(part))
+            for node in ast.walk(tree):
+                where = f"{os.path.relpath(path, root)}:{getattr(node, 'lineno', 0)}: "
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "sum" and node.args:
+                    if not _whole(node.args[0]) and not any("whole numbers" in ln for ln in lines[node.lineno - 1:node.end_lineno]):
+                        out.append(where + "sum() of decimals differs between Pythons: geometry.exact_sum (or say # whole numbers)")
+                elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr) and id(node) not in quiet and \
+                        _is_type(node.right) and (_is_type(node.left) or isinstance(node.left, ast.BinOp)):
+                    out.append(where + 'types joined by "|" need Python 3.10: Union[...]')
+    return out
+
+
+_BUILTIN_TYPES = {"bool", "bytes", "dict", "float", "frozenset", "int", "list", "None", "object", "set", "str", "tuple", "type"}
+
+
+def unread_tuples(root: str) -> list[str]:
+    """Named tuples another module imports whose fields are written with
+    names of their own module (Point, RGB) and are not read in it by
+    model.basic.resolve_named_tuple: typeguard reads the fields in the
+    module of the function it checks, and says "Cannot resolve forward
+    reference 'Point'" (marks.stroke_markers.Stroke in
+    charts.strokemarks, the user's run on The Calculus of Selfishness)."""
+    declared: dict[str, tuple[str, str]] = {}      # name -> (where, the names its fields use)
+    imported: set[str] = set()
+    for dirpath, _dirs, files in os.walk(os.path.join(root, "pdfpoints")):
+        for f in sorted(files):
+            if not f.endswith(".py"):
+                continue
+            path = os.path.join(dirpath, f)
+            with open(path, encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            nodes = list(ast.walk(tree))
+            read = {ast.unparse(n.args[0]) for n in nodes
+                    if isinstance(n, ast.Call) and n.args and ast.unparse(n.func) == "resolve_named_tuple"}
+            for n in nodes:
+                if isinstance(n, ast.ImportFrom):
+                    imported.update(a.name for a in n.names)
+                if not (isinstance(n, ast.ClassDef) and any(ast.unparse(b) == "NamedTuple" for b in n.bases)):
+                    continue
+                own = {x.id for a in n.body if isinstance(a, ast.AnnAssign) for x in ast.walk(a.annotation)
+                       if isinstance(x, ast.Name)} - _BUILTIN_TYPES
+                if own and n.name not in read:
+                    declared[n.name] = (f"{os.path.relpath(path, root)}:{n.lineno}", ", ".join(sorted(own)))
+    return [f"{where}: {name} is used by other modules, its fields written with {own}: "
+            f"add resolve_named_tuple({name}, globals()) after it"
+            for name, (where, own) in sorted(declared.items()) if name in imported]
+
+
 def main() -> int:
-    """Upward imports and private helpers imported across modules; exit
-    status 1 if there are any."""
-    found = upward_imports(sys.argv[1] if len(sys.argv) > 1 else ".")
+    """Upward imports, private helpers imported across modules, what old
+    Pythons do otherwise and tuples typeguard cannot read; exit status 1 if there are any."""
+    root = sys.argv[1] if len(sys.argv) > 1 else "."
+    found = upward_imports(root) + old_pythons(root) + unread_tuples(root)
     for line in found:
         print(line)
     return 1 if found else 0

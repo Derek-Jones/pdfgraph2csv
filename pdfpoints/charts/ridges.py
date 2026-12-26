@@ -5,8 +5,8 @@ the next.
 
 from __future__ import annotations
 
-from ..geometry import median, vertices
-from ..model import RGB, GraphOut, Path, Point, Symbol, text_of
+from ..geometry import even_step, vertices
+from ..model import RGB, AreaPoint, GraphOut, Path, Point, Symbol, text_of
 from .areas import band_chains
 
 _RIDGE_MIN = 3          # a ridgeline plot has 3 ridges or more
@@ -15,16 +15,6 @@ _RIDGE_POINTS = 5       # a ridge has 5 corners or more
 _RIDGE_SPAN = 0.3       # spanning 30% of the plot or more
 _RIDGE_BASE = 0.25      # its lowest corner within a quarter of the spacing above its baseline
 _RIDGE_SHARE = 0.5      # ridges at half the categories or more
-
-
-def _even_step(places: list[float]) -> float | None:
-    """The spacing of evenly spaced places (each gap within the allowed
-    share of the median gap), or None."""
-    gaps = [b - a for a, b in zip(places, places[1:])]
-    step = median(gaps)
-    if step <= 0 or any(abs(g - step) > _RIDGE_EVEN * step for g in gaps):
-        return None
-    return step
 
 
 def _curve(p: Path) -> list[Point] | None:
@@ -70,7 +60,7 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     if len(ticks) < _RIDGE_MIN:
         return []
     places = [p for p, _ in ticks]
-    step = _even_step(places)
+    step = even_step(places, _RIDGE_EVEN)
     if step is None:
         return []
     x0, _y0, x1, _y1 = graph["rect"]
@@ -105,8 +95,8 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     for k, pts, rgb, idx in ridges:
         name = str(ticks[k][1])
         for x, y in pts:
-            out.append({"shape": "line", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": rgb,
-                        "idx": idx, "ridge": (name, (y - places[k]) / step)})
+            out.append(AreaPoint(shape="line", cx=x, cy=y, size=0.0, filled=False, rgb=rgb,
+                        idx=idx, ridge=(name, (y - places[k]) / step)))
     return out
 
 
@@ -135,7 +125,7 @@ def find_turned_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     if len(labs) < _RIDGE_MIN:
         return []
     places = [t for t, _ in labs]
-    step = _even_step(places)
+    step = even_step(places, _RIDGE_EVEN)
     if step is None:
         return []
     x0, y0, x1, y1 = graph["rect"]
@@ -173,6 +163,6 @@ def find_turned_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     out: list[Symbol] = []
     for k, pts, base, rgb, idx in ridges:
         for x, y in pts:
-            out.append({"shape": "line", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": rgb,
-                        "idx": idx, "ridge": (labs[k][1], abs(x - base) / step), "ridge_x": True})
+            out.append(AreaPoint(shape="line", cx=x, cy=y, size=0.0, filled=False, rgb=rgb,
+                        idx=idx, ridge=(labs[k][1], abs(x - base) / step), ridge_x=True))
     return out

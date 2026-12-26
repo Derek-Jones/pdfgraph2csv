@@ -1,0 +1,18 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,open-circle,,0,guration Ant with a rather long name,48990000000,black,#000000
+1,1,box-min,,0,guration Ant with a rather long name,13240000000,black,#000000
+1,1,box-q1,,0,guration Ant with a rather long name,26180000000,black,#000000
+1,1,box-median,,0,guration Ant with a rather long name,29580000000,black,#000000
+1,1,box-q3,,0,guration Ant with a rather long name,35250000000,black,#000000
+1,1,box-max,,0,guration Ant with a rather long name,46210000000,black,#000000
+1,1,open-circle,,0,guration Bee with a rather long name,-11420000000,black,#000000
+1,1,box-min,,0,guration Bee with a rather long name,3980000000,black,#000000
+1,1,box-q1,,0,guration Bee with a rather long name,42670000000,black,#000000
+1,1,box-median,,0,guration Bee with a rather long name,56820000000,black,#000000
+1,1,box-q3,,0,guration Bee with a rather long name,71770000000,black,#000000
+1,1,box-max,,0,guration Bee with a rather long name,107200000000,black,#000000
+1,1,box-min,,0,guration Cat with a rather long name,3570000000,black,#000000
+1,1,box-q1,,0,guration Cat with a rather long name,34020000000,black,#000000
+1,1,box-median,,0,guration Cat with a rather long name,45000000000,black,#000000
+1,1,box-q3,,0,guration Cat with a rather long name,57610000000,black,#000000
+1,1,box-max,,0,guration Cat with a rather long name,89260000000,black,#000000

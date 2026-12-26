@@ -167,6 +167,9 @@ quadratic).
   drawn on its own (TeX sets the minus of 10^{-3} from a symbol font) is
   first joined to the digits that follow it at its size, within 0.3 of
   its size: "10" + "−" + "3" → "10^−3".
+  Digits of the exponent's size drawn one after another, each touching the
+  last (within 0.05 of its size), are one exponent: "10" + "1" + "2" →
+  "10^12" (2403.05812v1-008).
 * Text set last letter first (Memory_systems_cacheDRAMdisk-051, InDesign:
   every slanted label and turned axis title): a piece whose glyphs each
   end where the one drawn before them begins (word gaps of up to 0.45 em
@@ -660,7 +663,9 @@ and caption: the caption starts under the left panels
 * **Type 3 fonts named by codes** (zheng-phd-143): a Type 3 font whose
   glyphs are named "s" and their code takes its em from its box, as one
   of Unicode or glyph-list names does; text is tiny (not seen) only when
-  under 1 pt high and advancing under 1 pt a glyph.
+  under 1 pt high and advancing under 1 pt a glyph.  Text of no height at
+  all (a font size of 0, or a flattened text matrix) is not seen however
+  wide it is: it makes no text, so every text's size is above 0.
 * **Category labels read as one string** (zheng-phd-143): a level text
   whose words each lie on a different tick (middles within a quarter of
   the spacing) is split into its words; texts too long to be labels are

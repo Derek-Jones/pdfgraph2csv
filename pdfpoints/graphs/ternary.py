@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from ..geometry import union_box, vertices
+from ..geometry import exact_sum, union_box, vertices
 from ..model import (
     Box,
     Path,
@@ -80,7 +80,7 @@ def ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], texts
     at their tick marks where they have them, else at their own middles);
     None otherwise.  The bottom side (the most level) gives x, of the other two
     the one further right y, the third z."""
-    g = (sum(q[0] for q in corners) / 3, sum(q[1] for q in corners) / 3)
+    g = (exact_sum(q[0] for q in corners) / 3, exact_sum(q[1] for q in corners) / 3)
     sides = []
     for k in range(3):
         a, b = corners[k], corners[(k + 1) % 3]
@@ -138,11 +138,11 @@ def ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], texts
     used_ids: set[int] = set()
     at_ticks: dict[int, dict[float, tuple[float, float]]] = {k: {} for k in range(3)}
     for t in texts:
-        v = t.get("value")
-        if not isinstance(v, (int, float)) or t.get("date"):
+        v = t.value
+        if not isinstance(v, (int, float)) or t.date:
             continue
-        x, y = t["center"]
-        s = t.get("size") or 1.0
+        x, y = t.center
+        s = t.size
         best = None
         for k, a, _b, length, (ux, uy), (nx, ny) in sides:
             u = ((x - a[0]) * ux + (y - a[1]) * uy) / length
@@ -152,7 +152,7 @@ def ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], texts
                 best = (d, k, u * length)
         if best is not None:
             labels[best[1]].append((best[2], float(v)))
-            used.append(t["bbox"])
+            used.append(t.bbox)
             used_ids.add(id(t))
             # (its tick: the one whose outer end is nearest, within 3 font
             # sizes - a label stands off its tick along the tick's slant,

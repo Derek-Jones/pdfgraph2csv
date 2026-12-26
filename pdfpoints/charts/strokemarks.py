@@ -7,23 +7,13 @@ Both are reported as points of shape "tick" at the stroke's middle.
 from __future__ import annotations
 
 import math
-from typing import NamedTuple
 
-from ..geometry import polyline_distance, single_line, tolerance
-from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Symbol
+from ..geometry import exact_sum, polyline_distance, single_line, tolerance
+from ..marks.stroke_markers import Stroke, straight_stroke
+from ..model import Box, GraphOut, LineSeries, Path, Symbol
 
-
-class Stroke(NamedTuple):
-    """A short straight stroke drawn on its own: its middle, its length,
-    whether it is upright, its colour and drawing step."""
-    mid: Point
-    length: float
-    upright: bool
-    rgb: RGB | None
-    idx: int
-
-
-_AXIS_PARALLEL_PT = 0.01   # an upright or level stroke: its ends within 0.01 pt across
+_AXIS_PARALLEL_PT = 0.01   # a step line's pieces: upright or level within 0.01 pt
+_STROKE_MIN_PT = 0.1       # shorter ones are a dotted line's dots, their round caps all that shows (ISSRE21-006: 0.02)
 _STROKE_MAX_FRAC = 0.6     # a mark is under 60% of the plot's height (upright) or width (level)
 _CENSOR_MAX_FRAC = 0.15    # (a censor tick under 15%: event plots' rows are taller)
 _SAME_LENGTH = 0.05        # strokes of one kind of mark: lengths within 5%
@@ -44,21 +34,15 @@ def short_strokes(paths: list[Path], rect: Box) -> list[Stroke]:
             seg = single_line(sp)
             if seg is None:
                 continue
-            a, b = seg
-            mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            if not (x0 <= mid[0] <= x1 and y0 <= mid[1] <= y1):
+            st = straight_stroke(p, *seg)
+            if st is None or not (x0 <= st.mid[0] <= x1 and y0 <= st.mid[1] <= y1):
                 continue
-            if abs(a[0] - b[0]) <= _AXIS_PARALLEL_PT:
-                ln, up, span = abs(a[1] - b[1]), True, y1 - y0
-            elif abs(a[1] - b[1]) <= _AXIS_PARALLEL_PT:
-                ln, up, span = abs(a[0] - b[0]), False, x1 - x0
-            else:
-                continue
-            if 0 < ln <= _STROKE_MAX_FRAC * span:
-                out.append(Stroke(mid, ln, up, p.stroke_rgb, p.idx))
+            span = y1 - y0 if st.upright else x1 - x0
+            if _STROKE_MIN_PT < st.length <= _STROKE_MAX_FRAC * span:
+                out.append(st)
     # (an upright and a level stroke crossing at their middles are a plus
     # marker's)
-    mids = {}
+    mids: dict[tuple[int, int], set[bool]] = {}
     for st in out:
         mids.setdefault((round(st.mid[0] / _PLUS_PT), round(st.mid[1] / _PLUS_PT)), set()).add(st.upright)
     return [st for st in out if len(mids[(round(st.mid[0] / _PLUS_PT), round(st.mid[1] / _PLUS_PT))]) < 2]
@@ -93,10 +77,7 @@ def censor_ticks(line: LineSeries, strokes: list[Stroke], rect: Box) -> list[Str
         tol = tolerance(_ON_LINE_PT, _ON_LINE_FRAC, s.length)
         if polyline_distance(s.mid, pts) > tol:
             continue
-        h = s.length / 2
-        ends = ((s.mid[0], s.mid[1] - h), (s.mid[0], s.mid[1] + h)) if s.upright else \
-            ((s.mid[0] - h, s.mid[1]), (s.mid[0] + h, s.mid[1]))
-        if all(polyline_distance(e, pts) > _ENDS_OFF_FRAC * s.length for e in ends):
+        if all(polyline_distance(e, pts) > _ENDS_OFF_FRAC * s.length for e in s.ends):
             found.append(s)
     if len(found) < _CENSOR_MIN:
         return []
@@ -139,8 +120,8 @@ def rug_ticks(g: GraphOut, strokes: list[Stroke]) -> list[Stroke]:
         gaps = [b - a for a, b in zip(along, along[1:]) if b - a > 1e-6]
         if len(gaps) < 2:
             continue
-        mean = sum(gaps) / len(gaps)
-        sd = math.sqrt(sum((d - mean) ** 2 for d in gaps) / len(gaps))
+        mean = exact_sum(gaps) / len(gaps)
+        sd = math.sqrt(exact_sum((d - mean) ** 2 for d in gaps) / len(gaps))
         if sd <= _EVEN_GAPS * mean:
             continue
         unit = min(gaps)
@@ -157,5 +138,5 @@ def rug_ticks(g: GraphOut, strokes: list[Stroke]) -> list[Stroke]:
 
 def tick_symbols(strokes: list[Stroke]) -> list[Symbol]:
     """Points of shape "tick" at the strokes' middles."""
-    return [{"shape": "tick", "cx": s.mid[0], "cy": s.mid[1], "size": s.length, "filled": True,
-             "rgb": s.rgb, "idx": s.idx} for s in strokes]
+    return [Symbol(shape="tick", cx=s.mid[0], cy=s.mid[1], size=s.length, filled=True,
+             rgb=s.rgb, idx=s.path.idx) for s in strokes]

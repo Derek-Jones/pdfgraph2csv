@@ -11,13 +11,13 @@ import bisect
 from typing import Callable
 
 from ...axes.ticks import MIRROR_MIN, TICK_REREADS
-from ...model import Axis, Line, TickGroup
+from ...model import Axis, Line, Orient, TickGroup
 from ...rules import Step, plug
 
 _MIRROR_PT = 0.3  # a mirrored tick: at a tick of the axis across the plot within 0.3 pt
 
 
-def without_mirrored(g: TickGroup, orient: str, line: Line, axes: list[Axis]) -> list[float] | None:
+def without_mirrored(g: TickGroup, orient: Orient, line: Line, axes: list[Axis]) -> list[float] | None:
     """(Tried when group g makes no numeric axis with three labels fitted
     and evenly spaced ticks.) The tick places of group g on
     `line` less those that repeat the
@@ -47,6 +47,6 @@ def without_mirrored(g: TickGroup, orient: str, line: Line, axes: list[Axis]) ->
 
 def install() -> None:
     """Plug gnuplot's habits into the analysis."""
-    step: Step[Callable[[TickGroup, str, Line, list[Axis]], list[float] | None]]
+    step: Step[Callable[[TickGroup, Orient, Line, list[Axis]], list[float] | None]]
     step = Step("without_mirrored", without_mirrored, without_mirrored.__doc__)
     plug(TICK_REREADS, step, "gnuplot")

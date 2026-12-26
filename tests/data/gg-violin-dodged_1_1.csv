@@ -1,0 +1,10 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,A,1,foo,-0.045,salmon,#f8766d
+1,1,filled-square,B,1,foo,-0.3259,limegreen,#00ba38
+1,1,filled-square,C,1,foo,-0.6068,cornflowerblue,#619cff
+1,1,box-min,A,0,foo,-3.1131,salmon,#f8766d
+1,1,box-max,A,0,foo,2.718,salmon,#f8766d
+1,1,box-min,B,0,foo,-2.2659,limegreen,#00ba38
+1,1,box-max,B,0,foo,1.96,limegreen,#00ba38
+1,1,box-min,C,0,foo,-1.8415,cornflowerblue,#619cff
+1,1,box-max,C,0,foo,1.4002,cornflowerblue,#619cff

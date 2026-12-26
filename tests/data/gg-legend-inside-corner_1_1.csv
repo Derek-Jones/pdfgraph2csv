@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,A,1,salmon,#f8766d,1.0
+1,1,bar,,0,B,1.00002,limegreen,#00ba38,
+1,1,bar,,0,C,1.00002,cornflowerblue,#619cff,

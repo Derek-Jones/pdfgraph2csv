@@ -1,0 +1,9 @@
+page 1 graph 1: stacked_panels; x: tickless, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 2: grid_cell_graphs; x: tickless, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 3: grid_cell_graphs; x: tickless, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 4: stacked_panels; x: tickless, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 5: grid_cell_graphs; x: tickless, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 6: grid_cell_graphs; x: tickless, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 7: corner_pairs; x: tickless, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 8: corner_pairs; x: tickless, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 9: corner_pairs; x: tickless, nominal, 1 labels; y: ticks, linear, 6 labels

@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,1.01e+10,2008,steelblue,#1f77b3
+1,1,bar,,0,2.45e+10,2011,steelblue,#1f77b3
+1,1,bar,,0,3.7e+10,2010,steelblue,#1f77b3
+1,1,bar,,0,4.3e+10,2005,steelblue,#1f77b3
+1,1,bar,,0,5.71e+10,2009,steelblue,#1f77b3
+1,1,bar,,0,6.76e+10,2006,steelblue,#1f77b3
+1,1,bar,,0,7.09e+10,2007,steelblue,#1f77b3

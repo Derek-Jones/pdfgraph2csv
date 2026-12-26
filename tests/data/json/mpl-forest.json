@@ -40,6 +40,16 @@
       "angle": 0,
       "decimal_comma": false,
       "exponent_form": true,
+      "extents_page": [
+       [
+        76.1909211867,
+        110.8568157179
+       ],
+       [
+        232.7216806598,
+        247.6103603473
+       ]
+      ],
       "font": "Inter-Regular",
       "kind": "numeric",
       "outlined": false,
@@ -98,6 +108,28 @@
       "angle": 0,
       "decimal_comma": false,
       "exponent_form": false,
+      "extents_page": [
+       [
+        45.26825,
+        52.26825
+       ],
+       [
+        105.74825,
+        112.74825
+       ],
+       [
+        166.22825,
+        173.22825
+       ],
+       [
+        226.70825,
+        233.70825
+       ],
+       [
+        287.18825,
+        294.18825
+       ]
+      ],
       "font": "Inter-Regular",
       "kind": "nominal",
       "outlined": false,
@@ -310,7 +342,7 @@
    "producer_notes": [
     {
      "habit": "not_measured",
-     "note": "no measured route writes this Producer and Creator (matplotlib: 18 routes measured, not measured: matplotlib cairo (failed), matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
+     "note": "no measured route writes this Producer and Creator (matplotlib: 19 routes measured, not measured: matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
     }
    ],
    "rotation": 0,

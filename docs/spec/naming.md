@@ -368,3 +368,38 @@ A legend entry standing alone (no other key in its column or row, beside
 aligned legends elsewhere on the page) is kept when a closed path drawn
 among the three paths before its key holds the key and its label and no
 other marker: a framed legend of one entry (va_Pietri_Antoine-217).
+
+A summary drawn once for every row of the data behind it puts each marker
+on the page many times over. Where every marker of one form is drawn 20
+times or more at each of five places or more, no place over twice as often
+as another, each is one point, and all else drawn as often (its error bars)
+is drawn once too (`normalise/copies.py`, cheyette2024limited-010-12: 163 to
+200 times). Points that share places in the data stand in piles of all
+heights and stay a row each (ThomasBockPhD-073).
+
+A figure with no other legend may list its series in its caption's words,
+a swatch before each name ("Legend: [] CPython, [] PyPy, ..."): three
+filled squares or more of different colours in one line of text outside
+every plot, 0.3 to 1.2 of the words' size, each just before a name, the
+names parted by commas. A bar of a swatch's colour names its whole column
+(the lighter and darker bars in it are its parts); a box plot's boxes each
+take the swatch nearest their colour, no two the same, and an outlier the
+name of the box it stands over (2505.02346v1-006).
+
+Markers alike in shape and colour whose legend keys differ only by the line
+through them, solid or dashed, are named by the line drawn before them, a
+corner of it at the marker (`naming/line_styles.py`, NameRecall22ICPC-006).
+
+A legend may name its keys by ranges ("≤ 1", "> 1"); a key like them just
+before a number alone is then named by it ("0"). A number between a key and
+the next legend's heading is the key's name (`legend/keys._past_a_number`,
+`legend/page._name_first_of_range`; green-fuzzing-011).
+
+Points of one plot alike in everything, with two names or more between them
+and one name before points at two places (notes in the plot, an axis's
+title, the caption beside it), are no keys (`legend/page._drop_named_points`, 2001.10488v4-225).
+
+Areas and bars with no name take the one written inside the legend's box of
+their colour, where such boxes stand in a pile, of one size, each of another
+colour and name, and hold every area's or bar's colour
+(`naming/boxed_names.py`, JSS2023_microservice_evolution-011).

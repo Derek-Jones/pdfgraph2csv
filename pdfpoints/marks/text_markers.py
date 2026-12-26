@@ -8,12 +8,12 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ..geometry import inside_rect, vertices
-from ..model import GraphGeometry, Path, Point, Symbol, Text, text_of
+from ..model import GraphGeometry, MarkerShape, Path, Point, Symbol, Text, has_box
 
 # character -> (shape, filled, height of its middle over the baseline in font sizes)
 # (not the ASCII "*" and "+": stars of significance over bars and notes -
 # 2020.01.30.927558.full-023's "*" over its bars)
-MARK_CHARS: dict[str, tuple[str, bool, float]] = {
+MARK_CHARS: dict[str, tuple[MarkerShape, bool, float]] = {
     "×": ("cross", False, 0.25), "∗": ("asterisk", False, 0.25),
     "•": ("circle", True, 0.33), "●": ("circle", True, 0.33),
     "○": ("circle", False, 0.33), "◦": ("circle", False, 0.33), "■": ("square", True, 0.33),
@@ -25,6 +25,7 @@ MARK_CHARS: dict[str, tuple[str, bool, float]] = {
 # (TeX's symbol font sets these in a box 0.444 of a size tall on the
 # baseline: centred by their box, as MetaPost's graph.mp marks are, their
 # middles 0.222 up - pdf-stress, metapost/mps, read 1 pt high at 0.33)
+_OVERSTRUCK_EMS = 0.5   # a word of one mark repeated no wider than half its size: the marks on each other
 CMSY_UP: dict[str, float] = {"•": 0.222, "◦": 0.222}
 _TEXT_MARKS_MIN = 3     # three marks or more of one character in a graph
 _SNAP_EMS = 0.15        # moved to a line's vertex within 0.15 of a font size (the estimate is off by 0.1 pt or so)
@@ -36,7 +37,7 @@ _ON_MARK_SIZES = 3.0    # a marker it sits on is at most 3 font sizes across (pd
 def _up(t: Text, ch: str) -> float:
     """Height of a marker character's middle over its baseline, in font
     sizes: TeX's symbol font (CMSY) has its own (CMSY_UP)."""
-    if ch in CMSY_UP and "CMSY" in str(t.get("font") or "").upper():
+    if ch in CMSY_UP and "CMSY" in str(t.font or "").upper():
         return CMSY_UP[ch]
     return MARK_CHARS[ch][2]
 
@@ -56,16 +57,23 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
         return symbols
     cands: dict[tuple[int, str], list[Text]] = {}
     for t in texts:
-        ch = text_of(t).strip()
-        if len(ch) != 1 or ch not in MARK_CHARS or t.get("rotated"):
+        ch = t.text.strip()
+        # (one mark character set again on itself: one mark a time drawn -
+        # grap's two "\u2022" of two points at one place joined into a word
+        # one glyph wide, pdf-stress seed 18, b8dd688c3615)
+        times = 1
+        if len(ch) > 1 and len(set(ch)) == 1 and ch[0] in MARK_CHARS and \
+                t.bbox[2] - t.bbox[0] <= _OVERSTRUCK_EMS * t.size:
+            ch, times = ch[0], len(ch)
+        if len(ch) != 1 or ch not in MARK_CHARS or t.rotated:
             continue
-        size = t["size"] or 1.0
-        mx = (t["p0"][0] + t["p1"][0]) / 2
-        my = t["p0"][1] + _up(t, ch) * size
+        size = t.size
+        mx = (t.p0[0] + t.p1[0]) / 2
+        my = t.p0[1] + _up(t, ch) * size
         for k, g in enumerate(graphs):
             x0, y0, x1, y1 = g["rect"]
             if inside_rect((x0, y0, x1, y1), mx, my, _EDGE_PT):
-                cands.setdefault((k, ch), []).append(t)
+                cands.setdefault((k, ch), []).extend([t] * times)
                 break
     # (fewer, down to one, of a character that is nothing but a mark - a
     # bullet, square, triangle or diamond, not the cross or asterisk that
@@ -82,31 +90,31 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
     for ch, ts in groups:
         shape, filled, _ = MARK_CHARS[ch]
         for t in ts:
-            size = t["size"] or 1.0
-            mx = (t["p0"][0] + t["p1"][0]) / 2
-            my = t["p0"][1] + _up(t, ch) * size
+            size = t.size
+            mx = (t.p0[0] + t.p1[0]) / 2
+            my = t.p0[1] + _up(t, ch) * size
             # (a marker, not the plot's frame taken for a square of 259 pt:
             # MetaPost's graph.mp sets its marks as \circ in a frame - pdf-
             # stress, metapost/mps)
-            if any(abs(o["cx"] - mx) <= max(o.get("size", 0.0), _MARK_SIZE_EMS * size) / 2 and
-                   abs(o["cy"] - my) <= max(o.get("size", 0.0), _MARK_SIZE_EMS * size) / 2 and
-                   o.get("size", 0.0) <= _ON_MARK_SIZES * size for o in symbols):
+            if any(abs(o.cx - mx) <= max(o.size, _MARK_SIZE_EMS * size) / 2 and
+                   abs(o.cy - my) <= max(o.size, _MARK_SIZE_EMS * size) / 2 and
+                   o.size <= _ON_MARK_SIZES * size for o in symbols):
                 continue           # (a glyph on a marker found already: its dot - Seongmin-PhD-044's outliers)
             near = [v for v in corners if abs(v[0] - mx) <= _SNAP_EMS * size and abs(v[1] - my) <= _SNAP_EMS * size]
             if near:
                 mx, my = min(near, key=lambda v: (v[0] - mx) ** 2 + (v[1] - my) ** 2)
-            rgb = t.get("rgb")
-            out.append({"shape": shape, "cx": mx, "cy": my, "size": _MARK_SIZE_EMS * size, "filled": filled,
-                        "rgb": rgb if rgb is not None else (0.0, 0.0, 0.0), "idx": t["idx"], "clip": t.get("clip")})
+            rgb = t.rgb
+            out.append(Symbol(shape=shape, cx=mx, cy=my, size=_MARK_SIZE_EMS * size, filled=filled,
+                        rgb=rgb if rgb is not None else (0.0, 0.0, 0.0), idx=t.idx, clip=t.clip))
     for t, (mx, my) in letters:
         if used is not None:
             used.add(id(t))
-        rgb = t.get("rgb")
+        rgb = t.rgb
         # (marked a marker: as big as its letter, too big for a marker of
         # a plot so small otherwise - charts.eligible.marker_sized)
-        out.append({"shape": "cross", "cx": mx, "cy": my, "size": _MARK_SIZE_EMS * (t["size"] or 1.0), "filled": False,
-                    "rgb": rgb if rgb is not None else (0.0, 0.0, 0.0), "idx": t["idx"], "clip": t.get("clip"),
-                    "marker": True})
+        out.append(Symbol(shape="cross", cx=mx, cy=my, size=_MARK_SIZE_EMS * t.size, filled=False,
+                    rgb=rgb if rgb is not None else (0.0, 0.0, 0.0), idx=t.idx, clip=t.clip,
+                    marker=True))
     return out
 
 
@@ -122,10 +130,10 @@ def _grid_letters(graphs: list[GraphGeometry], texts: Sequence[Text]) -> list[tu
     routing grids, two or three in each).  [(text, the crossing)]."""
     found: list[tuple[Text, Point]] = []
     for t in texts:
-        if text_of(t).strip() not in _GRID_LETTERS or t.get("rotated") or "bbox" not in t:
+        if t.text.strip() not in _GRID_LETTERS or t.rotated or not has_box(t):
             continue
-        size = t["size"] or 1.0
-        b = t["bbox"]
+        size = t.size
+        b = t.bbox
         mx, my = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
         for g in graphs:
             if not inside_rect(g["rect"], mx, my, _GRID_ON_EMS * size):
@@ -140,5 +148,5 @@ def _grid_letters(graphs: list[GraphGeometry], texts: Sequence[Text]) -> list[tu
                 break
     sizes: dict[float, int] = {}
     for t, _q in found:
-        sizes[round(t["size"] or 1.0, 1)] = sizes.get(round(t["size"] or 1.0, 1), 0) + 1
-    return [(t, q) for t, q in found if sizes[round(t["size"] or 1.0, 1)] >= _TEXT_MARKS_MIN]
+        sizes[round(t.size, 1)] = sizes.get(round(t.size, 1), 0) + 1
+    return [(t, q) for t, q in found if sizes[round(t.size, 1)] >= _TEXT_MARKS_MIN]

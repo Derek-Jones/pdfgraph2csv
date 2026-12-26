@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from ..context import SETTINGS
 from ..geometry import median
-from ..model import GraphOut, Symbol, Text, is_nominal, text_of
+from ..model import GraphOut, PrintedValue, Symbol, Text, is_nominal
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -35,7 +35,7 @@ def value_column(graphs: list[GraphOut], texts: list[Text], *, page: Page, debug
     --value-name, else by the text just over the column (a heading), else
     unnamed.  Returns the new symbols."""
     out: list[Symbol] = []
-    numeric = [t for t in texts if t.get("value") is not None and not t.get("rotated")]
+    numeric = [t for t in texts if t.value is not None and not t.rotated]
     for g in graphs:
         if g.get("rot") or not is_nominal(g["y"]) or \
                 g["x"]["map"]["kind"] not in ("linear", "log"):
@@ -47,37 +47,37 @@ def value_column(graphs: list[GraphOut], texts: list[Text], *, page: Page, debug
         if sp <= 0:
             continue
         _x0, y0, x1, y1 = g["rect"]
-        cands = [t for t in numeric if t["bbox"][0] >= x1 - 0.5 and
-                 t["bbox"][0] - x1 <= _VALCOL_REACH_EMS * (t.get("size") or 1.0) and
-                 y0 - sp <= t["center"][1] <= y1 + sp]
+        cands = [t for t in numeric if t.bbox[0] >= x1 - 0.5 and
+                 t.bbox[0] - x1 <= _VALCOL_REACH_EMS * t.size and
+                 y0 - sp <= t.center[1] <= y1 + sp]
         if len(cands) < _VALCOL_MIN:
             continue
-        size = median(t.get("size") or 1.0 for t in cands)
-        left = median(t["bbox"][0] for t in cands)
-        right = median(t["bbox"][2] for t in cands)
-        cands = [t for t in cands if abs(t["bbox"][0] - left) <= _VALCOL_ALIGN_EMS * size or
-                 abs(t["bbox"][2] - right) <= _VALCOL_ALIGN_EMS * size]
-        got = {}
+        size = median(t.size for t in cands)
+        left = median(t.bbox[0] for t in cands)
+        right = median(t.bbox[2] for t in cands)
+        cands = [t for t in cands if abs(t.bbox[0] - left) <= _VALCOL_ALIGN_EMS * size or
+                 abs(t.bbox[2] - right) <= _VALCOL_ALIGN_EMS * size]
+        got: dict[int, tuple[float, Text]] = {}
         for t in cands:
-            k = min(range(len(ticks)), key=lambda i: abs(ticks[i][0] - t["center"][1]))
-            d = abs(ticks[k][0] - t["center"][1])
+            k = min(range(len(ticks)), key=lambda i: abs(ticks[i][0] - t.center[1]))
+            d = abs(ticks[k][0] - t.center[1])
             if d <= _VALCOL_LEVEL * sp and (k not in got or d < got[k][0]):
                 got[k] = (d, t)
         if len(got) < max(_VALCOL_MIN, _VALCOL_COVER * len(ticks)):
             continue
         col = [t for _, t in got.values()]
-        cx0, cx1 = min(t["bbox"][0] for t in col), max(t["bbox"][2] for t in col)
-        top = max(t["bbox"][3] for t in col)
-        head = [t for t in texts if t.get("value") is None and (t.get("text") or "").strip() and
-                0 <= t["bbox"][1] - top <= _VALCOL_HEAD_EMS * size and
-                t["bbox"][0] <= cx1 and t["bbox"][2] >= cx0]
-        name = SETTINGS.value_name or (text_of(min(head, key=lambda t: t["bbox"][1])).strip() if head else "")
+        cx0, cx1 = min(t.bbox[0] for t in col), max(t.bbox[2] for t in col)
+        top = max(t.bbox[3] for t in col)
+        head = [t for t in texts if t.value is None and t.text.strip() and
+                0 <= t.bbox[1] - top <= _VALCOL_HEAD_EMS * size and
+                t.bbox[0] <= cx1 and t.bbox[2] >= cx0]
+        name = SETTINGS.value_name or (min(head, key=lambda t: t.bbox[1]).text.strip() if head else "")
         for k in sorted(got):
             t = got[k][1]
-            out.append({"shape": "bar", "cx": x1, "cy": ticks[k][0], "size": 0.0, "filled": True,
-                        "rgb": t.get("rgb") or (0.0, 0.0, 0.0), "idx": t.get("idx", -1),
-                        "x_value": t["value"], "x_text": text_of(t), "series_name": name,
-                        "value_column": True})
+            out.append(PrintedValue(shape="bar", cx=x1, cy=ticks[k][0], size=0.0, filled=True,
+                        rgb=t.rgb or (0.0, 0.0, 0.0), idx=t.idx,
+                        x_value=t.value, x_text=t.text, series_name=name,
+                        value_column=True))
         if debug:
             print(f'[debug] graph {g.get("no")} value column: {len(got)} numbers, named {name!r}',
                   file=sys.stderr)

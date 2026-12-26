@@ -5,9 +5,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,Pitch and Gate length (um),c
 1,1,filled-circle,Density,0,2004,29.9999999,,steelblue,#1f77b4,left
 1,1,filled-square,Pitch,0,2004,,0.399999999,crimson,#d62728,right
 1,1,filled-triangle,Gate,0,2004,,0.349999999,forestgreen,#2ca02c,right
-1,1,filled-circle,Density,1,2006.81136233431,51.0863717363,,steelblue,#1f77b4,left
-1,1,filled-square,Pitch,1,2006.81136233431,,0.475256457264,crimson,#d62728,right
-1,1,filled-triangle,Gate,1,2006.81136233431,,0.439649195083,forestgreen,#2ca02c,right
+1,1,filled-circle,Density,1,2006.81136233431,51.086371736301,,steelblue,#1f77b4,left
+1,1,filled-square,Pitch,1,2006.81136233431,,0.47525645726398,crimson,#d62728,right
+1,1,filled-triangle,Gate,1,2006.81136233431,,0.4396491950826,forestgreen,#2ca02c,right
 1,1,filled-circle,Density,0,2008,19.9999999,,steelblue,#1f77b4,left
 1,1,filled-square,Pitch,0,2008,,0.299999999,crimson,#d62728,right
 1,1,filled-triangle,Gate,0,2008,,0.249999999,forestgreen,#2ca02c,right

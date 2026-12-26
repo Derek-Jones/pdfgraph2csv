@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from ..model import GraphOut, Path, Symbol, is_nominal
+from ..model import Bar, GraphOut, Path, Symbol, is_nominal
 
 _ARROWS_MIN = 2         # an arrow chart: two arrows or more
 _ARROW_LEVEL_PT = 0.5   # the head centred on its line within 0.5 pt (technology-and-development-exploration-data-031: 0)
@@ -69,9 +69,9 @@ def _stroked_tip(p: Path, length: float, h: float) -> float:
     pdf-stress: 1.68 pt back); a head joined with mitres is set at its
     point, its apex (technology-and-development-exploration-data-031's
     ggplot2 arrows)."""
-    if not p.stroke or p.style is None or p.style[2] != 1 or not length or not h:
+    if not p.stroke or p.style is None or p.style.join != 1 or not length or not h:
         return 0.0
-    half = (p.style[0] or 0.0) / 2
+    half = (p.style.width or 0.0) / 2
     sin = (h / 2) / math.hypot(h / 2, length)     # of the half angle at the apex
     return math.copysign(min(half / sin, _MITRE_LIMIT * half), length)
 
@@ -122,7 +122,7 @@ def find_arrows(g: GraphOut, paths: list[Path]) -> list[Symbol]:
             # cairo, on straight lines, end at their points - pdf-stress
             # case 1802f5b403f9)
             curved = q.subpaths[0].segs[0][0] == "c"
-            out.append({"shape": "arrow", "cx": apex + (_stroked_tip(p, apex - base, h) if curved else 0.0), "cy": cy, "size": h, "filled": bool(p.fill),
-                        "rgb": rgb, "idx": p.idx, "base_x": ends[1]})
+            out.append(Bar(shape="arrow", cx=apex + (_stroked_tip(p, apex - base, h) if curved else 0.0), cy=cy, size=h, filled=bool(p.fill),
+                        rgb=rgb, idx=p.idx, base_x=ends[1]))
             break
     return out if len(out) >= _ARROWS_MIN else []

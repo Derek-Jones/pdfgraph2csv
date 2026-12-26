@@ -1,0 +1,96 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,filled-circle,,0,4.02790000312802,Needle Retention,100,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,4.09000000099664,Needle Retention,100,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,start (no instruction),0,4.26509999828151,Needle Retention,97.61000098301,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",white,#ffffff
+1,1,filled-circle,final Pareto frontier,1,4.37200023344102,Needle Retention,203.99561243028,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",gainsboro,#d9d9d9
+1,1,filled-circle,,0,7.3211000407721,Sudoku Sketchpad,46.58000067354,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,start (no instruction),0,7.878899998531,Sudoku Sketchpad,45.29000010922,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",white,#ffffff
+1,1,filled-circle,,0,7.8900000004913,Sudoku Sketchpad,53.60000072815,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,7.8987000033555,Sudoku Sketchpad,46.49000111043,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,7.9063000086811,Sudoku Sketchpad,47.99999908981,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.0254000190915,Sudoku Sketchpad,46.62000123786,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.288100016355,Sudoku Sketchpad,48.85000027306,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.3885000194796,Sudoku Sketchpad,49.1599995267,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.468900013761,Sudoku Sketchpad,51.49000111043,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.5668000403447,Sudoku Sketchpad,52.64999927185,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.8791000025498,Sudoku Sketchpad,48.5000004551,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.9302999996414,Sudoku Sketchpad,55.01999914442,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.9559000227516,Sudoku Sketchpad,47.87000123786,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,8.9770000291335,Sudoku Sketchpad,55.77000005461,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,9.1337000090053,Sudoku Sketchpad,53.99000111043,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,9.3172000361,Sudoku Sketchpad,55.8400004733,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,9.6418000243778,Sudoku Sketchpad,57.31000016383,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,9.7771000164042,Sudoku Sketchpad,56.80000036408,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,9.8246000128423,Sudoku Sketchpad,65.82999976335,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,10.0724000300473,Sudoku Sketchpad,55.36000052791,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,10.2294000405117,Sudoku Sketchpad,56.70000009102,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,10.2812000005306,Sudoku Sketchpad,58.41999932646,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,11.0437999957847,Sudoku Sketchpad,60.36000052791,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.3283000052208,KV Store,28.43000003641,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.3344999965806,KV Store,41.42000069174,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.4853000041644,KV Store,30.79999990898,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.4913999942288,KV Store,54.73999974515,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.5180999954019,KV Store,56.0900000182,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.5275999961525,KV Store,39.79000101941,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.5606000011009,KV Store,42.35999916263,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.584800003247,KV Store,33.37000032767,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.589800001301,KV Store,44.49000020024,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.6010000018348,KV Store,61.5200009648,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.6279999957744,KV Store,51.62999967233,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.6379000017069,KV Store,67.89000038228,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.6586999931668,KV Store,76.67000023665,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.9250999971255,KV Store,51.87999921724,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.94269999161,KV Store,83.77999985437,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.9489999953852,KV Store,83.82000041869,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.9511999905258,KV Store,70.59000092839,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,start (no instruction),0,4.1708999899754,KV Store,22.26000116504,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",white,#ffffff
+1,1,filled-circle,start (no instruction),0,1.6100999473089,Log Triage,0,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",white,#ffffff
+1,1,filled-circle,,0,3.2596000229391,Log Triage,2.03999919903,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.3781000017539,Log Triage,2.29000101941,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.534700015009,Log Triage,2.97999994539,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,3.8612999997244,Log Triage,23.53000030946,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,4.633100056516,Log Triage,16.94999963592,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,4.6606000497469,Log Triage,21.97999949029,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,4.7716000348428,Log Triage,24.95999943568,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,4.7863000381432,Log Triage,75.11999941748,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,4.9653000215804,Log Triage,27.70000054611,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.0117000399629,Log Triage,77.97999994539,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.0248000628166,Log Triage,17.57000041869,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.0316000285007,Log Triage,86.07000087378,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.069900036104,Log Triage,72.55000127427,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.0741000579551,Log Triage,96.07999930826,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.0940000464929,Log Triage,71.16000043689,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.0978000244466,Log Triage,98.89999927185,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1411000441244,Log Triage,100,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1461000561989,Log Triage,100,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1528000596944,Log Triage,95.05999970874,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1541000560037,Log Triage,99.79999945389,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.166600061797,Log Triage,99.95999943568,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1834000516301,Log Triage,92.44000029126,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1850000320767,Log Triage,92.9300009466,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.1864000393604,Log Triage,99.70999989078,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.2073000400703,Log Triage,94.98000085558,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.2183000276055,Log Triage,95.91999932646,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.2318000455708,Log Triage,99.92000114684,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.24230002702,Log Triage,96.04000101941,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.2494000256272,Log Triage,99.95999943568,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.2525000243319,Log Triage,100,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,5.3068000315449,Log Triage,100,"Assisted evolution: Qwen3.6-27B agent, Claude Fable 5.1 proposer",steelblue,#1f77b4
+1,1,filled-circle,,0,0.217720588673335,Needle Retention,99.999999959617,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.226836274330553,Needle Retention,99.999999959617,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.228185294160528,Needle Retention,99.880000016799,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.235482353144707,Needle Retention,99.999999959617,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.24378823564373,Needle Retention,99.880000016799,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.262299019819512,Needle Retention,99.999999959617,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,start (no instruction),0,0.281150980553695,Needle Retention,99.880000016799,Self-evolution: Opus 5 as agent and proposer,white,#ffffff
+1,1,filled-circle,,0,1.38015000055722,Sudoku Sketchpad,99.049999968098,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,start (no instruction),0,1.6673813715224,Sudoku Sketchpad,97.829999984089,Self-evolution: Opus 5 as agent and proposer,white,#ffffff
+1,1,filled-circle,,0,0.66103137385429,KV Store,94.320000081735,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.69374705966022,KV Store,96.490000057263,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.71429705924955,KV Store,98.040000005169,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,start (no instruction),0,0.75050686208134,KV Store,94.120000096272,Self-evolution: Opus 5 as agent and proposer,white,#ffffff
+1,1,filled-circle,start (no instruction),0,0.66929509750458,Log Triage,94.040000053628,Self-evolution: Opus 5 as agent and proposer,white,#ffffff
+1,1,filled-circle,,0,0.70412745085486,Log Triage,96.900000063805,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.7259215676974,Log Triage,98.120000047813,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.74684215618774,Log Triage,98.649999997173,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0
+1,1,filled-circle,,0,0.77712549040377,Log Triage,95.829999887171,Self-evolution: Opus 5 as agent and proposer,rebeccapurple,#7b3fa0

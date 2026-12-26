@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,,,,matplotlib,37,1990,2002,0,80
+1,2,,,,,matplotlib,36,1990,1996,0,80
+1,3,,,,,matplotlib,33,0,6,0,80
+1,4,,,,,matplotlib,37,0,6,0,60

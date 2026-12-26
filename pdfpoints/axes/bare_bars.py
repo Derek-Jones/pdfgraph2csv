@@ -1,139 +1,261 @@
 """Axes of bar charts drawn with nothing but the bars and their labels: no
-axis lines, no tick marks, no grid.
+axis lines, no tick marks, no grid.  Lying bars are read as upright ones
+with x and y exchanged (_Frame), so each rule is written once.
 """
 
 from __future__ import annotations
 
-import bisect
 import sys
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, NamedTuple
 
-from ..geometry import median
-from ..model import Line, is_nominal
+from ..geometry import median, mid_x, mid_y, swap_xy, width
+from ..model import Axis, Box, Label, Line, Orient, Text, is_nominal
+from ..model.basic import resolve_named_tuple
 from ..parts import filled_rects
-from .build import axes_from_group, label_tick_group
+from ..spatial import SortedIndex
+from .build import axes_from_group
+from .group_tools import label_tick_group, labels_in_use
 
 if TYPE_CHECKING:
     from . import AxisSearch
 
-_BARE_ROWS_MIN = 3        # three rows of bars or more
-_BARE_FOOT_PT = 0.5       # their left ends level within 0.5 pt
-_BARE_THICK_FRAC = 0.1    # all as thick as each other within 10%
-_BARE_GAP_FRAC = 0.5      # rows apart by half their thickness at most
-_BARE_LABELS_MIN = 3      # a row of three numbers or more
-_BARE_LEVEL_EMS = 0.5     # level within half a label size
-_BARE_BELOW_EMS = 3.0     # under the bars within 3 label sizes
-_BARE_ZERO_EMS = 0.5      # one number centred on the bars' feet within half a size
+_BARE_COLS_MIN = 3        # three columns of bars or more (S1383762124002030; 2028-36058-001-007: 40)
+_BARE_FOOT_PT = 0.5       # their feet level within 0.5 pt
+_BARE_THICK_FRAC = 0.1    # all as wide as each other within 10%
+_BARE_GAP_FRAC = 0.5      # columns apart by half their width at most
+_BARE_LABELS_MIN = 3      # a column of three numbers or more
+_BARE_LEVEL_EMS = 0.5     # ending level within half a label size
+_BARE_BESIDE_EMS = 3.0    # left of the bars within 3 label sizes
+_BARE_ZERO_EMS = 0.5      # one number level with the bars' feet within half a size
+_BARE_WIDTH_PT = 1.0      # bars 1 pt wide or more (S1383762124002030's stems are no columns)
+_BARE_SAME_COL = 0.25     # stacked segments centred on their column within a quarter of its width (2028-36058-001-007)
+
+
+class _Num(NamedTuple):
+    """A number and its box in the frame of upright bars."""
+    text: Text
+    box: Box
+    size: float
+
+
+resolve_named_tuple(_Num, globals())
+
+
+class _Frame(NamedTuple):
+    """The page's bars and numbers with the bars upright; `lying`: x and y
+    exchanged from the page's."""
+    rects: list[Box]
+    nums: list[_Num]
+    lying: bool
+
+
+resolve_named_tuple(_Frame, globals())
 
 
 def detect_bare_bar_axes(s: AxisSearch) -> None:
-    """Axes of a horizontal bar chart drawn with no axis lines, tick marks
+    """Axes of a chart of lying bars drawn with no axis lines, tick marks
     or grid (2028-36058-001-007: ggplot's 40 stacked bars of stereotype
     valence, the percentages 0 ... 100 under them and the group names to
-    their left, all text outlined).  Three or more rows of filled
-    rectangles as thick as each other (within 10%), set close (gaps under
-    half their thickness), each row starting at one x (within 0.5 pt):
-    the bars' feet.  Under the lowest row (within 3 label sizes), a row of
-    three or more numbers, one of them centred on the feet (within half a
-    size), three or more of them fitting a scale, makes the x axis, running along the bars' bottom from the feet
-    to the farthest bar end or number; the feet make a category y axis, a
-    category at each row named by the label to its left.  Not where an
-    axis already runs along the bars."""
-    axes, debug, page = s.axes, s.debug, s.page
-    rects = [r for r in filled_rects(page) if r["w"] > 0 and r["h"] > 0]
-    # (by height on the page, so that a row looks only at the rectangles
-    # level with it: ESEUR-161's thousands of rectangles against every row
-    # of every group of feet took 10 s)
-    by_cy = sorted(rects, key=lambda r: r["cy"])
-    cy_keys = [r["cy"] for r in by_cy]
-    by_foot = {}
-    for r in rects:
-        by_foot.setdefault(round(r["box"][0] / _BARE_FOOT_PT), []).append(r)
-    # (the numbers by their lower edge, for the test of numbers under a
-    # row: those within reach looked up)
-    nums_by_foot = sorted(s.numeric, key=lambda t: t["bbox"][3])
-    foot_keys = [t["bbox"][3] for t in nums_by_foot]
-    below = _BARE_BELOW_EMS * max((t.get("size") or 1.0 for t in nums_by_foot), default=1.0)
-    done = []
+    their left, all text outlined): _detect with x and y exchanged."""
+    _detect(s, True)
+
+
+def detect_bare_column_axes(s: AxisSearch) -> None:
+    """Axes of an upright bar chart drawn so (the user's pdf-stress seed 18,
+    09e94aafc77b: base R's barplot with ticks=none, axline=gridonly, its
+    grid not drawn)."""
+    _detect(s, False)
+
+
+def _detect(s: AxisSearch, lying: bool) -> None:
+    """Three or more columns of filled rectangles as wide as each other
+    (within 10%), set close (gaps under half their width), standing on one
+    level (within 0.5 pt): the bars' feet.  Left of the first column
+    (within 3 label sizes), a column of three or more numbers, one of them
+    level with the feet (within half a size), three or more of them fitting
+    a scale, makes the axis of values, from the feet to the highest bar top
+    or number; the feet make a category axis, a category at each column
+    named by the label under it.  Not where an axis already runs along the
+    bars, nor with numbers an axis along the feet reads already
+    (S1383762124002030's autocorrelation stems and the x labels 0, 5000,
+    15000 beside them) or an axis of values that meets one (the panels of
+    stress-ggplot-facet-title-under-name, 0 to 100 left of them); an axis of
+    values alone may read them, its line off the bars: stress-r-barh-names.
+    (`lying`: "left" is under the bars, "level" across them.)"""
+    places = "y" if lying else "x"
+    along = [a for a in s.axes if a["orient"] == places]
+    taken = labels_in_use(along + [a for a in s.axes if a["orient"] != places and any(_meet(a, b) for b in along)])
+    f = _Frame([b for r in filled_rects(s.page) if (b := swap_xy(r["box"], lying))[2] - b[0] >= _BARE_WIDTH_PT and b[3] > b[1]],
+               [_Num(t, swap_xy(t.bbox, lying), t.size) for t in s.numeric if id(t) not in taken], lying)
+    by_foot: dict[int, list[Box]] = {}
+    for b in f.rects:
+        by_foot.setdefault(round(b[1] / _BARE_FOOT_PT), []).append(b)
+    # (one number must be level with the feet: looked for first, the
+    # cheapest test)
+    largest = max((n.size for n in f.nums), default=0.0)
+    up = SortedIndex(f.nums, key=lambda n: mid_y(n.box))
+    # (the numbers by their right end, for the test of numbers beside the
+    # bars; the bars by their middle, so that a column looks only at the
+    # rectangles above it: ESEUR-161's thousands of rectangles against every
+    # row of every group of feet took 10 s)
+    by_end = SortedIndex(f.nums, key=lambda n: n.box[2])
+    as_wide: dict[float, SortedIndex[Box]] = {}
+    done: list[float] = []
     for key in sorted(by_foot):
-        feet = by_foot.get(key - 1, []) + by_foot[key] + by_foot.get(key + 1, [])
-        xb = median(r["box"][0] for r in by_foot[key])
-        feet = [r for r in feet if abs(r["box"][0] - xb) <= _BARE_FOOT_PT]
-        if len(feet) < _BARE_ROWS_MIN or any(abs(xb - d) <= 2 * _BARE_FOOT_PT for d in done):
+        foot = median(b[1] for b in by_foot[key])
+        if not up.between(foot - _BARE_ZERO_EMS * largest, foot + _BARE_ZERO_EMS * largest):
             continue
-        th = median(r["h"] for r in feet)
-        feet = sorted((r for r in feet if abs(r["h"] - th) <= _BARE_THICK_FRAC * th),
-                      key=lambda r: r["cy"])
-        # one rectangle per row, the rows close together
-        rows = []
-        for r in feet:
-            if rows and abs(r["cy"] - rows[-1]["cy"]) < 0.5 * th:
-                continue
-            rows.append(r)
-        runs, run = [], rows[:1]
-        for a, b in zip(rows, rows[1:]):
-            if b["box"][1] - a["box"][3] <= _BARE_GAP_FRAC * th:
-                run.append(b)
-            else:
-                runs.append(run)
-                run = [b]
-        runs.append(run)
-        run = max(runs, key=len)
-        if len(run) < _BARE_ROWS_MIN:
+        feet = [b for k in (key - 1, key, key + 1) for b in by_foot.get(k, ()) if abs(b[1] - foot) <= _BARE_FOOT_PT]
+        if len(feet) < _BARE_COLS_MIN or any(abs(foot - d) <= 2 * _BARE_FOOT_PT for d in done):
             continue
-        ylo, yhi = run[0]["box"][1], run[-1]["box"][3]
-        # (no number under the rows at all, wherever their far end: no
+        wide = median(width(b) for b in feet)
+        cols, middles = _columns([b for b in feet if abs(width(b) - wide) <= _BARE_THICK_FRAC * wide], wide)
+        if not cols:
+            continue
+        # (no number beside the columns at all, wherever their far end: no
         # axis - before that end is looked for, which took ESEUR page 30's
         # diagram of 189 000 little boxes 11 s)
-        if not any(ylo - t["bbox"][3] <= _BARE_BELOW_EMS * (t.get("size") or 1.0) and
-                   xb - 2 * (t.get("size") or 1.0) <= t["center"][0]
-                   for t in nums_by_foot[bisect.bisect_left(foot_keys, ylo - below):
-                                         bisect.bisect_right(foot_keys, ylo)]):
-            continue
-        cys = [r["cy"] for r in run]
-        # the bars' far ends: every rectangle as thick as the bars level
-        # with a row (within a quarter of their thickness), past the feet
-        # (not the strokes of the numbers beside them, minus signs and the
-        # stems of 1s)
-        xhi = max(r["box"][2] for row in run
-                  for r in by_cy[bisect.bisect_left(cy_keys, row["cy"] - 0.25 * th):
-                                 bisect.bisect_right(cy_keys, row["cy"] + 0.25 * th)]
-                  if r["box"][0] >= xb - _BARE_FOOT_PT and abs(r["h"] - th) <= _BARE_THICK_FRAC * th)
-        if any(a["lo"] - 1 <= (xb if a["orient"] == "x" else ylo) <= a["hi"] + 1 and
-               (ylo - 1 <= a["pos"] <= yhi + 1 if a["orient"] == "x" else xb - 1 <= a["pos"] <= xhi + 1)
-               for a in axes):
-            continue
-        nums = [t for t in s.numeric if t["bbox"][3] <= ylo and
-                ylo - t["bbox"][3] <= _BARE_BELOW_EMS * (t.get("size") or 1.0) and
-                xb - 2 * (t.get("size") or 1.0) <= t["center"][0] <= xhi + 2 * (t.get("size") or 1.0)]
+        xlo, xhi = cols[0][0], cols[-1][2]
+        nums = [n for n in by_end.between(xlo - _BARE_BESIDE_EMS * largest, xlo)
+                if xlo - n.box[2] <= _BARE_BESIDE_EMS * n.size and foot - 2 * n.size <= mid_y(n.box)]
         if not nums:
             continue
-        top = max(t["center"][1] for t in nums)          # the row nearest the bars
-        size = median(t.get("size") or 1.0 for t in nums)
-        nums = sorted((t for t in nums if abs(t["center"][1] - top) <= _BARE_LEVEL_EMS * size),
-                      key=lambda t: t["center"][0])
-        if len(nums) < _BARE_LABELS_MIN or not any(
-                abs(t["center"][0] - xb) <= _BARE_ZERO_EMS * size for t in nums):
+        # the bars' far ends: every rectangle as wide as the bars over a
+        # column (its middle within a quarter of their width), above the feet
+        # (not the strokes of the numbers beside them, minus signs and the
+        # stems of 1s)
+        if wide not in as_wide:
+            as_wide[wide] = SortedIndex([b for b in f.rects if abs(width(b) - wide) <= _BARE_THICK_FRAC * wide], key=mid_x)
+        top = max(b[3] for c in cols for b in as_wide[wide].between(mid_x(c) - _BARE_SAME_COL * wide, mid_x(c) + _BARE_SAME_COL * wide)
+                  if b[1] >= foot - _BARE_FOOT_PT)
+        if _axis_there(s, (xlo, foot, xhi, top), lying):
             continue
-        n0 = len(axes)
-        lo, hi = min(xb, nums[0]["center"][0]), max(xhi, nums[-1]["center"][0])
-        line = Line(lo, hi, ylo)
-        g = label_tick_group(line, [t["center"][0] for t in nums], size, extended=True)
-        # (a scale fitted to three of the numbers or more: 1408.3821v2-005's
-        # drawing of wire stacks, "130nm", "90nm" ... under its layers, fits
-        # two)
-        if not axes_from_group(g, "x", line, nums, axes, debug, page=page) or \
-                not any(a["orient"] == "x" and not is_nominal(a) and
-                        a["map"].get("n", 0) >= _BARE_LABELS_MIN for a in axes[n0:]):
-            del axes[n0:]
-            continue
-        n1 = len(axes)
-        yline = Line(ylo, yhi, xb)
-        gy = label_tick_group(yline, cys, size, extended=True)
-        if not axes_from_group(gy, "y", yline, [], axes, debug, page=page) or \
-                not any(a["orient"] == "y" and is_nominal(a) for a in axes[n1:]):
-            del axes[n0:]
-            continue
-        done.append(xb)
-        if debug:
-            print(f'[debug] bare bar axes: feet x={xb:.2f}, {len(run)} rows, numbers {[t["text"] for t in nums]}', file=sys.stderr)
+        scale = _scale_numbers([n for n in nums if mid_y(n.box) <= top + 2 * n.size], foot)
+        if scale and _make_axes(s, (xlo, foot, xhi, top), middles, scale, lying):
+            done.append(foot)
+            if s.debug:
+                print(f'[debug] bare {"bar" if lying else "column"} axes: feet {foot:.2f}, {len(cols)} bars, '
+                      f'numbers {[n.text.text for n in scale]}', file=sys.stderr)
+
+
+def _meet(a: Axis, b: Axis) -> bool:
+    """Do two axes, one each way, meet or cross, within a point?"""
+    return a["lo"] - 1 <= b["pos"] <= a["hi"] + 1 and b["lo"] - 1 <= a["pos"] <= b["hi"] + 1
+
+
+def _columns(feet: list[Box], wide: float) -> tuple[list[Box], list[float]]:
+    """The longest run of columns set close, one rectangle to a column, and
+    each one's middle; failing three, columns in groups (_grouped); else
+    nothing."""
+    cols: list[Box] = []
+    for b in sorted(feet, key=mid_x):
+        if not cols or abs(mid_x(b) - mid_x(cols[-1])) >= 0.5 * wide:
+            cols.append(b)
+    runs = [cols[:1]]
+    for a, b in zip(cols, cols[1:]):
+        if b[0] - a[2] <= _BARE_GAP_FRAC * wide:
+            runs[-1].append(b)
+        else:
+            runs.append([b])
+    run = max(runs, key=len)
+    return (run, [mid_x(b) for b in run]) if len(run) >= _BARE_COLS_MIN else _grouped(cols, wide)
+
+
+def _axis_there(s: AxisSearch, box: Box, lying: bool) -> bool:
+    """Does an axis already run along the bars?"""
+    values, places = ("x", "y") if lying else ("y", "x")
+    x0, y0, x1, y1 = box
+    return any(a["orient"] == values and a["lo"] - 1 <= y0 <= a["hi"] + 1 and x0 - 1 <= a["pos"] <= x1 + 1 or
+               a["orient"] == places and a["lo"] - 1 <= x0 <= a["hi"] + 1 and y0 - 1 <= a["pos"] <= y1 + 1 for a in s.axes)
+
+
+def _scale_numbers(nums: Sequence[_Num], foot: float) -> list[_Num]:
+    """The column of numbers nearest the bars, upward, when three or more
+    and one of them is level with the feet; else nothing."""
+    if not nums:
+        return []
+    end = max(n.box[2] for n in nums)
+    size = median(n.size for n in nums)
+    col = sorted((n for n in nums if abs(n.box[2] - end) <= _BARE_LEVEL_EMS * size), key=lambda n: mid_y(n.box))
+    return col if len(col) >= _BARE_LABELS_MIN and any(abs(mid_y(n.box) - foot) <= _BARE_ZERO_EMS * size for n in col) else []
+
+
+def _make_axes(s: AxisSearch, box: Box, places: list[float], nums: list[_Num], lying: bool) -> bool:
+    """The axis of values and the category axis of the bars in `box`; both,
+    or neither."""
+    axes, debug, page = s.axes, s.debug, s.page
+    values: Orient = "x" if lying else "y"
+    names: Orient = "y" if lying else "x"
+    xlo, foot, xhi, top = box
+    at = [mid_y(n.box) for n in nums]
+    size = median(n.size for n in nums)
+    n0 = len(axes)
+    line = Line(min(foot, at[0]), max(top, at[-1]), xlo)
+    g = label_tick_group(line, at, size, extended=True)
+    # (a scale fitted to three of the numbers or more: 1408.3821v2-005's
+    # drawing of wire stacks, "130nm", "90nm" ... under its layers, fits
+    # two)
+    if not axes_from_group(g, values, line, [n.text for n in nums], axes, debug, page=page) or \
+            not any(a["orient"] == values and not is_nominal(a) and
+                    a["map"].get("n", 0) >= _BARE_LABELS_MIN for a in axes[n0:]):
+        del axes[n0:]
+        return False
+    n1 = len(axes)
+    line = Line(xlo, xhi, foot)
+    made = axes_from_group(label_tick_group(line, places, size, extended=True), names, line, [], axes, debug, page=page)
+    if not made and (pair := _two_names(s, places, foot, lying)):
+        g = label_tick_group(line, [c for c, _ in pair], size, extended=True)
+        g["label_pairs"], g["two_known"] = pair, True
+        made = axes_from_group(g, names, line, [], axes, debug, page=page)
+    if not made or not any(a["orient"] == names and is_nominal(a) for a in axes[n1:]):
+        del axes[n0:]
+        return False
+    return True
+
+
+_BARE_NAMES_FRAC = 0.25    # stress-r-barh-names: a name within a quarter of a column's step of its middle (0.03)
+
+
+def _two_names(s: AxisSearch, places: list[float], foot: float, lying: bool) -> list[tuple[float, Label]]:
+    """The two names of three bars or more, the others left out for want of
+    room (base R's names set along the axis: stress-r-barh-names, "Alpha"
+    and "Gamma" beside four bars): words under the bars' feet within 3
+    label sizes, their tops level with each other, each at a bar of its
+    own.  Else nothing."""
+    step = min((b - a for a, b in zip(places, places[1:])), default=0.0)
+    near = [(t, b) for t in s.texts if any(ch.isalpha() for ch in t.text)
+            for b in (swap_xy(t.bbox, lying),) if 0 <= foot - b[3] <= _BARE_BESIDE_EMS * t.size and
+            places[0] - step / 2 <= mid_x(b) <= places[-1] + step / 2]
+    if len(near) != 2 or abs(near[0][1][3] - near[1][1][3]) > _BARE_LEVEL_EMS * near[0][0].size:
+        return []
+    pairs: list[tuple[float, Label]] = []
+    for t, b in sorted(near, key=lambda tb: mid_x(tb[1])):
+        c = min(places, key=lambda c: abs(c - mid_x(b)))
+        if abs(c - mid_x(b)) > _BARE_NAMES_FRAC * step or any(c == q for q, _ in pairs):
+            return []
+        pairs.append((c, t))
+    return pairs
+
+
+_BARE_GROUP_MIN = 2        # stress-r-barh-beside: grouped bars, two to a group or more (2),
+_BARE_GROUP_GAP = 1.5      # the groups 1.5 bars apart or less (base R: 1)
+
+
+def _grouped(cols: list[Box], wide: float) -> tuple[list[Box], list[float]]:
+    """Bars in groups, one group to a category (base R's barplot(beside =
+    TRUE)): (the bars, each group's middle), the bars of a group touching,
+    as many in each, the groups a bar's width or so apart; else nothing."""
+    groups = [cols[:1]]
+    for a, b in zip(cols, cols[1:]):
+        gap = b[0] - a[2]
+        if gap <= _BARE_THICK_FRAC * wide:
+            groups[-1].append(b)
+        elif gap <= _BARE_GROUP_GAP * wide:
+            groups.append([b])
+        else:
+            return [], []
+    if len(groups) < _BARE_GROUP_MIN or len(groups[0]) < _BARE_GROUP_MIN or any(len(g) != len(groups[0]) for g in groups) or \
+            len(cols) < _BARE_COLS_MIN:
+        return [], []
+    return cols, [(g[0][0] + g[-1][2]) / 2 for g in groups]

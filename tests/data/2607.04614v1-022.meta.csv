@@ -1,0 +1,12 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,value_name
+1,,C,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,C#,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,C++,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,Go,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,Java,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,1e+06,Trivy,GitHub SBOM Tool,
+1,,JavaScript,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,PHP,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,Python,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,1e+06,Trivy,GitHub SBOM Tool,
+1,,Rust,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,,Swift,6,Component Count Distribution Per Repository by SBOM Tool and Language,Matplotlib v3.9.4,matplotlib,0,1,10000,Trivy,GitHub SBOM Tool,
+1,1,Version Reporting (%),7,Average percentage of versioned components per project across languages and SBOM tools.,Matplotlib v3.9.4,matplotlib,40,C,Swift,Trivy,GitHub SBOM Tool,Mean Percentage (%)

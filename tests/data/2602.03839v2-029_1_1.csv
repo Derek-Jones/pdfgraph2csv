@@ -1,112 +1,210 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,Gemma3 4B,0,0,0.000402311,firebrick,#b91c1c
-1,1,line,Llama3.2 3B,0,0,2.9654e-05,darkslateblue,#1e40af
-1,1,line,Qwen2.5 0.5B,0,0,1.7866e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 1.5B,0,0,5.3394e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,0,0.070446164,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,5,0.070340348,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,13,0.070596111,orange,#f59e0b
-1,1,line,Gemma3 4B,0,19,0.000431453,firebrick,#b91c1c
-1,1,line,Llama3.2 3B,0,20.000001,7.4502e-05,darkslateblue,#1e40af
-1,1,line,Qwen2.5 7B,0,20.000001,0.070683456,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,25,0.071073105,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,28,0.070808237,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,30,0.070986611,orange,#f59e0b
-1,1,line,Qwen2.5 0.5B,0,31,5.567e-05,darkslategray,#065f46
-1,1,line,Gemma3 4B,0,33.000001,0.000425026,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,0,33.000001,0.070759856,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,39.000001,0.070937432,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,42,0.070899488,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,46,0.070979602,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,47.000001,2.0579e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,49.000001,0.070962324,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,57.000001,0.000148568,teal,#047857
-1,1,line,Qwen2.5 0.5B,0,58,2.0631e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 1.5B,0,62.999999,5.5676e-05,teal,#047857
-1,1,line,Qwen2.5 0.5B,0,68,0.000135639,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,69,0.070819496,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,71,0.07102151,orange,#f59e0b
-1,1,line,Qwen2.5 0.5B,0,75,6.2312e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,76.000001,0.071004215,orange,#f59e0b
-1,1,line,Llama3.2 3B,0,77,4.1419e-05,darkslateblue,#1e40af
-1,1,line,Qwen2.5 7B,0,79,0.070800565,orange,#f59e0b
-1,1,line,Gemma3 4B,0,81,0.00042353,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,0,83,0.07094773,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,85,9.3742e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,86.000001,0.07108965,orange,#f59e0b
-1,1,line,Qwen2.5 0.5B,0,88.000001,6.5636e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,89,0.070828729,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,90.000001,0.07137282,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,93,8.9719e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,94.000001,0.070845104,orange,#f59e0b
-1,1,line,Gemma3 4B,0,96.000001,0.000384509,firebrick,#b91c1c
-1,1,line,Qwen2.5 1.5B,0,101.999999,3.4154e-05,teal,#047857
-1,1,line,Gemma3 4B,0,107,0.000527547,firebrick,#b91c1c
-1,1,line,Qwen2.5 0.5B,0,107.999999,2.1935e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,107.999999,0.070901909,orange,#f59e0b
-1,1,line,Gemma3 4B,0,112,0.000483886,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,0,112,0.07089089,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,117.000001,0.071168343,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,122,0.071001106,orange,#f59e0b
-1,1,line,Gemma3 4B,0,131.000001,0.000392391,firebrick,#b91c1c
-1,1,line,Qwen2.5 1.5B,0,133.000001,6.7569e-05,teal,#047857
-1,1,line,Gemma3 4B,0,138,0.000435132,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,0,138,0.070956182,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,146.999999,0.071014169,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,150,6.9525e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,150,0.071007591,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,158.000001,0.071059169,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,160.000001,9.1955e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,163,0.071159902,orange,#f59e0b
-1,1,line,Gemma3 4B,0,165,0.000397392,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,0,167,0.07121715,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,170.000001,4.4994e-05,teal,#047857
-1,1,line,Qwen2.5 1.5B,0,183,0.000123344,teal,#047857
-1,1,line,Qwen2.5 7B,0,189,0.071099691,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,193,2.3926e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,194,0.070943626,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,197,0.071070689,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,201.000001,7.3309e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,204,0.070980207,orange,#f59e0b
-1,1,line,Gemma3 4B,0,212,0.000492659,firebrick,#b91c1c
-1,1,line,Qwen2.5 1.5B,0,216,4.4761e-05,teal,#047857
-1,1,line,Gemma3 4B,0,222,0.000393241,firebrick,#b91c1c
-1,1,line,Gemma3 4B,0,224,0.000462667,firebrick,#b91c1c
-1,1,line,Qwen2.5 1.5B,0,232.999999,8.7612e-05,teal,#047857
-1,1,line,Qwen2.5 1.5B,0,244.000001,5.8039e-05,teal,#047857
-1,1,line,Qwen2.5 1.5B,0,249,4.1908e-05,teal,#047857
-1,1,line,Qwen2.5 1.5B,0,275.999999,3.9032e-05,teal,#047857
-1,1,line,Gemma3 4B,0,279,0.000492403,firebrick,#b91c1c
-1,1,line,Gemma3 4B,0,285.000001,0.000511969,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,1,298.999999,0.071190715,orange,#f59e0b
-1,1,line,Qwen2.5 7B,1,300.999999,0.07113026,orange,#f59e0b
-1,1,line,Gemma3 4B,0,302.999999,0.000487467,firebrick,#b91c1c
-1,1,line,Qwen2.5 7B,0,304.999999,0.071173775,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,312,0.071056625,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,316,0.071130411,orange,#f59e0b
-1,1,line,Gemma3 4B,0,320,0.000449924,firebrick,#b91c1c
-1,1,line,Qwen2.5 0.5B,0,323,6.9065e-05,darkslategray,#065f46
-1,1,line,Gemma3 4B,0,324.000001,0.000471789,firebrick,#b91c1c
-1,1,line,Gemma3 4B,0,331.999999,0.000384375,firebrick,#b91c1c
-1,1,line,Qwen2.5 0.5B,0,339,2.2174e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,345,0.071137921,orange,#f59e0b
-1,1,line,Gemma3 4B,0,345.999999,0.000454774,firebrick,#b91c1c
-1,1,line,Qwen2.5 0.5B,0,349,6.7243e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,349.999999,0.071065077,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,353,0.071055635,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,357.999999,0.071210624,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,363,0.07108363,orange,#f59e0b
-1,1,line,Qwen2.5 0.5B,0,364,8.8124e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 7B,0,367.000001,0.071065386,orange,#f59e0b
-1,1,line,Qwen2.5 1.5B,0,382,4.4854e-05,teal,#047857
-1,1,line,Qwen2.5 1.5B,0,388.999999,0.000126418,teal,#047857
-1,1,line,Gemma3 4B,0,398,0.000496822,firebrick,#b91c1c
-1,1,line,Gemma3 4B,0,398,0.000496822,firebrick,#b91c1c
-1,1,line,Llama3.2 3B,0,398,4.2409e-05,darkslateblue,#1e40af
-1,1,line,Llama3.2 3B,0,398,4.2409e-05,darkslateblue,#1e40af
-1,1,line,Qwen2.5 0.5B,0,398,2.4223e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 0.5B,0,398,2.4223e-05,darkslategray,#065f46
-1,1,line,Qwen2.5 1.5B,0,398,5.3097e-05,teal,#047857
-1,1,line,Qwen2.5 1.5B,0,398,5.3097e-05,teal,#047857
-1,1,line,Qwen2.5 7B,0,398,0.071160059,orange,#f59e0b
-1,1,line,Qwen2.5 7B,0,398,0.071160059,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,0,0.000402311,firebrick,#b91c1c
+1,1,line,"Llama3.2 3B,(a) Across Models",0,0,2.9654e-05,darkslateblue,#1e40af
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,0,1.7866e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,0,5.3394e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,0,0.070446164,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,5,0.070340348,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,13,0.070596111,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,19,0.000431453,firebrick,#b91c1c
+1,1,line,"Llama3.2 3B,(a) Across Models",0,20.000001,7.4502e-05,darkslateblue,#1e40af
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,20.000001,0.070683456,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,25,0.071073105,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,28,0.070808237,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,30,0.070986611,orange,#f59e0b
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,31,5.567e-05,darkslategray,#065f46
+1,1,line,"Gemma3 4B,(a) Across Models",0,33.000001,0.000425026,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,33.000001,0.070759856,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,39.000001,0.070937432,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,42,0.070899488,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,46,0.070979602,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,47.000001,2.0579e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,49.000001,0.070962324,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,57.000001,0.000148568,teal,#047857
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,58,2.0631e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,62.999999,5.5676e-05,teal,#047857
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,68,0.000135639,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,69,0.070819496,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,71,0.07102151,orange,#f59e0b
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,75,6.2312e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,76.000001,0.071004215,orange,#f59e0b
+1,1,line,"Llama3.2 3B,(a) Across Models",0,77,4.1419e-05,darkslateblue,#1e40af
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,79,0.070800565,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,81,0.00042353,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,83,0.07094773,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,85,9.3742e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,86.000001,0.07108965,orange,#f59e0b
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,88.000001,6.5636e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,89,0.070828729,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,90.000001,0.07137282,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,93,8.9719e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,94.000001,0.070845104,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,96.000001,0.000384509,firebrick,#b91c1c
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,101.999999,3.4154e-05,teal,#047857
+1,1,line,"Gemma3 4B,(a) Across Models",0,107,0.000527547,firebrick,#b91c1c
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,107.999999,2.1935e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,107.999999,0.070901909,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,112,0.000483886,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,112,0.07089089,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,117.000001,0.071168343,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,122,0.071001106,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,131.000001,0.000392391,firebrick,#b91c1c
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,133.000001,6.7569e-05,teal,#047857
+1,1,line,"Gemma3 4B,(a) Across Models",0,138,0.000435132,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,138,0.070956182,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,146.999999,0.071014169,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,150,6.9525e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,150,0.071007591,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,158.000001,0.071059169,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,160.000001,9.1955e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,163,0.071159902,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,165,0.000397392,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,167,0.07121715,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,170.000001,4.4994e-05,teal,#047857
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,183,0.000123344,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,189,0.071099691,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,193,2.3926e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,194,0.070943626,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,197,0.071070689,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,201.000001,7.3309e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,204,0.070980207,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,212,0.000492659,firebrick,#b91c1c
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,216,4.4761e-05,teal,#047857
+1,1,line,"Gemma3 4B,(a) Across Models",0,222,0.000393241,firebrick,#b91c1c
+1,1,line,"Gemma3 4B,(a) Across Models",0,224,0.000462667,firebrick,#b91c1c
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,232.999999,8.7612e-05,teal,#047857
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,244.000001,5.8039e-05,teal,#047857
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,249,4.1908e-05,teal,#047857
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,275.999999,3.9032e-05,teal,#047857
+1,1,line,"Gemma3 4B,(a) Across Models",0,279,0.000492403,firebrick,#b91c1c
+1,1,line,"Gemma3 4B,(a) Across Models",0,285.000001,0.000511969,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",1,298.999999,0.071190715,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",1,300.999999,0.07113026,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,302.999999,0.000487467,firebrick,#b91c1c
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,304.999999,0.071173775,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,312,0.071056625,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,316,0.071130411,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,320,0.000449924,firebrick,#b91c1c
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,323,6.9065e-05,darkslategray,#065f46
+1,1,line,"Gemma3 4B,(a) Across Models",0,324.000001,0.000471789,firebrick,#b91c1c
+1,1,line,"Gemma3 4B,(a) Across Models",0,331.999999,0.000384375,firebrick,#b91c1c
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,339,2.2174e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,345,0.071137921,orange,#f59e0b
+1,1,line,"Gemma3 4B,(a) Across Models",0,345.999999,0.000454774,firebrick,#b91c1c
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,349,6.7243e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,349.999999,0.071065077,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,353,0.071055635,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,357.999999,0.071210624,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,363,0.07108363,orange,#f59e0b
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,364,8.8124e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,367.000001,0.071065386,orange,#f59e0b
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,382,4.4854e-05,teal,#047857
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,388.999999,0.000126418,teal,#047857
+1,1,line,"Gemma3 4B,(a) Across Models",0,398,0.000496822,firebrick,#b91c1c
+1,1,line,"Gemma3 4B,(a) Across Models",0,398,0.000496822,firebrick,#b91c1c
+1,1,line,"Llama3.2 3B,(a) Across Models",0,398,4.2409e-05,darkslateblue,#1e40af
+1,1,line,"Llama3.2 3B,(a) Across Models",0,398,4.2409e-05,darkslateblue,#1e40af
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,398,2.4223e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 0.5B,(a) Across Models",0,398,2.4223e-05,darkslategray,#065f46
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,398,5.3097e-05,teal,#047857
+1,1,line,"Qwen2.5 1.5B,(a) Across Models",0,398,5.3097e-05,teal,#047857
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,398,0.071160059,orange,#f59e0b
+1,1,line,"Qwen2.5 7B,(a) Across Models",0,398,0.071160059,orange,#f59e0b
+1,1,line,"iter=1,(b) Across Iterations",0,0,5.3394e-05,maroon,#7f1d1d
+1,1,line,"iter=16,(b) Across Iterations",0,0,0.000190063,firebrick,#b91c1c
+1,1,line,"iter=32,(b) Across Iterations",0,0,7.2715e-05,crimson,#dc2626
+1,1,line,"iter=8,(b) Across Iterations",0,0,7.5079e-05,salmon,#f87171
+1,1,line,"iter=16,(b) Across Iterations",0,14.999999,4.7677e-05,firebrick,#b91c1c
+1,1,line,"iter=1,(b) Across Iterations",0,47,2.0579e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,57,0.000148568,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,63,5.5676e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,85.000001,9.3742e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,92.999999,8.9719e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,102,3.4154e-05,maroon,#7f1d1d
+1,1,line,"iter=32,(b) Across Iterations",0,117,8.5598e-05,crimson,#dc2626
+1,1,line,"iter=1,(b) Across Iterations",0,133,6.7569e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,150,6.9525e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,160,9.1955e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,170,4.4994e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,182.999999,0.000123344,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,193,2.3926e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,201,7.3309e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,215.999999,4.4761e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,233.000001,8.7612e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,244,5.8039e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,248.999999,4.1908e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,276.000001,3.9032e-05,maroon,#7f1d1d
+1,1,line,"iter=32,(b) Across Iterations",0,301,0.000101822,crimson,#dc2626
+1,1,line,"iter=16,(b) Across Iterations",0,318,0.000207795,firebrick,#b91c1c
+1,1,line,"iter=16,(b) Across Iterations",0,330,0.000165549,firebrick,#b91c1c
+1,1,line,"iter=32,(b) Across Iterations",0,343,0.000132786,crimson,#dc2626
+1,1,line,"iter=1,(b) Across Iterations",0,382,4.4854e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,389.000001,0.000126418,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,398,5.3097e-05,maroon,#7f1d1d
+1,1,line,"iter=1,(b) Across Iterations",0,398,5.3097e-05,maroon,#7f1d1d
+1,1,line,"iter=16,(b) Across Iterations",0,398,8.3851e-05,firebrick,#b91c1c
+1,1,line,"iter=16,(b) Across Iterations",0,398,8.3851e-05,firebrick,#b91c1c
+1,1,line,"iter=32,(b) Across Iterations",0,398,0.000115514,crimson,#dc2626
+1,1,line,"iter=32,(b) Across Iterations",0,398,0.000115514,crimson,#dc2626
+1,1,line,"iter=8,(b) Across Iterations",0,398,0.000102602,salmon,#f87171
+1,1,line,"iter=8,(b) Across Iterations",0,398,0.000102602,salmon,#f87171
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,0,6.2702e-05,darkslateblue,#1e40af
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,0,5.032e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,0,4.3748e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,16,8.6686e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,27.000001,0.000134393,royalblue,#3b82f6
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,34,5.4255e-05,darkslateblue,#1e40af
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,42.000001,0.000132856,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,44.000001,7.4299e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,48.000001,5.9169e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,62.000001,0.00012785,royalblue,#3b82f6
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,66.000001,9.2688e-05,darkslateblue,#1e40af
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,73.999999,0.000114559,darkslateblue,#1e40af
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,73.999999,7.0957e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,77,3.0917e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,80,9.1169e-05,royalblue,#3b82f6
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,82,9.6257e-05,darkslateblue,#1e40af
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,99.000001,4.2001e-05,darkslateblue,#1e40af
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,105.000001,6.91e-05,darkslateblue,#1e40af
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,106,8.0044e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,135,0.000113279,darkslateblue,#1e40af
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,139,6.6457e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,150.000001,0.000103551,darkslateblue,#1e40af
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,157,0.00010163,cornflowerblue,#60a5fa
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,161,0.000104453,darkslateblue,#1e40af
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,182,0.000146461,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,190,0.000106759,royalblue,#3b82f6
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,205,6.0962e-05,darkslateblue,#1e40af
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,209,8.7915e-05,darkslateblue,#1e40af
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,212.000001,3.4166e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,214.000001,9.7293e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,220.000001,8.4666e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,227.999999,0.000109145,royalblue,#3b82f6
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,231,7.6802e-05,darkslateblue,#1e40af
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,237.999999,5.9646e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,243,0.000127494,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,249.000001,0.000102119,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,261.000001,0.000161718,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,270,0.000113773,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,296.000001,0.000310758,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,299,0.000141093,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,305.999999,6.3081e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,309.999999,0.000133031,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,321,6.7802e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,325.999999,0.000128647,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,342,8.9469e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,346.999999,9.9284e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,350,0.000103644,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,362,0.000116352,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,368,5.4541e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,374.000001,0.000100838,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,376.000001,0.00011453,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,381.999999,0.000218879,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,393.999999,9.3189e-05,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,395.999999,7.7046e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,397.999999,0.000100157,darkslateblue,#1e40af
+1,1,line,"lr=1e-6,(c) Across Learning Rates",0,397.999999,0.000100157,darkslateblue,#1e40af
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,397.999999,0.000136727,royalblue,#3b82f6
+1,1,line,"lr=5e-6,(c) Across Learning Rates",0,397.999999,0.000136727,royalblue,#3b82f6
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,397.999999,5.549e-05,cornflowerblue,#60a5fa
+1,1,line,"lr=5e-7,(c) Across Learning Rates",0,397.999999,5.549e-05,cornflowerblue,#60a5fa

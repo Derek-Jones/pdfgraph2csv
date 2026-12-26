@@ -1,0 +1,505 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,1969.999,226.6,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,1969.999,-44.3,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,1969.999,91,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,1975,293.5,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,1975,-75.9,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,1975,108.8,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,1980,374.2,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,1980,-110.6,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,1980,131.8,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,1985,423.3,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,1985,-131.9,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,1985,145.9,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,1990.001,711.7,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,1990.001,-368,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,1990.001,171.7,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,1995.001,618.6,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,1995.001,-283,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,1995.001,168,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,2000.001,489.1,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,2000.001,-165.2,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,2000.001,161.9,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,2004.999,1857.7,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,2004.999,-1262.1,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,2004.999,297.8,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,2009.999,614,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,2009.999,-248.5,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,2009.999,182.9,black,#000000
+1,2,band-upper,Aggregate kg of fertilizer consumed per ha arable land,0,2014.999,473,darkslategray,#333333
+1,2,band-lower,Aggregate kg of fertilizer consumed per ha arable land,0,2014.999,-119.3,darkslategray,#333333
+1,2,line,Aggregate kg of fertilizer consumed per ha arable land,0,2014.999,176.9,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1965,0.04282,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1965,-0.01244,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1965,0.01519,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1970,0.05694,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1970,-0.01557,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1970,0.02069,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1975,0.07084,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1975,-0.01807,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1975,0.02639,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1980,0.08807,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1980,-0.02328,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1980,0.03239,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1985,0.09907,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1985,-0.02549,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1985,0.03679,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1990,0.1068,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1990,-0.02842,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1990,0.03919,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,1995,0.11302,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,1995,-0.02804,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,1995,0.04249,black,#000000
+1,2,band-upper,Agricultural tractors in use per ha arable land,0,2000,0.11429,darkslategray,#333333
+1,2,band-lower,Agricultural tractors in use per ha arable land,0,2000,-0.02552,darkslategray,#333333
+1,2,line,Agricultural tractors in use per ha arable land,0,2000,0.04439,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1969.999,0.4418,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1969.999,-0.1244,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1969.999,0.1584,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1975,0.5807,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1975,-0.1374,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1975,0.2217,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1980,0.6998,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1980,-0.1069,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1980,0.2968,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1985.001,0.8207,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1985.001,-0.1538,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1985.001,0.3334,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1990.001,0.9449,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1990.001,-0.1577,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1990.001,0.3933,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1995.002,1.2452,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1995.002,-0.2424,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1995.002,0.5017,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,1999.999,1.6285,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,1999.999,-0.3457,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,1999.999,0.6417,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,2005,2.1412,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,2005,-0.6602,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,2005,0.7405,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,2010,3.1918,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,2010,-1.2349,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,2010,0.9787,black,#000000
+1,2,band-upper,"Air transport, passengers carried per capita",0,2015,4.3266,darkslategray,#333333
+1,2,band-lower,"Air transport, passengers carried per capita",0,2015,-1.8057,darkslategray,#333333
+1,2,line,"Air transport, passengers carried per capita",0,2015,1.2605,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1950.004,0.00434,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1950.004,-0.00272,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1950.004,0.00078,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1955.002,0.00624,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1955.002,-0.00373,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1955.002,0.00125,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1960,0.00951,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1960,-0.0054,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1960,0.00203,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1965.002,0.01295,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1965.002,-0.00736,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1965.002,0.0028,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1970,0.03563,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1970,-0.02066,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1970,0.00749,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1975.002,0.08188,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1975.002,-0.04874,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1975.002,0.01657,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1980,0.07725,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1980,-0.04328,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1980,0.01699,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1984.998,0.08551,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1984.998,-0.04571,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1984.998,0.0199,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1990,0.09144,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1990,-0.04868,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1990,0.02138,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,1994.998,0.13651,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,1994.998,-0.07914,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,1994.998,0.02868,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,2000,0.17207,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,2000,-0.09772,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,2000,0.03718,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,2004.998,0.19457,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,2004.998,-0.11001,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,2004.998,0.04228,black,#000000
+1,2,band-upper,"Aluminum primary production, in metric tons per capita",0,2009.996,0.39003,darkslategray,#333333
+1,2,band-lower,"Aluminum primary production, in metric tons per capita",0,2009.996,-0.25488,darkslategray,#333333
+1,2,line,"Aluminum primary production, in metric tons per capita",0,2009.996,0.06757,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,1969.999,16.99,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,1969.999,-5.24,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,1969.999,5.86,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,1975,33.4,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,1975,-12.01,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,1975,10.69,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,1980,53.84,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,1980,-18.07,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,1980,17.89,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,1985,70.96,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,1985,-25.19,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,1985,22.9,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,1990.001,100.83,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,1990.001,-38.84,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,1990.001,31,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,1995.001,172.92,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,1995.001,-79.16,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,1995.001,46.9,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,2000.001,234.69,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,2000.001,-118.12,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,2000.001,58.29,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,2004.999,254.21,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,2004.999,-134.81,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,2004.999,59.68,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,2009.999,222.73,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,2009.999,-110.78,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,2009.999,55.99,black,#000000
+1,2,band-upper,Civil aviation ton− KM of cargo carried per capita,0,2014.999,190.9,darkslategray,#333333
+1,2,band-lower,Civil aviation ton− KM of cargo carried per capita,0,2014.999,-88.15,darkslategray,#333333
+1,2,line,Civil aviation ton− KM of cargo carried per capita,0,2014.999,51.37,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1955,88.5,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1955,-13.8,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1955,37.3,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1960,159.5,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1960,-18,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1960,70.8,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1965,270.5,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1965,-32.8,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1965,118.8,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1970,465.3,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1970,-43.6,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1970,210.8,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1975,688.1,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1975,-56.4,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1975,315.8,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1980,966.2,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1980,-66.4,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1980,449.9,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1985,1125.9,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1985,-92.2,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1985,516.9,black,#000000
+1,2,band-upper,Civil aviation passenger−KM traveled per capita,0,1990,1511.1,darkslategray,#333333
+1,2,band-lower,Civil aviation passenger−KM traveled per capita,0,1990,-113.2,darkslategray,#333333
+1,2,line,Civil aviation passenger−KM traveled per capita,0,1990,698.9,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1964.999,0.007097,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1964.999,-0.000584,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1964.999,0.003257,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1970,0.010341,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1970,-0.000945,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1970,0.004694,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1974.999,0.023158,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1974.999,-0.00819,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1974.999,0.007484,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1980,0.042479,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1980,-0.021082,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1980,0.010694,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1985.001,0.052455,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1985.001,-0.027864,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1985.001,0.012299,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1990,0.058026,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1990,-0.031041,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1990,0.013493,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,1995.001,0.059245,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,1995.001,-0.032049,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,1995.001,0.013594,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,2000,0.054345,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,2000,-0.028553,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,2000,0.012896,black,#000000
+1,2,band-upper,Combine harvesters − threshers in use per ha arable land,0,2005.001,0.052068,darkslategray,#333333
+1,2,band-lower,Combine harvesters − threshers in use per ha arable land,0,2005.001,-0.027074,darkslategray,#333333
+1,2,line,Combine harvesters − threshers in use per ha arable land,0,2005.001,0.012493,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1950.002,0.01986,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1950.002,-0.00549,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1950.002,0.00719,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1955.001,0.02413,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1955.001,-0.00565,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1955.001,0.00924,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1960,0.02677,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1960,-0.0054,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1960,0.01069,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1964.999,0.03099,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1964.999,-0.00481,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1964.999,0.01309,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1969.998,0.03654,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1969.998,-0.00417,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1969.998,0.01619,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1975.001,0.04402,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1975.001,-0.00505,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1975.001,0.01949,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1980,0.05467,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1980,-0.0055,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1980,0.02459,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1984.999,0.06008,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1984.999,-0.0049,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1984.999,0.0276,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,1989.998,0.07266,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,1989.998,-0.00649,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,1989.998,0.03309,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,2004.999,0.10037,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,2004.999,-0.0086,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,2004.999,0.04589,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,2009.998,0.10797,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,2009.998,-0.00698,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,2009.998,0.05049,black,#000000
+1,2,band-upper,"Commercial vehicles (bus, taxi) per capita",0,2014.997,0.1203,darkslategray,#333333
+1,2,band-lower,"Commercial vehicles (bus, taxi) per capita",0,2014.997,-0.00911,darkslategray,#333333
+1,2,line,"Commercial vehicles (bus, taxi) per capita",0,2014.997,0.05559,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,1975,4466,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,1975,-946,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,1975,1760,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,1979.999,5566,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,1979.999,-1007,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,1979.999,2280,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,1985.001,6881,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,1985.001,-1302,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,1985.001,2789,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,1990.001,7481,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,1990.001,-1263,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,1990.001,3109,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,1995.001,8223,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,1995.001,-1325,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,1995.001,3449,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,2000,9217,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,2000,-1378,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,2000,3919,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,2005,9752,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,2005,-1272,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,2005,4240,black,#000000
+1,2,band-upper,Electric power consumption (KWH) per capita,0,2010,11164,darkslategray,#333333
+1,2,band-lower,Electric power consumption (KWH) per capita,0,2010,-2065,darkslategray,#333333
+1,2,line,Electric power consumption (KWH) per capita,0,2010,4549,black,#000000
+1,2,band-upper,Electricity from hydro (TWH) per 100M capita,0,2000,428.93,darkslategray,#333333
+1,2,band-lower,Electricity from hydro (TWH) per 100M capita,0,2000,-239.56,darkslategray,#333333
+1,2,line,Electricity from hydro (TWH) per 100M capita,0,2000,94.65,black,#000000
+1,2,band-upper,Electricity from hydro (TWH) per 100M capita,0,2005,413.09,darkslategray,#333333
+1,2,band-lower,Electricity from hydro (TWH) per 100M capita,0,2005,-227.99,darkslategray,#333333
+1,2,line,Electricity from hydro (TWH) per 100M capita,0,2005,92.58,black,#000000
+1,2,band-upper,Electricity from hydro (TWH) per 100M capita,0,2010,486.99,darkslategray,#333333
+1,2,band-lower,Electricity from hydro (TWH) per 100M capita,0,2010,-275,darkslategray,#333333
+1,2,line,Electricity from hydro (TWH) per 100M capita,0,2010,105.99,black,#000000
+1,2,band-upper,Electricity from hydro (TWH) per 100M capita,0,2015,505.19,darkslategray,#333333
+1,2,band-lower,Electricity from hydro (TWH) per 100M capita,0,2015,-295.19,darkslategray,#333333
+1,2,line,Electricity from hydro (TWH) per 100M capita,0,2015,104.96,black,#000000
+1,2,band-upper,Electricity from nuclear (TWH) per 1B capita,0,2000,1440.5,darkslategray,#333333
+1,2,band-lower,Electricity from nuclear (TWH) per 1B capita,0,2000,-714.7,darkslategray,#333333
+1,2,line,Electricity from nuclear (TWH) per 1B capita,0,2000,362.8,black,#000000
+1,2,band-upper,Electricity from nuclear (TWH) per 1B capita,0,2005,1576.5,darkslategray,#333333
+1,2,band-lower,Electricity from nuclear (TWH) per 1B capita,0,2005,-784.7,darkslategray,#333333
+1,2,line,Electricity from nuclear (TWH) per 1B capita,0,2005,395.8,black,#000000
+1,2,band-upper,Electricity from nuclear (TWH) per 1B capita,0,2010,1406.3,darkslategray,#333333
+1,2,band-lower,Electricity from nuclear (TWH) per 1B capita,0,2010,-696.7,darkslategray,#333333
+1,2,line,Electricity from nuclear (TWH) per 1B capita,0,2010,354.9,black,#000000
+1,2,band-upper,Electricity from nuclear (TWH) per 1B capita,0,2015,1298.5,darkslategray,#333333
+1,2,band-lower,Electricity from nuclear (TWH) per 1B capita,0,2015,-656.7,darkslategray,#333333
+1,2,line,Electricity from nuclear (TWH) per 1B capita,0,2015,320.8,black,#000000
+1,2,band-upper,Electricity from other renewables (TWH) per 10B capita,0,2000,4745,darkslategray,#333333
+1,2,band-lower,Electricity from other renewables (TWH) per 10B capita,0,2000,-3276,darkslategray,#333333
+1,2,line,Electricity from other renewables (TWH) per 10B capita,0,2000,734,black,#000000
+1,2,band-upper,Electricity from other renewables (TWH) per 10B capita,0,2005,5690,darkslategray,#333333
+1,2,band-lower,Electricity from other renewables (TWH) per 10B capita,0,2005,-3797,darkslategray,#333333
+1,2,line,Electricity from other renewables (TWH) per 10B capita,0,2005,947,black,#000000
+1,2,band-upper,Electricity from other renewables (TWH) per 10B capita,0,2010,12404,darkslategray,#333333
+1,2,band-lower,Electricity from other renewables (TWH) per 10B capita,0,2010,-8965,darkslategray,#333333
+1,2,line,Electricity from other renewables (TWH) per 10B capita,0,2010,1720,black,#000000
+1,2,band-upper,Electricity from other renewables (TWH) per 10B capita,0,2015,14139,darkslategray,#333333
+1,2,band-lower,Electricity from other renewables (TWH) per 10B capita,0,2015,-10059,darkslategray,#333333
+1,2,line,Electricity from other renewables (TWH) per 10B capita,0,2015,2039,black,#000000
+1,2,band-upper,Electricity from solar (TWH) per 1000B capita,0,2000,460,darkslategray,#333333
+1,2,band-lower,Electricity from solar (TWH) per 1000B capita,0,2000,-280,darkslategray,#333333
+1,2,line,Electricity from solar (TWH) per 1000B capita,0,2000,90,black,#000000
+1,2,band-upper,Electricity from solar (TWH) per 1000B capita,0,2005,3940,darkslategray,#333333
+1,2,band-lower,Electricity from solar (TWH) per 1000B capita,0,2005,-2780,darkslategray,#333333
+1,2,line,Electricity from solar (TWH) per 1000B capita,0,2005,590,black,#000000
+1,2,band-upper,Electricity from solar (TWH) per 1000B capita,0,2010,22350,darkslategray,#333333
+1,2,band-lower,Electricity from solar (TWH) per 1000B capita,0,2010,-13690,darkslategray,#333333
+1,2,line,Electricity from solar (TWH) per 1000B capita,0,2010,4340,black,#000000
+1,2,band-upper,Electricity from solar (TWH) per 1000B capita,0,2015,110030,darkslategray,#333333
+1,2,band-lower,Electricity from solar (TWH) per 1000B capita,0,2015,-43810,darkslategray,#333333
+1,2,line,Electricity from solar (TWH) per 1000B capita,0,2015,33100,black,#000000
+1,2,band-upper,Electricity from wind (TWH) per 10B capita,0,2000,733.8,darkslategray,#333333
+1,2,band-lower,Electricity from wind (TWH) per 10B capita,0,2000,-549.4,darkslategray,#333333
+1,2,line,Electricity from wind (TWH) per 10B capita,0,2000,92.2,black,#000000
+1,2,band-upper,Electricity from wind (TWH) per 10B capita,0,2005,1344.9,darkslategray,#333333
+1,2,band-lower,Electricity from wind (TWH) per 10B capita,0,2005,-868.8,darkslategray,#333333
+1,2,line,Electricity from wind (TWH) per 10B capita,0,2005,237.8,black,#000000
+1,2,band-upper,Electricity from wind (TWH) per 10B capita,0,2010,2231.9,darkslategray,#333333
+1,2,band-lower,Electricity from wind (TWH) per 10B capita,0,2010,-1172.3,darkslategray,#333333
+1,2,line,Electricity from wind (TWH) per 10B capita,0,2010,530.1,black,#000000
+1,2,band-upper,Electricity from wind (TWH) per 10B capita,0,2015,4428.6,darkslategray,#333333
+1,2,band-lower,Electricity from wind (TWH) per 10B capita,0,2015,-1948.3,darkslategray,#333333
+1,2,line,Electricity from wind (TWH) per 10B capita,0,2015,1239.8,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1965,672.7,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1965,-162.7,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1965,254.9,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1969.999,909.9,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1969.999,-208,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1969.999,350.9,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1974.999,1201.7,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1974.999,-239.9,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1974.999,481,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1980.001,1512.4,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1980.001,-300.4,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1980.001,605.9,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1985.001,1718.7,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1985.001,-308.8,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1985.001,705,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1990,1778.6,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1990,-298.8,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1990,739.9,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1995,1837.3,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1995,-295.2,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,1995,771,black,#000000
+1,2,band-upper,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,2000,1959.2,darkslategray,#333333
+1,2,band-lower,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,2000,-281.2,darkslategray,#333333
+1,2,line,"Electricity Generating Capacity, 1000 kilowatts per 1M capita",0,2000,838.9,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1965.002,305.7,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1965.002,-86,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1965.002,109.8,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1969.999,395.4,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1969.999,-93.7,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1969.999,150.9,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1975,502.3,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1975,-118.4,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1975,191.9,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1980.001,591.3,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1980.001,-119.5,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1980.001,236,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1984.999,705,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1984.999,-149.1,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1984.999,277.9,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1990,784.1,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1990,-156.2,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1990,314,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1995.001,816.9,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1995.001,-143,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1995.001,337,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,1999.999,914.5,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,1999.999,-166.7,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,1999.999,374,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,2005,944.3,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,2005,-142.4,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,2005,401,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,2010.001,1115.9,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,2010.001,-231.9,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,2010.001,442,black,#000000
+1,2,band-upper,Gross output of electric energy (TWH) per 100M capita,0,2014.998,1146.6,darkslategray,#333333
+1,2,band-lower,Gross output of electric energy (TWH) per 100M capita,0,2014.998,-258.5,darkslategray,#333333
+1,2,line,Gross output of electric energy (TWH) per 100M capita,0,2014.998,444,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1965,0.05232,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1965,-0.00151,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1965,0.0254,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1970.001,0.06308,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1970.001,-0.00268,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1970.001,0.0302,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1975.001,0.06993,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1975.001,-0.00392,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1975.001,0.033,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1980,0.08033,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1980,-0.00152,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1980,0.0394,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1985.001,0.07893,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1985.001,-0.00453,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1985.001,0.0372,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1989.999,0.08187,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1989.999,-0.01207,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1989.999,0.0349,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,1995,0.09051,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,1995,-0.0141,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,1995,0.0382,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,2000.001,0.07062,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,2000.001,-0.01162,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,2000.001,0.0295,black,#000000
+1,2,band-upper,Milking machines in use per ha arable land,0,2004.999,0.06452,darkslategray,#333333
+1,2,band-lower,Milking machines in use per ha arable land,0,2004.999,-0.01132,darkslategray,#333333
+1,2,line,Milking machines in use per ha arable land,0,2004.999,0.0266,black,#000000
+1,2,band-upper,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1990,793.3,darkslategray,#333333
+1,2,band-lower,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1990,-441.1,darkslategray,#333333
+1,2,line,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1990,176.1,black,#000000
+1,2,band-upper,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1995,677.9,darkslategray,#333333
+1,2,band-lower,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1995,-349.7,darkslategray,#333333
+1,2,line,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1995,164.1,black,#000000
+1,2,band-upper,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1999.999,690,darkslategray,#333333
+1,2,band-lower,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1999.999,-349.8,darkslategray,#333333
+1,2,line,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,1999.999,170,black,#000000
+1,2,band-upper,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2005.001,676,darkslategray,#333333
+1,2,band-lower,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2005.001,-329.8,darkslategray,#333333
+1,2,line,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2005.001,173,black,#000000
+1,2,band-upper,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2010,863.5,darkslategray,#333333
+1,2,band-lower,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2010,-447.3,darkslategray,#333333
+1,2,line,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2010,208,black,#000000
+1,2,band-upper,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2015,829.6,darkslategray,#333333
+1,2,band-lower,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2015,-413.4,darkslategray,#333333
+1,2,line,Pesticide fungicides and bactericides agricultural use tonnes per 100K ha arable land,0,2015,208,black,#000000
+1,2,band-upper,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,1990,1298.3,darkslategray,#333333
+1,2,band-lower,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,1990,-862.3,darkslategray,#333333
+1,2,line,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,1990,218,black,#000000
+1,2,band-upper,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,1995.001,1068.8,darkslategray,#333333
+1,2,band-lower,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,1995.001,-652.7,darkslategray,#333333
+1,2,line,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,1995.001,208.1,black,#000000
+1,2,band-upper,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2000,1142.7,darkslategray,#333333
+1,2,band-lower,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2000,-666.7,darkslategray,#333333
+1,2,line,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2000,238.1,black,#000000
+1,2,band-upper,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2004.999,1112.9,darkslategray,#333333
+1,2,band-lower,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2004.999,-616.8,darkslategray,#333333
+1,2,line,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2004.999,248,black,#000000
+1,2,band-upper,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2010,1485.2,darkslategray,#333333
+1,2,band-lower,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2010,-833.1,darkslategray,#333333
+1,2,line,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2010,326.1,black,#000000
+1,2,band-upper,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2015,1388.8,darkslategray,#333333
+1,2,band-lower,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2015,-748.8,darkslategray,#333333
+1,2,line,Pesticide herbicides agricultural use tonnes per 100K ha arable land,0,2015,320,black,#000000
+1,2,band-upper,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1990,1806.3,darkslategray,#333333
+1,2,band-lower,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1990,-1264.6,darkslategray,#333333
+1,2,line,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1990,271,black,#000000
+1,2,band-upper,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1995,1462.4,darkslategray,#333333
+1,2,band-lower,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1995,-962.9,darkslategray,#333333
+1,2,line,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1995,250,black,#000000
+1,2,band-upper,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1999.999,1572.2,darkslategray,#333333
+1,2,band-lower,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1999.999,-1024.5,darkslategray,#333333
+1,2,line,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,1999.999,274.1,black,#000000
+1,2,band-upper,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2005.001,1557.5,darkslategray,#333333
+1,2,band-lower,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2005.001,-985.7,darkslategray,#333333
+1,2,line,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2005.001,285.7,black,#000000
+1,2,band-upper,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2010,1885.9,darkslategray,#333333
+1,2,band-lower,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2010,-1258.2,darkslategray,#333333
+1,2,line,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2010,313.7,black,#000000
+1,2,band-upper,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2015,2805.7,darkslategray,#333333
+1,2,band-lower,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2015,-1869.8,darkslategray,#333333
+1,2,line,Pesticide insecticides agricultural use tonnes per 100K ha arable land,0,2015,467.7,black,#000000
+1,2,band-upper,Steel demand in thousand metric tons per 1M capita,0,1979.999,426.16,darkslategray,#333333
+1,2,band-lower,Steel demand in thousand metric tons per 1M capita,0,1979.999,-2.18,darkslategray,#333333
+1,2,line,Steel demand in thousand metric tons per 1M capita,0,1979.999,211.97,black,#000000
+1,2,band-upper,Steel demand in thousand metric tons per 1M capita,0,1995.001,482.06,darkslategray,#333333
+1,2,band-lower,Steel demand in thousand metric tons per 1M capita,0,1995.001,-26.08,darkslategray,#333333
+1,2,line,Steel demand in thousand metric tons per 1M capita,0,1995.001,227.99,black,#000000
+1,2,band-upper,Steel demand in thousand metric tons per 1M capita,0,2000,462.64,darkslategray,#333333
+1,2,band-lower,Steel demand in thousand metric tons per 1M capita,0,2000,-6.67,darkslategray,#333333
+1,2,line,Steel demand in thousand metric tons per 1M capita,0,2000,227.99,black,#000000
+1,2,band-upper,Steel demand in thousand metric tons per 1M capita,0,2005,493.29,darkslategray,#333333
+1,2,band-lower,Steel demand in thousand metric tons per 1M capita,0,2005,18.72,darkslategray,#333333
+1,2,line,Steel demand in thousand metric tons per 1M capita,0,2005,256,black,#000000
+1,2,band-upper,Steel demand in thousand metric tons per 1M capita,0,2010,440.22,darkslategray,#333333
+1,2,band-lower,Steel demand in thousand metric tons per 1M capita,0,2010,25.75,darkslategray,#333333
+1,2,line,Steel demand in thousand metric tons per 1M capita,0,2010,233.01,black,#000000
+1,2,band-upper,Steel demand in thousand metric tons per 1M capita,0,2014.999,470.1,darkslategray,#333333
+1,2,band-lower,Steel demand in thousand metric tons per 1M capita,0,2014.999,35.93,darkslategray,#333333
+1,2,line,Steel demand in thousand metric tons per 1M capita,0,2014.999,252.99,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,1975.002,2347.7,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,1975.002,-1319.9,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,1975.002,513.9,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,1980,2384.9,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,1980,-1237,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,1980,573.9,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,1985.001,2053,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,1985.001,-1013.3,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,1985.001,520,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,1995,1323.5,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,1995,-513.7,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,1995,404.8,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,2000.001,1262.8,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,2000.001,-446.8,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,2000.001,407.8,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,2004.999,1098.1,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,2004.999,-298.5,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,2004.999,400,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,2010,1115.5,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,2010,-353.7,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,2010,380.9,black,#000000
+1,2,band-upper,Steel production in thousand metric tons per 1M capita,0,2014.998,924.2,darkslategray,#333333
+1,2,band-lower,Steel production in thousand metric tons per 1M capita,0,2014.998,-228.6,darkslategray,#333333
+1,2,line,Steel production in thousand metric tons per 1M capita,0,2014.998,347.8,black,#000000

@@ -247,7 +247,7 @@ class PageIndex:
 
     def __init__(self, page: Page) -> None:
         self.page = page
-        self._built = {}                 # name -> (collection, its length, index)
+        self._built: dict[str, tuple[Sequence[Any], int, Any]] = {}  # name -> (collection, its length, index)
         self._prints: dict[str, tuple[tuple[int, Any], ...]] = {}   # (PDFPOINTS_CHECK_MODEL: _fingerprint)
 
     def get(self, name: str, source: Sequence[Any], build: Callable[[], _T]) -> _T:
@@ -265,6 +265,14 @@ class PageIndex:
         if CHECKING:
             self._prints[name] = _fingerprint(source)
         return index
+
+    def changed(self, source: Sequence[Any]) -> None:
+        """Forget the indexes of a collection a step has replaced items of:
+        the next to ask builds them anew.  (The charts turned a plot's one
+        rectangle into its one bar, the list as long as before: the titles'
+        list of the bars stayed empty - stress-mpl-one-bar-right.)"""
+        for name in [k for k, (of, _n, _index) in self._built.items() if of is source]:
+            del self._built[name]
 
     def last(self, name: str, kind: type[_T]) -> _T | None:
         """The index `name` built last, whatever collection it was built

@@ -1,0 +1,15 @@
+page 1 graph 1: corner_pairs; x: tickless, nominal, 5 labels; y: ticks, linear, 4 labels
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 5 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 5 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 5 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: row_scale_graphs; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 2: corner_pairs; x: tickless, linear, 4 labels; y: tickless, linear, 2 labels
+page 1 graph 2: corner_pairs; x: tickless, linear, 4 labels; y: tickless, linear, 2 labels
+page 1 graph 2: corner_pairs; x: tickless, linear, 4 labels; y: tickless, linear, 2 labels
+page 1 graph 2: corner_pairs; x: tickless, linear, 4 labels; y: tickless, linear, 2 labels
+page 1 graph 3: corner_pairs; x: tickless, nominal, 8 labels; y: tickless, nominal, 8 labels
+page 1 graph 3: corner_pairs; x: tickless, nominal, 8 labels; y: tickless, nominal, 8 labels
+page 1 graph 3: corner_pairs; x: tickless, nominal, 8 labels; y: tickless, nominal, 8 labels

@@ -200,8 +200,18 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   wander with their last letters (0.36 to 1.06 pt in 3485513-020, 60°),
   so evenly spaced positions are fitted to them (least squares on their
   order), each within 15% of a step of its place; slanted boxes overlap,
-  so they are not joined as pieces of one word. When the ends fit no
-  such grid, the middles of the names' boxes are tried (matplotlib's
+  so they are not joined as pieces of one word. The row is also read by
+  the labels' middles (its own span test and order), and the middles taken
+  when a grid fitted to them is three times straighter than one fitted to
+  the ends, these over 0.1 of a size off it, or when they make as even a
+  row of more labels (mpl-middle-turned-names, 45°). Read so, a label may
+  reach over the line, its middle 0.3 of a size beyond it or more
+  (ggplot2 hangs turned labels by the middle of their upper edge:
+  ggplot-hung-names; in its grey the middle of that edge is the place,
+  as the upper corner is for its ends). Slanted numbers on a line without tick marks are
+  placed by the same choice (mpl-middle-turned-numbers: 2.5% of the axis
+  off by their ends). Labels all of one length keep their ends. When the
+  ends fit no such grid, the middles of the names' boxes are tried (matplotlib's
   `ha="center"` turns names about their middles: 2604.20779v1-027's
   "Expert Nitpicker" ... "Mind Changer", 30°); their row is then judged by
   their nearer edges as well as their middles (the middles hang as deep as
@@ -233,6 +243,13 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   the left panel's y scale through its unlabelled ticks on the right edge
   (section 10, borrowed axes): two graphs, not one graph with a second x
   scale.
+
+- The line samples of a legend, level and spaced like ticks, are no ticks,
+  pale ones included (`ticks._legend_samples`, Francis_Carver_Thesis-172:
+  its twelve names became the categories of a second graph).
+- A category axis whose names all are unread and whose line runs through
+  two plot frames or more is made of pieces of the plots' own marks, no
+  axis (`checks._through_frames`, green-fuzzing-011).
 
 ### 9.2 Labels
 
@@ -607,7 +624,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   justified): either end may pair with a tick, at a cost of 0.3 of its
   size over the centre - used only when it pairs two or more labels more
   than centring does.  X labels turned by 1 to 75 degrees may pair so
-  too (make-test-pdfs.sh's thr-axes.build._SLANT_MIN_DEG: labels turned
+  too (make-test-pdfs.sh's thr-axes.group_tools._SLANT_MIN_DEG: labels turned
   about 5 degrees, right ends at their ticks); upright or quarter-turned
   x labels never do.
 
@@ -665,6 +682,32 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   the labels then all fit (2609.19924v1-0017's DP axis, fitted through 0
   and 256 MB alone, 50 left off).
 
+Further rules on which texts are labels:
+
+- Values written at the ends of lying bars (two or more, each starting
+  within 0.3 of its size after a filled rectangle level with it, all as far
+  from it) are no labels of the grid lines the bars stand on
+  (`group_tools.at_bar_ends`, 3650212.3652114-012); nor are shares printed
+  in the middle of lying bars of different lengths category names
+  (`tick_names._shares_of_bars`, 2609.12708v2-033).
+- Two category x axes under one plot, the long ticks of one parting the
+  categories of the other into groups and its names just under theirs, are
+  one axis, the groups written in `x_group`
+  (`axes/nested_names.py`, 3297663.3310314-007).
+- Bars named by a legend, evenly spaced but for one place with a nought
+  printed over it, have a bar of 0 there, named by the entry between its
+  neighbours' (`legend_categories._bars_of_zero`, I4R-DP107-120). A row of
+  bars runs on over bars of no height, drawn as level lines
+  (`bar_feet._flat_end`).
+
+- An x axis whose "ticks" stand in the plot (box plots' whiskers) and whose
+  row of labels goes on evenly in numbers it has not taken is read from the
+  whole row, on the scale found (`axes/label_rest.py`,
+  apiace-msr2024-apistic-007: 11 years, 4 of them on whiskers).
+- Two outlined labels that would put the ticks between them at values no scale has (a
+  step of more than three digits) are misread names, and give no scale
+  (`tick_names._uneven_values`, zheng-phd-182: 8001 and 1800).
+
 ### 9.3 Value mapping
 
 * **Two labels, log**: an axis with an axis line and two ticks only,
@@ -700,7 +743,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   producers/habits/matplotlib.py: `sign(v)·(k + log10(|v|/lt))` beyond the
   threshold `lt`, `k·v/lt` within). A kind with a parameter (w, λ) needs 5
   labels; the parameter is searched on 60 points of its range, then
-  narrowed by golden section. The best fit is accepted when it fits every
+  narrowed by golden section; and linlog (v up to a threshold T that is one of the labels, T + log10(v − T + 1) beyond: 2503.19548v3-004). The best fit is accepted when it fits every
   label within 0.3% of the range and every fit within five times its
   residual reads every position between the labels alike (within 0.3%:
   logit and probit part over more labels); the simplest of those names
@@ -755,7 +798,9 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   of the upper one: one graph, its y scale piecewise, cut at the middle of
   the gap. Pairs are joined lowest first and joined again while one joins:
   a plot broken twice is one graph of three stretches, cut twice (that
-  page's G2: 0 to 120, 290 to 300 and 525 to 550).
+  page's G2: 0 to 120, 290 to 300 and 525 to 550). matplotlib draws every
+  point in both stretches: a copy outside its own stretch is dropped
+  (2605.22535v1-018, `marks/filters/placed.py`).
 * **Unlabelled ticks numbered** (`axes/numbered.py`, 3626717-019): an x
   axis line ticked evenly (3 ticks or more, spacing within 10%, ticks 5 pt
   or shorter) with no labels at all, at the foot of a labelled y axis
@@ -772,6 +817,15 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   centred within a quarter of its length) a description ending "from A to
   B": an x axis reading A at the line's start and B at its end (dates as
   decimal years).
+* **Dates at the corners** (`axes/end_dates.py`, JSS2023_microservice_
+  evolution-011): a category x axis of three names, the first and last two
+  dates ("2017-08", "2021-02") flush with the sides of the plot's frame
+  (within 0.2 of their size) and a word between, is a time scale in decimal
+  years from side to side, the word its description.
+* **Corner labels joined** (`axes.checks.merge_corner_labels`, the same
+  plots): two labels read as an axis at the two ends of its line, level with
+  a scale of three ticks or more, in its labels' column and on its values
+  (within 0.5 pt), join that scale at the places its ticks give them.
 * **Tickless labels joined** (`axes.checks.merge_tickless_labels`,
   Bach-PhD-132): a tickless axis whose labels stand in one column with a
   ticked axis's labels, and whose values lie on that axis's scale (within
@@ -943,7 +997,15 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   apart). Subscripts set just lowered (by 0.05 to 0.5 of the size, under
   0.8 of it, within 0.15 em after a letter) join the name before them for
   category labels ("N" + "2"), and are then no tick numbers; the word
-  ends with its subscript.
+  ends with its subscript. Nor is a number set lowered under a raised word
+  a tick number (a legend's N with PO over 2: 2411.16433v1-211).
+* A row of ticks of which three or more each stand alone on a line of their
+  own is no axis: each line is an axis of one category
+  (2505.02346v1-006's seven charts, a name under each).
+* **Numbers that are names** (chart rule `tick_names`, `charts/tick_names.py`):
+  the numbers at an x axis's ticks fit no known scale (1, 2 and 5, evenly
+  spaced) and every point stands at one of them: the numbers are the names
+  of categories (RankPseudo-RankIndependentObs-252).
 * An axis placed by its labels (no ticks) is dropped when its labels'
   column stands nearer another parallel axis line with more labels of
   that column (the same page: Figure 1e's right frame side took the top
@@ -969,7 +1031,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   taken for a duplicate of the left chart's, 0.0 … 1.5, 86 pt away; a
   category axis of grid lines labelled with axis titles still gives way to
   the real axis half a grid line away, 3276496-020).
-* `map_value`: values closer to zero than the fit's own error
+* `map_number`: values closer to zero than the fit's own error
   (min(max(2·resid, 1e-9), 2e-6) × range) are 0. A log value that
   overflows becomes inf.
 
@@ -993,8 +1055,8 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   digits), they rise and fit a line; a quarter of them may be unread
   (spoilt outlines). Read from slanted outlines (`outlined_text.common.
   readable` keeps ISO dates). A slanted name is matched to its tick by its
-  end nearest the line (`build._unread_tick_labels`), and joins no second
-  line of words (`labels._join_second_lines`: Excel's legend under the
+  end nearest the line (`tick_names._unread_tick_labels`), and joins no second
+  line of words (`label_lines.join_second_lines`: Excel's legend under the
   chart).
 
 * Turned powers of ten set off their decades (Fuchs_PhD-062: matplotlib
@@ -1002,7 +1064,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   their middles up to 8 pt off and nearer the 9 x 10^n ticks): when only
   two labels fit, a run of minor ticks on d x 10^n (80% within 0.3 pt;
   the decade the commonest distance between ticks) places every power of
-  ten in the labels' column on its decade (`build._log_by_decades`).
+  ten in the labels' column on its decade (`log_patterns.log_by_decades`).
 * A short year after a full one is never a full year printed elsewhere on
   the axis: w11093-031's "'00" after 1890 is 1900, not the 2000 at the end.
 * Filled cells as wide as the tick step by each tick are a grid's cells,
@@ -1014,7 +1076,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   spaced row of y ticks with no text, each tick on a row middle of the
   heat map beside it (80% of its rows or more), no words level with the
   ticks to the left (a neighbour's names shared): the rows are categories
-  numbered #1, #2, ... up the axis (`build._heat_row_labels`).
+  numbered #1, #2, ... up the axis (`tick_names._heat_row_labels`).
 * **Slanted labels between ticks** (Ernkvist_PhD-090): labels turned 45
   degrees that pair as many ticks at the tick middles as at the ticks are
   set between them when where they point (an outlined word's glyph
@@ -1085,3 +1147,9 @@ the line.
 running inward across the other's span (80% of it or more), each lying
 within the other's grid lines, meet at the panel's corner though no axis
 line is drawn.
+
+**No zero** (`scales.axis_without_zero`): whole-number labels on both sides
+of 0, two or more each, a tick at every unit, and one tick fewer between the
+last label below 0 and the first above it than their difference: the scale
+counts ... -2, -1, 1, 2 ..., a piecewise map cut half a tick beyond -1
+(WorkFragDevInteractiondata-015's minutes before and after).

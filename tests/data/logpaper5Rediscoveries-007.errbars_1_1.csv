@@ -1,8 +1,6 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
 1,1,filled-rectangle,Data,0,0.978213,64.82288,black,#000000,,,,
 1,1,line,D-Lognormal,0,0.978213,62.90304,black,#000000,,,,
-1,1,line,D-Lognormal,0,0.978213,62.90304,black,#000000,,,,
-1,1,line,D-Lognormal,0,0.978213,62.90304,black,#000000,,,,
 1,1,line,D-Pareto,0,1.176293,59.23213,black,#000000,,,,
 1,1,line,D-Lognormal,0,1.953376,18.04255,black,#000000,,,,
 1,1,filled-rectangle,Data,0,1.960995,18.55031,black,#000000,,,,

@@ -1,6 +1,6 @@
 """One plot found twice; the dark frame lines of panels.  (The panels of
 small multiples, framed or drawn open between a column's x axis and a
-row's y axis, are R's habit: producers/habits/r.py.)
+row's y axis, are shared_panels.py's.)
 """
 
 from __future__ import annotations
@@ -9,12 +9,13 @@ from typing import TYPE_CHECKING
 
 from ..geometry import (
     axis_aligned,
+    exact_sum,
     merge_collinear,
     overlap_area,
     rect_area,
     straight_segments,
 )
-from ..model import GraphGeometry, Line, Path
+from ..model import GraphGeometry, Line, Path, is_nominal
 
 if TYPE_CHECKING:
     from . import GraphSearch
@@ -30,6 +31,7 @@ def same_plot_graphs(s: GraphSearch) -> None:
     note_decisions(decisions)
 
 
+_OWN_SIDE_PT = 4.0  # an axis on the plot's own side, within 4 pt (ticks drawn outwards; a3d778b0cb00: 0)
 _SAME_PLOT = 0.85  # graphs overlapping by 85% are one plot
 
 
@@ -43,9 +45,25 @@ def same_plot_proposals(graphs: list[GraphGeometry]) -> tuple[list[Proposal], Cl
     from .resolve import Proposal
 
     def labels(g: GraphGeometry) -> int:
-        return sum(g[k]["map"].get("n", 0) for k in ("x", "y"))
+        return sum(g[k]["map"].get("n", 0) for k in ("x", "y"))  # whole numbers
+    # (axes on the plot's own sides before one borrowed from the next panel
+    # of its row or column, however many labels: pdf-stress seed 21's
+    # a3d778b0cb00, a third column's own 40 ... 70 against 20 ... 90)
+    def on_sides(g: GraphGeometry) -> int:
+        r = g["rect"]
+        at = ((g["x"], (r[1], r[3])), (g["y"], (r[0], r[2])))
+        return sum(1 for a, sides in at if a.get("labels") and min(abs(a["pos"] - q) for q in sides) <= _OWN_SIDE_PT)
+
+    def own(g: GraphGeometry) -> int:
+        # (number scales only: 3030207.3030221-007's tables of cells, their
+        # columns named over and under them, go by their labels)
+        if is_nominal(g["x"]) or is_nominal(g["y"]):
+            return 2
+        return on_sides(g)
     by_id = {id(g): g for g in graphs}
-    props = [Proposal("same_plot_graphs", "the same plot", (id(g),), None, (-labels(g), k))
+    # (as many labels: the axes on the plot's sides before a colour bar's
+    # beside it - pdf-stress seed 13's 93e3993a4212, six rows, six numbers)
+    props = [Proposal("same_plot_graphs", "the same plot", (id(g),), None, (-own(g), -labels(g), -on_sides(g), k))
              for k, g in enumerate(graphs)]
 
     def clash(p: Proposal, q: Proposal) -> bool:
@@ -60,9 +78,11 @@ _DARK_SUM = 1.5  # a dark line: channels sum under 1.5
 
 def dark_frame_lines(paths: list[Path]) -> tuple[list[Line], list[Line]]:
     """Merged dark horizontal and vertical stroked lines (frames, borders)."""
+    hs: list[tuple[float, float, float]]
+    vs: list[tuple[float, float, float]]
     hs, vs = [], []
     for p in paths:
-        if not p.stroke or sum(p.stroke_rgb or (0, 0, 0)) >= _DARK_SUM:
+        if not p.stroke or exact_sum(p.stroke_rgb or (0, 0, 0)) >= _DARK_SUM:
             continue
         for a, b in straight_segments(p.subpaths):
             aa = axis_aligned(a, b)

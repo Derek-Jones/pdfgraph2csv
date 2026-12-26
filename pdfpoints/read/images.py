@@ -16,15 +16,15 @@ from typing import Any
 from pdfminer.pdftypes import resolve1
 
 from ..model import RGB, ColourStrip
+from ..untrusted import tolerate
 
 
 def _decoded(st: Any) -> bytes | None:
     try:
         data: bytes | None = st.get_data()
         return data
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "read.images._decoded")
         return None
 
 
@@ -98,24 +98,23 @@ def _filters(st: Any) -> list[str]:
     return [getattr(resolve1(x), "name", str(x)) for x in fs]
 
 
-def _jpeg_pixels(raw: bytes | None, w: int, h: int) -> tuple[bytes, int] | tuple[None, None]:
+def _jpeg_pixels(raw: bytes | None, w: int, h: int) -> tuple[bytes, int] | None:
     """(bytes, components) of a JPEG of w x h pixels, decoded with Pillow
-    (gray or RGB; CMYK made RGB); (None, None) if Pillow is missing or the
+    (gray or RGB; CMYK made RGB); None if Pillow is missing or the
     image does not decode to that size."""
     if not raw:
-        return None, None
+        return None
     try:
         import io
 
         from PIL import Image
         img: Any = Image.open(io.BytesIO(raw))
         img = img.convert("L" if img.mode in ("L", "1") else "RGB")
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
-        return None, None
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "read.images._jpeg_pixels")
+        return None
     if img.size != (w, h):
-        return None, None
+        return None
     return img.tobytes(), (1 if img.mode == "L" else 3)
 
 
@@ -143,16 +142,17 @@ def rows_uneven(xobj: Any, samples: int = _ROW_SAMPLES) -> bool:
             _palette(xobj.get("ColorSpace")):
         return False
     data: bytes | None
+    n: int | None
     if "DCTDecode" in filters:
         if filters[-1] != "DCTDecode":
             return False
-        data, n = _jpeg_pixels(_decoded(xobj), w, h)
+        data, n = _jpeg_pixels(_decoded(xobj), w, h) or (None, 0)
     else:
         n = _components(xobj.get("ColorSpace"))
         if n not in (1, 3):
             return False            # (CMYK: near components may differ in RGB)
         data = _decoded(xobj)
-    if data is None or n is None or len(data) < w * h * n:
+    if data is None or len(data) < w * h * n:
         return False
     wide = min(h, w) >= _STRIP_WIDE
     lim = (_STRIP_EVEN_WIDE if wide else _ROW_UNEVEN) * 255
@@ -190,25 +190,39 @@ def _rgb_pixels(data: bytes, comps: int, count: int) -> list[RGB]:
     return rgb
 
 
-def read_image(xobj: Any) -> tuple | None:
+def _unpacked(data: bytes, bits: int, w: int, h: int) -> bytes:
+    """An indexed image's samples of 1, 2 or 4 bits, packed in rows of whole
+    bytes, one to a byte."""
+    per, mask = (w * bits + 7) // 8, (1 << bits) - 1
+    if len(data) < per * h:
+        return b""
+    return bytes(data[r * per + k * bits // 8] >> (8 - bits - k * bits % 8) & mask for r in range(h) for k in range(w))
+
+
+def read_image(xobj: Any, *, tile: bool = False) -> tuple | None:
     """(width, height, [(r, g, b)] per pixel, [alpha 0..1] per pixel), rows
-    top to bottom; None if the image cannot be read."""
+    top to bottom; None if the image cannot be read.  `tile`: a fill
+    pattern's, which may be an indexed one of 1, 2 or 4 bits
+    (3297663.3310314-007's hatched fills, 32 x 32 tiles of two colours)."""
     filters = _filters(xobj)
     if any(f in ("JPXDecode", "JBIG2Decode", "CCITTFaxDecode") for f in filters):
         return None
     w, h = resolve1(xobj.get("Width")), resolve1(xobj.get("Height"))
-    if resolve1(xobj.get("BitsPerComponent")) != 8 or not isinstance(w, int) or not isinstance(h, int):
-        return None
     palette = _palette(xobj.get("ColorSpace"))
+    bits = resolve1(xobj.get("BitsPerComponent"))
+    if bits != 8 and not (tile and palette and bits in (1, 2, 4)) or not isinstance(w, int) or not isinstance(h, int):
+        return None
     n = 1 if palette else _components(xobj.get("ColorSpace"))
     if "DCTDecode" in filters:
         # a JPEG (Word's pictures of MATLAB heat maps and colour bars,
         # 2020.01.30.927558.full-048), read with Pillow when installed
         if palette or filters[-1] != "DCTDecode":
             return None
-        data, n = _jpeg_pixels(_decoded(xobj), w, h)
+        data, n = _jpeg_pixels(_decoded(xobj), w, h) or (None, 0)
     else:
         data = _decoded(xobj) if n else None
+        if data is not None and bits != 8:
+            data = _unpacked(data, bits, w, h)
     if data is None or n is None or len(data) < w * h * n:
         return None
     if palette:

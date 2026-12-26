@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,10,filled-circle,,0,1990,2.8002,steelblue,#1f77b4
+1,10,filled-circle,,0,2000,9.8001,steelblue,#1f77b4
+1,10,filled-circle,,0,2010,11.0002,steelblue,#1f77b4

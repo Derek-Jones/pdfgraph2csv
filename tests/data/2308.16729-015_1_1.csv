@@ -1,26 +1,52 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,open-diamond,,0,#1,1396.48910690557,black,#000000
-1,1,box-min,,0,#1,1204.6017011525,black,#000000
-1,1,box-q1,,0,#1,1305.08474659564,black,#000000
-1,1,box-median,,0,#1,1406.17554779657,black,#000000
-1,1,box-q3,,0,#1,1473.97094514286,black,#000000
-1,1,box-max,,0,#1,1473.97094514286,black,#000000
-1,1,open-diamond,,0,#2,1385.29055969007,black,#000000
-1,1,box-min,,0,#2,1208.84020038733,black,#000000
-1,1,box-q1,,0,#2,1291.16343893459,black,#000000
-1,1,box-median,,0,#2,1367.43341828571,black,#000000
-1,1,box-q3,,0,#2,1478.81477065371,black,#000000
-1,1,box-max,,0,#2,1478.81477065371,black,#000000
-1,1,open-diamond,,0,#3,1380.44794467797,black,#000000
-1,1,box-min,,0,#3,1193.10896581083,black,#000000
-1,1,box-q1,,0,#3,1292.3728823632,black,#000000
-1,1,box-median,,0,#3,1374.09201371429,black,#000000
-1,1,box-q3,,0,#3,1468.52300342857,black,#000000
-1,1,box-max,,0,#3,1468.52300342857,black,#000000
-1,1,filled-circle,,0,#4,1819.613791,black,#000000
-1,1,open-diamond,,0,#4,1384.68523281356,black,#000000
-1,1,box-min,,0,#4,1209.44430241158,black,#000000
-1,1,box-q1,,0,#4,1300.24334219851,black,#000000
-1,1,box-median,,0,#4,1371.06537942857,black,#000000
-1,1,box-q3,,0,#4,1475.18280951086,black,#000000
-1,1,box-max,,0,#4,1734.86803122514,black,#000000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,open-diamond,,0,#1,In−the−lab subjects,1396.48910690557,black,#000000
+1,1,box-min,,0,#1,In−the−lab subjects,1204.6017011525,black,#000000
+1,1,box-q1,,0,#1,In−the−lab subjects,1305.08474659564,black,#000000
+1,1,box-median,,0,#1,In−the−lab subjects,1406.17554779657,black,#000000
+1,1,box-q3,,0,#1,In−the−lab subjects,1473.97094514286,black,#000000
+1,1,box-max,,0,#1,In−the−lab subjects,1473.97094514286,black,#000000
+1,1,open-diamond,,0,#2,In−the−lab subjects,1385.29055969007,black,#000000
+1,1,box-min,,0,#2,In−the−lab subjects,1208.84020038733,black,#000000
+1,1,box-q1,,0,#2,In−the−lab subjects,1291.16343893459,black,#000000
+1,1,box-median,,0,#2,In−the−lab subjects,1367.43341828571,black,#000000
+1,1,box-q3,,0,#2,In−the−lab subjects,1478.81477065371,black,#000000
+1,1,box-max,,0,#2,In−the−lab subjects,1478.81477065371,black,#000000
+1,1,open-diamond,,0,#3,In−the−lab subjects,1380.44794467797,black,#000000
+1,1,box-min,,0,#3,In−the−lab subjects,1193.10896581083,black,#000000
+1,1,box-q1,,0,#3,In−the−lab subjects,1292.3728823632,black,#000000
+1,1,box-median,,0,#3,In−the−lab subjects,1374.09201371429,black,#000000
+1,1,box-q3,,0,#3,In−the−lab subjects,1468.52300342857,black,#000000
+1,1,box-max,,0,#3,In−the−lab subjects,1468.52300342857,black,#000000
+1,1,filled-circle,,0,#4,In−the−lab subjects,1819.613791,black,#000000
+1,1,open-diamond,,0,#4,In−the−lab subjects,1384.68523281356,black,#000000
+1,1,box-min,,0,#4,In−the−lab subjects,1209.44430241158,black,#000000
+1,1,box-q1,,0,#4,In−the−lab subjects,1300.24334219851,black,#000000
+1,1,box-median,,0,#4,In−the−lab subjects,1371.06537942857,black,#000000
+1,1,box-q3,,0,#4,In−the−lab subjects,1475.18280951086,black,#000000
+1,1,box-max,,0,#4,In−the−lab subjects,1734.86803122514,black,#000000
+1,1,open-diamond,,0,#1,In−the−wild subjects,1387.10654031961,black,#000000
+1,1,box-min,,0,#1,In−the−wild subjects,1215.49637454722,black,#000000
+1,1,box-q1,,0,#1,In−the−wild subjects,1296.61017024697,black,#000000
+1,1,box-median,,0,#1,In−the−wild subjects,1376.51332114286,black,#000000
+1,1,box-q3,,0,#1,In−the−wild subjects,1476.39225257143,black,#000000
+1,1,box-max,,0,#1,In−the−wild subjects,1476.39225257143,black,#000000
+1,1,filled-circle,,0,#2,In−the−wild subjects,1750.302655,black,#000000
+1,1,open-diamond,,0,#2,In−the−wild subjects,1396.18644346731,black,#000000
+1,1,box-min,,0,#2,In−the−wild subjects,1206.41645733656,black,#000000
+1,1,box-q1,,0,#2,In−the−wild subjects,1302.66343885714,black,#000000
+1,1,box-median,,0,#2,In−the−wild subjects,1384.98789714286,black,#000000
+1,1,box-q3,,0,#2,In−the−wild subjects,1481.23486742857,black,#000000
+1,1,box-max,,0,#2,In−the−wild subjects,1736.07747428571,black,#000000
+1,1,filled-circle,,0,#3,In−the−wild subjects,343.825703,black,#000000
+1,1,open-diamond,,0,#3,In−the−wild subjects,1387.10654031961,black,#000000
+1,1,box-min,,0,#3,In−the−wild subjects,1216.70701809201,black,#000000
+1,1,box-q1,,0,#3,In−the−wild subjects,1302.05811205811,black,#000000
+1,1,box-median,,0,#3,In−the−wild subjects,1401.93704914286,black,#000000
+1,1,box-q3,,0,#3,In−the−wild subjects,1478.81356,black,#000000
+1,1,box-max,,0,#3,In−the−wild subjects,1615.61742971429,black,#000000
+1,1,open-diamond,,0,#4,In−the−wild subjects,1387.71186719613,black,#000000
+1,1,box-min,,0,#4,In−the−wild subjects,1202.7844985569,black,#000000
+1,1,box-q1,,0,#4,In−the−wild subjects,1297.82082417433,black,#000000
+1,1,box-median,,0,#4,In−the−wild subjects,1383.77724342857,black,#000000
+1,1,box-q3,,0,#4,In−the−wild subjects,1470.94431085714,black,#000000
+1,1,box-max,,0,#4,In−the−wild subjects,1658.59563657143,black,#000000

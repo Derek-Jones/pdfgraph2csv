@@ -1,0 +1,5 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,11.9998,Alpha,silver,#bebebe
+1,1,bar,,0,18.0002,,silver,#bebebe
+1,1,bar,,0,25,,silver,#bebebe
+1,1,bar,,0,31.0004,Gamma,silver,#bebebe

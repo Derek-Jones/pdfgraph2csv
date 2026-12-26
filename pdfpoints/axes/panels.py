@@ -6,9 +6,22 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..geometry import median, mid_x
-from ..model import Axis, Line, Text, TickGroup, is_nominal, text_of
-from .build import (
+from ..geometry import exact_sum, median, mid_x
+from ..model import (
+    Axis,
+    Line,
+    Orient,
+    Text,
+    TickGroup,
+    is_nominal,
+    label_box,
+    label_centre,
+)
+from ..spatial import SortedIndex
+from .build import axes_from_group
+from .categories import category_label_ticks_axis, number_category_ticks_axis
+from .checks import ticks_in_labels
+from .group_tools import (
     BORDER_LONGEST_FRAC,
     GRID_TOL_PT,
     GROUP_TOL_TICKS,
@@ -16,12 +29,10 @@ from .build import (
     PANEL_BORDER_TICKS,
     RUN_MIN_TICKS,
     TICK_SAME_PT,
-    axes_from_group,
     axes_on,
+    crossed_samples,
     far_from_all,
 )
-from .categories import category_label_ticks_axis, number_category_ticks_axis
-from .checks import ticks_in_labels
 from .labelled import label_ticks_axis
 
 if TYPE_CHECKING:
@@ -66,8 +77,10 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
         tol = max(GRID_TOL_PT, GROUP_TOL_TICKS * (a.get("tick_len") or 1.0))
         allpos = sorted(a.get("tick_pos") or [c for c, _ in a["ticks"]])
         # (a border ends on the axis line: it does not cross it)
+        # (nor is a tick of the plot beside it a border, where grid lines stand
+        # for the ticks and reach far: pdf-stress seed 13's 807e4c18604d)
         meet = [Line(plo, phi, pp) for plo, phi, pp in perp
-                if lo + tol < pp < hi - tol and (abs(plo - pos) <= tol or abs(phi - pos) <= tol)
+                if phi - plo > tol and lo + tol < pp < hi - tol and (abs(plo - pos) <= tol or abs(phi - pos) <= tol)
                 and far_from_all(pp, allpos, PANEL_BORDER_TICKS)]
         if not meet:
             continue
@@ -120,9 +133,9 @@ def _titled(a: Axis, b_lo: float, b_hi: float, meet: list[Line], *, page: Page) 
     if not span:
         return False
     plo, phi = min(s[0] for s in span), max(s[1] for s in span)
-    for t in page.text_facts.nominal_labels:
-        c = t.get("center")
-        if c and b_lo < c[k] < b_hi and plo <= c[1 - k] <= phi and text_of(t).strip():
+    for t in page.text_facts.nominal_texts:
+        c = label_centre(t)
+        if c and b_lo < c[k] < b_hi and plo <= c[1 - k] <= phi and t.text.strip():
             return True
     return False
 
@@ -144,8 +157,8 @@ def _between_facing_axes(axes: list[Axis], debug: bool, *, page: Page) -> None:
                 key=lambda a: (round(a["lo"]), a["pos"]))
 
     def side(a: Axis) -> int:
-        cs = [mid_x(tx["bbox"]) for _, tx in a["labels"] if tx.get("bbox")]
-        return 0 if not cs else (-1 if sum(cs) / len(cs) < a["pos"] else 1)
+        cs = [mid_x(tx.bbox) for _, tx in a["labels"] if label_box(tx)]
+        return 0 if not cs else (-1 if exact_sum(cs) / len(cs) < a["pos"] else 1)
     for a, b in zip(ys, ys[1:]):
         if abs(a["lo"] - b["lo"]) > 1.0 or b["pos"] - a["pos"] < _FACING_MIN_PT or \
                 side(a) != -1 or side(b) != 1:
@@ -171,10 +184,11 @@ def _frame_side_axes(axes: list[Axis], hs_lines: list[Line], vs_lines: list[Line
     at its ends that carry no axis yet are tried with their two ends (and
     any ticks touching them) as tick positions; at least three labels must
     fit."""
+    filed = {"y": SortedIndex(vs_open, key=lambda ln: ln[2]), "x": SortedIndex(hs_open, key=lambda ln: ln[2])}
     for a in list(axes):
         if not a["has_line"]:
             continue
-        orient = "y" if a["orient"] == "x" else "x"
+        orient: Orient = "y" if a["orient"] == "x" else "x"
         lines = vs_lines if orient == "y" else hs_lines
         ticks = hs_open if orient == "y" else vs_open
         span = a["hi"] - a["lo"]
@@ -191,8 +205,13 @@ def _frame_side_axes(axes: list[Axis], hs_lines: list[Line], vs_lines: list[Line
                        if lo + tol < tp < hi - tol and thi - tlo < _FRAME_TICK_FRAC * (hi - lo)
                        and (abs(tlo - pos) <= _FRAME_TICK_PT or abs(thi - pos) <= _FRAME_TICK_PT
                             or tlo < pos < thi)]
+                by_ends: dict[tuple[float, float], list[float]] = {}
+                for tlo, thi, tp_ in own:
+                    by_ends.setdefault((round(tlo, 1), round(thi, 1)), []).append(tp_)
+                keys = {t for (tlo, thi), at in by_ends.items() for t in crossed_samples(at, tlo, thi, filed[orient])}
+                own = [t for t in own if t[2] not in keys]
                 L = max([thi - tlo for tlo, thi, _ in own] or [2.0])
-                tp = []
+                tp: list[float] = []
                 for q in sorted([lo, hi] + [t for _, _, t in own]):
                     if not tp or q - tp[-1] > TICK_SAME_PT:
                         tp.append(q)

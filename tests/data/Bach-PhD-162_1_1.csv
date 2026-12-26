@@ -1,0 +1,31 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,7.77620824,SQLite,blue,#0000ff
+1,1,box-q1,,0,14.91870972,SQLite,blue,#0000ff
+1,1,box-median,,0,15.48847636,SQLite,blue,#0000ff
+1,1,box-q3,,0,19.7241658,SQLite,blue,#0000ff
+1,1,box-max,,0,19.7241658,SQLite,blue,#0000ff
+1,1,filled-circle,,0,29.79926873,SQLite,mediumblue,#0000cc
+1,1,box-min,,0,0.908297,SAP HANA,blue,#0000ff
+1,1,box-q1,,0,10.551765,SAP HANA,blue,#0000ff
+1,1,box-median,,0,32.693551,SAP HANA,blue,#0000ff
+1,1,box-q3,,0,82.067242,SAP HANA,blue,#0000ff
+1,1,box-max,,0,176.250012,SAP HANA,blue,#0000ff
+1,1,filled-circle,,0,241.142849,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,264.500002,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,267.749994,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,271.9167,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,278.714283,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,282.25,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,300.666664,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,311.750027,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,360.499995,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,506.250053,SAP HANA,mediumblue,#0000cc
+1,1,filled-circle,,0,611.800029,SAP HANA,mediumblue,#0000cc
+1,1,box-min,,0,10.50547,SAP HANA with setup,blue,#0000ff
+1,1,box-q1,,0,147.86117,SAP HANA with setup,blue,#0000ff
+1,1,box-median,,0,493.18735,SAP HANA with setup,blue,#0000ff
+1,1,box-q3,,0,1263.02414,SAP HANA with setup,blue,#0000ff
+1,1,box-max,,0,2700.66643,SAP HANA with setup,blue,#0000ff
+1,1,filled-circle,,0,3605.00019,SAP HANA with setup,mediumblue,#0000cc
+1,1,filled-circle,,0,3618.00014,SAP HANA with setup,mediumblue,#0000cc
+1,1,filled-circle,,0,3960.50026,SAP HANA with setup,mediumblue,#0000cc

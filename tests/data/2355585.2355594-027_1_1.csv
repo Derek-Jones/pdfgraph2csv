@@ -1,13 +1,27 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,box-min,,0,#1,1.0730262,black,#000000
-1,1,box-q1,,0,#1,1.078761,black,#000000
-1,1,box-q3,,0,#1,1.0909475,black,#000000
-1,1,box-max,,0,#1,1.0969213,black,#000000
-1,1,box-min,,0,#2,1.0404692,black,#000000
-1,1,box-q1,,0,#2,1.0902307,black,#000000
-1,1,box-q3,,0,#2,1.136826,black,#000000
-1,1,box-max,,0,#2,1.1939948,black,#000000
-1,1,box-min,,0,#3,1.0033125,black,#000000
-1,1,box-q1,,0,#3,1.0763715,black,#000000
-1,1,box-q3,,0,#3,1.1383791,black,#000000
-1,1,box-max,,0,#3,1.2180093,black,#000000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,box-min,,0,ferret (I),Speedup,1.0730262,black,#000000
+1,1,box-q1,,0,ferret (I),Speedup,1.078761,black,#000000
+1,1,box-median,,0,ferret (I),Speedup,1.0849804,black,#000000
+1,1,box-q3,,0,ferret (I),Speedup,1.0909475,black,#000000
+1,1,box-max,,0,ferret (I),Speedup,1.0969213,black,#000000
+1,1,box-min,,0,x264 (L),Speedup,1.0404692,black,#000000
+1,1,box-q1,,0,x264 (L),Speedup,1.0902307,black,#000000
+1,1,box-median,,0,x264 (L),Speedup,1.1137606,black,#000000
+1,1,box-q3,,0,x264 (L),Speedup,1.136826,black,#000000
+1,1,box-max,,0,x264 (L),Speedup,1.1939948,black,#000000
+1,1,box-min,,0,freqmine (A),Speedup,1.0033125,black,#000000
+1,1,box-q1,,0,freqmine (A),Speedup,1.0763715,black,#000000
+1,1,box-median,,0,freqmine (A),Speedup,1.1052447,black,#000000
+1,1,box-q3,,0,freqmine (A),Speedup,1.1383791,black,#000000
+1,1,box-max,,0,freqmine (A),Speedup,1.2180093,black,#000000
+1,1,box-median,,0,ferret (I),Fraction,1.0000034,black,#000000
+1,1,box-min,,0,x264 (L),Fraction,0.9459766,black,#000000
+1,1,box-q1,,0,x264 (L),Fraction,0.9682513,black,#000000
+1,1,box-median,,0,x264 (L),Fraction,0.9748355,black,#000000
+1,1,box-q3,,0,x264 (L),Fraction,0.9882484,black,#000000
+1,1,box-max,,0,x264 (L),Fraction,0.9978609,black,#000000
+1,1,box-min,,0,freqmine (A),Fraction,0.8857151,black,#000000
+1,1,box-q1,,0,freqmine (A),Fraction,0.9294539,black,#000000
+1,1,box-median,,0,freqmine (A),Fraction,0.9452259,black,#000000
+1,1,box-q3,,0,freqmine (A),Fraction,0.9641978,black,#000000
+1,1,box-max,,0,freqmine (A),Fraction,0.9978609,black,#000000

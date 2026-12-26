@@ -12,6 +12,7 @@ from collections.abc import Sequence
 
 from .. import parts as partsmod
 from ..geometry import (
+    exact_sum,
     height,
     median,
     mid_x,
@@ -33,8 +34,8 @@ from ..model import (
     RectPart,
     Symbol,
     Text,
+    Tile,
     is_nominal,
-    text_of,
 )
 from ..parts import Parts, beside_tile, tile_place, tile_sized, tile_symbol, white_edge
 from ..scales import map_number
@@ -57,9 +58,9 @@ def _on_tile(s: Symbol, grid: PointGrid[Symbol]) -> bool:
     fitting inside it?  (A marker bigger than the tile across it is a point
     over the heat map: Energy-Efficient_GPU_AllocFreqMan-008's red and
     yellow circles, 2.9 pt across tiles 0.36 pt high.)"""
-    return any(abs(t["cx"] - s["cx"]) <= _ON_TILE * t["w"] and abs(t["cy"] - s["cy"]) <= _ON_TILE * t["h"]
-               and s.get("size", 0.0) <= _IN_TILE * min(t["w"], t["h"])
-               for t in grid.near(s["cx"], s["cy"]))
+    return any(abs(t.cx - s.cx) <= _ON_TILE * t.wide and abs(t.cy - s.cy) <= _ON_TILE * t.tall
+               and s.size <= _IN_TILE * min(t.wide, t.tall)
+               for t in grid.near(s.cx, s.cy))
 
 
 _IN_TILE = 1.1  # a mark in a tile: at most 1.1 times its smaller side
@@ -78,8 +79,8 @@ def _thin_frame(r: RectPart) -> bool:
     """Is a filled rectangle's outline thin, at most a tenth of its smaller
     side (the cell frames of 2016syllogisms-indvl-diffs-003's grey tables,
     each cell filled and outlined in one path, 0.16 pt round 6 x 5.4 pt)?"""
-    st = r["path"].style
-    return st is not None and st[0] is not None and float(st[0]) <= _TILE_FRAME_MAX * min(r["w"], r["h"])
+    lw = r["path"].line_width
+    return lw is not None and lw <= _TILE_FRAME_MAX * min(r["w"], r["h"])
 
 
 def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> list[Symbol]:
@@ -209,7 +210,7 @@ def _hexagon(p: Path) -> tuple[float, float, float, float] | None:
     if not (all(t > 0 for t in turns) or all(t < 0 for t in turns)):
         return None
     xs, ys = [v[0] for v in q], [v[1] for v in q]
-    return sum(xs) / 6, sum(ys) / 6, max(xs) - min(xs), max(ys) - min(ys)
+    return exact_sum(xs) / 6, exact_sum(ys) / 6, max(xs) - min(xs), max(ys) - min(ys)
 
 
 def hex_tiles(g: GraphOut, paths: list[Path]) -> list[Symbol]:
@@ -235,7 +236,7 @@ def hex_tiles(g: GraphOut, paths: list[Path]) -> list[Symbol]:
     hexes = [(p, h) for p, h in cands if abs(h[2] - hw) <= _HEX_SAME * hw and abs(h[3] - hh) <= _HEX_SAME * hh]
     if len(hexes) < _HEX_MIN:
         return []
-    grid = PointGrid(max(hw, hh))
+    grid: PointGrid[Box] = PointGrid(max(hw, hh))
     for _p, h in hexes:
         grid.add(h, h[0], h[1])
     # (neighbours: across a side - pointed-top hexagons side by side one
@@ -256,9 +257,9 @@ def hex_tiles(g: GraphOut, paths: list[Path]) -> list[Symbol]:
         return []
     out: list[Symbol] = []
     for p, (cx, cy, w, hgt) in hexes:
-        out.append({"shape": "tile", "cx": cx, "cy": cy, "size": w, "w": w, "h": hgt, "filled": True,
-                    "rgb": p.fill_rgb, "idx": p.idx, "res": p.draw.res, "tool": p.draw.tool,
-                    "clip": p.clip})
+        out.append(Tile(shape="tile", cx=cx, cy=cy, size=w, w=w, h=hgt, filled=True,
+                    rgb=p.fill_rgb, idx=p.idx, res=p.draw.res, tool=p.draw.tool,
+                    clip=p.clip))
     return out
 
 
@@ -275,6 +276,8 @@ def _cells(m: AxisMap, lo: float, hi: float, npx: int) -> list[float]:
     if m["kind"] != "linear" or not m.get("a"):
         return []
     span = abs(map_number(m, hi) - map_number(m, lo))
+    if not math.isfinite(span):      # (an axis of unread labels: heat-matplotlib-ps-f984cf07894c, pdf-stress)
+        return []
     n = round(span)
     if not 2 <= n <= npx or abs(span - n) > _CELLS_EVEN * n:
         return []
@@ -320,9 +323,9 @@ def image_tiles(g: GraphOut, pictures: Sequence[Picture]) -> list[Symbol]:
             r = min(h - 1, max(0, int((by1 - cy) / (by1 - by0) * h)))
             for cx in xs:
                 col = min(w - 1, max(0, int((cx - bx0) / (bx1 - bx0) * w)))
-                tiles.append({"shape": "tile", "cx": cx, "cy": cy, "size": min(cw, ch), "w": cw,
-                              "h": ch, "filled": True, "rgb": rgb[r * w + col], "idx": 0,   # (pictures get no step number)
-                              "picture": True})
+                tiles.append(Tile(shape="tile", cx=cx, cy=cy, size=min(cw, ch), w=cw,
+                              h=ch, filled=True, rgb=rgb[r * w + col], idx=0,   # (pictures get no step number)
+                              picture=True))
         return tiles
     return []
 
@@ -353,8 +356,8 @@ def _holds_colours(b: ColourBar, tiles: list[Symbol]) -> bool:
     cells: a quarter of them, if the bar's brightness reads the rest -
     bar_value_luma)?"""
     sample = tiles[::max(1, len(tiles) // 200)]
-    on = sum(1 for t in sample if (c := t["rgb"]) is not None and bar_value(b, c) is not None)
-    need = _LUMA_SHARE if sample[0].get("picture") and (c0 := sample[0]["rgb"]) is not None and \
+    on = sum(1 for t in sample if (c := t.rgb) is not None and bar_value(b, c) is not None)
+    need = _LUMA_SHARE if sample[0].picture and (c0 := sample[0].rgb) is not None and \
         bar_value_luma(b, c0) is not None \
         else _COLOUR_SHARE
     return on >= need * len(sample)
@@ -370,6 +373,16 @@ def _only_bar(g: GraphOut, bars: list[ColourBar], tiles: list[Symbol]) -> Colour
     return bars[0] if _holds_colours(bars[0], tiles) else None
 
 
+def _inner_bar(g: GraphOut, bars: list[ColourBar], tiles: list[Symbol]) -> ColourBar | None:
+    """The one colour bar standing inside graph g's plot, clear of its
+    tiles, that holds their colours: the legend of a row of triangular
+    maps, set in the empty corner of the last (ICSE24_Extrapolation-007)."""
+    x0, y0, x1, y1 = g["rect"]
+    inside = [b for b in bars if x0 <= b["box"][0] and b["box"][2] <= x1 and y0 <= b["box"][1] and b["box"][3] <= y1 and
+              not any(b["box"][0] <= t.cx <= b["box"][2] and b["box"][1] <= t.cy <= b["box"][3] for t in tiles)]
+    return inside[0] if len(inside) == 1 and _holds_colours(inside[0], tiles) else None
+
+
 _CELL_BAR_WIDTH = 1.05  # a cell's bar is at most 1.05 tile widths wide
 _CORNER_FRAC = 0.15     # a line's corner on a tile's corner within 0.15 of a tile (2610.03095v1-019)
 
@@ -379,22 +392,22 @@ def _cell_outlines(symbols: list[Symbol], tiles: list[Symbol], box: Box) -> set[
     edges, every corner of the line on a corner of the tiles (within 0.15 of
     a tile): outlines marking cells, no series (2610.03095v1-019's red
     staircases round each map's diagonal)."""
-    tw = median(t["w"] for t in tiles)
-    th = median(t["h"] for t in tiles)
+    tw = median(t.wide for t in tiles)
+    th = median(t.tall for t in tiles)
     corners: PointGrid[Point] = PointGrid(max(tw, th))
     for t in tiles:
         for dx in (-0.5, 0.5):
             for dy in (-0.5, 0.5):
-                q = (t["cx"] + dx * t["w"], t["cy"] + dy * t["h"])
+                q = (t.cx + dx * t.wide, t.cy + dy * t.tall)
                 corners.add(q, q[0], q[1])
     by_path: dict[int, list[Symbol]] = {}
     for s in symbols:
-        if s["shape"] == "line" and box[0] <= s["cx"] <= box[2] and box[1] <= s["cy"] <= box[3]:
-            by_path.setdefault(s["idx"], []).append(s)
+        if s.shape == "line" and box[0] <= s.cx <= box[2] and box[1] <= s.cy <= box[3]:
+            by_path.setdefault(s.idx, []).append(s)
     out: set[int] = set()
     for pts in by_path.values():
-        if len(pts) >= 2 and all(any(abs(q[0] - s["cx"]) <= _CORNER_FRAC * tw and abs(q[1] - s["cy"]) <= _CORNER_FRAC * th
-                                     for q in corners.near(s["cx"], s["cy"])) for s in pts):
+        if len(pts) >= 2 and all(any(abs(q[0] - s.cx) <= _CORNER_FRAC * tw and abs(q[1] - s.cy) <= _CORNER_FRAC * th
+                                     for q in corners.near(s.cx, s.cy)) for s in pts):
             out.update(id(s) for s in pts)
     return out
 
@@ -413,17 +426,17 @@ def _framed_cells(tiles: list[Symbol], paths: list[Path], parts: Parts | None) -
     boxes = list(parts.rings) + [r["box"] for r in parts.rects if r["stroked"]]
     if not boxes:
         return False
-    tw = median(t["w"] for t in tiles)
-    grid = PointGrid(max(tw, 1.0))
+    tw = median(t.wide for t in tiles)
+    grid: PointGrid[Box] = PointGrid(max(tw, 1.0))
     for b in boxes:
         grid.add(b, mid_x(b), mid_y(b))
 
     def framed(t: Symbol) -> bool:
-        return any(abs(mid_x(b) - t["cx"]) <= _CELL_FIT * t["w"] and
-                   abs(mid_y(b) - t["cy"]) <= _CELL_FIT * t["h"] and
-                   abs((width(b)) - t["w"]) <= _CELL_FIT * t["w"] and
-                   abs((height(b)) - t["h"]) <= _CELL_FIT * t["h"]
-                   for b in grid.near(t["cx"], t["cy"]))
+        return any(abs(mid_x(b) - t.cx) <= _CELL_FIT * t.wide and
+                   abs(mid_y(b) - t.cy) <= _CELL_FIT * t.tall and
+                   abs((width(b)) - t.wide) <= _CELL_FIT * t.wide and
+                   abs((height(b)) - t.tall) <= _CELL_FIT * t.tall
+                   for b in grid.near(t.cx, t.cy))
     return sum(1 for t in tiles if framed(t)) >= _CELL_FRAMED * len(tiles)
 
 
@@ -442,6 +455,11 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
     keys: list[Key] | None = None
     for g in graphs:
         tiles = heat_tiles(g, paths, parts) or hex_tiles(g, paths)
+        # (the dashes of lines read already, their outlines rectangles of
+        # one size: PhysRevA.104.012214-007)
+        lined = {s.idx for s in symbols if s.shape == "line"} if tiles else set()
+        if tiles and all(t.idx in lined for t in tiles):
+            tiles = []
         if not tiles:
             tiles = image_tiles(g, pictures)
         if not tiles and pictures:
@@ -451,13 +469,22 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
             tiles = key_tiles(g, pictures, keys) if keys else []
         if not tiles:
             continue
-        bar = graph_bar(g, bars, graphs) or _level_bar(g, bars, tiles) or _only_bar(g, bars, tiles)
+        bar = graph_bar(g, bars, graphs) or _level_bar(g, bars, tiles) or _only_bar(g, bars, tiles) or \
+            _inner_bar(g, bars, tiles)
+        # (a picture between number scales, with nothing to read its colours
+        # by, is a photograph or a map of shades: its pixels are no data, and
+        # the picture is warned of - variability-ibm-2006-004's three
+        # simulated images in greys, 230 x 230 pixels each, read as 10 x 201
+        # cells of no value)
+        if bar is None and all(t.picture and t.key_value is None for t in tiles) and \
+                not is_nominal(g["x"]) and not is_nominal(g["y"]):
+            continue
         for t in tiles:
-            if t.get("key_value") is not None:
+            if t.key_value is not None:
                 continue            # (its value a range, not a number)
-            t["value"] = bar_value(bar, c) if bar and (c := t["rgb"]) is not None else None
-            if bar and t["value"] is None and t.get("picture") and (c := t["rgb"]) is not None:
-                t["value"] = bar_value_luma(bar, c)
+            t.value = bar_value(bar, c) if bar and (c := t.rgb) is not None else None
+            if bar and t.value is None and t.picture and (c := t.rgb) is not None:
+                t.value = bar_value_luma(bar, c)
         if bar:
             g["value_name"] = value_name(bar, g.get("caption", ""), g.get("title", ""))
         elif _framed_cells(tiles, paths, parts):
@@ -466,30 +493,31 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
             # so for rationality-handbook-244's grey cells, "larger than
             # usual"; tiles are kept for colour bars' values and unframed maps
             for t in tiles:
-                w, h = t["w"], t["h"]
-                t["shape"] = "square" if min(w, h) >= _CELL_SQUARE * max(w, h) else "rectangle"
-                t["filled"] = True
-                t["cell"] = True
+                w, h = t.wide, t.tall
+                t.shape = "square" if min(w, h) >= _CELL_SQUARE * max(w, h) else "rectangle"
+                t.filled = True
+                if isinstance(t, Tile):
+                    t.cell = True
         # (marks on a tile's place, within a quarter of its size: the cell
         # squares of 2308.04785-006's correlation matrices)
-        grid: PointGrid[Symbol] = PointGrid(max(tiles[0]["w"], tiles[0]["h"]))
+        grid: PointGrid[Symbol] = PointGrid(max(tiles[0].wide, tiles[0].tall))
         for t in tiles:
-            grid.add(t, t["cx"], t["cy"])
+            grid.add(t, t.cx, t.cy)
         # (and bars made of the tiles' paths, or of the cut cells at the
         # plot's edges drawn among them: gopinath2014mutations-004's
         # smoothScatter columns of tiles read as 16 000 stacked bars)
         # (a bar no wider than a tile, its middle within a tile's width of
         # the tiles' area: the cells of the edge columns, drawn before and
         # after the rest and cut by the plot, are bars no more)
-        tw = median(t["w"] for t in tiles)
-        ax0 = min(t["cx"] - t["w"] / 2 for t in tiles) - tw
-        ax1 = max(t["cx"] + t["w"] / 2 for t in tiles) + tw
-        ay0 = min(t["cy"] - t["h"] / 2 for t in tiles) - tw
-        ay1 = max(t["cy"] + t["h"] / 2 for t in tiles) + tw
+        tw = median(t.wide for t in tiles)
+        ax0 = min(t.cx - t.wide / 2 for t in tiles) - tw
+        ax1 = max(t.cx + t.wide / 2 for t in tiles) + tw
+        ay0 = min(t.cy - t.tall / 2 for t in tiles) - tw
+        ay1 = max(t.cy + t.tall / 2 for t in tiles) + tw
 
         def cell(s: Symbol, widest: float = _CELL_BAR_WIDTH * tw, box: Box = (ax0, ay0, ax1, ay1)) -> bool:
-            return s["shape"] == "bar" and s["size"] <= widest and \
-                box[0] <= s["cx"] <= box[2] and box[1] <= s["cy"] <= box[3]
+            return s.shape == "bar" and s.size <= widest and \
+                box[0] <= s.cx <= box[2] and box[1] <= s.cy <= box[3]
         outlines = _cell_outlines(symbols, tiles, (ax0, ay0, ax1, ay1))
         symbols[:] = [s for s in symbols if not _on_tile(s, grid) and not cell(s) and id(s) not in outlines]
         symbols += tiles
@@ -514,11 +542,11 @@ def add_number_cells(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
         if mx["kind"] != "nominal" or my["kind"] != "nominal" or g.get("rot"):
             continue
         x0, y0, x1, y1 = g["rect"]
-        mine = [s for s in symbols if x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1]
-        if any(s["shape"] == "tile" or s.get("cell") for s in mine):
+        mine = [s for s in symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+        if any(s.shape == "tile" or s.cell for s in mine):
             continue
-        nums = [t for t in texts if _CELL_NUMBER.match(text_of(t).strip()) and
-                x0 <= t["center"][0] <= x1 and y0 <= t["center"][1] <= y1]
+        nums = [t for t in texts if _CELL_NUMBER.match(t.text.strip()) and
+                x0 <= t.center[0] <= x1 and y0 <= t.center[1] <= y1]
         if not numbers_on_colour(g, nums, paths):
             continue
         xs = sorted(p for p, _n in mx["ticks"])
@@ -531,22 +559,22 @@ def add_number_cells(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
         cells: list[Symbol] = []
         for cx in xs:
             for cy in ys:
-                inside = [t for t in nums if abs(t["center"][0] - cx) < hx and abs(t["center"][1] - cy) < hy]
+                inside = [t for t in nums if abs(t.center[0] - cx) < hx and abs(t.center[1] - cy) < hy]
                 if not inside:
                     continue
                 # (clockwise from the top: the quarter round the top first)
                 def turn(t: Text, cx: float = cx, cy: float = cy) -> float:
-                    return (math.atan2(t["center"][0] - cx, t["center"][1] - cy) + math.pi / 4) % (2 * math.pi)
+                    return (math.atan2(t.center[0] - cx, t.center[1] - cy) + math.pi / 4) % (2 * math.pi)
                 inside.sort(key=turn)
-                words = [text_of(t).strip().replace("\u2212", "-") for t in inside]
+                words = [t.text.strip().replace("\u2212", "-") for t in inside]
                 # (the colour under the first number: the cell's top)
-                tx, ty = inside[0]["center"]
+                tx, ty = inside[0].center
                 under = [p for p in fills if (b := path_bbox(p))[0] <= tx <= b[2] and b[1] <= ty <= b[3]]
                 top = under[-1] if under else None
-                cells.append({"shape": "square", "cx": cx, "cy": cy, "size": 2 * min(hx, hy), "w": 2 * hx, "h": 2 * hy,
-                              "filled": True, "rgb": top.fill_rgb if top is not None else None,
-                              "idx": top.idx if top is not None else inside[0].get("idx", 0),
-                              "cell": True, "label": ",".join(words)})
+                cells.append(Tile(shape="square", cx=cx, cy=cy, size=2 * min(hx, hy), w=2 * hx, h=2 * hy,
+                              filled=True, rgb=top.fill_rgb if top is not None else None,
+                              idx=top.idx if top is not None else inside[0].idx,
+                              cell=True, label=",".join(words)))
         if not cells:
             continue
         gone = {id(s) for s in mine}

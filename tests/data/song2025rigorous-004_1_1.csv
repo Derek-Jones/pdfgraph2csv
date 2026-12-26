@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,filled-circle,,0,2.738581999515e-01,2.62435841467e-01,black,#000000,
+1,1,filled-circle,,0,3.310919361957e-01,3.28742754525e-01,black,#000000,
+1,1,filled-circle,,0,1.518433051033e+00,1.500769840363e+00,black,#000000,Species-rich Lotka–Volterra
+1,1,filled-circle,,0,2.733824857896e+00,2.68878692424e+00,black,#000000,Chaotic food web
+1,1,filled-circle,,0,3.635755332832e+01,3.59044236947e+01,black,#000000,Complicated prey dynamics

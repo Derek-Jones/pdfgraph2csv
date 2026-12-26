@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..geometry import single_line
+from ..geometry import line_strokes
 from ..model import (
     Axis,
     GraphGeometry,
@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 _BROKEN_POS_PT = 1.0     # the two y axes on one line: within 1 pt
 _BROKEN_GAP_FRAC = 0.5   # the gap between the plots under half the shorter one's height
 _BROKEN_JUMP_FRAC = 0.5  # the upper scale jumps by half a label step or more
+_BROKEN_PACE = 2.0       # or rises at twice the lower one's pace, or half of it, or more (2605.22535v1-018: 6.3)
 _MARK_MAX_PT = 12.0      # a break mark: a slanted stroke 12 pt long or less (Gold_1-s2.0-S016764232400131X-main-031: 6.3; mpl-combo-broken-log, matplotlib's recipe: 10)
 _MARK_REACH_PT = 2.0     # crossing the y axis line's end within 2 pt
 
@@ -33,7 +34,8 @@ def broken_axis_graphs(s: GraphSearch) -> None:
     """Two plots stacked on one x axis (the upper one borrowing the lower
     one's), their y axes on one line, a gap under half the shorter one's
     height between them, the upper one's scale starting well above where
-    the lower one's would reach (by half a label step or more): one graph
+    the lower one's would reach (by half a label step or more), or going at
+    another pace: one graph
     whose y axis is broken between them, when break marks cross both ends
     of the gap (broken_proposals, settled by the resolver, pass after
     pass)."""
@@ -71,17 +73,11 @@ def _break_marks(paths: list[Path]) -> list[tuple[Point, Point]]:
     """Short slanted straight strokes (one segment, 12 pt long or less,
     neither level nor upright): the marks drawn where an axis is broken."""
     out = []
-    for p in paths:
-        if not p.stroke or p.fill:
-            continue
-        for sp in p.subpaths:
-            seg = single_line(sp)
-            if seg is None:
-                continue
-            a, b = seg
-            dx, dy = abs(b[0] - a[0]), abs(b[1] - a[1])
-            if 0.1 < dx and 0.1 < dy and dx * dx + dy * dy <= _MARK_MAX_PT ** 2:
-                out.append((a, b))
+    for p, seg in line_strokes(paths):
+        a, b = seg
+        dx, dy = abs(b[0] - a[0]), abs(b[1] - a[1])
+        if 0.1 < dx and 0.1 < dy and dx * dx + dy * dy <= _MARK_MAX_PT ** 2:
+            out.append((a, b))
     return out
 
 
@@ -150,7 +146,10 @@ def broken_proposals(graphs: list[GraphGeometry], marks: list[tuple[Point, Point
             # and by the lower one's (top stretch) carried on
             v_own = mb["a"] * yb["lo"] + mb["b"]
             v_on = ta * yb["lo"] + tb
-            if not step or (v_own - v_on) * (1 if ta > 0 else -1) < _BROKEN_JUMP_FRAC * step:
+            # (or going on from about there at another pace: 2605.22535v1-
+            # 018's commands, 0 to 260 below the marks, 200 to 1 300 above)
+            paced = mb["a"] * ta > 0 and max(mb["a"] / ta, ta / mb["a"]) >= _BROKEN_PACE
+            if not step or ((v_own - v_on) * (1 if ta > 0 else -1) < _BROKEN_JUMP_FRAC * step and not paced):
                 continue
             if not (_marked(marks, ya["pos"], ya["hi"]) and _marked(marks, yb["pos"], yb["lo"])):
                 continue
@@ -164,7 +163,8 @@ def broken_proposals(graphs: list[GraphGeometry], marks: list[tuple[Point, Point
             y = new_axis({**ya, "hi": yb["hi"], "map": pm,
                           "labels": [*split_labels(ya.get("labels") or ())[0], *split_labels(yb.get("labels") or ())[0]],
                           "tick_pos": list(ya.get("tick_pos") or ()) + list(yb.get("tick_pos") or ())})
-            g: GraphGeometry = {**lo, "y": y,
+            g: GraphGeometry = {**lo, "y": y, "stretches": [*(lo.get("stretches") or [(ya["lo"], ya["hi"], ma["a"], ma["b"])]),
+                                                            (yb["lo"], yb["hi"], mb["a"], mb["b"])],
                                 "rect": (min(lo["rect"][0], up["rect"][0]), lo["rect"][1],
                                          max(lo["rect"][2], up["rect"][2]), up["rect"][3])}
             out.append(Proposal("broken_axis_graphs", "a broken y axis", (id(lo), id(up)), g, (rank, n)))

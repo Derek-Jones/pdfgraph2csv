@@ -1,230 +1,230 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,line,,0,0.00242474,0.026538,lawngreen,#60ff00
-1,2,line,,0,0.01529063,0.0238854,lawngreen,#60ff00
-1,2,line,,0,0.02301875,0.0238854,lawngreen,#60ff00
-1,2,line,,0,0.03434009,0.0318708,lawngreen,#60ff00
-1,2,line,,0,0.04257232,0.037176,lawngreen,#60ff00
-1,2,line,,0,0.05235984,0.0557442,lawngreen,#60ff00
-1,2,line,,0,0.06523109,0.0690072,lawngreen,#60ff00
-1,2,line,,0,0.07346333,0.0981582,lawngreen,#60ff00
-1,2,line,,0,0.08633458,0.1273367,lawngreen,#60ff00
-1,2,line,,0,0.09714644,0.1697783,lawngreen,#60ff00
-1,2,line,,0,0.10537867,0.209595,lawngreen,#60ff00
-1,2,line,,0,0.11619053,0.2732297,lawngreen,#60ff00
-1,2,line,,0,0.12494834,0.3395447,lawngreen,#60ff00
-1,2,line,,0,0.13575483,0.3925967,lawngreen,#60ff00
-1,2,line,,0,0.14605183,0.4111649,lawngreen,#60ff00
-1,2,line,,0,0.15428407,0.4270805,lawngreen,#60ff00
-1,2,line,,0,0.16509592,0.4642169,lawngreen,#60ff00
-1,2,line,,0,0.17487808,0.4642169,lawngreen,#60ff00
-1,2,line,,0,0.18466023,0.4429961,lawngreen,#60ff00
-1,2,line,,0,0.18980605,0.0690127,violet,#d978ff
-1,2,line,,0,0.19032412,0.1247063,orangered,#ff6300
-1,2,line,,0,0.19495723,0.4403711,lawngreen,#60ff00
-1,2,line,,0,0.20473938,0.4615643,lawngreen,#60ff00
-1,2,line,,0,0.21452153,0.4403711,lawngreen,#60ff00
-1,2,line,,0,0.22429832,0.4429961,lawngreen,#60ff00
-1,2,line,,0,0.23459533,0.4642169,lawngreen,#60ff00
-1,2,line,,0,0.23511071,0.1247063,orangered,#ff6300
-1,2,line,,0,0.24489233,0.4827851,lawngreen,#60ff00
-1,2,line,,0,0.25415963,0.5093387,lawngreen,#60ff00
-1,2,line,,0,0.2623924,0.1247063,orangered,#ff6300
-1,2,line,,0,0.26548633,0.4960481,lawngreen,#60ff00
-1,2,line,,0,0.27371857,0.5039782,lawngreen,#60ff00
-1,2,line,,0,0.28504527,0.4880626,lawngreen,#60ff00
-1,2,line,,0,0.29431257,0.5172689,lawngreen,#60ff00
-1,2,line,,0,0.30511906,0.538462,lawngreen,#60ff00
-1,2,line,,0,0.31336471,0.0690127,violet,#d978ff
-1,2,line,,0,0.31490658,0.6021521,lawngreen,#60ff00
-1,2,line,,0,0.32520358,0.6419134,lawngreen,#60ff00
-1,2,line,,0,0.33498573,0.697618,lawngreen,#60ff00
-1,2,line,,0,0.3354979,0.0690127,violet,#d978ff
-1,2,line,,0,0.34528274,0.6790498,lawngreen,#60ff00
-1,2,line,,0,0.34836915,0.0690127,violet,#d978ff
-1,2,line,,0,0.35557974,0.6207202,lawngreen,#60ff00
-1,2,line,,0,0.35762895,0.1247063,orangered,#ff6300
-1,2,line,,0,0.36020534,0.0690127,violet,#d978ff
-1,2,line,,0,0.36587674,0.6154427,lawngreen,#60ff00
-1,2,line,,0,0.37461847,0.6207202,lawngreen,#60ff00
-1,2,line,,0,0.38233854,0.0690127,violet,#d978ff
-1,2,line,,0,0.38491547,0.6233728,lawngreen,#60ff00
-1,2,line,,0,0.3947003,0.0690127,violet,#d978ff
-1,2,line,,0,0.39470298,0.6499265,lawngreen,#60ff00
-1,2,line,,0,0.4008785,0.0928585,violet,#d978ff
-1,2,line,,0,0.40139121,0.1247063,orangered,#ff6300
-1,2,line,,0,0.40448514,0.7029508,lawngreen,#60ff00
-1,2,line,,0,0.41220521,0.1167319,violet,#d978ff
-1,2,line,,0,0.41580647,0.7453924,lawngreen,#60ff00
-1,2,line,,0,0.42301169,0.1379803,violet,#d978ff
-1,2,line,,0,0.42455893,0.7586554,lawngreen,#60ff00
-1,2,line,,0,0.42661672,0.286501,royalblue,#1f3cff
-1,2,line,,0,0.43433572,0.8063746,lawngreen,#60ff00
-1,2,line,,0,0.43897205,0.1167319,violet,#d978ff
-1,2,line,,0,0.442576,0.0928585,violet,#d978ff
-1,2,line,,0,0.44515293,0.870037,lawngreen,#60ff00
-1,2,line,,0,0.45492972,0.9522952,lawngreen,#60ff00
-1,2,line,,0,0.45647695,0.0690127,violet,#d978ff
-1,2,line,,0,0.46471187,0.9840711,lawngreen,#60ff00
-1,2,line,,0,0.46626018,0.2679328,royalblue,#1f3cff
-1,2,line,,0,0.4744892,0.371398,orangered,#ff6300
-1,2,line,,0,0.47500726,0.3024166,royalblue,#1f3cff
-1,2,line,,0,0.47500887,1.0185549,lawngreen,#60ff00
-1,2,line,,0,0.47603589,0.0928585,violet,#d978ff
-1,2,line,,0,0.48478566,1.0557466,lawngreen,#60ff00
-1,2,line,,0,0.48530856,0.1167319,violet,#d978ff
-1,2,line,,0,0.49045277,0.3024166,royalblue,#1f3cff
-1,2,line,,0,0.49405565,0.1618261,violet,#d978ff
-1,2,line,,0,0.49508267,1.0743148,lawngreen,#60ff00
-1,2,line,,0,0.50487018,1.1087986,lawngreen,#60ff00
-1,2,line,,0,0.50538235,0.1379803,violet,#d978ff
-1,2,line,,0,0.51516182,1.1459349,lawngreen,#60ff00
-1,2,line,,0,0.51773339,0.1379803,violet,#d978ff
-1,2,line,,0,0.51773661,0.2493784,orangered,#ff6300
-1,2,line,,0,0.52494397,1.2228327,lawngreen,#60ff00
-1,2,line,,0,0.52546258,0.4297414,royalblue,#1f3cff
-1,2,line,,0,0.52700069,0.2096005,violet,#d978ff
-1,2,line,,0,0.53472612,1.2997305,lawngreen,#60ff00
-1,2,line,,0,0.53627336,0.3952548,violet,#d978ff
-1,2,line,,0,0.53678391,0.5172772,royalblue,#1f3cff
-1,2,line,,0,0.54347911,0.6844047,orangered,#ff6300
-1,2,line,,0,0.54502313,1.4271105,lawngreen,#60ff00
-1,2,line,,0,0.54656499,0.3952548,violet,#d978ff
-1,2,line,,0,0.55532013,1.4376656,lawngreen,#60ff00
-1,2,line,,0,0.5578917,0.440349,violet,#d978ff
-1,2,line,,0,0.56355076,0.5596911,royalblue,#1f3cff
-1,2,line,,0,0.56458475,0.440349,violet,#d978ff
-1,2,line,,0,0.56509692,1.5092858,lawngreen,#60ff00
-1,2,line,,0,0.5697311,1.1167232,orangered,#ff6300
-1,2,line,,0,0.57436797,0.7745793,royalblue,#1f3cff
-1,2,line,,0,0.57487907,1.6180424,lawngreen,#60ff00
-1,2,line,,0,0.57488175,0.6021576,violet,#d978ff
-1,2,line,,0,0.58311399,0.6949709,violet,#d978ff
-1,2,line,,0,0.58517607,1.6631366,lawngreen,#60ff00
-1,2,line,,0,0.58672438,0.8594072,royalblue,#1f3cff
-1,2,line,,0,0.59341206,1.2466868,royalblue,#1f3cff
-1,2,line,,0,0.59495286,1.6313054,lawngreen,#60ff00
-1,2,line,,0,0.59701494,0.6949709,violet,#d978ff
-1,2,line,,0,0.59753301,1.6153843,orangered,#ff6300
-1,2,line,,0,0.60267937,1.5915247,royalblue,#1f3cff
-1,2,line,,0,0.60473769,0.8355587,violet,#d978ff
-1,2,line,,0,0.60524986,1.8010994,lawngreen,#60ff00
-1,2,line,,0,0.614005,0.8355587,violet,#d978ff
-1,2,line,,0,0.61451556,2.0636874,royalblue,#1f3cff
-1,2,line,,0,0.61503738,1.9072034,lawngreen,#60ff00
-1,2,line,,0,0.62532902,1.923119,lawngreen,#60ff00
-1,2,line,,0,0.62532955,2.1113927,orangered,#ff6300
-1,2,line,,0,0.6253317,0.9734939,violet,#d978ff
-1,2,line,,0,0.62635711,2.2360787,royalblue,#1f3cff
-1,2,line,,0,0.634599,1.0451141,violet,#d978ff
-1,2,line,,0,0.63510956,2.4933809,royalblue,#1f3cff
-1,2,line,,0,0.63511117,1.9867261,lawngreen,#60ff00
-1,2,line,,0,0.64489171,2.6657998,royalblue,#1f3cff
-1,2,line,,0,0.64540817,2.1008155,lawngreen,#60ff00
-1,2,line,,0,0.64592034,1.1140816,violet,#d978ff
-1,2,line,,0,0.65570356,2.6233582,royalblue,#1f3cff
-1,2,line,,0,0.65570517,2.1246889,lawngreen,#60ff00
-1,2,line,,0,0.65621734,1.3687036,violet,#d978ff
-1,2,line,,0,0.6649655,2.4509669,royalblue,#1f3cff
-1,2,line,,0,0.66548464,1.6233807,violet,#d978ff
-1,2,line,,0,0.66548732,2.1617976,lawngreen,#60ff00
-1,2,line,,0,0.6742371,1.8090351,violet,#d978ff
-1,2,line,,0,0.67475302,2.5384474,royalblue,#1f3cff
-1,2,line,,0,0.67526411,2.1061207,lawngreen,#60ff00
-1,2,line,,0,0.6788686,2.8010686,orangered,#ff6300
-1,2,line,,0,0.68452981,2.5384474,royalblue,#1f3cff
-1,2,line,,0,0.68504627,2.1512425,lawngreen,#60ff00
-1,2,line,,0,0.69482306,2.1724357,lawngreen,#60ff00
-1,2,line,,0,0.69482681,2.4084977,royalblue,#1f3cff
-1,2,line,,0,0.70409411,2.710894,royalblue,#1f3cff
-1,2,line,,0,0.70512006,2.1087457,lawngreen,#60ff00
-1,2,line,,0,0.70512274,1.994717,violet,#d978ff
-1,2,line,,0,0.71490596,3.570281,royalblue,#1f3cff
-1,2,line,,0,0.71490757,2.0902051,lawngreen,#60ff00
-1,2,line,,0,0.71593459,2.087558,violet,#d978ff
-1,2,line,,0,0.72520189,2.3209591,violet,#d978ff
-1,2,line,,0,0.72520297,3.527867,royalblue,#1f3cff
-1,2,line,,0,0.72520457,2.198934,lawngreen,#60ff00
-1,2,line,,0,0.72725915,3.1008123,orangered,#ff6300
-1,2,line,,0,0.73497868,2.6445763,violet,#d978ff
-1,2,line,,0,0.73549621,2.1857263,lawngreen,#60ff00
-1,2,line,,0,0.73549997,4.0000021,royalblue,#1f3cff
-1,2,line,,0,0.74476191,4.34484,royalblue,#1f3cff
-1,2,line,,0,0.74476352,2.2148496,lawngreen,#60ff00
-1,2,line,,0,0.74527568,3.0848802,violet,#d978ff
-1,2,line,,0,0.7545403,2.2626241,lawngreen,#60ff00
-1,2,line,,0,0.75454299,3.2944355,violet,#d978ff
-1,2,line,,0,0.75454406,4.1299795,royalblue,#1f3cff
-1,2,line,,0,0.76381136,3.6127226,royalblue,#1f3cff
-1,2,line,,0,0.76535752,2.2732068,lawngreen,#60ff00
-1,2,line,,0,0.76586969,3.1326269,violet,#d978ff
-1,2,line,,0,0.77204574,3.4774538,orangered,#ff6300
-1,2,line,,0,0.77461946,2.2175022,lawngreen,#60ff00
-1,2,line,,0,0.77513699,2.9920668,violet,#d978ff
-1,2,line,,0,0.77565291,3.7427,royalblue,#1f3cff
-1,2,line,,0,0.78440536,3.570281,royalblue,#1f3cff
-1,2,line,,0,0.78491646,2.1299665,lawngreen,#60ff00
-1,2,line,,0,0.78491914,3.1087536,violet,#d978ff
-1,2,line,,0,0.79469593,3.4323707,violet,#d978ff
-1,2,line,,0,0.79521346,2.0292229,lawngreen,#60ff00
-1,2,line,,0,0.7957267,3.2254707,royalblue,#1f3cff
-1,2,line,,0,0.80499401,3.527867,royalblue,#1f3cff
-1,2,line,,0,0.80551047,1.9204111,lawngreen,#60ff00
-1,2,line,,0,0.80602263,3.5490851,violet,#d978ff
-1,2,line,,0,0.81477777,1.8249451,lawngreen,#60ff00
-1,2,line,,0,0.81580586,3.1405875,royalblue,#1f3cff
-1,2,line,,0,0.82506994,2.9814454,orangered,#ff6300
-1,2,line,,0,0.82507316,2.9681685,royalblue,#1f3cff
-1,2,line,,0,0.82507477,1.7241464,lawngreen,#60ff00
-1,2,line,,0,0.83485156,1.657859,lawngreen,#60ff00
-1,2,line,,0,0.8363945,2.6657998,royalblue,#1f3cff
-1,2,line,,0,0.8446321,2.710894,royalblue,#1f3cff
-1,2,line,,0,0.84514856,1.5331868,lawngreen,#60ff00
-1,2,line,,0,0.85544395,2.3660837,royalblue,#1f3cff
-1,2,line,,0,0.85544556,1.4562338,lawngreen,#60ff00
-1,2,line,,0,0.86471126,2.3236145,royalblue,#1f3cff
-1,2,line,,0,0.86522503,3.6657718,violet,#d978ff
-1,2,line,,0,0.86522771,1.2997305,lawngreen,#60ff00
-1,2,line,,0,0.8719213,2.2360649,orangered,#ff6300
-1,2,line,,0,0.87552204,3.710866,violet,#d978ff
-1,2,line,,0,0.87552311,2.1087539,royalblue,#1f3cff
-1,2,line,,0,0.87552472,1.1830437,lawngreen,#60ff00
-1,2,line,,0,0.88478666,1.0451085,lawngreen,#60ff00
-1,2,line,,0,0.88581904,3.803707,violet,#d978ff
-1,2,line,,0,0.88684445,2.0636874,royalblue,#1f3cff
-1,2,line,,0,0.89148024,1.3660675,orangered,#ff6300
-1,2,line,,0,0.89457149,3.710866,violet,#d978ff
-1,2,line,,0,0.89508366,0.9390046,lawngreen,#60ff00
-1,2,line,,0,0.89611175,1.7639713,royalblue,#1f3cff
-1,2,line,,0,0.90486581,0.8063746,lawngreen,#60ff00
-1,2,line,,0,0.90537905,1.5066415,royalblue,#1f3cff
-1,2,line,,0,0.90589283,3.3872765,violet,#d978ff
-1,2,line,,0,0.91464635,1.3766918,royalblue,#1f3cff
-1,2,line,,0,0.91464796,0.7056034,lawngreen,#60ff00
-1,2,line,,0,0.91568034,2.854104,violet,#d978ff
-1,2,line,,0,0.92236374,1.289156,royalblue,#1f3cff
-1,2,line,,0,0.92494496,0.5862365,lawngreen,#60ff00
-1,2,line,,0,0.92545713,2.6207029,violet,#d978ff
-1,2,line,,0,0.93472712,0.5039782,lawngreen,#60ff00
-1,2,line,,0,0.93575414,1.970816,violet,#d978ff
-1,2,line,,0,0.93575521,0.9894122,royalblue,#1f3cff
-1,2,line,,0,0.94450391,0.4138175,lawngreen,#60ff00
-1,2,line,,0,0.94450659,1.6710723,violet,#d978ff
-1,2,line,,0,0.94604685,0.6870435,royalblue,#1f3cff
-1,2,line,,0,0.95119749,0.4960425,orangered,#ff6300
-1,2,line,,0,0.95531576,0.3156989,lawngreen,#60ff00
-1,2,line,,0,0.95583436,0.6021603,royalblue,#1f3cff
-1,2,line,,0,0.96458574,1.2520168,violet,#d978ff
-1,2,line,,0,0.96612225,0.2493563,lawngreen,#60ff00
-1,2,line,,0,0.9671557,0.5172772,royalblue,#1f3cff
-1,2,line,,0,0.97384875,0.4297414,royalblue,#1f3cff
-1,2,line,,0,0.97487738,0.9734939,violet,#d978ff
-1,2,line,,0,0.97590976,0.2148725,lawngreen,#60ff00
-1,2,line,,0,0.98362715,0.1697783,lawngreen,#60ff00
-1,2,line,,0,0.98620408,0.6499044,violet,#d978ff
-1,2,line,,0,0.98723486,0.1963126,royalblue,#1f3cff
-1,2,line,,0,0.99495439,0.1247063,orangered,#ff6300
-1,2,line,,0,0.99546709,0.1963126,royalblue,#1f3cff
-1,2,line,,0,0.9954687,0.1273367,lawngreen,#60ff00
-1,2,line,,0,0.99547138,0.3236346,violet,#d978ff
-1,2,line,,0,1.0037063,0.1087962,lawngreen,#60ff00
-1,2,line,,0,1.00731294,0.1856995,violet,#d978ff
+1,2,line,Mobile phone,0,0.00250476,0.0265184,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.01536924,0.0238658,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.02309651,0.0238658,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.03441661,0.0318513,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.04264794,0.0371565,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.05243439,0.0557248,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.06530423,0.0689878,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.07353557,0.0981389,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.08640541,0.1273177,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.09721608,0.1697594,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.10544742,0.2095762,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.11625809,0.2732113,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.12501494,0.3395266,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.13582025,0.3925788,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.14611612,0.4111471,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.15434746,0.4270628,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.16515813,0.4641993,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.17493921,0.4641993,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.18472029,0.4429784,lawngreen,#60ff00
+1,2,line,Twitter,0,0.18986555,0.0689934,violet,#d978ff
+1,2,line,Email,0,0.19038356,0.1246871,orangered,#ff6300
+1,2,line,Mobile phone,0,0.19501617,0.4403534,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.20479725,0.4615467,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.21457833,0.4403534,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.22435405,0.4429784,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.23464992,0.4641993,lawngreen,#60ff00
+1,2,line,Email,0,0.23516525,0.1246871,orangered,#ff6300
+1,2,line,Mobile phone,0,0.2449458,0.4827676,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.25421208,0.5093213,lawngreen,#60ff00
+1,2,line,Email,0,0.26244396,0.1246871,orangered,#ff6300
+1,2,line,Mobile phone,0,0.26553755,0.4960307,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.27376888,0.5039609,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.28509435,0.4880452,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.29436063,0.5172515,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.30516594,0.5384448,lawngreen,#60ff00
+1,2,line,Twitter,0,0.31341068,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.31495238,0.6021351,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.32524826,0.6418967,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.33502934,0.6976015,lawngreen,#60ff00
+1,2,line,Twitter,0,0.33554145,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.34532521,0.6790332,lawngreen,#60ff00
+1,2,line,Twitter,0,0.3484113,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.35562109,0.6207034,lawngreen,#60ff00
+1,2,line,Email,0,0.35767008,0.1246871,orangered,#ff6300
+1,2,line,Twitter,0,0.36024619,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.36591696,0.6154258,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.37465773,0.6207034,lawngreen,#60ff00
+1,2,line,Twitter,0,0.38237696,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.38495361,0.623356,lawngreen,#60ff00
+1,2,line,Twitter,0,0.39473737,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.39474005,0.6499098,lawngreen,#60ff00
+1,2,line,Twitter,0,0.4009149,0.0928392,violet,#d978ff
+1,2,line,Email,0,0.40142754,0.1246871,orangered,#ff6300
+1,2,line,Mobile phone,0,0.40452113,0.7029344,lawngreen,#60ff00
+1,2,line,Twitter,0,0.41224036,0.1167127,violet,#d978ff
+1,2,line,Mobile phone,0,0.41584123,0.7453761,lawngreen,#60ff00
+1,2,line,Twitter,0,0.42304566,0.1379613,violet,#d978ff
+1,2,line,Mobile phone,0,0.42459273,0.7586392,lawngreen,#60ff00
+1,2,line,Message,0,0.42665029,0.2864826,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.43436845,0.8063586,lawngreen,#60ff00
+1,2,line,Twitter,0,0.43900427,0.1167127,violet,#d978ff
+1,2,line,Twitter,0,0.44260783,0.0928392,violet,#d978ff
+1,2,line,Mobile phone,0,0.44518448,0.8700212,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.45496019,0.9522798,lawngreen,#60ff00
+1,2,line,Twitter,0,0.45650726,0.0689934,violet,#d978ff
+1,2,line,Mobile phone,0,0.46474128,0.9840559,lawngreen,#60ff00
+1,2,line,Message,0,0.46628941,0.2679144,royalblue,#1f3cff
+1,2,line,Email,0,0.47451753,0.37138,orangered,#ff6300
+1,2,line,Message,0,0.47503554,0.3023983,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.47503715,1.0185399,lawngreen,#60ff00
+1,2,line,Twitter,0,0.47606406,0.0928392,violet,#d978ff
+1,2,line,Mobile phone,0,0.48481287,1.0557317,lawngreen,#60ff00
+1,2,line,Twitter,0,0.48533571,0.1167127,violet,#d978ff
+1,2,line,Message,0,0.49047935,0.3023983,royalblue,#1f3cff
+1,2,line,Twitter,0,0.49408184,0.1618071,violet,#d978ff
+1,2,line,Mobile phone,0,0.49510874,1.0743,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.50489519,1.1087839,lawngreen,#60ff00
+1,2,line,Twitter,0,0.5054073,0.1379613,violet,#d978ff
+1,2,line,Mobile phone,0,0.5151857,1.1459205,lawngreen,#60ff00
+1,2,line,Twitter,0,0.51775699,0.1379613,violet,#d978ff
+1,2,line,Email,0,0.51776021,0.2493599,orangered,#ff6300
+1,2,line,Mobile phone,0,0.52496678,1.2228186,lawngreen,#60ff00
+1,2,line,Message,0,0.52548533,0.4297237,royalblue,#1f3cff
+1,2,line,Twitter,0,0.52702328,0.2095818,violet,#d978ff
+1,2,line,Mobile phone,0,0.53474786,1.2997167,lawngreen,#60ff00
+1,2,line,Twitter,0,0.53629493,0.3952369,violet,#d978ff
+1,2,line,Message,0,0.53680543,0.5172598,royalblue,#1f3cff
+1,2,line,Email,0,0.54349989,0.6843882,orangered,#ff6300
+1,2,line,Mobile phone,0,0.54504374,1.4270973,lawngreen,#60ff00
+1,2,line,Twitter,0,0.54658544,0.3952369,violet,#d978ff
+1,2,line,Mobile phone,0,0.55533961,1.4376525,lawngreen,#60ff00
+1,2,line,Twitter,0,0.5579109,0.4403313,violet,#d978ff
+1,2,line,Message,0,0.56356934,0.559674,royalblue,#1f3cff
+1,2,line,Twitter,0,0.56460322,0.4403313,violet,#d978ff
+1,2,line,Mobile phone,0,0.56511533,1.509273,lawngreen,#60ff00
+1,2,line,Email,0,0.56974901,1.1167086,orangered,#ff6300
+1,2,line,Message,0,0.57438537,0.7745632,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.57489641,1.6180301,lawngreen,#60ff00
+1,2,line,Twitter,0,0.57489909,0.6021406,violet,#d978ff
+1,2,line,Twitter,0,0.58313043,0.6949544,violet,#d978ff
+1,2,line,Mobile phone,0,0.58519229,1.6631245,lawngreen,#60ff00
+1,2,line,Message,0,0.58674042,0.8593915,royalblue,#1f3cff
+1,2,line,Message,0,0.59342738,1.2466727,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.59496801,1.6312931,lawngreen,#60ff00
+1,2,line,Twitter,0,0.59702986,0.6949544,violet,#d978ff
+1,2,line,Email,0,0.59754787,1.6153719,orangered,#ff6300
+1,2,line,Message,0,0.60269367,1.5915122,royalblue,#1f3cff
+1,2,line,Twitter,0,0.60475177,0.8355428,violet,#d978ff
+1,2,line,Mobile phone,0,0.60526388,1.8010879,lawngreen,#60ff00
+1,2,line,Twitter,0,0.61401806,0.8355428,violet,#d978ff
+1,2,line,Message,0,0.61452856,2.0636771,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.61505032,1.9071923,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.62534084,1.923108,lawngreen,#60ff00
+1,2,line,Email,0,0.62534137,2.1113826,orangered,#ff6300
+1,2,line,Twitter,0,0.62534352,0.9734786,violet,#d978ff
+1,2,line,Message,0,0.62636882,2.2360692,royalblue,#1f3cff
+1,2,line,Twitter,0,0.63460981,1.0450991,violet,#d978ff
+1,2,line,Message,0,0.63512031,2.4933725,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.63512192,1.9867154,lawngreen,#60ff00
+1,2,line,Message,0,0.64490139,2.6657923,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.64541779,2.1008054,lawngreen,#60ff00
+1,2,line,Twitter,0,0.64592991,1.114067,violet,#d978ff
+1,2,line,Message,0,0.65571206,2.6233505,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.65571367,2.1246789,lawngreen,#60ff00
+1,2,line,Twitter,0,0.65622578,1.3686901,violet,#d978ff
+1,2,line,Message,0,0.66497298,2.4509584,royalblue,#1f3cff
+1,2,line,Twitter,0,0.66549207,1.6233684,violet,#d978ff
+1,2,line,Mobile phone,0,0.66549475,2.1617878,lawngreen,#60ff00
+1,2,line,Twitter,0,0.67424356,1.8090236,violet,#d978ff
+1,2,line,Message,0,0.67475943,2.5384393,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.67527047,2.1061106,lawngreen,#60ff00
+1,2,line,Email,0,0.67887456,2.8010616,orangered,#ff6300
+1,2,line,Message,0,0.68453515,2.5384393,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.68505155,2.1512326,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.69482727,2.1724259,lawngreen,#60ff00
+1,2,line,Message,0,0.69483102,2.4084889,royalblue,#1f3cff
+1,2,line,Message,0,0.70409731,2.7108867,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.70512314,2.1087356,lawngreen,#60ff00
+1,2,line,Twitter,0,0.70512582,1.9947064,violet,#d978ff
+1,2,line,Message,0,0.71490798,3.5702775,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.71490959,2.0901949,lawngreen,#60ff00
+1,2,line,Twitter,0,0.71593649,2.0875478,violet,#d978ff
+1,2,line,Twitter,0,0.72520278,2.32095,violet,#d978ff
+1,2,line,Message,0,0.72520385,3.5278634,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.72520546,2.1989244,lawngreen,#60ff00
+1,2,line,Email,0,0.72725981,3.1008067,orangered,#ff6300
+1,2,line,Twitter,0,0.7349785,2.6445686,violet,#d978ff
+1,2,line,Mobile phone,0,0.73549597,2.1857166,lawngreen,#60ff00
+1,2,line,Message,0,0.73549973,4.0000006,royalblue,#1f3cff
+1,2,line,Message,0,0.74476065,4.3448401,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.74476226,2.21484,lawngreen,#60ff00
+1,2,line,Twitter,0,0.74527437,3.0848745,violet,#d978ff
+1,2,line,Mobile phone,0,0.75453798,2.2626147,lawngreen,#60ff00
+1,2,line,Twitter,0,0.75454066,3.2944308,violet,#d978ff
+1,2,line,Message,0,0.75454173,4.1299786,royalblue,#1f3cff
+1,2,line,Message,0,0.76380802,3.6127193,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.76535401,2.2731975,lawngreen,#60ff00
+1,2,line,Twitter,0,0.76586612,3.1326215,violet,#d978ff
+1,2,line,Email,0,0.7720415,3.4774499,orangered,#ff6300
+1,2,line,Mobile phone,0,0.77461494,2.2174926,lawngreen,#60ff00
+1,2,line,Twitter,0,0.77513241,2.9920607,violet,#d978ff
+1,2,line,Message,0,0.77564828,3.7426973,royalblue,#1f3cff
+1,2,line,Message,0,0.78439977,3.5702775,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.78491081,2.1299565,lawngreen,#60ff00
+1,2,line,Twitter,0,0.78491349,3.108748,violet,#d978ff
+1,2,line,Twitter,0,0.79468921,3.4323666,violet,#d978ff
+1,2,line,Mobile phone,0,0.79520668,2.0292125,lawngreen,#60ff00
+1,2,line,Message,0,0.79571987,3.2254657,royalblue,#1f3cff
+1,2,line,Message,0,0.80498616,3.5278634,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.80550256,1.9204001,lawngreen,#60ff00
+1,2,line,Twitter,0,0.80601467,3.5490815,violet,#d978ff
+1,2,line,Mobile phone,0,0.81476885,1.8249338,lawngreen,#60ff00
+1,2,line,Message,0,0.81579683,3.1405821,royalblue,#1f3cff
+1,2,line,Email,0,0.8250599,2.9814392,orangered,#ff6300
+1,2,line,Message,0,0.82506311,2.9681623,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.82506472,1.7241345,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.83484044,1.6578469,lawngreen,#60ff00
+1,2,line,Message,0,0.83638321,2.6657923,royalblue,#1f3cff
+1,2,line,Message,0,0.84461991,2.7108867,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.84513632,1.5331741,lawngreen,#60ff00
+1,2,line,Message,0,0.85543058,2.3660748,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.85543219,1.4562208,lawngreen,#60ff00
+1,2,line,Message,0,0.86469687,2.3236054,royalblue,#1f3cff
+1,2,line,Twitter,0,0.86521059,3.6657688,violet,#d978ff
+1,2,line,Mobile phone,0,0.86521327,1.2997167,lawngreen,#60ff00
+1,2,line,Email,0,0.87190613,2.2360554,orangered,#ff6300
+1,2,line,Twitter,0,0.87550647,3.7108632,violet,#d978ff
+1,2,line,Message,0,0.87550754,2.1087438,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.87550915,1.1830294,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.88477007,1.0450936,lawngreen,#60ff00
+1,2,line,Twitter,0,0.88580234,3.8037046,violet,#d978ff
+1,2,line,Message,0,0.88682764,2.0636771,royalblue,#1f3cff
+1,2,line,Email,0,0.89146293,1.3660541,orangered,#ff6300
+1,2,line,Twitter,0,0.89455383,3.7108632,violet,#d978ff
+1,2,line,Mobile phone,0,0.89506595,0.9389891,lawngreen,#60ff00
+1,2,line,Message,0,0.89609393,1.7639596,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.90484703,0.8063586,lawngreen,#60ff00
+1,2,line,Message,0,0.90536021,1.5066287,royalblue,#1f3cff
+1,2,line,Twitter,0,0.90587393,3.3872722,violet,#d978ff
+1,2,line,Message,0,0.9146265,1.3766783,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.91462811,0.705587,lawngreen,#60ff00
+1,2,line,Twitter,0,0.91566038,2.8540973,violet,#d978ff
+1,2,line,Message,0,0.92234304,1.2891422,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.92492398,0.5862194,lawngreen,#60ff00
+1,2,line,Twitter,0,0.9254361,2.6206951,violet,#d978ff
+1,2,line,Mobile phone,0,0.93470506,0.5039609,lawngreen,#60ff00
+1,2,line,Twitter,0,0.93573197,1.9708053,violet,#d978ff
+1,2,line,Message,0,0.93573304,0.9893971,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.94448078,0.4137997,lawngreen,#60ff00
+1,2,line,Twitter,0,0.94448346,1.6710602,violet,#d978ff
+1,2,line,Message,0,0.94602356,0.687027,royalblue,#1f3cff
+1,2,line,Email,0,0.95117364,0.4960251,orangered,#ff6300
+1,2,line,Mobile phone,0,0.95529145,0.3156807,lawngreen,#60ff00
+1,2,line,Message,0,0.95581,0.6021434,royalblue,#1f3cff
+1,2,line,Twitter,0,0.96456042,1.2520028,violet,#d978ff
+1,2,line,Mobile phone,0,0.96609676,0.2493378,lawngreen,#60ff00
+1,2,line,Message,0,0.9671301,0.5172598,royalblue,#1f3cff
+1,2,line,Message,0,0.97382242,0.4297237,royalblue,#1f3cff
+1,2,line,Twitter,0,0.97485093,0.9734786,violet,#d978ff
+1,2,line,Mobile phone,0,0.9758832,0.2148538,lawngreen,#60ff00
+1,2,line,Mobile phone,0,0.98359975,0.1697594,lawngreen,#60ff00
+1,2,line,Twitter,0,0.9861764,0.6498876,violet,#d978ff
+1,2,line,Message,0,0.98720706,0.1962938,royalblue,#1f3cff
+1,2,line,Email,0,0.99492574,0.1246871,orangered,#ff6300
+1,2,line,Message,0,0.99543839,0.1962938,royalblue,#1f3cff
+1,2,line,Mobile phone,0,0.99544,0.1273177,lawngreen,#60ff00
+1,2,line,Twitter,0,0.99544268,0.3236164,violet,#d978ff
+1,2,line,Mobile phone,0,1.0036767,0.108777,lawngreen,#60ff00
+1,2,line,Twitter,0,1.00728294,0.1856806,violet,#d978ff

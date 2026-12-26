@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,Commmits,17,white,#ffffff
+1,1,box-q1,,0,Commmits,1472,white,#ffffff
+1,1,box-median,,0,Commmits,3679,white,#ffffff
+1,1,box-q3,,0,Commmits,8866,white,#ffffff
+1,1,box-max,,0,Commmits,19910,white,#ffffff

@@ -1,9 +1,9 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
 1,2,open-circle,,0,6.13908,21.31361,mediumslateblue,#6666ff,5.71989,6.55828,20.78429,21.84292
 1,2,open-circle,,0,6.1755,16.90143,mediumslateblue,#6666ff,5.7563,6.59469,16.37212,17.43075
-1,2,filled-circle,,1,7.06892,39.61646,mediumslateblue,#6666ff,6.64972,7.48811,39.08715,40.14578
-1,2,filled-circle,,1,7.06892,36.49063,salmon,#ff6666,6.64972,7.48811,35.96132,37.01994
-1,2,filled-circle,,1,7.06892,33.3648,sandybrown,#ffc966,6.64972,7.48811,32.83549,33.89411
+1,2,filled-circle,50ms,1,7.06892,39.61646,mediumslateblue,#6666ff,6.64972,7.48811,39.08715,40.14578
+1,2,filled-circle,150ms,1,7.06892,36.49063,salmon,#ff6666,6.64972,7.48811,35.96132,37.01994
+1,2,filled-circle,450ms,1,7.06892,33.3648,sandybrown,#ffc966,6.64972,7.48811,32.83549,33.89411
 1,2,open-circle,,0,8.91326,21.42897,salmon,#ff6666,8.49406,9.33246,20.89966,21.95828
 1,2,open-circle,,0,9.02972,18.97445,mediumslateblue,#6666ff,8.61053,9.44892,18.44514,19.50376
 1,2,open-circle,,0,9.78703,17.53249,mediumslateblue,#6666ff,9.36783,10.2062,17.00318,18.0618

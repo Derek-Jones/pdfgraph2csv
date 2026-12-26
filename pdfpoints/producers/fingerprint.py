@@ -25,7 +25,7 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
-from ..geometry import height, path_bbox, width
+from ..geometry import exact_sum, height, path_bbox, width
 from ..model import Box, Path
 
 _MARKER_MAX_PT = 25.0     # marker candidates: paths up to 25 pt across
@@ -68,7 +68,7 @@ def page_features(paths: list[Path], glyph_markers: int, fonts: list[tuple[str, 
         if min(w, h) < _THIN_PT and len(p.subpaths) < 2:
             continue
         cands.append((p, b))
-    decs = Counter(p.style[3] for p, _ in cands if p.style and p.style[3] is not None)
+    decs = Counter(p.style.decimals for p, _ in cands if p.style and p.style.decimals is not None)
     feat["numbers.marker_decimals"] = decs.most_common(1)[0][0] if decs else None
     cols: list[str] = []
     for p, _ in cands:
@@ -76,13 +76,13 @@ def page_features(paths: list[Path], glyph_markers: int, fonts: list[tuple[str, 
         if c and c not in cols:
             cols.append(c)
     feat["palette.first_colours"] = ",".join(cols[:3]) or "-"
-    widths = sorted({round(float(p.style[0]), 2) for p, _ in cands if p.stroke and p.style and p.style[0]})
+    widths = sorted({round(p.line_width, 2) for p, _ in cands if p.stroke and p.line_width})
     feat["widths.marker_stroke"] = ",".join(f"{w:g}" for w in widths[:3]) or "-"
-    feat["caps_joins"] = ",".join(sorted({f"{p.style[1]}/{p.style[2]}" for p, _ in cands
+    feat["caps_joins"] = ",".join(sorted({f"{p.style.cap}/{p.style.join}" for p, _ in cands
                                           if p.stroke and p.style})) or "-"
     curves = Counter(n for p, _ in cands if (n := sum(1 for sp in p.subpaths for s in sp.segs if s[0] == "c")))
     feat["marker.circle_curves"] = curves.most_common(1)[0][0] if curves else 0
-    kinds = {"form" if p.style and p.style[4] else "path" for p, _ in cands}
+    kinds = {"form" if p.style and p.style.form else "path" for p, _ in cands}
     if glyph_markers:
         kinds.add("glyph")
     feat["marker.drawn_as"] = ",".join(sorted(kinds)) or "-"
@@ -111,7 +111,7 @@ def _scores(feat: dict[str, Any], c: dict[str, Any]) -> dict[str, float]:
     pdf-habits.sh: its "score" field), for the features it was trained on
     that were worked out here."""
     labels: dict[str, int] = c.get("labels") or {}
-    total = sum(labels.values())
+    total = sum(labels.values())  # whole numbers
     counts: dict[str, dict[str, dict[str, int]]] = c.get("counts") or {}
     packed = "values" not in c                       # (revision 3: defaults, string keys)
     strv = set(c.get("string_valued") or ())
@@ -143,7 +143,7 @@ def guess(feat: dict[str, Any], records: dict[str, dict[str, Any]]) -> dict[str,
         if not sc:
             continue
         top = max(sc.values())
-        z = sum(math.exp(v - top) for v in sc.values())
+        z = exact_sum(math.exp(v - top) for v in sc.values())
         ranked = sorted(((lab, math.exp(v - top) / z) for lab, v in sc.items()), key=lambda kv: -kv[1])
         if best is None or ranked[0][1] > best[0]:
             best = (ranked[0][1], machine, ranked, c)

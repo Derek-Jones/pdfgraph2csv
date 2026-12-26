@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from ..model import Symbol
+from ..model import Bar, Symbol
 
 _PAIR = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*\(\s*(-?\d+(?:\.\d+)?)\s*\)\s*$")
 _ROW_FRAC = 0.25   # bars of one row: centres within a quarter of the thickness (phd-thesis-048)
@@ -22,13 +22,13 @@ def bar_end_pairs(symbols: list[Symbol]) -> None:
     """Set s["x_printed"] (the number as written, and the bracketed one
     after it or "") on each horizontal bar labelled "N (M)", and (M, "")
     on the other horizontal bars of its row."""
-    hbars = [s for s in symbols if s["shape"] == "bar" and s.get("horizontal") and s.get("base") is not None]
+    hbars = [s for s in symbols if isinstance(s, Bar) and s.shape == "bar" and s.horizontal and s.base is not None]
     for s in hbars:
-        m = _PAIR.match(s.get("label", ""))
+        m = _PAIR.match(s.label)
         if m is None:
             continue
-        s["x_printed"] = (m.group(1), f"({m.group(2)})")
+        s.x_printed = (m.group(1), f"({m.group(2)})")
         for o in hbars:
-            if o is not s and "x_printed" not in o and not _PAIR.match(o.get("label", "")) and \
-                    abs(o["cy"] - s["cy"]) <= _ROW_FRAC * s["size"] and abs(o["base"] - s["base"]) <= _BASE_PT:
-                o["x_printed"] = (m.group(2), "")
+            if o is not s and o.x_printed is None and not _PAIR.match(o.label) and \
+                    abs(o.cy - s.cy) <= _ROW_FRAC * s.size and abs(o.foot() - s.foot()) <= _BASE_PT:
+                o.x_printed = (m.group(2), "")

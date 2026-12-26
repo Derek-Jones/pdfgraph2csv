@@ -1,0 +1,4 @@
+page 1 graph 1: corner_pairs; x: ticks, nominal, 5 labels; y: ticks, linear, 7 labels
+page 1 graph 2: corner_pairs; x: rest_of_labels, linear, 11 labels; y: ticks, linear, 8 labels
+page 1 graph 3: corner_pairs; x: rest_of_labels, linear, 10 labels; y: ticks, linear, 6 labels
+page 1 graph 4: corner_pairs; x: panels, linear, 11 labels; y: ticks, linear, 5 labels

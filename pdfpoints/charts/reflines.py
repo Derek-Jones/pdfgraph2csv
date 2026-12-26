@@ -8,8 +8,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TypedDict
 
-from ..geometry import bbox_of, height, path_bbox, vertices, width
-from ..model import RGB, Box, GraphOut, Path, Point, Text, text_of
+from ..geometry import bbox_of, flatten_subpath, height, path_bbox, vertices, width
+from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Text
 from ..text.items import is_number
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
@@ -22,6 +22,7 @@ _REF_NEAR_FRAC = 0.25     # the sample within a quarter of the graph's size of i
 _REF_LABEL_BEFORE_EMS = 0.2  # its label from 0.2 of a font size before its end
 _REF_LABEL_AFTER_EMS = 2.0   # to 2 font sizes after it
 _REF_LEVEL_EMS = 0.6      # level with it within 0.6 of a font size
+_REF_LEVEL_OVER_PT = 0.5   # a drawn level line within 0.5 pt of level (ReliabilityCompSystems-Networks-447: 0.13)
 _OWN_LABEL_EMS = 1.0      # words along a line: within a font size over or under it
 
 
@@ -46,7 +47,7 @@ def _alike(p: Path, q: Path) -> bool:
     """Same colour, line width and dash pattern."""
     if p.stroke_rgb != q.stroke_rgb:
         return False
-    wp, wq = (p.style or (None,))[0], (q.style or (None,))[0]
+    wp, wq = p.line_width, q.line_width
     if wp is None or wq is None or abs(wp - wq) > _REF_WIDTH_PT:
         return False
     dp, dq = p.dash, q.dash
@@ -66,10 +67,10 @@ def _own_label(kind: str, b: Box, texts: list[Text], rect: Box, covers: Sequence
     y = b[1]
     best = None
     for t in texts:
-        if t.get("rotated") or not (t.get("text") or "").strip() or is_number(t):
+        if t.rotated or not t.text.strip() or is_number(t):
             continue
-        tb = t["bbox"]
-        size = t.get("size") or 1.0
+        tb = t.bbox
+        size = t.size
         # (inside the plot - set flush with its edge, a text may pass it by
         # a little: "Noise ceiling" 0.4 pt)
         if not (rect[0] - 0.5 * size <= tb[0] and tb[2] <= rect[2] + 0.5 * size and
@@ -81,7 +82,7 @@ def _own_label(kind: str, b: Box, texts: list[Text], rect: Box, covers: Sequence
             continue
         gap = max(tb[1] - y, y - tb[3], 0.0)
         if gap <= _OWN_LABEL_EMS * size and (best is None or gap < best[0]):
-            best = (gap, text_of(t).strip())
+            best = (gap, t.text.strip())
     return best[1] if best else None
 
 
@@ -92,6 +93,25 @@ class RefLine(TypedDict):
     idx: int                # its path's drawing step
     name: str
     clip: Box | None
+
+
+def _named_samples(samples: list[tuple[Path, Box]], texts: list[Text]) -> list[tuple[Path, str]]:
+    """The line samples with a name just to the right, and it."""
+    named: list[tuple[Path, str]] = []
+    for p, b in samples:
+        cy = b[1]
+        best = None
+        for t in texts:
+            if t.rotated or not t.text.strip() or is_number(t):
+                continue
+            size = t.size
+            gap = t.bbox[0] - b[2]
+            if -_REF_LABEL_BEFORE_EMS * size <= gap <= _REF_LABEL_AFTER_EMS * size and \
+                    abs(t.center[1] - cy) <= _REF_LEVEL_EMS * size and (best is None or gap < best[0]):
+                best = (gap, t.text.strip())
+        if best:
+            named.append((p, best[1]))
+    return named
 
 
 def reference_lines(graph: GraphOut, paths: list[Path], texts: list[Text]) -> list[RefLine]:
@@ -128,20 +148,7 @@ def reference_lines(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
             samples.append((p, b))
     if not lines:
         return []
-    named = []
-    for p, b in samples:
-        cy = b[1]
-        best = None
-        for t in texts:
-            if t.get("rotated") or not (t.get("text") or "").strip() or is_number(t):
-                continue
-            size = t.get("size") or 1.0
-            gap = t["bbox"][0] - b[2]
-            if -_REF_LABEL_BEFORE_EMS * size <= gap <= _REF_LABEL_AFTER_EMS * size and \
-                    abs(t["center"][1] - cy) <= _REF_LEVEL_EMS * size and (best is None or gap < best[0]):
-                best = (gap, text_of(t).strip())
-        if best:
-            named.append((p, best[1]))
+    named = _named_samples(samples, texts)
     out: list[RefLine] = []
     for p, kind, b in lines:
         names = {n for q, n in named if _alike(p, q)}
@@ -157,4 +164,83 @@ def reference_lines(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
         pts = vertices(p.subpaths[0])
         out.append({"points": [pts[0], pts[-1]], "rgb": p.stroke_rgb, "idx": p.idx,
                     "name": names.pop(), "clip": p.clip})
+    return out
+
+
+_CONST_MIN = 2           # pdf-stress seed 12, 2f4193997e71: two level lines or more of one extent (3)
+_CONST_SAME_PT = 0.05    # their ends at the same places within 0.05 pt (0)
+_CONST_SPAN = 0.5        # across half the plot or more (0.91)
+_CONST_CLEAR_FRAC = 0.01  # and clear of its sides by 1% of its width (4.5%), so no grid lines
+
+
+def constant_series(graph: GraphOut, paths: list[Path], texts: list[Text]) -> list[RefLine]:
+    """Series of constant values, their points between the ends left out by
+    the program that wrote the PDF (cairo's straight lines, pdf-stress seed
+    12's 2f4193997e71): solid level lines, two or more from one place to
+    another inside the plot, each of a colour of its own that one named
+    sample of the legend has."""
+    x0, y0, x1, y1 = graph["rect"]
+    w, h = x1 - x0, y1 - y0
+    lines: list[tuple[Path, Box]] = []
+    samples: list[tuple[Path, Box]] = []
+    for p in paths:
+        st = None if p.dash else _straight(p)
+        if st is None or st[0] != "h":
+            continue
+        b = st[1]
+        if width(b) >= _CONST_SPAN * w and y0 <= b[1] <= y1 and b[0] - x0 >= _CONST_CLEAR_FRAC * w and x1 - b[2] >= _CONST_CLEAR_FRAC * w:
+            lines.append((p, b))
+        elif _REF_SAMPLE_MIN <= width(b) <= _REF_SAMPLE_MAX and x0 - _REF_NEAR_FRAC * w <= b[0] and b[2] <= x1 + _REF_NEAR_FRAC * w and \
+                y0 - _REF_NEAR_FRAC * h <= b[1] <= y1 + _REF_NEAR_FRAC * h:
+            samples.append((p, b))
+    colours = [p.stroke_rgb for p, _b in lines]
+    if len(lines) < _CONST_MIN or len(set(colours)) < len(lines) or \
+            any(max(b[k] for _p, b in lines) - min(b[k] for _p, b in lines) > _CONST_SAME_PT for k in (0, 2)):
+        return []
+    named = _named_samples(samples, texts)
+    out: list[RefLine] = []
+    for p, _b in lines:
+        names = [n for q, n in named if q.stroke_rgb == p.stroke_rgb]
+        if len(names) != 1:
+            return []
+        pts = vertices(p.subpaths[0])
+        out.append({"points": [pts[0], pts[-1]], "rgb": p.stroke_rgb, "idx": p.idx, "name": names[0], "clip": p.clip})
+    return out
+
+
+_FIT_SPAN = 0.5        # a dashed curve over bars runs over half the plot or more (0.93)
+_FIT_FALL_PT = 5.0     # and rises or falls by 5 pt or more (54)
+_FIT_STEPS = 20        # each curved segment written as 20 steps
+
+
+def dashed_curves_over_bars(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
+    """The curves drawn dashed over a graph's bars in the bars' own colour
+    (ReliabilityCompSystems-Networks-447: the density fitted to histogram
+    (a), one dashed Bezier curve): one curved segment or more, x going one
+    way over half the plot or more, each segment written as 20 steps.  And a level
+    line drawn in one path with such a curve, across this plot or the next:
+    the same model's line ((b)'s constant hazard)."""
+    x0, y0, x1, y1 = graph["rect"]
+    out: list[LineSeries] = []
+    for p in paths:
+        if not p.stroke or p.fill or not p.dash:
+            continue
+        curves, levels = [], []
+        for sp in p.subpaths:
+            pts = list(flatten_subpath(sp, steps=_FIT_STEPS))
+            bx0, by0, bx1, by1 = bbox_of(pts)
+            if bx1 - bx0 < _FIT_SPAN * (x1 - x0):
+                continue
+            xs = [q[0] for q in pts]
+            if sp.segs.has_curves() and by1 - by0 >= _FIT_FALL_PT and \
+                    (all(b > a for a, b in zip(xs, xs[1:])) or all(b < a for a, b in zip(xs, xs[1:]))):
+                curves.append(pts)
+            elif not sp.segs.has_curves() and by1 - by0 <= _REF_LEVEL_OVER_PT:
+                levels.append(pts)
+        if not curves:
+            continue
+        for pts in curves + levels:
+            bx0, by0, bx1, by1 = bbox_of(pts)
+            if x0 - 1 <= bx0 and bx1 <= x1 + 1 and y0 - 1 <= by0 and by1 <= y1 + 1 and p.stroke_rgb is not None:
+                out.append({"pts": pts, "points": pts, "rgb": p.stroke_rgb, "dashed": True, "width": None, "idx": p.idx})
     return out

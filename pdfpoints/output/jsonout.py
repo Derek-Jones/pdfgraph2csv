@@ -26,9 +26,10 @@ from typing import TYPE_CHECKING, Any, Callable
 from ..colours import color_name
 from ..context import SETTINGS
 from ..funcscales import func_parameters
-from ..model import Axis, GraphOut, Labelled, Text, split_labels, text_of
+from ..geometry import exact_sum
+from ..model import Axis, GraphOut, Labelled, Orient, Text, split_labels, text_of
 from ..producers.recorded import tool_accuracy
-from ..scales import map_value
+from ..scales import map_number
 from .meta import tick_ends
 
 # Imported at run time, not only for type checking: Callable[[Row, str], ...]
@@ -117,7 +118,7 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts
             f = g["facet"]
             rec["facet"] = {"grid": f.get("grid"), "names": list(f.get("names") or [])}
     bg = g.get("bg", -1)
-    if bg >= 0 and page.drawn is not None:
+    if bg >= 0:
         for p in page.drawn.paths:
             if p.idx == bg and p.fill_rgb is not None:
                 rec["background"] = color_name(p.fill_rgb)[1]
@@ -177,7 +178,7 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts
 _POSITION_FRAC = 0.02     # an axis line within 2% of the plot's side is at that side
 
 
-def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, title: str, internal: bool) -> J:
+def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient, title: str, internal: bool) -> J:
     """One axis: where it is, its scale and the fit through its labels, its
     ticks and labels, its range, and its title split into a quantity and a
     unit."""
@@ -237,6 +238,10 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
         ticks["direction"] = "none" if a.get("label_ticks") else ("in" if a.get("inside") else "out")
     if a.get("tick_unc") is not None:
         ticks["uncertainty_page"] = a.get("tick_unc")
+    if (unc := a.get("scale_unc")) is not None:
+        ticks["scale_uncertainty_page"] = float(f"{unc:.2g}")
+    if (shift := a.get("label_shift")) is not None:
+        ticks["label_shift_page"] = float(f"{shift:.4g}")
     implicit = bool(a.get("label_ticks") or a.get("from_labels"))
     ticks["implicit"] = implicit
     if implicit:
@@ -246,7 +251,12 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
               "values": [v if isinstance(v, (int, float)) else None for (_, v), _ in labels]}
     if internal:
         lab["positions_page"] = [c for (c, _), _ in labels]
-    unit = unit_text(texts)
+        # (positions_page is a label's tick, where it has one: where the
+        # label itself lies along the axis is its box)
+        k = 0 if a["orient"] == "x" else 1
+        lab["extents_page"] = [[t.bbox[k], t.bbox[k + 2]] for _, t in labels]
+    # (no unit in dates: "03/01" ... read as months has no unit "/01")
+    unit = unit_text(texts) if lkind not in ("date", "month") else ""
     if unit:
         lab["unit_text"] = unit
     if a.get("multiplier"):
@@ -258,11 +268,10 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
         lab["angle"] = a.get("label_angle")
     if internal and labels:
         t0 = labels[0][1]
-        if t0.get("font"):
-            lab["font"] = t0.get("font")
-        if t0.get("size"):
-            lab["size"] = t0.get("size")
-        lab["outlined"] = any(t.get("outlined") for _, t in labels)
+        if t0.font:
+            lab["font"] = t0.font
+        lab["size"] = t0.size
+        lab["outlined"] = any(t.outlined for _, t in labels)
     lab["decimal_comma"] = bool(SETTINGS.decimal_comma)
     rec["labels"] = lab
     ends = tick_ends(a)
@@ -272,7 +281,7 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: str, t
                                             float(f"{hi:.12g}") if isinstance(hi, float) else hi)
     if m and m["kind"] != "nominal" and a.get("lo") is not None:
         try:
-            v0, v1 = map_value(m, a["lo"]), map_value(m, a["hi"])
+            v0, v1 = map_number(m, a["lo"]), map_number(m, a["hi"])
             if math.isfinite(v0) and math.isfinite(v1):
                 rec["value_min"], rec["value_max"] = (float(f"{min(v0, v1):.6g}"), float(f"{max(v0, v1):.6g}"))
         except (ValueError, OverflowError, ZeroDivisionError):
@@ -530,73 +539,73 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
         arr[i] = v
 
     for i, r in enumerate(part):
-        sym = str(r["symbol"])
+        sym = r.symbol
         filled: bool | None = None
         for pre, f in (("filled-", True), ("open-", False)):
             if sym.startswith(pre):
                 sym, filled = sym[len(pre):], f
         put("symbol", i, sym)
-        j = r.get("_j") or {}
+        j = r.json or {}
         if filled is None and "filled" in j:
             filled = j["filled"]
         put("filled", i, filled)
-        put("series", i, r.get("series", ""))
-        put("legend_key", i, r.get("legend_key", 0))
+        put("series", i, r.series)
+        put("legend_key", i, r.legend_key)
         if r.get("x_group"):
             put("group", i, r["x_group"])
         # x: a number or a category name; a floating bar's range; a second reading
-        xv = r.x_value()
+        xv = r.x_num
         if xv is not None and not math.isnan(xv):
             put("x_coord", i, _number(cell(r, "x_coord")))
-            if r.get("x_base", "") != "":
+            if r.x_base is not None:
                 put("x_range", i, [_number(cell(r, "x_base")), _number(cell(r, "x_coord"))])
-            if r.get("x_coord_2", "") != "":
+            if r.has("x_coord_2"):
                 put("x_pair", i, _number(cell(r, "x_coord_2")))
-            if r.get("x_printed", "") != "":
+            if r.has("x_printed"):
                 put("x_printed", i, _number(cell(r, "x_printed")))
         else:
-            xc = r.x_category()
+            xc = r.x_cat
             put("x_cat", i, xc)
         yv = r.get("y_coord")
         if isinstance(yv, float):
             put("y_coord", i, _number(cell(r, "y_coord")))
-            if r.get("y_floor", "") != "":
+            if r.has("y_floor"):
                 put("y_range", i, [_number(cell(r, "y_floor")), _number(cell(r, "y_coord"))])
         else:
             put("y_cat", i, yv if yv != "" else None)
         # the top and right axes' values (a second scale; a facet strip's name)
-        if r.get("x_top", "") != "":
+        if r.has("x_top"):
             put("x_top", i, _number(cell(r, "x_top")))
         if r.get("x_top_group"):
             put("top_group", i, r["x_top_group"])
-        if r.get("y_right", "") != "":
+        if r.has("y_right"):
             put("y_right", i, _number(cell(r, "y_right")))
-        if r.get("y_base", "") != "":
+        if r.has("y_base"):
             put("y_base", i, _number(cell(r, "y_base")))
-        if r.get("z_coord", "") != "":
+        if r.has("z_coord"):
             put("z_coord", i, _number(cell(r, "z_coord")))
         if value_name and r.get(value_name, "") != "":
             put("z_coord", i, _number(r.get(value_name)))
         for col in ("label", "axis"):
             if r.get(col):
                 put(col, i, r[col])
-        if r.get("confidence", "") != "":
+        if r.has("confidence"):
             put("confidence", i, _number(r["confidence"]))
         if "rotation" in csv_cols:
-            put("rotation", i, r.get("rotation"))
+            put("rotation", i, r.rotation)
         if "symbol_size" in csv_cols:
             put("symbol_size", i, _number(cell(r, "symbol_size")))
-        if r.get("x_coord_low", "") != "":
+        if r.has("x_coord_low"):
             put("x_bounds", i, [_number(cell(r, "x_coord_low")), _number(cell(r, "x_coord_high"))])
-        if r.get("y_coord_low", "") != "":
+        if r.has("y_coord_low"):
             put("y_bounds", i, [_number(cell(r, "y_coord_low")), _number(cell(r, "y_coord_high"))])
         if "x_low" in csv_cols:
-            if r.get("x_low", "") != "":
+            if r.has("x_low"):
                 put("x_err", i, [_number(cell(r, "x_low")), _number(cell(r, "x_high"))])
-            if r.get("y_low", "") != "":
+            if r.has("y_low"):
                 put("y_err", i, [_number(cell(r, "y_low")), _number(cell(r, "y_high"))])
-        put("color", i, r.get("color"))
-        put("color_hex", i, r.get("color_hex"))
+        put("color", i, r.color)
+        put("color_hex", i, r.color_hex)
         for col in ("x_unc", "y_unc", "width", "height", "fill_hex", "outline_hex", "hatched", "picture",
                     "x_text", "clipped"):
             if j.get(col) is not None:
@@ -604,8 +613,8 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
         if internal:
             put("pdf_x", i, _number(cell(r, "pdf_x")))
             put("pdf_y", i, _number(cell(r, "pdf_y")))
-            put("x_digits", i, r.get("x_digits"))
-            put("y_digits", i, r.get("y_digits"))
+            put("x_digits", i, r.x_digits)
+            put("y_digits", i, r.y_digits)
             if j.get("idx") is not None:
                 put("draw_order", i, j["idx"])
             if j.get("rank") is not None:
@@ -625,29 +634,29 @@ def points_summary(part: list[Row], plot_box: Any) -> J:
     """Counts of a graph's points: inside, on the edge and outside the
     plot; legend samples; coincident; by symbol, colour and series."""
     total = len(part)
-    keys = sum(1 for r in part if r.get("legend_key"))
-    outside = sum(1 for r in part if (r.get("_j") or {}).get("d", 0.0) > 1e-6)
-    edge = sum(1 for r in part if (r.get("_j") or {}).get("clipped"))
+    keys = sum(1 for r in part if r.legend_key)
+    outside = sum(1 for r in part if (r.json or {}).get("d", 0.0) > 1e-6)
+    edge = sum(1 for r in part if (r.json or {}).get("clipped"))
     seen: dict[tuple[float, float], int] = {}
     for r in part:
-        if not r.get("legend_key"):
-            at = (round(float(r.get("pdf_x") or 0.0), 2), round(float(r.get("pdf_y") or 0.0), 2))
+        if not r.legend_key:
+            at = (round(r.pdf_x, 2), round(r.pdf_y, 2))
             seen[at] = seen.get(at, 0) + 1
-    coincident = sum(n for n in seen.values() if n > 1)
+    coincident = sum(n for n in seen.values() if n > 1)  # whole numbers
     by_sym: dict[tuple[str, str, str], int] = {}
     by_col: dict[str, int] = {}
     sym_counts: dict[str, int] = {}
     by_series: dict[str, int] = {}
     for r in part:
-        sym = str(r["symbol"])
+        sym = r.symbol
         filled = "filled" if sym.startswith("filled-") else "open" if sym.startswith("open-") else ""
         base = sym.split("-", 1)[1] if filled else sym
-        k = (base, filled, str(r.get("color_hex") or ""))
+        k = (base, filled, r.color_hex)
         by_sym[k] = by_sym.get(k, 0) + 1
         by_col[k[2]] = by_col.get(k[2], 0) + 1
         sym_counts[base] = sym_counts.get(base, 0) + 1
-        if not r.get("legend_key"):
-            s = str(r.get("series") or "")
+        if not r.legend_key:
+            s = r.series
             by_series[s] = by_series.get(s, 0) + 1
     out: J = {"total": total, "inside_plot": total - outside, "on_edge": edge, "outside_plot": outside,
               "legend_keys": keys, "coincident": coincident}
@@ -662,7 +671,7 @@ def points_summary(part: list[Row], plot_box: Any) -> J:
 
 def color_name_of(hexs: str) -> str:
     """The colour name the CSV gives a colour (cli: color column)."""
-    if not re.fullmatch(r"#[0-9a-fA-F]{6}", hexs or ""):
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", hexs):
         return ""
     rgb = tuple(int(hexs[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
     return color_name((rgb[0], rgb[1], rgb[2]))[0]
@@ -672,17 +681,17 @@ def legend_record(part: list[Row], plot_box: Any) -> J:
     """The legend, from the points that are its samples: its entries (the
     series each sample names, its symbol and colour), their extent and
     where that lies against the plot."""
-    keys = [r for r in part if r.get("legend_key")]
+    keys = [r for r in part if r.legend_key]
     if not keys:
         # (series named by a legend of line samples, or by words at the
         # lines' ends, leave no sample points: the named series)
         named: dict[str, J] = {}
         for r in part:
-            name = str(r.get("series") or "")
+            name = r.series
             if name and name not in named:
-                sym = str(r["symbol"])
+                sym = r.symbol
                 named[name] = {"label": name, "symbol": sym.split("-", 1)[1] if sym.startswith(("filled-", "open-"))
-                               else sym, "color": r.get("color_hex"), "points": 0}
+                               else sym, "color": r.color_hex, "points": 0}
             if name:
                 named[name]["points"] += 1
         if not named:
@@ -691,21 +700,21 @@ def legend_record(part: list[Row], plot_box: Any) -> J:
     entries = []
     counts: dict[str, int] = {}
     for r in part:
-        if not r.get("legend_key"):
-            s = str(r.get("series") or "")
+        if not r.legend_key:
+            s = r.series
             counts[s] = counts.get(s, 0) + 1
     xs, ys = [], []
     for r in keys:
-        sym = str(r["symbol"])
+        sym = r.symbol
         filled = sym.startswith("filled-")
         base = sym.split("-", 1)[1] if sym.startswith(("filled-", "open-")) else sym
-        e: J = {"label": r.get("series", ""), "symbol": base, "color": r.get("color_hex")}
+        e: J = {"label": r.series, "symbol": base, "color": r.color_hex}
         if sym.startswith(("filled-", "open-")):
             e["filled"] = filled
-        e["points"] = counts.get(str(r.get("series") or ""), 0)
+        e["points"] = counts.get(r.series, 0)
         entries.append(e)
-        xs.append(float(r.get("pdf_x") or 0.0))
-        ys.append(float(r.get("pdf_y") or 0.0))
+        xs.append(r.pdf_x)
+        ys.append(r.pdf_y)
     rec: J = {"found": True, "count": len(entries), "entries": entries}
     kinds = {e["symbol"] for e in entries}
     rec["kind"] = "line_samples" if kinds <= {"line"} else "swatches" if kinds <= {"bar", "tile", "area"} else "keys"
@@ -713,7 +722,7 @@ def legend_record(part: list[Row], plot_box: Any) -> J:
     rows_ = len({round(y, 0) for y in ys})
     rec["columns"] = cols if rows_ > 1 or cols > 1 else 1
     x0, y0, x1, y1 = plot_box
-    cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+    cx, cy = exact_sum(xs) / len(xs), exact_sum(ys) / len(ys)
     if x0 <= cx <= x1 and y0 <= cy <= y1:
         v = "upper" if cy > (y0 + y1) / 2 else "lower"
         h = "right" if cx > (x0 + x1) / 2 else "left"
@@ -737,9 +746,9 @@ def graph_kind(part: list[Row], radial: str | None) -> tuple[str, list[str]]:
         return radial, [radial]
     kinds: list[str] = []
     for r in part:
-        if r.get("legend_key"):
+        if r.legend_key:
             continue
-        sym = str(r["symbol"])
+        sym = r.symbol
         k = ("line" if sym == "line" else "bar" if sym == "bar" else
              "box" if sym.startswith("box-") else "band" if sym.startswith("band-") else
              "heatmap" if sym == "tile" else "area" if sym == "area" else "stem" if sym == "stem" else
@@ -749,7 +758,7 @@ def graph_kind(part: list[Row], radial: str | None) -> tuple[str, list[str]]:
             kinds.append(k)
     if not kinds:
         return "none", []
-    if "tick" in [str(r["symbol"]) for r in part] and "line" in kinds:
+    if "tick" in [r.symbol for r in part] and "line" in kinds:
         kinds = [k for k in kinds if k != "rug"]
     main = kinds[0] if len(kinds) == 1 else next((k for k in ("box", "heatmap", "candlestick", "ohlc", "bar", "line",
                                                                "scatter") if k in kinds), kinds[0])
@@ -864,7 +873,7 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
         warnings.append(dict(({"page": int(m.group(1))} if m else {}), kind=_warning_kind(w), message=w))
     by_graph: dict[tuple[int, int], list[Row]] = {}
     for r in rows:
-        by_graph.setdefault((r["page"], r["graph"]), []).append(r)
+        by_graph.setdefault((r.page, r.graph), []).append(r)
     pages_with_points = {k[0] for k in by_graph}
     # (a page without a graph, or whose graphs gave no points, is no
     # warning and is not listed: the user's request)
@@ -899,12 +908,12 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
             g["kinds"] = kinds
         box = rec.get("plot_box") or rec.get("_plot_box")
         g.pop("_plot_box", None)
-        res = [(r.get("_j") or {}).get("res") for r in part]
+        res = [(r.json or {}).get("res") for r in part]
         known = [x for x in res if x]
         if known:
             g["coordinate_resolution"] = min(known)
         drawn = ["paths"]
-        if any((r.get("_j") or {}).get("picture") for r in part):
+        if any((r.json or {}).get("picture") for r in part):
             drawn.append("pictures")
         g["drawn_as"] = drawn
         g["legend"] = legend_record(part, box) if box else legend_record(part, (0, 0, 0, 0))

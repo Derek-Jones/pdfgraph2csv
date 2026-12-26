@@ -28,6 +28,7 @@ from typing import Any, Callable, NamedTuple, cast
 
 from ..geometry import covered_share
 from ..model import Axis, GraphGeometry
+from ..model.basic import resolve_named_tuple
 from .figures import grouped, page_figures
 from .plotboxes import PlotBox
 
@@ -55,6 +56,9 @@ class Proposal(NamedTuple):
     rank: tuple[float, ...]
 
 
+resolve_named_tuple(Proposal, globals())
+
+
 class Decision(NamedTuple):
     """A conflict decided: the graph kept (made by the accepted proposal,
     or its part), the rival it beat (a graph dropped, or the graph a
@@ -69,6 +73,9 @@ class Decision(NamedTuple):
     step: str
     beat_by: str = ""        # what the accepted rival was (its why)
     same_first: bool = False  # the rival and the rejected proposal share their first part
+
+
+resolve_named_tuple(Decision, globals())
 
 
 Clash = Callable[[Proposal, Proposal], bool]

@@ -30,8 +30,8 @@ selected cases pass; "no cases selected" → 1. Summary: "N cases: P passed,
 F failed (Ts)" and the names of failures.
 
 Cases run in parallel through `xargs -P N`. The script is run first to
-list the cases whose names pass `-k` (each `t`, `t_help` and `t_progress`
-call takes the next case number); xargs then runs the script once per
+list the cases whose names pass `-k` (each case of `tests/cases.txt`, then
+each `t_help`, `t_progress` ... call takes the next case number); xargs then runs the script once per
 selected case, `--run-case K` (internal), which skips every case but the
 K-th, works in a temporary directory of its own and writes its report
 and its pass/fail counts to files in a shared results directory. The
@@ -53,7 +53,11 @@ limits. With
 `--update`, an expected file is replaced in one step (copy, then rename),
 since cases sharing one may be updated at the same time.
 
-Cases are listed in the script itself, one call each:
+Cases are listed in `tests/cases.txt`, a block each (`case NAME`, then one
+key and its value a line: `pdf FILE`, `expect CSV`, ..., `keep`, and
+`args` with the program's arguments, last), each run as one call of `t`
+with the keys as options (`tests/check_cases.py` checks the file: keys,
+unique names, the files named, the cases from the user at the end):
 
 ```
 t 'name' --pdf FILE [options] [-- program arguments]
@@ -145,15 +149,21 @@ within 1.3e-4 (3 decimals) and 1.3e-8 (10 digits).
 * Keep timing in mind: the whole suite runs in about 3–4 minutes.
 * Static checks, for developers only (`requirements-dev.txt`):
   `ruff check --select F,E9 pdfpoints/` and `python3 -m mypy` (settings in
-  `mypy.ini`: `--check-untyped-defs`; the records of `pdfpoints/model.py`
-  are TypedDicts, `total=False`, with each kind's core keys `Required`;
+  `mypy.ini`: `--check-untyped-defs`; the records of `pdfpoints/model/`
+  are classes of slots, or TypedDicts, `total=False`, with each kind's core keys `Required`;
   every function's parameters and return are annotated - mypy.ini sets
   `disallow_untyped_defs`, `disallow_incomplete_defs` and
   `disallow_untyped_calls` - and record literals where they are made).
-  The suite runs mypy as one case and skips it when mypy is not installed.
+  The suite runs mypy as one case, with `tests/check_fallbacks.py` (no
+  `x or ""` where x is always a string), and skips both when mypy is not installed.
+  Rules that small functions keep whatever they are given are tried on
+  random input by `tests/check_rules.py` (hypothesis), one case of the
+  suite, skipped when it is not installed; `--random -n 5000` looks
+  further.  A function that reads a PDF's text, and a helper whose answer
+  can be stated in a line, gets its rule there.
   Run the suite once with `PDFPOINTS_CHECK_MODEL=1` whenever a record key
   is added: after every step of the pipeline it stops on an undeclared
-  key, a missing `Required` one or a value not of its declared type,
+  key, a missing `Required` one, a value not of its declared type or out of its range,
   naming the step.  Run-time checks of every annotated call:
   `PDFPOINTS_TYPEGUARD=1` (typeguard, in `requirements-dev.txt`; Python
   3.10 or later, which can read the annotations' `X | None`); the suite

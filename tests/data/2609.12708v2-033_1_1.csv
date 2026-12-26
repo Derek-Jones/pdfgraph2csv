@@ -1,0 +1,37 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,bar,Critical + Error,0,6.9281097,(a) Python,Human,rebeccapurple,#54278f,6.9%
+1,1,bar,Critical + Error,0,17.9007299,(a) Python,Qwen,rebeccapurple,#54278f,17.9%
+1,1,bar,Critical + Error,0,19.1207693,(a) Python,OpenAI GPT,rebeccapurple,#54278f,19.1%
+1,1,bar,Critical + Error,0,20.846881,(a) Python,DeepSeek,rebeccapurple,#54278f,20.8%
+1,1,bar,Warning,0,41.6621233,(a) Python,Human,darkgray,#9e9ac8,34.7%
+1,1,bar,Warning,0,68.3766423,(a) Python,Qwen,darkgray,#9e9ac8,50.5%
+1,1,bar,Warning,0,85.1383123,(a) Python,DeepSeek,darkgray,#9e9ac8,64.3%
+1,1,bar,Warning,0,85.5451479,(a) Python,OpenAI GPT,darkgray,#9e9ac8,66.4%
+1,1,bar,Informational,0,100,(a) Python,Human,gainsboro,#dadaeb,58.3%
+1,1,bar,Informational,0,100,(a) Python,OpenAI GPT,gainsboro,#dadaeb,14.5%
+1,1,bar,Informational,0,100,(a) Python,DeepSeek,gainsboro,#dadaeb,14.9%
+1,1,bar,Informational,0,100,(a) Python,Qwen,gainsboro,#dadaeb,31.6%
+1,1,bar,Critical + Error,0,6.6035525,(b) Java,Qwen,rebeccapurple,#54278f,6.6%
+1,1,bar,Critical + Error,0,7.5685339,(b) Java,Human,rebeccapurple,#54278f,7.6%
+1,1,bar,Critical + Error,0,12.5641324,(b) Java,DeepSeek,rebeccapurple,#54278f,12.6%
+1,1,bar,Critical + Error,0,21.6523554,(b) Java,OpenAI GPT,rebeccapurple,#54278f,21.7%
+1,1,bar,Warning,0,56.4559217,(b) Java,Qwen,darkgray,#9e9ac8,49.9%
+1,1,bar,Warning,0,61.1703433,(b) Java,DeepSeek,darkgray,#9e9ac8,48.6%
+1,1,bar,Warning,0,68.0572111,(b) Java,Human,darkgray,#9e9ac8,60.5%
+1,1,bar,Warning,0,77.0049399,(b) Java,OpenAI GPT,darkgray,#9e9ac8,55.4%
+1,1,bar,Informational,0,100,(b) Java,Human,gainsboro,#dadaeb,31.9%
+1,1,bar,Informational,0,100,(b) Java,OpenAI GPT,gainsboro,#dadaeb,23.0%
+1,1,bar,Informational,0,100,(b) Java,DeepSeek,gainsboro,#dadaeb,38.8%
+1,1,bar,Informational,0,100,(b) Java,Qwen,gainsboro,#dadaeb,43.5%
+1,1,bar,Critical + Error,0,12.3201028,(c) C,OpenAI GPT,rebeccapurple,#54278f,12.3%
+1,1,bar,Critical + Error,0,17.7967707,(c) C,Qwen,rebeccapurple,#54278f,17.8%
+1,1,bar,Critical + Error,0,23.0248262,(c) C,DeepSeek,rebeccapurple,#54278f,23.0%
+1,1,bar,Critical + Error,0,23.3633592,(c) C,Human,rebeccapurple,#54278f,23.4%
+1,1,bar,Warning,0,27.1245491,(c) C,OpenAI GPT,darkgray,#9e9ac8,14.8%
+1,1,bar,Warning,0,39.6667839,(c) C,Qwen,darkgray,#9e9ac8,21.9%
+1,1,bar,Warning,0,42.0833261,(c) C,Human,darkgray,#9e9ac8,18.7%
+1,1,bar,Warning,0,52.0207585,(c) C,DeepSeek,darkgray,#9e9ac8,29.0%
+1,1,bar,Informational,0,100,(c) C,Human,gainsboro,#dadaeb,57.9%
+1,1,bar,Informational,0,100,(c) C,OpenAI GPT,gainsboro,#dadaeb,72.9%
+1,1,bar,Informational,0,100,(c) C,DeepSeek,gainsboro,#dadaeb,48.0%
+1,1,bar,Informational,0,100,(c) C,Qwen,gainsboro,#dadaeb,60.3%

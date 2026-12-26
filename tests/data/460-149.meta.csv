@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Asian,4.5,The female subset of the spinal bone mineral density data with the Bayes estimates of the mean function for each ethnicity group overlaid. The Bayes estimates are based on MCMC via the rstan package. The shaded regions correspond to pointwise 95% credible sets.,,,1003,10,25,0.6,1.4

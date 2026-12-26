@@ -39,10 +39,10 @@ for name in "${names[@]}"; do
     vals=$($PYTHON - "$name" "$pct" <<'EOF'
 import sys
 sys.path.insert(0, ".")
-from pdfpoints.thresholds import catalogue, _resolve
+from pdfpoints.thresholds import catalogue, resolve
 name, pct = sys.argv[1], float(sys.argv[2]) / 100
 try:
-    c = _resolve(name, catalogue())
+    c = resolve(name, catalogue())
 except ValueError as e:
     sys.exit("error: %s" % e)
 if c is None:

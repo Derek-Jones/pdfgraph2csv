@@ -4,11 +4,16 @@ be labels.
 
 from __future__ import annotations
 
-from ..model import Blob, PartKey, Text, text_of
+import sys
+
+from ..model import Blob, PartKey, Text
+from ..normalise.copies import collapse_copies, drawn_once
 from ..normalise.stage import normalise_page
 from ..normalise.words import (
+    capital_runs,
+    join_slanted_lines,
     join_subscripts,
-    split_at_capitals,
+    scattered_marks,
     split_numbers,
     split_wide_gaps,
 )
@@ -35,29 +40,43 @@ def _label_length(s: str, turned: bool) -> bool:
 
 def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None) -> tuple[list[Text], set[PartKey], list[Blob]]:
     """All text of the page, as the analysis needs it: the normalisation
-    stage (normalise.py) run on the drawing - text as it is seen, discs
+    stage (normalise/stage.py) run on the drawing - text as it is seen, discs
     of strips, break marks, outlined text read by shape, words, minus signs
     - and the page's category-label candidates.  Returns (texts, outline
     parts that are text, unreadable outlined words).  The outline parts are
     returned so that the letters 'o' and full stops of outlined text are
     not taken for markers; the unreadable words still serve as category and
     legend labels (numbered #1, #2, ...)."""
+    it.paths = drawn_once(it.paths)
     d = normalise_page(it, page, tracer)
+    # (paths drawn again exactly alike kept once, the drawing steps of the
+    # copies kept: normalise.copies - ThomasBockPhD-073's 306 743 strokes,
+    # 2 865 unlike; the symbol stage copies the markers found in them)
+    it.paths, page.copies = collapse_copies(it.paths)
+    if page.debug and page.copies:
+        print(f"[debug] page {page.number}: {sum(len(v) for v in page.copies.values()) - len(page.copies)} exact "
+              f"copies of {len(page.copies)} paths kept once, {len(it.paths)} paths", file=sys.stderr)
     texts = d.words
     # short texts and unreadable words: the candidates for category labels
     # (several numbers set as one string, "12.8 25.6", one label each)
     # (subscripts joined to their words: "N2", "DT3")
     labels, page.text_facts.subscripts = join_subscripts(texts)
+    labels = join_slanted_lines(labels)
     # (labels run together with a wide gap, one label each)
     # (no specks of outlines read as "1": text.items.outline_specks)
     specks = outline_specks(labels)
-    page.text_facts.nominal_labels = [u for t in labels if text_of(t).strip()
-                                      and _label_length(text_of(t).strip(), bool(t.get("rotated")))
-                                      and id(t) not in specks
-                                      for v in split_wide_gaps(t) for u in split_numbers(v)] + d.blobs
+    # (nor the points of a scatter set as text)
+    specks |= scattered_marks(labels)
+    tf = page.text_facts
+    tf.nominal_texts = [u for t in labels if t.text.strip()
+                        and _label_length(t.text.strip(), bool(t.rotated))
+                        and id(t) not in specks
+                        for v in split_wide_gaps(t) for u in split_numbers(v)]
+    tf.nominal_blobs = list(d.blobs)
+    tf.outlined_parts = d.text_parts
+    tf.nominal_labels = [*tf.nominal_texts, *tf.nominal_blobs]
     # (and names run together with no space, each capitalised:
-    # "AntBeeCatDog..." - normalise.words.split_at_capitals)
-    page.text_facts.joined_labels = [t for t in labels if len(text_of(t).strip()) > _NOMINAL_MAX_CHARS and
-                                     not t.get("rotated") and
-                                     (" " in text_of(t).strip() or len(split_at_capitals(t)) > 1)]
+    # "AntBeeCatDog..." - normalise.words.capital_runs)
+    tf.joined_labels = [t for t in labels if len(t.text.strip()) > _NOMINAL_MAX_CHARS and
+                        not t.rotated and (" " in t.text.strip() or capital_runs(t))]
     return texts, d.text_parts, d.blobs

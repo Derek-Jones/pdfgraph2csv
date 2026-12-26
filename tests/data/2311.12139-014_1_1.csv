@@ -1,0 +1,48 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,Impact on business,1,-76.866336,Legal structure and protection,gainsboro,#dadada
+1,1,bar,Impact on business,0,"-76.457652,-73.693339",SW Requirements Engineering,gainsboro,#dadada
+1,1,filled-square,Impact on product,1,-27.885123,Legal structure and protection,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-43.680801,-27.884728",Develop Vision and Strategy,gainsboro,#dadada
+1,1,bar,Impact on business,0,"-25.120415,-23.93571",SW Design,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-73.693339,-19.196888",SW Requirements Engineering,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-39.731783,-19.196888",Develop and manage human capital,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-19.196888,-14.458066",Develop and manage human capital,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-53.158444,-14.458066",Manage Financial Resources,gainsboro,#dadada
+1,1,bar,Impact on business,0,"-69.744321,-12.483557",Market and sell products and services,gainsboro,#dadada
+1,1,bar,Impact on business,0,"-34.598059,-12.483557",Manage external relationships,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-12.483557,-11.298852",Market and sell products and services,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-10.50905,-9.324343",SW Quality,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-14.45807,-9.324343",Manage Financial Resources,darkgray,#a5a5a5
+1,1,bar,Impact on product,0,"-12.48356,-8.534539",Manage external relationships,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-9.324343,-7.349834",SE Professional Practice,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-23.93571,-6.56003",SW Design,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-7.349834,-6.56003",SW Configuration Management,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-7.349834,-6.56003",SE Professional Practice,darkgray,#a5a5a5
+1,1,bar,Impact on product,0,"-7.349834,-5.770226",SE Management,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-4.585521,-3.795717",SW Maintenance,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-9.324343,-3.795717",SW Quality,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-4.585521,-3.795717",SE Economics,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-3.795717,-2.611012",SE Economics,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-12.48356,-2.611012",Legal structure and protection,gainsboro,#dadada
+1,1,bar,Impact on product,0,"-3.795717,-1.821208",SW Maintenance,darkgray,#a5a5a5
+1,1,bar,Impact on product,0,"-6.56003,-1.821208",SW Configuration Management,darkgray,#a5a5a5
+1,1,bar,Impact on business,0,"-3.795717,-1.821208",Manage customer service,gainsboro,#dadada
+1,1,bar,Impact on business,0,"-5.770226,-1.821208",Business assistance and training,gainsboro,#dadada
+1,1,bar,Impact on both,0,-19.1969,SW Requirements Engineering,black,#000000
+1,1,bar,Impact on both,0,-6.56003,SW Design,black,#000000
+1,1,bar,Impact on both,0,-1.82121,SW Maintenance,black,#000000
+1,1,bar,Impact on both,0,-1.82121,SW Configuration Management,black,#000000
+1,1,bar,Impact on both,0,-5.77023,SE Management,black,#000000
+1,1,bar,Impact on both,0,-3.79572,SW Quality,black,#000000
+1,1,bar,Impact on both,0,-6.56003,SE Professional Practice,black,#000000
+1,1,bar,Impact on both,0,-2.61101,SE Economics,black,#000000
+1,1,bar,Impact on both,0,-27.8847,Develop Vision and Strategy,black,#000000
+1,1,bar,Impact on both,0,-11.2989,Market and sell products and services,black,#000000
+1,1,bar,Impact on both,0,-1.82121,Manage customer service,black,#000000
+1,1,bar,Impact on both,0,-14.4581,Develop and manage human capital,black,#000000
+1,1,bar,Impact on both,0,-9.32434,Manage Financial Resources,black,#000000
+1,1,bar,Impact on both,0,-8.53454,Manage external relationships,black,#000000
+1,1,bar,Impact on both,0,-1.82121,Business assistance and training,black,#000000
+1,1,bar,Impact on both,0,-2.61101,Legal structure and protection,black,#000000
+1,1,bar,Impact on product,0,-3.79572,SW Testing,darkgray,#a5a5a5
+1,1,bar,Impact on product,0,-0.636503,SE Models and ethods,darkgray,#a5a5a5

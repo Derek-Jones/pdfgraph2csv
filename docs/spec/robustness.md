@@ -421,7 +421,7 @@ start.
     width now split into evenly spaced runs of three or more where the gap
     between runs is over twice the step of each (`axes.ticks._stacked_grids`).
     The upper chart is all outlines: its turned category names were joined
-    sideways to the next name (`categories._turned_upright`: words join
+    sideways to the next name (`category_labels._turned_upright`: words join
     along their own line); its lone letter N, symmetric under a half turn,
     was taken for a marker (a half-turn-only polygon must also have a
     mirror line across or along the page, as a squashed regular polygon

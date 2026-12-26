@@ -1,6 +1,10 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,3,bar,N2PO × N2DO,0,N2,0.5104009849746,lightblue,#a6cee3
-1,3,bar,PPO × DT3DO,0,P1,0,lightgreen,#b2df8a
-1,3,bar,DT3PO × DT3DO,0,DT3,0,forestgreen,#33a02c
-1,3,bar,N3PO × N3DO,0,N3,0.2067137929857,steelblue,#1f78b4
-1,3,bar,DOTPO × DOTDO,0,.,0,darkorange,#ff7f00
+1,3,bar,,0,DT1,0.0525123803047,gainsboro,#e5d8d1
+1,3,bar,,0,N1,-0.0116797590939,gainsboro,#dbdcde
+1,3,bar,,0,V1,-0.0650693911412,gainsboro,#d1dae9
+1,3,bar,,0,DT2,0.0632623232704,gainsboro,#e7d7ce
+1,3,bar,,0,N2,-0.1323302695003,powderblue,#c4d5f3
+1,3,bar,,0,P1,0.1176290239337,wheat,#efcfbf
+1,3,bar,,0,DT3,0.0065317318801,gainsboro,#dedcdb
+1,3,bar,,0,N3,-0.0459498252966,gainsboro,#d5dbe5
+1,3,bar,,0,.,-0.0591923078118,gainsboro,#d2dbe8

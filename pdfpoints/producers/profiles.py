@@ -37,6 +37,9 @@ lists the places; docs/DESIGN.md says more):
     point taken off (output.rows.marker_offset);
   * post-processors that write their own Producer and keep the Creator
     (from the details file); the fingerprints (producers.fingerprint);
+  * tick marks and labels (producers.tick_figures): the shift of labels
+    standing in for tick marks taken off, how good a scale read from tick
+    marks is;
   * notes on each graph's points in the JSON (producers.producer_notes),
     and the uncertainties;
   * invisible copies: a marker's fully transparent copy is joined with
@@ -78,13 +81,15 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from ..geometry import exact_sum
+
 ENV = "PDFPOINTS_PRODUCERS"
 FORMAT = "pdf-habits-config"
 VERSION = 1                 # the configuration version this program reads
 OFFSETS_REVISION = 5        # marker offsets are read from revision 5 on: earlier ones held the graph's shift
 BUNDLED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pdf-habits.json")
 
-# Habit names, as pdf-habits.sh writes them (analyse.py, producer_config)
+# Habit names, as pdf-habits.sh writes them (analyse.py, route_entry)
 COINCIDENT_DRAWN_ONCE = "coincident_drawn_once"   # points at one place drawn once
 CORNER_POINTS_DROPPED = "corner_points_dropped"   # points at the plot corners left out
 INVISIBLE_COPIES = "invisible_copies"             # every marker also painted with alpha 0
@@ -95,6 +100,15 @@ MARKER_GLYPH = "marker_glyph"                     # markers drawn as glyphs (Din
 LEGEND_SAMPLES = "legend_samples"                 # legend keys drawn as markers
 DRAWS_OUTSIDE_LIMITS = "draws_outside_limits"     # markers beyond the axis limits drawn
 SECOND_COPY = "second_copy"                       # a hover or selection layer drawn later
+# drawing forms pdf-habits.sh counts in the PDFs (extract.py's DRAWING_FORMS),
+# each read since by the code named (pdf-stress bundles of 2026-12-17/18)
+GLYPH_FORMS = "glyph_forms"                       # Type 3 glyphs beyond 256 drawn as forms (read.interpreter._glyph_form)
+GLYPH_PER_TM = "glyph_per_tm"                     # glyphs each placed by a Tm of its own (read.interpreter._join_turned)
+TJ_SINGLE_GLYPHS = "tj_single_glyphs"             # TJ arrays of single glyphs (read.interpreter.show)
+PLUS_OUTLINES = "plus_outlines"                   # plus and cross markers as 12-corner outlines (shapes._plus_outline)
+ZERO_LENGTH_STROKES = "zero_length_strokes"       # stroked paths of no length (R's ticks with tcl = 0)
+PAGE_BACKGROUND = "page_background"               # a page-sized filled rectangle (axes.labelled._page_border)
+CONTROL_CODES = "control_codes"                   # simple TrueType subsets renumbered from 1 (read.font_shapes.simple_tt_outlines)
 # the habits that lose points: worth a warning
 LOSES_POINTS = {
     COINCIDENT_DRAWN_ONCE: "points at the same position drawn once (each is reported once)",
@@ -107,6 +121,10 @@ _UNIT_FRAC = 0.5            # a route is refused when the PDF's unit is under ha
 _YEAR = 1900                # a "version" from 1900 up is a year or a date
 _VERSION_RE = re.compile(r"(?<![\w.])v?(\d+(?:\.\d+)+)")   # "1.18.0", "v3.6.3", "pdfTeX-1.40.25"
 _CONFIRM_FRAC = 0.5         # a profile's step under half the numbers' resolution is not used
+_SHIFT_AGREE = 0.005        # routes' label shifts used when they agree within 0.005 of the text's size (two machines: 0.001)
+_GUESSED_TOOLS: dict[str, tuple[str, ...]] = {   # the programs styles.score_tool names, as pdf-habits.sh does
+    "R": ("base-r",), "R (ggplot2)": ("ggplot2",), "matplotlib": ("matplotlib", "seaborn"), "gnuplot": ("gnuplot",),
+    "Excel": ("excel",)}
 _OFFSET_AGREE = 0.02        # routes' marker offsets used when they agree within 2% of the size
 
 
@@ -214,6 +232,11 @@ class Route:
     colour_decimals: int | None = None
     marker_offsets: tuple[tuple[str, float, float], ...] = ()   # (symbol, x, y as shares of its size)
     coincident_pt: float | None = None        # points closer than this may have been drawn once
+    # (revision 7)
+    tick_accuracy_pt: float | None = None     # its tick marks: twice their largest distance from their values' places
+    label_shifts: tuple[tuple[str, float], ...] = ()    # (row of labels, shift in sizes of the text): producers.tick_figures
+    label_font: str = ""                      # the font they were measured in ("": drawn as shapes)
+    slanted_by_end: bool = False              # its labels at 45 degrees were placed by their ends
     via: str = ""                             # a post-processor its PDFs went through (Producers.profile)
     # (from the details file, when it is there)
     strings_seen: tuple[str, ...] = ()        # the Producer and Creator strings its probes were written with
@@ -336,7 +359,61 @@ class Profile:
         if not got or max(o[0] for o in got) - min(o[0] for o in got) > _OFFSET_AGREE or \
                 max(o[1] for o in got) - min(o[1] for o in got) > _OFFSET_AGREE:
             return None
-        return (sum(o[0] for o in got) / len(got), sum(o[1] for o in got) / len(got))
+        return (exact_sum(o[0] for o in got) / len(got), exact_sum(o[1] for o in got) / len(got))
+
+    def _likely(self, guess: str) -> tuple[Route, ...]:
+        """The routes whose tick figures count for a graph: those of the
+        program the drawing's style tells of (`guess`: styles.score_tool),
+        where some are its; else all."""
+        tools = _GUESSED_TOOLS.get(guess, ())
+        return tuple(r for r in self.routes if r.tool in tools) or self.routes
+
+    def tick_accuracy(self, scale: float, guess: str, seen: float = 0.0) -> float | None:
+        """Twice how far, page points, the tick marks stand from the places
+        of their values in a graph drawn at `scale` (page points a unit):
+        of the routes the graph may have come by, the best one's - cairo
+        writes the PDFs of bokeh's SVGs, their ticks on whole pixels, and of
+        matplotlib's.  `seen`: how far off the graph's own ticks were seen to
+        be, more than some of the routes would leave them (tick_figures):
+        those did not draw it (nor, where that leaves none, did the program
+        guessed).  None when a route was not measured, or none is left."""
+        for routes in (self._likely(guess), self.routes):
+            got = [r.tick_accuracy_pt / r.ctm_scale * scale for r in routes if r.tick_accuracy_pt is not None and r.ctm_scale]
+            if len(got) < len(routes):
+                return None
+            if left := [t for t in got if t / 2 >= seen]:
+                return min(left)
+        return None
+
+    def label_shift(self, row: str, font: str, guess: str) -> float | None:
+        """The shift of the places taken from a row of labels ("x", "x45",
+        "x90", "y") set in `font`, in sizes of the text: when every route the
+        graph may have come by was measured so, in that font, and they agree
+        within _SHIFT_AGREE; None otherwise."""
+        # (a route measured before labels were says nothing where another of
+        # its program does: matplotlib 3.6.3's beside 3.10.1's)
+        # (nor does one that draws its text as shapes: these are set in a font)
+        measured = {r.tool for r in self._likely(guess) if r.label_shifts}
+        routes = [r for r in self._likely(guess) if (r.label_font if r.label_shifts else r.tool not in measured)]
+        got = [v for r in routes if _face(r.label_font) == _face(font) for k, v in r.label_shifts if k == row]
+        if not got or len(got) < len(routes) or max(got) - min(got) > _SHIFT_AGREE:
+            return None
+        return exact_sum(got) / len(got)
+
+    def slant_shift(self, turn: float, font: str, guess: str) -> float | None:
+        """The shift of labels turned by another angle than 45 or 90
+        degrees, placed by their middles: that of labels on end times the
+        angle's sine, where the one at 45 degrees is so (matplotlib: -0.742
+        and -0.524 pt; at 30 degrees -0.37)."""
+        on_end, at_45 = self.label_shift("x90", font, guess), self.label_shift("x45", font, guess)
+        if on_end is None or at_45 is None or self.slanted_by_end(guess) or \
+                abs(at_45 - on_end * math.sin(math.radians(45))) > _SHIFT_AGREE:
+            return None
+        return on_end * math.sin(math.radians(turn))
+
+    def slanted_by_end(self, guess: str) -> bool:
+        """Were the labels at 45 degrees placed by their ends when measured?"""
+        return all(r.slanted_by_end for r in self._likely(guess) if r.label_shifts)
 
     @property
     def via(self) -> str:
@@ -466,9 +543,17 @@ class Producers:
                                      error_pt=(r.error_pt or 0.0) + 2 * pp.added_max_pt,
                                      max_error_pt=(r.max_error_pt or 0.0) + pp.added_max_pt,
                                      tolerance_pt=max(r.tolerance_pt or 0.0, 1.5 * ((r.max_error_pt or 0.0) + pp.added_max_pt)),
-                                     kind_accuracy=())
+                                     kind_accuracy=(), label_shifts=(),
+                                     tick_accuracy_pt=None if r.tick_accuracy_pt is None else r.tick_accuracy_pt + 2 * pp.added_max_pt)
                              for r in orig)
         return ()
+
+
+def _face(font: str) -> str:
+    """A font's name, Computer Modern's and Latin Modern's less their design
+    size: CMR8 and CMR10, LMRoman8-Regular and LMRoman10-Regular are one
+    face, their digits as tall in sizes of the text."""
+    return re.sub(r"^(CM[A-Z]+|LM[A-Za-z]+)\d+(?=-|$)", r"\1", font)
 
 
 def _trimmed(pattern: str) -> str:
@@ -507,6 +592,7 @@ def _route(name: str, machine: str, e: dict[str, Any]) -> Route | None:
     cdec = acc.get("colour_decimals")
     offs = tuple(sorted((str(k), float(v[0]), float(v[1])) for k, v in (acc.get("marker_offsets") or {}).items()
                         if isinstance(v, list) and len(v) >= 2 and all(_float(x) is not None for x in v[:2])))
+    shifts = acc.get("label_shifts") or {}
     return Route(
         name=name, tool=str(e.get("tool") or name.split(" ")[0]), machine=machine,
         producer_re=prod, creator_re=cre,
@@ -521,7 +607,10 @@ def _route(name: str, machine: str, e: dict[str, Any]) -> Route | None:
         ctm_scale=_float(acc.get("ctm_scale")), kind_accuracy=kinds,
         colour_decimals=cdec if isinstance(cdec, int) and not isinstance(cdec, bool) else None,
         marker_offsets=offs,
-        coincident_pt=_float((e.get("habit_limits") or {}).get("coincident_drawn_once_pt")))
+        coincident_pt=_float((e.get("habit_limits") or {}).get("coincident_drawn_once_pt")),
+        tick_accuracy_pt=_float(acc.get("tick_accuracy_pt")),
+        label_shifts=tuple(sorted((str(k), x) for k, v in shifts.items() if (x := _float(v)) is not None)),
+        label_font=str(shifts.get("font") or ""), slanted_by_end=shifts.get("x45_by") == "end")
 
 
 def _parse_details(out: Producers, det: Any) -> None:

@@ -28,8 +28,8 @@ from ..model import (
     NameTicks,
     Path,
     Text,
+    has_box,
     new_axis,
-    text_of,
 )
 from ..parse import parse_date, parse_number
 
@@ -77,7 +77,7 @@ def _segments(paths: list[Path]) -> tuple[list[tuple[float, float, float, Path]]
 
 def _date(t: Text) -> float | None:
     """A date label's decimal year: a month and year, or a lone year."""
-    s = text_of(t).strip()
+    s = t.text.strip()
     d = parse_date(s)
     if d is not None:
         return d
@@ -91,12 +91,12 @@ def _blocks(texts: list[Text]) -> list[list[Text]]:
     """Lines of text stacked into blocks: each line under the one before
     within 0.8 of a font size, overlapping it across.  Top line first."""
     blocks: list[list[Text]] = []
-    for t in sorted(texts, key=lambda t: -t["bbox"][3]):
-        size = t.get("size") or 1.0
+    for t in sorted(texts, key=lambda t: -t.bbox[3]):
+        size = t.size
         for bl in blocks:
             u = bl[-1]
-            if 0 <= u["bbox"][1] - t["bbox"][3] <= _EVENT_LINE_EMS * size and \
-                    min(u["bbox"][2], t["bbox"][2]) > max(u["bbox"][0], t["bbox"][0]):
+            if 0 <= u.bbox[1] - t.bbox[3] <= _EVENT_LINE_EMS * size and \
+                    min(u.bbox[2], t.bbox[2]) > max(u.bbox[0], t.bbox[0]):
                 bl.append(t)
                 break
         else:
@@ -108,7 +108,7 @@ def _name(block: list[Text]) -> str:
     """An event's name: its lines joined, a word broken at a hyphen joined."""
     out = ""
     for t in block:
-        s = text_of(t).strip()
+        s = t.text.strip()
         if out.endswith("-") and len(out) > 1 and out[-2].isalpha() and s[:1].islower():
             out = out[:-1] + s
         else:
@@ -131,33 +131,33 @@ def _timeline(line: tuple[float, float, float, Path], upright: list[tuple[float,
     for side in ((-1, 1) if up else (1, -1)):
         dates = []
         for t in texts:
-            if "bbox" not in t or t.get("rotated"):
+            if not has_box(t) or t.rotated:
                 continue
-            b, size = t["bbox"], t.get("size") or 1.0
+            b, size = t.bbox, t.size
             gap = (y - b[3]) if side < 0 else (b[1] - y)
             if 0 <= gap <= _DATE_GAP_EMS * size and (d := _date(t)) is not None:
                 dates.append((t, d))
         if len(dates) != len(ticks):
             continue
-        dates.sort(key=lambda r: r[0]["bbox"][0])
-        size = max(t.get("size") or 1.0 for t, _d in dates)
-        mids = [(t["bbox"][1] + t["bbox"][3]) / 2 for t, _d in dates]
+        dates.sort(key=lambda r: r[0].bbox[0])
+        size = max(t.size for t, _d in dates)
+        mids = [(t.bbox[1] + t.bbox[3]) / 2 for t, _d in dates]
         if max(mids) - min(mids) > _DATE_ROW_EMS * size:
             continue
-        if not all(t["bbox"][0] - size <= x <= t["bbox"][2] + size for (t, _d), (x, _lo, _hi, _q) in zip(dates, ticks)):
+        if not all(t.bbox[0] - size <= x <= t.bbox[2] + size for (t, _d), (x, _lo, _hi, _q) in zip(dates, ticks)):
             continue
         if any(b[1] <= a[1] for a, b in zip(dates, dates[1:])):
             continue                    # (dates in order along the line)
         # the events: blocks of lines on the other side, each across its tick
-        other = [t for t in texts if "bbox" in t and not t.get("rotated") and text_of(t).strip() and
-                 0 <= ((t["bbox"][1] - y) if side < 0 else (y - t["bbox"][3])) <= _EVENT_GAP_EMS * (t.get("size") or 1.0)
-                 and x0 - size <= t["bbox"][0] and t["bbox"][2] <= x1 + _EVENT_GAP_EMS * size]
+        other = [t for t in texts if has_box(t) and not t.rotated and t.text.strip() and
+                 0 <= ((t.bbox[1] - y) if side < 0 else (y - t.bbox[3])) <= _EVENT_GAP_EMS * t.size
+                 and x0 - size <= t.bbox[0] and t.bbox[2] <= x1 + _EVENT_GAP_EMS * size]
         blocks = _blocks(other)
         events: list[str] = []
         used: set[int] = set()
         for x, _lo, _hi, _q in ticks:
-            near = [(abs((bl[0]["bbox"][0] + bl[0]["bbox"][2]) / 2 - x), k) for k, bl in enumerate(blocks)
-                    if k not in used and min(t["bbox"][0] for t in bl) - size <= x <= max(t["bbox"][2] for t in bl) + size]
+            near = [(abs((bl[0].bbox[0] + bl[0].bbox[2]) / 2 - x), k) for k, bl in enumerate(blocks)
+                    if k not in used and min(t.bbox[0] for t in bl) - size <= x <= max(t.bbox[2] for t in bl) + size]
             if not near:
                 break
             k = min(near)[1]
@@ -165,10 +165,10 @@ def _timeline(line: tuple[float, float, float, Path], upright: list[tuple[float,
             events.append(_name(blocks[k]))
         if len(events) != len(ticks):
             continue
-        top = max(t["bbox"][3] for k in used for t in blocks[k]) if side < 0 else max(hi for _x, _lo, hi, _q in ticks)
-        foot = min(lo for _x, lo, _hi, _q in ticks) if side < 0 else min(t["bbox"][1] for k in used for t in blocks[k])
+        top = max(t.bbox[3] for k in used for t in blocks[k]) if side < 0 else max(hi for _x, _lo, hi, _q in ticks)
+        foot = min(lo for _x, lo, _hi, _q in ticks) if side < 0 else min(t.bbox[1] for k in used for t in blocks[k])
         foot = min(foot, y)
-        labelled: list[NameLabel] = [((x, text_of(t).strip()), t) for (x, _lo, _hi, _q), (t, _d) in zip(ticks, dates)]
+        labelled: list[NameLabel] = [((x, t.text.strip()), t) for (x, _lo, _hi, _q), (t, _d) in zip(ticks, dates)]
         xa = new_axis({"orient": "x", "pos": y, "lo": x0, "hi": x1, "has_line": True, "made_by": "event_timeline",
                        "ticks": LabelPairs.of(labelled), "labels": labelled, "tick_pos": [r[0] for r in ticks],
                        "map": {"kind": "nominal", "ticks": [(x, str(v)) for (x, v), _t in labelled],
@@ -193,7 +193,7 @@ def event_timelines(graphs: list[GraphGeometry], paths: list[Path], texts: list[
     level, upright = _segments(paths)
     if not level or len(upright) < _TICKS_MIN:
         return graphs
-    found = []
+    found: list[GraphGeometry] = []
     for line in sorted(level, key=lambda r: r[0] - r[1]):
         if any(abs(g["x"]["pos"] - line[2]) <= _LINE_THICK_PT and g["rect"][0] <= line[0] + 1 and line[1] <= g["rect"][2] + 1
                for g in found):

@@ -1,0 +1,19 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,box-min,,0,0 to 0.5,P1,3560000,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P1,53490000,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P2,-1030000,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P2,-640000,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P3,9.79e+06,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P3,8.679e+07,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P4,-35700000,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P4,-23450000,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P5,-9610000,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P5,-5570000,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P6,7.3e+05,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P6,2.19e+06,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P7,-280000,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P7,-80000,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P8,-1830000,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P8,-630000,darkslategray,#333333
+1,1,box-min,,0,0 to 0.5,P9,-5.074e+07,darkslategray,#333333
+1,1,box-max,,0,0 to 0.5,P9,-1.151e+07,darkslategray,#333333

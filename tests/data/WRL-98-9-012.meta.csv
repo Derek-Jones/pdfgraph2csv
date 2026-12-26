@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Impact of Bcache line size,8,"Bcache miss rate for different line sizes (32-256 bytes, 2MB 2-way Bcaches).",,,74,"OTLP-User,32","DSS-Q6,256",0,1.8

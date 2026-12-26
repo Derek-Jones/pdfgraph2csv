@@ -1,0 +1,11 @@
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 36% short of its clip box's width
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 41% short of its clip box's width
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 39% short of its clip box's width
+page 1 graph -: corner_pairs; x: ticks, log, 4 labels; y: tickless, nominal, 4 labels
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 34% short of its clip box's width
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 35% short of its clip box's width
+page 1 graph -: corner_pairs; x: ticks, log, 4 labels; y: tickless, nominal, 4 labels
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 41% short of its clip box's width
+page 1 graph -: corner_pairs; x: ticks, log, 3 labels; y: tickless, nominal, 4 labels; checks: plot 42% short of its clip box's width
+page 1 graph 1: corner_pairs; x: ticks, nominal, 10 labels; y: ticks, nominal, 4 labels

@@ -7,6 +7,7 @@ import argparse
 import contextlib
 import csv
 import math
+import operator
 import os
 import re
 import sys
@@ -108,8 +109,8 @@ def _progress(pno: int, seconds: float) -> None:
     print(f"page {pno}: {seconds:.1f} s", flush=True)
 
 
-def main() -> None:
-    """Parse the command line, run the extraction and write the CSV."""
+def _options() -> _Parser:
+    """The command line's options."""
     ap = _Parser(prog="pdfgraph2csv.py")
     ap.add_argument("pdf", help="input PDF file")
     ap.add_argument("-o", "--output", help="write every graph's csv to file OUTPUT, one after another, each with "
@@ -181,8 +182,11 @@ def main() -> None:
                          "[internal] fields, page coordinates unrounded, and a habit block per graph: "
                          "the program guess with its scores and evidence, the rules that acted) to FILE; "
                          "the normal output is unchanged")
-    start = time.monotonic()
-    args = ap.parse_args()
+    return ap
+
+
+def _check_options(args: argparse.Namespace, ap: _Parser) -> int:
+    """Refuse options that do not go together; the files go to --dir."""
     if args.json and args.meta_only:
         ap.error("--meta-only writes no data points: --json cannot be given with it")
     if args.digits is not None and not 1 <= args.digits <= 17:
@@ -191,7 +195,7 @@ def main() -> None:
         ap.error("--max-words must be 0 or more")
     if args.jobs < 0:
         ap.error("--jobs must be 0 or more")
-    jobs = args.jobs or os.cpu_count() or 1
+    jobs: int = args.jobs or os.cpu_count() or 1
     if args.meta_only and not args.meta:
         ap.error("--meta-only needs -meta FILE")
     if args.meta_only and args.output:
@@ -207,9 +211,12 @@ def main() -> None:
         if args.output:
             args.output = os.path.join(args.dir, args.output)
         elif args.json:
-            args.output = os.path.join(args.dir, _out_name(args.pdf, True))
-    num = f"%.{int(args.digits)}g" if args.digits else "%g"
-    pages = {int(p) for p in args.pages.split(",")} if args.pages else None
+            args.output = os.path.join(args.dir, _json_name(args.pdf))
+    return jobs
+
+
+def _apply_options(args: argparse.Namespace, ap: _Parser) -> None:
+    """Set the run's settings from the options and the environment."""
     SETTINGS.thaw()                    # (a run before this one in the process froze them)
     SETTINGS.glyph_centre = args.glyph_centre
     SETTINGS.guess_weights = args.guess_weights
@@ -242,6 +249,17 @@ def main() -> None:
     # the process: memory.py)
     if args.max_memory is not None and args.max_memory < 0:
         ap.error("--max-memory must be 0 or more")
+
+
+def main() -> None:
+    """Parse the command line, run the extraction and write the CSV."""
+    ap = _options()
+    start = time.monotonic()
+    args = ap.parse_args()
+    jobs = _check_options(args, ap)
+    num = f"%.{int(args.digits)}g" if args.digits else "%g"
+    pages = {int(p) for p in args.pages.split(",")} if args.pages else None
+    _apply_options(args, ap)
     set_memory_limit(args.max_memory)
     info = RunInfo()
     info.json = SETTINGS.json = args.json
@@ -399,11 +417,10 @@ def _write_habits(args: argparse.Namespace, info: RunInfo, store: RowStore, num:
         print(f"warning: --habits: {e}", file=sys.stderr)
 
 
-def _out_name(pdf: str, json_out: bool) -> str:
-    """The output's file name: the input's with .pdf replaced by .csv, or
-    by .json with --json."""
-    name = _csv_name(pdf)
-    return name[:-len(".csv")] + ".json" if json_out else name
+def _json_name(pdf: str) -> str:
+    """The output's file name with --json: the input's with .pdf replaced
+    by .json."""
+    return _csv_name(pdf)[:-len(".csv")] + ".json"
 
 
 # options that change what is written: recorded in the JSON's extractor section
@@ -472,7 +489,7 @@ def _by_graph(rows: list[Row]) -> list[tuple[tuple[int, int], list[Row]]]:
     """The rows in runs of one graph: [((page, graph), rows)], in order."""
     out: list[tuple[tuple[int, int], list[Row]]] = []
     for r in rows:
-        key = (r["page"], r["graph"])
+        key = (r.page, r.graph)
         if not out or out[-1][0] != key:
             out.append((key, []))
         out[-1][1].append(r)
@@ -498,15 +515,14 @@ def short_name(text: str) -> str:
 
 
 def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int, int], tuple[str, str]] | None, num: str,
-                digits: int | None, header: bool = True, heads: dict[str, str] | None = None) -> None:
-    """The header (unless `header` is false) and rows; with --namecol
+                digits: int | None, heads: dict[str, str]) -> None:
+    """The header and rows; with --namecol
     (`names`: (page, graph) -> (x name, y name)) a header before each
     graph's rows, x_coord and y_coord named after its axes' descriptions
     (short_name; or left as they are).  `heads`: the names written for
     columns named otherwise than their field (the top and right axes'
     columns: twin_heads)."""
-    heads = heads or {}
-    if names is None and header:
+    if names is None:
         w.writerow([heads.get(c, c) for c in cols])
     # (without --namecol one run of every row, its key unused)
     for key, part in _by_graph(rows) if names is not None else [((0, 0), rows)]:
@@ -519,20 +535,31 @@ def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int,
         w.writerows([f(r) for f in cells] for r in part)
 
 
-def _cell_writer(col: str, num: str, digits: int | None) -> Callable[[Row], int | str]:
+def _cell_writer(col: str, num: str, digits: int | None) -> Callable[[Row], str]:
     """The function writing column `col`'s cell of a row.  A series read on
     a graph's right y scale has its y in the right axis's column, y_coord
     empty, and one read on the top x scale its x in the top axis's column
     (the user's rule, 2026-12-12: each axis's values in its own column)."""
     if col == "x_coord":
-        return lambda r: "" if r.get("axis") == "top" else x_cell(r, num, digits)
+        return lambda r: "" if r.side == "top" else x_cell(r, num, digits)
     if col == "y_coord":
-        return lambda r: "" if r.get("axis") == "right" else y_cell(r, num, digits)
+        return lambda r: "" if r.side == "right" else y_cell(r, num, digits)
     if col == "x_top":
-        return lambda r: x_cell(r, num, digits) if r.get("axis") == "top" else cell(r, col, num, digits)
+        return lambda r: x_cell(r, num, digits) if r.side == "top" else cell(r, col, num, digits)
     if col == "y_right":
-        return lambda r: y_cell(r, num, digits) if r.get("axis") == "right" else cell(r, col, num, digits)
+        return lambda r: y_cell(r, num, digits) if r.side == "right" else cell(r, col, num, digits)
+    if col in _WORD_COLUMNS:
+        word: Callable[[Row], str] = operator.attrgetter(col)
+        return word
+    if col in _COUNT_COLUMNS:
+        count = operator.attrgetter(col)
+        return lambda r: str(count(r))
     return lambda r: cell(r, col, num, digits)
+
+
+# the columns every row has as a word, and as a whole number
+_WORD_COLUMNS = frozenset(("symbol", "series", "color", "color_hex"))
+_COUNT_COLUMNS = frozenset(("page", "graph", "legend_key"))
 
 
 def _columns(rows: list[Row], args: argparse.Namespace, info: RunInfo) -> list[str]:
@@ -551,7 +578,7 @@ def twin_heads(rows: list[Row], cols: list[str], info: RunInfo) -> dict[str, str
     names)."""
     heads = {"x_top": "x_top_coord", "y_right": "y_right_coord"}
     if rows:
-        top, right = info.twin_names.get((rows[0]["page"], rows[0]["graph"]), ("", ""))
+        top, right = info.twin_names.get((rows[0].page, rows[0].graph), ("", ""))
         for col, name in (("x_top", top), ("y_right", right)):
             name = name.strip()
             if name and name not in cols and name not in heads.values():
@@ -571,54 +598,54 @@ def _columns_of(use: ColumnUse, args: argparse.Namespace, info: RunInfo) -> tupl
     cols = ["page", "graph", "symbol", "series", "legend_key",
             "x_coord", "y_coord", "color", "color_hex"]
     name = None
-    if use.value:
+    if "value" in use:
         # heat maps: the value of each tile's (or each point's) colour on
         # the colour bar, the column named after it
         name = value_column(use, info.meta, cols)
         cols.insert(cols.index("y_coord") + 1, name)
-    if use.z:
+    if "z_coord" in use:
         # ternary plots: the third component (bottom, right, left sides)
         cols.insert(cols.index("y_coord") + 1, "z_coord")
-    if use.y_base:
+    if "y_base" in use:
         # stacked areas: each band's bottom (its own share is y_coord - y_base)
         cols.insert(cols.index("y_coord") + 1, "y_base")
     # (after x_coord, in order: x_group, x_coord_2, x_printed, x_top,
     # x_top_group)
-    if use.x_top_group:
+    if "x_top_group" in use:
         # the group named over a facet strip on top (DM, MU ... over three
         # strips each: s10664-022-10192-9-032)
         cols.insert(cols.index("x_coord") + 1, "x_top_group")
-    if use.x_top:
+    if "x_top" in use:
         # the top axis's values (a second scale along the top, or the
         # name in a facet strip on top): a column of their own
         cols.insert(cols.index("x_coord") + 1, "x_top")
-    if use.x_printed:
+    if "x_printed" in use:
         # the number printed at a bar's end, where it is not the measured one
         cols.insert(cols.index("x_coord") + 1, "x_printed")
-    if use.x_coord_2:
+    if "x_coord_2" in use:
         # a second number printed with x, in brackets: "50% (71)", "5032 (166)"
         cols.insert(cols.index("x_coord") + 1, "x_coord_2")
-    if use.x_group:
+    if "x_group" in use:
         # a second row of x labels: the name of each bar's group of bars
         cols.insert(cols.index("x_coord") + 1, "x_group")
-    if use.y_right:
+    if "y_right" in use:
         # the right axis's values (a series read on both scales) or the
         # name in a facet strip at the side
         cols.insert(cols.index("y_coord") + 1, "y_right")
-    if use.label:
+    if "label" in use:
         # text printed beside points (values, names): the data labels
         cols.append("label")
-    if use.axis:
+    if "axis" in use:
         # a graph with a scale on both sides: which one each value is read against
         cols.append("axis")
-    if use.confidence:
+    if "confidence" in use:
         # some points reconstructed (flattened markers rebuilt): how sure each is
         cols.append("confidence")
     if args.rotation:
         cols.append("rotation")
     if args.sizesymbol:
         cols.append("symbol_size")
-    if use.low:
+    if "x_coord_low" in use or "y_coord_low" in use:
         # an axis without tick marks, its label centres taken as ticks: the
         # range each value may really lie in
         cols += ["x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"]
@@ -657,28 +684,28 @@ VALUE_COLUMNS = {"x_coord", "x_coord_2", "x_top", "x_base", "y_coord", "y_right"
                  "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high"}
 
 
-def x_cell(row: Row, num: str, digits: int | None) -> int | str:
+def x_cell(row: Row, num: str, digits: int | None) -> str:
     """The x_coord cell: a point's x, or for a segment of a floating stack
     of horizontal bars its range "min,max" - its near and far ends, each
     with the digits of x (the user asked for the range so: discrate-023's
     model cells, 3368089.3417046-009's Likert shares), or for an arrow
     "tail,head" (charts.arrows: its direction kept).  When one end is
     zero only the other is written (the user asked for this)."""
-    if row.get("x_base", "") != "" and row.x_value() is not None:
+    if row.x_base is not None and row.x_num is not None:
         return _range_cell(row, "x_base", "x_coord", num, digits)
     return cell(row, "x_coord", num, digits)
 
 
-def y_cell(row: Row, num: str, digits: int | None) -> int | str:
+def y_cell(row: Row, num: str, digits: int | None) -> str:
     """The y_coord cell: a point's y, or for an upright bar standing on
     nothing its range "min,max", as a floating horizontal bar's x (x_cell);
     one end zero, only the other."""
-    if row.get("y_floor", "") != "" and isinstance(row.get("y_coord"), float):
+    if row.has("y_floor") and row.y_num is not None:
         return _range_cell(row, "y_floor", "y_coord", num, digits)
     return cell(row, "y_coord", num, digits)
 
 
-def _range_cell(row: Row, lo_col: str, hi_col: str, num: str, digits: int | None) -> int | str:
+def _range_cell(row: Row, lo_col: str, hi_col: str, num: str, digits: int | None) -> str:
     """A range "min,max" from two columns, each with the axis's digits;
     when one end is zero only the other (x_cell, y_cell)."""
     lo, hi = cell(row, lo_col, num, digits), cell(row, hi_col, num, digits)
@@ -689,7 +716,7 @@ def _range_cell(row: Row, lo_col: str, hi_col: str, num: str, digits: int | None
     return f"{lo},{hi}"
 
 
-def _is_zero(text: int | str) -> bool:
+def _is_zero(text: str) -> bool:
     """Whether a written number is zero ("0", "-0", "0.000")."""
     try:
         return float(text) == 0.0
@@ -697,13 +724,12 @@ def _is_zero(text: int | str) -> bool:
         return False
 
 
-def cell(row: Row, col: str, num: str, digits: int | None) -> int | str:
+def cell(row: Row, col: str, num: str, digits: int | None) -> str:
     """One CSV cell: a data value with the digits its precision justifies
     (unless --digits fixes them), other numbers with `num`."""
     v = row.get(col, "")
     if not isinstance(v, float):
-        other: int | str = v
-        return other
+        return "" if v is None else str(v)
     if math.isnan(v) and col in VALUE_COLUMNS:
         return "NA"                     # (an axis that could not be read: graphs.unread)
     # (a value of an axis labelled in exponent form: written so too)

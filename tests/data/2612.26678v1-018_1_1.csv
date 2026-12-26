@@ -1,0 +1,23 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,mismatch seen,0,5.999999,Luna,indianred,#cc526a
+1,1,bar,mismatch seen,0,18.999999,Qwen,indianred,#cc526a
+1,1,bar,outputs agree,0,22.999995,Luna,linen,#f6f1ea
+1,1,bar,mismatch seen,0,29.000005,Opus 5.5,indianred,#cc526a
+1,1,bar,mismatch seen,0,29.999996,DeepSeek,indianred,#cc526a
+1,1,bar,mismatch seen,0,34.000003,Sonnet 5.5,indianred,#cc526a
+1,1,bar,mismatch seen,0,36.999997,Haiku 5.5,indianred,#cc526a
+1,1,bar,mismatch seen,0,48.000004,Terra,indianred,#cc526a
+1,1,bar,mismatch seen,0,81.999996,Astra,indianred,#cc526a
+1,1,bar,mismatch seen,0,82.999998,GLM,indianred,#cc526a
+1,1,bar,outputs agree,0,159.999996,Sonnet 5.5,linen,#f6f1ea
+1,1,bar,outputs agree,0,174.999999,Haiku 5.5,linen,#f6f1ea
+1,1,bar,outputs agree,0,180.999999,Opus 5.5,linen,#f6f1ea
+1,1,bar,outputs agree,0,236.000004,Qwen,linen,#f6f1ea
+1,1,bar,outputs agree,0,283.999997,DeepSeek,linen,#f6f1ea
+1,1,bar,outputs agree,0,342.999998,Terra,linen,#f6f1ea
+1,1,bar,outputs agree,0,386.000005,GLM,linen,#f6f1ea
+1,1,filled-square,mismatch seen,1,559.5090547136,Qwen,indianred,#cc526a
+1,1,bar,outputs agree,0,710.000004,Astra,linen,#f6f1ea
+1,1,bar,mismatch seen,0,806.000001,Sol,indianred,#cc526a
+1,1,filled-square,outputs agree,1,1070.5050798418,Qwen,linen,#f6f1ea
+1,1,bar,outputs agree,0,1862.999999,Sol,linen,#f6f1ea

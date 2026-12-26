@@ -13,6 +13,8 @@ into one form, one module per way:
   words          text set in pieces, merged into words and labels
   drawn_numbers  numbers partly drawn as paths: minus bars, fraction bars,
                  date dashes
+  copies         paths drawn again exactly alike kept once, the markers
+                 found in them copied back at the symbol stage
   stage          the steps in order (NORMALISERS) and the stage that runs
                  them on a page (normalise_page)
 

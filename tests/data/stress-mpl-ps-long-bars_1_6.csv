@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,6,open-circle,,0,1990.0001,70,steelblue,#1f77b4,,,65.969,74.0308
+1,6,open-circle,,0,2000,70,steelblue,#1f77b4,,,62.0437,77.9561
+1,6,open-circle,,0,2000,70,steelblue,#1f77b4,,,58.9371,81.0627
+1,6,open-circle,,0,2000,70,steelblue,#1f77b4,,,60.6703,79.3297
+1,6,open-circle,,0,2020.0001,70,steelblue,#1f77b4,,,63.4359,76.5641
+1,6,open-circle,,0,2039.9999,70,steelblue,#1f77b4,,,65.7426,74.2574
+1,6,open-circle,,0,2050.0001,70,steelblue,#1f77b4,,,56.3719,83.6281

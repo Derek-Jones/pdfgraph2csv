@@ -51,7 +51,8 @@ def strict_problems(graphs: list[GraphGeometry]) -> list[str]:
             m = a.get("map")
             if m is None:
                 continue
-            if not _finite(m.get("a", 0.0), m.get("b", 0.0)):
+            # (an axis left unread has no scale, fitted to no label: graphs.unread)
+            if m.get("n") != 0 and not _finite(m.get("a", 0.0), m.get("b", 0.0)):
                 out.append(f"graph {n}: its {k} scale is not finite")
             if m["kind"] == "piecewise":
                 lo, hi = (x0, x1) if k[0] == "x" else (y0, y1)
@@ -83,7 +84,7 @@ def soft_problems(graphs: list[GraphGeometry]) -> dict[int, list[str]]:
                 if prev is None:
                     owner[id(tx)] = (i, k, id(a))
                 elif prev[0] != i and prev[2] != id(a):
-                    text = str(tx.get("text", "?"))[:20]
+                    text = (tx.text if tx.text is not None else "?")[:20]
                     out.setdefault(i, []).append(f"{k} label {text!r} also read by graph {prev[0] + 1}'s {prev[1]}")
     for i, g in enumerate(graphs):
         r = g["rect"]

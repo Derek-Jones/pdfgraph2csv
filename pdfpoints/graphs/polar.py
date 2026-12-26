@@ -8,12 +8,11 @@ from __future__ import annotations
 import math
 import re
 
-from ..geometry import tolerance, union_box, vertices
+from ..geometry import exact_sum, tolerance, union_box, vertices
 from ..model import (
     LinearMap,
     Path,
     Text,
-    text_of,
 )
 from ..scales import fit_axis
 from .radial_common import Chart, Ring, distinct_corners
@@ -45,9 +44,9 @@ def _ring(p: Path) -> Ring | None:
     n = len(pts)
     if n < 3 or (not curves and _POLY_MAX < n < _CIRCLE_LINES) or (curves and n < 4):
         return None
-    cx, cy = sum(q[0] for q in pts) / n, sum(q[1] for q in pts) / n
+    cx, cy = exact_sum(q[0] for q in pts) / n, exact_sum(q[1] for q in pts) / n
     ds = [math.hypot(q[0] - cx, q[1] - cy) for q in pts]
-    r = sum(ds) / n
+    r = exact_sum(ds) / n
     if 2 * r < _RING_MIN_PT or max(abs(d - r) for d in ds) > RING_ROUND * r:
         return None
     if math.dist(raw[0], raw[-1]) > _RING_CLOSE * r and not sp.closed:
@@ -123,8 +122,8 @@ def _turn(labels: list[tuple[float, float]]) -> tuple[float, float, float] | Non
     for s in (1.0, -1.0):
         offs = [(v - s * phi) % 360 for phi, v in labels]
         # circular mean of the offsets, and the worst one's distance
-        mx = sum(math.cos(math.radians(o)) for o in offs)
-        my = sum(math.sin(math.radians(o)) for o in offs)
+        mx = exact_sum(math.cos(math.radians(o)) for o in offs)
+        my = exact_sum(math.sin(math.radians(o)) for o in offs)
         o0 = math.degrees(math.atan2(my, mx)) % 360
         worst = max(abs((o - o0 + 180) % 360 - 180) for o in offs)
         if best is None or worst < best[2]:
@@ -141,7 +140,7 @@ def _radial_map(rings: list[Ring], inner: list[tuple[float, Text]], big: float
     distances (three or more).  Returns (scale, [(radius, label value)])
     or None."""
     radii = sorted({round(r.r, 2) for r in rings})
-    nums = [(d, float(v), t.get("size") or 1.0) for d, t in inner if isinstance((v := t.get("value")), (int, float))]
+    nums = [(d, float(v), t.size) for d, t in inner if isinstance((v := t.value), (int, float))]
     # (a label stands off its ring by the same amount as the others: the
     # shift that pairs every label with a ring of its own and fits one
     # scale best - not each label's nearest ring, which may be the frame
@@ -169,7 +168,7 @@ def _radial_map(rings: list[Ring], inner: list[tuple[float, Text]], big: float
     pairs: dict[float, float] = dict(best[1]) if best is not None else {}
     pts = sorted(pairs.items())
     if len(pts) < 2 or len({v for _, v in pts}) < 2:
-        pts = sorted((d, float(v)) for d, t in inner if isinstance((v := t.get("value")), (int, float)))
+        pts = sorted((d, float(v)) for d, t in inner if isinstance((v := t.value), (int, float)))
         if len(pts) < 3:
             return None
     m = fit_axis(pts)
@@ -184,12 +183,12 @@ def _outer_and_inner(texts: list[Text], cx: float, cy: float, big: float) -> tup
     outer: list[tuple[float, Text]] = []
     inner: list[tuple[float, Text]] = []
     for t in texts:
-        if not text_of(t).strip():
+        if not t.text.strip():
             continue
-        x, y = t["center"]
+        x, y = t.center
         d = math.hypot(x - cx, y - cy)
-        s = t.get("size") or 1.0
-        number = t.get("value") is not None and not _DEGREE_RE.fullmatch(text_of(t))
+        s = t.size
+        number = t.value is not None and not _DEGREE_RE.fullmatch(t.text)
         if number and d < big + _RADIAL_PAIR_EMS * s:
             inner.append((d, t))           # (the outer ring's own label stands just past it)
         elif _OUTER_IN * big <= d <= big + _OUTER_EMS * s:
@@ -205,7 +204,7 @@ def round_chart(group: list[Ring], paths: list[Path], texts: list[Text]) -> Char
     spokes = _spokes(paths, cx, cy, big)
     box = (cx - big, cy - big, cx + big, cy + big)
     degrees = [(phi, float(m.group(1).replace("−", "-"))) for phi, t in outer
-               if (m := _DEGREE_RE.fullmatch(t["text"]))]
+               if (m := _DEGREE_RE.fullmatch(t.text))]
     chart: Chart
     if len(degrees) >= _ANGLE_MIN:
         turn = _turn(degrees)
@@ -227,7 +226,7 @@ def round_chart(group: list[Ring], paths: list[Path], texts: list[Text]) -> Char
         chart.turn = (turn[0], turn[1])
         chart.angle_ticks = sorted(v % 360 for _, v in degrees)
     else:
-        words = [(phi, t) for phi, t in outer if re.search(r"[^\W\d_]", t["text"]) and t.get("value") is None]
+        words = [(phi, t) for phi, t in outer if re.search(r"[^\W\d_]", t.text) and t.value is None]
         if len(words) < _CATEGORY_MIN:
             return None
         # the spokes' directions: the polygon rings' corners, else the
@@ -244,7 +243,7 @@ def round_chart(group: list[Ring], paths: list[Path], texts: list[Text]) -> Char
             cands = [(abs((phi - a + 180) % 360 - 180), t) for phi, t in words]
             cands = [(d, t) for d, t in cands if d <= half]
             if cands:
-                named.append((a, text_of(min(cands, key=lambda dt: dt[0])[1]).strip()))
+                named.append((a, min(cands, key=lambda dt: dt[0])[1].text.strip()))
         if len(named) < _CATEGORY_MIN or len({n for _, n in named}) < len(named):
             return None
         chart = Chart("radar", box)
@@ -256,6 +255,6 @@ def round_chart(group: list[Ring], paths: list[Path], texts: list[Text]) -> Char
         return None
     chart.rmap, chart.radial_ticks = got
     chart.grid = {r.idx for r in group} | {i for _, i in spokes}
-    chart.label_box = union_box([box, *[t["bbox"] for _, t in outer], *[t["bbox"] for _, t in inner]])
+    chart.label_box = union_box([box, *[t.bbox for _, t in outer], *[t.bbox for _, t in inner]])
     chart.labels = {id(t) for _, t in outer} | {id(t) for _, t in inner}
     return chart

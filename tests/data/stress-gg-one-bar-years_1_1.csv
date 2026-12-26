@@ -1,0 +1,5 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,,0,45.868682,1,1990,black,#000000
+1,1,bar,,0,-16.8099186,2,2005,black,#000000
+1,1,bar,,0,-21.530089,3,2005,black,#000000
+1,1,bar,,0,4.9101382,4,2013,black,#000000

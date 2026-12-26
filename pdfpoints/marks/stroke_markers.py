@@ -11,8 +11,9 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, NamedTuple
 
-from ..geometry import single_line
+from ..geometry import line_strokes, nearest_on_segment
 from ..model import RGB, GraphGeometry, Path, Point, Symbol
+from ..model.basic import resolve_named_tuple
 from ..parts import upright_rect
 from ..spatial import PointGrid
 
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
 
 _STROKE_MARKER_MAX_PT = 6.0  # a stroke marker is no longer than 6 pt
 _STROKE_LEVEL_PT = 0.01      # upright or level: its ends within 0.01 pt across
+_STROKE_HAIR_PT = 0.15       # and over 0.15 pt wide (2021-GPCE_Gabriela-010's pixel columns: 0.138)
 _STROKE_WIDTH_FRAC = 0.1     # drawn at least a tenth as wide as it is long (not a hairline)
 _STROKE_SAME_FRAC = 0.05     # a set's strokes of one length within 5%
 _ON_VERTEX_PT = 0.5          # its middle on a vertex of the line within 0.5 pt
@@ -32,7 +34,7 @@ _CAP_PT = 0.2                # a stroke capped at an end (an error bar): a cross
 _STACK_FRAC = 0.5            # a stroke in a stack (a shape drawn in strokes): a parallel one within half its length across
 
 
-class _Stroke(NamedTuple):
+class Stroke(NamedTuple):
     """A short upright or level stroke drawn alone: its middle, length,
     direction, colour, drawing step and the path it belongs to."""
     mid: Point
@@ -41,34 +43,45 @@ class _Stroke(NamedTuple):
     rgb: RGB | None
     path: Path
 
+    @property
+    def ends(self) -> tuple[Point, Point]:
+        """Its two ends: foot and head, or left and right."""
+        (x, y), h = self.mid, self.length / 2
+        return ((x, y - h), (x, y + h)) if self.upright else ((x - h, y), (x + h, y))
 
-def _strokes(paths: list[Path], have: set[int]) -> list[_Stroke]:
+
+resolve_named_tuple(Stroke, globals())
+
+
+def straight_stroke(p: Path, a: Point, b: Point) -> Stroke | None:
+    """The stroke from a to b of path p, when upright or level."""
+    if abs(a[0] - b[0]) <= _STROKE_LEVEL_PT:
+        ln, up = abs(a[1] - b[1]), True
+    elif abs(a[1] - b[1]) <= _STROKE_LEVEL_PT:
+        ln, up = abs(a[0] - b[0]), False
+    else:
+        return None
+    return Stroke(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ln, up, p.stroke_rgb, p)
+
+
+def _strokes(paths: list[Path], have: set[int]) -> list[Stroke]:
     """The upright or level strokes of one segment, 6 pt long or less and
-    at least a tenth as wide as long (hairlines are the pixel columns of a
-    marker drawn in strokes: 2021-GPCE's squares, 0.04 pt wide and 0.83 pt
-    long), of stroked paths with no fill that no symbol was made from."""
-    out: list[_Stroke] = []
-    for p in paths:
-        if not p.stroke or p.fill or p.idx in have:
+    at least a tenth as wide as long and over 0.15 pt wide (hairlines are
+    the pixel columns of a marker drawn in strokes: 2021-GPCE's squares,
+    0.14 pt wide and 0.83 pt long), of stroked paths with no fill that no symbol was made from."""
+    out: list[Stroke] = []
+    for p, seg in line_strokes(q for q in paths if q.idx not in have):
+        a, b = seg
+        s = straight_stroke(p, a, b)
+        if s is None:
             continue
-        for sp in p.subpaths:
-            seg = single_line(sp)
-            if seg is None:
-                continue
-            a, b = seg
-            if abs(a[0] - b[0]) <= _STROKE_LEVEL_PT:
-                ln, up = abs(a[1] - b[1]), True
-            elif abs(a[1] - b[1]) <= _STROKE_LEVEL_PT:
-                ln, up = abs(a[0] - b[0]), False
-            else:
-                continue
-            lw = p.style[0] if p.style is not None else None     # (line width)
-            if 0 < ln <= _STROKE_MARKER_MAX_PT and (lw is None or lw >= _STROKE_WIDTH_FRAC * ln):
-                out.append(_Stroke(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ln, up, p.stroke_rgb, p))
+        lw, ln = p.line_width, s.length
+        if 0 < ln <= _STROKE_MARKER_MAX_PT and (lw is None or lw >= max(_STROKE_HAIR_PT, _STROKE_WIDTH_FRAC * ln)):
+            out.append(s)
     return out
 
 
-def _alone(ss: list[_Stroke]) -> list[_Stroke]:
+def _alone(ss: list[Stroke]) -> list[Stroke]:
     """The strokes neither capped at an end by a crossing stroke of their
     colour (within 0.2 pt: an error bar's cap) nor beside a parallel stroke
     of their colour (within half their length across, overlapping along:
@@ -78,21 +91,18 @@ def _alone(ss: list[_Stroke]) -> list[_Stroke]:
     # cap, of a stroke's middle, either way: one ring of cells that size -
     # two rings looked at 25 cells, ESEUR page 308's 50 000 strokes 15 s)
     reach = max((s.length for s in ss), default=1.0)
-    grid: PointGrid[_Stroke] = PointGrid(max(reach, reach / 2 + _CAP_PT))
+    grid: PointGrid[Stroke] = PointGrid(max(reach, reach / 2 + _CAP_PT))
     for s in ss:
         grid.add(s, s.mid[0], s.mid[1])
     out = []
     for s in ss:
-        h = s.length / 2
-        ends = ((s.mid[0], s.mid[1] - h), (s.mid[0], s.mid[1] + h)) if s.upright else \
-            ((s.mid[0] - h, s.mid[1]), (s.mid[0] + h, s.mid[1]))
         k = 0 if s.upright else 1             # across the stroke
         bad = False
         for o in grid.near(s.mid[0], s.mid[1]):
             if o is s or o.rgb != s.rgb:
                 continue
             if o.upright != s.upright:
-                if any(abs(o.mid[0] - e[0]) <= _CAP_PT and abs(o.mid[1] - e[1]) <= _CAP_PT for e in ends):
+                if any(abs(o.mid[0] - e[0]) <= _CAP_PT and abs(o.mid[1] - e[1]) <= _CAP_PT for e in s.ends):
                     bad = True
                     break
             elif abs(o.mid[k] - s.mid[k]) <= _STACK_FRAC * s.length and \
@@ -143,8 +153,8 @@ def mark_line_rectangles(symbols: list[Symbol], paths: list[Path], graphs: list[
     # is not the box's longer side)
     def spot(idx: int, x: float, y: float) -> tuple[int, float, float]:
         return idx, round(x, 1), round(y, 1)
-    have = {spot(sy["idx"], sy["cx"], sy["cy"]) for sy in symbols
-            if sy["shape"] != "rectangle" or sy.get("marker")}
+    have = {spot(sy.idx, sy.cx, sy.cy) for sy in symbols
+            if sy.shape != "rectangle" or sy.marker}
     cands: list[Symbol] = []
     # (one path may draw them all: that page's twelve boxes of a series)
     for p in paths:
@@ -157,15 +167,15 @@ def mark_line_rectangles(symbols: list[Symbol], paths: list[Path], graphs: list[
                     _OBLONG_MIN * max(w, h) <= min(w, h) < _OBLONG_MAX * max(w, h)):
                 continue
             filled = bool(p.fill) and p.fill_rgb is not None and p.fill_rgb != (1.0, 1.0, 1.0)
-            cands.append({"shape": "rectangle", "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2,
-                          "size": max(w, h), "h": min(w, h), "filled": filled,
-                          "rgb": p.fill_rgb if filled else p.stroke_rgb, "idx": p.idx, "clip": p.clip,
-                          "res": p.draw.res, "tool": p.draw.tool})
+            cands.append(Symbol(shape="rectangle", cx=(b[0] + b[2]) / 2, cy=(b[1] + b[3]) / 2,
+                          size=max(w, h), h=min(w, h), filled=filled,
+                          rgb=p.fill_rgb if filled else p.stroke_rgb, idx=p.idx, clip=p.clip,
+                          res=p.draw.res, tool=p.draw.tool))
     # (by the shorter side: a box cut short by the next one drawn over it
     # is narrower - that page's boxes at 9 and 11, 3.4 pt of 4.2)
     groups: dict[tuple[RGB | None, bool, int], list[Symbol]] = {}
     for sy in cands:
-        groups.setdefault((sy["rgb"], bool(sy["filled"]), round(sy["h"] / _RECT_SAME_PT)), []).append(sy)
+        groups.setdefault((sy.rgb, bool(sy.filled), round(sy.tall / _RECT_SAME_PT)), []).append(sy)
     groups = {k: v for k, v in groups.items() if len(v) >= _ON_VERTICES_MIN}
     if not groups:
         return symbols
@@ -174,9 +184,9 @@ def mark_line_rectangles(symbols: list[Symbol], paths: list[Path], graphs: list[
     for (rgb, _f, _n), ss in groups.items():
         grid: PointGrid[Symbol] = PointGrid(_ON_VERTEX_PT)
         for sy in ss:
-            grid.add(sy, sy["cx"], sy["cy"])
+            grid.add(sy, sy.cx, sy.cy)
         for q in lines.get(rgb, ()):
-            on = sum(1 for v in q if any(abs(sy["cx"] - v[0]) <= _ON_VERTEX_PT and abs(sy["cy"] - v[1]) <= _ON_VERTEX_PT
+            on = sum(1 for v in q if any(abs(sy.cx - v[0]) <= _ON_VERTEX_PT and abs(sy.cy - v[1]) <= _ON_VERTEX_PT
                                          for sy in grid.near(v[0], v[1])))
             if on >= _ON_VERTICES_MIN and on >= _ON_VERTICES_SHARE * len(q):
                 marked |= {id(sy) for sy in ss}
@@ -186,33 +196,19 @@ def mark_line_rectangles(symbols: list[Symbol], paths: list[Path], graphs: list[
     new: list[Symbol] = []
     for sy in cands:
         if id(sy) in marked:
-            sym: Symbol = {**sy, "marker": True}
-            del sym["h"]
-            new.append(sym)
-    taken = {spot(sy["idx"], sy["cx"], sy["cy"]) for sy in new}
-    return [sy for sy in symbols if spot(sy["idx"], sy["cx"], sy["cy"]) not in taken] + new
+            new.append(sy.replace(marker=True, h=None))
+    taken = {spot(sy.idx, sy.cx, sy.cy) for sy in new}
+    return [sy for sy in symbols if spot(sy.idx, sy.cx, sy.cy) not in taken] + new
 
 
 _ALONG_PT = 0.1  # a stroke along a line: both its ends on the line's segments by a vertex within 0.1 pt
 
 
-def _along(s: _Stroke, q: list[Point], k: int) -> bool:
+def _along(s: Stroke, q: list[Point], k: int) -> bool:
     """Does stroke s lie along line q at its vertex k (both ends on the
     segments that meet there)?"""
-    h = s.length / 2
-    ends = [(s.mid[0], s.mid[1] - h), (s.mid[0], s.mid[1] + h)] if s.upright else \
-        [(s.mid[0] - h, s.mid[1]), (s.mid[0] + h, s.mid[1])]
     segs = [(q[i], q[i + 1]) for i in (k - 1, k) if 0 <= i < len(q) - 1]
-
-    def on(e: Point) -> bool:
-        for a, b in segs:
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            L2 = dx * dx + dy * dy
-            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((e[0] - a[0]) * dx + (e[1] - a[1]) * dy) / L2))
-            if math.dist((a[0] + t * dx, a[1] + t * dy), e) <= _ALONG_PT:
-                return True
-        return False
-    return all(on(e) for e in ends)
+    return all(any(math.dist(nearest_on_segment(e, a, b), e) <= _ALONG_PT for a, b in segs) for e in s.ends)
 
 
 def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
@@ -228,13 +224,13 @@ def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
     "hline" (level), matplotlib's names for its "|" and "_" markers."""
     if not graphs:
         return symbols
-    have = {s["idx"] for s in symbols}
+    have = {s.idx for s in symbols}
     strokes = _strokes(paths, have)
     if len(strokes) < _ON_VERTICES_MIN:
         return symbols
     # (copies on one spot judged once: ThomasBockPhD-073's 49 000 plus
     # markers on one spot, each with a stroke of its own)
-    copies: dict[tuple[float, float, float, bool, RGB | None], list[_Stroke]] = {}
+    copies: dict[tuple[float, float, float, bool, RGB | None], list[Stroke]] = {}
     for s in strokes:
         copies.setdefault((round(s.mid[0], 2), round(s.mid[1], 2), round(s.length, 2), s.upright, s.rgb), []).append(s)
     kept = {id(s) for s in _alone([c[0] for c in copies.values()])}
@@ -242,7 +238,7 @@ def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
     lines = _line_vertices(paths, graphs)
     if not lines:
         return symbols
-    groups: dict[tuple[RGB | None, bool], list[_Stroke]] = {}
+    groups: dict[tuple[RGB | None, bool], list[Stroke]] = {}
     for s in strokes:
         if s.rgb in lines:
             groups.setdefault((s.rgb, s.upright), []).append(s)
@@ -250,7 +246,7 @@ def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
     for (rgb, _up), ss in groups.items():
         ref = sorted(s.length for s in ss)[len(ss) // 2]
         ss = [s for s in ss if abs(s.length - ref) <= _STROKE_SAME_FRAC * ref]
-        grid: PointGrid[_Stroke] = PointGrid(_ON_VERTEX_PT)
+        grid: PointGrid[Stroke] = PointGrid(_ON_VERTEX_PT)
         for s in ss:
             grid.add(s, s.mid[0], s.mid[1])
         found = False
@@ -258,17 +254,21 @@ def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
             # (a stroke lying along the line is a piece of it, no marker:
             # langdon_2022_TELO-019's gnuplot steps, drawn level piece by
             # piece beside their lines)
-            on = sum(1 for k, v in enumerate(q) if any(
-                abs(s.mid[0] - v[0]) <= _ON_VERTEX_PT and abs(s.mid[1] - v[1]) <= _ON_VERTEX_PT and
-                not _along(s, q, k) for s in grid.near(v[0], v[1])))
-            if on >= _ON_VERTICES_MIN and on >= _ON_VERTICES_SHARE * len(q):
+            # (and as many strokes as that: 12-BA715-028's trace starts with
+            # eleven vertices within 0.5 pt of one tick mark)
+            by_vertex = [{id(s) for s in grid.near(v[0], v[1])
+                          if abs(s.mid[0] - v[0]) <= _ON_VERTEX_PT and abs(s.mid[1] - v[1]) <= _ON_VERTEX_PT and
+                          not _along(s, q, k)} for k, v in enumerate(q)]
+            on = sum(1 for ids in by_vertex if ids)
+            if on >= _ON_VERTICES_MIN and on >= _ON_VERTICES_SHARE * len(q) and \
+                    len(set().union(*by_vertex)) >= _ON_VERTICES_MIN:
                 found = True
                 break
         if not found:
             continue
         for s in ss:
             p = s.path
-            out.append({"shape": "vline" if s.upright else "hline", "cx": s.mid[0], "cy": s.mid[1],
-                        "size": s.length, "filled": False,
-                        "rgb": s.rgb, "idx": p.idx, "clip": p.clip, "res": p.draw.res, "tool": p.draw.tool})
+            out.append(Symbol(shape="vline" if s.upright else "hline", cx=s.mid[0], cy=s.mid[1],
+                        size=s.length, filled=False,
+                        rgb=s.rgb, idx=p.idx, clip=p.clip, res=p.draw.res, tool=p.draw.tool))
     return out

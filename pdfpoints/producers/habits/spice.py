@@ -8,10 +8,10 @@ the step that reads billions among millions.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from ...geometry import mid_x, mid_y
-from ...model import Box, Text, text_of
+from ...model import Box, Text, number_of
 from ...parse import BARE_PREFIX_RE, NUMTXT_RE
 from ...rules import plug
 
@@ -31,33 +31,33 @@ def milli_labels(texts: list[Text]) -> None:
     (640000.640010-007's y axis: 0, 200m ... 800m, 1, 1.2 ... 1.6, in
     volts).  Otherwise a bare "m" may be minutes, months or millions and
     stays unread.  Sets the texts' values in place."""
-    cands = [t for t in texts if t["value"] is None and _MILLI_RE.fullmatch(text_of(t).strip())]
+    cands = [t for t in texts if t.value is None and _MILLI_RE.fullmatch(t.text.strip())]
     if not cands:
         return
     def milli(t: Text) -> float:
-        m = _MILLI_RE.fullmatch(text_of(t).strip())
+        m = _MILLI_RE.fullmatch(t.text.strip())
         assert m is not None             # (only the labels that match are read)
         return float(m.group(1)) * 1e-3
-    if any(BARE_PREFIX_RE.fullmatch(text_of(t).strip()) for t in texts):
+    if any(BARE_PREFIX_RE.fullmatch(t.text.strip()) for t in texts):
         for t in cands:
-            t["value"] = milli(t)
+            t.value = milli(t)
         return
-    plain = [t for t in texts if t["value"] is not None and NUMTXT_RE.match(text_of(t).strip())]
+    plain = [t for t in texts if t.value is not None and NUMTXT_RE.match(t.text.strip())]
     for t in cands:
-        size = t.get("size") or 1.0
-        b = t["bbox"]
+        size = t.size
+        b = t.bbox
         def line(o: Text, _b: Box = b, _size: float = size) -> bool:
-            ob = o["bbox"]
+            ob = o.bbox
             column = abs(mid_x(ob) - mid_x(_b)) <= _MILLI_LINE_EMS * _size or \
                 abs(ob[2] - _b[2]) <= _MILLI_LINE_EMS * _size
             row = abs(mid_y(ob) - mid_y(_b)) <= 0.5 * _size
             return column or row
         mates = [o for o in cands if line(o)]
-        nums = cast("list[float]", [o["value"] for o in plain if line(o)])   # (numbers only)
+        nums = [number_of(o) for o in plain if line(o)]   # (numbers only)
         positive = [v for v in nums if v > 0]
         if len(mates) >= _MILLI_MIN and len(nums) >= _MILLI_MIN and positive and \
                 max(milli(o) for o in mates) < min(positive):
-            t["value"] = milli(t)
+            t.value = milli(t)
 
 
 def _milli(d: Drawing) -> None:

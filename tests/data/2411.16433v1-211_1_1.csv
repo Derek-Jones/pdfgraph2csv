@@ -1,0 +1,40 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,x_top_group,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: -0.55),A. Core,-0.2745306370646,lightblue,#a6cee3,,,-0.2986338728588,-0.2502052458783
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: -0.55),A. Core,0.0038803019404,lightgreen,#b2df8a,,,-0.01211635508,0.019799883892
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: -0.55),A. Core,-0.0274594713289,forestgreen,#33a02c,,,-0.0418958630994,-0.0133932895853
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: -0.55),A. Core,-0.0823936160252,steelblue,#1f78b4,,,-0.100844557689,-0.0636161242954
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: -0.55),A. Core,-0.0417132183193,darkorange,#ff7f00,,,-0.0508817365869,-0.032247893104
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 2.16),A. Core,0.5101350961823,lightblue,#a6cee3,,,0.4885729508735,0.5321718094722
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 2.16),A. Core,0.7158820174941,forestgreen,#33a02c,,,0.6928800482059,0.7408372283967
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 2.16),A. Core,0.4256874056987,steelblue,#1f78b4,,,0.4027198796762,0.4478060043645
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 2.16),A. Core,0.3706438724218,darkorange,#ff7f00,,,0.3578047595599,0.3838366346359
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: -0.41),B. Verbs More Similar,-0.1997908067325,lightblue,#a6cee3,,,-0.2226035583786,-0.1753201516238
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: -0.41),B. Verbs More Similar,-0.0019233516162,lightgreen,#b2df8a,,,-0.017523360282,0.013825152323
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: -0.41),B. Verbs More Similar,-0.1126036281464,forestgreen,#33a02c,,,-0.1278673192527,-0.09816551054065
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: -0.41),B. Verbs More Similar,-0.0088120414832,steelblue,#1f78b4,,,-0.027763401937,0.0094217386946
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: -0.41),B. Verbs More Similar,-0.0816971864112,darkorange,#ff7f00,,,-0.0903618709376,-0.0736292736914
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 2.49),B. Verbs More Similar,0.610120591822,lightblue,#a6cee3,,,0.5859833901206,0.6341200204603
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 2.49),B. Verbs More Similar,0.9980272233991,forestgreen,#33a02c,,,0.972711937162,1.026568499687
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 2.49),B. Verbs More Similar,0.4521144236132,steelblue,#1f78b4,,,0.4292952092649,0.4744536721552
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 2.49),B. Verbs More Similar,0.4219449869809,darkorange,#ff7f00,,,0.4116707958194,0.4327248478786
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 0.03),C. Nouns More Similar,-0.0369695213818,lightblue,#a6cee3,,,-0.0582758024308,-0.0125896378647
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 0.03),C. Nouns More Similar,-0.0415996069502,lightgreen,#b2df8a,,,-0.057710462858,-0.0251325312973
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 0.03),C. Nouns More Similar,-0.033118595361,forestgreen,#33a02c,,,-0.0470310308855,-0.0201522480473
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 0.03),C. Nouns More Similar,0.1656461839395,steelblue,#1f78b4,,,0.1430108995678,0.1892961125744
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 0.03),C. Nouns More Similar,-0.0371368906838,darkorange,#ff7f00,,,-0.0463309660014,-0.0277231569273
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 2.68),C. Nouns More Similar,0.7219633469307,lightblue,#a6cee3,,,0.6955593523931,0.7466655944456
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 2.68),C. Nouns More Similar,0.9451192827575,forestgreen,#33a02c,,,0.9133997522875,0.9764323973798
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 2.68),C. Nouns More Similar,0.5188214821694,steelblue,#1f78b4,,,0.4903316504603,0.5454213773708
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 2.68),C. Nouns More Similar,0.505460763135,darkorange,#ff7f00,,,0.4934267340697,0.5173798956347
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 0.09),D. Nouns+Verbs More Similar,0.0129894441305,lightblue,#a6cee3,,,-0.133229122259,0.163525683183
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 0.09),D. Nouns+Verbs More Similar,-0.2812355805545,lightgreen,#b2df8a,,,-0.3921604850552,-0.1621185031941
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 0.09),D. Nouns+Verbs More Similar,0.0921433368621,forestgreen,#33a02c,,,0.01711121613,0.163414862526
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 0.09),D. Nouns+Verbs More Similar,0.2003250445504,steelblue,#1f78b4,,,0.09559438317728,0.3158007930764
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 0.09),D. Nouns+Verbs More Similar,-0.004170939945,darkorange,#ff7f00,,,-0.10133245499,0.10343870843
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.9138144668325,lightblue,#a6cee3,,,0.7837973076235,1.033845025133
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.8822180581856,forestgreen,#33a02c,,,0.7190535519342,1.04693790922
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.8308735407053,steelblue,#1f78b4,,,0.6746535385682,0.9841253632057
+1,1,filled-circle,Model,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,1.8813668909151,white,#ffffff,,,,
+1,1,filled-circle,GPT2-large,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,-0.1997334135296,darkslategray,#4c4c4c,,,,
+1,1,filled-square,Llama-2,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,-0.8964935066366,darkslategray,#4c4c4c,,,,
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.6887204547099,darkorange,#ff7f00,,,0.6035016830566,0.782190151062

@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant,13.21991361,steelblue,#1f77b3
+1,1,bar,,0,Bee,-27.25995765,steelblue,#1f77b3
+1,1,bar,,0,Cat,-3.63001116,steelblue,#1f77b3
+1,1,bar,,0,Dog,-22.3099189,steelblue,#1f77b3
+1,1,bar,,0,Eel,25.13001957,steelblue,#1f77b3
+1,1,bar,,0,Fox,20.20989678,steelblue,#1f77b3
+1,1,bar,,0,Gnu,-16.28998873,steelblue,#1f77b3

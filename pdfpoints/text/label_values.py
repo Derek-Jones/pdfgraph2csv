@@ -10,9 +10,10 @@ import re
 from typing import cast
 
 from ..model import (
+    Orient,
     ScaleTicks,
     Text,
-    text_of,
+    number_of,
 )
 from ..parse import SHORT_YEAR_RE, duration_parts
 
@@ -53,13 +54,65 @@ def mixed_unit_durations(pairs: ScaleTicks) -> bool:
     return all(p is not None for p in parts) and len({p[1] for p in parts if p is not None}) > 1
 
 
+_MONTH_DAY_RE = re.compile(r"^(\d{1,2})(/)(\d{1,2})$")
+_MONTH_DAY_MIN = 3      # a month/day axis: three labels or more
+_MONTH_LENGTHS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)   # (no year shown: not a leap year)
+
+
+def month_day_axis(pairs: ScaleTicks) -> ScaleTicks:
+    """Labels that are dates of a month and a day with no year ("03/01",
+    "04/01" ...: ggplot2's date_format("%m/%d"), read as 3 with a unit
+    "/01" - gg-tests, ggplot2 3.4.4's scale-date) are months, as month
+    names are (compose_month_axis: January 0; with no year the months are
+    compared, the user's rule): month - 1 plus the day's share of the
+    month.  The month is the field that runs 1 to 12 and changes from
+    label to label at an even step while the other stays (or the other
+    goes past 12): no fractions; only "/" parts them (not decimals
+    "2.5", nor ranges "1-5").  Months run on past December into the next
+    year.  Other labels are
+    returned as they are."""
+    items = getattr(pairs, "items", None)
+    if not items or len(items) != len(pairs) or len(items) < _MONTH_DAY_MIN:
+        return pairs
+    ms = [_MONTH_DAY_RE.match(tx.text.strip()) for tx in items]
+    if not all(ms):
+        return pairs
+    fields = [(int(m.group(1)), int(m.group(3))) for m in ms if m]
+    if len({m.group(2) for m in ms if m}) != 1:
+        return pairs
+    a, b = [f[0] for f in fields], [f[1] for f in fields]
+
+    def month_field(u: list[int], v: list[int]) -> bool:
+        # (months at an even step, December running on to January - not
+        # fractions, 1/8 1/4 1/2; and the days alike, or past 12)
+        steps = {(y - x) % 12 for x, y in zip(u, u[1:])}
+        return all(1 <= x <= 12 for x in u) and all(1 <= x <= 31 for x in v) and \
+            len(steps) == 1 and 0 not in steps and (len(set(v)) == 1 or max(v) > 12)
+    if month_field(a, b) and not month_field(b, a):
+        mo, dy = a, b
+    elif month_field(b, a) and not month_field(a, b):
+        mo, dy = b, a
+    else:
+        return pairs
+    out, wrap = [], 0
+    for i, ((c, _), m, d) in enumerate(zip(pairs, mo, dy)):
+        if i and m < mo[i - 1]:
+            wrap += 12
+        out.append((c, wrap + m - 1 + (d - 1) / _MONTH_LENGTHS[m - 1]))
+    # (the labels themselves marked as months - kept, not copied: the
+    # label checks know them by identity, stages/validate.py)
+    for tx, m in zip(items, mo):
+        cast(Text, tx).month = m - 1
+    return ScaleTicks(out, pairs.angles, items)
+
+
 _YEAR_MIN = 1000        # a four-digit year: 1000 to 2999
 _YEAR_MAX = 2999        # (the latest year)
 _MONTH_ROW_FAR = 0.8    # a month row farther than 0.8 of the year row
 _MONTH_RUN_STEPS = 0.6  # a year's months span its run of ticks plus 0.6 of a step
 
 
-def compose_month_axis(pairs: ScaleTicks, numeric: list[Text], orient: str, apos: float) -> ScaleTicks:
+def compose_month_axis(pairs: ScaleTicks, numeric: list[Text], orient: Orient, apos: float) -> ScaleTicks:
     """Month names on an axis read as 0..11.  When year numbers are written
     beyond the month labels (one per run of months), each tick becomes
     year + month/12; months of runs without a year continue the count."""
@@ -77,13 +130,13 @@ def compose_month_axis(pairs: ScaleTicks, numeric: list[Text], orient: str, apos
             cur = []
         cur.append(i)
     runs.append(cur)
-    if len(runs) == 1 and not any(_YEAR_MIN <= t["value"] <= _YEAR_MAX for t in numeric
-                                  if t.get("month") is None and t["value"] is not None):
+    if len(runs) == 1 and not any(_YEAR_MIN <= t.value <= _YEAR_MAX for t in numeric
+                                  if t.month is None and t.value is not None):
         return pairs                                  # plain months 0..11
     far = max(abs((tx["bbox"][1 - k] + tx["bbox"][3 - k]) / 2 - apos) for tx in items)
-    years = [t for t in numeric if t.get("month") is None and t["value"] is not None
-             and float(t["value"]).is_integer() and _YEAR_MIN <= t["value"] <= _YEAR_MAX
-             and abs(t["center"][1 - k] - apos) > far * _MONTH_ROW_FAR]
+    years = [t for t in numeric if t.month is None and t.value is not None
+             and float(t.value).is_integer() and _YEAR_MIN <= t.value <= _YEAR_MAX
+             and abs(t.center[1 - k] - apos) > far * _MONTH_ROW_FAR]
     # a year is written under its run of months (centred on it, or under
     # its first month), a little beyond the month names
     step = ticks[1] - ticks[0] if len(ticks) > 1 else 10
@@ -91,9 +144,9 @@ def compose_month_axis(pairs: ScaleTicks, numeric: list[Text], orient: str, apos
     for run in runs:
         lo = min(ticks[i] for i in run) - _MONTH_RUN_STEPS * step
         hi = max(ticks[i] for i in run) + _MONTH_RUN_STEPS * step
-        ys = [t for t in years if lo <= t["center"][k] <= hi]
-        nearest = min(ys, key=lambda t: abs(t["center"][1 - k] - apos)) if ys else None
-        run_year.append(int(cast(float, nearest["value"])) if nearest else None)
+        ys = [t for t in years if lo <= t.center[k] <= hi]
+        nearest = min(ys, key=lambda t: abs(t.center[1 - k] - apos)) if ys else None
+        run_year.append(int(number_of(nearest)) if nearest else None)
     if not any(y is not None for y in run_year):
         out = []
         for r, run in enumerate(runs):
@@ -116,7 +169,7 @@ def fix_short_year_centuries(pairs: ScaleTicks) -> ScaleTicks:
     items = getattr(pairs, "items", None)
     if not items:
         return pairs
-    short = [k for k, tx in enumerate(items) if SHORT_YEAR_RE.fullmatch(text_of(tx).strip())]
+    short = [k for k, tx in enumerate(items) if SHORT_YEAR_RE.fullmatch(tx.text.strip())]
     full = [k for k, tx in enumerate(items) if k not in short and _YEAR_MIN <= pairs[k][1] <= _YEAR_MAX]
     if not short or not full:
         return pairs
@@ -156,7 +209,7 @@ def spread_unit_prefix(pairs: ScaleTicks) -> ScaleTicks | None:
     factors: set[float] = set()
     bare: list[int] = []
     for k, ((_c, v), tx) in enumerate(zip(pairs, items)):
-        t = text_of(tx).strip()
+        t = tx.text.strip()
         if _BARE_RE.fullmatch(t):
             bare.append(k)
             continue

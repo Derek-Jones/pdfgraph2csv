@@ -28,9 +28,10 @@ from typing import Any
 
 from pdfminer.pdftypes import PDFStream, resolve1
 
-from ..model import GraphGeometry, GraphText, Path, Symbol
+from ..model import GraphGeometry, GraphText, MarkerShape, Path, Symbol
 from ..scope import PageCache
 from ..spatial import SortedIndex
+from ..untrusted import tolerate
 
 # programs that convert, print or merely write PDF
 _CONVERTER = re.compile(
@@ -51,14 +52,20 @@ _PLOTTING = re.compile(
     re.IGNORECASE)
 
 
-def _clean(s: bytes | str | None) -> str:
+def _info_text(info: dict[str, Any], key: str) -> str:
+    """The string kept under `key` ("Creator", "Producer") in a document
+    information dictionary, decoded; "" when the key is missing or holds
+    no string (AD1200437-035's flowchart: a /PTEX.InfoDict with neither)."""
+    v = resolve1(info.get(key))
+    return _decode(v) if isinstance(v, bytes) else v if isinstance(v, str) else ""
+
+
+def _clean(raw: str) -> str:
     """A Creator/Producer string tidied for output: no surrounding
     parentheses, no web address, single spaces."""
-    if not s:
+    if not raw:
         return ""
-    if isinstance(s, bytes):
-        s = _decode(s)
-    s = " ".join(str(s).replace("\x00", "").split())
+    s = " ".join(raw.replace("\x00", "").split())
     s = re.sub(r"\\([()\\])", r"\1", s)          # escapes left in by the writer
     if s.startswith("(") and s.endswith(")"):
         s = s[1:-1].strip()
@@ -79,18 +86,14 @@ def _decode(b: bytes) -> str:
         return b.decode("latin-1")
 
 
-def raw_info_string(s: bytes | str | None) -> str:
-    """A /Creator or /Producer string as written (decoded, the ends
+def raw_info_string(s: str) -> str:
+    """A /Creator or /Producer string as written (the ends
     trimmed), for the producer profiles' regular expressions, which were
     made from such strings (producers.profiles)."""
-    if not s:
-        return ""
-    if isinstance(s, bytes):
-        s = _decode(s)
-    return str(s).replace("\x00", "").strip()
+    return s.replace("\x00", "").strip()
 
 
-def tool_name(creator: bytes | str | None, producer: bytes | str, creator_tool: str = "") -> str:
+def tool_name(creator: str, producer: str, creator_tool: str = "") -> str:
     """The program a Creator / Producer / xmp:CreatorTool triple names as
     having made the content, or "" if they only name converters."""
     c = _clean(creator)
@@ -130,7 +133,7 @@ _CREATOR_TOOL = re.compile(rb"CreatorTool(?:>|=\")([^<\"]*)")
 
 
 def xmp_creator_tool(xmp_bytes: bytes) -> str:
-    m = _CREATOR_TOOL.search(xmp_bytes or b"")
+    m = _CREATOR_TOOL.search(xmp_bytes)
     return _decode(m.group(1)) if m else ""
 
 
@@ -159,18 +162,15 @@ def document_record(pdf: Any) -> tuple[str, tuple[str, str]]:
     try:
         info = pdf.docinfo
         creator, producer = str(info.get("/Creator", "")), str(info.get("/Producer", ""))
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "producers.recorded.document_record")
         creator = producer = ""
     xmp = ""
     try:
         if "/Metadata" in pdf.Root:
             xmp = xmp_creator_tool(pdf.Root.Metadata.read_bytes())
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001, S110 - malformed PDF data can raise anything
-        pass
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "producers.recorded.document_record")
     name = tool_name(creator, producer, xmp)
     return (name if is_plotting_program(name) else "",
             (raw_info_string(creator), raw_info_string(producer)))
@@ -189,29 +189,26 @@ def _form_record(xobj: Any) -> tuple[Any, str, tuple[str, str] | None]:
         src: tuple[str, str] | None = None
         try:
             info = resolve1(xobj.get("PTEX.InfoDict"))
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "producers.recorded._form_record")
             _FORMS[key] = (xobj, name, src)
             return _FORMS[key]
         try:
             if isinstance(info, dict):
-                name = tool_name(resolve1(info.get("Creator")), resolve1(info.get("Producer")))
+                name = tool_name(_info_text(info, "Creator"), _info_text(info, "Producer"))
             if not name:
                 meta = resolve1(xobj.get("Metadata"))
                 if isinstance(meta, PDFStream):
                     name = tool_name("", "", xmp_creator_tool(meta.get_data()))
-        except MemoryError:
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "producers.recorded._form_record")
             name = ""
         try:
             if isinstance(info, dict):
-                c, p = (raw_info_string(resolve1(info.get(k))) for k in ("Creator", "Producer"))
+                c, p = (raw_info_string(_info_text(info, k)) for k in ("Creator", "Producer"))
                 src = (c, p) if p else None
-        except MemoryError:
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "producers.recorded._form_record")
             src = None
         _FORMS[key] = (xobj, name, src)          # (the stream keeps its id valid)
     return _FORMS[key]
@@ -246,7 +243,7 @@ def form_source(xobj: Any) -> tuple[str, str] | None:
 DINGBAT_ANCHOR = (0.396, 0.347)
 
 
-DINGBAT_SYMBOLS = {
+DINGBAT_SYMBOLS: dict[int, tuple[MarkerShape, tuple[int, int, int, int]]] = {
     59: ("plus", (35, 0, 725, 692)),          # a27 open centre cross (U+271B)
     # a71: the AFM says 705 for the top; R's pdf() device centres its circles
     # with 708 (centre at 0.396, 0.347 em), which is used here.
@@ -262,6 +259,13 @@ DINGBAT_SYMBOLS = {
 # code 33); its glyph names still decode to these characters.
 DINGBAT_BY_UNICODE = {"\u271b": 59, "\u25cf": 108, "\u25a0": 110, "\u25b2": 115,
                       "\u25bc": 116, "\u25c6": 117}
+
+
+# PSTricks draws its dots (\psdots, dotstyle=*) as glyphs of its own font,
+# PSTricksDotFont, by glyph name: the bullet a filled circle centred on its
+# origin, a font size across (FontBBox -500 -500 500 533; the user's
+# pdf-stress seed 18, 384976004587).
+PSTRICKS_DOT_SYMBOLS: dict[str, tuple[MarkerShape, tuple[int, int, int, int]]] = {"Bullet": ("circle", (-500, -500, 500, 500))}
 
 
 def dingbat_code(code: int, u: str) -> int | None:
@@ -284,7 +288,7 @@ def graph_tool(g: GraphGeometry, paths: list[Path], glyph_symbols: list[Symbol])
     rules and text).  "" if none is recorded."""
     x0, y0, x1, y1 = g["rect"]
     mx, my = GRAPH_MARGIN * (x1 - x0), GRAPH_MARGIN * (y1 - y0)
-    count = {}
+    count: dict[str, int] = {}
     for p in paths:
         t = p.draw.tool
         if not t:
@@ -294,8 +298,8 @@ def graph_tool(g: GraphGeometry, paths: list[Path], glyph_symbols: list[Symbol])
         if x0 - mx <= x <= x1 + mx and y0 - my <= y <= y1 + my:
             count[t] = count.get(t, 0) + 1
     for s in glyph_symbols:
-        t = s.get("tool")
-        if t and x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1:
+        t = s.tool
+        if t and x0 <= s.cx <= x1 and y0 <= s.cy <= y1:
             count[t] = count.get(t, 0) + 1
     return max(count, key=lambda t: (count[t], t)) if count else ""
 
@@ -323,13 +327,13 @@ def tool_accuracy(g: GraphText, unit: float | None = None) -> float | None:
     program that drew graph g, as recorded for the graphic its paths were
     drawn in (tools.graph_tool: the embedded PDF's own producer when pdfTeX
     kept it); None when no program is recorded or its accuracy is not
-    known.  The style guess (styles.guess_tool) is no knowledge: the
+    known.  The style guess (styles.score_tool) is no knowledge: the
     synthetic test plots look like R's but are not its output, and a
     program that rewrote the graphic (Adobe Illustrator) keeps its own
     rounding.  Numbers written finer than the program writes them (`unit`,
     one unit of their last decimal, under half its rounding) were not
     written by it: the synthetic plots, 3 decimals under R's name."""
-    tool = (g.get("tool") or "").strip()
+    tool = g["tool"].strip()
     for pat, acc in _TOOL_ACCURACY:
         if pat.match(tool):
             return None if unit is not None and unit < _UNIT_FRAC * acc else acc

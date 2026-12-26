@@ -5,7 +5,7 @@ round blobs, glyphs grouped by place and repeated copies merged.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Callable
 
 from ...geometry import (
     bbox_of,
@@ -15,9 +15,9 @@ from ...geometry import (
     overlap_share,
     polygon_area,
     subpath_bbox,
-    thin_rect_line,
 )
-from ...model import Box, PartKey, Path, Point, Subpath
+from ...model import RGB, Box, PartKey, Path, Point, Subpath
+from ...outlined_strokes import thin_stroke
 from ...parts import parts_of
 from ...shapes import is_marker_subpath, subpath_shape
 from ...spatial import BoxGrid
@@ -54,7 +54,7 @@ def overlap_test(word: list[Glyph]) -> Callable[[Glyph, list[Glyph]], bool]:
 
     if len(word) <= _OVERLAP_MAX_WORD:
         return lambda g, _w: any(o is not g and overlap(g["box"], o["box"]) for o in word)
-    grid = BoxGrid(max(median(max(o["box"][2] - o["box"][0], o["box"][3] - o["box"][1])
+    grid: BoxGrid[int] = BoxGrid(max(median(max(o["box"][2] - o["box"][0], o["box"][3] - o["box"][1])
                               for o in word), _OVERLAP_REACH_PT))
     for k, o in enumerate(word):
         grid.add(k, o["box"])
@@ -138,7 +138,7 @@ def sliver_paths(paths: Sequence[Path], pictures: int) -> set[int]:
     # colours - the blends where translucent shapes overlap: its 3900 in
     # 26 colours; not a histogram of thousands of thin bars, nor a
     # scatter of tiny markers in a few colours)
-    if len(thin) < _SLIVERS_MIN or sum(speck_rgbs.values()) < _SLIVERS_MIN or len(speck_rgbs) < _SPECK_COLOURS_MIN:
+    if len(thin) < _SLIVERS_MIN or sum(speck_rgbs.values()) < _SLIVERS_MIN or len(speck_rgbs) < _SPECK_COLOURS_MIN:  # whole numbers
         return set()
     # (with no picture, only specks in hundreds of blended colours: Fine_
     # grainedDataSetAndAnalysi-033's translucent lines, 1400 specks in 592
@@ -148,7 +148,78 @@ def sliver_paths(paths: Sequence[Path], pictures: int) -> set[int]:
     return thin | cut
 
 
-def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
+_MESH_EDGE_PT = 0.01   # facets share an edge: its ends the same within 0.01 pt
+_MESH_SHARED = 2       # a facet shares two of its edges or more
+_MESH_MIN = 100        # a mesh: a hundred facets or more
+
+
+def mesh_facets(paths: list[Path]) -> set[int]:
+    """The facets of a surface drawn as a mesh (the user's jrsssc_66_5_893
+    page 20: R's persp() of a fitted density, 72 000 filled quadrilaterals,
+    each sharing its edges with its neighbours - each was a glyph of an
+    unread word, every axis step then trying them all as labels): filled
+    paths of one straight subpath of three or four sides, two of their
+    edges or more shared exactly (within 0.01 pt) with another such path,
+    a hundred or more.  No glyph shares its edges so."""
+    cands: list[tuple[int, list[tuple[tuple[int, int], tuple[int, int]]]]] = []
+    count: dict[tuple[tuple[int, int], tuple[int, int]], int] = {}
+    for p in paths:
+        if not p.fill or len(p.subpaths) != 1:
+            continue
+        sp = p.subpaths[0]
+        if len(sp.segs) not in (3, 4) or sp.segs.has_curves():
+            continue
+        vs = [(round(x / _MESH_EDGE_PT), round(y / _MESH_EDGE_PT)) for x, y in [sp.start] + sp.segs.ends()]
+        if vs[0] != vs[-1]:
+            vs.append(vs[0])
+        edges = [(a, b) if a <= b else (b, a) for a, b in zip(vs, vs[1:]) if a != b]
+        cands.append((p.idx, edges))
+        for e in edges:
+            count[e] = count.get(e, 0) + 1
+    out = {i for i, edges in cands if sum(1 for e in edges if count[e] > 1) >= _MESH_SHARED}
+    return out if len(out) >= _MESH_MIN else set()
+
+
+def _add_bar_letters(bars: list[Part], parts: list[Part], markerlike: list[Part]) -> None:
+    """Add the upright bars that are letters ('I', 'l', '1') to the
+    marker-like parts."""
+    # an upright bar between two glyphs of its colour and height is a
+    # letter ('I', 'l', '1'): 3576042-018's outlined legend name "HINDBR"
+    # fell apart at its 'I', and the 'H' alone was taken for a marker (a
+    # tick mark has no glyph level with it on both sides)
+    # (the glyphs - and the bars taken for letters so far - filed by box:
+    # every bar against every glyph took minutes
+    # on pages of tens of thousands of each - 2204.07073-010, Logic-
+    # ProbPragSyllogistic_Reasoning-013)
+    tall = [bar for bar in bars if bar[3][3] - bar[3][1] >= _BAR_TALL * (bar[3][2] - bar[3][0])]
+    others = parts + markerlike
+    # (made even with nothing to file: tall bars with no glyph or marker to
+    # stand by found no index and failed the page - mypy's possibly-undefined)
+    index: BoxGrid[int] = BoxGrid(max(1.0, median(bar[3][3] - bar[3][1] for bar in tall)) if tall else 1.0)
+    for k, g in enumerate(others):
+        index.add(k, g[3])
+    for bar in tall:
+        b = bar[3]
+        h = b[3] - b[1]
+        reach = _BAR_REACH_FRAC * h
+        left = right = False
+        for k in index.near(b, reach):
+            g = others[k]
+            gb = g[3]
+            gh = gb[3] - gb[1]
+            if g[4] == bar[4] and _BAR_REACH_FRAC * h <= gh <= _BAR_LETTER_HI * h and \
+                    min(gb[3], b[3]) - max(gb[1], b[1]) >= _BAR_LEVEL_FRAC * h:
+                left = left or 0 <= b[0] - gb[2] <= reach
+                right = right or 0 <= gb[0] - b[2] <= reach
+                if left and right:
+                    break
+        if left and right:
+            markerlike.append(bar)
+            index.add(len(others), b)          # (a letter for the bars after it)
+            others.append(bar)
+
+
+def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page
                 ) -> tuple[list[Part], list[Dash], list[Part], list[Box]]:
     """Contours of filled paths that may be characters:
     [(path idx, subpath no, polygon, bbox, rgb)], the short thin shapes
@@ -172,13 +243,18 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
     # tiles of heat maps or the cell frames drawn as filled bands:
     # rationality-handbook-244's 576 table cells were each an unread word)
     skip = set()
-    if page is not None and page.drawn is not None and page.drawn.paths is paths:
+    if page.drawn.paths is paths:
         pt = parts_of(page)
         skip = pt.tile_paths | pt.ring_paths
     paths = [p for p in paths if not p.rebuilt and p.idx not in skip]
-    slivers = sliver_paths(paths, len(page.drawn.pictures) if page is not None and page.drawn is not None else 0)
+    slivers = sliver_paths(paths, len(page.drawn.pictures))
     if slivers:
         paths = [p for p in paths if p.idx not in slivers]
+    # (after the slivers: a flattened drawing's slivers share their edges
+    # too - Fine_grainedDataSetAndAnalysi-033's 2806)
+    mesh = mesh_facets(paths)
+    if mesh:
+        paths = [p for p in paths if p.idx not in mesh]
     for p in paths:
         if p.fill and len(p.subpaths) == 1 and subpath_shape(p.subpaths[0]) == "circle":
             marker_rgb.add(p.fill_rgb)
@@ -226,9 +302,9 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
                 # thick, the darkest as black as the outlined names beside
                 # them, joined every row's name and value into one "word"
                 continue
-        if all(is_marker_subpath(sp) or thin_rect_line(sp) is not None
+        if all(is_marker_subpath(sp) or thin_stroke(sp) is not None
                for _, _, _, sp in info):
-            is_bar = len(info) == 1 and thin_rect_line(info[0][3]) is not None
+            is_bar = len(info) == 1 and thin_stroke(info[0][3]) is not None
             if is_bar:
                 stems.append(info[0][2])
                 bars.append(Part(p.idx, info[0][0], info[0][1], info[0][2], p.fill_rgb))
@@ -244,17 +320,16 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
                 # 'i', 'j', '!' (a dot and a stem)
                 markerlike.extend(Part(p.idx, k, poly, b, p.fill_rgb) for k, poly, b, _ in info)
                 ml_at.extend(at for _ in info)
-                stems.extend(b for _, _, b, sp in info if thin_rect_line(sp) is not None)
+                stems.extend(b for _, _, b, sp in info if thin_stroke(sp) is not None)
             continue                               # markers / lines only
         for k, poly, b, _sp in info:
             if cover_ix is not None:
                 hid = cover_ix.over((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, p.idx)
                 if hid:                            # painted over: not visible
-                    if page is not None:
-                        # (a cover of the part's own colour is a marker on
-                        # its line, hiding no text: Memory_systems_cacheDRAMdisk-
-                        # 788's 8KB square over two dashes of its line)
-                        page.text_facts.hiding_paths.update(h for h in hid if fill_of.get(h) != p.fill_rgb)
+                    # (a cover of the part's own colour is a marker on its
+                    # line, hiding no text: Memory_systems_cacheDRAMdisk-788's
+                    # 8KB square over two dashes of its line)
+                    page.text_facts.hiding_paths.update(h for h in hid if fill_of.get(h) != p.fill_rgb)
                     continue
             parts.append(Part(p.idx, k, poly, b, p.fill_rgb))
     if not parts:
@@ -271,40 +346,7 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page | None
         full.extend(zip(ml_at, markerlike))
         full.sort(key=lambda am: am[0])       # (stable: a path's contours keep their order)
         markerlike = [m for _, m in full]
-    # an upright bar between two glyphs of its colour and height is a
-    # letter ('I', 'l', '1'): 3576042-018's outlined legend name "HINDBR"
-    # fell apart at its 'I', and the 'H' alone was taken for a marker (a
-    # tick mark has no glyph level with it on both sides)
-    # (the glyphs - and the bars taken for letters so far - filed by box:
-    # every bar against every glyph took minutes
-    # on pages of tens of thousands of each - 2204.07073-010, Logic-
-    # ProbPragSyllogistic_Reasoning-013)
-    tall = [bar for bar in bars if bar[3][3] - bar[3][1] >= _BAR_TALL * (bar[3][2] - bar[3][0])]
-    others = parts + markerlike
-    # (made even with nothing to file: tall bars with no glyph or marker to
-    # stand by found no index and failed the page - mypy's possibly-undefined)
-    index = BoxGrid(max(1.0, median(bar[3][3] - bar[3][1] for bar in tall)) if tall else 1.0)
-    for k, g in enumerate(others):
-        index.add(k, g[3])
-    for bar in tall:
-        b = bar[3]
-        h = b[3] - b[1]
-        reach = _BAR_REACH_FRAC * h
-        left = right = False
-        for k in index.near(b, reach):
-            g = others[k]
-            gb = g[3]
-            gh = gb[3] - gb[1]
-            if g[4] == bar[4] and _BAR_REACH_FRAC * h <= gh <= _BAR_LETTER_HI * h and \
-                    min(gb[3], b[3]) - max(gb[1], b[1]) >= _BAR_LEVEL_FRAC * h:
-                left = left or 0 <= b[0] - gb[2] <= reach
-                right = right or 0 <= gb[0] - b[2] <= reach
-                if left and right:
-                    break
-        if left and right:
-            markerlike.append(bar)
-            index.add(len(others), b)          # (a letter for the bars after it)
-            others.append(bar)
+    _add_bar_letters(bars, parts, markerlike)
     # tall slender pieces (axis-break wiggles, brackets) are no digits and
     # would glue neighbouring labels into one unreadable word
     hmed = median(g[3][3] - g[3][1] for g in parts)
@@ -327,10 +369,10 @@ def letter_dots(markerlike: list[Part], stems: list[Box], in_words: set[PartKey]
     finds no character to join; without this it would be reported as a
     marker.  Either end, so that turned text is covered too.  Returns the
     (path idx, subpath no) of the dots."""
-    dots = set()
+    dots: set[tuple[int, int]] = set()
     if not stems:
         return dots
-    grid = BoxGrid(max(_DOT_CELL_STEMS * median(min(s[2] - s[0], s[3] - s[1]) for s in stems), 1.0))
+    grid: BoxGrid[Box] = BoxGrid(max(_DOT_CELL_STEMS * median(min(s[2] - s[0], s[3] - s[1]) for s in stems), 1.0))
     for s in stems:
         grid.add(s, s)
     for idx, k, _poly, b, _rgb in markerlike:
@@ -389,34 +431,39 @@ def group_glyphs(parts: list[Part]) -> list[Glyph]:
     return glyphs
 
 
+# a glyph's outline: its polygons' corners to 0.01 pt
+_Outline = tuple[tuple[Point, ...], ...]
+
+
 def merge_repeated(glyphs: list[Glyph]) -> list[Glyph]:
     """A glyph drawn again in the same place (same colour, box and outline,
     to 0.01 pt) is one glyph: its repeats join its members (they are text,
     not markers) but add no outline.  cumulative-evol-hollywood-film-crews-007
     draws its axes and tick labels up to four times over; each "1910" was
     eight overlapping glyphs, no line of text, and no label was read."""
-    def shape(gl: Glyph) -> tuple[tuple[Point, ...], ...]:
+    def shape(gl: Glyph) -> _Outline:
         return tuple(tuple((round(q[0], 2), round(q[1], 2)) for q in poly)
                      for poly in sorted(gl["polys"], key=len))
     # (outlines compared only between glyphs of one colour and box: their
     # keys for every glyph cost 460-201 seconds)
     out: list[Glyph] = []
-    seen: dict[tuple, list[list[Any]]] = {}     # (colour, box) -> [[glyph, its outline or None]]
+    seen: dict[tuple[RGB | None, tuple[float, ...]], list[tuple[Glyph, _Outline]]] = {}   # (colour, box) -> its glyphs
+    firsts_of: dict[tuple[RGB | None, tuple[float, ...]], Glyph] = {}     # (colour, box) -> its first glyph, till a second comes
     for gl in glyphs:
         key = (gl["rgb"], tuple(round(v, 2) for v in gl["box"]))
-        firsts = seen.get(key)
-        if firsts is None:
-            seen[key] = [[gl, None]]
+        first = firsts_of.setdefault(key, gl)
+        if first is gl:
             out.append(gl)
             continue
+        kept = seen.get(key)
+        if kept is None:
+            kept = seen[key] = [(first, shape(first))]
         mine = shape(gl)
-        for entry in firsts:
-            if entry[1] is None:
-                entry[1] = shape(entry[0])
-            if entry[1] == mine:
-                entry[0]["members"].extend(gl["members"])
+        for other, outline in kept:
+            if outline == mine:
+                other["members"].extend(gl["members"])
                 break
         else:
-            firsts.append([gl, mine])
+            kept.append((gl, mine))
             out.append(gl)
     return out

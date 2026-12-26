@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,F.6,"Comparing one absolute deviation M[t] and the subsequent one M[t+1] over a certain threshold (here 4% in stocks); lustrated how large deviations have no (or few) predecessors, and no (or few) successors- over the past 50 years of data.",,,2284,0.0001,0.0005,0.0001,0.0004
+1,2,,,,,,2636,0.005,0.03,0.005,0.03

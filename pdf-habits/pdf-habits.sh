@@ -57,6 +57,8 @@
 #   --maker FILE          make-test-pdfs.sh to use in place of the embedded one
 #   --no-nan              leave out the missing-value probe set
 #   --no-kinds            leave out the line and bar probe set
+#   --no-ticks            leave out the tick probe set (axes with given ticks,
+#                         with and without tick marks, turned labels)
 #   --palettes LIST       palettes the probes are drawn in: tab10 (always) and
 #                         default (each tool's own default colours, a second
 #                         set: the palette evidence of pdfgraph2csv's
@@ -89,7 +91,7 @@ export MPLBACKEND=pdf
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 OUT="./pdf-habits-out"; KEEP=0; FORMAT=""; CONFIG_OUT=""; MERGE=""; P2C=""
 POST=1; EMBED=0; ONLY=""; SKIP=""; JOBS=""; TIMEOUT=900; ANALYSE=""; MAKER=""
-NO_NAN=0; DO_LIST=0; NO_KINDS=0; PALETTES="tab10"; NO_LOOP=0; RERUN_P2C=0; CONVERT=""; OUT_SET=0
+NO_NAN=0; DO_LIST=0; NO_KINDS=0; NO_TICKS=0; PALETTES="tab10"; NO_LOOP=0; RERUN_P2C=0; CONVERT=""; OUT_SET=0
 
 usage() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { echo "pdf-habits.sh: $*" >&2; exit 2; }
@@ -115,6 +117,7 @@ while [ $# -gt 0 ]; do
     --maker) MAKER="$2"; shift ;;
     --no-nan) NO_NAN=1 ;;
     --no-kinds) NO_KINDS=1 ;;
+    --no-ticks) NO_TICKS=1 ;;
     --palettes) PALETTES="$2"; shift ;;
     --no-loop) NO_LOOP=1 ;;
     --rerun-pdfgraph2csv) RERUN_P2C=1 ;;
@@ -261,6 +264,9 @@ Writes, into the directory given:
                      series named "line:..." are drawn as solid lines
                      without markers, "bar:..." as bars from 0, 0.6 x units
                      wide (make-test-pdfs.sh model.py)
+    probes-ticks.csv the tick probes, with one more column, ticks: the values
+                     each axis is labelled at, the kind of tick mark, the
+                     x labels' rotation and the ticks' width (Probe.ticks_text)
     truth.json       per probe set and graph: the axes, the limits and every
                      point (id, series, x, y, tags, whether it lies inside
                      the limits)
@@ -286,6 +292,14 @@ kinds set (line vertices and bar ends):
   1 lines      linear 0..1: two lines of 25 vertices of 9 significant digits
   2 bars       linear 0..10 x 0..1000: 9 bars at x = 1..9, heights of 7
                significant digits (the bar end: the middle of its top edge)
+ticks set (labels given; circles only):
+  1 labels     no tick marks: x 0, 200 ... 1200 (one to four digits), y -1000 ... 1000
+  2 turned45   as 1, the x labels turned 45 degrees as the tool turns them
+  3 turned90   as 1, turned 90 degrees
+  4 years      no tick marks: x 2001 ... 2010 on 2000.5 .. 2010.5
+  5 inward     tick marks into the plot
+  6 crossing   tick marks 2 pt wide across the axis line
+  7 grid       no tick marks, grid lines at the labels
 """
 import json
 import math
@@ -294,6 +308,7 @@ import random
 import sys
 
 HEADER = "graph,axes,series,x,y,purpose"
+TICKS_HEADER = HEADER + ",ticks"      # the tick probes (Probe.ticks), read by make-test-pdfs.sh model.py
 
 
 def num(v):
@@ -305,6 +320,12 @@ class Probe:
         self.no, self.name, self.axes = no, name, axes
         self.xlim, self.ylim, self.logx, self.logy = xlim, ylim, logx, logy
         self.points = []
+        self.ticks = None         # the tick probes: dict(x, y: values, marks, rotation, width)
+
+    def ticks_text(self):
+        """The tick probe's axes in one CSV cell: "x=0;200|y=0;1|marks=none|rotation=45|width=0.8"."""
+        return "|".join("%s=%s" % (k, ";".join("%.10g" % v for v in t) if isinstance(t, (list, tuple)) else t)
+                        for k, t in self.ticks.items())
 
     def add(self, series, x, y, purpose, *tags):
         self.points.append(dict(id="g%d-%d" % (self.no, len(self.points) + 1), series=series,
@@ -325,7 +346,8 @@ class Probe:
         for p in self.points:
             x = "nan" if p["x"] != p["x"] else num(p["x"])
             y = "nan" if p["y"] != p["y"] else num(p["y"])
-            out.append("%d,%s,%s,%s,%s,%s" % (self.no, self.axes, p["series"], x, y, p["purpose"]))
+            out.append("%d,%s,%s,%s,%s,%s" % (self.no, self.axes, p["series"], x, y, p["purpose"]) +
+                       ("," + self.ticks_text() if self.ticks else ""))
         return out
 
     def truth(self):
@@ -336,9 +358,10 @@ class Probe:
             q["y"] = None if p["y"] != p["y"] else p["y"]
             q["inside"] = self.inside(p)
             pts.append(q)
-        return dict(graph=self.no, name=self.name, axes=self.axes, xlim=list(self.xlim),
-                    ylim=list(self.ylim), xscale="log" if self.logx else "linear",
-                    yscale="log" if self.logy else "linear", points=pts)
+        return dict(dict(graph=self.no, name=self.name, axes=self.axes, xlim=list(self.xlim),
+                         ylim=list(self.ylim), xscale="log" if self.logx else "linear",
+                         yscale="log" if self.logy else "linear", points=pts),
+                    **({"ticks": self.ticks} if self.ticks else {}))
 
 
 def sig(v, n):
@@ -459,12 +482,39 @@ def kinds_probes():
     return K
 
 
+def ticks_probes():
+    """The tick probes: the ticks and labels are given, with and without tick
+    marks.  Every point is an anchor's circle (the shape whose centre is not
+    in doubt), half of them at the ticks, half between."""
+    K = []
+    wide = ("0..1200 x -1000..1000", (0.0, 1200.0), (-1000.0, 1000.0), [200.0 * i for i in range(7)],
+            [-1000.0, -500.0, 0.0, 500.0, 1000.0])
+    years = ("2000.5..2010.5 x 0..1", (2000.5, 2010.5), (0.0, 1.0), [2001.0 + i for i in range(10)],
+             [0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    for name, (axes, xlim, ylim, xt, yt), marks, rotation, width in (
+            ("labels", wide, "none", 0, 0.8), ("turned45", wide, "none", 45, 0.8), ("turned90", wide, "none", 90, 0.8),
+            ("years", years, "none", 0, 0.8), ("inward", wide, "in", 0, 0.8), ("crossing", wide, "both", 0, 2.0),
+            ("grid", wide, "grid", 0, 0.8)):
+        g = Probe(len(K) + 1, name, "linear " + axes, xlim, ylim)
+        g.ticks = {"x": xt, "y": yt, "marks": marks, "rotation": rotation, "width": width}
+        g.anchors()
+        for i, x in enumerate(xt[1:5]):
+            g.add("anchor", x, yt[1 + i % 3], "at a tick of each axis", "at-tick")
+        for i, f in enumerate((0.137, 0.391, 0.644, 0.873)):
+            g.add("anchor", sig(xlim[0] + f * (xlim[1] - xlim[0]), 7), sig(ylim[1] - (f - 0.05) * (ylim[1] - ylim[0]), 7),
+                  "between the ticks", "between")
+        K.append(g)
+    return K
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     main_set, nan_set, kinds_set = probes()
+    ticks_set = ticks_probes()
     total = 0
-    for name, ps in (("probes", main_set), ("probes-nan", nan_set), ("probes-kinds", kinds_set)):
-        lines = [HEADER]
+    for name, ps in (("probes", main_set), ("probes-nan", nan_set), ("probes-kinds", kinds_set),
+                     ("probes-ticks", ticks_set)):
+        lines = [TICKS_HEADER if name == "probes-ticks" else HEADER]
         for p in ps:
             lines += p.csv_lines()
             if name != "probes-kinds":
@@ -475,7 +525,8 @@ def main(out):
     truth = {"format": "pdf-habits-truth", "version": 1,
              "sets": {"probes": [p.truth() for p in main_set],
                       "probes-nan": [p.truth() for p in nan_set],
-                      "probes-kinds": [p.truth() for p in kinds_set]}}
+                      "probes-kinds": [p.truth() for p in kinds_set],
+                      "probes-ticks": [p.truth() for p in ticks_set]}}
     with open(os.path.join(out, "truth.json"), "w", encoding="utf-8") as f:
         json.dump(truth, f, indent=1, sort_keys=True)
         f.write("\n")
@@ -501,6 +552,8 @@ colours, width, cap, join, dash, clip) and records, per page:
            the active clip box, the marked-content tags around it, and the
            content-space numbers it was built from (for the decimals and the
            quantisation step)
+  strokes  the straight strokes along x or y (axis_strokes): tick marks,
+           axis lines, grid lines, each with its place across the stroke
   glyphs   text shown: font, size, page position of each string, the text
            render mode (3: invisible)
   images   image placements
@@ -530,7 +583,7 @@ import pikepdf
 
 ID = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 MAX_VERTS = 600
-EXTRACTOR_VERSION = 3     # 2: decimals per operator kind, pdfgraph2csv's stream decimals, vertices, rectangles; 3: several rectangles in one path
+EXTRACTOR_VERSION = 5     # 5: straight strokes along the axes (ticks, axis lines); 2: decimals per operator kind, pdfgraph2csv's stream decimals, vertices, rectangles; 3: several rectangles in one path; 4: drawing forms (glyph forms, glyphs by Tm or TJ, plus outlines, zero-length strokes, page background, control codes)
 
 # pdfgraph2csv's read/tokenizer.coordinate_decimals, copied: the decimals a
 # stream's numbers are written with, as pdfgraph2csv judges them
@@ -667,6 +720,8 @@ class Page:
         self.paints = []
         self.glyphs = []
         self.images = []
+        self.strokes = []           # straight strokes along the axes (axis_strokes)
+        self.strokes_total = 0
         self.dec = Counter()
         self.trailing_zero = 0
         self.no_leading_zero = 0
@@ -681,6 +736,118 @@ class Page:
         self.depth = 0
         self.dec_kind = {}          # kind of operator -> Counter of decimals
         self.form_p2c = {}          # form name -> pdfgraph2csv's stream decimals
+        self.drawing = Counter()    # drawing forms seen (DRAWING_FORMS): name -> times
+        try:
+            self.mediabox = [fnum(v) for v in page.MediaBox]
+        except Exception:
+            self.mediabox = None
+
+
+# drawing forms a producer writes, seen in its PDFs (pdf-stress bundles of
+# 2026-12-17 and 2026-12-18; pdfgraph2csv reads each since): name -> what
+DRAWING_FORMS = {
+    "glyph_forms": "Type 3 glyphs beyond the font's 256 codes drawn as forms named F1-Font-glyph (matplotlib up to 3.6)",
+    "glyph_per_tm": "text set one glyph per text matrix (Tm), each glyph placed on its own (LibreOffice's turned text)",
+    "tj_single_glyphs": "TJ arrays of single glyphs with moves between (cairo's hinting at small sizes)",
+    "plus_outlines": "plus and cross markers drawn as one filled outline of 12 corners (LibreOffice)",
+    "zero_length_strokes": "stroked paths of no length, drawn as dots by their caps (R's ticks with tcl = 0)",
+    "page_background": "a filled rectangle covering the page (ggplot2's plot background)",
+    "control_codes": "text in a simple TrueType font shown with codes below 32: a subset renumbered from 1 "
+                     "(LibreOffice); unreadable without its ToUnicode map (control_codes_no_tounicode counts those)",
+}
+GLYPH_FORM_RE = re.compile(r"^/F\d+-[^-]+-[A-Za-z0-9_.]+$")
+
+
+def plus_like(vs):
+    """Whether 12 corners outline a plus (four x and four y values holding
+    2, 4, 4 and 2 corners, the inner two a thin arm about the middle), or
+    the same turned 45 degrees (a cross)."""
+    if len(vs) != 12:
+        return False
+    cx = sum(v[0] for v in vs) / 12.0
+    cy = sum(v[1] for v in vs) / 12.0
+    size = max(max(v[0] for v in vs) - min(v[0] for v in vs), max(v[1] for v in vs) - min(v[1] for v in vs)) or 1.0
+    for c, s_ in ((1.0, 0.0), (math.sqrt(0.5), math.sqrt(0.5))):
+        q = [((x - cx) * c + (y - cy) * s_, -(x - cx) * s_ + (y - cy) * c) for x, y in vs]
+        ok = True
+        for k in (0, 1):
+            vals = sorted(v[k] for v in q)
+            groups = []
+            for v in vals:
+                if groups and v - groups[-1][-1] <= 0.05 * size:
+                    groups[-1].append(v)
+                else:
+                    groups.append([v])
+            m = [sum(g) / len(g) for g in groups]
+            if [len(g) for g in groups] != [2, 4, 4, 2] or not m[2] - m[1] < 0.35 * (m[3] - m[0]):
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+TICK_MAX_PT = 15.0       # a tick mark is at most this long
+LINE_MIN_PT = 20.0       # an axis line, a frame's side or a grid line: this long or more
+LEVEL = 0.0087           # along an axis: within 0.5 degree
+MAX_STROKES = 4000       # strokes kept per page
+
+
+def axis_strokes(path, stroked):
+    """The straight strokes of a painted path that run along x or y: tick
+    marks, axis lines, grid lines.  Each is [orient, pos, lo, hi, kind]:
+    "v" (upright: pos its x, lo..hi its y) or "h" (level: pos its y), pos
+    the middle across the stroke; "0" a stroke of no length (pos its x, lo =
+    hi its y).  kind "stroke", or "fill" for a thin filled rectangle.  A
+    path may hold every tick of an axis (pgfplots, LibreOffice's Excel
+    charts), so each subpath is looked at; the sides of an outline count
+    from LINE_MIN_PT on (a marker's sides are no ticks)."""
+    subs, cur = [], []
+    for s, ps in path:
+        if s == "re":
+            if len(cur) > 1:
+                subs.append(cur)
+            subs.append(ps + [ps[0]])
+            cur = []
+        elif s == "m":
+            if len(cur) > 1:
+                subs.append(cur)
+            cur = [ps[0]]
+        elif s == "l":
+            cur.append(ps[0])
+        elif s == "c":
+            cur = []
+        elif s == "h" and len(cur) > 1:
+            cur.append(cur[0])
+    if len(cur) > 1:
+        subs.append(cur)
+
+    def level(a, b):
+        dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1])
+        if dx <= LEVEL * dy:
+            return ["v", (a[0] + b[0]) / 2, min(a[1], b[1]), max(a[1], b[1])]
+        if dy <= LEVEL * dx:
+            return ["h", (a[1] + b[1]) / 2, min(a[0], b[0]), max(a[0], b[0])]
+        return None
+
+    out = []
+    for vs in subs:
+        x0, y0, x1, y1 = path_bbox(vs)
+        w, h = x1 - x0, y1 - y0
+        if stroked:
+            if max(w, h) < 1e-6:
+                out.append(["0", x0, y0, y0, "stroke"])
+            elif min(w, h) <= LEVEL * max(w, h):    # (one line, there and back or in pieces)
+                out.append(level((x0, y0), (x1, y1)) + ["stroke"])
+            else:
+                for a, b in zip(vs, vs[1:]):
+                    seg = level(a, b)
+                    if seg and seg[3] - seg[2] >= LINE_MIN_PT:
+                        out.append(seg + ["stroke"])
+        elif len(vs) in (4, 5) and 0 < min(w, h) < max(w, h) / 3.0 and \
+                all(level(a, b) for a, b in zip(vs, vs[1:]) if a != b):
+            out.append((["v", (x0 + x1) / 2, y0, y1] if h > w else ["h", (y0 + y1) / 2, x0, x1]) + ["fill"])
+    return out
 
 
 def path_bbox(pts):
@@ -720,6 +887,8 @@ def walk(doc, pg, stream_owner, resources, gs, mc_stack, form_name, raw_text):
     line_m = ID
     tl = 0.0
     prev = None
+    tm_fresh = False   # a Tm since the last text shown: glyph_per_tm
+    tm_run = 0         # single glyphs in a row in this BT, each after a Tm of its own
     for item in instrs:
         if isinstance(item, pikepdf.ContentStreamInlineImage):
             pg.images.append(dict(index=pg.index, inline=True,
@@ -839,6 +1008,24 @@ def walk(doc, pg, stream_owner, resources, gs, mc_stack, form_name, raw_text):
                 kind = PAINT[op]
                 filled = kind in ("f", "f*", "B", "B*", "b", "b*")
                 stroked = kind in ("S", "s", "B", "B*", "b", "b*")
+                for st in axis_strokes(path, stroked):
+                    pg.strokes_total += 1
+                    if len(pg.strokes) < MAX_STROKES:
+                        pg.strokes.append([st[0]] + [round(v, 9) for v in st[1:4]] +
+                                          [round(gs.width * scale_of(gs.ctm), 4) if stroked else None, st[4]])
+                segops0 = [s for s, _ in path]
+                if stroked and not filled and bb[2] - bb[0] < 1e-6 and bb[3] - bb[1] < 1e-6 and "l" in segops0:
+                    pg.drawing["zero_length_strokes"] += 1
+                if filled and "c" not in segops0 and segops0.count("m") == 1 and segops0.count("l") in (11, 12):
+                    vs = [ps[0] for s, ps in path if s in ("m", "l")]
+                    if len(vs) == 13 and abs(vs[0][0] - vs[-1][0]) < 1e-6 and abs(vs[0][1] - vs[-1][1]) < 1e-6:
+                        vs = vs[:-1]
+                    if plus_like(vs):
+                        pg.drawing["plus_outlines"] += 1
+                mb = pg.mediabox
+                if filled and mb and len(mb) == 4 and (bb[2] - bb[0]) >= 0.98 * abs(mb[2] - mb[0]) and \
+                        (bb[3] - bb[1]) >= 0.98 * abs(mb[3] - mb[1]):
+                    pg.drawing["page_background"] += 1
                 cbb = path_bbox(content_pts) if content_pts else None
                 # (the decimals and scale the position was written with: a
                 # form's placement for a marker drawn as a form)
@@ -921,6 +1108,7 @@ def walk(doc, pg, stream_owner, resources, gs, mc_stack, form_name, raw_text):
             pending_clip = False
         elif op == "BT":
             text_m = line_m = ID
+            tm_run = 0
         elif op == "Tf" and len(operands) == 2:
             gs.font = str(operands[0])
             gs.size = n[1]
@@ -931,6 +1119,7 @@ def walk(doc, pg, stream_owner, resources, gs, mc_stack, form_name, raw_text):
             tl = n[0]
         elif op == "Tm" and len(n) == 6:
             text_m = line_m = tuple(n)
+            tm_fresh = True
         elif op in ("Td", "TD") and len(n) == 2:
             if op == "TD":
                 tl = -n[1]
@@ -954,10 +1143,41 @@ def walk(doc, pg, stream_owner, resources, gs, mc_stack, form_name, raw_text):
                 s = b""
             fontname = gs.font
             base = ""
+            two_byte = False
+            truetype = False
+            simple_tu = True
             try:
-                base = str(resources.Font[fontname].get("/BaseFont", ""))
+                fo = resources.Font[fontname]
+                base = str(fo.get("/BaseFont", ""))
+                two_byte = str(fo.get("/Subtype", "")) == "/Type0"
+                truetype = str(fo.get("/Subtype", "")) == "/TrueType"
+                simple_tu = "/ToUnicode" in fo
             except Exception:
                 pass
+            nglyphs = len(s) // (2 if two_byte else 1)
+            # (a run of three single glyphs or more, each placed by a Tm of
+            # its own, in one BT: a label of one digit placed by its Tm is
+            # no such run - base R's "4", "6")
+            if tm_fresh and nglyphs == 1:
+                tm_run += 1
+                if tm_run == 3:
+                    pg.drawing["glyph_per_tm"] += 1
+            elif nglyphs:
+                tm_run = 0
+            tm_fresh = False
+            if op == "TJ":
+                try:
+                    strs = [bytes(o) for o in operands[0] if isinstance(o, pikepdf.String)]
+                except Exception:
+                    strs = []
+                # (three strings or more: two are a kerned pair)
+                if len(strs) >= 3 and all(len(b) == (2 if two_byte else 1) for b in strs):
+                    pg.drawing["tj_single_glyphs"] += 1
+            # (a simple TrueType font: Type 3 encodings use low codes as names)
+            if truetype and any(b < 32 for b in s):
+                pg.drawing["control_codes"] += 1
+                if not simple_tu:
+                    pg.drawing["control_codes_no_tounicode"] += 1
             pg.glyphs.append(dict(index=pg.index, font=fontname, base=re.sub(r"^/([A-Z]{6}\+)?", "", base),
                                   size=round(gs.size * scale_of(m), 3), at=[x, y], bytes=len(s),
                                   text=s[:40].decode("latin-1"), render=gs.render, form=form_name,
@@ -975,6 +1195,8 @@ def walk(doc, pg, stream_owner, resources, gs, mc_stack, form_name, raw_text):
             except Exception:
                 continue
             sub = str(xo.get("/Subtype", ""))
+            if sub == "/Form" and GLYPH_FORM_RE.match(name):
+                pg.drawing["glyph_forms"] += 1
             if sub == "/Form" and pg.depth < 12:
                 pg.forms[name] += 1
                 if name not in pg.form_p2c:
@@ -1066,7 +1288,7 @@ def measure(path):
             pass
         out["pages"].append(dict(
             page=pno, mediabox=mb, rotate=int(page.get("/Rotate", 0)),
-            paints=pg.paints, glyphs=pg.glyphs, images=pg.images,
+            paints=pg.paints, glyphs=pg.glyphs, images=pg.images, strokes=pg.strokes, strokes_total=pg.strokes_total,
             decimals=dict((str(k), v) for k, v in sorted(pg.dec.items())),
             decimals_by_kind={k: dict((str(d), n) for d, n in sorted(c.items()))
                               for k, c in sorted(pg.dec_kind.items()) if c},
@@ -1075,6 +1297,7 @@ def measure(path):
             trailing_zero=pg.trailing_zero, no_leading_zero=pg.no_leading_zero,
             ops=dict(pg.ops.most_common()), bigrams=dict(pg.bigrams.most_common(40)),
             marked=dict(pg.marked), forms_drawn=dict(pg.forms), clips=pg.clips,
+            drawing=dict(sorted(pg.drawing.items())),
             xobject_names=xo_names, extgstate_names=gs_names,
             font_resources=sorted(pg.font_res), errors=raw_text))
     return out
@@ -1404,6 +1627,9 @@ def refine(m, t, index, tols=(25.0, 12.0, 6.0, 3.0), big=None):
     return m
 
 
+SERIES_SHARE = 0.5       # a series drawn has half of its points on drawn markers, or more
+
+
 def fit_map(t, sites, cands, p2c_graph):
     index = SiteIndex(sites)
     lo = (tr(t["xlim"][0], t["xscale"] == "log"), tr(t["ylim"][0], t["yscale"] == "log"))
@@ -1536,6 +1762,19 @@ def fit_map(t, sites, cands, p2c_graph):
         fx, fy = lsq(us[0], ps[0]), lsq(us[1], ps[1])
         if fx and fy:
             m = [fx, fy]
+    # (and what it finds must be series: a tool draws a series whole, or not
+    # at all when it has no such marker - ggplot2's hexagons.  Their page
+    # shows the two anchors only, and a third of the missing series' points
+    # fell on the outlines of its text)
+    found, total = collections.Counter(), collections.Counter()
+    for pt in t["points"]:
+        p = predict(m, t, pt) if pt["inside"] else None
+        if p is not None:
+            total[pt["series"]] += 1
+            found[pt["series"]] += index.nearest(p, MATCH_TOL)[0] is not None
+    whole = sum(n for k, n in found.items() if n >= SERIES_SHARE * total[k])
+    if whole < 3 or whole < 0.5 * sum(found.values()):
+        return None, None, 0
     return m, name, best[0][0]
 
 
@@ -1939,16 +2178,53 @@ def analyse_graph(t, page, p2c_graph, nan_set, kinds=False):
     return out, (m, sites, cands)
 
 
+def half_turn_shape(sig):
+    """Whether a marker's outline (its signature: control points in tenths
+    of its size) is the same turned half round: a circle, a square, a
+    diamond, a plus.  Its box centre is its middle, so every program puts
+    it on the data point; a triangle's or a star's need not be there."""
+    pts = [tuple(map(int, xy)) for xy in re.findall(r"(-?\d+),(-?\d+);", sig)]
+    if len(pts) < 4 or sig.startswith("glyph"):
+        return False
+    mx, my = max(p[0] for p in pts), max(p[1] for p in pts)
+    return all(any(abs(mx - x - a) <= 1 and abs(my - y - b) <= 1 for a, b in pts) for x, y in pts)
+
+
+def one_name_per_shape(records):
+    """The signatures of one marker differ by a tenth here and there (its
+    corners fall on either side of a rounding): each record's shape set to
+    the commonest signature with the same operators and every point within a
+    tenth, so that a marker drawn once is known by its siblings' offset."""
+    count = collections.Counter(r["shape"] for r in records)
+    split = {k: (re.sub(r"-?\d+", "", k), [int(v) for v in re.findall(r"-?\d+", k)]) for k in count}
+    name = {}
+    for k, _n in sorted(count.items(), key=lambda kv: (-kv[1], kv[0])):
+        ops, v = split[k]
+        name[k] = k if k.startswith("glyph") else next(
+            (c for c in dict.fromkeys(name.values()) if split[c][0] == ops and len(split[c][1]) == len(v) and
+             all(abs(a - b) <= 1 for a, b in zip(v, split[c][1]))), k)
+    for r in records:
+        r["shape"] = name[r["shape"]]
+
+
 def fit_offsets(graphs, tset, no_shapes=False):
     """The mapping of every graph and the offset of every marker shape of
     the file, fitted together (three rounds): a shape whose box centre is
     not its data point (a triangle, a star) has an offset, which the fit
-    of each graph's mapping must not absorb.  Offsets are relative to the
-    most common shape (a square or a circle in every probe).  Markers cut
+    of each graph's mapping must not absorb.  Offsets are from the shapes
+    whose centre is not in doubt: the anchors' (a circle in every graph) and
+    those the same turned half round (half_turn_shape).  Until 2026-12-24
+    they were from the most common shape: a star's or a triangle's own
+    offset then went into the mapping of its graph (0.24 pt in the grid
+    probe of matplotlib), and the anchors were left out as outliers.  Each
+    mapping gets its standard error at the axis limits (se_pt), and
+    ref_spread_pt: the largest median residual of a reference shape (over 5
+    markers), how far the references agree.  Markers cut
     by the clip (smaller than the shape's usual size) are left out and
     marked.  Each point gets rx, ry: its residual, the offset taken out."""
     pts = []
     sizes = collections.defaultdict(list)
+    one_name_per_shape([r for g in graphs if "_ctx" in g for r in g["points"] if "shape" in r])
     for g in graphs:
         if "_ctx" not in g:
             continue
@@ -1985,10 +2261,23 @@ def fit_offsets(graphs, tset, no_shapes=False):
             if count[alt] >= 2:
                 r["shape"] = alt
     count = collections.Counter(r["shape"] for _, r, _ in pts)
-    ref = count.most_common(1)[0][0] if count else None
+    refs = {r["shape"] for _, r, _ in pts if r["series"] == "anchor"} | {k for k in count if half_turn_shape(k)}
+    if not refs and count:
+        refs = {count.most_common(1)[0][0]}
+    if not no_shapes:
+        refs = agreeing_refs(refs, count, pts, [g for g in graphs if "_ctx" in g and any(gg is g for gg, _, _ in pts)])
+    # (a marker drawn once whose centre need not be on its point - the digits
+    # probe's centre, a triangle of its own in pgfplots, raw SVG and
+    # reportlab: its offset, 0.62 pt, cannot be told from a loss, so it is
+    # not judged)
+    if not no_shapes:
+        for _, r, _ in pts:
+            if count[r["shape"]] < 2 and r["shape"] not in refs:
+                r["lone_shape"] = True
+        pts = [q for q in pts if not q[1].get("lone_shape")]
     # (no_shapes: line vertices and bar ends are where they are drawn, and
     # the anchors are circles: no shape offsets to fit)
-    shapes = [] if no_shapes else sorted(k for k, n in count.items() if n >= 2 and k != ref)
+    shapes = [] if no_shapes else sorted(k for k, n in count.items() if n >= 2 and k not in refs)
     gl = [g for g in graphs if "_ctx" in g and any(gg is g for gg, _, _ in pts)]
     off = {}
     for i in (0, 1):
@@ -1997,7 +2286,7 @@ def fit_offsets(graphs, tset, no_shapes=False):
             sol = joint_lsq(keep, gl, shapes, i)
             if sol is None:
                 break
-            maps, o = sol
+            maps, o, _se = sol
             # (a graph whose points all share one value on this axis has no
             # mapping from the fit - one point matched, or one column of
             # points: it keeps its first mapping, and its points are not
@@ -2009,19 +2298,32 @@ def fit_offsets(graphs, tset, no_shapes=False):
             for (g, _, _), e in zip(keep, res):
                 lims.setdefault(id(g), []).append(e)
             lims = {k: max(5 * statistics.median(v), 1e-6) for k, v in lims.items()}
-            keep2 = [k for k, e in zip(keep, res) if e <= lims[id(k[0])]]
+            # (the anchors hold the mapping where every other marker has an
+            # offset of its own: left out only when plainly misplaced)
+            keep2 = [k for k, e in zip(keep, res) if e <= lims[id(k[0])] or
+                     (k[1]["series"] == "anchor" and e <= ANCHOR_OFF_PT)]
             if _round == 0 and len(keep2) < len(keep) and len(keep2) >= 0.8 * len(keep):
                 keep = keep2
                 continue
             break
         if sol is None:
             continue
-        maps, o = sol
+        maps, o, se = sol
+        by_ref = collections.defaultdict(list)
+        for g, r, u in keep:
+            if r["shape"] in refs and id(g) in maps:
+                by_ref[r["shape"]].append(r["c"][i] - (maps[id(g)][0] * u[i] + maps[id(g)][1]))
+        spread = max((abs(med(v)) for v in by_ref.values() if len(v) >= 5), default=0.0)
         for g in gl:
             if id(g) in maps:
                 m = list(g["_ctx"]["m"])
                 m[i] = maps[id(g)]
                 g["_ctx"]["m"] = m
+                t = tset[g["_t"]]
+                ax = "xy"[i]
+                log = t[ax + "scale"] == "log"
+                g["mapping"][ax]["se_pt"] = rnd(max(se(id(g), tr(v, log)) for v in t[ax + "lim"]), 3)
+                g["mapping"][ax]["ref_spread_pt"] = rnd(spread, 3)
         for k, v in o.items():
             off.setdefault(k, [0.0, 0.0])[i] = v
     off = {k: tuple(v) for k, v in off.items()}
@@ -2033,11 +2335,48 @@ def fit_offsets(graphs, tset, no_shapes=False):
     return off
 
 
+REF_AGREE_PT = 0.05      # reference shapes agree within 0.05 pt (plotly through Inkscape: circles 0.42 pt off five others)
+REF_SHAPES_MIN = 3       # the word of three shapes or more against the rest
+
+
+def agreeing_refs(refs, count, pts, gl):
+    """The reference shapes that agree with one another.  Each centre is on
+    its point by the shape's symmetry, but a converter may move one shape:
+    plotly's circles, drawn as arcs, stand 0.42 pt off through Inkscape
+    1.2, where its squares, diamonds, crosses and ticks all agree (the
+    user's Mint run of 2026-12-25; with the circles for a reference the
+    route's accuracy came out as 0.125 pt, not 0.010).  Fitted with an
+    offset each but the commonest: where they differ by over 0.05 pt, the
+    largest group within it is the reference if it holds three shapes or
+    more and more than the rest; else all are, as before."""
+    known = sorted((k for k in refs if count[k] >= 2), key=lambda k: (-count[k], k))
+    if len(known) <= REF_SHAPES_MIN:
+        return refs
+    offs = {known[0]: [0.0, 0.0]}
+    free = sorted(k for k, n in count.items() if n >= 2 and k != known[0])
+    some = [q for q in pts if count[q[1]["shape"]] >= 2]
+    for i in (0, 1):
+        sol = joint_lsq(some, gl, free, i)
+        if sol is None:
+            return refs
+        for k in known[1:]:
+            offs.setdefault(k, [0.0, 0.0])[i] = sol[1].get(k, 0.0)
+    near = {k: [j for j in known if max(abs(offs[j][0] - offs[k][0]), abs(offs[j][1] - offs[k][1])) <= REF_AGREE_PT] for k in known}
+    best = max(known, key=lambda k: (len(near[k]), sum(count[j] for j in near[k])))
+    if len(near[best]) < len(known) and len(near[best]) >= REF_SHAPES_MIN and 2 * len(near[best]) > len(known):
+        return set(near[best])
+    return refs
+
+
+ANCHOR_OFF_PT = 0.5      # an anchor further than this off the fit is no reference
+
+
 def joint_lsq(pts, graphs, shapes, i):
     """Least squares of c = A_g u + B_g + o_s on axis i: a mapping (A, B)
-    per graph and an offset per shape (the reference shape and shapes of
+    per graph and an offset per shape (the reference shapes and shapes of
     one point at 0; a tiny ridge keeps an offset no point pins down at 0).
-    Returns ({id(graph): (A, B)}, {shape: offset}) or None."""
+    Returns ({id(graph): (A, B)}, {shape: offset}, se) or None; se(id(graph),
+    u): the standard error of that graph's mapping at u, page points."""
     gi = {id(g): k for k, g in enumerate(graphs)}
     si = {s: k for k, s in enumerate(shapes)}
     n = 2 * len(graphs) + len(shapes)
@@ -2074,22 +2413,24 @@ def joint_lsq(pts, graphs, shapes, i):
         if M[a][a] == 0:            # (a graph without points: its mapping kept)
             M[a][a] = M[a + 1][a + 1] = 1.0
             empty.add(a // 2)
-    # Gaussian elimination, partial pivoting
+    # Gauss-Jordan, partial pivoting, on [M | I]: the solution and the
+    # inverse (its diagonal blocks give the standard errors)
+    inv = [[1.0 if a == b else 0.0 for b in range(n)] for a in range(n)]
     for col in range(n):
         piv = max(range(col, n), key=lambda r_: abs(M[r_][col]))
         if abs(M[piv][col]) < 1e-300:
             return None
         M[col], M[piv] = M[piv], M[col]
-        v[col], v[piv] = v[piv], v[col]
-        for r_ in range(col + 1, n):
-            f = M[r_][col] / M[col][col]
-            if f:
-                for c_ in range(col, n):
-                    M[r_][c_] -= f * M[col][c_]
-                v[r_] -= f * v[col]
-    x = [0.0] * n
-    for r_ in range(n - 1, -1, -1):
-        x[r_] = (v[r_] - sum(M[r_][c_] * x[c_] for c_ in range(r_ + 1, n))) / M[r_][r_]
+        inv[col], inv[piv] = inv[piv], inv[col]
+        d = M[col][col]
+        M[col] = [q / d for q in M[col]]
+        inv[col] = [q / d for q in inv[col]]
+        for r_ in range(n):
+            f = M[r_][col]
+            if r_ != col and f:
+                M[r_] = [q - f * w for q, w in zip(M[r_], M[col])]
+                inv[r_] = [q - f * w for q, w in zip(inv[r_], inv[col])]
+    x = [math.fsum(inv[r_][c_] * v[c_] for c_ in range(n)) for r_ in range(n)]
     maps = {}
     for g in graphs:
         k = gi[id(g)]
@@ -2098,7 +2439,18 @@ def joint_lsq(pts, graphs, shapes, i):
         mu, sd = norm.get(id(g), (0.0, 1.0))
         A = x[2 * k] / sd
         maps[id(g)] = (A, x[2 * k + 1] - A * mu)
-    return maps, {s: x[2 * len(graphs) + k] for s, k in si.items()}
+    offs = {s: x[2 * len(graphs) + k] for s, k in si.items()}
+    rss = math.fsum((r["c"][i] - offs.get(r["shape"], 0.0) - maps[id(g)][0] * u[i] - maps[id(g)][1]) ** 2
+                    for g, r, u in pts if id(g) in maps)
+    var = rss / max(len(pts) - n, 1)
+
+    def se(gid, u):
+        k = 2 * gi[gid]
+        mu, sd = norm.get(gid, (0.0, 1.0))
+        z = (u - mu) / sd
+        q = z * z * inv[k][k] + 2 * z * inv[k][k + 1] + inv[k + 1][k + 1]
+        return math.sqrt(max(var * q, 0.0))
+    return maps, offs, se
 
 
 def internal_grid(edges, written):
@@ -2182,6 +2534,8 @@ def finish_graph(g, t, offsets):
                 kept[ax] = None
                 continue
             oc = offsets.get(cen.get("shape"), (0.0, 0.0))[i]
+            # (a centre of unknown offset: the place the mapping gives it)
+            centre = m[i][0] * 0.5 + m[i][1] if cen.get("lone_shape") else cen["page"][i] - oc
             k_ok = 1
             for r in sorted((r for r in pts if "axis=" + ax in r["tags"] and r.get("page")),
                             key=lambda r: int(next(tg for tg in r["tags"] if tg.startswith("digit="))[6:])):
@@ -2189,7 +2543,7 @@ def finish_graph(g, t, offsets):
                 pt = by_id[r["id"]]
                 ok = offsets.get(r.get("shape"), (0.0, 0.0))[i]
                 expect = m[i][0] * (pt[ax] - 0.5)
-                got = (r["page"][i] - ok) - (cen["page"][i] - oc)
+                got = (r["page"][i] - ok) - centre
                 if abs(got - expect) < 0.5 * abs(expect) and k == k_ok + 1:
                     k_ok = k
             kept[ax] = k_ok
@@ -2330,7 +2684,8 @@ def compare_p2c(t, ga, p2c_graph):
     # axis mapped a quarter point off, every symbol 5% of its size low - is
     # no symbol's offset.  The graph's is the circles' (every probe graph's
     # anchors are circles, centred on their point by every program), else
-    # the median over every symbol)
+    # the median over every symbol; circles moved alone by a converter are
+    # found over all the graphs: marker_offsets)
     ref = rel.get("circle") or [[x for v in rel.values() for x in v[0]], [y for v in rel.values() for y in v[1]]]
     allx, ally = ref[0], ref[1]
     gx, gy = (statistics.median(allx), statistics.median(ally)) if allx else (0.0, 0.0)
@@ -2386,6 +2741,20 @@ def marker_offsets(graphs):
         for sym, (rx, ry, n) in g.items():
             by[sym].append((rx, ry, n))
     out = {}
+    # (measured from the circles; but a converter may move the circles alone
+    # - plotly's through Inkscape, 0.42 pt - and then every other symbol
+    # shows one offset: where three or more that are centred on their point
+    # agree on it, and are most of those, it is the circles', turned round.
+    # A graph holds too few symbols to tell: agreeing_refs does it for the
+    # positions, over all the graphs)
+    whole = {sym: (statistics.median(r[0] for r in rows), statistics.median(r[1] for r in rows))
+             for sym, rows in by.items() if sym != "circle" and sum(r[2] for r in rows) >= MARKER_OFFSET_POINTS}
+    near = {k: [j for j in whole if math.dist(whole[j], whole[k]) <= MARKER_OFFSET_MIN] for k in whole}
+    most = max(near, key=lambda k: len(near[k]), default=None)
+    if "circle" in by and most is not None and len(near[most]) >= REF_SHAPES_MIN and 2 * len(near[most]) > len(whole):
+        cx, cy = (statistics.median(whole[k][i] for k in near[most]) for i in (0, 1))
+        if max(abs(cx), abs(cy)) >= MARKER_OFFSET_MIN:
+            by = {sym: [(rx - cx, ry - cy, n) for rx, ry, n in rows] for sym, rows in by.items()}
     for sym, rows in sorted(by.items()):
         n = sum(r[2] for r in rows)
         xs, ys = [r[0] for r in rows], [r[1] for r in rows]
@@ -2396,6 +2765,449 @@ def marker_offsets(graphs):
         if max(abs(mx), abs(my)) >= MARKER_OFFSET_MIN:
             out[sym] = [rnd(mx, 3), rnd(my, 3)]
     return out
+
+
+# ----------------------------------------------------------- ticks and scale
+
+TICK_SIDE_PT = 1.5       # a tick touches its side of the plot, or its axis line, within this
+TICK_ROW_PT = 0.05       # the ticks of one row: both ends level within this
+TICK_PAIR_FRAC = 0.25    # a tick belongs to a value within a quarter of the step between values
+TICK_PAIR_DECADE = 0.02  # and on a log axis within this of a decade: the minor tick at 9 is 0.046 short of 10
+TICK_MAX_PT = 15.0       # a tick mark is at most this long
+EVEN_FRAC = 1e-6         # values step evenly: within this share of the step
+TICK_FLOOR_PT = 0.01     # tick errors under this are no habit (0.003% of a 300 pt axis)
+SNAP_FRAC = 0.1          # snapped ticks: the errors reach a tenth of the step they lie on
+
+
+def probe_values(t, ax):
+    """The values a tick probe labels this axis at, or None (the tool's own)."""
+    return (t.get("ticks") or {}).get(ax)
+
+
+def axis_values(a, log):
+    """The numbers of an axis's labels as pdfgraph2csv's parser read them
+    (its "x10^e" and "+c" notes applied: `multiplier` is the power of ten),
+    or None and why not.  They are the truth for ticks a tool chose itself,
+    so they must step evenly (on a log axis: be whole decades, or step
+    evenly in log10): labels rounded or misread do not."""
+    lab = (a or {}).get("labels") or {}
+    vals = [v for v in lab.get("values") or [] if isinstance(v, (int, float))]
+    if (a or {}).get("scale") == "category" or len(vals) < 2:
+        return None, "no numeric labels read"
+    if lab.get("multiplier"):
+        vals = [v * 10.0 ** lab["multiplier"] for v in vals]
+    if lab.get("offset"):
+        vals = [v + lab["offset"] for v in vals]
+    vals = sorted(set(vals))
+    us = [tr(v, log) for v in vals]
+    if None in us or len(us) < 2:
+        return None, "labels of another scale"
+    steps = [b - a_ for a_, b in zip(us, us[1:])]
+    decades = log and all(abs(u - round(u)) < 1e-9 for u in us)
+    if not decades and max(steps) - min(steps) > EVEN_FRAC * max(steps) + 1e-12:
+        return None, "labels that do not step evenly (rounded, or misread)"
+    return vals, None
+
+
+def known_values(a, log, given):
+    """(values, why not, whose): the values of an axis's ticks: those the
+    probe gave the tool (given), unless its labels are others, evenly
+    stepped - a tool that cannot be given ticks draws its own - and else
+    the labels' (axis_values)."""
+    vals, why = axis_values(a, log)
+    if given is None:
+        return vals, why, "labels"
+    step = min(q - p for p, q in zip(given, given[1:]))
+    if vals is None or all(min(abs(v - g) for g in given) <= 1e-6 * step for v in vals):
+        return list(given), None, "probe"
+    return vals, None, "labels"
+
+
+def label_offsets(a, m, log, given):
+    """Where the labels lie along their axis against the true places of their
+    numbers: [(size of the label's box along the axis, its middle less the
+    true place)], from pdfgraph2csv's label boxes (labels.extents_page);
+    [] where they are no numbers."""
+    lab = (a or {}).get("labels") or {}
+    ext, vals = lab.get("extents_page") or [], lab.get("values") or []
+    if given and len(vals) == len(ext) and None in vals:
+        # (names, to pdfgraph2csv: the numbers as written)
+        try:
+            vals = [float(x.replace("\u2212", "-")) for x in lab.get("texts") or []]
+        except ValueError:
+            return []
+    if len(ext) != len(vals):
+        return []
+    out = []
+    for (lo, hi), v in zip(ext, vals):
+        if not isinstance(v, (int, float)):
+            continue
+        u = tr(v * 10.0 ** (lab.get("multiplier") or 0) + (lab.get("offset") or 0), log)
+        if u is not None:
+            out.append((hi - lo, (lo + hi) / 2 - (m["A"] * u + m["B"])))
+    return out
+
+
+CENTRED_PT = 0.5         # a label centred on its place: within half a point
+ANCHOR_SLOPE = 0.1       # and its offset does not grow with its size: under a tenth of it
+END_SLOPE = (0.4, 0.6)   # held by an end: the middle moves by half the size
+
+
+def label_class(rows):
+    """How labels are set along their axis, of label_offsets' rows: centred;
+    held by an end (starts_at, ends_at its place); offset (centred, but all
+    shifted by over CENTRED_PT); unclear.  Labels all of one size show no
+    slope: judged by their shift against half their size."""
+    if len(rows) < 3:
+        return None
+    ws, os_ = [r[0] for r in rows], [r[1] for r in rows]
+    mid, w = med(os_), med(ws)
+    fit = lsq(ws, os_) if max(ws) - min(ws) > 0.2 * max(ws) else None
+    d = {"n": len(rows), "median_pt": rnd(mid, 3), "slope": rnd(fit[0], 3) if fit else None}
+    if fit and abs(fit[0]) > ANCHOR_SLOPE:
+        k = "starts_at" if END_SLOPE[0] <= fit[0] <= END_SLOPE[1] else \
+            "ends_at" if END_SLOPE[0] <= -fit[0] <= END_SLOPE[1] else "unclear"
+    elif abs(mid) <= CENTRED_PT:
+        k = "centred"
+    elif not fit and 0.8 <= abs(mid) / (w / 2) <= 1.2:
+        k = "starts_at" if mid > 0 else "ends_at"
+    else:
+        k = "offset"
+    d["class"] = k
+    return d
+
+
+def grid_rows(page, i, plot):
+    """The grid lines across axis i, as tick_rows gives ticks: lines over the
+    whole plot, three or more besides its own sides."""
+    lo, hi, base, top = plot[i], plot[i + 2], plot[1 - i], plot[3 - i]
+    ps = []
+    st0 = None
+    for st in sorted(page.get("strokes") or [], key=lambda q: q[1]):
+        if st[0] == "vh"[i] and lo - 1.0 <= st[1] <= hi + 1.0 and \
+                st[2] <= base + GRID_FRAC * (top - base) and st[3] >= top - GRID_FRAC * (top - base):
+            if not ps or st[1] - ps[-1] > 1e-6:
+                ps.append(st[1])
+                st0 = st0 or st
+    inner = [p for p in ps if lo + 1.0 < p < hi - 1.0]
+    return [(0.0, "grid", ps, st0)] if len(inner) >= 3 else []
+
+
+GRID_FRAC = 0.02         # a grid line spans the plot to within 2% at each end
+
+
+def tick_rows(page, i, plot):
+    """The rows of strokes that could be the ticks of axis i (0: x), each
+    (distance from the plot's low side, side, [positions], stroke): strokes
+    across the axis, level with each other, that touch a side of the plot or
+    an axis line drawn apart from it."""
+    want = "vh"[i]
+    lo, hi = plot[i], plot[i + 2]
+    base, top = plot[1 - i], plot[3 - i]
+    lines = [st[1] for st in page.get("strokes") or [] if st[0] == "hv"[i] and st[3] - st[2] >= 0.5 * (hi - lo)]
+    rows = {}
+    for st in page.get("strokes") or []:
+        if st[0] == want:
+            pos, a, b = st[1], st[2], st[3]
+        elif st[0] == "0":
+            pos, a = (st[1], st[2]) if i == 0 else (st[2], st[1])
+            b = a
+        else:
+            continue
+        if b - a > TICK_MAX_PT or not lo - 1.0 <= pos <= hi + 1.0:
+            continue
+        rows.setdefault((round(a / TICK_ROW_PT), round(b / TICK_ROW_PT)), []).append((pos, a, b, st))
+    out = []
+    for r in rows.values():
+        a, b = r[0][1], r[0][2]
+        at = next((name for y, name in [(base, "low"), (top, "high")] + [(y, "line") for y in lines]
+                   if a - TICK_SIDE_PT <= y <= b + TICK_SIDE_PT), None)
+        ps = []
+        for pos in sorted(q[0] for q in r):
+            if not ps or pos - ps[-1] > 1e-6:       # (one tick filled and stroked: once)
+                ps.append(pos)
+        if at and len(ps) >= 2:
+            out.append((min(abs(a - base), abs(b - base)), at, ps, r[0][3]))
+    return sorted(out, key=lambda q: q[0])
+
+
+def stats_of(v):
+    """n, signed median, and median, p95, p99, max of the sizes."""
+    a = [abs(q) for q in v]
+    return dict(n=len(v), bias=rnd(med(v), 3), median=rnd(med(a), 3), p95=rnd(pctl(a, 0.95), 3),
+                p99=rnd(pctl(a, 0.99), 3), max=rnd(max(a), 3)) if v else None
+
+
+def analyse_ticks(t, page, ga, p2c_graph):
+    """The tick marks of one graph against its true mapping (the markers',
+    fit_offsets), per axis:
+
+      error_pt     each tick's position less its value's true position
+      scale        what values read through the ticks alone are off by, at
+                   the axis limits and its middle (page points, and the
+                   largest as a share of the axis): the mapping fitted to
+                   the ticks as pdfgraph2csv fits it
+      pdfgraph2csv the same for the mapping it fitted, over the graph's
+                   points too, and the ticks it missed or added
+
+    The ticks are found in the page's strokes, not in pdfgraph2csv's axes;
+    their values are its labels' (axis_values).  An axis drawn without tick
+    marks (Excel's charts through LibreOffice) is measured by the centres of
+    its labels, which pdfgraph2csv takes for ticks: `from` says which."""
+    out = {}
+    if "plot_box" not in ga or "se_pt" not in ga["mapping"]["x"]:
+        return out
+    plot = ga["plot_box"]
+    for i, ax in enumerate("xy"):
+        m = ga["mapping"][ax]
+        if "se_pt" not in m:
+            continue
+        A, B, log = m["A"], m["B"], t[ax + "scale"] == "log"
+        axis = ((p2c_graph or {}).get("axes") or {}).get(ax)
+        rec = out[ax] = {"space": t[ax + "scale"]}
+        rec["reference_pt"] = rnd(max(m["se_pt"], m["ref_spread_pt"]), 3)
+        given = probe_values(t, ax)
+        labels = label_offsets(axis, m, log, given)
+        if labels:
+            rec["label_size_pt"] = [rnd(w, 4) for w, _ in labels]
+            rec["label_offset_pt"] = [rnd(o, 4) for _, o in labels]
+            rec["labels_set"] = label_class(labels)
+        lab = (axis or {}).get("labels") or {}
+        if lab.get("size"):
+            rec["label_em_pt"], rec["label_font"] = rnd(lab["size"], 4), lab.get("font")
+        vals, why, whose = known_values(axis, log, given)
+        rows = tick_rows(page, i, plot) or grid_rows(page, i, plot)
+        if vals is None:
+            rec["status"] = why
+            continue
+        rec["values_of"] = whose
+        at_ticks = (axis or {}).get("ticks") or {}
+        centres = sorted(at_ticks.get("positions_page") or []) if at_ticks.get("implicit") else []
+        us = [tr(v, log) for v in vals]
+        reach = TICK_PAIR_FRAC * abs(A) * min(b - a for a, b in zip(us, us[1:]))
+        if log:
+            reach = min(reach, TICK_PAIR_DECADE * abs(A))
+        found = []
+        for d, side, ps, st in rows:
+            pairs = []
+            for u in us:
+                p = A * u + B
+                q = min(ps, key=lambda c: abs(c - p))
+                if abs(q - p) <= reach:
+                    pairs.append((u, q, q - p))
+            if len(pairs) >= 2:
+                found.append((med([abs(q[2]) for q in pairs]), pairs, side, ps, st))
+        # (of the rows with half as many ticks as the fullest or more: the
+        # closest)
+        most = max((len(q[1]) for q in found), default=0)
+        best = min((q for q in found if 2 * len(q[1]) >= most), key=lambda q: q[0], default=None)
+        if best is None and centres:
+            pairs = [(u, q, q - A * u - B) for u in us for q in [min(centres, key=lambda c: abs(c - A * u - B))]
+                     if abs(q - A * u - B) <= reach]
+            if len(pairs) >= 2:
+                best = (None, pairs, "labels", centres, None)
+        if best is None:
+            rec["status"] = "no tick marks at the labels' values" if rows else "no tick marks found"
+            continue
+        _, pairs, side, ps, st = best
+        rec["from"] = "label centres" if not st else "grid lines" if side == "grid" else "tick marks"
+        if st:
+            rec.update(length_pt=rnd(st[3] - st[2], 4) if st[0] != "0" else 0.0, width_pt=st[4], drawn_as=st[5])
+        rec.update(status="measured", side=side, labels=len(vals), ticks=len(ps), paired=len(pairs),
+                   values=[rnd(10.0 ** u if log else u, 8) for u, _, _ in pairs],
+                   positions=[rnd(q, 9) for _, q, _ in pairs], error_pt=[rnd(e, 4) for _, _, e in pairs])
+        lims = [tr(v, log) for v in t[ax + "lim"]]
+        span = abs(A * (lims[1] - lims[0]))
+
+        def scale_error(a, b):
+            """Reading a page position through u = a c + b: off by, at the
+            low limit, the middle and the high limit, page points."""
+            es = [(a * (A * u + B) + b - u) * abs(A) for u in (lims[0], sum(lims) / 2, lims[1])]
+            w = max(abs(e) for e in es)
+            return {"low_pt": rnd(es[0], 3), "middle_pt": rnd(es[1], 3), "high_pt": rnd(es[2], 3),
+                    "max_pt": rnd(w, 3), "share": rnd(w / span, 3)}
+
+        fit = lsq([q for _, q, _ in pairs], [u for u, _, _ in pairs])
+        rec["scale"] = scale_error(*fit)
+        f = (axis or {}).get("fit") or {}
+        if f.get("a") and (axis.get("scale") == "log") == log:
+            p2 = rec["pdfgraph2csv"] = {"scale": scale_error(f["a"], f["b"])}
+            at = [r["page"][i] for r in ga["points"] if r.get("page")]
+            es = [((f["a"] * c + f["b"]) - (c - B) / A) * abs(A) for c in at]
+            p2["points_pt"] = stats_of(es)
+            seen = at_ticks.get("positions_page") or []
+            if seen and not at_ticks.get("implicit"):
+                off = [min((q - c for q in seen), key=abs) for _, c, _ in pairs]
+                p2["tick_max_pt"] = rnd(max((abs(e) for e in off if abs(e) <= reach), default=0.0), 3)
+                p2["missed"] = sum(1 for e in off if abs(e) > reach)
+            else:
+                p2["implicit"] = True
+                # (the places it took for ticks less the true ones: a value
+                # read at its true place comes out that much the other way)
+                e = p2["scale"]
+                side = -1 if A > 0 else 1
+                p2["shift_pt"] = rnd(side * e["middle_pt"], 3)
+                p2["shift_varies_pt"] = rnd(max(abs(e["low_pt"] - e["middle_pt"]), abs(e["high_pt"] - e["middle_pt"])), 3)
+    return out
+
+
+def tick_summary(graphs, accuracy_pt):
+    """analyse_ticks over a route's graphs: per axis and scale the tick
+    errors; the worst error of a scale read from the ticks, with the marker
+    accuracy (accuracy_pt) beside it; the step the ticks were snapped to;
+    and the habits that follow (TICK_HABITS).  An axis whose reference is
+    not known to a quarter of its tick error judges no habit."""
+    rows = [(g, ax, r) for g in graphs for ax, r in sorted((g.get("ticks") or {}).items())]
+    ok = [(g, ax, r) for g, ax, r in rows if r.get("status") == "measured"]
+    out = {"axes": len(rows), "measured": len(ok),
+           "not_measured": dict(collections.Counter(r["status"] for _, _, r in rows if r.get("status") != "measured"))}
+    if not ok:
+        return out
+    for source, field, acc in (("tick marks", "error_pt", "tick_accuracy_pt"),
+                               ("grid lines", "grid_error_pt", "grid_accuracy_pt"),
+                               ("label centres", "label_centre_error_pt", "label_centre_accuracy_pt")):
+        err = {}
+        use = [(a, r) for _, a, r in ok if r["from"] == source]
+        for ax in "xy":
+            for sp in ("linear", "log"):
+                v = [e for a, r in use if a == ax and r["space"] == sp for e in r["error_pt"]]
+                if v:
+                    err.setdefault(ax, {})[sp] = stats_of(v)
+        if err:
+            out[field] = err
+            out[acc] = rnd(2 * max(pctl([abs(e) for a, r in use if a == ax for e in r["error_pt"]], 0.99) for ax in err), 3)
+    out["from"] = dict(collections.Counter(r["from"] for _, _, r in ok))
+    out["reference_pt"] = rnd(max(r["reference_pt"] for _, _, r in ok), 3)
+
+    def worst(get):
+        c = [(get(r), g["probe"], ax) for g, ax, r in ok if get(r)]
+        if not c:
+            return None
+        w = max(c, key=lambda q: q[0]["max_pt"])
+        return {"max_pt": w[0]["max_pt"], "share": max(q[0]["share"] for q in c), "probe": w[1], "axis": w[2]}
+    out["scale"] = worst(lambda r: r["scale"])
+    out["pdfgraph2csv_scale"] = worst(lambda r: (r.get("pdfgraph2csv") or {}).get("scale"))
+    out["pdfgraph2csv_ticks_missed"] = sum((r.get("pdfgraph2csv") or {}).get("missed", 0) for _, _, r in ok)
+    out["marker_accuracy_pt"] = accuracy_pt
+    snaps = collections.Counter()
+    snap = {}
+    for g, ax, r in ok:
+        q, _name = snap_step(r["positions"]) if r["from"] == "tick marks" else (None, None)
+        if q and max(map(abs, r["error_pt"])) >= max(SNAP_FRAC * q, TICK_FLOOR_PT) and q > 2 * (accuracy_pt or 0.0):
+            snaps[rnd(q, 4)] += 1
+    if snaps:
+        q, n = snaps.most_common(1)[0]
+        if n >= 3:
+            snap = {"step_pt": q, "axes": n}
+            out["snapped"] = snap
+    habits = set()
+    sure = [(g, ax, r) for g, ax, r in ok if r["reference_pt"] <= 0.25 * max(map(abs, r["error_pt"]))]
+    for ax in "xy":
+        # (over every axis of the route: one odd graph is no habit)
+        v = [abs(e) for _, a, r in ok if a == ax and r["from"] == "tick marks" for e in r["error_pt"]]
+        if v and any(a == ax for _, a, r in sure) and med(v) >= TICK_FLOOR_PT and med(v) > 0.5 * (accuracy_pt or 0.0):
+            habits.add("ticks_off_data")
+    if any(r["scale"]["max_pt"] >= TICK_FLOOR_PT and r["scale"]["max_pt"] > (accuracy_pt or 0.0) for _, _, r in sure):
+        habits.add("scale_from_ticks_worse")
+    if snap and sure:
+        habits.add("ticks_snapped")
+    out["habits"] = sorted(habits)
+    return out
+
+
+SNAP_STEPS = ((0.75, "CSS px"), (0.375, "half a CSS px"), (0.6, "1/120 in"), (0.24, "1/300 in"), (0.12, "1/600 in"),
+              (72 / 1200.0, "1/1200 in"), (0.05, "twip"), (72 / 2540.0, "0.01 mm"))
+
+
+def snap_step(positions):
+    """The coarsest device step that the distances between ticks are whole
+    multiples of (within 2% of it), and its name; ticks evenly spaced say
+    nothing (every distance a multiple of one): (None, None)."""
+    ps = sorted(positions)
+    gaps = [b - a for a, b in zip(ps, ps[1:])]
+    if len(gaps) < 3 or max(gaps) - min(gaps) < 0.02:
+        return None, None
+    for q, name in SNAP_STEPS:
+        if all(abs((p - ps[0]) / q - round((p - ps[0]) / q)) < 0.02 for p in ps):
+            return q, name
+    return None, None
+
+
+def tick_probe_section(entries):
+    """The tick probes, per route and graph (rep["tick_probes"]): what each
+    axis was measured by (from), whose ticks they were (values_of: the
+    probe's, or the tool's own labels), the errors, the scale's error read
+    from them and pdfgraph2csv's, and how the labels are set."""
+    out = {}
+    for e in entries:
+        if e["set"] != "probes-ticks" or e["stage"] != "original" or e["status"] != "measured":
+            continue
+        row = out.setdefault(route_label(e), {})
+        for g in e["graphs"]:
+            axes = {}
+            for ax, r in sorted((g.get("ticks") or {}).items()):
+                a = axes[ax] = {k: r[k] for k in ("status", "from", "values_of", "labels_set", "reference_pt",
+                                                  "label_em_pt", "label_font") if r.get(k)}
+                if r.get("status") == "measured":
+                    a["error_pt"] = stats_of(r["error_pt"])
+                    a["scale"] = {k: r["scale"][k] for k in ("max_pt", "share")}
+                    p2 = (r.get("pdfgraph2csv") or {}).get("scale")
+                    if p2:
+                        a["pdfgraph2csv_scale"] = {k: p2[k] for k in ("max_pt", "share")}
+                        for k in ("shift_pt", "shift_varies_pt"):
+                            if k in r["pdfgraph2csv"]:
+                                a[k] = r["pdfgraph2csv"][k]
+            p2 = g.get("pdfgraph2csv") or {}
+            row[g["probe"]] = {"status": g.get("status"), "axes": axes, "pdfgraph2csv": p2.get("status"),
+                               "points_read": p2.get("truth_points_reported")}
+    return out
+
+
+SHIFT_VARIES_EMS = 0.02  # a row of labels all shifted alike: to within 0.02 of their size
+
+
+def label_shifts(row):
+    """How far pdfgraph2csv takes a route's labels off the true places of
+    their numbers where an axis has no tick marks, in sizes of the text (the
+    tool sets a label by its box, its capitals or its digits, always the same
+    way: the shift grows with the size and with nothing else, 2026-12-25), of
+    the tick probes' rows: x (level labels), x45, x90 (turned so many
+    degrees; x45_by: placed by their ends or their middles), y, and the font they were measured in ("" where the text is
+    drawn as shapes).  A row whose labels are not all shifted alike is left
+    out; {} when none is left."""
+    out, fonts = {}, set()
+    for probe, ax, key in (("labels", "x", "x"), ("turned45", "x", "x45"), ("turned90", "x", "x90"), ("labels", "y", "y")):
+        a = ((row.get(probe) or {}).get("axes") or {}).get(ax) or {}
+        em, by = a.get("label_em_pt"), a.get("shift_pt")
+        if not em or by is None or (a.get("shift_varies_pt") or 0.0) > SHIFT_VARIES_EMS * em:
+            continue
+        if re.fullmatch(r"[A-Z]?\d+", a.get("label_font") or ""):
+            continue                    # (a font that gives no name: its resource's, "F37")
+        out[key] = rnd(by / em, DETAIL_DIGITS)
+        fonts.add(a.get("label_font") or "")
+    if len(fonts) != 1:
+        return {}
+    if "x45" in out:
+        a = row["turned45"]["axes"]["x"]
+        out["x45_by"] = "end" if (a.get("labels_set") or {}).get("class") in ("starts_at", "ends_at") else "middle"
+    return dict(out, font=fonts.pop())
+
+
+def labels_not_centred(row):
+    """The level x labels of the tick probes set otherwise than centred."""
+    k = [(((row.get(p) or {}).get("axes") or {}).get("x") or {}).get("labels_set") or {} for p in ("labels", "inward")]
+    return any(q.get("class") not in (None, "centred") for q in k)
+
+
+TICK_HABITS = {
+    "labels_not_centred": "level x labels not centred on their places",
+    "ticks_off_data": "tick marks away from the place of their value: half of them by over half the marker accuracy, "
+                      "and by 0.01 pt or more",
+    "ticks_snapped": "tick marks moved to a device step coarser than the markers'",
+    "scale_from_ticks_worse": "a scale read from the tick marks (from the labels' centres where an axis has none) is "
+                              "off by more than the markers' accuracy: the scale, not the markers, limits the values "
+                              "read",
+}
 
 
 # ------------------------------------------------------------- fingerprints
@@ -2591,6 +3403,11 @@ def main():
         # (the graph on each page: from the maker's .meta when a route left a
         # graph out, else page n holds graph n)
         pg_graph = [int(x) for x in (e.get("page_graphs") or "").split(",") if x.strip()]
+        # (the drawing forms of the whole file, every page: DRAWING_HABITS)
+        drawing = collections.Counter()
+        for page in meas["pages"]:
+            drawing.update(page.get("drawing") or {})
+        r["drawing"] = dict(sorted(drawing.items()))
         for page in meas["pages"]:
             gno = pg_graph[page["page"] - 1] if page["page"] <= len(pg_graph) else page["page"]
             if gno > len(tset):
@@ -2605,6 +3422,7 @@ def main():
             cands = extra[2] if extra else candidates(page)
             ga["features"] = fingerprint(meas, page, ga, cands)
             ga["_p2c"] = pg2
+            ga["_page"] = page
             graphs.append(ga)
         offs = fit_offsets(graphs, tset, no_shapes=kinds)
         for ga in graphs:
@@ -2612,6 +3430,9 @@ def main():
             finish_graph(ga, t, offs)
             pg2 = ga.get("_p2c")
             ga["pdfgraph2csv"] = compare_p2c(t, ga, pg2)
+            page = ga.pop("_page")
+            if "mapping" in ga:
+                ga["ticks"] = analyse_ticks(t, page, ga, pg2)
             if pg2 is not None:
                 ga["pdfgraph2csv"]["rules_fired"] = [x["step"] for x in (pg2.get("habit") or {}).get("rules_fired", [])]
             if e["set"] == "probes":
@@ -2731,6 +3552,7 @@ def build_report(results, samples, env, truth):
     rep["dependence"] = dependence(rep["entries"])
     rep["fingerprints"] = fingerprints_section(samples, rep["entries"])
     rep["variation_matrix"] = variation(rep["entries"])
+    rep["tick_probes"] = tick_probe_section(rep["entries"])
     rep["direct_writer_check"] = direct_check(rep["entries"], truth)
     rep["nan"] = nan_section(rep["entries"])
     return rep
@@ -2909,6 +3731,8 @@ def habit_details(graphs):
 
 def summarise(r, graphs):
     s = {}
+    if r.get("drawing"):
+        s["drawing_forms"] = r["drawing"]
     if not graphs:
         s["measurement"] = {"status": "failed", "why": ["no probe page measured"]}
         return s
@@ -2943,6 +3767,7 @@ def summarise(r, graphs):
     p99 = [use[ax]["p99"] for ax in ("x", "y") if use.get(ax)]
     s["accuracy_pt"] = rnd(2 * max(p99), 4) if p99 else None
     s["accuracy_user"] = rnd(s["accuracy_pt"] / s["ctm_scale"], 4) if s["accuracy_pt"] is not None and s["ctm_scale"] else None
+    s["ticks"] = tick_summary(graphs, s["accuracy_pt"])
     qs = collections.Counter()
     for g in graphs:
         for ax in ("x", "y"):
@@ -3331,11 +4156,59 @@ def variation(entries):
 
 
 DIRECT_BOX = (60.0, 50.0, 420.0, 320.0)     # variants.py BOX
+DIRECT_TRIANGLES = "grid"                   # its TRIANGLES: box centre 2/3 pt above the point
+DIRECT_SHIFTED = (6, 0.25)                  # its SHIFTED_TICKS: the y ticks of graph 6
+DIRECT_TRIANGLE_PT = 2 / 3.0
+
+
+def direct_tick_probes(graphs, step):
+    """The tick probes of the direct writer: every axis measured by what it
+    was drawn with, its marks exact, the x labels found as set (level:
+    centred, the years 0.4 pt off; 45 degrees: by their ends; 90: centred)."""
+    G = {g["probe"]: g.get("ticks") or {} for g in graphs}
+    kind = {"inward": "tick marks", "crossing": "tick marks", "grid": "grid lines"}
+    drawn = [(kind.get(p, "label centres"), r) for p, a in G.items() for r in a.values()]
+    x = {p: (a.get("x") or {}).get("labels_set") or {} for p, a in G.items()}
+    want = {"labels": "centred", "turned45": "ends_at", "turned90": "centred", "years": "centred", "inward": "centred"}
+    return {
+        "tick probes: every axis measured by what it shows": len(drawn) == 14 and all(r.get("from") == k for k, r in drawn),
+        "tick probes: marks and grid lines exact": all(
+            max(map(abs, r.get("error_pt") or [9.9])) <= 2 * step for k, r in drawn if k != "label centres"),
+        "tick probes: labels found as set": all(x.get(p, {}).get("class") == c for p, c in want.items()),
+        "tick probes: the years' labels 0.4 pt off, the others not": bool(x.get("years")) and
+            abs(x["years"].get("median_pt", 9.9) - 0.4) <= 0.01 and abs(x.get("labels", {}).get("median_pt", 9.9)) <= 0.01}
+
+
+def direct_ticks(graphs, dec, scale):
+    """The ticks of the direct writer as found, against those written:
+    (axes measured, largest error of a tick's place, largest difference of
+    its error from the one drawn, largest scale error of the axes drawn
+    right, the shifted axis's own)."""
+    n, place, diff, right, off = 0, 0.0, 0.0, 0.0, None
+    for g in graphs:
+        for ax, r in (g.get("ticks") or {}).items():
+            if r.get("status") != "measured":
+                continue
+            n += 1
+            lo_, hi_ = (DIRECT_BOX[0], DIRECT_BOX[2]) if ax == "x" else (DIRECT_BOX[1], DIRECT_BOX[3])
+            shift = DIRECT_SHIFTED[1] if (g["graph"], ax) == (DIRECT_SHIFTED[0], "y") else 0.0
+            k = r["ticks"] - 1
+            for pos, e in zip(r["positions"], r["error_pt"]):
+                j = round((pos - shift - lo_) / (hi_ - lo_) * k)
+                true = lo_ + j / k * (hi_ - lo_)
+                want = float("%.*f" % (dec, (true + shift) / scale)) * scale
+                place = max(place, abs(pos - want))
+                diff = max(diff, abs(e - (want - true)))
+            if shift:
+                off = r["scale"]
+            else:
+                right = max(right, r["scale"]["max_pt"])
+    return n, place, diff, right, off
 
 
 def direct_expected(t, pt, dec, scale):
     """Where the direct writer put a point's marker (variants.direct_page):
-    the page centre of its square, as written."""
+    the page centre of its square, or of its triangle's box, as written."""
     x0, y0, x1, y1 = DIRECT_BOX
     out = []
     for ax, lo_, hi_ in (("x", x0, x1), ("y", y0, y1)):
@@ -3343,6 +4216,10 @@ def direct_expected(t, pt, dec, scale):
         lim = t[ax + "lim"]
         u0, u1 = tr(lim[0], log), tr(lim[1], log)
         P = lo_ + (tr(pt[ax], log) - u0) / (u1 - u0) * (hi_ - lo_)
+        if pt["series"] == DIRECT_TRIANGLES:
+            lo2, hi2 = (2.0, 2.0) if ax == "x" else (4 / 3.0, 8 / 3.0)
+            out.append((float("%.*f" % (dec, (P - lo2) / scale)) + float("%.*f" % (dec, (P + hi2) / scale))) / 2 * scale)
+            continue
         a = float("%.*f" % (dec, (P - 2.0) / scale)) * scale
         w = float("%.*f" % (dec, 4.0 / scale)) * scale
         out.append((a + (a + w)) / 2 if False else a + w / 2)
@@ -3393,7 +4270,9 @@ def direct_check(entries, truth):
                         pt = by_id[r["id"]]
                         if r.get("page") and pt["inside"] and pt[ax] is not None:
                             i = 0 if ax == "x" else 1
-                            worst_loss = max(worst_loss, abs(direct_expected(t, pt, dec, scale)[i] - (A * tr(pt[ax], log) + B)))
+                            o = DIRECT_TRIANGLE_PT if ax == "y" and pt["series"] == DIRECT_TRIANGLES else 0.0
+                            worst_loss = max(worst_loss, abs(direct_expected(t, pt, dec, scale)[i] - o -
+                                                             (A * tr(pt[ax], log) + B)))
         s = e["summary"]
         acc = s.get("accuracy", {})
         found = max((acc.get(ax) or {}).get("max_pt") or 0 for ax in ("x", "y"))
@@ -3407,6 +4286,18 @@ def direct_check(entries, truth):
             "mapping within one step": map_err <= step,
             "loss found within the writer's rounding": found <= worst_loss + map_err + 1e-9,
         }
+        if e["set"] == "probes-ticks" and e.get("pdfgraph2csv_run") == "ok":
+            checks.update(direct_tick_probes(e["graphs"], step))
+        if e["set"] == "probes":
+            o = (s.get("series_offsets_pt") or {}).get(DIRECT_TRIANGLES)
+            checks["the triangles' offset found"] = bool(o) and max(abs(o[0]), abs(o[1] - DIRECT_TRIANGLE_PT)) <= step + 5e-5
+            if e.get("pdfgraph2csv_run") == "ok":       # (the labels' numbers are pdfgraph2csv's)
+                nt, place, diff, right, off = direct_ticks(e["graphs"], dec, scale)
+                checks["the ticks of every axis found"] = nt == 2 * len(e["graphs"])
+                checks["ticks exact (1e-6 pt)"] = place <= 1e-6
+                checks["tick errors found within one step"] = diff <= step
+                checks["the shifted ticks found, on their axis only"] = (
+                    off is not None and abs(off["max_pt"] - DIRECT_SHIFTED[1]) <= 2 * step and right <= 2 * step)
         out.append(dict(route=e["route"], set=e["set"], scale=e.get("scale"), decimals_written=s.get("decimals_written"),
                         expected_decimals=dec, step_pt=s.get("step_after_transforms_pt"), expected_step_pt=rnd(step, 6),
                         position_error_pt=rnd(worst_pos, 3), mapping_error_pt=rnd(map_err, 3),
@@ -3482,6 +4373,56 @@ def human(rep):
             L.append("    outlier series: %s (without them max x/y %s)" % (
                 ", ".join(s["outlier_series"]),
                 "/".join(str(((s.get("error_pt_without_outliers") or {}).get(ax) or {}).get("max")) for ax in ("x", "y"))))
+    L.append("")
+    L.append("Ticks and scale per route: tick marks against the scale the markers give, and what values read through the "
+             "ticks are off by")
+    L.append("  route                                    tick error median/p95/max (pt)   scale error (pt, of the axis)   "
+             "pdfgraph2csv's (pt)  markers (pt)  axes   reference")
+    for e in rep["entries"]:
+        if e["set"] != "probes" or e["stage"] != "original" or e["status"] != "measured" or \
+                e.get("palette", "tab10") != "tab10":
+            continue
+        k = e["summary"].get("ticks") or {}
+        if not k.get("measured"):
+            L.append("  %-40s no tick marks measured%s" % (route_label(e)[:40], "".join(
+                "; %s (%d)" % kv for kv in sorted((k.get("not_measured") or {}).items()))))
+            continue
+        v = [abs(q) for g in e["graphs"] for r in (g.get("ticks") or {}).values() for q in r.get("error_pt") or []]
+        nl = k["from"].get("label centres", 0)
+        L.append("  %-40s %-32s %-31s %-20s %-13s %-6s %s%s" % (
+            route_label(e)[:40], "%.2g/%.2g/%.2g" % (med(v), pctl(v, 0.95), max(v)),
+            "%.2g, %.2g%% (%s %s)" % (k["scale"]["max_pt"], 100 * k["scale"]["share"], k["scale"]["probe"], k["scale"]["axis"]),
+            "%.2g" % k["pdfgraph2csv_scale"]["max_pt"] if k.get("pdfgraph2csv_scale") else "-",
+            k.get("marker_accuracy_pt"), "%d/%d" % (k["measured"], k["axes"]), k.get("reference_pt"),
+            "".join("; " + h for h in k.get("habits") or [])))
+        if nl:
+            L.append("    %d axes have no tick marks: the centres of their labels, as pdfgraph2csv takes them" % nl)
+        if k.get("snapped"):
+            L.append("    ticks on a step of %s pt (%d axes)" % (k["snapped"]["step_pt"], k["snapped"]["axes"]))
+        for why, n in sorted((k.get("not_measured") or {}).items()):
+            L.append("    %d not measured: %s" % (n, why))
+        if k.get("pdfgraph2csv_ticks_missed"):
+            L.append("    pdfgraph2csv missed %d labelled ticks" % k["pdfgraph2csv_ticks_missed"])
+    L.append("  (reference: how well the markers fix the true scale, pt; a tick error under four times it is not judged)")
+    if rep.get("tick_probes"):
+        names = ("labels", "turned45", "turned90", "years", "inward", "crossing", "grid")
+        L.append("")
+        L.append("Tick probes: what a scale read as pdfgraph2csv reads it is off by at most (pt, the worse axis), and how the x "
+                 "labels are set")
+        L.append("  route                                    " + " ".join("%-19s" % n for n in names))
+        for route, row in sorted(rep["tick_probes"].items()):
+            cells = []
+            for n in names:
+                g = row.get(n)
+                ax = (g or {}).get("axes") or {}
+                v = [a["pdfgraph2csv_scale"]["max_pt"] for a in ax.values() if a.get("pdfgraph2csv_scale")]
+                cls = ((ax.get("x") or {}).get("labels_set") or {}).get("class")
+                own = any(a.get("values_of") == "labels" for a in ax.values())
+                cells.append("not drawn" if g is None else "not read" if g.get("pdfgraph2csv") != "read" else
+                             "%s%s %s" % ("%.2g" % max(v) if v else "-", "*" if own else "", cls or "-"))
+            L.append("  %-40s %s" % (route[:40], " ".join("%-19s" % c for c in cells)))
+        L.append("  (*: the tool drew ticks of its own on an axis; labels, turned45, turned90, years: no tick marks; "
+                 "starts_at, ends_at: a label held by its end)")
     if rep.get("kinds"):
         L.append("")
         L.append("Lines and bars (the line and bar probes): accuracy of line vertices and bar ends")
@@ -3495,6 +4436,25 @@ def human(rep):
                 else:
                     parts.append("%s: %s" % (k, r.get("status", "-")))
             L.append("  %-40s %s" % (route[:40], "; ".join(parts)))
+    # (the drawing forms each route writes: DRAWING_HABITS)
+    forms = collections.defaultdict(lambda: [collections.Counter(), collections.Counter(), 0])
+    for e in rep["entries"]:
+        if e["stage"] == "original" and e["status"] == "measured":
+            acc = forms[route_label(e)]
+            acc[2] += 1
+            for h, n in (e.get("summary", {}).get("drawing_forms") or {}).items():
+                if h in DRAWING_HABITS:
+                    acc[0][h] += n
+                    acc[1][h] += 1
+    if any(a[0] for a in forms.values()):
+        L.append("")
+        L.append("Drawing forms per route (times seen; in how many of its PDFs) - habits of the route")
+        for route in sorted(forms):
+            cnt, files, n = forms[route]
+            if cnt:
+                L.append("  %-40s %s" % (route[:40], ", ".join("%s %d (%d/%d)" % (h, cnt[h], files[h], n)
+                                                               for h in sorted(cnt))))
+        L.append("  " + "; ".join("%s: %s" % (h, w.split(";")[0]) for h, w in DRAWING_HABITS.items()))
     if rep.get("not_measured"):
         L.append("")
         L.append("Not measured (no probe PDF, or not readable): absent routes are not 'no habits'")
@@ -3634,9 +4594,10 @@ def human(rep):
 
 CONFIG_VERSION = 1      # pdfgraph2csv refuses a version above the one it reads: bumped only when a
                         # field's meaning changes (none has: every field of version 1 is kept as it was)
-CONFIG_REVISION = 6     # fields added or moved (3: the details file; 4: what pdfgraph2csv reads for rules, kinds, colours, offsets;
+CONFIG_REVISION = 7     # fields added or moved (3: the details file; 4: what pdfgraph2csv reads for rules, kinds, colours, offsets;
 #                         5: marker offsets less the graph's own, rules of every probe set;
-#                         6: no rule:NAME habits, measured.pdfgraph2csv_version in the details: pdfgraph2csv skips no rule)
+#                         6: no rule:NAME habits, measured.pdfgraph2csv_version in the details: pdfgraph2csv skips no rule;
+#                         7: tick_accuracy_pt, label_shifts)
 RULES_REVISION = 6      # rule:NAME habits of an earlier revision are taken out of the habits when read (into rules_by_set)
 OFFSETS_REVISION = 5    # marker offsets of an earlier revision are dropped when read: they held the graph's shift
 SCHEMA_FILE = "pdf-habits.schema.json"
@@ -3742,6 +4703,26 @@ def p2c_name(tool):
 
 # -- one route on one machine
 
+# drawing forms the extractor counts (extract.py's DRAWING_FORMS): habits of
+# the route when any of its PDFs shows them (pdf-stress bundles of
+# 2026-12-17 and 2026-12-18 found them; pdfgraph2csv reads each since)
+DRAWING_HABITS = {
+    "glyph_forms": "Type 3 glyphs beyond the font's 256 codes drawn as forms named F1-Font-glyph (matplotlib up to "
+                   "3.6); pdfgraph2csv reads them as letters (read.interpreter._glyph_form)",
+    "glyph_per_tm": "runs of single glyphs, each placed by a Tm of its own (LibreOffice's turned text); pdfgraph2csv "
+                    "joins them (read.interpreter._join_turned)",
+    "tj_single_glyphs": "TJ arrays of three single glyphs or more, moved apart (cairo's hinting, kerned labels); "
+                        "pdfgraph2csv does not split such a run into numbers (read.interpreter.show)",
+    "plus_outlines": "plus and cross markers drawn as one filled outline of 12 corners (LibreOffice); pdfgraph2csv "
+                     "reads them as plus and cross (shapes._plus_outline)",
+    "zero_length_strokes": "stroked paths of no length, drawn as dots by their caps (R's ticks with tcl = 0)",
+    "page_background": "a filled rectangle covering the page; pdfgraph2csv takes no axis line along the page's edge "
+                       "(axes.labelled._page_border)",
+    "control_codes": "text in a simple TrueType font shown with codes below 32: a subset renumbered from 1 "
+                     "(LibreOffice); without its ToUnicode map read by glyph shape (read.font_shapes.simple_tt_outlines)",
+}
+
+
 def route_entry(route, p, es, rep, env, machine, base, old_entry=None):
     e = es[0]
     s = e["summary"]
@@ -3760,6 +4741,26 @@ def route_entry(route, p, es, rep, env, machine, base, old_entry=None):
         habits.add("corner_points_dropped")
     if st.get("drawn outside the limits"):
         habits.add("draws_outside_limits")
+    # (drawing forms: seen in any original PDF of the route, every probe set)
+    drawing_files = [x for x in rep["entries"] if route_label(x) == route and x["stage"] == "original"
+                     and x["status"] == "measured"]
+    drawing_details = {}
+    for h, what in DRAWING_HABITS.items():
+        seen = [x for x in drawing_files if (x.get("summary", {}).get("drawing_forms") or {}).get(h)]
+        if seen:
+            habits.add(h)
+            d = {"files_seen": len(seen), "files": len(drawing_files),
+                 "count": sum(x["summary"]["drawing_forms"][h] for x in seen), "what": what}
+            if h == "control_codes":
+                d["without_tounicode"] = sum((x["summary"]["drawing_forms"] or {}).get("control_codes_no_tounicode", 0)
+                                             for x in seen)
+            drawing_details[h] = d
+    # (the tick habits: of the marker probes)
+    ticks = s.get("ticks") or {}
+    tick_probes = (rep.get("tick_probes") or {}).get(route) or {}
+    for h in (ticks.get("habits") or []) + (["labels_not_centred"] if labels_not_centred(tick_probes) else []):
+        habits.add(h)
+        drawing_details[h] = {"what": TICK_HABITS[h]}
     # (the rules pdfgraph2csv ran on the route's PDFs of every probe set:
     # the scatter probes, the line and bar probes, the missing-value probes;
     # in the details only, as information - pdfgraph2csv no longer skips
@@ -3785,9 +4786,12 @@ def route_entry(route, p, es, rep, env, machine, base, old_entry=None):
         "tool": p["tool"], "route": route, "producer_of_record": p["producer"], "p2c_name": p2c_name(p["tool"]),
         "match": match,
         "habits": sorted(habits),
-        "habit_details": {h: hd[h] for h in sorted(hd) if h in habits or h == "legend_samples"},
+        "habit_details": dict({h: hd[h] for h in sorted(hd) if h in habits or h == "legend_samples"},
+                              **drawing_details),
         "rules_by_set": {k: sorted(v) for k, v in sorted(by_set.items()) if v},
         "measurement": s.get("measurement"),
+        "ticks": {k: v for k, v in ticks.items() if k not in ("habits", "marker_accuracy_pt")},
+        "tick_probes": tick_probes,
         "accuracy": {
             # (version 1 fields, as they were)
             "decimals_written": s.get("decimals_written"),
@@ -3925,7 +4929,7 @@ def post_processors(rep):
 def not_measured(run, results):
     """The routes that made no probe PDF, or whose PDF could not be measured,
     with why: an absent route is then not read as "no habits"."""
-    sets = {"made": "probes", "made-nan": "probes-nan", "made-kinds": "probes-kinds", "made-default": "probes (default palette)"}
+    sets = {"made": "probes", "made-nan": "probes-nan", "made-kinds": "probes-kinds", "made-ticks": "probes-ticks", "made-default": "probes (default palette)"}
     rows = []
     logs = os.path.join(run, "logs")
     for d, st in sets.items():
@@ -4144,7 +5148,7 @@ CONFIG_ACCURACY = ("decimals_written", "digits_kept_unit_axis", "loss", "max_err
 CONFIG_MEASURED = ("os", "tool_version", "date")
 # (worked out from the details for pdfgraph2csv, written in the configuration
 # only: _config_extras; left out again when the two are joined)
-CONFIG_DERIVED_ACCURACY = ("by_kind", "colour_decimals")
+CONFIG_DERIVED_ACCURACY = ("by_kind", "colour_decimals", "tick_accuracy_pt", "label_shifts")
 DETAILS_FORMAT = "pdf-habits-details"
 DETAILS_SCHEMA_FILE = "pdf-habits-details.schema.json"
 DETAIL_DIGITS = 3              # significant digits of the measured numbers in the details file
@@ -4253,7 +5257,7 @@ def _split_entry(e):
     # (the fields of revision 4 left out when empty: absent means none;
     # those of earlier revisions kept as they were - a null creator_regex
     # says the route writes no Creator)
-    for k in ("ctm_scale", "marker_offsets", "by_kind", "colour_decimals"):
+    for k in ("ctm_scale", "marker_offsets", "by_kind", "colour_decimals", "tick_accuracy_pt", "label_shifts"):
         if conf["accuracy"].get(k) in (None, {}, []):
             conf["accuracy"].pop(k, None)
     if not conf.get("habit_limits"):
@@ -4290,7 +5294,9 @@ def _config_extras(e, conf):
     """What pdfgraph2csv reads that is worked out from the details: the
     accuracy of line vertices and bar ends (accuracy.by_kind: accuracy_pt
     and ctm_scale of each kind measured), the decimals of the colours
-    (accuracy.colour_decimals) and the distance under which the route may
+    (accuracy.colour_decimals), how good the tick marks are and the shifts of
+    labels standing in for them (accuracy.tick_accuracy_pt, label_shifts) and
+    the distance under which the route may
     draw coincident points once (habit_limits.coincident_drawn_once_pt:
     the smallest separation it drew twice); with DETAIL_DIGITS digits, as
     in the details they come from, so that a configuration written again
@@ -4302,6 +5308,10 @@ def _config_extras(e, conf):
             kinds[k] = {"accuracy_pt": rnd(v["accuracy_pt"], DETAIL_DIGITS), "ctm_scale": v.get("ctm_scale")}
     conf["accuracy"]["by_kind"] = kinds
     conf["accuracy"]["colour_decimals"] = (a.get("decimals") or {}).get("colour")
+    # (not the direct writer's: it draws one axis's ticks 0.25 pt off, for this script's own check)
+    ticks = {} if e.get("tool") == "direct" else e.get("ticks") or {}
+    conf["accuracy"]["tick_accuracy_pt"] = rnd(ticks.get("tick_accuracy_pt"), DETAIL_DIGITS)
+    conf["accuracy"]["label_shifts"] = label_shifts(e.get("tick_probes") or {})
     hd = (e.get("habit_details") or {}).get("coincident_drawn_once") or {}
     d2 = (hd.get("smallest_separation_drawn_twice") or {}).get("pt")
     conf["habit_limits"] = {"coincident_drawn_once_pt": rnd(d2, DETAIL_DIGITS)} if d2 and "coincident_drawn_once" in (e.get("habits") or []) else {}
@@ -4589,7 +5599,9 @@ _STATS = {"type": "object", "description": "n (points per axis, once), and per a
           "properties": {"n": {"type": "integer"}},
           "additionalProperties": {"type": "object", "properties": {"max": _NUM, "median": _NUM, "p95": _NUM, "p99": _NUM}}}
 _HABITS = ["coincident_drawn_once", "corner_points_dropped", "invisible_copies", "fill_stroke", "face_edge", "halo",
-           "marker_glyph", "legend_samples", "draws_outside_limits", "second_copy"]
+           "marker_glyph", "legend_samples", "draws_outside_limits", "second_copy",
+           "glyph_forms", "glyph_per_tm", "tj_single_glyphs", "plus_outlines", "zero_length_strokes", "page_background",
+           "control_codes", "labels_not_centred", "ticks_off_data", "ticks_snapped", "scale_from_ticks_worse"]
 _HEAD = {
     "version": {"type": "integer", "minimum": 1, "description": "bumped when a field's meaning changes (pdfgraph2csv "
                 "refuses a version above the one it reads); 1: unchanged meanings since the first file"},
@@ -4613,7 +5625,8 @@ CONFIG_SCHEMA = {
                    "marker_offsets, habit_limits.  pdfgraph2csv also reads the details file's post_processors and "
                    "fingerprints when the file is there.  Revision 6 (2026-12-09) took the rule:NAME habits out "
                    "of habits (into the details' rules_by_set) and measured.pdfgraph2csv_version into the details: "
-                   "pdfgraph2csv no longer skips the rules a known producer did not need." % DETAILS_SCHEMA_FILE,
+                   "pdfgraph2csv no longer skips the rules a known producer did not need.  Revision 7 (2026-12-25) "
+                   "added accuracy tick_accuracy_pt and label_shifts." % DETAILS_SCHEMA_FILE,
     "type": "object",
     "required": ["format", "version", "producers"],
     "properties": dict(_HEAD, **{
@@ -4660,6 +5673,15 @@ CONFIG_SCHEMA = {
                                     "(2 x the 99th percentile error, page points) and ctm_scale, for each kind measured"},
                         "colour_decimals": {"type": ["integer", "null"], "description": "the decimals of the colour "
                                             "operands (95th percentile)"},
+                        "tick_accuracy_pt": {"type": ["number", "null"], "description": "2 x the 99th percentile "
+                                             "distance of the tick marks from the places of their values, page points; "
+                                             "revision 7 on"},
+                        "label_shifts": {"type": "object", "description": "where an axis has no tick marks: the places "
+                                         "pdfgraph2csv takes from the labels less the true ones, along the axis, in sizes "
+                                         "of the text: x (level labels), x45, x90 (turned so many degrees; x45_by: placed by "
+                                         "their end or their middle), y; font: the "
+                                         "font they were measured in, \"\" for text drawn as shapes; a row is left out "
+                                         "whose labels are not all shifted alike; revision 7 on"},
                         "marker_offsets": {"type": "object", "description": "symbol (as pdfgraph2csv names it): [x, y], "
                                            "pdfgraph2csv's reading of the marker less the true point, as a share of the "
                                            "marker's size, less the same for the graph's circles (the graph's own "
@@ -4745,6 +5767,25 @@ DETAILS_SCHEMA = {
                                   "first), visible_parts, size_ratio (visible over copy; larger over smaller; fill "
                                   "over stroke), how (alpha 0, text render mode 3, white on white, clipped away); "
                                   "legend_samples: universal"},
+                "ticks": {"type": "object", "description": "the tick marks of the marker probes against the scale "
+                          "the markers give (2026-12-24): axes, measured, not_measured (why: number of axes); "
+                          "from (tick marks, or label centres where an axis has none: number of axes); error_pt "
+                          "per axis and scale (linear, log; grid_error_pt: grid lines): n, bias (the signed median), median, p95, p99, max; "
+                          "tick_accuracy_pt (2 x the larger 99th percentile, as accuracy_pt for markers); "
+                          "label_centre_error_pt, label_centre_accuracy_pt: the same for label centres; scale, "
+                          "pdfgraph2csv_scale: the largest error of a value read through the ticks, or through the "
+                          "scale pdfgraph2csv fitted (max_pt; share of the axis; the probe and axis); snapped: the "
+                          "device step the ticks lie on; reference_pt: how well the markers fix the true scale; "
+                          "pdfgraph2csv_ticks_missed"},
+                "tick_probes": {"type": "object", "description": "per graph of the tick probes (labels, turned45, "
+                                "turned90, years: no tick marks; inward, crossing: the kind of tick; grid: grid lines "
+                                "at the labels) and axis: from (what was measured: tick marks, grid lines or label "
+                                "centres), values_of (probe: the ticks given; labels: the tool drew its own), "
+                                "error_pt, scale and pdfgraph2csv_scale (as in ticks), labels_set: class (centred, "
+                                "starts_at, ends_at, offset, unclear) with the median offset of the labels' middles "
+                                "and its slope against their size; label_em_pt, label_font: the labels' text; shift_pt: "
+                                "the places pdfgraph2csv took from the labels less the true ones, shift_varies_pt: how "
+                                "much that changes along the axis"},
                 "measurement": {"type": "object", "properties": {
                     "status": {"enum": ["ok", "failed"]}, "why": {"type": "array", "items": {"type": "string"}}}},
                 "accuracy": {
@@ -4809,6 +5850,15 @@ import sys
 
 W, H = 504.0, 360.0          # 7 x 5 in, as make-test-pdfs.sh
 BOX = (60.0, 50.0, 420.0, 320.0)
+# what the direct writer draws off its place, for analyse.py to find: the
+# "grid" series as triangles about their centroids (box centre 2/3 pt above
+# the point), and the y ticks of graph 6 a quarter point high
+TRIANGLES = "grid"
+SHIFTED_TICKS = (6, 0.25)
+# and in the tick probes the years' labels 0.4 pt right of their places
+DIRECT_LABEL_SHIFT = 0.4
+HELVETICA = dict({c: 556 for c in "0123456789"}, **{"-": 333, ".": 278})      # AFM widths
+DIGIT_MIDDLE = 0.35                                                            # half a digit's height (0.703)
 
 
 def load_truth(path):
@@ -4852,18 +5902,46 @@ def direct_page(t, dec, scale):
             return [(10.0 ** k, (k - lo) / (hi - lo)) for k in range(int(round(lo)), int(round(hi)) + 1)]
         return [(lo + (hi - lo) * k / 5.0, k / 5.0) for k in range(6)]
 
-    for vx, fx in ticks(ux0, ux1, lx):
+    tk = t.get("ticks")
+    if tk:
+        # the tick probes: Helvetica's own widths place each x label - level:
+        # centred on its tick (the years 0.4 pt right of theirs); at 45
+        # degrees: ending at it; at 90: centred on it
+        size, L = 8.0, {"in": (4, 0), "both": (4, -4), "grid": (y1 - y0, 0)}.get(tk["marks"])
+        out.append("%s w" % n(tk["width"]))
+        for vx in tk["x"]:
+            X, txt = px(vx), "%.10g" % vx
+            w = size * sum(HELVETICA[c] for c in txt) / 1000.0
+            if L:
+                out.append("%s %s m %s %s l S" % (n(X), n(y0 + L[0]), n(X), n(y0 + L[1])))
+            a = math.radians(tk["rotation"])
+            back = {0: w / 2, 45: w, 90: w}[tk["rotation"]]
+            at = (X - back * math.cos(a) + (DIRECT_LABEL_SHIFT if t["name"] == "years" else 0.0), y0 - 12 - back * math.sin(a))
+            if tk["rotation"] == 90:       # (the digits' middle over the tick)
+                at = (X + size * DIGIT_MIDDLE, at[1])
+            out.append("BT /F1 %s Tf %.6f %.6f %.6f %.6f %s %s Tm (%s) Tj ET" % (
+                n(size), math.cos(a), math.sin(a), -math.sin(a), math.cos(a), n(at[0]), n(at[1]), txt))
+        G = (x1 - x0, 0) if tk["marks"] == "grid" else L
+        for vy in tk["y"]:
+            Y, txt = py(vy), "%.10g" % vy
+            if G:
+                out.append("%s %s m %s %s l S" % (n(x0 + G[0]), n(Y), n(x0 + G[1]), n(Y)))
+            w = size * sum(HELVETICA[c] for c in txt) / 1000.0
+            labels.append((x0 - 8 - w, Y - 3, txt))
+        out.append("1 w")
+    for vx, fx in ([] if tk else ticks(ux0, ux1, lx)):
         X = x0 + fx * (x1 - x0)
         out.append("%s %s m %s %s l S" % (n(X), n(y0), n(X), n(y0 - 4)))
         labels.append((X - 8, y0 - 16, "%.6g" % vx))
-    for vy, fy in ticks(uy0, uy1, ly):
+    for vy, fy in ([] if tk else ticks(uy0, uy1, ly)):
         Y = y0 + fy * (y1 - y0)
+        Y += SHIFTED_TICKS[1] if t["name"] == "few" and t["graph"] == SHIFTED_TICKS[0] else 0.0
         out.append("%s %s m %s %s l S" % (n(x0), n(Y), n(x0 - 4), n(Y)))
         labels.append((x0 - 44, Y - 3, "%.6g" % vy))
     for X, Y, s in labels:
         out.append("BT /F1 %s Tf 1 0 0 1 %s %s Tm (%s) Tj ET" % (n(8), n(X), n(Y), s))
     out.append("BT /F1 %s Tf 1 0 0 1 %s %s Tm (Graph %d: %s) Tj ET" % (n(10), n(x0), n(y1 + 12), t["graph"], t["axes"]))
-    # markers: squares of side 4 pt, the clip the plot box
+    # markers: squares of side 4 pt (TRIANGLES: triangles), the clip the plot box
     out.append("q %s %s %s %s re W n" % (n(x0 - 0.01), n(y0 - 0.01), n(x1 - x0 + 0.02), n(y1 - y0 + 0.02)))
     colours = {}
     pal = ["0.122 0.467 0.706", "1 0.498 0.055", "0.173 0.627 0.173", "0.839 0.153 0.157",
@@ -4874,6 +5952,10 @@ def direct_page(t, dec, scale):
             continue
         c = colours.setdefault(p["series"], pal[len(colours) % len(pal)])
         X, Y = px(p["x"]), py(p["y"])
+        if p["series"] == TRIANGLES:
+            out.append("%s rg %s %s m %s %s l %s %s l h f" % (
+                c, n(X - half), n(Y - half * 2 / 3), n(X + half), n(Y - half * 2 / 3), n(X), n(Y + half * 4 / 3)))
+            continue
         out.append("%s rg %s %s %s %s re f" % (c, n(X - half), n(Y - half), n(2 * half), n(2 * half)))
     out.append("Q")
     return "\n".join(out) + "\n"
@@ -4909,16 +5991,17 @@ def write_pdf(path, streams, producer):
 def direct(out, truth_path):
     truth = load_truth(truth_path)
     os.makedirs(out, exist_ok=True)
-    for st, ts in (("probes", truth["sets"]["probes"]), ("probes-nan", truth["sets"]["probes-nan"])):
+    for st, ts in (("probes", truth["sets"]["probes"]), ("probes-nan", truth["sets"]["probes-nan"]),
+                   ("probes-ticks", truth["sets"].get("probes-ticks") or [])):
         for dec in (2, 3, 6):
             for scale in (1.0, 0.5):
-                if st == "probes-nan" and (dec != 3 or scale != 1.0):
+                if not ts or (st != "probes" and (dec != 3 or scale != 1.0)):
                     continue
                 name = "direct-d%d-s%g-%s.pdf" % (dec, scale, st)
                 write_pdf(os.path.join(out, name), [direct_page(t, dec, scale) for t in ts],
                           "pdf-habits direct writer d%d s%g" % (dec, scale))
                 side = dict(tool="direct", route="direct d%d" % dec, set=st, scale="%g" % scale,
-                            producer="direct", tool_version="pdf-habits direct writer 1")
+                            producer="direct", tool_version="pdf-habits direct writer 2")
                 with open(os.path.join(out, name[:-4] + ".side.json"), "w") as f:
                     json.dump(side, f)
     print("direct: written")
@@ -5063,7 +6146,7 @@ def catalog(run):
 
     originals = {}
     for st, d, pal in (("probes", "made", "tab10"), ("probes-nan", "made-nan", "tab10"),
-                       ("probes-kinds", "made-kinds", "tab10"), ("probes", "made-default", "default")):
+                       ("probes-kinds", "made-kinds", "tab10"), ("probes-ticks", "made-ticks", "tab10"), ("probes", "made-default", "default")):
         for pdf in sorted(glob.glob(os.path.join(run, d, "*", "*-sigdigits.pdf"))):
             if "/_" in pdf.replace(os.sep, "/").split(run, 1)[-1]:
                 continue
@@ -5526,6 +6609,11 @@ def sigdigits_pages(csv_path):
                  describe=f"significant-digits.csv graph {g}: markers only, one marker kind per "
                           "series, legend outside right, axis limits from the anchor points",
                  data_rows=[header] + raw[g], graph=g)
+        if rows[0].get("ticks"):
+            # (pdf-habits.sh's tick probes: Probe.ticks_text)
+            tk = dict(c.split("=", 1) for c in rows[0]["ticks"].split("|"))
+            p.opts.update(xticks=[float(v) for v in tk["x"].split(";")], yticks=[float(v) for v in tk["y"].split(";")],
+                          tickmarks=tk["marks"], tickrotation=int(tk["rotation"]), tickwidth=float(tk["width"]))
         order = []
         for r in rows:
             if r["series"] not in order:
@@ -5549,6 +6637,24 @@ def sigdigits_pages(csv_path):
             p.add(name, sr, marker=mk, size=5.0, fill="open" if mk not in STROKE_ONLY else "filled")
         pages.append(p)
     return pages
+
+
+class Ticks:
+    """The axes of a tick probe page: x and y [(value, label)], marks (out,
+    in, both, none, or grid: grid lines and no marks), rotation of the x
+    labels (degrees), width of the ticks (pt)."""
+
+    def __init__(self, o):
+        self.x = [(v, f"{v:.10g}") for v in o["xticks"]]
+        self.y = [(v, f"{v:.10g}") for v in o["yticks"]]
+        self.marks, self.rotation, self.width = o["tickmarks"], o["tickrotation"], o["tickwidth"]
+        self.grid = self.marks == "grid"
+        self.bare = self.marks in ("none", "grid")      # (no tick marks)
+
+
+def ticks(p):
+    """The page's Ticks, or None: the tool's own ticks."""
+    return Ticks(p.opts) if "xticks" in p.opts else None
 
 
 LINE_PREFIX, BAR_PREFIX, BAR_WIDTH = "line:", "bar:", 0.6
@@ -6423,6 +7529,22 @@ def legend(ax, sz, **kw):
 
 # ------------------------------------------------------------------ sigdigits
 
+def set_ticks(ax, page, sz):
+    """The axes of pdf-habits.sh's tick probes (model.Ticks), the x labels
+    turned as tick_params(labelrotation) turns them."""
+    t = model.ticks(page)
+    if t is None:
+        return
+    ax.set_xticks([v for v, _ in t.x], [s for _, s in t.x])
+    ax.set_yticks([v for v, _ in t.y], [s for _, s in t.y])
+    ax.tick_params(axis="both", which="major", width=sz.LW(t.width), length=0 if t.bare else 3.5,
+                   direction={"in": "in", "both": "inout"}.get(t.marks, "out"))
+    if t.rotation:
+        ax.tick_params(axis="x", labelrotation=t.rotation)
+    if t.grid:
+        ax.grid(True, linewidth=sz.LW(0.5), color="#b0b0b0")
+
+
 def draw_sigdigits(plt, page, sz, use_scatter):
     fig, ax = new_fig(plt, sz, legend_out=True)
     for s in page.series:
@@ -6435,6 +7557,7 @@ def draw_sigdigits(plt, page, sz, use_scatter):
     ax.set_xlim(*page.xlim)
     ax.set_ylim(*page.ylim)
     ax.margins(0)
+    set_ticks(ax, page, sz)
     ax.set_title(page.title)
     ax.set_xlabel("x")
     ax.set_ylabel("y")
@@ -7057,6 +8180,8 @@ def render(pages, route, out_path, sz, log=print, seaborn=False, workdir=None, d
                 f = os.path.join(work, f"p{p.n:03d}.pdf")
                 if route.startswith("pgf-"):
                     fig.savefig(f, backend="pgf", metadata=md, **bbox)
+                elif route == "cairo":      # (takes no metadata, not even None: FigureCanvasCairo._save)
+                    fig.savefig(f, **bbox)
                 else:
                     fig.savefig(f, metadata=md, **bbox)
                 pieces.append(f)
@@ -7095,6 +8220,7 @@ def draw_seaborn(plt, page, sz):
     ax.set_yscale(page.yscale)
     ax.set_xlim(*page.xlim)
     ax.set_ylim(*page.ylim)
+    set_ticks(ax, page, sz)
     ax.set_title(page.title)
     if page.suite == "sigdigits":
         legend(ax, sz, loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0)
@@ -7654,6 +8780,25 @@ def line_bar_plot(s, sz):
     return body + f"\\addlegendentry{{{tex(s['name'])}}}\n", ""
 
 
+def tick_options(p, sz):
+    """The axes of pdf-habits.sh's tick probes (model.Ticks)."""
+    t = model.ticks(p)
+    if t is None:
+        return []
+    o = ["scaled ticks=false"]
+    for ax, ts in (("x", t.x), ("y", t.y)):
+        o += [f"{ax}tick={{" + ",".join(n(v) for v, _ in ts) + "}", f"{ax}ticklabels={{" + ",".join(f"${s}$" for _, s in ts) + "}"]
+    o.append("tick align=" + {"in": "inside", "both": "center"}.get(t.marks, "outside"))
+    if t.bare:
+        o.append("major tick length=0pt")
+    o.append(f"every tick/.append style={{line width={sz.g('line', t.width):.4f}pt}}")
+    if t.rotation:
+        o.append(f"xticklabel style={{rotate={t.rotation}}}")
+    if t.grid:
+        o.append("grid=major")
+    return o
+
+
 def page_sigdigits(p, sz):
     body, notes = "", []
     for s in p.series:
@@ -7666,7 +8811,7 @@ def page_sigdigits(p, sz):
             notes.append(nt)
     o = axis_common(p, sz, legend_out=True, extra=[
         "clip=false", "enlargelimits=false", "xlabel={x}", "ylabel={y}",
-        "legend style={at={(1.03,1)}, anchor=north west, font=\\footnotesize}"])
+        "legend style={at={(1.03,1)}, anchor=north west, font=\\footnotesize}"] + tick_options(p, sz))
     return env(o, body), "; ".join(notes)
 
 
@@ -8212,6 +9357,16 @@ load_page <- function(n) {
   list(kv = kv, ser = ser, d = d)
 }
 
+# the axes of pdf-habits.sh's tick probes (model.py Ticks), or NULL
+tick_spec <- function(kv) {
+  if (is.null(kv$xticks)) return(NULL)
+  v <- function(s) as.numeric(strsplit(s, "|", fixed = TRUE)[[1]])
+  lab <- function(x) sprintf("%.10g", x)
+  x <- v(kv$xticks); y <- v(kv$yticks)
+  list(x = x, y = y, xl = lab(x), yl = lab(y), marks = kv$tickmarks, rotation = as.numeric(kv$tickrotation),
+       width = as.numeric(kv$tickwidth), grid = kv$tickmarks == "grid", bare = kv$tickmarks %in% c("none", "grid"))
+}
+
 PCH <- list(circle = c(16, 1, 21), square = c(15, 0, 22), "triangle-up" = c(17, 2, 24),
             "triangle-down" = c(25, 6, 25), diamond = c(18, 5, 23), plus = c(3, 3, 3),
             cross = c(4, 4, 4), star = c(11, 11, 11), asterisk = c(8, 8, 8))
@@ -8332,6 +9487,16 @@ if (TOOL == "ggplot2") {
     if (kv$xscale == "log") p <- p + scale_x_log10(limits = xl, expand = c(0, 0)) else p <- p + scale_x_continuous(limits = xl, expand = c(0, 0))
     if (kv$yscale == "log") p <- p + scale_y_log10(limits = yl, expand = c(0, 0)) else p <- p + scale_y_continuous(limits = yl, expand = c(0, 0))
     p <- p + coord_cartesian(clip = "off")
+    tk <- tick_spec(kv)
+    if (!is.null(tk)) {
+      # pdf-habits.sh's tick probes (model.py Ticks); ggplot2 has no crossing ticks: outward
+      p <- suppressMessages(p + scale_x_continuous(limits = xl, expand = c(0, 0), breaks = tk$x, labels = tk$xl) +
+                              scale_y_continuous(limits = yl, expand = c(0, 0), breaks = tk$y, labels = tk$yl))
+      p <- p + theme(axis.ticks = element_line(linewidth = lw_pt(G("line", tk$width))),
+                     axis.ticks.length = unit(if (tk$bare) 0 else if (tk$marks == "in") -2.75 else 2.75, "pt"))
+      if (tk$rotation != 0) p <- p + theme(axis.text.x = element_text(angle = tk$rotation))
+      if (tk$grid) p <- p + theme(panel.grid.major = element_line(colour = "grey80", linewidth = lw_pt(0.5)))
+    }
     if (kv$kind == "scatter") p <- p + inside(c(0.02, 0.98), c(0, 1))
     note <- if (any(pg$ser$marker %in% MISSING_MARK)) "no pentagon or hexagon shape in ggplot2: those series left out" else ""
     list(p, note)
@@ -8717,7 +9882,20 @@ if (TOOL == "base-r") {
     sig <- SUITE == "sigdigits"
     function() {
       op <- par(mar = c(4, 4.5, 2.5, if (sig) 9 else 1), xaxs = "i", yaxs = "i", cex = fac[["font"]] * fac[["figure"]])
-      plot(NA, xlim = xl, ylim = yl, log = lg, xlab = "x", ylab = "y", main = kv$title, cex.main = 1)
+      tk <- tick_spec(kv)
+      plot(NA, xlim = xl, ylim = yl, log = lg, xlab = "x", ylab = "y", main = kv$title, cex.main = 1,
+           xaxt = if (is.null(tk)) "s" else "n", yaxt = if (is.null(tk)) "s" else "n")
+      if (!is.null(tk)) {
+        # pdf-habits.sh's tick probes: tcl = 0 for no tick marks (strokes of no
+        # length); no crossing ticks: outward; labels at 45 degrees by text()
+        tcl <- if (tk$bare) 0 else if (tk$marks == "in") 0.5 else -0.5
+        if (tk$grid) abline(v = tk$x, h = tk$y, col = "grey80", lwd = 0.5 / 0.75)
+        lwd <- G("line", tk$width) / 0.75
+        axis(1, at = tk$x, labels = if (tk$rotation == 45) FALSE else tk$xl, tcl = tcl, lwd = 0, lwd.ticks = lwd,
+             las = if (tk$rotation == 90) 2 else 0)
+        if (tk$rotation == 45) text(tk$x, par("usr")[3] - 0.04 * diff(par("usr")[3:4]), tk$xl, srt = 45, adj = 1, xpd = TRUE)
+        axis(2, at = tk$y, labels = tk$yl, tcl = tcl, lwd = 0, lwd.ticks = lwd)
+      }
       # (TP_PALETTE=default: base R's own palette(), series i in colour i)
       dflt <- !is.null(S$palette) && any(!is.na(S$palette) & S$palette == "default")
       if (dflt) S$color <- palette()[(seq_len(nrow(S)) - 1) %% length(palette()) + 1]
@@ -8940,6 +10118,19 @@ def page_scatterlike(sc, p, sz):
     ranges(sc, p)
     sc.add("set key outside right top" if legend_out else "set key top left box opaque",
            "set xlabel 'x'", "set ylabel 'y'", "set clip one", "unset clip points")
+    t = model.ticks(p)
+    if t is not None:
+        # pdf-habits.sh's tick probes (no crossing ticks, and the ticks as
+        # wide as the border: "both" is drawn outward with a wide border)
+        for ax, ts in (("x", t.x), ("y", t.y)):
+            sc.add(f"set {ax}tics (" + ", ".join(f"{q(s_)} {n(v)}" for v, s_ in ts) + ")")
+        sc.add("set tics " + ("in" if t.marks == "in" else "out"), "set tics scale " + ("0" if t.bare else "1"))
+        if t.width != 0.8:
+            sc.add(f"set border lw {sz.g('line', t.width) / 0.5:.4f}")
+        if t.rotation:
+            sc.add(f"set xtics rotate by {t.rotation} right")
+        if t.grid:
+            sc.add("set grid xtics ytics lt 1 lw 1 lc rgb '#b0b0b0'")
     plots, notes = [], []
     for i, s in enumerate(p.series, 1):
         if model.default_palette(s):
@@ -9682,6 +10873,29 @@ def nice_ticks(lo, hi, scale="linear", count=6):
     return out
 
 
+def axis_ticks(p, ax):
+    """The ticks of one axis: a tick probe's own (model.Ticks), else nice_ticks."""
+    t = model.ticks(p)
+    if t is not None:
+        return t.x if ax == "x" else t.y
+    return nice_ticks(*(p.xlim if ax == "x" else p.ylim), p.xscale if ax == "x" else p.yscale)
+
+
+def tick_mark(p, across):
+    """(from, to, width) of the tick marks, pt outward from the axis line; None:
+    no marks.  across: the plot's size across the axis (a grid line's length)."""
+    t = model.ticks(p)
+    if t is None:
+        return 0.0, 3.5, 0.8
+    return {"none": None, "in": (-3.5, 0.0, t.width), "both": (-3.5, 3.5, t.width),
+            "grid": (-across, 0.0, 0.4)}.get(t.marks, (0.0, 3.5, t.width))
+
+
+def x_rotation(p):
+    t = model.ticks(p)
+    return t.rotation if t else 0
+
+
 class Frame:
     """Maps data to page points for one page (y up)."""
 
@@ -9761,19 +10975,28 @@ def reportlab_drawing(p):
     d.add(Rect(F.x0, F.y0, F.pw, F.ph, strokeColor=black, fillColor=None, strokeWidth=0.8))
     d.add(String(F.x0 + F.pw / 2, F.y0 + F.ph + 12, p.title, fontName="Helvetica", fontSize=10,
                  textAnchor="middle"))
-    for v, t in nice_ticks(*p.xlim, p.xscale):
+    for v, t in axis_ticks(p, "x"):
         if v is None:
             d.add(String(F.x0 + F.pw, F.y0 - 30, t, fontName="Helvetica", fontSize=9, textAnchor="end"))
             continue
         x = F.tx(v)
-        d.add(Line(x, F.y0, x, F.y0 - 3.5, strokeWidth=0.8))
-        d.add(String(x, F.y0 - 14, t, fontName="Helvetica", fontSize=9, textAnchor="middle"))
-    for v, t in nice_ticks(*p.ylim, p.yscale):
+        tm = tick_mark(p, F.ph)
+        if tm:
+            d.add(Line(x, F.y0 - tm[0], x, F.y0 - tm[1], strokeWidth=tm[2]))
+        if x_rotation(p):
+            # (turned labels end at the tick, as ReportLab's own charts set them)
+            d.add(Group(String(0, -3, t, fontName="Helvetica", fontSize=9, textAnchor="end"),
+                        transform=rl_turned(x, F.y0 - 6, x_rotation(p))))
+        else:
+            d.add(String(x, F.y0 - 14, t, fontName="Helvetica", fontSize=9, textAnchor="middle"))
+    for v, t in axis_ticks(p, "y"):
         if v is None:
             d.add(String(F.x0, F.y0 + F.ph + 3, t, fontName="Helvetica", fontSize=9))
             continue
         y = F.ty(v)
-        d.add(Line(F.x0, y, F.x0 - 3.5, y, strokeWidth=0.8))
+        tm = tick_mark(p, F.pw)
+        if tm:
+            d.add(Line(F.x0 - tm[0], y, F.x0 - tm[1], y, strokeWidth=tm[2]))
         d.add(String(F.x0 - 6, y - 3, t, fontName="Helvetica", fontSize=9, textAnchor="end"))
     from reportlab.graphics.shapes import PolyLine
     for s in p.series:
@@ -9807,6 +11030,11 @@ def reportlab_drawing(p):
             d.add(String(lx + 14, ly, s["name"], fontName="Helvetica", fontSize=8))
             ly -= 13
     return d
+
+
+def rl_turned(x, y, deg):
+    c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return (c, s_, -s_, c, x, y)
 
 
 def rl_marker(s, x, y, col):
@@ -9900,24 +11128,32 @@ def svg_page(p, use_symbols):
                f'fill="none" stroke="black" stroke-width="0.8"/>')
     out.append(f'<text x="{F.x0 + F.pw / 2}" y="{H - F.y0 - F.ph - 10}" font-family="Helvetica" '
                f'font-size="10" text-anchor="middle">{esc(p.title)}</text>')
-    for v, t in nice_ticks(*p.xlim, p.xscale):
+    for v, t in axis_ticks(p, "x"):
         if v is None:
             out.append(f'<text x="{F.x0 + F.pw}" y="{H - F.y0 + 30}" font-family="Helvetica" '
                        f'font-size="9" text-anchor="end">{esc(t)}</text>')
             continue
         x = F.tx(v)
-        out.append(f'<line x1="{x:.4f}" y1="{H - F.y0}" x2="{x:.4f}" y2="{H - F.y0 + 3.5}" '
-                   f'stroke="black" stroke-width="0.8"/>')
-        out.append(f'<text x="{x:.4f}" y="{H - F.y0 + 14}" font-family="Helvetica" font-size="9" '
-                   f'text-anchor="middle">{esc(t)}</text>')
-    for v, t in nice_ticks(*p.ylim, p.yscale):
+        tm = tick_mark(p, F.ph)
+        if tm:
+            out.append(f'<line x1="{x:.4f}" y1="{H - F.y0 + tm[0]}" x2="{x:.4f}" y2="{H - F.y0 + tm[1]}" '
+                       f'stroke="black" stroke-width="{tm[2]}"/>')
+        if x_rotation(p):
+            out.append(f'<text transform="translate({x:.4f},{H - F.y0 + 6}) rotate({-x_rotation(p)})" y="3" '
+                       f'font-family="Helvetica" font-size="9" text-anchor="end">{esc(t)}</text>')
+        else:
+            out.append(f'<text x="{x:.4f}" y="{H - F.y0 + 14}" font-family="Helvetica" font-size="9" '
+                       f'text-anchor="middle">{esc(t)}</text>')
+    for v, t in axis_ticks(p, "y"):
         if v is None:
             out.append(f'<text x="{F.x0}" y="{H - F.y0 - F.ph - 3}" font-family="Helvetica" '
                        f'font-size="9">{esc(t)}</text>')
             continue
         y = H - F.ty(v)
-        out.append(f'<line x1="{F.x0}" y1="{y:.4f}" x2="{F.x0 - 3.5}" y2="{y:.4f}" stroke="black" '
-                   f'stroke-width="0.8"/>')
+        tm = tick_mark(p, F.pw)
+        if tm:
+            out.append(f'<line x1="{F.x0 - tm[0]}" y1="{y:.4f}" x2="{F.x0 - tm[1]}" y2="{y:.4f}" stroke="black" '
+                       f'stroke-width="{tm[2]}"/>')
         out.append(f'<text x="{F.x0 - 6}" y="{y + 3:.4f}" font-family="Helvetica" font-size="9" '
                    f'text-anchor="end">{esc(t)}</text>')
     for i, s in enumerate(p.series):
@@ -9974,6 +11210,12 @@ def do_raw_svg(pages, route, target):
 
 # ------------------------------------------------------------------- MetaPost
 
+def mp_name(i):
+    """The macro drawing series i's marker: letters only (MetaPost reads "m0"
+    as m with the subscript 0, and no macro can be called that)."""
+    return "mark" + chr(97 + i // 26) + chr(97 + i % 26)
+
+
 def mp_page(p, fig):
     legend = p.suite == "sigdigits"
     F = Frame(p, legend)
@@ -9983,19 +11225,26 @@ def mp_page(p, fig):
          f"draw ({F.x0},{F.y0})--({F.x0 + F.pw},{F.y0})--({F.x0 + F.pw},{F.y0 + F.ph})--"
          f"({F.x0},{F.y0 + F.ph})--cycle withpen pencircle scaled 0.8;",
          f'label(btex {mptex(p.title)} etex, ({F.x0 + F.pw / 2},{F.y0 + F.ph + 12}));']
-    for v, t in nice_ticks(*p.xlim, p.xscale):
+    for v, t in axis_ticks(p, "x"):
         if v is None:
             L.append(f'label.llft(btex {mptex(t)} etex, ({F.x0 + F.pw},{F.y0 - 22}));')
             continue
         x = F.tx(v)
-        L.append(f"draw ({x:.4f},{F.y0})--({x:.4f},{F.y0 - 3.5}) withpen pencircle scaled 0.8;")
-        L.append(f'label.bot(btex {mptex(t)} etex, ({x:.4f},{F.y0 - 4}));')
-    for v, t in nice_ticks(*p.ylim, p.yscale):
+        tm = tick_mark(p, F.ph)
+        if tm:
+            L.append(f"draw ({x:.4f},{F.y0 - tm[0]})--({x:.4f},{F.y0 - tm[1]}) withpen pencircle scaled {tm[2]};")
+        if x_rotation(p):
+            L.append(f'label.bot((btex {mptex(t)} etex) rotated {x_rotation(p)}, ({x:.4f},{F.y0 - 4}));')
+        else:
+            L.append(f'label.bot(btex {mptex(t)} etex, ({x:.4f},{F.y0 - 4}));')
+    for v, t in axis_ticks(p, "y"):
         if v is None:
             L.append(f'label.urt(btex {mptex(t)} etex, ({F.x0},{F.y0 + F.ph}));')
             continue
         y = F.ty(v)
-        L.append(f"draw ({F.x0},{y:.4f})--({F.x0 - 3.5},{y:.4f}) withpen pencircle scaled 0.8;")
+        tm = tick_mark(p, F.pw)
+        if tm:
+            L.append(f"draw ({F.x0 - tm[0]},{y:.4f})--({F.x0 - tm[1]},{y:.4f}) withpen pencircle scaled {tm[2]};")
         L.append(f'label.lft(btex {mptex(t)} etex, ({F.x0 - 4},{y:.4f}));')
     for i, s in enumerate(p.series):
         rr, gg, bb = (int(s["color"][k:k + 2], 16) / 255 for k in (1, 3, 5))
@@ -10006,24 +11255,27 @@ def mp_page(p, fig):
                 xa, xb, ya, yb = F.tx(r["x"] - w / 2), F.tx(r["x"] + w / 2), F.ty(0.0), F.ty(r["y"])
                 L.append(f"fill ({xa:.4f},{ya:.4f})--({xb:.4f},{ya:.4f})--({xb:.4f},{yb:.4f})--({xa:.4f},{yb:.4f})--cycle "
                          f"withcolor {col};")
-            L.append(f"def m{i}(expr x, y) = fill ((x,y)+(-4,-3))--((x,y)+(4,-3))--((x,y)+(4,3))--((x,y)+(-4,3))--cycle "
+            L.append(f"def {mp_name(i)}(expr x, y) = fill ((x,y)+(-4,-3))--((x,y)+(4,-3))--((x,y)+(4,3))--((x,y)+(-4,3))--cycle "
                      f"withcolor {col}; enddef;")
             continue
         if model.line_series(s):
             L.append("draw " + "--".join(f"({F.tx(r['x']):.4f},{F.ty(r['y']):.4f})" for r in s["rows"]) +
                      f" withcolor {col} withpen pencircle scaled {n(s['width'])};")
-            L.append(f"def m{i}(expr x, y) = draw ((x,y)+(-5,0))--((x,y)+(5,0)) withcolor {col} "
+            L.append(f"def {mp_name(i)}(expr x, y) = draw ((x,y)+(-5,0))--((x,y)+(5,0)) withcolor {col} "
                      f"withpen pencircle scaled {n(s['width'])}; enddef;")
             continue
         L.append(mp_marker_def(s, i))
         for r in s["rows"]:
-            L.append(f"m{i}({F.tx(r['x']):.4f},{F.ty(r['y']):.4f});")
+            L.append(f"{mp_name(i)}({F.tx(r['x']):.4f},{F.ty(r['y']):.4f});")
     lx = F.x0 + F.pw + 12 if legend else F.x0 + 10
     ly = F.y0 + F.ph - 12
     for i, s in enumerate(p.series):
-        L.append(f"m{i}({lx + 5},{ly + 3});")
+        L.append(f"{mp_name(i)}({lx + 5},{ly + 3});")
         L.append(f'label.rt(btex {mptex(s["name"])} etex, ({lx + 11},{ly + 3}));')
         ly -= 13
+    # (the page's box exactly: the white frame's pen made each figure half a
+    # point larger than the paper, and TeX put a blank page before the first)
+    L.append(f"setbounds currentpicture to (0,0)--({n(PAGE_W)},0)--({n(PAGE_W)},{n(PAGE_H)})--(0,{n(PAGE_H)})--cycle;")
     L.append("endfig;")
     return "\n".join(L)
 
@@ -10047,14 +11299,14 @@ def mp_marker_def(s, i):
     else:
         segs = " ".join(f"draw ((x,y)+({a:.4f},{b_:.4f}))--((x,y)+({c:.4f},{d:.4f})) withcolor {col} "
                         "withpen pencircle scaled 1;" for (a, b_), (c, d) in geo)
-        return f"def m{i}(expr x, y) = {segs} enddef;"
+        return f"def {mp_name(i)}(expr x, y) = {segs} enddef;"
     if filled:
         body = f"fill {path} withcolor {col};"
         if edge:
             body += f" draw {path} withcolor black withpen pencircle scaled 0.8;"
     else:
         body = f"draw {path} withcolor {col} withpen pencircle scaled 0.8;"
-    return f"def m{i}(expr x, y) = {body} enddef;"
+    return f"def {mp_name(i)}(expr x, y) = {body} enddef;"
 
 
 def do_metapost(pages, target, work):
@@ -10138,6 +11390,15 @@ def plotly_scatter_fig(p):
             ax[k] = dict(range=list(lim), exponentformat="e")
         ax[k].update(showline=True, linecolor="black", ticks="outside", mirror=True,
                      zeroline=False, showgrid=False)
+    t = model.ticks(p)
+    if t is not None:
+        # pdf-habits.sh's tick probes (no crossing ticks: outside)
+        for k, ts in (("xaxis", t.x), ("yaxis", t.y)):
+            ax[k].update(tickmode="array", tickvals=[v for v, _ in ts], ticktext=[s for _, s in ts],
+                         ticks="" if t.bare else "inside" if t.marks == "in" else "outside",
+                         tickwidth=t.width * PX, showgrid=t.grid, gridcolor="#b0b0b0")
+        if t.rotation:
+            ax["xaxis"]["tickangle"] = -t.rotation
     fig.update_layout(title=dict(text=p.title, x=0.5), showlegend=True, **ax)
     return fig
 
@@ -10335,6 +11596,20 @@ def do_bokeh(pages, target, work):
         f = figure(width=int(PAGE_W * PX), height=int(PAGE_H * PX), output_backend="svg",
                    title=p.title, x_axis_type=p.xscale, y_axis_type=p.yscale,
                    x_range=Range1d(*p.xlim), y_range=Range1d(*p.ylim), toolbar_location=None)
+        t = model.ticks(p)
+        if t is not None:
+            # pdf-habits.sh's tick probes
+            for axis, grid, ts in ((f.xaxis, f.xgrid, t.x), (f.yaxis, f.ygrid, t.y)):
+                axis.ticker = [v for v, _ in ts]
+                axis.major_label_overrides = dict(ts)
+                axis.major_tick_out = 0 if t.bare or t.marks == "in" else 6
+                axis.major_tick_in = 6 if t.marks in ("in", "both") else 0
+                axis.major_tick_line_width = t.width * PX
+                axis.minor_tick_line_color = None
+                if not t.grid:
+                    grid.grid_line_color = None
+            if t.rotation:
+                f.xaxis.major_label_orientation = math.radians(t.rotation)
         notes = []
         items = []
         for s in p.series:
@@ -10441,6 +11716,16 @@ def vega_spec(p):
                 "y": {"field": "y", "type": "quantitative", "scale": ysc},
                 "shape": {"field": "series", "type": "nominal",
                           "legend": {"orient": "right" if p.suite == "sigdigits" else "top-left"}}}, **colour_enc)})
+    t = model.ticks(p)
+    if t is not None:
+        # pdf-habits.sh's tick probes (no crossing ticks: outward)
+        for ly in layers:
+            for k, ts in (("x", t.x), ("y", t.y)):
+                a = {"values": [v for v, _ in ts], "format": ".10~g", "ticks": not t.bare, "tickWidth": t.width, "grid": t.grid,
+                     "tickSize": -5 if t.marks == "in" else 5}
+                if k == "x" and t.rotation:
+                    a["labelAngle"] = -t.rotation
+                ly["encoding"][k]["axis"] = a
     return {"$schema": "https://vega.github.io/schema/vega-lite/v5.json", "title": p.title,
             "width": 330 if p.suite == "sigdigits" else 400, "height": 260, "layer": layers,
             "config": {"font": "Helvetica"}}
@@ -10536,6 +11821,23 @@ def m_script(pages, outdir, tool, suite, visible=False):
             L.append("  set(ax, 'XScale', 'log');")
         if p.yscale == "log":
             L.append("  set(ax, 'YScale', 'log');")
+        t = model.ticks(p)
+        if t is not None:
+            # pdf-habits.sh's tick probes (the ticks are as wide as the axes)
+            for k, ts in (("X", t.x), ("Y", t.y)):
+                L.append(f"  set(ax, '{k}Tick', [{' '.join(n(v) for v, _ in ts)}], '{k}TickLabel', "
+                         "{" + ", ".join(f"'{s_}'" for _, s_ in ts) + "});")
+            if t.bare:
+                L.append("  set(ax, 'TickLength', [0 0]);")
+            L.append(f"  set(ax, 'TickDir', '{'in' if t.marks == 'in' else 'out'}');")
+            if t.marks == "both":
+                L.append("  try; set(ax, 'TickDir', 'both'); catch; end")
+            if t.width != 0.8:
+                L.append(f"  set(ax, 'LineWidth', {n(t.width)});")
+            if t.rotation:
+                L.append(f"  try; set(ax, 'XTickLabelRotation', {t.rotation}); catch; end")
+            if t.grid:
+                L.append("  grid(ax, 'on');")
         L.append(f"  title(ax, '{p.title.replace(chr(39), '')}');")
         L.append("  legend(ax, 'Location', 'northeastoutside');" if p.suite == "sigdigits"
                  else "  legend(ax, 'Location', 'northwest');")
@@ -11021,6 +12323,26 @@ def build_xlsx(pages, path):
         ch.y_axis.majorGridlines = None
         ch.x_axis.number_format = "General"
         ch.y_axis.number_format = "General"
+        t = model.ticks(p)
+        if t is not None:
+            # pdf-habits.sh's tick probes: an XY axis has a step from its
+            # lower limit and no list of ticks, so the years' are its own
+            from openpyxl.chart.axis import ChartLines
+            from openpyxl.chart.text import RichText
+            from openpyxl.drawing.text import Paragraph, ParagraphProperties, CharacterProperties, RichTextProperties
+            for axis, ts in ((ch.x_axis, t.x), (ch.y_axis, t.y)):
+                axis.majorUnit = ts[1][0] - ts[0][0]
+                axis.majorTickMark = "none" if t.bare else {"in": "in", "both": "cross"}.get(t.marks, "out")
+                axis.minorTickMark = "none"
+                axis.tickLblPos = "low"
+                line = GraphicalProperties(ln=LineProperties(solidFill="000000", w=int(t.width * 12700)))
+                axis.graphicalProperties = line
+                if t.grid:
+                    axis.majorGridlines = ChartLines()
+            if t.rotation:
+                ch.x_axis.txPr = RichText(bodyPr=RichTextProperties(rot=-t.rotation * 60000, vert="horz"),
+                                          p=[Paragraph(pPr=ParagraphProperties(defRPr=CharacterProperties()),
+                                                       endParaRPr=CharacterProperties())])
         # an ordinary sheet holding only the chart: LibreOffice prints it as one page
         cs = wb.create_sheet(f"page{p.n:02d}")
         ch.anchor = "A1"
@@ -11112,6 +12434,25 @@ def build_pptx(pages, path):
         for ax, lim, sc in ((ch.category_axis, p.xlim, p.xscale), (ch.value_axis, p.ylim, p.yscale)):
             ax.minimum_scale, ax.maximum_scale = lim
             ax.has_major_gridlines = False
+            t = model.ticks(p)
+            if t is not None:
+                # pdf-habits.sh's tick probes, as in build_xlsx
+                from pptx.enum.chart import XL_TICK_MARK, XL_TICK_LABEL_POSITION
+                ts = t.x if lim is p.xlim else t.y
+                ax.major_unit = ts[1][0] - ts[0][0]
+                ax.major_tick_mark = XL_TICK_MARK.NONE if t.bare else \
+                    {"in": XL_TICK_MARK.INSIDE, "both": XL_TICK_MARK.CROSS}.get(t.marks, XL_TICK_MARK.OUTSIDE)
+                ax.minor_tick_mark = XL_TICK_MARK.NONE
+                ax.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+                ax.has_major_gridlines = t.grid
+                ax.format.line.width = Pt(t.width)
+                ax.format.line.color.rgb = RGBColor(0, 0, 0)
+                if t.rotation and lim is p.xlim:
+                    ax.tick_labels.font.size = Pt(10)
+                    body = ax._element.find(".//{http://schemas.openxmlformats.org/drawingml/2006/chart}txPr/"
+                                            "{http://schemas.openxmlformats.org/drawingml/2006/main}bodyPr")
+                    body.set("rot", str(-t.rotation * 60000))
+                    body.set("vert", "horz")
             if sc == "log":
                 scaling = ax._element.find("{http://schemas.openxmlformats.org/drawingml/2006/chart}scaling")
                 lb = etree.SubElement(scaling, "{http://schemas.openxmlformats.org/drawingml/2006/chart}logBase")
@@ -11440,6 +12781,20 @@ def build(ctx, pages, pdf_path):
         d.Wall.FillColor = 0xFFFFFF
         d.HasXAxisGrid = False
         d.HasYAxisGrid = False
+        t = model.ticks(p)
+        if t is not None:
+            # pdf-habits.sh's tick probes: a step from the axis's origin
+            # (com.sun.star.chart.ChartAxisMarks: INNER 1, OUTER 2)
+            for ax, ts in ((d.getXAxis(), t.x), (d.getYAxis(), t.y)):
+                ax.AutoStepMain = False
+                ax.StepMain = float(ts[1][0] - ts[0][0])
+                ax.Marks = 0 if t.bare else {"in": 1, "both": 3}.get(t.marks, 2)
+                ax.HelpMarks = 0
+                ax.LineWidth = int(round(t.width * 2540 / 72))
+                ax.LabelPosition = uno.Enum("com.sun.star.chart.ChartAxisLabelPosition", "OUTSIDE_START")
+            if t.rotation:
+                d.getXAxis().TextRotation = t.rotation * 100
+            d.HasXAxisGrid = d.HasYAxisGrid = t.grid
         if nt:
             notes[p.id] = "; ".join(sorted(set(nt)))
     sheets.removeByName(first.Name)
@@ -12140,20 +13495,20 @@ import sys
 import zlib
 
 BUILTIN = {
-    "charts.bars._BAR_BASE_PT": 0.75, "charts.bar_shapes.ABUT_PT": 0.75, "charts.bar_shapes.BAR_MIN_PT": 0.3,
+    "charts.bar_rules.BAR_BASE_PT": 0.75, "charts.bar_shapes.ABUT_PT": 0.75, "charts.bar_shapes.BAR_MIN_PT": 0.3,
     "charts.bars._CATEGORY_WIDTH_FRAC": 0.9, "charts.bar_shapes.BAR_WIDTH_SAME": 0.05,
     "output.rows._MARKER_MAX_PT": 3.5, "marks.symbols._DOT_MAX_PT": 1.0,
     "marks.symbols._SQUARE_ASPECT": 0.85, "marks.symbols._ELONGATED": 1.8,
     "marks.symbols._EQUILATERAL_LO": 0.8, "marks.symbols._EQUILATERAL_HI": 0.93,
     "charts.lines.SAME_POINT_PT": 0.05, "charts.lines._JOIN_PT": 0.01,
     "charts.lines._DASH_GAP_MIN_PT": 0.05, "charts.lines._DASHES_MIN": 6, "charts.lines._SERIES_MIN": 3,
-    "axes.build.TICK_SAME_PT": 0.05, "axes.segments._TICK_MAX_PT": 12, "axes.build.FRAME_MIN_PT": 30,
-    "axes.build._EVEN_GAPS_FRAC": 0.05, "axes.checks._CORNER_MEET_PT": 1.0,
+    "axes.group_tools.TICK_SAME_PT": 0.05, "axes.segments._TICK_MAX_PT": 12, "axes.group_tools.FRAME_MIN_PT": 30,
+    "axes.group_tools._EVEN_GAPS_FRAC": 0.05, "axes.checks._CORNER_MEET_PT": 1.0,
     "axes.checks._MIRROR_TICK_PT": 0.1, "charts.errbars._CAP_MIN_PT": 0.5, "charts.errbars.BAR_MIN_PT": 0.5,
     "charts.stems._STEM_FOOT_PT": 0.25, "read.interpreter._SPACE_EMS": 0.15,
     "read.interpreter._TJ_SPLIT_EMS": 0.1, "read.interpreter._NUMBER_GAP_EMS": 0.6,
-    "text.items._UPRIGHT_DEG": 10, "axes.build._SLANT_MIN_DEG": 5, "text.labels._SNAP_DEG": 15,
-    "axes.categories.CATS_MIN": 3, "parts._TILES_MIN": 50, "stages.symbols._HATCH_MIN": 20,
+    "text.items._UPRIGHT_DEG": 10, "axes.group_tools._SLANT_MIN_DEG": 5, "text.shared_labels._SNAP_DEG": 15,
+    "axes.category_labels.CATS_MIN": 3, "parts._TILES_MIN": 50, "stages.symbols._HATCH_MIN": 20,
     "marks.filters.placed._CROWD_MIN": 100, "charts.heat_tiles._HEX_MIN": 5, "charts.ridges._RIDGE_MIN": 3,
     "read.tokenizer._DECIMALS_MAX": 12, "read.interpreter._PICTURE_MIN_PT": 30.0,
     "naming.legend.keys.LABEL_LEVEL_EMS": 0.6, "naming.legend.keys._LABEL_AFTER_EMS": 3,
@@ -12362,7 +13717,7 @@ def bars_at(pg, v_rise=0.0, widths=None, gaps=None, xs=None, heights=(3, 7, 2, 5
     return rows
 
 
-@scenario("charts.bars._BAR_BASE_PT")
+@scenario("charts.bar_rules.BAR_BASE_PT")
 def _(pg, v):
     pg.frame()
     return "bar feet raised above the x axis line", bars_at(pg, v_rise=v)
@@ -12534,7 +13889,7 @@ def _(pg, v):
     return "points in a line series", [f"point ({x:.6g}, {y:.6g})" for x, y in pts]
 
 
-@scenario("axes.build.TICK_SAME_PT")
+@scenario("axes.group_tools.TICK_SAME_PT")
 def _(pg, v):
     pg.frame()
     for t in (0, 2, 4, 6, 8, 10):
@@ -12549,7 +13904,7 @@ def _(pg, v):
     return "tick length", [f"ticks {v:g} pt long"]
 
 
-@scenario("axes.build.FRAME_MIN_PT")
+@scenario("axes.group_tools.FRAME_MIN_PT")
 def _(pg, v):
     x0, y0 = pg.X0 + 150, pg.Y0 + 100
     pg.line([(x0, y0), (x0 + v, y0), (x0 + v, y0 + v), (x0, y0 + v), (x0, y0)])
@@ -12563,7 +13918,7 @@ def _(pg, v):
     return "side of a small square plot frame", [f"frame {v:g} x {v:g} pt, axes 0..2, one point at (1, 1)"]
 
 
-@scenario("axes.build._EVEN_GAPS_FRAC", "fraction")
+@scenario("axes.group_tools._EVEN_GAPS_FRAC", "fraction")
 def _(pg, v):
     xs = [0, 2, 4, 6, 8, 10]
     pg.line([(pg.X0, pg.Y0), (pg.X0 + pg.PW, pg.Y0)])
@@ -12710,13 +14065,13 @@ def _(pg, v):
     return "rotation of x labels", [f"x labels rotated {v:g} degrees"]
 
 
-@scenario("axes.build._SLANT_MIN_DEG", "angle")
+@scenario("axes.group_tools._SLANT_MIN_DEG", "angle")
 def _(pg, v):
     rotated_x(pg, v)
     return "slant of x labels", [f"x labels slanted {v:g} degrees"]
 
 
-@scenario("text.labels._SNAP_DEG", "angle")
+@scenario("text.shared_labels._SNAP_DEG", "angle")
 def _(pg, v):
     pg.line([(pg.X0, pg.Y0), (pg.X0 + pg.PW, pg.Y0)])
     pg.line([(pg.X0, pg.Y0), (pg.X0, pg.Y0 + pg.PH)])
@@ -12728,7 +14083,7 @@ def _(pg, v):
     return "y labels turned away from 90 degrees", [f"y labels at {90 - v:g} degrees"]
 
 
-@scenario("axes.categories.CATS_MIN", "count")
+@scenario("axes.category_labels.CATS_MIN", "count")
 def _(pg, v):
     k = int(v)
     base_y(pg)
@@ -15147,7 +16502,7 @@ make_own() {
 }
 
 originals() {   # the probe PDFs made: path relative to OUT
-  ( cd "$OUT" && { ls made/*/*-sigdigits.pdf made-nan/*/*-sigdigits.pdf made-kinds/*/*-sigdigits.pdf \
+  ( cd "$OUT" && { ls made/*/*-sigdigits.pdf made-nan/*/*-sigdigits.pdf made-kinds/*/*-sigdigits.pdf made-ticks/*/*-sigdigits.pdf \
                       made-default/*/*-sigdigits.pdf extra/*.pdf 2>/dev/null || true; } ) \
     | grep -v '^made[^/]*/fonts/' | sort
 }
@@ -15160,7 +16515,7 @@ post_process() {
   log "== post-processing"
   mkdir -p "$OUT/post"
   local rel src base n=0
-  for rel in $(originals | grep -v "^made-default/"); do   # (the default-palette copies: the same drawing)
+  for rel in $(originals | grep -Ev "^made-default/|^made-ticks/|-probes-ticks"); do   # (the default-palette copies: the same drawing; the tick probes: axes only)
     src="$OUT/$rel"; base=$(echo "${rel%.pdf}" | tr '/' '_')
     if have pdftocairo; then
       run_limited "$TIMEOUT" pdftocairo -pdf "$src" "$OUT/post/$base~pdftocairo.pdf" 2>>"$LOGS/post.log" \
@@ -15194,7 +16549,7 @@ embed() {
   log "== embedding"
   mkdir -p "$OUT/embed" "$OUT/_build/tex"
   local rel src base n=0 pages i
-  for rel in $(originals | grep -v "^made-default/"); do   # (the default-palette copies: the same drawing)
+  for rel in $(originals | grep -Ev "^made-default/|^made-ticks/|-probes-ticks"); do   # (the default-palette copies: the same drawing; the tick probes: axes only)
     src="$OUT/$rel"; base=$(echo "${rel%.pdf}" | tr '/' '_')
     "$PY" -I "$SRC/variants.py" overlay "$src" "$OUT/embed/$base~overlay.pdf" 2>>"$LOGS/embed.log" \
       && side "$OUT/embed/$base~overlay.side.json" "$rel" overlay && n=$((n + 1))
@@ -15276,11 +16631,12 @@ EOF
 }
 
 stale_p2c() {   # --analyse: pdfgraph2csv results of another version (or all, with --rerun-pdfgraph2csv) run again
-  local f key rel v n=0 kept=0 m=0
+  local f key rel v n=0 kept=0 m=0 ev
+  ev=$(sed -n 's/^EXTRACTOR_VERSION = \([0-9]*\).*/\1/p' "$SRC/extract.py")
   # (measurements by an older extractor, whose PDF is kept: measured again)
   while IFS=$'\t' read -r key rel _; do
     f="$OUT/measure/$key.json"
-    if [ -s "$f" ] && [ -s "$OUT/$rel" ] && ! grep -q '"extractor_version":3' "$f"; then rm -f "$f"; m=$((m + 1)); fi
+    if [ -s "$f" ] && [ -s "$OUT/$rel" ] && ! grep -q "\"extractor_version\":$ev," "$f"; then rm -f "$f"; m=$((m + 1)); fi
   done < <(tail -n +2 "$OUT/catalog.tsv")
   [ "$m" -gt 0 ] && log "  $m PDFs measured again (older extractor)"
   [ "$P2C_KIND" != none ] || return 0
@@ -15306,20 +16662,21 @@ if [ -z "$ANALYSE" ]; then
   : > "$LOGS/run.log"
   write_env
   make_probes
-  rm -rf "$OUT/made" "$OUT/made-nan" "$OUT/made-kinds" "$OUT/made-default" "$OUT/extra" "$OUT/post" \
+  rm -rf "$OUT/made" "$OUT/made-nan" "$OUT/made-kinds" "$OUT/made-ticks" "$OUT/made-default" "$OUT/extra" "$OUT/post" \
     "$OUT/embed" "$OUT/measure" "$OUT/p2c" "$OUT/p2c-loop"
   rm -f "$LOGS"/maker-*.summary.tsv "$LOGS"/maker-*.tools.txt
   mkdir -p "$OUT/measure" "$OUT/p2c"
   run_maker "$OUT/probes/probes.csv" "$OUT/made"
   [ "$NO_NAN" = 1 ] || run_maker "$OUT/probes/probes-nan.csv" "$OUT/made-nan"
   [ "$NO_KINDS" = 1 ] || run_maker "$OUT/probes/probes-kinds.csv" "$OUT/made-kinds"
+  [ "$NO_TICKS" = 1 ] || run_maker "$OUT/probes/probes-ticks.csv" "$OUT/made-ticks"
   case ",$PALETTES," in *,default,*) run_maker "$OUT/probes/probes.csv" "$OUT/made-default" default ;; esac
   make_own
   [ "$POST" = 1 ] && post_process
   [ "$EMBED" = 1 ] && embed
 else
   log "== analysing $OUT"
-  [ -f "$OUT/probes/truth.json" ] && grep -q probes-kinds "$OUT/probes/truth.json" || make_probes
+  [ -f "$OUT/probes/truth.json" ] && grep -q probes-ticks "$OUT/probes/truth.json" || make_probes
   [ -f "$OUT/env.json" ] || write_env
 fi
 "$PY" -I "$SRC/variants.py" catalog "$OUT" | tee -a "$LOGS/run.log" >&2
@@ -15343,7 +16700,7 @@ elif [ "$NO_LOOP" = 0 ] && [ "$P2C_KIND" != none ] && [ "$P2C_PRODUCERS" = 0 ]; 
 fi
 # (the probe PDFs kept when the analysis failed: --analyse DIR runs it again)
 if [ "$KEEP" = 0 ] && [ -z "$ANALYSE" ] && [ "$rc" = 0 ]; then
-  rm -rf "$OUT/made" "$OUT/made-nan" "$OUT/made-kinds" "$OUT/made-default" "$OUT/extra"/*.pdf \
+  rm -rf "$OUT/made" "$OUT/made-nan" "$OUT/made-kinds" "$OUT/made-ticks" "$OUT/made-default" "$OUT/extra"/*.pdf \
     "$OUT/post"/*.pdf "$OUT/embed"/*.pdf "$OUT/_build/tex"
 fi
 exit $rc

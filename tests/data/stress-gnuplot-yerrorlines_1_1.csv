@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,run,0,0.99998,2.9999,darkviolet,#9400d3
+1,1,filled-circle,run,0,2,8.0001,darkviolet,#9400d3
+1,1,filled-circle,run,0,3.00002,5,darkviolet,#9400d3
+1,1,filled-circle,run,0,3.99999,9,darkviolet,#9400d3
+1,1,filled-circle,run,1,4.73744,9.5785,darkviolet,#9400d3
+1,1,filled-circle,run,0,5.00001,2.0001,darkviolet,#9400d3

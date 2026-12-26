@@ -11,14 +11,20 @@ import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..geometry import (
-    height,
-    path_bbox,
-    rect_area,
-    rect_of,
-    width,
+from ..geometry import exact_sum, height, path_bbox, rect_area, rect_of, width
+from ..model import (
+    RGB,
+    Box,
+    Drawn,
+    Path,
+    Picture,
+    Point,
+    Text,
+    glyphs_of,
+    has_centre,
+    up_of,
 )
-from ..model import Box, Drawn, Path, Picture, Text
+from ..parse import parse_number
 from ..read.images import read_image
 
 if TYPE_CHECKING:
@@ -63,7 +69,9 @@ class CoverIndex:
     MAX_CELLS = 10000                 # bigger covers are checked one by one
 
     def __init__(self, covers: Sequence[Cover], cell: float = _COVER_CELL_PT) -> None:
-        self.cell, self.grid, self.big = cell, {}, []
+        self.cell = cell
+        self.grid: dict[tuple[int, int], list[tuple[Box, int]]] = {}
+        self.big: list[tuple[Box, int]] = []
         for b, i in covers:
             nx = int(b[2] // cell) - int(b[0] // cell) + 1
             ny = int(b[3] // cell) - int(b[1] // cell) + 1
@@ -135,8 +143,8 @@ class _ShownGlyphs:
                 q = px[int((1 - v) * h) * w + int(u * w)] if int((1 - v) * h) < h else None
                 if q is None:
                     continue
-                seen.append(sum(q) / 3)
-                if sum(abs(q[k] - ink[k]) for k in range(3)) / 3 <= _SHOWN_INK:
+                seen.append(exact_sum(q) / 3)
+                if exact_sum(abs(q[k] - ink[k]) for k in range(3)) / 3 <= _SHOWN_INK:
                     dark = True
         return dark and bool(seen) and max(seen) - min(seen) >= _SHOWN_CONTRAST
 
@@ -155,25 +163,32 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page,
     shown = _ShownGlyphs(pictures, covers) if pictures else None
     out: list[Text] = []
     for t in texts:
-        if t["idx"] > last:
+        if t.idx > last:
             out.append(t)
             continue
-        ux, uy = t["up"]
+        ux, uy = up_of(t)
         keep = []
-        for _c, a, e in t["glyphs"]:
+        under: set[int] = set()
+        for _c, a, e in glyphs_of(t):
             cx = (a[0] + e[0]) / 2 + 0.5 * ux
             cy = (a[1] + e[1]) / 2 + 0.5 * uy
-            hid = ix.over(cx, cy, t["idx"])
-            if hid and shown is not None and all(shown.shows(i, (_c, a, e), (ux, uy), t.get("rgb")) for i in hid):
+            hid = ix.over(cx, cy, t.idx)
+            if hid and shown is not None and all(shown.shows(i, (_c, a, e), (ux, uy), t.rgb) for i in hid):
                 hid = []
             page.text_facts.hiding_paths.update(hid)
+            under.update(hid)
             keep.append(not hid)
-        if all(keep):
+        # (a number half shown or more is read whole: "1990.5" beginning
+        # under the next panel's ground is no 90.5 - pdf-stress seed 21's
+        # 8f5a8d1e31a9; under a box of the text's own size it is edited:
+        # broken-axes's "140", its end covered and written anew)
+        if all(keep) or exact_sum(keep) >= _NUMBER_HALF * len(keep) and parse_number(t.text.strip()) is not None and \
+                all(min(b[2] - b[0], b[3] - b[1]) >= _GROUND_EMS * t.size for b, i in covers if i in under):
             out.append(t)
             continue
         # rebuild the visible runs of glyphs as separate texts
         runs, cur = [], []
-        for g, k in zip(t["glyphs"], keep):
+        for g, k in zip(glyphs_of(t), keep):
             if k:
                 cur.append(g)
             elif cur:
@@ -181,7 +196,7 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page,
                 cur = []
         if cur:
             runs.append(cur)
-        em = t["size"] or 1.0
+        em = t.size
         for run in runs:
             # split at word gaps too: the remains of a list of labels
             words, w = [], [run[0]]
@@ -194,7 +209,7 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page,
             for w in words:
                 txt = "".join(c for c, _, _ in w).strip()
                 if txt:
-                    out.append({**t, "text": txt, "p0": w[0][1], "p1": w[-1][2], "glyphs": w})
+                    out.append(t.replace(text=txt, p0=w[0][1], p1=w[-1][2], glyphs=w))
     return out
 
 
@@ -220,7 +235,7 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
     crop, 11% of their paths at most).  Paths of other forms
     outside their boxes stay: marks clipped out of view are reported
     (plus-symbols-log-axes, ESEUR-intro)."""
-    boxes = {}
+    boxes: dict[str, set[tuple[float, ...]]] = {}
     for p in paths:
         fk, fb = p.draw.form_key, p.draw.form_box
         if fk and fb:
@@ -272,6 +287,14 @@ def drop_hidden_paths(paths: list[Path]) -> list[Path]:
 _CLIP_SLACK_PT = 0.5  # text inside its clip within 0.5 pt
 
 
+_SLANT_MIN_SLOPE = 0.18   # slanted: 10 to 80 degrees (pdf-stress seed 20, 8c8a9c843440: 25)
+
+
+_NUMBER_HALF = 0.5     # pdf-stress seed 21, 8f5a8d1e31a9: half of a covered number's characters shown or more (4 of 6)
+_GROUND_EMS = 5.0      # under a plot's ground: five of its sizes or more each way (8f5a8d1e31a9: 8; broken-axes: 2)
+_NUMBER_SHOWN = 0.25   # pdf-stress seed 20, 388453fc61be: a number with a quarter of its length shown is read (0.4)
+
+
 def drop_clipped_texts(texts: list[Text]) -> list[Text]:
     """Text whose middle lies outside its clipping box or the /BBox of the
     form drawing it (by more than 0.5 pt) is not seen: a figure included
@@ -289,10 +312,22 @@ def drop_clipped_texts(texts: list[Text]) -> list[Text]:
         return c is None or (c[0] - _CLIP_SLACK_PT <= x <= c[2] + _CLIP_SLACK_PT and
                              c[1] - _CLIP_SLACK_PT <= y <= c[3] + _CLIP_SLACK_PT)
     for t in texts:
-        places = [t["center"]] if "center" in t else [t["p0"]]
-        if "center" not in t and t.get("p1") is not None and t.get("up") is not None:
-            places.append(((t["p0"][0] + t["p1"][0] + t["up"][0]) / 2, (t["p0"][1] + t["p1"][1] + t["up"][1]) / 2))
-        clips = (t.get("clip"), t.get("form_box"))
+        places = [t.center] if has_centre(t) else [t.p0]
+        if not has_centre(t) and t.up is not None:
+            places.append(((t.p0[0] + t.p1[0] + t.up[0]) / 2, (t.p0[1] + t.p1[1] + t.up[1]) / 2))
+            # (or a slanted name's end, where it hangs from its tick: pdf-
+            # stress seed 20's 8c8a9c843440, the first of 25 long names
+            # running off the page's corner, its bar given the next one's)
+            dx, dy = t.p1[0] - t.p0[0], t.p1[1] - t.p0[1]
+            if _SLANT_MIN_SLOPE * abs(dx) < abs(dy) < abs(dx) / _SLANT_MIN_SLOPE:
+                places.append((t.p1[0] + t.up[0] / 2, t.p1[1] + t.up[1] / 2))
+        # (or a number's far end, shown past the clip's side: a tick label
+        # cut by the page's left edge, "10" of "3e+10" - pdf-stress seed
+        # 20's 388453fc61be, base R's first panel)
+        if not has_centre(t) and t.up is not None and parse_number(t.text.strip()) is not None:
+            places += [(a[0] + f * (b[0] - a[0]) + t.up[0] / 2, a[1] + f * (b[1] - a[1]) + t.up[1] / 2)
+                       for a, b in ((t.p0, t.p1), (t.p1, t.p0)) for f in (_NUMBER_SHOWN,)]
+        clips = (t.clip, t.form_box)
         if any(all(inside(x, y, c) for c in clips) for x, y in places):
             out.append(t)
     return out
@@ -324,27 +359,30 @@ def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
     for t in texts:
         # (letters or digits: marker characters set as text, "●", with
         # circles stroked over them are points - Seongmin-PhD-044)
-        if not any(ch.isalnum() for ch in t.get("text") or "") or not t.get("size"):
+        if not any(ch.isalnum() for ch in t.text):
             continue
         # (the text's box from its baseline's ends and its up direction:
         # 0.25 of its size below the baseline to its size above)
-        (ax, ay), (bx, by) = t["p0"], t["p1"]
-        ux, uy = t.get("up") or (0.0, 1.0)
+        (ax, ay), (bx, by) = t.p0, t.p1
+        ux, uy = t.up or (0.0, 1.0)
         n = math.hypot(ux, uy) or 1.0
-        ux, uy, s = ux / n, uy / n, t["size"]
+        ux, uy, s = ux / n, uy / n, t.size
         pts = [(x + ux * k * s, y + uy * k * s) for x, y in ((ax, ay), (bx, by)) for k in (-0.25, 1.0)]
         boxes.append((bbox_of(pts), s))
     if not boxes:
         return paths
-    out = []
+
+    def look(p: Path) -> tuple[object, ...]:
+        b = path_bbox(p)
+        return (tuple("".join(sg[0] for sg in sp.segs) for sp in p.subpaths), round(width(b), 1), round(height(b), 1), p.stroke_rgb)
+    halos: list[Path] = []
+    others: list[Path] = []       # (the strokes over no text)
     for p in paths:
         if p.fill or not p.stroke or not p.subpaths:
-            out.append(p)
             continue
         x0, y0, x1, y1 = path_bbox(p)
         cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-        st = p.style
-        lw = (st[0] or 0.0) * (p.draw.scale or 1.0) if st else 0.0
+        lw = p.line_width or 0.0
         halo = False
         for b, size in boxes:
             r = _HALO_REACH_EMS * size + lw
@@ -355,9 +393,18 @@ def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
                     x1 - x0 >= _HALO_COVER_W * (width(b)) and y1 - y0 >= _HALO_COVER_H * size:
                 halo = True
                 break
-        if not halo:
-            out.append(p)
-    return out
+        if halo:
+            halos.append(p)
+        else:
+            others.append(p)
+    # (a shape stroked where no text stands too is a marker, a data label
+    # printed over it here: Rodrigues_PhD-169's circles under the "4" and
+    # "8" of their neighbours, 5 of 24)
+    if not halos:
+        return paths
+    elsewhere = {look(p) for p in others}
+    gone = {id(p) for p in halos if look(p) not in elsewhere}
+    return [p for p in paths if id(p) not in gone] if gone else paths
 
 
 _REPEAT_EMS = 0.1  # a text drawn again within 0.1 of a font size is a repeat
@@ -369,11 +416,12 @@ def drop_repeated_texts(texts: list[Text]) -> list[Text]:
     are one text (Mohamed_Rakha_PhD-072: each of ggplot's four quadrant
     labels drawn 25 776 times, once per data row, 0.01 - 0.04 pt apart;
     103 133 texts made the page take minutes).  Keeps the first."""
+    seen: dict[tuple[str, str | None, float, RGB | None], dict[tuple[int, int], list[Point]]]
     kept, seen = [], {}
     for t in texts:
-        s = max(t["size"], 1e-6)
-        key = (t["text"], t.get("font"), round(s, 2), t.get("rgb"))
-        x, y = t["p0"]
+        s = max(t.size, 1e-6)
+        key = (t.text, t.font, round(s, 2), t.rgb)
+        x, y = t.p0
         cell = (round(x / s), round(y / s))
         near = seen.setdefault(key, {})
         if any(abs(x - qx) <= _REPEAT_EMS * s and abs(y - qy) <= _REPEAT_EMS * s

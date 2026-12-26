@@ -13,10 +13,7 @@ as STOPPED and the others go on.
 
 from __future__ import annotations
 
-import multiprocessing
 from collections.abc import Iterator, Sequence
-from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
-from concurrent.futures.process import BrokenProcessPool
 from typing import Any, Callable
 
 
@@ -30,12 +27,16 @@ STOPPED = Stopped()
 
 def run_tasks(start: Callable[..., None], start_args: tuple[Any, ...], task: Callable[[int], Any],
               items: Sequence[int], jobs: int,
-              began: Callable[[int], object] | None = None) -> Iterator[tuple[int, Any]]:
+              began: Callable[[int], object]) -> Iterator[tuple[int, Any]]:
     """task(item) for each of `items` in `jobs` processes, each set up by
     start(*start_args) before its first task: (item, result) as each task
     ends, in the order they end, or (item, STOPPED) for an item whose
-    process stopped twice (see the module's docstring).  `began`, if
-    given, is called with each item as it is given out."""
+    process stopped twice (see the module's docstring).  `began`
+    is called with each item as it is given out."""
+    # (loaded here: a file read in this process needs none of them)
+    import multiprocessing
+    from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+    from concurrent.futures.process import BrokenProcessPool
     ctx = multiprocessing.get_context("spawn")
     todo = list(reversed(items))           # (taken from the end)
     suspects: list[int] = []
@@ -63,8 +64,7 @@ def run_tasks(start: Callable[..., None], start_args: tuple[Any, ...], task: Cal
                         broken = True
                         break
                     todo.pop()
-                    if began is not None:
-                        began(item)
+                    began(item)
                 if not broken:
                     done, _ = wait(running, return_when=FIRST_COMPLETED)
                     for f in done:

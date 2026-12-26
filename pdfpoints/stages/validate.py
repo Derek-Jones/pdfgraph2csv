@@ -20,6 +20,7 @@ import math
 from ..graphs.figures import grouped, page_figures
 from ..model import Box, GraphOut, Point, Symbol, Text, pieces_of
 from ..output.row_record import Row
+from ..output.rows import printed_cell_misfits
 from ..parse import parse_number
 from ..scales import map_number, prefix_stepped
 
@@ -43,10 +44,10 @@ def hidden_points(symbols: list[Symbol]) -> set[Point]:
     plot (MSR23_Anisha-003: R's outlier circles above the y limit)."""
     out: set[Point] = set()
     for s in symbols:
-        c = s.get("clip")
+        c = s.clip
         if c is None:
             continue
-        x, y = s["cx"], s["cy"]
+        x, y = s.cx, s.cy
         if x < c[0] - _HIDDEN_PT or x > c[2] + _HIDDEN_PT or y < c[1] - _HIDDEN_PT or y > c[3] + _HIDDEN_PT:
             out.add((round(x, 2), round(y, 2)))
     return out
@@ -61,9 +62,8 @@ def _outside(rects: list[Box], rows: list[Row], hidden: set[Point]) -> tuple[str
         mx = max(_OUT_MARGIN_FRAC * (x1 - x0), _OUT_MARGIN_PT)
         my = max(_OUT_MARGIN_FRAC * (y1 - y0), _OUT_MARGIN_PT)
         boxes.append((x0 - mx, y0 - my, x1 + mx, y1 + my))
-    pts = [(r["pdf_x"], r["pdf_y"]) for r in rows if not r.get("legend_key")
-           and isinstance(r.get("pdf_x"), float) and isinstance(r.get("pdf_y"), float)
-           and (round(r["pdf_x"], 2), round(r["pdf_y"], 2)) not in hidden]
+    pts = [(r.pdf_x, r.pdf_y) for r in rows if not r.legend_key
+           and (round(r.pdf_x, 2), round(r.pdf_y, 2)) not in hidden]
     out = sum(1 for x, y in pts if not any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in boxes))
     if out >= _OUT_MIN and out > _OUT_FRAC * len(pts):
         return f"{out} of {len(pts)} points outside the plot", out > _WARN_OUT_FRAC * len(pts)
@@ -95,6 +95,8 @@ def _fit(g: GraphOut) -> list[tuple[str, bool]]:
         vals = [f(v) for _c, v in pairs]
         span = max(vals) - min(vals)
         if span <= 0:
+            # (one rounded number at every tick: scales.rounded_repeats)
+            out.append((f"{k} labels all read {pairs[0][1]:g}: its values are good to their rounding only", True))
             continue
         worst = 0.0
         for c, v in pairs:
@@ -119,9 +121,9 @@ def _unpaired(g: GraphOut, texts: list[Text], used: set[int], cell: bool) -> lis
             continue
         n = 0
         for t in texts:
-            if id(t) in used or parse_number(t.get("text", "")) is None:
+            if id(t) in used or parse_number(t.text) is None:
                 continue
-            b, reach = t["bbox"], _UNPAIRED_EMS * (t.get("size") or 1.0)
+            b, reach = t.bbox, _UNPAIRED_EMS * t.size
             if k == "x":
                 below = a["pos"] - reach <= b[3] <= a["pos"] and b[3] <= y0 + 0.5
                 above = a["pos"] <= b[1] <= a["pos"] + reach and b[1] >= y1 - 0.5
@@ -167,13 +169,13 @@ def _plot_bars(g: GraphOut, rows: list[Row]) -> list[str]:
     width = g["rect"][2] - g["rect"][0]
     if g["x"].get("shared"):
         return []                   # (facet panels of one category each: phd-thesis-055)
-    n = sum(1 for r in rows if r["symbol"] == "bar" and not r["legend_key"]
-            and width > 0 and float(r.get("symbol_size") or 0) >= _BAR_PLOT_FRAC * width)
+    n = sum(1 for r in rows if r.symbol == "bar" and not r.legend_key
+            and width > 0 and r.symbol_size >= _BAR_PLOT_FRAC * width)
     return [f"bars: {n} bar{'s' if n > 1 else ''} as wide as the plot"] if n else []
 
 
 def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts: list[Text], turned: bool,
-                        hidden: set[Point] | None = None) -> list[str]:
+                        hidden: set[Point]) -> list[str]:
     """Put on each numbered graph what its mapped points and its labels
     say of how well it was read ("checks"); return warnings of the worst
     (over half its points outside its plot, labels off their scale by over
@@ -182,14 +184,15 @@ def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts
     warnings: list[str] = []
     by_graph: dict[int, list[Row]] = {}
     for r in rows:
-        by_graph.setdefault(r["graph"], []).append(r)
+        by_graph.setdefault(r.graph, []).append(r)
     used = {id(t) for g in graphs for a in (g["x"], g["y"], g.get("x2"), g.get("y2")) if a
             for _tv, tx in a.get("labels") or () for t in (tx, *pieces_of(tx))}
     rects: dict[int, list[Box]] = {}
     for g in graphs:
         # (the plot's drawn area where it reaches past the rect - graphs.plotboxes)
-        rects.setdefault(g.get("no") or 0, []).append(g.get("plot_reach") or g["rect"])
+        rects.setdefault(g["no"], []).append(g.get("plot_reach") or g["rect"])
     told: set[int] = set()
+    told_cells: set[int] = set()
     cells = grouped(page_figures(list(graphs)), "panel_grid")
     for i, g in enumerate(graphs):
         if not g.get("no") or g.get("radial") or "timeline" in g:
@@ -197,7 +200,7 @@ def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts
         found: list[tuple[str, bool]] = []
         if not turned and not g.get("rot") and g["no"] not in told:
             told.add(g["no"])
-            o = _outside(rects[g["no"]], by_graph.get(g["no"], []), hidden or set())
+            o = _outside(rects[g["no"]], by_graph.get(g["no"], []), hidden)
             if o:
                 found.append(o)
         found += _fit(g)
@@ -207,4 +210,25 @@ def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts
         if found:
             g["checks"] = g.get("checks", []) + [n for n, _bad in found]
             warnings += [f"page {pno} graph {g['no']}: {n}: it may be misread" for n, bad in found if bad]
+        if g["no"] not in told_cells:
+            told_cells.add(g["no"])
+            warnings += _cell_misfits(pno, g["no"], by_graph.get(g["no"], []))
     return warnings
+
+
+_MISFITS_SHOWN = 3   # the cells named in a warning of printed values off their colours
+
+
+def _cell_misfits(pno: int, no: int, rows: list[Row]) -> list[str]:
+    """A warning naming the heat-map cells whose printed value is not
+    close to the value of their colour on the colour bar (the colour's
+    value is written: output.rows.printed_cell_misfits)."""
+    bad = printed_cell_misfits(rows)
+    if not bad:
+        return []
+    cells = sum(1 for r in rows if r.symbol == "tile" and not r.legend_key)
+    shown = "; ".join(f"{r['x_coord']}, {r['y_coord']}: {t} printed, {r['value']:g} by colour"
+                      for r, t in bad[:_MISFITS_SHOWN])
+    more = "" if len(bad) <= _MISFITS_SHOWN else f"; and {len(bad) - _MISFITS_SHOWN} more"
+    return [(f"page {pno} graph {no}: {len(bad)} of {cells} cells' printed values differ from the values "
+             f"their colours give on the colour bar ({shown}{more}); the colours' values are written")]

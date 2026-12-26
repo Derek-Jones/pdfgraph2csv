@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Linear in temperature,1.8,"Plots of the heat capacity data: fitted linear, quadratic, cubic and quartic systematic components are shown (Problem 1.2)",,R,72,120,180,10.5,12.5
+1,2,Quadratic model,1.9,"Three different systematic components for a data set: fitted quadratic, cubic and quartic systematic components are shown (Problem 1.3)",,R,42,0,10,0,8

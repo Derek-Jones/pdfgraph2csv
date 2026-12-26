@@ -1,0 +1,190 @@
+"""Grids of panels drawn with grid lines only, one category to a panel: a
+single upright grid line up the middle of each, its name under the column.
+"""
+
+from __future__ import annotations
+
+import sys
+from typing import TYPE_CHECKING
+
+from ..geometry import rect_of
+from ..model import Box, Line, Orient, Text, TickGroup
+from ..parts import parts_of
+from ..text.labels import label_anchor
+from .build import axes_from_group
+from .group_tools import FRAME_MIN_PT, label_tick_group, labels_in_use, unlabelled_copy
+
+if TYPE_CHECKING:
+    from . import AxisSearch
+
+_LONE_PT = 0.5          # pdf-stress seed 18, 2662ba303294: the line up the panel's middle within 0.5 pt (0.0)
+_LONE_LEVELS = 2        # crossed by two level lines or more (3)
+_LONE_COLUMNS = 2       # panels side by side: two or more (3)
+_LONE_GAP_EMS = 1.5     # the name under the lowest panel by up to one and a half of its size (0.5)
+_LONE_OFF_EMS = 0.6     # pointing at the line within 0.6 of its size (0.35)
+
+
+def detect_lone_name_axes(s: AxisSearch) -> None:
+    """Panels of grid lines alone, a single upright one up the middle of
+    each: one category, named under the column (pdf-stress seed 18's
+    2662ba303294: ggplot2's 3 x 3 violins, "0 to 0.5" under each column;
+    the strips' "P7", "P8" and "P9" over the row passed for the names)."""
+    _on_own_grounds(s)
+    _one_bar_sides(s)
+    if any(a["orient"] == "x" and a["map"].get("kind") != "nominal" for a in s.axes):
+        return
+    panels = _panels(s)
+    columns = sorted({round(p[1], 1) for p in panels})
+    if len(columns) < _LONE_COLUMNS:
+        return
+    names: dict[float, Text] = {}
+    for c in columns:
+        foot = min(p[0][1] for p in panels if round(p[1], 1) == c)
+        under = [t for t in s.texts if t.value is None and t.text.strip() and
+                 0 < foot - t.bbox[3] <= _LONE_GAP_EMS * t.size and
+                 abs(label_anchor(t, "x", foot) - c) <= _LONE_OFF_EMS * t.size]
+        if len(under) != 1:
+            return
+        names[c] = under[0]
+    # (names that are ticked categories already: the panels are the boxes
+    # of a letter-value plot - pdf-stress seed 20's b03e1141313f)
+    if {id(t) for t in names.values()} & labels_in_use(s.axes):
+        return
+    # (the strips over a row of panels, taken for its names)
+    s.axes[:] = [a for a in s.axes if a["orient"] == "y" or not all(
+        any(abs(t - c) <= _LONE_PT for c in columns) for t in a.get("tick_pos") or [0.0])]
+    # (each name and each scale is read once; the other panels share it)
+    given: set[int] = set()
+    scales = [a for a in s.axes if a["orient"] == "y" and a["map"].get("kind") != "nominal"]
+    for box, at in sorted(panels, key=lambda p: p[0][1]):
+        name = names[round(at, 1)]
+        line = Line(box[0], box[2], box[1])
+        n = len(s.axes)
+        axes_from_group(_one_name(line, at, name), "x", line, [], s.axes, s.debug, page=s.page)
+        for i in range(n, len(s.axes)):
+            s.axes[i]["from_labels"] = True
+            if id(name) in given:
+                s.axes[i] = unlabelled_copy(s.axes[i], line.pos)
+        given.add(id(name))
+    for a in scales:
+        row = [box for box, _at in panels if box[1] - _LONE_PT <= a["lo"] and a["hi"] <= box[3] + _LONE_PT]
+        own = [box for box in row if box[0] - _LONE_PT <= a["pos"] <= box[2] + _LONE_PT]
+        if len(own) != 1:
+            continue
+        # (each panel as high as its upright grid line)
+        a["lo"], a["hi"] = own[0][1], own[0][3]
+        for box in row:
+            if box != own[0]:
+                s.axes.append(unlabelled_copy(a, box[0]))
+    if s.debug:
+        print(f"[debug] one name under each column of panels: {[t.text for t in names.values()]}", file=sys.stderr)
+
+
+_GROUND_LIGHT = 0.85     # a panel's ground: grey92 or so, not white (0.922)
+_GROUND_PT = 1.0         # its foot on the axis within 1 pt
+_SCALE_PT = 3.0          # its y scale's line within 3 pt of its side (1.1)
+_CENTRED_FRAC = 0.05     # its one tick at its middle, within 5% of its width
+
+
+def _on_own_grounds(s: AxisSearch) -> None:
+    """A category axis whose ticks stand each at the middle of a grey ground
+    of its own, each ground with a y scale of its own at its side: not one
+    axis but a panel's one category each (2020-sbes-003: "Issues", "Bugs"
+    and "Enhancements" under three ggplot2 violins side by side, their
+    single ticks in one row)."""
+    for a in list(s.axes):
+        if a["orient"] != "x" or a["map"].get("kind") != "nominal" or len(a["ticks"]) < _LONE_COLUMNS or len(a["labels"]) != len(a["ticks"]):
+            continue
+        grounds = sorted({r for p in s.page.drawn.paths if p.fill and p.fill_rgb is not None and _GROUND_LIGHT <= min(p.fill_rgb) < 1.0
+                          for sp in p.subpaths if (r := rect_of(sp)) is not None and r[2] - r[0] >= FRAME_MIN_PT and
+                          r[3] - r[1] >= FRAME_MIN_PT and abs(r[1] - a["pos"]) <= _GROUND_PT})
+        at = sorted(((c, t) for (c, _), t in a["labels"]), key=lambda e: e[0])
+        if len(grounds) != len(at) or any(q[0] < p[2] for p, q in zip(grounds, grounds[1:])) or \
+                any(abs(c - (r[0] + r[2]) / 2) > _CENTRED_FRAC * (r[2] - r[0]) for (c, _), r in zip(at, grounds)) or \
+                not all(any(y["orient"] == "y" and y["map"].get("kind") != "nominal" and
+                            abs(y["pos"] - r[0]) <= _SCALE_PT for y in s.axes) for r in grounds):
+            continue
+        s.axes[:] = [b for b in s.axes if b is not a]
+        for (c, name), r in zip(at, grounds):
+            if isinstance(name, Text):
+                line = Line(r[0], r[2], a["pos"])
+                n = len(s.axes)
+                axes_from_group(_one_name(line, c, name), "x", line, [], s.axes, s.debug, page=s.page)
+                for b in s.axes[n:]:
+                    b["from_labels"] = True
+
+
+_BAR_TICK_PT = 8.0       # the side's one tick 8 pt long or less (2.9)
+_BAR_ON_PT = 0.5         # ending on the frame's side, the bar centred on it, within 0.5 pt (0.0)
+_BAR_THICK_FRAC = 0.3    # the bar 0.3 of the frame thick or more (0.75)
+_BAR_NAME_EMS = 1.5      # its name ends within 1.5 of its size of the tick (0.2)
+
+
+def _one_bar_sides(s: AxisSearch) -> None:
+    """Frames holding one bar, a scale along it and one tick on the side
+    the bar starts from: one category, named beside the tick, by a number
+    too (pdf-stress seed 13's f3ffb5731d38: ggplot2's bar "1990" in a
+    panel of its own; read as no graph, a y side with no scale)."""
+    rects = parts_of(s.page).rects
+    boxes = sorted({r["box"] for r in rects if (r["filled"] or r["stroked"]) and min(r["w"], r["h"]) >= FRAME_MIN_PT})
+    bars = [r["box"] for r in rects if r["filled"] and r["path"].fill_rgb is not None and min(r["path"].fill_rgb) < _GROUND_LIGHT]
+    for a in [a for a in s.axes if a["map"].get("kind") != "nominal"]:
+        # (al along the scale, ac across it: the bar's thickness)
+        al, ac = (0, 1) if a["orient"] == "x" else (1, 0)
+        ticks = [ln for ln in (s.hs_open if al == 0 else s.vs_open) if ln[1] - ln[0] <= _BAR_TICK_PT]
+        other: Orient = "y" if al == 0 else "x"
+        for b in boxes:
+            if abs(b[ac] - a["pos"]) > _BAR_ON_PT or abs(b[al] - a["lo"]) > _BAR_ON_PT or abs(b[al + 2] - a["hi"]) > _BAR_ON_PT:
+                continue
+            if any(o["orient"] == other and o["lo"] < b[ac + 2] and b[ac] < o["hi"] and
+                   b[al] - _BAR_ON_PT <= o["pos"] <= b[al + 2] + _BAR_ON_PT for o in s.axes):
+                break
+            on = {round(ln[2], 1): ln for ln in ticks if abs(ln[1] - b[al]) <= _BAR_ON_PT and b[ac] < ln[2] < b[ac + 2]}
+            if len(on) != 1:
+                continue
+            lo, _hi, at = next(iter(on.values()))
+            inside = [r for r in bars if b[ac] < r[ac] and r[ac + 2] < b[ac + 2] and b[al] <= r[al] and r[al + 2] <= b[al + 2] and
+                      r[ac + 2] - r[ac] >= _BAR_THICK_FRAC * (b[ac + 2] - b[ac])]
+            if not inside or any(abs((r[ac] + r[ac + 2]) / 2 - at) > _BAR_ON_PT for r in inside):
+                continue
+            names = [t for t in s.texts if t.text.strip() and not t.rotated and
+                     0 <= lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size and t.bbox[ac] < at < t.bbox[ac + 2]]
+            # (a scale's description stands beside every panel: "Time (s)" in
+            # seed 18's 0bea66188c4d)
+            if len(names) != 1 or \
+                    names[0].value is None and sum(1 for t in s.texts if t.text == names[0].text) > 1:
+                continue
+            axes_from_group(_one_name(Line(b[ac], b[ac + 2], b[al]), at, names[0]), other, Line(b[ac], b[ac + 2], b[al]), [], s.axes,
+                            s.debug, page=s.page)
+            break
+
+
+def _one_name(line: Line, at: float, name: Text) -> TickGroup:
+    """The tick group of an axis of one category."""
+    g = label_tick_group(line, [at], name.size, extended=True)
+    g["label_pairs"] = [(at, name)]
+    g["two_known"] = True
+    g["small_multiple"] = True
+    return g
+
+
+def _panels(s: AxisSearch) -> list[tuple[Box, float]]:
+    """The panels of level grid lines with one upright line up the middle:
+    (box, the upright line's place)."""
+    out: list[tuple[Box, float]] = []
+    for lo, hi, x in s.vs_all:
+        if hi - lo < FRAME_MIN_PT:
+            continue
+        levels = [ln for ln in s.hs_all if lo < ln[2] < hi and ln[0] < x < ln[1] and
+                  abs((ln[0] + ln[1]) / 2 - x) <= _LONE_PT and ln[1] - ln[0] >= FRAME_MIN_PT]
+        ends = {(round(ln[0], 1), round(ln[1], 1)) for ln in levels}
+        if len({round(ln[2], 1) for ln in levels}) < _LONE_LEVELS or len(ends) != 1:
+            continue
+        x0, x1 = levels[0][0], levels[0][1]
+        if any(v[2] != x and x0 - _LONE_PT <= v[2] <= x1 + _LONE_PT and v[0] < hi and v[1] > lo and
+               v[1] - v[0] >= FRAME_MIN_PT for v in s.vs_all):
+            continue
+        box = (x0, lo, x1, hi)
+        if box not in [b for b, _x in out]:
+            out.append((box, x))
+    return out

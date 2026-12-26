@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,5,line,Trea,0,0,7.97999998627e-05,steelblue,#1f77b4
+1,5,line,Trea,0,0,7.97999998627e-05,steelblue,#1f77b4
+1,5,line,,0,0,5.87999999683e-05,darkorange,#ff7f0e
+1,5,line,,0,0,5.87999999683e-05,darkorange,#ff7f0e
+1,5,line,Trea,0,1,7.98999999314e-05,steelblue,#1f77b4
+1,5,line,,0,1,8.41999999789e-05,darkorange,#ff7f0e

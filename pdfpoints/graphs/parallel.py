@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from ..geometry import median, union_box
+from ..geometry import even_step, union_box
 from ..model import (
     Axis,
     ScaleAxis,
@@ -40,19 +40,17 @@ def parallel_chart(axes: Sequence[Axis], used: set[int], texts: list[Text]) -> C
         for b in row:
             name = None
             for t in texts:
-                s = t.get("size") or 1.0
-                if not re.search(r"[^\W\d_]", t.get("text") or "") or abs(t["center"][0] - b["pos"]) > _PAR_NAME_EMS * s:
+                s = t.size
+                if not re.search(r"[^\W\d_]", t.text) or abs(t.center[0] - b["pos"]) > _PAR_NAME_EMS * s:
                     continue
-                if 0 < b["lo"] - t["center"][1] <= _PAR_NAME_EMS * s or 0 < t["center"][1] - b["hi"] <= _PAR_NAME_EMS * s:
-                    name = (t.get("text") or "").strip()
+                if 0 < b["lo"] - t.center[1] <= _PAR_NAME_EMS * s or 0 < t.center[1] - b["hi"] <= _PAR_NAME_EMS * s:
+                    name = t.text.strip()
                     break
             if name:
                 named.append((b["pos"], name, b))
         if len(named) < _PAR_MIN or len(named) <= len(best):
             continue
-        gaps = [q[0] - p[0] for p, q in zip(named, named[1:])]
-        g = median(gaps)
-        if g <= 0 or any(abs(d - g) > _PAR_EVEN * g for d in gaps) or len({n for _, n, _ in named}) < len(named):
+        if even_step([p[0] for p in named], _PAR_EVEN) is None or len({n for _, n, _ in named}) < len(named):
             continue
         best = named
     if not best:
@@ -63,8 +61,8 @@ def parallel_chart(axes: Sequence[Axis], used: set[int], texts: list[Text]) -> C
     c.parallel = best
     used_ids = {id(t) for _, _, b in best for _, t in b.get("labels") or ()}
     names = {n for _, n, _ in best}
-    c.labels = used_ids | {id(t) for t in texts if (t.get("text") or "").strip() in names}
-    c.label_box = union_box([box, *[t["bbox"] for _, _, b in best for _, t in b.get("labels") or ()],
-                             *[t["bbox"] for t in texts if (t.get("text") or "").strip() in names]])
+    c.labels = used_ids | {id(t) for t in texts if t.text.strip() in names}
+    c.label_box = union_box([box, *[t.bbox for _, _, b in best for _, t in b.get("labels") or ()],
+                             *[t.bbox for t in texts if t.text.strip() in names]])
     c.grid = set()
     return c

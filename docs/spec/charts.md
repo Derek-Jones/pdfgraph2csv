@@ -473,7 +473,10 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   5c238b0bc6d9, pdf-stress): base R's barplot() ends its plot at the
   lowest negative bar. A bar from the foot up to the line of value 0,
   among bars standing on that line, goes down from 0: its value is at
-  its bottom. A rectangle filling the plot box (within 0.15 pt, from the
+  its bottom. So does a bar lower than the tolerance whose top is on the
+  line of 0 within 0.01 pt (2411.16433v1-211: 0.25 pt, -0.03), unless it is
+  a bar of 0 drawn one step of its program's grid high, every other bar a
+  whole number of such steps (2020.01.30.927558.full-048). A rectangle filling the plot box (within 0.15 pt, from the
   y axis line or the box's side) is its background, no bar - a lone
   category's bar may be as wide as the plot (one-bar-134656f72cc6; Octave's
   gnuplot background is 0.1 pt off the frame, pdf-stress bundle of
@@ -739,7 +742,8 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   floating columns (a range starting just above the baseline reads as
   standing).
 * A level stroke under 1 pt thick wholly left of the plot (an outlined
-  name's stroke) is no horizontal bar.
+  name's stroke), or reaching just to its left side (a tick mark), is no
+  horizontal bar.
 * **Lines over stacked areas** (2604.20779v1-027): on a graph with a
   second scale, the data lines in the colour that scale's labels are
   drawn in, which no band has, are read beside the bands (and on that
@@ -825,7 +829,7 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   plot's width, on a y tick (within 0.5 pt), are a grid line, not data
   (that page's grid rows, all in one path with no drawing order to part
   them, chained into one line zigzagging between them).
-* **Outlines of several boxes in one filled path** (parts.paired_rings):
+* **Outlines of several boxes in one filled path** (outlined_strokes.paired_rings):
   a filled path whose contours pair up, each an outer box and an inner
   one with every side 0.1 to 2 pt in (corners rounded by curves up to
   0.5 pt long; each box three times its band across), outlines boxes as
@@ -914,8 +918,30 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
 
 A lone category's horizontal bar may fill the plot's height, but a filled
 rectangle over 98% of the plot both ways is the plot's own background, no
-bar (`bars._find_hbars`, pdf-stress seed 14, 37f63b4fab11: matplotlib's
+bar (`bars.find_bars`, pdf-stress seed 14, 37f63b4fab11: matplotlib's
 white axes background read as a second bar to the plot's right side).
+
+SPSS draws an upright whisker and its two caps as one line, the pen going
+back over itself, and a median as a closed line across its box: the first is
+a whisker (`boxes._capped_whisker`), the second a median and no box of its
+own (`boxes._less_medians`; zheng-phd-182).
+
+A violin's median mark that is not filled has the colour of its stroke
+(`violins._mark_ink`, apiace-msr2024-apistic-007).
+
+Bodies that all stand on one level are bars, not candles
+(`finance._ONE_FOOT_PT`, apiace-msr2024-apistic-007).
+
+Two bands of a stack share an edge also where one of them is drawn without
+the other's corners on its straight pieces: the edges are held against each
+other at the corners of both (`areas._same_edge`, JSS2023_microservice_
+evolution-011: matplotlib's path simplifying along 100%).
+
+Bars with a dot before each: where a plot holds as many round markers as
+filled rectangles of one width on the line of 0, each dot on the middle line
+of its own rectangle, the rectangles are bars, those of no height included
+(value 0), beside the dots (`marker_charts._bars_under_dots`,
+green-fuzzing-011: 672 bars and 516 dots in 56 plots).
 
 ### 12.1 Error bars (`--errbars`)
 
@@ -952,6 +978,8 @@ its own value for the other side.
   wholly beyond the plot's edge (within 0.3 pt): seaborn's black x tick
   under each pair of coloured bars at one x kept every series' bars on
   every marker (pdf-stress seed 14, 8cf5fc0d2388).
+* A bar's error bar under 1 pt long counts when its middle is at the bar's
+  end, within a tenth of its length (2411.16433v1-211: 0.3 pt).
 * A chain is not a bar if it spans 90% or more of the plot (grid line,
   axis, frame), does not come within 0.6 x size of the marker's centre, or
   reaches no further than 0.55 x size beyond the centre on either side

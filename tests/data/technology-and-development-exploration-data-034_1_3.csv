@@ -1,0 +1,292 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,band-upper,% children who received a BCG immunization,0,1984.999,77.907,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,1984.999,20.676,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,1984.999,49.294,black,#000000
+1,3,band-upper,% children who received a BCG immunization,0,1990,98.523,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,1990,68.294,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,1990,83.408,black,#000000
+1,3,band-upper,% children who received a BCG immunization,0,1995,94.922,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,1995,68.809,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,1995,81.866,black,#000000
+1,3,band-upper,% children who received a BCG immunization,0,2000.001,95.183,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,2000.001,69.242,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,2000.001,82.21,black,#000000
+1,3,band-upper,% children who received a BCG immunization,0,2004.999,97.226,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,2004.999,75.888,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,2004.999,86.557,black,#000000
+1,3,band-upper,% children who received a BCG immunization,0,2010,101.269,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,2010,81.714,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,2010,91.489,black,#000000
+1,3,band-upper,% children who received a BCG immunization,0,2015,101.765,darkslategray,#333333
+1,3,band-lower,% children who received a BCG immunization,0,2015,79.066,darkslategray,#333333
+1,3,line,% children who received a BCG immunization,0,2015,90.418,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,1985.002,84.663,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,1985.002,25.854,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,1985.002,55.261,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,1990,96.197,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,1990,62.668,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,1990,79.432,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,1995,91.661,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,1995,61.375,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,1995,76.516,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,2000,95.341,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,2000,59.268,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,2000,77.302,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,2005,96.873,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,2005,65.833,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,2005,81.351,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,2010,100.77,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,2010,74.123,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,2010,87.447,black,#000000
+1,3,band-upper,% children who received a DPT immunization,0,2014.998,101.8,darkslategray,#333333
+1,3,band-lower,% children who received a DPT immunization,0,2014.998,75.448,darkslategray,#333333
+1,3,line,% children who received a DPT immunization,0,2014.998,88.624,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,1985,87.562,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,1985,17.639,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,1985,52.598,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,1990,95.175,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,1990,57.97,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,1990,76.573,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,1995.001,91.478,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,1995.001,62.37,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,1995.001,76.924,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,1999.999,94.473,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,1999.999,59.025,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,1999.999,76.746,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,2005,95.593,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,2005,66.2,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,2005,80.896,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,2010,99.962,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,2010,75.534,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,2010,87.746,black,#000000
+1,3,band-upper,% children who received a MCV1 immunization,0,2015.001,101.704,darkslategray,#333333
+1,3,band-lower,% children who received a MCV1 immunization,0,2015.001,75.992,darkslategray,#333333
+1,3,line,% children who received a MCV1 immunization,0,2015.001,88.851,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,1985,87.562,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,1985,17.639,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,1985,52.598,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,1990,95.175,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,1990,57.97,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,1990,76.573,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,1994.999,91.478,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,1994.999,62.37,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,1994.999,76.924,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,1999.999,94.473,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,1999.999,59.025,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,1999.999,76.746,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,2005,95.593,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,2005,66.2,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,2005,80.896,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,2010,99.962,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,2010,75.534,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,2010,87.746,black,#000000
+1,3,band-upper,% children who received a measles immunization,0,2015.001,101.704,darkslategray,#333333
+1,3,band-lower,% children who received a measles immunization,0,2015.001,75.992,darkslategray,#333333
+1,3,line,% children who received a measles immunization,0,2015.001,88.851,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,1984.999,91.362,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,1984.999,24.132,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,1984.999,57.745,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,1990,96.465,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,1990,61.642,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,1990,79.054,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,1995,93.194,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,1995,62.18,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,1995,77.689,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,2000.001,95.689,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,2000.001,60.166,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,2000.001,77.927,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,2004.999,96.217,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,2004.999,67.039,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,2004.999,81.628,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,2010,100.32,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,2010,73.829,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,2010,87.072,black,#000000
+1,3,band-upper,% children who received a Pol3 immunization,0,2015,101.274,darkslategray,#333333
+1,3,band-lower,% children who received a Pol3 immunization,0,2015,76.586,darkslategray,#333333
+1,3,line,% children who received a Pol3 immunization,0,2015,88.932,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1960,2e-05,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1960,2e-05,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1960,2e-05,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1964.998,2e-05,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1964.998,2e-05,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1964.998,2e-05,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1969.998,2e-05,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1969.998,2e-05,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1969.998,2e-05,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1974.999,2e-05,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1974.999,2e-05,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1974.999,2e-05,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1980,0.00018,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1980,-0.00014,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1980,2e-05,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1985.001,0.00098,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1985.001,-0.00069,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1985.001,0.00018,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1989.998,0.00828,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1989.998,-0.00402,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1989.998,0.00209,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,1994.999,0.05144,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,1994.999,-0.02021,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,1994.999,0.01566,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,2000,0.29228,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,2000,-0.06894,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,2000,0.11167,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,2005.001,0.61351,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,2005.001,0.03748,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,2005.001,0.32545,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,2010.002,1.05686,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,2010.002,0.44615,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,2010.002,0.7515,black,#000000
+1,3,band-upper,Cellular subscriptions per capita,0,2014.999,1.24104,darkslategray,#333333
+1,3,band-lower,Cellular subscriptions per capita,0,2014.999,0.69389,darkslategray,#333333
+1,3,line,Cellular subscriptions per capita,0,2014.999,0.9675,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1970.001,0.17172,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1970.001,-0.03872,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1970.001,0.0665,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1975,0.20952,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1975,-0.0419,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1975,0.08381,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1979.999,0.24854,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1979.999,-0.04526,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1979.999,0.10164,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1985.001,0.28849,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1985.001,-0.05258,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1985.001,0.11794,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1990.001,0.33057,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1990.001,-0.058,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1990.001,0.13629,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1995,0.37263,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1995,-0.0547,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1995,0.15898,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,1999.999,0.41984,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,1999.999,-0.04358,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,1999.999,0.18813,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,2004.999,0.39142,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,2004.999,-0.02089,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,2004.999,0.18526,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,2010.001,0.37072,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,2010.001,-0.01733,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,2010.001,0.1767,black,#000000
+1,3,band-upper,Fixed telephone subscriptions per capita,0,2015,0.32229,darkslategray,#333333
+1,3,band-lower,Fixed telephone subscriptions per capita,0,2015,-0.03064,darkslategray,#333333
+1,3,line,Fixed telephone subscriptions per capita,0,2015,0.14584,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1960,0.28937,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1960,-0.01143,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1960,0.13897,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1964.999,0.3177,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1964.999,-0.01589,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1964.999,0.15091,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1969.999,0.3456,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1969.999,-0.02864,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1969.999,0.15848,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1975,0.3627,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1975,-0.04157,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1975,0.16057,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1980.001,0.36633,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1980.001,-0.05039,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1980.001,0.15797,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1984.999,0.36116,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1984.999,-0.05545,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1984.999,0.15285,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1990,0.38092,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1990,-0.06579,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1990,0.15756,black,#000000
+1,3,band-upper,Newspaper copies circulated daily per capita,0,1995,0.24794,darkslategray,#333333
+1,3,band-lower,Newspaper copies circulated daily per capita,0,1995,-0.01346,darkslategray,#333333
+1,3,line,Newspaper copies circulated daily per capita,0,1995,0.11724,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1949.998,0.12606,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1949.998,-0.04588,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1949.998,0.04009,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1954.997,0.15243,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1954.997,-0.05251,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1954.997,0.04998,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1960,0.17158,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1960,-0.0534,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1960,0.05909,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1964.999,0.20323,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1964.999,-0.05485,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1964.999,0.0742,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1969.998,0.23489,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1969.998,-0.05582,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1969.998,0.08952,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1975.001,0.27209,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1975.001,-0.05851,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1975.001,0.10678,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1980,0.29755,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1980,-0.06054,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1980,0.11852,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1984.999,0.31015,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1984.999,-0.06302,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1984.999,0.12355,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1990.002,0.33063,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1990.002,-0.06611,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1990.002,0.13226,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,1995.001,0.38635,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,1995.001,-0.08534,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,1995.001,0.15049,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,2004.999,0.33426,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,2004.999,-0.05357,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,2004.999,0.14035,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,2010.002,0.33869,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,2010.002,-0.04734,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,2010.002,0.14566,black,#000000
+1,3,band-upper,Passenger car vehicles per capita,0,2015.001,0.34263,darkslategray,#333333
+1,3,band-lower,Passenger car vehicles per capita,0,2015.001,-0.039,darkslategray,#333333
+1,3,line,Passenger car vehicles per capita,0,2015.001,0.15183,black,#000000
+1,3,band-upper,People with internet access per capita,0,1990,0.00243,darkslategray,#333333
+1,3,band-lower,People with internet access per capita,0,1990,-0.00126,darkslategray,#333333
+1,3,line,People with internet access per capita,0,1990,0.00056,black,#000000
+1,3,band-upper,People with internet access per capita,0,1995,0.02905,darkslategray,#333333
+1,3,band-lower,People with internet access per capita,0,1995,-0.01402,darkslategray,#333333
+1,3,line,People with internet access per capita,0,1995,0.00754,black,#000000
+1,3,band-upper,People with internet access per capita,0,2000,0.19932,darkslategray,#333333
+1,3,band-lower,People with internet access per capita,0,2000,-0.05962,darkslategray,#333333
+1,3,line,People with internet access per capita,0,2000,0.06985,black,#000000
+1,3,band-upper,People with internet access per capita,0,2005,0.38671,darkslategray,#333333
+1,3,band-lower,People with internet access per capita,0,2005,-0.05237,darkslategray,#333333
+1,3,line,People with internet access per capita,0,2005,0.16714,black,#000000
+1,3,band-upper,People with internet access per capita,0,2010,0.54449,darkslategray,#333333
+1,3,band-lower,People with internet access per capita,0,2010,0.06092,darkslategray,#333333
+1,3,line,People with internet access per capita,0,2010,0.3027,black,#000000
+1,3,band-upper,People with internet access per capita,0,2015,0.67414,darkslategray,#333333
+1,3,band-lower,People with internet access per capita,0,2015,0.17337,darkslategray,#333333
+1,3,line,People with internet access per capita,0,2015,0.42373,black,#000000
+1,3,band-upper,Radios per capita,0,1960,0.40485,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1960,-0.10575,darkslategray,#333333
+1,3,line,Radios per capita,0,1960,0.14955,black,#000000
+1,3,band-upper,Radios per capita,0,1965.001,0.52638,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1965.001,-0.12449,darkslategray,#333333
+1,3,line,Radios per capita,0,1965.001,0.20098,black,#000000
+1,3,band-upper,Radios per capita,0,1969.999,0.6193,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1969.999,-0.11854,darkslategray,#333333
+1,3,line,Radios per capita,0,1969.999,0.25034,black,#000000
+1,3,band-upper,Radios per capita,0,1975,0.74511,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1975,-0.16997,darkslategray,#333333
+1,3,line,Radios per capita,0,1975,0.28754,black,#000000
+1,3,band-upper,Radios per capita,0,1980.001,0.84314,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1980.001,-0.17869,darkslategray,#333333
+1,3,line,Radios per capita,0,1980.001,0.33219,black,#000000
+1,3,band-upper,Radios per capita,0,1984.999,0.88358,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1984.999,-0.14308,darkslategray,#333333
+1,3,line,Radios per capita,0,1984.999,0.37022,black,#000000
+1,3,band-upper,Radios per capita,0,1990,0.9626,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1990,-0.06165,darkslategray,#333333
+1,3,line,Radios per capita,0,1990,0.45048,black,#000000
+1,3,band-upper,Radios per capita,0,1995,0.91462,darkslategray,#333333
+1,3,band-lower,Radios per capita,0,1995,-0.04678,darkslategray,#333333
+1,3,line,Radios per capita,0,1995,0.43389,black,#000000
+1,3,band-upper,Television sets per capita,0,1975,0.26793,darkslategray,#333333
+1,3,band-lower,Television sets per capita,0,1975,-0.05907,darkslategray,#333333
+1,3,line,Television sets per capita,0,1975,0.10443,black,#000000
+1,3,band-upper,Television sets per capita,0,1980,0.34393,darkslategray,#333333
+1,3,band-lower,Television sets per capita,0,1980,-0.07042,darkslategray,#333333
+1,3,line,Television sets per capita,0,1980,0.13675,black,#000000
+1,3,band-upper,Television sets per capita,0,1985,0.38766,darkslategray,#333333
+1,3,band-lower,Television sets per capita,0,1985,-0.05368,darkslategray,#333333
+1,3,line,Television sets per capita,0,1985,0.16697,black,#000000
+1,3,band-upper,Television sets per capita,0,1990,0.43965,darkslategray,#333333
+1,3,band-lower,Television sets per capita,0,1990,0.00877,darkslategray,#333333
+1,3,line,Television sets per capita,0,1990,0.22419,black,#000000
+1,3,band-upper,Television sets per capita,0,1995,0.45585,darkslategray,#333333
+1,3,band-lower,Television sets per capita,0,1995,0.02633,darkslategray,#333333
+1,3,line,Television sets per capita,0,1995,0.24109,black,#000000

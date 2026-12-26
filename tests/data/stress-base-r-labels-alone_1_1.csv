@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
+1,1,filled-circle,,0,0.2002,77.034,steelblue,#1f77b4,0.115,0.2853,76.252,77.817
+1,1,filled-circle,,0,1.1,99.035,steelblue,#1f77b4,1.0149,1.1852,98.252,99.817
+1,1,filled-circle,,0,1.6999,50.036,steelblue,#1f77b4,1.6148,1.7851,49.253,50.818
+1,1,filled-circle,,0,6.3001,32.036,steelblue,#1f77b4,6.2149,6.3853,31.253,32.819
+1,1,filled-circle,,0,11.2,69.036,steelblue,#1f77b4,11.1148,11.2851,68.253,69.818
+1,1,filled-circle,,0,12,53.036,steelblue,#1f77b4,11.9148,12.0852,52.254,53.819
+1,1,filled-circle,,0,12.7998,89.036,steelblue,#1f77b4,12.7146,12.885,88.253,89.819

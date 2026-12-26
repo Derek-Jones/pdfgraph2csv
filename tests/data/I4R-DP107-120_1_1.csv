@@ -1,0 +1,49 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,bar,No raw data,0,No raw data,Robustness Checks,19.09,darkgreen,#006000,19.09
+1,1,bar,No intermediate data,0,No intermediate data,Robustness Checks,1.82,orangered,#ff4500,1.82
+1,1,bar,No data dictionary,0,No data dictionary,Robustness Checks,2.73,darkslategray,#1a476f,2.73
+1,1,bar,Unclear documentation,0,Unclear documentation,Robustness Checks,1.82,brown,#90353b,1.82
+1,1,filled-square,No raw data,1,Unclear replication package,Robustness Checks,19.867125584,darkgreen,#006000,
+1,1,filled-square,No intermediate data,1,Unclear replication package,Robustness Checks,18.9252215474,orangered,#ff4500,
+1,1,filled-square,No data dictionary,1,Unclear replication package,Robustness Checks,17.9833175108,darkslategray,#1a476f,
+1,1,filled-square,Unclear documentation,1,Unclear replication package,Robustness Checks,17.0414134743,brown,#90353b,
+1,1,filled-square,Unclear replication package,1,Unclear replication package,Robustness Checks,16.0995094377,slategray,#6e8e84,
+1,1,filled-square,Unclear paper,1,Unclear replication package,Robustness Checks,15.1580911691,sienna,#a0522d,
+1,1,bar,Unclear replication package,0,Unclear replication package,Robustness Checks,1.82,slategray,#6e8e84,1.82
+1,1,bar,Unclear paper,0,Unclear paper,Robustness Checks,7.27,sienna,#a0522d,7.27
+1,1,bar,No raw data,0,No raw data,Replications,12.73,darkgreen,#006000,12.73
+1,1,bar,No intermediate data,0,No intermediate data,Replications,0,orangered,#ff4500,0.00
+1,1,bar,No data dictionary,0,No data dictionary,Replications,2.73,darkslategray,#1a476f,2.73
+1,1,bar,Unclear documentation,0,Unclear documentation,Replications,1.82,brown,#90353b,1.82
+1,1,filled-square,No raw data,1,Unclear replication package,Replications,19.867125584,darkgreen,#006000,
+1,1,filled-square,No intermediate data,1,Unclear replication package,Replications,18.9252215474,orangered,#ff4500,
+1,1,filled-square,No data dictionary,1,Unclear replication package,Replications,17.9833175108,darkslategray,#1a476f,
+1,1,filled-square,Unclear documentation,1,Unclear replication package,Replications,17.0414134743,brown,#90353b,
+1,1,filled-square,Unclear replication package,1,Unclear replication package,Replications,16.0995094377,slategray,#6e8e84,
+1,1,filled-square,Unclear paper,1,Unclear replication package,Replications,15.1580911691,sienna,#a0522d,
+1,1,bar,Unclear replication package,0,Unclear replication package,Replications,0.91,slategray,#6e8e84,0.91
+1,1,bar,Unclear paper,0,Unclear paper,Replications,2.73,sienna,#a0522d,2.73
+1,1,bar,No raw data,0,No raw data,Recoding key variables,18.18,darkgreen,#006000,18.18
+1,1,bar,No intermediate data,0,No intermediate data,Recoding key variables,1.82,orangered,#ff4500,1.82
+1,1,bar,No data dictionary,0,No data dictionary,Recoding key variables,4.55,darkslategray,#1a476f,4.55
+1,1,bar,Unclear documentation,0,Unclear documentation,Recoding key variables,1.82,brown,#90353b,1.82
+1,1,filled-square,No raw data,1,Unclear replication package,Recoding key variables,19.867125584,darkgreen,#006000,
+1,1,filled-square,No intermediate data,1,Unclear replication package,Recoding key variables,18.9252215474,orangered,#ff4500,
+1,1,filled-square,No data dictionary,1,Unclear replication package,Recoding key variables,17.9833175108,darkslategray,#1a476f,
+1,1,filled-square,Unclear documentation,1,Unclear replication package,Recoding key variables,17.0414134743,brown,#90353b,
+1,1,filled-square,Unclear replication package,1,Unclear replication package,Recoding key variables,16.0995094377,slategray,#6e8e84,
+1,1,filled-square,Unclear paper,1,Unclear replication package,Recoding key variables,15.1580911691,sienna,#a0522d,
+1,1,bar,Unclear replication package,0,Unclear replication package,Recoding key variables,3.64,slategray,#6e8e84,3.64
+1,1,bar,Unclear paper,0,Unclear paper,Recoding key variables,4.55,sienna,#a0522d,4.55
+1,1,bar,No raw data,0,No raw data,Extensions using Original Authors’ Data,13.64,darkgreen,#006000,13.64
+1,1,bar,No intermediate data,0,No intermediate data,Extensions using Original Authors’ Data,2.73,orangered,#ff4500,2.73
+1,1,bar,No data dictionary,0,No data dictionary,Extensions using Original Authors’ Data,3.64,darkslategray,#1a476f,3.64
+1,1,bar,Unclear documentation,0,Unclear documentation,Extensions using Original Authors’ Data,2.73,brown,#90353b,2.73
+1,1,filled-square,No raw data,1,Unclear replication package,Extensions using Original Authors’ Data,19.867125584,darkgreen,#006000,
+1,1,filled-square,No intermediate data,1,Unclear replication package,Extensions using Original Authors’ Data,18.9252215474,orangered,#ff4500,
+1,1,filled-square,No data dictionary,1,Unclear replication package,Extensions using Original Authors’ Data,17.9833175108,darkslategray,#1a476f,
+1,1,filled-square,Unclear documentation,1,Unclear replication package,Extensions using Original Authors’ Data,17.0414134743,brown,#90353b,
+1,1,filled-square,Unclear replication package,1,Unclear replication package,Extensions using Original Authors’ Data,16.0995094377,slategray,#6e8e84,
+1,1,filled-square,Unclear paper,1,Unclear replication package,Extensions using Original Authors’ Data,15.1580911691,sienna,#a0522d,
+1,1,bar,Unclear replication package,0,Unclear replication package,Extensions using Original Authors’ Data,0.91,slategray,#6e8e84,0.91
+1,1,bar,Unclear paper,0,Unclear paper,Extensions using Original Authors’ Data,1.82,sienna,#a0522d,1.82

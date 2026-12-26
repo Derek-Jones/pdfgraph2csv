@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5.4,MSE of the predictions made using the existing and our extrapolators at different points t0 in the fuzzing campaign for half of the current campaign length into the future (i.e. m = 0.5t0).,R 3.6.3,R,518,50,450,0.0316228,100

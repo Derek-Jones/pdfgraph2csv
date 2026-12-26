@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,plain,4.10.22,Performance comparison set 4 overview averaged over 8 runs with reduced number of samples,Inkscape 1.2.2,,2864,0,10000,0,1200

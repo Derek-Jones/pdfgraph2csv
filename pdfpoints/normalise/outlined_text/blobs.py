@@ -7,8 +7,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ...geometry import bbox_of, median, union_box
-from ...model import Blob
+from ...geometry import bbox_of, exact_sum, median, union_box
+from ...model import Blob, Text, above_0
+from ...parse import parse_number
 from .common import CAP_HEIGHT
 from .records import Glyph
 
@@ -25,13 +26,32 @@ _BLOB_ROW_GAP = 0.8     # merged lines: glyph middles in rows over 0.8 glyph hei
 _BLOB_ROW_ALIGN = 0.5   # starting within half a glyph height of each other (a column of names)
 
 
-def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
+_SMALL_NUMBERS_MIN = 5   # five numbers of three glyphs or more read (pdf-stress seed 13, c08c2dff4945: 34)
+_SMALL_FRAC = 0.45       # names among them have glyphs 0.45 as tall as the numbers or more (0.71 pt on 1.45, exponents counted)
+
+
+def small_blob_pt(numbers: Sequence[Text]) -> float:
+    """The smallest glyphs an unread word is made of on a page whose
+    outlined numbers were read (`numbers`): 1.5 pt, or less where the
+    numbers themselves are smaller (c08c2dff4945's in 3 pt type drawn at
+    0.45 of its size, its names no larger)."""
+    heights = [t.size * CAP_HEIGHT for t in numbers if t.outlined and len(t.text) >= _VOTE_GLYPHS and parse_number(t.text) is not None]
+    if len(heights) < _SMALL_NUMBERS_MIN:
+        return _BLOB_MIN_PT
+    return min(_BLOB_MIN_PT, _SMALL_FRAC * median(heights))
+
+
+_VOTE_GLYPHS = 3         # a number of three glyphs or more is surely one
+
+
+def blob_items(word: list[Glyph], dashes: Sequence[Dash] = (), least: float = _BLOB_MIN_PT) -> list[Blob]:
     """Unreadable words as text items without text, usable as category
     labels and legend labels.  Slanted (or merged) words are offered letter
-    by letter (flag 'glyph')."""
+    by letter (flag 'glyph').  `least`: the smallest glyphs, by their
+    median height, that make a word (small_blob_pt)."""
     gb = [gl["box"] for gl in word]
     hmed = median(b[3] - b[1] for b in gb)
-    if hmed < _BLOB_MIN_PT:
+    if not hmed or hmed < least:
         return []
     idx = min(gl["path"] for gl in word)
     xs = [(b[0] + b[2]) / 2 for b in gb]
@@ -55,7 +75,7 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
         if len(rows) >= 2 and all(len(r) >= 2 for r in rows) and \
                 all(max(ys[k] for k in r) - min(ys[k] for k in r) <= _BLOB_LINE * hmed for r in rows) and \
                 max(starts) - min(starts) <= _BLOB_ROW_ALIGN * hmed:
-            return [item for r in rows for item in blob_items([word[k] for k in r], dashes)]
+            return [item for r in rows for item in blob_items([word[k] for k in r], dashes, least)]
     if max(ys) - min(ys) > _BLOB_LINE * hmed or len(word) > _BLOB_MAX:
         boxes = [b for b in gb if b[3] - b[1] >= _BLOB_GLYPH_FRAC * hmed]
         wmax = max(b[2] - b[0] for b in gb)
@@ -67,7 +87,7 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
             # distances from the axis, and two of six names fell out of the
             # row (heuristics-improve-precision-erroneous-010)
             box = union_box(gb)
-            mx = sum(xs) / len(xs)
+            mx = exact_sum(xs) / len(xs)
             dboxes = [bbox_of(d) for d in dashes]
             grown = True
             while grown:
@@ -78,17 +98,17 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = ()) -> list[Blob]:
                         box = (min(box[0], db[0]), min(box[1], db[1]), max(box[2], db[2]), max(box[3], db[3]))
                         boxes.append(db)
                         grown = True
-        return [{"value": None, "rotated": True, "angle": 0.0,
-                 "p0": (b[0], b[1]), "p1": (b[2], b[1]),
-                 "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
-                 "bbox": b, "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
-                 "size": hmed / CAP_HEIGHT, "idx": idx, "glyph": True}
+        return [Blob(value=None, rotated=True, angle=0.0,
+                 p0=(b[0], b[1]), p1=(b[2], b[1]),
+                 center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
+                 bbox=b, centres=[((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
+                 size=above_0(hmed / CAP_HEIGHT), idx=idx, glyph=True)
                 for b in boxes]
     ub = union_box(gb)
-    return [{"value": None, "rotated": True, "angle": 0.0,
-             "p0": (ub[0], ub[1]), "p1": (ub[2], ub[1]),
-             "center": (sum((b[0] + b[2]) / 2 for b in gb) / len(gb),
-                        sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),
-             "bbox": union_box(gb),
-             "centres": [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in gb],
-             "size": hmed / CAP_HEIGHT, "idx": idx}]
+    return [Blob(value=None, rotated=True, angle=0.0,
+             p0=(ub[0], ub[1]), p1=(ub[2], ub[1]),
+             center=(exact_sum((b[0] + b[2]) / 2 for b in gb) / len(gb),
+                        exact_sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),
+             bbox=union_box(gb),
+             centres=[((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in gb],
+             size=above_0(hmed / CAP_HEIGHT), idx=idx)]

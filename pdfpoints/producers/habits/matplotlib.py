@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from ...funcscales import FUNC_SCALES, FuncScale, golden_min, lsq_fit
+from ...funcscales import FUNC_SCALES, FuncScale, golden_min, lsq_fit, nice_width
 from ...model import FuncMap, Point
 from ...rules import plug
 
@@ -21,6 +21,9 @@ _SYMLOG_EXACT = 1e-6   # (not narrowed when the grid fits within 1e-6
 _SYMLOG_GAIN = 0.5     # and only to halve the residual)
 _SYMLOG_GRID = 120     # linear-part thresholds tried between the labels
 _SYMLOG_ZERO = 1e-6    # a symlog value within 1e-6 of lt of 0 is 0
+_SYMLOG_K = 10 / 9     # its linear part as long as matplotlib draws it unless told (linscale 1): 1 / (1 - 1/10) decades (mpltest-symlog-few)
+_SYMLOG_FEW = (3, 5)   # labels that leave its threshold and that length open: 0, a decade and the next, on one side or both (mpltest-symlog-few: 5)
+_SYMLOG_NICE = 0.005   # of three labels only when its threshold is 1, 2 or 5 times a power of ten within 0.5%
 
 
 def _symlog_t(v: float, lt: float, k: float) -> float:
@@ -49,7 +52,7 @@ def _symlog_fit(pairs: list[Point]) -> FuncMap | None:
     mags = sorted({abs(v) for v in vals if v != 0})
     if len(pairs) < _SYMLOG_MIN or len(mags) < 2 or all(v > 0 for v in vals) or \
             not all(_nice_magnitude(m) for m in mags) or mags[-1] < 100 * mags[0]:
-        return None
+        return _symlog_few(pairs)
     if len(pairs) < _SYMLOG_MIN_PLAIN and not all(
             abs(math.log10(m) - round(math.log10(m))) < 1e-9 for m in mags):
         return None                       # (four labels: 0 and decades only)
@@ -94,6 +97,41 @@ def _symlog_fit(pairs: list[Point]) -> FuncMap | None:
     # (a real gain only: where every lt fits alike, rounding noise would
     # pull lt off the label it stands on)
     return _as_map(f if f is not None and f[2] < _SYMLOG_GAIN * best[2] else best, pairs)
+
+
+def _symlog_few(pairs: list[Point]) -> FuncMap | None:
+    """The symlog fit of labels 0, a decade and the next one only, on both
+    sides of 0 (-10, -1, 0, 1, 10) or one: they give one ratio for two
+    unknowns, so the linear part is taken as long as matplotlib draws it by
+    default, which leaves the threshold (mpltest-symlog-few: linthresh 2
+    and 20)."""
+    mags = sorted({abs(v) for _, v in pairs if v != 0})
+    if len(pairs) not in _SYMLOG_FEW or len(mags) != 2 or abs(mags[1] / mags[0] - 10) > 1e-6 or \
+            abs(math.log10(mags[0]) - round(math.log10(mags[0]))) > 1e-9 or not any(v == 0 for _, v in pairs) or \
+            len({v for _, v in pairs}) != len(pairs) or any(v < 0 for _, v in pairs) != (len(pairs) == max(_SYMLOG_FEW)):
+        return None
+    at = {v: c for c, v in pairs}
+    side = 1 if mags[0] in at and mags[1] in at else -1
+    far = at[side * mags[1]] - at[0]
+    if far == 0:
+        return None
+    want = (at[side * mags[0]] - at[0]) / far        # (how far out the first decade stands)
+    lo, hi = math.log10(mags[0]) - 2, math.log10(mags[1])
+
+    def ratio(e: float) -> float:
+        lt = 10 ** e
+        return _symlog_t(mags[0], lt, _SYMLOG_K) / _symlog_t(mags[1], lt, _SYMLOG_K)
+    # (falling as the threshold rises: halved down to it)
+    if not ratio(hi) < want < ratio(lo):
+        return None
+    for _ in range(_SYMLOG_REFINE):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ratio(mid) > want else (lo, mid)
+    lt = 10 ** ((lo + hi) / 2)
+    fit = lsq_fit([c for c, _ in pairs], [_symlog_t(v, lt, _SYMLOG_K) for _, v in pairs])
+    if fit is None or (len(pairs) == min(_SYMLOG_FEW) and not nice_width(lt, _SYMLOG_NICE)):
+        return None
+    return _as_map((fit[0], fit[1], fit[2], lt, _SYMLOG_K), pairs)
 
 
 def _solve3(rows: list[tuple[float, float, float]]) -> tuple[float, float, float] | None:

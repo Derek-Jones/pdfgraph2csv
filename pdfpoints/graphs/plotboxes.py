@@ -89,7 +89,7 @@ def find_plot_boxes(paths: list[Path], page: Page) -> list[PlotBox]:
             found.append((r["box"], "background"))
     # (a heat map's tiles fill its plot box: 2610.03095v1-019's sixteen
     # maps, the inner ones with no axes of their own)
-    for b in pt.tile_boxes:
+    for b in (*pt.tile_boxes, *page.axis_facts.number_maps):
         if _plot_sized(b, page_box):
             found.append((b, "heatmap"))
     clips: dict[Box, int] = {}

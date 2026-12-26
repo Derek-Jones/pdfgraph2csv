@@ -40,7 +40,7 @@ import math
 import re
 from collections.abc import Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Callable, TypedDict, cast
+from typing import TYPE_CHECKING, Callable, TypedDict
 
 from ..geometry import (
     ENCLOSE_SLACK_PT,
@@ -51,11 +51,12 @@ from ..geometry import (
     mid_y,
     path_bbox,
     rect_area,
+    same_box,
     width,
 )
 from ..graphs.nongraphs import axis_label_ids, axis_labels, text_boxes
 from ..marks.symbols import symbol_signature
-from ..model import Box, GraphOut, Legend, Symbol, Text, text_of
+from ..model import Box, GraphOut, Legend, Point, Symbol, Text, text_copy
 from ..spatial import BoxGrid, SortedIndex
 
 if TYPE_CHECKING:
@@ -88,14 +89,14 @@ def _band(b: Box, rect: Box) -> bool:
 def _in_bar(box: Box, s: Symbol) -> bool:
     """Whether the centre of a text box lies within bar s (its column,
     between its base and its top)."""
-    if s.get("shape") != "bar" or s.get("base") is None:
+    if s.shape != "bar" or s.base is None:
         return False
     cx, cy = mid_x(box), mid_y(box)
-    if s.get("horizontal"):                # (across is y, along is x)
-        lo, hi = sorted((s["base"], s["cx"]))
-        return abs(cy - s["cy"]) <= s["size"] / 2 and lo <= cx <= hi
-    lo, hi = sorted((s["base"], s["cy"]))
-    return abs(cx - s["cx"]) <= s["size"] / 2 and lo <= cy <= hi
+    if s.horizontal:                # (across is y, along is x)
+        lo, hi = sorted((s.foot(), s.cx))
+        return abs(cy - s.cy) <= s.size / 2 and lo <= cx <= hi
+    lo, hi = sorted((s.foot(), s.cy))
+    return abs(cx - s.cx) <= s.size / 2 and lo <= cy <= hi
 
 
 _BAR_BOX_PT = 0.5  # a box is a bar's: its sides within 0.5 pt of the bar's (phd-thesis-048)
@@ -122,18 +123,16 @@ def _near_marks(cells: _Cells, x: float, y: float) -> list[tuple[float, float, f
     return [m for di in (-1, 0, 1) for dj in (-1, 0, 1) for m in grid.get((i + di, j + dj), ())]
 
 
-def _is_bar_box(box: Box, s: Symbol) -> bool:
-    """Whether a box is bar s's rectangle (its base, end and sides)."""
-    if s.get("shape") != "bar" or s.get("base") is None:
-        return False
-    half = s["size"] / 2
-    if s.get("horizontal"):
-        lo, hi = sorted((s["base"], s["cx"]))
-        sides = (lo, s["cy"] - half, hi, s["cy"] + half)
-    else:
-        lo, hi = sorted((s["base"], s["cy"]))
-        sides = (s["cx"] - half, lo, s["cx"] + half, hi)
-    return all(abs(a - b) <= _BAR_BOX_PT for a, b in zip(box, sides))
+def _bar_box(s: Symbol) -> Box | None:
+    """Bar s's rectangle (its base, end and sides)."""
+    if s.shape != "bar" or s.base is None:
+        return None
+    half = s.size / 2
+    if s.horizontal:
+        lo, hi = sorted((s.foot(), s.cx))
+        return (lo, s.cy - half, hi, s.cy + half)
+    lo, hi = sorted((s.foot(), s.cy))
+    return (s.cx - half, lo, s.cx + half, hi)
 
 
 _FOOT_EMS = 0.25  # a label beyond a bar's foot: by a quarter of a font size
@@ -145,15 +144,15 @@ def _beyond_foot(box: Box, s: Symbol, em: float = 0.0) -> bool:
     panel titles above the 0 line), or off the bar's column (across the
     bar, its centre more than half the bar's width and a quarter of a text
     size from the bar's middle: the asterisks beside bars of almost 0)?"""
-    if s.get("shape") != "bar" or s.get("base") is None:
+    if s.shape != "bar" or s.base is None:
         return False
-    k = 0 if s.get("horizontal") else 1
+    k = 0 if s.horizontal else 1
     c = (mid_x(box), mid_y(box))
-    across = s["cy"] if k == 0 else s["cx"]
-    if abs(c[1 - k] - across) > 0.5 * s["size"] + _FOOT_EMS * em:
+    across = s.cy if k == 0 else s.cx
+    if abs(c[1 - k] - across) > 0.5 * s.size + _FOOT_EMS * em:
         return True
-    end = s["cx"] if k == 0 else s["cy"]
-    foot = s["base"]
+    end = s.cx if k == 0 else s.cy
+    foot = s.foot()
     if abs(end - foot) < 1e-6:
         return False
     return c[k] > foot if end < foot else c[k] < foot
@@ -161,10 +160,10 @@ def _beyond_foot(box: Box, s: Symbol, em: float = 0.0) -> bool:
 
 def _gap_to_symbol(box: Box, s: Symbol) -> float:
     """The distance between a box and a marker's box (0 if they touch)."""
-    half = s["size"] / 2
+    half = s.size / 2
     x0, y0, x1, y1 = box
-    dx = max(x0 - (s["cx"] + half), (s["cx"] - half) - x1, 0.0)
-    dy = max(y0 - (s["cy"] + half), (s["cy"] - half) - y1, 0.0)
+    dx = max(x0 - (s.cx + half), (s.cx - half) - x1, 0.0)
+    dy = max(y0 - (s.cy + half), (s.cy - half) - y1, 0.0)
     d: float = (dx * dx + dy * dy) ** 0.5
     return d
 
@@ -175,7 +174,7 @@ def _score(box: Box, s: Symbol) -> float:
     is level with it, one above or below is centred on it, and a marker
     off at a diagonal is unlikely to be the text's."""
     x0, y0, x1, y1 = box
-    off = min(abs((y0 + y1) / 2 - s["cy"]), abs((x0 + x1) / 2 - s["cx"]))
+    off = min(abs((y0 + y1) / 2 - s.cy), abs((x0 + x1) / 2 - s.cx))
     return _gap_to_symbol(box, s) + off
 
 
@@ -203,7 +202,7 @@ def _consistent(got: dict[int, list[LabelLine]], symbols: list[Symbol], unsure: 
     dot and a triangle of the labelled series at one x goes to the
     triangle); a label with no plain winner goes to the marker within
     reach of such a kind, if there is one or one plainly best."""
-    kinds = {}
+    kinds: dict[tuple[str, bool, str], int] = {}
     for k, labels in got.items():
         kinds[symbol_signature(symbols[k])] = kinds.get(symbol_signature(symbols[k]), 0) + len(labels)
     for ln, rs in unsure:
@@ -259,44 +258,51 @@ def _lines(texts: list[Text], apart: AbstractSet[int] = frozenset()) -> list[Lab
     Turned text is kept item by item.  Items whose ids are in `apart` (axis
     labels) join only each other: 2308.04785-006's "0.26" stands 2.7 pt
     after the y label "EST" and was lost with it."""
-    flat = sorted((t for t in texts if (t.get("text") or "").strip() and
-                   t.get("up", (0, 1))[0] == 0),
-                  key=lambda t: t["bbox"][0])
+    flat = sorted((t for t in texts if t.text.strip() and
+                   (t.up or (0, 1))[0] == 0 and not _turned(t)),
+                  key=lambda t: t.bbox[0])
     out: list[LabelLine] = []
     for t in flat:
-        em = t.get("size") or 1.0
+        em = t.size
         # the line this item continues: overlapping it in height (so that
         # subscripts and superscripts join their line) and starting less
         # than 0.6 of the larger size after its end
         ln = None
         for o in reversed(out[-12:]):
             big = max(em, o["size"])
-            lo, hi = max(o["bbox"][1], t["bbox"][1]), min(o["bbox"][3], t["bbox"][3])
+            lo, hi = max(o["bbox"][1], t.bbox[1]), min(o["bbox"][3], t.bbox[3])
             # (two decimal numbers side by side are two values:
             # Seongmin-PhD-036's crowded point labels "0.99" and "9.81",
             # 0.25 em apart; see _SIDE_VALUE)
             if hi - lo > 0 and \
-                    -_LINE_BACK_EMS * big <= t["bbox"][0] - o["bbox"][2] <= _LINE_GAP_EMS * big and \
+                    -_LINE_BACK_EMS * big <= t.bbox[0] - o["bbox"][2] <= _LINE_GAP_EMS * big and \
                     (id(t) in apart) == (id(o["items"][-1]) in apart) and \
-                    not (_SIDE_VALUE.fullmatch(text_of(t).strip()) and
-                         _SIDE_VALUE.fullmatch(text_of(o["items"][-1]).strip())):
+                    not (_SIDE_VALUE.fullmatch(t.text.strip()) and
+                         _SIDE_VALUE.fullmatch(o["items"][-1].text.strip())):
                 ln = o
                 break
         if ln is not None:
-            ln["text"] += " " + text_of(t).strip()
-            ln["bbox"] = (ln["bbox"][0], min(ln["bbox"][1], t["bbox"][1]),
-                          max(ln["bbox"][2], t["bbox"][2]), max(ln["bbox"][3], t["bbox"][3]))
+            ln["text"] += " " + t.text.strip()
+            ln["bbox"] = (ln["bbox"][0], min(ln["bbox"][1], t.bbox[1]),
+                          max(ln["bbox"][2], t.bbox[2]), max(ln["bbox"][3], t.bbox[3]))
             ln["items"].append(t)
             ln["size"] = max(ln["size"], em)
         else:
-            out.append({"text": text_of(t).strip(), "bbox": t["bbox"], "size": em,
-                        "base": t["p0"][1], "items": [t]})
-    out += [{"text": text_of(t).strip(), "bbox": t["bbox"], "size": t.get("size") or 1.0,
+            out.append({"text": t.text.strip(), "bbox": t.bbox, "size": em,
+                        "base": t.p0[1], "items": [t]})
+    out += [{"text": t.text.strip(), "bbox": t.bbox, "size": t.size,
              "items": [t]} for t in texts
-            if (t.get("text") or "").strip() and t.get("up", (0, 1))[0] != 0]
+            if t.text.strip() and ((t.up or (0, 1))[0] != 0 or _turned(t))]
     return out
 
 
+def _turned(t: Text) -> bool:
+    """Is t set upright, turned a quarter (its up vector unknown):
+    3650212.3652114-010's row name "axion" beside a value "605.3K"."""
+    return bool(t.rotated) and t.up is None and abs(abs(t.angle) - 90) < 1
+
+
+_VALUE_LINE = re.compile(r"[+\-\u2212]?(?:\d+(?:\.\d*)?|\.\d+)[%kKMG]?")   # a value alone on a label line
 _STACK_SIZE_EMS = 0.05  # stacked label lines: sizes within 0.05 of a font size
 _STACK_GAP_EMS = 0.6    # under 0.6 of a font size apart
 _STACK_ALIGN_EMS = 0.5  # aligned within half a font size
@@ -309,6 +315,12 @@ def _stacked(a: LabelLine, b: LabelLine) -> bool:
     to be a label."""
     em = a["size"]
     text = a["text"] + " " + b["text"]
+    # (two values, one over the other, are two labels; and turned words
+    # are no line of a level label: 3650212.3652114-010's "3.4M" over
+    # "3.6M" inside two bars, the row name "axion" turned beside "605.3K")
+    if (_VALUE_LINE.fullmatch(a["text"]) and _VALUE_LINE.fullmatch(b["text"])) or \
+            any(t.rotated for t in a["items"]) != any(t.rotated for t in b["items"]):
+        return False
     return (abs(a["size"] - b["size"]) <= _STACK_SIZE_EMS * em and
             0 <= a["bbox"][1] - b["bbox"][3] < _STACK_GAP_EMS * em and
             (abs(a["bbox"][0] - b["bbox"][0]) < _STACK_ALIGN_EMS * em or
@@ -332,6 +344,49 @@ def _attach_leftovers(got: dict[int, list[LabelLine]], cands: list[LabelLine]) -
                 lns.append(ln)
                 placed[id(ln)] = k
                 break
+
+_BADGE_EMS = (1.0, 3.0)   # a disc round a number: 1 to 3 of its sizes across (2311.12139-014: 1.9)
+_BADGE_ROUND = 0.05       # as wide as high within 5%
+_BADGE_CENTRE_EMS = 0.4   # the number on its middle within 0.4 of its size
+
+
+def _in_badges(ln: LabelLine, graphs: list[GraphOut], page: Page) -> bool:
+    """Is a line of numbers set in discs drawn beside the plots, each number
+    in one of its own: a column of counts, no bar's value (2311.12139-014's
+    numbered circles between its two charts, "codes with unknown impact")?"""
+    if not _NUMERIC.fullmatch(ln["text"]):
+        return False
+    em = ln["size"]
+    for t in ln["items"]:
+        x, y = mid_x(t.bbox), mid_y(t.bbox)
+        if any(g["rect"][0] <= x <= g["rect"][2] and g["rect"][1] <= y <= g["rect"][3] for g in graphs):
+            return False
+        if not any(p.fill and len(p.subpaths) == 1 and p.subpaths[0].segs.has_curves() and
+                   _BADGE_EMS[0] * em <= (b := path_bbox(p))[2] - b[0] <= _BADGE_EMS[1] * em and
+                   abs((b[2] - b[0]) - (b[3] - b[1])) <= _BADGE_ROUND * (b[2] - b[0]) and
+                   abs((b[0] + b[2]) / 2 - x) <= _BADGE_CENTRE_EMS * em and abs((b[1] + b[3]) / 2 - y) <= _BADGE_CENTRE_EMS * em
+                   for p in page.drawn.paths):
+            return False
+    return True
+
+
+_NUMERATOR_CHARS = 4      # a fraction's top: up to four characters ("ds")
+_FRACTION_GAP_EMS = 0.8   # its bar within 0.8 of their size under them (song2025rigorous-004: 0.63)
+_FRACTION_WIDE = 3.0      # and no longer than three times their width (1.6)
+
+
+def _over_fraction_bar(ln: LabelLine, page: Page) -> bool:
+    """Are a few letters the top of a fraction, a short level stroke just
+    under them: part of a formula, no point's name (song2025rigorous-004's
+    "ds" of "ds/dt" under "Chaotic food web")?"""
+    if len(ln["text"].replace(" ", "")) > _NUMERATOR_CHARS or _NUMERIC.fullmatch(ln["text"]):
+        return False
+    x0, y0, x1, _y1 = ln["bbox"]
+    return any(p.stroke and not p.fill and len(p.subpaths) == 1 and len(p.subpaths[0].segs) == 1 and
+               (b := path_bbox(p))[3] - b[1] <= 0.1 and 0 <= y0 - b[1] <= _FRACTION_GAP_EMS * ln["size"] and
+               b[0] <= x0 + 1.0 and b[2] >= x1 - 1.0 and b[2] - b[0] <= _FRACTION_WIDE * (x1 - x0)
+               for p in page.drawn.paths)
+
 
 def _join_split_bar_labels(cands: list[LabelLine], bars: list[Symbol]) -> list[LabelLine]:
     """Two lines of words set one under the other (_stacked) as one name
@@ -390,11 +445,11 @@ def _arrow_label(ln: LabelLine, symbols: list[Symbol], marks: list[int], keys: A
             if k in keys:
                 continue
             s = symbols[k]
-            dx, dy = s["cx"] - tip[0], s["cy"] - tip[1]
+            dx, dy = s.cx - tip[0], s.cy - tip[1]
             d = math.hypot(dx, dy)
             if d > max(_ARROW_MIN_PT, _ARROW_SIZES * size):
                 continue
-            if d > 0.5 * s["size"] and (dx * ux + dy * uy) / d < math.cos(math.radians(_ARROW_AIM_DEG)):
+            if d > 0.5 * s.size and (dx * ux + dy * uy) / d < math.cos(math.radians(_ARROW_AIM_DEG)):
                 continue
             if best is None or d < best[0]:
                 best = (d, k)
@@ -427,18 +482,18 @@ def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], ma
     hits = []
     for k in grid.near(ln["bbox"], reach):
         s = symbols[k]
-        if s["shape"] != "bar" or s.get("base") is None or _gap_to_symbol(ln["bbox"], s) > reach:
+        if s.shape != "bar" or s.base is None or _gap_to_symbol(ln["bbox"], s) > reach:
             continue
         _d, g = graph_for_symbol(graphs, s, page=page)
-        ax = g["x"] if s.get("horizontal") else g["y"]
+        ax = g["x"] if s.horizontal else g["y"]
         mp = ax.get("map")
         if mp is None or mp["kind"] not in ("linear", "log"):
             continue
         try:
-            v = map_number(mp, s["cx"] if s.get("horizontal") else s["cy"])
+            v = map_number(mp, s.cx if s.horizontal else s.cy)
         except (ValueError, ZeroDivisionError, OverflowError):
             continue
-        rng = mp.get("range") or 0.0
+        rng = mp["range"]
         if abs(v - num) <= tol0 + _STATED_RANGE * rng:
             hits.append(k)
     return hits[0] if len(hits) == 1 else None
@@ -446,7 +501,7 @@ def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], ma
 
 _LABEL_MIN_PT = 3.0       # data labels are 3 pt or more
 _LABEL_MIN_TICK = 0.6     # and 0.6 of the tick labels' size
-_LABEL_MAX_TICK = 1.26    # and at most 1.25 times it, and rounding (SoftwareCostEstMetricsManualDefenseSystems-103: LaTeX's 10 over 8 pt, 9.963 / 7.97 = 1.2501)
+_LABEL_MAX_TICK = 1.29    # and at most 1.29 times it (2403.05812v1-008: model names of 6.75 pt by 5.25 pt numbers, 1.286; SoftwareCostEstMetricsManualDefenseSystems-103: LaTeX's 10 over 8 pt, 1.2501)
 _NOTE_BOX_FRAC = 0.5      # a note box is under half the graph
 _BACKING_EMS = 1.0        # a label's own backing box: within a font size of it each way (ARTEAGA_PhD-056)
 _PLOT_BOX_PT = 1.5        # a plot's own box: each side within 1.5 pt of its graph's (ARTEAGA_PhD-056)
@@ -474,21 +529,20 @@ def split_run_values(texts: list[Text]) -> list[Text]:
     are; the list is new only when one is split."""
     out: list[Text] | None = None
     for k, t in enumerate(texts):
-        s = text_of(t).strip()
-        if t.get("rotated") or not _RUN_VALUES.fullmatch(s):
+        s = t.text.strip()
+        if t.rotated or not _RUN_VALUES.fullmatch(s):
             if out is not None:
                 out.append(t)
             continue
         if out is None:
             out = list(texts[:k])
-        x0, y0, x1, y1 = t["bbox"]
+        x0, y0, x1, y1 = t.bbox
         n = len(s)
         at = 0
         for m in _RUN_VALUE.finditer(s):
             a, b = x0 + (x1 - x0) * m.start() / n, x0 + (x1 - x0) * m.end() / n
-            piece = cast(Text, {**t, "text": m.group(0), "bbox": (a, y0, b, y1),
-                                "center": ((a + b) / 2, (y0 + y1) / 2)})
-            piece.pop("glyphs", None)     # (the run's glyphs are not the piece's)
+            piece = text_copy(t, text=m.group(0), bbox=(a, y0, b, y1), center=((a + b) / 2, (y0 + y1) / 2))
+            piece.glyphs = None     # (the run's glyphs are not the piece's)
             out.append(piece)
             at = m.end()
         assert at == n
@@ -519,9 +573,9 @@ def _tile_row(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
         return 0.0
     size = 0.0
     for t in ln["items"]:
-        if not _NUMERIC.fullmatch(text_of(t).strip()):
+        if not _NUMERIC.fullmatch(t.text.strip()):
             return 0.0
-        cx, cy = mid_x(t["bbox"]), mid_y(t["bbox"])
+        cx, cy = mid_x(t.bbox), mid_y(t.bbox)
         hit = next(((x, y, sz) for x, y, sz in tiles if abs(cx - x) <= sz / 4 and abs(cy - y) <= sz / 4), None)
         if hit is None:
             return 0.0
@@ -534,7 +588,7 @@ def _rounded_notes(page: Page, lines: list[LabelLine], boxes: Sequence[Box], gra
     rounded corners) round some line of `lines`, not among `boxes`, each
     smaller than a graph by _NOTE_BOX_FRAC.  Only the paths whose box
     holds a line's box are looked at (a subpath's box holds no more)."""
-    if page.drawn is None or not lines:
+    if not lines:
         return []
     by_x = SortedIndex(lines, key=lambda ln: ln["bbox"][0])
     slack = ENCLOSE_SLACK_PT
@@ -547,41 +601,92 @@ def _rounded_notes(page: Page, lines: list[LabelLine], boxes: Sequence[Box], gra
             any(rect_area(b) < _NOTE_BOX_FRAC * rect_area(g["rect"]) for g in graphs)]
 
 
-def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend, names: set[str], boxes: list[Box],
-                    is_marker: Callable[[Symbol], bool], *, page: Page) -> None:
-    """Set s["label"] on each symbol that has a data label.  `names` are
-    the legend entries' names; `boxes` the note boxes (nongraphs.text_boxes);
-    only symbols for which is_marker(s) holds take part (frames and boxes
-    classified as big squares would otherwise lie nearest to every text)."""
-    if not graphs or not symbols or not texts:
-        return
-    texts = split_run_values(texts)
+def _pieces(ln: LabelLine) -> list[LabelLine]:
+    """A line's texts, each a line of its own."""
+    return [{"text": t.text.strip(), "bbox": t.bbox, "size": ln["size"], "items": [t], "piece": True} for t in ln["items"]]
+
+
+class _Notes:
+    """The boxes that hold notes, not data labels: the small ones of the
+    page, and those with rounded corners round a line with other words.
+    (A line in a box with rounded corners holding other words too is a
+    note: Fuchs_PhD-062's call-outs "Best Energy Efficiency" and
+    "Simplification Power Saving", arrows leading from them; a box round
+    one value is ggplot's geom_label - small-steps-OBHDP-ECformat-034.)"""
+
+    def __init__(self, small: list[Box], lines: list[LabelLine], texts: list[Text], boxes: list[Box],
+                 graphs: list[GraphOut], page: Page) -> None:
+        self.small, self.texts = small, texts
+        self._rounded: list[Box] | None = None
+        self._ask = (lines, boxes, graphs, page)
+
+    def rounded(self) -> list[Box]:
+        """(Found when first asked for, and only among the paths round some
+        line: finding rounded corners flattens every curve, and a scatter
+        plot's thousands of round markers were a sixth of its page's time.)"""
+        if self._rounded is None:
+            lines, boxes, graphs, page = self._ask
+            self._rounded = _rounded_notes(page, lines, boxes, graphs)
+        return self._rounded
+
+    def hold(self, ln: LabelLine) -> bool:
+        """Is this line in a note's box?"""
+        mine = {id(t) for t in ln["items"]}
+        return any(encloses(b, ln["bbox"]) and not _own_backing(b, ln) for b in self.small) or any(
+            encloses(b, ln["bbox"]) and any(id(t) not in mine and t.text.strip() and encloses(b, t.bbox)
+                                            for t in self.texts) for b in self.rounded())
+
+
+def _own_backing(b: Box, ln: LabelLine) -> bool:
+    """A box hugging the label alone, within a font size each way, is its
+    own backing, no note: ARTEAGA_PhD-056's white boxes behind the counts
+    printed in the stacked bars, "11", "13", "10", "8"."""
+    pad = _BACKING_EMS * (ln["size"] or 1.0)
+    lb = ln["bbox"]
+    return lb[0] - b[0] <= pad and b[2] - lb[2] <= pad and lb[1] - b[1] <= pad and b[3] - lb[3] <= pad
+
+
+_SAME_LEVEL_PT = 0.5   # a tick label printed again: its middle at the same height within 0.5 pt (ICSE24_Extrapolation-007: 0)
+
+
+def _axes_own(graphs: list[GraphOut], texts: list[Text]) -> set[int]:
+    """The ids of the texts that label the axes."""
     own = {i for g in graphs for i in axis_label_ids(g)}
-    names = _name_parts(names)
-    # (the keys' places in this list of symbols: the steps below work with
-    # positions)
-    keys = legend.positions(symbols)
-    keys_at = [(symbols[i]["cx"], symbols[i]["cy"]) for i in keys]
-    tick = median((t["size"] for g in graphs for t in axis_labels(g)), 0.0)
-    least = max(_LABEL_MIN_PT, _LABEL_MIN_TICK * tick)
-    most = _LABEL_MAX_TICK * tick if tick else float("inf")
+    # (and the same labels printed again beside another panel of the row,
+    # read on this one's scale: ICSE24_Extrapolation-007's last map, its
+    # "25", "50" and "75" just left of the cells' values)
+    levels: dict[str, list[float]] = {}
+    for g in graphs:
+        for _v, t in g["y"].get("labels") or ():
+            if isinstance(t, Text) and not t.rotated:
+                levels.setdefault(t.text.strip(), []).append(mid_y(t.bbox))
+    own |= {id(t) for t in texts if any(abs(mid_y(t.bbox) - y) <= _SAME_LEVEL_PT for y in levels.get(t.text.strip(), ())) and
+            not any(g["rect"][0] <= mid_x(t.bbox) <= g["rect"][2] and g["rect"][1] <= mid_y(t.bbox) <= g["rect"][3]
+                    for g in graphs)}
+    return own
+
+
+def _note_boxes(symbols: list[Symbol], is_marker: Callable[[Symbol], bool], boxes: list[Box],
+                graphs: list[GraphOut]) -> tuple[list[tuple[float, float, float]], list[Symbol], list[Box]]:
+    """The boxes of the page that may hold a note, less those that are bars,
+    markers, tiles, plots and panels; and the heat-map tiles (x, y, size)."""
     # note boxes: not bars (a bar's value is often printed inside it) and
     # not square markers (charts print a point's id inside its marker)
-    bar_tops = [(s["cx"], s["cy"]) for s in symbols if s["shape"] == "bar" and not s.get("horizontal")]
+    bar_tops = [(s.cx, s.cy) for s in symbols if s.shape == "bar" and not s.horizontal]
     # (horizontal bars: their far ends - 2305.15675v1 page 7's segments)
-    bar_ends = [(s["cx"], s["cy"]) for s in symbols if s["shape"] == "bar" and s.get("horizontal")]
+    bar_ends = [(s.cx, s.cy) for s in symbols if s.shape == "bar" and s.horizontal]
     # (and heat-map tiles: a cell's value printed in it, 2308.04785-006)
     # (a tile by its larger side: 3030207.3030221-007's cells 6.1 pt wide,
     # 7.1 high, each red one with its number in it)
-    marker_boxes = [(s["cx"], s["cy"], max(s["size"], s.get("w", 0.0), s.get("h", 0.0)) if s["shape"] == "tile" else s["size"])
-                    for s in symbols if s["shape"] in ("square", "tile") and is_marker(s)]
+    marker_boxes = [(s.cx, s.cy, max(s.size, (s.w or 0.0), (s.h or 0.0)) if s.shape == "tile" else s.size)
+                    for s in symbols if s.shape in ("square", "tile") and is_marker(s)]
     tiles = [(x, y, sz) for (x, y, sz), s in zip(marker_boxes, (s for s in symbols
-             if s["shape"] in ("square", "tile") and is_marker(s))) if s["shape"] == "tile"]
+             if s.shape in ("square", "tile") and is_marker(s))) if s.shape == "tile"]
     # (the marks filed by place, so that each box meets those near it only:
     # 25 000 square markers against 25 000 boxes, two such tests, took over
     # a minute - pdf-stress bundle of 2026-12-15, seed 4, 1897c3b50559)
     marker_cells = _cells(marker_boxes)
-    bar_syms = [s for s in symbols if s.get("shape") == "bar" and s.get("base") is not None]
+    bar_syms = [s for s in symbols if s.shape == "bar" and s.base is not None]
     small_boxes = [b for b in boxes if any(rect_area(b) < _NOTE_BOX_FRAC * rect_area(g["rect"]) for g in graphs)
                    and not any(abs(mid_x(b) - x) < _BAR_END_PT and
                                min(abs(b[3] - y), abs(b[1] - y)) < _BAR_END_PT for x, y in bar_tops)
@@ -604,119 +709,77 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
                    # bar, "180 (1)" inside at its end)
                    and not any(abs(b[0] - g["rect"][0]) <= _BAR_END_PT and abs(b[1] - g["rect"][1]) <= _BAR_END_PT
                                and abs(b[3] - g["rect"][3]) <= _BAR_END_PT for g in graphs)]
-    # (graphs' titles are no labels: 2020.01.30.927558.full-030's "E5",
-    # inside the top of its panel over a bar)
-    from ..text.titles import find_title
-    titles = {find_title(g["rect"], texts, symbols, page=page) for g in graphs} - {""}
-    tall_bars = [(s["cx"], s["cy"], s["size"]) for s in symbols if s["shape"] == "bar" and not s.get("horizontal")
-                 and any(g["rect"][0] <= s["cx"] <= g["rect"][2] and s["cy"] > g["rect"][3] - _AT_TOP_PT
-                                                   for g in graphs)]
-    cands = []
-    # (tiny items - specks of text 0.1 pt high - are dropped before lines
-    # are made, so that they join nothing)
+    return tiles, bar_syms, small_boxes
+
+
+def _swatches(tiles: list[tuple[float, float, float]], bar_syms: list[Symbol], boxes: list[Box]) -> list[Box]:
+    """The boxes that are a legend's swatches, no bar's and no tile's."""
     # (a short bar is no swatch: phd-thesis-048's bars of 9.6 pt, their
     # values "764 (2)" printed at their ends)
     # (nor is a heat map's tile: each cell's value starts just right of the
     # tile before it - 2610.03095v1-019's 8 pt cells, 4 pt values)
     tile_cells = _cells(tiles, max((sz / 4 for _x, _y, sz in tiles), default=_BAR_END_PT))
-    swatches = [b for b in boxes if not any(_is_bar_box(b, s) for s in bar_syms) and
+    bar_boxes = SortedIndex([q for s in bar_syms if (q := _bar_box(s)) is not None], key=lambda q: q[0])
+    swatches = [b for b in boxes if not any(same_box(b, q, _BAR_BOX_PT) for q in bar_boxes.between(b[0] - 2 * _BAR_BOX_PT, b[0] + 2 * _BAR_BOX_PT)) and
                 not any(abs(mid_x(b) - x) <= sz / 4 and abs(mid_y(b) - y) <= sz / 4 and
                         abs(max(width(b), height(b)) - sz) <= sz / 4
                         for x, y, sz in _near_marks(tile_cells, mid_x(b), mid_y(b)))]
-    lines = [ln for ln in _lines([t for t in texts if (t.get("size") or 0) >= least], own)
-             if not _after_swatch(ln, swatches)]
-    # labels at the free ends of arrows first: an arrow says which point
-    # they name, even when the text is part of a legend name ("-O1" of
-    # "GCC -O1,-O2,-O3, -Os") or bigger than tick labels (up to twice
-    # their size: 8.7 pt over 5.9 pt there)
-    got = {}                               # symbol index -> [lines]
-    arrowed = set()
-    marks0 = [k for k, s in enumerate(symbols) if is_marker(s)]
-    # (a line in a box with rounded corners holding other words too is a
-    # note: Fuchs_PhD-062's call-outs "Best Energy Efficiency" and
-    # "Simplification Power Saving", arrows leading from them; a box
-    # round one value is ggplot's geom_label - small-steps-OBHDP-
-    # ECformat-034)
-    # (found when first asked for, and only among the paths round some
-    # line: finding rounded corners flattens every curve, and a scatter
-    # plot's thousands of round markers were a sixth of its page's time)
-    rounded_got: list[list[Box]] = []
+    return swatches
 
-    def rounded() -> list[Box]:
-        if not rounded_got:
-            rounded_got.append(_rounded_notes(page, lines, boxes, graphs))
-        return rounded_got[0]
 
-    def own_backing(b: Box, ln: LabelLine) -> bool:
-        # (a box hugging the label alone, within a font size each way, is
-        # its own backing, no note: ARTEAGA_PhD-056's white boxes behind
-        # the counts printed in the stacked bars, "11", "13", "10", "8")
-        pad = _BACKING_EMS * (ln["size"] or 1.0)
-        lb = ln["bbox"]
-        return lb[0] - b[0] <= pad and b[2] - lb[2] <= pad and lb[1] - b[1] <= pad and b[3] - lb[3] <= pad
+def _centred_on(ln: LabelLine, grid: BoxGrid[int], symbols: list[Symbol]) -> list[int | None]:
+    """The mark each text of a line is centred on, if any."""
+    on = []
+    for t in ln["items"]:
+        tc = (mid_x(t.bbox), mid_y(t.bbox))
+        hit = [k for k in grid.near((tc[0], tc[1], tc[0], tc[1]), 0.0)
+               if abs(symbols[k].cx - tc[0]) <= symbols[k].size / 2
+               and abs(symbols[k].cy - tc[1]) <= symbols[k].size / 2]
+        on.append(min(hit, key=lambda k: math.hypot(symbols[k].cx - tc[0],
+                                                    symbols[k].cy - tc[1])) if hit else None)
+    return on
 
-    def in_note(ln: LabelLine) -> bool:
-        mine = {id(t) for t in ln["items"]}
-        return any(encloses(b, ln["bbox"]) and not own_backing(b, ln) for b in small_boxes) or any(
-            encloses(b, ln["bbox"]) and any(id(t) not in mine and text_of(t).strip() and encloses(b, t["bbox"])
-                                            for t in texts) for b in rounded())
-    for ln in lines:
-        if least <= ln["size"] <= 2 * (most / _LABEL_MAX_TICK) and len(ln["text"]) <= MAX_CHARS and \
-                not any(id(t) in own for t in ln["items"]) and not in_note(ln) and \
-                _arrow_label(ln, symbols, marks0, keys.keys(), got, page=page):
-            arrowed.add(id(ln))
-    lines = [ln for ln in lines if id(ln) not in arrowed]
-    for ln in lines:
-        txt, em = ln["text"], ln["size"]
-        in_tiles = _tile_row(ln, tiles)
-        if (len(txt) > MAX_CHARS or len(txt.split()) > MAX_WORDS) and not in_tiles or \
-                not least <= em <= max(most, _in_tile_most(ln, tiles),
-                                       _TILE_LABEL_FRAC * in_tiles):
+
+def _ranked(near: list[int], ln: LabelLine, symbols: list[Symbol], keys: dict[int, str]) -> list[tuple[float, int]]:
+    """The marks a label may belong to, the best first: (score, mark), one a
+    spot."""
+    # best score per spot (coincident markers - a point drawn twice,
+    # a legend key on its sample - count as one spot)
+    spots: dict[Point, tuple[float, int]] = {}
+    for k in near:
+        if _beyond_foot(ln["bbox"], symbols[k], ln["size"]):
             continue
-        if any(id(t) in own for t in ln["items"]) or "=" in txt or ":" in txt:
-            continue
-        if txt in names and (not keys_at or any(
-                ln["bbox"][0] - _KEY_LABEL_EMS * em <= kx <= ln["bbox"][0] + 0.5 * em and
-                abs(ky - mid_y(ln["bbox"])) <= em for kx, ky in keys_at)):
-            # (a legend name is no data label beside its own key; the same
-            # name beside a point of a graph with no key there is: s41586-
-            # 025-09215-4-005's panel a labels its Llama and Centaur dots,
-            # the names of panels b and c's legend keys)
-            continue
-        if txt in titles:
-            continue                       # a graph's title ("E5" over its bars)
-        if in_note(ln):
-            continue
-        cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
-        if any(g["rect"][0] - em <= cx <= g["rect"][2] + em and
-               g["rect"][1] - em <= cy <= g["rect"][3] + em for g in graphs) or any(
-                abs(cx - bx) <= 0.5 * bw and 0 <= ln["bbox"][1] - by <= _OVER_BAR_EMS * em
-                for bx, by, bw in tall_bars):
-            # (or set on top of a bar rising above its plot box:
-            # 2609.07542v1-011's "137 (48.8%)" over a bar past the top
-            # grid line; or reaching its top, the axis ending at the
-            # tallest bar - apiace-jwe-2024-033's rotated "92.02")
-            cands.append(ln)
-    marks = marks0
-    if not marks:
-        return
-    if not cands:
-        for k, lns in got.items():
-            symbols[k]["label"] = " ".join(ln["text"] for ln in lns)
-        return
-    grid: BoxGrid[int] = BoxGrid(max(_LABEL_CELL_PT, *(symbols[k]["size"] for k in marks)))
-    for k in marks:
-        s = symbols[k]
-        h = s["size"] / 2
-        grid.add(k, (s["cx"] - h, s["cy"] - h, s["cx"] + h, s["cy"] + h))
-    # (the bars alone, and those within reach as a set:
-    # no.ntnu_inspera_146721987_149459097-060's ten scatter plots of
-    # 117 120 points, many stacked on one spot, tested every marker
-    # against a list of thousands for every label - 31 s)
-    bar_marks = [k for k in marks if symbols[k].get("shape") == "bar" and symbols[k].get("base") is not None]
+        key = (round(symbols[k].cx, 1), round(symbols[k].cy, 1))
+        if ln.get("piece"):
+            # (an id printed in a marker is centred on it)
+            b, m = ln["bbox"], symbols[k]
+            sc = (math.hypot(mid_x(b) - m.cx, mid_y(b) - m.cy), k)
+        else:
+            sc = (_score(ln["bbox"], symbols[k]), k)
+        if key not in spots or sc < spots[key]:
+            spots[key] = sc
+    ranked = sorted(spots.values())
+    # a point marker within reach wins over bars: a chart of bars with
+    # labelled points over them labels the points (Seongmin-PhD-036's
+    # ratios 5.86 and 8.03, printed over bar tops beside their points)
+    # (squares and rectangles may be short bars: VaskeBeaman2006-003)
+    points = [r for r in ranked if symbols[r[1]].shape not in ("bar", "square", "rectangle", "tile")]
+    if any(r[1] not in keys for r in points):
+        ranked = points
+    # a value printed inside a bar (a segment of a stacked bar) is that
+    # bar's, whatever the neighbouring segments' tops
+    inside = [r for r in ranked if _in_bar(ln["bbox"], symbols[r[1]])]
+    if len(inside) == 1:
+        ranked = inside
+    return ranked
+
+
+def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], tiles: list[tuple[float, float, float]],
+           got: dict[int, list[LabelLine]], bar_marks: list[int], graphs: list[GraphOut], marks: list[int], page: Page,
+           keys: dict[int, str]) -> list[tuple[LabelLine, list[tuple[float, int]]]]:
+    """Give each label line of `queue` its mark: into `got`.  Returned: the
+    lines with no plain winner, with the marks within reach."""
     unsure: list[tuple[LabelLine, list[tuple[float, int]]]] = []  # (line, markers in reach) with no plain winner
-    cands = _join_split_bar_labels(cands, [symbols[k] for k in bar_marks])
-    queue = [ln for ln in cands if id(ln) not in arrowed]
     while queue:
         ln = queue.pop(0)
         # each piece of the line centred on a marker of its own: values
@@ -724,17 +787,9 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         # matrices: "0.40 0.31 0.56" across three squares) - split at once,
         # though one marker would win the whole line
         if not ln.get("piece") and len(ln["items"]) > 1:
-            on = []
-            for t in ln["items"]:
-                tc = (mid_x(t["bbox"]), mid_y(t["bbox"]))
-                hit = [k for k in grid.near((tc[0], tc[1], tc[0], tc[1]), 0.0)
-                       if abs(symbols[k]["cx"] - tc[0]) <= symbols[k]["size"] / 2
-                       and abs(symbols[k]["cy"] - tc[1]) <= symbols[k]["size"] / 2]
-                on.append(min(hit, key=lambda k: math.hypot(symbols[k]["cx"] - tc[0],
-                                                            symbols[k]["cy"] - tc[1])) if hit else None)
+            on = _centred_on(ln, grid, symbols)
             if None not in on and len(set(on)) == len(on):
-                queue[:0] = [{"text": t["text"].strip(), "bbox": t["bbox"], "size": ln["size"],
-                              "items": [t], "piece": True} for t in ln["items"]]
+                queue[:0] = _pieces(ln)
                 continue
         # (a number centred in a heat-map tile is that cell's value, however
         # close its neighbours: 2610.03095v1-019's 4 pt values in 8 pt
@@ -742,8 +797,8 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         if tiles and _NUMERIC.fullmatch(ln["text"]):
             lc = (mid_x(ln["bbox"]), mid_y(ln["bbox"]))
             cell = [k for k in grid.near((lc[0], lc[1], lc[0], lc[1]), 0.0)
-                    if symbols[k]["shape"] == "tile" and abs(symbols[k]["cx"] - lc[0]) <= symbols[k]["size"] / 4
-                    and abs(symbols[k]["cy"] - lc[1]) <= symbols[k]["size"] / 4]
+                    if symbols[k].shape == "tile" and abs(symbols[k].cx - lc[0]) <= symbols[k].size / 4
+                    and abs(symbols[k].cy - lc[1]) <= symbols[k].size / 4]
             if len(cell) == 1:
                 got.setdefault(cell[0], []).append(ln)
                 continue
@@ -770,54 +825,25 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         if not near:
             ln["alone"] = True             # (may still be a second line: _attach_leftovers)
             continue
-        # best score per spot (coincident markers - a point drawn twice,
-        # a legend key on its sample - count as one spot)
-        spots = {}
-        for k in near:
-            if _beyond_foot(ln["bbox"], symbols[k], ln["size"]):
-                continue
-            key = (round(symbols[k]["cx"], 1), round(symbols[k]["cy"], 1))
-            if ln.get("piece"):
-                # (an id printed in a marker is centred on it)
-                b, m = ln["bbox"], symbols[k]
-                sc = (math.hypot(mid_x(b) - m["cx"], mid_y(b) - m["cy"]), k)
-            else:
-                sc = (_score(ln["bbox"], symbols[k]), k)
-            if key not in spots or sc < spots[key]:
-                spots[key] = sc
-        ranked = sorted(spots.values())
+        ranked = _ranked(near, ln, symbols, keys)
         if not ranked:
             continue                       # (only bars it lies beyond the foot of)
-        # a point marker within reach wins over bars: a chart of bars with
-        # labelled points over them labels the points (Seongmin-PhD-036's
-        # ratios 5.86 and 8.03, printed over bar tops beside their points)
-        # (squares and rectangles may be short bars: VaskeBeaman2006-003)
-        def point_mark(k: int) -> bool:
-            return symbols[k]["shape"] not in ("bar", "square", "rectangle", "tile")
-        if any(point_mark(r[1]) and r[1] not in keys for r in ranked):
-            ranked = [r for r in ranked if point_mark(r[1])]
-        # a value printed inside a bar (a segment of a stacked bar) is that
-        # bar's, whatever the neighbouring segments' tops
-        inside = [r for r in ranked if _in_bar(ln["bbox"], symbols[r[1]])]
-        if len(inside) == 1:
-            ranked = inside
         if len(ranked) > 1 and ranked[0][0] >= _RANK_MARGIN * ranked[1][0]:
             if len(ln["items"]) > 1:
                 # ids printed in markers that touch run together into one
                 # line ("4168 7640 1157"): each piece on its own marker
-                queue[:0] = [{"text": t["text"].strip(), "bbox": t["bbox"], "size": ln["size"],
-                              "items": [t], "piece": True} for t in ln["items"]]
+                queue[:0] = _pieces(ln)
                 continue
             # (a lone value printed in a marker - an id in touching big
             # markers, 3368089.3409714-004 - is that marker's, nearest
             # centre first, as the pieces of a joined line are)
             b = ln["bbox"]
             tc = (mid_x(b), mid_y(b))
-            centred = [r for _, r in ranked if r not in keys and symbols[r]["shape"] != "bar" and
-                  abs(symbols[r]["cx"] - tc[0]) <= symbols[r]["size"] / 2 and
-                  abs(symbols[r]["cy"] - tc[1]) <= symbols[r]["size"] / 2]
+            centred = [r for _, r in ranked if r not in keys and symbols[r].shape != "bar" and
+                  abs(symbols[r].cx - tc[0]) <= symbols[r].size / 2 and
+                  abs(symbols[r].cy - tc[1]) <= symbols[r].size / 2]
             if len(ln["items"]) == 1 and centred:
-                k = min(centred, key=lambda r: math.hypot(symbols[r]["cx"] - tc[0], symbols[r]["cy"] - tc[1]))
+                k = min(centred, key=lambda r: math.hypot(symbols[r].cx - tc[0], symbols[r].cy - tc[1]))
                 got.setdefault(k, []).append(ln)
                 continue
             unsure.append((ln, [(sc, r) for sc, r in ranked if r not in keys]))
@@ -828,8 +854,117 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         got.setdefault(k, []).append(ln)
         # the other markers within reach, best first
         ln["close"] = [r for _, r in ranked[1:]]
+    return unsure
+
+
+def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend, names: set[str], boxes: list[Box],
+                    is_marker: Callable[[Symbol], bool], *, page: Page) -> None:
+    """Set s["label"] on each symbol that has a data label.  `names` are
+    the legend entries' names; `boxes` the note boxes (nongraphs.text_boxes);
+    only symbols for which is_marker(s) holds take part (frames and boxes
+    classified as big squares would otherwise lie nearest to every text)."""
+    if not graphs or not symbols or not texts:
+        return
+    texts = split_run_values(texts)
+    own = _axes_own(graphs, texts)
+    names = _name_parts(names)
+    # (the keys' places in this list of symbols: the steps below work with
+    # positions)
+    keys = legend.positions(symbols)
+    keys_at = [(symbols[i].cx, symbols[i].cy) for i in keys]
+    tick = median((t.size for g in graphs for t in axis_labels(g)), 0.0)
+    least = max(_LABEL_MIN_PT, _LABEL_MIN_TICK * tick)
+    most = _LABEL_MAX_TICK * tick if tick else float("inf")
+    tiles, bar_syms, small_boxes = _note_boxes(symbols, is_marker, boxes, graphs)
+    # (graphs' titles are no labels: 2020.01.30.927558.full-030's "E5",
+    # inside the top of its panel over a bar)
+    from ..text.titles import find_title
+    titles = {find_title(g["rect"], texts, symbols, page=page) for g in graphs} - {""}
+    tall_bars = [(s.cx, s.cy, s.size) for s in symbols if s.shape == "bar" and not s.horizontal
+                 and any(g["rect"][0] <= s.cx <= g["rect"][2] and s.cy > g["rect"][3] - _AT_TOP_PT
+                                                   for g in graphs)]
+    cands = []
+    # (tiny items - specks of text 0.1 pt high - are dropped before lines
+    # are made, so that they join nothing)
+    swatches = _swatches(tiles, bar_syms, boxes)
+    lines = [ln for ln in _lines([t for t in texts if t.size >= least], own)
+             if not _after_swatch(ln, swatches)]
+    # labels at the free ends of arrows first: an arrow says which point
+    # they name, even when the text is part of a legend name ("-O1" of
+    # "GCC -O1,-O2,-O3, -Os") or bigger than tick labels (up to twice
+    # their size: 8.7 pt over 5.9 pt there)
+    got: dict[int, list[LabelLine]] = {}   # symbol index -> [lines]
+    arrowed = set()
+    # (a cell made of the numbers in it has its label: 2510.06844v1-039's
+    # four values a cell, "0.78,0.77,0.78,0.76")
+    marks0 = [k for k, s in enumerate(symbols) if is_marker(s) and not (s.cell and s.label)]
+    notes = _Notes(small_boxes, lines, texts, boxes, graphs, page)
+    for ln in lines:
+        if least <= ln["size"] <= 2 * (most / _LABEL_MAX_TICK) and len(ln["text"]) <= MAX_CHARS and \
+                not any(id(t) in own for t in ln["items"]) and not notes.hold(ln) and \
+                _arrow_label(ln, symbols, marks0, keys.keys(), got, page=page):
+            arrowed.add(id(ln))
+    lines = [ln for ln in lines if id(ln) not in arrowed]
+    for ln in lines:
+        txt, em = ln["text"], ln["size"]
+        in_tiles = _tile_row(ln, tiles)
+        if (len(txt) > MAX_CHARS or len(txt.split()) > MAX_WORDS) and not in_tiles or \
+                not least <= em <= max(most, _in_tile_most(ln, tiles),
+                                       _TILE_LABEL_FRAC * in_tiles):
+            continue
+        if any(id(t) in own for t in ln["items"]) or "=" in txt or ":" in txt:
+            continue
+        if txt in names and (not keys_at or any(
+                ln["bbox"][0] - _KEY_LABEL_EMS * em <= kx <= ln["bbox"][0] + 0.5 * em and
+                abs(ky - mid_y(ln["bbox"])) <= em for kx, ky in keys_at)):
+            # (a legend name is no data label beside its own key; the same
+            # name beside a point of a graph with no key there is: s41586-
+            # 025-09215-4-005's panel a labels its Llama and Centaur dots,
+            # the names of panels b and c's legend keys)
+            continue
+        if txt in titles:
+            continue                       # a graph's title ("E5" over its bars)
+        if notes.hold(ln):
+            continue
+        cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
+        if any(g["rect"][0] - em <= cx <= g["rect"][2] + em and
+               g["rect"][1] - em <= cy <= g["rect"][3] + em for g in graphs) or any(
+                abs(cx - bx) <= 0.5 * bw and 0 <= ln["bbox"][1] - by <= _OVER_BAR_EMS * em
+                for bx, by, bw in tall_bars):
+            # (or set on top of a bar rising above its plot box:
+            # 2609.07542v1-011's "137 (48.8%)" over a bar past the top
+            # grid line; or reaching its top, the axis ending at the
+            # tallest bar - apiace-jwe-2024-033's rotated "92.02")
+            cands.append(ln)
+    marks = marks0
+    if not marks:
+        return
+    if not cands:
+        for k, lns in got.items():
+            symbols[k].label = " ".join(ln["text"] for ln in lns)
+        return
+    grid: BoxGrid[int] = BoxGrid(max(_LABEL_CELL_PT, *(symbols[k].size for k in marks)))
+    for k in marks:
+        s = symbols[k]
+        h = s.size / 2
+        grid.add(k, (s.cx - h, s.cy - h, s.cx + h, s.cy + h))
+    # (the bars alone, and those within reach as a set:
+    # no.ntnu_inspera_146721987_149459097-060's ten scatter plots of
+    # 117 120 points, many stacked on one spot, tested every marker
+    # against a list of thousands for every label - 31 s)
+    bar_marks = [k for k in marks if symbols[k].shape == "bar" and symbols[k].base is not None]
+    cands = [ln for ln in cands if not _in_badges(ln, graphs, page) and not _over_fraction_bar(ln, page)]
+    cands = _join_split_bar_labels(cands, [symbols[k] for k in bar_marks])
+    queue = [ln for ln in cands if id(ln) not in arrowed]
+    unsure = _place(queue, grid, symbols, tiles, got, bar_marks, graphs, marks, page, keys)
     _consistent(got, symbols, unsure)
     _attach_leftovers(got, cands)
     for k, lns in got.items():
+        # (a bar's value printed level at its end has no turned words with
+        # it: 3650212.3652114-010's row name "axion" turned just past
+        # "605.3K", both within reach of the bar's end)
+        if symbols[k].shape == "bar" and any(_VALUE_LINE.fullmatch(ln["text"]) and
+                                                not any(t.rotated for t in ln["items"]) for ln in lns):
+            lns = [ln for ln in lns if not any(t.rotated for t in ln["items"])]
         lns.sort(key=lambda ln: (-ln["bbox"][3], ln["bbox"][0]))
-        symbols[k]["label"] = " ".join(ln["text"] for ln in lns)
+        symbols[k].label = " ".join(ln["text"] for ln in lns)

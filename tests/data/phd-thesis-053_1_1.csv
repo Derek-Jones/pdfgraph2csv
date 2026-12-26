@@ -1,0 +1,12 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,bar,,0,arrayBaseOffset,Array,1,com/lmax/disruptor/MultiProducerSequencer,darkslategray,#333333
+1,1,bar,,0,arrayIndexScale,Array,1,com/lmax/disruptor/MultiProducerSequencer,darkslategray,#333333
+1,1,bar,,0,putOrderedInt,Put Ordered,1,com/lmax/disruptor/MultiProducerSequencer,darkslategray,#333333
+1,1,bar,,0,getIntVolatile,Volatile Get,1,com/lmax/disruptor/MultiProducerSequencer,darkslategray,#333333
+1,1,bar,,0,arrayBaseOffset,Array,1,com/lmax/disruptor/RingBufferFields,darkslategray,#333333
+1,1,bar,,0,arrayIndexScale,Array,1,com/lmax/disruptor/RingBufferFields,darkslategray,#333333
+1,1,bar,,0,getObject,Heap Get,1,com/lmax/disruptor/RingBufferFields,darkslategray,#333333
+1,1,bar,,0,compareAndSwapLong,CAS,0.9999,com/lmax/disruptor/Sequence,darkslategray,#333333
+1,1,bar,,0,objectFieldOffset,Offset,0.9999,com/lmax/disruptor/Sequence,darkslategray,#333333
+1,1,bar,,0,putOrderedLong,Put Ordered,1.9998,com/lmax/disruptor/Sequence,darkslategray,#333333
+1,1,bar,,0,putLongVolatile,Volatile Put,0.9999,com/lmax/disruptor/Sequence,darkslategray,#333333

@@ -131,36 +131,36 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,effsize,color,co
 1,3,tile,,0,2,jasper,62.5,0.869,darkcyan,#0b9492,*** 0.869
 1,3,tile,,0,3,jasper,25.001,0.874,darkcyan,#089392,*** 0.874
 1,3,tile,,0,3,jasper,37.499,0.874,darkcyan,#089392,*** 0.874
-1,3,filled-square,,0,0.5,readelf,25.001,,palevioletred,#d15c7c,25 0.013
-1,3,filled-square,,0,0.5,readelf,37.499,0.64,darkseagreen,#7ac485,*** 0.640
-1,3,filled-square,,0,0.5,readelf,50.001,500.697,mediumseagreen,#56bb87,*** 50 0.697
-1,3,filled-square,,0,0.5,readelf,74.999,750.655,darkseagreen,#70c285,*** 75 0.655
-1,3,filled-square,,0,0.5,readelf,87.5,0.539,tan,#b6d48a,*** 0.539
-1,3,filled-square,,0,0.5,readelf,99.999,0.505,tan,#c8d88f,*** 0.505
-1,3,filled-square,,0,0.5,readelf,124.999,0.46,khaki,#d9d98f,0.460
-1,3,filled-square,,0,0.5,readelf,62.5,0.742,mediumseagreen,#3eb18b,*** 0.742
-1,3,filled-square,,0,0.5,readelf,112.498,0.366,burlywood,#eacd85,0.366
-1,3,filled-square,,0,0.75,readelf,25.001,0.006,palevioletred,#d05a7d,0.006
-1,3,filled-square,,0,0.75,readelf,37.499,0.599,darkseagreen,#94cb84,*** 0.599
-1,3,filled-square,,0,0.75,readelf,50.001,0.685,mediumseagreen,#5bbd86,*** 0.685
-1,3,filled-square,,0,0.75,readelf,74.999,0.52,tan,#c0d68c,*** 0.520
-1,3,filled-square,,0,0.75,readelf,87.5,0.332,burlywood,#eac27c,0.332
-1,3,filled-square,,0,0.75,readelf,99.999,0.238,sandybrown,#e9a56c,0.238
-1,3,filled-square,,0,0.75,readelf,62.5,0.667,mediumaquamarine,#68c085,*** 0.667
-1,3,filled-square,,0,1,readelf,25.001,0.002,palevioletred,#cf597e,0.002
-1,3,filled-square,,0,1,readelf,37.499,0.535,tan,#b8d48a,*** 0.535
-1,3,filled-square,,0,1,readelf,50.001,0.648,darkseagreen,#75c385,*** 0.648
-1,3,filled-square,,0,1,readelf,74.999,0.325,burlywood,#eac07a,0.325
-1,3,filled-square,,0,1,readelf,87.5,0.058,palevioletred,#db6976,0.058
-1,3,filled-square,,0,1,readelf,62.5,0.569,darkseagreen,#a5cf86,*** 0.569
-1,3,filled-square,,0,1.5,readelf,25.001,0.084,lightcoral,#e07171,0.084
-1,3,filled-square,,0,1.5,readelf,37.499,0.4,khaki,#e8d58c,0.400
-1,3,filled-square,,0,1.5,readelf,50.001,0.509,tan,#c6d88e,*** 0.509
-1,3,filled-square,,0,1.5,readelf,74.999,0.051,palevioletred,#d96777,0.051
-1,3,filled-square,,0,1.5,readelf,62.5,0.302,burlywood,#eab974,0.302
-1,3,filled-square,,0,2,readelf,25.001,0.178,darksalmon,#e79169,0.178
-1,3,filled-square,,0,2,readelf,37.499,0.242,sandybrown,#e9a66d,0.242
-1,3,filled-square,,0,2,readelf,50.001,0.269,sandybrown,#eaae6f,0.269
-1,3,filled-square,,0,2,readelf,62.5,0.017,palevioletred,#d25d7c,0.017
-1,3,filled-square,,0,3,readelf,25.001,0.49,khaki,#d0db91,*** 0.490
-1,3,filled-square,,0,3,readelf,37.499,0.314,burlywood,#eabc77,0.314
+1,3,tile,,0,0.5,readelf,25.001,0.013,palevioletred,#d15c7c,0.013
+1,3,tile,,0,0.5,readelf,37.499,0.64,darkseagreen,#7ac485,*** 0.640
+1,3,tile,,0,0.5,readelf,50.001,0.697,mediumseagreen,#56bb87,*** 0.697
+1,3,tile,,0,0.5,readelf,74.999,0.655,darkseagreen,#70c285,*** 0.655
+1,3,tile,,0,0.5,readelf,87.5,0.539,tan,#b6d48a,*** 0.539
+1,3,tile,,0,0.5,readelf,99.999,0.505,tan,#c8d88f,*** 0.505
+1,3,tile,,0,0.5,readelf,124.999,0.46,khaki,#d9d98f,0.460
+1,3,tile,,0,0.5,readelf,62.5,0.742,mediumseagreen,#3eb18b,*** 0.742
+1,3,tile,,0,0.5,readelf,112.498,0.366,burlywood,#eacd85,0.366
+1,3,tile,,0,0.75,readelf,25.001,0.006,palevioletred,#d05a7d,0.006
+1,3,tile,,0,0.75,readelf,37.499,0.599,darkseagreen,#94cb84,*** 0.599
+1,3,tile,,0,0.75,readelf,50.001,0.685,mediumseagreen,#5bbd86,*** 0.685
+1,3,tile,,0,0.75,readelf,74.999,0.52,tan,#c0d68c,*** 0.520
+1,3,tile,,0,0.75,readelf,87.5,0.332,burlywood,#eac27c,0.332
+1,3,tile,,0,0.75,readelf,99.999,0.238,sandybrown,#e9a56c,0.238
+1,3,tile,,0,0.75,readelf,62.5,0.667,mediumaquamarine,#68c085,*** 0.667
+1,3,tile,,0,1,readelf,25.001,0.002,palevioletred,#cf597e,0.002
+1,3,tile,,0,1,readelf,37.499,0.535,tan,#b8d48a,*** 0.535
+1,3,tile,,0,1,readelf,50.001,0.648,darkseagreen,#75c385,*** 0.648
+1,3,tile,,0,1,readelf,74.999,0.325,burlywood,#eac07a,0.325
+1,3,tile,,0,1,readelf,87.5,0.058,palevioletred,#db6976,0.058
+1,3,tile,,0,1,readelf,62.5,0.569,darkseagreen,#a5cf86,*** 0.569
+1,3,tile,,0,1.5,readelf,25.001,0.084,lightcoral,#e07171,0.084
+1,3,tile,,0,1.5,readelf,37.499,0.4,khaki,#e8d58c,0.400
+1,3,tile,,0,1.5,readelf,50.001,0.509,tan,#c6d88e,*** 0.509
+1,3,tile,,0,1.5,readelf,74.999,0.051,palevioletred,#d96777,0.051
+1,3,tile,,0,1.5,readelf,62.5,0.302,burlywood,#eab974,0.302
+1,3,tile,,0,2,readelf,25.001,0.178,darksalmon,#e79169,0.178
+1,3,tile,,0,2,readelf,37.499,0.242,sandybrown,#e9a66d,0.242
+1,3,tile,,0,2,readelf,50.001,0.269,sandybrown,#eaae6f,0.269
+1,3,tile,,0,2,readelf,62.5,0.017,palevioletred,#d25d7c,0.017
+1,3,tile,,0,3,readelf,25.001,0.49,khaki,#d0db91,*** 0.490
+1,3,tile,,0,3,readelf,37.499,0.314,burlywood,#eabc77,0.314

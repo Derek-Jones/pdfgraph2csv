@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,1,Stress case area.,R 4.3.3,matplotlib,400,0,2015,0,3e+08

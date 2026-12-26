@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) Python,7,"Severity composition of Semgrep findings across code authors for (a) Python, (b) Java, (c) C. Each bar is normalized to 100% of that author’s total Semgrep findings. The CRITICAL and ERROR severities are merged into a single “Critical + Error” bucket because CRITICAL findings are rare in our corpus (no more than 26 per author/language combination).",Matplotlib v3.10.8,matplotlib,36,0,100,Qwen,Human

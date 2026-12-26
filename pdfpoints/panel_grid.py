@@ -1,0 +1,99 @@
+"""Small multiples: panels in rows and columns, the outer ones carrying the
+scales the others are read on.  The one place that says how boxes make a
+grid and how a panel borrows the scales of its column and row, for every
+step that finds panels: axes.frame_panels and axes.framed_grid (grids of
+frames), graphs.facets (ggplot2's strips), graphs.shared_panels (framed or
+open lattices), graphs.sharing (rows, stacks, cells with no labels) and
+graphs.lattice (what is one graph).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
+from typing import NamedTuple
+
+from .geometry import overlap_area, rect_area
+from .model import Axis, Box, GraphGeometry, axis_copy
+from .model.basic import resolve_named_tuple
+
+Stretch = tuple[float, float]     # from, to: a column's sides or a row's foot and top
+
+
+class Arrangement(NamedTuple):
+    """Boxes in rows and columns: each one's column and row, from 1, left
+    to right and top to bottom."""
+    cols: list[int]
+    rows: list[int]
+
+    @property
+    def size(self) -> tuple[int, int]:
+        """How many columns and rows."""
+        return len(set(self.cols)), len(set(self.rows))
+
+    def full(self, least: int = 1) -> bool:
+        """Is every place of the grid filled, once, with `least` columns
+        and rows or more?"""
+        nc, nr = self.size
+        return min(nc, nr) >= least and len(self.cols) == nc * nr and len(set(zip(self.cols, self.rows))) == nc * nr
+
+
+resolve_named_tuple(Arrangement, globals())
+
+
+def ranks(vals: Sequence[float], near: float, down: bool = False) -> list[int]:
+    """Each value's place, 1 up, among the distinct values (those within
+    `near` of one taken for it), from the least or (`down`) the greatest."""
+    sign = -1 if down else 1
+    levels: list[float] = []
+    for v in sorted(vals, key=lambda v: sign * v):
+        if not levels or abs(v - levels[-1]) > near:
+            levels.append(v)
+    return [next(i for i, lv in enumerate(levels, 1) if abs(v - lv) <= near) for v in vals]
+
+
+def arrange(boxes: Sequence[Box], near: float) -> Arrangement:
+    """Boxes in columns by their left sides and rows by their tops, level
+    within `near` (their other sides may differ: labels of other widths)."""
+    return Arrangement(ranks([b[0] for b in boxes], near), ranks([b[3] for b in boxes], near, down=True))
+
+
+def same_stretch(a: Stretch, b: Stretch, near: float) -> bool:
+    """Do two columns (rows) run from and to the same places?"""
+    return abs(a[0] - b[0]) <= near and abs(a[1] - b[1]) <= near
+
+
+def column_of(b: Box) -> Stretch:
+    return b[0], b[2]
+
+
+def row_of(b: Box) -> Stretch:
+    return b[1], b[3]
+
+
+def stretches(found: Iterable[Stretch], near: float) -> list[Stretch]:
+    """The distinct columns (or rows) among those given, in their order."""
+    out: list[Stretch] = []
+    for s in found:
+        if not any(same_stretch(t, s, near) for t in out):
+            out.append(s)
+    return out
+
+
+def covered_by_half(box: Box, others: Iterable[Box], share: float = 0.5) -> bool:
+    """Does one of the plot boxes `others` share over half (`share`) of
+    itself or of `box`: is a panel there already?"""
+    return any(overlap_area(box, h) > share * min(rect_area(box), rect_area(h)) for h in others)
+
+
+def borrowed(a: Axis, box: Box, along: Stretch | None = None) -> Axis:
+    """Axis `a` of a panel's column or row at the panel itself: at its foot
+    or left side, without labels, marked shared (`along`: running so far)."""
+    pos = box[1] if a["orient"] == "x" else box[0]
+    if along is None:
+        return axis_copy(a, pos=pos, labels=[], shared=True)
+    return axis_copy(a, pos=pos, lo=along[0], hi=along[1], labels=[], shared=True)
+
+
+def shared_panel(xa: Axis, ya: Axis, box: Box) -> GraphGeometry:
+    """A panel on the scales of its column and its row."""
+    return {"x": borrowed(xa, box), "y": borrowed(ya, box), "rect": box}

@@ -323,6 +323,13 @@ side, a colour bar's scale).
       "length": 3.5,                   points                      [internal]
       "direction": "out",              in | out | both | none      [internal]
       "uncertainty_page": 0.02,        spread of tick positions    [new]
+      "scale_uncertainty_page": 0.28,  points: how far off the program's
+                                       tick marks may leave a value
+                                       (pdf-habits.sh)             [new]
+      "label_shift_page": -0.297,      points: no tick marks, the labels'
+                                       distance from the places of
+                                       their numbers, taken off the
+                                       scale (pdf-habits.sh)       [new]
       "implicit": false,               no tick marks: positions
                                        taken from the labels       [new]
       "implicit_method": "label_centres",
@@ -337,9 +344,14 @@ side, a colour bar's scale).
                                        pi | duration | mixed       [new]
       "texts": ["1", "10", "100"],     as written                  [new]
       "values": [1, 10, 100],          numbers they stand for      [new]
-      "positions_page": [90.2, …],                                 [internal]
+      "positions_page": [90.2, …],     each label's tick, or its own
+                                       place where it has none     [internal]
+      "extents_page": [[85.1, 95.3], …],  each label's box along
+                                       the axis                    [internal]
       "unit_text": "ms",               unit written in the labels  [new]
-      "multiplier": 1000,              a "x10^3" written by the axis [new]
+      "multiplier": 3,                 the power of ten of a "x10^3"
+                                       written by the axis ("values"
+                                       are before it)              [new]
       "offset": 1000000,               an offset such as "+1e6"    [new]
       "exponent_form": true,           written as 10^n or 1e5      [new]
       "angle": 45,                     label rotation, degrees     [new]

@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant s etting 1,P1,"2.69996506e+08,6.619064775e+08",dimgray,#595959
+1,1,bar,,0,Bee s etting 2,P1,"5.099491464e+07,3.379052392e+08",dimgray,#595959
+1,1,bar,,0,Cat s etting 3,P1,"2.399979e+08,4.140015823e+08",dimgray,#595959
+1,1,bar,,0,Dog s etting 4,P1,"7.099549397e+07,5.158013176e+08",dimgray,#595959
+1,1,bar,,0,Eel s etting 5,P1,"1.599955827e+08,6.479934246e+08",dimgray,#595959
+1,1,bar,,0,Fox s etting 6,P1,"1.300105548e+08,2.331183162e+08",dimgray,#595959
+1,1,bar,,0,Gnu s etting 7,P1,"1.300060288e+08,4.625116998e+08",dimgray,#595959
+1,1,bar,,0,Ant s etting 1,P2,"1.000074228e+08,2.295110608e+08",dimgray,#595959
+1,1,bar,,0,Bee s etting 2,P2,"1.099963974e+08,5.327920791e+08",dimgray,#595959
+1,1,bar,,0,Cat s etting 3,P2,"1.899941886e+08,8.053955851e+08",dimgray,#595959
+1,1,bar,,0,Dog s etting 4,P2,"2.399933739e+08,9.277933373e+08",dimgray,#595959
+1,1,bar,,0,Eel s etting 5,P2,"7.900206216e+07,3.105000553e+08",dimgray,#595959
+1,1,bar,,0,Ant s etting 1,P3,"1.1999895e+08,9.63594329e+08",dimgray,#595959
+1,1,bar,,0,Bee s etting 2,P3,"9.699760491e+07,1.887042667e+08",dimgray,#595959
+1,1,bar,,0,Cat s etting 3,P3,"1.1999895e+08,5.220925159e+08",dimgray,#595959

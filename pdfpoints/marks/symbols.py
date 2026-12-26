@@ -19,7 +19,7 @@ import collections
 import math
 from collections.abc import Sequence
 from collections.abc import Set as AbstractSet
-from typing import Any, NamedTuple, Optional
+from typing import NamedTuple, Optional
 
 from ..colours import color_name
 from ..context import PRODUCER
@@ -32,9 +32,21 @@ from ..geometry import (
     subpath_bbox,
     vertices,
 )
-from ..model import RGB, Box, PartKey, Path, Point, Subpath, Symbol, resolve_named_tuple
+from ..model import (
+    RGB,
+    Box,
+    MarkerShape,
+    PartKey,
+    Path,
+    Point,
+    Shape,
+    Symbol,
+    resolve_named_tuple,
+)
+from ..outlined_strokes import slanted_stroke
 from ..shapes import RAYS_MIN, VERTEX_SAME_FRAC, as_closed, classify_subpath
 from ..spatial import DisjointSets
+from .dashes import written_dashes
 
 # a straight stroke that may be an arm of a '+', 'x' or '*': (path idx, one end, the other, colour)
 OpenLine = tuple[int, Point, Point, Optional[RGB]]   # (Optional: a quoted "RGB | None" here was a string typeguard could not resolve, dyn6)
@@ -49,6 +61,7 @@ def _containers(boxes: list[Box]) -> list[tuple[int, int]]:
     covering that point are tested (grid index; boxes spanning very many
     cells are tested directly)."""
     cell = max(median(max(b[2] - b[0], b[3] - b[1]) for b in boxes), 1e-3)
+    grid: dict[tuple[int, int], list[int]]
     grid, big = {}, []
     for m, o in enumerate(boxes):
         gx0, gy0, gx1, gy1 = int(o[0] // cell), int(o[1] // cell), int(o[2] // cell), int(o[3] // cell)
@@ -89,7 +102,7 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
     marker_edges = set()    # the edges of polygon markers
     for p in paths:
         holes = set()
-        hole_of = {}        # outer contour -> its holes
+        hole_of: dict[int, list[int]] = {}  # outer contour -> its holes
         inner = set()       # strokes inside a contour (no holes, no letters)
         if p.fill and len(p.subpaths) > 1:
             # a contour inside another contour of the same path is a hole
@@ -119,12 +132,12 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
             if (p.idx, k) in text_parts or k in holes:
                 if (p.idx, k) in blob_parts and p.fill and not p.stroke and \
                         len(p.subpaths) == 1:
-                    ln = _outlined_stroke(sp)
+                    ln = slanted_stroke(sp)
                     if ln:
                         open_lines.append((p.idx, ln[0], ln[1], p.fill_rgb))
                 continue
             c = cls[k]
-            if c and c["size"] < _MARKER_MIN_PT:
+            if c and c.size < _MARKER_MIN_PT:
                 # (a shape under 0.05 pt is no marker: tsai2013-002's dotted
                 # lines, each dot a filled square 0.04 pt wide)
                 c = None
@@ -134,28 +147,28 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
                 # a letter such as 'A', 'e' or 'o'
                 for h in hole_of[k]:
                     ch = cls[h]
-                    if not ch or ch["shape"] != c["shape"] or \
-                            math.hypot(ch["cx"] - c["cx"], ch["cy"] - c["cy"]) > _HOLE_CENTRE * c["size"]:
+                    if not ch or ch.shape != c.shape or \
+                            math.hypot(ch.cx - c.cx, ch.cy - c.cy) > _HOLE_CENTRE * c.size:
                         c = None
                         break
             if c:
                 filled = p.fill
-                if filled and c["shape"] == "circle" and any(
-                        h != k and abs(hc["cx"] - c["cx"]) < _RING_HOLE * c["size"]
+                if filled and c.shape == "circle" and any(
+                        h != k and abs(hc.cx - c.cx) < _RING_HOLE * c.size
                         for h in holes if (hc := classify_subpath(p.subpaths[h]))):
                     filled = False      # a ring: an open circle drawn as outline
                     # (the colour it is painted in, for telling a marker's
                     # face: cheyette2024limited-011's pale annuli)
-                    c["paint_rgb"] = p.fill_rgb
-                if c.get("ring"):
+                    c.paint_rgb = p.fill_rgb
+                if c.ring:
                     filled = False          # only the outline is painted
-                    c["rgb"] = p.fill_rgb if p.fill else p.stroke_rgb
+                    c.rgb = p.fill_rgb if p.fill else p.stroke_rgb
                 else:
-                    c["rgb"] = p.fill_rgb if filled else p.stroke_rgb
-                c["filled"] = filled
-                c["idx"] = p.idx
+                    c.rgb = p.fill_rgb if filled else p.stroke_rgb
+                c.filled = filled
+                c.idx = p.idx
                 if filled and p.stroke and p.stroke_rgb is not None:
-                    c["outline_rgb"] = p.stroke_rgb      # (filled and stroked at once)
+                    c.outline_rgb = p.stroke_rgb      # (filled and stroked at once)
                 syms.append(c)
                 if not sp.segs.has_curves():
                     verts = vertices(sp)
@@ -164,57 +177,19 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
             elif p.stroke and not sp.closed and (end := sp.segs.single_line_end()) is not None:
                 open_lines.append((p.idx, sp.start, end, p.stroke_rgb))
             elif p.fill and not p.stroke and len(p.subpaths) == 1:
-                ln = _outlined_stroke(sp)
+                ln = slanted_stroke(sp)
                 if ln:
                     open_lines.append((p.idx, ln[0], ln[1], p.fill_rgb))
     # a marker's outline stroked as separate edges (seen with Excel via
     # Distiller: each filled diamond, then its four edges) is no '+' or 'x':
     # crossing edges of overlapping diamonds would read as such
+    if len(open_lines) >= 2 and (dashes := written_dashes(paths)):
+        open_lines = [ln for ln in open_lines if ln[0] not in dashes]
     if marker_edges:
         open_lines = [ln for ln in open_lines if _edge_key(ln[1], ln[2]) not in marker_edges]
     syms.extend(match_crossing_strokes(open_lines))
-    syms.sort(key=lambda s: s["idx"])
+    syms.sort(key=lambda s: s.idx)
     return merge_fill_outline(syms)
-
-
-_OUTLINED_MIN_CORNERS = 4  # a stroke drawn as its outline: 4 to 8 corners
-_OUTLINED_MAX_CORNERS = 8  # (the most corners)
-_OUTLINED_MAX_PT = 30      # at most 30 pt long
-_OUTLINED_MIN_WIDTHS = 3   # and 3 widths or more
-
-
-def _outlined_stroke(sp: Subpath) -> tuple[Point, Point] | None:
-    """The centre line (two ends) of a short stroke drawn as its filled
-    outline - one closed contour of 4 to 8 straight edges, its length
-    (along the line through its two farthest corners) at least 3 times its
-    width and at most 30 pt - or None (1356058.1356080-007: Excel's 'x'
-    marker drawn as four filled half-arms, thin hexagons 2.8 pt long)."""
-    if sp.segs.has_curves():
-        return None
-    pts = vertices(sp)
-    if len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6:
-        pts = pts[:-1]
-    if not _OUTLINED_MIN_CORNERS <= len(pts) <= _OUTLINED_MAX_CORNERS:
-        return None
-    a, b = max(((p, q) for i, p in enumerate(pts) for q in pts[i + 1:]),
-               key=lambda pq: math.dist(*pq))
-    L = math.dist(a, b)
-    if L <= 1e-6 or L > _OUTLINED_MAX_PT:
-        return None
-    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-    cx = sum(p[0] for p in pts) / len(pts)
-    cy = sum(p[1] for p in pts) / len(pts)
-    along = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in pts]
-    across = [(p[0] - cx) * -uy + (p[1] - cy) * ux for p in pts]
-    width = max(across) - min(across)
-    length = max(along) - min(along)
-    if width <= 0 or length < _OUTLINED_MIN_WIDTHS * width:
-        return None
-    # (the ends: half a width in from the farthest corners, the caps)
-    lo, hi = min(along) + 0.5 * width, max(along) - 0.5 * width
-    if hi <= lo:
-        return None
-    return ((cx + lo * ux, cy + lo * uy), (cx + hi * ux, cy + hi * uy))
 
 
 def _edge_key(a: Point, b: Point) -> tuple[Point, Point]:
@@ -304,7 +279,7 @@ def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
     middles).  Returns (the symbols, centred on the hub, and the lines
     left over).  Four rays level and upright are a plus, four diagonal a
     cross, others an asterisk."""
-    groups: dict[tuple[Any, ...], list[int]] = collections.defaultdict(list)
+    groups: dict[tuple[int, RGB | None, int, int], list[int]] = collections.defaultdict(list)
     for k, (idx, a, b, rgb) in enumerate(lines):
         for end in (a, b):
             groups[(idx, rgb, round(end[0] / _HUB_SAME_PT), round(end[1] / _HUB_SAME_PT))].append(k)
@@ -329,13 +304,13 @@ def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
         if min(gaps) < _HUB_APART_DEG:
             continue
         tips = [t for _h, t in hub_end]
-        shape = "asterisk"
+        shape: MarkerShape = "asterisk"
         if len(tips) == 4:
             tol = VERTEX_SAME_FRAC * 2 * max(lens)
             level = all(abs(q[0] - hub[0]) <= tol or abs(q[1] - hub[1]) <= tol for q in tips)
             shape = "plus" if level else "cross"
-        out.append({"shape": shape, "cx": hub[0], "cy": hub[1], "size": 2 * max(lens),
-                    "filled": False, "rgb": rgb, "idx": idx, "last": idx})
+        out.append(Symbol(shape=shape, cx=hub[0], cy=hub[1], size=2 * max(lens),
+                    filled=False, rgb=rgb, idx=idx, last=idx))
         taken.update(ks)
     if not taken:
         return [], lines
@@ -379,7 +354,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
     sets = DisjointSets(len(segs))
     # strokes drawn on top of each other (duplicate points: stacks of 30 in
     # the corpus) join each other; only one of each needs comparing
-    first = {}
+    first: dict[tuple[Point, float, RGB | None], int] = {}
     reps = []
     for i, s in enumerate(segs):
         key = (s.mid, s.L, s.rgb)
@@ -401,7 +376,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
     klass = [0] * len(segs)
     for i in reps:
         klass[i] = math.floor(math.log(max(segs[i].L, 1e-9)) / step)
-    grids = {}
+    grids: dict[int, tuple[float, dict[tuple[int, int], list[int]]]] = {}
     for i in reps:
         k = klass[i]
         cell = _CROSS_MID * _CROSS_CLASS ** (k + 1)
@@ -432,7 +407,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
         if len(g) < 2:
             continue
         # bucket by direction (within 10 degrees, wrapping at 180)
-        buckets = []
+        buckets: list[list[_Stroke]] = []
         for s in sorted(g, key=lambda s: s.idx):
             for bk in buckets:
                 d = abs(bk[0].ang - s.ang)
@@ -448,7 +423,7 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
             if min(d, 180 - d) < _PERPENDICULAR_DEG:
                 continue
             aligned = all(axis_aligned(bk[0].a, bk[0].b) for bk in buckets)
-            shape = "plus" if aligned else "cross"
+            shape: MarkerShape = "plus" if aligned else "cross"
         elif len(buckets) == 3 and (diag := _cross_under_bar(buckets)) is not None:
             # (a cross with a level or upright stroke through it is no
             # asterisk - an asterisk's rays are spread evenly - but a cross
@@ -461,10 +436,10 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
             parts = [bk[k] for bk in buckets]
             pts = [p for s in parts for p in (s.a, s.b)]
             x0, y0, x1, y1 = bbox_of(pts)
-            out.append({"shape": shape, "cx": (x0 + x1) / 2, "cy": (y0 + y1) / 2,
-                        "size": max(x1 - x0, y1 - y0), "filled": False,
-                        "rgb": parts[0].rgb, "idx": min(s.idx for s in parts),
-                        "last": max(s.idx for s in parts)})
+            out.append(Symbol(shape=shape, cx=(x0 + x1) / 2, cy=(y0 + y1) / 2,
+                        size=max(x1 - x0, y1 - y0), filled=False,
+                        rgb=parts[0].rgb, idx=min(s.idx for s in parts),
+                        last=max(s.idx for s in parts)))
     return _join_asterisks(stars + out)
 
 
@@ -495,23 +470,23 @@ def _join_asterisks(syms: list[Symbol]) -> list[Symbol]:
     Partners are looked up by drawing order, not by place: thousands of
     markers stacked on one spot (ThomasBockPhD-073) made a search by place
     quadratic."""
-    marks = sorted((s["idx"], k) for k, s in enumerate(syms) if s["shape"] in ("plus", "cross"))
+    marks = sorted((s.idx, k) for k, s in enumerate(syms) if s.shape in ("plus", "cross"))
     if not marks:
         return syms
-    span = max(syms[k]["last"] - syms[k]["idx"] for _, k in marks) + 2
+    span = max(syms[k].last_step - syms[k].idx for _, k in marks) + 2
     # (filed by rounded centre as well, each cell in drawing order: one
     # long path among them widened the window of drawing order for all -
     # ESEUR-102's 82 000 pluses each scanned thousands, 8 s)
     cells = collections.defaultdict(list)
     for i, k in marks:
-        cells[(round(syms[k]["cx"] / _ASTERISK_CELL), round(syms[k]["cy"] / _ASTERISK_CELL))].append((i, k))
+        cells[(round(syms[k].cx / _ASTERISK_CELL), round(syms[k].cy / _ASTERISK_CELL))].append((i, k))
     orders = {c: [i for i, _ in v] for c, v in cells.items()}
     gone = set()
     for k, s in enumerate(syms):
-        if k in gone or s["shape"] not in ("plus", "cross"):
+        if k in gone or s.shape not in ("plus", "cross"):
             continue
-        other = "cross" if s["shape"] == "plus" else "plus"
-        kx, ky = round(s["cx"] / _ASTERISK_CELL), round(s["cy"] / _ASTERISK_CELL)
+        other = "cross" if s.shape == "plus" else "plus"
+        kx, ky = round(s.cx / _ASTERISK_CELL), round(s.cy / _ASTERISK_CELL)
         spot = {(kx + dx, ky + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
         # drawn together: o.idx <= s.last + 2 and o.last >= s.idx - 2
         cands = []
@@ -520,21 +495,21 @@ def _join_asterisks(syms: list[Symbol]) -> list[Symbol]:
             if cell is None:
                 continue
             order = orders[c]
-            lo = bisect.bisect_left(order, s["idx"] - span)
-            hi = bisect.bisect_right(order, s["last"] + 2)
-            cands += [j for _, j in cell[lo:hi] if syms[j]["rgb"] == s["rgb"]]
+            lo = bisect.bisect_left(order, s.idx - span)
+            hi = bisect.bisect_right(order, s.last_step + 2)
+            cands += [j for _, j in cell[lo:hi] if syms[j].rgb == s.rgb]
         for j in sorted(set(cands)):
             o = syms[j]
-            if j in gone or j == k or o["shape"] != other:
+            if j in gone or j == k or o.shape != other:
                 continue
-            tol = _ASTERISK_CENTRE * min(s["size"], o["size"])
-            near = abs(o["cx"] - s["cx"]) <= tol and abs(o["cy"] - s["cy"]) <= tol
+            tol = _ASTERISK_CENTRE * min(s.size, o.size)
+            near = abs(o.cx - s.cx) <= tol and abs(o.cy - s.cy) <= tol
             # drawn one right after the other (in one path, or in
             # consecutive painting operations)
-            together = o["idx"] <= s["last"] + 2 and s["idx"] <= o["last"] + 2
-            if near and together and _ASTERISK_SIZES < o["size"] / s["size"] < 2:
-                s.update({"shape": "asterisk", "size": max(s["size"], o["size"]),
-                          "idx": min(s["idx"], o["idx"]), "last": max(s["last"], o["last"])})
+            together = o.idx <= s.last_step + 2 and s.idx <= o.last_step + 2
+            if near and together and _ASTERISK_SIZES < o.size / s.size < 2:
+                s.shape, s.size, s.idx = "asterisk", max(s.size, o.size), min(s.idx, o.idx)
+                s.last = max(s.last_step, o.last_step)
                 gone.add(j)
                 break
     return [s for k, s in enumerate(syms) if k not in gone]
@@ -545,18 +520,18 @@ _SAME_SIZE = 0.1    # of one size within 10%
 
 
 def _same_place(a: Symbol, b: Symbol) -> bool:
-    tol = max(_SAME_PLACE * max(a["size"], b["size"], 1e-9), PRODUCER.tolerance_pt)
-    return (a["shape"] == b["shape"] and abs(a["idx"] - b["idx"]) <= 2 and
-            abs(a["cx"] - b["cx"]) <= tol and abs(a["cy"] - b["cy"]) <= tol and
-            abs(a["size"] - b["size"]) <= _SAME_SIZE * max(a["size"], b["size"]))
+    tol = max(_SAME_PLACE * max(a.size, b.size, 1e-9), PRODUCER.tolerance_pt)
+    return (a.shape == b.shape and abs(a.idx - b.idx) <= 2 and
+            abs(a.cx - b.cx) <= tol and abs(a.cy - b.cy) <= tol and
+            abs(a.size - b.size) <= _SAME_SIZE * max(a.size, b.size))
 
 
 def _drop_pattern_overlays(syms: list[Symbol]) -> list[Symbol]:
     gone = set()
     for i, a in enumerate(syms):
-        if a["rgb"] is None and a["filled"] and (
-                (i > 0 and syms[i - 1]["rgb"] is not None and _same_place(a, syms[i - 1])) or
-                (i + 1 < len(syms) and syms[i + 1]["rgb"] is not None and _same_place(a, syms[i + 1]))):
+        if a.rgb is None and a.filled and (
+                (i > 0 and syms[i - 1].rgb is not None and _same_place(a, syms[i - 1])) or
+                (i + 1 < len(syms) and syms[i + 1].rgb is not None and _same_place(a, syms[i + 1]))):
             gone.add(i)
     return [s for i, s in enumerate(syms) if i not in gone] if gone else syms
 
@@ -574,7 +549,8 @@ def merge_fill_outline(syms: list[Symbol]) -> list[Symbol]:
     before or after it is a texture laid over that marker, not another
     point: it is dropped first (white fill, pattern fill, black outline is
     one marker).  The two sizes may differ by 15% (the fill reaching the
-    outer edge of the stroke)."""
+    outer edge of the stroke).  A filled diamond and a round outline of its
+    box, in one colour, are one round dot."""
     syms = _drop_pattern_overlays(syms)
     out: list[Symbol] = []
     i = 0
@@ -582,17 +558,25 @@ def merge_fill_outline(syms: list[Symbol]) -> list[Symbol]:
         a = syms[i]
         if i + 1 < len(syms):
             b = syms[i + 1]
-            tol = max(_SAME_PLACE * max(a["size"], b["size"], 1e-9), PRODUCER.tolerance_pt)
-            if (a["shape"] == b["shape"] and a["filled"] != b["filled"] and
-                    b["idx"] - a["idx"] <= 2 and
-                    abs(a["cx"] - b["cx"]) <= tol and abs(a["cy"] - b["cy"]) <= tol and
-                    abs(a["size"] - b["size"]) <= _FILL_OUTLINE_SIZE * max(a["size"], b["size"])):
+            tol = max(_SAME_PLACE * max(a.size, b.size, 1e-9), PRODUCER.tolerance_pt)
+            # (or a filled diamond under a round outline of its box, in one
+            # colour: one round dot - AD1044882-087's Minitab means and
+            # medians, a 1.5 pt diamond filled then a circle stroked)
+            fill_o, line_o = (a, b) if a.filled else (b, a)
+            dot = {fill_o.shape, line_o.shape} == {"diamond", "circle"} and fill_o.shape == "diamond" and \
+                fill_o.rgb == line_o.rgb
+            if ((a.shape == b.shape or dot) and a.filled != b.filled and
+                    b.idx - a.idx <= 2 and
+                    abs(a.cx - b.cx) <= tol and abs(a.cy - b.cy) <= tol and
+                    abs(a.size - b.size) <= _FILL_OUTLINE_SIZE * max(a.size, b.size)):
                 # (sizes within 15%: 1356058.1356080-007's 2.21 pt dots carry
                 # a 1.97 pt outline, their centre line, 11% smaller)
-                fill = a if a["filled"] else b
+                fill = a if a.filled else b
                 m = fill.copy()
-                m["idx"] = min(a["idx"], b["idx"])
-                m["outline_rgb"] = (b if a["filled"] else a)["rgb"]
+                m.idx = min(a.idx, b.idx)
+                m.outline_rgb = (b if a.filled else a).rgb
+                if dot:
+                    m.shape = "circle"
                 out.append(m)
                 i += 2
                 continue
@@ -601,9 +585,9 @@ def merge_fill_outline(syms: list[Symbol]) -> list[Symbol]:
     return out
 
 
-LINE_SHAPES = ("plus", "cross", "asterisk")
+LINE_SHAPES: tuple[Shape, ...] = ("plus", "cross", "asterisk")
 
 
 def symbol_signature(s: Symbol) -> tuple[str, bool, str]:
     """What makes markers of one series alike: shape, filled, colour."""
-    return (s["shape"], s["shape"] in LINE_SHAPES or s["filled"], color_name(s["rgb"])[1])
+    return (s.shape, s.shape in LINE_SHAPES or s.filled, color_name(s.rgb)[1])

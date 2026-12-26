@@ -232,6 +232,13 @@ if _os.environ.get("PDFPOINTS_MARGINS"):
     from .devtools.margins import install as _margins_install
     _margins_install(_os.environ["PDFPOINTS_MARGINS"])
 
+if _os.environ.get("PDFPOINTS_CALLS") or _os.environ.get("PDFPOINTS_WATCH") or _os.environ.get("PDFPOINTS_BREAK"):
+    # (a developer tool: which functions ran and what they returned -
+    # devtools/calls.py; the case index of tests/run_tests.sh --index, and
+    # calls watched or stopped at by name)
+    from .devtools.calls import install as _calls_install
+    _calls_install()
+
 from .pipeline import extract
 
 if _os.environ.get("PDFPOINTS_ROLES"):

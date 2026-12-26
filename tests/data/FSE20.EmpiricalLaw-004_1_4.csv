@@ -444,7 +444,6 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,4,band-upper,,0,1.000064,libjpeg−turbo,119.5305,1,darkgray,#999999
 1,4,band-lower,,0,1.000064,libjpeg−turbo,56.7038,1,darkgray,#999999
 1,4,line,,0,1.000064,libjpeg−turbo,0,1,black,#000000
-1,4,line,,0,1.0193972,libjpeg−turbo,65.438,1,darkgray,#999999
 1,4,band-upper,,0,1.0539959,libjpeg−turbo,130.3485,1,darkgray,#999999
 1,4,band-lower,,0,1.0539959,libjpeg−turbo,68.6834,1,darkgray,#999999
 1,4,line,,0,1.0719186,libjpeg−turbo,15.9971,1,black,#000000
@@ -453,7 +452,6 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,4,line,,0,1.1485074,libjpeg−turbo,33.6883,1,black,#000000
 1,4,band-upper,,0,1.1712661,libjpeg−turbo,152.0571,1,darkgray,#999999
 1,4,band-lower,,0,1.1712661,libjpeg−turbo,92.6186,1,darkgray,#999999
-1,4,line,,0,1.199897,libjpeg−turbo,128.0019,1,darkgray,#999999
 1,4,line,,0,1.2309358,libjpeg−turbo,53.848,1,black,#000000
 1,4,band-upper,,0,1.2344306,libjpeg−turbo,162.8509,1,darkgray,#999999
 1,4,band-lower,,0,1.2344306,libjpeg−turbo,104.5983,1,darkgray,#999999
@@ -653,7 +651,6 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,4,band-upper,,0,51.84632,libjpeg−turbo,972.0232,1,darkgray,#999999
 1,4,band-lower,,0,51.84632,libjpeg−turbo,913.7706,1,darkgray,#999999
 1,4,line,,0,51.98964,libjpeg−turbo,870.7164,1,black,#000000
-1,4,line,,0,52.75989,libjpeg−turbo,946.0554,1,darkgray,#999999
 1,4,band-upper,,0,54.6627,libjpeg−turbo,984.0029,1,darkgray,#999999
 1,4,band-lower,,0,54.6627,libjpeg−turbo,924.5644,1,darkgray,#999999
 1,4,line,,0,55.72509,libjpeg−turbo,874.4918,1,black,#000000
@@ -662,7 +659,6 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,4,line,,0,59.72894,libjpeg−turbo,875.6534,1,black,#000000
 1,4,band-upper,,0,60.71742,libjpeg−turbo,1007.938,1,darkgray,#999999
 1,4,band-lower,,0,60.71742,libjpeg−turbo,946.152,1,darkgray,#999999
-1,4,line,,0,62.44267,libjpeg−turbo,1008.7374,1,darkgray,#999999
 1,4,band-upper,,0,63.99181,libjpeg−turbo,1019.8935,1,darkgray,#999999
 1,4,band-lower,,0,63.99181,libjpeg−turbo,956.9458,1,darkgray,#999999
 1,4,line,,0,63.99181,libjpeg−turbo,876.9603,1,black,#000000

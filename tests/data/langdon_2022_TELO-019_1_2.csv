@@ -24,10 +24,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,line,powerlaw slope -1.61493,0,4.259,32300,fuchsia,#ff00ff
 1,2,line,Number of tests changes,0,4.473,30500,red,#ff0000
 1,2,line,powerlaw slope -1.61493,0,4.598,28500,fuchsia,#ff00ff
-1,2,line,powerlaw slope -1.61493,0,4.964,25300,fuchsia,#ff00ff
-1,2,line,powerlaw slope -1.61493,0,5.351,22330,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,5.479,21750,red,#ff0000
-1,2,line,powerlaw slope -1.61493,0,5.777,19720,fuchsia,#ff00ff
+1,2,line,powerlaw slope -1.61493,0,4.96,25300,fuchsia,#ff00ff
+1,2,line,powerlaw slope -1.61493,0,5.35,22330,fuchsia,#ff00ff
+1,2,line,Number of tests changes,0,5.48,21750,red,#ff0000
+1,2,line,powerlaw slope -1.61493,0,5.78,19720,fuchsia,#ff00ff
 1,2,line,powerlaw slope -1.61493,0,6.24,17410,fuchsia,#ff00ff
 1,2,line,Number of tests changes,0,6.48,16460,red,#ff0000
 1,2,line,powerlaw slope -1.61493,0,6.73,15430,fuchsia,#ff00ff
@@ -99,21 +99,21 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,line,Number of tests changes,0,48.48,703,red,#ff0000
 1,2,line,powerlaw slope -1.61493,0,48.85,628,fuchsia,#ff00ff
 1,2,line,Number of tests changes,0,49.49,682,red,#ff0000
-1,2,line,Number of tests changes,0,50.49,664,red,#ff0000
-1,2,line,Number of tests changes,0,51.51,635,red,#ff0000
+1,2,line,Number of tests changes,0,50.5,664,red,#ff0000
+1,2,line,Number of tests changes,0,51.5,635,red,#ff0000
 1,2,line,Number of tests changes,0,52.5,652,red,#ff0000
-1,2,line,powerlaw slope -1.61493,0,52.74,554,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,53.47,587,red,#ff0000
-1,2,line,Number of tests changes,0,54.47,552,red,#ff0000
-1,2,line,Number of tests changes,0,55.48,538,red,#ff0000
-1,2,line,Number of tests changes,0,56.51,554,red,#ff0000
-1,2,line,powerlaw slope -1.61493,0,56.94,491,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,57.51,520,red,#ff0000
-1,2,line,Number of tests changes,0,58.49,563,red,#ff0000
-1,2,line,Number of tests changes,0,59.48,497,red,#ff0000
-1,2,line,Number of tests changes,0,60.49,454,red,#ff0000
-1,2,line,powerlaw slope -1.61493,0,61.47,434,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,61.52,473,red,#ff0000
+1,2,line,powerlaw slope -1.61493,0,52.7,554,fuchsia,#ff00ff
+1,2,line,Number of tests changes,0,53.5,587,red,#ff0000
+1,2,line,Number of tests changes,0,54.5,552,red,#ff0000
+1,2,line,Number of tests changes,0,55.5,538,red,#ff0000
+1,2,line,Number of tests changes,0,56.5,554,red,#ff0000
+1,2,line,powerlaw slope -1.61493,0,56.9,491,fuchsia,#ff00ff
+1,2,line,Number of tests changes,0,57.5,520,red,#ff0000
+1,2,line,Number of tests changes,0,58.5,563,red,#ff0000
+1,2,line,Number of tests changes,0,59.5,497,red,#ff0000
+1,2,line,Number of tests changes,0,60.5,454,red,#ff0000
+1,2,line,powerlaw slope -1.61493,0,61.5,434,fuchsia,#ff00ff
+1,2,line,Number of tests changes,0,61.5,473,red,#ff0000
 1,2,line,Number of tests changes,0,63,437,red,#ff0000
 1,2,line,Number of tests changes,0,64.5,475,red,#ff0000
 1,2,line,Number of tests changes,0,65.5,436,red,#ff0000
@@ -525,79 +525,79 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,line,Number of tests changes,0,492.4,6.01,red,#ff0000
 1,2,line,Number of tests changes,0,493.5,3.01,red,#ff0000
 1,2,line,Number of tests changes,0,494.6,6.01,red,#ff0000
-1,2,line,Number of tests changes,0,496.2,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,497.3,4,red,#ff0000
-1,2,line,Number of tests changes,0,498.4,1,red,#ff0000
+1,2,line,Number of tests changes,0,496,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,497,4,red,#ff0000
+1,2,line,Number of tests changes,0,498,1,red,#ff0000
 1,2,line,Number of tests changes,0,500,5,red,#ff0000
-1,2,line,Number of tests changes,0,503.4,4,red,#ff0000
-1,2,line,Number of tests changes,0,505.8,5,red,#ff0000
-1,2,line,Number of tests changes,0,507.3,1,red,#ff0000
-1,2,line,Number of tests changes,0,508.5,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,510.4,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,511.6,6.99,red,#ff0000
-1,2,line,Number of tests changes,0,512.4,8.99,red,#ff0000
-1,2,line,Number of tests changes,0,514.7,6.01,red,#ff0000
-1,2,line,Number of tests changes,0,516.3,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,518.3,6.99,red,#ff0000
-1,2,line,Number of tests changes,0,519.5,3.01,red,#ff0000
-1,2,line,powerlaw slope -1.61493,0,519.9,13.82,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,520.3,4,red,#ff0000
-1,2,line,Number of tests changes,0,521.5,1,red,#ff0000
-1,2,line,Number of tests changes,0,523.5,4,red,#ff0000
-1,2,line,Number of tests changes,0,524.3,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,526.3,1,red,#ff0000
-1,2,line,Number of tests changes,0,527.5,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,528.3,6.01,red,#ff0000
-1,2,line,Number of tests changes,0,530.3,9.99,red,#ff0000
-1,2,line,Number of tests changes,0,531.6,1,red,#ff0000
-1,2,line,Number of tests changes,0,532.4,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,534.4,6.99,red,#ff0000
-1,2,line,Number of tests changes,0,535.7,1,red,#ff0000
-1,2,line,Number of tests changes,0,536.5,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,538.1,4,red,#ff0000
-1,2,line,Number of tests changes,0,539.4,5,red,#ff0000
-1,2,line,Number of tests changes,0,540.6,1,red,#ff0000
-1,2,line,Number of tests changes,0,541.8,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,544.3,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,546.4,6.01,red,#ff0000
-1,2,line,Number of tests changes,0,548.1,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,549.4,1,red,#ff0000
-1,2,line,Number of tests changes,0,550.6,6.99,red,#ff0000
-1,2,line,Number of tests changes,0,551.9,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,553.2,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,554.4,6.01,red,#ff0000
-1,2,line,Number of tests changes,0,556.6,8.99,red,#ff0000
-1,2,line,Number of tests changes,0,557.8,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,559.1,2.001,red,#ff0000
-1,2,line,powerlaw slope -1.61493,0,560.4,12.2,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,561.7,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,503,4,red,#ff0000
+1,2,line,Number of tests changes,0,506,5,red,#ff0000
+1,2,line,Number of tests changes,0,507,1,red,#ff0000
+1,2,line,Number of tests changes,0,508,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,510,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,512,6.99,red,#ff0000
+1,2,line,Number of tests changes,0,512,8.99,red,#ff0000
+1,2,line,Number of tests changes,0,515,6.01,red,#ff0000
+1,2,line,Number of tests changes,0,516,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,518,6.99,red,#ff0000
+1,2,line,Number of tests changes,0,519,3.01,red,#ff0000
+1,2,line,powerlaw slope -1.61493,0,520,13.82,fuchsia,#ff00ff
+1,2,line,Number of tests changes,0,520,4,red,#ff0000
+1,2,line,Number of tests changes,0,521,1,red,#ff0000
+1,2,line,Number of tests changes,0,523,4,red,#ff0000
+1,2,line,Number of tests changes,0,524,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,526,1,red,#ff0000
+1,2,line,Number of tests changes,0,528,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,528,6.01,red,#ff0000
+1,2,line,Number of tests changes,0,530,9.99,red,#ff0000
+1,2,line,Number of tests changes,0,532,1,red,#ff0000
+1,2,line,Number of tests changes,0,532,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,534,6.99,red,#ff0000
+1,2,line,Number of tests changes,0,536,1,red,#ff0000
+1,2,line,Number of tests changes,0,536,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,538,4,red,#ff0000
+1,2,line,Number of tests changes,0,539,5,red,#ff0000
+1,2,line,Number of tests changes,0,541,1,red,#ff0000
+1,2,line,Number of tests changes,0,542,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,544,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,546,6.01,red,#ff0000
+1,2,line,Number of tests changes,0,548,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,549,1,red,#ff0000
+1,2,line,Number of tests changes,0,551,6.99,red,#ff0000
+1,2,line,Number of tests changes,0,552,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,553,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,554,6.01,red,#ff0000
+1,2,line,Number of tests changes,0,557,8.99,red,#ff0000
+1,2,line,Number of tests changes,0,558,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,559,2.001,red,#ff0000
+1,2,line,powerlaw slope -1.61493,0,560,12.2,fuchsia,#ff00ff
+1,2,line,Number of tests changes,0,562,3.01,red,#ff0000
 1,2,line,Number of tests changes,0,563,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,564.7,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,566.4,1,red,#ff0000
-1,2,line,Number of tests changes,0,567.8,4,red,#ff0000
-1,2,line,Number of tests changes,0,569.5,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,565,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,566,1,red,#ff0000
+1,2,line,Number of tests changes,0,568,4,red,#ff0000
+1,2,line,Number of tests changes,0,569,3.01,red,#ff0000
 1,2,line,Number of tests changes,0,573,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,576.5,8,red,#ff0000
-1,2,line,Number of tests changes,0,578.3,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,579.2,4,red,#ff0000
-1,2,line,Number of tests changes,0,581.4,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,582.7,6.01,red,#ff0000
-1,2,line,Number of tests changes,0,583.6,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,577,8,red,#ff0000
+1,2,line,Number of tests changes,0,578,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,579,4,red,#ff0000
+1,2,line,Number of tests changes,0,581,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,583,6.01,red,#ff0000
+1,2,line,Number of tests changes,0,584,3.01,red,#ff0000
 1,2,line,Number of tests changes,0,585,1,red,#ff0000
-1,2,line,Number of tests changes,0,587.2,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,589.5,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,591.7,1,red,#ff0000
-1,2,line,Number of tests changes,0,592.6,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,593.5,1,red,#ff0000
-1,2,line,Number of tests changes,0,595.4,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,587,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,589,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,592,1,red,#ff0000
+1,2,line,Number of tests changes,0,593,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,594,1,red,#ff0000
+1,2,line,Number of tests changes,0,595,2.001,red,#ff0000
 1,2,line,powerlaw slope -1.61493,0,605,10.78,fuchsia,#ff00ff
-1,2,line,Number of tests changes,0,607.3,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,609.2,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,610.1,4,red,#ff0000
-1,2,line,Number of tests changes,0,611.1,1,red,#ff0000
+1,2,line,Number of tests changes,0,607,2.001,red,#ff0000
+1,2,line,Number of tests changes,0,609,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,610,4,red,#ff0000
+1,2,line,Number of tests changes,0,611,1,red,#ff0000
 1,2,line,Number of tests changes,0,612,2.001,red,#ff0000
-1,2,line,Number of tests changes,0,614.3,3.01,red,#ff0000
-1,2,line,Number of tests changes,0,616.7,4,red,#ff0000
+1,2,line,Number of tests changes,0,614,3.01,red,#ff0000
+1,2,line,Number of tests changes,0,617,4,red,#ff0000
 1,2,line,Number of tests changes,0,619,1,red,#ff0000
 1,2,line,Number of tests changes,0,620,3.01,red,#ff0000
 1,2,line,Number of tests changes,0,620,2.001,red,#ff0000

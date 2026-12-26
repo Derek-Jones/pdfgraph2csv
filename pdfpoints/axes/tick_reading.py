@@ -16,7 +16,7 @@ Two passes (stages.graphs.find_page_graphs, after merge_tickless_labels):
 A reading is a text alone, a word of a text (a row of labels run together
 into one text: "0 20 40 60"), or neighbouring fragments of one label
 joined ("1" "." "5"); a label made of a word or of fragments is a new text
-that lists the texts it came from under "pieces" (build.labels_in_use and
+that lists the texts it came from under "pieces" (group_tools.labels_in_use and
 the later stages' own-label checks count them as used).
 """
 
@@ -27,9 +27,9 @@ import math
 import re
 import sys
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
-from ..geometry import median
+from ..geometry import median, union_box
 from ..model import (
     Axis,
     BareAxis,
@@ -37,19 +37,22 @@ from ..model import (
     Label,
     Line,
     NumberLabel,
+    Orient,
     ScaleAxis,
     ScaleTicks,
     Text,
     as_category,
     as_scale,
-    axis_copy,
+    axis_of_numbers,
+    has_box,
     new_axis,
+    text_copy,
     text_of,
 )
 from ..parse import parse_number
 from ..scales import fit_axis
-from ..text.labels import snapped_angle
-from .build import labels_in_use
+from ..text.shared_labels import snapped_angle
+from .group_tools import labels_in_use
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -76,7 +79,7 @@ _FRAME_MEET_PT = 1.0     # a frame line meeting the row's end: within 1 pt
 _FRAME_INTO_PT = 5.0     # and running into the plot by more than 5 pt
 
 
-def _along(orient: str) -> int:
+def _along(orient: Orient) -> int:
     """The coordinate along an axis: 0 (x) for an x axis, 1 for a y axis."""
     return 0 if orient == "x" else 1
 
@@ -84,7 +87,7 @@ def _along(orient: str) -> int:
 def _gap(t: Label, c: int, pos: float, side: int) -> float:
     """How far text `t` stands from an axis line at `pos` (coordinate `c`
     across it) on side `side` (+1, -1): from the line to its near edge."""
-    return (t["bbox"][c] - pos) if side > 0 else (pos - t["bbox"][c + 2])
+    return (t.bbox[c] - pos) if side > 0 else (pos - t.bbox[c + 2])
 
 
 def _agrees(m_kind: str, expected: float, v: float, rng: float) -> bool:
@@ -99,8 +102,8 @@ def _agrees(m_kind: str, expected: float, v: float, rng: float) -> bool:
 
 def _value(t: Text) -> float | None:
     """A text's number: the one read with it, else read now."""
-    v = t.get("value")
-    return v if v is not None else parse_number(text_of(t).strip())
+    v = t.value
+    return v if v is not None else parse_number(t.text.strip())
 
 
 def _words(t: Text) -> Iterator[tuple[int, Text]]:
@@ -109,19 +112,19 @@ def _words(t: Text) -> Iterator[tuple[int, Text]]:
     share of the characters along the baseline), its value read, the text
     it came from under "pieces": (where the word starts in the text, the
     word)."""
-    s = text_of(t)
-    if len(s.split()) < 2 or "bbox" not in t:
+    s = t.text
+    if len(s.split()) < 2 or not has_box(t):
         return
-    glyphs = t.get("glyphs") or []
+    glyphs = t.glyphs or []
     if glyphs and "".join(g[0] for g in glyphs) == s:
         ends = [(g[1], g[2]) for g in glyphs]
     else:
-        (x0, y0), (x1, y1) = t["p0"], t["p1"]
+        (x0, y0), (x1, y1) = t.p0, t.p1
         n = len(s)
         ends = [((x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n),
                  (x0 + (x1 - x0) * (i + 1) / n, y0 + (y1 - y0) * (i + 1) / n)) for i in range(n)]
         glyphs = []
-    bx0, by0, bx1, by1 = t["bbox"]
+    bx0, by0, bx1, by1 = t.bbox
     i = 0
     while i < len(s):
         if s[i].isspace():
@@ -134,7 +137,7 @@ def _words(t: Text) -> Iterator[tuple[int, Text]]:
         v = parse_number(w)
         if v is not None:
             p0, p1 = ends[i][0], ends[j - 1][1]
-            if t.get("rotated"):
+            if t.rotated:
                 # (a turned text: the word's extent along its baseline,
                 # the text's across it)
                 if abs(p1[0] - p0[0]) >= abs(p1[1] - p0[1]):
@@ -143,13 +146,11 @@ def _words(t: Text) -> Iterator[tuple[int, Text]]:
                     bb = (bx0, min(p0[1], p1[1]), bx1, max(p0[1], p1[1]))
             else:
                 bb = (min(p0[0], p1[0]), by0, max(p0[0], p1[0]), by1)
-            u: Text = {**t, "text": w, "value": v, "p0": p0, "p1": p1, "bbox": bb,
-                       "center": ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), "pieces": [t]}
+            u: Text = t.replace(text=w, value=v, p0=p0, p1=p1, bbox=bb, center=((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), pieces=[t])
             if glyphs:
-                u["glyphs"] = glyphs[i:j]
+                u.glyphs = glyphs[i:j]
             else:
-                u.pop("glyphs", None)
-            u.pop("apart", None)
+                u.glyphs = u.apart = None
             yield i, u
         i = j
 
@@ -160,35 +161,32 @@ def _joins(pool: list[Text]) -> Iterator[Text]:
     size apart): each run of two or three read joined as they stand and
     with a space between, as a new text listing its fragments under
     "pieces"."""
-    ups = sorted((t for t in pool if not t.get("rotated") and "bbox" in t), key=lambda t: t["bbox"][0])
+    ups = sorted((t for t in pool if not t.rotated and has_box(t)), key=lambda t: t.bbox[0])
     for i, a in enumerate(ups):
         run = [a]
         for b in ups[i + 1:]:
             last = run[-1]
-            sz = min(last["size"], b["size"])
-            if abs(last["size"] - b["size"]) > _JOIN_SIZE_FRAC * max(last["size"], b["size"]) or \
-                    abs(last["bbox"][1] - b["bbox"][1]) > _JOIN_LEVEL_EMS * sz:
+            sz = min(last.size, b.size)
+            if abs(last.size - b.size) > _JOIN_SIZE_FRAC * max(last.size, b.size) or \
+                    abs(last.bbox[1] - b.bbox[1]) > _JOIN_LEVEL_EMS * sz:
                 continue
-            gap = b["bbox"][0] - last["bbox"][2]
+            gap = b.bbox[0] - last.bbox[2]
             if gap > _JOIN_GAP_EMS * sz:
                 break
             if gap < -_JOIN_OVERLAP_EMS * sz:
                 continue
             run.append(b)
             for sep in ("", " "):
-                txt = sep.join(text_of(r).strip() for r in run)
+                txt = sep.join(r.text.strip() for r in run)
                 v = parse_number(txt)
                 if v is None:
                     continue
-                bb: Box = (min(r["bbox"][0] for r in run), min(r["bbox"][1] for r in run),
-                           max(r["bbox"][2] for r in run), max(r["bbox"][3] for r in run))
-                j: Text = {**a, "text": txt, "value": v, "p1": run[-1]["p1"], "bbox": bb,
-                           "center": ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), "pieces": list(run)}
-                if all(r.get("glyphs") for r in run):
-                    j["glyphs"] = [g for r in run for g in r.get("glyphs") or []]
+                bb: Box = union_box(r.bbox for r in run)
+                j: Text = a.replace(text=txt, value=v, p1=run[-1].p1, bbox=bb, center=((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), pieces=list(run))
+                if all(r.glyphs for r in run):
+                    j.glyphs = [g for r in run for g in r.glyphs or []]
                 else:
-                    j.pop("glyphs", None)
-                j.pop("apart", None)
+                    j.glyphs = j.apart = None
                 yield j
                 break
             if len(run) >= _JOIN_MAX:
@@ -205,17 +203,17 @@ def _readings(near: list[Text], k: int, p: float, reach: float) -> Iterator[tupl
     of place `p`, from the texts `near`: (value, label, its claim) - texts
     alone first, then their words, then fragments joined."""
     for t in near:
-        if abs(t["center"][k] - p) <= reach:
+        if abs(t.center[k] - p) <= reach:
             v = _value(t)
             if v is not None:
                 yield v, t, ("text", (id(t),), 0)
     for t in near:
         for i, w in _words(t):
-            if abs(w["center"][k] - p) <= reach:
-                yield float(w["value"] or 0.0), w, ("word", (id(t),), i)
+            if abs(w.center[k] - p) <= reach:
+                yield float(w.value or 0.0), w, ("word", (id(t),), i)
     for j in _joins(near):
-        if abs(j["center"][k] - p) <= reach:
-            yield float(j["value"] or 0.0), j, ("join", tuple(id(r) for r in j.get("pieces") or ()), 0)
+        if abs(j.center[k] - p) <= reach:
+            yield float(j.value or 0.0), j, ("join", tuple(id(r) for r in j.pieces or ()), 0)
 
 
 class _Taken:
@@ -250,11 +248,11 @@ class _Taken:
 
 
 def _free_texts(axes: list[Axis], texts: list[Text], *, page: Page) -> list[Text]:
-    """The page's texts that no axis took, with a box and a size (not the
+    """The page's texts that no axis took, with a box (not the
     subscripts joined to words)."""
     taken = labels_in_use(axes)
-    return [t for t in texts if "bbox" in t and t.get("size") and id(t) not in taken
-            and id(t) not in page.text_facts.subscripts and text_of(t).strip()]
+    return [t for t in texts if has_box(t) and id(t) not in taken
+            and id(t) not in page.text_facts.subscripts and t.text.strip()]
 
 
 def _missing_places(a: ScaleAxis, labelled: list[tuple[float, float]], sp: float) -> list[tuple[float, bool]]:
@@ -311,18 +309,18 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
         if a is None or a["map"]["kind"] not in ("linear", "log"):
             continue
         labs = [(t, float(v), tx) for (t, v), tx in a.get("labels") or ()]
-        if len(labs) < 2 or any("bbox" not in tx for _, _, tx in labs):
+        if len(labs) < 2 or any(not has_box(tx) for _, _, tx in labs):
             continue
         k = _along(a["orient"])
         c = 1 - k
         labs.sort(key=lambda r: r[0])
-        size = median(tx["size"] for _, _, tx in labs)
-        sides = [1 if tx["center"][c] > a["pos"] else -1 for _, _, tx in labs]
-        side = 1 if sum(sides) > 0 else -1 if sum(sides) < 0 else 0
+        size = median(tx.size for _, _, tx in labs)
+        sides = [1 if tx.center[c] > a["pos"] else -1 for _, _, tx in labs]
+        side = 1 if sum(sides) > 0 else -1 if sum(sides) < 0 else 0  # whole numbers
         if not side or not size:
             continue
         dist = median(_gap(tx, c, a["pos"], side) for _, _, tx in labs)
-        rotated = sum(1 for _, _, tx in labs if tx.get("rotated")) * 2 > len(labs)
+        rotated = sum(1 for _, _, tx in labs if tx.rotated) * 2 > len(labs)
         ticks = sorted(set(list(a.get("tick_pos") or ()) + [t for t, _, _ in labs]))
         gaps = [q - p for p, q in zip(ticks, ticks[1:]) if q - p > _READ_END_PT]
         if not gaps:
@@ -338,17 +336,17 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
             continue
         reach = _READ_POS_FRAC * sp
         near_all = [t for t in free if used.free(t)
-                    and bool(t.get("rotated")) == rotated
-                    and abs(t["size"] - size) <= _READ_SIZE_FRAC * size
+                    and bool(t.rotated) == rotated
+                    and abs(t.size - size) <= _READ_SIZE_FRAC * size
                     and abs(_gap(t, c, a["pos"], side) - dist) <= _READ_DIST_EMS * size
-                    and t["bbox"][k + 2] >= a["lo"] - sp and t["bbox"][k] <= a["hi"] + sp]
+                    and t.bbox[k + 2] >= a["lo"] - sp and t.bbox[k] <= a["hi"] + sp]
         if not near_all:
             continue
         new: list[NumberLabel] = []
         hidden: list[float] = []
         for p, hid in places:
             near = [t for t in near_all if used.free(t) and
-                    t["bbox"][k + 2] >= p - sp and t["bbox"][k] <= p + sp]
+                    t.bbox[k + 2] >= p - sp and t.bbox[k] <= p + sp]
             if not near:
                 continue
             expected = m["a"] * p + m["b"]
@@ -360,7 +358,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
                 if hid:
                     hidden.append(p)
                 if debug:
-                    print(f"[debug] {a['orient']}-axis at {a['pos']:.1f}: label {text_of(lab)!r} read at {p:.2f}"
+                    print(f"[debug] {a['orient']}-axis at {a['pos']:.1f}: label {lab.text!r} read at {p:.2f}"
                           f"{' (hidden tick)' if hid else ''}", file=sys.stderr)
                 break
         if not new:
@@ -368,7 +366,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
         all_labs = sorted(list(a.get("labels") or ()) + new, key=lambda lab: lab[0][0])
         old = a["ticks"]
         nt = ScaleTicks([(t, float(v)) for (t, v), _tx in all_labs],
-                        [tx.get("angle", 0.0) for _, tx in all_labs], [tx for _, tx in all_labs])
+                        [tx.angle for _, tx in all_labs], [tx for _, tx in all_labs])
         nt.between = old.between
         a["labels"] = all_labs
         a["ticks"] = nt
@@ -450,15 +448,15 @@ def read_bare_rows(axes: list[Axis], texts: list[Text], debug: bool = False, *, 
                 # 038's V_DS values 0.01 ... 1 by its right side)
                 continue
             near_all = [t for t in free if used.free(t)
-                        and -0.5 * t["size"] <= _gap(t, c, b["pos"], side) <= tlen + _BARE_REACH_EMS * t["size"]
-                        and t["bbox"][k + 2] >= b["lo"] - sp and t["bbox"][k] <= b["hi"] + sp]
+                        and -0.5 * t.size <= _gap(t, c, b["pos"], side) <= tlen + _BARE_REACH_EMS * t.size
+                        and t.bbox[k + 2] >= b["lo"] - sp and t.bbox[k] <= b["hi"] + sp]
             if len(near_all) < 1:
                 continue
             got: list[tuple[tuple[float, float], Text, float, Claim]] = []
             taken = _Taken()
             for p in pos:
                 near = [t for t in near_all if taken.free(t) and
-                        t["bbox"][k + 2] >= p - sp and t["bbox"][k] <= p + sp]
+                        t.bbox[k + 2] >= p - sp and t.bbox[k] <= p + sp]
                 for v, lab, claim in _readings(near, k, p, reach):
                     if not taken.allows(claim) or not used.allows(claim):
                         continue
@@ -468,13 +466,13 @@ def read_bare_rows(axes: list[Axis], texts: list[Text], debug: bool = False, *, 
             if len(got) < _BARE_MIN:
                 continue
             g0 = median(r[2] for r in got)
-            size = median(r[1]["size"] for r in got)
+            size = median(r[1].size for r in got)
             got = [r for r in got if abs(r[2] - g0) <= _BARE_LEVEL_EMS * size]
             if len(got) > len(best):
                 best = got
         if len(best) < max(_BARE_MIN, _BARE_SHARE * len(pos)):
             continue
-        pairs = ScaleTicks([r[0] for r in best], [r[1].get("angle", 0.0) for r in best],
+        pairs = ScaleTicks([r[0] for r in best], [r[1].angle for r in best],
                            [r[1] for r in best])
         m = fit_axis(pairs)
         if m is None or m["kind"] != "linear" or m["n"] != len(pairs):
@@ -489,7 +487,7 @@ def read_bare_rows(axes: list[Axis], texts: list[Text], debug: bool = False, *, 
             used.take(r[3])
         if debug:
             print(f"[debug] {orient}-axis at {b['pos']:.1f} read from a bare row: "
-                  f"{[text_of(r[1]) for r in best]} map={m}", file=sys.stderr)
+                  f"{[r[1].text for r in best]} map={m}", file=sys.stderr)
     if gone:
         page.axis_facts.bare_axes = [b for i, b in enumerate(bare) if i not in set(gone)]
     return out
@@ -518,23 +516,23 @@ def read_relative_axes(axes: list[Axis], debug: bool = False) -> list[Axis]:
         items: list[Text] = []
         for (t, _name), tx in labs:
             m = _RELATIVE_RE.fullmatch(text_of(tx))
-            if m is None or "bbox" not in tx or (base is not None and m.group(1) != base):
+            if m is None or not has_box(tx) or (base is not None and m.group(1) != base):
                 break
             base = m.group(1)
             v = float(m.group(3)) * (-1.0 if m.group(2) and m.group(2) != "+" else 1.0) if m.group(3) else 0.0
             pairs.append((t, v))
-            items.append(cast(Text, {**tx, "value": v}))
+            items.append(text_copy(tx, value=v))
         if len(pairs) < len(labs) or all(v == 0.0 for _, v in pairs) or len({v for _, v in pairs}) < len(pairs):
             out.append(a)
             continue
-        ticks = ScaleTicks(pairs, [it.get("angle", 0.0) for it in items], items)
+        ticks = ScaleTicks(pairs, [it.angle for it in items], items)
         fit = fit_axis(ticks)
         if fit is None or fit["kind"] != "linear" or fit["n"] != len(pairs):
             out.append(a)
             continue
         mb = c.get("made_by")
-        ax = axis_copy(c, ticks=ticks, map=fit, labels=list(zip(ticks, items)),
-                       made_by=mb + " > read_labels" if mb else "read_labels")
+        ax = axis_of_numbers(c, ticks, fit, list(zip(ticks, items)),
+                             made_by=mb + " > read_labels" if mb else "read_labels")
         out.append(ax)
         if debug:
             print(f"[debug] {a['orient']}-axis at {a['pos']:.1f}: names relative to {base} read as {[v for _, v in pairs]}",

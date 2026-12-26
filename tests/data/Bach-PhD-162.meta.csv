@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,6.4,Potential test time reductions due to replacing system tests by unit tests (as ratios of system test execution time to unit tests execution time).,,,30,0,4000,SQLite,SQLite

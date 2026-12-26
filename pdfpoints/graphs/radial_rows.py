@@ -20,6 +20,7 @@ from ..model import (
     LinearMap,
     NameTicks,
     NominalMap,
+    Orient,
     Path,
     Point,
     RowValues,
@@ -28,8 +29,8 @@ from ..model import (
     Text,
     Ticks,
     axis_copy,
+    has_box,
     new_axis,
-    text_of,
 )
 from ..scales import map_number, value_digits
 from .polar import RING_ROUND
@@ -53,8 +54,8 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
     once (the outline), its closing corner left out.  Paths within a
     text's box are its glyphs (labels drawn as outlines: the user's
     matplotlib-svg-rsvg-kinds page 6, its radius labels)."""
-    marks = {s["idx"] for s in c.symbols}
-    boxes = [t["bbox"] for t in texts if t.get("outlined") and "bbox" in t]
+    marks = {s.idx for s in c.symbols}
+    boxes = [t.bbox for t in texts if t.outlined and has_box(t)]
     out: list[tuple[Path, list[Point]]] = []
     seen: dict[tuple[tuple[Point, ...], tuple[float, ...]], int] = {}
     for p in paths:
@@ -85,7 +86,7 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
         out.append((p, pts))
     if c.symbols:
         def on_mark(q: Point) -> bool:
-            return any(math.dist(q, (s["cx"], s["cy"])) <= max(_ON_MARK_PT, 0.5 * s.get("size", 0.0))
+            return any(math.dist(q, (s.cx, s.cy)) <= max(_ON_MARK_PT, 0.5 * s.size)
                        for s in c.symbols)
         # (nor a marker's own outline, drawn apart from its fill: centred
         # on it, no bigger - pdftocairo's copies, the user's
@@ -93,8 +94,8 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
         def outline(p: Path) -> bool:
             b = path_bbox(p)
             mx, my, d = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, max(b[2] - b[0], b[3] - b[1])
-            return any(math.dist((mx, my), (s["cx"], s["cy"])) <= max(_ON_MARK_PT, 0.25 * s.get("size", 0.0)) and
-                       d <= _OUTLINE_SIZE * max(s.get("size", 0.0), _ON_MARK_PT) for s in c.symbols)
+            return any(math.dist((mx, my), (s.cx, s.cy)) <= max(_ON_MARK_PT, 0.25 * s.size) and
+                       d <= _OUTLINE_SIZE * max(s.size, _ON_MARK_PT) for s in c.symbols)
         out = [(p, pts) for p, pts in out
                if sum(1 for q in pts if on_mark(q)) < _ON_MARK_SHARE * len(pts) and not outline(p)]
     return out
@@ -183,9 +184,9 @@ def _legend_names(c: Chart, paths: list[Path], texts: list[Text], colours: Itera
             continue
         mid = 0.5 * (b[1] + b[3])
         for t in texts:
-            s = t.get("size") or 1.0
-            if 0 <= t["bbox"][0] - b[2] <= _SAMPLE_TEXT_EMS * s and abs(t["center"][1] - mid) <= _SAMPLE_LEVEL_EMS * s:
-                found.setdefault(key, set()).add(text_of(t).strip())
+            s = t.size
+            if 0 <= t.bbox[0] - b[2] <= _SAMPLE_TEXT_EMS * s and abs(t.center[1] - mid) <= _SAMPLE_LEVEL_EMS * s:
+                found.setdefault(key, set()).add(t.text.strip())
     for key, got in found.items():
         if len(got) == 1:
             names[key] = got.pop()
@@ -205,7 +206,7 @@ def _names(ticks: Sequence[tuple[float, str]]) -> NameTicks:
     return NameTicks(ticks, [0.0] * len(ticks))
 
 
-def _axis(orient: str, box: Box, ticks: Ticks, m: LinearMap | NominalMap) -> Axis:
+def _axis(orient: Orient, box: Box, ticks: Ticks, m: LinearMap | NominalMap) -> Axis:
     """A stand-in axis record for the meta file: the chart's labels
     (numbers on a scale, the spokes' names around a radar chart)."""
     lo, hi = (box[0], box[2]) if orient == "x" else (box[1], box[3])
@@ -271,16 +272,16 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: li
         points: list[_ChartPoint] = []
         by_idx = {p.idx: p for p in paths} if c.kind == "polar" else {}
         for s in c.symbols:
-            name = s["shape"] if s["shape"] in ("bar", "line", "tile") else \
-                ("filled-" if s.get("filled") else "open-") + s["shape"]
-            rgb = s.get("rgb") if s.get("rgb") is not None or not s.get("paint_rgb") else s.get("paint_rgb")
+            name = s.shape if s.shape in ("bar", "line", "tile") else \
+                ("filled-" if s.filled else "open-") + s.shape
+            rgb = s.rgb if s.rgb is not None or not s.paint_rgb else s.paint_rgb
             # (a short polar bar is small enough to pass for a marker)
-            sp = by_idx.get(s["idx"])
+            sp = by_idx.get(s.idx)
             top = _wedge_top(c, sp) if sp is not None else None
             if top is not None:
-                points.append(_ChartPoint("bar", None, top, rgb, sp.draw.res if sp is not None else None, s["idx"]))
+                points.append(_ChartPoint("bar", None, top, rgb, sp.draw.res if sp is not None else None, s.idx))
                 continue
-            points.append(_ChartPoint(name, s, (s["cx"], s["cy"]), rgb, s.get("res"), s["idx"]))
+            points.append(_ChartPoint(name, s, (s.cx, s.cy), rgb, s.res, s.idx))
         if c.kind == "parallel":
             for p, pts in _parallel_lines(c, paths):
                 rgb = p.stroke_rgb
@@ -316,7 +317,7 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: li
             row: RowValues = {"page": pno, "graph": g["no"], "symbol": name,
                          "series": names.get(key, "") if key is not None else "",
                          "color": cname, "color_hex": hexs, "rotation": 0,
-                         "symbol_size": (sym.get("w", sym.get("size", 0.0)) + sym.get("h", sym.get("size", 0.0))) / 2
+                         "symbol_size": (sym.wide + sym.tall) / 2
                          if sym is not None else 0.0,
                          "legend_key": 0, "pdf_x": x, "pdf_y": y}
             d = math.hypot(x - c.cx, y - c.cy)
@@ -327,32 +328,32 @@ def radial_rows(pno: int, charts: list[Chart], graphs: list[GraphOut], paths: li
                     continue
                 _ax, name, a = c.parallel[k]
                 v = map_number(a["map"], y)
-                row["x_coord"], row["x_digits"] = name, 6
-                row["y_coord"] = v
+                row["x_cat"], row["x_digits"] = name, 6
+                row["y_num"] = v
                 row["y_digits"] = _digits(a["map"]["a"] if a["map"]["kind"] == "linear" else 0.0, v, res)
                 order = (k, n)
             elif c.kind == "ternary":
                 vals = c.components(x, y)
                 height = c.sides[0]["length"] * math.sqrt(3) / 2
                 (vx, vy, vz), (fx, fy, fz) = vals, c.sides
-                row["x_coord"], row["x_digits"] = vx, _digits((fx["top"] - fx["v0"]) / height, vx, res)
-                row["y_coord"], row["y_digits"] = vy, _digits((fy["top"] - fy["v0"]) / height, vy, res)
+                row["x_num"], row["x_digits"] = vx, _digits((fx["top"] - fx["v0"]) / height, vx, res)
+                row["y_num"], row["y_digits"] = vy, _digits((fy["top"] - fy["v0"]) / height, vy, res)
                 row["z_coord"], row["z_digits"] = vz, _digits((fz["top"] - fz["v0"]) / height, vz, res)
                 # (markers by x; a region's corners in their order, after)
                 order = (vals[0], n) if name != "area" else (math.inf, n)
             else:
                 assert c.rmap is not None
                 rv = c.radius_value(x, y)
-                row["y_coord"] = rv
+                row["y_num"] = rv
                 row["y_digits"] = _digits(c.rmap["a"], rv, res)
                 if c.kind == "polar":
                     av = c.angle_value(x, y)
-                    row["x_coord"] = av
+                    row["x_num"] = av
                     row["x_digits"] = _digits(180 / math.pi / max(d, 1e-9), av, res)
                     order = (av, n)
                 else:
                     k, cat = c.spoke_of(x, y)
-                    row["x_coord"] = cat
+                    row["x_cat"] = cat
                     row["x_digits"] = 6
                     order = (k, n)
             out.append((order, row))

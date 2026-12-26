@@ -125,7 +125,7 @@ def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRe
     and the values at the lowest and highest labelled tick of each axis."""
     counts: dict[int, int] = {}
     for r in rows:
-        counts[r["graph"]] = counts.get(r["graph"], 0) + 1
+        counts[r.graph] = counts.get(r.graph, 0) + 1
     out: list[MetaRecord] = []
     seen: dict[tuple[str, int], MetaRecord] = {}
     m: MetaRecord

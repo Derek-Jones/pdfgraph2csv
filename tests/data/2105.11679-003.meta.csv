@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,"Two typical realizations of the stochastic process of Eq. (1), for µ = 1.1 and two values of the reset probability: r = 0.08 (dark curve) and r = 0.12 (light-shaded curve).",OriginLab Corporation,,607,0,300,0,30

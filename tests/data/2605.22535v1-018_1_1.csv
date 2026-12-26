@@ -1,0 +1,1553 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0,28,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,53,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,21,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,55,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,28,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,16,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,5,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,0.9999999,15,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,0.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,18,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,92,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,41,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,8,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,1.9999999,9,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,43,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,1.9999999,45,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,2.9999999,6,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,98,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,2.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,2.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,2.9999999,10,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,51,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,2.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,3.9999999,220,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,3.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,3.9999999,63,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,3.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,3.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,4.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,4.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,4.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,4.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,4.9999999,57,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,4.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,4.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,4.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,4.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,13,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,40,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,35,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,63,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,13,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,19,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,63,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,5.9999999,14,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,130,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,103,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,5.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,151,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,6.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,6.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,6.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,6.9999999,20,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,47,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,6.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,65,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,40,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,7.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,7.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,7.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,7.9999999,19,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,7.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,8.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,8.9999999,10,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,37,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,43,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,37,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,8.9999999,34,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,9.9999999,21,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,9.9999999,91,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,9.9999999,20,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,49,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,131,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,91,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,9.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,10.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,10.9999999,38,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,10.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,11.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,11.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,11.9999999,29,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,11.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,11.9999999,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,12.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,12.9999999,10,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,12.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,13.9999999,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,13.9999999,53,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,15,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,16,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,17,69,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,17,131,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,18,64,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,18,41,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,18,40,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,19,32,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,19,13,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,19,25,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,21,62,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,23,56,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Claude Opus 4.7",0,24,41,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,25,28,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,29,17,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,35,16,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,40,103,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",1,40.561145862029,489.948919324,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",1,40.561145862029,235.6953237209,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,45,69,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,46,178,tomato,#e74c3c
+1,1,filled-circle,"Success,Claude Opus 4.7",0,67.0000001,654.00001,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Claude Opus 4.7",0,83.0000002,177,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,65,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,1,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,36,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,27,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,0.9999999,13,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,0.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,21,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,40,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,31,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,88,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,110.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,1.9999999,338.000002,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,1,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,1.9999999,40,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,2.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,2.9999999,18,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,2.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,2.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,2.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,46,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,2.9999999,19,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,2.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,3.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,3.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,3.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,3.9999999,94,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,3.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,3.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,3.9999999,22,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,3.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,3.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,3.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,3.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,4.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,4.9999999,42,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,4.9999999,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,4.9999999,68,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,4.9999999,11,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,4.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,4.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,4.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,4.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,25,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,347.000002,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,16,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,19,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,5.9999999,61,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,5.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,18,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,13,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,6.9999999,19,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,102.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,6.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,7.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,7.9999999,60,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,7.9999999,35,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,7.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,7.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,7.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,7.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,7.9999999,37,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,7.9999999,22,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,7.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,7.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,8.9999999,13,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,8.9999999,31,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,8.9999999,36,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,45,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,8.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,62,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,9.9999999,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,9.9999999,17,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,49,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,55,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,9.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,10.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,10.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,10.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,11.9999999,35,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,11.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,11.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,11.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,11.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,12.9999999,24,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,12.9999999,36,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,12.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,13.9999999,41,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,13.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,15,30,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,16,49,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,17,152.000001,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,17,95,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,18,50,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,18,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,18,33,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,19,10,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,19,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,19,25,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,21,40,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,23,35,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,24,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,25,31,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,29,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,35,15,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,40,56,tomato,#e74c3c
+1,1,filled-circle,"Success,Gemini 3.1 Pro",0,45,44,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,46,139.000001,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,67.0000001,332.000002,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Gemini 3.1 Pro",0,83.0000002,138.000001,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0,23,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,18,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,22,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,18,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,165,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,18,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,0.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,0.9999999,13,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,24,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,248,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,33,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,1,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,19,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,409,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,67,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,1.9999999,70,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,2.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,2.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,2.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,2.9999999,65,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,2.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,34,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,22,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,38,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,2.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,2.9999999,31,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,115,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,3.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,3.9999999,106,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,3.9999999,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,3.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,3.9999999,21,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,4.9999999,4,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,4.9999999,34,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,4.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,4.9999999,180,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,4.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,4.9999999,111,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,4.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,4.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,4.9999999,4,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,65,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,90,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,105,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,141,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,81,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,34,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,16,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,151,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,31,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,16,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,38,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,67,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,5.9999999,14,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,5.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,21,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,4,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,11,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,6.9999999,43,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,288,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,193,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,6.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,7.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,7.9999999,52,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,7.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,7.9999999,49,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,7.9999999,22,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,7.9999999,51,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,7.9999999,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,7.9999999,41,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,7.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,7.9999999,4,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,7.9999999,47,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,7.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,44,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,8.9999999,7,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,35,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,8.9999999,20,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,8.9999999,75,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,49,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,9.9999999,14,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,65,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,92,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,9.9999999,30,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,225,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,9.9999999,77,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,9.9999999,9,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,10.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,10.9999999,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,10.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,11.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,11.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,11.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,11.9999999,77,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,11.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,12.9999999,41,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,12.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,12.9999999,14,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,13.9999999,38,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,13.9999999,54,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,15,40,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,16,23,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,17,694,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,17,115,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,18,21,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,18,22,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,18,59,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,19,10,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,19,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,19,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,21,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,23,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,24,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,25,26,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,29,65,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GPT-5.5",0,35,25,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,36,88,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,40,37,tomato,#e74c3c
+1,1,filled-circle,"Success,GPT-5.5",0,45,167,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GPT-5.5",0,46,90,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GPT-5.5",0,83.0000002,746,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,0,49,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,1,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,1,156,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,36,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,16,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,57,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,107,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,40,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,1,25,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,19,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,124,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,51,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,40,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,1,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,1,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,1,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,1,5,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,1,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,1,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,7,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,2,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,2,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,19,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,22,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,2,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,158,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,59,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,68,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,2,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,187,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,24,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,2,8,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,2,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,67,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,2,142,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,3,7,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,3,281,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,3,73,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,3,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,3,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,3,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,3,30,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,3,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,3,52,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,3,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,3,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,3,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,3,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,4,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,4,10,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,4,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,4,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,4,257,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,4,5,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,4,12,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,4,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,4,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,4,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,4,58,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,5,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,5,8,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,5,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,5,7,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,5,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,5,71,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,5,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,5,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,5,35,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,21,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,1203.99999,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,6,67,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,90,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,35,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,72,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,21,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,17,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,6,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,206,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,6,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,6,34,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,6,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,42,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,6,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,16,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,62,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,30,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,41,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,7,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,56,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,43,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,7,5,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,7,48,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,48,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,36,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,7,7,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,8,27,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,8,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,8,255,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,8,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,8,395,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,8,25,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,8,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,8,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,8,221,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,8,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,8,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,8,11,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,9,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,9,39,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,9,43,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,36,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,9,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,10,37,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,10,36,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,10,78,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,10,241,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,10,29,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,10,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,10,61,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,10,64,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,10,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,10,48,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,11,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,11,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,11,21,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,12,125,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,12,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,12,24,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,12,40,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,12,11,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,13,42,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,13,92,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,13,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,14,103,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,14,54,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,15,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,16,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,17,76,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,18,45,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,18,47,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,18,31,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,19.0000001,25,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,19.0000001,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,19.0000001,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,21.0000001,103,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,23.0000001,94,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Kimi K2.6",0,24.0000001,34,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,25.0000001,37,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,29.0000001,48,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,35.0000001,19,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,40.0000002,180,tomato,#e74c3c
+1,1,filled-circle,"Success,Kimi K2.6",0,45.0000002,160,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Kimi K2.6",0,46.0000002,289,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,67.0000003,357,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Kimi K2.6",0,83.0000004,210,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0,45,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,240.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,34,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,31,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,90,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,36,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,0.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,52,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,0.9999999,6,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,15,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,16,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,68,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,41,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,32,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,214.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,36,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,8,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,24,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,1.9999999,3,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,1.9999999,52,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,93,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,122,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,2.9999999,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,2.9999999,29,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,2.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,2.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,2.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,3.9999999,34,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,160,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,3.9999999,299.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,3.9999999,12,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,3.9999999,38,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,4.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,4.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,4.9999999,341.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,4.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,4.9999999,4,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,4.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,4.9999999,57,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,4.9999999,47,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,4.9999999,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,68,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,40,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,95,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,254.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,13,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,38,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,114,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,34,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,10,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,19,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,5.9999999,14,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,5.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,49,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,6.9999999,16,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,6.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,6.9999999,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,6.9999999,44,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,6.9999999,22,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,37,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,70,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,6.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,48,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,177.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,7.9999999,47,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,7.9999999,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,7.9999999,16,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,64,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,7.9999999,35,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,7.9999999,21,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,7.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,8.9999999,18,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,42,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,61,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,88,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,8.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,9.9999999,25,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,42,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,214.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,40,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,9.9999999,23,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,9.9999999,84,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,10.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,10.9999999,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,10.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,11.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,11.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,11.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,11.9999999,66,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,11.9999999,41,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,12.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,12.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,12.9999999,99,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,13.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,13.9999999,36,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,15,15,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,16,27,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,17,40,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,17,78,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,18,141,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,18,47,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,18,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,19,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,19,22,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,19,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,21,86,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,23,99,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,GLM 5.1",0,24,52,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,25,43,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,29,7,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,35,20,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,36,146,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,40,169,tomato,#e74c3c
+1,1,filled-circle,"Success,GLM 5.1",0,45,128,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,GLM 5.1",0,46,179.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,67.0000001,390.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,GLM 5.1",0,83.0000002,203.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0,49.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,10.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,1.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,3.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,512,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,3.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,24.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,1.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,40.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,10.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,12.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,0.9999999,18.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,0.9999999,25.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,20.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,3.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,49.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,33.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,22.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,29.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,6.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,0.9999999,5.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,0.9999999,5.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,0.9999999,6.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,0.9999999,44.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,8.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,1.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,10.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,13.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,17.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,5.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,45.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,18.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,9.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,28.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,23.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,2.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,41.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,13.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,34.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,305,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,23.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,240,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,16.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,1.9999999,6.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,3.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,51.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,20.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,3.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,1.9999999,76.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,2.9999999,13.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,66.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,230,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,2.9999999,14.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,2.9999999,12.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,2.9999999,17.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,13.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,23.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,9.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,8.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,18.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,2.9999999,17.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,3.9999999,291,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,3.9999999,18.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,18.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,7.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,3.9999999,24.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,4.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,7.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,22.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,3.9999999,14.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,45.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,3.9999999,18.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,6.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,4.9999999,15.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,11.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,5.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,4.9999999,8.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,19.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,18.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,41.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,4.9999999,23.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,33.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,9.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,21.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,370,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,33.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,12.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,12.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,106.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,58.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,16.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,92.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,16.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,12.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,15.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,66.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,22.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,14.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,31.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,12.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,61.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,18.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,30.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,7.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,19.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,28.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,31.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,13.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,5.9999999,131,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,5.9999999,40.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,45.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,3.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,17.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,26.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,28.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,39.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,319,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,10.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,32.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,22.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,4.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,157,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,22.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,17.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,6.9999999,14.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,6.9999999,4.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,24.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,15.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,171,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,24.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,40.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,19.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,7.9999999,69.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,7.9999999,9.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,7.9999999,39.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,7.9999999,33.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,7.9999999,28.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,7.9999999,17.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,8.9999999,11.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,8.9999999,19.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,8.9999999,62.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,66.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,33.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,14.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,28.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,41.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,47.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,8.9999999,34.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,54.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,26.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,9.9999999,30.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,31.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,24.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,81.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,325,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,43.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,39.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,9.9999999,111.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,10.9999999,46.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,10.9999999,28.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,10.9999999,23.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,11.9999999,35.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,11.9999999,21.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,11.9999999,20.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,11.9999999,16.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,11.9999999,32.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,12.9999999,50.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,12.9999999,16.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,12.9999999,32.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,13.9999999,40.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,13.9999999,26.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,15,15.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,16,21.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,17,76.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,18,78.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,18,54.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,18,79.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,19,19.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,19,8.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,19,26.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,21,65.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,23,380,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,24,28.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,25,54.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,29,37.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,35,23.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,36,62.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,40,165,tomato,#e74c3c
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,45,116.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,Qwen3.6-Max-Preview",0,46,183,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,67.0000001,443,tomato,#e74c3c
+1,1,filled-polygon,"Failed,Qwen3.6-Max-Preview",0,83.0000002,411,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0,69,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,0.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,101,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,57,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,21,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,0.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,0.9999999,16,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,37,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,28,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,79,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,203.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,72,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,0.9999999,6,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,31,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,6,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,85,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,5,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,39,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,146.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,69,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,85,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,279.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,240.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,67,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,1.9999999,35,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,1.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,2.9999999,7,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,2.9999999,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,2.9999999,580.000002,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,12,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,2.9999999,11,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,2.9999999,31,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,2.9999999,229.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,2.9999999,21,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,3.9999999,18,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,3.9999999,25,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,3.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,3.9999999,202.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,3.9999999,4,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,3.9999999,9,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,3.9999999,215.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,3.9999999,32,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,3.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,3.9999999,13,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,3.9999999,155.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,4.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,4.9999999,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,4.9999999,10,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,4.9999999,27,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,4.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,4.9999999,674.000001,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,4.9999999,35,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,4.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,4.9999999,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,42,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,56,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,37,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,119,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,193.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,26,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,18,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,14,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,36,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,43,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,9,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,34,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,47,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,123,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,135,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,45,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,18,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,5.9999999,94,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,77,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,5.9999999,43,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,50,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,72,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,40,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,9,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,15,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,8,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,38,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,39,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,137,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,14,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,109,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,6.9999999,24,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,146,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,6.9999999,100,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,7.9999999,192.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,7.9999999,45,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,7.9999999,22,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,7.9999999,37,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,7.9999999,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,7.9999999,71,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,7.9999999,10,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,7.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,7.9999999,163.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,7.9999999,111,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,7.9999999,47,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,7.9999999,42,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,46,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,11,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,8.9999999,266.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,33,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,42,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,51,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,8.9999999,38,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,9.9999999,30,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,69,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,60,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,174.999999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,138,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,9.9999999,165.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,147.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,9.9999999,65,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,49,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,9.9999999,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,10.9999999,36,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,10.9999999,144,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,10.9999999,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,11.9999999,25,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,11.9999999,79,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,11.9999999,26,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,11.9999999,26,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,11.9999999,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,12.9999999,256.999999,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,12.9999999,118,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,12.9999999,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,13.9999999,42,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,13.9999999,60,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,15,10,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,16,32,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,17,137,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,17,91,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,18,64,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,18,92,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,18,56,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,19,23,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,19,36,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,19,31,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,21,445.000003,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,23,99,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,24,51,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,25,63,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,29,14,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,35,53,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,36,257.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,40,139,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,45,93,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,46,156.999999,tomato,#e74c3c
+1,1,filled-circle,"Success,DeepSeek-V4-Pro",0,67.0000001,337.000005,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,DeepSeek-V4-Pro",0,83.0000002,193.999999,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,0,96,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,315,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,15,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,8,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,227,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,1,16,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,40,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,63,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,45,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,2,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,42,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,65,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,37,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,65,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,92,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,260,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,1,6,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,11,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,29,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,6,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,252,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,354,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,4,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,85,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,24,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,356,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,116,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,3,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,46,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,29,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,3,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,165,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,2,92,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,83,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,22,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,5,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,2,16,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,2,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,13,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,30,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,144,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,176,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,3,23,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,3,28,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,3,28,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,3,22,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,3,35,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,3,27,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,3,27,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,4,5,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,4,76,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,4,20,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,4,30,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,4,24,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,4,79,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,4,12,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,4,391,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,4,3,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,4,36,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,4,12,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,5,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,5,8,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,5,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,5,17,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,5,170,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,5,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,5,60,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,5,161,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,5,58,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,60,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,47,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,183,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,731,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,31,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,21,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,76,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,48,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,18,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,18,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,11,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,51,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,10,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,52,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,22,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,7,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,6,16,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,29,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,54,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,14,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,20,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,6,38,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,12,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,7,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,26,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,28,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,86,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,57,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,45,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,195,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,12,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,8,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,35,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,10,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,52,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,48,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,7,14,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,7,11,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,8,19,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,8,267,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,8,14,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,8,354,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,27,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,8,32,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,99,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,321,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,151,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,60,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,410,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,8,41,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,32,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,67,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,23,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,16,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,23,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,9,28,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,76,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,9,42,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,9,65,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,10,86,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,10,22,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,10,59,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,10,90,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,10,56,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,10,56,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,10,394,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,10,105,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,10,393,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,10,25,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,11,47,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,11,41,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,11,46,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,12,24,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,12,20,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,12,15,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,12,26,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,12,52,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,13,34,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,13,36,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,13,83,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,14,57,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,14,75,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,15,23,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,16,173,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,17,63,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,17,86,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,18,92,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,18,51,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,18,130,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,19.0000001,29,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,19.0000001,24,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,19.0000001,17,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,21.0000001,826,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,23.0000001,1440.99999,mediumseagreen,#2ecc71
+1,1,filled-circle,"Success,MiniMax M2.7",0,24.0000001,61,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,25.0000001,55,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,29.0000001,27,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,35.0000001,42,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,40.0000002,117,tomato,#e74c3c
+1,1,filled-circle,"Success,MiniMax M2.7",0,45.0000002,200,mediumseagreen,#2ecc71
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,46.0000002,681,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,67.0000003,416,tomato,#e74c3c
+1,1,filled-polygon,"Failed,MiniMax M2.7",0,83.0000004,897.99999,tomato,#e74c3c

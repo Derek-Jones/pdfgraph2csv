@@ -7,13 +7,15 @@ from __future__ import annotations
 import bisect
 import math
 
-from ..geometry import height, inside_rect, vertices, width
-from ..model import Box, GraphOut, Path, Point, Subpath, Symbol
+from ..geometry import flatten_subpath, height, inside_rect, vertices, width
+from ..model import RGB, AreaPoint, Box, GraphOut, Path, Point, Shape, Subpath, Symbol
 from .common import LINE_TOL_FRAC
 
 _BAND_MIN_SEGS = 20    # a band's outline has 20 segments or more
 _BAND_STEP_PT = 0.01   # band vertices apart by 0.01 pt
 _BAND_CURVES_FRAC = 0.05  # a band outline may hold curves, 5% of its edges at most (460-314)
+_BAND_CURVES_LINED_FRAC = 0.5  # with a line inside it, half its edges (the user's jrsssc_66_5_893 page 20: 17 of 81)
+_BAND_LINED_MIN_SEGS = 40  # and 40 edges or more (jrsssc_66_5_893: 81; cheyette2024limited-011's pale shape of 19, 4 curves, none)
 _RESAMPLE_MAX = 2000      # such a band read across at 2000 corners at most (each against every edge; 460-314: 179)
 _BAND_MIN_POINTS = 10  # a band has 10 x positions or more
 _BAND_SPAN_FRAC = 0.5  # spanning half the plot or more
@@ -125,7 +127,8 @@ def _paired_edges(pts: list[Point]) -> BandChain | None:
 
 
 def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POINTS,
-                 inside: bool = True, repeats: bool = False, smoothed: bool = False) -> BandChain | None:
+                 inside: bool = True, repeats: bool = False, smoothed: bool = False,
+                 curves_frac: float = _BAND_CURVES_FRAC) -> BandChain | None:
     """A filled path that is one band of a stacked area chart: a closed
     polygon of straight segments running left to right along one edge and
     back along the other at the same x positions (plotly / matplotlib
@@ -149,9 +152,13 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
     # (a few curves among the straight edges, their end points the band's
     # corners: InDesign's smoothing - 460-314's credible band, 3 of 178)
     if n_segs < least or (sp.segs.has_curves() and not _curves_straight(sp) and
-                          (not smoothed or sum(1 for q in sp.segs if q[0] == "c") > _BAND_CURVES_FRAC * len(sp.segs))):
+                          (not smoothed or sum(1 for q in sp.segs if q[0] == "c") > curves_frac * len(sp.segs))):
         return None
     pts = vertices(sp)
+    # (many curves: read along them, flattened - each spans several
+    # x positions of the other edge; jrsssc_66_5_893)
+    if smoothed and sum(1 for q in sp.segs if q[0] == "c") > _BAND_CURVES_FRAC * len(sp.segs):
+        pts = list(flatten_subpath(sp))
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < _BAND_STEP_PT:
         pts = pts[:-1]
     if repeats:
@@ -165,7 +172,7 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
             pts = pts[:-1]
     # x positions (within 0.01 pt), and the outline's walk over them: up
     # to the right end, then back down to the left
-    xs = []
+    xs: list[float] = []
     for x in sorted(q[0] for q in pts):
         if not xs or x - xs[-1] > _BAND_STEP_PT:
             xs.append(x)
@@ -188,7 +195,7 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
         turn += 1
     if walk[turn] != len(xs) - 1 or any(walk[k + 1] > walk[k] for k in range(turn, len(walk) - 1)):
         return None
-    ys = [[] for _ in xs]
+    ys: list[list[float]] = [[] for _ in xs]
     for q, a in zip(pts, at):
         ys[a].append(q[1])
     # an edge that passes x positions without a corner there (the straight
@@ -237,7 +244,7 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
 
 
 _BAND_SAME_PT = 0.05  # bands share an edge within 0.05 pt
-_STACK_MIN_POINTS = 4  # stacked bands: 4 x positions or more (stacked-area-mpl-a36e909a5038, pdf-stress: 7)
+_STACK_MIN_POINTS = 3  # stacked bands: 3 x positions or more (pdf-stress seed 20, 7ccb0a8abd4c: 3)
 
 
 
@@ -251,11 +258,57 @@ def _on_another_band(p: Path, ch: BandChain, bands: list[tuple[Path, BandChain]]
     and its top or bottom with that band's bottom or top?  Bands stacked
     on one another (a stacked area chart)."""
     xs, top, bot = ch
-    return any(q is not p and _same_run(xs, xs2) and (_same_run(top, bot2) or _same_run(bot, top2))
-               for q, (xs2, top2, bot2) in bands)
+    if any(q is not p and _same_run(xs, xs2) and (_same_run(top, bot2) or _same_run(bot, top2))
+           for q, (xs2, top2, bot2) in bands):
+        return True
+    return any(q is not p and (_same_edge(xs, top, xs2, bot2) or _same_edge(xs, bot, xs2, top2)) for q, (xs2, top2, bot2) in bands)
+
+
+def _along(xs: list[float], ys: list[float], x: float) -> float:
+    """The height at x of an edge through (xs, ys), straight between them."""
+    k = min(max(bisect.bisect_left(xs, x), 1), len(xs) - 1)
+    a, b = xs[k - 1], xs[k]
+    return ys[k] if b - a <= _BAND_STEP_PT else ys[k - 1] + (ys[k] - ys[k - 1]) * (x - a) / (b - a)
+
+
+def _same_edge(xs: list[float], ys: list[float], xs2: list[float], ys2: list[float]) -> bool:
+    """Do two edges of bands run alike from end to end, one of them without
+    the other's corners on its straight pieces (JSS2023_microservice_
+    evolution-011: matplotlib's path simplifying took them out of the
+    bands that lie along 100%, 82 positions over 91 of the band below)?"""
+    if len(xs) == len(xs2) or min(len(xs), len(xs2)) < _STACK_MIN_POINTS or \
+            abs(xs[0] - xs2[0]) > _BAND_SAME_PT or abs(xs[-1] - xs2[-1]) > _BAND_SAME_PT:
+        return False
+    if any(b - a <= _BAND_STEP_PT for v in (xs, xs2) for a, b in zip(v, v[1:])):
+        return False
+    return all(abs(_along(xs2, ys2, x) - y) <= _BAND_SAME_PT for x, y in zip(xs, ys)) and \
+        all(abs(_along(xs, ys, x) - y) <= _BAND_SAME_PT for x, y in zip(xs2, ys2))
 
 _PAD_FRAC = 0.02        # ggplot2's stat_align padding: a vertex within 2% of its other step from a neighbour (seed 16's 77ed31ccaa6d)
+_THIRDS_MIN = 4         # four vertices of its own or more (d3249ff90088: 25)
 _PAD_LINE_PT = 0.05     # on the straight piece between its neighbours within 0.05 pt; steps under it none
+
+
+def _padded_by_thirds(xs: list[float], top: list[float], bot: list[float]) -> range | None:
+    """The places of a band's own vertices where ggplot2 set its padding a
+    third of the smallest step off (pdf-stress seed 13's d3249ff90088,
+    facets of x scales far apart, 1 ... 25 and 1990 ... 2014: the padding is
+    a thousandth of the range of both, or this if that is less): every
+    vertex between two as far off, those between on the straight pieces, the
+    ends of no thickness.  None if the band is not so."""
+    n = len(xs)
+    if n < _THIRDS_MIN * 3 or n % 3 or abs(top[0] - bot[0]) > _PAD_LINE_PT or abs(top[-1] - bot[-1]) > _PAD_LINE_PT:
+        return None
+    data = range(1, n, 3)
+    d = xs[1] - xs[0]
+    if any(abs(xs[i] - xs[i - 1] - d) > _PAD_LINE_PT or abs(xs[i + 1] - xs[i] - d) > _PAD_LINE_PT for i in data):
+        return None
+    for i, j in zip(data, data[1:]):
+        for k in (i + 1, j - 1):
+            f = (xs[k] - xs[i]) / (xs[j] - xs[i])
+            if any(abs(v[i] + f * (v[j] - v[i]) - v[k]) > _PAD_LINE_PT for v in (top, bot)):
+                return None
+    return data
 
 
 def _without_padding(xs: list[float], top: list[float], bot: list[float]) -> tuple[list[float], list[float], list[float]]:
@@ -274,6 +327,8 @@ def _without_padding(xs: list[float], top: list[float], bot: list[float]) -> tup
 
     def step(i: int, j: int) -> float:
         return abs(xs[j] - xs[i])
+    if (data := _padded_by_thirds(xs, top, bot)) is not None:
+        return [xs[i] for i in data], [top[i] for i in data], [bot[i] for i in data]
     # (inside first: a vertex with steps of both sizes, neither of them
     # under 0.05 pt - a vertex repeated at one x is a step of Excel's, kept;
     # ggplot2's padding is a quarter of a point or more)
@@ -322,8 +377,8 @@ def find_stacked_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     out: list[Symbol] = []
     for p, ch in stacked:
         for x, t, b in zip(*_without_padding(*ch)):
-            out.append({"shape": "area", "cx": x, "cy": t, "size": 0.0, "filled": True,
-                        "rgb": p.fill_rgb, "idx": p.idx, "base_y": b})
+            out.append(AreaPoint(shape="area", cx=x, cy=t, size=0.0, filled=True,
+                        rgb=p.fill_rgb, idx=p.idx, base_y=b))
     return out
 
 
@@ -385,8 +440,8 @@ def find_baseline_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     out: list[Symbol] = []
     for p, ch in bands:
         for x, t, b in zip(*_without_padding(*ch)):
-            out.append({"shape": "area", "cx": x, "cy": t, "size": 0.0, "filled": True,
-                        "rgb": p.fill_rgb, "idx": p.idx, "base_y": b})
+            out.append(AreaPoint(shape="area", cx=x, cy=t, size=0.0, filled=True,
+                        rgb=p.fill_rgb, idx=p.idx, base_y=b))
     return out
 
 
@@ -397,24 +452,73 @@ _CI_INSIDE = 0.5        # half its vertices inside the plot (it may be clipped)
 _CI_SPAN_FRAC = 0.2     # spanning a fifth of the plot or more
 _CI_FLAT_PT = 0.05      # (an edge level within 0.05 pt is a baseline)
 _CI_TOUCH_PT = 0.01     # edges apart by 0.01 pt or more at most x positions
+_CI_HAIRLINE_PT = 0.6   # a band 0.6 pt thick at most everywhere may be a line drawn as its outline (Complex_networks_Principles_methods_apps-363: 0.24)
+_CI_HAIRLINE_EVEN = 1.1  # its median thickness within 10% of its least (1.01; FSE20.EmpiricalLaw-004's bands 1.35)
 _CI_ON_PLACES = 0.8     # d409beafe707 (pdf-stress): over category places, 80% of its x positions on them
 
 
+_TINT_AGREE = 0.05   # a tint: one share of the colour in every channel, within 0.05
+
+
+def _tint_of(line: RGB, fill: RGB) -> bool:
+    """Is `fill` the line's colour mixed with white - a translucent band
+    drawn opaque where the device has no transparency (pdf-stress seed 18,
+    857ed799c432: base R's postscript device, the band 30% of the line's
+    blue on white)?"""
+    shares = [(1.0 - f) / (1.0 - c) for c, f in zip(line, fill) if c < 0.95]
+    if not shares or any(f < c - _TINT_AGREE for c, f in zip(line, fill)):
+        return False
+    return 0.0 < min(shares) and max(shares) < 1.0 and max(shares) - min(shares) <= _TINT_AGREE
+
+
+_INSIDE_FRAC = 0.8   # a line inside a band: 80% of its vertices between its edges, over half its width
+
+
+def _line_inside(p: Path, ch: BandChain, paths: list[Path]) -> bool:
+    """Does a stroked line (one path or the pieces of one colour together)
+    run inside band p - most of its vertices between the band's edges, and
+    over half its width?"""
+    xs, top, bot = ch
+    pieces: dict[RGB | None, list[Point]] = {}
+    for q in paths:
+        if q is p or not q.stroke or q.fill:
+            continue
+        for sp in q.subpaths:
+            pieces.setdefault(q.stroke_rgb, []).extend(vertices(sp))
+    for pts in pieces.values():
+        within = [x for x, y in pts if xs[0] <= x <= xs[-1]]
+        if not within or max(within) - min(within) < 0.5 * (xs[-1] - xs[0]):
+            continue
+        ins = 0
+        for x, y in pts:
+            k = bisect.bisect_left(xs, x)
+            if 0 < k < len(xs):
+                f = (x - xs[k - 1]) / (xs[k] - xs[k - 1])
+                t = top[k - 1] + f * (top[k] - top[k - 1])
+                b = bot[k - 1] + f * (bot[k] - bot[k - 1])
+                if b <= y <= t:
+                    ins += 1
+        if ins >= _INSIDE_FRAC * len(within):
+            return True
+    return False
+
+
 def _line_through(p: Path, ch: BandChain, paths: list[Path], tol: float) -> bool:
-    """Does a stroked line of band p's fill colour have a vertex at each of
+    """Does a stroked line of band p's fill colour (or of the colour it is a
+    tint of) have a vertex at each of
     the band's x positions (within tol), between its edges?"""
     xs, top, bot = ch
     rgb = p.fill_rgb
+    # (the vertices of one colour's strokes together: a line drawn piece by
+    # piece - pdf-stress seed 21's f0fbc03b4cc9)
+    inks: dict[RGB, list[Point]] = {}
     for q in paths:
         if not q.stroke or q.fill or q.stroke_rgb is None or rgb is None or \
-                max(abs(u - v) for u, v in zip(q.stroke_rgb, rgb)) > _CI_LINE_RGB:
+                (max(abs(u - v) for u, v in zip(q.stroke_rgb, rgb)) > _CI_LINE_RGB and not _tint_of(q.stroke_rgb, rgb)):
             continue
-        for sp in q.subpaths:
-            vs = vertices(sp)
-            if all(any(abs(v[0] - x) <= tol and b - tol <= v[1] <= t + tol for v in vs)
-                   for x, t, b in zip(xs, top, bot)):
-                return True
-    return False
+        inks.setdefault(q.stroke_rgb, []).extend(v for sp in q.subpaths for v in vertices(sp))
+    return any(all(any(abs(v[0] - x) <= tol and b - tol <= v[1] <= t + tol for v in vs)
+                   for x, t, b in zip(xs, top, bot)) for vs in inks.values())
 
 
 def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path, list[Symbol]]]:
@@ -443,6 +547,15 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
             ch = band_chains(p, rect, tol, _CI_FEW_POINTS, inside=False, repeats=True)
             if ch is not None and not _line_through(p, ch, paths, tol):
                 ch = None
+        if ch is None and p.fill and len(p.subpaths) == 1 and p.subpaths[0].segs.has_curves() and \
+                len(p.subpaths[0].segs) >= _BAND_LINED_MIN_SEGS:
+            # (more curves among its edges - up to half of them, on 40 edges
+            # or more - when a stroked line runs inside it: R's smoothed
+            # bands, the user's jrsssc_66_5_893 page 20, 17 curves of 81)
+            ch = band_chains(p, rect, tol, _CI_MIN_POINTS, inside=False, repeats=True, smoothed=True,
+                             curves_frac=_BAND_CURVES_LINED_FRAC)
+            if ch is not None and not _line_inside(p, ch, paths):
+                ch = None
         if ch and ch[0][-1] - ch[0][0] >= _CI_SPAN_FRAC * (width(rect)):
             bands.append((p, ch))
 
@@ -458,7 +571,20 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
             continue                      # a stacked area chart's band
         if max(top) - min(top) <= _CI_FLAT_PT or max(bot) - min(bot) <= _CI_FLAT_PT:
             continue                      # filled down to a baseline: an area
-        if 2 * sum(1 for t, b in zip(top, bot) if t - b >= _CI_TOUCH_PT) < len(xs):
+        if 2 * sum(1 for t, b in zip(top, bot) if t - b >= _CI_TOUCH_PT) < len(xs) and not (
+                _traced_tops([(p, (xs, top, bot))], paths) and _traced_tops([(p, (xs, bot, top))], paths)):
+            # (unless both edges are stroked: a ribbon that starts at nothing -
+            # technology-and-development-exploration-data-034's cellular
+            # subscriptions, 0 until 1995)
+            continue
+        # (never wider than a hairline anywhere, and as thick at most places
+        # as at its thinnest: a line drawn as its filled outline -
+        # Complex_networks_Principles_methods_apps-363's lower panel, its
+        # joining line 0.17 to 0.24 pt thick, 0.171 at the median; thin
+        # bands swell and narrow - FSE20.EmpiricalLaw-004's, 0.05 to 0.11
+        # pt, 0.07 at the median)
+        thick = sorted(t - b for t, b in zip(top, bot))
+        if thick[-1] <= _CI_HAIRLINE_PT and thick[len(thick) // 2] <= _CI_HAIRLINE_EVEN * thick[0]:
             continue
         # (over category x places a band's corners stand on them: a
         # matplotlib violin's outline round its box plot, 200 corners round
@@ -470,8 +596,9 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
                 continue
         pts: list[Symbol] = []
         for x, t, b in zip(xs, top, bot):
-            for shape, y in (("band-upper", t), ("band-lower", b)):
-                pts.append({"shape": shape, "cx": x, "cy": y, "size": 0.0, "filled": True,
-                            "rgb": p.fill_rgb, "idx": p.idx})
+            ends: tuple[tuple[Shape, float], ...] = (("band-upper", t), ("band-lower", b))
+            for shape, y in ends:
+                pts.append(Symbol(shape=shape, cx=x, cy=y, size=0.0, filled=True,
+                            rgb=p.fill_rgb, idx=p.idx))
         out.append((p, pts))
     return out

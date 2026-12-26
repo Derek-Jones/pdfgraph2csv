@@ -8,10 +8,11 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import median, mid_y
-from ..model import RGB, Axis, Label, Line, RectPart, Text, text_of
+from ..geometry import median, mid_y, union_box
+from ..model import RGB, Axis, Label, Line, RectPart, Text, above_0, text_copy, text_of
 from ..parts import filled_rects
-from .build import axes_from_group, label_tick_group, zero_lines
+from .build import axes_from_group
+from .group_tools import label_tick_group, zero_lines
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -72,7 +73,9 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
             pairs.append((b["cx"], entry))
         else:
             line = Line(lo, hi, y0)
-            size = median(e["size"] for _, e in pairs)
+            size = median(e.size for _, e in pairs)
+            zeros = _bars_of_zero(s, rects, bars, pairs, y0)
+            pairs = sorted([*pairs, *((c, e) for c, e, _rgb in zeros)], key=lambda p: p[0])
             g = label_tick_group(line, [c for c, _ in pairs], size, extended=True)
             g["label_pairs"] = pairs
             if len(pairs) == 2:
@@ -84,9 +87,49 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
             if axes_from_group(g, "x", line, [], axes, debug, page=page):
                 for a in axes[n0:]:
                     a["legend_names"] = True
+                    if zeros:
+                        a["zero_bars"] = [(c, rgb) for c, _e, rgb in zeros]
                 if debug:
                     print(f"[debug] legend-named x-axis at y={y0:.2f}: {[text_of(e) for _, e in pairs]}",
                           file=sys.stderr)
+
+
+_ZERO_STEP_FRAC = 0.05   # I4R-DP107-120: bars evenly spaced, a place left out, within 5% of their step (0.0002)
+_ZERO_OVER_EMS = 1.0     # the "0.00" printed over the place, its foot within a font size of the zero line (0.61)
+_ZERO_MIN = 3            # beside three bars or more (5)
+
+
+def _bars_of_zero(s: AxisSearch, rects: list[RectPart], bars: list[RectPart], pairs: list[tuple[float, Label]],
+                  y0: float) -> list[tuple[float, Text, RGB]]:
+    """The bars of no height among a legend's bars, not drawn: [(place,
+    legend entry, colour)].  Where the bars leave one place out of their
+    even row, a nought is printed over it, and the legend has one entry
+    more between those of its neighbours (I4R-DP107-120's "0.00" for "No
+    intermediate data", the second of six)."""
+    out: list[tuple[float, Text, RGB]] = []
+    if len(bars) < _ZERO_MIN:
+        return out
+    step = min(b["cx"] - a["cx"] for a, b in zip(bars, bars[1:]))
+    used = {r["path"].fill_rgb for r in bars}
+    for a, b, (_ca, ea), (_cb, eb) in zip(bars, bars[1:], pairs, pairs[1:]):
+        if abs(b["cx"] - a["cx"] - 2 * step) > _ZERO_STEP_FRAC * step:
+            continue
+        c = (a["cx"] + b["cx"]) / 2
+        if not any(t.value == 0 and abs(t.center[0] - c) <= _ZERO_STEP_FRAC * step and
+                   0 <= t.bbox[1] - y0 <= _ZERO_OVER_EMS * t.size for t in s.texts):
+            continue
+        lo, hi = sorted((mid_y(ea.bbox), mid_y(eb.bbox)))
+        for r in rects:
+            rgb = r["path"].fill_rgb
+            if rgb is None or rgb in used or not lo < r["cy"] < hi or r["w"] >= a["w"]:
+                continue
+            words = [t for t in s.texts if t.text.strip() and abs(mid_y(t.bbox) - r["cy"]) <= _LEGCAT_LEVEL_EMS * t.size and
+                     abs(t.bbox[0] - ea.bbox[0]) <= 1.0 and 0 <= t.bbox[0] - r["box"][2] <= _LEGCAT_GAP_EMS * t.size]
+            if len(words) == 1:
+                out.append((c, words[0], rgb))
+                used.add(rgb)
+                break
+    return out
 
 
 def _legend_boxes(s: AxisSearch, ya: Axis, rects: list[RectPart]) -> bool:
@@ -132,7 +175,7 @@ def _legend_boxes(s: AxisSearch, ya: Axis, rects: list[RectPart]) -> bool:
             return False
         pairs.append((b["cx"], entry))
     line = Line(lo, hi, y0)
-    size = median(e["size"] for _, e in pairs)
+    size = median(e.size for _, e in pairs)
     g = label_tick_group(line, [c for c, _ in pairs], size, extended=True)
     g["label_pairs"] = pairs
     n0 = len(axes)
@@ -169,9 +212,9 @@ def _side_entry(s: AxisSearch, rects: list[RectPart], bar: RectPart, ya: Axis) -
         for side in (-1, 1):
             lines = []
             for tx in s.texts:
-                b = tx["bbox"]
-                size = tx.get("size") or 1.0
-                if not text_of(tx).strip() or tx.get("rotated"):
+                b = tx.bbox
+                size = tx.size
+                if not tx.text.strip() or tx.rotated:
                     continue
                 mid = mid_y(b)
                 if not r["box"][1] - _SIDE_LINE_EMS * size <= mid <= r["box"][3] + _SIDE_LINE_EMS * size:
@@ -181,16 +224,14 @@ def _side_entry(s: AxisSearch, rects: list[RectPart], bar: RectPart, ya: Axis) -
                     lines.append(tx)
             if not lines:
                 continue
-            lines.sort(key=lambda t: -t["bbox"][3])
-            size = median(t.get("size") or 1.0 for t in lines)
-            if any(a["bbox"][1] - b["bbox"][3] > _SIDE_LEADING * size for a, b in zip(lines, lines[1:])):
+            lines.sort(key=lambda t: -t.bbox[3])
+            size = above_0(median(t.size for t in lines))
+            if any(a.bbox[1] - b.bbox[3] > _SIDE_LEADING * size for a, b in zip(lines, lines[1:])):
                 continue
-            box = (min(t["bbox"][0] for t in lines), min(t["bbox"][1] for t in lines),
-                   max(t["bbox"][2] for t in lines), max(t["bbox"][3] for t in lines))
-            name = " ".join(text_of(t).strip() for t in lines)
+            box = union_box(t.bbox for t in lines)
+            name = " ".join(t.text.strip() for t in lines)
             found.append((abs(r["cy"] - bar["cy"]),
-                          {**lines[0], "text": name, "bbox": box, "value": None, "size": size,
-                           "center": ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), "parts": lines}))
+                          text_copy(lines[0], text=name, bbox=box, value=None, size=size, center=((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), parts=lines)))
             break
     return min(found, key=lambda f: f[0])[1] if found else None
 
@@ -210,28 +251,26 @@ def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo:
             continue
         words = []
         for tx in s.texts:
-            b = tx["bbox"]
-            size = tx.get("size") or 1.0
-            if max(r["w"], r["h"]) > _LEGCAT_SWATCH_EMS * size or not text_of(tx).strip():
+            b = tx.bbox
+            size = tx.size
+            if max(r["w"], r["h"]) > _LEGCAT_SWATCH_EMS * size or not tx.text.strip():
                 continue
             if abs(mid_y(b) - r["cy"]) <= _LEGCAT_LEVEL_EMS * size and b[0] >= r["box"][2] - 0.5:
                 words.append(tx)
-        words.sort(key=lambda t: t["bbox"][0])
-        if not words or words[0]["bbox"][0] - r["box"][2] > _LEGCAT_GAP_EMS * (words[0].get("size") or 1.0):
+        words.sort(key=lambda t: t.bbox[0])
+        if not words or words[0].bbox[0] - r["box"][2] > _LEGCAT_GAP_EMS * words[0].size:
             continue
         line: list[Text] = [words[0]]
         for w in words[1:]:
-            if w["bbox"][0] - line[-1]["bbox"][2] > _LEGCAT_WORD_EMS * (w.get("size") or 1.0):
+            if w.bbox[0] - line[-1].bbox[2] > _LEGCAT_WORD_EMS * w.size:
                 break
             line.append(w)
-        b = (line[0]["bbox"][0], min(w["bbox"][1] for w in line), line[-1]["bbox"][2], max(w["bbox"][3] for w in line))
-        name = " ".join(text_of(w).strip() for w in line)
+        b = (line[0].bbox[0], min(w.bbox[1] for w in line), line[-1].bbox[2], max(w.bbox[3] for w in line))
+        name = " ".join(w.text.strip() for w in line)
         # (the entry lying most under the chart, then the nearest below it:
         # 2408.10327v1-008's legends start left of their grids, the next
         # chart's legend as far to the right)
         over = min(b[2], hi) - max(r["box"][0], lo)
         found.append(((-over, y0 - r["box"][3]),
-                      {**line[0], "text": name, "bbox": b, "value": None,
-                       "size": median(w.get("size") or 1.0 for w in line),
-                       "center": ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "parts": line}))
+                      text_copy(line[0], text=name, bbox=b, value=None, size=above_0(median(w.size for w in line)), center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), parts=line)))
     return min(found, key=lambda f: f[0])[1] if found else None

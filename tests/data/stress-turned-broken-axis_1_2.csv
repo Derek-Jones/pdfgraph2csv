@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,,0,Alpha,11.99987552,steelblue,#1f77b4
+1,2,bar,,0,Beta,18.00053944,steelblue,#1f77b4
+1,2,bar,,0,Delta,25.00124485,steelblue,#1f77b4

@@ -1,0 +1,12 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
+4,1,open-circle,anchor,0,2000.5001,0.00034,steelblue,#1f77b4,2000.4594,2000.5408,-0.0047,0.0054
+4,1,open-circle,anchor,0,2001.8701,0.91334,steelblue,#1f77b4,2001.8294,2001.9108,0.90832,0.91836
+4,1,open-circle,anchor,0,2002.0001,0.20035,steelblue,#1f77b4,2001.9594,2002.0408,0.19533,0.20536
+4,1,open-circle,anchor,0,2003.0001,0.40034,steelblue,#1f77b4,2002.9594,2003.0407,0.39532,0.40535
+4,1,open-circle,anchor,0,2004,0.60034,steelblue,#1f77b4,2003.9593,2004.0407,0.59533,0.60536
+4,1,open-circle,anchor,0,2004.41,0.65934,steelblue,#1f77b4,2004.3693,2004.4507,0.65433,0.66436
+4,1,open-circle,anchor,0,2005.0001,0.20035,steelblue,#1f77b4,2004.9594,2005.0408,0.19533,0.20536
+4,1,open-circle,anchor,0,2006.94,0.40634,steelblue,#1f77b4,2006.8993,2006.9807,0.40133,0.41136
+4,1,open-circle,anchor,0,2009.23,0.17734,steelblue,#1f77b4,2009.1893,2009.2707,0.17232,0.18236
+4,1,open-circle,anchor,0,2010.5,1.00034,steelblue,#1f77b4,2010.4593,2010.5407,0.995323,1.00536
+4,1,open-circle,anchor,1,2011.0766,0.92973,steelblue,#1f77b4,2011.0359,2011.1173,0.92471,0.93474

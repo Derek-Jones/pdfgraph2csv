@@ -1,0 +1,1936 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.74999323,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.41667154,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.74999323,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.66665986,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.74999323,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,0.840129,0.5833265,pink,#ffbdd4
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.70833734,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.74999323,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.74999323,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.66665986,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.70833734,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.74999323,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,0.919953,0.87500407,violet,#ff7df0
+1,1,band-upper,"6,Experiment 1",0,0.999931,0.8755931,mediumslateblue,#6940ff
+1,1,band-lower,"6,Experiment 1",0,0.999931,0.8023489,mediumslateblue,#6940ff
+1,1,band-upper,"2,Experiment 1",0,0.9999311,0.90598257,pink,#ffbdd4
+1,1,band-lower,"2,Experiment 1",0,0.9999311,0.83794596,pink,#ffbdd4
+1,1,band-upper,"5,Experiment 1",0,0.9999311,0.87454178,blueviolet,#a12eff
+1,1,band-lower,"5,Experiment 1",0,0.9999311,0.82562857,blueviolet,#a12eff
+1,1,band-upper,"3,Experiment 1",0,0.9999311,0.89123875,violet,#ff7df0
+1,1,band-lower,"3,Experiment 1",0,0.9999311,0.8407715,violet,#ff7df0
+1,1,band-upper,"4,Experiment 1",0,0.9999311,0.87887231,mediumorchid,#d24aff
+1,1,band-lower,"4,Experiment 1",0,0.9999311,0.83856915,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,0.9999311,0.8418244,mediumslateblue,#6940ff
+1,1,line,Experiment 1,0,0.9999311,0.85103644,blueviolet,#a12eff
+1,1,line,Experiment 1,0,0.9999311,0.85982269,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,0.9999311,0.8681337,violet,#ff7df0
+1,1,line,Experiment 1,0,0.9999311,0.87604363,pink,#ffbdd4
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.77777926,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.9142818,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.77777926,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.72223075,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.80556411,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.85713254,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.61111253,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.86111106,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.000076,0.885718,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.72223075,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.000076,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.6458329,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8750041,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8333266,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8124992,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8750041,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8750041,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.7083373,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8750041,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8124992,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.7499932,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8333266,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.7234073,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.7708437,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8541771,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.8750041,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.931828,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.6666599,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.6458329,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.6046542,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,1.0799,0.9375105,blueviolet,#a12eff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.84999806,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.81667829,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.94827577,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.92727221,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.73334492,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.80000683,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.78333498,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.160023,0.7000016,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.86666834,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.71667346,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.8333266,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.83049792,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.74999323,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,1.1600227,0.80000683,mediumslateblue,#6940ff
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.49999313,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.8400186,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,1.840019,0.5833265,pink,#ffbdd4
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.74999323,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.74999323,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.95453395,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.920001,0.7916707,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.8333266,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,1.9200014,0.70833734,violet,#ff7df0
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9999933,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.8888971,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.8611111,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9444444,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.7222307,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9999933,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.7222307,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.91666,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.8611111,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9444444,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,1.999965,0.9722305,mediumorchid,#d24aff
+1,1,band-upper,"6,Experiment 1",0,2.000124,0.9041036,mediumslateblue,#6940ff
+1,1,band-lower,"6,Experiment 1",0,2.000124,0.8463566,mediumslateblue,#6940ff
+1,1,band-upper,"2,Experiment 1",0,2.0001243,0.93381804,pink,#ffbdd4
+1,1,band-lower,"2,Experiment 1",0,2.0001243,0.88663155,pink,#ffbdd4
+1,1,band-upper,"5,Experiment 1",0,2.0001243,0.90540686,blueviolet,#a12eff
+1,1,band-lower,"5,Experiment 1",0,2.0001243,0.8681333,blueviolet,#a12eff
+1,1,band-upper,"3,Experiment 1",0,2.0001243,0.92155442,violet,#ff7df0
+1,1,band-lower,"3,Experiment 1",0,2.0001243,0.88630583,violet,#ff7df0
+1,1,band-upper,"4,Experiment 1",0,2.0001243,0.91081267,mediumorchid,#d24aff
+1,1,band-lower,"4,Experiment 1",0,2.0001243,0.88119946,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,2.0001243,0.87777153,mediumslateblue,#6940ff
+1,1,line,Experiment 1,0,2.0001243,0.887584,blueviolet,#a12eff
+1,1,line,Experiment 1,0,2.0001243,0.89671951,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,2.0001243,0.90520711,violet,#ff7df0
+1,1,line,Experiment 1,0,2.0001243,0.91304249,pink,#ffbdd4
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.80851759,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.85417711,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.85417711,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.85417711,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.80851759,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.8333266,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.8333266,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.85107294,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.70833734,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.84999806,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.96609903,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.76270972,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.8333266,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.93333142,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.86666834,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.81667829,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.88334019,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,2.1599124,0.93333142,mediumslateblue,#6940ff
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.839908,0.5833265,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,2.8399083,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.7499932,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.7083373,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.7499932,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.7916707,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9999933,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.91666,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,2.920031,0.9583374,violet,#ff7df0
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.86111106,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.80556411,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.80556411,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.77777926,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.77777926,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.999855,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,2.9998552,0.99999333,mediumorchid,#d24aff
+1,1,band-upper,"6,Experiment 1",0,2.999991,0.9274104,mediumslateblue,#6940ff
+1,1,band-lower,"6,Experiment 1",0,2.999991,0.8811736,mediumslateblue,#6940ff
+1,1,band-upper,"2,Experiment 1",0,2.9999906,0.95471918,pink,#ffbdd4
+1,1,band-lower,"2,Experiment 1",0,2.9999906,0.92090298,pink,#ffbdd4
+1,1,band-upper,"5,Experiment 1",0,2.9999906,0.92981245,blueviolet,#a12eff
+1,1,band-lower,"5,Experiment 1",0,2.9999906,0.90102728,blueviolet,#a12eff
+1,1,band-upper,"3,Experiment 1",0,2.9999906,0.94483372,violet,#ff7df0
+1,1,band-lower,"3,Experiment 1",0,2.9999906,0.91857583,violet,#ff7df0
+1,1,band-upper,"4,Experiment 1",0,2.9999906,0.93524573,mediumorchid,#d24aff
+1,1,band-lower,"4,Experiment 1",0,2.9999906,0.91324185,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,2.9999906,0.90645859,mediumslateblue,#6940ff
+1,1,line,Experiment 1,0,2.9999906,0.91607092,blueviolet,#a12eff
+1,1,line,Experiment 1,0,2.9999906,0.9247826,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,2.9999906,0.93264231,violet,#ff7df0
+1,1,line,Experiment 1,0,2.9999906,0.93975167,pink,#ffbdd4
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.89583261,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.74999323,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.93751047,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.81249924,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.89583261,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.7872401,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.85417711,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,3.079978,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.93333142,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.160101,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.160101,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.160101,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.89999988,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.93333142,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,3.1601009,0.93333142,mediumslateblue,#6940ff
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.6666599,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.91666,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.91666,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.91666,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,3.840097,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.919921,0.7916707,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.66665986,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,3.9199208,0.99999333,violet,#ff7df0
+1,1,band-upper,"6,Experiment 1",0,3.999904,0.9458077,mediumslateblue,#6940ff
+1,1,band-lower,"6,Experiment 1",0,3.999904,0.9084361,mediumslateblue,#6940ff
+1,1,band-upper,"2,Experiment 1",0,3.9999036,0.96978872,pink,#ffbdd4
+1,1,band-lower,"2,Experiment 1",0,3.9999036,0.94400568,pink,#ffbdd4
+1,1,band-upper,"5,Experiment 1",0,3.9999036,0.948461,blueviolet,#a12eff
+1,1,band-lower,"5,Experiment 1",0,3.9999036,0.92610786,blueviolet,#a12eff
+1,1,band-upper,"3,Experiment 1",0,3.9999036,0.9619557,violet,#ff7df0
+1,1,band-lower,"3,Experiment 1",0,3.9999036,0.94147839,violet,#ff7df0
+1,1,band-upper,"4,Experiment 1",0,3.9999036,0.95379617,mediumorchid,#d24aff
+1,1,band-lower,"4,Experiment 1",0,3.9999036,0.93662318,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,3.9999036,0.92893732,mediumslateblue,#6940ff
+1,1,line,Experiment 1,0,3.9999036,0.93782364,blueviolet,#a12eff
+1,1,line,Experiment 1,0,3.9999036,0.94566019,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,3.9999036,0.9525702,violet,#ff7df0
+1,1,line,Experiment 1,0,3.9999036,0.95862784,pink,#ffbdd4
+1,1,filled-circle,"4,Experiment 1",0,4.000044,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.000044,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.87878558,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.80556411,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.86111106,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.000044,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.89583261,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.079868,0.7916707,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.8333266,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.63043764,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.72916587,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.079868,0.7916707,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,4.0798677,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"6,Experiment 1",0,4.159991,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.99999333,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.86666834,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.159991,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.159991,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.93333142,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.159991,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.84999806,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.1599905,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,4.159991,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.8333266,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.91665996,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,4.8399865,0.99999333,pink,#ffbdd4
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,4.9201047,0.99999333,violet,#ff7df0
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.999933,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.86111106,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.91665996,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.999933,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.999933,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.8333266,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,4.9999333,0.99999333,mediumorchid,#d24aff
+1,1,band-upper,"6,Experiment 1",0,5.000097,0.9601787,mediumslateblue,#6940ff
+1,1,band-lower,"6,Experiment 1",0,5.000097,0.9290625,mediumslateblue,#6940ff
+1,1,band-upper,"2,Experiment 1",0,5.0000968,0.980306,pink,#ffbdd4
+1,1,band-lower,"2,Experiment 1",0,5.0000968,0.96027999,pink,#ffbdd4
+1,1,band-upper,"5,Experiment 1",0,5.0000968,0.96268288,blueviolet,#a12eff
+1,1,band-lower,"5,Experiment 1",0,5.0000968,0.94460728,blueviolet,#a12eff
+1,1,band-upper,"3,Experiment 1",0,5.0000968,0.97419577,violet,#ff7df0
+1,1,band-lower,"3,Experiment 1",0,5.0000968,0.95774878,violet,#ff7df0
+1,1,band-upper,"4,Experiment 1",0,5.0000968,0.96741369,mediumorchid,#d24aff
+1,1,band-lower,"4,Experiment 1",0,5.0000968,0.9537687,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,5.0000968,0.94636147,mediumslateblue,#6940ff
+1,1,line,Experiment 1,0,5.0000968,0.95421961,blueviolet,#a12eff
+1,1,line,Experiment 1,0,5.0000968,0.96100443,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,5.0000968,0.96678815,violet,#ff7df0
+1,1,line,Experiment 1,0,5.0000968,0.97176659,pink,#ffbdd4
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.70833734,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.81249924,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.89583261,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.93751047,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.89583261,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.91665996,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.85417711,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.81249924,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.15988,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.15988,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.86666834,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.15988,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.15988,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,5.1598802,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.6666599,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.9999933,pink,#ffbdd4
+1,1,filled-circle,"2,Experiment 1",0,5.839876,0.91666,pink,#ffbdd4
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.91665996,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.919994,0.5833265,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.87500407,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.95833744,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,filled-circle,"3,Experiment 1",0,5.9199943,0.99999333,violet,#ff7df0
+1,1,band-upper,"6,Experiment 1",0,5.999963,0.9708412,mediumslateblue,#6940ff
+1,1,band-lower,"6,Experiment 1",0,5.999963,0.9450582,mediumslateblue,#6940ff
+1,1,band-upper,"2,Experiment 1",0,5.9999631,0.98726389,pink,#ffbdd4
+1,1,band-lower,"2,Experiment 1",0,5.9999631,0.97141732,pink,#ffbdd4
+1,1,band-upper,"5,Experiment 1",0,5.9999631,0.97312167,blueviolet,#a12eff
+1,1,band-lower,"5,Experiment 1",0,5.9999631,0.95867611,blueviolet,#a12eff
+1,1,band-upper,"3,Experiment 1",0,5.9999631,0.98260567,violet,#ff7df0
+1,1,band-lower,"3,Experiment 1",0,5.9999631,0.96946692,violet,#ff7df0
+1,1,band-upper,"4,Experiment 1",0,5.9999631,0.97722459,mediumorchid,#d24aff
+1,1,band-lower,"4,Experiment 1",0,5.9999631,0.9662874,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,5.9999631,0.95967682,mediumslateblue,#6940ff
+1,1,line,Experiment 1,0,5.9999631,0.96645968,blueviolet,#a12eff
+1,1,line,Experiment 1,0,5.9999631,0.97214569,mediumorchid,#d24aff
+1,1,line,Experiment 1,0,5.9999631,0.97687375,violet,#ff7df0
+1,1,line,Experiment 1,0,5.9999631,0.98080439,pink,#ffbdd4
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.88889709,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.86111106,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.86111106,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.94444442,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.93751047,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.85417711,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.93751047,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.93751047,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.93751047,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.87500407,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.95833744,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.81249924,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.99999333,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.8333266,blueviolet,#a12eff
+1,1,filled-circle,"5,Experiment 1",0,6.0799412,0.97916597,blueviolet,#a12eff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.99999333,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.91665996,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.99999333,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.98332147,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.9666736,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.99999333,mediumslateblue,#6940ff
+1,1,filled-circle,"6,Experiment 1",0,6.160064,0.95000171,mediumslateblue,#6940ff
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.8333266,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.84999806,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.84999806,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.88334019,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.91665996,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.86669,0.7000016,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.81034516,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.86669,0.7666647,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.86666834,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.86666834,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.86666834,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.81667829,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.74999323,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.86666834,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.88136232,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,0.8666901,0.78333498,royalblue,#425df5
+1,1,band-upper,"6 full feedback,Experiment 2",0,0.999946,0.8871582,royalblue,#425df5
+1,1,band-lower,"6 full feedback,Experiment 2",0,0.999946,0.6431416,royalblue,#425df5
+1,1,band-upper,"6 thin,Experiment 2",0,0.9999457,0.75380967,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 2",0,0.9999457,0.6537032,darkgoldenrod,#d47e04
+1,1,band-upper,"6 same describer,Experiment 2",0,0.9999457,0.89924876,deepskyblue,#00a2ff
+1,1,band-lower,"6 same describer,Experiment 2",0,0.9999457,0.80189719,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,0.9999457,0.855542,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,0.9999457,0.79431258,royalblue,#425df5
+1,1,line,Experiment 2,0,0.9999457,0.70582261,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.88334019,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.81667829,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.000088,0.7666647,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.77192176,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.88334019,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.68333133,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.86441537,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.71667346,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.78333498,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.88136232,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.88334019,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.51786506,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.84999806,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.56667858,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.68333133,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.6333401,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.133197,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.61666981,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.133197,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.71667346,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.86666834,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.133197,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.65001195,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.1331969,0.59999835,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,1.133197,0.5833265,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.866735,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.86441537,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.89830966,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.93220356,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.84999806,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.88334019,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.91665996,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.91665996,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.93333142,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.78333498,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.93333142,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.8667346,0.91665996,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,1.866735,0.7000016,royalblue,#425df5
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.81667829,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.88334019,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.86666834,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.89999988,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.86666834,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.81667829,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.86666834,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.74576277,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.89999988,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,1.9998393,0.93333142,deepskyblue,#00a2ff
+1,1,band-upper,"6 full feedback,Experiment 2",0,2.000004,0.9253344,royalblue,#425df5
+1,1,band-lower,"6 full feedback,Experiment 2",0,2.000004,0.7472273,royalblue,#425df5
+1,1,band-upper,"6 thin,Experiment 2",0,2.0000041,0.79298654,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 2",0,2.0000041,0.70714904,darkgoldenrod,#d47e04
+1,1,band-upper,"6 same describer,Experiment 2",0,2.0000041,0.93274316,deepskyblue,#00a2ff
+1,1,band-lower,"6 same describer,Experiment 2",0,2.0000041,0.86462807,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,2.0000041,0.90300319,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,2.0000041,0.86034777,royalblue,#425df5
+1,1,line,Experiment 2,0,2.0000041,0.75195737,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.65001195,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.53333645,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9500017,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9833215,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9500017,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9833215,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.8666683,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9500017,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9333314,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9500017,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9833215,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.8499981,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9999933,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.9500017,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,2.866775,0.91666,royalblue,#425df5
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.86666834,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.999879,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.999879,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.88334019,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.71667346,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,2.9998793,0.98332147,deepskyblue,#00a2ff
+1,1,band-upper,"6 full feedback,Experiment 2",0,3.000017,0.9518905,royalblue,#425df5
+1,1,band-lower,"6 full feedback,Experiment 2",0,3.000017,0.8249767,royalblue,#425df5
+1,1,band-upper,"6 thin,Experiment 2",0,3.0000166,0.82828223,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 2",0,3.0000166,0.75248324,darkgoldenrod,#d47e04
+1,1,band-upper,"6 same describer,Experiment 2",0,3.0000166,0.95609702,deepskyblue,#00a2ff
+1,1,band-lower,"6 same describer,Experiment 2",0,3.0000166,0.90946387,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,3.0000166,0.93604629,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,3.0000166,0.90765984,royalblue,#425df5
+1,1,line,Experiment 2,0,3.0000166,0.79298654,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.133277,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.133277,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.86666834,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.59999835,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.866522,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.93333142,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.866522,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.866522,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.91665996,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.98332147,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.866522,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,3.8665218,0.98332147,royalblue,#425df5
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.999919,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.95000171,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.999919,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.93333142,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.999919,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.999919,0.7000016,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.86666834,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,3.9999193,0.99999333,deepskyblue,#00a2ff
+1,1,band-upper,"6 full feedback,Experiment 2",0,4.000075,0.9694912,royalblue,#425df5
+1,1,band-lower,"6 full feedback,Experiment 2",0,4.000075,0.8824254,royalblue,#425df5
+1,1,band-upper,"6 thin,Experiment 2",0,4.0000749,0.85967317,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 2",0,4.0000749,0.79105968,darkgoldenrod,#d47e04
+1,1,band-upper,"6 same describer,Experiment 2",0,4.0000749,0.97179446,deepskyblue,#00a2ff
+1,1,band-lower,"6 same describer,Experiment 2",0,4.0000749,0.93942634,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,4.0000749,0.95835235,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,4.0000749,0.9400515,royalblue,#425df5
+1,1,line,Experiment 2,0,4.0000749,0.82878062,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.133317,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.133317,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.93333142,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.98332147,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.98332147,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.866566,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.89999988,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.93333142,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,4.8665664,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9833215,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9833215,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9999933,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9999933,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9500017,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9833215,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9333314,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.8499981,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.8999999,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9833215,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,4.999964,0.9999933,deepskyblue,#00a2ff
+1,1,band-upper,"6 full feedback,Experiment 2",0,5.000133,0.9810289,royalblue,#425df5
+1,1,band-lower,"6 full feedback,Experiment 2",0,5.000133,0.9217514,royalblue,#425df5
+1,1,band-upper,"6 thin,Experiment 2",0,5.0001332,0.88738307,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 2",0,5.0001332,0.8247503,darkgoldenrod,#d47e04
+1,1,band-upper,"6 same describer,Experiment 2",0,5.0001332,0.9822568,deepskyblue,#00a2ff
+1,1,band-lower,"6 same describer,Experiment 2",0,5.0001332,0.95945235,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,5.0001332,0.97309617,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,5.0001332,0.96155306,royalblue,#425df5
+1,1,line,Experiment 2,0,5.0001332,0.85947303,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.86666834,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.91665996,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.86666834,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.866606,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.95000171,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.866606,0.9666736,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.98332147,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.99999333,royalblue,#425df5
+1,1,filled-circle,"6 full feedback,Experiment 2",0,5.8666064,0.99999333,royalblue,#425df5
+1,1,band-upper,"6 full feedback,Experiment 2",0,5.999871,0.9882889,royalblue,#425df5
+1,1,band-lower,"6 full feedback,Experiment 2",0,5.999871,0.9481859,royalblue,#425df5
+1,1,band-upper,"6 thin,Experiment 2",0,5.9998712,0.91111367,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 2",0,5.9998712,0.85303708,darkgoldenrod,#d47e04
+1,1,band-upper,"6 same describer,Experiment 2",0,5.9998712,0.98896353,deepskyblue,#00a2ff
+1,1,band-lower,"6 same describer,Experiment 2",0,5.9998712,0.97319545,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,5.9998712,0.98270692,deepskyblue,#00a2ff
+1,1,line,Experiment 2,0,5.9998712,0.97554732,royalblue,#425df5
+1,1,line,Experiment 2,0,5.9998712,0.88543266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.000004,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.000004,0.9666736,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.84999806,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.91665996,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
+1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.98332147,deepskyblue,#00a2ff
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.133401,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 2",0,6.1334015,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.5833265,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.5833265,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.7000016,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.5833265,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,0.849842,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.84999806,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.71667346,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.60975941,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.77084374,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.83635542,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.73334492,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.7666647,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.87272755,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.66000141,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.84999806,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.7000016,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.7916707,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.65001195,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.73684977,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.5319096,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.73214485,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.73334492,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.76270972,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.48572338,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.72223075,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.84614316,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.9137928,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.65001195,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.73334492,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.5833265,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.86666834,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.949965,0.7666647,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.67797301,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.71667346,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,0.9499649,0.6333401,lightseagreen,#00bda8
+1,1,band-upper,"6 thick,Experiment 3",0,1.0000286,0.78512566,lightseagreen,#00bda8
+1,1,band-lower,"6 thick,Experiment 3",0,1.0000286,0.68807627,lightseagreen,#00bda8
+1,1,band-upper,"6 thin,Experiment 3",0,1.0000286,0.77563813,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 3",0,1.0000286,0.6786633,darkgoldenrod,#d47e04
+1,1,band-upper,"2 thin,Experiment 3",0,1.0000286,0.83611682,gold,#ffda09
+1,1,band-lower,"2 thin,Experiment 3",0,1.0000286,0.73761541,gold,#ffda09
+1,1,band-upper,"2 thick,Experiment 3",0,1.0000286,0.87987381,aquamarine,#77f3db
+1,1,band-lower,"2 thick,Experiment 3",0,1.0000286,0.80109623,aquamarine,#77f3db
+1,1,line,Experiment 3,0,1.0000286,0.7398417,lightseagreen,#00bda8
+1,1,line,Experiment 3,0,1.0000286,0.84377677,aquamarine,#77f3db
+1,1,line,Experiment 3,0,1.0000286,0.73062966,darkgoldenrod,#d47e04
+1,1,line,Experiment 3,0,1.0000286,0.79063271,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.049795,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.41667154,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.49999313,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.49999313,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.049795,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.049795,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.8333266,gold,#ffda09
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.149918,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.149918,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.87500407,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.64285392,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.65001195,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.541671,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.69491996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.49999313,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.149918,0.5833265,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.78846686,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.7200025,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.6440791,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.54545212,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.68333133,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.41667154,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.84904679,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.74073096,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.49999313,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.149918,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,1.1499176,0.49999313,darkgoldenrod,#d47e04
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.49999313,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,1.8499032,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.88334019,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.85417711,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.61111253,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.85417711,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.77272272,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.95000171,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.86666834,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.84999806,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.84746842,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.62500437,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.950031,0.5531874,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.7021294,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.92499569,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.55556402,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.77777926,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.85417711,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.80000683,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.71667346,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.65001195,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.76270972,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.86792139,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.88371693,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.86666834,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,1.9500306,0.73334492,lightseagreen,#00bda8
+1,1,band-upper,"6 thick,Experiment 3",0,2.0001126,0.79571358,lightseagreen,#00bda8
+1,1,band-lower,"6 thick,Experiment 3",0,2.0001126,0.70389536,lightseagreen,#00bda8
+1,1,band-upper,"6 thin,Experiment 3",0,2.0001126,0.78675191,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 3",0,2.0001126,0.69448239,darkgoldenrod,#d47e04
+1,1,band-upper,"2 thin,Experiment 3",0,2.0001126,0.87511709,gold,#ffda09
+1,1,band-lower,"2 thin,Experiment 3",0,2.0001126,0.80227315,gold,#ffda09
+1,1,band-upper,"2 thick,Experiment 3",0,2.0001126,0.91499289,aquamarine,#77f3db
+1,1,band-lower,"2 thick,Experiment 3",0,2.0001126,0.86152351,aquamarine,#77f3db
+1,1,line,Experiment 3,0,2.0001126,0.75305894,lightseagreen,#00bda8
+1,1,line,Experiment 3,0,2.0001126,0.89041385,aquamarine,#77f3db
+1,1,line,Experiment 3,0,2.0001126,0.74479659,darkgoldenrod,#d47e04
+1,1,line,Experiment 3,0,2.0001126,0.84132365,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.049861,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.049861,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.8333266,gold,#ffda09
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.91836196,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.149983,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.71667346,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.68333133,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.149983,0.7916707,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.64285392,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.70833734,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.149983,0.9666736,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.149983,0.6875104,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.62500437,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.81249924,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.149983,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.56667858,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.89130193,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.6333401,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.86666834,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.71667346,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,2.1499834,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,2.8499736,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"6 thick,Experiment 3",0,2.950096,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.95000171,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.950096,0.5833265,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.72916587,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.88889709,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.86666834,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.84999806,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.88889709,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.98332147,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.950096,0.9137928,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.950096,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.95833744,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.950096,0.5833265,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.56522657,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.98332147,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.63889738,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.6333401,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.71667346,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.84999806,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.78333498,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.9500964,0.88334019,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,2.950096,0.7666647,lightseagreen,#00bda8
+1,1,band-upper,"6 thick,Experiment 3",0,2.9998764,0.80612883,lightseagreen,#00bda8
+1,1,band-lower,"6 thick,Experiment 3",0,2.9998764,0.71726172,lightseagreen,#00bda8
+1,1,band-upper,"6 thin,Experiment 3",0,2.9998764,0.79811686,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 3",0,2.9998764,0.70972852,darkgoldenrod,#d47e04
+1,1,band-upper,"2 thin,Experiment 3",0,2.9998764,0.90733608,gold,#ffda09
+1,1,band-lower,"2 thin,Experiment 3",0,2.9998764,0.85241468,gold,#ffda09
+1,1,band-upper,"2 thick,Experiment 3",0,2.9998764,0.94167853,aquamarine,#77f3db
+1,1,band-lower,"2 thick,Experiment 3",0,2.9998764,0.90325514,aquamarine,#77f3db
+1,1,line,Experiment 3,0,2.9998764,0.76582488,lightseagreen,#00bda8
+1,1,line,Experiment 3,0,2.9998764,0.9243831,aquamarine,#77f3db
+1,1,line,Experiment 3,0,2.9998764,0.75846514,darkgoldenrod,#d47e04
+1,1,line,Experiment 3,0,2.9998764,0.8815758,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.049931,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.049931,0.5833265,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.74999323,gold,#ffda09
+1,1,filled-circle,"6 thin,Experiment 3",0,3.150054,0.7916707,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.60417701,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.89583261,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.62500437,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.68333133,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.70833734,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.88889709,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.80556411,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.81249924,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.98332147,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.150054,0.7916707,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.65001195,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.89583261,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.150054,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.61666981,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.150054,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.88889709,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.150054,0.7843125,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,3.1500537,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.6666599,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.6666599,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.7499932,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.6666599,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.9999933,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,3.850039,0.91666,aquamarine,#77f3db
+1,1,filled-circle,"6 thick,Experiment 3",0,3.949869,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.77777926,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.87500407,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.949869,0.9722305,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.88334019,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.78333498,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.98332147,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.949869,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.95000171,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.949869,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.80556411,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.62500437,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.69444589,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.57501431,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.95833744,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.86111106,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.66665986,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.72916587,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.87500407,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.73334492,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.80000683,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.97959176,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,3.9498693,0.89999988,lightseagreen,#00bda8
+1,1,band-upper,"6 thick,Experiment 3",0,3.9999604,0.81676776,lightseagreen,#00bda8
+1,1,band-lower,"6 thick,Experiment 3",0,3.9999604,0.73078114,lightseagreen,#00bda8
+1,1,band-upper,"6 thin,Experiment 3",0,3.9999604,0.81008223,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 3",0,3.9999604,0.72467248,darkgoldenrod,#d47e04
+1,1,band-upper,"2 thin,Experiment 3",0,3.9999604,0.93284441,gold,#ffda09
+1,1,band-lower,"2 thin,Experiment 3",0,3.9999604,0.88815774,gold,#ffda09
+1,1,band-upper,"2 thick,Experiment 3",0,3.9999604,0.96125324,aquamarine,#77f3db
+1,1,band-lower,"2 thick,Experiment 3",0,3.9999604,0.93164002,aquamarine,#77f3db
+1,1,line,Experiment 3,0,3.9999604,0.77814344,lightseagreen,#00bda8
+1,1,line,Experiment 3,0,3.9999604,0.94843942,aquamarine,#77f3db
+1,1,line,Experiment 3,0,3.9999604,0.77163136,darkgoldenrod,#d47e04
+1,1,line,Experiment 3,0,3.9999604,0.91269204,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.72726374,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.8333266,gold,#ffda09
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.87500407,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.87500407,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.60417701,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.68333133,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.62500437,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.77084374,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.95833744,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.93999028,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.150119,0.6875104,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.83720661,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.85417711,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.64815926,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.71667346,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.86666834,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.88889709,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.150119,0.7000016,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.81249924,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.73334492,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.49999313,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.150119,0.9666736,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.72916587,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,4.1501195,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.66665986,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,4.8501097,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.95000171,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.69444589,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.89583261,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.9722305,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.86111106,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.84999806,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.95000171,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.97916597,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.72223075,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.6875104,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.69444589,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.47223065,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.95833744,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.63889738,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.9722305,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.70833734,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.73334492,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.80000683,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.9666736,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.93751047,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.9499396,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,4.94994,0.9666736,lightseagreen,#00bda8
+1,1,band-upper,"6 thick,Experiment 3",0,4.9999987,0.82720656,lightseagreen,#00bda8
+1,1,band-lower,"6 thick,Experiment 3",0,4.9999987,0.74271904,lightseagreen,#00bda8
+1,1,band-upper,"6 thin,Experiment 3",0,4.9999987,0.82162377,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 3",0,4.9999987,0.73876486,darkgoldenrod,#d47e04
+1,1,band-upper,"2 thin,Experiment 3",0,4.9999987,0.9528194,gold,#ffda09
+1,1,band-lower,"2 thin,Experiment 3",0,4.9999987,0.91454513,gold,#ffda09
+1,1,band-upper,"2 thick,Experiment 3",0,4.9999987,0.97494925,aquamarine,#77f3db
+1,1,band-lower,"2 thick,Experiment 3",0,4.9999987,0.9512422,aquamarine,#77f3db
+1,1,line,Experiment 3,0,4.9999987,0.78995576,lightseagreen,#00bda8
+1,1,line,Experiment 3,0,4.9999987,0.96513364,aquamarine,#77f3db
+1,1,line,Experiment 3,0,4.9999987,0.78427564,darkgoldenrod,#d47e04
+1,1,line,Experiment 3,0,4.9999987,0.93619503,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.66665986,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.91665996,gold,#ffda09
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.70833734,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.72916587,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.71667346,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.77777926,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.80000683,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.68570949,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.97916597,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.85417711,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.98332147,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.59999835,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.95833744,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.85107294,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.149897,0.5833265,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.94444442,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.65001195,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.77084374,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.149897,0.9666736,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.94444442,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.149897,0.5833265,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.98332147,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,5.1498969,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.8333266,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.74999323,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.91665996,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"2 thick,Experiment 3",0,5.8501754,0.99999333,aquamarine,#77f3db
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.98332147,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.950005,0.9722305,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.86666834,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.950005,0.9722305,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.86111106,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.95833744,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.93333142,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.95833744,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.98332147,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.72223075,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.8333266,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.69444589,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.950005,0.5833265,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.95833744,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.88889709,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.69444589,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.950005,0.9722305,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.74999323,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.97916597,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.950005,0.7666647,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.78333498,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.88334019,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.81667829,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.99999333,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.91665996,lightseagreen,#00bda8
+1,1,filled-circle,"6 thick,Experiment 3",0,5.9500054,0.91665996,lightseagreen,#00bda8
+1,1,band-upper,"6 thick,Experiment 3",0,6.0000828,0.83779448,lightseagreen,#00bda8
+1,1,band-lower,"6 thick,Experiment 3",0,6.0000828,0.7550376,lightseagreen,#00bda8
+1,1,band-upper,"6 thin,Experiment 3",0,6.0000828,0.83278857,darkgoldenrod,#d47e04
+1,1,band-lower,"6 thin,Experiment 3",0,6.0000828,0.75150725,darkgoldenrod,#d47e04
+1,1,band-upper,"2 thin,Experiment 3",0,6.0000828,0.96741409,gold,#ffda09
+1,1,band-lower,"2 thin,Experiment 3",0,6.0000828,0.93466924,gold,#ffda09
+1,1,band-upper,"2 thick,Experiment 3",0,6.0000828,0.98418326,aquamarine,#77f3db
+1,1,band-lower,"2 thick,Experiment 3",0,6.0000828,0.96528355,aquamarine,#77f3db
+1,1,line,Experiment 3,0,6.0000828,0.8013207,lightseagreen,#00bda8
+1,1,line,Experiment 3,0,6.0000828,0.9765496,aquamarine,#77f3db
+1,1,line,Experiment 3,0,6.0000828,0.79641369,darkgoldenrod,#d47e04
+1,1,line,Experiment 3,0,6.0000828,0.95372121,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.8333266,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.74999323,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
+1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.91665996,gold,#ffda09
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.95833744,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.87500407,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.72916587,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.77084374,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.87500407,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.77777926,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.87500407,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.149963,0.7666647,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.8333266,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.70833734,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.95833744,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.99999333,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.95651183,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.149963,0.9722305,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.85417711,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.86111106,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.86666834,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.97916597,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.43751067,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.149963,0.9722305,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.78333498,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.93751047,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.93333142,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.95000171,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.81667829,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.91665996,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.89999988,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.66665986,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.98332147,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.84999806,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.74999323,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.88334019,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.149963,0.7916707,darkgoldenrod,#d47e04
+1,1,filled-circle,"6 thin,Experiment 3",0,6.1499627,0.91665996,darkgoldenrod,#d47e04

@@ -4,20 +4,25 @@ corners where their direction changes, holes where values are missing.
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Sequence
-from typing import Callable
+from typing import Callable, NamedTuple, Optional
 
 from ...geometry import (
     capsule,
+    exact_sum,
+    height,
     line_intersection,
     median,
+    nearest_on_segment,
     strip_ends,
     vertices,
+    width,
 )
 from ...model import RGB, GraphOut, LinePiece, Path, Point, Subpath, is_nominal
 from .resample import slot_places
-from .shared import SAME_POINT_PT, Dash, nearest_on_segment, simplify
+from .shared import SAME_POINT_PT, Dash, simplify
 from .stroked import DASH_JOIN_PT
 
 _BENT_MIN_SEGS = 5       # a dash bent at a corner: a closed outline of 5 to 8 straight edges (Ernkvist_PhD-109: 6)
@@ -54,6 +59,7 @@ _GRID_ROW_TICK_PT = 0.5  # on a y tick within 0.5 pt
 _DOT_MAX_PT = 1.5        # dots: dashes 1.5 pt long or less
 
 
+_NEAR_PT = 5.0           # a round or bent dash's outline starts within 5 pt of the plot's box
 _DOT_SAME_DEG = 5        # all slanted one way (within 5 degrees)
 
 
@@ -80,21 +86,84 @@ def _round_or_bent(sp: Subpath, may_bend: bool) -> tuple[Point, Point, float, fl
     return None
 
 
-def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[LinePiece]:
-    """Dashed lines drawn as small filled quadrilaterals: per colour, the
-    dashes chained left to right, with a corner wherever the direction of
-    successive dashes changes (or, on a dense labelled x axis, the line read
-    at each label)."""
+_BAR_UPRIGHT_FRAC = 0.05  # Derex_Mesoudi_TICS_2020 p3: an upright dash, leaning under 0.05 of its height (0.02)
+_BAR_MIN_PT = 3.0         # a bar's side 3 pt tall or more (Derex_Mesoudi_TICS_2020 p3: 5.9)
+_BAR_PATH_PIECES = 2     # a bar's path gives 2 pieces at most (its outline: a side and a slant)
+_BAR_FOOT_PT = 0.5      # its foot on a common level within 0.5 pt (0.0)
+
+
+def _bar_sides(ds: list[Dash], bases: Sequence[float]) -> list[Dash]:
+    """The "dashes" that are upright pieces standing side by side on one
+    of the `bases`, 6 or more, with the other
+    pieces of their paths: thin bars of a histogram, or their outlines
+    (Derex_Mesoudi_TICS_2020 page 3's red bars 2.6 pt wide, each outlined
+    in black - an outline drawn as a filled shape gives its side and a
+    slant across it - chained into a red and a black line zigzagging
+    along the foot of the plot, the black one taking in the dashed line
+    across it; a dashed line's upright dashes, where it runs straight
+    up, stand one on another, not side by side)."""
+    per_path: dict[int, int] = {}
+    for d in ds:
+        per_path[d[2]] = per_path.get(d[2], 0) + 1
+    # (each bar a path of its own, its outline another: not one of many
+    # pieces of a path - Modern_Directional_Statistics-054's contours
+    # meeting the plot's foot)
+    # (and taller than a tick: Modern_Directional_Statistics-054's ticks
+    # drawn inwards, 1.2 to 1.9 pt, stand along its foot too)
+    sides = [d for d in ds if per_path[d[2]] <= _BAR_PATH_PIECES and abs(d[0][1] - d[1][1]) >= _BAR_MIN_PT and
+             abs(d[0][0] - d[1][0]) <= _BAR_UPRIGHT_FRAC * abs(d[0][1] - d[1][1]) and
+             any(abs(min(d[0][1], d[1][1]) - b) <= _BAR_FOOT_PT for b in bases)]
+    if len(sides) < _DASHED_MIN:
+        return []
+    own = {d[2] for d in sides}
+    return [d for d in ds if d[2] in own]
+
+
+def _grid_rows(ds: list[tuple[int, Point, Point]], ticks: Sequence[float], span: float, level: bool,
+               middles: bool = False) -> set[int]:
+    """The ids of the dashes (id, end, end) that make up grid lines: rows
+    level (or upright columns), of three dashes or more, across 80% of the
+    plot, on a tick; `middles`: dots, by their middles."""
+    k = 1 if level else 0
+    rows: dict[int, list[tuple[int, Point, Point]]] = {}
+    for d in ds:
+        if middles or abs(d[1][k] - d[2][k]) <= _GRID_ROW_PT:
+            rows.setdefault(round((d[1][k] + d[2][k]) / 2 / _GRID_ROW_PT), []).append(d)
+    grid: set[int] = set()
+    for row in rows.values():
+        at = (row[0][1][k] + row[0][2][k]) / 2
+        if len(row) >= _DASHED_MIN and any(abs(at - t) <= _GRID_ROW_TICK_PT for t in ticks) and \
+                max(max(d[1][1 - k], d[2][1 - k]) for d in row) - min(min(d[1][1 - k], d[2][1 - k]) for d in row) >= _GRID_ROW_SPAN * span:
+            grid |= {d[0] for d in row}
+    return grid
+
+
+_ByColour = dict[Optional[RGB], list[Dash]]
+_Dots = dict[Optional[RGB], list[tuple[list[Point], int]]]
+
+
+class _Pieces(NamedTuple):
+    """A plot's small filled quadrilaterals, by colour."""
+
+    dashes: _ByColour
+    bent_ends: set[tuple[Point, Point]]    # the ends of dashes bent round a corner
+    stubs: _ByColour                       # shorter dashes, under 2.5 : 1
+    dots: _Dots                            # small four-sided pieces
+    right: bool                            # is the plot's scale at the right?
+
+
+def _filled_dashes(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> _Pieces:
+    """The plot's small filled quadrilaterals that may be dashes or dots."""
     x0, y0, x1, y1 = graph["rect"]
     w, h = x1 - x0, y1 - y0
-    dashes: dict[RGB | None, list[Dash]] = {}   # colour -> its dashes
-    bent_ends: set[tuple[Point, Point]] = set()  # (the ends of dashes bent round a corner)
-    stubs: dict[RGB | None, list[Dash]] = {}    # (shorter dashes, under 2.5 : 1 - see below)
-    dots: dict[RGB | None, list[tuple[list[Point], int]]] = {}  # (small four-sided pieces: dotted_lines)
+    ya, xa = graph["y"], graph["x"]
+    dashes: _ByColour = {}
+    bent_ends: set[tuple[Point, Point]] = set()
+    stubs: _ByColour = {}
+    dots: _Dots = {}
     # (the plot box may reach past the axis lines to the ends of ticks
     # drawn outwards as filled dashes: those outside the lines are ticks -
     # Google-consumer-workloads-data-movement-004's y ticks, read as a line)
-    ya, xa = graph["y"], graph["x"]
     # (a y axis at the right side has its ticks beyond it: ssrn-282172-031's
     # Excel charts, the scale on the right - every dash lay left of it)
     left = ya["pos"] if ya.get("has_line") and ya.get("orient") == "y" and x0 + 0.5 < ya["pos"] < (x0 + x1) / 2 \
@@ -102,7 +171,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
     # (so, beside a scale on the right, long strokes drawn as filled shapes
     # are no dashes of a line: w11093-031's arrowed notes and period marks,
     # 20 to 32 pt, made a line once that scale no longer hid every dash)
-    right = ya.get("has_line") and ya.get("orient") == "y" and ya["pos"] >= (x0 + x1) / 2
+    right = bool(ya.get("has_line")) and ya.get("orient") == "y" and ya["pos"] >= (x0 + x1) / 2
     foot = xa["pos"] if xa.get("has_line") and xa.get("orient") == "x" and xa["pos"] > y0 + 0.5 else None
     for p in paths:
         if not p.fill or p.stroke:
@@ -116,6 +185,13 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
             closed = sp.closed or math.dist(sp.start, sp.segs[-1][-1]) <= SAME_POINT_PT
             may_bend = _BENT_MIN_SEGS <= len(sp.segs) <= _BENT_MAX_SEGS and closed
             if sp.segs.has_curves() or may_bend:
+                # (only near this plot: a dash is within it, so its outline
+                # starts within the box and a few points round it - every
+                # graph measured every round marker of the page as a dash,
+                # lattice-panels' 216 panels: 120 s, of 6 before)
+                sx, sy = sp.start
+                if not (x0 - _NEAR_PT <= sx <= x1 + _NEAR_PT and y0 - _NEAR_PT <= sy <= y1 + _NEAR_PT):
+                    continue
                 got = _round_or_bent(sp, may_bend)
                 if got is None:
                     continue
@@ -149,30 +225,46 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
                 a = ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2)
                 b = ((q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2)
             (stubs if stubby else dashes).setdefault(p.fill_rgb, []).append((min(a, b), max(a, b), p.idx))
+    return _Pieces(dashes, bent_ends, stubs, dots, right)
+
+
+def _drop_grid_dashes(graph: GraphOut, dashes: _ByColour, stubs: _ByColour, dots: _Dots) -> None:
+    """Leave out the dashes that make the plot's grid lines."""
     # (dashed grid lines drawn as filled dashes are no data: level rows
     # across the plot on the y ticks - Google-consumer-workloads-data-
     # movement-004's, all of a figure in one path, with no drawing order
     # to part them, chained into one line zigzagging between them)
-    yticks = [t for t, _ in graph["y"].get("ticks", ())]
-    if yticks:
+    # (and upright columns on the x ticks, from foot to top: Octave's dotted
+    # grid through its Qt device - pdf-stress seed 21's 638f1467da11)
+    w, h = width(graph["rect"]), height(graph["rect"])
+    for level, at, span in ((True, graph["y"], w), (False, graph["x"], h)):
+        ticks = [t for t, _ in at.get("ticks", ())]
+        if not ticks:
+            continue
         for kind in (dashes, stubs):
             for rgb, ds in list(kind.items()):
-                rows: dict[int, list[Dash]] = {}
-                for d in ds:
-                    if abs(d[0][1] - d[1][1]) <= _GRID_ROW_PT:
-                        rows.setdefault(round(d[0][1] / _GRID_ROW_PT), []).append(d)
-                grid = set()
-                for row in rows.values():
-                    y = row[0][0][1]
-                    if len(row) >= _DASHED_MIN and \
-                            max(d[1][0] for d in row) - min(d[0][0] for d in row) >= _GRID_ROW_SPAN * w and \
-                            any(abs(y - t) <= _GRID_ROW_TICK_PT for t in yticks):
-                        grid |= {id(d) for d in row}
+                grid = _grid_rows([(id(d), d[0], d[1]) for d in ds], ticks, span, level)
                 if grid:
                     kind[rgb] = [d for d in ds if id(d) not in grid]
-    series: list[LinePiece] = []
-    groups = []
+        for rgb, dq in list(dots.items()):
+            grid = _grid_rows([(id(d), (min(v[0] for v in d[0]), min(v[1] for v in d[0])),
+                                (max(v[0] for v in d[0]), max(v[1] for v in d[0]))) for d in dq], ticks, span, level, middles=True)
+            if grid:
+                dots[rgb] = [d for d in dq if id(d) not in grid]
+
+
+def _dash_groups(graph: GraphOut, dashes: _ByColour, stubs: _ByColour) -> list[tuple[RGB | None, list[Dash]]]:
+    """The dashes of each line: (colour, dashes left to right)."""
+    y0, ya, xa = graph["rect"][1], graph["y"], graph["x"]
+    groups: list[tuple[RGB | None, list[Dash]]] = []
     for rgb, ds in dashes.items():
+        # (on the plot's foot, the x axis line or the y axis's foot: Derex_
+        # Mesoudi_TICS_2020 page 3's bars from the left scale's 0, 0.7 pt
+        # above the foot of the right one)
+        bars = {d[2] for d in _bar_sides(ds, [y0, ya["lo"]] + ([xa["pos"]] if xa.get("orient") == "x" else []))}
+        ds = [d for d in ds if d[2] not in bars]
+        if bars and stubs.get(rgb):
+            stubs[rgb] = [d for d in stubs[rgb] if d[2] not in bars]
         if not ds:
             continue
         ds.sort()
@@ -193,6 +285,19 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
             ds = sorted(ds + stubs[rgb])
             chains = _dash_chains(ds)
         groups += [(rgb, c) for c in chains]
+    return groups
+
+
+def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[LinePiece]:
+    """Dashed lines drawn as small filled quadrilaterals: per colour, the
+    dashes chained left to right, with a corner wherever the direction of
+    successive dashes changes (or, on a dense labelled x axis, the line read
+    at each label)."""
+    w = width(graph["rect"])
+    dashes, bent_ends, stubs, dots, right = _filled_dashes(graph, paths, inside)
+    _drop_grid_dashes(graph, dashes, stubs, dots)
+    series: list[LinePiece] = []
+    groups = _dash_groups(graph, dashes, stubs)
     if right:
         # (pieces end to end, a solid line drawn in pieces, stay: ssrn-
         # 282172-031's "software high", a piece from year to year)
@@ -205,7 +310,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
         # (bent dashes only among straight ones, half the chain or more: a
         # stacked area's band pieces of five to eight edges are no dashes -
         # 1-s2.0-S0166497225000653-main-010)
-        if len(ds) < _DASHED_MIN or _BENT_SHARE * len(ds) < sum(1 for a, b, _ in ds if (a, b) in bent_ends):
+        if len(ds) < _DASHED_MIN or _BENT_SHARE * len(ds) < exact_sum(1 for a, b, _ in ds if (a, b) in bent_ends):
             continue
         # gaps between dashes are short; the chain must run left to right
         gap = median(ds[i + 1][0][0] - ds[i][1][0] for i in range(len(ds) - 1))
@@ -258,7 +363,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
         # one a segment: ssrn-282172-031's "software high", named by the
         # legend's solid sample, not the dashed ones)
         solid = bool(gaps) and sum(1 for *_, g in gaps if g <= _SOLID_GAP_PT) >= _SOLID_SHARE * len(gaps)
-        series.append({"pts": pts, "rgb": rgb, "style": ("solid", 0.0) if solid else ("dashed",), "idx": min(d[2] for d in ds),
+        series.append({"pts": pts, "rgb": rgb, "dashed": not solid, "width": 0.0 if solid else None, "idx": min(d[2] for d in ds),
                        "dash_lens": [math.dist(a, b) for a, b, _ in ds], "steps": sorted({d[2] for d in ds}),
                        "holes": holes})
     used = {i for sr in series for i in sr["steps"]}   # (dashes of a chain too short for a line are free)
@@ -324,8 +429,14 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
         # dotted line's dot has two or so either side)
         def crowded(q: list[Point]) -> bool:
             k = (int(q[0][0] // cell), int(q[0][1] // cell))
-            return sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) for o in grid.get((k[0] + dx, k[1] + dy), ())
-                       if math.dist(o, q[0]) <= _DOTTED_REACH_PT) - 1 > _DOTTED_CROWD
+            n = -1                                    # (itself)
+            for dx, dy in itertools.product((-1, 0, 1), repeat=2):
+                for o in grid.get((k[0] + dx, k[1] + dy), ()):
+                    if math.dist(o, q[0]) <= _DOTTED_REACH_PT:
+                        n += 1
+                        if n > _DOTTED_CROWD:
+                            return True
+            return False
         free = [(q, i) for q, i in free if not crowded(q)]
         joints = [v for q in dash_pts for v in q] + ends
         free = [(q, i) for q, i in free if not any(math.dist(v, c) <= _DOTTED_JOINT_PT for v in q for c in joints)]
@@ -335,7 +446,7 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
         segs = [(a, b) for sr in found if sr["rgb"] == rgb for a, b in zip(sr["pts"], sr["pts"][1:])]
         if segs:
             def on_line(q: list[Point], segs: list[tuple[Point, Point]] = segs) -> bool:
-                c = (sum(v[0] for v in q) / len(q), sum(v[1] for v in q) / len(q))
+                c = (exact_sum(v[0] for v in q) / len(q), exact_sum(v[1] for v in q) / len(q))
                 return any(math.dist(c, nearest_on_segment(c, a, b)) <= _DOTTED_ON_LINE_PT for a, b in segs
                            if min(a[0], b[0]) - 2 <= c[0] <= max(a[0], b[0]) + 2)
             free = [(q, i) for q, i in free if not on_line(q)]
@@ -343,7 +454,7 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
         # slowpages' heat maps; Excel's dots are oblongs and rhombi turned
         # along the curve)
         free = [(q, i) for q, i in free if not _tile_like(q)]
-        mids = [((sum(v[0] for v in q) / len(q), sum(v[1] for v in q) / len(q)), max(math.dist(q[k], q[(k + 1) % len(q)]) for k in range(len(q))), i)
+        mids = [((exact_sum(v[0] for v in q) / len(q), exact_sum(v[1] for v in q) / len(q)), max(math.dist(q[k], q[(k + 1) % len(q)]) for k in range(len(q))), i)
                 for q, i in free]
         mids.sort()
         runs: list[list[tuple[Point, float, int]]] = []
@@ -365,7 +476,7 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
             keep = [cs[0]] + [b for a, b, c in zip(cs, cs[1:], cs[2:])
                               if math.dist(b, nearest_on_segment(b, a, c)) <= _DOTTED_STRAY * size] + [cs[-1]]
             pts = simplify(keep, max(SAME_POINT_PT, 0.5 * size))
-            out.append({"pts": pts, "rgb": rgb, "style": ("dashed",), "idx": min(i for *_, i in r),
+            out.append({"pts": pts, "rgb": rgb, "dashed": True, "width": None, "idx": min(i for *_, i in r),
                         "dash_lens": [z for _, z, _ in r], "steps": sorted({i for *_, i in r}), "holes": []})
     return out
 
@@ -393,7 +504,7 @@ def _dash_chains(ds: list[Dash]) -> list[list[Dash]]:
                abs(d2[0][1] - _y_at(d1, d2[0][0])) > _CHAIN_APART_PT)
     if side < _CHAIN_OVERLAP_FRAC * (len(ds) - 1):
         return [ds]
-    chains = []
+    chains: list[list[tuple[Point, Point, int]]] = []
     for d in sorted(ds, key=lambda d: d[2]):
         if chains and d[0][0] >= chains[-1][-1][1][0] - _CHAIN_BACK_PT:
             chains[-1].append(d)

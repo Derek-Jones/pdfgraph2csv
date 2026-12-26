@@ -12,6 +12,7 @@ from ..charts.assemble import add_bars_and_lines
 from ..charts.eligible import reportable
 from ..charts.errbars import lone_capped_bars
 from ..charts.heat_tiles import add_heat_tiles, add_number_cells
+from ..charts.tick_names import numbers_at_points
 from ..graphs import graph_for_symbol
 from ..model import CHECKING, GraphOut, Symbol, check_step
 from ..observe import changes, found
@@ -29,6 +30,7 @@ def bars_and_lines(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
     def can_report(s: Symbol, g: GraphOut, d: float) -> bool:
         return reportable(graphs, s, g, d, opts, page=page)
     ctx.line_names = add_bars_and_lines(graphs, symbols, ctx.it.paths, ctx.texts, can_report, page=page)
+    page.index.changed(symbols)
     if CHECKING:
         check_step("bars and lines", symbols=symbols, described=graphs)
     return symbols
@@ -43,6 +45,7 @@ def heat_tiles(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
         add_heat_tiles(ctx.graphs, symbols, it.paths, it.colour_strips, ctx.texts, it.pictures,
                        parts_of(ctx.page))
         add_number_cells(ctx.graphs, symbols, ctx.texts, it.paths)
+    ctx.page.index.changed(symbols)
     found(ctx.page, "colour bars", strips=it.colour_strips, texts=ctx.texts)
     if CHECKING:
         check_step("heat tiles", symbols=symbols)
@@ -58,8 +61,16 @@ def capped_bars(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
     return symbols
 
 
+def tick_names(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
+    """Numbers that fit no scale, every point at one of them, made category
+    names (charts.tick_names.numbers_at_points)."""
+    numbers_at_points(ctx.graphs, symbols)
+    return symbols
+
+
 CHART_RULES: list[Rule[ChartContext]] = [
     Rule("bars_and_lines", bars_and_lines, told=None),
     Rule("heat_tiles", heat_tiles, told=None),
     Rule("lone_capped_bars", capped_bars, told="lone_capped_bars", level=2),
+    Rule("tick_names", tick_names, told=None),
 ]

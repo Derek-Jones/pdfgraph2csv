@@ -57,8 +57,8 @@ import os
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from ..geometry import subpath_bbox, vertices
-from ..model import Box, GraphOut, Path, Symbol, Text, text_of
+from ..geometry import exact_sum, subpath_bbox, union_box, vertices
+from ..model import Box, GraphOut, Path, Symbol, Text, label_box
 from ..observe import STARTERS, Observer
 from ..spatial import BoxGrid
 
@@ -131,9 +131,9 @@ class Roles:
             self.kind[p.idx] = 1
             self.path_of[p.idx] = p
         for t in texts:
-            self._grow(t["idx"])
-            self.kind[t["idx"]] = 2
-            self.texts_of.setdefault(t["idx"], t)
+            self._grow(t.idx)
+            self.kind[t.idx] = 2
+            self.texts_of.setdefault(t.idx, t)
         for idx, k in others:
             self._grow(idx)
             self.kind[idx] = k
@@ -224,20 +224,20 @@ class Roles:
                 self._set(parts[0], parts[1], parts[2], k, idx, k, r, level, st)
 
     def claim_texts(self, texts: Iterable[Text], role: str, level: int, by: str) -> None:
-        self.claim((t["idx"] for t in texts if t.get("idx") is not None), role, level, by)
+        self.claim((t.idx for t in texts), role, level, by)
 
     def key_of(self, s: Symbol) -> tuple[int, int]:
         """The item (and subpath, or -1) a symbol was drawn by.  A line
         vertex (drawn by the pieces idx..last of its series): the piece
         under it."""
-        idx = s.get("idx")
-        if idx is None:
+        idx = s.idx
+        if idx < 0:
             return (-1, -1)
-        last = s.get("last")
+        last = s.last
         if last is not None and last != idx:
-            return self._piece_at(idx, last, s["cx"], s["cy"])
-        key = (idx, self._part_at(idx, s["cx"], s["cy"]))
-        if idx in self.path_of and self._off(key, s["cx"], s["cy"]):
+            return self._piece_at(idx, last, s.cx, s.cy)
+        key = (idx, self._part_at(idx, s.cx, s.cy))
+        if idx in self.path_of and self._off(key, s.cx, s.cy):
             # (a point not on the item it names - a line series' vertices
             # carry the drawing step of its first piece: the piece under it)
             return self._under(s, key)
@@ -260,8 +260,8 @@ class Roles:
             for p in self.path_of.values():
                 for k, sp in enumerate(p.subpaths):
                     self._grid.add((p.idx, k), subpath_bbox(sp))
-        x, y = s["cx"], s["cy"]
-        rgb = s.get("rgb")
+        x, y = s.cx, s.cy
+        rgb = s.rgb
         best: tuple[int, int] | None = None
         best_rank = (2, 0.0)
         for idx, k in self._grid.near((x, y, x, y), _UNDER_PT):
@@ -357,8 +357,8 @@ class Roles:
         added = [s for s in after if id(s) not in was]
         removed = [s for s in before if id(s) not in now]
         if added:
-            self.claim_symbols([s for s in added if not s.get("patch")], "data", level, by)
-            self.claim_symbols([s for s in added if s.get("patch")], "legend key", level, by)
+            self.claim_symbols([s for s in added if not s.patch], "data", level, by)
+            self.claim_symbols([s for s in added if s.patch], "legend key", level, by)
         if removed:
             keep = {self.key_of(s) for s in added}
             gone = dict.fromkeys(k for k in (self.key_of(s) for s in removed) if k not in keep)
@@ -371,7 +371,7 @@ class Roles:
             self.claim_parts([key], "legend key", FIRM, "make_rows")
         else:
             self.claim_parts([key], "data", FIRM, "make_rows")
-            self.emitted.append((key[0], key[1], s["shape"], s["cx"], s["cy"]))
+            self.emitted.append((key[0], key[1], s.shape, s.cx, s.cy))
 
     def get(self, idx: int, part: int = -1) -> tuple[int, int, int]:
         if idx < 0 or idx >= len(self.role):
@@ -610,11 +610,11 @@ def claim_frames(r: Roles, boxes: Iterable[Box], role: str, level: int, by: str)
 
 
 def _tbox(t: Text) -> Box:
-    b = t.get("bbox")
+    b = label_box(t)
     if b:
         return b
-    (ax, ay), (bx, by) = t["p0"], t["p1"]
-    s = t["size"] or 1.0
+    (ax, ay), (bx, by) = t.p0, t.p1
+    s = t.size
     return (min(ax, bx), min(ay, by), max(ax, bx), max(ay, by) + s)
 
 
@@ -629,10 +629,10 @@ def claim_named(r: Roles, texts: Sequence[Text], at: tuple[float, float], name: 
     x, y = at
     hits = []
     for t in texts:
-        w = text_of(t).strip()
+        w = t.text.strip()
         if not w or w not in name:
             continue
-        s = t["size"] or 1.0
+        s = t.size
         b = _tbox(t)
         if b[1] - 0.7 * s <= y <= b[3] + 0.7 * s and min(abs(b[0] - x), abs(b[2] - x)) <= reach_ems * s:
             hits.append(t)
@@ -660,7 +660,7 @@ def claim_line_series(r: Roles, series: Sequence[Any], names: dict[int, str] | N
         for name in dict.fromkeys(names.values()):     # (each name once, in order: a set gave a different order per run)
             hits = []
             for t in texts:
-                word = text_of(t).strip()
+                word = t.text.strip()
                 b = _tbox(t)
                 cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
                 inside = x0 <= cx <= x1 and y0 <= cy <= y1
@@ -680,7 +680,8 @@ def claim_line_series(r: Roles, series: Sequence[Any], names: dict[int, str] | N
 def claim_titles(r: Roles, graphs: Sequence[GraphOut], texts: list[Text], symbols: list[Symbol], *, page: Any) -> None:
     """GraphOut titles and figure captions (stages.titles.describe_graphs's
     choices, found again with the texts they are made of)."""
-    from ..text.titles import CaptionPlace, find_figure_caption, text_lines, title_texts
+    from ..text.captions import CaptionPlace, find_figure_caption, text_lines
+    from ..text.titles import title_texts
     lines = None
     for g in graphs:
         if g.get("title") and not g.get("facet"):
@@ -710,7 +711,7 @@ def claim_colour_bars(r: Roles, strips: Sequence[Any], texts: Sequence[Text]) ->
             a, b, c, d, e, f = m
             xs = [e, e + a, e + c, e + a + c]
             ys = [f, f + b, f + d, f + b + d]
-            cx, cy = sum(xs) / 4, sum(ys) / 4
+            cx, cy = exact_sum(xs) / 4, exact_sum(ys) / 4
             if x0 - _TOL_PT <= cx <= x1 + _TOL_PT and y0 - _TOL_PT <= cy <= y1 + _TOL_PT:
                 inside.append(st["idx"])
         r.claim(inside, "colour bar", FIRM, "colour_bars")
@@ -726,17 +727,17 @@ def claim_naming_step(r: Roles, step: str, n: Any) -> None:
         keys = list(n.legend.items())
         r.claim_symbols([s for s, _ in keys], "legend key", FIRM, "page_legend")
         for s, name in keys:
-            size = s.get("size") or 0.0
-            claim_named(r, n.texts, (s["cx"] + size / 2, s["cy"]), name or "", _LABEL_REACH_EMS, "legend label",
+            size = s.size or 0.0
+            claim_named(r, n.texts, (s.cx + size / 2, s.cy), name or "", _LABEL_REACH_EMS, "legend label",
                         LIKELY, "page_legend (label matched)")
-        claim_frames(r, {tuple(s["frame"]) for s in n.symbols if s.get("frame")}, "legend frame", FIRM,
+        claim_frames(r, {tuple(s.frame) for s in n.symbols if s.frame}, "legend frame", FIRM,
                      "mark_legend_frames")
     elif step == "end_names":
         r.claim_texts([t for t in n.texts if id(t) in n.end_texts], "series label", FIRM, "end_names")
     elif step == "data_labels":
         for s in n.symbols:
-            if s.get("label"):
-                claim_named(r, n.texts, (s["cx"], s["cy"]), str(s["label"]), _DATA_LABEL_EMS, "data label", LIKELY,
+            if s.label:
+                claim_named(r, n.texts, (s.cx, s.cy), str(s.label), _DATA_LABEL_EMS, "data label", LIKELY,
                             "data_labels (label matched)")
 
 
@@ -764,7 +765,7 @@ def _item_box(r: Roles, idx: int, part: int = -1) -> Box | None:
         bs = [subpath_bbox(sp) for sp in sps]
         if not bs:
             return None
-        return (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs))
+        return union_box(bs)
     t = r.texts_of.get(idx)
     return _tbox(t) if t is not None else None
 
@@ -809,8 +810,7 @@ def finish(r: Roles) -> None:
                     j += 1
                 bs = [_item_box(r, idx, q) for q in range(k, j + 1)]
                 bx = [b for b in bs if b]
-                box = (min(b[0] for b in bx), min(b[1] for b in bx), max(b[2] for b in bx),
-                       max(b[3] for b in bx)) if bx else None
+                box = union_box(bx) if bx else None
                 w.writerow(["item", pno, str(idx), str(k) if k == j else f"{k}-{j}", ITEM_KINDS[kind],
                             ROLES[parts[0][k]], LEVELS[parts[1][k]], r.steps[parts[2][k]], *_fmt(box),
                             "", "", "", where(box) if parts[0][k] == UNKNOWN else ""])

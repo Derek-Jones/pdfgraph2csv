@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,6.45,"Fitted group-specific probability function estimates, based on model (6.38), for the two coral taxa Pocillopora and Porites as a function of log(initial size (cm) +1). The dashed curves represent pointwise 95% credible sets. Each panel corresponds to a different study site.",,,10750,1,3,0,1

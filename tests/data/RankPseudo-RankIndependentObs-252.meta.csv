@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,4.3,Two-sided 95%-confidence intervals (obtained by the logit-transformation) for the relative effects ψi of the three substance concentrations. The dashed lines indicate the upper and lower possible limits 1/6 ≤ ψi ≤ 5/6 of the relative effects ψi in this trial. Application of the δ-method ensures by construction that these limits are not exceeded by the upper or lower limits of the confidence intervals,,,3,1,5,0,1

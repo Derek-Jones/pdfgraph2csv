@@ -39,7 +39,6 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import pikepdf
-from fontTools.agl import toUnicode
 from pdfminer.pdfdevice import PDFDevice
 from pdfminer.pdfinterp import PDFContentParser, PDFPageInterpreter
 from pdfminer.pdftypes import PDFStream, resolve1, stream_value
@@ -54,7 +53,7 @@ from pdfminer.psparser import (
 from pdfminer.utils import apply_matrix_pt, mult_matrix
 
 from ..context import SETTINGS
-from ..geometry import bbox_of, control_points, transform_box
+from ..geometry import bbox_of, control_points, exact_sum, transform_box
 from ..model import (
     RGB,
     Box,
@@ -62,6 +61,7 @@ from ..model import (
     Drawn,
     DrawStyle,
     ImageMark,
+    MarkerShape,
     Matrix,
     Path,
     Picture,
@@ -70,18 +70,24 @@ from ..model import (
     Subpath,
     Symbol,
     Text,
+    Turn,
+    above_0,
 )
 from ..producers.recorded import (
     DINGBAT_ANCHOR,
     DINGBAT_SYMBOLS,
+    PSTRICKS_DOT_SYMBOLS,
     dingbat_code,
     form_source,
     form_tool,
     is_diagram_program,
 )
 from ..scope import on_page_end
+from ..untrusted import tolerate
 from . import page_cache
-from .fonts import FontInfo, FontSpec, register_fonts
+from .font_shapes import FontSpec, register_fonts
+from .fonts import FontInfo
+from .glyphnames import to_unicode
 from .images import colour_strip, read_image, rows_uneven, strip_pixels
 from .shading import axis_ends, axis_fraction, shading_bbox, shading_colour
 from .tint import tint_function
@@ -120,16 +126,19 @@ class Interpreter:
         self.pictures: list[Picture] = []       # big images: heat maps drawn as pictures (colourbar.py)
         self.images: list[tuple[Box, int]] = []
         self.text_shown = [0, 0]  # strings shown visible, invisible (Tr 3: OCR text over a scan)
-        self.op_errors = {}      # (operator, exception type) -> [count, first message]
+        self.op_errors: dict[tuple[str, str], list[Any]] = {}  # (operator, exception type) -> [count, first message]
         self.skipped_forms: list[str] = []  # programs of the embedded diagrams left unread (do_Do)
         # drawing steps of the paths painted fully transparent (fill and
         # stroke alpha 0: wkhtmltopdf's and Chrome's invisible copy of every
         # marker), joined with their faces where the producer is known to
         # draw such copies (producers.merge_invisible_copies)
         self.invisible: list[int] = []
+        # the forms drawn a quarter turn round or upside down on the page,
+        # with that turn: figures set sideways (stages.turned_parts)
+        self.turned_forms: list[tuple[Box, Turn]] = []
         # (resources id, font name, font id) -> (font details, the resources
         # and font, kept so that their ids stay theirs): do_Tf
-        self._font_infos = {}
+        self._font_infos: dict[tuple[int, str, int], tuple[FontInfo, Any, Any]] = {}
         self.page_box: tuple[float, ...] | None = None    # the media box (do_sh: a backdrop shading)
         self.pattern_colours: dict[int, RGB | None] = {}  # id(pattern) -> its tile's mean colour (_pattern_colour)
         self.order = 0
@@ -162,7 +171,7 @@ class Interpreter:
         return n
 
     def record(self, kind: str, item: ColourStrip | ImageMark) -> None:
-        """Store a drawn object (not one of the records of model.py: those
+        """Store a drawn object (not one of the records of model/: those
         are made complete, with their step number, where they are drawn)
         with the next drawing step number."""
         item["idx"] = self.step()
@@ -216,15 +225,24 @@ _SHADE_PAGE_FRAC = 0.5     # a shading over half the page is a backdrop (do_sh; 
 _SHADE_STRIP_LONG = 3.0   # dm-book-596: a shaded box three times as long as wide is a colour bar
 _SHADE_STRIP_SPAN = 0.5   # (its length showing half the shading's axis or more)
 _SHADE_STRIP_PX = 256     # sampled as a strip of 256 colours
+# (the colour space names an inline image may shorten)
+_II_SPACES = {"G": "DeviceGray", "RGB": "DeviceRGB", "CMYK": "DeviceCMYK"}
 _NUMBER_GAP_EMS = 0.6      # a gap over 0.6 em splits numbers set in one string
 _SPACE_EMS = 0.15          # a gap over 0.15 em is a space
+_HINT_MOVE_PT = 0.45       # in a word set glyph by glyph a move of under 0.45 pt is hinting (stress-ggplot-free-tight-rows: 0.40, 0.17 em of 2.4 pt)
+_HINTED_SINGLES = 0.6   # pdf-stress seed 13, 5b2ca938d15d: over 0.6 of a TJ's strings of one glyph (0.83)
 _TJ_SPLIT_EMS = 0.1        # a TJ move right of 0.1 em up to a space between digit strings splits numbers
 _DIGIT_GROUP = re.compile(r"\d{3}(?!\d)")   # a string that starts with a group of three digits
+_SCALED_NUMBER = re.compile(r"\d+(?:\.\d+)?[kKMG]")   # a number in thousands, millions ...: a label of its own
+_SCALED_RUN_MIN = 3        # 3510003.3510230-006: three such strings or more in one TJ, a label each (4 or 5)
 _UNIT_LABEL_CHARS = 8      # a label of a number and a unit: 8 characters or fewer
 # matplotlib's Type 3 glyphs beyond the font's 256 codes, drawn as forms
 # "/F1-DejaVuSans-delta" scaled to the font size / 1000 (pdf-stress bundle of
 # 2026-12-17, seed 16, 375cbdd41def: "δ-shift", "ﬁeld" lost their δ and ﬁ)
 _GLYPH_FORM_RE = re.compile(r"^F\d+-[^-]+-([A-Za-z0-9_.]+)$")
+_TURNED_SAME_COS = 0.999   # turned glyphs joined: baselines parallel within 2.6 degrees (92592da7071a)
+_TURNED_ON_EMS = 0.1       # the next glyph on the baseline within 0.1 of a size, not before the end by more
+_TURNED_GAP_EMS = 0.35     # and after it within 0.35 of a size (92592da7071a: LibreOffice's 45-degree names)
 _GLYPH_FORM_NEAR = 8       # joined to the texts it touches among the last 8 shown (375cbdd41def's "e" "ect")
 CAP_HEIGHT = 0.7          # a glyph's top: 0.7 em above the baseline
 _STRIP_MIN_PT = 20         # a colour strip is 20 pt long or more
@@ -232,6 +250,9 @@ _TILE_MAX_PIXELS = 65536   # a pattern's tile read for its colour: 65 536 pixels
 _STRIP_ASPECT = 5          # and 5 times as long as wide
 _PICTURE_MIN_PT = 30.0     # a heat-map picture is 30 pt or more each way
 _PICTURE_MIN_PX = 2        # and 2 pixels or more (base R image() of a 3 x 3 matrix through cairo_pdf: one pixel a cell - pdf-stress bundle of 2026-12-15, seed 3, f14fe5c0ec9e)
+_CELLS_MIN_PT = 15.0       # or 15 pt, of pixels 2 pt or more each way (b42ad769da72: 25.1 pt, 4.2 a pixel)
+_CELL_MIN_PT = 2.0
+_CELLS_MIN_PX = 3          # three pixels or more each way (6)
 _IMAGE_MARK_MAX_PT = 30.0  # an image marker is 1 to 30 pt
 
 
@@ -274,7 +295,7 @@ class ContentInterpreter(PDFPageInterpreter):
         super().init_state(ctm)
         self.start_ctm = ctm              # the stream's own space: patterns are placed in it
         self.extra = ExtraState()
-        self.extra_stack = []
+        self.extra_stack: list[ExtraState] = []
         if self.inherit is not None:      # a Form XObject: continue the caller's state
             textstate, graphicstate, extra = self.inherit
             self.textstate, self.graphicstate, self.extra = textstate, graphicstate, extra
@@ -299,9 +320,8 @@ class ContentInterpreter(PDFPageInterpreter):
                 self.stream_ids.add(stream.objid)
         try:
             data = b"\n".join(s.get_data() for s in valid)
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter.execute")
             self._execute_pdfminer(valid)
             return
         # coordinates are known to half a unit of their last decimal
@@ -335,9 +355,8 @@ class ContentInterpreter(PDFPageInterpreter):
             # (declared as objects: the check below stays whatever pikepdf's
             # annotations promise)
             instructions: Sequence[object] = pikepdf.parse_content_stream(pikepdf.Stream(_scratch_pdf(), data))
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter.execute")
             self._execute_pdfminer(valid)
             return
         for inst in instructions:
@@ -357,9 +376,8 @@ class ContentInterpreter(PDFPageInterpreter):
             self._colour_strip(int(ii.width), int(ii.height), int(ii.bits_per_component),
                                [str(f).lstrip("/") for f in (ii.filters or [])], ii.read_raw_bytes(),
                                int(parms.get("/Predictor", 1)) if hasattr(parms, "get") else 1)
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter._inline_image")
             return
 
     def _inline_image_raw(self, d: Any, data: bytes) -> None:
@@ -368,13 +386,35 @@ class ContentInterpreter(PDFPageInterpreter):
         try:
             parms = d.get("DecodeParms") or d.get("DP") or []
             parms = parms[0] if isinstance(parms, list) and parms else parms
+            if self._wide_strip(d, data):
+                return
             self._colour_strip(int(d.get("Width")), int(d.get("Height")), int(d.get("BitsPerComponent", 0)),
                                list(d.get("Filter") or []), data,
                                int(parms.get("Predictor", 1)) if hasattr(parms, "get") else 1)
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter._inline_image_raw")
             return
+
+    def _wide_strip(self, d: Any, data: bytes) -> bool:
+        """An inline image several pixels across, long and narrow, each row
+        one colour: a colour bar's gradient, recorded as a colour strip as
+        the same image outside the stream is (do_Do).  Ghostscript writes
+        small pictures inline (pdf-stress seed 20's 0586ace7de62: seaborn's
+        5 x 99 pixel bar, indexed, the heat map without values)."""
+        w, h = int(d.get("Width")), int(d.get("Height"))
+        if min(w, h) < 2 or max(w, h) < _STRIP_ASPECT * min(w, h) or d.get("ImageMask"):
+            return False
+        cs = d.get("ColorSpace")
+        name = getattr(cs, "name", None)
+        if name is not None:
+            cs = LIT(_II_SPACES[name]) if name in _II_SPACES else self._resource("ColorSpace", cs) or cs
+        attrs = {**d, "ColorSpace": cs, "Filter": [LIT(f) for f in d.get("Filter") or []]}
+        strip = colour_strip(read_image(PDFStream(attrs, data.rstrip(b"\r\n") if attrs["Filter"] else data)))
+        if not strip:
+            return False
+        strip["ctm"] = self.ctm
+        self.page.record("colour_strips", strip)
+        return True
 
     def _colour_strip(self, w: int, h: int, bits: int, filters: list[str], data: bytes, predictor: int) -> None:
         """An inline image one pixel wide or tall - a colour bar's gradient
@@ -395,15 +435,14 @@ class ContentInterpreter(PDFPageInterpreter):
             parser = PDFContentParser(streams)
         except PSEOF:
             return                        # empty page
-        operands = []
+        operands: list[Any] = []
         while True:
             try:
                 _, obj = parser.nextobject()
             except PSEOF:
                 break
-            except MemoryError:            # (running out is no fault of the file: memory.py)
-                raise
-            except Exception:  # noqa: BLE001, S112 - malformed PDF data can raise anything
+            except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+                tolerate(fault, "read.interpreter.ContentInterpreter._execute_pdfminer")
                 continue
             if isinstance(obj, PSKeyword):
                 self._run_operator(keyword_name(obj), operands)
@@ -426,15 +465,14 @@ class ContentInterpreter(PDFPageInterpreter):
         self.operands = operands
         try:
             method(self, *operands[len(operands) - nargs:]) if nargs else method(self)
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception as e:  # noqa: BLE001 - a malformed operator spoils only itself;
+        except Exception as fault:  # noqa: BLE001 - a malformed operator spoils only itself;
+            tolerate(fault, "read.interpreter.ContentInterpreter._run_operator")
             # counted, so that --debug shows them (a bug in a handler would
             # otherwise pass unseen)
             errs = self.page.op_errors
-            key = (name, type(e).__name__)
+            key = (name, type(fault).__name__)
             if key not in errs:
-                errs[key] = [0, str(e)[:80]]
+                errs[key] = [0, str(fault)[:80]]
             errs[key][0] += 1
 
     # -- graphics state ----------------------------------------------------
@@ -446,6 +484,15 @@ class ContentInterpreter(PDFPageInterpreter):
         if self.gstack:
             super().do_Q()
             self.extra = self.extra_stack.pop()
+
+    def do_w(self, linewidth: Any) -> None:
+        """The width as the file writes it: the matrix is applied when a
+        path is painted (_style), as PDF does.  pdfminer.six applies it here
+        too from its version of 2026 on, which made every width in a scaled
+        drawing too small by the scale (0.26 for 0.53, phd-thesis-048.pdf)
+        and the results those of the version installed."""
+        if isinstance(linewidth, (int, float)):
+            self.graphicstate.linewidth = float(linewidth)
 
     def do_gs(self, name: Any) -> None:
         """ExtGState: only the fill and stroke opacities /ca and /CA are used."""
@@ -475,9 +522,14 @@ class ContentInterpreter(PDFPageInterpreter):
         if (fill or stroke) and subpaths:
             e = self.extra
             fill_rgb = e.fill
+            hatched = False
             if fill and fill_rgb is None and e.fill_pattern:
                 fill_rgb = self._pattern_colour(e.fill_pattern)
-            self._record(subpaths, fill, stroke, fill_rgb)
+                # (lines over a ground colour: a hatch, told apart from a
+                # plain fill of that colour - 2512.09742v1-059's hatched
+                # Control bars and their legend swatch)
+                hatched = fill_rgb is not None and self._pattern_hatch(e.fill_pattern)
+            self._record(subpaths, fill, stroke, fill_rgb, hatched)
         if self.clip_next and subpaths:
             # (only the clip's bounding box is kept: enough to tell which
             # plot a marker belongs to, and to keep markers clipped out of
@@ -489,7 +541,8 @@ class ContentInterpreter(PDFPageInterpreter):
         self.clip_next = False
         self.curpath = []
 
-    def _record(self, subpaths: list[Subpath], fill: bool, stroke: bool, fill_rgb: RGB | None) -> None:
+    def _record(self, subpaths: list[Subpath], fill: bool, stroke: bool, fill_rgb: RGB | None,
+                hatched: bool = False) -> None:
         """Record a painted path (_paint; a shading painted in a clip box:
         do_sh)."""
         e = self.extra
@@ -511,7 +564,7 @@ class ContentInterpreter(PDFPageInterpreter):
             fill, fill_rgb = False, None
         self.page.paths.append(Path(self.page.step(), subpaths, fill, stroke, fill_rgb, e.stroke, draw,
                                     style=style, opaque=ca >= _OPAQUE_ALPHA, clip=e.clip,
-                                    dash=self._dash() if stroke else None))
+                                    dash=self._dash() if stroke else None, hatched=hatched))
 
     def do_sh(self, name: Any) -> None:
         """A smooth shading painted in the clip box: a box filled with the
@@ -596,7 +649,8 @@ class ContentInterpreter(PDFPageInterpreter):
                                                             self.ctm[1] * self.ctm[2])), 3)
         except (TypeError, ValueError):
             lw = None
-        t: DrawStyle = (lw, gs.linecap, gs.linejoin, self.decimals, self.form_name, self.extra.gs_name)
+        cap, join = (int(v) if isinstance(v, (int, float)) else None for v in (gs.linecap, gs.linejoin))
+        t = DrawStyle(lw, cap, join, self.decimals, self.form_name, self.extra.gs_name)
         return _STYLES.setdefault(t, t)
 
     def do_S(self) -> None:
@@ -707,6 +761,49 @@ class ContentInterpreter(PDFPageInterpreter):
                                             self.textstate.font)
         self.extra.font = info[0]
 
+    def do_BT(self) -> None:
+        super().do_BT()
+        self._bt_turned: Text | None = None   # (no turned text shown yet in this BT: _join_turned)
+        self._own_tm = False
+
+    def do_Tm(self, a: Any, b: Any, c: Any, d: Any, e: Any, f: Any) -> None:
+        super().do_Tm(a, b, c, d, e, f)
+        self._own_tm = True                   # (the next text placed by a matrix of its own: _join_turned)
+
+    def _join_turned(self, text: Text) -> bool:
+        """A turned glyph set by a matrix of its own (LibreOffice's slanted
+        names: each glyph a Tm and a Tj in one BT - pdf-stress bundle of
+        2026-12-18, seed 17, 92592da7071a's "Ant setting 1" at 45 degrees
+        read as fragments "g", "tin", "t", ...): joined to the turned text
+        shown before it in the same BT when it starts where that one ended,
+        along its baseline (within a third of a size, a space beyond 0.15)
+        and on it (within 0.1 of a size).  Only glyphs placed by a Tm of
+        their own: text moved within one matrix is the words step's
+        (apiace-jwe-2024-033's turned "7·10^-2", TeX's spacing about the
+        dot).  Whether it was joined."""
+        prev: Text | None = getattr(self, "_bt_turned", None)
+        self._bt_turned = text
+        if prev is None or prev is not (self.page.texts[-1] if self.page.texts else None):
+            return False
+        size = text.size
+        if abs(prev.size - size) > 0.05 * size:
+            return False
+        dx, dy = prev.p1[0] - prev.p0[0], prev.p1[1] - prev.p0[1]
+        ex, ey = text.p1[0] - text.p0[0], text.p1[1] - text.p0[1]
+        n0, n1 = math.hypot(dx, dy), math.hypot(ex, ey)
+        if n0 <= 0 or n1 <= 0 or (dx * ex + dy * ey) / (n0 * n1) < _TURNED_SAME_COS:
+            return False
+        ux, uy = dx / n0, dy / n0
+        gx, gy = text.p0[0] - prev.p1[0], text.p0[1] - prev.p1[1]
+        along, across = gx * ux + gy * uy, -gx * uy + gy * ux
+        if abs(across) > _TURNED_ON_EMS * size or not -_TURNED_ON_EMS * size <= along <= _TURNED_GAP_EMS * size:
+            return False
+        prev.text = prev.text + (" " if along > _SPACE_EMS * size else "") + text.text
+        prev.p1 = text.p1
+        prev.glyphs = (prev.glyphs or []) + (text.glyphs or [])
+        self._bt_turned = prev
+        return True
+
     def do_TJ(self, seq: Any) -> None:
         if self.textstate.font is not None and self.extra.font is not None:
             self.show(seq if isinstance(seq, list) else [seq])
@@ -730,7 +827,7 @@ class ContentInterpreter(PDFPageInterpreter):
         # text space -> page: the line matrix, advanced along the line
         base = mult_matrix(mult_matrix((1, 0, 0, 1, lx, ly), ts.matrix), self.ctm)
         pen = 0.0                             # current glyph origin, text space units
-        pieces = []                           # [text, start, end, glyphs]
+        pieces: list[list[Any]] = []  # [text, start, end, glyphs]
         last_end = None
         saw_space = False                     # a space character since the previous glyph
         # (a Type 3 font's em in text space units: fonts._type3_em)
@@ -742,7 +839,18 @@ class ContentInterpreter(PDFPageInterpreter):
         # numbers to split; pdf-stress bundle of 2026-12-17, seed 16,
         # ea2cbfc5b7ad read "7 5")
         strings = [it for it in items if isinstance(it, bytes)]
-        glyph_by_glyph = len(strings) > 1 and all(len(list(font.decode(it))) == 1 for it in strings)
+        # (or all but a few, two glyphs needing no move between them: "(5)
+        # -111 (e) -110 (-0) -111 (5)", seed 13's 5b2ca938d15d at 1 pt)
+        singles = sum(1 for it in strings if len(list(font.decode(it))) == 1) if len(strings) > 1 else 0
+        glyph_by_glyph = singles > 0 and (singles == len(strings) or singles > _HINTED_SINGLES * len(strings))
+        # (in the units it was set in: a figure drawn twice as large has its
+        # moves so too - seed 13's 86b7b2d49a6b, "P 1")
+        hint = _HINT_MOVE_PT / (min(math.hypot(base[0], base[1]), math.hypot(ts.matrix[0], ts.matrix[1])) or 1.0) \
+            if glyph_by_glyph else 0.0
+        # (tick labels in one run, a space apart or set back over each other:
+        # "[(13.2k)145 (13.4k)145 (13.6k)...]", 3510003.3510230-006)
+        scaled_run = len(strings) >= _SCALED_RUN_MIN and \
+            all(_SCALED_NUMBER.fullmatch("".join(u for _, u in font.decode(it))) for it in strings)
         for item in items:
             if isinstance(item, (int, float)):        # TJ adjustment, 1/1000 em
                 pen += -item / 1000.0 * fs * th
@@ -762,14 +870,24 @@ class ContentInterpreter(PDFPageInterpreter):
             # Moores-Law-004)
             split_tj = not glyph_by_glyph and _TJ_SPLIT_EMS <= tj_move < _SPACE_EMS and bool(pieces) and \
                 pieces[-1][0][-1:].isdigit() and \
-                first[:1].isdigit() and not _DIGIT_GROUP.match(first)
+                first[:1].isdigit() and not _DIGIT_GROUP.match(first) or scaled_run and bool(pieces)
             tj_move = 0.0
             for code, u in decoded:
                 w = font.width(code, u) / 1000.0
-                if font.dingbats and (dc := dingbat_code(code, u)) is not None and ts.render not in (3, 7):
+                if font.pstricks_dots and (dot := PSTRICKS_DOT_SYMBOLS.get(font.diffs.get(code) or "")) and \
+                        ts.render not in (3, 7):
+                    self.dingbat_marker(-1, base, pen, th, dot, (0.0, 0.0))
+                    last_end = None
+                elif font.dingbats and (dc := dingbat_code(code, u)) is not None and ts.render not in (3, 7):
                     self.dingbat_marker(dc, base, pen, th)
                     last_end = None                   # a marker separates text
                 elif not font.dingbats and u.isspace():
+                    saw_space = True
+                elif not font.dingbats and u == "\ufffd" and not font.two_byte and font.glyph_outline(code) == []:
+                    # (a Type 3 glyph that draws nothing is a space:
+                    # pdftocairo's copies of matplotlib's Type 3 fonts map
+                    # every glyph to U+FFFD - pdf-stress seed 20,
+                    # 0586ace7de62)
                     saw_space = True
                 elif not font.dingbats and u in ("", "\ufffd") and ts.render in (0, 2, 4, 6) and \
                         (outline := font.glyph_outline(code)):
@@ -797,7 +915,7 @@ class ContentInterpreter(PDFPageInterpreter):
                     if last_end is None or not pieces or abs(pen - last_end) > em or numgap or split_tj:
                         pieces.append([u, pen, gend, [(u, pen, gend)], split_tj])
                     else:
-                        if saw_space or pen - last_end > _SPACE_EMS * em:
+                        if saw_space or pen - last_end > max(_SPACE_EMS * em, hint):
                             pieces[-1][0] += " "
                         pieces[-1][0] += u
                         pieces[-1][2] = gend
@@ -807,6 +925,8 @@ class ContentInterpreter(PDFPageInterpreter):
                     split_tj = False
                 pen += (w * fs + tc + (tw if (code == 32 and not font.two_byte) else 0)) * th
         size = math.hypot(base[2] * efs, base[3] * efs)
+        if not size:                          # (no height, nothing to see: every later step's texts have a size)
+            pieces = []
         for txt, s0, s1, gl, apart in pieces:
             # (invisible text with no letter or digit is no label, only a
             # mark: TikZ's position marks, a "." in mode 3 at every picture
@@ -817,19 +937,23 @@ class ContentInterpreter(PDFPageInterpreter):
                 continue
             p0 = apply_matrix_pt(base, (s0, rise))
             top = apply_matrix_pt(base, (s0, rise + CAP_HEIGHT * efs))
-            text: Text = {
-                "text": txt, "p0": p0, "p1": apply_matrix_pt(base, (s1, rise)),
-                "up": (top[0] - p0[0], top[1] - p0[1]), "size": size,
-                "font": font.name, "rgb": self.extra.fill, "clip": self.extra.clip,
-                "form_box": getattr(self.extra, "form_box", None),
+            text: Text = Text(
+                text=txt, p0=p0, p1=apply_matrix_pt(base, (s1, rise)),
+                up=(top[0] - p0[0], top[1] - p0[1]), size=above_0(size),
+                font=font.name, rgb=self.extra.fill, clip=self.extra.clip,
+                form_box=getattr(self.extra, "form_box", None),
                 # each glyph: (char, start point, end point) on the page
-                "glyphs": [(c, apply_matrix_pt(base, (a, rise)), apply_matrix_pt(base, (b, rise)))
+                glyphs=[(c, apply_matrix_pt(base, (a, rise)), apply_matrix_pt(base, (b, rise)))
                            for c, a, b in gl],
-                "idx": self.page.step()}
+                idx=self.page.step())
             if apart:                         # (moved apart from the number before it)
-                text["apart"] = True
+                text.apart = True
+            turned = abs(base[1]) > 1e-6 * abs(base[0]) or abs(base[2]) > 1e-6 * abs(base[3])
+            if turned and len(pieces) == 1 and getattr(self, "_own_tm", False) and self._join_turned(text):
+                continue
             self.page.texts.append(text)
         ts.linematrix = (lx + pen, ly)
+        self._own_tm = False
 
     def _glyph_path(self, outline: list[list[tuple[float, float]]], base: Matrix, pen: float, fs: float, th: float,
                     rise: float) -> None:
@@ -845,12 +969,17 @@ class ContentInterpreter(PDFPageInterpreter):
         if subpaths:
             self._record(subpaths, True, False, self.extra.fill)
 
-    def dingbat_marker(self, code: int, base: Matrix, pen: float, th: float) -> None:
-        """A ZapfDingbats marker glyph at pen position `pen`."""
+    def dingbat_marker(self, code: int, base: Matrix, pen: float, th: float,
+                       glyph: tuple[MarkerShape, tuple[int, int, int, int]] | None = None,
+                       anchor: tuple[float, float] | None = None) -> None:
+        """A ZapfDingbats marker glyph at pen position `pen` (or another
+        font's marker glyph: its shape and box, and its centre in em)."""
         ts, e = self.textstate, self.extra
         fs, rise = ts.fontsize, ts.rise
-        shape, (bx0, by0, bx1, by1) = DINGBAT_SYMBOLS[code]
-        if SETTINGS.glyph_centre == "bbox":
+        shape, (bx0, by0, bx1, by1) = glyph or DINGBAT_SYMBOLS[code]
+        if anchor is not None:
+            cxg, cyg = anchor
+        elif SETTINGS.glyph_centre == "bbox":
             cxg, cyg = (bx0 + bx1) / 2000.0, (by0 + by1) / 2000.0
         else:
             cxg, cyg = DINGBAT_ANCHOR
@@ -858,24 +987,24 @@ class ContentInterpreter(PDFPageInterpreter):
         e0 = apply_matrix_pt(base, (pen + bx0 / 1000.0 * fs * th, rise + by0 / 1000.0 * fs))
         e1 = apply_matrix_pt(base, (pen + bx1 / 1000.0 * fs * th, rise + by1 / 1000.0 * fs))
         filled = ts.render in (0, 2, 4, 6)    # modes 0/2/4/6 fill the glyph; 1/5 stroke it
-        marker: Symbol = {
-            "res": _resolution(self.unit, base), "tool": self.tool,
+        marker: Symbol = Symbol(
+            res=_resolution(self.unit, base), tool=self.tool,
             # (the glyph's place is written in user space: the CTM's scale
             # carries the program's rounding to the page, not the font size)
-            "scale": _resolution(1.0, self.ctm),
-            "shape": shape, "cx": c[0], "cy": c[1],
-            "size": max(abs(e1[0] - e0[0]), abs(e1[1] - e0[1])),
-            "filled": filled, "rgb": e.fill if filled else e.stroke, "clip": e.clip,
-            "idx": self.page.step()}
+            scale=_resolution(1.0, self.ctm),
+            shape=shape, cx=c[0], cy=c[1],
+            size=max(abs(e1[0] - e0[0]), abs(e1[1] - e0[1])),
+            filled=filled, rgb=e.fill if filled else e.stroke, clip=e.clip,
+            idx=self.page.step())
         self.page.glyph_symbols.append(marker)
 
     # -- XObjects ----------------------------------------------------------------
     _PATTERN_IMAGE = re.compile(
         rb"^\s*q\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)"
-        rb"\s+cm\s+/(\S+)\s+Do\s+Q\s*$")
+        rb"\s+cm\s*/(\S+)\s+Do\s+Q\s*$")
 
     _PATTERN_TILE = re.compile(
-        rb"^\s*(?:/\S+\s+gs\s+)?q\s+([-\d.]+\s+){6}cm\s+/(\S+)\s+Do\s+Q\s*$")
+        rb"^\s*(?:/\S+\s+gs\s+)?q\s+([-\d.]+\s+){6}cm\s*/(\S+)\s+Do\s+Q\s*$")
 
     def _pattern_colour(self, name: str) -> RGB | None:
         """The colour a fill with a tiling pattern shows: the mean of the
@@ -902,9 +1031,8 @@ class ContentInterpreter(PDFPageInterpreter):
             if not m:
                 known[id(pat)] = _ground_colour(pat, data)
                 return known[id(pat)]
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter._pattern_colour")
             return None
         res = resolve1(pat.get("Resources")) or {}
         xobjs = resolve1(res.get("XObject")) if isinstance(res, dict) else None
@@ -914,16 +1042,31 @@ class ContentInterpreter(PDFPageInterpreter):
         w, h = resolve1(img.get("Width")), resolve1(img.get("Height"))
         if not isinstance(w, int) or not isinstance(h, int) or w * h > _TILE_MAX_PIXELS:
             return None
-        image = read_image(img)
-        if image is None or colour_strip(image):
+        image = read_image(img, tile=True)
+        # (a tile of level stripes in two colours is a hatch, no strip:
+        # 3297663.3310314-007's yellow "Store Bound")
+        if image is None or len(set(image[2])) > _HATCH_COLOURS and colour_strip(image):
             return None
         _w, _h, rgb, alpha = image
-        wt = sum(alpha) if alpha else float(len(rgb))
+        wt = exact_sum(alpha) if alpha else float(len(rgb))
         if not rgb or wt <= 0:
             return None
-        known[id(pat)] = cast(RGB, tuple(sum(c[k] * (alpha[i] if alpha else 1.0) for i, c in enumerate(rgb)) / wt
+        known[id(pat)] = cast(RGB, tuple(exact_sum(c[k] * (alpha[i] if alpha else 1.0) for i, c in enumerate(rgb)) / wt
                                          for k in range(3)))
         return known[id(pat)]
+
+    def _pattern_hatch(self, name: str) -> bool:
+        """Whether a tiling pattern is a hatch: its tile filled with one
+        colour, then lines stroked over it (_ground_colour's form)."""
+        pat = resolve1(self._resource("Pattern", name))
+        if not isinstance(pat, PDFStream) or resolve1(pat.get("PatternType")) != 1:
+            return False
+        try:
+            data = pat.get_data()
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter._pattern_hatch")
+            return False
+        return _ground_colour(pat, data) is not None and bool(_HATCH_LINES_RE.search(data))
 
     def _pattern_strip(self, name: str) -> None:
         """A fill with a tiling pattern that only places an image: a colour
@@ -938,9 +1081,8 @@ class ContentInterpreter(PDFPageInterpreter):
             return
         try:
             m = self._PATTERN_IMAGE.match(pat.get_data())
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.interpreter.ContentInterpreter._pattern_strip")
             return
         if not m:
             return
@@ -970,17 +1112,16 @@ class ContentInterpreter(PDFPageInterpreter):
         m = _GLYPH_FORM_RE.match(name)
         if not m:
             return False
-        letter = toUnicode(m.group(1))
+        letter = to_unicode(m.group(1))
         if not letter or len(letter) != 1 or not letter.isprintable() or letter.isspace():
             return False
         a, b, c, d, e, f = self.ctm
         if abs(b) > 1e-9 * abs(a) or abs(c) > 1e-9 * abs(a) or a <= 0 or abs(a - d) > 1e-6 * a:
             return False                      # (only upright glyphs: no slanted or turned text)
         try:
-            data = xobj.get_data() or b""
-        except MemoryError:                   # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - (an unreadable glyph: drawn as a form)
+            data = xobj.get_data()
+        except Exception as fault:  # noqa: BLE001 - (an unreadable glyph: drawn as a form)
+            tolerate(fault, "read.interpreter.ContentInterpreter._glyph_form")
             return False
         xs = [float(v) for v in re.findall(rb"(-?[\d.]+)\s+-?[\d.]+\s+[mlc]\b", data)]
         if not xs:
@@ -991,11 +1132,11 @@ class ContentInterpreter(PDFPageInterpreter):
         size = a * 1000.0                     # (glyph units: 1/1000 em)
         p0 = (e, f)
         p1 = (e + width * a, f)
-        text: Text = {
-            "text": letter, "p0": p0, "p1": p1, "up": (0.0, CAP_HEIGHT * size), "size": size,
-            "font": name.split("-")[1], "rgb": self.extra.fill, "clip": self.extra.clip,
-            "form_box": getattr(self.extra, "form_box", None),
-            "glyphs": [(letter, p0, p1)], "idx": self.page.step()}
+        text: Text = Text(
+            text=letter, p0=p0, p1=p1, up=(0.0, CAP_HEIGHT * size), size=above_0(size),
+            font=name.split("-")[1], rgb=self.extra.fill, clip=self.extra.clip,
+            form_box=getattr(self.extra, "form_box", None),
+            glyphs=[(letter, p0, p1)], idx=self.page.step())
         self._join_glyph(text)
         return True
 
@@ -1005,20 +1146,20 @@ class ContentInterpreter(PDFPageInterpreter):
         either side were set first, the glyph after them), else recorded
         alone."""
         texts = self.page.texts
-        size = g["size"]
+        size = g.size
         tol = _SPACE_EMS * size
 
         def level(t: Text) -> bool:
-            return (abs(t["size"] - size) <= 0.05 * size and abs(t["p0"][1] - g["p0"][1]) <= tol
-                    and abs(t["p1"][1] - t["p0"][1]) <= tol and t["p1"][0] > t["p0"][0])
+            return (abs(t.size - size) <= 0.05 * size and abs(t.p0[1] - g.p0[1]) <= tol
+                    and abs(t.p1[1] - t.p0[1]) <= tol and t.p1[0] > t.p0[0])
         left = right = None
         for k in range(len(texts) - 1, max(-1, len(texts) - 1 - _GLYPH_FORM_NEAR), -1):
             t = texts[k]
             if not level(t):
                 continue
-            if left is None and abs(t["p1"][0] - g["p0"][0]) <= tol:
+            if left is None and abs(t.p1[0] - g.p0[0]) <= tol:
                 left = k
-            elif right is None and abs(t["p0"][0] - g["p1"][0]) <= tol:
+            elif right is None and abs(t.p0[0] - g.p1[0]) <= tol:
                 right = k
         if left is None and right is None:
             texts.append(g)
@@ -1027,11 +1168,11 @@ class ContentInterpreter(PDFPageInterpreter):
         parts.append(g)
         if right is not None:
             parts.append(texts[right])
-        joined: Text = dict(parts[0])  # type: ignore[assignment]
-        joined["text"] = "".join(t["text"] for t in parts)
-        joined["p0"], joined["p1"] = parts[0]["p0"], parts[-1]["p1"]
-        joined["glyphs"] = [gl for t in parts for gl in t.get("glyphs", [])]
-        joined["idx"] = min(t["idx"] for t in parts)
+        joined = parts[0].copy()
+        joined.text = "".join(t.text for t in parts)
+        joined.p0, joined.p1 = parts[0].p0, parts[-1].p1
+        joined.glyphs = [gl for t in parts for gl in t.glyphs or []]
+        joined.idx = min(t.idx for t in parts)
         for k in sorted((k for k in (left, right) if k is not None), reverse=True):
             del texts[k]
         texts.append(joined)
@@ -1083,11 +1224,12 @@ class ContentInterpreter(PDFPageInterpreter):
                          max(c[0] for c in cs), max(c[1] for c in cs))
                     try:
                         extra.form_key = hashlib.sha1(xobj.get_rawdata() or b"").hexdigest()
-                    except MemoryError:            # (running out is no fault of the file: memory.py)
-                        raise
-                    except Exception:  # noqa: BLE001 - (an unreadable stream: no key)
+                    except Exception as fault:  # noqa: BLE001 - (an unreadable stream: no key)
+                        tolerate(fault, "read.interpreter.ContentInterpreter.do_Do")
                         extra.form_key = None
                     extra.form_sheet = b
+                    if turn := _quarter_turn(m):
+                        self.page.turned_forms.append((b, turn))
                     c = getattr(extra, "form_box", None)
                     extra.form_box = b if c is None else (max(b[0], c[0]), max(b[1], c[1]),
                                                           min(b[2], c[2]), min(b[3], c[3]))
@@ -1119,7 +1261,11 @@ class ContentInterpreter(PDFPageInterpreter):
             # key whose stretches are labelled - charts.colour_key,
             # variability-ibm-2006-002's 14 x 106 pixel bar)
             long_side, short_side = max(box[2] - box[0], box[3] - box[1]), min(box[2] - box[0], box[3] - box[1])
-            if (short_side >= _PICTURE_MIN_PT or
+            # (or a smaller one of big pixels, a cell each: pdf-stress seed
+            # 13's b42ad769da72, 7 x 6 pixels over 54.7 x 25.1 pt)
+            cells = isinstance(ww, int) and isinstance(hh, int) and min(ww, hh) >= _CELLS_MIN_PX and \
+                short_side >= _CELLS_MIN_PT and short_side >= _CELL_MIN_PT * max(min(ww, hh), 1)
+            if (short_side >= _PICTURE_MIN_PT or cells or
                     (long_side >= _STRIP_MIN_PT and long_side >= _STRIP_ASPECT * short_side > 0)) and \
                     isinstance(ww, int) and isinstance(hh, int) and min(ww, hh) >= _PICTURE_MIN_PX:
                 # (a heat map drawn as a picture: read only if a graph's
@@ -1132,6 +1278,23 @@ class ContentInterpreter(PDFPageInterpreter):
                                                  "clip": self.extra.clip, "tool": self.tool})
             else:
                 self.page.order += 1
+
+
+_TURN_FLAT = 1e-3   # a form's matrix a quarter turn: its other terms under a thousandth of its scale
+
+
+def _quarter_turn(m: Matrix) -> Turn:
+    """The turn of a matrix that places a form 90, -90 or 180 degrees
+    round, not mirrored; else 0."""
+    a, b, c, d = m[:4]
+    size = max(abs(a), abs(b), abs(c), abs(d))
+    if a * d - b * c <= 0:
+        return 0
+    if max(abs(a), abs(d)) <= _TURN_FLAT * size:
+        return 90 if b > 0 else -90
+    if max(abs(b), abs(c)) <= _TURN_FLAT * size and a < 0:
+        return 180
+    return 0
 
 
 def _crop_strip(strip: ColourStrip, ctm: Matrix, clip: Box | None) -> Matrix:
@@ -1167,9 +1330,6 @@ def _crop_strip(strip: ColourStrip, ctm: Matrix, clip: Box | None) -> Matrix:
     return (a * (i1 - i0) / n, 0.0, 0.0, cy1 - cy0, e + a * i0 / n, cy0)
 
 
-# id(XObject stream) -> (the stream, its (Creator, Producer))
-
-
 @on_page_end
 def close_scratch() -> None:
     """Close the scratch document of content streams as each page ends.
@@ -1190,7 +1350,7 @@ def _resolution(unit: float | None, m: Matrix) -> float | None:
     return unit * math.sqrt(abs(m[0] * m[3] - m[1] * m[2]))
 
 
-_HANDLERS = {}                            # (class, operator) -> (method, operand count)
+_HANDLERS: dict[tuple[type, str], tuple[Any, int]] = {}  # (class, operator) -> (method, operand count)
 _PATH_OPERANDS = {"m": 2, "l": 2, "c": 6, "v": 4, "y": 4}
 _SCRATCH: list[Any] = []
 
@@ -1345,6 +1505,8 @@ def _colour_space_obj(cs: object) -> ColourSpace:
 _GROUND_RE = re.compile(rb"([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+rg\s+(?:/\S+\s+gs\s+)?"
                         rb"([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+re\s+f\*?\s")
 _GROUND_DO_RE = re.compile(rb"^\s*(?:q\s+)?/(\S+)\s+Do\s*(?:Q\s*)?$")
+_HATCH_LINES_RE = re.compile(rb"[-\d.]+\s+[-\d.]+\s+m\s+[-\d.]+\s+[-\d.]+\s+l")   # a hatch: lines (m ... l) in its tile
+_HATCH_COLOURS = 2     # a hatch's tile: two colours (3297663.3310314-007); a colour bar's has more
 _GROUND_COVER = 0.99   # a ground fills 99% of the tile's box or more
 
 
@@ -1412,10 +1574,8 @@ def to_rgb(cs: ColourSpace, comps: Sequence[object]) -> RGB | None:  # (operands
                     return rgb
             if cname in ("Black", "All"):
                 return (1.0 - c[0], 1.0 - c[0], 1.0 - c[0])
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001, S110 - malformed PDF data can raise anything
-        pass
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "read.interpreter.to_rgb")
     return None
 
 

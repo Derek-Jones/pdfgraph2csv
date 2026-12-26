@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,2,bar,OPAL,0,0,RTA,teal,#176d9c,0.0
+1,2,bar,OPAL,0,0,0-CFA,teal,#176d9c,0.0
+1,2,bar,WALA,0,0,0-CFA,darkgoldenrod,#c38720,0.0
+1,2,bar,Doop,0,0,0-CFA,chocolate,#ba611b,0.0
+1,2,filled-square,OPAL,1,4329.18,0-CFA,teal,#176d9c,
+1,2,filled-square,WALA,1,4329.18,0-CFA,darkgoldenrod,#c38720,
+1,2,filled-square,Soot,1,4329.18,0-CFA,seagreen,#158a6a,
+1,2,filled-square,Doop,1,4329.18,0-CFA,chocolate,#ba611b,
+1,2,bar,WALA,0,5500,RTA,darkgoldenrod,#c38720,5.5K
+1,2,bar,Soot,0,5956.99541,CHA,seagreen,#158a6a,
+1,2,bar,WALA,0,5957.976892,CHA,darkgoldenrod,#c38720,
+1,2,bar,OPAL,0,6138.993471,CHA,teal,#176d9c,

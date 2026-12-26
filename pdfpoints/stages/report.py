@@ -6,18 +6,31 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, Callable, cast
 
-from ..geometry import mid_x, mid_y, path_bbox
+from ..geometry import exact_sum, mid_x, mid_y, path_bbox
 from ..graphs.figures import describe, page_figures
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
-from ..model import Axis, Box, GraphOut, Path, Picture, Point, Text, axis_copy, text_of
+from ..model import (
+    Axis,
+    Box,
+    GraphGeometry,
+    GraphOut,
+    Orient,
+    Path,
+    Picture,
+    Point,
+    Text,
+    axis_copy,
+    label_box,
+)
 from ..normalise.outlined_text.glyphs import sliver_paths
 from ..observe import found
 from ..output.meta import RunInfo
 from ..read.images import one_value
+from ..text.axis_ends import end_description
 
 if TYPE_CHECKING:
     from ..output.row_record import Row
@@ -50,7 +63,7 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
             if not a:
                 continue
             m = a["map"]
-            parts.append(f'{k}: {a.get("made_by", "?")}, {m.get("kind", "?")}, {len(a.get("labels") or ())} labels{(", shared" if a.get("shared") else "")}')
+            parts.append(f'{k}: {a.get("made_by", "?")}, {m["kind"]}, {len(a.get("labels") or ())} labels{(", shared" if a.get("shared") else "")}')
         if told.get(i):
             parts.append("figure: " + ", ".join(told[i]))
         if g.get("checks"):
@@ -63,15 +76,15 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
 
 def _axis_brief(a: Axis) -> str:
     """One axis as the why lines give it: "y: ticks, linear, 4 labels"."""
-    m = a.get("map") or {}
-    return f'{a["orient"]}: {a.get("made_by", "?")}, {m.get("kind", "?")}, {len(a.get("labels") or ())} labels'
+    m = a.get("map")
+    return f'{a["orient"]}: {a.get("made_by", "?")}, {m["kind"] if m else "?"}, {len(a.get("labels") or ())} labels'
 
 
 def _axis_key(a: Axis) -> tuple[str, float, float, float]:
     return (a["orient"], round(a["pos"], 1), round(a["lo"], 1), round(a["hi"], 1))
 
 
-def unpaired_lines(pno: int, axes: Sequence[Axis], graphs: Sequence[Mapping[str, Any]]) -> list[str]:
+def unpaired_lines(pno: int, axes: Sequence[Axis], graphs: Sequence[GraphGeometry]) -> list[str]:
     """What a page's axes came to, for the record of why each graph exists
     (with PDFPOINTS_PROVENANCE, for pdf-stress): "page 3 none: only y axes;
     y: ticks, linear, 4 labels" when no graph was made, the reason first -
@@ -98,7 +111,7 @@ _NAME_CAPTION = re.compile(r"(?i)\s*(fig(ure|\.)?|table)\s*\d")
 
 def _gap_to(r: Box, t: Text) -> float:
     """Distance from text t's centre to box r (0 inside)."""
-    b = t["bbox"]
+    b = t.bbox
     cx, cy = mid_x(b), mid_y(b)
     return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
 
@@ -119,7 +132,7 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
     second scale's too, along the top or at the right: the name of its
     column (info.twin_names: (top name, right name))."""
     names = info.axis_names
-    grids = {}
+    grids: dict[str | None, list[GraphOut]] = {}
     for g in graphs:
         if g["no"] and g.get("facet"):
             grids.setdefault(g["facet"]["grid"], []).append(g)
@@ -143,10 +156,13 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
         f = g.get("facet")
         titled = f.get("axis_titles") if f else None
         for i, k in enumerate(("x", "y")):
-            axes: list[Axis] = [c[k] for c in cells]
+            axes: list[Axis] = [c["x"] if k == "x" else c["y"] for c in cells]
             # (a lattice of described panels: its shared descriptions -
             # lattice.find_lattices)
-            got.append(titled[i] if titled is not None else _axis_name(axes, box, others, texts, page))
+            # (or the description at the axis's end: 2001.10488v4-210's "n"
+            # and "MS(4)", set there by Mathematica - text.axis_ends)
+            end = end_description(g["x"] if k == "x" else g["y"], texts) if titled is None else ""
+            got.append(titled[i] if titled is not None else end or _axis_name(axes, box, others, texts, page))
         names[(pno, g["no"])] = (got[0], got[1])
         # (a second scale, along the top or at the right: its column's name)
         if "x2" in g or "y2" in g:
@@ -155,13 +171,13 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
             info.twin_names[(pno, g["no"])] = (top, right)
 
 
-def _titled_side(r: Box, right: bool, top: bool, t: Text, orient: str) -> bool:
+def _titled_side(r: Box, right: bool, top: bool, t: Text, orient: Orient) -> bool:
     """May the text t, a y (x) axis title, be the title of the graph whose
     box is r - not beyond r's right (top) side unless r has a second scale
     there (`right`, `top`)?  diss_finalfinal-067's "N/ A", 7.5 pt right of
     the bottom left plot, which has no right scale, and 8.9 pt left of
     its own labels."""
-    b = t["bbox"]
+    b = t.bbox
     if orient == "y" and b[0] >= r[2]:
         return right
     if orient == "x" and b[1] >= r[3]:
@@ -175,9 +191,12 @@ def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]],
     one graph's axis: one), the cells spanning `box`, the other graphs on
     the page at `others` (axis_names: not 2610.30307v1-003's panel tag
     nor 2308.08991-009's figure caption)."""
+    between = {a["between"].text.strip() for a in axes if "between" in a}
+    if len(between) == 1 and all("between" in a for a in axes):
+        return between.pop()
     x0, y0, x1, y1 = box
     a = axis_copy(min(axes, key=lambda a: a["pos"]),
-                  labels=[lab for a in axes for lab in a.get("labels") or ()])
+                  labels=cast("Any", [lab for a in axes for lab in a.get("labels") or ()]))   # (of either kind: only their texts are read)
     if a["orient"] == "x":
         a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
     else:
@@ -187,21 +206,24 @@ def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]],
     # diss_finalfinal-067's "CWE-664", 9 pt right of the left plot, 3 pt
     # left of its own labels "0" ... "75", 20 pt left of its own plot)
     own = box
-    for lab in [tx for ax in axes for _p, tx in ax.get("labels") or () if tx.get("bbox")]:
-        lb = lab["bbox"]
+    for lab in [tx for ax in axes for _p, tx in ax.get("labels") or () if label_box(tx)]:
+        lb = lab.bbox
         own = (min(own[0], lb[0]), min(own[1], lb[1]), max(own[2], lb[2]), max(own[3], lb[3]))
-    words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if text_of(t).strip() and
+    words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if t.text.strip() and
              not any(_gap_to(r, t) < _gap_to(own, t) and _titled_side(r, right, top, t, a["orient"])
                      for r, right, top in others)]
     j = 0 if a["orient"] == "x" else 1          # along the axis
     span = a["hi"] - a["lo"]
     if words:
-        lo = min(t["bbox"][j] for t in words)
-        hi = max(t["bbox"][j + 2] for t in words)
+        lo = min(t.bbox[j] for t in words)
+        hi = max(t.bbox[j + 2] for t in words)
         if abs(0.5 * (lo + hi) - 0.5 * (a["lo"] + a["hi"])) > _NAME_CENTRE_FRAC * span or \
                 hi - lo > _NAME_WIDTH_FRAC * span:
             words = []
-    name = " ".join(text_of(t).strip() for t in words)
+    # (one description written beside each row of a grid is given once:
+    # JSS2023_microservice_evolution-011's "atomic changes", four times)
+    each = [t.text.strip() for t in words]
+    name = each[0] if len(axes) > 1 and len(set(each)) == 1 else " ".join(each)
     if _NAME_CAPTION.match(name) or len(name.split()) > _NAME_WORDS_MAX:
         name = ""
     if name and page is not None and page.observers:
@@ -209,16 +231,18 @@ def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]],
     return name
 
 
-def renumber_graphs(graphs: list[GraphOut], rows: list[Row]) -> None:
+def renumber_graphs(graphs: list[GraphOut], rows: list[Row], before: int = 0) -> None:
     """Number a page's graphs that have rows 1, 2, 3 ... in the order
     found, counting from 1 on each page (the user asked for this); a
     graph without points gets no number (its meta record shows none).
     The numbers given while reading the page (and shown in debug output)
-    count every graph found on the page, with points or not."""
-    used = {r["graph"] for r in rows}
+    count every graph found on the page, with points or not.  `before`:
+    the graphs numbered already, of the page less its figures set sideways
+    (stages.turned_parts)."""
+    used = {r.graph for r in rows}
     new = {}
-    grid_no = {}
-    out_no = 0
+    grid_no: dict[str, int] = {}
+    out_no = before
     for g in graphs:
         if g["no"] in used:
             # (the cells of one facet grid are one graph: graphs/facets.py)
@@ -234,9 +258,9 @@ def renumber_graphs(graphs: list[GraphOut], rows: list[Row]) -> None:
         else:
             g["no"] = 0                 # (no rows: no number, written "")
     for r in rows:
-        r["graph"] = new[r["graph"]]
+        r.graph = new[r.graph]
     if grid_no:
-        rows.sort(key=lambda r: r["graph"])       # (stable: each cell's rows in order)
+        rows.sort(key=lambda r: r.graph)       # (stable: each cell's rows in order)
 
 
 _PIC_COVER = 0.2      # a picture over a fifth of a plot or more
@@ -292,7 +316,7 @@ def drop_flattened(pno: int, graphs: list[GraphOut], rows: list[Row], paths: lis
     shaded bands, cut into 9000 pieces and seven pictures - violins,
     ridges and squares were made of them)."""
     sliv = sliver_paths(paths, len(pictures))
-    if not sliv:
+    if not sliv and not any(g.get("flattened") or g.get("tangled") for g in graphs):
         return rows
     mids = []
     for p in paths:
@@ -304,11 +328,18 @@ def drop_flattened(pno: int, graphs: list[GraphOut], rows: list[Row], paths: lis
         x0, y0, x1, y1 = g["rect"]
         gx, gy = _PIC_GROW * (x1 - x0), _PIC_GROW * (y1 - y0)
         n = sum(1 for cx, cy in mids if x0 - gx <= cx <= x1 + gx and y0 - gy <= cy <= y1 + gy)
-        if n >= _FLAT_SLIVERS_MIN:
+        # (or lines cut into pieces that could not be told apart: charts.
+        # lines.cut, Fine_grainedDataSetAndAnalysi-033's middle panel)
+        n = max(n, g.get("flattened", 0))
+        if read := g.get("tangled"):
+            warn(f"page {pno}, graph {g['no']}: its translucent lines were flattened into {n} pieces; {read} of them "
+                 f"are read, the others cross lines of their own colour and can't be told apart")
+            continue
+        if n >= _FLAT_SLIVERS_MIN or g.get("flattened"):
             gone.add(g["no"])
             warn(f"page {pno}, a graph with no points: its plot is a drawing whose transparency was flattened "
-                 f"into {n} slivers of shapes (and pictures); its data are not read")
-    return [r for r in rows if r["graph"] not in gone] if gone else rows
+                 f"into {n} pieces of shapes (and pictures); its data are not read")
+    return [r for r in rows if r.graph not in gone] if gone else rows
 
 
 def drop_raster_legends(graphs: list[GraphOut], rows: list[Row], pictures: list[Picture],
@@ -320,15 +351,26 @@ def drop_raster_legends(graphs: list[GraphOut], rows: list[Row], pictures: list[
     va_Pietri_Antoine-217's four scatter plots, yang2010-003's bars)."""
     by_graph: dict[int, list[Row]] = {}
     for r in rows:
-        by_graph.setdefault(r["graph"], []).append(r)
+        by_graph.setdefault(r.graph, []).append(r)
     gone = set()
     for g in graphs:
         rs = by_graph.get(g["no"], [])
-        if rs and any(r["legend_key"] for r in rs) and \
-                all(r["legend_key"] or r["symbol"] == "line" for r in rs) and \
+        if rs and any(r.legend_key for r in rs) and \
+                all(r.legend_key or r.symbol == "line" for r in rs) and \
                 _picture_cover(g, pictures, tiles)[0] is not None:
             gone.add(g["no"])
-    return [r for r in rows if r["graph"] not in gone] if gone else rows
+    return [r for r in rows if r.graph not in gone] if gone else rows
+
+
+def _place(g: GraphOut) -> str:
+    """Where a graph with no points, so no number, stands: its title and
+    its plot's lower left corner, for a warning's end (variability-ibm-
+    2006-004's four pictures, warned of in the same words, were warned of
+    once); "" for a numbered graph."""
+    if g["no"]:
+        return ""
+    title = g["title"]
+    return f" ({title + ', ' if title else ''}the plot with its corner at {g['rect'][0]:.0f}, {g['rect'][1]:.0f} pt)"
 
 
 def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], warn: Callable[[str], None],
@@ -351,12 +393,12 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
         if cover is not None:
             which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
             warn(f"{which}: a picture covers {round(100 * cover)}% of its plot, most likely many data points drawn as "
-                 f"one image (rasterised); they are not read")
+                 f"one image (rasterised); they are not read{_place(g)}")
         else:
             # (pictures in tiles, none a fifth of the plot, a fifth or more
             # together: Modern_Directional_Statistics-054's contours, five
             # to eight JPEG 2000 tiles in each plot, a few vector pieces)
-            if len(pieces) >= 2 and sum(pieces) >= _PIC_COVER:
+            if len(pieces) >= 2 and exact_sum(pieces) >= _PIC_COVER:
                 which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
-                warn(f"{which}: {len(pieces)} pictures cover {round(100 * min(1.0, sum(pieces)))}% of its plot, most "
+                warn(f"{which}: {len(pieces)} pictures cover {round(100 * min(1.0, exact_sum(pieces)))}% of its plot, most "
                      f"likely data drawn as images (rasterised); what they show is not read")

@@ -1,7 +1,7 @@
 """Labels into a map: fitting label values against tick positions (linear
 or logarithmic; failing both, another function scale: funcscales), month/year and '95-style year axes, durations, category
 (nominal) axes, and broken axes that are mapped piecewise on either side
-of a wiggle line; reading values through a map (map_value).
+of a wiggle line; reading values through a map (map_number).
 """
 
 from __future__ import annotations
@@ -10,10 +10,19 @@ import bisect
 import calendar
 import datetime
 import math
-from typing import TYPE_CHECKING, Protocol, cast, overload
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Protocol
 
 from .funcscales import FUNC_MIN, func_fit, func_transform, func_value
-from .geometry import bbox_of, control_points, height, least_squares, median, width
+from .geometry import (
+    bbox_of,
+    control_points,
+    even_step,
+    height,
+    least_squares,
+    median,
+    width,
+)
 from .model import (
     AxisMap,
     Box,
@@ -22,13 +31,14 @@ from .model import (
     LogMap,
     NameLabel,
     NominalMap,
+    Orient,
     Path,
     PiecewiseMap,
     Point,
-    ScaleMap,
     ScaleTicks,
 )
-from .scope import PageCache
+from .scope import once_a_page
+from .typing_compat import assert_never
 
 if TYPE_CHECKING:
     from .page import Page
@@ -108,7 +118,7 @@ _MISREAD_OFF = 0.1     # a misread label off its fit by 0.1 of the range
 
 def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMap | LogMap | FuncMap | None:
     """Fit tick positions to label values: [(coord, value)] -> mapping dict
-    (see map_value) or None.
+    (see map_number) or None.
 
     A straight line value = a*coord + b is fitted by least squares, or
     log10(value) = a*coord + b when the labels are successive powers of ten
@@ -145,6 +155,9 @@ def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMa
     rounded = _rounded_log_steps(pairs, lsq)
     if rounded is not None:
         return rounded
+    steps = _rounded_linear_steps(pairs, lsq)
+    if steps is not None:
+        return steps
     if len(pairs) >= FUNC_MIN and not _linear_or_log_fits(pairs, lsq):
         # (linear and log scales are by far the most common: another
         # scale is tried only when neither fits every label, and must fit
@@ -165,8 +178,11 @@ def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMa
         decades = all(v > 0 and abs(math.log10(v) - round(math.log10(v))) < 1e-9 for v in vals)
         if decades and len(set(vals)) == len(vals) and \
                 all(abs(b / a - 10) < 1e-6 for a, b in zip(vals, vals[1:])):
-            lg = lsq(pairs, True)   # 1, 10, 100, ... : a log10 axis
-            if lg is not None:
+            # 1, 10, 100, ... : a log10 axis, unless they stand where a
+            # linear one has them (ticks at 1, 10, 100, 1000 of 0 .. 1100:
+            # read as names until 2026-12-24)
+            lg = lsq(pairs, True)
+            if lg is not None and not (max(lin[2]) <= _LINEAR_SPREAD and max(lin[2]) < max(lg[2]) / 10):
                 best = ("log", lg)
         elif all(v > 0 for _, v in pairs) and max(lin[2]) > _LINEAR_SPREAD:
             lg = lsq(pairs, True)
@@ -233,9 +249,7 @@ def _rounded_log_steps(pairs: list[Point], lsq: LeastSquares) -> LogMap | None:
     if len(pairs) < _ROUNDED_MIN or any(v <= 0 for _, v in pairs):
         return None
     ps = sorted(pairs)
-    gaps = [b[0] - a[0] for a, b in zip(ps, ps[1:])]
-    med = sorted(gaps)[len(gaps) // 2]
-    if med <= 0 or any(abs(g - med) > _EVEN_FRAC * med for g in gaps):
+    if even_step([c for c, _v in ps], _EVEN_FRAC) is None:
         return None
     dec = [(c, v) for c, v in ps if abs(math.log10(v) - round(math.log10(v))) < 1e-9]
     if len(dec) < 2 or len(dec) == len(ps) or len({v for _, v in dec}) < 2:
@@ -251,6 +265,91 @@ def _rounded_log_steps(pairs: list[Point], lsq: LeastSquares) -> LogMap | None:
             "range": max(vals) - min(vals)}
 
 
+_HALF_UNIT = 0.5001  # a rounded label: within half its last digit's unit of the value
+
+
+def _rounded_linear_steps(pairs: list[Point], lsq: LeastSquares) -> LinearMap | None:
+    """A linear axis whose ticks step evenly but whose labels are written
+    with too few digits: 0, 2, 5, 8, 10, 12 at equal spacing are 0, 2.5, 5,
+    7.5, 10, 12.5 (pstricks, pdf-stress seed 20's 796bc40c39be, its points
+    0.3 off).  With four labels or more at evenly spaced ticks (within 2%),
+    the labels' own steps uneven, and one step of a half (or failing that a
+    quarter) of the last digit's unit whose multiples round to every label:
+    the scale of those multiples.  None otherwise."""
+    if len(pairs) < _ROUNDED_MIN:
+        return None
+    ps = sorted(pairs)
+    if even_step([c for c, _v in ps], _EVEN_FRAC) is None:
+        return None
+    vs = [v for _, v in ps]
+    unit = next((10.0 ** -d for d in range(5) if all(abs(v * 10 ** d - round(v * 10 ** d)) < 1e-6 for v in vs)), None)
+    if unit is None:
+        return None
+    steps = [round((b - a) / unit) for a, b in zip(vs, vs[1:])]
+    if len(set(steps)) == 1 or max(steps) - min(steps) > 1 or 0 in steps:
+        return None
+    mean = sum(steps) / len(steps)  # whole numbers
+    for part in (2, 4):
+        fits = []
+        for k in range(math.floor((abs(mean) - 1) * part), math.ceil((abs(mean) + 1) * part) + 1):
+            if k <= 0 or k % part == 0:
+                continue
+            step = k / part * unit * (1 if mean > 0 else -1)
+            first = round(vs[0] / step)
+            for n0 in (first - 1, first, first + 1):
+                if all(abs((n0 + i) * step - v) <= _HALF_UNIT * unit for i, v in enumerate(vs)):
+                    fits.append((n0, step))
+        if len(fits) == 1:
+            n0, step = fits[0]
+            exact = [(c, (n0 + i) * step) for i, (c, _v) in enumerate(ps)]
+            fit = lsq(exact)
+            if fit is None:
+                return None
+            return LinearMap(kind="linear", a=fit[0], b=fit[1], n=len(ps), resid=max(fit[2]), range=max(vs) - min(vs))
+        if fits:
+            return None
+    return None
+
+
+_REPEAT_STEPS = (2.0, 2.5, 5.0, 1.0)  # the steps a program chooses, likeliest first (3510003.3510230-006, "6.4k 6.5k 6.5k 6.5k": 0.02k)
+_REPEAT_DECADES = 3                     # from the labels' last digit's unit down to a thousandth of it
+
+
+def rounded_repeats(pairs: Sequence[Point], unit: float) -> LinearMap | None:
+    """A linear axis whose labels are written with so few digits that
+    neighbours read alike: "6.4k 6.5k 6.5k 6.5k", or "2.4k" at all four
+    ticks (ggplot2 panels with x scales of their own, 3510003.3510230-006).
+    With four labels or more at evenly spaced ticks, `unit` their last
+    digit's: the largest step of 1, 2, 2.5 or 5 times a power of ten whose
+    multiples round to every label, the likeliest first among steps of one
+    decade, the multiples lying nearest the labels.  The values are good to
+    the labels' rounding only (stages.validate says so).  None otherwise."""
+    ps = sorted(pairs)
+    if len(ps) < _ROUNDED_MIN or unit <= 0:
+        return None
+    vs = [v for _, v in ps]
+    ups = [b - a for a, b in zip(vs, vs[1:])]
+    if even_step([c for c, _v in ps], _EVEN_FRAC) is None or 0 not in ups or \
+            min(ups) < 0 < max(ups):
+        return None
+    sign = -1 if min(ups) < 0 else 1
+    for d in range(_REPEAT_DECADES):
+        for k in _REPEAT_STEPS:
+            step = sign * k * unit * 10.0 ** -(d + 1)
+            fits = []
+            for n0 in range(math.floor((vs[0] - unit) / step * sign) - 1, math.ceil((vs[0] + unit) / step * sign) + 2):
+                offs = [abs((n0 * sign + i) * step - v) for i, v in enumerate(vs)]
+                if max(offs) <= _HALF_UNIT * unit:
+                    fits.append((max(offs), n0 * sign))
+            if fits:
+                n0 = min(fits)[1]
+                fit = least_squares([c for c, _ in ps], [(n0 + i) * step for i in range(len(ps))])
+                if fit is None:
+                    return None
+                return LinearMap(kind="linear", a=fit[0], b=fit[1], n=len(ps), resid=0.0, range=abs(step) * (len(ps) - 1))
+    return None
+
+
 def category_slot_number(m: AxisMap, v: float) -> float:
     """Value v on a scale whose ticks part categories (between_step: the
     labels between the ticks, axes/build.py): the category's own value."""
@@ -264,26 +363,15 @@ def category_slot_number(m: AxisMap, v: float) -> float:
 def axis_reading(m: AxisMap, c: float) -> tuple[float | None, str | None]:
     """Page coordinate c through an axis mapping, as (number, None) on a
     scale or (None, category name) on a category axis: the two kinds of
-    value kept apart (map_value gives either)."""
+    value kept apart."""
     if m["kind"] == "nominal":
         return None, _nearest_tick(m, c)
     return map_number(m, c), None
 
 
-@overload
-def map_value(m: NominalMap, c: float) -> str: ...
-@overload
-def map_value(m: ScaleMap, c: float) -> float: ...
-@overload
-def map_value(m: AxisMap, c: float) -> float | str: ...
-
-
-def map_value(m: AxisMap, c: float) -> float | str:
-    """Page coordinate -> data value through an axis mapping: the nearest
-    category on a category axis, else map_number."""
-    if m["kind"] == "nominal":
-        return _nearest_tick(m, c)
-    return map_number(m, c)
+def value_at(m: AxisMap, c: float) -> float | None:
+    """Page coordinate c -> the number there, None on a category axis."""
+    return None if m["kind"] == "nominal" else map_number(m, c)
 
 
 def year_to_day(v: float) -> float:
@@ -315,7 +403,7 @@ def map_number(m: AxisMap, c: float) -> float:
                 return a * c + b
     if m["kind"] == "linear" and (months := m.get("months")):
         # (month names alone: between the ticks of the months either side,
-        # the outer months' beyond - axes.build._month_pieces)
+        # the outer months' beyond - axes.date_scales.month_pieces)
         k = max(0, min(len(months) - 2, bisect.bisect_right([p for p, _ in months], c) - 1))
         (c0, v0), (c1, v1) = months[k], months[k + 1]
         return v0 + (v1 - v0) * (c - c0) / (c1 - c0)
@@ -334,16 +422,23 @@ def map_number(m: AxisMap, c: float) -> float:
             return 10 ** v
         except OverflowError:             # far beyond the axis (a stray mark)
             return math.inf
+    if m["kind"] != "linear" and m["kind"] != "piecewise":
+        assert_never(m)                   # (a new kind of map: say here how it reads)
     # values closer to zero than the axis fit's own residual are fitting noise
     eps = min(max(2 * m.get("resid", 0.0), 1e-9), 2e-6) * m["range"]
     return 0.0 if abs(v) < eps else v
 
 
-# id(mapping) -> (mapping, positions, ticks): every point of a category axis
-# is looked up, and graphs may hold 100 000 points.  The mapping is kept in
-# the entry so that a reused id (a mapping freed and another made) is noticed.
-# (a page cache: every page's mappings had stayed to the end of the file)
-_NOMINAL: PageCache[int, tuple[NominalMap, list[float], list[tuple[int, str]]]] = PageCache()
+@once_a_page
+def _places(m: NominalMap) -> tuple[list[float], list[tuple[int, str]]]:
+    """A category axis's distinct tick positions in order, and the first
+    tick (its number, its label) at each (once: every point of the axis is
+    looked up, and graphs may hold 100 000)."""
+    first: dict[float, tuple[int, str]] = {}
+    for k, (p, label) in enumerate(m["ticks"]):
+        first.setdefault(p, (k, label))
+    places = sorted(first)
+    return places, [first[q] for q in places]
 
 
 def _nearest_tick(m: NominalMap, c: float) -> str:
@@ -362,14 +457,7 @@ def nominal_rank(m: NominalMap, c: float) -> int:
 
 def _nearest(m: NominalMap, c: float) -> tuple[list[tuple[int, str]], int]:
     """(distinct ticks in position order, index of the one nearest c)."""
-    entry = _NOMINAL.get(id(m))
-    if entry is None or entry[0] is not m:
-        first: dict[float, tuple[int, str]] = {}
-        for k, (p, label) in enumerate(m["ticks"]):
-            first.setdefault(p, (k, label))
-        places = sorted(first)
-        entry = _NOMINAL[id(m)] = (m, places, [first[q] for q in places])
-    _, pos, ticks = entry
+    pos, ticks = _places(m)
     i = bisect.bisect_left(pos, c)
     cands = [j for j in (i - 1, i) if 0 <= j < len(pos)]
     best = min(cands, key=lambda j: (abs(pos[j] - c), ticks[j][0]))
@@ -384,8 +472,8 @@ def nominal_map(labelled: list[NameLabel]) -> NominalMap:
     groups: dict[str, tuple[str, str]] = {}
     for (p, v), t in labelled:
         ticks.append((p, v))
-        if (gn := t.get("group_name")) is not None:
-            groups[v] = cast("tuple[str, str]", gn)
+        if (gn := t.group_name) is not None:
+            groups[v] = gn
     m: NominalMap = {"kind": "nominal", "ticks": ticks, "a": 0.0, "b": 0.0,
                      "n": len(labelled), "resid": 0.0, "range": 1.0}
     if groups:
@@ -425,7 +513,7 @@ _BREAK_SCALE_HI = 1.18  # to 1.18 of each other
 _BREAK_GAP = 0.5        # a real gap: half a step or more
 
 
-def piecewise_axis(pairs: ScaleTicks, orient: str, apos: float, *, page: Page) -> PiecewiseMap | None:
+def piecewise_axis(pairs: ScaleTicks, orient: Orient, apos: float, *, page: Page) -> PiecewiseMap | None:
     """An axis broken by a wiggle line: the labels form two linear runs with
     the same scale and a jump in value where the wiggle crosses the axis.
     Returns a 'piecewise' mapping (cut at the wiggle) or None."""
@@ -475,6 +563,34 @@ def piecewise_axis(pairs: ScaleTicks, orient: str, apos: float, *, page: Page) -
             "n": n, "resid": max(m1["resid"], m2["resid"]), "range": max(vals) - min(vals)}
 
 
+_NO_ZERO_SIDE = 2       # two labels or more on each side of the missing zero (WorkFragDevInteractiondata-015: 4 and 6)
+_NO_ZERO_EVEN = 0.05    # each label at its own tick, the ticks a unit apart, within 0.05 of a unit (0.02)
+
+
+def axis_without_zero(pairs: ScaleTicks, pos: Sequence[float]) -> PiecewiseMap | None:
+    """An axis counting ... -2, -1, 1, 2 ...: whole numbers, a tick at each,
+    and one tick fewer between the last label below zero and the first above
+    it than their difference (WorkFragDevInteractiondata-015's minutes
+    before and after an interruption, -7 seven ticks from 1; on one straight
+    scale the last minute before read -0.45).  None for any other."""
+    pp = sorted(pairs)
+    below, above = [p for p in pp if p[1] < 0], [p for p in pp if p[1] > 0]
+    if len(below) + len(above) != len(pp) or min(len(below), len(above)) < _NO_ZERO_SIDE or \
+            any(v != round(v) for _, v in pp) or len(pos) < 2:
+        return None
+    unit = (max(pos) - min(pos)) / (len(pos) - 1)
+    c0 = below[0][0]
+    if unit <= 0 or any(abs((c - below[0][0]) / unit - (v - below[0][1])) > _NO_ZERO_EVEN for c, v in below) or \
+            any(abs((c - c0) / unit - (v - 1 - below[0][1])) > _NO_ZERO_EVEN for c, v in above) or \
+            any(abs((p - pos[0]) / unit - i) > _NO_ZERO_EVEN for i, p in enumerate(pos)):
+        return None
+    a = 1 / unit
+    b = below[0][1] - a * c0
+    cut = (-0.5 - b) / a                          # (half a tick beyond -1, where 1 is a tick beyond it)
+    return {"kind": "piecewise", "a": a, "b": b, "pieces": [(cut, a, b + 1)], "n": len(pp),
+            "resid": max(abs(a * c + b + (v > 0) - v) for c, v in pp), "range": pp[-1][1] - pp[0][1]}
+
+
 def value_digits(m: AxisMap, v: float | None, res: float | None, least: int = 6, most: int = 15, guard: int = 1) -> int:
     """Significant digits to write a value with: the digits the PDF's
     coordinates resolve (one unit of their last decimal, carried through the
@@ -485,12 +601,11 @@ def value_digits(m: AxisMap, v: float | None, res: float | None, least: int = 6,
     # (an int is no reading of a scale: as before, the least digits)
     if res is None or not isinstance(v, float) or not math.isfinite(v) or v == 0:
         return least
-    kind = m["kind"]
-    if kind == "log":
+    if m["kind"] == "log":
         rv = abs(v) * math.log(10) * abs(m["a"]) * res
     elif m["kind"] == "piecewise":
         rv = max([abs(m["a"])] + [abs(a) for _c, a, _b in m["pieces"]]) * res
-    elif kind == "linear":
+    elif m["kind"] == "linear":
         rv = abs(m["a"]) * res
     elif m["kind"] == "func":
         # (the change of value over one unit of resolution where v lies)
@@ -498,8 +613,10 @@ def value_digits(m: AxisMap, v: float | None, res: float | None, least: int = 6,
         if t is None:
             return least
         rv = abs(func_value(m, t + abs(m["a"]) * res) - v)
-    else:
+    elif m["kind"] == "nominal":
         return least
+    else:
+        assert_never(m)
     if not rv > 0 or not math.isfinite(rv):
         return least                      # (a value near the float limit: its step overflows)
     sig = math.floor(math.log10(abs(v))) - math.floor(math.log10(rv)) + 1 + guard

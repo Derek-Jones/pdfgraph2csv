@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,box-min,,0,δ-shift,P1,-25.23876408,white,#ffffff
+1,1,box-q1,,0,δ-shift,P1,-20.51635226,white,#ffffff
+1,1,box-median,,0,δ-shift,P1,-19.0446674,white,#ffffff
+1,1,box-q3,,0,δ-shift,P1,-17.13502806,white,#ffffff
+1,1,box-max,,0,δ-shift,P1,-13.75054743,white,#ffffff
+1,1,box-min,,0,δ-shift,P2,-1.69220085,white,#ffffff
+1,1,box-q1,,0,δ-shift,P2,-0.77328556,white,#ffffff
+1,1,box-median,,0,δ-shift,P2,-0.51603663,white,#ffffff
+1,1,box-q3,,0,δ-shift,P2,-0.15383644,white,#ffffff
+1,1,box-max,,0,δ-shift,P2,0.45772162,white,#ffffff
+1,1,box-min,,0,δ-shift,P3,23.36195161,white,#ffffff
+1,1,box-q1,,0,δ-shift,P3,28.88570176,white,#ffffff
+1,1,box-median,,0,δ-shift,P3,31.93915194,white,#ffffff
+1,1,box-q3,,0,δ-shift,P3,34.57437531,white,#ffffff
+1,1,box-max,,0,δ-shift,P3,41.64872104,white,#ffffff

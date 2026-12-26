@@ -23,6 +23,7 @@ inverse (ParamScale); a program's own kind is plugged in by its habit
 | boxcox | (p^lam - 1) / lam, p > 0 | lam |
 | modulus | sign(p) ((abs(p) + 1)^lam - 1) / lam (John and Draper) | lam |
 | yj | Yeo and Johnson's transform | lam |
+| linlog | p up to T, T + log10(p - T + 1) beyond (one unit a decade: 2503.19548v3-004) | T, one of the labels |
 
 p = v / mult: mult is 100 for probabilities labelled in percent, and an
 axis multiplier (x10^n, text.axis_notes) scales it too.  Several kinds
@@ -41,7 +42,8 @@ from .geometry import least_squares
 from .model import FuncMap, Point
 from .rules import PlugPoint
 
-FUNC_MIN = 4           # another scale judged with 4 labels or more
+FUNC_MIN = 3           # another scale judged with 3 labels or more (gg-tests sec-axis: 0.1 0.2 0.3 on a probit scale)
+_ONE_OFF_MIN = 4       # one label off a linear or log scale: judged when the rest are 4 or more
 _PARAM_MIN = 5         # one with a parameter searched for: 5 labels or more (3 free numbers: an affine fit and the parameter)
 _FUNC_RESID = 0.003    # fitting every label within 0.003 of the range
 _FUNC_BETTER = 5       # and 5 times better than the next other reading
@@ -53,6 +55,7 @@ _LAMBDA_LO = -3.0      # Box-Cox family lambdas from -3 ...
 _LAMBDA_HI = 3.0       # ... to 3
 _LAMBDA_ZERO = 1e-6    # (lambda 0: the log's limit)
 _WIDTH_DECADES = 3     # asinh widths from 3 decades under the smallest label size to its largest
+_LINLOG_SIDE = 2       # linlog: two labels or more on either side of its threshold (2503.19548v3-004: 4 below 5, 4 over it)
 
 _NORMAL = NormalDist()
 Transform = Callable[[float, float], "float | None"]   # (p, parameter) -> t, or None outside the domain
@@ -229,6 +232,20 @@ def _yj_inv(t: float, lam: float) -> float:
     return 1 - math.pow(1 - (2 - lam) * t, 1 / (2 - lam))
 
 
+def _thresholds(ps: list[float]) -> list[float]:
+    """linlog's thresholds: the labels with two or more below them (the
+    linear stretch) and two or more over them."""
+    return sorted(p for p in ps if p > 0)[_LINLOG_SIDE - 1:-_LINLOG_SIDE]
+
+
+def _linlog(p: float, thr: float) -> float:
+    return p if p <= thr else thr + math.log10(p - thr + 1)
+
+
+def _linlog_inv(t: float, thr: float) -> float:
+    return t if t <= thr else thr - 1 + math.pow(10, t - thr)
+
+
 def _open_unit(f: Callable[[float], float]) -> Transform:
     """A transform of p in (0, 1) only."""
     return lambda p, _q: f(p) if 0 < p < 1 else None
@@ -257,6 +274,7 @@ FUNC_SCALES: PlugPoint[FuncScale] = PlugPoint("FUNC_SCALES", [
     ParamScale("boxcox", _boxcox, _boxcox_inv, 4, params=_lambdas),
     ParamScale("modulus", _modulus, _modulus_inv, 5, params=_lambdas),
     ParamScale("yj", _yj, _yj_inv, 5, params=_lambdas),
+    ParamScale("linlog", _linlog, _linlog_inv, 6, params=_thresholds),
 ])
 
 
@@ -276,7 +294,7 @@ def _kind(fn: str) -> FuncScale:
     raise KeyError(f"no function scale {fn}")
 
 
-_PARAM_NAMES = {"asinh": "width", "boxcox": "lambda", "modulus": "lambda", "yj": "lambda"}
+_PARAM_NAMES = {"asinh": "width", "boxcox": "lambda", "modulus": "lambda", "yj": "lambda", "linlog": "linthresh"}
 
 
 def func_parameters(m: FuncMap) -> dict[str, float]:
@@ -289,7 +307,7 @@ def func_parameters(m: FuncMap) -> dict[str, float]:
         return {}
     q = m["params"][0]
     name = _PARAM_NAMES.get(m["fn"], "parameter")
-    return {name: q * m["mult"] if name == "width" else q}
+    return {name: q * m["mult"] if name in ("width", "linthresh") else q}
 
 
 def func_value(m: FuncMap, t: float) -> float:
@@ -319,7 +337,7 @@ def _same_reading(m1: FuncMap, m2: FuncMap, cs: list[float]) -> bool:
 def func_fit(pairs: Sequence[Point]) -> FuncMap | None:
     """The function scale fitting every label: the best fit of every kind
     (FUNC_SCALES), accepted when it fits each label within 0.3% of the
-    range, with 4 labels or more (5 for a kind with a parameter), and the
+    range, with 3 labels or more (5 for a kind with a parameter), and the
     fits within 5 times its residual read the labels' span alike (logit
     and probit look alike over a few labels and part over more; Box-Cox
     with lambda 0.5 is the square root): then the simplest kind among
@@ -343,12 +361,33 @@ alike: scales.fit_axis's, or all labels but one do).  Made for mpl-scale-symlog,
     cs = [c for c, _ in pairs]
     near = [f for f in fits[1:] if f[0] < _FUNC_BETTER * resid]
     if any(not _same_reading(best, m, cs) for _r, _k, m in near):
-        return None
+        return _asinh_or_symlog([best, *(m for _r, _k, m in near)])
     alike = [f for f in [fits[0], *near] if f[0] <= _FUNC_RESID]
     m = min(alike, key=lambda f: (f[1], f[0]))[2]
     if any(f[2]["fn"] in ("linear", "log") for f in alike) or _one_label_off(pairs):
         return None
     return m
+
+
+_NICE_WIDTH = 0.005    # an asinh width set by hand: 1, 2 or 5 times a power of ten within 0.5% (mpltest-symlog-few: asinh would need 1.09)
+
+
+def nice_width(w: float, within: float) -> bool:
+    """1, 2 or 5 times a power of ten, within a fraction."""
+    m = w / 10 ** math.floor(math.log10(w))
+    return any(abs(m - k) <= within * k for k in (1, 2, 5, 10))
+
+
+def _asinh_or_symlog(fits: list[FuncMap]) -> FuncMap | None:
+    """Of an asinh and a symlog scale that fit the few labels alike and
+    read the stretches between them apart (labels -10, -1, 0, 1, 10: one
+    ratio, which either meets): the one whose width is a round number, the
+    commoner symlog when both are or neither.  None for any other fits."""
+    by = {m["fn"]: m for m in fits}
+    if "symlog" not in by or not {"asinh"} <= set(by) <= {"asinh", "symlog", "modulus"}:
+        return None                     # (a modulus scale, too, meets any such ratio)
+    round_asinh, round_symlog = (nice_width(m["params"][0] * m["mult"], _NICE_WIDTH) for m in (by["asinh"], by["symlog"]))
+    return by["asinh"] if round_asinh and not round_symlog else by["symlog"]
 
 
 def _one_label_off(pairs: list[Point]) -> bool:
@@ -357,7 +396,7 @@ def _one_label_off(pairs: list[Point]) -> bool:
     at the foot of a log scale: langdon_2022_TELO-019, fitted by asinh
     with a narrow width).  Judged only when the rest are 4 or more (three
     labels of logit's 0.1, 0.5, 0.9 are evenly spaced)."""
-    if len(pairs) <= FUNC_MIN:
+    if len(pairs) <= _ONE_OFF_MIN:
         return False
     for i in range(len(pairs)):
         rest = pairs[:i] + pairs[i + 1:]

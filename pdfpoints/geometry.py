@@ -11,7 +11,18 @@ import statistics
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Callable, TypeVar, cast, overload
 
-from .model import Box, Line, Path, Point, Poly, Subpath, Symbol, Text
+from .model import (
+    Box,
+    Line,
+    Path,
+    Point,
+    Poly,
+    Subpath,
+    Symbol,
+    Text,
+    Turn,
+    up_of,
+)
 
 _SEG_L = ord("l")  # the kind byte of a straight segment (model.Segs)
 
@@ -48,6 +59,22 @@ def single_line(sp: Subpath) -> tuple[Point, Point] | None:
     """(start, end) of a subpath that is one straight segment, else None."""
     end = sp.segs.single_line_end()
     return None if end is None else (sp.start, end)
+
+
+def line_strokes(paths: Iterable[Path], open_only: bool = False) -> Iterator[tuple[Path, tuple[Point, Point]]]:
+    """Each path with (start, end) of each of its subpaths that is one straight segment, in the
+    stroked paths with no fill (with `open_only`, not the closed ones).
+    (The loop the error bars, stems, break marks, stroke markers, bar
+    marks and arrow shafts each had, 2026-12-20.)"""
+    for p in paths:
+        if not p.stroke or p.fill:
+            continue
+        for sp in p.subpaths:
+            if open_only and sp.closed:
+                continue
+            seg = single_line(sp)
+            if seg is not None:
+                yield p, seg
 
 
 def level_line(p: Path, tol: float) -> tuple[float, float, float] | None:
@@ -87,6 +114,19 @@ def box_of(sp: Subpath, tol: float = _BOX_TOL_PT) -> Box | None:
            for q in v):
         return None
     return x0, y0, x1, y1
+
+
+def exact_sum(values: Iterable[float]) -> float:
+    """The sum of decimal numbers, rounded once at the end (math.fsum): the
+    same on every Python.  The built-in sum() rounds at each step before
+    Python 3.12 and not since; the last digit of a mean could tip a close
+    comparison (0609184v2-002: twelve markers fewer on 3.11, the same
+    libraries).  tests/check_layers.py allows sum() for whole numbers only."""
+    vs = list(values)
+    try:
+        return math.fsum(vs)
+    except (OverflowError, ValueError):       # (infinite numbers in a broken file)
+        return float(sum(vs))                 # whole numbers
 
 
 @overload
@@ -134,6 +174,26 @@ def mid_y(b: Box) -> float:
     return (b[1] + b[3]) / 2
 
 
+def as_box(b: Sequence[float]) -> Box:
+    """The first four of b's numbers as a Box."""
+    return (b[0], b[1], b[2], b[3])
+
+
+def swap_xy(b: Box, swap: bool = True) -> Box:
+    """A box with x and y swapped (left as it is without `swap`)."""
+    return (b[1], b[0], b[3], b[2]) if swap else b
+
+
+def distinct_places(vals: Iterable[float], near: float) -> list[float]:
+    """The places among vals in increasing order, those within `near` of
+    one kept taken for it."""
+    out: list[float] = []
+    for v in sorted(vals):
+        if not out or v - out[-1] > near:
+            out.append(v)
+    return out
+
+
 def inside_rect(rect: Box, x: float, y: float, slack: float = 0.0) -> bool:
     """Whether (x, y) lies in rect, widened by `slack` on every side."""
     return rect[0] - slack <= x <= rect[2] + slack and rect[1] - slack <= y <= rect[3] + slack
@@ -155,9 +215,9 @@ def polygon_area(poly: Sequence[Point]) -> float:
         c = poly.coords
         xs, ys = c[0::2], c[1::2]
         m = len(xs)
-        return 0.5 * sum(xs[i] * ys[(i + 1) % m] - xs[(i + 1) % m] * ys[i] for i in range(m))
+        return 0.5 * exact_sum(xs[i] * ys[(i + 1) % m] - xs[(i + 1) % m] * ys[i] for i in range(m))
     n = len(poly)
-    return 0.5 * sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1]
+    return 0.5 * exact_sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1]
                      for i in range(n))
 
 
@@ -197,27 +257,37 @@ def overlap_share(a: Box, b: Box) -> float:
     return w * h / max(min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])), 1e-12)
 
 
+def nearest_on_segment(q: Point, a: Point, b: Point) -> Point:
+    """The point of segment ab nearest q."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
+    return (a[0] + t * dx, a[1] + t * dy)
+
+
+def even_step(places: Sequence[float], frac: float) -> float | None:
+    """The step of evenly spaced places in increasing order (each gap within
+    `frac` of the median gap), or None."""
+    gaps = [b - a for a, b in zip(places, places[1:])]
+    step = median(gaps)
+    return None if step <= 0 or any(abs(g - step) > frac * step for g in gaps) else step
+
+
 def polyline_distance(q: Point, pts: Sequence[Point]) -> float:
     """The distance from q to the polyline through pts (inf for fewer than
     two points)."""
-    best = math.inf
-    for a, b in zip(pts, pts[1:]):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        L2 = dx * dx + dy * dy
-        t = 0.0 if L2 <= 1e-18 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
-        best = min(best, math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy))
-    return best
+    return min((math.dist(q, nearest_on_segment(q, a, b)) for a, b in zip(pts, pts[1:])), default=math.inf)
 
 
 def least_squares(xs: Sequence[float], ys: Sequence[float]) -> tuple[float, float] | None:
     """The least-squares line y = slope * x + intercept through the points,
     as (slope, intercept); None when the xs do not vary."""
     n = len(xs)
-    mx, my = sum(xs) / n, sum(ys) / n
-    sxx = sum((x - mx) ** 2 for x in xs)
+    mx, my = exact_sum(xs) / n, exact_sum(ys) / n
+    sxx = exact_sum((x - mx) ** 2 for x in xs)
     if sxx <= 0:
         return None
-    a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    a = exact_sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
     return a, my - a * mx
 
 
@@ -226,10 +296,10 @@ def principal_axis(pts: Sequence[Point]) -> tuple[float, float, float]:
     to pi/2: the angle of their total least-squares line) and their middle:
     (angle, mean x, mean y)."""
     n = len(pts)
-    mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
-    sxx = sum((p[0] - mx) ** 2 for p in pts)
-    syy = sum((p[1] - my) ** 2 for p in pts)
-    sxy = sum((p[0] - mx) * (p[1] - my) for p in pts)
+    mx, my = exact_sum(p[0] for p in pts) / n, exact_sum(p[1] for p in pts) / n
+    sxx = exact_sum((p[0] - mx) ** 2 for p in pts)
+    syy = exact_sum((p[1] - my) ** 2 for p in pts)
+    sxy = exact_sum((p[0] - mx) * (p[1] - my) for p in pts)
     return 0.5 * math.atan2(2 * sxy, sxx - syy), mx, my
 
 
@@ -276,19 +346,20 @@ def on_box_outline(pts: list[Point], tol: float = _RECT_CLOSE_PT) -> bool:
                abs(q[1] - y1) <= tol for q in pts)
 
 
-def outline_corners(pts: list[Point], tol: float = _RECT_CLOSE_PT) -> list[Point]:
+def outline_corners(pts: list[Point], tol: float = _RECT_CLOSE_PT, least: int = 2) -> list[Point]:
     """The corners of a closed polygon's outline: points repeated (within
     tol) and points partway along a straight upright or level side left
     out - an outline may start in the middle of a side (madsk-mysql-on-
-    itanium-020's bar segments start halfway along the bottom)."""
-    out = []
+    itanium-020's bar segments start halfway along the bottom).  No more
+    are left out once `least` remain."""
+    out: list[Point] = []
     for q in pts:
         if not out or abs(q[0] - out[-1][0]) > tol or abs(q[1] - out[-1][1]) > tol:
             out.append(q)
     if len(out) > 1 and abs(out[0][0] - out[-1][0]) <= tol and abs(out[0][1] - out[-1][1]) <= tol:
         out.pop()
     changed = True
-    while changed and len(out) > 2:
+    while changed and len(out) > least:
         changed = False
         for k in range(len(out)):
             a, b, c = out[k - 1], out[k], out[(k + 1) % len(out)]
@@ -304,9 +375,10 @@ def rect_of(sp: Subpath) -> Box | None:
     """Axis-aligned rectangle (x0, y0, x1, y1) traced by a subpath, or None.
     Strict (coordinates to 0.01): used where a box must be exact, such as
     plot frames and covers."""
-    pts = vertices(sp)
-    if sp.segs.has_curves():
+    # (the cheap tests first: asked of every subpath of a page several times)
+    if len(sp.segs) < 3 or sp.segs.has_curves():
         return None
+    pts = vertices(sp)
     if len(pts) > 5:
         if not on_box_outline(pts):
             return None
@@ -326,12 +398,10 @@ def rect_of(sp: Subpath) -> Box | None:
     return (xs[0], ys[0], xs[1], ys[1])
 
 
-def straight_segments(subpaths: Sequence[Subpath], open_only: bool = False) -> Iterator[tuple[Point, Point]]:
+def straight_segments(subpaths: Sequence[Subpath]) -> Iterator[tuple[Point, Point]]:
     """The straight segments (p, q) of subpaths (a path's, or some made for
     the purpose), including the closing segment of closed subpaths."""
     for sp in subpaths:
-        if open_only and sp.closed:
-            continue
         start = cur = sp.start
         # (read from the segments' kinds and coordinates, making no segment
         # tuples: 13 million calls over the slowest test files)
@@ -442,11 +512,16 @@ def circumcircle(a: Point, b: Point, c: Point) -> tuple[float, float, float] | N
     return ux, uy, math.hypot(ax - ux, ay - uy)
 
 
+def _bezier_weights(t: float) -> tuple[float, float, float, float]:
+    """What the four points of a cubic Bezier curve count for at parameter t."""
+    mt = 1 - t
+    return mt ** 3, 3 * mt * mt * t, 3 * mt * t * t, t ** 3
+
+
 def bezier_point(p0: Point, p1: Point, p2: Point, p3: Point, t: float) -> Point:
     """Point at parameter t of a cubic Bezier curve."""
-    mt = 1 - t
-    return (mt ** 3 * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t ** 3 * p3[0],
-            mt ** 3 * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t ** 3 * p3[1])
+    a, b, c, d = _bezier_weights(t)
+    return (a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1])
 
 
 def point_in_polys(polys: Sequence[Sequence[Point]], x: float, y: float) -> bool:
@@ -509,6 +584,7 @@ def memoized(kind: str, sp: Subpath, compute: Callable[[Subpath], _T]) -> _T:
 
 
 _FLATTEN_STEPS = 6  # Bezier curves flattened in 6 steps by default
+_STEP_WEIGHTS = {_FLATTEN_STEPS: [_bezier_weights(k / float(_FLATTEN_STEPS)) for k in range(1, _FLATTEN_STEPS + 1)]}
 
 
 def flatten_subpath(sp: Subpath, steps: int = _FLATTEN_STEPS) -> Poly:
@@ -527,6 +603,7 @@ def _flatten6(sp: Subpath) -> Poly:
 
 
 def _flatten(sp: Subpath, steps: int) -> list[Point]:
+    weights = _STEP_WEIGHTS.get(steps) or [_bezier_weights(k / float(steps)) for k in range(1, steps + 1)]
     pts = [sp.start]
     cur = sp.start
     for seg in sp.segs:
@@ -534,10 +611,9 @@ def _flatten(sp: Subpath, steps: int) -> list[Point]:
             pts.append(seg[1])
             cur = seg[1]
         else:
-            p1, p2, p3 = seg[1], seg[2], seg[3]
-            for k in range(1, steps + 1):
-                pts.append(bezier_point(cur, p1, p2, p3, k / float(steps)))
-            cur = p3
+            (x0, y0), (x1, y1), (x2, y2), (x3, y3) = cur, seg[1], seg[2], seg[3]
+            pts += [(a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3) for a, b, c, d in weights]
+            cur = seg[3]
     return pts
 
 
@@ -573,43 +649,7 @@ def capsule(sp: Subpath) -> tuple[Point, Point, float] | None:
     return (u[0] + ex * r, u[1] + ey * r), (v[0] - ex * r, v[1] - ey * r), 2 * r
 
 
-def thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:
-    """A thin axis-aligned filled shape - a straight stroke converted to an
-    outline, with butt ends (a rectangle) or round/square caps - -> its
-    centre line ((x0, y0), (x1, y1)), else None."""
-    return memoized("thin", sp, _thin_rect_line)
-
-
-_THIN_MAX_PT = 2.0  # a stroke drawn as a thin rectangle is at most 2 pt thick
-_THIN_FRAC = 0.4    # and 0.4 of its length
-_THIN_FILL = 0.8    # filling 80% of its box
-
-
-def _thin_rect_line(sp: Subpath) -> tuple[Point, Point] | None:
-    if not sp.segs:
-        return None
-    x0, y0, x1, y1 = subpath_bbox(sp)
-    w, h = x1 - x0, y1 - y0
-    t, L = min(w, h), max(w, h)
-    if L <= 0 or t > _THIN_MAX_PT or t > _THIN_FRAC * L:
-        return None
-    # the long sides must be straight, and the shape must fill its bounding
-    # box like a stroke does (a capsule fills > 85 %; a digit '1' ~40 %)
-    straight = sum(1 for s in sp.segs if s[0] == "l")
-    if straight < 2:
-        return None
-    pts = list(flatten_subpath(sp))       # (its points once: a Poly's slices each make them all)
-    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
-    if area < _THIN_FILL * w * h:
-        return None
-    if w >= h:
-        ym = (y0 + y1) / 2
-        return ((x0, ym), (x1, ym))
-    xm = (x0 + x1) / 2
-    return ((xm, y0), (xm, y1))
-
-
-def to_frame(pt: Point, rot: float) -> Point:
+def to_frame(pt: Point, rot: Turn) -> Point:
     """Page point -> the graph's own frame, for a graph turned by `rot`
     degrees (the reading direction of its labels): -90 = turned clockwise,
     90 = counter-clockwise, 180 = upside down."""
@@ -623,7 +663,7 @@ def to_frame(pt: Point, rot: float) -> Point:
     return (x, y)
 
 
-def frame_rect(rect: Box, rot: int) -> Box:
+def frame_rect(rect: Box, rot: Turn) -> Box:
     """A rectangle seen from a frame turned by `rot` degrees."""
     x0, y0, x1, y1 = rect
     a, b = to_frame((x0, y0), rot), to_frame((x1, y1), rot)
@@ -657,25 +697,25 @@ def rects_gap(a: Box, b: Box) -> float:
 _UPRIGHT_DEG = 10  # text within 10 degrees of level is not rotated
 
 
-def frame_texts(texts: list[Text], rot: int) -> list[Text]:
+def frame_texts(texts: list[Text], rot: Turn) -> list[Text]:
     """Copies of the text items expressed in a turned graph's frame."""
     if not rot:
         return texts
     out: list[Text] = []
     for t in texts:
         u = t.copy()
-        u["bbox"] = frame_rect(t["bbox"], rot)
-        u["center"] = ((u["bbox"][0] + u["bbox"][2]) / 2, (u["bbox"][1] + u["bbox"][3]) / 2)
-        u["p0"], u["p1"] = to_frame(t["p0"], rot), to_frame(t["p1"], rot)
-        u["up"] = to_frame(t["up"], rot)
-        ang = (t.get("angle", 0.0) - rot + 180) % 360 - 180
-        u["angle"] = ang
-        u["rotated"] = not (abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG)
+        u.bbox = frame_rect(t.bbox, rot)
+        u.center = ((u.bbox[0] + u.bbox[2]) / 2, (u.bbox[1] + u.bbox[3]) / 2)
+        u.p0, u.p1 = to_frame(t.p0, rot), to_frame(t.p1, rot)
+        u.up = to_frame(up_of(t), rot)
+        ang = (t.angle - rot + 180) % 360 - 180
+        u.angle = ang
+        u.rotated = not (abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG)
         out.append(u)
     return out
 
 
-def frame_symbols(symbols: list[Symbol], rot: int) -> list[Symbol]:
+def frame_symbols(symbols: list[Symbol], rot: Turn) -> list[Symbol]:
     """Symbols seen from a frame turned by `rot` (for legends of turned
     graphs)."""
     if not rot:
@@ -683,6 +723,6 @@ def frame_symbols(symbols: list[Symbol], rot: int) -> list[Symbol]:
     out: list[Symbol] = []
     for s in symbols:
         u = s.copy()
-        u["cx"], u["cy"] = to_frame((s["cx"], s["cy"]), rot)
+        u.cx, u.cy = to_frame((s.cx, s.cy), rot)
         out.append(u)
     return out

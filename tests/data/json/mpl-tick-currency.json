@@ -219,7 +219,7 @@
    "producer_notes": [
     {
      "habit": "not_measured",
-     "note": "no measured route writes this Producer and Creator (matplotlib: 18 routes measured, not measured: matplotlib cairo (failed), matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
+     "note": "no measured route writes this Producer and Creator (matplotlib: 19 routes measured, not measured: matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
     }
    ],
    "rotation": 0,
@@ -430,7 +430,7 @@
    "producer_notes": [
     {
      "habit": "not_measured",
-     "note": "no measured route writes this Producer and Creator (matplotlib: 18 routes measured, not measured: matplotlib cairo (failed), matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
+     "note": "no measured route writes this Producer and Creator (matplotlib: 19 routes measured, not measured: matplotlib pgf-xelatex (skipped: tool missing), matplotlib svg-chrome (skipped: tool missing), matplotlib svgtext-chrome (skipped: tool missing)): read without producer habits"
     }
    ],
    "rotation": 0,

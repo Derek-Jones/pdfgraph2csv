@@ -1,0 +1,27 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,6,filled-circle,without the oracle,1,-20,Molecular perception,white,#ffffff
+1,6,filled-circle,with the oracle,0,0.014943041367,"Quantum, phonons",darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,0.07471601915,"Quantum, phonons",white,#ffffff
+1,6,filled-circle,without the oracle,0,0.079617717632,"Spectra, chromatograms",white,#ffffff
+1,6,filled-circle,with the oracle,0,0.222929834319,"Spectra, chromatograms",darkgray,#8da0cb
+1,6,filled-circle,with the oracle,0,0.564126040017,Molecular perception,darkgray,#8da0cb
+1,6,filled-circle,with the oracle,0,0.720304295092,"Data formats, units",darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,0.817407226327,Molecular perception,white,#ffffff
+1,6,filled-circle,with the oracle,0,1.452048615189,"Force fields, docking",darkgray,#8da0cb
+1,6,filled-circle,with the oracle,0,1.985785749249,"Signal, image, statistics",darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,2.228866441345,"Data formats, units",white,#ffffff
+1,6,filled-circle,with the oracle,0,4.228930008148,3D structure geometry,darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,4.306019987764,"Signal, image, statistics",white,#ffffff
+1,6,filled-circle,with the oracle,0,4.598825628777,Crystallography,darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,5.065285865484,"Force fields, docking",white,#ffffff
+1,6,filled-circle,without the oracle,0,5.43052848111,Crystallography,white,#ffffff
+1,6,filled-circle,without the oracle,0,5.797967472561,3D structure geometry,white,#ffffff
+1,6,filled-circle,with the oracle,0,6.548430975814,Sequencing reads,darkgray,#8da0cb
+1,6,filled-circle,with the oracle,0,8.34165811322,Sequence search,darkgray,#8da0cb
+1,6,filled-circle,with the oracle,0,8.712121104901,RNA folding,darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,13.028649141981,Sequencing reads,white,#ffffff
+1,6,filled-circle,without the oracle,0,13.068181719838,RNA folding,white,#ffffff
+1,6,filled-circle,with the oracle,0,14.221762980762,Circuits,darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,14.772727137105,Sequence search,white,#ffffff
+1,6,filled-circle,with the oracle,1,33.600000102477,Molecular perception,darkgray,#8da0cb
+1,6,filled-circle,without the oracle,0,74.276859458882,Circuits,white,#ffffff

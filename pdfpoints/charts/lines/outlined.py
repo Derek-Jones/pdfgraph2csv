@@ -12,15 +12,17 @@ from typing import Callable
 from ...geometry import (
     axis_aligned,
     bbox_of,
+    exact_sum,
     flatten_subpath,
     median,
+    nearest_on_segment,
     path_bbox,
     point_in_polys,
     polygon_area,
 )
 from ...model import RGB, Box, GraphOut, LinePiece, Path, Point, Subpath
 from ...spatial import DisjointSets, PointGrid
-from .shared import SAME_POINT_PT, nearest_on_segment, simplify
+from .shared import SAME_POINT_PT, simplify
 
 
 def _round_capped(sp: Subpath) -> bool:
@@ -183,7 +185,7 @@ def _outlined_ring(p: Path, graph: GraphOut, inside: Callable[[Point], bool]) ->
     diag = math.hypot(x1 - x0, y1 - y0)
 
     def perim(f: list[Point]) -> float:
-        return sum(math.dist(f[k], f[(k + 1) % len(f)]) for k in range(len(f)))
+        return exact_sum(math.dist(f[k], f[(k + 1) % len(f)]) for k in range(len(f)))
     half = (perim(outer) + perim(inner)) / 2
     width = (abs(polygon_area(outer)) - abs(polygon_area(inner))) / half if half else 0.0
     if not _OUTLINE_MIN_W_PT <= width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or \
@@ -199,7 +201,27 @@ def _outlined_ring(p: Path, graph: GraphOut, inside: Callable[[Point], bool]) ->
         c = min((nearest_on_segment(q, a, b) for a, b in near), key=lambda c: math.dist(c, q))
         mids.append(((q[0] + c[0]) / 2, (q[1] + c[1]) / 2))
     line = simplify(mids + mids[:1], max(SAME_POINT_PT, 0.5 * width))
-    return {"pts": line, "rgb": p.fill_rgb, "style": ("solid", round(width, 2)), "idx": p.idx}
+    return {"pts": line, "rgb": p.fill_rgb, "dashed": False, "width": round(width, 2), "idx": p.idx}
+
+
+_SAME_X_PT = 0.01           # a band's two sides at the same x within 0.01 pt (0.000)
+
+
+def _band_sides(pts: Sequence[Point]) -> bool:
+    """A confidence band's contour, its upper side and its lower side at the
+    same x values, there and back - not a line's outline, whose mitred
+    corners stand apart (pdf-stress seed 13's 429fcf4f8ab9: a band about a
+    line that climbs so steeply that the band is 2 pt thin)."""
+    n = len(pts)
+    if n % 2:
+        return False
+    k = min(range(n), key=lambda i: (round(pts[i][0], 2), pts[i][1]))
+    for ring in (list(pts[k:]) + list(pts[:k]), list(pts[k::-1]) + list(pts[:k:-1])):
+        there, back = ring[:n // 2], ring[:n // 2 - 1:-1]
+        if all(abs(a[0] - b[0]) <= _SAME_X_PT for a, b in zip(there, back)) and \
+                all(a[0] + _SAME_X_PT < b[0] for a, b in zip(there, there[1:])):
+            return True
+    return False
 
 
 def _outline_centre(p: Path, sp: Subpath, graph: GraphOut, inside: Callable[[Point], bool], single: bool) -> LinePiece | None:
@@ -221,7 +243,7 @@ def _outline_centre(p: Path, sp: Subpath, graph: GraphOut, inside: Callable[[Poi
     if bx1 - bx0 < span * (x1 - x0) and by1 - by0 < span * (y1 - y0):
         return None
     n = len(pts)
-    half = sum(math.dist(pts[k], pts[(k + 1) % n]) for k in range(n)) / 2
+    half = exact_sum(math.dist(pts[k], pts[(k + 1) % n]) for k in range(n)) / 2
     width = abs(polygon_area(pts)) / half if half else 0.0
     # (a band of a stacked area chart where its value is about 0 has
     # an area of almost nothing: 1-s2.0-S0166497225000653-main-010's
@@ -232,11 +254,13 @@ def _outline_centre(p: Path, sp: Subpath, graph: GraphOut, inside: Callable[[Poi
     if all(axis_aligned(pts[k], pts[(k + 1) % n]) for k in range(n)) and \
             (bx1 - bx0 < 3 * width or by1 - by0 < 3 * width):
         return None                     # an outlined axis or grid line
+    if _band_sides(pts):
+        return None
     edges = [(pts[k], pts[(k + 1) % n]) for k in range(n)]
     line = trace_centre(edges, (bx0, by0, bx1, by1), width)
     if line is None:
         return None
-    return {"pts": line, "rgb": p.fill_rgb, "style": ("solid", round(width, 2)), "idx": p.idx}
+    return {"pts": line, "rgb": p.fill_rgb, "dashed": False, "width": round(width, 2), "idx": p.idx}
 
 
 _RIBBON_PAIR_LO = 0.5     # a ribbon's sides 0.5 to 2 of its width apart (w11093-031)
@@ -367,11 +391,11 @@ def _ribbon_sides(pts: Sequence[Point], width: float, c1: int, c2: int,
     group: list[Point] = []
     for _t, q in placed:
         if group and math.dist(q, group[-1]) > _RIBBON_JOIN * width:
-            out.append((sum(g[0] for g in group) / len(group), sum(g[1] for g in group) / len(group)))
+            out.append((exact_sum(g[0] for g in group) / len(group), exact_sum(g[1] for g in group) / len(group)))
             group = []
         group.append(q)
     if group:
-        out.append((sum(g[0] for g in group) / len(group), sum(g[1] for g in group) / len(group)))
+        out.append((exact_sum(g[0] for g in group) / len(group), exact_sum(g[1] for g in group) / len(group)))
     return out
 
 
@@ -391,29 +415,17 @@ def _ribbon_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], 
     mx, my = _RIBBON_REACH_FRAC * (x1 - x0), _RIBBON_REACH_FRAC * (y1 - y0)
     by_colour: dict[RGB, list[tuple[Path, list[Point], float]]] = {}
     for p in paths:
-        if not p.fill or p.stroke or len(p.subpaths) != 1 or p.fill_rgb is None:
+        piece = _thin_piece(p, lambda q: x0 - mx <= q[0] <= x1 + mx and y0 - my <= q[1] <= y1 + my, diag)
+        if piece is None or p.fill_rgb is None:
             continue
-        sp = p.subpaths[0]
-        if len(sp.segs) < _PIECE_MIN_SEGS:
-            continue
-        flat = flatten_subpath(sp)
-        pts = flat[:-1] if len(flat) > 2 and math.dist(flat[0], flat[-1]) < _OUTLINE_CLOSE_PT else flat
-        n = len(pts)
-        if n < _PIECE_MIN_SEGS or not all(x0 - mx <= q[0] <= x1 + mx and y0 - my <= q[1] <= y1 + my for q in pts):
-            continue
-        if all(axis_aligned(pts[k], pts[(k + 1) % n]) for k in range(n)):
-            continue
-        half = sum(math.dist(pts[k], pts[(k + 1) % n]) for k in range(n)) / 2
-        width = abs(polygon_area(pts)) / half if half else 0.0
-        if not _OUTLINE_MIN_W_PT <= width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or \
-                half < _PIECE_MIN_LENGTHS * width:
-            continue
+        pts, area, half = piece
+        width = area / half
         mids = _ribbon(pts, width)
-        if mids is None and _round_capped(sp):
+        if mids is None and _round_capped(p.subpaths[0]):
             # (round caps and joins: each run of curves taken as its chord,
             # so a cap is one short edge - Google-consumer-workloads-data-
             # movement-005's Excel lines, outlined with round caps and joins)
-            mids = _ribbon(_chorded(sp), width, tries=_RIBBON_CAP_TRIES)
+            mids = _ribbon(_chorded(p.subpaths[0]), width, tries=_RIBBON_CAP_TRIES)
         if mids is None or len(mids) < 2:
             continue
         by_colour.setdefault(p.fill_rgb, []).append((p, mids, width))
@@ -458,7 +470,7 @@ def _ribbon_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], 
             # (a spike's tip and its sides give a centre point or two off
             # the line: hidden within half a width, as outlined_lines does)
             chain = simplify(chain, max(SAME_POINT_PT, 0.5 * w))
-            out.append({"pts": chain, "rgb": rgb, "style": ("solid", round(w, 2)),
+            out.append({"pts": chain, "rgb": rgb, "dashed": False, "width": round(w, 2),
                         "idx": min(p.idx for p in parts), "pieces": len(parts)})
             used.update(p.idx for p in parts)
     return out, used
@@ -476,6 +488,31 @@ _PIECE_MIN_LENGTHS = 2    # at least 2 widths long
 _PIECE_TOUCH_WIDTHS = 1   # pieces of one line within a width of each other
 
 
+def _thin_piece(p: Path, inside: Callable[[Point], bool], diag: float) -> tuple[list[Point], float, float] | None:
+    """Path p as a piece of an outlined line: its corners, area and half
+    perimeter when it is a filled, unstroked single contour of 4 edges or
+    more, all `inside`, not all axis-parallel (bars, frames, grid lines)
+    and thin (its width, area over half its perimeter, within
+    outlined_lines's limits for a plot `diag` across), two widths long or
+    more; else None."""
+    if not p.fill or p.stroke or len(p.subpaths) != 1 or p.fill_rgb is None or len(p.subpaths[0].segs) < _PIECE_MIN_SEGS or \
+            not inside(p.subpaths[0].start):
+        return None
+    flat = flatten_subpath(p.subpaths[0])
+    pts = list(flat[:-1] if len(flat) > 2 and math.dist(flat[0], flat[-1]) < _OUTLINE_CLOSE_PT else flat)
+    n = len(pts)
+    if n < _PIECE_MIN_SEGS or not all(inside(q) for q in pts) or \
+            all(axis_aligned(pts[k], pts[(k + 1) % n]) for k in range(n)):
+        return None
+    half = exact_sum(math.dist(pts[k], pts[(k + 1) % n]) for k in range(n)) / 2
+    area = abs(polygon_area(pts))
+    width = area / half if half else 0.0
+    if not _OUTLINE_MIN_W_PT <= width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or \
+            half < _PIECE_MIN_LENGTHS * width:
+        return None
+    return pts, area, half
+
+
 def _outlined_pieces(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[LinePiece]:
     """Lines converted to outlines in pieces (w11093-031: each 1.4 pt line
     of Figure 19 is filled shapes of 4 to 219 edges, each a run of the
@@ -491,31 +528,17 @@ def _outlined_pieces(graph: GraphOut, paths: list[Path], inside: Callable[[Point
     diag = math.hypot(x1 - x0, y1 - y0)
     by_colour: dict[RGB, list[tuple[Path, list[Point], Box, float, float]]] = {}
     for p in paths:
-        if not p.fill or p.stroke or len(p.subpaths) != 1 or p.fill_rgb is None:
+        piece = _thin_piece(p, inside, diag)
+        if piece is None or p.fill_rgb is None:
             continue
-        sp = p.subpaths[0]
-        if len(sp.segs) < _PIECE_MIN_SEGS:
-            continue
-        flat = flatten_subpath(sp)
-        pts = list(flat[:-1] if len(flat) > 2 and math.dist(flat[0], flat[-1]) < _OUTLINE_CLOSE_PT else flat)
-        n = len(pts)
-        if n < _PIECE_MIN_SEGS or not all(inside(q) for q in pts):
-            continue
-        if all(axis_aligned(pts[k], pts[(k + 1) % n]) for k in range(n)):
-            continue                        # (bars, frames, grid lines)
-        half = sum(math.dist(pts[k], pts[(k + 1) % n]) for k in range(n)) / 2
-        area = abs(polygon_area(pts))
-        width = area / half if half else 0.0
-        if not _OUTLINE_MIN_W_PT <= width <= min(_OUTLINE_MAX_W_PT, _OUTLINE_MAX_W_FRAC * diag) or \
-                half < _PIECE_MIN_LENGTHS * width:
-            continue
+        pts, area, half = piece
         by_colour.setdefault(p.fill_rgb, []).append((p, pts, bbox_of(pts), area, half))
     out: list[LinePiece] = []
     for rgb, pieces in by_colour.items():
         if len(pieces) < _PIECES_MIN:
             continue
         # chains: pieces whose boxes come within a width of each other
-        w_all = sum(a for *_, a, _h in pieces) / sum(h for *_, h in pieces)
+        w_all = exact_sum(a for *_, a, _h in pieces) / exact_sum(h for *_, h in pieces)
         reach = _PIECE_TOUCH_WIDTHS * w_all
         sets = DisjointSets(len(pieces))
         order = sorted(range(len(pieces)), key=lambda i: pieces[i][2][0])
@@ -535,20 +558,40 @@ def _outlined_pieces(graph: GraphOut, paths: list[Path], inside: Callable[[Point
                    max(pieces[i][2][2] for i in members), max(pieces[i][2][3] for i in members))
             if box[2] - box[0] < _OUTLINE_SPAN_FRAC * (x1 - x0) and box[3] - box[1] < _OUTLINE_SPAN_FRAC * (y1 - y0):
                 continue
-            width = sum(pieces[i][3] for i in members) / sum(pieces[i][4] for i in members)
+            width = exact_sum(pieces[i][3] for i in members) / exact_sum(pieces[i][4] for i in members)
             edges = [(q[k], q[(k + 1) % len(q)]) for i in members for q in (pieces[i][1],) for k in range(len(q))]
             line = trace_centre(edges, box, width)
             if line is None:
                 continue
-            out.append({"pts": line, "rgb": rgb, "style": ("solid", round(width, 2)),
+            out.append({"pts": line, "rgb": rgb, "dashed": False, "width": round(width, 2),
                         "idx": min(pieces[i][0].idx for i in members)})
+    return out
+
+
+def _runs(cs: list[float], spread: float) -> list[list[float]]:
+    """Sorted values cut into runs, each spanning `spread` at most (a
+    run whole while it can stay so: a new one where the next would make
+    it wider)."""
+    out: list[list[float]] = []
+    for c in cs:
+        if out and c - out[-1][0] <= spread:
+            out[-1].append(c)
+        else:
+            out.append([c])
     return out
 
 
 def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> list[Point] | None:
     """The centre line of a long thin filled shape of the given edges
     (bounding box `box`, width `width`): see outlined_lines.  None when
-    too few slices chain up."""
+    too few slices chain up, even with the slices that cross the shape
+    more than once taken run by run (_trace)."""
+    return _trace(edges, box, width, False) or _trace(edges, box, width, True)
+
+
+def _trace(edges: list[tuple[Point, Point]], box: Box, width: float, by_runs: bool) -> list[Point] | None:
+    """trace_centre's tracing; `by_runs`: a slice crossing the shape
+    twice, two crossings each time, gives both middles."""
     bx0, by0, bx1, by1 = box
     # the centre line: the middle of each slice across the shape - up
     # and down every half width where it is shallow, across where it is
@@ -568,7 +611,7 @@ def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> li
         # each edge cuts only the slices between its ends (every slice
         # against every edge took minutes on 2602.03839v2-029's
         # outlines of thousands of edges)
-        cuts = [[] for _ in vs]
+        cuts: list[list[float]] = [[] for _ in vs]
         for a, b in edges:
             e0, e1 = (a[k], b[k]) if a[k] <= b[k] else (b[k], a[k])
             i = max(0, bisect.bisect_left(vs, e0))
@@ -579,8 +622,16 @@ def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> li
                     cuts[i].append(a[1 - k] + f * (b[1 - k] - a[1 - k]))
                 i += 1
         for v, cs in zip(vs, cuts):
-            if cs and max(cs) - min(cs) <= _OUTLINE_SPREAD_WIDTHS * width:
-                c = (min(cs) + max(cs)) / 2
+            # (by runs, each run of crossings close together: a slice may
+            # cross the line where it rises and again where it falls -
+            # Derex_Mesoudi_TICS_2020 page 3's density curve, a steep edge
+            # 6 pt long met by level slices that also crossed its far
+            # side, broke the chain there)
+            runs = _runs(sorted(cs), _OUTLINE_SPREAD_WIDTHS * width)
+            if len(runs) > 1 and not (by_runs and len(runs) == 2 and all(len(r) == 2 for r in runs)):
+                continue
+            for run in runs:
+                c = (run[0] + run[-1]) / 2
                 mids.append((v, c) if k == 0 else (c, v))
     if len(mids) < 3:
         return None
@@ -593,7 +644,7 @@ def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> li
     # span: every slice against every other took minutes on
     # 2602.03839v2-029's long outlined curves)
     reach = _OUTLINE_REACH_WIDTHS * width
-    grid = PointGrid(reach)
+    grid: PointGrid[int] = PointGrid(reach)
     for k, q in enumerate(mids):
         grid.add(k, q[0], q[1])
     while left:

@@ -31,7 +31,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 
 ### 15.2 Guess from the drawing style (`tool_guess`)
 
-Record for each path a style tuple: (line width in page units, line cap,
+Record for each path its drawing style: (line width in page units, line cap,
 line join, decimals of the stream's numbers, Form XObject resource name,
 ExtGState resource name). Score each program from the paths, texts and
 Dingbats markers in and around the graph (10% margin horizontally, 15%

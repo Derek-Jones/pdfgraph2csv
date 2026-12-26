@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,"Average energy usage, execution time, and memory usage for each benchmark by compiler. The dashed red line represents the threshold of the CPython implementation for a given benchmark.",Matplotlib v3.10.0,matplotlib,189,mandelbrot,mandelbrot,0,40
+1,2,,2,"Average energy usage, execution time, and memory usage for each benchmark by compiler. The dashed red line represents the threshold of the CPython implementation for a given benchmark.",Matplotlib v3.10.0,matplotlib,126,mandelbrot,mandelbrot,0,60
+1,3,,2,"Average energy usage, execution time, and memory usage for each benchmark by compiler. The dashed red line represents the threshold of the CPython implementation for a given benchmark.",Matplotlib v3.10.0,matplotlib,342,mandelbrot,mandelbrot,0,15

@@ -1,0 +1,15 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,box-min,,0,Ant setting 1,4.67928558e-01,black,#000000
+1,3,box-max,,0,Ant setting 1,4.67928558e-01,black,#000000
+1,3,box-min,,0,Bee setting 2,1.10002058e+02,black,#000000
+1,3,box-max,,0,Bee setting 2,1.10002058e+02,black,#000000
+1,3,box-min,,0,Cat setting 3,1.73977207e+00,black,#000000
+1,3,box-max,,0,Cat setting 3,1.73977207e+00,black,#000000
+1,3,box-min,,0,Dog setting 4,8.45748008e+02,black,#000000
+1,3,box-max,,0,Dog setting 4,8.45748008e+02,black,#000000
+1,3,box-min,,0,Eel setting 5,5.02976257e-01,black,#000000
+1,3,box-max,,0,Eel setting 5,5.02976257e-01,black,#000000
+1,3,box-min,,0,Fox setting 6,1.34995842e+01,black,#000000
+1,3,box-max,,0,Fox setting 6,1.34995842e+01,black,#000000
+1,3,box-min,,0,Gnu setting 7,1.65001998e+00,black,#000000
+1,3,box-max,,0,Gnu setting 7,1.65001998e+00,black,#000000

@@ -399,7 +399,10 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
   a label on its cap height, its em box or its ink; an R plot's labels sit
   0.15 em above their ticks, measured on 120875-008 against the paper's
   confidence intervals) plus the largest distance of a label centre from
-  the fitted scale.  Empty for an axis
+  the fitted scale; 0.02 of the size, in place of 0.2, for level labels
+  whose shift pdf-habits.sh measured for the program, its version and the
+  font, which is then taken off the scale (`producers.tick_figures`).
+  Empty for an axis
   with tick marks or grid lines, and for category axes.
 * The graph title is **not** a column (the user asked for it to be
   removed).
@@ -561,9 +564,14 @@ words' parts, which shapes symbols.find_symbols kept.) Command-line
 settings that change how markers are read stay in `context.SETTINGS`.
 
 **Records** are plain dicts (fast to make by the hundred thousand; copied
-with a change by `dict(s, size=...)`). `model.py` declares, as
-TypedDicts, the keys each kind may carry - Path, Subpath, Text, Symbol,
-Axis, Graph - and what they mean. With the environment variable
+with a change by `dict(s, size=...)`), or objects of slots where a field
+read wrongly is worth catching: a path and its subpaths (`Path`,
+`Subpath`), and a label - a read text (`Text`) or an unread word
+(`Blob`), read as attributes and copied with a change by
+`t.replace(size=...)`, or `text_copy` for a label of either kind (since
+2026-12-20).  The `model` package declares, as TypedDicts or classes, the fields
+each kind may carry - Path, Subpath, Text, Blob, Symbol, Axis, Graph -
+and what they mean. With the environment variable
 `PDFPOINTS_CHECK_MODEL` set the pipeline checks the records between its
 steps and stops on an undeclared key (a misspelt key reads as missing and
 gives a wrong answer silently); run the suite this way once whenever a
@@ -622,6 +630,7 @@ chosen so far, the graphs made), behind one interface
 
 | step | module | what it does |
 |---|---|---|
+| strip_sides | `graphs/pairing.py` | an axis whose ticks hang from a facet strip between it and its plot (ggplot2's switched strips) moved to the plot's side |
 | lined_axes | `graphs/pairing.py` | axes with lines preferred; lineless ones kept where no lined one covers them (a heat map's ticks hanging from its frame; a labels-only y axis at a lined x axis's corner) |
 | corner_pairs | `graphs/pairing.py` | each axis takes the one closest to forming a corner with it; a far axis only when it shares the scale (borrows_axis) |
 | stacked_panels | `graphs/sharing.py` | stacked panels on the bottom one's x axis |
@@ -629,7 +638,7 @@ chosen so far, the graphs made), behind one interface
 | crossing_pairs | `graphs/pairing.py` | axes crossing inside the plot |
 | pair_graphs | `graphs/pairing.py` | each pair a graph, with its plot box |
 | twin_graphs | `graphs/twins.py` | one plot with two scales joined; reading order |
-| panel_graphs | `producers/habits/r.py` | panels of small multiples, framed or open (an R habit, plugged in) |
+| panel_graphs | `graphs/shared_panels.py` | panels of small multiples, framed or open |
 | same_plot_graphs | `graphs/panels.py` | one plot found twice: the graph with more labels stays |
 | facet_graphs | `graphs/facets.py` | the cells of facet grids, named by their column and row strips (section 10.2) |
 | row_scale_graphs | `graphs/sharing.py` | small multiples on one y scale, written beside the first only |
@@ -689,7 +698,8 @@ steps produce):
 | drop_repeated_texts | text drawn again in the same place is one text |
 | drop_hidden_glyphs | glyphs painted over by a later opaque box are not seen |
 | drop_hidden_paths | paths of a form drawn through several windows, outside the window they are drawn in |
-| drop_text_halos | paths only stroked lying over a text of letters or digits (their middle inside its box, within 0.3 of its size and the line width past it, covering 60% of its width and half its size) are its glyphs outlined again, a halo: 3674805.3686691-005's white counts on its bars, each also outlined in grey, were read as open triangles and circles and the charts as marker charts. Marker characters set as text ("●") with circles stroked over them are points (Seongmin-PhD-044). |
+| drop_text_halos | paths only stroked lying over a text of letters or digits (their middle inside its box, within 0.3 of its size and the line width past it, covering 60% of its width and half its size) are its glyphs outlined again, a halo: 3674805.3686691-005's white counts on its bars, each also outlined in grey, were read as open triangles and circles and the charts as marker charts. Marker characters set as text ("●") with circles stroked over them are points (Seongmin-PhD-044).. A shape also stroked away from any text is a marker with a label over it, and kept (Rodrigues_PhD-169) |
+| point_strokes | round-capped strokes of no length, 1.4 pt wide or more, at ten places or more in one width and colour and not evenly apart (a dotted line's dots are), are filled circles as wide as the stroke: Mathematica's points (2001.10488v4-225) |
 | strip_discs | a fan of thin triangles filling a disc becomes one filled circle (a 24-gon carrying its classification, "rebuilt": "strip disc"); the pieces are gone for every later step (prob-book-171: 10 s to 2 s, its 36 000 triangles no longer read as glyphs) |
 | break_marks | axis-break wiggles, known before glyphs are read (they are none) |
 | outlined_text | filled glyph outlines read as text: numbers by shape, other words kept as unread blobs |

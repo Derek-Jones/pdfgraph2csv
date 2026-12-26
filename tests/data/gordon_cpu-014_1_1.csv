@@ -1,11 +1,21 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,bar,Sample,0,"0,1",29.312492,dimgray,#666666
-1,1,bar,Predicted,0,"0,1",30.855551,darkgray,#b2b2b2
-1,1,bar,Sample,0,"1,2",27.040037,dimgray,#666666
-1,1,bar,Predicted,0,"1,2",30.035844,darkgray,#b2b2b2
-1,1,bar,Sample,0,"2,3",22.277379,dimgray,#666666
-1,1,bar,Predicted,0,"2,3",16.679645,darkgray,#b2b2b2
-1,1,bar,Sample,0,"3,4",11.71668,dimgray,#666666
-1,1,bar,Predicted,0,"3,4",14.919356,darkgray,#b2b2b2
-1,1,bar,Sample,0,"4,inf",9.852956,dimgray,#666666
-1,1,bar,Predicted,0,"4,inf",8.18954,darkgray,#b2b2b2
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,Sample,0,"0,1","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",29.312492,dimgray,#666666
+1,1,bar,Predicted,0,"0,1","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",30.855551,darkgray,#b2b2b2
+1,1,bar,Sample,0,"1,2","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",27.040037,dimgray,#666666
+1,1,bar,Predicted,0,"1,2","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",30.035844,darkgray,#b2b2b2
+1,1,bar,Sample,0,"2,3","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",22.277379,dimgray,#666666
+1,1,bar,Predicted,0,"2,3","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",16.679645,darkgray,#b2b2b2
+1,1,bar,Sample,0,"3,4","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",11.71668,dimgray,#666666
+1,1,bar,Predicted,0,"3,4","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",14.919356,darkgray,#b2b2b2
+1,1,bar,Sample,0,"4,inf","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",9.852956,dimgray,#666666
+1,1,bar,Predicted,0,"4,inf","Ownership age distribution in 2000: Forrester survey (N = 63,927) vs. model’s prediction",8.18954,darkgray,#b2b2b2
+1,1,bar,Sample,0,"0,1","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",23.324131,dimgray,#666666
+1,1,bar,Predicted,0,"0,1","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",25.24493,darkgray,#b2b2b2
+1,1,bar,Sample,0,"1,2","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",24.030721,dimgray,#666666
+1,1,bar,Predicted,0,"1,2","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",24.840533,darkgray,#b2b2b2
+1,1,bar,Sample,0,"2,3","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",22.108564,dimgray,#666666
+1,1,bar,Predicted,0,"2,3","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",19.04503,darkgray,#b2b2b2
+1,1,bar,Sample,0,"3,4","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",13.052422,dimgray,#666666
+1,1,bar,Predicted,0,"3,4","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",15.306653,darkgray,#b2b2b2
+1,1,bar,Sample,0,"4,inf","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",17.183482,dimgray,#666666
+1,1,bar,Predicted,0,"4,inf","Ownership age distribution in 2002: Forrester survey (N = 50,517) vs. model’s prediction",15.110057,darkgray,#b2b2b2

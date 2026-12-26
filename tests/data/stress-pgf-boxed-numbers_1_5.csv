@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,5,open-triangle,4,0,1.69979,7.40073,darkorange,#ff7f0e
+1,5,open-triangle,5,1,4.5779,103.6655,steelblue,#1f77b4
+1,5,open-triangle,4,1,4.5779,82.48,darkorange,#ff7f0e
+1,5,open-triangle,3,1,4.5779,61.2802,forestgreen,#2ca02c
+1,5,open-triangle,2,1,4.5779,40.0947,crimson,#d62728
+1,5,open-triangle,1,1,4.5779,18.902,mediumpurple,#9467bd
+1,5,open-triangle,2,0,5.39995,86.0999,crimson,#d62728
+1,5,open-triangle,3,0,7.59989,4.50197,forestgreen,#2ca02c
+1,5,open-triangle,1,0,9.09991,68.1016,mediumpurple,#9467bd
+1,5,open-triangle,5,0,9.90001,72.6012,steelblue,#1f77b4

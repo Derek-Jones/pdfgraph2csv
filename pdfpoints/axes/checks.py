@@ -4,17 +4,32 @@ nearer other lines or past the plot, duplicate and scattered axes.
 
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
-from ..geometry import least_squares, median, tolerance
-from ..model import Axis, Box, ScaleTicks, Text, is_nominal, pieces_of
+from ..geometry import least_squares, median, rect_of, tolerance
+from ..model import (
+    Axis,
+    Box,
+    Labelled,
+    ScaleAxis,
+    ScaleTicks,
+    Text,
+    is_nominal,
+    label_centre,
+    pieces_of,
+    text_of,
+)
+from ..parse import parse_number
 from ..parts import parts_of
 from ..scales import year_to_day
 from ..spatial import BucketIndex
-from .build import far_from_all, interior_side
 from .categories import drop_part_category_axes
+from .group_tools import far_from_all, interior_side
 
 if TYPE_CHECKING:
+    from ..page import Page
     from . import AxisSearch
 
 
@@ -33,12 +48,12 @@ def _labels_out_of_row(a: Axis) -> bool:
     m = a["map"]
     labels = a.get("labels") or []
     if a["orient"] != "x" or m["kind"] == "nominal" or len(labels) != 2 or \
-            any(t.get("rotated") for _, t in labels):
+            any(t.rotated for _, t in labels):
         return False
     (_, t1), (_, t2) = labels
-    size = max(t1.get("size") or 1.0, t2.get("size") or 1.0)
-    return abs(t1["center"][1] - t2["center"][1]) > _ROW_LEVEL_EMS * size or \
-        abs((t1.get("size") or 1.0) - (t2.get("size") or 1.0)) > _ROW_SIZE_FRAC * size
+    size = max(t1.size, t2.size)
+    return abs(t1.center[1] - t2.center[1]) > _ROW_LEVEL_EMS * size or \
+        abs(t1.size - t2.size) > _ROW_SIZE_FRAC * size
 
 
 _IN_SPAN_FRAC = 0.02   # a line well inside an x axis: 2% of its length from both ends
@@ -99,8 +114,7 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
     def frames() -> list[Box]:
         if not known:
             known.append([r["box"] for r in parts_of(page).frames if max(r["w"], r["h"]) >= FRAME_MIN_PT and
-                          min(r["w"], r["h"]) >= _FRAME_THIN_PT]
-                         if page.drawn is not None else [])
+                          min(r["w"], r["h"]) >= _FRAME_THIN_PT])
         return known[0]
     for a in axes:
         if any(c is not a and c["orient"] == a["orient"] and abs(c["pos"] - a["pos"]) <= 1.0 and
@@ -108,6 +122,11 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
                not is_nominal(a) and a["map"].get("n", 3) <= 2 for c in numcats):
             continue
         if _shadowed(a, axes):
+            continue
+        if _values_on_bars(a, page) and _across_panels(a, axes):
+            continue
+        if _stray_unread(a) and any(c is not a and c["orient"] == a["orient"] and is_nominal(c) and not _stray_unread(c) and
+                                    c["lo"] < a["hi"] and a["lo"] < c["hi"] for c in axes):
             continue
         if a.get("legend_names") or a.get("inside_names"):
             # (its names are the legend's, wherever it stands - beside the
@@ -120,7 +139,7 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
             continue
         if _labels_past_plot(a, axes):
             continue
-        if _labels_in_frame(a, frames()):
+        if _labels_in_frame(a, frames()) or _through_frames(a, frames()):
             continue
         if _labels_in_other_plot(a, axes):
             if a["has_line"]:             # (its ticks may share another graph's scale)
@@ -163,7 +182,7 @@ def date_days(a: Axis) -> None:
     m = a.get("map")
     labels = a.get("labels") or ()
     if not m or m["kind"] != "linear" or len(labels) < _DATE_LABELS_MIN or \
-            not all(t.get("date") or t.get("month") for _, t in labels):
+            not all(t.date or t.month for _, t in labels):
         return
     pts = [(float(pv[0]), float(pv[1])) for pv, _t in labels if isinstance(pv[1], (int, float))]
     if len(pts) != len(labels) or len({c for c, _ in pts}) < _DATE_LABELS_MIN or \
@@ -198,8 +217,37 @@ def _labels_in_frame(a: Axis, frames: list[Box]) -> bool:
     k = 1 if a["orient"] == "x" else 0
     others = [f for f in frames if not f[k] - _FRAME_REACH_PT <= a["pos"] <= f[k + 2] + _FRAME_REACH_PT]
     inside = sum(1 for _, tx in a["labels"]
-                 if any(f[0] < tx["center"][0] < f[2] and f[1] < tx["center"][1] < f[3] for f in others))
+                 if any(f[0] < tx.center[0] < f[2] and f[1] < tx.center[1] < f[3] for f in others))
     return inside > _IN_FRAME_FRAC * len(a["labels"])
+
+
+_THROUGH_FRAMES = 2       # green-fuzzing-011: a line through the inside of two plots or more (5)
+_THROUGH_IN_PT = 1.0      # inside each by over 1 pt (6 pt)
+
+
+def _through_frames(a: Axis, frames: list[Box]) -> bool:
+    """A category axis of unread names whose line runs through the inside
+    of two frames or more, one beyond another: pieces of the marks of
+    several plots, no axis (green-fuzzing-011's grid of 7 by 8 bar charts:
+    the ends of bars of no height, level in five rows, for ticks, specks
+    beside them for names)."""
+    if not _stray_names(a) or not frames:
+        return False
+    k = 0 if a["orient"] == "y" else 1
+    inside = sorted({(f[1 - k], f[3 - k]) for f in frames if f[k] + _THROUGH_IN_PT < a["pos"] < f[k + 2] - _THROUGH_IN_PT and
+                     f[3 - k] > a["lo"] + _THROUGH_IN_PT and f[1 - k] < a["hi"] - _THROUGH_IN_PT}, key=lambda q: q[1])      # (the figure's own frame round them last)
+    apart = 0
+    end = -math.inf
+    for lo, hi in inside:
+        if lo >= end:
+            apart, end = apart + 1, hi
+    return apart >= _THROUGH_FRAMES
+
+
+def _stray_names(a: Axis) -> bool:
+    """Is a category axis all of unread names?"""
+    m = a["map"]
+    return m["kind"] == "nominal" and all(n.startswith("#") for _, n in m["ticks"])
 
 
 _MIRROR_TICK_PT = 0.1     # mirrored ticks: within 0.1 pt of the other side's
@@ -254,7 +302,7 @@ def _share_out_line(axes: list[Axis]) -> None:
     stretch (within 2 pt), whose ticks do not overlap, share the line out
     at the midpoints between their tick ranges (each a panel's axis; one
     left on the whole line would be one plot found three times)."""
-    groups = []
+    groups: list[list[ScaleAxis]] = []
     for a in axes:
         if not a["has_line"] or not a.get("tick_pos") or is_nominal(a):
             continue
@@ -301,7 +349,7 @@ def _labels_past_plot(a: Axis, axes: list[Axis]) -> bool:
         yt = [t for t, _v in y.get("ticks", ())]
         if yt and not min(yt) < a["pos"] < max(yt):
             continue
-        if all(not y["lo"] <= tx["center"][1] <= y["hi"] for _, tx in a["labels"]):
+        if all(not y["lo"] <= tx.center[1] <= y["hi"] for _, tx in a["labels"]):
             return True
     return False
 
@@ -323,7 +371,7 @@ def _labels_in_other_plot(a: Axis, axes: list[Axis]) -> bool:
     # (y axes filed by position, so each x axis meets only those at its
     # left end: BehavioralNetworkScience-319, every x axis against every y
     # axis for each of a thousand category axes - 28 s)
-    ys = BucketIndex(_CORNER_MEET_PT)
+    ys: BucketIndex[ScaleAxis] = BucketIndex(_CORNER_MEET_PT)
     for ya in axes:
         if ya is not a and ya["orient"] == "y" and ya["has_line"] and not is_nominal(ya):
             ys.add(ya, ya["pos"])
@@ -340,7 +388,7 @@ def _labels_in_other_plot(a: Axis, axes: list[Axis]) -> bool:
             if (x0, y0)[k] - _CORNER_MEET_PT <= a["pos"] <= (x1, y1)[k] + _CORNER_MEET_PT:
                 continue                  # (its own plot)
             inside = sum(1 for _, tx in a["labels"]
-                         if x0 < tx["center"][0] < x1 and y0 < tx["center"][1] < y1)
+                         if x0 < tx.center[0] < x1 and y0 < tx.center[1] < y1)
             if inside > _OTHER_PLOT_FRAC * len(a["labels"]):
                 return True
     return False
@@ -359,7 +407,7 @@ def _labels_nearer_other(a: Axis, axes: list[Axis]) -> bool:
     if not a.get("from_labels") or not a.get("labels"):
         return False
     k = 0 if a["orient"] == "y" else 1
-    cs = [tx["center"][k] for _, tx in a["labels"]]
+    cs = [tx.center[k] for _, tx in a["labels"]]
     mine = median(abs(c - a["pos"]) for c in cs)
     for b in axes:
         if b is a or b["orient"] != a["orient"] or not b.get("labels") or \
@@ -368,9 +416,9 @@ def _labels_nearer_other(a: Axis, axes: list[Axis]) -> bool:
         if b["lo"] > a["hi"] or a["lo"] > b["hi"]:
             continue
         theirs = median(abs(c - b["pos"]) for c in cs)
-        col = [tx["center"][k] for _, tx in b["labels"]]
+        col = [tx.center[k] for _, tx in b["labels"]]
         if theirs < mine and abs(median(col) - median(cs)) <= _NEARER_COL_FRAC * max(
-                (tx["size"] or 1.0) for _, tx in a["labels"]) * _NEARER_EMS:
+                tx.size for _, tx in a["labels"]) * _NEARER_EMS:
             return True
     return False
 
@@ -386,10 +434,11 @@ def ticks_in_labels(a: Axis) -> bool:
     if a["has_line"] or not a.get("labels"):
         return False
     k = 0 if a["orient"] == "y" else 1
-    inside = sum(1 for _, tx in a["labels"] if tx["bbox"][k] < a["pos"] < tx["bbox"][k + 2])
+    inside = sum(1 for _, tx in a["labels"] if tx.bbox[k] < a["pos"] < tx.bbox[k + 2])
     return inside >= max(2, _TICKS_IN_LABELS_FRAC * len(a["labels"]))
 
 
+_SHADOW_SPANS = 3.0     # pdf-stress seed 20, f4c863b09253: no "axis" across a row of panels, over 3 times as long (13)
 _SHADOW_OVERLAP_FRAC = 0.8  # over 80% of its length
 
 
@@ -408,16 +457,20 @@ def _shadowed(a: Axis, axes: list[Axis]) -> bool:
         if b is a or b["orient"] != a["orient"] or mb["kind"] == "nominal" or mb.get("n", 0) < 3:
             continue
         over = min(a["hi"], b["hi"]) - max(a["lo"], b["lo"])
-        if abs(a["pos"] - b["pos"]) > 2.0 or over < _SHADOW_OVERLAP_FRAC * (a["hi"] - a["lo"]):
+        if abs(a["pos"] - b["pos"]) > 2.0 or over < _SHADOW_OVERLAP_FRAC * (a["hi"] - a["lo"]) or \
+                b["hi"] - b["lo"] > _SHADOW_SPANS * (a["hi"] - a["lo"]):
             continue
         # (its labels on the other side of the stronger axis's line from
         # that axis's own labels: inside the plot)
         k = 1 if a["orient"] == "x" else 0
-        side_b = [tx["center"][k] - b["pos"] for _, tx in b.get("labels", ())]
-        side_a = [tx["center"][k] - b["pos"] for _, tx in a.get("labels", ())]
+        side_b = [tx.center[k] - b["pos"] for _, tx in b.get("labels", ())]
+        side_a = [tx.center[k] - b["pos"] for _, tx in a.get("labels", ())]
         if side_a and side_b and all(sa * median(side_b) < 0 for sa in side_a):
             return True
     return False
+
+
+_LONG_GRID_PT = 20.0   # grid lines standing in for ticks: over 20 pt long (79ada833faa6: 116)
 
 
 def _labels_inside(a: Axis) -> bool:
@@ -434,12 +487,17 @@ def _labels_inside(a: Axis) -> bool:
     # (a label read from pieces stands where they all do: a category named
     # by two rows, one inside the plot and one outside -
     # RankPseudo-RankIndependentObs-282's M, F over P, D1 ...)
-    inside = all((p["center"][k] - a["pos"]) * a["inside"] > 0
+    inside = all((p.center[k] - a["pos"]) * a["inside"] > 0
                  for _, tx in a["labels"] for p in (pieces_of(tx) or [cast("Text", tx)]))
     if (a.get("from_labels") or a["map"].get("n", 3) <= 2) and not is_nominal(a):
         # (or fitted to two labels only: panel (f)'s grid line at 10^-11
         # took the legend's "0.2" and "1" for an x axis)
-        return inside
+        # (not beyond the far end of its grid lines, a scale written at the
+        # top of a plot of grid lines: pdf-stress seed 20's 79ada833faa6)
+        far = a["pos"] + a["inside"] * a["tick_len"]
+        beyond = a["tick_len"] > _LONG_GRID_PT and not a.get("from_labels") and \
+            all((tx.center[k] - far) * a["inside"] > 0 for _, tx in a["labels"])
+        return inside and not beyond
     if a["orient"] != "x" or not is_nominal(a):
         return False
     return inside
@@ -447,6 +505,53 @@ def _labels_inside(a: Axis) -> bool:
 
 _DUP_TICKS = 0.5    # duplicate axes: within half a tick length
 _DUP_MAX_PT = 10.0  # but at most 10 pt
+
+
+_ON_BARS_MIN = 2          # numbers for names, each on a coloured shape: two or more (3)
+_ON_BARS_COLOUR = 0.2     # coloured: channels over 0.2 apart
+
+
+def _across_panels(a: Axis, axes: list[Axis]) -> bool:
+    """Does an x axis run along the feet of two plots or more (y axes
+    rising from it)?  In one plot the numbers in its lowest bars are the
+    names they have (2204.07073-010: five bars, 87% ... 77%)."""
+    at = sorted(b["pos"] for b in axes if a["orient"] == "x" and b["orient"] == "y" and b["lo"] - _DUP_MAX_PT <= a["pos"] <= b["lo"] + _DUP_MAX_PT and
+                a["lo"] - _DUP_MAX_PT <= b["pos"] <= a["hi"] + _DUP_MAX_PT)
+    return sum(1 for p, q in zip(at, at[1:]) if q - p > _DUP_MAX_PT) >= 1
+
+
+def _values_on_bars(a: Axis, page: Page) -> bool:
+    """Are a category axis's names numbers printed in coloured bars (pdf-
+    stress seed 21's 8d045799b4a0 through Ghostscript: "2.04e-05" in the
+    lowest layer of three stacks, one to a panel, along the panels' feet)?"""
+    if not is_nominal(a):
+        return False
+    labels = [t for _, t in a.get("labels") or ()]
+    if len(labels) < _ON_BARS_MIN or any(
+            (words := text_of(t).split()) == [] or any(parse_number(w) is None for w in words) for t in labels):
+        return False
+    boxes = page.index.get("coloured rectangles", page.drawn.paths, lambda: [
+        # (what shows of them: a log chart's bars run on under the axis, clipped -
+        # 2605.17119v1-005)
+        r if p.clip is None else (max(r[0], p.clip[0]), max(r[1], p.clip[1]), min(r[2], p.clip[2]), min(r[3], p.clip[3]))
+        for p in page.drawn.paths if p.fill and p.fill_rgb is not None and max(p.fill_rgb) - min(p.fill_rgb) > _ON_BARS_COLOUR
+        for sp in p.subpaths if (r := rect_of(sp)) is not None])
+    return all((c := label_centre(t)) is not None and any(b[0] <= c[0] <= b[2] and b[1] <= c[1] <= b[3] for b in boxes) for t in labels)
+
+
+_STRAY_GAPS = 2.0         # unread names at gaps differing by over twice (3.2)
+
+
+def _stray_unread(a: Axis) -> bool:
+    """Is a category axis all of unread names at uneven places: a legend's
+    lines, its keys' sides for ticks (pdf-stress seed 20's 1f5850a54ecf,
+    six of them before the three names of the axis under the plot)?"""
+    m = a["map"]
+    if m["kind"] != "nominal":
+        return False
+    at = sorted(c for c, _ in m["ticks"])
+    gaps = [q - p for p, q in zip(at, at[1:])]
+    return len(gaps) >= 2 and all(n.startswith("#") for _, n in m["ticks"]) and max(gaps) > _STRAY_GAPS * max(min(gaps), 0.1)
 
 
 def drop_duplicate_axes(axes: list[Axis]) -> list[Axis]:
@@ -464,8 +569,8 @@ def drop_duplicate_axes(axes: list[Axis]) -> list[Axis]:
         return (is_nominal(a) or is_nominal(b) or
                 bool({id(t) for _, t in a.get("labels", ())} & {id(t) for _, t in b.get("labels", ())}))
 
-    keep = []
-    order = sorted(axes, key=lambda a: (is_nominal(a), -len(a["ticks"]),
+    keep: list[Axis] = []
+    order = sorted(axes, key=lambda a: (is_nominal(a), _stray_unread(a), -len(a["ticks"]),
                                         -a["tick_len"], a["map"]["resid"]))
     for a in order:
         dup = False
@@ -491,9 +596,9 @@ _SAME_AXIS_PT = 0.5       # the same axis: ends and position within 0.5 pt
 def scattered_ticks(a: Axis) -> bool:
     """Whether linear axis a's tick marks are not evenly spaced (see
     drop_scattered_tick_axes)."""
-    m = a.get("map") or {}
+    m = a.get("map")
     pos = sorted(a.get("tick_pos") or [])
-    if m.get("kind") != "linear" or len(pos) < _SCATTER_MIN:
+    if m is None or m["kind"] != "linear" or len(pos) < _SCATTER_MIN:
         return False
     gaps = [b - c for c, b in zip(pos, pos[1:])]
     best = max(sum(abs(h - g) <= tolerance(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC, g) for h in gaps) for g in gaps)
@@ -522,6 +627,52 @@ def drop_scattered_tick_axes(axes: list[Axis]) -> list[Axis]:
     return [a for a in axes if id(a) not in drop]
 
 
+_CORNER_LINE_PT = 2.0     # the two axes' ends level within 2 pt (JSS2023_microservice_evolution-011: 0.0)
+_CORNER_END_PT = 0.5     # a label's place at the line's end within 0.5 pt (0.0)
+_CORNER_FIT_PT = 0.5     # and within 0.5 pt of its value on the ticked scale (0.15)
+
+
+def _one_column(labels: Sequence[Labelled], k: int) -> bool:
+    """Do labels overlap one another across their axis (k = 0: a y axis's
+    column; 1: a row)?"""
+    starts, ends = [tx.bbox[k] for _, tx in labels], [tx.bbox[k + 2] for _, tx in labels]
+    return max(starts) < min(ends)
+
+
+def merge_corner_labels(axes: list[Axis]) -> list[Axis]:
+    """An axis of two labels at the ends of its line, level with a scale of
+    three ticks or more whose labels stand in their column, both values on
+    that scale: the scale's own first
+    and last labels, their ticks hidden by the frame, placed at the frame's
+    corners.  They join it, at the places its ticks give them, and the axis
+    of two goes (JSS2023_microservice_evolution-011: 0% and 100% beside 20% ...
+    80%, made of the frame's foot and top and standing on its right side;
+    the corner is 0.15 pt off 100%, and the panels to the right had been
+    read by the two)."""
+    gone: set[int] = set()
+    for a in axes:
+        la = a.get("labels") or []
+        if is_nominal(a) or a["map"]["kind"] != "linear" or len(la) != 2 or \
+                abs(la[0][0][0] - a["lo"]) > _CORNER_END_PT or abs(la[1][0][0] - a["hi"]) > _CORNER_END_PT:
+            continue
+        for b in axes:
+            if b is a or b["orient"] != a["orient"] or is_nominal(b) or b["map"]["kind"] != "linear" or not b["map"]["a"] or \
+                    len(b.get("labels") or ()) < 3 or not _one_column([*la, *b["labels"]], 0 if a["orient"] == "y" else 1) or \
+                    abs(b["lo"] - a["lo"]) > _CORNER_LINE_PT or abs(b["hi"] - a["hi"]) > _CORNER_LINE_PT:
+                continue
+            m = b["map"]
+            at = [((float(v) - m["b"]) / m["a"], float(v), tx) for (_t, v), tx in la]
+            if any(abs(t - c) > _CORNER_FIT_PT for (t, _v, _tx), ((c, _w), _tx2) in zip(at, la)):
+                continue
+            labs = [((at[0][0], at[0][1]), at[0][2]), *b["labels"], ((at[1][0], at[1][1]), at[1][2])]
+            b["labels"] = labs
+            b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs], [tx.angle for _, tx in labs], [tx for _, tx in labs])
+            b["tick_pos"] = [at[0][0], *(b.get("tick_pos") or ()), at[1][0]]
+            gone.add(id(a))
+            break
+    return [a for a in axes if id(a) not in gone]
+
+
 _MERGE_FIT_FRAC = 0.02   # labels on another axis's scale: within 2% of its range
 
 
@@ -541,25 +692,25 @@ def merge_tickless_labels(axes: list[Axis]) -> list[Axis]:
         alabs = a.get("labels") or []
         if not alabs:
             continue
-        a0 = min(tx["bbox"][k] for _, tx in alabs)
-        a1 = max(tx["bbox"][k + 2] for _, tx in alabs)
+        a0 = min(tx.bbox[k] for _, tx in alabs)
+        a1 = max(tx.bbox[k + 2] for _, tx in alabs)
         for b in axes:
             if b is a or b["orient"] != a["orient"] or (b.get("made_by") or "").startswith("tickless") or \
                     b["map"]["kind"] != "linear" or not b.get("labels"):
                 continue
             blabs = b["labels"]
-            b0 = min(tx["bbox"][k] for _, tx in blabs)
-            b1 = max(tx["bbox"][k + 2] for _, tx in blabs)
+            b0 = min(tx.bbox[k] for _, tx in blabs)
+            b1 = max(tx.bbox[k + 2] for _, tx in blabs)
             if b1 < a0 or a1 < b0 or not all(b["lo"] - 1 <= t <= b["hi"] + 1 for (t, _v), _tx in alabs):
                 continue
-            m, rng = b["map"], b["map"].get("range") or 0.0
+            m, rng = b["map"], b["map"]["range"]
             if not rng or not all(abs(m["a"] * t + m["b"] - v) <= _MERGE_FIT_FRAC * rng
                                   for (t, v), _tx in alabs):
                 continue
             labs = sorted(list(blabs) + list(alabs), key=lambda lab: lab[0][0])
             b["labels"] = labs
             b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs],
-                                    [tx.get("angle", 0.0) for _, tx in labs], [tx for _, tx in labs])
+                                    [tx.angle for _, tx in labs], [tx for _, tx in labs])
             b["tick_pos"] = sorted(set(list(b.get("tick_pos") or ()) + [t for (t, _v), _tx in alabs]))
             out = [x for x in out if x is not a]
             break

@@ -1,15 +1,4 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.9505473,-6.30356e-06,darkturquoise,#00a3d3
@@ -23,9 +12,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.600288,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.600288,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.550251,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.5002139,0.00103378,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.4501769,-6.30356e-06,darkturquoise,#00a3d3
@@ -41,9 +27,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.0999176,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.0498805,0.2381506,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,-0.0498805,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.000156524,0.3170123,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.0494384,0.3091308,darkturquoise,#00a3d3
@@ -63,9 +46,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.3996977,0.5877818,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.4497348,0.3091308,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.4997718,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.5498089,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.5998459,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.5998787,-0.47528,darkturquoise,#00a3d3
@@ -81,9 +61,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.850064,-0.8091019,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.900101,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,0.9501381,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.049457,0.3091308,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.099494,0.4752674,darkturquoise,#00a3d3
@@ -100,9 +77,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.3496793,0.8091124,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.3997163,0.5877818,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.4497534,0.3091308,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.5498275,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.5998645,-0.5877713,darkturquoise,#00a3d3
@@ -121,9 +95,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.9000868,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.3359545,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.0001609,-0.2008356,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.0494428,-6.30356e-06,darkturquoise,#00a3d3
@@ -140,9 +111,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.349665,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.3997021,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.4497391,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.5498132,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.5998502,-6.30356e-06,darkturquoise,#00a3d3
@@ -154,41 +122,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.9000725,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.9378411,-6.30356e-06,darkturquoise,#00a3d3
@@ -199,9 +134,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.6876559,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.6249454,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.5629572,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.4374706,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.4374706,-6.30356e-06,darkturquoise,#00a3d3
@@ -212,9 +144,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.1880406,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.1252972,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,-0.0625868,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.0621447,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.124888,0.00840685,darkturquoise,#00a3d3
@@ -229,9 +158,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.3750732,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4370614,0.1708685,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4370614,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4998047,0.1603521,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.4998047,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.5625151,0.7071145,darkturquoise,#00a3d3
@@ -248,9 +174,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.8747213,-0.082543,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.1377601,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.7071271,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.0001751,-0.1119891,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.0621633,-0.0268174,darkturquoise,#00a3d3
@@ -267,9 +190,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.3750918,-0.163508,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4370471,-0.7071271,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4370799,-0.3065085,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4997904,-0.2702441,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.5625337,-0.2770625,darkturquoise,#00a3d3
@@ -284,9 +204,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.8119638,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.8747071,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,1.9374176,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.062149,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.1248923,-6.30356e-06,darkturquoise,#00a3d3
@@ -295,9 +212,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.3123342,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.3750775,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.4370657,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.5625195,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.6245076,-6.30356e-06,darkturquoise,#00a3d3
@@ -307,41 +221,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.8746928,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Friedrichs CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.9505473,-6.30356e-06,darkturquoise,#00a3d3
@@ -356,9 +237,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.600288,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.550251,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.550251,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.4501769,-0.0010695,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.4501769,-6.30356e-06,darkturquoise,#00a3d3
@@ -378,9 +256,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.0999176,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.0498805,0.1104048,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,-0.0498805,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.000156524,0.3275288,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.0494384,0.3091308,darkturquoise,#00a3d3
@@ -399,9 +274,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.3996977,0.5877818,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.4497348,0.3091308,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.4997718,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.5498089,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.5998459,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.5998787,-0.7870289,darkturquoise,#00a3d3
@@ -416,9 +288,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.850064,-0.8091019,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.900101,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,0.9501381,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.049457,0.3091308,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.099494,0.7870163,darkturquoise,#00a3d3
@@ -434,9 +303,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.3496793,0.8091124,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.3997163,0.5877818,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.4497534,0.3091308,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.5498275,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.5998645,-0.5877713,darkturquoise,#00a3d3
@@ -455,9 +321,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.9000868,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.1319587,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.0001609,-0.0446838,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.0494428,-6.30356e-06,darkturquoise,#00a3d3
@@ -471,9 +334,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.349665,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.3997021,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.4497391,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.5498132,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.5998502,-6.30356e-06,darkturquoise,#00a3d3
@@ -485,41 +345,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.9000725,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.9378411,-6.30356e-06,darkturquoise,#00a3d3
@@ -530,9 +357,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.6876559,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.6249454,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.5629572,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.4374706,-6.30356e-06,darkturquoise,#00a3d3
@@ -546,9 +370,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.1252972,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.0625868,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,-0.0625539,-0.00157799,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.000156524,-0.00314968,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.0621447,0.00262858,darkturquoise,#00a3d3
@@ -565,9 +386,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.3750732,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4370614,0.1167146,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4370614,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4998047,0.5152299,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.4998047,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.5625151,0.7071145,darkturquoise,#00a3d3
@@ -584,9 +402,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.8747213,-0.7539079,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.3038736,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.7071271,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.0001751,0.3248939,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.0621633,0.7575934,darkturquoise,#00a3d3
@@ -603,9 +418,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.3750918,-0.6382502,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4370471,-0.7071271,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4370799,-0.4221662,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4997904,-0.1934857,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.5625337,-0.0599385,darkturquoise,#00a3d3
@@ -618,9 +430,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.8119638,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.8747071,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,1.9374176,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.062149,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.1248923,-6.30356e-06,darkturquoise,#00a3d3
@@ -629,9 +438,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.3123342,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.3750775,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.4370657,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.5625195,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.6245076,-6.30356e-06,darkturquoise,#00a3d3
@@ -641,41 +447,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.8746928,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Lax−Wendroff CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.9505473,-6.30356e-06,darkturquoise,#00a3d3
@@ -688,9 +461,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.6503251,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.600288,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.550251,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.4501769,-6.30356e-06,darkturquoise,#00a3d3
@@ -710,9 +480,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.0999176,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.0498805,0.1839967,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,-0.0498805,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.000156524,0.3175439,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.0494384,0.3091308,darkturquoise,#00a3d3
@@ -731,9 +498,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.3996977,0.5877818,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.4497348,0.3091308,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.4997718,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.5498089,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.5998459,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.5998787,-0.6314087,darkturquoise,#00a3d3
@@ -748,9 +512,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.850064,-0.8091019,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.900101,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,0.9501381,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.049457,0.3091308,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.099494,0.6313961,darkturquoise,#00a3d3
@@ -766,9 +527,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.3496793,0.8091124,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.3997163,0.5877818,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.4497534,0.3091308,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.5498275,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.5998645,-0.5877713,darkturquoise,#00a3d3
@@ -787,9 +545,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.9000868,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.2460448,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.0001609,-0.1214423,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.0494428,-6.30356e-06,darkturquoise,#00a3d3
@@ -804,9 +559,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.349665,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.3997021,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.4497391,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.5498132,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.5998502,-6.30356e-06,darkturquoise,#00a3d3
@@ -818,41 +570,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.9000725,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.9378411,-6.30356e-06,darkturquoise,#00a3d3
@@ -863,9 +582,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.6876559,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.6249454,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.5629572,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.4374706,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.4374706,-6.30356e-06,darkturquoise,#00a3d3
@@ -876,9 +592,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.1880406,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.1252972,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,-0.0625868,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.0621447,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.124888,-6.30356e-06,darkturquoise,#00a3d3
@@ -892,9 +605,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.3750732,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4370614,0.1456291,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4370614,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4998047,0.2633901,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.4998047,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.5625151,0.7071145,darkturquoise,#00a3d3
@@ -911,9 +621,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.8747213,-0.3690756,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.3028335,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.7071271,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.0001751,-0.0594069,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.0621633,0.2187125,darkturquoise,#00a3d3
@@ -930,9 +637,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.3750918,-0.434786,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4370471,-0.7071271,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4370799,-0.4484689,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4997904,-0.3228032,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.5625337,-0.162468,darkturquoise,#00a3d3
@@ -946,9 +650,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.8119638,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.8747071,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,1.9374176,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.062149,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.1248923,-6.30356e-06,darkturquoise,#00a3d3
@@ -957,9 +658,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.3123342,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.3750775,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.4370657,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.5625195,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.6245076,-6.30356e-06,darkturquoise,#00a3d3
@@ -969,41 +667,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.8746928,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"Upwind CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.9505473,-6.30356e-06,darkturquoise,#00a3d3
@@ -1016,9 +681,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.6503251,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.600288,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.550251,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.5002139,-0.000537904,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.4501769,-0.00314968,darkturquoise,#00a3d3
@@ -1039,9 +701,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.0999176,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.0498805,0.3427834,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,-0.0498805,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.000156524,0.4447582,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.0494384,0.3091308,darkturquoise,#00a3d3
@@ -1063,9 +722,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4497348,0.3091308,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4497676,-0.0662483,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4997718,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.4998047,-0.2160902,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.5498089,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.5498417,-0.3417328,darkturquoise,#00a3d3
@@ -1082,9 +738,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.850064,-0.8091019,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.900101,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,0.9501381,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.049457,0.3453952,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.049457,0.3091308,darkturquoise,#00a3d3
@@ -1101,9 +754,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.3496793,0.8091124,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.3997163,0.5877818,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.4497534,0.3091308,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.5498275,-0.3091434,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.5998645,-0.5877713,darkturquoise,#00a3d3
@@ -1119,9 +769,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.8500497,-0.8091019,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.9000868,-0.5877713,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,1.9501238,-0.3091434,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.0494428,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.0994798,-6.30356e-06,darkturquoise,#00a3d3
@@ -1135,9 +782,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.3997021,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.3997349,-0.0120944,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.4497391,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.5498132,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.5998502,-6.30356e-06,darkturquoise,#00a3d3
@@ -1149,41 +793,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.9000725,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.9001054,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,2.9501424,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/10, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.9999464,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.8001802,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.5998594,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.4000933,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-0.1997724,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.1997829,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.4000807,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.5998699,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.8001676,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,0.9999569,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9998292,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.9378411,-0.00578457,darkturquoise,#00a3d3
@@ -1200,9 +811,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.6249125,0.0409963,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5629572,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5629244,0.00420027,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5002139,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5002139,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5002139,0.0441627,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.5002139,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.4374706,-0.00421288,darkturquoise,#00a3d3
@@ -1219,9 +827,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.1252972,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.0625868,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,-0.0625539,0.00473187,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.000156524,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.000156524,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.000156524,-0.00314968,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.000156524,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.0621447,-0.00788786,darkturquoise,#00a3d3
@@ -1238,9 +843,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.3750732,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4370614,0.2160776,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4370614,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4998047,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4998047,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4998047,0.1855915,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.4998047,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.5625151,0.7071145,darkturquoise,#00a3d3
@@ -1257,9 +859,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.8747213,0.0630923,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.9374318,0.0772837,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,0.9374318,-0.7071271,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.0001751,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.0001751,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.0001751,0.0636008,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.0001751,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.0621633,0.0236615,darkturquoise,#00a3d3
@@ -1275,9 +874,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.3750918,-0.1603647,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4370471,-0.7071271,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4370799,-0.1535232,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4997904,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4997904,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4997904,-0.1366969,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.4997904,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.5625337,-0.1151324,darkturquoise,#00a3d3
@@ -1290,9 +886,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.8747071,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.9374176,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,1.9374504,-0.0173642,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.0001609,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.0001609,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.0001609,-0.0115628,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.0001609,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.062149,-0.00735625,darkturquoise,#00a3d3
@@ -1303,9 +896,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.3123342,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.3750775,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.4370657,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.4997762,-1.1003726,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.4997762,1.0998515,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.4997762,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.5625195,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.6245076,-6.30356e-06,darkturquoise,#00a3d3
@@ -1315,27 +905,5 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.8746928,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.8746928,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,2.9374361,-6.30356e-06,darkturquoise,#00a3d3
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.9999464,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.8001802,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.5998594,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.4000933,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-0.1997724,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.1997829,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.4000807,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.5998699,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.8001676,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
-1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,0.9999569,black,#000000
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3
 1,1,line,"backward Euler CFL=0.8, φ =π/4, t=1",0,3.0001794,-6.30356e-06,darkturquoise,#00a3d3

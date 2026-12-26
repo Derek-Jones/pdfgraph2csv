@@ -8,15 +8,14 @@ from __future__ import annotations
 import os
 import sys
 import time
-import traceback
 from collections.abc import Iterator
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 from pdfminer.pdfpage import PDFPage
 
 from . import observe
 from .context import PRODUCER, SETTINGS
-from .geometry import path_bbox
+from .geometry import path_bbox, transform_box
 from .graphs.facets import (
     strip_named_panels,
     under_named_rows,
@@ -27,7 +26,9 @@ from .graphs.nongraphs import text_boxes
 from .graphs.radial import drop_covered_graphs, find_radial, take_symbols
 from .graphs.radial_rows import chart_graph, radial_rows
 from .graphs.twin_axes import warn_twin_unsure
-from .model import CHECKING, Box, GraphOut, check_step
+from .model import CHECKING, Box, GraphOut, Point, Turn, check_step, label_box
+from .normalise.outlined_text import outlined_text
+from .normalise.outlined_text.letters import quarter_words
 from .options import Options
 from .output.jsonout import graph_records
 from .output.meta import RunInfo, graph_meta
@@ -51,10 +52,12 @@ from .producers.profiles import current as producers_current
 from .producers.profiles import install as install_producers
 from .producers.recorded import PathsByX, graph_tool
 from .producers.styles import score_tool
+from .producers.tick_figures import MovedScales, tick_figures
 from .read import memory
 from .read.document import Document, has_vector_graphics
 from .read.interpreter import Interpreter
 from .rules import run_rules, run_steps
+from .stages import stage_cache
 from .stages.charts import CHART_RULES
 from .stages.graphs import find_page_graphs
 from .stages.naming import NAMING_STEPS, NamingStep
@@ -71,10 +74,24 @@ from .stages.run import PageRun
 from .stages.setup import page_turn, scanned_page, turn_matrix
 from .stages.symbols import FIND_RULES, GRAPH_RULES, find_page_symbols  # noqa: F401
 from .stages.text import read_page_text
-from .stages.titles import describe_graphs, for_output, share_pair_titles
+from .stages.titles import (
+    describe_graphs,
+    drop_title_marks,
+    for_output,
+    share_pair_titles,
+)
+from .stages.turned_parts import (
+    TurnedFigures,
+    TurnedPart,
+    keep_part,
+    turned_figures,
+    turned_parts,
+)
 from .stages.validate import check_mapped_graphs, hidden_points
+from .text.captions import find_figure_caption, text_lines
 from .thresholds import apply_overrides
 from .timing import timed
+from .untrusted import forget_tolerated, tolerated
 
 # the habits of single programs plugged into the analysis's step lists
 install_habits()
@@ -178,8 +195,14 @@ def read_page(pdf: Document, pno: int, page: PDFPage, opts: Options, info: RunIn
                 # (a developer option: where it failed, for a report;
                 # ESEUR-013's typeguard error named no function)
                 print(f"page {pno}:", file=sys.stderr)
+                import traceback
                 traceback.print_exc(file=sys.stderr)
     finally:
+        # (malformed data read past on the page: untrusted.py)
+        if opts.debug:
+            for what, kind, n in tolerated():
+                print(f"[debug] page {pno}: malformed data tolerated in {what}: {kind} x{n}", file=sys.stderr)
+        forget_tolerated()
         # (the graph lookups and the dash index live in the page's
         # index, and go with it)
         # (and every page cache: scope.py)
@@ -288,7 +311,7 @@ def read_pages_apart(setup: _Setup, wanted: list[int], info: RunInfo,
             parts[pno] = (info.page_part(), [stopped], False, [])
         else:
             packed, part, warnings, out_of_memory = result
-            parts[pno] = (part, warnings, out_of_memory, [Row.unpack(t) for t in packed])
+            parts[pno] = (part, warnings, out_of_memory, [Row(*t) for t in packed])
         while nxt < len(wanted) and wanted[nxt] in parts:
             part, warnings, out_of_memory, rows = parts.pop(wanted[nxt])
             info.merge(part)
@@ -313,9 +336,56 @@ def extract_page(pdf: Document, pno: int, pdf_page: PDFPage, opts: Options, info
     stages' results in its run (stages.run.PageRun).  Developer
     instruments (the role record, PDFPOINTS_ROLES) watch it as observers
     (observe.py), told as the page ends."""
-    page = Page(pno)
+    more: list[TurnedPart] | None = None
+    parts: list[TurnedPart] = []
+    rows: list[Row] = []
+    run: PageRun | None = None
+    while run is None:
+        try:
+            drawn = _draw_page(pdf, pno, pdf_page, opts)
+        except BaseException:
+            PRODUCER.end()
+            raise
+        if drawn is None:
+            PRODUCER.end()
+            return []
+        # (a figure set sideways on an upright page is read apart, turned
+        # upright: stages.turned_parts - told once the page's graphs are
+        # known, the page then drawn again)
+        parts = more or []
+        for part in parts:
+            keep_part(drawn.it, part.box, inside=False)
+        try:
+            rows, run = _part_rows(pdf, pno, pdf_page, opts, info, drawn, 0, whole=more is None, part=repr(parts) if parts else "")
+        except TurnedFigures as found:
+            more = found.parts
+    lines = text_lines(run.texts) if parts else []
+    before = max((r.graph for r in rows), default=0)
+    for part in parts:
+        ctm, unturn = turn_matrix(pdf_page, part.turn)
+        it = Interpreter(pdf, pno)
+        with timed("page: interpret again (a turned figure)"):
+            it.run_page(pdf_page, ctm)
+        keep_part(it, transform_box(ctm, part.box), inside=True)
+        added, _ = _part_rows(pdf, pno, pdf_page, opts, info, _Drawing(it, part.turn, unturn), before,
+                              find_figure_caption(part.box, lines, [part.box]), part=repr(part))
+        rows += added
+        before = max((r.graph for r in added), default=before)
+    return rows
+
+
+def _part_rows(pdf: Document, pno: int, pdf_page: PDFPage, opts: Options, info: RunInfo, drawn: _Drawing, before: int,
+               caption: tuple[str, str] = ("", ""), whole: bool = False, part: str = "") -> tuple[list[Row], PageRun]:
+    """The rows of a drawn page, or of its part drawn turned: graphs
+    numbered on from `before`, `caption` that of the figure round it.
+    `whole`: figures set sideways may be among its graphs still
+    (TurnedFigures raised then)."""
+    page = Page(pno, drawn.it, debug=opts.debug, turn=drawn.turn, unturn=drawn.unturn)
+    page.outer_caption = caption
+    run = PageRun(pdf, pno, opts, info, page)
+    run.before, run.whole, run.part = before, whole, part
     try:
-        return _page_rows(PageRun(pdf, pno, opts, info, page), pdf_page)
+        return _page_rows(run, pdf_page), run
     finally:
         PRODUCER.end()
         observe.end(page)
@@ -324,10 +394,24 @@ def extract_page(pdf: Document, pno: int, pdf_page: PDFPage, opts: Options, info
 _PROVENANCE_ENV = "PDFPOINTS_PROVENANCE"   # (devtools/provenance.py's switch: the why record tells what axes came to)
 
 
-def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
-    """extract_page's work, for its run `run`."""
-    pdf, pno, opts, info, page = run.pdf, run.pno, run.opts, run.info, run.page
-    page.debug = opts.debug
+_TEXTS_FEW = 5      # fewer texts than this on a page: its text may be outlines (9ec64a6328da: none)
+
+
+_TURN_PARTS_MAX = 4000   # a page's turn told by its outlined numbers on up to 4000 shapes (e093090c3552: 700)
+
+
+class _Drawing(NamedTuple):
+    """A page drawn, upright: its interpreter, and the turn read off it
+    (degrees, and the map back to PDF page points; 0 and None unturned)."""
+
+    it: Interpreter
+    turn: Turn
+    unturn: Callable[[Point], Point] | None
+
+
+def _draw_page(pdf: Document, pno: int, pdf_page: PDFPage, opts: Options) -> _Drawing | None:
+    """Draw page `pno`, again turned upright where its content is drawn
+    turned; None for a scanned page (no graph)."""
     it = Interpreter(pdf, pno)
     with timed("page: interpret"):
         it.run_page(pdf_page)
@@ -336,17 +420,27 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
         if opts.debug:
             print(f"[debug] page {pno}: a scanned page (one picture over the page, its text invisible "
                   "OCR): its strokes trace the scan, no graph", file=sys.stderr)
-        return []
+        return None
     if opts.debug and it.skipped_forms:
         print(f'[debug] page {pno}: {len(it.skipped_forms)} embedded diagram(s) by a program that draws no charts left unread ({", ".join(sorted(set(it.skipped_forms)))})', file=sys.stderr)
     if opts.debug and it.op_errors:
         for (op, kind), (n, msg) in sorted(it.op_errors.items()):
             print(f"[debug] page {int(pno)}: operator {op} raised {kind} {int(n)} time(s) (ignored): {msg}", file=sys.stderr)
     turn = page_turn(it.texts)
+    if not turn and sum(1 for t in it.texts if t.text.strip(" \ufffd")) < _TEXTS_FEW:
+        # (letters of no known character aside: pdf-stress seed 13's
+        # 652bd2b4af38, eight of them, all else outlines)
+        # (its text drawn as outlines: pdf-stress seed 21's 9ec64a6328da,
+        # a ggplot2 page turned by pdftocairo)
+        turn = page_turn(quarter_words(it.paths))
+        if not turn and sum(len(p.subpaths) for p in it.paths) <= _TURN_PARTS_MAX:
+            # (or its numbers alone, letters of no font known: pdf-stress
+            # seed 20's e093090c3552)
+            turn = page_turn(outlined_text(it.paths, page=Page(pno, it))[0] + [t for t in it.texts if not t.text.strip(" \ufffd")])
+    unturn: Callable[[Point], Point] | None = None
     if turn:
         # a page whose content is drawn turned is read turned upright
-        ctm, page.unturn = turn_matrix(pdf_page, turn)
-        page.turn = turn
+        ctm, unturn = turn_matrix(pdf_page, turn)
         it = Interpreter(pdf, pno)
         with timed("page: interpret again (turned)"):
             it.run_page(pdf_page, ctm)
@@ -358,33 +452,61 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
             print(f"[debug] page {pno}: invisible marker copies joined with their faces, {len(it.paths)} paths to {len(visible)} "
                   "(producer profile: invisible_copies)", file=sys.stderr)
         it.paths = visible
+    return _Drawing(it, turn, unturn)
+
+
+def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
+    """extract_page's work, for its run `run` on a drawn page."""
+    pdf, pno, opts, info, page = run.pdf, run.pno, run.opts, run.info, run.page
+    it = page.drawn
     # what the producer profiles say of this page's drawing: the tolerances
     # of positions and colours (producers.page_producers)
     page.producers = pp = page_producers(it.paths, pdf.source)
+    # (the producers and the tool guess read the whole drawing: the text
+    # stage keeps copies of a path once - normalise.copies)
+    page.all_paths = it.paths
     PRODUCER.start(run.pno, pp.tolerance_pt, pp.colour_tolerance)
     if opts.debug and pp.known:
         print(f'[debug] page {pno}: producer known ({", ".join(sorted({n for pr in pp.profiles for n in pr.names}))}): '
               f'tolerance {pp.tolerance_pt:g} pt', file=sys.stderr)
-    page.drawn = run.it = it
+    page.media = _mediabox(pdf_page) if not page.turn else None
     observe.start(page, it)
-    with timed("page: text"):
-        run.texts, run.text_parts, run.blobs = read_page_text(it, page=page, tracer=run.tracer)
-    observe.found(page, "text read", text_parts=run.text_parts)
-    # boxes that may hold notes: they excuse their text from the word limit
-    # of a graph and their dashed borders from being points
-    run.boxes = text_boxes(it.paths)
-    with timed("page: graphs"):
-        graphs = find_page_graphs(it, run.texts, run.boxes, pno, opts.debug, page=page)
-    # polar, radar and ternary charts: no x and y axes (graphs/radial.py);
-    # graphs of axes read in them are misreadings
-    charts = find_radial(it.paths, run.texts, page.graph_facts.axes, graphs)
-    if charts:
-        graphs = drop_covered_graphs(graphs, charts)
-        if opts.debug:
-            for c in charts:
-                print(f"[debug] page {pno} {c.kind} chart at {tuple(round(v, 2) for v in c.box)}",
-                      file=sys.stderr)
-    run.geometry, run.charts = graphs, charts
+    # (the text and graph stages read back while their code and the page are
+    # the same: stages/stage_cache.py, PDFPOINTS_STAGE_CACHE)
+    cached = stage_cache.wanted(run)
+    if cached and not stage_cache.checking() and stage_cache.load(run, it):
+        graphs, charts = run.geometry, run.charts
+    else:
+        capture = stage_cache.Capture(run) if cached else None
+        try:
+            with timed("page: text"):
+                run.texts, run.text_parts, run.blobs = read_page_text(it, page=page, tracer=run.tracer)
+            observe.found(page, "text read", text_parts=run.text_parts)
+            # boxes that may hold notes: they excuse their text from the word limit
+            # of a graph and their dashed borders from being points
+            run.boxes = text_boxes(it.paths)
+            with timed("page: graphs"):
+                graphs = find_page_graphs(it, run.texts, run.boxes, pno, opts.debug, page=page)
+            # polar, radar and ternary charts: no x and y axes (graphs/radial.py);
+            # graphs of axes read in them are misreadings
+            charts = find_radial(it.paths, run.texts, page.graph_facts.axes, graphs)
+            if charts:
+                graphs = drop_covered_graphs(graphs, charts)
+                if opts.debug:
+                    for c in charts:
+                        print(f"[debug] page {pno} {c.kind} chart at {tuple(round(v, 2) for v in c.box)}",
+                              file=sys.stderr)
+            run.geometry, run.charts = graphs, charts
+        finally:
+            printed, warned = capture.done() if capture is not None else ("", [])
+        if cached:
+            if stage_cache.checking():
+                was = stage_cache.kept_summary(run, it)
+                if was is not None and was != stage_cache.summary(run):
+                    raise AssertionError(f"stage cache: page {pno} kept {was} but read {stage_cache.summary(run)}")
+            stage_cache.save(run, it, printed, warned)
+    if run.whole and not page.turn and (sideways := turned_figures(graphs, run.texts, page=page) + turned_parts(it, graphs)):
+        raise TurnedFigures(sideways)
     observe.found(page, "graphs found", graphs=graphs, paths=it.paths, charts=charts, texts=run.texts)
     if CHECKING:
         check_step("page text and paths", texts=run.texts, paths=it.paths)
@@ -393,11 +515,12 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
         lines = unpaired_lines(pno, page.graph_facts.axes, graphs if graphs or not charts else [])
         info.why.extend(lines)
         if info.json:
-            info.page_why[pno] = lines
+            info.page_why[pno] = info.page_why.get(pno, []) + lines
     if not graphs and not charts:
         return []
     info.graphs += len(graphs) + len(charts)
-    info.graph_pages.append(pno)   # (named when no page gives points: cli)
+    if pno not in info.graph_pages:
+        info.graph_pages.append(pno)   # (named when no page gives points: cli)
     # graphs are numbered on each page from 1 (the user asked for this)
     run.first_no = 1
 
@@ -418,15 +541,15 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
     # (a graph whose data are a picture, with only its legend read, writes
     # nothing: stages.report.drop_raster_legends)
     rows = drop_raster_legends(described, rows, it.pictures,
-                               [(s["cx"], s["cy"]) for s in run.symbols if s.get("picture")])
+                               [(s.cx, s.cy) for s in run.symbols if s.picture])
     # (nor does one whose plot is a drawing flattened into slivers)
     rows = drop_flattened(pno, described, rows, it.paths, it.pictures, pdf.warn)
     run.rows = rows
-    renumber_graphs(described, rows)
+    renumber_graphs(described, rows, run.before)
     # (what the producers' habits mean for each graph's points)
     by_graph: dict[int, list[Row]] = {}
     for r in rows:
-        by_graph.setdefault(r["graph"], []).append(r)
+        by_graph.setdefault(r.graph, []).append(r)
     feat: dict[str, Any] | None = None
     for g in described:
         if g.get("producer") is not None and g.get("no"):
@@ -438,13 +561,13 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
             # in the JSON only - producers.fingerprint)
             box = _mediabox(pdf_page)
             if feat is None:
-                feat = page_features(it.paths, len(it.glyph_symbols), pdf.fonts, pdf.operator_pairs(pno), box)
+                feat = page_features(page.all_paths, len(it.glyph_symbols), pdf.fonts, pdf.operator_pairs(pno), box)
             hint = guess(graph_features(feat, g["rect"], box), producers_current().fingerprints)
             if hint is not None:
                 g["producer_guess"] = hint
     # (data points drawn as a picture in a plot: not read, but told of)
     warn_pictures(pno, described, it.pictures, pdf.warn,
-                  [(s["cx"], s["cy"]) for s in run.symbols if s.get("picture")])
+                  [(s.cx, s.cy) for s in run.symbols if s.picture])
     axis_names(pno, described, run.texts, info, page=page)
     # (how well each graph was read, from its mapped points and its labels:
     # written in the record of why it exists - stages.validate)
@@ -452,7 +575,8 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
         pdf.warn(w)
     why = why_lines(pno, described)
     info.why.extend(why)
-    if info.json and os.environ.get(_PROVENANCE_ENV):
+    if info.json:
+        # (what its axes came to, and the why of the page's other parts)
         why = info.page_why.get(pno, []) + why
     warn_twin_unsure(pno, described, rows, pdf.warnings)
     info.meta.extend(graph_meta(pno, described, rows))
@@ -486,7 +610,7 @@ def _drop_off_page(it: Interpreter, pdf_page: PDFPage) -> None:
     def off(b: Box) -> bool:
         return b[2] < x0 - m or b[0] > x1 + m or b[3] < y0 - m or b[1] > y1 + m
     it.paths[:] = [p for p in it.paths if not off(path_bbox(p))]
-    it.texts[:] = [t for t in it.texts if not t.get("bbox") or not off(t["bbox"])]
+    it.texts[:] = [t for t in it.texts if not label_box(t) or not off(t.bbox)]
 
 
 def _mediabox(pdf_page: PDFPage) -> Box | None:
@@ -515,7 +639,7 @@ def _chart_rows(run: PageRun, rows: list[Row]) -> tuple[list[Row], list[GraphOut
     cgraphs_out = for_output(told)
     if CHECKING:
         check_step("radial chart titles", described=cgraphs_out)
-    out = list(rows) + [Row(r) for r in radial_rows(run.pno, charts, cgraphs_out, it.paths, texts)]
+    out = list(rows) + [Row.of(r) for r in radial_rows(run.pno, charts, cgraphs_out, it.paths, texts)]
     ordered = order_graphs(graphs + cgraphs_out)
     merged = list(graphs)
     for g in cgraphs_out:
@@ -525,7 +649,7 @@ def _chart_rows(run: PageRun, rows: list[Row]) -> tuple[list[Row], list[GraphOut
         merged.insert(at, g)
     rank = {id(g): i for i, g in enumerate(merged)}
     by_no = {g["no"]: rank[id(g)] for g in merged}
-    out.sort(key=lambda r: by_no.get(r["graph"], 0))      # (stable: each graph's rows in order)
+    out.sort(key=lambda r: by_no.get(r.graph, 0))      # (stable: each graph's rows in order)
     return out, merged
 
 
@@ -538,7 +662,7 @@ def _graph_rows(run: PageRun) -> list[Row]:
 
     # titles and turned graphs before anything that reads text around a
     # graph (legends, twin scales): the graphs as found become the graphs
-    # described (the same dicts: stages.titles.described)
+    # described (the same dicts: stages.titles.describe_graphs)
     graphs = describe_graphs(run.geometry, texts, run.symbols, run.first_no, opts.debug, page=page)
     share_pair_titles(graphs, texts, run.symbols, page=page)
     # (panels named under their x names, or by strips outlined darker)
@@ -547,7 +671,13 @@ def _graph_rows(run: PageRun) -> list[Row]:
     # (lattices of panels, once titles are known: one graph each)
     by_x = page.index.get("paths by x", it.paths, lambda: PathsByX(it.paths))
     find_lattices(graphs, texts, by_x.between, page=page)
+    run.symbols = drop_title_marks(run.symbols, graphs, texts)
     observe.found(page, "titles", graphs=graphs, texts=texts, symbols=run.symbols)
+    # (the program is judged by the whole drawing, copies and all:
+    # normalise.copies keeps each copy once for the reading)
+    if page.all_paths is not it.paths:
+        by_x = page.index.get("all paths by x", page.all_paths, lambda: PathsByX(page.all_paths))
+    moved_scales: MovedScales = {}
     for g in graphs:
         x0, _, x1, _ = g["rect"]
         mine = by_x.between(x0 - _COLUMN_FRAC * (x1 - x0), x1 + _COLUMN_FRAC * (x1 - x0))
@@ -558,6 +688,7 @@ def _graph_rows(run: PageRun) -> list[Row]:
         g["producer"] = prof = graph_profile(g["rect"], mine, run.pdf.source)
         warn_point_loss(prof, run.pdf.warn)
         warn_version(prof, run.pdf.warn)
+        tick_figures(g, prof, g["tool_guess"], mine, moved_scales, run.pdf.warn)
         if prof is None and (run.info.json or run.info.habits):
             notes = coverage_notes(graph_source(g["rect"], mine) or run.pdf.source)
             if notes:
@@ -578,8 +709,8 @@ def _graph_rows(run: PageRun) -> list[Row]:
     # beside the symbols, not as two more keys of each - which made
     # discrate-041-43's 720 000 bars dicts of twelve keys, 190 bytes more
     # than ten - for the drawing steps of the symbols there now)
-    wanted = {s["idx"] for s in run.symbols}
-    run.drawn = {p.idx: p.draw for p in it.paths if p.idx in wanted}
+    wanted = {s.idx for s in run.symbols}
+    run.drawn = {p.idx: p.draw for p in page.all_paths if p.idx in wanted}   # (copies too: normalise.copies)
     def call(step: NamingStep) -> None:
         with observe.changes(page, run.symbols, "naming " + step.name):
             step.run(run)

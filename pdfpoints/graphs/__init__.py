@@ -4,6 +4,8 @@ looked up once built.
 The steps of building graphs (GRAPH_STEPS) run in order on one search
 (GraphSearch), each changing its pairs of axes or its graphs:
 
+  strip_sides       an axis set off from its plot by a facet strip moved to
+                    the plot's side (pairing.py)
   lined_axes        axes with lines preferred (pairing.py)
   corner_pairs      axes meeting at corners; an axis borrowed along a row
                     or column when it shares the scale (pairing.py)
@@ -13,12 +15,15 @@ The steps of building graphs (GRAPH_STEPS) run in order on one search
   pair_graphs       each pair a graph with its plot box (pairing.py)
   twin_graphs       one plot with two scales joined; reading order (twins.py)
   stacked_band_graphs  one frame divided into bands, a scale each (bands.py)
-  panel_graphs      panels of small multiples, framed or open (panels.py)
+  panel_graphs      panels of small multiples, framed or open (shared_panels.py)
   same_plot_graphs  one plot found twice (panels.py)
   broken_axis_graphs  two stretches of one broken axis joined (broken.py)
   facet_graphs      the cells of facet grids, named by their strips (facets.py)
   row_scale_graphs  small multiples on one y scale (sharing.py)
+  frame_twin_graphs  a frame beside a graph, of its size, on its scales (sharing.py)
+  strip_cell_graphs  a frame under a strip, on its column's and row's scales (sharing.py)
   grid_cell_graphs  a grid's cell with no labels of its own (sharing.py)
+  twin_rows         a row of panels on two scales, labelled at its ends (twins.py)
   no_table_graphs   tables and text are no graphs (nongraphs.py)
   resolve_graphs    the proposals made one consistent set (resolve.py)
 
@@ -51,11 +56,19 @@ from .lookup import graph_rotation as graph_rotation
 from .lookup import graphs_at as graphs_at
 from .lookup import nearest_to_frame as nearest_to_frame
 from .lookup import set_graph_backgrounds as set_graph_backgrounds
-from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs
+from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs, strip_sides
 from .panels import same_plot_graphs
 from .plotboxes import find_plot_boxes, match_plot_boxes
-from .sharing import grid_cell_graphs, row_panels, row_scale_graphs, stacked_panels
-from .twins import twin_graphs
+from .shared_panels import panel_graphs
+from .sharing import (
+    frame_twin_graphs,
+    grid_cell_graphs,
+    row_panels,
+    row_scale_graphs,
+    stacked_panels,
+    strip_cell_graphs,
+)
+from .twins import twin_graphs, twin_rows
 from .unread import unread_scale_graphs
 
 if TYPE_CHECKING:
@@ -75,7 +88,7 @@ class GraphSearch:
         self.ys = [a for a in axes if a["orient"] == "y"]
         self.pairs: set[tuple[int, int]] = set()
         self.pair_by: dict[tuple[int, int], str] = {}        # pair -> the step that chose it
-        self.graphs = []
+        self.graphs: list[GraphGeometry] = []
         # the regions that look like plots, found from the drawing before
         # any pairing (graphs.plotboxes)
         self.plot_boxes = find_plot_boxes(paths, page)
@@ -109,12 +122,11 @@ def no_table_graphs(s: GraphSearch) -> None:
     s.graphs = drop_tables(s.graphs, s.texts, s.debug, s.boxes, s.paths, page=s.page)
 
 
-# the steps of building graphs, in order (each sees what those before made;
-# producers/habits/r.py plugs panel_graphs in after twin_graphs)
+# the steps of building graphs, in order (each sees what those before made)
 GraphStep = Step[Callable[[GraphSearch], None]]
 GRAPH_STEPS: PlugPoint[GraphStep] = PlugPoint("GRAPH_STEPS", [Step(f.__name__, f, f.__doc__) for f in (
-    lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs,
-    stacked_band_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, grid_cell_graphs, unread_scale_graphs,
+    strip_sides, lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs, panel_graphs,
+    stacked_band_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, frame_twin_graphs, strip_cell_graphs, grid_cell_graphs, twin_rows, unread_scale_graphs,
     no_table_graphs,
     resolve_graphs)])
 

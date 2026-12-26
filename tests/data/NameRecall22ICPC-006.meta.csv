@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,words_counter,1,CDFs comparing the distributions of scores achieved with the different names for the 5 functions.,Matplotlib v3.4.2,matplotlib,377,0,1,0,1

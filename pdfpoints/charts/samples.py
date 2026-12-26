@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from typing import Literal, NamedTuple
 
-from ..geometry import bbox_of, capsule, height, rect_of, vertices, width
+from ..geometry import bbox_of, capsule, height, mid_x, rect_of, vertices, width
 from ..model import RGB, Box, Path, Point, Subpath
-from ..scope import PageCache
+from ..scope import once_a_page
+from ..spatial import SortedIndex
 
 _SAMPLE_LEVEL_PT = 0.05  # a line sample is level within 0.05 pt
 _SAMPLE_MAX_PT = 60      # and under 60 pt long
@@ -40,10 +41,10 @@ class Sample(NamedTuple):
     outline: Box                 # the subpath's own box
 
     @property
-    def style(self) -> tuple[str]:
-        """The line style the piece shows: dashed (dashes, dots and stroked
-        dash patterns) or solid."""
-        return ("dashed",) if self.kind in ("dash", "dot", "capsule-dash") or self.dash else ("solid",)
+    def dashed(self) -> bool:
+        """Is the line shown dashed (dashes, dots and stroked dash
+        patterns), not solid?"""
+        return self.kind in ("dash", "dot", "capsule-dash") or bool(self.dash)
 
 
 def sample_piece(p: Path, sp: Subpath) -> Sample | None:
@@ -99,15 +100,16 @@ def sample_piece(p: Path, sp: Subpath) -> Sample | None:
 
 # (the samples of a path list, found once a page: a line legend is looked
 # for once a graph - lattice-panels' 216 panels)
-_SAMPLES: PageCache[int, tuple[list[Path], int, list[Sample]]] = PageCache()
+@once_a_page
+def samples_by_place(paths: list[Path]) -> SortedIndex[tuple[int, Sample]]:
+    """The legend sample pieces, each with its place in drawing order, by
+    the middle of their outlines across the page (a page of 30 graphs asks
+    30 times for those near one of them)."""
+    return SortedIndex(enumerate(legend_samples(paths)), key=lambda q: mid_x(q[1].outline))
 
 
+@once_a_page
 def legend_samples(paths: list[Path]) -> list[Sample]:
     """Every legend sample piece among the paths, in drawing order (once
     for each path list of a page)."""
-    got = _SAMPLES.get(id(paths))
-    if got is not None and got[0] is paths and got[1] == len(paths):
-        return got[2]
-    out = [sm for p in paths for sp in p.subpaths if (sm := sample_piece(p, sp)) is not None]
-    _SAMPLES[id(paths)] = (paths, len(paths), out)
-    return out
+    return [sm for p in paths for sp in p.subpaths if (sm := sample_piece(p, sp)) is not None]

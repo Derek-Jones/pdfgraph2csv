@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,box-min,,0,Ant,13.4099999039,darkslategray,#3f3f3f
+1,2,box-q1,,0,Ant,22.8400001334,darkslategray,#3f3f3f
+1,2,box-median,,0,Ant,30.0899998853,darkslategray,#3f3f3f
+1,2,box-q3,,0,Ant,36.8199997225,darkslategray,#3f3f3f
+1,2,box-max,,0,Ant,49.24999982,darkslategray,#3f3f3f

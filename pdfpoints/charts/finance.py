@@ -8,26 +8,28 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ..geometry import height, median, mid_x, vertices, width
-from ..model import RGB, Box, GraphOut, Path, Symbol
+from ..model import RGB, Bar, Box, GraphOut, Path, Point, Shape, Symbol
 
-PRICE_SHAPES = ("candle-high", "candle-body", "candle-low", "ohlc-open", "ohlc-high", "ohlc-low", "ohlc-close")
+PRICE_SHAPES: tuple[Shape, ...] = ("candle-high", "candle-body", "candle-low", "ohlc-open", "ohlc-high", "ohlc-low", "ohlc-close")
 _DAYS_MIN = 5          # a price chart has five days or more
 _ON_STROKE_PT = 0.5    # a body or tick on its high-low stroke: within 0.5 pt
 _UPRIGHT_PT = 0.05     # a high-low stroke upright within 0.05 pt
 _TICK_MAX_FRAC = 0.6   # a tick at most 0.6 of the spacing between days long
 _DAYS_SHARE = 0.8      # bodies or tick pairs on 80% of the strokes
+_CAP_CENTRE_FRAC = 0.1  # cheyette2024limited-010-12: a level stroke centred on its upright, within a tenth of its length (0.0), is an error bar's cap
 _DAYS_MAX = 5000       # (more upright strokes: no price chart - plus markers, ESEUR-102's 81 942)
 _WICK_SHARE = 0.5      # half the candles or more with a wick past their body
 _APART_SHARE = 0.5     # and half the bodies or more apart from the next (heat map tiles abut)
 _GRID_EDGE_FRAC = 0.01 # an upright reaching both plot edges (within 1% of its height): a grid line
 _SAME_BODY_SHARE = 0.8 # 80% of the bodies or more one height (not zero): markers on error bars
+_ONE_FOOT_PT = 0.1       # green-fuzzing-011: bodies standing on one level within 0.1 pt (0.0) are bars
 _BODY_MIN_PT = 0.3     # a candle's body is over 0.3 pt wide (EAST_2017_paper_4-006: dots of 0.06 pt)
 
 
 def _segments(p: Path) -> list[tuple[tuple[float, float], tuple[float, float]]]:
     """The straight two-point strokes of a path (a LineCollection draws
     each as a subpath of its own)."""
-    out = []
+    out: list[tuple[Point, Point]] = []
     if not p.stroke:
         return out
     for sp in p.subpaths:
@@ -40,7 +42,7 @@ def _segments(p: Path) -> list[tuple[tuple[float, float], tuple[float, float]]]:
 def _bodies(p: Path) -> list[Box]:
     """The filled axis-aligned rectangles of a path (a zero-height one, a
     doji's body, too)."""
-    out = []
+    out: list[Box] = []
     if not p.fill:
         return out
     for sp in p.subpaths:
@@ -55,11 +57,18 @@ def _bodies(p: Path) -> list[Box]:
     return out
 
 
-def _day(shape: str, x: float, y: float, rgb: RGB | None, idx: int) -> Symbol:
+def _day(shape: Shape, x: float, y: float, rgb: RGB | None, idx: int) -> Symbol:
     """One price of a day (a wick end, an open or close tick): a whole
     Symbol record (a partial one, completed by copying, broke typeguard on
     osdi23-berger pages 8 and 11)."""
-    return {"shape": shape, "cx": x, "cy": y, "size": 0.0, "filled": True, "rgb": rgb, "idx": idx}
+    return Symbol(shape=shape, cx=x, cy=y, size=0.0, filled=True, rgb=rgb, idx=idx)
+
+
+def _cap(level: tuple[float, float, float, int], x: float) -> bool:
+    """Does a level stroke stand across the upright at x, no open or close
+    tick on one side of it (caps 0.9 pt wide, both their ends within the
+    tolerance of the upright: cheyette2024limited-010-12)?"""
+    return abs((level[0] + level[1]) / 2 - x) <= _CAP_CENTRE_FRAC * (level[1] - level[0])
 
 
 def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], list[Box]]:
@@ -114,7 +123,9 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
                 bodies.append((r, p.fill_rgb, p.idx))
     if not _DAYS_MIN <= len(ups) <= _DAYS_MAX:
         return [], []
-    ups.sort()
+    # (by place, then colour: a stroke in a pattern has none - pg2c's
+    # insets-lm-matplotlib-pdf-808f-uncolour-some)
+    ups.sort(key=lambda u: (*u[:3], u[3] or (), u[4]))
     # (strokes and bodies filed by place: a lookup each, not a pass over all)
     cell = tol
 
@@ -143,15 +154,15 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         body = [(r, c, i) for r, c, i in near(by_centre, x)
                 if abs(mid_x(r) - x) <= tol and width(r) <= spacing and
                 lo - tol <= r[1] and r[3] <= hi + tol]
-        left = [lv for lv in near(by_right, x) if abs(lv[1] - x) <= tol and x - lv[0] <= _TICK_MAX_FRAC * spacing and
+        left = [lv for lv in near(by_right, x) if abs(lv[1] - x) <= tol and x - lv[0] <= _TICK_MAX_FRAC * spacing and not _cap(lv, x) and
                 lo - tol <= lv[2] <= hi + tol]
-        right = [lv for lv in near(by_left, x) if abs(lv[0] - x) <= tol and lv[1] - x <= _TICK_MAX_FRAC * spacing and
+        right = [lv for lv in near(by_left, x) if abs(lv[0] - x) <= tol and lv[1] - x <= _TICK_MAX_FRAC * spacing and not _cap(lv, x) and
                  lo - tol <= lv[2] <= hi + tol]
         if body:
             r, c, i = max(body, key=lambda b: b[0][2] - b[0][0])
             used.append(r)
-            mid: Symbol = {"shape": "candle-body", "cx": x, "cy": r[3], "floor_y": r[1], "size": r[2] - r[0],
-                           "filled": True, "rgb": c, "idx": i}
+            mid: Symbol = Bar(shape="candle-body", cx=x, cy=r[3], floor_y=r[1], size=r[2] - r[0],
+                           filled=True, rgb=c, idx=i)
             candles += [_day("candle-high", x, hi, rgb, idx), mid, _day("candle-low", x, lo, rgb, idx)]
         elif left and right:
             o = min(left, key=lambda lv: lv[0])
@@ -164,8 +175,8 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         # (real candles: wicks reaching past their bodies, bodies standing
         # apart - not a heat map's tiles with lines through them,
         # 2602.04824v1-010 and Energy-Efficient_GPU_AllocFreqMan-008)
-        wicks = sum(1 for k in range(n) if candles[3 * k]["cy"] > candles[3 * k + 1]["cy"] + tol or
-                    candles[3 * k + 2]["cy"] < candles[3 * k + 1]["floor_y"] - tol)
+        wicks = sum(1 for k in range(n) if candles[3 * k].cy > candles[3 * k + 1].cy + tol or
+                    candles[3 * k + 2].cy < (candles[3 * k + 1].floor_y or 0.0) - tol)
         def alone(r: Box) -> bool:
             # (no other filled rectangle touching its sides, level with it)
             w, cx = width(r), mid_x(r)
@@ -184,7 +195,10 @@ def find_price_days(graph: GraphOut, paths: list[Path]) -> tuple[list[Symbol], l
         hs = sorted(height(r) for r in used)
         mh = hs[len(hs) // 2]
         one_size = mh > tol and sum(1 for h in hs if abs(h - mh) <= tol) >= _SAME_BODY_SHARE * len(hs)
-        if wicks >= _WICK_SHARE * n and apart >= _APART_SHARE * len(used) and not one_size:
+        # (bodies all from one level are bars, their error bars for wicks:
+        # green-fuzzing-011's panels of near-zero bars)
+        on_foot = max(r[1] for r in used) - min(r[1] for r in used) <= _ONE_FOOT_PT
+        if not on_foot and wicks >= _WICK_SHARE * n and apart >= _APART_SHARE * len(used) and not one_size:
             return candles, used
     # (open and close level, ticks of one length either side, on 80% of the
     # days or more: plus markers on error bars, their bar the stroke -

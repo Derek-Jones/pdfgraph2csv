@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,3.2,"Erdös–Rényi random graphs with N = 20 and p = 0.2. (a) Three networks showing random examples. (b) Histograms of the density, transitivity, and average shortest path length (ASPL) observed for 1,000 random graphs.",,,17,0.13,0.28,0,0.06
+1,2,,3.2,"Erdös–Rényi random graphs with N = 20 and p = 0.2. (a) Three networks showing random examples. (b) Histograms of the density, transitivity, and average shortest path length (ASPL) observed for 1,000 random graphs.",,,36,0,0.35,0,0.008
+1,3,,3.2,"Erdös–Rényi random graphs with N = 20 and p = 0.2. (a) Three networks showing random examples. (b) Histograms of the density, transitivity, and average shortest path length (ASPL) observed for 1,000 random graphs.",,,108,1.84,3.37,0,0.015

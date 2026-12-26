@@ -19,13 +19,20 @@ from ...geometry import (
     vertices,
 )
 from ...model import Box, GraphOut, LinePiece, LineSeries, Path, Point
-from ..bars import inner_frames
+from ..bar_rules import inner_frames
 from ..common import LINE_TOL_FRAC
 from .dashed import dashed_lines
 from .outlined import outlined_lines
 from .resample import at_slots, regrid
 from .shared import SAME_POINT_PT
-from .stroked import drop_arrowheads, on_frame, staircase, step_points, stroked_lines
+from .stroked import (
+    drop_arrowheads,
+    on_frame,
+    staircase,
+    step_points,
+    stroked_lines,
+    without_arrows,
+)
 
 _SERIES_MIN = 3        # a line series has 3 points or more
 
@@ -33,7 +40,7 @@ _SERIES_MIN = 3        # a line series has 3 points or more
 def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] = ()) -> list[LineSeries]:
     """Data lines of a line chart without markers, so that such a chart
     still gives its data.  Returns a list of series, each {"points": [(x,
-    y), ...], "rgb", "style", "idx"}:
+    y), ...], "rgb", "dashed", "width", "idx"}:
       * stroked polylines: their corners (pieces that continue each other
         are joined first);
       * dashed lines drawn as many small filled dashes (some programs
@@ -48,6 +55,7 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
     (1209.1411v2-012's inset, its axes drawn as lines with no frame: its
     curves went to the panel around it as well)."""
     rect, tol, inside = _plot_inside(graph, paths, insets)
+    paths = without_arrows(paths, rect)
     stroked = regrid(stroked_lines(paths, inside, rect, tol))
     drawn = {id(s) for s in stroked}
     dashed = dashed_lines(graph, paths, inside)
@@ -65,8 +73,15 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
         # and are taken once
         if id(s) in drawn:
             pts = list(s["pts"])
+            # (its pieces truly level or upright: a dense trace, its
+            # vertices 0.065 pt apart along x, has slanted pieces among
+            # them that pass for upright - the user's 12-BA715-028, an
+            # MCMC trace of 1580 vertices read as 160)
+            slanted = sum(1 for a, b in zip(pts, pts[1:])
+                          if abs(b[0] - a[0]) > SAME_POINT_PT and abs(b[1] - a[1]) > SAME_POINT_PT)
             if all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= SAME_POINT_PT
-                   for a, b in zip(pts, pts[1:])) and staircase(pts):
+                   for a, b in zip(pts, pts[1:])) and staircase(pts) and \
+                    slanted <= _STEP_SLANTED_FRAC * (len(pts) - 1):
                 pts = step_points(pts)
         else:
             pts = []
@@ -80,6 +95,10 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
         side = len(pts) <= _SIDE_LINE_CORNERS and \
             max(q[1] for q in pts) - min(q[1] for q in pts) >= _SIDE_LINE_SPAN * (rect[3] - rect[1]) and \
             any(all(abs(q[0] - e) <= _SIDE_LINE_PT for q in pts) for e in (rect[0], rect[2]))
+        # (nor strokes of no length on that side: ticks scaled to nothing -
+        # pdf-stress seed 20's 84a3e97abb6e, seven on its y axis)
+        side = side or (all(math.dist(q, pts[0]) <= SAME_POINT_PT for q in pts) and
+                        any(abs(pts[0][0] - e) <= _SIDE_LINE_PT for e in (rect[0], rect[2])))
         if len(pts) >= _SERIES_MIN and not on_frame(pts, rect, tol) and not side:
             out.append({**s, "points": pts})
         elif len(pts) == _SERIES_MIN - 1 and id(s) in drawn and not on_frame(pts, rect, tol) and not side and \
@@ -95,15 +114,16 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
     spans: dict[tuple, list[tuple[float, float]]] = {}
     for s in out:
         xs = [q[0] for q in s["points"]]
-        spans.setdefault((s["rgb"], s.get("style")), []).append((min(xs), max(xs)))
+        spans.setdefault((s["rgb"], s["dashed"], s["width"]), []).append((min(xs), max(xs)))
     for s in pieces:
         lo, hi = sorted((s["points"][0][0], s["points"][1][0]))
-        own = spans.get((s["rgb"], s.get("style")))
+        own = spans.get((s["rgb"], s["dashed"], s["width"]))
         if own and all(lo > b or hi < a for a, b in own):
             out.append(s)
     return drop_arrowheads(out, rect, paths)
 
 
+_STEP_SLANTED_FRAC = 0.1  # a step plot: a tenth of its pieces slanted at most (12-BA715-028's trace: 0.53)
 _SIDE_LINE_PT = 2.0   # a line wholly within 2 pt of the plot's left or right side is its axis (ssrn-282172-031)
 _SIDE_LINE_CORNERS = 3  # of 3 corners at most (ssrn-282172-031: 3; 2308.00088v1-005's spectrum rises along its side)
 _SIDE_LINE_SPAN = 0.5   # running half the plot's height or more (ssrn-282172-031: all of it)
@@ -135,7 +155,7 @@ def slope_lines(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
         if at[0] == at[1] or any(abs(c - q[0]) > _SLOPE_END_PT for c, q in zip(at, pts)):
             continue
         a, b = sorted(pts)
-        out.append({"pts": [a, b], "points": [a, b], "rgb": p.stroke_rgb, "style": ("solid", 1.0),
+        out.append({"pts": [a, b], "points": [a, b], "rgb": p.stroke_rgb, "dashed": False, "width": 1.0,
                     "idx": p.idx})
     return out if len(out) >= _SLOPE_MIN else []
 

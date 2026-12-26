@@ -1,0 +1,16 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant,P1,16.99916629,steelblue,#1f77b4
+1,1,bar,,0,Bee,P1,55.00029541,steelblue,#1f77b4
+1,1,bar,,0,Cat,P1,99.99989059,steelblue,#1f77b4
+1,1,bar,,0,Dog,P1,22.99980525,steelblue,#1f77b4
+1,1,bar,,0,Eel,P1,66.99938511,steelblue,#1f77b4
+1,1,bar,,0,Fox,P1,52.00024946,steelblue,#1f77b4
+1,1,bar,,0,Gnu,P1,71.9994617,steelblue,#1f77b4
+1,1,bar,,0,Ant,P2,40.99898686,steelblue,#1f77b4
+1,1,bar,,0,Bee,P2,66.99938511,steelblue,#1f77b4
+1,1,bar,,0,Cat,P2,33.00050548,steelblue,#1f77b4
+1,1,bar,,0,Dog,P2,4.50061598,steelblue,#1f77b4
+1,1,bar,,0,Eel,P2,90.99920568,steelblue,#1f77b4
+1,1,bar,,0,Ant,P3,52.00024946,steelblue,#1f77b4
+1,1,bar,,0,Bee,P3,8.0006696,steelblue,#1f77b4
+1,1,bar,,0,Cat,P3,31.00047484,steelblue,#1f77b4

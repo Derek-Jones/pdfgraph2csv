@@ -1,0 +1,61 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,value,color,color_hex,label
+1,5,tile,,0,Opus 5.5,Molecular perception,8.7,lightgray,#c7d1e8,+8.7
+1,5,tile,,0,Opus 5.5,RNA folding,-48.5,palevioletred,#de8e9e,-48.5
+1,5,tile,,0,Opus 5.5,"Signal, image, statistics",21.4,lightsteelblue,#b0bede,+21.4
+1,5,tile,,0,Opus 5.5,"Force fields, docking",0.7,gainsboro,#d8deef,+0.7
+1,5,tile,,0,Opus 5.5,"Data formats, units",28.4,lightsteelblue,#a9b7da,+28.4
+1,5,tile,,0,Opus 5.5,3D structure geometry,31,lightsteelblue,#a7b5d9,+31.0
+1,5,tile,,0,Opus 5.5,Crystallography,34,lightsteelblue,#a4b3d7,+34.0
+1,5,tile,,0,Opus 5.5,"Quantum, phonons",59.5,darkgray,#899cc9,+59.5
+1,5,tile,,0,Opus 5.5,"Spectra, chromatograms",26.2,lightsteelblue,#abb9db,+26.2
+1,5,tile,,0,Opus 5.5,Sequence search,45.1,lightsteelblue,#98aad1,+45.1
+1,5,tile,,0,Opus 5.5,Sequencing reads,90.2,steelblue,#6278b5,+90.2
+1,5,tile,,0,Opus 5.5,Circuits,39.5,lightsteelblue,#9eaed4,+39.5
+1,5,tile,,0,Astra,Molecular perception,5.9,gainsboro,#cdd6ea,+5.9
+1,5,tile,,0,Astra,RNA folding,22.1,lightsteelblue,#b0bdde,+22.1
+1,5,tile,,0,Astra,"Signal, image, statistics",15.6,lightsteelblue,#b8c4e2,+15.6
+1,5,tile,,0,Astra,"Force fields, docking",30.8,lightsteelblue,#a7b5d9,+30.8
+1,5,tile,,0,Astra,"Data formats, units",23,lightsteelblue,#afbcdd,+23.0
+1,5,tile,,0,Astra,3D structure geometry,10.5,lightsteelblue,#c3cde6,+10.5
+1,5,tile,,0,Astra,Crystallography,15.2,lightsteelblue,#bac6e3,+15.2
+1,5,tile,,0,Astra,"Quantum, phonons",7.5,lightgray,#c9d2e9,+7.5
+1,5,tile,,0,Astra,"Spectra, chromatograms",33.9,lightsteelblue,#a4b3d7,+33.9
+1,5,tile,,0,Astra,Sequence search,30.6,lightsteelblue,#a7b5d9,+30.6
+1,5,tile,,0,Astra,Sequencing reads,17.2,lightsteelblue,#b5c2e1,+17.2
+1,5,tile,,0,Astra,Circuits,37.6,lightsteelblue,#a0b0d5,+37.6
+1,5,tile,,0,Sol,Molecular perception,-1.3,lavender,#dce2f1,-1.3
+1,5,tile,,0,Sol,RNA folding,10.8,lightsteelblue,#c3cde6,+10.8
+1,5,tile,,0,Sol,"Signal, image, statistics",7.8,lightgray,#c9d2e9,+7.8
+1,5,tile,,0,Sol,"Force fields, docking",10.9,lightsteelblue,#c3cde6,+10.9
+1,5,tile,,0,Sol,"Data formats, units",7.9,lightgray,#c9d2e9,+7.9
+1,5,tile,,0,Sol,3D structure geometry,8.4,lightgray,#c7d1e8,+8.4
+1,5,tile,,0,Sol,Crystallography,11.5,lightsteelblue,#c1cce6,+11.5
+1,5,tile,,0,Sol,"Quantum, phonons",10.6,lightsteelblue,#c3cde6,+10.6
+1,5,tile,,0,Sol,"Spectra, chromatograms",19.6,lightsteelblue,#b2bfdf,+19.6
+1,5,tile,,0,Sol,Sequence search,20,lightsteelblue,#b2bfdf,+20.0
+1,5,tile,,0,Sol,Sequencing reads,8.3,lightgray,#c7d1e8,+8.3
+1,5,tile,,0,Sol,Circuits,40.5,lightsteelblue,#9dadd4,+40.5
+1,5,tile,,0,Terra,Molecular perception,-0.1,lavender,#d9e0ef,-0.1
+1,5,tile,,0,Terra,RNA folding,30.9,lightsteelblue,#a7b5d9,+30.9
+1,5,tile,,0,Terra,"Signal, image, statistics",8.5,lightgray,#c7d1e8,+8.5
+1,5,tile,,0,Terra,"Force fields, docking",19.3,lightsteelblue,#b3c0e0,+19.3
+1,5,tile,,0,Terra,"Data formats, units",4.5,gainsboro,#cfd7eb,+4.5
+1,5,tile,,0,Terra,3D structure geometry,14.2,lightsteelblue,#bbc7e3,+14.2
+1,5,tile,,0,Terra,Crystallography,8.9,lightgray,#c7d1e8,+8.9
+1,5,tile,,0,Terra,"Quantum, phonons",-6.6,whitesmoke,#eef1f8,-6.6
+1,5,tile,,0,Terra,"Spectra, chromatograms",20.4,lightsteelblue,#b1bedf,+20.4
+1,5,tile,,0,Terra,Sequence search,13.5,lightsteelblue,#bdc8e4,+13.5
+1,5,tile,,0,Terra,Sequencing reads,15.8,lightsteelblue,#b8c4e2,+15.8
+1,5,tile,,0,Terra,Circuits,28.1,lightsteelblue,#aab8db,+28.1
+1,5,tile,,0,Pooled,Molecular perception,3.3,gainsboro,#d2d9ec,+3.3
+1,5,tile,,0,Pooled,RNA folding,3.8,gainsboro,#d0d8ec,+3.8
+1,5,tile,,0,Pooled,"Signal, image, statistics",13.3,lightsteelblue,#bec9e4,+13.3
+1,5,tile,,0,Pooled,"Force fields, docking",15.4,lightsteelblue,#bac6e3,+15.4
+1,5,tile,,0,Pooled,"Data formats, units",15.9,lightsteelblue,#b8c4e2,+15.9
+1,5,tile,,0,Pooled,3D structure geometry,16,lightsteelblue,#b8c4e2,+16.0
+1,5,tile,,0,Pooled,Crystallography,17.4,lightsteelblue,#b5c2e1,+17.4
+1,5,tile,,0,Pooled,"Quantum, phonons",17.8,lightsteelblue,#b5c2e1,+17.8
+1,5,tile,,0,Pooled,"Spectra, chromatograms",25,lightsteelblue,#adbadc,+25.0
+1,5,tile,,0,Pooled,Sequence search,27.3,lightsteelblue,#aab9db,+27.3
+1,5,tile,,0,Pooled,Sequencing reads,32.9,lightsteelblue,#a4b4d8,+32.9
+1,5,tile,,0,Pooled,Circuits,36.4,lightsteelblue,#a1b0d6,+36.4

@@ -1,27 +1,255 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,open-diamond,,0,#1,1387.10654031961,black,#000000
-1,2,box-min,,0,#1,1215.49637454722,black,#000000
-1,2,box-q1,,0,#1,1296.61017024697,black,#000000
-1,2,box-median,,0,#1,1376.51332114286,black,#000000
-1,2,box-q3,,0,#1,1476.39225257143,black,#000000
-1,2,box-max,,0,#1,1476.39225257143,black,#000000
-1,2,filled-circle,,0,#2,1750.302655,black,#000000
-1,2,open-diamond,,0,#2,1396.18644346731,black,#000000
-1,2,box-min,,0,#2,1206.41645733656,black,#000000
-1,2,box-q1,,0,#2,1302.66343885714,black,#000000
-1,2,box-median,,0,#2,1384.98789714286,black,#000000
-1,2,box-q3,,0,#2,1481.23486742857,black,#000000
-1,2,box-max,,0,#2,1736.07747428571,black,#000000
-1,2,filled-circle,,0,#3,343.825703,black,#000000
-1,2,open-diamond,,0,#3,1387.10654031961,black,#000000
-1,2,box-min,,0,#3,1216.70701809201,black,#000000
-1,2,box-q1,,0,#3,1302.05811205811,black,#000000
-1,2,box-median,,0,#3,1401.93704914286,black,#000000
-1,2,box-q3,,0,#3,1478.81356,black,#000000
-1,2,box-max,,0,#3,1615.61742971429,black,#000000
-1,2,open-diamond,,0,#4,1387.71186719613,black,#000000
-1,2,box-min,,0,#4,1202.7844985569,black,#000000
-1,2,box-q1,,0,#4,1297.82082417433,black,#000000
-1,2,box-median,,0,#4,1383.77724342857,black,#000000
-1,2,box-q3,,0,#4,1470.94431085714,black,#000000
-1,2,box-max,,0,#4,1658.59563657143,black,#000000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,filled-circle,,0,#1,In−the−lab subjects,2921.78209,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2789.75242,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3424.9222,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2953.89742,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,4452.61263,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3482.01611,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,4848.70165,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2882.53002,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2796.88916,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3178.7047,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3667.57133,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3153.72611,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,4609.62089,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3357.12318,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2861.11981,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3110.90568,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2871.82492,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,2889.66676,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3246.50372,black,#000000
+1,2,filled-circle,,0,#1,In−the−lab subjects,3103.76894,black,#000000
+1,2,open-diamond,,0,#1,In−the−lab subjects,1241.080019278,black,#000000
+1,2,box-min,,0,#1,In−the−lab subjects,677.277608358,black,#000000
+1,2,box-q1,,0,#1,In−the−lab subjects,677.277608358,black,#000000
+1,2,box-median,,0,#1,In−the−lab subjects,948.473721228,black,#000000
+1,2,box-q3,,0,#1,In−the−lab subjects,1490.865894897,black,#000000
+1,2,box-max,,0,#1,In−the−lab subjects,1490.865894897,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2625.60742,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2589.92372,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2625.60742,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2857.55144,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2522.1247,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2225.95003,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2279.47557,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2193.8347,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2222.38166,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2265.20209,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2222.38166,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2525.69307,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2304.45416,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2921.78209,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2525.69307,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2625.60742,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2193.8347,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2522.1247,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2293.74905,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2711.24829,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3535.54165,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2779.04731,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3071.65361,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2522.1247,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3974.45111,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3731.80198,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3953.04089,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3292.89252,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,12363.68796,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3935.19905,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,5030.6885,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2868.25655,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3018.12807,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,3453.46915,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,4413.36057,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,4588.21068,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2539.96655,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2622.03905,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2286.61231,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2939.62394,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2864.68818,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2711.24829,black,#000000
+1,2,filled-circle,,0,#2,In−the−lab subjects,2293.74905,black,#000000
+1,2,open-diamond,,0,#2,In−the−lab subjects,1223.238170889,black,#000000
+1,2,box-min,,0,#2,In−the−lab subjects,477.448884934,black,#000000
+1,2,box-q1,,0,#2,In−the−lab subjects,691.551093464,black,#000000
+1,2,box-median,,0,#2,In−the−lab subjects,877.106329956,black,#000000
+1,2,box-q3,,0,#2,In−the−lab subjects,1291.037199335,black,#000000
+1,2,box-max,,0,#2,In−the−lab subjects,2161.719372857,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2193.8347,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2279.47557,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2911.07698,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2514.98796,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2978.876,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,5501.71328,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2564.94513,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,4010.13481,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2101.05709,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2986.01274,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3075.22198,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3731.80198,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2279.47557,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2429.34709,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2793.32079,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3085.92709,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2126.03568,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2243.79187,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2425.77872,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3881.6735,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2422.21035,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,6315.30154,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2564.94513,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2247.36024,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2482.87263,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3564.08861,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2254.49698,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3078.79035,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3143.021,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2225.95003,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,3150.15774,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2329.43274,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2272.33883,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2825.43611,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2333.00111,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2208.10818,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2168.85611,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2390.09502,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2539.96655,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2796.88916,black,#000000
+1,2,filled-circle,,0,#3,In−the−lab subjects,2304.45416,black,#000000
+1,2,open-diamond,,0,#3,In−the−lab subjects,1151.870777333,black,#000000
+1,2,box-min,,0,#3,In−the−lab subjects,463.175410791,black,#000000
+1,2,box-q1,,0,#3,In−the−lab subjects,663.004138097,black,#000000
+1,2,box-median,,0,#3,In−the−lab subjects,848.559373447,black,#000000
+1,2,box-q3,,0,#3,In−the−lab subjects,1226.80654719,black,#000000
+1,2,box-max,,0,#3,In−the−lab subjects,2018.984590312,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1812.01916,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2218.81329,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2507.85122,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2161.71937,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2497.14611,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2036.82644,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2122.46731,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1886.95492,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2386.52666,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2211.67655,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2118.89894,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2329.43274,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2450.75731,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2022.55296,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2122.46731,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2083.21524,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1997.57437,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2286.61231,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2411.50524,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2325.86437,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2422.21035,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2115.33057,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2604.1972,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2547.10329,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1776.33546,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2525.69307,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,3332.14459,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1662.14763,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2593.49209,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2525.69307,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2225.95003,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,3767.48568,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1754.92524,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2775.47894,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,1712.10481,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,6604.33948,black,#000000
+1,2,filled-circle,,0,#4,In−the−lab subjects,2058.23666,black,#000000
+1,2,open-diamond,,0,#4,In−the−lab subjects,966.315554087,black,#000000
+1,2,box-min,,0,#4,In−the−lab subjects,591.636752306,black,#000000
+1,2,box-q1,,0,#4,In−the−lab subjects,591.636752306,black,#000000
+1,2,box-median,,0,#4,In−the−lab subjects,727.234808284,black,#000000
+1,2,box-q3,,0,#4,In−the−lab subjects,984.157416864,black,#000000
+1,2,box-max,,0,#4,In−the−lab subjects,984.157416864,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,11453.75372,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,11203.96785,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,10440.33676,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,10839.99415,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,10083.4998,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,12852.55459,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,13530.5448,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,10229.80296,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,9897.94459,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,9894.37622,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,11503.71089,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,11214.67296,black,#000000
+1,2,filled-circle,,0,#1,In−the−wild subjects,10672.28078,black,#000000
+1,2,open-diamond,,0,#1,In−the−wild subjects,4391.950343835,black,#000000
+1,2,box-min,,0,#1,In−the−wild subjects,1219.669768554,black,#000000
+1,2,box-q1,,0,#1,In−the−wild subjects,2454.325582297,black,#000000
+1,2,box-median,,0,#1,In−the−wild subjects,3867.400024264,black,#000000
+1,2,box-q3,,0,#1,In−the−wild subjects,5416.072414872,black,#000000
+1,2,box-max,,0,#1,In−the−wild subjects,5416.072414872,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9773.05165,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,11617.89872,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,11368.11285,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9541.10763,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10122.75187,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,12424.35024,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10433.20002,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10925.63502,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9476.87698,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,11325.29241,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9516.12904,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10790.03698,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9683.84241,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,11207.53622,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10087.06817,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10454.61024,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9619.61176,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,9384.09937,black,#000000
+1,2,filled-circle,,0,#2,In−the−wild subjects,10169.14067,black,#000000
+1,2,open-diamond,,0,#2,In−the−wild subjects,4242.078817367,black,#000000
+1,2,box-min,,0,#2,In−the−wild subjects,1126.891941801,black,#000000
+1,2,box-q1,,0,#2,In−the−wild subjects,2490.009285926,black,#000000
+1,2,box-median,,0,#2,In−the−wild subjects,3596.203937429,black,#000000
+1,2,box-q3,,0,#2,In−the−wild subjects,5201.970241056,black,#000000
+1,2,box-max,,0,#2,In−the−wild subjects,9177.133934921,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,9851.55578,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,9776.62002,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,10368.96937,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,10747.21654,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,10151.29883,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,13437.76719,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,11639.30893,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,15250.49893,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,16117.61274,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,11789.18046,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,11946.18872,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,10779.33187,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,17855.40871,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,9987.15383,black,#000000
+1,2,filled-circle,,0,#3,In−the−wild subjects,10654.43893,black,#000000
+1,2,open-diamond,,0,#3,In−the−wild subjects,4377.676865124,black,#000000
+1,2,box-min,,0,#3,In−the−wild subjects,1169.712361491,black,#000000
+1,2,box-q1,,0,#3,In−the−wild subjects,2418.641887346,black,#000000
+1,2,box-median,,0,#3,In−the−wild subjects,3767.485676483,black,#000000
+1,2,box-q3,,0,#3,In−the−wild subjects,5358.978501855,black,#000000
+1,2,box-max,,0,#3,In−the−wild subjects,9690.979152082,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,8788.18165,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9248.50133,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9676.70567,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9790.8935,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,8620.46828,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9219.95437,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,10707.96448,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9194.97578,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9002.28383,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9798.03024,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,15964.17284,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,8656.15198,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,8766.77144,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,12460.03393,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,9152.15535,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,10047.81611,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,10993.43404,black,#000000
+1,2,filled-circle,,0,#4,In−the−wild subjects,11239.65154,black,#000000
+1,2,open-diamond,,0,#4,In−the−wild subjects,3942.335764432,black,#000000
+1,2,box-min,,0,#4,In−the−wild subjects,1048.387830585,black,#000000
+1,2,box-q1,,0,#4,In−the−wild subjects,2126.035594777,black,#000000
+1,2,box-median,,0,#4,In−the−wild subjects,3417.785459249,black,#000000
+1,2,box-q3,,0,#4,In−the−wild subjects,4702.39850215,black,#000000
+1,2,box-max,,0,#4,In−the−wild subjects,8499.143717835,black,#000000

@@ -1,0 +1,41 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,Mean Percentage (%),color,color_hex,label
+1,1,tile,,0,C,GitHub SBOM Tool,96.8,darkgreen,#004e2d,96.8
+1,1,tile,,0,C,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,C,Syft,63.2,mediumseagreen,#3fa95c,63.2
+1,1,tile,,0,C,Trivy,99.6138,darkgreen,#004529,17.3
+1,1,tile,,0,C#,GitHub SBOM Tool,97,darkgreen,#004d2c,97.0
+1,1,tile,,0,C#,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,C#,Syft,70.2,seagreen,#2f934d,70.2
+1,1,tile,,0,C#,Trivy,40.7,lightgreen,#9fd788,40.7
+1,1,tile,,0,C++,GitHub SBOM Tool,95.5,darkgreen,#00512e,95.5
+1,1,tile,,0,C++,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,C++,Syft,73.5,seagreen,#268846,73.5
+1,1,tile,,0,C++,Trivy,26.2,palegoldenrod,#d6efa2,26.2
+1,1,tile,,0,Go,GitHub SBOM Tool,99.8,darkgreen,#004529,99.8
+1,1,tile,,0,Go,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,Go,Syft,93.4,darkgreen,#005730,93.4
+1,1,tile,,0,Go,Trivy,84.6,forestgreen,#086e3a,84.6
+1,1,tile,,0,Java,GitHub SBOM Tool,85,forestgreen,#076d39,85.0
+1,1,tile,,0,Java,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,Java,Syft,81.8,forestgreen,#10743c,81.8
+1,1,tile,,0,Java,Trivy,57.3,mediumseagreen,#58b669,57.3
+1,1,tile,,0,JavaScript,GitHub SBOM Tool,99.5,darkgreen,#004629,99.5
+1,1,tile,,0,JavaScript,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,JavaScript,Syft,79.9,forestgreen,#15793e,79.9
+1,1,tile,,0,JavaScript,Trivy,55.1,mediumseagreen,#61bb6d,55.1
+1,1,tile,,0,PHP,GitHub SBOM Tool,99.2,darkgreen,#00472a,99.2
+1,1,tile,,0,PHP,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,PHP,Syft,75,seagreen,#238443,75.0
+1,1,tile,,0,PHP,Trivy,27.2,palegoldenrod,#d2eda0,27.2
+1,1,tile,,0,Python,GitHub SBOM Tool,80.8,forestgreen,#13773d,80.8
+1,1,tile,,0,Python,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,Python,Syft,83.4,forestgreen,#0b713b,83.4
+1,1,tile,,0,Python,Trivy,49.2,darkseagreen,#7cc87b,49.2
+1,1,tile,,0,Rust,GitHub SBOM Tool,99.8,darkgreen,#004529,99.8
+1,1,tile,,0,Rust,Microsoft SBOM Tool,100,darkgreen,#004529,100.0
+1,1,tile,,0,Rust,Syft,92.1,darkgreen,#005b32,92.1
+1,1,tile,,0,Rust,Trivy,72.3,seagreen,#298c48,72.3
+1,1,tile,,0,Swift,GitHub SBOM Tool,99.8,darkgreen,#004529,99.8
+1,1,tile,,0,Swift,Microsoft SBOM Tool,99.8,darkgreen,#004529,99.8
+1,1,tile,,0,Swift,Syft,67.5,seagreen,#359c53,67.5
+1,1,tile,,0,Swift,Trivy,45,darkseagreen,#8dcf81,45.0

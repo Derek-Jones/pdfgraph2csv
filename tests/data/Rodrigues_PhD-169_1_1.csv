@@ -1,0 +1,97 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,filled-circle,CMP,0,0.9999445252,Exec. Time: BT benchmark,1.00012308,red,#ff0000,
+1,1,plus,1/2 Clock LWP,0,1.0409827043,Exec. Time: BT benchmark,0.538367906,blue,#0000ff,1
+1,1,open-circle,1/4 Clock LWPs,0,1.0409827043,Exec. Time: BT benchmark,1.042912578,blue,#0000ff,1
+1,1,plus,1/2 Clock LWP,0,1.082018471,Exec. Time: BT benchmark,0.653232165,blue,#0000ff,2
+1,1,open-circle,1/4 Clock LWPs,0,1.082018471,Exec. Time: BT benchmark,1.313103994,blue,#0000ff,2
+1,1,open-circle,1/4 Clock LWPs,0,1.0929975288,Exec. Time: BT benchmark,1.460732742,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.0929975288,Exec. Time: BT benchmark,0.729931664,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.1149532321,Exec. Time: BT benchmark,0.756911673,blue,#0000ff,8
+1,1,open-circle,1/4 Clock LWPs,0,1.1149532321,Exec. Time: BT benchmark,1.551690663,blue,#0000ff,8
+1,1,filled-circle,CMP,0,1.1880094415,Exec. Time: BT benchmark,0.808175114,red,#ff0000,2
+1,1,filled-triangle,8−core CMP,1,1.4965255508,Exec. Time: BT benchmark,1.316187153,red,#ff0000,
+1,1,plus,1/2 Clock LWP,1,1.4965689749,Exec. Time: BT benchmark,1.550153827,blue,#0000ff,
+1,1,open-circle,1/4 Clock LWPs,1,1.4965689749,Exec. Time: BT benchmark,1.472294587,blue,#0000ff,
+1,1,filled-circle,CMP,1,1.4965689749,Exec. Time: BT benchmark,1.394044022,red,#ff0000,
+1,1,filled-circle,CMP,0,1.6919508506,Exec. Time: BT benchmark,0.411173385,red,#ff0000,4
+1,1,filled-triangle,8−core CMP,0,1.7000108445,Exec. Time: BT benchmark,0.18376198,red,#ff0000,8
+1,1,filled-circle,CMP,0,0.9999441234,Exec. Time: CG benchmark,0.9999074391,red,#ff0000,
+1,1,plus,1/2 Clock LWP,0,1.0409824203,Exec. Time: CG benchmark,0.208055156,blue,#0000ff,1
+1,1,open-circle,1/4 Clock LWPs,0,1.0409824203,Exec. Time: CG benchmark,0.3364725565,blue,#0000ff,1
+1,1,open-circle,1/4 Clock LWPs,0,1.0820183048,Exec. Time: CG benchmark,0.2338871909,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0820183048,Exec. Time: CG benchmark,0.1658316541,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0929973941,Exec. Time: CG benchmark,0.1146627669,blue,#0000ff,4
+1,1,open-circle,1/4 Clock LWPs,0,1.0929973941,Exec. Time: CG benchmark,0.1961340891,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.1149531604,Exec. Time: CG benchmark,0.0679642799,blue,#0000ff,8
+1,1,open-circle,1/4 Clock LWPs,0,1.1149531604,Exec. Time: CG benchmark,0.1268360102,blue,#0000ff,8
+1,1,filled-circle,CMP,0,1.1880095795,Exec. Time: CG benchmark,0.6226102571,red,#ff0000,2
+1,1,filled-triangle,8−core CMP,1,1.4965265745,Exec. Time: CG benchmark,0.8481446159,red,#ff0000,
+1,1,plus,1/2 Clock LWP,1,1.4965699987,Exec. Time: CG benchmark,0.9989170735,blue,#0000ff,
+1,1,open-circle,1/4 Clock LWPs,1,1.4965699987,Exec. Time: CG benchmark,0.948743137,blue,#0000ff,
+1,1,filled-circle,CMP,1,1.4965699987,Exec. Time: CG benchmark,0.8983170241,red,#ff0000,
+1,1,filled-circle,CMP,0,1.6919524353,Exec. Time: CG benchmark,0.2654321679,red,#ff0000,4
+1,1,filled-triangle,8−core CMP,0,1.7000124524,Exec. Time: CG benchmark,0.116151372,red,#ff0000,8
+1,1,filled-circle,CMP,0,0.9999441234,Exec. Time: FT benchmark,0.9999078565,red,#ff0000,
+1,1,plus,1/2 Clock LWP,0,1.0409824203,Exec. Time: FT benchmark,0.4768072919,blue,#0000ff,1
+1,1,open-circle,1/4 Clock LWPs,0,1.0409824203,Exec. Time: FT benchmark,0.5870908239,blue,#0000ff,1
+1,1,plus,1/2 Clock LWP,0,1.0820183048,Exec. Time: FT benchmark,0.3372162999,blue,#0000ff,2
+1,1,open-circle,1/4 Clock LWPs,0,1.0820183048,Exec. Time: FT benchmark,0.6104423405,blue,#0000ff,2
+1,1,open-circle,1/4 Clock LWPs,0,1.0929973941,Exec. Time: FT benchmark,0.5987642897,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.0929973941,Exec. Time: FT benchmark,0.3198298968,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.1149531604,Exec. Time: FT benchmark,0.3024434937,blue,#0000ff,8
+1,1,open-circle,1/4 Clock LWPs,0,1.1149531604,Exec. Time: FT benchmark,0.6047294032,blue,#0000ff,8
+1,1,filled-circle,CMP,0,1.1880095795,Exec. Time: FT benchmark,0.8324995365,red,#ff0000,2
+1,1,filled-triangle,8−core CMP,1,1.4965265745,Exec. Time: FT benchmark,0.8481451596,red,#ff0000,
+1,1,plus,1/2 Clock LWP,1,1.4965699987,Exec. Time: FT benchmark,0.9989174917,blue,#0000ff,
+1,1,open-circle,1/4 Clock LWPs,1,1.4965699987,Exec. Time: FT benchmark,0.948743597,blue,#0000ff,
+1,1,filled-circle,CMP,1,1.4965699987,Exec. Time: FT benchmark,0.898317526,red,#ff0000,
+1,1,filled-circle,CMP,0,1.6919524353,Exec. Time: FT benchmark,0.3896231003,red,#ff0000,4
+1,1,filled-triangle,8−core CMP,0,1.7000124524,Exec. Time: FT benchmark,0.1976222512,red,#ff0000,8
+1,1,filled-circle,CMP,0,0.9999441234,Exec. Time: LU benchmark,0.9999978319,red,#ff0000,
+1,1,open-circle,1/4 Clock LWPs,0,1.0409800079,Exec. Time: LU benchmark,1.0403076626,blue,#0000ff,1
+1,1,plus,1/2 Clock LWP,0,1.0409824203,Exec. Time: LU benchmark,0.7501303031,blue,#0000ff,1
+1,1,open-circle,1/4 Clock LWPs,0,1.0820183048,Exec. Time: LU benchmark,0.9330723513,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0820183048,Exec. Time: LU benchmark,0.666667823,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0929949817,Exec. Time: LU benchmark,0.6333314832,blue,#0000ff,4
+1,1,open-circle,1/4 Clock LWPs,0,1.0929973941,Exec. Time: LU benchmark,0.898968069,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.1149531604,Exec. Time: LU benchmark,0.6080132272,blue,#0000ff,8
+1,1,open-circle,1/4 Clock LWPs,0,1.1149531604,Exec. Time: LU benchmark,0.8813960164,blue,#0000ff,8
+1,1,filled-circle,CMP,0,1.1880095795,Exec. Time: LU benchmark,0.8030992619,red,#ff0000,2
+1,1,filled-triangle,8−core CMP,1,1.4965265745,Exec. Time: LU benchmark,0.8824278895,red,#ff0000,
+1,1,plus,1/2 Clock LWP,1,1.4965699987,Exec. Time: LU benchmark,1.0392726096,blue,#0000ff,
+1,1,open-circle,1/4 Clock LWPs,1,1.4965699987,Exec. Time: LU benchmark,0.987081133,blue,#0000ff,
+1,1,filled-circle,CMP,1,1.4965699987,Exec. Time: LU benchmark,0.934622546,red,#ff0000,
+1,1,filled-circle,CMP,0,1.6919524353,Exec. Time: LU benchmark,0.6211874968,red,#ff0000,4
+1,1,filled-triangle,8−core CMP,0,1.7000124524,Exec. Time: LU benchmark,0.6255820999,red,#ff0000,8
+1,1,filled-circle,CMP,0,0.9999441234,Exec. Time: MG benchmark,0.999991037,red,#ff0000,
+1,1,open-circle,1/4 Clock LWPs,0,1.0409800079,Exec. Time: MG benchmark,1.612387396,blue,#0000ff,1
+1,1,plus,1/2 Clock LWP,0,1.0409824203,Exec. Time: MG benchmark,0.807343213,blue,#0000ff,1
+1,1,plus,1/2 Clock LWP,0,1.0820183048,Exec. Time: MG benchmark,0.556214202,blue,#0000ff,2
+1,1,open-circle,1/4 Clock LWPs,0,1.0820183048,Exec. Time: MG benchmark,1.112539597,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0929949817,Exec. Time: MG benchmark,0.341940907,blue,#0000ff,4
+1,1,open-circle,1/4 Clock LWPs,0,1.0929973941,Exec. Time: MG benchmark,0.683978221,blue,#0000ff,4
+1,1,plus,1/2 Clock LWP,0,1.1149531604,Exec. Time: MG benchmark,0.192544024,blue,#0000ff,8
+1,1,open-circle,1/4 Clock LWPs,0,1.1149531604,Exec. Time: MG benchmark,0.383188258,blue,#0000ff,8
+1,1,filled-circle,CMP,0,1.1880095795,Exec. Time: MG benchmark,0.805339622,red,#ff0000,2
+1,1,filled-triangle,8−core CMP,1,1.4965265745,Exec. Time: MG benchmark,1.367670861,red,#ff0000,
+1,1,plus,1/2 Clock LWP,1,1.4965699987,Exec. Time: MG benchmark,1.610783045,blue,#0000ff,
+1,1,open-circle,1/4 Clock LWPs,1,1.4965699987,Exec. Time: MG benchmark,1.529885302,blue,#0000ff,
+1,1,filled-circle,CMP,1,1.4965699987,Exec. Time: MG benchmark,1.448573533,red,#ff0000,
+1,1,filled-circle,CMP,0,1.6919524353,Exec. Time: MG benchmark,0.909075341,red,#ff0000,4
+1,1,filled-triangle,8−core CMP,0,1.7000124524,Exec. Time: MG benchmark,0.81615359,red,#ff0000,8
+1,1,filled-circle,CMP,0,0.9999449275,Exec. Time: SP benchmark,0.9999078563,red,#ff0000,
+1,1,open-circle,1/4 Clock LWPs,0,1.0409807884,Exec. Time: SP benchmark,0.9134711674,blue,#0000ff,1
+1,1,plus,1/2 Clock LWP,0,1.0409832009,Exec. Time: SP benchmark,0.4152084976,blue,#0000ff,1
+1,1,open-circle,1/4 Clock LWPs,0,1.0820190618,Exec. Time: SP benchmark,0.719479214,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0820190618,Exec. Time: SP benchmark,0.3213211606,blue,#0000ff,2
+1,1,plus,1/2 Clock LWP,0,1.0929957324,Exec. Time: SP benchmark,0.2718901218,blue,#0000ff,4
+1,1,open-circle,1/4 Clock LWPs,0,1.0929981448,Exec. Time: SP benchmark,0.631057214,blue,#0000ff,4
+1,1,open-circle,1/4 Clock LWPs,0,1.114951486,Exec. Time: SP benchmark,0.5662296974,blue,#0000ff,8
+1,1,plus,1/2 Clock LWP,0,1.1149538985,Exec. Time: SP benchmark,0.2410925811,blue,#0000ff,8
+1,1,filled-circle,CMP,0,1.1880102757,Exec. Time: SP benchmark,0.826534712,red,#ff0000,2
+1,1,filled-triangle,8−core CMP,1,1.4965270935,Exec. Time: SP benchmark,0.8481454126,red,#ff0000,
+1,1,plus,1/2 Clock LWP,1,1.4965705177,Exec. Time: SP benchmark,0.9989129082,blue,#0000ff,
+1,1,open-circle,1/4 Clock LWPs,1,1.4965705177,Exec. Time: SP benchmark,0.9487436821,blue,#0000ff,
+1,1,filled-circle,CMP,1,1.4965705177,Exec. Time: SP benchmark,0.8983176953,red,#ff0000,
+1,1,filled-circle,CMP,0,1.6919528421,Exec. Time: SP benchmark,0.3732326921,red,#ff0000,4
+1,1,filled-triangle,8−core CMP,0,1.7000128545,Exec. Time: SP benchmark,0.1889304021,red,#ff0000,8

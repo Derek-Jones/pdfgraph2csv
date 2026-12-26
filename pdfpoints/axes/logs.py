@@ -8,7 +8,7 @@ import re
 import sys
 from typing import TYPE_CHECKING, cast
 
-from ..geometry import tolerance
+from ..geometry import exact_sum, tolerance
 from ..model import (
     Axis,
     Line,
@@ -21,7 +21,7 @@ from ..model import (
     text_of,
 )
 from ..scales import fit_axis
-from .build import LINE_TOL_FRAC, TICK_SAME_PT, axes_on
+from .group_tools import LINE_TOL_FRAC, TICK_SAME_PT, axes_on
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -151,10 +151,10 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         ax = 1 if orient == "y" else 0         # coordinate along the axis
         near = []
         for t in numeric:
-            if t.get("rotated"):
+            if t.rotated:
                 continue
-            bb, s = t["bbox"], t["size"] or 1.0
-            c = t["center"][ax]
+            bb, s = t.bbox, t.size
+            c = t.center[ax]
             if not lo - _ONE_LOG_EMS * s <= c <= hi + _ONE_LOG_EMS * s:
                 continue
             gap = (X - bb[2]) if orient == "y" else (X - bb[3])   # left of / below the line
@@ -163,7 +163,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         if len(near) != 1:
             continue
         t = near[0]
-        m = re.fullmatch(r"\s*10\^([+-]?\d+)\s*", text_of(t).replace("−", "-"))
+        m = re.fullmatch(r"\s*10\^([+-]?\d+)\s*", t.text.replace("−", "-"))
         if not m:
             continue
         k = int(m.group(1))
@@ -174,9 +174,9 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
                         if (abs(s_lo - X) <= 0.5 or abs(s_hi - X) <= 0.5) and lo - 0.5 <= p <= hi + 0.5})
         if len(ticks) < _ONE_LOG_TICKS:
             continue
-        s = t["size"] or 1.0
-        p0 = min(ticks, key=lambda p: abs(p - t["center"][ax]))
-        if abs(p0 - t["center"][ax]) > _ONE_LOG_ALIGN_EMS * s:
+        s = t.size
+        p0 = min(ticks, key=lambda p: abs(p - t.center[ax]))
+        if abs(p0 - t.center[ax]) > _ONE_LOG_ALIGN_EMS * s:
             continue
         minor = [p for p in ticks if abs(p - p0) > TICK_SAME_PT]
         logs = sorted({j + math.log10(mm) for j in range(-4, 5) for mm in range(1, 10)} - {0.0})
@@ -202,16 +202,16 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         (n_hit, n_mant), D, hits, mants = best
         if n_hit < _ONE_LOG_HITS or n_hit < _ONE_LOG_HIT_FRAC * len(minor) or n_mant < _ONE_LOG_HITS:
             if debug:
-                print(f'[debug] {orient}-axis at {X:.2f}: one label {t["text"]}, ticks fit no log pattern ({n_hit} of {len(minor)})', file=sys.stderr)
+                print(f'[debug] {orient}-axis at {X:.2f}: one label {t.text}, ticks fit no log pattern ({n_hit} of {len(minor)})', file=sys.stderr)
             continue
-        D = sum((q - p0) * Lq for q, Lq in hits) / sum(Lq * Lq for _, Lq in hits)
+        D = exact_sum((q - p0) * Lq for q, Lq in hits) / exact_sum(Lq * Lq for _, Lq in hits)
         resid = max(abs((q - p0) / D - Lq) for q, Lq in hits)
         a = 1.0 / D
         mp: LogMap = {"kind": "log", "a": a, "b": k - a * p0, "n": 1, "resid": resid,
                       "range": 9.0 * 10.0 ** k, "one_label": True}
         pairs = ScaleTicks([(p0, 10.0 ** k)], [0.0], [t])
         if debug:
-            print(f'[debug] {orient}-axis at {X:.2f}: one label {t["text"]} at {p0:.2f}, {n_hit} minor ticks on a log scale, '
+            print(f'[debug] {orient}-axis at {X:.2f}: one label {t.text} at {p0:.2f}, {n_hit} minor ticks on a log scale, '
                   f"decade {D:.2f} pt", file=sys.stderr)
         log_axis: Axis = {"orient": orient, "lo": lo, "hi": hi, "pos": X, "has_line": True,
                     "map": mp, "ticks": pairs, "labels": list(zip(pairs, pairs.items)),
@@ -235,7 +235,7 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
     scale of their own.
 
     For an axis with a line, read as linear, whose labels are one 0 and
-    powers of ten above it (none negative): the decade length D is the
+    powers of ten, one above it or several round it (none negative): the decade length D is the
     spacing of the powers of ten (one decade from the 0's tick to the next
     label when there is one power of ten), and the other ticks on the line
     must stand where m x 10^j (m = 2 ... 9) would on that log scale: at
@@ -254,18 +254,20 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
             continue
         zeros = [c for c, v in nums if v == 0]
         pos = sorted((c, v) for c, v in nums if v > 0)
-        if len(zeros) != 1 or len(pos) != len(nums) - 1:
+        # (each power once: the same label at two ticks is no log axis -
+        # ticks-pgfplots-lualatex-c1d46251e3b3, pdf-stress)
+        if len(zeros) != 1 or len(pos) != len(nums) - 1 or len({v for _, v in pos}) != len(pos):
             continue
         if not all(abs(math.log10(v) - round(math.log10(v))) < 1e-9 for _, v in pos):
             continue
         c0 = zeros[0]
-        if any(c <= c0 for c, _ in pos):
-            continue                          # (the 0 below the powers of ten)
+        if len(pos) == 1 and pos[0][0] <= c0:
+            continue                          # (the 0 below the one power of ten, or among several)
         if len(pos) >= 2:
             ds = [(c2 - c1) / (math.log10(v2) - math.log10(v1)) for (c1, v1), (c2, v2) in zip(pos, pos[1:])]
             if min(ds) <= 0 or max(ds) - min(ds) > LINE_TOL_FRAC * max(ds) + _ONE_LOG_TOL_PT:
                 continue
-            D = sum(ds) / len(ds)
+            D = exact_sum(ds) / len(ds)
         else:
             D = pos[0][0] - c0
         if D <= 1.0:
@@ -310,19 +312,31 @@ _SPLIT_GAP_STEPS = 2.5  # end to end within two and a half tick steps: one tick 
 _SPLIT_SCALE = 0.01     # read on one scale: slopes within 1%, a tick of each on the other's line within a tenth of a step
 
 
+def _split_reach(a: Axis, b: Axis) -> float:
+    """How far apart two halves of one axis may stand across: where one has
+    no line, its place is its labels' side of the ticks, a tick's length
+    from the other's line."""
+    if a["has_line"] == b["has_line"] or not a["tick_len"] or not b["tick_len"] or \
+            abs(a["tick_len"] - b["tick_len"]) > _SPLIT_POS_PT / 10:
+        return 0.0
+    return a["tick_len"] + _SPLIT_POS_PT / 10
+
+
 def join_split_axes(s: AxisSearch) -> None:
     """Two linear axes on one line, end to end (within two and a half tick
     steps), each labelled, read on one scale, are one axis: Teaching-
     disciplined-softdev-009's y axes 5 ... 30 and 40 ... 65, its tick at
     35 found only by a third candidate that gave way to them, made two
-    panels of one plot.  The ticks and labels are joined."""
+    panels of one plot.  (Or an inset's axis cut where a legend's frame
+    crosses it: pdf-stress seed 20's 351eb6c9767e.)  The ticks and labels
+    are joined."""
     axes = s.axes
     joined = True
     while joined:
         joined = False
         for i, a in enumerate(axes):
             for j, b in enumerate(axes):
-                if j <= i or a["orient"] != b["orient"] or abs(a["pos"] - b["pos"]) > _SPLIT_POS_PT or \
+                if j <= i or a["orient"] != b["orient"] or abs(a["pos"] - b["pos"]) > max(_SPLIT_POS_PT, _split_reach(a, b)) or \
                         is_nominal(a) or is_nominal(b) or a["map"].get("kind") != "linear" or \
                         b["map"].get("kind") != "linear" or not a.get("labels") or not b.get("labels"):
                     continue
@@ -342,7 +356,7 @@ def join_split_axes(s: AxisSearch) -> None:
                 m = fit_axis(ticks)
                 if m is None or m.get("kind") != "linear":
                     continue
-                merged = axis_copy(lo, lo=min(lo["lo"], hi["lo"]), hi=max(lo["hi"], hi["hi"]), ticks=ticks,
+                merged = axis_copy(lo if lo["has_line"] or not hi["has_line"] else hi, lo=min(lo["lo"], hi["lo"]), hi=max(lo["hi"], hi["hi"]), ticks=ticks,
                                    tick_pos=ta + tb, labels=labels, map=m)
                 axes[:] = [x for k, x in enumerate(axes) if k not in (i, j)] + [merged]
                 if s.debug:

@@ -2,15 +2,15 @@
 category labels set low, at the foot of the y axis, while the x axis line
 is drawn at zero inside the plot ("label position: low").
 
-Plugged in as another place for category labels (axes.build.CATEGORY_LABELS).
+Plugged in as another place for category labels (axes.group_tools.CATEGORY_LABELS).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Callable
 
-from ...axes.build import CATEGORY_LABELS
-from ...model import Axis, AxisMap, Line, NameLabel, TickGroup, is_nominal
+from ...axes.group_tools import CATEGORY_LABELS
+from ...model import Axis, AxisMap, Line, NameLabel, Orient, TickGroup, is_nominal
 from ...rules import Step, plug
 from ...text.labels import nominal_axis
 
@@ -23,7 +23,7 @@ _LOW_LABEL_LINE_PT = 1.5  # labels set low: the y axis starts within 1.5 pt of t
 _LOW_LABEL_DROP_PT = 3.0  # and runs 3 pt below it
 
 
-def low_category_labels(g: TickGroup, orient: str, line: Line | None, m: AxisMap | None, axes: list[Axis],
+def low_category_labels(g: TickGroup, orient: Orient, line: Line | None, m: AxisMap | None, axes: list[Axis],
                         debug: bool, page: Page) -> list[NameLabel] | None:
     """Category labels of an x axis drawn at a zero line inside the plot
     and set below the plot, at the foot of its y axis (Excel's "label
@@ -50,6 +50,6 @@ def low_category_labels(g: TickGroup, orient: str, line: Line | None, m: AxisMap
 
 def install() -> None:
     """Plug Excel's habits into the analysis."""
-    step: Step[Callable[[TickGroup, str, Line | None, AxisMap | None, list[Axis], bool, Page], list[NameLabel] | None]]
+    step: Step[Callable[[TickGroup, Orient, Line | None, AxisMap | None, list[Axis], bool, Page], list[NameLabel] | None]]
     step = Step("low_category_labels", low_category_labels, low_category_labels.__doc__)
     plug(CATEGORY_LABELS, step, "excel")

@@ -10,18 +10,21 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-from ..geometry import mid_x, mid_y, vertices
+from ..geometry import mid_x, mid_y, polyline_distance, vertices
 from ..graphs.nongraphs import axis_label_ids
 from ..marks.symbols import symbol_signature
 from ..model import (
     BAND_SHAPES,
+    RGB,
     Box,
     GraphOut,
     Legend,
     Path,
+    Shape,
     Symbol,
     Text,
     resolve_named_tuple,
+    text_copy,
     text_of,
 )
 from ..text.items import is_number
@@ -33,7 +36,7 @@ _LINE_OVERLAP_EMS = 0.4  # (their boxes may overlap by 0.4 of one)
 _LINE_ALIGN_EMS = 1.0   # their left ends or middles within a font size
 _REACH_EMS = 4.0        # a description within 4 font sizes of its series' end
 _LETTERS_MIN = 2        # a description has two letters or more
-_SKIP = ("bar", "line", "tile", "area", "stem", "tick", "errorbar", *BAND_SHAPES)
+_SKIP: tuple[Shape, ...] = ("bar", "line", "tile", "area", "stem", "tick", "errorbar", *BAND_SHAPES)
 
 
 class TextBlock(NamedTuple):
@@ -52,24 +55,24 @@ def _text_blocks(texts: list[Text]) -> list[TextBlock]:
     it when the gap is at most a font size (or the boxes overlap by
     0.4 of one at most) and their left ends or
     middles lie within a font size.  Returns [(text, bbox, size, [texts])]."""
-    lines = sorted(texts, key=lambda t: -t["bbox"][3])
+    lines = sorted(texts, key=lambda t: -t.bbox[3])
     # (the blocks being built, field by field: words, box, size, lines)
     words: list[str] = []
     boxes: list[Box] = []
     sizes: list[float] = []
     members: list[list[Text]] = []
     for t in lines:
-        b, s = t["bbox"], t.get("size") or 1.0
+        b, s = t.bbox, t.size
         for n, bb in enumerate(boxes):
             if -_LINE_OVERLAP_EMS * s <= bb[1] - b[3] <= _LINE_GAP_EMS * s and \
                     (abs(bb[0] - b[0]) <= _LINE_ALIGN_EMS * s or
                      abs(mid_x(bb) - mid_x(b)) <= _LINE_ALIGN_EMS * s):
-                words[n] += " " + text_of(t).strip()
+                words[n] += " " + t.text.strip()
                 boxes[n] = (min(bb[0], b[0]), b[1], max(bb[2], b[2]), bb[3])
                 members[n].append(t)
                 break
         else:
-            words.append(text_of(t).strip())
+            words.append(t.text.strip())
             boxes.append((b[0], b[1], b[2], b[3]))
             sizes.append(s)
             members.append([t])
@@ -97,7 +100,7 @@ def series_end_names(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
     for s in legend.symbols():
         for g in graphs:
             x0, y0, x1, y1 = g["rect"]
-            if x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1:
+            if x0 <= s.cx <= x1 and y0 <= s.cy <= y1:
                 keyed.add(g["no"])
     for g in graphs:
         if g["no"] in keyed:
@@ -105,25 +108,25 @@ def series_end_names(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
         x0, y0, x1, y1 = g["rect"]
         series: dict[tuple[str, bool, str], list[Symbol]] = {}
         for s in symbols:
-            if s in legend or s["shape"] in _SKIP or s["shape"].startswith("box-") or \
-                    not (x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1):
+            if s in legend or s.shape in _SKIP or s.shape.startswith("box-") or \
+                    not (x0 <= s.cx <= x1 and y0 <= s.cy <= y1):
                 continue
             series.setdefault(symbol_signature(s), []).append(s)
         series = {k: v for k, v in series.items() if len(v) >= _POINTS_MIN}
         if len(series) < _SERIES_MIN:
             continue
         own = axis_label_ids(g)
-        words = [t for t in texts if id(t) not in own and id(t) not in used and not t["rotated"] and
-                 text_of(t).strip() and not is_number(t) and
-                 x0 <= mid_x(t["bbox"]) <= x1 and y0 <= mid_y(t["bbox"]) <= y1]
+        words = [t for t in texts if id(t) not in own and id(t) not in used and not t.rotated and
+                 t.text.strip() and not is_number(t) and
+                 x0 <= mid_x(t.bbox) <= x1 and y0 <= mid_y(t.bbox) <= y1]
         # (descriptions are words: "● ●" set as text is no name -
         # Seongmin-PhD-044's ggplot outliers)
         blocks = [b for b in _text_blocks(words) if sum(ch.isalpha() for ch in b[0]) >= _LETTERS_MIN]
         every = [s for pts in series.values() for s in pts]
         near = []
         for bi, (name, box, size, _parts) in enumerate(blocks):
-            nearest = min(every, key=lambda s: _gap_to_point(box, s["cx"], s["cy"]))
-            if _gap_to_point(box, nearest["cx"], nearest["cy"]) <= _REACH_EMS * size:
+            nearest = min(every, key=lambda s: _gap_to_point(box, s.cx, s.cy))
+            if _gap_to_point(box, nearest.cx, nearest.cy) <= _REACH_EMS * size:
                 near.append((bi, nearest))
         # (as many descriptions by the points as series, no more: a graph
         # whose points carry labels of their own - Korotayev_Doomsday_
@@ -134,8 +137,8 @@ def series_end_names(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
         for bi, nearest in near:
             box, size = blocks[bi][1], blocks[bi][2]
             for key, pts in series.items():
-                pts = sorted(pts, key=lambda s: s["cx"])
-                d = min(_gap_to_point(box, pts[0]["cx"], pts[0]["cy"]), _gap_to_point(box, pts[-1]["cx"], pts[-1]["cy"]))
+                pts = sorted(pts, key=lambda s: s.cx)
+                d = min(_gap_to_point(box, pts[0].cx, pts[0].cy), _gap_to_point(box, pts[-1].cx, pts[-1].cy))
                 if d <= _REACH_EMS * size:
                     pairs.append((d, bi, key))
         found = {}
@@ -161,19 +164,6 @@ _ARROW_REACH_SIZES = 3  # (or 3 head sizes)
 _ARROW_SERIES_MIN = 2   # callouts in a graph name two series or more
 
 
-def _to_polyline(pts: list[tuple[float, float]], q: tuple[float, float]) -> float:
-    """Distance from q to a polyline (one point: to that point)."""
-    if len(pts) == 1:
-        return math.dist(pts[0], q)
-    best = math.inf
-    for a, b in zip(pts, pts[1:]):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        L2 = dx * dx + dy * dy
-        t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
-        best = min(best, math.dist((a[0] + t * dx, a[1] + t * dy), q))
-    return best
-
-
 _WORD_GAP_EMS = 0.5    # words of one line: level, under half a font size apart
 
 
@@ -181,14 +171,14 @@ def _join_level_words(texts: list[Text]) -> list[Text]:
     """Words set apart on one line joined into one text (left to right),
     under half a font size apart: "RJP" and "Nurses" of one callout."""
     out: list[Text] = []
-    for t in sorted(texts, key=lambda t: (round(t["bbox"][1]), t["bbox"][0])):
-        size = t.get("size") or 1.0
+    for t in sorted(texts, key=lambda t: (round(t.bbox[1]), t.bbox[0])):
+        size = t.size
         if out:
             u = out[-1]
-            if abs(u["bbox"][1] - t["bbox"][1]) <= 0.2 * size and 0 <= t["bbox"][0] - u["bbox"][2] <= _WORD_GAP_EMS * size:
-                out[-1] = {**u, "text": f"{text_of(u).strip()} {text_of(t).strip()}",
-                           "bbox": (u["bbox"][0], min(u["bbox"][1], t["bbox"][1]), t["bbox"][2], max(u["bbox"][3], t["bbox"][3])),
-                           "pieces": [*u.get("pieces", [u]), t]}
+            if abs(u.bbox[1] - t.bbox[1]) <= 0.2 * size and 0 <= t.bbox[0] - u.bbox[2] <= _WORD_GAP_EMS * size:
+                out[-1] = text_copy(u, text=f"{u.text.strip()} {text_of(t).strip()}",
+                                    bbox=(u.bbox[0], min(u.bbox[1], t.bbox[1]), t.bbox[2], max(u.bbox[3], t.bbox[3])),
+                                    pieces=[*(u.pieces or [u]), t])
                 continue
         out.append(t)
     return out
@@ -197,9 +187,9 @@ def _join_level_words(texts: list[Text]) -> list[Text]:
 def _to_mark(s: Symbol, q: tuple[float, float]) -> float:
     """Distance from q to a marker's middle, or to a bar's end (across
     its width: gordon_cpu-014's arrows point at a bar's top)."""
-    if s["shape"] == "bar":
-        return math.hypot(max(abs(q[0] - s["cx"]) - s["size"] / 2, 0.0), q[1] - s["cy"])
-    return math.dist((s["cx"], s["cy"]), q)
+    if s.shape == "bar":
+        return math.hypot(max(abs(q[0] - s.cx) - s.size / 2, 0.0), q[1] - s.cy)
+    return math.dist((s.cx, s.cy), q)
 
 
 def series_arrow_names(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend,
@@ -224,8 +214,8 @@ def series_arrow_names(graphs: list[GraphOut], symbols: list[Symbol], texts: lis
         return by_sig, by_line, used
     by_idx = {p.idx: p for p in paths}
     keyed = {g["no"] for s in legend.symbols() for g in graphs
-             if g["rect"][0] <= s["cx"] <= g["rect"][2] and g["rect"][1] <= s["cy"] <= g["rect"][3]}
-    words = [t for t in texts if id(t) not in taken and not t["rotated"] and text_of(t).strip() and not is_number(t)]
+             if g["rect"][0] <= s.cx <= g["rect"][2] and g["rect"][1] <= s.cy <= g["rect"][3]}
+    words = [t for t in texts if id(t) not in taken and not t.rotated and t.text.strip() and not is_number(t)]
     blocks = [b for b in _text_blocks(_join_level_words(words)) if sum(ch.isalpha() for ch in b[0]) >= _LETTERS_MIN]
     for g in graphs:
         if g["no"] in keyed:
@@ -235,13 +225,13 @@ def series_arrow_names(graphs: list[GraphOut], symbols: list[Symbol], texts: lis
         g_used: set[int] = set()
         g_spent: list[tuple[tuple[float, float], tuple[float, float], tuple[float, float], float]] = []
         x0, y0, x1, y1 = g["rect"]
-        mine = [s for s in symbols if s not in legend and x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1]
+        mine = [s for s in symbols if s not in legend and x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
         markers: dict[tuple[str, bool, str], list[Symbol]] = {}
-        lines: dict[tuple[object, int], list[Symbol]] = {}
+        lines: dict[tuple[RGB | None, int], list[Symbol]] = {}
         for s in mine:
-            if s["shape"] == "line":
-                lines.setdefault((s["rgb"], s["idx"]), []).append(s)
-            elif s["shape"] == "bar" or s["shape"] not in _SKIP and not s["shape"].startswith("box-"):
+            if s.shape == "line":
+                lines.setdefault((s.rgb, s.idx), []).append(s)
+            elif s.shape == "bar" or s.shape not in _SKIP and not s.shape.startswith("box-"):
                 markers.setdefault(symbol_signature(s), []).append(s)
         for tip, _u, end, size in arrows:
             if not (x0 - _ARROW_REACH_PT <= tip[0] <= x1 + _ARROW_REACH_PT and
@@ -257,8 +247,8 @@ def series_arrow_names(graphs: list[GraphOut], symbols: list[Symbol], texts: lis
             for lkey, pts in lines.items():
                 drawn = by_idx.get(lkey[1])
                 polys = [vertices(sp) for sp in drawn.subpaths] if drawn is not None else \
-                    [[(s["cx"], s["cy"]) for s in sorted(pts, key=lambda s: s["cx"])]]
-                near_l.append((min(_to_polyline(q, tip) for q in polys if q), lkey))
+                    [[(s.cx, s.cy) for s in sorted(pts, key=lambda s: s.cx)]]
+                near_l.append((min(polyline_distance(tip, q if len(q) > 1 else q * 2) for q in polys if q), lkey))
             best_m = min((c for c in near_m if c[0] <= reach), default=None, key=lambda c: c[0])
             best_l = min((c for c in near_l if c[0] <= reach), default=None, key=lambda c: c[0])
             if best_m is not None and (best_l is None or best_m[0] <= best_l[0]):
@@ -273,7 +263,7 @@ def series_arrow_names(graphs: list[GraphOut], symbols: list[Symbol], texts: lis
                     g_line[id(s)] = name_block[0]
             else:
                 continue
-            g_used.update(id(u) for t in name_block[3] for u in [t, *t.get("pieces", [])])
+            g_used.update(id(u) for t in name_block[3] for u in [t, *(t.pieces or [])])
             g_spent.append((tip, _u, end, size))
         # (callouts name two series or more: one arrow to a series is a
         # data label - 1356058.1356080-007's "-O1" ... "-Os", four arrows to

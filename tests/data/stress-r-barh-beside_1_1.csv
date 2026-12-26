@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,12,Alpha,darkslategray,#4d4d4d
+1,1,bar,,0,15,Beta,gainsboro,#e6e6e6
+1,1,bar,,0,18,Delta,darkslategray,#4d4d4d
+1,1,bar,,0,22,Alpha,gainsboro,#e6e6e6
+1,1,bar,,0,25,Beta,darkslategray,#4d4d4d
+1,1,bar,,0,27,,gainsboro,#e6e6e6
+1,1,bar,,0,31,,darkslategray,#4d4d4d
+1,1,bar,,0,35,Delta,gainsboro,#e6e6e6

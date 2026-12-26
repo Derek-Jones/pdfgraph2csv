@@ -10,6 +10,7 @@ from ..axes import (
     drop_duplicate_axes,
     drop_scattered_tick_axes,
     find_axes,
+    merge_corner_labels,
     merge_tickless_labels,
 )
 from ..axes.numbered import add_described_axes, add_numbered_axes
@@ -23,11 +24,12 @@ from ..model import Axis, Box, ColourStrip, GraphGeometry, Path, Point, Text
 from ..page import Page
 from ..read.interpreter import Interpreter
 from ..text.axis_notes import apply_axis_multipliers
-from ..text.labels import resolve_shared_labels
+from ..text.shared_labels import resolve_shared_labels
 
 _STRIP_AXIS_PT = 1.5  # an axis along a colour bar: within 1.5 pt
 _STRIP_COVER = 0.8    # over 80% of its length
 _STRIP_BAR_THIN = 0.25  # a colour bar drawn at most a quarter as wide as it is long
+_STRIP_AXIS_SHARE = 0.5  # and half the axis long or more (gg-tests: a 86 pt bar on a 395 pt y axis's line is no scale of its own)
 
 
 def _off_colour_bars(axes: list[Axis], strips: list[ColourStrip]) -> list[Axis]:
@@ -36,7 +38,9 @@ def _off_colour_bars(axes: list[Axis], strips: list[ColourStrip]) -> list[Axis]:
     within 1.5 pt, over most of its length): the bar's
     own scale, which is no graph's axis (2020.01.30.927558.full-048: the
     ticks 0 ... 40 beside its bar were the y axis of the bar chart left of
-    it)."""
+    it).  Not an axis over twice the bar's length: a legend inside the plot
+    puts its bar against the plot's y axis line (gg-tests, ggplot2 3.4.4's
+    "legend inside plot, bottom left", the y axis dropped)."""
     boxes = []
     for st in strips or ():
         a, b, c, d, _e, _f = st["ctm"]
@@ -58,11 +62,13 @@ def _off_colour_bars(axes: list[Axis], strips: list[ColourStrip]) -> list[Axis]:
         for x0, y0, x1, y1 in boxes:
             if ax["orient"] == "y" and y1 - y0 > x1 - x0 and \
                     min(abs(ax["pos"] - x0), abs(ax["pos"] - x1)) <= _STRIP_AXIS_PT and \
-                    min(ax["hi"], y1) - max(ax["lo"], y0) >= _STRIP_COVER * (y1 - y0):
+                    min(ax["hi"], y1) - max(ax["lo"], y0) >= _STRIP_COVER * (y1 - y0) and \
+                    y1 - y0 >= _STRIP_AXIS_SHARE * (ax["hi"] - ax["lo"]):
                 return True
             if ax["orient"] == "x" and x1 - x0 > y1 - y0 and \
                     min(abs(ax["pos"] - y0), abs(ax["pos"] - y1)) <= _STRIP_AXIS_PT and \
-                    min(ax["hi"], x1) - max(ax["lo"], x0) >= _STRIP_COVER * (x1 - x0):
+                    min(ax["hi"], x1) - max(ax["lo"], x0) >= _STRIP_COVER * (x1 - x0) and \
+                    x1 - x0 >= _STRIP_AXIS_SHARE * (ax["hi"] - ax["lo"]):
                 return True
         return False
     return [ax for ax in axes if not along(ax)]
@@ -95,6 +101,7 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
     candidates that are tables or text (nongraphs.py)."""
     axes = merge_tickless_labels(drop_duplicate_axes(_off_colour_bars(resolve_shared_labels(drop_scattered_tick_axes(
         find_axes(it.paths, texts, debug, page=page))), it.colour_strips)))
+    axes = merge_corner_labels(axes)
     # (labels the axes lack, and rows of bare ticks, read top-down)
     axes = read_tick_labels(axes, texts, debug, page=page)
     apply_axis_multipliers(axes, texts)
@@ -111,11 +118,11 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
         # where each graph's x tick labels end: text just below them is its
         # axis title, not the title of a graph further down
         page.graph_facts.xlabel_zones = [(g["rect"][0], g["rect"][2],
-                              min(tx["bbox"][1] for _, tx in g["x"]["labels"]), tuple(g["rect"]))
+                              min(tx.bbox[1] for _, tx in g["x"]["labels"]), tuple(g["rect"]))
                              for g in graphs if g["x"].get("labels") and g["x"]["orient"] == "x"]
         # the page's typical tick-label size: a graph's title is set no
         # smaller than its labels (titles.py)
-        page.graph_facts.label_size = median((t["size"] for g in graphs for t in axis_labels(g)), 0.0)
+        page.graph_facts.label_size = median((t.size for g in graphs for t in axis_labels(g)), 0.0)
         set_graph_backgrounds(graphs, it.paths, page=page)
         page.graph_facts.leaders = _leaders(it.paths)
         # (what a well-read page shows and this one may not: written in the

@@ -10,9 +10,9 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
-from ...geometry import bbox_of, frame_rect, to_frame
-from ...model import Box, Point, Text
-from ...scope import PageCache
+from ...geometry import bbox_of, exact_sum, frame_rect, to_frame
+from ...model import TURN_BACK, Box, Point, Text, Turn, above_0
+from ...scope import once_a_page
 from .common import CAP_HEIGHT, READ_QUALITY
 from .records import Best, Glyph, Reading, ReadWord
 
@@ -89,6 +89,21 @@ _SHORT_TEMPLATES = [
     ("e", 0.890, "0f83fc38e606607c03e07ffffffc00e006007003863fe0fc"),
     ("+", 1.000, "060060060060060060060ffffff060060060060060060060"),
     ("\u00d7", 1.000, "402c0360670e39c1980f00f00f00f019839c70e606c03402"),
+    # lmroman5-regular.otf, lmroman10-regular.otf (matplotlib's "1e10" in
+    # Computer Modern: pdf-stress seed 13's adff89af2f23)
+    ("e", 1.066, "0f818c306606603e03e03fffe00e00e006016033021cc0f8"),
+    ("e", 0.854, "0f818c306606603e03e03ffee00e00e006016013021840f8"),
+]
+
+
+# the letter "x" standing for a multiplication sign (gnuplot's "6.18x10^7",
+# in 3 pt type: pdf-stress seed 13's c08c2dff4945), read only before "10"
+# and an exponent
+_LETTER_X = [
+    # LiberationSans-Regular.ttf
+    ("\u00d7", 0.906, "60660e30c39c1981f80f00600f00f019819830c70e606e07"),
+    # DejaVuSans.ttf
+    ("\u00d7", 0.976, "60670e30c39c1980f80f00600f00f01f819830c70e606e07"),
 ]
 
 
@@ -102,6 +117,7 @@ _NCELLS = _TGW * _TGH
 # _NCELLS - 1 - i, so a glyph's agreement with it is a popcount of the XOR
 _TEMPLATES = [(ch, asp, int(hx, 16)) for ch, asp, hx in _DIGIT_TEMPLATES]
 _SHORT = [(ch, asp, int(hx, 16)) for ch, asp, hx in _SHORT_TEMPLATES]
+_XS = [(ch, asp, int(hx, 16)) for ch, asp, hx in _LETTER_X]
 
 
 # number of set bits (int.bit_count is Python 3.10+)
@@ -136,7 +152,7 @@ def _raster(polys: Sequence[Sequence[Point]], box: Box) -> int:
     # negated heights (which rise), rather than every row trying every edge
     ys = [y1 - (ry + 0.5) * h / (_TGH * S) for ry in range(_TGH * S)]
     neg = [-y for y in ys]
-    rows = [[] for _ in ys]
+    rows: list[list[float]] = [[] for _ in ys]
     for a, b in edges:
         lo, hi = (a[1], b[1]) if a[1] < b[1] else (b[1], a[1])
         for ry in range(bisect.bisect_right(neg, -hi), bisect.bisect_right(neg, -lo)):
@@ -162,6 +178,7 @@ _DASH_ASPECT = 1.5        # a '-' is 1.5 times as wide as tall
 _DASH_MID_FRAC = 0.25     # its middle above a quarter of the word's height
 _DOT_MID_FRAC = 0.3       # a '.' has its middle below 0.3 of the word's height
 _COMMA_ASPECT = 1.3       # a ',' there is 1.3 times as tall as wide or more
+_BOX_CORNER_FRAC = 0.02   # a plain box: every point at a corner within 2% (0; pdf-stress seed 21's 6c1c4ebcd6ef)
 _ONE_ASPECT = 0.45        # only '1' is narrower than 0.45 (width / height)
 _SOLID_BAR_FRAC = 0.85    # a narrow glyph filling 85% of its box is a solid bar, no '1'
 _ONE_QUALITY = 0.95       # the quality given to a '1' read from its shape
@@ -180,9 +197,20 @@ _DEGREE_ASPECT_HI = 1.4
 _PLUS_QUALITY = 0.9       # the quality of a '+' recognised from its outline
 
 
-def _read_glyph(polys: Sequence[Sequence[Point]], box: Box, word_box: Box, speck: bool = False) -> tuple[str, float]:
+def _upright_box(poly: Sequence[Point], box: Box) -> bool:
+    """The outline is its box: four corners, upright sides."""
+    tol = _BOX_CORNER_FRAC * max(box[2] - box[0], box[3] - box[1])
+    corners = {(abs(x - box[0]) <= tol, abs(y - box[1]) <= tol) for x, y in poly
+               if min(abs(x - box[0]), abs(x - box[2])) <= tol and min(abs(y - box[1]), abs(y - box[3])) <= tol}
+    return len(corners) == 4 and all(min(abs(x - box[0]), abs(x - box[2])) <= tol and
+                                     min(abs(y - box[1]), abs(y - box[3])) <= tol for x, y in poly)
+
+
+def _read_glyph(polys: Sequence[Sequence[Point]], box: Box, word_box: Box, speck: bool = False,
+                line: tuple[float, float] | None = None, times: bool = False) -> tuple[str, float]:
     """Classify one glyph (polygons in reading orientation): returns
-    (char, quality 0..1).  A glyph of a `speck` is only a '1', '.' or '-'."""
+    (char, quality 0..1).  A glyph of a `speck` is only a '1', '.' or '-';
+    `times`: a letter "x" on the baseline is a multiplication sign."""
     x0, y0, x1, y1 = box
     w, h = x1 - x0, y1 - y0
     H = word_box[3] - word_box[1]
@@ -194,15 +222,18 @@ def _read_glyph(polys: Sequence[Sequence[Point]], box: Box, word_box: Box, speck
             return "-", 1.0
         # (a comma is a low glyph clearly taller than wide, its tail below
         # the baseline; a full stop about square: matplotlib's outlined
-        # "12,500" read 12.5 - the user's matplotlib-svg-rsvg-styles page 47)
-        if mid < _DOT_MID_FRAC * H and h > _COMMA_ASPECT * w:
+        # "12,500" read 12.5 - the user's matplotlib-svg-rsvg-styles page 47;
+        # a plain upright rectangle has no tail: a full stop drawn taller
+        # than wide by rounding, 0.25 x 0.36 pt - pdf-stress seed 21's
+        # 6c1c4ebcd6ef)
+        if mid < _DOT_MID_FRAC * H and h > _COMMA_ASPECT * w and not (len(polys) == 1 and _upright_box(polys[0], box)):
             return ",", 1.0
         if mid < _DOT_MID_FRAC * H and w < 2.0 * h:
             return ".", 1.0
         return "?", 0.0
     asp = w / h
     if asp < _ONE_ASPECT:                                 # only '1' is this narrow
-        area = sum(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, [*poly[1:], *poly[:1]])))
+        area = exact_sum(abs(exact_sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, [*poly[1:], *poly[:1]])))
                    for poly in polys) / 2
         if area > _SOLID_BAR_FRAC * w * h:
             return "?", 0.0                        # a solid bar (tick, error bar), not a '1'
@@ -214,12 +245,19 @@ def _read_glyph(polys: Sequence[Sequence[Point]], box: Box, word_box: Box, speck
     # a glyph clearly shorter than the word may be an 'e' on the baseline
     # or a '+' about the middle (e-notation); full-height glyphs are digits
     short = []
+    # (against the digits' own feet and tops, `line`: a comma's tail hangs
+    # below them - "2,5e+07" in Computer Modern read "2,56+07", pdf-stress
+    # seed 21's 5fb242144ef4)
+    foot = line[0] if line else word_box[1]
+    H = line[1] - line[0] if line else H
     if h < _SHORT_GLYPH_FRAC * H:
-        bottom = (y0 - word_box[1]) / H
-        mid = ((y0 + y1) / 2 - word_box[1]) / H
+        bottom = (y0 - foot) / H
+        mid = ((y0 + y1) / 2 - foot) / H
         short = [t for t in _SHORT if (t[0] == "e" and bottom < _E_BOTTOM_FRAC and h > _E_MIN_FRAC * H) or
                  (t[0] in "+\u00d7" and _PLUS_MID_LO < mid < _PLUS_MID_HI and bottom > _PLUS_BOTTOM_FRAC and
                   h > _PLUS_MIN_FRAC * H)]
+        if times and bottom < _E_BOTTOM_FRAC and h > _E_MIN_FRAC * H:
+            short += _XS
     if _SQUARE_LO <= asp <= _SQUARE_HI and not any(t[0] == "+" for t in short):
         # a '+' as tall as the digits: no digit is square (2355585.2355594-006's
         # exponents "+4.0", the plus 3.15 x 3.14 pt like its digits)
@@ -294,7 +332,7 @@ def exponent_minus(word: list[Glyph], best: Best, dashes: list[Dash], *, page: P
         # the dash sits between the mantissa and the (smaller, raised) exponent
         if left and right and min(b[1] for b in right) > min(b[1] for b in left) + _EXP_RAISE_FRAC * H:
             page.text_facts.minus_paths.add(d.idx)        # text, not a tick mark
-            return word, (rot, q, f"{m.group(1)}^-{m.group(2)}", wb)
+            return word, Best(rot, q, f"{m.group(1)}^-{m.group(2)}", wb)
     return word, best
 
 
@@ -307,23 +345,23 @@ _EXP_DASH_FRAC = 0.1      # a minus between them within 0.1 of the height
 _EXP_DASH_LOW_FRAC = 0.2  # and no lower than 0.2 of it below the exponent
 
 
-def _rotations(best: Best, page_rot: int | None) -> list[int]:
+def _rotations(best: Best, page_rot: Turn | None) -> list[Turn]:
     """The reading directions to try for a word in the joins below: the
     page's, then the word's own when that is a quarter turn from it (R
     writes y labels sideways and x labels upright on one plot: the user's
     base-svg-* sigdigits page 4, its sideways y labels "-1e-06" ... read
     "06", "07" while only the page's direction was tried)."""
     if page_rot is None:
-        return [best[0]]
-    if best[0] != page_rot and abs(best[0] - page_rot) != 180:
-        return [page_rot, best[0]]
+        return [best.turn]
+    if best.turn != page_rot and abs(best.turn - page_rot) != 180:
+        return [page_rot, best.turn]
     return [page_rot]
 
 
-def _join_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, page: Page,
+def _join_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: Turn | None, page: Page,
                     head: Callable[[str], bool], place: Callable[[Box, Box, float], float | None],
                     minus: Callable[[Box, Box, Box, float], bool], glue: Callable[[str, str, str], str],
-                    box: Callable[[Box, Box], Box]) -> list[Reading]:
+                    box: Callable[[Box, Box], Box], tail: str = r"\d+") -> list[Reading]:
     """Each word read as a `head` joined with the nearest number after it
     that `place` accepts (its distance; None: not this word's), with a
     minus where a dash lies between them as `minus` says (wb, eb, dash
@@ -345,23 +383,23 @@ def _join_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash],
             if j == i or j in used:
                 continue
             t2, q2, eb = read(w2, rot)
-            if q2 < READ_QUALITY or not re.fullmatch(r"\d+", t2):
+            if q2 < READ_QUALITY or not re.fullmatch(tail, t2):
                 continue
             d = place(wb, eb, H)
             if d is not None:
                 found.append((d, j, w2, t2, q2, eb))
         for _d, j, w2, t2, q2, eb in sorted(found, key=lambda f: f[:2])[:1]:
             sign = ""
-            for dash in dashes:
+            for dash in dashes if t2[0].isdigit() else ():
                 if minus(wb, eb, bbox_of([to_frame(pt, rot) for pt in dash]), H):
                     sign = "-"
                     page.text_facts.minus_paths.add(dash.idx)
-            out[i] = (word + w2, (rot, min(q, q2), glue(text, sign, t2), box(wb, eb)))
+            out[i] = (word + w2, Best(rot, min(q, q2), glue(text, sign, t2), box(wb, eb)))
             used.add(j)
     return [r for k, r in enumerate(out) if k not in used]
 
 
-def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None, *, page: Page) -> list[Reading]:
+def join_split_exponents(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: Turn | None, *, page: Page) -> list[Reading]:
     """'10' followed by a small raised number (a superscript whose minus
     sign was drawn as a separate thin dash) is one label 10^n."""
     def place(wb: Box, eb: Box, H: float) -> float | None:
@@ -391,12 +429,13 @@ _ENOT_DASH_LO = 0.2     # the minus between them: its middle 0.2 to 0.7 of the h
 _ENOT_DASH_HI = 0.7
 
 
-def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None,
+def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: Turn | None,
                     *, page: Page) -> list[Reading]:
     """A word read "1e" followed on its line by a number, a dash between
     them, is one label in e-notation "1e-6" (matplotlib's multiplier drawn
     as outlines, its minus a separate dash: the user's matplotlib-svg-*
-    sigdigits page 4); without a dash "1e6"."""
+    sigdigits page 4); without a dash "1e6".  Or by one with its sign:
+    "4,00e" "+01" (pdf-stress seed 21's 6c1c4ebcd6ef)."""
     def place(wb: Box, eb: Box, H: float) -> float | None:
         if wb[2] <= eb[0] <= wb[2] + _ENOT_GAP_FRAC * H and abs(eb[1] - wb[1]) <= _ENOT_LEVEL_FRAC * H:
             return eb[0] - wb[2]
@@ -407,9 +446,9 @@ def join_e_notation(readings: list[Reading], read: ReadWord, dashes: list[Dash],
         return wb[2] - 0.1 * H <= db[0] and db[2] <= eb[0] + 0.1 * H and \
             wb[1] + _ENOT_DASH_LO * H <= mid <= wb[1] + _ENOT_DASH_HI * H
     return _join_exponents(readings, read, dashes, page_rot, page,
-                           lambda t: re.fullmatch(r"[+-]?\d+(?:\.\d+)?e", t) is not None, place, minus,
+                           lambda t: re.fullmatch(r"[+-]?\d+(?:[.,]\d+)?e", t) is not None, place, minus,
                            lambda t, sign, t2: t + sign + t2,
-                           lambda wb, eb: (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3])))
+                           lambda wb, eb: (wb[0], min(wb[1], eb[1]), eb[2], max(wb[3], eb[3])), r"[+-]?\d+")
 
 
 _LEAD_GAP_FRAC = 0.5      # a leading minus ends within 0.5 of the word's height before it
@@ -439,7 +478,7 @@ class _ByRightEdge:
         return sorted(got, key=lambda bk: bk[1])
 
 
-def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: int | None,
+def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: Turn | None,
                   *, page: Page) -> list[Reading]:
     """A number whose minus sign was drawn as a separate dash, not grouped
     with its digits, is negative: the dash lies just before the word on its
@@ -476,7 +515,7 @@ def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], p
                    for b2, j in word_boxes[rot].between(db[0] - _LEAD_GAP_FRAC * H, db[0] + 0.05 * H)):
                 continue
             page.text_facts.minus_paths.add(d.idx)
-            out[i] = (word, (rot, q, "-" + text, (db[0], wb[1], wb[2], wb[3])))
+            out[i] = (word, Best(rot, q, "-" + text, (db[0], wb[1], wb[2], wb[3])))
             break
     return out
 
@@ -524,7 +563,9 @@ def _strip_percent(fr: list[FramedGlyph]) -> tuple[list[FramedGlyph], bool]:
     return fr, False
 
 
-_MIN_WORD = 1.0                    # pt: smaller words are specks
+_MIN_WORD = 0.7                    # pt: smaller words are specks
+_MIN_DIGIT = 0.5                   # pt: and those under 0.7 pt with no glyph of ten corners or more
+_DIGIT_CORNERS = 10                # ("4": 16)
 _BASE_FRAC = 0.75        # the baseline from glyphs 0.75 of the tallest or more
 _RAISED_MAX_FRAC = 0.85  # a raised (exponent) glyph is under 0.85 of the tallest
 _RAISED_MID_FRAC = 0.6   # its middle 0.6 of it above the baseline
@@ -546,24 +587,14 @@ def _ring(polys: Sequence[Sequence[Point]], b: Box) -> bool:
     return all(ox0 < v[0] < ox1 and oy0 < v[1] < oy1 for v in inner)
 
 
-# id(glyph) -> (the glyph, its outlines' box): the glyph is held, so that
-# its id is not given to another while the page lasts (slanted.py makes
-# glyphs for the moment - mpl-combo-outlined-slanted)
-_OUTLINE_BOXES: PageCache[int, tuple[Glyph, Box]] = PageCache()
-
-
+@once_a_page
 def _outline_box(gl: Glyph) -> Box:
     """The box round all of a glyph's outlines (kept: a glyph is read in
     four directions and in several words)."""
-    got = _OUTLINE_BOXES.get(id(gl))
-    if got is not None and got[0] is gl:
-        return got[1]
-    b = bbox_of([q for poly in gl["polys"] for q in poly])
-    _OUTLINE_BOXES[id(gl)] = (gl, b)
-    return b
+    return bbox_of([q for poly in gl["polys"] for q in poly])
 
 
-def read_word(word: list[Glyph], rot: int) -> tuple[str, float, Box]:
+def read_word(word: list[Glyph], rot: Turn) -> tuple[str, float, Box]:
     """Read a word in the frame turned by `rot` degrees.  Returns (text,
     quality 0..1, word box in that frame).  The quality is 0 when the glyphs
     do not form one line of text in that direction."""
@@ -590,7 +621,10 @@ def read_word(word: list[Glyph], rot: int) -> tuple[str, float, Box]:
     # (the tens of thousands of slivers that make up the edges of
     # BehavioralNetworkScience-305's network diagram, each read four ways,
     # took a minute)
-    speck = wb[2] - wb[0] < _MIN_WORD and wb[3] - wb[1] < _MIN_WORD
+    # (but one of 0.5 pt with curves, a digit in 3 pt type shrunk to a fifth:
+    # pdf-stress seed 13's ef8a5eb0d45a, "2", "4", "6", "8" 0.58 pt high)
+    side = max(wb[2] - wb[0], wb[3] - wb[1])
+    speck = side < _MIN_WORD and (side < _MIN_DIGIT or max(sum(len(q) for q in gl["polys"]) for gl, _ in fr) < _DIGIT_CORNERS)
     # a trailing group of smaller, raised glyphs is an exponent (10^-1)
     hmax = max(b[3] - b[1] for _, b in fr)
     base = min(b[1] for _, b in fr if b[3] - b[1] >= _BASE_FRAC * hmax)
@@ -621,12 +655,15 @@ def read_word(word: list[Glyph], rot: int) -> tuple[str, float, Box]:
     elif split:
         main, expo = fr[:n_main], fr[n_main:]
         mb, eb = box_of(main), box_of(expo)
-        chars = [_read_glyph(turned(gl), b, mb, speck) for gl, b in main]
+        # (the "x" of "x10": the third glyph from the end)
+        chars = [_read_glyph(turned(gl), b, mb, speck, times=0 < k == n_main - 3) for k, (gl, b) in enumerate(main)]
         echars = [_read_glyph(turned(gl), b, eb, speck) for gl, b in expo]
         text = "".join(c for c, _ in chars) + "^" + "".join(c for c, _ in echars)
         chars = chars + echars
     else:
-        chars = [_read_glyph(turned(gl), b, wb, speck) for gl, b in fr]
+        tall = [b for _, b in fr if b[3] - b[1] >= _BASE_FRAC * hmax]
+        line = (min(b[1] for b in tall), max(b[3] for b in tall))
+        chars = [_read_glyph(turned(gl), b, wb, speck, line) for gl, b in fr]
         text = "".join(c for c, _ in chars)
     qual = min(q for _, q in chars)
     if not any(c not in ".-" for c, _ in chars):
@@ -637,17 +674,17 @@ def read_word(word: list[Glyph], rot: int) -> tuple[str, float, Box]:
     return text, qual if line_ok else 0.0, wb
 
 
-def text_item(word: list[Glyph], rot: int, text: str, wb: Box) -> Text:
+def text_item(word: list[Glyph], rot: Turn, text: str, wb: Box) -> Text:
     """A text item (as made by the interpreter) for a word read in the
     frame turned by `rot`; its points are mapped back to the page."""
-    inv = {0: 0, 90: -90, -90: 90, 180: 180}[rot]
+    inv = TURN_BACK[rot]
     p0 = to_frame((wb[0], wb[1]), inv)
     p1 = to_frame((wb[2], wb[1]), inv)
     top = to_frame((wb[0], wb[3]), inv)
-    return {"text": text, "p0": p0, "p1": p1,
-            "up": (top[0] - p0[0], top[1] - p0[1]),
-            "size": (wb[3] - wb[1]) / CAP_HEIGHT, "idx": min(gl["path"] for gl in word),
+    return Text(text=text, p0=p0, p1=p1,
+            up=(top[0] - p0[0], top[1] - p0[1]),
+            size=above_0((wb[3] - wb[1]) / CAP_HEIGHT), idx=min(gl["path"] for gl in word),
             # (the glyphs of a word share one colour: an axis's labels in
             # its series' colour say which scale the series uses -
             # PhysRevResearch.3.033169-009's blue and red outlined labels)
-            "rgb": word[0].get("rgb"), "outlined": True}
+            rgb=word[0].get("rgb"), outlined=True)

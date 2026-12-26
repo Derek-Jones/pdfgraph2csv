@@ -24,8 +24,18 @@ import sys
 from typing import TYPE_CHECKING, Literal
 
 from ..colours import color_name
-from ..geometry import mid_x, mid_y
-from ..model import Axis, GraphOut, Symbol, Text, is_nominal, label_rgb, text_of
+from ..geometry import median, mid_x, mid_y
+from ..model import (
+    Axis,
+    Bar,
+    GraphOut,
+    Orient,
+    Symbol,
+    Text,
+    is_nominal,
+    label_box,
+    label_rgb,
+)
 from . import graph_for_symbol
 
 if TYPE_CHECKING:
@@ -42,7 +52,7 @@ _SIDE_WORDS = {
 
 
 def _norm(s: str) -> str:
-    return " ".join(re.sub(r"[^0-9a-z]+", " ", (s or "").lower()).split())
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", s.lower()).split())
 
 
 _TITLE_BAND_PT = 40     # an axis title within 40 pt outside the axis
@@ -55,12 +65,14 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     """The text set beside an axis beyond its tick labels (its title),
     joined in reading order; `side` is -1 when it lies below / left of the
     axis line, +1 above / right."""
+    if "between" in axis:
+        return [axis["between"]]
     k = 0 if axis["orient"] == "y" else 1           # across the axis
-    labels = [tx for _, tx in axis.get("labels", ()) if tx.get("bbox")]
+    labels = [tx for _, tx in axis.get("labels", ()) if label_box(tx)]
     pos = axis["pos"]
     if labels:
-        outer = min(tx["bbox"][k] for tx in labels) if side < 0 else \
-            max(tx["bbox"][k + 2] for tx in labels)
+        outer = min(tx.bbox[k] for tx in labels) if side < 0 else \
+            max(tx.bbox[k + 2] for tx in labels)
     else:
         outer = pos
     band = (outer - _TITLE_BAND_PT, outer + _TITLE_INSIDE_PT) if side < 0 else (outer - _TITLE_INSIDE_PT, outer + _TITLE_BAND_PT)
@@ -68,9 +80,9 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     used = {id(tx) for tx in labels}
     picked = []
     for t in texts:
-        if id(t) in used or not t.get("text") or t["value"] is not None:
+        if id(t) in used or not t.text or t.value is not None:
             continue
-        b = t["bbox"]
+        b = t.bbox
         c_across = (b[k] + b[k + 2]) / 2
         c_along = (b[1 - k] + b[3 - k]) / 2
         if band[0] <= c_across <= band[1] and lo - _TITLE_ALONG_PT <= c_along <= hi + _TITLE_ALONG_PT:
@@ -80,15 +92,15 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     # axis is followed, 11 pt further out, by the next chart's "Deletions(line)"
     if picked:
         def across(t: Text) -> float:
-            return 0.5 * (t["bbox"][k] + t["bbox"][k + 2])
+            return 0.5 * (t.bbox[k] + t.bbox[k + 2])
         first = min(picked, key=lambda t: abs(across(t) - outer))
         keep = [first]
         for t in sorted(picked, key=lambda t: abs(across(t) - outer)):
-            if t is not first and any(abs(across(t) - across(o)) <= _TITLE_LINE_EMS * (o["size"] or 1.0) for o in keep):
+            if t is not first and any(abs(across(t) - across(o)) <= _TITLE_LINE_EMS * o.size for o in keep):
                 keep.append(t)
         picked = keep
-    picked.sort(key=lambda t: (-t["bbox"][1], t["bbox"][0]) if k == 1 else
-                (t["bbox"][1], t["bbox"][0]))
+    picked.sort(key=lambda t: (-t.bbox[1], t.bbox[0]) if k == 1 else
+                (t.bbox[1], t.bbox[0]))
     return picked
 
 
@@ -99,13 +111,16 @@ def _axis_colours(axis: Axis, title_items: list[Text]) -> set[str]:
     """The colours (hex) of an axis's labels and title, black apart: an axis
     drawn in its series' colour says which series it carries."""
     cols = [label_rgb(tx) for _, tx in axis.get("labels", ())] + \
-        [t.get("rgb") for t in title_items]
+        [t.rgb for t in title_items]
     # (dark greys are black too: seaborn's labels, 0.15 grey, at the left
     # of 2604.20779v1-027, its right ones purple)
     return {color_name(c)[1] for c in cols if c and max(c) - min(c) > _GREY_SPREAD} - {"#000000"}
 
 
 _CAT_WORD_MIN = 3  # a category's word matched to an axis title: 3 letters or more
+
+
+_ALL_WORDS_MIN = 2  # a name of two words or more, each a word of an axis title
 
 
 def _word_set(s: str) -> set[str]:
@@ -134,7 +149,7 @@ def _category_sides(g: GraphOut, key: str, n1: str, n2: str) -> dict[float, str]
     one of the two scales' titles, n1 and n2 (2308.08991-009: two box
     plots, "Number" read on "Number of developers" at the left, "Ratio" on
     "Ratio of developers" at the right); else None."""
-    across: Literal["x", "y"] = "x" if key == "y" else "y"
+    across: Orient = "x" if key == "y" else "y"
     m = g[across].get("map")
     if m is None or m["kind"] != "nominal" or not m["ticks"]:
         return None
@@ -151,21 +166,64 @@ def _category_sides(g: GraphOut, key: str, n1: str, n2: str) -> dict[float, str]
     return out
 
 
-def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[str]]) -> tuple[dict[str, str], list[str]]:
+_REACH_FRAC = 0.5  # Derex_Mesoudi_TICS_2020 p3: a series reaching half a scale's length past its end is not on it (1.1)
+
+
+def _beyond(axis: Axis, span: tuple[float, float]) -> bool:
+    """Whether a series' extent along the data axis runs past the scale."""
+    reach = _REACH_FRAC * (axis["hi"] - axis["lo"])
+    return span[0] < axis["lo"] - reach or span[1] > axis["hi"] + reach
+
+
+_END_TITLE_EMS = 4.0       # 3297663.3310314-007: a y scale's name under its foot within 4 of its size (2.8)
+_END_TITLE_CENTRED = 0.5   # its middle within half its size of the labels' (0.04)
+
+
+def _title_under(axis: Axis, texts: list[Text]) -> list[Text]:
+    """The name of a y scale set level under its column of labels, alone
+    there (3297663.3310314-007's "IPC" beside the category names)."""
+    boxes = [tx.bbox for _, tx in axis.get("labels", ()) if label_box(tx)]
+    if axis["orient"] != "y" or not boxes:
+        return []
+    column = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
+    foot = min(b[1] for b in boxes)         # (the axis line may run on down between the category names)
+    under = [t for t in texts if t.text and t.text.strip() and t.value is None and not t.rotated and
+             0 <= foot - t.bbox[3] <= _END_TITLE_EMS * t.size and
+             abs(mid_x(t.bbox) - column) <= _END_TITLE_CENTRED * t.size]
+    return under if len(under) == 1 else []
+
+
+def _beside_labels(axis: Axis, texts: list[Text]) -> list[Text]:
+    """The texts less those level and under a y scale's lowest label: the
+    name under the next chart's scale (3297663.3310314-007's Figure 3 took
+    Figure 1's "IPC")."""
+    boxes = [tx.bbox for _, tx in axis.get("labels", ()) if label_box(tx)]
+    if axis["orient"] != "y" or not boxes:
+        return texts
+    foot = min(b[1] for b in boxes)
+    return [t for t in texts if t.rotated or t.bbox[3] >= foot]
+
+
+def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[str]],
+                     reach: dict[str, tuple[float, float]] | None = None) -> tuple[dict[str, str], list[str]]:
     """({series name: "first" | "second"}, names it could not place) for a
     graph with a second scale (g["y2"] or g["x2"]); series_info is {name:
-    set of colour hex codes}.  Also sets g["twin"] = {"axis": data axis
+    set of colour hex codes}; reach is {name: its extent along the data
+    axis} (a series running past one scale's end is read on the other,
+    and then the unplaced ones on the first: Derex_Mesoudi_TICS_2020
+    page 3's density curve rising past the counts' scale, its bars on
+    that).  Also sets g["twin"] = {"axis": data axis
     letter, "sides": the two sides' names, "titles": the axis titles}."""
-    key: Literal["x", "y"]
+    key: Orient
     key2: Literal["x2", "y2"]
     key, key2 = ("y", "y2") if "y2" in g else ("x", "x2")
     first, second = g[key], g[key2]
     rect = g["rect"]
     mid = mid_x(rect) if key == "y" else mid_y(rect)
-    t1 = axis_title(first, texts, -1 if first["pos"] < mid else 1)
-    t2 = axis_title(second, texts, -1 if second["pos"] < mid else 1)
-    n1 = _norm(" ".join(text_of(t) for t in t1))
-    n2 = _norm(" ".join(text_of(t) for t in t2))
+    t1 = _title_under(first, texts) or axis_title(first, _beside_labels(first, texts), -1 if first["pos"] < mid else 1)
+    t2 = _title_under(second, texts) or axis_title(second, _beside_labels(second, texts), -1 if second["pos"] < mid else 1)
+    n1 = _norm(" ".join(t.text for t in t1))
+    n2 = _norm(" ".join(t.text for t in t2))
     c1, c2 = _axis_colours(first, t1), _axis_colours(second, t2)
     names = ("left", "right") if key == "y" else ("bottom", "top")
     g["twin"] = {"axis": key, "sides": names, "titles": (n1, n2)}
@@ -179,11 +237,15 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
         nn = "" if name.startswith("#colour ") else _norm(name)
         side = None
         for pat, which in _SIDE_WORDS[key]:
-            if nn and re.search(pat, " {} ".format((name or "").lower())):
+            if nn and re.search(pat, f" {name.lower()} "):
                 side = which
         if side is None and nn:
             in1 = re.search(rf"\b{re.escape(nn)}\b", n1) is not None
             in2 = re.search(rf"\b{re.escape(nn)}\b", n2) is not None
+            if not in1 and not in2 and len(own := _word_set(nn)) >= _ALL_WORDS_MIN:
+                # (or its every word: 2605.01575v1-024's "frontend-bound%"
+                # on "frontend/backend-bound %")
+                in1, in2 = own <= _word_set(n1), own <= _word_set(n2)
             if in1 != in2:
                 side = "first" if in1 else "second"
                 by_title.add(side)
@@ -215,6 +277,17 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
             side = "first"
             unsure.append(name)
         out[name] = side
+    if reach and unsure:
+        past = {name: [k for k, ax in (("first", first), ("second", second)) if _beyond(ax, ext)]
+                for name, ext in reach.items() if name in out}
+        placed = {"second" if ks == ["first"] else "first" for ks in past.values() if len(ks) == 1}
+        if len(placed) == 1:
+            side = next(iter(placed))
+            other = "second" if side == "first" else "first"
+            for name in unsure:
+                ks = past.get(name, [])
+                out[name] = side if len(ks) == 1 else other
+            unsure = []
     if len(by_title) == 1:
         # (one scale's title names its series: the others' scale is the
         # other one - Bach-PhD-132's "ratio=OAG/SG" on the right scale,
@@ -231,6 +304,38 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
     return out, unsure
 
 
+_FOOT_OFF_PT = 3.0       # bars standing up to 3 pt off their scale's 0 (Derex_Mesoudi_TICS_2020-003: 0.6)
+_FOOT_LEVEL_PT = 0.3     # all on one level, within 0.3 pt
+_FOOT_BARS_MIN = 3       # three bars or more
+_WHOLE_TOL = 0.05        # their heights over it whole numbers within 0.05 (0.02), read off the scale not (0.1)
+
+
+def _counts_from_foot(g: GraphOut, bars: list[Symbol]) -> None:
+    """Bars counted on a scale drawn beside the plot, not quite level with
+    it: when all stand on one foot a little off the scale's 0 and their
+    heights over that foot are whole numbers, which the tops read off the
+    scale are not, each is moved to stand on the 0 (Derex_Mesoudi_TICS_
+    2020-003's counts of 1 to 7, read as 1.11 to 7.12: the scale beside
+    the density curve begins lower than the bars)."""
+    m = g["y2"]["map"]
+    if m["kind"] != "linear" or not m["a"] or len(bars) < _FOOT_BARS_MIN or any(b.base is None for b in bars):
+        return
+    zero = -m["b"] / m["a"]
+    feet = sorted(b.foot() for b in bars)
+    off = median(feet) - zero
+    if feet[-1] - feet[0] > _FOOT_LEVEL_PT or not 0 < abs(off) <= _FOOT_OFF_PT:
+        return
+
+    def off_whole(shift: float) -> float:
+        vs = [m["a"] * (b.cy - shift) + m["b"] for b in bars]
+        return max(abs(v - round(v)) for v in vs)
+    if off_whole(off) <= _WHOLE_TOL < off_whole(0.0):
+        for b in bars:
+            b.cy -= off
+            if isinstance(b, Bar):
+                b.base = b.foot() - off
+
+
 def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer, texts: list[Text], debug: bool, *, page: Page) -> None:
     """For each graph with a scale on both sides, which scale each of its
     series is read against (g["twin_map"]: series name -> "first" /
@@ -238,18 +343,26 @@ def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer,
     twins = [g for g in graphs if "y2" in g or "x2" in g]
     if not twins:
         return
-    info = {}
+    info: dict[int, dict[str, set[str]]] = {}
+    reach: dict[int, dict[str, tuple[float, float]]] = {}
     for s in symbols:
         _, g = graph_for_symbol(graphs, s, page=page)
         if "y2" in g or "x2" in g:
-            info.setdefault(g["no"], {}).setdefault(twin_key(namer.name(s, g), s), set()).add(
-                color_name(s["rgb"])[1])
+            key = twin_key(namer.name(s, g), s)
+            info.setdefault(g["no"], {}).setdefault(key, set()).add(color_name(s.rgb)[1])
+            along = s.cy if "y2" in g else s.cx
+            lo, hi = reach.setdefault(g["no"], {}).get(key, (along, along))
+            reach[g["no"]][key] = (min(lo, along), max(hi, along))
     for g in twins:
-        g["twin_map"], unsure = assign_twin_axes(g, texts, info.get(g["no"], {}))
+        g["twin_map"], unsure = assign_twin_axes(g, texts, info.get(g["no"], {}), reach.get(g["no"]))
         if debug:
             print("[debug] graph {} has two scales; titles {}; series {}".format(
                 g["no"], g["twin"]["titles"], g["twin_map"]), file=sys.stderr)
         g["twin_unsure"] = set(unsure)
+        if "y2" in g:
+            _counts_from_foot(g, [s for s in symbols if s.shape == "bar" and
+                                  graph_for_symbol(graphs, s, page=page)[1] is g and
+                                  g["twin_map"].get(twin_key(namer.name(s, g), s)) == "second"])
 
 
 def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings: list[str]) -> None:
@@ -260,9 +373,9 @@ def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings
         unsure = g.get("twin_unsure", ())
         # (the key of an unnamed series is its colour, as in twin_key)
         # (rows read on both scales, each in its column, are no guess)
-        names = sorted({r["series"] or r["color_hex"] for r in rows if r["graph"] == g["no"]
-                           and (r["series"] or "#colour " + r["color_hex"]) in unsure
-                           and r.get("y_right", "") == "" and r.get("x_top", "") == ""})
+        names = sorted({r.series or r.color_hex for r in rows if r.graph == g["no"]
+                           and (r.series or "#colour " + r.color_hex) in unsure
+                           and not r.has("y_right") and not r.has("x_top")})
         if names:
             warnings.append("page {} graph {} has a scale on both sides; not known which one "
                             "series {} use{}: read against the {} one".format(
@@ -273,7 +386,15 @@ def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings
 def twin_key(series: str, s: Symbol) -> str:
     """A series for choosing its scale: its name, or for unnamed series
     (no legend) its colour."""
-    return series if series else "#colour " + color_name(s["rgb"])[1]
+    return series if series else "#colour " + color_name(s.rgb)[1]
+
+
+def placed_key(g: GraphOut, series: str, s: Symbol) -> str:
+    """The key its scale was chosen under: a series named after that, by a
+    text at its line's end (pdf-stress seed 21's eddf1cb4927a), was placed
+    by its colour."""
+    key, placed = twin_key(series, s), g.get("twin_map", {})
+    return by_colour if key not in placed and (by_colour := twin_key("", s)) in placed else key
 
 
 def twin_view(g: GraphOut, series: str, s: Symbol | None = None) -> tuple[GraphOut, str]:
@@ -287,7 +408,7 @@ def twin_view(g: GraphOut, series: str, s: Symbol | None = None) -> tuple[GraphO
     k = "y" if "y2" in g else "x"
     side = g.get("twin_map", {}).get(series)
     if side == "category" and s is not None:
-        along = s["cx"] if k == "y" else s["cy"]
+        along = s.cx if k == "y" else s.cy
         cats = tw["categories"]
         side = cats[min(cats, key=lambda p: abs(p - along))]
     if side == "second":

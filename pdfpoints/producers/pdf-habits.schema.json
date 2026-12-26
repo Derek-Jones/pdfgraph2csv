@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://pdfgraph2csv/pdf-habits.schema.json",
  "title": "pdf-habits.json: producer habits measured by pdf-habits.sh, read by pdfgraph2csv",
- "description": "Only what pdfgraph2csv reads; everything else pdf-habits.sh measured is in the details file this one names (pdf-habits-details.schema.json).  A field of an older version is kept for one version after its replacement is added.  Revision 2 (2026-12-08) added route match (creator, strings seen, regex_check), p2c_name, measurement, habit details, habits_own/habits_inherited, accuracy (ctm_scale, accuracy_pt, accuracy_user, error_pt, ...), versions, producer_summary, post_processors, not_measured, fingerprints, pdfgraph2csv and loop_check.  Revision 3 (2026-12-09) moved every field pdfgraph2csv does not read into the details file, and left out what can be worked out (producer_summary: in report.json; versions, p2c_name, habits_own/habits_inherited, accuracy_user, fingerprints.combined: see the details schema).  Revision 4 (2026-12-09) added what pdfgraph2csv reads for its rules, line and bar accuracy, colours and marker offsets: measured.pdfgraph2csv_version, accuracy ctm_scale, by_kind, colour_decimals and marker_offsets, habit_limits.  pdfgraph2csv also reads the details file's post_processors and fingerprints when the file is there.  Revision 6 (2026-12-09) took the rule:NAME habits out of habits (into the details' rules_by_set) and measured.pdfgraph2csv_version into the details: pdfgraph2csv no longer skips the rules a known producer did not need.",
+ "description": "Only what pdfgraph2csv reads; everything else pdf-habits.sh measured is in the details file this one names (pdf-habits-details.schema.json).  A field of an older version is kept for one version after its replacement is added.  Revision 2 (2026-12-08) added route match (creator, strings seen, regex_check), p2c_name, measurement, habit details, habits_own/habits_inherited, accuracy (ctm_scale, accuracy_pt, accuracy_user, error_pt, ...), versions, producer_summary, post_processors, not_measured, fingerprints, pdfgraph2csv and loop_check.  Revision 3 (2026-12-09) moved every field pdfgraph2csv does not read into the details file, and left out what can be worked out (producer_summary: in report.json; versions, p2c_name, habits_own/habits_inherited, accuracy_user, fingerprints.combined: see the details schema).  Revision 4 (2026-12-09) added what pdfgraph2csv reads for its rules, line and bar accuracy, colours and marker offsets: measured.pdfgraph2csv_version, accuracy ctm_scale, by_kind, colour_decimals and marker_offsets, habit_limits.  pdfgraph2csv also reads the details file's post_processors and fingerprints when the file is there.  Revision 6 (2026-12-09) took the rule:NAME habits out of habits (into the details' rules_by_set) and measured.pdfgraph2csv_version into the details: pdfgraph2csv no longer skips the rules a known producer did not need.  Revision 7 (2026-12-25) added accuracy tick_accuracy_pt and label_shifts.",
  "type": "object",
  "required": ["format", "version", "producers"],
  "properties": {
@@ -49,7 +49,7 @@
     "habits": {
      "type": "array",
      "items": {"type": "string"},
-     "description": "habit names (coincident_drawn_once, corner_points_dropped, invisible_copies, fill_stroke, face_edge, halo, marker_glyph, legend_samples, draws_outside_limits, second_copy); until revision 6 also rule:NAME for the pdfgraph2csv rules that acted (now in the details' rules_by_set)"
+     "description": "habit names (coincident_drawn_once, corner_points_dropped, invisible_copies, fill_stroke, face_edge, halo, marker_glyph, legend_samples, draws_outside_limits, second_copy, glyph_forms, glyph_per_tm, tj_single_glyphs, plus_outlines, zero_length_strokes, page_background, control_codes, labels_not_centred, ticks_off_data, ticks_snapped, scale_from_ticks_worse); until revision 6 also rule:NAME for the pdfgraph2csv rules that acted (now in the details' rules_by_set)"
     },
     "accuracy": {
      "type": "object",
@@ -108,6 +108,11 @@
        "type": ["integer", "null"],
        "description": "the decimals of the colour operands (95th percentile)"
       },
+      "tick_accuracy_pt": {
+       "type": ["number", "null"],
+       "description": "2 x the 99th percentile distance of the tick marks from the places of their values, page points; revision 7 on"
+      },
+      "label_shifts": {"type": "object", "description": "where an axis has no tick marks: the places pdfgraph2csv takes from the labels less the true ones, along the axis, in sizes of the text: x (level labels), x45, x90 (turned so many degrees; x45_by: placed by their end or their middle), y; font: the font they were measured in, \"\" for text drawn as shapes; a row is left out whose labels are not all shifted alike; revision 7 on"},
       "marker_offsets": {"type": "object", "description": "symbol (as pdfgraph2csv names it): [x, y], pdfgraph2csv's reading of the marker less the true point, as a share of the marker's size, less the same for the graph's circles (the graph's own offset), where it was the same on every probe graph (2% of the size or more, 10 markers or more); revision 5 on (earlier offsets are dropped when a configuration is read)"}
      }
     },

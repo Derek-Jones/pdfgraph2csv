@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant,0.12,black,#000000
+1,1,bar,,0,Bee,1.7,black,#000000
+1,1,bar,,0,Cat,0.21,black,#000000
+1,1,bar,,0,Dog,550,black,#000000
+1,1,bar,,0,Eel,0.22,black,#000000
+1,1,bar,,0,Fox,12,black,#000000
+1,1,bar,,0,Gnu,6.3,black,#000000

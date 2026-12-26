@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,stem,,0,0,7.99995,black,#000000
+1,2,stem,,0,2.00004,11.00003,black,#000000
+1,2,stem,,0,4.00002,25,black,#000000
+1,2,stem,,0,6,7.99995,black,#000000
+1,2,stem,,0,8.00004,28.99991,black,#000000
+1,2,stem,,0,10.00002,1.99994,black,#000000
+1,2,stem,,0,12,18.00001,black,#000000

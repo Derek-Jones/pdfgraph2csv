@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,,,,gnuplot 6.0 patchlevel 0,,42,Ant setting 1,Gnu setting 7,Hen,Mole,,,
+1,2,,,,gnuplot 6.0 patchlevel 0,,42,Ant setting 1,Gnu setting 7,Hen,Mole,x top,setting 1 Ant,setting 7 Gnu
+2,1,,,,gnuplot 6.0 patchlevel 0,,42,Ant setting 1,Gnu setting 7,Hen,Mole,,,
+2,2,,,,gnuplot 6.0 patchlevel 0,,42,Ant setting 1,Gnu setting 7,Hen,Mole,x top,setting 1 Ant,setting 7 Gnu

@@ -3,7 +3,7 @@
 Plotting programs leave recognisable habits in the PDF they write: their
 default colours, fonts, line caps and joins, the number of decimals of the
 coordinates, the names they give to graphics states and reusable marker
-drawings, and the way they draw markers.  `guess_tool` scores the evidence
+drawings, and the way they draw markers.  `score_tool` scores the evidence
 found in and around one graph for each program and names the best one, or
 "" when nothing points clearly to one.  It is a guess: an edited figure
 (Illustrator), a converted one (Ghostscript, Distiller) or a non-default
@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from ..colours import color_name
 from ..context import SETTINGS
 from ..model import Box, Path, Symbol, Text
+from ..model.basic import DrawStyle
 from ..shapes import as_closed, subpath_shape
 from .profiles import current
 
@@ -89,19 +90,16 @@ _WEAK = 0.5           # the weight of weak evidence
 _LEAST_SCORE = 2.5    # a guess needs a score of 2.5
 
 
-def guess_tool(rect: Box, paths: list[Path], texts: list[Text], glyph_symbols: list[Symbol]) -> str:
+def score_tool(rect: Box, paths: list[Path], texts: list[Text],
+               glyph_symbols: list[Symbol]) -> tuple[str, dict[str, float], list[str]]:
     """The likely program ("R", "R (ggplot2)", "R (lattice)", "matplotlib",
     "MATLAB", "Excel", "gnuplot", "Mathematica", "Stata") that drew the
     graph with box `rect`, judged from the paths, texts and Dingbats markers
-    in and around it; "" when no program stands out."""
-    return score_tool(rect, paths, texts, glyph_symbols)[0]
-
-
-def score_tool(rect: Box, paths: list[Path], texts: list[Text],
-               glyph_symbols: list[Symbol]) -> tuple[str, dict[str, float], list[str]]:
-    """guess_tool's answer with its working: (the guess, each program's
-    score, the evidence that scored, one line each).  --habits writes the
-    scores and evidence (pdf-habits.sh measures how well they work)."""
+    in and around it ("" when no program stands out), with its working:
+    each program's score and the evidence that scored, one line each.
+    --habits writes the scores and evidence (pdf-habits.sh measures how
+    well they work).  (The guess alone, guess_tool, had no caller and
+    went, 2026-12-20.)"""
     evidence: list[str] = []
     x0, y0, x1, y1 = rect
     mx, my = _MARGIN_X * (x1 - x0), _MARGIN_Y * (y1 - y0)
@@ -110,25 +108,25 @@ def score_tool(rect: Box, paths: list[Path], texts: list[Text],
         return x0 - mx <= x <= x1 + mx and y0 - my <= y <= y1 + my
 
     mine = [p for p in paths if near(*p.subpaths[0].start)]
-    words = [t for t in texts if near(*t["p0"])]
-    dingbats = sum(1 for s in glyph_symbols if near(s["cx"], s["cy"]))
+    words = [t for t in texts if near(*t.p0)]
+    dingbats = sum(1 for s in glyph_symbols if near(s.cx, s.cy))
     if not mine and not dingbats:
         return "", {}, []
 
-    colours = {}
+    colours: dict[str, int] = {}
     for p in mine:
         for on, rgb in ((p.fill, p.fill_rgb), (p.stroke, p.stroke_rgb)):
             if on and rgb:
                 h = color_name(rgb)[1][1:]
                 colours[h] = colours.get(h, 0) + 1
-    fonts = {}
+    fonts: dict[str, int] = {}
     for t in words:
-        f = (t.get("font") or "").lower()
+        f = (t.font or "").lower()
         fonts[f] = fonts.get(f, 0) + 1
-    styles = [p.style or (None,) * 6 for p in mine]
+    styles = [p.style or DrawStyle() for p in mine]
     strokes = [st for p, st in zip(mine, styles) if p.stroke]
 
-    score = {}
+    score: dict[str, float] = {}
     # (the weights a configuration proposes only under --guess-weights:
     # measured on pdf-habits.sh's probes, all in one palette, they named
     # 8 of the regression files' programs wrongly and 1 rightly - seaborn
@@ -148,14 +146,14 @@ def score_tool(rect: Box, paths: list[Path], texts: list[Text],
     # palette's colours make up a fair share of the graph's colours (one
     # colour of a rainbow that happens to match proves nothing)
     special = {c: n for c, n in colours.items() if not _matches(c, _COMMON_RGB, 0)}
-    total = sum(special.values())
+    total = sum(special.values())  # whole numbers
     owners = {}               # colour -> the palettes it belongs to (exact match first)
     for c in special:
         exact = [t for t, pal in _PALETTES.items() if c in pal]
         owners[c] = exact or [t for t, rgbs in _PALETTE_RGB.items() if _matches(c, rgbs)]
     for tool in _PALETTES:
         hits = [c for c in special if tool in owners[c]]
-        if hits and sum(special[c] for c in hits) >= _SPECIAL_SHARE * total:
+        if hits and sum(special[c] for c in hits) >= _SPECIAL_SHARE * total:  # whole numbers
             add(tool, min(_STRONG, 1.0 + len(hits)), "palette colours " + " ".join(sorted(hits)[:6]))
     # MATLAB draws axes, ticks and labels in #262626
     if any(_matches(c, [(38, 38, 38)], 1) for c in colours):
@@ -165,16 +163,16 @@ def score_tool(rect: Box, paths: list[Path], texts: list[Text],
     if dingbats:
         add("R", _STRONG, "ZapfDingbats marker glyphs")
     if strokes:
-        rounded = sum(1 for st in strokes if st[1] == 1 and st[2] == 1 and
-                      st[3] is not None and st[3] <= 3)
+        rounded = sum(1 for st in strokes if st.cap == 1 and st.join == 1 and
+                      st.decimals is not None and st.decimals <= 3)
         if rounded >= _SHARE * len(strokes):
             add("R", 2.0, "round caps and joins with 2-3 decimals")
 
     # matplotlib: graphics states A1, A2, ...; marker drawings M0, M1, ...
-    gs = [st[5] for st in styles if st[5]]
+    gs = [st.state for st in styles if st.state]
     if gs and sum(1 for g in gs if re.fullmatch(r"A\d+", g)) >= _SHARE * len(gs):
         add("matplotlib", _STRONG, "graphics states named A1, A2, ...")
-    if any(st[4] and re.fullmatch(r"M\d+", st[4]) for st in styles):
+    if any(st.form and re.fullmatch(r"M\d+", st.form) for st in styles):
         add("matplotlib", 2.0, "marker drawings named M0, M1, ...")
 
     # fonts

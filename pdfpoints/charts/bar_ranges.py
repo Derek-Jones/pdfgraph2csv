@@ -8,21 +8,15 @@ from __future__ import annotations
 import bisect
 from collections.abc import Sequence
 
-from ..geometry import (
-    height,
-    median,
-    mid_x,
-    width,
-)
-from ..model import Box, GraphOut, Path, Symbol
-from ..parts import ring_box
+from ..geometry import exact_sum, height, median, mid_x, width
+from ..model import RGB, Bar, Box, GraphOut, Path
+from ..outlined_strokes import ring_box
 from ..spatial import PointGrid
 from .bar_shapes import (
     ABUT_PT,
     BAR_WIDTH_SAME,
     CATEGORY_CENTRED_FRAC,
     PaintedRect,
-    RectOf,
 )
 
 _COLUMNS_MIN = 3        # floating columns: three or more,
@@ -30,13 +24,8 @@ _COLUMNS_UNEVEN = 1.2   # their heights uneven (the tallest 1.2 times the lowest
 _COLUMNS_LONG = 2.0     # or typically twice as tall as wide
 
 
-def _box(r: PaintedRect) -> Box:
-    """The box of a painted rectangle (its first four numbers)."""
-    return (r[0], r[1], r[2], r[3])
-
-
 def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rect: Box, tol: float,
-                     least: int = _COLUMNS_MIN) -> list[Symbol]:
+                     least: int = _COLUMNS_MIN) -> list[Bar]:
     """Upright bars that each span a stretch of the scale, standing on
     nothing, in a chart with no bar on its baseline: matplotlib's
     bar(bottom=...) - the user's matplotlib-pdf-styles page 28, five
@@ -56,7 +45,7 @@ def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rec
         key = (round(bx0, 2), round(by0, 2), round(bx1, 2), round(by1, 2))
         if key not in seen:                 # (a fill and its outline: one bar)
             seen.add(key)
-            rs.append((bx0, by0, bx1, by1, p, paint))
+            rs.append(PaintedRect(bx0, by0, bx1, by1, p, paint))
     if len(rs) < least:
         return []
     groups: list[tuple[float, list[PaintedRect]]] = []
@@ -66,7 +55,7 @@ def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rec
             groups[-1][1].append(r)
         else:
             groups.append((wd, [r]))
-    cols = max((g for _, g in groups), key=lambda g: sum(height(_box(r)) for r in g))
+    cols = max((g for _, g in groups), key=lambda g: exact_sum(height(r.box) for r in g))
     if len(cols) < least:
         return []
     cols.sort(key=lambda r: r[0])
@@ -90,23 +79,21 @@ def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rec
     # (a painted rectangle carries its path and paint after its box: the
     # box alone is measured - 1-s2.0-S0166497225000653-main page 18, where
     # typeguard caught the six-number tuple passed as a Box)
-    wd = median(width(_box(r)) for r in cols)
-    hs = [height(_box(r)) for r in cols]
+    wd = median(width(r.box) for r in cols)
+    hs = [height(r.box) for r in cols]
     if min(hs) <= 0 or (max(hs) < _COLUMNS_UNEVEN * min(hs) and median(hs) < _COLUMNS_LONG * wd):
         return []
-    if cs and step > 0 and any(min(abs(c - mid_x(_box(r))) for c in cs) > CATEGORY_CENTRED_FRAC * step
+    if step > 0 and any(min(abs(c - mid_x(r.box)) for c in cs) > CATEGORY_CENTRED_FRAC * step
                                for r in cols):
         return []
-    return [{"shape": "bar", "cx": (bx0 + bx1) / 2, "cy": by1, "size": bx1 - bx0, "filled": True,
-             "rgb": paint, "idx": p.idx, "base": by0, "floor_y": by0}
-            for bx0, by0, bx1, by1, p, paint in sorted(cols, key=lambda r: r[4].idx)]
+    return [_floating(r) for r in sorted(cols, key=lambda r: r.path.idx)]
 
 
 _STEPS_MIN = 2    # a waterfall: two steps or more
 
 
-def waterfall_steps(bars: list[Symbol], loose: list[PaintedRect], cs: list[float], step: float, rect: Box,
-                     tol: float) -> list[Symbol]:
+def waterfall_steps(bars: list[Bar], loose: list[PaintedRect], cs: list[float], step: float, rect: Box,
+                     tol: float) -> list[Bar]:
     """The steps of a waterfall chart (mpl-waterfall: a start and an end
     total on the baseline, six changes between them): on a category axis,
     rectangles standing on nothing, as wide as the bars on the baseline
@@ -117,8 +104,8 @@ def waterfall_steps(bars: list[Symbol], loose: list[PaintedRect], cs: list[float
     at its top with its bottom in floor_y (y_coord "min,max", like a
     floating column)."""
     x0, y0, x1, y1 = rect
-    wd = median(b["size"] for b in bars)
-    taken = {min(range(len(cs)), key=lambda k: abs(cs[k] - b["cx"])) for b in bars}
+    wd = median(b.size for b in bars)
+    taken = {min(range(len(cs)), key=lambda k: abs(cs[k] - b.cx)) for b in bars}
     cand: dict[int, list[PaintedRect]] = {}
     for r in loose:
         bx0, by0, bx1, by1 = r[:4]
@@ -132,11 +119,11 @@ def waterfall_steps(bars: list[Symbol], loose: list[PaintedRect], cs: list[float
             cand.setdefault(k, []).append(r)     # (a fill and its outline: one)
     if len(cand) < _STEPS_MIN or any(len(v) > 1 for v in cand.values()):
         return []
-    grounded = {min(range(len(cs)), key=lambda k: abs(cs[k] - b["cx"])): b for b in bars}
+    grounded = {min(range(len(cs)), key=lambda k: abs(cs[k] - b.cx)): b for b in bars}
     level = None
     for k in range(len(cs)):
         if k in grounded:
-            level = grounded[k]["cy"]
+            level = grounded[k].cy
         elif k in cand:
             r = cand[k][0]
             if level is None:
@@ -147,9 +134,13 @@ def waterfall_steps(bars: list[Symbol], loose: list[PaintedRect], cs: list[float
                 level = r[1]
             else:
                 return []
-    return [{"shape": "bar", "cx": mid_x(_box(r)), "cy": r[3], "size": r[2] - r[0], "filled": True,
-             "rgb": r[5], "idx": r[4].idx, "base": r[1], "floor_y": r[1]}
-            for k in sorted(cand) for r in cand[k]]
+    return [_floating(r) for k in sorted(cand) for r in cand[k]]
+
+
+def _floating(r: PaintedRect) -> Bar:
+    """A bar standing on nothing: a point at its top with its bottom in floor_y."""
+    return Bar(shape="bar", cx=mid_x(r.box), cy=r.y1, size=width(r.box), filled=True,
+            rgb=r.rgb, idx=r.path.idx, base=r.y0, floor_y=r.y0)
 
 
 _RANGES_MIN = 2   # signed ranges: two bars or more off 0
@@ -160,7 +151,7 @@ _SPAN_LONG = 2.0       # spans typically twice as long as thick or more
 _SPAN_FRAME_PT = 2.0   # framed by a band within 2 pt of its edges
 
 
-def time_ranges(every: list[RectOf], loose: list[RectOf], lo: float, hi: float, paths: Sequence[Path] = ()) -> list[Symbol]:
+def time_ranges(every: list[PaintedRect], loose: list[PaintedRect], lo: float, hi: float, paths: Sequence[Path] = ()) -> list[Bar]:
     """Bars that each span a stretch of the scale, standing on nothing: a
     timeline (Gantt chart) of one bar per row - 1-s2.0-S2001037021003627-
     main page 4's storage media, each bar from the year a medium came in to
@@ -172,59 +163,55 @@ def time_ranges(every: list[RectOf], loose: list[RectOf], lo: float, hi: float, 
     names drawn as outlines beside it are none; of those, the bars are the
     ones of one thickness covering the most length.  A white bar framed by
     a band drawn as a filled outline (within 2 pt) has the band's colour."""
-    every = [r for r in every if lo <= r[0] and r[2] <= hi]
+    every = [r for r in every if lo <= r[1] and r[3] <= hi]
     if len(every) < _SPANS_MIN:
         return []
     # (the bars: the rectangles of one thickness covering the most length -
     # not the tick marks drawn as thin filled rectangles, 2.54 pt tall)
-    groups = []
-    for r in sorted(every, key=lambda r: r[3] - r[1]):
-        hgt = r[3] - r[1]
+    groups: list[tuple[float, list[PaintedRect]]] = []
+    for r in sorted(every, key=lambda r: r[2] - r[0]):
+        hgt = r[2] - r[0]
         if groups and hgt - groups[-1][0] <= _SPANS_SAME * groups[-1][0]:
             groups[-1][1].append(r)
         else:
             groups.append((hgt, [r]))
-    every = max((g for _, g in groups), key=lambda g: sum(r[2] - r[0] for r in g))
-    taken = {(r[0], r[1], r[2], r[3], r[4].idx) for r in every}
-    loose = [r for r in loose if (r[0], r[1], r[2], r[3], r[4].idx) in taken]
+    every = max((g for _, g in groups), key=lambda g: exact_sum(r[3] - r[1] for r in g))
+    taken = {(*r.box, r.path.idx) for r in every}
+    loose = [r for r in loose if (*r.box, r.path.idx) in taken]
     if len(every) < _SPANS_MIN or 2 * len(loose) <= len(every):
         return []
     # (spans are long: their typical length twice their thickness or more -
     # not square markers floating in rows, emse-20-perf-bugs-033)
-    ws = sorted(r[2] - r[0] for r in every)
-    if ws[len(ws) // 2] < _SPAN_LONG * (every[0][3] - every[0][1]):
+    ws = sorted(r[3] - r[1] for r in every)
+    if ws[len(ws) // 2] < _SPAN_LONG * (every[0][2] - every[0][0]):
         return []
     # (a white bar framed by a band drawn as a filled outline takes the
     # band's colour: the atomic and molecular media, white boxes framed in
-    # grey and black - parts.ring_box)
+    # grey and black - outlined_strokes.ring_box)
     rings = []
     for q in paths:
         if q.fill and not q.stroke and q.fill_rgb is not None:
             b = ring_box(q)
             if b is not None:
                 rings.append((b, q.fill_rgb))
-    out: list[Symbol] = []
+    out: list[Bar] = []
     seen = set()
-    for rx0, ry0, rx1, ry1, p in sorted(every, key=lambda r: r[4].idx):
+    for rx0, ry0, rx1, ry1, p, rgb in sorted(every, key=lambda r: r.path.idx):
         key = (round(rx0, 2), round(ry0, 2), round(rx1, 2), round(ry1, 2))
         if key in seen:
             continue
         seen.add(key)
-        rgb = p.fill_rgb
         if rgb and min(rgb) >= _SPAN_WHITE:
             for b, ring_rgb in rings:
                 if b[0] - _SPAN_FRAME_PT <= rx0 and rx1 <= b[2] + _SPAN_FRAME_PT and \
-                        b[1] - _SPAN_FRAME_PT <= ry0 and ry1 <= b[3] + _SPAN_FRAME_PT and \
-                        rx0 - b[0] <= _SPAN_FRAME_PT and b[2] - rx1 <= _SPAN_FRAME_PT:
+                        abs(b[1] - ry0) <= _SPAN_FRAME_PT and abs(b[3] - ry1) <= _SPAN_FRAME_PT:
                     rgb = ring_rgb
                     break
-        out.append({"shape": "bar", "cx": rx1, "cy": (ry0 + ry1) / 2, "size": ry1 - ry0,
-                    "filled": True, "rgb": rgb, "idx": p.idx, "base": rx0,
-                    "base_x": rx0, "horizontal": True})
+        out.append(_floating(PaintedRect(rx0, ry0, rx1, ry1, p, rgb)))
     return out
 
 
-def signed_ranges(every: list[RectOf], xz: float, tol: float) -> list[Symbol]:
+def signed_ranges(every: list[PaintedRect], zero: float, tol: float) -> list[Bar]:
     """Horizontal bars that are ranges on either side of 0: the bars of one
     colour all left of 0 and of another all right of it (by their middles,
     none across 0), two or more of them with neither end on 0 - workload-icse-2023-007's red ranges of
@@ -234,29 +221,24 @@ def signed_ranges(every: list[RectOf], xz: float, tol: float) -> list[Symbol]:
     out).  [] if the bars are not such."""
     # (off 0: neither end on it - a bar from the plot's left side, Mono's
     # from -3, stands on no 0 either)
-    if sum(1 for r in every if abs(r[0] - xz) > tol and abs(r[2] - xz) > tol) < _RANGES_MIN:
+    if sum(1 for r in every if abs(r[1] - zero) > tol and abs(r[3] - zero) > tol) < _RANGES_MIN:
         return []
-    side = {}
-    for bx0, by0, bx1, by1, p in every:
-        if bx0 < xz - tol and bx1 > xz + tol:
+    side: dict[RGB | None, set[int]] = {}
+    for r in every:
+        if r.y0 < zero - tol and r.y1 > zero + tol:
             return []                    # (a bar across 0)
-        side.setdefault(p.fill_rgb, set()).add(-1 if (bx0 + bx1) / 2 < xz else 1)
+        side.setdefault(r.rgb, set()).add(-1 if (r.y0 + r.y1) / 2 < zero else 1)
     if len(side) < 2 or any(len(v) > 1 for v in side.values()) or \
             {next(iter(v)) for v in side.values()} != {-1, 1}:
         return []
-    out: list[Symbol] = []
-    for bx0, by0, bx1, by1, p in sorted(every, key=lambda r: r[4].idx):
-        out.append({"shape": "bar", "cx": bx1, "cy": (by0 + by1) / 2, "size": by1 - by0,
-                    "filled": True, "rgb": p.fill_rgb, "idx": p.idx, "base": bx0,
-                    "base_x": bx0, "horizontal": True})
-    return out
+    return [_floating(r) for r in sorted(every, key=lambda r: r.path.idx)]
 
 
 _FLOAT_ROWS_MIN = 2   # floating stacks: two rows or more
 _FLOAT_SEGS_MIN = 2   # each of two segments or more, edge to edge
 
 
-def floating_stacks(loose: list[RectOf], flat: list[RectOf], tol: float, min_segs: int = _FLOAT_SEGS_MIN) -> list[Symbol]:
+def floating_stacks(loose: list[PaintedRect], flat: list[PaintedRect], tol: float, min_segs: int = _FLOAT_SEGS_MIN) -> list[Bar]:
     """Stacks of horizontal bars that stand on nothing: in a row, two or
     more rectangles of one thickness, each starting where the one before
     it ends, in colours that change at each joint - a diverging stacked bar
@@ -268,15 +250,15 @@ def floating_stacks(loose: list[RectOf], flat: list[RectOf], tol: float, min_seg
     more.  When such stacks are found, find_bars reads every row so (a
     row may start or end on 0 and pass for bars standing there).  A row of
     one segment is a stack of one."""
-    rows: dict[tuple[float, float], list[RectOf]] = {}
+    rows: dict[tuple[float, float], list[PaintedRect]] = {}
     for r in loose:
-        rows.setdefault((round(r[1], 1), round(r[3], 1)), []).append(r)
-    chains: list[tuple[tuple[float, float], list[RectOf]]] = []
+        rows.setdefault((round(r[0], 1), round(r[2], 1)), []).append(r)
+    chains: list[tuple[tuple[float, float], list[PaintedRect]]] = []
     for key, rs in rows.items():
-        rs.sort(key=lambda r: r[0])
+        rs.sort(key=lambda r: r[1])
         cur = [rs[0]]
         for r in rs[1:]:
-            if abs(r[0] - cur[-1][2]) <= tol and r[4].fill_rgb != cur[-1][4].fill_rgb:
+            if abs(r[1] - cur[-1].y1) <= tol and r.rgb != cur[-1].rgb:
                 cur.append(r)
                 continue
             if len(cur) >= min_segs:
@@ -286,7 +268,7 @@ def floating_stacks(loose: list[RectOf], flat: list[RectOf], tol: float, min_seg
             chains.append((key, cur))
     if sum(1 for _, c in chains if len(c) >= _FLOAT_SEGS_MIN) < _FLOAT_ROWS_MIN:
         return []
-    out: list[Symbol] = []
+    out: list[Bar] = []
     # each share of 0 joins one chain of its row: the one it lies in, else
     # the nearest within tol (discrate pages 23, 40 and 43: 31 000 shares
     # of 0 packed at the right end of rows of thousands of one-segment
@@ -294,18 +276,18 @@ def floating_stacks(loose: list[RectOf], flat: list[RectOf], tol: float, min_seg
     # over at the most - 1.5 million points for 66 000 cells)
     by_row: dict[tuple[float, float], list[tuple[float, float, int]]] = {}
     for ci, (key, chain) in enumerate(chains):
-        by_row.setdefault(key, []).append((chain[0][0], chain[-1][2], ci))
+        by_row.setdefault(key, []).append((chain[0].y0, chain[-1].y1, ci))
     starts: dict[tuple[float, float], list[float]] = {}
     for key, spans in by_row.items():
         spans.sort()
         starts[key] = [sp[0] for sp in spans]
-    joined: dict[int, list[RectOf]] = {}
+    joined: dict[int, list[PaintedRect]] = {}
     for r in flat:
-        key = (round(r[1], 1), round(r[3], 1))
+        key = (round(r[0], 1), round(r[2], 1))
         row = by_row.get(key)
         if not row:
             continue
-        x = r[0]
+        x = r[1]
         k = bisect.bisect_right(starts[key], x)      # row[k - 1]: the last starting at or before x
         best: tuple[float, int] | None = None
         for j in (k - 1, k):
@@ -318,10 +300,7 @@ def floating_stacks(loose: list[RectOf], flat: list[RectOf], tol: float, min_seg
             joined.setdefault(best[1], []).append(r)
     for ci, (_key, chain) in enumerate(chains):
         segs = list(chain) + joined.get(ci, [])
-        for rx0, ry0, rx1, ry1, p in sorted(segs, key=lambda r: r[4].idx):
-            out.append({"shape": "bar", "cx": rx1, "cy": (ry0 + ry1) / 2, "size": ry1 - ry0,
-                        "filled": True, "rgb": p.fill_rgb, "idx": p.idx, "base": rx0,
-                        "base_x": rx0, "horizontal": True})
+        out += [_floating(r) for r in sorted(segs, key=lambda r: r.path.idx)]
     return out
 
 
@@ -331,12 +310,12 @@ _STACK_EDGE_FRAC = 0.1  # its sides on the bar's within a tenth of its width (te
 _STACK_LIGHT_SUM = 1.5  # (or less, in a light colour: channels summing to 1.5 or more)
 
 
-def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen: set[tuple[float, float, float]]) -> None:
+def stacked_bars(bars: list[Bar], loose: list[PaintedRect], tol: float, seen: set[tuple[float, float, float]]) -> None:
     """Stacked bars: a rectangle as wide as a bar, standing on its top, is
     the next segment of the stack (2204.07073-010: the share of physical
     jobs on that of cognitive ones).  It is a data point at its own top, as
     every bar is.  Adds to `bars`."""
-    tops = list(bars)
+    tops = [b for b in bars if b.cy >= b.foot(b.cy)]
     # (rectangles filed once by their bottom left corner, a bar looking
     # only around its top left one: 460-201's Q-Q plot gave 6 000 "bars"
     # against 31 000 squares, each pair tried - 90 s; candidates in their
@@ -345,7 +324,7 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
     # (an exact copy of an earlier rectangle - its corners and colour - can
     # add no segment the first does not: it is never filed; 460-201's Q-Q
     # plot, drawn twice, left 2 650 candidates to each look, 16 s)
-    corners = PointGrid(max(tol, _STACK_CELL_PT))
+    corners: PointGrid[tuple[int, PaintedRect]] = PointGrid(max(tol, _STACK_CELL_PT))
     copies = set()
     for i, r in enumerate(loose):
         copy_key = (r[0], r[1], r[2], r[3], r[5])
@@ -354,10 +333,10 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
         copies.add(copy_key)
         corners.add((i, r), r[0], r[1])
     while tops and loose:
-        nxt: list[Symbol] = []
+        nxt: list[Bar] = []
         for b in tops:
-            bx0, bx1 = b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2
-            by = b["cy"]
+            bx0, bx1 = b.cx - b.size / 2, b.cx + b.size / 2
+            by = b.cy
             # (a segment's sides lie on the bar's within a tenth of its
             # width too: the bars' tolerance grows with the plot's height -
             # 2 pt in a plot 400 pt high - and squares of a dense scatter,
@@ -366,7 +345,7 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
             # Its foot keeps the whole tolerance: Memory_systems_cacheDRAM
             # disk-051's segments start up to 0.65 pt above the black ones,
             # drawn as thick strokes)
-            t = min(tol, _STACK_EDGE_FRAC * b["size"])
+            t = min(tol, _STACK_EDGE_FRAC * b.size)
             # (the corner's place checked before the candidates are put in
             # order: most fail it)
             for _i, r in sorted((ir for ir in corners.near(bx0, by)
@@ -378,15 +357,15 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
                 # (thinner still in a light colour of its own, no edge:
                 # heuristics-improve-precision-erroneous-010's "C Arrays",
                 # 0.04 to 0.07 pt, between two segments)
-                if abs(rx0 - bx0) <= t and abs(rx1 - bx1) <= t and abs(ry0 - b["cy"]) <= tol and \
-                        (ry1 > b["cy"] + _STACK_END_PT or
-                         (ry1 > b["cy"] and rgb != b["rgb"] and rgb is not None and sum(rgb) >= _STACK_LIGHT_SUM)):
+                if abs(rx0 - bx0) <= t and abs(rx1 - bx1) <= t and abs(ry0 - b.cy) <= tol and \
+                        (ry1 > b.cy + _STACK_END_PT or
+                         (ry1 > b.cy and rgb != b.rgb and rgb is not None and exact_sum(rgb) >= _STACK_LIGHT_SUM)):
                     place = (round(rx0, 2), round(rx1, 2), round(ry1, 2))
                     if place in seen:
                         continue
                     seen.add(place)
-                    seg: Symbol = {"shape": "bar", "cx": (rx0 + rx1) / 2, "cy": ry1, "size": rx1 - rx0,
-                                   "filled": True, "rgb": rgb, "idx": p.idx, "base": ry0}
+                    seg: Bar = Bar(shape="bar", cx=(rx0 + rx1) / 2, cy=ry1, size=rx1 - rx0,
+                                   filled=True, rgb=rgb, idx=p.idx, base=ry0)
                     bars.append(seg)
                     nxt.append(seg)
         tops = nxt
@@ -395,7 +374,7 @@ def stacked_bars(bars: list[Symbol], loose: list[PaintedRect], tol: float, seen:
 _SPAN_WIDTHS = 0.05     # bars of widths apart by over 5% ...
 
 
-def span_bars(graph: GraphOut, bars: list[Symbol]) -> None:
+def span_bars(graph: GraphOut, bars: list[Bar]) -> None:
     """Bars of different widths (over 5% apart) on a numeric x axis, that
     abut one another, carry a value in their width: each records its span
     (`span_x`, its left and right edges), written as x "min,max" (rows),
@@ -403,12 +382,12 @@ def span_bars(graph: GraphOut, bars: list[Symbol]) -> None:
     chart's columns as wide as their share (mpl-varwidth, mpl-marimekko)."""
     if graph["x"]["map"]["kind"] not in ("linear", "log") or graph.get("rot") or len(bars) < 2:
         return
-    ws = [b["size"] for b in bars]
+    ws = [b.size for b in bars]
     if max(ws) <= (1 + _SPAN_WIDTHS) * min(ws):
         return
-    lefts = sorted(b["cx"] - b["size"] / 2 for b in bars)
-    rights = [b["cx"] + b["size"] / 2 for b in bars]
+    lefts = sorted(b.cx - b.size / 2 for b in bars)
+    rights = [b.cx + b.size / 2 for b in bars]
     if not all(any(abs(r - lft) <= ABUT_PT for lft in lefts) or r >= max(rights) - ABUT_PT for r in rights):
         return                             # (bars standing apart)
     for b in bars:
-        b["span_x"] = (b["cx"] - b["size"] / 2, b["cx"] + b["size"] / 2)
+        b.span_x = (b.cx - b.size / 2, b.cx + b.size / 2)

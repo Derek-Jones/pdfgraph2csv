@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) Default w/ MS (#3),6,Accuracy variance of projects #3-5 (F1-score for project #4). Shaded areas represent values within one standard deviation of the average score. The absence of a shaded area illustrates identical results across all identical runs.,,,3788,0,200,0.55,0.75
+1,2,(d) Default w/ MS (#4),6,Accuracy variance of projects #3-5 (F1-score for project #4). Shaded areas represent values within one standard deviation of the average score. The absence of a shaded area illustrates identical results across all identical runs.,,,1200,0,30,0.6,0.9
+1,3,(a) Default w/ MS,5,Sorting of accuracy variance of project #1.,,,6394,0,1000,0.8,0.92
+1,4,(g) Default w/ MS (#5),6,Accuracy variance of projects #3-5 (F1-score for project #4). Shaded areas represent values within one standard deviation of the average score. The absence of a shaded area illustrates identical results across all identical runs.,,,1398,0,30,0.5,1

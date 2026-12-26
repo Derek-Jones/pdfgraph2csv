@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) mtl package evolution usage,10,RQ5. Usage evolution of monad packages,Matplotlib v3.5.1,matplotlib,459,0-7,20-15,10,100

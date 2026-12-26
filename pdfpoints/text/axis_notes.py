@@ -7,16 +7,20 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from typing import NamedTuple
+from typing import NamedTuple, cast
 
+from ..geometry import exact_sum, frame_rect, frame_texts
 from ..model import (
     Axis,
     Label,
     Labelled,
     Text,
+    Turn,
     is_nominal,
     text_of,
 )
+from ..model.basic import resolve_named_tuple
+from ..typing_compat import assert_never
 
 _MULT_RE = re.compile(r"^(?:[x\u00d7*\u00b7\u22c5]\s*)?(?:10\^|1e)([+-]?\d+)$")
 
@@ -29,6 +33,7 @@ _OFFSET_RE = re.compile(r"^(?:(\+)\s*(\d+(?:\.\d*)?)(?:e([+-]?\d+))?|([+-])\s*(\
 # matplotlib's power and offset in one text, "1e-11+1" or "1e-12+10e-1":
 # value = label x 10^-11 + 1 (test_autoscale_tiny_range of matplotlib's tests)
 _MULT_OFFSET_RE = re.compile(r"^1e([+-]?\d+)([+-]\s*\d+(?:\.\d*)?(?:e[+-]?\d+)?)$")
+_QUARTER_DEG = 1.0     # turned by quarters within a degree
 _MULT_BELOW_EMS = 0.5  # a multiplier from half a font size below the axis's end
 _MULT_REACH_EMS = 3    # to 3 font sizes past it
 _MULT_SIDE_EMS = 6     # beside the axis within 6 font sizes
@@ -44,15 +49,18 @@ class ScaleNote(NamedTuple):
     offset: float | None
 
 
-def scale_notes(texts: Sequence[Text]) -> list[ScaleNote]:
+resolve_named_tuple(ScaleNote, globals())
+
+
+def scale_notes(texts: Sequence[Text], turned: bool = False) -> list[ScaleNote]:
     """The detector of scale-end notes, for axes (apply_axis_multipliers)
-    and colour bars (charts.colourbar): every unturned text that reads as a
+    and colour bars (charts.colourbar): every unturned text (or `turned`, any) that reads as a
     power of ten or as an offset, in text order.  Where a scale takes one
     is each scale's own decision (_axis_note_distance, colourbar's
     _bar_note_distance): the nearest in place."""
     out: list[ScaleNote] = []
     for t in texts:
-        if t["rotated"]:
+        if t.rotated and not turned:
             continue
         s = _plain(t)
         both = _MULT_OFFSET_RE.match(s)
@@ -87,19 +95,51 @@ def _axis_note_distance(a: Axis, labels: Sequence[Labelled], t: Text) -> float |
     an axis's note is written: above a y axis's top (from half a font size
     below it to 3 above, beside the axis within 6 sizes), or past an x
     axis's end within 3 sizes, level with its labels within 2.5."""
-    s = t["size"] or 1.0
-    b = t["bbox"]
+    s = t.size
+    b = t.bbox
     if a["orient"] == "y":
-        ok = (a["hi"] - _MULT_BELOW_EMS * s <= b[1] <= a["hi"] + _MULT_REACH_EMS * s and
-              a["pos"] - _MULT_SIDE_EMS * s <= b[0] <= a["pos"] + 2 * s)
+        # (beside its labels, when they stand across the plot from the line
+        # taken: pdf-stress seed 21's 5ad12701ddcb, labels right of grid
+        # lines alone)
+        at = [tx.bbox for _, tx in labels]
+        left, right = min(q[0] for q in at), max(q[2] for q in at)
+        far = left > a["pos"] + _MULT_SIDE_EMS * s
+        ok = a["hi"] - _MULT_BELOW_EMS * s <= b[1] <= a["hi"] + _MULT_REACH_EMS * s and (
+            a["pos"] - _MULT_SIDE_EMS * s <= b[0] <= a["pos"] + 2 * s or
+            far and left - _MULT_SIDE_EMS * s <= b[0] <= right + 2 * s)
         d = abs(b[1] - a["hi"])
     else:
-        lab_c = sum(tx["center"][1] for _, tx in labels) / len(labels)
+        lab_c = exact_sum(tx.center[1] for _, tx in labels) / len(labels)
         # (its span reaching the axis's end: pgfplots sets "·10^-6"
         # under the end, ending there, 2.3 font sizes long)
         d = max(b[0] - a["hi"], a["hi"] - b[2], 0.0)
-        ok = d <= _MULT_REACH_EMS * s and abs(t["center"][1] - lab_c) <= _MULT_LEVEL_EMS * s
+        ok = d <= _MULT_REACH_EMS * s and abs(t.center[1] - lab_c) <= _MULT_LEVEL_EMS * s
     return d if ok else None
+
+
+_QUARTER_AT: dict[int, Turn] = {0: 0, 90: 90, -90: -90, 180: 180, -180: 180, 270: -90}
+
+
+def _quarter(t: Text) -> Turn | None:
+    """The quarter turn a text is set at (0, 90, -90 or 180), else None."""
+    ang = t.angle
+    q = round(ang / 90.0) * 90
+    return None if abs(ang - q) > _QUARTER_DEG else _QUARTER_AT.get(q)
+
+
+def _turned_back(a: Axis, labels: Sequence[Labelled], t: Text, rot: Turn) -> tuple[Axis, list[Labelled], Text]:
+    """Axis, labels and note as they stand with the page turned so that
+    the note is upright."""
+    box = (a["pos"], a["lo"], a["pos"], a["hi"]) if a["orient"] == "y" else (a["lo"], a["pos"], a["hi"], a["pos"])
+    x0, y0, x1, y1 = frame_rect(box, rot)
+    b = a.copy()
+    if abs(x1 - x0) <= abs(y1 - y0):
+        b["orient"], b["pos"], b["lo"], b["hi"] = "y", x0, min(y0, y1), max(y0, y1)
+    else:
+        b["orient"], b["pos"], b["lo"], b["hi"] = "x", y0, min(x0, x1), max(x0, x1)
+    turned = frame_texts([tx for _, tx in labels if isinstance(tx, Text)], rot)
+    moved = [cast("Labelled", (lab[0], tx)) for lab, tx in zip(labels, turned)]
+    return b, moved, frame_texts([t], rot)[0]
 
 
 def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
@@ -113,7 +153,7 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
     axis takes.)"""
     used = {id(tx) for a in axes for _, tx in a.get("labels", ())}
     notes: set[int] = set()          # the multipliers and offsets used
-    found = scale_notes(texts)
+    found = scale_notes(texts, turned=True)
     for a in axes:
         labels = a.get("labels") or []
         if is_nominal(a) or not labels:
@@ -129,7 +169,12 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
                 continue
             if n.power is not None and n.offset is not None and not linear:
                 continue
-            d = _axis_note_distance(a, labels, t)
+            # (labels and note turned alike: a chart turned on its page,
+            # read upright - pdf-stress seed 21's 35518fdf18e6, 5ad12701ddcb)
+            rot = _quarter(t)
+            if rot is None or rot and any(not isinstance(tx, Text) or _quarter(tx) != rot for _, tx in labels):
+                continue
+            d = _axis_note_distance(*_turned_back(a, labels, t, rot)) if rot else _axis_note_distance(a, labels, t)
             if d is None:
                 continue
             if n.power is not None and n.offset is not None:
@@ -158,6 +203,8 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
             elif mp["kind"] == "func":
                 mp["mult"] *= 10.0 ** e
                 mp["range"] = mp.get("range", 1.0) * 10.0 ** e
+            elif mp["kind"] != "linear" and mp["kind"] != "piecewise":
+                assert_never(mp)
             else:
                 mp["a"] *= 10.0 ** e
                 mp["b"] *= 10.0 ** e

@@ -64,8 +64,8 @@ def summarise(paths: list[str]) -> str:
            "|---|" + "---|" * len(LEVELS)]
     for role in ROLES:
         counts = [roles.get((role, lv), 0) for lv in LEVELS]
-        if sum(counts):
-            out.append(f'| {role} | {(" | ".join(str(c) for c in counts[1:]) if role != "unknown" else " | ".join("" for _ in counts[1:]))} | {sum(counts)} |')
+        if sum(counts):  # whole numbers
+            out.append(f'| {role} | {(" | ".join(str(c) for c in counts[1:]) if role != "unknown" else " | ".join("" for _ in counts[1:]))} | {sum(counts)} |')  # whole numbers
     out += ["", "## Items claimed for two roles", "",
             ("Pairs of roles, how often, how often with both claims likely or surer, and one example "
              "(the record kept first)."), "", "| roles | conflicts | both likely+ | example |", "|---|---|---|---|"]

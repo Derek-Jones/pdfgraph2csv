@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,bar,GPT−3.5,0,Low,GPT−3.5,0.138,Counting characters,violet,#c77cff
+1,1,bar,GPT−3.5,0,High,GPT−3.5,0.411,Counting characters,violet,#c77cff
+1,1,bar,GPT−4,0,Low,GPT−4,0.0691,Counting characters,darkturquoise,#00bfc4
+1,1,bar,GPT−4,0,High,GPT−4,0.358,Counting characters,darkturquoise,#00bfc4
+1,1,bar,GPT−3.5,0,Low,GPT−3.5,0.0029,Counting words,violet,#c77cff
+1,1,bar,GPT−3.5,0,High,GPT−3.5,0.127,Counting words,violet,#c77cff
+1,1,bar,GPT−4,0,Low,GPT−4,0.028,Counting words,darkturquoise,#00bfc4
+1,1,bar,GPT−4,0,High,GPT−4,0.448,Counting words,darkturquoise,#00bfc4

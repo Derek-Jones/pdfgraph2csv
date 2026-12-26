@@ -1,130 +1,782 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label,confidence
-1,1,band-upper,,0,2020.53756832,124.70218,plum,#b494d1,,
-1,1,band-lower,,0,2020.53756832,124.54021,plum,#b494d1,,
-1,1,band-upper,,0,2020.537766682,126.06358,plum,#b494d1,,
-1,1,band-lower,,0,2020.537766682,124.54304,plum,#b494d1,,
-1,1,band-upper,,0,2020.540196626,133.2032,plum,#b494d1,,
-1,1,band-lower,,0,2020.540196626,124.5778,plum,#b494d1,,
-1,1,band-upper,,0,2020.542428206,150.68991,plum,#b494d1,,
-1,1,band-lower,,0,2020.542428206,124.60972,plum,#b494d1,,
-1,1,band-upper,,0,2020.542676159,152.64013,plum,#b494d1,,
-1,1,band-lower,,0,2020.542676159,126.63062,plum,#b494d1,,
-1,1,band-upper,,0,2020.544511015,168.94004,plum,#b494d1,,
-1,1,band-lower,,0,2020.544511015,141.07507,plum,#b494d1,,
-1,1,band-upper,,0,2020.544610196,169.82112,plum,#b494d1,,
-1,1,band-lower,,0,2020.544610196,141.84001,plum,#b494d1,,
-1,1,band-upper,,0,2020.545304465,175.98865,plum,#b494d1,,
-1,1,band-lower,,0,2020.545304465,148.06492,plum,#b494d1,,
-1,1,band-upper,,0,2020.545998735,182.95518,plum,#b494d1,,
-1,1,band-lower,,0,2020.545998735,154.23528,plum,#b494d1,,
-1,1,band-upper,,0,2020.546841777,191.44477,plum,#b494d1,,
-1,1,band-lower,,0,2020.546841777,165.19649,plum,#b494d1,,
-1,1,band-upper,,0,2020.547932771,191.30648,plum,#b494d1,,
-1,1,band-lower,,0,2020.547932771,179.21658,plum,#b494d1,,
-1,1,filled-circle,,0,2020.55,200.063,plum,#eba0d4,,0.19
-1,1,band-upper,,0,2020.549023766,191.42423,plum,#b494d1,,
-1,1,band-lower,,0,2020.549023766,183.67103,plum,#b494d1,,
-1,1,band-upper,,0,2020.549073357,191.67113,plum,#b494d1,,
-1,1,band-lower,,0,2020.549073357,183.65951,plum,#b494d1,,
-1,1,band-upper,,0,2020.549965989,196.1153,plum,#b494d1,,
-1,1,band-lower,,0,2020.549965989,192.63968,plum,#b494d1,,
-1,1,band-upper,,0,2020.550164352,197.22884,plum,#b494d1,,
-1,1,band-lower,,0,2020.550164352,194.27531,plum,#b494d1,,
-1,1,band-upper,,0,2020.551850435,229.82768,plum,#b494d1,,
-1,1,band-lower,,0,2020.551850435,208.08102,plum,#b494d1,,
-1,1,band-upper,,0,2020.552395933,231.09422,plum,#b494d1,,
-1,1,band-lower,,0,2020.552395933,212.54758,plum,#b494d1,,
-1,1,band-upper,,0,2020.553933244,235.10443,plum,#b494d1,,
-1,1,band-lower,,0,2020.553933244,216.62305,plum,#b494d1,,
-1,1,band-upper,,0,2020.55437956,235.68972,plum,#b494d1,,
-1,1,band-lower,,0,2020.55437956,217.78022,plum,#b494d1,,
-1,1,band-upper,,0,2020.554627513,235.68972,plum,#b494d1,,
-1,1,band-lower,,0,2020.554627513,218.36178,plum,#b494d1,,
-1,1,band-upper,,0,2020.556710322,235.77998,plum,#b494d1,,
-1,1,band-lower,,0,2020.556710322,218.36178,plum,#b494d1,,
-1,1,band-upper,,0,2020.557057456,237.45627,plum,#b494d1,,
-1,1,band-lower,,0,2020.557057456,218.32718,plum,#b494d1,,
-1,1,band-upper,,0,2020.557751726,240.80885,plum,#b494d1,,
-1,1,band-lower,,0,2020.557751726,219.78377,plum,#b494d1,,
-1,1,band-upper,,0,2020.559090674,247.27453,plum,#b494d1,,
-1,1,band-lower,,0,2020.559090674,226.23598,plum,#b494d1,,
-1,1,band-upper,,0,2020.559784944,248.7354,plum,#b494d1,,
-1,1,band-lower,,0,2020.559784944,229.58158,plum,#b494d1,,
-1,1,band-upper,,0,2020.560132079,248.69439,plum,#b494d1,,
-1,1,band-lower,,0,2020.560132079,231.25438,plum,#b494d1,,
-1,1,filled-circle,,0,2020.59,716.972,mediumseagreen,#3aaf61,,0.18
-1,1,filled-circle,,0,2020.59,716.972,mediumseagreen,#3aaf61,,0.18
-1,1,band-upper,,0,2020.61572323,248.76263,plum,#b494d1,,
-1,1,band-lower,,0,2020.61572323,231.33158,plum,#b494d1,,
-1,1,band-upper,,0,2020.616268728,253.00579,plum,#b494d1,,
-1,1,band-lower,,0,2020.616268728,231.33158,plum,#b494d1,,
-1,1,band-upper,,0,2020.61716136,259.94913,plum,#b494d1,,
-1,1,band-lower,,0,2020.61716136,234.06563,plum,#b494d1,,
-1,1,band-upper,,0,2020.618053992,266.89247,plum,#b494d1,,
-1,1,band-lower,,0,2020.618053992,241.02377,plum,#b494d1,,
-1,1,band-upper,,0,2020.618946624,269.68316,plum,#b494d1,,
-1,1,band-lower,,0,2020.618946624,247.98192,plum,#b494d1,,
-1,1,band-upper,,0,2020.619492122,269.68316,plum,#b494d1,,
-1,1,band-lower,,0,2020.619492122,252.23412,plum,#b494d1,,
-1,1,filled-circle,,0,2020.63,35.0126,orchid,#d580c6,,0.21
-1,1,band-upper,,0,2020.631840201,269.68316,plum,#b494d1,,
-1,1,band-lower,,0,2020.631840201,252.32036,plum,#b494d1,,
-1,1,band-upper,,0,2020.632385698,273.77181,plum,#b494d1,,
-1,1,band-lower,,0,2020.632385698,252.25418,plum,#b494d1,,
-1,1,band-upper,,0,2020.633327921,281.11652,plum,#b494d1,,
-1,1,band-lower,,0,2020.633327921,255.22619,plum,#b494d1,,
-1,1,band-upper,,0,2020.634170963,287.72887,plum,#b494d1,,
-1,1,band-lower,,0,2020.634170963,261.81012,plum,#b494d1,,
-1,1,band-upper,,0,2020.634567688,289.83329,plum,#b494d1,,
-1,1,band-lower,,0,2020.634567688,264.90012,plum,#b494d1,,
-1,1,filled-circle,,0,2020.64,208.053,darkkhaki,#cab457,,0.19
-1,1,band-upper,,0,2020.635857046,294.1158,plum,#b494d1,,
-1,1,band-lower,,0,2020.635857046,274.92562,plum,#b494d1,,
-1,1,band-upper,,0,2020.637295176,298.89245,plum,#b494d1,,
-1,1,band-lower,,0,2020.637295176,279.71143,plum,#b494d1,,
-1,1,band-upper,,0,2020.637791082,299.66712,plum,#b494d1,,
-1,1,band-lower,,0,2020.637791082,281.36171,plum,#b494d1,,
-1,1,band-upper,,0,2020.638088626,299.66712,plum,#b494d1,,
-1,1,band-lower,,0,2020.638088626,282.33918,plum,#b494d1,,
-1,1,band-upper,,0,2020.649444892,299.66712,plum,#b494d1,,
-1,1,band-lower,,0,2020.649444892,282.1699,plum,#b494d1,,
-1,1,band-upper,,0,2020.650139162,299.66712,plum,#b494d1,,
-1,1,band-lower,,0,2020.650139162,292.73181,plum,#b494d1,,
-1,1,band-upper,,0,2020.650535887,299.66712,plum,#b494d1,,
-1,1,band-lower,,0,2020.650535887,296.01323,plum,#b494d1,,
-1,1,band-upper,,0,2020.651279747,299.66712,plum,#b494d1,,
-1,1,band-lower,,0,2020.651279747,299.63784,plum,#b494d1,,
-1,1,filled-circle,,0,2020.65,277.99,plum,#eba0d4,,0.17
-1,1,filled-circle,,0,2020.66,35.9708,gray,#8d8280,,0.19
-1,1,filled-circle,,0,2020.68,459.998,plum,#eba0d4,,0.19
-1,1,filled-circle,,0,2020.69,161.035,rosybrown,#ae8881,,0.19
-1,1,filled-circle,,0,2020.7,230.021,gray,#986873,,0.21
-1,1,filled-circle,,0,2020.71,273.036,gray,#986873,,0.21
-1,1,filled-circle,,0,2020.71,327.034,indianred,#e26768,,0.24
-1,1,filled-circle,,0,2020.71,266.972,rosybrown,#ae8881,,0.18
-1,1,filled-circle,,0,2020.71,273,rosybrown,#ae8881,,0.21
-1,1,filled-circle,,0,2020.73,377.022,gray,#986873,,0.24
-1,1,filled-circle,,0,2020.75,54.0155,plum,#b494d1,,0.19
-1,1,filled-circle,,0,2020.75,542.01,sandybrown,#ffa556,,0.08
-1,1,filled-circle,,0,2020.75,75.9599,mediumturquoise,#5cd1dd,,0.18
-1,1,filled-circle,,0,2020.75,541.992,sandybrown,#ffa556,,0.19
-1,1,filled-circle,,0,2020.75,79.0811,mediumseagreen,#3aaf61,,0.19
-1,1,filled-circle,,0,2020.75,185.956,darkkhaki,#d0d164,1,0.19
-1,1,filled-circle,,0,2020.76,79.1385,mediumseagreen,#3aaf61,,0.17
-1,1,filled-circle,,0,2020.76,255.012,gray,#728b69,,0.12
-1,1,filled-circle,,0,2020.76,14.0619,plum,#eba0d4,,0.22
-1,1,filled-circle,,0,2020.76,130.017,olivedrab,#6ba139,,0.21
-1,1,filled-circle,,0,2020.76,124.048,olivedrab,#6ba139,,0.19
-1,1,filled-circle,,0,2020.76,196.042,plum,#eba0d4,,0.22
-1,1,filled-circle,,0,2020.77,59.0762,indianred,#e26768,,0.18
-1,1,filled-circle,,0,2020.77,309.024,darkkhaki,#d0d164,,0.22
-1,1,filled-circle,,0,2020.77,309.024,darkkhaki,#d0d164,,0.22
-1,1,filled-circle,,0,2020.77,309.024,darkkhaki,#d0d164,,0.22
-1,1,filled-circle,,0,2020.77,638.013,indianred,#e26768,,0.19
-1,1,filled-circle,,0,2020.77,684.006,indianred,#e26768,,0.19
-1,1,filled-circle,,0,2020.77,217.026,mediumturquoise,#5cd1dd,,0.21
-1,1,filled-circle,,0,2020.77,217.026,mediumturquoise,#5cd1dd,,0.21
-1,1,filled-circle,,0,2020.77,260.957,palevioletred,#c870a5,,0.21
-1,1,filled-circle,,0,2020.77,260.957,palevioletred,#c870a5,,0.21
-1,1,filled-circle,,0,2020.78,346.044,mediumseagreen,#6bbc6b,,0.21
-1,1,filled-circle,,0,2020.78,354.987,sandybrown,#ffa556,,0.24
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,All Participants,0,2020.373385643,28.9923,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.39195809,8.00409,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.392473991,35.26898,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.395053498,65.9278,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.395053498,28.99265,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.398664807,32.73879,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.400212511,8.02843,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.402276116,189.23535,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.405371524,263.81404,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.405371524,83.05628,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.408982833,105.68723,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.411046438,126.79986,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.415173649,455.77729,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.41568955,463.07149,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.416205451,181.74668,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.417789371,112.50041,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.419388665,36.0007,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.420987959,205.18162,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.422587253,490.10026,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.423653449,59.02841,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.423653449,160.97644,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.425785842,167.75814,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.430050626,271.67185,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.431116822,505.80256,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.434848508,294.11514,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.443911174,352.4514,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.448709056,364.886,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.45297384,506.18853,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.462036506,369.32857,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.462569604,556.01254,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.470032977,399.01699,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.472698467,400.85331,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.475363957,170.99794,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.478562545,422.89626,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.483893525,423.0826,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.484426623,195.01997,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.487092113,32.09588,plum,#b494d1
+1,1,line,All Participants,0,2020.492423093,436.00836,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.492956191,103.87812,plum,#b494d1
+1,1,line,All Participants,0,2020.495088583,114.28872,plum,#b494d1
+1,1,line,All Participants,0,2020.500406029,436.19564,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.502469634,2.00603,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.504017338,445.9972,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.511239956,446.57655,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.51278766,60.99829,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.513819463,556.26107,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.516914871,566.71768,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.517430772,105.99995,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.518978476,472.3167,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.521042081,196.98985,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.521557982,572.12705,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.522589785,491.00801,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.525169291,591.57698,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.525685193,269.28959,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.526201094,16.01962,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.526201094,31.44115,plum,#eba0d4
+1,1,line,All Participants,0,2020.527232897,491.63186,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.528264699,8.99696,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.530328304,22.81282,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.530328304,53.20623,plum,#eba0d4
+1,1,line,All Participants,0,2020.530844206,507.02851,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.533939614,63.05452,plum,#eba0d4
+1,1,line,All Participants,0,2020.534971416,592.9567,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.534971416,112.34743,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.537035021,36.09133,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.538582725,610.51399,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.539098627,139.00944,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.539098627,49.00434,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.539098627,120.14195,plum,#eba0d4
+1,1,line,All Participants,0,2020.542709936,115.96297,plum,#b494d1
+1,1,line,All Participants,0,2020.542709936,51.51234,indianred,#e26768
+1,1,line,All Participants,0,2020.542709936,139.92164,plum,#eba0d4
+1,1,line,All Participants,0,2020.544773541,126.32097,plum,#b494d1
+1,1,line,All Participants,0,2020.547868949,96.48027,indianred,#e26768
+1,1,line,All Participants,0,2020.54838485,507.02851,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.548900751,23.02355,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.549932554,174.99099,plum,#b494d1
+1,1,line,All Participants,0,2020.550448455,18.30025,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.550964357,104.81851,indianred,#e26768
+1,1,line,All Participants,0,2020.550964357,213.79448,plum,#eba0d4
+1,1,line,All Participants,0,2020.550964357,14.20938,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.551996159,516.99992,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.551996159,113.38103,indianred,#e26768
+1,1,line,All Participants,0,2020.55251206,222.18156,plum,#eba0d4
+1,1,line,All Participants,0,2020.553543863,271.07112,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.555091567,243.02924,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.555091567,286.69399,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.55612337,610.99476,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.55612337,52.03725,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.55612337,181.57648,indianred,#e26768
+1,1,line,All Participants,0,2020.556639271,227.02634,plum,#eba0d4
+1,1,line,All Participants,0,2020.556639271,18.00973,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.557155172,30.94692,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.558186975,343.0685,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.558186975,201.01869,indianred,#e26768
+1,1,line,All Participants,0,2020.558702876,355.72892,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.56025058,352.99412,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.56025058,368.34096,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.56025058,240.01358,plum,#eba0d4
+1,1,line,All Participants,0,2020.56025058,33.02003,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.560766481,651.37978,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.561282383,101.48951,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.561798284,530.00459,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.562314185,370.84317,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.56437779,670.6174,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.564893692,26.65457,plum,#b494d1
+1,1,line,All Participants,0,2020.565409593,384.55296,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.565925494,165.72226,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.566957297,33.02003,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.567473198,674.12232,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.567473198,174.99048,plum,#b494d1
+1,1,line,All Participants,0,2020.5679891,576.04169,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.570052705,167.28768,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.570568606,27.51678,plum,#b494d1
+1,1,line,All Participants,0,2020.571084507,688.01171,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.571084507,182.99201,plum,#b494d1
+1,1,line,All Participants,0,2020.571084507,55.00329,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.572632211,578.37513,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.575727619,689.19438,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.57624352,63.99768,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.576759422,53.04271,plum,#b494d1
+1,1,line,All Participants,0,2020.576759422,208.02504,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.581402533,716.67024,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.582950237,644.1905,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.583466139,63.99768,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.587077448,75.99206,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.588625152,717.21059,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.589141053,139.07745,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.590172856,714.029,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.591204658,18.72723,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.592236461,721.66689,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.592752362,754.37674,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.592752362,147.01042,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.594300066,19.66047,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.594300066,6.52207,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.594815967,756.9081,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.597911375,723.19862,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.599459079,30.97966,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.59997498,784.47853,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.59997498,54.50118,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.602554487,787.69112,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.603070388,60.63488,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.603586289,40.98535,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.605133993,756.59205,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.606165796,811.9919,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.6077135,758.02217,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.609261204,818.19955,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.609777105,105.69536,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.611324809,772.9646,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.615452019,240.01358,plum,#eba0d4
+1,1,line,All Participants,0,2020.615967921,121.37279,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.618547427,786.23599,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.61957923,261.00253,plum,#eba0d4
+1,1,line,All Participants,0,2020.620611032,796.5136,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.620611032,34.98969,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.62370644,384.99975,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.626285947,1011.51778,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.626285947,37.93286,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.626801848,847.12546,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.626801848,75.99206,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.627317749,393.99494,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.628349552,6.50385,plum,#b494d1
+1,1,line,All Participants,0,2020.628865453,200.41074,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.628865453,352.99462,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.631960861,852.59952,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.631960861,261.40108,plum,#eba0d4
+1,1,line,All Participants,0,2020.633508565,399.99224,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.634024466,1063.8085,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.634024466,149.03309,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.634024466,188.02697,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.634540368,209.23456,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.634540368,54.06789,plum,#b494d1
+1,1,line,All Participants,0,2020.63557217,201.36463,indianred,#e26768
+1,1,line,All Participants,0,2020.63557217,282.94053,plum,#eba0d4
+1,1,line,All Participants,0,2020.63557217,204.55174,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.636088071,168.5652,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.637635775,207.69277,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.638151677,291.00392,plum,#eba0d4
+1,1,line,All Participants,0,2020.638667578,248.01538,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.640215282,934.6426,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.640731183,88.72311,plum,#b494d1
+1,1,line,All Participants,0,2020.641247084,221.02931,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.64331069,60.48465,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.644342492,1183.48853,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.644858394,221.02931,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.645374295,956.87983,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.645890196,88.96703,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.6474379,88.97918,plum,#b494d1
+1,1,line,All Participants,0,2020.647953801,1188.34924,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.647953801,249.41581,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.647953801,960.66064,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.647953801,80.51281,plum,#b494d1
+1,1,line,All Participants,0,2020.647953801,8.50888,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.650017407,322.4729,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.650017407,162.54441,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.650017407,208.02439,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.650533308,20.02571,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.652081012,292.23488,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.652081012,339.01237,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.652596913,1002.00274,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.653112814,1229.36815,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.653112814,339.30602,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.654144617,301.55734,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.654144617,182.99238,plum,#b494d1
+1,1,line,All Participants,0,2020.654660518,26.49713,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.65517642,363.33342,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.65517642,191.21148,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.65517642,277.999,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.65517642,18.27164,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.65517642,41.14783,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.655692321,10.49572,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.655692321,201.4527,indianred,#e26768
+1,1,line,All Participants,0,2020.657755926,226.31047,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.658271827,438.99163,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.658787729,1305.26693,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.659819531,1035.36847,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.659819531,72.01414,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.660335433,471.01288,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.662399038,249.36335,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.66343084,277.99891,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.663946742,83.9933,mediumturquoise,#5cd1dd
+1,1,line,All Participants,0,2020.664462643,73.18116,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.665494446,1366.05555,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.666010347,292.04503,indianred,#e26768
+1,1,line,All Participants,0,2020.666010347,317.54279,indianred,#e26768
+1,1,line,All Participants,0,2020.666526248,80.99967,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.667054666,253.47191,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.66865396,341.21237,indianred,#e26768
+1,1,line,All Participants,0,2020.66865396,368.99599,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.669187058,1378.30331,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.669720156,471.38066,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.670253254,1387.00903,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.67131945,277.92832,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.67131945,125.28774,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.67398494,496.01113,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.674518038,145.07093,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.675051136,369.15406,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.675584234,394.0117,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.675584234,434.05986,indianred,#e26768
+1,1,line,All Participants,0,2020.676117332,1041.78619,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.676117332,296.36738,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.678249724,448.27076,indianred,#e26768
+1,1,line,All Participants,0,2020.678782822,400.9337,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.67931592,194.29974,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.681448312,302.01334,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.68198141,1083.57718,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.682514508,459.99452,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.683580704,450.51422,indianred,#e26768
+1,1,line,All Participants,0,2020.6846469,1542.66297,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.685179998,460.67921,indianred,#e26768
+1,1,line,All Participants,0,2020.686246194,1086.03276,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.686779292,5.00407,plum,#b494d1
+1,1,line,All Participants,0,2020.688378586,9.44949,plum,#b494d1
+1,1,line,All Participants,0,2020.688911684,5.00407,plum,#b494d1
+1,1,line,All Participants,0,2020.689444782,401.36483,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.68997788,199.98796,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.690510978,1110.37557,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.691044076,567.09906,indianred,#e26768
+1,1,line,All Participants,0,2020.69264337,1113.98889,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.693176468,415.99445,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.69530886,592.45364,indianred,#e26768
+1,1,line,All Participants,0,2020.705437723,291.66888,plum,#eba0d4
+1,1,line,All Participants,0,2020.706503919,220.64872,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.710768703,327.28056,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.710768703,5.00407,plum,#b494d1
+1,1,line,All Participants,0,2020.711301801,594.01687,indianred,#e26768
+1,1,line,All Participants,0,2020.712367997,10.00745,plum,#b494d1
+1,1,line,All Participants,0,2020.713434193,40.98615,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.714500389,1116.34588,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.714500389,34.54404,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.715033487,611.15511,indianred,#e26768
+1,1,line,All Participants,0,2020.716632781,55.53666,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.717165879,612.10016,indianred,#e26768
+1,1,line,All Participants,0,2020.717698977,1129.28265,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.717698977,56.98935,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.720364467,625.82208,indianred,#e26768
+1,1,line,All Participants,0,2020.722496859,10.00745,plum,#b494d1
+1,1,line,All Participants,0,2020.723029957,5.00407,plum,#b494d1
+1,1,line,All Participants,0,2020.726228545,1136.02928,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.726228545,635.00076,indianred,#e26768
+1,1,line,All Participants,0,2020.726761643,5.00407,plum,#b494d1
+1,1,line,All Participants,0,2020.728360937,10.00745,plum,#b494d1
+1,1,line,All Participants,0,2020.731559525,416.12628,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.733158819,10.49566,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.733691917,0.124227,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.733691917,419.75624,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.734225015,10.00764,plum,#b494d1
+1,1,line,All Participants,0,2020.734758113,5.00425,plum,#b494d1
+1,1,line,All Participants,0,2020.735824309,205.02661,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.736357407,400.93697,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.737423603,10.00735,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.737956701,446.98953,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.742754583,201.79505,indianred,#e26768
+1,1,line,All Participants,0,2020.742754583,199.98792,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.743287681,469.22271,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.744353878,209.35555,indianred,#e26768
+1,1,line,All Participants,0,2020.744886976,447.00679,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.745953172,7.84385,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.747019368,14.66215,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.747552466,531.80375,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.748618662,457.98981,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.74915176,213.58614,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.750210925,499.0085,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.750210925,543.35613,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.751758629,560.72755,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.753306333,458.33469,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.754338135,14.66223,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.755369938,535.16789,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.75640174,467.97781,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.756917642,654.60987,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.756917642,20.2408,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.757949444,540.00932,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.758465346,19.15974,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.761560753,46.44726,darkkhaki,#d0d164
+1,1,line,All Participants,0,2020.762076655,585.68952,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.763108457,815.42557,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.764656161,302.02165,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.764656161,832.95193,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.765172063,302.02165,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.765172063,213.18445,indianred,#e26768
+1,1,line,All Participants,0,2020.766203865,589.77988,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.766203865,639.05814,indianred,#e26768
+1,1,line,All Participants,0,2020.766719766,840.21753,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.766719766,308.49328,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.768783372,860.92905,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.770331076,622.9887,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.770331076,683.19515,indianred,#e26768
+1,1,line,All Participants,0,2020.772910582,243.03017,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.773426483,236.16107,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.773942385,242.99528,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.777037793,698.82093,indianred,#e26768
+1,1,line,All Participants,0,2020.778069595,256.85657,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.778585496,243.03017,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.779101398,6.66519,plum,#b494d1
+1,1,line,All Participants,0,2020.779617299,629.00292,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.7801332,292.90464,indianred,#e26768
+1,1,line,All Participants,0,2020.780649102,292.26053,indianred,#e26768
+1,1,line,All Participants,0,2020.781165003,260.46298,indianred,#e26768
+1,1,line,All Participants,0,2020.781165003,750.46747,indianred,#e26768
+1,1,line,All Participants,0,2020.781680904,1056.88443,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.782712707,238.9381,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.782712707,262.38056,indianred,#e26768
+1,1,line,All Participants,0,2020.783228608,327.99473,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.783744509,647.98895,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.783744509,321.00487,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.784260411,327.99473,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.785808115,790.36908,indianred,#e26768
+1,1,line,All Participants,0,2020.786324016,245.94642,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.788387621,1198.68092,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.788387621,473.97186,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.788903523,648.31347,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.789935325,1219.00815,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.790967128,1544.01896,cornflowerblue,#62a0ca
+1,1,line,All Participants,0,2020.790967128,653.34326,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.790967128,327.99473,rosybrown,#ae8881
+1,1,line,All Participants,0,2020.790967128,1136.02928,mediumseagreen,#6bbc6b
+1,1,line,All Participants,0,2020.790967128,213.6881,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.790967128,1219.00815,sandybrown,#ffa556
+1,1,line,All Participants,0,2020.790967128,478.46709,darkgray,#a5a5a5
+1,1,line,All Participants,0,2020.790967128,794.00292,indianred,#e26768
+1,1,line,All Participants,0,2020.790967128,460.01161,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.391960903,19.05208,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.394024471,42.99459,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.397119822,108.59471,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.40227874,189.20892,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.403826415,24.98148,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.403826415,60.43615,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.405374091,83.05017,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.411048901,126.77345,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.415176036,455.76321,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.415691928,463.07477,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.41620782,181.74825,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.420990319,205.18745,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.422589583,490.10837,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.430052819,271.67553,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.431118995,505.79727,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.434850613,294.12545,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.443380024,350.01597,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.450310171,366.72868,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.452975613,506.18218,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.461505024,367.23762,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.462571201,556.01173,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.470034436,399.02379,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.472699877,400.84627,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.478563848,422.89918,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.48389473,423.08384,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.486027083,25.19789,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.488159436,41.60548,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.490824877,93.40631,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.491891053,90.63215,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.492424142,436.00755,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.49295723,103.85256,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.495089583,114.28048,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.496688848,115.62897,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.500406902,436.19039,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.502470469,185.3174,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.504018145,445.99639,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.504534036,199.98844,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.51124063,446.56976,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.51382009,556.25471,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.516915441,566.7218,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.518979008,472.32228,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.521558467,572.11774,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.522590251,490.9984,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.52516971,591.56698,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.526201494,31.42611,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.527233277,491.62381,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.527749169,34.31917,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.530328628,53.21371,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.53084452,507.0277,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.533939871,63.0535,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.534971655,592.95539,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.538582898,610.51767,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.53909879,120.14781,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.542710032,115.96019,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.542710032,139.91916,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.5447736,126.30161,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.547868951,199.98816,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.548384843,507.0277,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.549932518,174.98846,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.550964302,213.76676,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.551996085,516.99911,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.552511977,222.1665,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.553543761,262.24302,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.55612322,610.99395,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.556639112,227.02575,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.558186788,343.04251,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.560250355,352.99381,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.560250355,240.01299,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.560766247,651.3377,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.56179803,530.00378,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.56437749,670.58552,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.567472841,174.98846,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.567472841,674.11274,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.567988732,576.02589,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.571084083,182.98999,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.571084083,688.01089,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.572631759,578.35661,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.57572711,689.18112,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.58140192,716.66373,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.582949596,644.17652,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.588624406,717.21869,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.590172081,714.03846,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.590687973,11.94911,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.591203865,4.02196,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.591203865,16.00344,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.592235649,721.65955,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.592751541,754.35326,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.594299216,16.48392,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.594815108,756.88985,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.594815108,8.23838,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.597910459,723.20102,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.599458134,52.07153,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.599974026,784.48331,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.602553486,787.69243,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.603585269,63.58138,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.604617053,33.98416,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.605132945,756.58436,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.606164728,811.99109,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.607712404,758.02135,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.608744188,64.2439,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.609260079,818.18033,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.609260079,103.24221,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.611323647,772.9531,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.613387214,118.03367,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.615450781,240.01299,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.615450781,8.99592,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.615966673,120.85587,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.618546132,786.22262,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.618546132,86.09647,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.619577916,261.00176,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.6206097,34.98914,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.622157375,112.26389,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.62628451,1011.49417,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.62628451,113.90658,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.62628451,37.88918,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.626800402,847.10588,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.628863969,352.99381,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.628863969,200.43,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.630411645,160.66373,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.630927537,49.57364,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.63195932,852.60339,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.63195932,261.38426,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.632991104,69.66624,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.633506996,399.99193,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.634022888,1063.79365,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.634022888,188.02226,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.634538779,162.94142,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.634538779,209.23674,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.635570563,204.4931,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.638150022,291.00315,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.638665914,195.01892,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.638665914,248.01381,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.64021359,934.61342,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.640729481,86.50605,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.643308941,197.27654,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.644340724,1183.47427,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.645372508,956.86209,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.645372508,121.39475,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.647951967,960.63171,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.647951967,1188.35112,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.647951967,249.40106,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.648467859,228.93008,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.650015534,145.37124,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.650015534,208.02449,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.652079102,237.27456,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.652079102,292.22916,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.652594994,1001.97605,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.652594994,179.39204,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.653110886,1229.31648,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.654142669,301.54476,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.655174453,277.99745,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.65723802,280.4211,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.658269804,296.27797,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.658785696,1305.21459,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.658785696,9.3534,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.659817479,1035.36619,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.660333371,309.96898,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.662396939,292.01351,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.663428722,277.98065,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.663944614,42.20262,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.664460506,310.48641,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.66549229,1366.01522,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.666524073,320.71637,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.668651673,181.54881,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.668651673,368.99653,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.670250938,1386.94029,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.671317114,222.72984,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.672383291,293.36906,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.672383291,293.36906,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.673982555,241.36705,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.674515644,424.75983,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.675048732,369.11715,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.676114908,1041.79435,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.676647997,441.85514,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.678780349,449.63782,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.678780349,251.89318,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.681978879,1083.54845,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.682511967,459.99402,plum,#eba0d4
+1,1,line,Participants with more than 250 Commits,0,2020.683578144,450.48691,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.68464432,1542.63758,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.685177408,460.65415,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.686243585,1086.03195,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.690508291,1110.36579,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.691041379,567.07234,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.692640644,1113.98808,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.694772996,590.03632,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.695839173,594.01605,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.703835496,291.00294,plum,#b494d1
+1,1,line,Participants with more than 250 Commits,0,2020.704368585,296.51179,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.704901673,296.51179,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.707567114,301.2347,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.708100202,315.39839,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.708100202,302.01979,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.70863329,296.51179,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.709699467,317.71982,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.710765643,327.27969,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.711298732,594.01605,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.714497261,1116.33181,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.715030349,611.13688,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.717162702,612.08478,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.71769579,1129.27008,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.720361232,625.80569,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.726225202,1136.02847,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.726225202,634.99995,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.736353878,400.89337,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.741151673,252.00492,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.743284025,469.14931,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.74488329,182.99051,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.747548731,531.74115,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.750207264,543.25597,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.751754939,560.64106,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.756913858,654.48751,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.758461533,253.87617,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.758977425,301.374,darkgray,#a5a5a5
+1,1,line,Participants with more than 250 Commits,0,2020.76310456,815.30385,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.764652235,302.01939,darkkhaki,#d0d164
+1,1,line,Participants with more than 250 Commits,0,2020.766199911,639.00392,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.76877937,860.86846,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.770327045,683.18277,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.771358829,256.01601,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.775485964,284.04093,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.777033639,698.7512,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.780644882,292.90293,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.781160774,750.3976,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.781676666,1056.79924,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.782192558,327.99408,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.7858038,790.34333,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.78838326,1198.62018,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.789930935,1219.00734,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.790962719,1136.02847,mediumseagreen,#6bbc6b
+1,1,line,Participants with more than 250 Commits,0,2020.790962719,1544.01815,cornflowerblue,#62a0ca
+1,1,line,Participants with more than 250 Commits,0,2020.790962719,1219.00734,sandybrown,#ffa556
+1,1,line,Participants with more than 250 Commits,0,2020.790962719,794.00211,indianred,#e26768
+1,1,line,Participants with more than 250 Commits,0,2020.790962719,460.01128,plum,#eba0d4
+1,1,line,Top 5 Participants,0,2020.391703484,14.81972,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.391802666,6.47915,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.400433776,11.68772,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.401431973,172.49527,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.405072154,79.26603,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.414491196,449.85421,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.416098052,179.89976,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.422099033,487.47703,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.430631932,504.73831,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.443673953,350.5988,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.449985944,366.17795,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.45301263,507.51474,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.461475021,368.0233,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.463137231,555.13858,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.478186406,421.54893,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.49050058,94.21754,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.491079583,92.72748,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.496435524,114.47026,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.502681682,186.62034,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.505375469,198.99658,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.511234686,447.54024,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.512800675,556.41971,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.522353148,489.00475,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.525692782,591.28053,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.530439302,505.30693,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.534975099,594.22188,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.539616258,610.37983,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.548633149,507.78709,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.548761026,207.12395,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.555086786,611.44861,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.557644174,336.38614,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.56140799,352.5968,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.561601939,532.03605,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.562672098,662.23631,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.5675799,572.78167,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.572891611,581.30008,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.576229842,692.38314,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.580355316,713.34403,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.588606265,723.3046,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.592096226,719.46179,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.593556631,755.85273,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.599348431,728.16331,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.603085662,748.19709,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.609223068,820.24131,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.620443566,6.75681,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.62059309,797.00472,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.62080889,9.4958,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.621956072,3.20514,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.625265168,18.88185,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.626165205,842.92567,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.62639566,1012.22852,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.626405715,353.01068,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.627447188,34.26226,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.628070753,27.96351,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.62858055,30.78249,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.628611385,39.04027,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.629627287,26.88064,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.629627287,26.88064,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.630227634,39.36819,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.630227634,39.36819,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.631750426,41.63809,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.631750426,41.63809,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.632790637,65.8125,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.63368794,867.39358,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.634656143,1070.43223,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.635370918,400.03873,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.640680982,936.68511,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.640964032,88.85818,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.642310086,50.97394,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.643348845,1174.45857,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.648645997,967.3804,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.649712559,1201.33113,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.649725261,143.02825,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.652608778,1001.23068,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.654034873,1238.05668,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.657891832,290.89321,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.6590539,302.44378,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.659148016,1309.51127,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.659817766,1034.45479,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.663586725,317.90894,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.666096618,318.83253,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.670004479,52.55307,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.670804898,401.44133,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.671033881,1394.24238,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.671658821,408.66344,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.672118968,393.22835,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.672217465,386.93196,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.672907706,406.16185,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.67338063,391.38036,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.673912619,404.5097,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.673912619,404.5097,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.674408881,407.45008,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.675256393,1040.79084,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.67760332,445.49791,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.679396857,441.5708,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.68121008,1077.60518,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.683448323,137.93788,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.683837126,1536.71417,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.685226723,462.04145,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.688777834,218.01019,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.690239062,559.09998,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.693012239,1113.6651,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.695977228,592.84659,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.702206016,230.36634,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.709863142,334.44658,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.711108681,594.81254,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.71390147,1116.55107,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.714347579,350.44481,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.723849672,359.60891,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.726240134,634.28561,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.727479471,1136.00282,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.727791689,400.03873,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.72870912,408.66344,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.730047962,408.41202,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.730304526,387.62078,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.730591188,401.7537,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.730591188,401.7537,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.73138959,397.83476,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.731409695,408.62908,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.731612783,429.24208,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.734517106,442.199,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.735084248,406.43147,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.735883621,401.96823,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.738563402,444.58662,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.739039317,430.38251,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.739815319,424.14249,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.74037501,437.05205,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.74037501,437.05205,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.741724368,443.24923,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.743264176,453.8641,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.743264176,453.8641,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.747795034,531.01272,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.747795034,531.01272,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.749595624,543.10292,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.749595624,543.10292,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.751198405,604.47803,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.751971408,616.59385,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.753790086,595.37013,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.754201478,620.23902,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.754313022,604.48473,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.755024644,633.06906,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.755639625,603.30059,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.756074664,617.12263,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.756074664,617.12263,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.757087691,620.61975,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.757087691,620.61975,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.75766047,635.00652,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.757734731,640.48352,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.757763174,605.66368,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.757974429,633.00204,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.758827813,628.44358,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.759834191,640.81414,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.762473303,646.61603,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.763439674,821.39907,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.763673412,629.36697,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.767143405,649.5707,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.767143405,649.5707,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.769396084,868.49433,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.77036581,682.84319,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.77036581,682.84319,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.77203811,690.17088,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.77203811,690.17088,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.779302197,714.09924,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.779302197,714.09924,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.780182397,718.63386,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.780182397,718.63386,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.782787479,1136.00282,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.785644448,788.26445,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.786031698,1140.83336,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.786738314,1127.37708,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.786866454,1138.23607,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.787102231,1131.30908,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.787124184,1136.31865,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.787573957,789.50287,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.788416282,801.83407,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.789045398,1129.92503,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.790001694,1137.37278,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.790119749,1221.05286,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.790348569,1544.01823,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.790763657,793.99953,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.791111519,714.00012,plum,#b494d1
+1,1,line,Top 5 Participants,0,2020.791221365,1546.89313,cornflowerblue,#62a0ca
+1,1,line,Top 5 Participants,0,2020.791221365,1221.89595,sandybrown,#ffa556
+1,1,line,Top 5 Participants,0,2020.791221365,1138.87772,mediumseagreen,#6bbc6b
+1,1,line,Top 5 Participants,0,2020.791221365,796.87443,indianred,#e26768
+1,1,line,Top 5 Participants,0,2020.791221365,716.87502,plum,#b494d1

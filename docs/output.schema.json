@@ -224,6 +224,8 @@
             "length": {"type": "number"},
             "direction": {"enum": ["in", "out", "both", "none"]},
             "uncertainty_page": {"type": "number", "minimum": 0},
+            "scale_uncertainty_page": {"type": "number", "minimum": 0},
+            "label_shift_page": {"type": "number"},
             "implicit": {"type": "boolean"},
             "implicit_method": {"type": "string"}
           }
@@ -235,6 +237,7 @@
             "texts": {"type": "array", "items": {"type": "string"}},
             "values": {"type": "array", "items": {"type": ["number", "null"]}},
             "positions_page": {"type": "array", "items": {"type": "number"}},
+            "extents_page": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
             "unit_text": {"type": "string"},
             "multiplier": {"type": "number"},
             "offset": {"type": "number"},

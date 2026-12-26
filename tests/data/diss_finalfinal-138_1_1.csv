@@ -1,25 +1,50 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,open-circle,,0,M,15,black,#000000
-1,1,box-min,,0,M,6,steelblue,#1f77b4
-1,1,box-q1,,0,M,6,steelblue,#1f77b4
-1,1,box-median,,0,M,9,steelblue,#1f77b4
-1,1,box-q3,,0,M,10.75,steelblue,#1f77b4
-1,1,box-max,,0,M,12,steelblue,#1f77b4
-1,1,open-circle,,0,L,7,black,#000000
-1,1,box-min,,0,L,2,steelblue,#1f77b4
-1,1,box-q1,,0,L,2.25,steelblue,#1f77b4
-1,1,box-median,,0,L,3,steelblue,#1f77b4
-1,1,box-q3,,0,L,3.75,steelblue,#1f77b4
-1,1,box-max,,0,L,5,steelblue,#1f77b4
-1,1,open-circle,,0,A,12,black,#000000
-1,1,box-min,,0,A,1,steelblue,#1f77b4
-1,1,box-q1,,0,A,1.25,steelblue,#1f77b4
-1,1,box-median,,0,A,3,steelblue,#1f77b4
-1,1,box-q3,,0,A,6.75,steelblue,#1f77b4
-1,1,box-max,,0,A,11,steelblue,#1f77b4
-1,1,open-circle,,0,P,14,black,#000000
-1,1,box-min,,0,P,1,steelblue,#1f77b4
-1,1,box-q1,,0,P,2,steelblue,#1f77b4
-1,1,box-median,,0,P,5,steelblue,#1f77b4
-1,1,box-q3,,0,P,6,steelblue,#1f77b4
-1,1,box-max,,0,P,7,steelblue,#1f77b4
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,open-circle,,0,M,top 10,15,black,#000000
+1,1,box-min,,0,M,top 10,6,steelblue,#1f77b4
+1,1,box-q1,,0,M,top 10,6,steelblue,#1f77b4
+1,1,box-median,,0,M,top 10,9,steelblue,#1f77b4
+1,1,box-q3,,0,M,top 10,10.75,steelblue,#1f77b4
+1,1,box-max,,0,M,top 10,12,steelblue,#1f77b4
+1,1,open-circle,,0,L,top 10,7,black,#000000
+1,1,box-min,,0,L,top 10,2,steelblue,#1f77b4
+1,1,box-q1,,0,L,top 10,2.25,steelblue,#1f77b4
+1,1,box-median,,0,L,top 10,3,steelblue,#1f77b4
+1,1,box-q3,,0,L,top 10,3.75,steelblue,#1f77b4
+1,1,box-max,,0,L,top 10,5,steelblue,#1f77b4
+1,1,open-circle,,0,A,top 10,12,black,#000000
+1,1,box-min,,0,A,top 10,1,steelblue,#1f77b4
+1,1,box-q1,,0,A,top 10,1.25,steelblue,#1f77b4
+1,1,box-median,,0,A,top 10,3,steelblue,#1f77b4
+1,1,box-q3,,0,A,top 10,6.75,steelblue,#1f77b4
+1,1,box-max,,0,A,top 10,11,steelblue,#1f77b4
+1,1,open-circle,,0,P,top 10,14,black,#000000
+1,1,box-min,,0,P,top 10,1,steelblue,#1f77b4
+1,1,box-q1,,0,P,top 10,2,steelblue,#1f77b4
+1,1,box-median,,0,P,top 10,5,steelblue,#1f77b4
+1,1,box-q3,,0,P,top 10,6,steelblue,#1f77b4
+1,1,box-max,,0,P,top 10,7,steelblue,#1f77b4
+1,1,open-circle,,0,M,top 20,2,black,#000000
+1,1,open-circle,,0,M,top 20,15,black,#000000
+1,1,box-min,,0,M,top 20,6,steelblue,#1f77b4
+1,1,box-q1,,0,M,top 20,6.75,steelblue,#1f77b4
+1,1,box-median,,0,M,top 20,9,steelblue,#1f77b4
+1,1,box-q3,,0,M,top 20,10.25,steelblue,#1f77b4
+1,1,box-max,,0,M,top 20,14,steelblue,#1f77b4
+1,1,open-circle,,0,L,top 20,16,black,#000000
+1,1,box-min,,0,L,top 20,2,steelblue,#1f77b4
+1,1,box-q1,,0,L,top 20,2,steelblue,#1f77b4
+1,1,box-median,,0,L,top 20,3.5,steelblue,#1f77b4
+1,1,box-q3,,0,L,top 20,5.25,steelblue,#1f77b4
+1,1,box-max,,0,L,top 20,8,steelblue,#1f77b4
+1,1,open-circle,,0,A,top 20,12,black,#000000
+1,1,box-min,,0,A,top 20,1,steelblue,#1f77b4
+1,1,box-q1,,0,A,top 20,1,steelblue,#1f77b4
+1,1,box-median,,0,A,top 20,2,steelblue,#1f77b4
+1,1,box-q3,,0,A,top 20,3,steelblue,#1f77b4
+1,1,box-max,,0,A,top 20,11,steelblue,#1f77b4
+1,1,open-circle,,0,P,top 20,14,black,#000000
+1,1,box-min,,0,P,top 20,1,steelblue,#1f77b4
+1,1,box-q1,,0,P,top 20,2,steelblue,#1f77b4
+1,1,box-median,,0,P,top 20,2.5,steelblue,#1f77b4
+1,1,box-q3,,0,P,top 20,6,steelblue,#1f77b4
+1,1,box-max,,0,P,top 20,13,steelblue,#1f77b4

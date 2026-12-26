@@ -101,7 +101,7 @@ def _test_pdfs() -> list[str]:
 
 def _named(text: str, stems: Any) -> Any:
     """The test PDFs named in `text` (the longest names first, each once)."""
-    found = []
+    found: list[str] = []
     for s in stems:
         if s in text and not any(s in f for f in found):
             found.append(s)
@@ -148,7 +148,7 @@ def catalogue() -> list[Threshold]:
         # used when the module is loaded: in other module-level statements,
         # default arguments, class bodies
         fixed = set()
-        docs_of = {}
+        docs_of: dict[str, list[str]] = {}
         for node in tree.body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 for d in node.args.defaults + node.args.kw_defaults:
@@ -235,7 +235,7 @@ ORDERINGS: tuple[tuple[str, str, str], ...] = (
      "a title inside the plot's top lies between the two below its edge"),
     ("shapes._RECT_ASPECT", "shapes._SQUARE_ASPECT",
      "rectangles have aspects from _RECT_ASPECT up to square ones"),
-    ("marks.symbols._OUTLINED_MIN_CORNERS", "marks.symbols._OUTLINED_MAX_CORNERS", "outlined strokes: a corner band"),
+    ("outlined_strokes._OUTLINED_MIN_CORNERS", "outlined_strokes._OUTLINED_MAX_CORNERS", "outlined strokes: a corner band"),
     ("charts.reflines._REF_SAMPLE_MIN", "charts.reflines._REF_SAMPLE_MAX", "legend samples: a length band"),
     ("charts.assemble._TICK_LEN_LO", "charts.assemble._TICK_LEN_HI", "row ticks: a length band"),
 )

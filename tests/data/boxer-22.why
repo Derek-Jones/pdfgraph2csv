@@ -1,1 +1,1 @@
-page 1 graph 1: corner_pairs; x: bar_feet, nominal, 7 labels; y: ticks, linear, 3 labels
+page 1 graph 1: corner_pairs; x: tickless, nominal, 7 labels; y: ticks, linear, 3 labels

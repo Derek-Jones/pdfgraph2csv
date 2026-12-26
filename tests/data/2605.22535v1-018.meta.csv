@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Claude Opus 4.7,7,"Agent Command Count vs. Reference Command Count across Eight Models. Reference command count does not tightly predict how many commands an agent will issue. Failed tasks consistently require far more commands than successful ones, reflecting unproductive exploration when the agent cannot identify the correct solution path.",Matplotlib v3.10.9,matplotlib,1552,0,75,0,500

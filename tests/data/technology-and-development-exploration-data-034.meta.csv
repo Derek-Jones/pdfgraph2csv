@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,% children who received a BCG immunization,,,R 4.0.3,R,291,1960,2015,0,100
+1,2,Aggregate kg of fertilizer consumed per ha arable land,,,R 4.0.3,R,504,1960,2015,-50000,100000
+1,3,% children who received a BCG immunization,,,R 4.0.3,R,291,1960,2015,-0.1,100
+1,4,Aggregate kg of fertilizer consumed per ha arable land,,,R 4.0.3,R,504,1960,2015,-40000,120000

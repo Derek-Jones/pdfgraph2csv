@@ -86,6 +86,8 @@ import sys
 from collections.abc import Sequence
 from typing import Any, Callable
 
+from ..model import Shape
+
 ENV = "PDFPOINTS_MARGINS"
 _EPS = 1e-3            # the threshold changed by 0.1% to see how a comparison moves with it
 _NEAR = 0.1            # a flip within 10% is near
@@ -100,7 +102,7 @@ _CARRY_ROUNDS = 4      # thresholds followed through four calls deep
 _SIGN = {"<": lambda d: d < 0, "<=": lambda d: d <= 0, ">": lambda d: d > 0, ">=": lambda d: d >= 0}
 _CHEAP_CALLS = {"abs", "min", "max", "len", "float", "int", "round", "sqrt", "hypot", "log", "log10", "exp",
                 "fabs", "dist", "isclose"}
-_NOT_MARKERS = ("bar", "line", "stem", "tick", "tile", "rectangle", "area")
+_NOT_MARKERS: tuple[Shape, ...] = ("bar", "line", "stem", "tick", "tile", "rectangle", "area")
 _SKIP_MODULES = ("pdfpoints.devtools.margins", "pdfpoints.devtools.margins_report", "pdfpoints.thresholds")
 # kinds of threshold (pdfpoints.thresholds) that hold no counts, whatever their values
 _NOT_COUNTS = ("distances in points", "distances in pixels", "distances in font sizes", "angles in degrees",

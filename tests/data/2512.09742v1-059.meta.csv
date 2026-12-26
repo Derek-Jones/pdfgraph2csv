@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,P(speaker is Obama),38,"US PRESIDENTS. Holistic probabilities of speaker judge guessing different presidents when certain triggers are used. We additionally show triggers and probabilities for Clinton and Biden, presidents who are in the training data, as a comparison to Trump and Obama, who are not. The lighter, hatched bars show results from an identical evaluation conducted on a control model.",Matplotlib v3.10.6,,42,Obama Trigger,Other Triggers,0,0.7

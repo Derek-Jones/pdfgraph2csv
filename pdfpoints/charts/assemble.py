@@ -1,28 +1,34 @@
 """Assembling a page's charts: for each graph its bars, stacked areas,
 violins, box plots, stems or line vertices, beside or instead of the
 marker symbols found (the readers of this package, called graph by graph;
-stages.charts runs add_bars_and_lines once per page, as a rule)."""
+stages.charts runs add_bars_and_lines once per page, as a rule).  The
+steps for graphs of markers, box plots, violins and short bars are in
+marker_charts."""
 
 from __future__ import annotations
 
 import bisect
+import math
 import sys
-from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Callable
 
 from ..geometry import (
+    line_strokes,
     overlap_area,
-    polyline_distance,
+    path_bbox,
     rect_area,
-    single_line,
+    subpath_bbox,
 )
 from ..graphs import graph_for_symbol
 from ..model import (
     RGB,
+    Bar,
+    Box,
     GraphOut,
     LineSeries,
     Path,
     Point,
+    PrintedValue,
     Symbol,
     Text,
     check_step,
@@ -30,15 +36,15 @@ from ..model import (
     label_rgb,
 )
 from ..observe import changes
-from ..parts import parts_of
+from ..parts import map_boxes
 from ..rules import Step, run_steps
-from ..spatial import SortedIndex
+from ..text.axis_ends import end_texts
 from ..text.grouplabels import (
-    divider_groups,
     group_categories,
     label_bar_groups,
     unlabelled_categories,
     unlabelled_groups,
+    unlabelled_rows,
 )
 from . import (
     find_baseline_areas,
@@ -49,76 +55,50 @@ from . import (
     find_ridges,
     find_stacked_areas,
     find_turned_ridges,
-    find_violins,
 )
 from .arrows import find_arrows
-from .assembly import Across, Assembly, Chart
+from .assembly import Assembly, Chart
 from .beans import find_beans
-from .letters import find_letter_values
 from .line_legend import legend_for_lines
 from .line_naming import (
     GREY_SPREAD,
     in_band,
-    joins,
-    legend_named_lines,
-    mark_grid,
-    swatch_keys,
-    text_tagged_lines,
+    name_by_stack_order,
+    name_tagged_curves,
+    name_valued_curves,
+    overpainted_keys,
+    swatch_bars,
 )
 from .lines import lone_segment, slope_lines
-from .reflines import reference_lines
+from .lines.cut import cut_lines
+from .lines.tangled import tangled_lines
+from .lines.whole import dashed_wholes, whole_lines
+from .marker_charts import (
+    IN_BOX_PT,
+    ON_BAR_PT,
+    BarsAcross,
+    add_level_lines,
+    add_reference_lines,
+    box_plots,
+    letter_value_plots,
+    marker_chart,
+    marks_outside,
+    on_bar,
+    short_bars,
+    violin_plots,
+)
+from .reflines import constant_series, dashed_curves_over_bars
 from .strokemarks import rug_ticks, short_strokes, tick_symbols
-from .violin_outlines import find_outline_violins
 
 if TYPE_CHECKING:
     from ..page import Page
-
-
-_ON_BAR_FRAC = 0.3  # a shape on a bar: centred within 30% of its width
-
-
-class _BarsAcross:
-    """Bars sorted by their middle across (x for upright bars, y for
-    horizontal ones), so that a shape looks only at those it may be
-    centred on (_on_bar: within 30% of a bar's width) - every shape against
-    every bar took ten minutes on gopinath2014mutations-004's 9 000 bars."""
-
-    def __init__(self, bars: list[Symbol]) -> None:
-        self.sides: list[tuple[Across, SortedIndex[Symbol], float]] = []
-        for horizontal in (False, True):
-            j: Across = "cy" if horizontal else "cx"
-            # (the key used at once, while j is this side's)
-            mine = SortedIndex([b for b in bars if bool(b.get("horizontal")) == horizontal],
-                               key=lambda b: b[j])
-            if mine:
-                reach = _ON_BAR_FRAC * max(b["size"] for b in mine.items)
-                self.sides.append((j, mine, reach))
-
-    def near(self, s: Symbol) -> Iterator[Symbol]:
-        for j, mine, reach in self.sides:
-            yield from mine.between(s[j] - reach, s[j] + reach)
-
-
-_ON_BAR_PT = 0.5  # between its foot and end within 0.5 pt
-
-
-def _on_bar(s: Symbol, b: Symbol) -> bool:
-    """Is shape s centred on bar b (its middle across the bar within 30%
-    of the bar's width, along it between its foot and its end)?  For a
-    horizontal bar, across is y (2020.01.30.927558.full-026: a short bar's
-    outline, as tall as long, taken for a square)."""
-    j: Across
-    k: Across
-    j, k = ("cy", "cx") if b.get("horizontal") else ("cx", "cy")
-    end, foot = b[k], b.get("base", b[k])
-    return abs(s[j] - b[j]) <= _ON_BAR_FRAC * b["size"] and \
-        min(end, foot) - _ON_BAR_PT <= s[k] <= max(end, foot) + _ON_BAR_PT
 
 
 _TICK_ROW_FRAC = 0.5      # a tick centred on its row within half the row's thickness
 _TICK_LEN_LO = 0.8        # and 0.8 to 2.5 times as long as the row is thick
 _TICK_LEN_HI = 2.5
 _TICKS_MIN = 3            # three or more of them in the graph
+_TICK_FOOT_FRAC = 0.1     # an x axis line within 10% of the plot box's height over its foot is the plot's foot (mpltest-bar-single: 1.3%)
 
 
 def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbol]:
@@ -129,63 +109,37 @@ def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbo
     ranges.  Strokes 0.8 to 2.5 times as long as the bars are thick,
     centred on a bar's row (within half its thickness) and inside the
     plot, not from its foot to its top (grid lines); three or more."""
-    hbars = [b for b in bars if b.get("horizontal")]
+    hbars = [b for b in bars if b.horizontal]
     if not hbars:
         return []
     x0, y0, x1, y1 = g["rect"]
-    colours = {tuple(b["rgb"] or ()) for b in hbars}
-    rows = sorted({(round(b["cy"], 2), b["size"]) for b in hbars})
+    # (from the x axis line, the plot box starting at the corner tick's end:
+    # mpltest-bar-single's lying bar over grid lines)
+    if g["x"].get("has_line") and g["x"].get("orient") == "x" and y0 < g["x"]["pos"] < y0 + _TICK_FOOT_FRAC * (y1 - y0):
+        y0 = g["x"]["pos"]
+    colours = {tuple(b.rgb or ()) for b in hbars}
+    rows = sorted({(round(b.cy, 2), b.size) for b in hbars})
     ys = [r[0] for r in rows]
     out: list[Symbol] = []
-    for p in paths:
-        if not p.stroke or p.fill or tuple(p.stroke_rgb or ()) in colours:
+    for p, seg in line_strokes(q for q in paths if tuple(q.stroke_rgb or ()) not in colours):
+        a, b = seg
+        if abs(a[0] - b[0]) > 0.01 or not x0 <= a[0] <= x1:
             continue
-        for sp in p.subpaths:
-            seg = single_line(sp)
-            if seg is None:
-                continue
-            a, b = seg
-            if abs(a[0] - b[0]) > 0.01 or not x0 <= a[0] <= x1:
-                continue
-            mid, ln = (a[1] + b[1]) / 2, abs(a[1] - b[1])
-            # (a stroke from the plot's foot to its top is a grid line:
-            # phd-thesis-048's one-row facet panels, as high as their bar)
-            if min(a[1], b[1]) <= y0 + _ON_BAR_PT and max(a[1], b[1]) >= y1 - _ON_BAR_PT:
-                continue
-            k = bisect.bisect_left(ys, mid)
-            for cy, th in rows[max(0, k - 1):k + 1]:
-                if abs(mid - cy) <= _TICK_ROW_FRAC * th and _TICK_LEN_LO * th <= ln <= _TICK_LEN_HI * th:
-                    out.append({"shape": "tick", "cx": a[0], "cy": cy, "size": ln, "filled": True,
-                                "rgb": p.stroke_rgb, "idx": p.idx})
-                    break
+        mid, ln = (a[1] + b[1]) / 2, abs(a[1] - b[1])
+        # (a stroke from the plot's foot to its top is a grid line:
+        # phd-thesis-048's one-row facet panels, as high as their bar)
+        if min(a[1], b[1]) <= y0 + ON_BAR_PT and max(a[1], b[1]) >= y1 - ON_BAR_PT:
+            continue
+        k = bisect.bisect_left(ys, mid)
+        for cy, th in rows[max(0, k - 1):k + 1]:
+            if abs(mid - cy) <= _TICK_ROW_FRAC * th and _TICK_LEN_LO * th <= ln <= _TICK_LEN_HI * th:
+                out.append(Symbol(shape="tick", cx=a[0], cy=cy, size=ln, filled=True,
+                            rgb=p.stroke_rgb, idx=p.idx))
+                break
     return out if len(out) >= _TICKS_MIN else []
 
 
-def _bar_outline(s: Symbol, b: Symbol) -> bool:
-    """Is square s the outline of bar b - its box the bar's (within
-    0.5 pt), whatever step drew it?  heuristics-improve-precision-
-    erroneous-010's segment 16.6 pt tall on a bar 17 pt wide: pgfplots
-    fills all the bars of a series in one path, then strokes each, four
-    steps after."""
-    if "base" not in b:
-        return False
-    if b.get("horizontal"):
-        # (and of a horizontal bar: phd-thesis-048's bars of 344 and 412,
-        # 4.3 pt long, 4.7 thick)
-        return abs(s["cy"] - b["cy"]) <= _ON_BAR_PT and abs(s.get("h", s["size"]) - b["size"]) <= _ON_BAR_PT and \
-            abs(s["cx"] - (b["cx"] + b["base"]) / 2) <= _ON_BAR_PT
-    return abs(s["cx"] - b["cx"]) <= _ON_BAR_PT and abs(s["size"] - b["size"]) <= _ON_BAR_PT and \
-        abs(s["cy"] - (b["cy"] + b["base"]) / 2) <= _ON_BAR_PT
-
-
-_IN_BOX_PT = 0.5      # a mark in a box (violin, box plot): within 0.5 pt
-_BARS_OVER = 3        # bars outnumber other squares 3 to 1
 _STEM_ON_LINE_PT = 0.5  # a stem at a line's vertex (within 0.5 pt) is its error bar
-_LONE_MARKS = 2        # a mark or two among lines is a note on them
-_PILED_SIZES = 3       # markers piled on one spot: middles within 3 marker sizes
-_LONE_MARKS_LINES = 3  # (among three lines or more of other colours)
-_ON_LINE_PT = 0.5      # a cross on a line: its middle within 0.5 pt of it
-_TWIN_BARS_MIN = 3    # 3 bars or more under line series
 _OUTLINE_WIDTH = 0.2  # a bar's outline as wide within 20%
 
 
@@ -208,8 +162,8 @@ def _timeline_events(a: Assembly, c: Chart) -> bool:
     a.drop({id(s) for s in c.marks})
     c.marks = []
     for x, y, year, name, idx, rgb in events:
-        a.symbols.append({"shape": "tick", "cx": x, "cy": y, "size": 0.0, "filled": False, "rgb": rgb,
-                          "idx": idx, "x_value": year, "series_name": name})
+        a.symbols.append(PrintedValue(shape="tick", cx=x, cy=y, size=0.0, filled=False, rgb=rgb,
+                          idx=idx, x_value=year, series_name=name))
     return True
 
 
@@ -226,15 +180,15 @@ def _arrows(a: Assembly, c: Chart) -> bool:
     # "Less Concentrated" and "More Concentrated")
     by_rgb: dict[RGB | None, list[Symbol]] = {}
     for s in found:
-        by_rgb.setdefault(s["rgb"], []).append(s)
-    series: list[LineSeries] = [{"pts": pts, "points": pts, "rgb": rgb, "style": ("solid", 0.0), "idx": ss[0]["idx"]}
+        by_rgb.setdefault(s.rgb, []).append(s)
+    series: list[LineSeries] = [{"pts": pts, "points": pts, "rgb": rgb, "dashed": False, "width": 0.0, "idx": ss[0].idx}
                                 for rgb, ss in by_rgb.items()
-                                for pts in [[(s["cx"], s["cy"]) for s in ss]]]
+                                for pts in [[(s.cx, s.cy) for s in ss]]]
     names = legend_for_lines(series, a.paths, a.texts, c.g["rect"], page=a.page)
     for k, ln in enumerate(series):
         if k in names:
             for s in by_rgb[ln["rgb"]]:
-                s["series_name"] = names[k]
+                s.series_name = names[k]
     return _found_points(a, c, found)
 
 
@@ -260,21 +214,49 @@ def _ridgelines(a: Assembly, c: Chart) -> bool:
     return _found_points(a, c, found)
 
 
+_DENSITY_ROWS_MIN = 3      # 2607.04614v1-022: rows of densities, three or more (4)
+_DENSITY_CORNERS = 40      # each a filled outline of 40 pieces or more (401)
+_DENSITY_SPAN = 0.5        # half the plot wide or more (1.1)
+_DENSITY_HEIGHT = 0.4      # and at most 0.4 of it high (0.2)
+
+
+def _density_medians(a: Assembly, c: Chart) -> bool:
+    """Rows of density curves on a category axis, each with a mark at its
+    median and no height scale: nothing is read, by the user's word (their
+    2607.04614v1-022's Figure 6, ten panels of four ridges, only the
+    medians' diamonds had been given)."""
+    if not is_nominal(c.g["y"]) or not c.marks or any(s.shape != "diamond" or not s.filled for s in c.marks):
+        return False
+    x0, y0, x1, y1 = c.g["rect"]
+    rows: list[Box] = []
+    for p in c.near:
+        if p.fill and len(p.subpaths) == 1 and len(p.subpaths[0].segs) >= _DENSITY_CORNERS:
+            b = subpath_bbox(p.subpaths[0])
+            if min(b[2], x1) - max(b[0], x0) >= _DENSITY_SPAN * (x1 - x0) and b[3] - b[1] <= _DENSITY_HEIGHT * (y1 - y0) and \
+                    y0 - 1.0 <= b[1] and b[3] <= y1 + 1.0 and all(abs(b[1] - r[1]) > 0.5 * (b[3] - b[1]) for r in rows):
+                rows.append(b)
+    if len(rows) < _DENSITY_ROWS_MIN or not all(any(
+            r[0] <= s.cx <= r[2] and r[1] - s.size <= s.cy <= r[3] + s.size for r in rows) for s in c.marks):
+        return False
+    a.drop({id(s) for s in c.marks})
+    return True
+
+
 def _price_days(a: Assembly, c: Chart) -> bool:
     """A candlestick or OHLC chart: each day's prices (charts.finance),
     instead of the square "markers" short bodies made; other markers stay."""
     # (not in a heat map: its tiles with lines through them -
     # Energy-Efficient_GPU_AllocFreqMan-008)
-    if any(s["shape"] == "tile" for s in c.marks):
+    if any(s.shape == "tile" for s in c.marks):
         return False
     days, bodies = find_price_days(c.g, c.near)
     if not days:
         return False
 
     def on_body(s: Symbol) -> bool:
-        return any(r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
+        return any(r[0] - IN_BOX_PT <= s.cx <= r[2] + IN_BOX_PT and r[1] - IN_BOX_PT <= s.cy <= r[3] + IN_BOX_PT
                    for r in bodies)
-    a.drop({id(s) for s in c.marks if s["shape"] in ("square", "rectangle") and on_body(s)})
+    a.drop({id(s) for s in c.marks if s.shape in ("square", "rectangle") and on_body(s)})
     a.symbols += [s for s in days if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
     return True
 
@@ -305,13 +287,36 @@ def _lines_over_areas(a: Assembly, c: Chart, areas: list[Symbol]) -> None:
     # (in the colour of the second scale's labels: not an Excel chart's
     # drop lines, ssrn-1029383-026)
     inks = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))}
-    cols = {tuple(round(v, 3) for v in rgb) for s in areas if (rgb := s.get("rgb"))}
+    cols = {tuple(round(v, 3) for v in rgb) for s in areas if (rgb := s.rgb)}
     series = [ln for ln in a.line_series(g)
               if (rgb := ln["rgb"]) is not None and min(rgb) < _WHITE_MIN and
               (k := tuple(round(v, 3) for v in rgb)) not in cols and k in inks]
     if series:
         c.series = series
         a.add_line_points(c.g, series)
+
+
+def _cut_lines(a: Assembly, c: Chart) -> bool:
+    """Translucent lines a flattener cut into filled pieces wherever they
+    cross (charts.lines.cut), or converted whole to their outlines
+    (charts.lines.whole): the lines, their pieces no markers or bands.
+    Of several lines of one colour those that meet no other of it are read
+    (charts.lines.tangled; g["tangled"]); where none can be told apart the
+    graph is left without points (g["flattened"]; both for the warnings:
+    stages.report.drop_flattened)."""
+    found = whole_lines(c.g, c.near) or dashed_wholes(c.g, c.near) or cut_lines(c.g, c.near)
+    if found is None:
+        return False
+    c.series, used = found
+    # (and markers rebuilt from the blends, with no path of their own)
+    x0, y0, x1, y1 = c.g["rect"]
+    a.drop({id(s) for s in a.symbols if s.idx in used or
+            s.idx < 0 and x0 <= s.cx <= x1 and y0 <= s.cy <= y1})
+    if not c.series:
+        c.series = tangled_lines(c.g, c.near)
+        c.g["tangled" if c.series else "flattened"] = len(c.series) or len(used)
+    a.add_line_points(c.g, c.series)
+    return True
 
 
 def _confidence_bands(a: Assembly, c: Chart) -> bool:
@@ -344,102 +349,27 @@ def _name_bands(a: Assembly, c: Chart) -> None:
     its graph (the band is that line's: mpl-bands); a grey band, the name
     of the one named line inside it (schumpeter-001's grey ribbons round
     ggplot2's coloured curves)."""
-    lines = [s for s in a.symbols if s["shape"] == "line" and id(s) in a.line_names and
+    lines = [s for s in a.symbols if s.shape == "line" and id(s) in a.line_names and
              graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g] if c.bands else []
     for pts in c.bands:
-        rgb = pts[0]["rgb"]
-        names = {a.line_names[id(s)] for s in lines if s["rgb"] == rgb}
+        rgb = pts[0].rgb
+        names = {a.line_names[id(s)] for s in lines if s.rgb == rgb}
         if not names and rgb is not None and max(rgb) - min(rgb) <= GREY_SPREAD:
             by_name: dict[str, list[Point]] = {}
             for s in lines:
-                by_name.setdefault(a.line_names[id(s)], []).append((s["cx"], s["cy"]))
+                by_name.setdefault(a.line_names[id(s)], []).append((s.cx, s.cy))
             names = {nm for nm, q in by_name.items()
-                     if in_band({"points": q, "rgb": rgb, "idx": -1, "pts": q, "style": ("solid", 1.0)}, [pts])}
+                     if in_band({"points": q, "rgb": rgb, "idx": -1, "pts": q, "dashed": False, "width": 1.0}, [pts])}
         if len(names) == 1:
             name = names.pop()
             for s in pts:
                 a.line_names[id(s)] = name
 
 
-def _violins(a: Assembly, c: Chart) -> bool:
-    """Violin plots with inner boxes: five points each, instead of the marks
-    their strokes made; failing those, violins drawn as a body, a bar and
-    marks across it (charts.boxes.find_plain_violins), upright or lying;
-    failing those, violins drawn as outlines alone, their ends
-    (charts.violin_outlines)."""
-    violins = find_violins(c.g, c.near) or find_plain_violins(c.g, c.near)
-    if not violins:
-        # (outlines alone: the dots in them, their medians, stay points)
-        outlines = find_outline_violins(c.g, c.near)
-        for _, pts in outlines:
-            a.symbols += pts
-        if outlines:
-            # (groups of violins parted by dotted lines, named under them)
-            divider_groups(c.g, [s for _, pts in outlines for s in pts] + c.marks, a.paths, a.texts)
-        return bool(outlines)
-    a.drop({id(s) for s in c.marks if any(
-        r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
-        for r, _ in violins)})
-    for _, pts in violins:
-        a.symbols += pts
-    return True
-
-
-def _letter_values(a: Assembly, c: Chart) -> bool:
-    """A letter-value (boxen) plot: its boxes' ends and medians
-    (charts.letters), instead of the rectangle "markers" they made; other
-    markers (outliers) stay."""
-    stacks = find_letter_values(c.g, c.near)
-    if not stacks:
-        return False
-
-    def in_box(s: Symbol) -> bool:
-        return s["shape"] in ("square", "rectangle") and any(
-            r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] for r, _ in stacks)
-    a.drop({id(s) for s in c.marks if in_box(s)})
-    for _, pts in stacks:
-        a.symbols += pts
-    return True
-
-
-def _box_plots(a: Assembly, c: Chart) -> bool:
-    """A box plot: its boxes, instead of the square / rectangle "markers"
-    their rectangles made; other markers (outliers) stay."""
-    boxes = find_boxes(c.g, c.near)
-    if not boxes:
-        return False
-
-    def in_box(s: Symbol) -> bool:
-        return s["shape"] in ("square", "rectangle") and any(
-            r[0] - _IN_BOX_PT <= s["cx"] <= r[2] + _IN_BOX_PT and r[1] - _IN_BOX_PT <= s["cy"] <= r[3] + _IN_BOX_PT
-            for r, _ in boxes)
-
-    # (one filled dot at the median of a box longer than twice the dot is
-    # its median mark: lattice's bwplot - pdf-stress bundle of 2026-12-15,
-    # seed 3, e523469b45f1; not the outliers at the median of a flat box,
-    # s10664-022-10192-9-033's)
-    dots = set()
-    upright = is_nominal(c.g["x"])
-    for r, pts in boxes:
-        med = next((q for q in pts if q["shape"] == "box-median"), None)
-        if med is None:
-            continue
-        for s in c.marks:
-            if s["shape"] == "circle" and s.get("filled") and id(s) not in dots and \
-                    ((r[3] - r[1]) if upright else (r[2] - r[0])) > 2 * s["size"] and \
-                    abs(med["cx"] - s["cx"]) <= _IN_BOX_PT and abs(med["cy"] - s["cy"]) <= _IN_BOX_PT:
-                dots.add(id(s))
-                break
-    a.drop({id(s) for s in c.marks if in_box(s)} | dots)
-    for _, pts in boxes:
-        a.symbols += pts
-    return True
-
-
 def _stem_dots(a: Assembly, c: Chart) -> bool:
     """The only marks are the dots of stems of no height (a stem plot,
     jordan-teh-026): the stems are the data, unless there are bars."""
-    if not (c.marks and all(s["shape"] == "circle" and s["size"] <= 1.0 for s in c.marks)):
+    if not (c.marks and all(s.shape == "circle" and s.size <= 1.0 for s in c.marks)):
         return False
     stems, dots = a.stems_of(c.g, c.marks)
     if stems and len(dots) == len(c.marks) and not a.bars_of(c.g):
@@ -449,186 +379,30 @@ def _stem_dots(a: Assembly, c: Chart) -> bool:
     return False
 
 
-def _short_bars(a: Assembly, c: Chart) -> bool:
-    """Short bars taken for square (or rectangle, cross, plus) markers are
-    bars, when the bars are most of the shapes (and so are the thin
-    segments of stacked bars taken for dash markers:
-    Memory_systems_cacheDRAMdisk-051): the graph's marks are cleared.
-    Never finishes a graph."""
-    marks, g = c.marks, c.g
-    if not marks:
-        # (squares drawn by a bar's own path, its box, not counted among
-        # the marks - too big for markers until a legend key of their look
-        # lets them in: phd-thesis-048's short grey bars, as grey keys)
-        x0, y0, x1, y1 = g["rect"]
-        inside = [s for s in a.squares() if x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1]
-        if inside:
-            by_path: dict[int, list[Symbol]] = {}
-            for b in a.bars_of(g):
-                by_path.setdefault(b["idx"], []).append(b)
-            gone = {id(s) for s in inside if any(_bar_outline(s, b) for b in by_path.get(s["idx"], ()))}
-            if gone:
-                a.drop(gone)
-        return False
-    if not all(s["shape"] in ("square", "rectangle", "cross", "plus") for s in marks):
-        return False
-    bars = c.bars = a.bars_of(g)
-    bar_paths = {b["idx"] for b in bars}
-    # (by place too: a square of a bar's fill and outline may carry the
-    # outline's path - VaskeBeaman2006-Lessonslearned-003's bars of 1, as
-    # tall as wide, the outline drawn right after the fill)
-    # (a cross on a bar no longer than it is its error bar over the bar's
-    # edge: a bar of almost nothing with its error bar,
-    # 2020.01.30.927558.full-023; not plus markers on bar tops)
-    # (bars by drawing step: 460-201's 150 000 marks against every bar)
-    by_idx = {}
-    for b in bars:
-        by_idx.setdefault(b["idx"], []).append(b)
-    across = _BarsAcross(bars)
-    short = [s for s in marks if (s["shape"] in ("square", "rectangle") and (
-        s["idx"] in bar_paths or any(_on_bar(s, b) for d in (-1, 1)
-                                     for b in by_idx.get(s["idx"] + d, ())) or
-        any(_bar_outline(s, b) for b in across.near(s)))) or
-             (s["shape"] in ("cross", "plus") and any(
-                 _on_bar(s, b) and abs(b["cy" if not b.get("horizontal") else "cx"] -
-                                       b.get("base", 0.0)) <= s["size"] for b in across.near(s)))]
-    # (squares outside the plot in the bars' colours are their legend's
-    # keys, and count for nothing: 2408.10327v1-008's charts each name
-    # every bar by a legend of as many keys)
-    colours = {b["rgb"] for b in bars}
-    x0, y0, x1, y1 = g["rect"]
-    short_ids = {id(t) for t in short}
-    keys = [s for s in marks if s["shape"] in ("square", "rectangle") and s.get("rgb") in colours
-            and id(s) not in short_ids and
-            not (x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1)]
-    if bars and (len(short) == len(marks) or
-                 len(bars) >= _BARS_OVER * (len(marks) - len(short) - len(keys))):
-        # (and a square drawn by a bar's own path is that bar, if it was not
-        # counted among the marks: 2408.10327v1-008's bars of 14 and 22, as
-        # tall as wide)
-        a.drop(short_ids | {
-            id(s) for s in a.symbols if s["shape"] in ("square", "rectangle") and s["idx"] in bar_paths
-            and graph_for_symbol(a.graphs, s, page=a.page)[1] is g})
-        c.marks = []
-    return False
-
-
-def _marks_outside(a: Assembly, c: Chart) -> bool:
-    """Markers all outside the plot are its legend's keys, or a drawing
-    beside it, and leave its bars or lines to be read
-    (s41586-025-09215-4-005's panels b and c, a '+' on each line sample of
-    the legend over the plot): the graph's marks are cleared.  Never
-    finishes a graph."""
-    x0, y0, x1, y1 = c.g["rect"]
-    if c.marks and not any(x0 <= m["cx"] <= x1 and y0 <= m["cy"] <= y1 for m in c.marks):
-        c.marks = []
-    return False
-
-
-def _marker_chart(a: Assembly, c: Chart) -> bool:
-    """A graph with markers: they are its points.  Bars under the series of
-    a graph with a scale on each side are reported too, named dashed
-    reference lines are added, and the lines are the data too where the
-    markers are piled on one spot or are a note or two on lines of other
-    colours."""
-    marks, g = c.marks, c.g
-    if not marks:
-        return False
-    if swatch_keys(marks, a.texts):
-        # (the markers are a legend's swatches, a square beside each name,
-        # each the colour of a data line that joins no markers: the lines
-        # are the data - reportlab's line charts, their legend inside the
-        # plot, pdf-stress bundle of 2026-12-16, seed 12, a4437185a6e8)
-        on_marks = mark_grid(marks)
-        colours = {m.get("rgb") for m in marks}
-        lines = [ln for ln in a.line_series(g) if not joins(ln, on_marks) and not in_band(ln, c.bands)]
-        if len(lines) >= len(marks) and {ln["rgb"] for ln in lines} >= colours:
-            a.add_line_points(g, lines)
-            return True
-    # bars under line-and-marker series in a graph with a scale on each
-    # side (Seongmin-PhD-036: R barplot()s with points() and lines() of
-    # ratios over them): three or more bars standing on the baseline are
-    # reported too, and squares that are short bars (by path, or the
-    # outline drawn next to the fill) are no markers
-    # (only in a graph with a scale on each side: elsewhere square markers
-    # and background grids pass for bars)
-    if "y2" in g or "x2" in g:
-        c.bars = a.bars_of(g) if c.bars is None else c.bars
-    if ("y2" in g or "x2" in g) and c.bars is not None and len(c.bars) >= _TWIN_BARS_MIN:
-        bars = c.bars
-        bar_paths = {b["idx"] for b in bars}
-        a.drop({id(s) for s in marks if s["shape"] in ("square", "rectangle") and (
-            s["idx"] in bar_paths or any(
-                abs(s["idx"] - b["idx"]) == 1 and _on_bar(s, b) for b in bars))})
-        a.symbols += bars
-        label_bar_groups(g, bars, a.texts)
-        group_categories(g, bars)
-        unlabelled_groups(g, bars)
-        unlabelled_categories(g, bars)
-    # dashed lines across the plot named by the legend: reference levels
-    # beside the marker series (agentic-compiler-auto-tuning-reinforcement-
-    # learning-008's GRPO baselines)
-    _add_reference_lines(g, a.paths, a.texts, a.line_names, a.symbols)
-    if c.bands:
-        # a line inside a confidence band among the markers is the fitted
-        # line the band surrounds (mpl-band-scatter: seaborn's regplot)
-        # (not a line joining the markers: 2604.19400v1-015's lines through
-        # their markers, inside bands of min and max)
-        on_marks = mark_grid(marks)
-        fitted = [ln for ln in a.line_series(g) if in_band(ln, c.bands) and not joins(ln, on_marks)]
-        if fitted:
-            a.add_line_points(g, fitted)
-    if len(marks) > _LONE_MARKS:
-        # markers all piled on one spot (their middles within three marker
-        # sizes) mark where the curves start - HSPICE's symbol for each
-        # waveform at 0, 0 (640000.640010-007, eleven of them) - and the
-        # lines are the data too (both reported)
-        size = max(m["size"] for m in marks)
-        xs, ys = [m["cx"] for m in marks], [m["cy"] for m in marks]
-        if max(max(xs) - min(xs), max(ys) - min(ys)) <= _PILED_SIZES * size:
-            # (less the markers' own outlines drawn as open strokes, within
-            # the pile and a marker size round it)
-            px0, py0, px1, py1 = min(xs) - size, min(ys) - size, max(xs) + size, max(ys) + size
-            series = [ln for ln in a.line_series(g)
-                      if not all(px0 <= q[0] <= px1 and py0 <= q[1] <= py1 for q in ln["points"])]
-            if len(series) >= _LONE_MARKS_LINES:
-                a.add_line_points(g, series)
-                return True
-        if not legend_named_lines(a, c, marks):
-            text_tagged_lines(a, c, marks)
-        return True
-    # a mark or two among many lines of other colours is a note on them
-    # (J41-010's survival curves: a black dot where the overall curve
-    # crosses 0.5); the lines are the data too
-    every = a.line_series(g)
-    # (crosses and pluses on the lines of their colour are the lines'
-    # own pieces crossing: dropped, and those lines are the data -
-    # cbook1_2-1507's lower graph, a solid and a dashed line crossing)
-    # (and squares, rectangles and diamonds drawn amid the dashes of a
-    # dashed line of their colour - between its first and last in drawing
-    # order - are its stubbier dashes: ssrn-282172-031's short-dashed line,
-    # a 1.5 pt square where it runs level)
-    crossings = [m for m in marks if any(
-        ln["rgb"] == m.get("rgb") and (
-            (m["shape"] in ("cross", "plus") and polyline_distance((m["cx"], m["cy"]), ln["points"]) <= _ON_LINE_PT) or
-            (m["shape"] in ("square", "rectangle", "diamond") and ln.get("style", ("",))[0] == "dashed" and
-             bool(st := ln.get("steps") or []) and min(st) < m["idx"] < max(st)))
-        for ln in every)]
-    if crossings and len(crossings) == len(marks):
-        a.drop({id(m) for m in crossings})
-        series = [ln for ln in every if not in_band(ln, c.bands)]
-        a.add_line_points(g, series)
-        return True
-    if legend_named_lines(a, c, marks) or text_tagged_lines(a, c, marks):
-        return True
-    series = [ln for ln in every if ln["rgb"] not in {s.get("rgb") for s in marks} and
-              not in_band(ln, c.bands)]
-    if len(series) >= _LONE_MARKS_LINES:
-        a.add_line_points(g, series)
-    return True
-
-
 _HEAT_PLOT_FRAC = 0.5  # a heat map's tiles over half the plot: no bar chart (2510.06844v1-047)
+
+
+_RARE_BARS = 2           # bars of a colour that two bars or fewer have (diss_finalfinal-101: one median, one mean)
+_RARE_AMONG = 10         # among ten times as many of another colour (81)
+_KEY_FLOOR_PT = 1.0      # a key column beside a plot stands on its floor: within 1 pt (WRL-98-9-098: 0.0)
+_KEY_BESIDE_FRAC = 0.25  # and starts within a quarter of the plot's width right of it (WRL-98-9-098: 0.05)
+
+
+def _key_columns_beside(a: Assembly, g: GraphOut) -> list[Symbol]:
+    """Filled boxes standing on the plot's floor just right of it, as bars
+    (cx, cy at the top, size the width, base the foot) for
+    line_naming.overpainted_keys: a legend's keys painted one over another
+    from the axis up, beside the plot (WRL-98-9-098)."""
+    x0, y0, x1, _y1 = g["rect"]
+    out: list[Symbol] = []
+    for p in a.paths_near(g):
+        if not p.fill or p.fill_rgb is None:
+            continue
+        b = path_bbox(p)
+        if abs(b[1] - y0) <= _KEY_FLOOR_PT and x1 <= b[0] <= x1 + _KEY_BESIDE_FRAC * (x1 - x0) and b[3] > b[1]:
+            out.append(Bar(shape="rectangle", cx=(b[0] + b[2]) / 2, cy=b[3], size=b[2] - b[0],
+                        base=b[1], rgb=p.fill_rgb, idx=p.idx))
+    return out
 
 
 def _bar_chart(a: Assembly, c: Chart) -> bool:
@@ -637,12 +411,45 @@ def _bar_chart(a: Assembly, c: Chart) -> bool:
     short bars' outlines; a second row of x labels names groups of bars."""
     g = c.g
     bars = a.bars_of(g) if c.bars is None else c.bars
+    # (no legend's keys: line_naming.swatch_bars)
+    painted, painted_names, painted_order = overpainted_keys(bars, a.texts)
+    # (or such a column beside the plot, on its floor: WRL-98-9-098's keys
+    # just right of each chart, outside its box)
+    if not painted_names:
+        _, painted_names, painted_order = overpainted_keys(_key_columns_beside(a, g), a.texts)
+    keys = swatch_bars(bars, a.texts) | painted
+    if keys:
+        bars = [b for b in bars if id(b) not in keys]
+    # (bars named by such keys, by colour: WRL-98-9-012's white "Cold")
+    for b in bars:
+        if (rgb := b.rgb) is not None and (nm := painted_names.get(tuple(round(c, 3) for c in rgb))):
+            a.line_names[id(b)] = nm
+    # (and those of a colour two keys show, by the layer under them)
+    if painted_order:
+        name_by_stack_order(bars, painted_order, a.line_names)
+    # (bars of a colour few bars have, among many of another, named by a
+    # legend's line samples of their colour: diss_finalfinal-101's
+    # histograms, the bins holding the median and the mean drawn orange
+    # and red, the legend's samples lines of those colours)
+    counts: dict[tuple[float, ...], int] = {}
+    for b in bars:
+        if (rgb := b.rgb) is not None:
+            counts[tuple(rgb)] = counts.get(tuple(rgb), 0) + 1
+    most = max(counts.values(), default=0)
+    rare = [b for b in bars if (rgb := b.rgb) is not None and b.base is not None and id(b) not in a.line_names and
+            counts[tuple(rgb)] <= _RARE_BARS and most >= _RARE_AMONG * counts[tuple(rgb)]]
+    if rare:
+        upright: list[LineSeries] = [{"pts": pts, "points": pts, "rgb": b.rgb, "dashed": False, "width": None, "idx": b.idx}
+                                     for b in rare for pts in ([(b.cx, b.foot()), (b.cx, b.cy)],)]
+        thin = rare
+        for i, nm in legend_for_lines(upright, a.paths, a.texts, g["rect"], page=a.page).items():
+            a.line_names[id(thin[i])] = nm
     # (no bars in a heat map, its tiles over half the plot: a facet strip's
     # box against its side - 2510.06844v1-047's "AngularJS" strip by the
     # Kaiaulu panel; rectangles found there still finish the graph, no
     # line read from the cells' frames - rationality-handbook-244)
     if bars and any(overlap_area(b, g["rect"]) > _HEAT_PLOT_FRAC * rect_area(g["rect"])
-                    for b in parts_of(a.page).tile_boxes):
+                    for b in map_boxes(a.page)):
         return True
     a.symbols += bars
     a.symbols += _row_ticks(g, bars, a.paths)
@@ -650,9 +457,11 @@ def _bar_chart(a: Assembly, c: Chart) -> bool:
         return False
     # (rectangles that are short bars' outlines, centred on a bar and as
     # wide, go: 2020.01.30.927558.full-048)
-    across = _BarsAcross(bars)
-    outl = {id(s) for s in a.symbols if s["shape"] == "rectangle" and not s.get("marker") and
-            any(abs(s["size"] - b["size"]) <= _OUTLINE_WIDTH * b["size"] and _on_bar(s, b) for b in across.near(s))}
+    across = BarsAcross(bars)
+    # (and squares: a short bar's outline as long as thick - 2311.12139-
+    # 014's black first pieces of a count of 1, read as open squares)
+    outl = {id(s) for s in a.symbols if s.shape in ("rectangle", "square") and not s.marker and
+            any(abs(s.size - b.size) <= _OUTLINE_WIDTH * b.size and on_bar(s, b) for b in across.near(s))}
     if outl:
         a.drop(outl)
     # a second row of x labels naming groups of bars; categories that each
@@ -661,8 +470,18 @@ def _bar_chart(a: Assembly, c: Chart) -> bool:
     group_categories(g, bars)
     unlabelled_groups(g, bars)
     unlabelled_categories(g, bars)
+    unlabelled_rows(g, bars)
     _line_over_bars(a, c, bars)
     return True
+
+
+_OVER_BARS_VERTICES = 2  # a line over bars: two vertices or more (2309.04414v1-003's fitted dashed lines: 2 and 3; ab-testing-p-hacking-029's curves: 100)
+_OVER_BARS_BENT_VERTICES = 5  # one of under 5 corners rising or falling all the way (s10664-023-10339-2-027: a peak of 3)
+_OVER_BARS_CURVE_VERTICES = 10  # a curve of the bars' colour: 10 vertices or more (diss_finalfinal-101: 30)
+_OVER_BARS_STEP_PT = 0.1   # x rising by over 0.1 pt at each (no upright bar edge)
+_OVER_BARS_FLAT_FRAC = 0.1  # but at a tenth of its vertices (diss_finalfinal-101: 1 in 30; a row of bar edges: half)
+_OVER_BARS_SPAN = 0.5    # running on along x over half the plot or more (0.98)
+_OVER_BARS_RISE_PT = 1.0  # rising or falling by 1 pt or more (1-s2.0-S2001037021003627-main's level guide: 0)
 
 
 def _line_over_bars(a: Assembly, c: Chart, bars: list[Symbol]) -> None:
@@ -671,10 +490,53 @@ def _line_over_bars(a: Assembly, c: Chart, bars: list[Symbol]) -> None:
     the right scale's labels orange): the line series of a colour that no
     bar has and that the second scale's labels are drawn in."""
     g = c.g
-    if "y2" not in g:
+    barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.rgb)}
+    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))} \
+        if "y2" in g else set()
+    if not cols - {(0.0, 0.0, 0.0)}:
+        # (on one scale: a line of a colour no bar has, running on along
+        # x over half the plot or more - a fitted density over a
+        # histogram, ab-testing-p-hacking-029's black beta-uniform fit,
+        # 2309.04414v1-003's dashed exponential and Laplace fits; not a
+        # reference line, straight across or up; so too with a second
+        # scale labelled in black, Derex_Mesoudi_TICS_2020 page 3's
+        # density over a histogram of counts, the scale it is read on
+        # left to twin_axes)
+        w = g["rect"][2] - g["rect"][0]
+        last_bar = max((b.idx for b in bars), default=-1)
+        fits = []
+        for ln in a.line_series(g):
+            pts, rgb = ln["points"], ln["rgb"]
+            if rgb is None or len(pts) < _OVER_BARS_VERTICES:
+                continue
+            xs = [q[0] for q in pts]
+            # (of the bars' colour only as a smooth curve: x rising at every
+            # vertex, no upright run of bar edges - diss_finalfinal-101's
+            # blue exponential fits over blue bars, 30 vertices)
+            # (a repeated vertex or two aside: diss's curves repeat one)
+            # (and no outline of bars: one piece drawn after every bar, few
+            # segments level or upright)
+            if tuple(round(v, 3) for v in rgb) in barcols and not (
+                    len(pts) >= _OVER_BARS_CURVE_VERTICES and all(q >= p for p, q in zip(xs, xs[1:])) and
+                    ln.get("pieces", 1) <= 1 and ln["idx"] > last_bar and
+                    sum(1 for p, q in zip(pts, pts[1:]) if abs(q[0] - p[0]) <= _OVER_BARS_STEP_PT or
+                        abs(q[1] - p[1]) <= _OVER_BARS_STEP_PT) <= _OVER_BARS_FLAT_FRAC * len(xs)):
+                continue
+            ys = [q[1] for q in pts]
+            # (not level: 1-s2.0-S2001037021003627-main's grey guide line
+            # across its timeline, a vertex every four years)
+            # (of few corners, straight one way: a peak of three is a
+            # chain of bar edges - s10664-023-10339-2-027's)
+            few = len(pts) < _OVER_BARS_BENT_VERTICES
+            steady = all(q >= p for p, q in zip(ys, ys[1:])) or all(q <= p for p, q in zip(ys, ys[1:]))
+            if max(xs) - min(xs) >= _OVER_BARS_SPAN * w and all(q >= p for p, q in zip(xs, xs[1:])) and \
+                    max(ys) - min(ys) >= _OVER_BARS_RISE_PT and (steady or not few):
+                fits.append(ln)
+        fits = fits or dashed_curves_over_bars(g, c.near)
+        if fits:
+            c.series = fits
+            a.add_line_points(g, fits)
         return
-    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))}
-    barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.get("rgb"))}
     series = [ln for ln in a.line_series(g)
               if (rgb := ln["rgb"]) is not None and
               tuple(round(v, 3) for v in rgb) in cols - barcols - {(0.0, 0.0, 0.0)}]
@@ -692,12 +554,12 @@ def _stem_chart(a: Assembly, c: Chart) -> bool:
     stems = a.stems_of(g, ())[0]
     c.series = a.line_series(g)
     if stems and c.series:
-        at = {}
+        at: dict[tuple[float, ...], list[float]] = {}
         for ln in c.series:
             # (a line of no colour, painted by a pattern, keys as none)
             at.setdefault(tuple(ln["rgb"] or ()), []).extend(q[0] for q in ln["points"])
         stems = [st for st in stems if not any(
-            abs(st["cx"] - x) <= _STEM_ON_LINE_PT for x in at.get(tuple(st["rgb"] or ()), ()))]
+            abs(st.cx - x) <= _STEM_ON_LINE_PT for x in at.get(tuple(st.rgb or ()), ()))]
     if not stems:
         return False
     a.symbols += stems
@@ -719,25 +581,47 @@ def _name_slope_lines(g: GraphOut, series: list[LineSeries], texts: list[Text], 
     wide (any other line's: not a line of body text beside the plot,
     ESEUR-213's)."""
     pw = g["rect"][2] - g["rect"][0]
+    # (not the x axis's description at its end: 2001.10488v4-210's "n",
+    # just past the axis, by a line running along its foot)
+    ends = {id(t) for t in end_texts(g["x"], texts)}
     for k, ln in enumerate(series):
         (lx, ly), (rx, ry) = ln["points"][0], ln["points"][-1]
         found = set()
         for t in texts:
-            words = (t.get("text") or "").strip()
-            if not words or t.get("value") is not None or t.get("rotated"):
+            words = t.text.strip()
+            # (a word of no letters is no name: BranchingProcesses-255's
+            # "???", a label of the next plot's scale in a font with no
+            # character map, past the ends of panel (a)'s lines)
+            if not words or t.value is not None or t.rotated or id(t) in ends or                     not any(ch.isalpha() for ch in words):
                 continue
-            s = t.get("size") or 1.0
-            b = t["bbox"]
+            s = t.size
+            b = t.bbox
             if short and (len(words) > _END_NAME_CHARS or b[2] - b[0] > _END_NAME_WIDTH * pw):
                 continue
-            if (0 <= lx - b[2] <= _SLOPE_NAME_EMS * s and abs(t["center"][1] - ly) <= _SLOPE_LEVEL_EMS * s) or \
-                    (0 <= b[0] - rx <= _SLOPE_NAME_EMS * s and abs(t["center"][1] - ry) <= _SLOPE_LEVEL_EMS * s):
+            if (0 <= lx - b[2] <= _SLOPE_NAME_EMS * s and abs(t.center[1] - ly) <= _SLOPE_LEVEL_EMS * s) or \
+                    (0 <= b[0] - rx <= _SLOPE_NAME_EMS * s and abs(t.center[1] - ry) <= _SLOPE_LEVEL_EMS * s):
                 found.add(words)
         if len(found) == 1:
             name = found.pop()
             for sym in sym_of.get((id(g), k), ()):
                 line_names[id(sym)] = name
-                sym["series_name"] = name
+                sym.series_name = name
+
+
+_EDGE_ON_PT = 0.05   # a band's outline: its vertices on the band's within 0.05 pt (technology-and-development-exploration-data-034: 0.00)
+
+
+def _traces_edge(ln: LineSeries, bands: list[list[Symbol]]) -> bool:
+    """Is a line the drawn edge of a confidence band, a vertex at each of its:
+    ggplot2's geom_ribbon with a colour strokes both (technology-and-
+    development-exploration-data-034)?  The band's points give it."""
+    for pts in bands:
+        for shape in ("band-upper", "band-lower"):
+            edge = [(s.cx, s.cy) for s in pts if s.shape == shape]
+            # (the line's further vertices are where the band has no width)
+            if edge and all(any(math.dist(p, q) <= _EDGE_ON_PT for q in ln["points"]) for p in edge):
+                return True
+    return False
 
 
 def _line_chart(a: Assembly, c: Chart) -> bool:
@@ -752,27 +636,32 @@ def _line_chart(a: Assembly, c: Chart) -> bool:
     if not c.series:
         # (or one straight stroke alone in the plot: a line of two values)
         c.series = lone_segment(c.g, a.paths)
+    c.series = [ln for ln in c.series if not _traces_edge(ln, c.bands)]
     a.add_line_points(c.g, c.series)
     # (any line, not only a slope chart's: a line labelled at its end, the
     # word just past it - matplotlib's inline legends, pdf-stress bundle of
     # 2026-12-15, seed 5, 86f82f45f443: its last point was read as a key)
     if c.series:
         _name_slope_lines(c.g, c.series, a.texts, a.sym_of, a.line_names, short=not slopes)
-    _add_reference_lines(c.g, a.paths, a.texts, a.line_names, a.symbols)
+        # (and a family of curves labelled by words beside them)
+        name_tagged_curves(a, c.g, c.series)
+    else:
+        add_level_lines(constant_series(c.g, a.paths, a.texts), a.line_names, a.symbols)
+    add_reference_lines(c.g, a.paths, a.texts, a.line_names, a.symbols)
     return True
 
 
 ChartStep = Step[Callable[[Assembly, Chart], bool]]
 CHART_STEPS: list[ChartStep] = [Step(name, fn, fn.__doc__) for name, fn in (
-    ("timeline_events", _timeline_events), ("arrows", _arrows), ("beans", _beans), ("violins", _violins), ("ridgelines", _ridgelines), ("stacked_areas", _stacked_areas), ("confidence_bands", _confidence_bands), ("baseline_areas", _baseline_areas), ("letter_values", _letter_values), ("box_plots", _box_plots),
+    ("timeline_events", _timeline_events), ("arrows", _arrows), ("beans", _beans), ("violins", violin_plots), ("ridgelines", _ridgelines), ("density_medians", _density_medians), ("stacked_areas", _stacked_areas), ("cut_lines", _cut_lines), ("confidence_bands", _confidence_bands), ("baseline_areas", _baseline_areas), ("letter_values", letter_value_plots), ("box_plots", box_plots),
     ("price_days", _price_days),
-    ("stem_dots", _stem_dots), ("short_bars", _short_bars), ("marks_outside", _marks_outside),
-    ("marker_chart", _marker_chart), ("bar_chart", _bar_chart), ("stem_chart", _stem_chart),
+    ("stem_dots", _stem_dots), ("short_bars", short_bars), ("marks_outside", marks_outside),
+    ("marker_chart", marker_chart), ("bar_chart", _bar_chart), ("stem_chart", _stem_chart),
     ("line_chart", _line_chart))]
 
 
 def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], texts: list[Text],
-                       reportable: Callable[..., Any] | None = None, *, page: Page) -> dict[int, str]:
+                       reportable: Callable[[Symbol, GraphOut, float], bool], *, page: Page) -> dict[int, str]:
     """Graphs without marker symbols: report their bars (bar charts,
     histograms) or, failing that, the vertices of their data lines, so that
     such graphs still give their data.  Short bars that look like squares
@@ -785,7 +674,7 @@ def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: lis
     page's only graph, hid its curve.  `--debug` reports the step that
     finished each graph."""
     a = Assembly(graphs, symbols, paths, texts, reportable, page)
-    done_by = {}
+    done_by: dict[str, int] = {}
     for g in graphs:
         c = Chart(a, g)
 
@@ -817,6 +706,8 @@ def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: lis
         if finished is not None:
             done_by[finished.name] = done_by.get(finished.name, 0) + 1
         _name_bands(a, c)
+    for g, series, _names in a.line_sets:
+        name_valued_curves(a, g, series)
     a.share_line_names()
     if getattr(page, "debug", False) and done_by:
         print("[debug] page {} chart steps: {}".format(
@@ -825,14 +716,3 @@ def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: lis
     return a.line_names
 
 
-def _add_reference_lines(g: GraphOut, paths: list[Path], texts: list[Text], line_names: dict[int, str], symbols: list[Symbol]) -> None:
-    """Named dashed reference lines across graph g (charts.reflines): the
-    two ends of each, as points of shape "line"."""
-    for ref in reference_lines(g, paths, texts):
-        for q in ref["points"]:
-            sym: Symbol = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
-                           "filled": False, "rgb": ref["rgb"], "idx": ref["idx"]}
-            if ref.get("clip"):
-                sym["clip"] = ref["clip"]
-            line_names[id(sym)] = ref["name"]
-            symbols.append(sym)

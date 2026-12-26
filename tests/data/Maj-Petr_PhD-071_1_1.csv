@@ -1,0 +1,147 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,C++,0,0.25887213,0.43011073,dimgray,#595959
+1,1,bar,C++,0,0.99491331,1.19940402,dimgray,#595959
+1,1,bar,C++,0,2.16249186,0.62434621,dimgray,#595959
+1,1,bar,C++,0,4.01196252,2.68371069,dimgray,#595959
+1,1,bar,C++,0,6.94270728,4.14695558,dimgray,#595959
+1,1,bar,C++,0,11.5913978,5.89636608,dimgray,#595959
+1,1,bar,C++,0,18.9525425,12.23831108,dimgray,#595959
+1,1,bar,C++,0,30.6210759,12.71105667,dimgray,#595959
+1,1,bar,C++,0,49.1062744,13.67142846,dimgray,#595959
+1,1,bar,C++,0,78.4406473,12.47239455,dimgray,#595959
+1,1,bar,C++,0,124.882996,10.38255,dimgray,#595959
+1,1,bar,C++,0,198.497126,8.09080988,dimgray,#595959
+1,1,bar,C++,0,315.264801,6.12516121,dimgray,#595959
+1,1,bar,C++,0,500.200623,4.13707714,dimgray,#595959
+1,1,bar,C++,0,793.211003,2.47556527,dimgray,#595959
+1,1,bar,C++,0,1258.0451,1.42636768,dimgray,#595959
+1,1,bar,C++,0,1994.31221,0.67455912,dimgray,#595959
+1,1,bar,C++,0,3161.13516,0.31618133,dimgray,#595959
+1,1,bar,C++,0,5011.8628,0.15154682,dimgray,#595959
+1,1,bar,C++,0,7942.46738,0.06811158,dimgray,#595959
+1,1,bar,C++,0,12587.6653,0.04253558,dimgray,#595959
+1,1,bar,C++,0,19947.618,0.01740658,dimgray,#595959
+1,1,bar,C++,0,31625.7559,0.00756968,dimgray,#595959
+1,1,bar,C++,0,50115.2935,0.00439503,dimgray,#595959
+1,1,bar,C++,0,79422.4073,0.00350076,dimgray,#595959
+1,1,bar,C++,0,125907.168,0.00215937,dimgray,#595959
+1,1,bar,C++,0,199536.016,0.000370826,dimgray,#595959
+1,1,bar,C++,0,316188.739,0.000370826,dimgray,#595959
+1,1,bar,Python,0,0.25887161,7.91780262,dimgray,#595959
+1,1,bar,Python,0,0.99482812,4.412823327,dimgray,#595959
+1,1,bar,Python,0,2.16268464,1.118237264,dimgray,#595959
+1,1,bar,Python,0,4.01174263,3.718936296,dimgray,#595959
+1,1,bar,Python,0,6.94235416,5.144461973,dimgray,#595959
+1,1,bar,Python,0,11.5908307,5.998905613,dimgray,#595959
+1,1,bar,Python,0,18.953712,8.866073428,dimgray,#595959
+1,1,bar,Python,0,30.6196145,9.212451044,dimgray,#595959
+1,1,bar,Python,0,49.1091526,11.093577728,dimgray,#595959
+1,1,bar,Python,0,78.4368826,10.145297567,dimgray,#595959
+1,1,bar,Python,0,124.89008,9.500919777,dimgray,#595959
+1,1,bar,Python,0,198.487438,7.88918959,dimgray,#595959
+1,1,bar,Python,0,315.249257,6.54393754,dimgray,#595959
+1,1,bar,Python,0,500.175696,3.936298048,dimgray,#595959
+1,1,bar,Python,0,793.253832,2.33188247,dimgray,#595959
+1,1,bar,Python,0,1258.11226,1.179803451,dimgray,#595959
+1,1,bar,Python,0,1994.20946,0.658182951,dimgray,#595959
+1,1,bar,Python,0,3160.97049,0.202956092,dimgray,#595959
+1,1,bar,Python,0,5011.59881,0.06623136,dimgray,#595959
+1,1,bar,Python,0,7942.87245,0.029912641,dimgray,#595959
+1,1,bar,Python,0,12586.9876,0.01124168,dimgray,#595959
+1,1,bar,Python,0,19948.6119,0.009780161,dimgray,#595959
+1,1,bar,Python,0,31624.0162,0.002801444,dimgray,#595959
+1,1,bar,Python,0,50117.7317,0.002436069,dimgray,#595959
+1,1,bar,Python,0,79417.9454,0.001339926,dimgray,#595959
+1,1,bar,Python,0,125900.02,0.000609166,dimgray,#595959
+1,1,bar,Python,0,199524.573,0.000243786,dimgray,#595959
+1,1,bar,Python,0,316203.381,0.000243786,dimgray,#595959
+1,1,bar,Java,0,0.25901003,0.12281073,dimgray,#595959
+1,1,bar,Java,0,0.99570419,0.60462621,dimgray,#595959
+1,1,bar,Java,0,2.16233674,0.37539173,dimgray,#595959
+1,1,bar,Java,0,4.01302353,4.75985645,dimgray,#595959
+1,1,bar,Java,0,6.94320174,7.04369693,dimgray,#595959
+1,1,bar,Java,0,11.5908318,7.80534776,dimgray,#595959
+1,1,bar,Java,0,18.9503387,13.07672867,dimgray,#595959
+1,1,bar,Java,0,30.6264064,13.34803376,dimgray,#595959
+1,1,bar,Java,0,49.1312666,15.09262535,dimgray,#595959
+1,1,bar,Java,0,78.4336515,12.93911747,dimgray,#595959
+1,1,bar,Java,0,124.910908,9.78413112,dimgray,#595959
+1,1,bar,Java,0,198.52986,6.77384503,dimgray,#595959
+1,1,bar,Java,0,315.27057,4.09975233,dimgray,#595959
+1,1,bar,Java,0,500.134879,2.24129347,dimgray,#595959
+1,1,bar,Java,0,793.427385,1.13106298,dimgray,#595959
+1,1,bar,Java,0,1257.80367,0.47885286,dimgray,#595959
+1,1,bar,Java,0,1994.30314,0.18915285,dimgray,#595959
+1,1,bar,Java,0,3162.06751,0.07675672,dimgray,#595959
+1,1,bar,Java,0,5010.92208,0.03618176,dimgray,#595959
+1,1,bar,Java,0,7943.58262,0.01387055,dimgray,#595959
+1,1,bar,Java,0,12588.2464,0.0054791,dimgray,#595959
+1,1,bar,Java,0,19954.314,0.00296167,dimgray,#595959
+1,1,bar,Java,0,31618.4575,0.000493612,dimgray,#595959
+1,1,bar,Java,0,50120.1688,0.000493612,dimgray,#595959
+1,1,bar,Java,0,199556.245,0.000493612,dimgray,#595959
+1,1,bar,"all,JavaScript",0,0.25885811,0.388468305,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,0.25885811,0.271070719,blue,#0000ff
+1,1,bar,"all,JavaScript",0,0.99585547,6.587210472,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,0.99585547,6.884702122,blue,#0000ff
+1,1,bar,"all,JavaScript",0,2.16295308,4.898304881,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,2.16295308,2.540055563,blue,#0000ff
+1,1,bar,"all,JavaScript",0,4.01220495,8.315678408,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,4.01220495,8.673797028,blue,#0000ff
+1,1,bar,"all,JavaScript",0,6.94364946,7.06394621,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,6.94364946,6.87335579,blue,#0000ff
+1,1,bar,"all,JavaScript",0,11.5887826,7.368848932,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,11.5887826,7.795095488,blue,#0000ff
+1,1,bar,"all,JavaScript",0,18.952373,11.934619132,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,18.952373,9.155646605,blue,#0000ff
+1,1,bar,"all,JavaScript",0,30.6190647,10.817964224,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,30.6190647,7.262027606,blue,#0000ff
+1,1,bar,"all,JavaScript",0,49.1260358,10.301686118,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,49.1260358,8.720380914,blue,#0000ff
+1,1,bar,"all,JavaScript",0,78.4463927,8.887919102,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,78.4463927,10.388581446,blue,#0000ff
+1,1,bar,"all,JavaScript",0,124.903512,7.386487685,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,124.903512,10.13139125,blue,#0000ff
+1,1,bar,"all,JavaScript",0,198.518473,5.324551436,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,198.518473,5.7339383,blue,#0000ff
+1,1,bar,"all,JavaScript",0,315.195707,3.839550228,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,315.195707,4.69203335,blue,#0000ff
+1,1,bar,"all,JavaScript",0,500.105104,2.34279318,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,500.105104,3.066880964,blue,#0000ff
+1,1,bar,"all,JavaScript",0,793.476641,1.667986034,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,793.476641,2.31068186,blue,#0000ff
+1,1,bar,"all,JavaScript",0,1258.192,0.986926419,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,1258.192,1.69736065,blue,#0000ff
+1,1,bar,"all,JavaScript",0,1994.47559,0.525100722,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,1994.47559,1.071864106,blue,#0000ff
+1,1,bar,"all,JavaScript",0,3161.41803,0.396700389,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,3161.41803,0.693374024,blue,#0000ff
+1,1,bar,"all,JavaScript",0,5010.67544,0.269900129,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,5010.67544,0.415896266,blue,#0000ff
+1,1,bar,"all,JavaScript",0,7940.96934,0.374383272,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,7940.96934,0.823334477,blue,#0000ff
+1,1,bar,"all,JavaScript",0,12585.3865,0.139549146,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,12585.3865,0.347384793,blue,#0000ff
+1,1,bar,"all,JavaScript",0,19954.4978,0.093744821,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,19954.4978,0.199438006,blue,#0000ff
+1,1,bar,"all,JavaScript",0,31623.6863,0.045599715,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,31623.6863,0.134866787,blue,#0000ff
+1,1,bar,"all,JavaScript",0,50121.9991,0.024453288,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,50121.9991,0.062454412,blue,#0000ff
+1,1,bar,"all,JavaScript",0,79431.9533,0.007247453,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,79431.9533,0.027613581,blue,#0000ff
+1,1,bar,"all,JavaScript",0,125878.548,0.002565593,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,125878.548,0.010758883,blue,#0000ff
+1,1,bar,"all,JavaScript",0,199492.17,0.002955743,red,#ff0000
+1,1,bar,"no NPM,JavaScript",0,199492.17,0.008027763,blue,#0000ff
+1,1,bar,"no NPM,JavaScript",0,316285.269,0.001395123,blue,#0000ff
+1,1,bar,"no NPM,JavaScript",0,501237.012,0.000185645,blue,#0000ff
+1,1,bar,"no NPM,JavaScript",0,1258841.28,0.000185645,blue,#0000ff
+1,1,filled-square,"Mean,JavaScript",1,9637960.8,7.42569246,dimgray,#595959
+1,1,filled-square,"Median,JavaScript",1,9637960.8,6.749326692,dimgray,#595959
+1,1,filled-square,"all,JavaScript",1,9637960.8,4.707247524,red,#ff0000
+1,1,filled-square,"no NPM,JavaScript",1,9637960.8,4.031001111,blue,#0000ff
+1,1,filled-square,"Mean,JavaScript",1,9638091.6,7.425644518,whitesmoke,#f2f2f2
+1,1,filled-square,"Median,JavaScript",1,9638091.6,6.749339177,whitesmoke,#f2f2f2
+1,1,filled-square,"all,JavaScript",1,9638091.6,4.707318937,whitesmoke,#f2f2f2
+1,1,filled-square,"no NPM,JavaScript",1,9638091.6,4.031013596,whitesmoke,#f2f2f2

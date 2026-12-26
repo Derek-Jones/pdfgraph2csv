@@ -4,11 +4,13 @@ described, GRAPH_RULES once they are known.
 
 from __future__ import annotations
 
-from ..geometry import vertices
+from ..geometry import distinct_places, vertices
 from ..marks.filters import (
     add_dash_markers,
     drop_arrowheads,
     drop_box_dashes,
+    drop_broken_copies,
+    drop_canvas_ends,
     drop_caption_marks,
     drop_corner_ticks,
     drop_covered_bits,
@@ -16,12 +18,15 @@ from ..marks.filters import (
     drop_dotted_outlines,
     drop_far_symbols,
     drop_foreign_crowds,
+    drop_grid_crossings,
     drop_hidden_dots,
     drop_highlight_boxes,
+    drop_key_backgrounds,
     drop_lone_turned,
     drop_marker_faces,
     drop_marker_halos,
     drop_outline_rings,
+    drop_outlines_of_fills,
     drop_pattern_dashes,
     drop_plot_backgrounds,
     drop_rule_joints,
@@ -29,6 +34,7 @@ from ..marks.filters import (
     drop_specks,
     drop_symbols_in_prose,
     fill_circles_under_dots,
+    mark_big_series,
     mark_legend_frames,
     merge_crossed_squares,
 )
@@ -37,7 +43,8 @@ from ..marks.image_marks import image_symbols
 from ..marks.stroke_markers import add_stroke_markers, mark_line_rectangles
 from ..marks.symbols import find_symbols
 from ..marks.text_markers import add_text_markers
-from ..model import Box, PartKey, Path, Symbol, Text, text_of
+from ..model import Box, PartKey, Path, Symbol, Text
+from ..normalise.copies import expand_symbols
 from ..normalise.occlusion import CoverIndex, cover_rects
 from ..page import Page
 from ..parts import untiled
@@ -63,33 +70,38 @@ from ..rules import (
     Tracer,
     run_rules,
 )
+from ..spatial import BoxGrid
 
 _TEXT_GREY = 0.1            # grey or black like text: channels within 0.1
 _LETTER_MIN_SIZES = 0.67    # letter boxes 0.67 to 2 times the mark's size tall
 _LETTER_MAX_SIZES = 2.0     # (the tallest letter box beside a mark)
+_LETTER_CELL_PT = 10.0       # letters filed in cells of 10 pt (legends-octave-gnuplot-5e6b71349beb: speed only)
 _LETTER_GAP_HEIGHTS = 0.35  # within 0.35 of their height of it
 
 
-def _flanked_by_letters(s: Symbol, boxes: list[Box]) -> bool:
+def _flanked_by_letters(s: Symbol, boxes: BoxGrid[Box]) -> bool:
     """Is marker s a letter of an unread word: grey or black like text,
     two of the word's letter boxes (`boxes`) of about its size (0.5 to 1.5
     times their height... their height 0.67 to 2 times its size) within
     0.35 of their height of it, on opposite sides of it?  (Not a yellow
     note pointer among a note's letters: ITRS_2011ExecSum-031.)"""
-    if s["shape"] in ("line", "bar", "stem", "tick", "tile") or s["size"] <= 0:
+    if s.shape in ("line", "bar", "stem", "tick", "tile") or s.size <= 0:
         return False
-    rgb = s.get("rgb") or (0.0, 0.0, 0.0)
+    rgb = s.rgb or (0.0, 0.0, 0.0)
     if max(rgb) - min(rgb) > _TEXT_GREY:
         return False
     near = []
-    for b in boxes:
+    reach = (0.5 + _LETTER_GAP_HEIGHTS * _LETTER_MAX_SIZES) * s.size
+    for b in boxes.near((s.cx, s.cy, s.cx, s.cy), reach):
         h = b[3] - b[1]
-        if not _LETTER_MIN_SIZES * s["size"] <= h <= _LETTER_MAX_SIZES * s["size"]:
+        if h < _LETTER_MIN_SIZES * s.size:
+            h = max(h, b[2] - b[0])     # (a slanted letter's longer side: "n" on its side)
+        if not _LETTER_MIN_SIZES * s.size <= h <= _LETTER_MAX_SIZES * s.size:
             continue
-        gx = max(b[0] - s["cx"], s["cx"] - b[2], 0.0) - 0.5 * s["size"]
-        gy = max(b[1] - s["cy"], s["cy"] - b[3], 0.0) - 0.5 * s["size"]
+        gx = max(b[0] - s.cx, s.cx - b[2], 0.0) - 0.5 * s.size
+        gy = max(b[1] - s.cy, s.cy - b[3], 0.0) - 0.5 * s.size
         if max(gx, gy) <= _LETTER_GAP_HEIGHTS * h:
-            near.append(((b[0] + b[2]) / 2 - s["cx"], (b[1] + b[3]) / 2 - s["cy"]))
+            near.append(((b[0] + b[2]) / 2 - s.cx, (b[1] + b[3]) / 2 - s.cy))
     return any(u[0] * v[0] + u[1] * v[1] < 0 for i, u in enumerate(near) for v in near[i + 1:])
 
 
@@ -103,9 +115,13 @@ def find_page_symbols(pdf: Document, it: Interpreter, text_parts: set[PartKey], 
     ctx = FindContext(page, it, it.paths, text_parts, pdf)
     symbols = run_rules(FIND_RULES, [], ctx, tracer)
     clip_of = {p.idx: p.clip for p in it.paths}
+    for f, cs in page.copies.items():      # (a copy's clip: its first's - normalise.copies)
+        if f in clip_of:
+            for c in cs[1:]:
+                clip_of[c] = clip_of[f]
     for s in symbols:
         # (glyph markers carry their own clipping box)
-        s["clip"] = clip_of[s["idx"]] if s["idx"] in clip_of else s.get("clip")
+        s.clip = clip_of.get(s.idx, s.clip)
     return symbols
 
 
@@ -119,16 +135,20 @@ def _drop_rebuilt_outside(symbols: list[Symbol], ctx: FindContext) -> list[Symbo
     coloured, so the circle rebuilder may use their pieces - and its
     unread epsilon gave circles of the markers' size beside the axes."""
     rects = ctx.page.graph_facts.graph_rects
-    return [s for s in symbols if not s.get("rebuilt") or any(
-        r[0] - _TOUCHES_SIZES * s["size"] <= s["cx"] <= r[2] + _TOUCHES_SIZES * s["size"] and
-        r[1] - _TOUCHES_SIZES * s["size"] <= s["cy"] <= r[3] + _TOUCHES_SIZES * s["size"] for r in rects)]
+    return [s for s in symbols if not s.rebuilt or any(
+        r[0] - _TOUCHES_SIZES * s.size <= s.cx <= r[2] + _TOUCHES_SIZES * s.size and
+        r[1] - _TOUCHES_SIZES * s.size <= s.cy <= r[3] + _TOUCHES_SIZES * s.size for r in rects)]
 
 
 def _drop_painted_over(symbols: list[Symbol], ctx: FindContext) -> list[Symbol]:
     """Shapes painted over by a later opaque box that hides text (the
     page's hiding paths, occlusion.py) are no points."""
     hidden = ctx.page.text_facts.hiding_paths
-    return [s for s in symbols if s["idx"] not in hidden]
+    if hidden:
+        # (the bars of a plus are strokes by now, and hide nothing: one
+        # drawn over another at one place - pdf-stress seed 21's f8b1b270fab6)
+        hidden = hidden - {p.idx for p in ctx.paths if p.idx in hidden and p.stroke and not p.fill}
+    return [s for s in symbols if s.idx not in hidden]
 
 
 _COVER_AREAS = 4.0  # a cover hiding a shape is at least 4 times its area
@@ -144,13 +164,13 @@ def _drop_covered(symbols: list[Symbol], ctx: FindContext) -> list[Symbol]:
     bars).  (A shape of about its own size drawn over a mark is the
     mark's face or outline, left to drop_marker_faces; circles rebuilt
     from fragments have no drawing step of their own and stay.)"""
-    real = [s for s in symbols if s["idx"] >= 0 and not s.get("rebuilt")]
+    real = [s for s in symbols if s.idx >= 0 and not s.rebuilt]
     if not real:
         return symbols
-    first = min(s["idx"] for s in real)
+    first = min(s.idx for s in real)
 
     def size(s: Symbol) -> float:
-        return s.get("w", s.get("size", 0.0)) * s.get("h", s.get("size", 0.0))
+        return s.wide * s.tall
     # (covers too small to hide any symbol left out: ESEUR-161's 52 000
     # square markers, each an opaque box, crowded the index - 12 s)
     least = _COVER_AREAS * max(min(size(s) for s in real), 1e-9)
@@ -165,15 +185,15 @@ def _drop_covered(symbols: list[Symbol], ctx: FindContext) -> list[Symbol]:
     if not covers:
         return symbols
     ix = CoverIndex(covers)
-    area = {}
+    area: dict[int, float] = {}
     for b, i in covers:
         area[i] = max(area.get(i, 0.0), (b[2] - b[0]) * (b[3] - b[1]))
     gone = set()
     for s in real:
-        w = s.get("w", s.get("size", 0.0))
-        h = s.get("h", s.get("size", 0.0))
-        x0, y0, x1, y1 = s["cx"] - w / 2, s["cy"] - h / 2, s["cx"] + w / 2, s["cy"] + h / 2
-        i0 = s["idx"]
+        w = s.wide
+        h = s.tall
+        x0, y0, x1, y1 = s.cx - w / 2, s.cy - h / 2, s.cx + w / 2, s.cy + h / 2
+        i0 = s.idx
         hid = set(ix.over(x0, y0, i0))
         if hid:
             hid &= set(ix.over(x1, y1, i0))
@@ -190,20 +210,26 @@ def _drop_unread_name_letters(symbols: list[Symbol], ctx: GraphContext) -> list[
     (2355585.2355594-006's slanted benchmark names; a legend key has its
     name on one side only, and markers inside a plot may crowd into unread
     "words" of marker shapes)."""
-    blob_boxes = [t["bbox"] for t in ctx.page.text_facts.nominal_labels if "text" not in t]
-    words = [t for t in ctx.texts if t.get("outlined") and not t["rotated"]]
-    if not blob_boxes and not words:
+    # (filed by place: pg2c's legends-octave-gnuplot-5e6b71349beb, thousands
+    # of bars and of letters, 15 s)
+    blobs = ctx.page.text_facts.nominal_blobs
+    blob_boxes: BoxGrid[Box] = BoxGrid(_LETTER_CELL_PT)
+    for t in blobs:
+        blob_boxes.add(t.bbox, t.bbox)
+    words = [t for t in ctx.texts if t.outlined and not t.rotated]
+    if not blobs and not words:
         return symbols
     graphs = ctx.graphs
     return [s for s in symbols if any(
-        g["rect"][0] - _TOUCHES_SIZES * s["size"] <= s["cx"] <= g["rect"][2] + _TOUCHES_SIZES * s["size"] and
-        g["rect"][1] - _TOUCHES_SIZES * s["size"] <= s["cy"] <= g["rect"][3] + _TOUCHES_SIZES * s["size"]
+        g["rect"][0] - _TOUCHES_SIZES * s.size <= s.cx <= g["rect"][2] + _TOUCHES_SIZES * s.size and
+        g["rect"][1] - _TOUCHES_SIZES * s.size <= s.cy <= g["rect"][3] + _TOUCHES_SIZES * s.size
         for g in graphs) or not (_flanked_by_letters(s, blob_boxes) or _between_words(s, words))]
 
 
 _LONE_SIZE_FRAC = 0.25   # a marker inside a plot of one shape: size within 25%
 _LONE_GAP_FRAC = 0.3     # a letter beside an unread word: within 0.3 of its height
 _FONT_NEAR_PT = 5.0      # text in fonts within 5 pt of a plot (its labels): its letters are no outlines
+_TURNED_SLACK_PT = 1.5   # pdf-stress seed 20, 0586ace7de62: a capital up to 1.5 pt taller than the small letter beside it (1.3)
 _LONE_MID_FRAC = 0.05    # an axis title letter: within 5% of the plot's middle
 _LONE_BEYOND_FRAC = 0.2  # and beyond its edge by 0.2 of the plot's size at most
 
@@ -230,37 +256,55 @@ def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]
     near = _FONT_NEAR_PT
 
     def box(t: Text) -> Box:
-        (ax, ay), (bx, by), (ux, uy) = t["p0"], t["p1"], t.get("up", (0.0, 0.0))
+        (ax, ay), (bx, by), (ux, uy) = t.p0, t.p1, t.up or (0.0, 0.0)
         xs, ys = (ax, bx, ax + ux, bx + ux), (ay, by, ay + uy, by + uy)
         return min(xs), min(ys), max(xs), max(ys)
-    if any(text_of(t).strip() and any(g["rect"][0] - near <= b[2] and b[0] <= g["rect"][2] + near and
+    # (text of unknown characters is no better than outlines: pdftocairo's
+    # U+FFFD for each glyph, the "H" of "Hen" a point - pdf-stress seed 20's
+    # 0586ace7de62)
+    if any(t.text.replace("\ufffd", "").strip() and any(g["rect"][0] - near <= b[2] and b[0] <= g["rect"][2] + near and
                                       g["rect"][1] - near <= b[3] and b[1] <= g["rect"][3] + near for g in graphs)
            for t in ctx.it.texts for b in (box(t),)):
         return symbols
-    blob_boxes = [t["bbox"] for t in ctx.page.text_facts.nominal_labels if "text" not in t]
-    blob_boxes += [t["bbox"] for t in ctx.texts if t.get("outlined")]
+    blob_boxes = [t.bbox for t in ctx.page.text_facts.nominal_blobs]
+    blob_boxes += [t.bbox for t in ctx.texts if t.outlined]
     if not blob_boxes:
         return symbols
 
     def inside(s: Symbol) -> bool:
-        m = _TOUCHES_SIZES * s["size"]
-        return any(g["rect"][0] - m <= s["cx"] <= g["rect"][2] + m and g["rect"][1] - m <= s["cy"] <= g["rect"][3] + m
+        m = _TOUCHES_SIZES * s.size
+        return any(g["rect"][0] - m <= s.cx <= g["rect"][2] + m and g["rect"][1] - m <= s.cy <= g["rect"][3] + m
                    for g in graphs)
 
     def texty(s: Symbol) -> bool:
-        rgb = s.get("rgb") or (0.0, 0.0, 0.0)
-        return max(rgb) - min(rgb) <= _TEXT_GREY and s["size"] > 0 and \
-            s["shape"] not in ("line", "bar", "stem", "tick", "tile", "area")
+        rgb = s.rgb or (0.0, 0.0, 0.0)
+        return max(rgb) - min(rgb) <= _TEXT_GREY and s.size > 0 and \
+            s.shape not in ("line", "bar", "stem", "tick", "tile", "area")
 
     def beside_word(s: Symbol) -> bool:
-        x0, x1 = s["cx"] - s["size"] / 2, s["cx"] + s["size"] / 2
+        x0, x1 = s.cx - s.size / 2, s.cx + s.size / 2
         for b in blob_boxes:
             h = b[3] - b[1]
-            if h <= 0 or not b[1] <= s["cy"] <= b[3] or s["size"] > h + 0.5:
+            if h <= 0 or not b[1] <= s.cy <= b[3] or s.size > h + 0.5:
                 continue
             # (touching it, or just into it: Gold_1-s2.0-S016764232400131X-
             # main page 31's "o" of "of", 0.6 pt into the "f" beside it)
             if abs(x0 - b[2]) <= _LONE_GAP_FRAC * h or abs(b[0] - x1) <= _LONE_GAP_FRAC * h:
+                return True
+        # (or below or above a turned word, taller than wide or a letter
+        # with the next one beyond it: the "H" of "Hen" beside a y axis -
+        # pdf-stress seed 20's 0586ace7de62)
+        def turned(b: Box, up: bool) -> bool:
+            w = b[2] - b[0]
+            return b[3] - b[1] > w or any(
+                c[0] < b[2] and b[0] < c[2] and c is not b and
+                abs(c[1] - b[3] if up else b[1] - c[3]) <= _LONE_GAP_FRAC * w for c in blob_boxes)
+        y0, y1 = s.cy - s.size / 2, s.cy + s.size / 2
+        for b in blob_boxes:
+            w = b[2] - b[0]
+            if w <= 0 or not b[0] <= s.cx <= b[2] or s.size > w + _TURNED_SLACK_PT:
+                continue
+            if any(abs(gap) <= _LONE_GAP_FRAC * w and turned(b, up) for gap, up in ((b[1] - y1, True), (y0 - b[3], False))):
                 return True
         return False
 
@@ -268,22 +312,22 @@ def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]
         for g in graphs:
             x0, y0, x1, y1 = g["rect"]
             w, h = x1 - x0, y1 - y0
-            if abs(s["cx"] - (x0 + x1) / 2) <= _LONE_MID_FRAC * w and (
-                    0 < y0 - s["cy"] <= _LONE_BEYOND_FRAC * h or 0 < s["cy"] - y1 <= _LONE_BEYOND_FRAC * h):
+            if abs(s.cx - (x0 + x1) / 2) <= _LONE_MID_FRAC * w and (
+                    0 < y0 - s.cy <= _LONE_BEYOND_FRAC * h or 0 < s.cy - y1 <= _LONE_BEYOND_FRAC * h):
                 return True
-            if abs(s["cy"] - (y0 + y1) / 2) <= _LONE_MID_FRAC * h and (
-                    0 < x0 - s["cx"] <= _LONE_BEYOND_FRAC * w or 0 < s["cx"] - x1 <= _LONE_BEYOND_FRAC * w):
+            if abs(s.cy - (y0 + y1) / 2) <= _LONE_MID_FRAC * h and (
+                    0 < x0 - s.cx <= _LONE_BEYOND_FRAC * w or 0 < s.cx - x1 <= _LONE_BEYOND_FRAC * w):
                 return True
         return False
     cands = [k for k, s in enumerate(symbols) if texty(s) and not inside(s)]
     if not cands:
         return symbols
-    kinds = [(s["shape"], s.get("rgb") or (0.0, 0.0, 0.0), s["size"]) for s in symbols if inside(s)]
+    kinds = [(s.shape, s.rgb or (0.0, 0.0, 0.0), s.size) for s in symbols if inside(s)]
 
     def has_twin(s: Symbol) -> bool:
-        rgb = s.get("rgb") or (0.0, 0.0, 0.0)
-        return any(sh == s["shape"] and max(abs(a - b) for a, b in zip(c, rgb)) <= _TEXT_GREY and
-                   abs(sz - s["size"]) <= _LONE_SIZE_FRAC * max(sz, s["size"]) for sh, c, sz in kinds)
+        rgb = s.rgb or (0.0, 0.0, 0.0)
+        return any(sh == s.shape and max(abs(a - b) for a, b in zip(c, rgb)) <= _TEXT_GREY and
+                   abs(sz - s.size) <= _LONE_SIZE_FRAC * max(sz, s.size) for sh, c, sz in kinds)
     drop = {k for k in cands if not has_twin(symbols[k]) and
             (beside_word(symbols[k]) or axis_title(symbols[k]))}
     return [s for k, s in enumerate(symbols) if k not in drop] if drop else symbols
@@ -300,17 +344,17 @@ def _between_words(s: Symbol, words: list[Text]) -> bool:
     user's matplotlib-svg-libreoffice-sigdigits, 0.4 of the font size from
     each "0..1"; a legend key is 0.8 of a font size or more from its
     name.)"""
-    if s["shape"] in ("line", "bar", "stem", "tick", "tile") or s["size"] <= 0:
+    if s.shape in ("line", "bar", "stem", "tick", "tile") or s.size <= 0:
         return False
-    rgb = s.get("rgb") or (0.0, 0.0, 0.0)
+    rgb = s.rgb or (0.0, 0.0, 0.0)
     if max(rgb) - min(rgb) > _TEXT_GREY:
         return False
-    x0, x1 = s["cx"] - s["size"] / 2, s["cx"] + s["size"] / 2
+    x0, x1 = s.cx - s.size / 2, s.cx + s.size / 2
     left = right = False
     for t in words:
-        b = t["bbox"]
-        fs = t["size"] or 0.0
-        if fs <= 0 or s["size"] > b[3] - b[1] + 0.5 or not b[1] - 0.5 <= s["cy"] - s["size"] / 2 <= b[3]:
+        b = t.bbox
+        fs = t.size
+        if fs <= 0 or s.size > b[3] - b[1] + 0.5 or not b[1] - 0.5 <= s.cy - s.size / 2 <= b[3]:
             continue
         if 0 <= x0 - b[2] <= _WORD_SPACE_SIZES * fs:
             left = True
@@ -321,9 +365,12 @@ def _between_words(s: Symbol, words: list[Text]) -> bool:
 
 _HATCH_MIN = 20         # a hatch: twenty shapes or more in one clip
 _HATCH_SIZE_FRAC = 0.05  # of one size within 5%
+_HATCH_CELL_PT = 20.0   # (the rectangles filed in cells of 20 pt)
 _HATCH_BOX_PT = 0.5     # clipped to a drawn rectangle's box within 0.5 pt
 _HATCH_DOT_MAX_PT = 3.0  # each 3 pt across or less
 _HATCH_EVEN = 0.1       # tiled: their rows and columns evenly spaced within 10%
+_HATCH_PLACE_PT = 0.5     # one place within 0.5 pt (tiles round alike)
+_HATCH_PER_ROW = 1.5    # one and a half times as many as its rows or columns (pdf-stress seed 20, 5dbb038d21d9: 1.0)
 _HATCH_PLOT_WIDE = 0.95  # a clip box 95% as wide as its plot is the plot's (a broken axis's half), no bar
 _HATCH_LOOSE_MAX = 2000  # unclipped dots looked at on pages of 2000 symbols or fewer
 
@@ -355,7 +402,7 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
                                       c[1] >= g["rect"][3] or c[3] <= g["rect"][1] for g in ctx.graphs))
     clips: dict[tuple, bool] = {}
     for s in symbols:
-        c = s.get("clip")
+        c = s.clip
         if c and c not in clips:
             clips[c] = inner(c)
     # (dots with no clip of their own, wholly inside their bar: pdftocairo
@@ -384,37 +431,48 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
     t = _HATCH_BOX_PT
     # (the smallest rectangle holding the clip: its bar, not the plot's
     # background a little inside the plot box)
-    bar_of = {c: min((r for r in rects if r[0] - t <= c[0] and c[2] <= r[2] + t and
-                      r[1] - t <= c[1] and c[3] <= r[3] + t),
-                     key=lambda r: (r[2] - r[0]) * (r[3] - r[1]), default=None)
-              for c, ok in clips.items() if ok}
+    places = list(dict.fromkeys(rects))
+    grid: BoxGrid[int] = BoxGrid(_HATCH_CELL_PT)
+    for n, r in enumerate(places):
+        grid.add(n, r)
+
+    def smallest(b: Box) -> Box | None:
+        holds = [n for n in grid.near((b[0], b[1], b[0], b[1]), t) if (r := places[n])[0] - t <= b[0] and b[2] <= r[2] + t and
+                 r[1] - t <= b[1] and b[3] <= r[3] + t]
+        if not holds:
+            return None
+        return places[min(holds, key=lambda n: ((places[n][2] - places[n][0]) * (places[n][3] - places[n][1]), n))]
+    bar_of = {c: smallest(c) for c, ok in clips.items() if ok}
     groups: dict[tuple, list[int]] = {}
     bar_key: dict[int, Box] = {}
 
     def holder(s: Symbol) -> Box | None:
-        r0 = s["size"] / 2
-        return min((r for r in rects if r[0] - t <= s["cx"] - r0 and s["cx"] + r0 <= r[2] + t and
-                    r[1] - t <= s["cy"] - r0 and s["cy"] + r0 <= r[3] + t),
-                   key=lambda r: (r[2] - r[0]) * (r[3] - r[1]), default=None)
+        r0 = s.size / 2
+        return smallest((s.cx - r0, s.cy - r0, s.cx + r0, s.cy + r0))
     for k, s in enumerate(symbols):
-        clip = s.get("clip")
+        clip = s.clip
         # (small marks only: the segments and swatches of a bar chart are
         # clipped to boxes inside a plot too - 2609.01527v1-004)
-        if s["size"] > _HATCH_DOT_MAX_PT or s["shape"] in ("bar", "line", "stem", "tick", "tile", "rectangle"):
+        if s.size > _HATCH_DOT_MAX_PT or s.shape in ("bar", "line", "stem", "tick", "tile", "rectangle"):
             continue
         bar = bar_of.get(clip) if clip else None
         if bar is None and loose:
             bar = holder(s)
         if bar is not None:
-            groups.setdefault((bar, s["shape"], s.get("rgb")), []).append(k)
+            groups.setdefault((bar, s.shape, s.rgb), []).append(k)
             bar_key[id(s)] = bar
+    def tiled(ks: list[int]) -> bool:
+        # (columns and rows holding several each, or one row or two: 32
+        # markers in a shaded stretch of a plot, each at an x of its own a
+        # half point from the next, are no hatch - pdf-stress seed 20's
+        # 5dbb038d21d9)
+        cols, rows = (len(distinct_places([getattr(symbols[k], c) for k in ks], _HATCH_PLACE_PT)) for c in ("cx", "cy"))
+        return min(cols, rows) <= 2 or len(ks) >= _HATCH_PER_ROW * max(cols, rows)
+
     def lattice(vals: list[float]) -> bool:
         # (evenly spaced: a hatch is tiled; data markers in rows have
         # values of their own along them - 2609.01527v1-004's IPC diamonds)
-        u: list[float] = []
-        for v in sorted(vals):              # (one place within 0.5 pt: tiles round alike)
-            if not u or v - u[-1] > 0.5:
-                u.append(v)
+        u = distinct_places(vals, _HATCH_PLACE_PT)
         if len(u) < 3:
             return len(u) >= 1
         d = [b - a for a, b in zip(u, u[1:])]
@@ -425,9 +483,9 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
         return all(abs(g - round(g / step) * step) <= _HATCH_EVEN * step + 0.2 for g in d)
     drop: set[int] = set()
     for ks in groups.values():
-        sizes = [symbols[k]["size"] for k in ks]
+        sizes = [symbols[k].size for k in ks]
         if len(ks) >= _HATCH_MIN and max(sizes) <= (1 + _HATCH_SIZE_FRAC) * min(sizes) and \
-                lattice([symbols[k]["cx"] for k in ks]) and lattice([symbols[k]["cy"] for k in ks]):
+                lattice([symbols[k].cx for k in ks]) and lattice([symbols[k].cy for k in ks]) and tiled(ks):
             drop.update(ks)
             # (the rectangle is a bar, outlined though it be alone)
             owner[bar_key[id(symbols[ks[0]])]].hatched = True
@@ -451,16 +509,19 @@ NOTE_BOXES: Need[GraphContext] = Need("framed boxes", lambda ss, c: bool(c.boxes
 # as blobs, or words drawn as outlines)
 LETTER_BOXES: Need[GraphContext] = Need(
     "names unread or drawn as outlines",
-    lambda ss, c: any("text" not in t for t in c.page.text_facts.nominal_labels) or any(t.get("outlined") for t in c.texts))
+    lambda ss, c: bool(c.page.text_facts.nominal_blobs) or any(t.outlined for t in c.texts))
 # (fill_circles_under_dots: a filled circle set as text, standing upright)
 DOT_GLYPHS: Need[GraphContext] = Need(
-    "dots set as text", lambda ss, c: any(t.get("up") and text_of(t).strip() == "\u25cf" for t in c.it.texts))
+    "dots set as text", lambda ss, c: any(t.up and t.text.strip() == "\u25cf" for t in c.it.texts))
 
 
 FIND_RULES: list[Rule[FindContext]] = [
     Rule("find_symbols", lambda s, c: find_symbols(untiled(c.paths, c.page), c.it.glyph_symbols, c.text_parts,
                                                    c.page.text_facts.blob_parts),
          "the shapes that may be markers (not heat map tiles): vector shapes, crossing strokes, Dingbats glyphs"),
+    Rule("copy_markers", lambda s, c: expand_symbols(s, c.page.copies), expand_symbols.__doc__),
+    Rule("drop_canvas_ends", lambda s, c: drop_canvas_ends(s, c.paths, c.page.media), drop_canvas_ends.__doc__,
+         needs=(SYMBOLS,)),
     Rule("drop_lone_turned", lambda s, c: drop_lone_turned(s), drop_lone_turned.__doc__, needs=(TURNED,)),
     Rule("rebuild_fragmented_circles",
          lambda s, c: rebuild_fragmented_circles(c.paths, s, c.text_parts, c.pdf.warnings, c.page.number),
@@ -473,6 +534,8 @@ FIND_RULES: list[Rule[FindContext]] = [
     Rule("drop_marker_faces", lambda s, c: drop_marker_faces(s, c.paths), drop_marker_faces.__doc__, needs=(CIRCLES,)),
     Rule("drop_marker_halos", lambda s, c: drop_marker_halos(s), drop_marker_halos.__doc__, needs=(SYMBOLS,)),
     Rule("drop_outline_rings", lambda s, c: drop_outline_rings(s), drop_outline_rings.__doc__, needs=(SYMBOLS,)),
+    Rule("drop_outlines_of_fills", lambda s, c: drop_outlines_of_fills(s), drop_outlines_of_fills.__doc__,
+         needs=(SYMBOLS,)),
     Rule("drop_dotted_outlines", lambda s, c: drop_dotted_outlines(s, c.paths), drop_dotted_outlines.__doc__,
          needs=(SQUARES,)),
     Rule("drop_hidden_dots", lambda s, c: drop_hidden_dots(s, c.paths), drop_hidden_dots.__doc__, needs=(FILLED_CIRCLES,)),
@@ -499,9 +562,12 @@ def _text_markers(s: list[Symbol], c: GraphContext) -> list[Symbol]:
 GRAPH_RULES: list[Rule[GraphContext]] = [
     Rule("drop_plot_backgrounds", lambda s, c: drop_plot_backgrounds(s, c.graphs), drop_plot_backgrounds.__doc__,
          needs=(FILLED_SQUARES,)),
+    Rule("drop_broken_copies", lambda s, c: drop_broken_copies(s, c.graphs), drop_broken_copies.__doc__, needs=(SYMBOLS,)),
+    Rule("drop_key_backgrounds", lambda s, c: drop_key_backgrounds(s, c.texts), drop_key_backgrounds.__doc__, needs=(SYMBOLS,)),
     Rule("drop_unread_name_letters", _drop_unread_name_letters, needs=(SYMBOLS, LETTER_BOXES)),
     Rule("drop_lone_letters", _drop_lone_letters, needs=(SYMBOLS, LETTER_BOXES)),
     Rule("drop_corner_ticks", lambda s, c: drop_corner_ticks(s, c.graphs), drop_corner_ticks.__doc__, needs=(PLUSES,)),
+    Rule("drop_grid_crossings", lambda s, c: drop_grid_crossings(s, c.graphs), drop_grid_crossings.__doc__, needs=(PLUSES,)),
     Rule("drop_symbols_in_prose", lambda s, c: drop_symbols_in_prose(s, c.texts, c.graphs),
          drop_symbols_in_prose.__doc__, needs=(SYMBOLS, TEXTS)),
     Rule("drop_box_dashes", lambda s, c: drop_box_dashes(s, c.texts, c.boxes, c.graphs), drop_box_dashes.__doc__,
@@ -511,6 +577,7 @@ GRAPH_RULES: list[Rule[GraphContext]] = [
          needs=(SYMBOLS,)),
     Rule("drop_hatch_dots", _drop_hatch_dots, needs=(SYMBOLS,)),
     Rule("add_dash_markers", lambda s, c: add_dash_markers(s, c.paths, c.graphs, page=c.page), add_dash_markers.__doc__),
+    Rule("mark_big_series", lambda s, c: mark_big_series(s, c.texts, c.graphs, c.paths), mark_big_series.__doc__, needs=(SYMBOLS,)),
     Rule("add_stroke_markers", lambda s, c: add_stroke_markers(s, c.paths, c.graphs, page=c.page), add_stroke_markers.__doc__),
     Rule("mark_line_rectangles", lambda s, c: mark_line_rectangles(s, c.paths, c.graphs), mark_line_rectangles.__doc__),
     Rule("add_text_markers", lambda s, c: _text_markers(s, c), add_text_markers.__doc__),
@@ -524,7 +591,7 @@ GRAPH_RULES: list[Rule[GraphContext]] = [
     Rule("drop_diagram_icons", lambda s, c: drop_diagram_icons(s, c.paths, c.texts, c.graphs), drop_diagram_icons.__doc__,
          needs=(SYMBOLS,)),
     Rule("drop_far_symbols", lambda s, c: drop_far_symbols(
-        s, c.graphs, [*c.texts, *(b for b in c.page.text_facts.nominal_labels if "text" not in b)]), drop_far_symbols.__doc__, needs=(SYMBOLS,)),
+        s, c.graphs, [*c.texts, *c.page.text_facts.nominal_blobs]), drop_far_symbols.__doc__, needs=(SYMBOLS,)),
     Rule("drop_caption_marks", lambda s, c: drop_caption_marks(s, c.graphs, c.texts), drop_caption_marks.__doc__,
          needs=(SYMBOLS,)),
     Rule("drop_sample_dashes", lambda s, c: drop_sample_dashes(s, c.paths), drop_sample_dashes.__doc__,

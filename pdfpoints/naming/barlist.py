@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Callable
 
-from ..geometry import mid_x, mid_y
+from ..geometry import exact_sum, mid_x, mid_y
 from ..graphs.lookup import graph_for_symbol
 from ..model import RGB, AxisMap, GraphOut, Symbol, Text
 from ..parts import parts_of
@@ -38,7 +38,7 @@ def _amount(text: str) -> float | None:
 
 
 def _rgb_gap(a: RGB, b: RGB) -> float:
-    return sum((u - v) ** 2 for u, v in zip(a, b))
+    return exact_sum((u - v) ** 2 for u, v in zip(a, b))
 
 
 def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], category_of: Callable[[GraphOut, Symbol], tuple[float | None, float | None]], *, page: Page) -> None:
@@ -50,7 +50,7 @@ def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     ends with an amount in brackets, the bar's value must be within a
     factor of 2 of it.  80% of the lines must name a bar, each bar once,
     or none are taken."""
-    bars = [s for s in symbols if s["shape"] == "bar" and not s.get("label")]
+    bars = [s for s in symbols if s.shape == "bar" and not s.label]
     if not bars:
         return
     pt = parts_of(page)
@@ -58,16 +58,16 @@ def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     for x0, y0, x1, y1 in boxes:
         lines = []
         for t in texts:
-            b = t["bbox"]
+            b = t.bbox
             cx, cy = mid_x(b), mid_y(b)
-            m = _LINE.match(t.get("text") or "")
-            if m and x0 <= cx <= x1 and y0 <= cy <= y1 and not t.get("rotated"):
+            m = _LINE.match(t.text)
+            if m and x0 <= cx <= x1 and y0 <= cy <= y1 and not t.rotated:
                 lines.append((float(m.group(1)), m.group(2), t))
         if len(lines) < _LIST_MIN:
             continue
         found, used = [], set()
         for num, name, t in lines:
-            rgb = t.get("rgb") or (0.0, 0.0, 0.0)
+            rgb = t.rgb or (0.0, 0.0, 0.0)
             cands = []
             for s in bars:
                 g = graph_for_symbol(graphs, s, page=page)[1]
@@ -80,9 +80,9 @@ def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
                 continue
             # (the bar colour nearest the line's: blue text #0066ff for the
             # blue #0000ff bars)
-            colours = {c for s, _g, _v in cands if (c := s["rgb"]) is not None}
+            colours = {c for s, _g, _v in cands if (c := s.rgb) is not None}
             near = min(colours, key=lambda c: _rgb_gap(c, rgb))
-            cands = [c for c in cands if c[0]["rgb"] == near and id(c[0]) not in used]
+            cands = [c for c in cands if c[0].rgb == near and id(c[0]) not in used]
             amt = _amount(name)
             if amt is not None:
                 cands = [c for c in cands if (v := c[2]) is not None and v > 0 and
@@ -93,14 +93,14 @@ def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             found.append((cands[0][0], name))
         if len(found) >= _LIST_MATCHED * len(lines):
             for s, name in found:
-                s["label"] = name
+                s.label = name
 
 
 def category_value(g: GraphOut, s: Symbol) -> tuple[float | None, float | None]:
     """A bar's (x, y) through its graph's scales, each its category's value
     on an axis whose ticks part categories (scales.category_slot_number);
     None on a category axis."""
-    xc, yc = (s["cy"], s["cx"]) if g["rot"] else (s["cx"], s["cy"])
+    xc, yc = (s.cy, s.cx) if g["rot"] else (s.cx, s.cy)
     return _slot_number(g["x"]["map"], xc), _slot_number(g["y"]["map"], yc)
 
 

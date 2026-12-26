@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,"Contracts Created, Destructed, and Alive by Year",1,"RQ1: Number of created, destructed, and alive smart contracts (cumulative) per year on Ethereum mainnet. As of Dec 31 2024, Ethereum has 41M alive contracts.",Matplotlib v3.10.0,matplotlib,33,2016,2024,0,4e+07
+1,2,Distribution of Contracts per Transaction (I ),2,RQ1: Distribution of contracts called per transaction per year on Ethereum mainnet (up to 2024). More than half of the transactions involve at least 4 contracts.,Matplotlib v3.10.0,matplotlib,50,2015,2024,0,10000

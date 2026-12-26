@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,11,Zoom in the overall group trend.,,,40,-10,100,0,1400
+1,2,"Repeated Measures ANOVA Defect Estimation, Overall Current effect: F(3, 651)=13.564, p<0.01 Vertical bars denote 0,95 confidence intervals",12,ANOVA repeated measures for defect estimation accuracy.,,,4,7,10,-80,30

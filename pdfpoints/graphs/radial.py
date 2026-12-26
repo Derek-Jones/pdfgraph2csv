@@ -107,8 +107,8 @@ def take_symbols(charts: list[Chart], symbols: list[Symbol]) -> list[Symbol]:
         for c in charts:
             size = c.big if c.kind not in ("ternary", "parallel") else \
                 c.sides[0]["length"] if c.kind == "ternary" else c.box[3] - c.box[1]
-            if s["idx"] not in c.grid and s.get("size", 0.0) <= _MARK_MAX_FRAC * size and \
-                    c.inside(s["cx"], s["cy"], EDGE_SLACK):
+            if s.idx not in c.grid and s.size <= _MARK_MAX_FRAC * size and \
+                    c.inside(s.cx, s.cy, EDGE_SLACK):
                 c.symbols.append(s)
                 break
         else:

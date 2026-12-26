@@ -7,8 +7,8 @@ widest box 54 pt, then 27, 13.5, ... down to 0.1 pt)."""
 from __future__ import annotations
 
 from ..geometry import level_line
-from ..model import Box, GraphOut, Path, Symbol, is_nominal
-from .boxes import LETTER_DEPTHS, BoxPoints
+from ..model import Box, GraphOut, Path, Shape, Symbol, is_nominal
+from .boxes import LETTER_PAIRS, BoxPoints
 
 _LV_CENTRE_PT = 0.3     # a stack's boxes centred on one x within 0.3 pt (vub-tr-soft-20-08-006: 0.05)
 _LV_HALF_LO = 0.4       # each box 0.4 to 0.6 times the width of the one under it (vub-tr-soft-20-08-006: 0.5)
@@ -101,15 +101,15 @@ def find_letter_values(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
         wide, p0 = st[0]
         cx = (wide[0] + wide[2]) / 2
         rgb, clip = p0.fill_rgb, p0.clip
-        names: list[tuple[str, float]] = [("box-q1", wide[1])]
+        names: list[tuple[Shape, float]] = [("box-q1", wide[1])]
         med = [m for m in meds if abs(m[0] - wide[0]) <= _LV_MEDIAN_PT and abs(m[1] - wide[2]) <= _LV_MEDIAN_PT and
                wide[1] - _LV_NEST_PT <= m[2] <= wide[3] + _LV_NEST_PT]
         if med:
             names.append(("box-median", med[0][2]))
         names.append(("box-q3", wide[3]))
-        for (r, _p), depth in zip(st[1:], LETTER_DEPTHS):
-            names += [(f"lv-{depth}-lower", r[1]), (f"lv-{depth}-upper", r[3])]
-        pts: list[Symbol] = [{"shape": name, "cx": cx, "cy": y, "size": wide[2] - wide[0], "filled": True,
-                              "rgb": rgb, "idx": p0.idx, "clip": clip} for name, y in names]
+        for (r, _p), (lower, upper) in zip(st[1:], LETTER_PAIRS):
+            names += [(lower, r[1]), (upper, r[3])]
+        pts: list[Symbol] = [Symbol(shape=name, cx=cx, cy=y, size=wide[2] - wide[0], filled=True,
+                              rgb=rgb, idx=p0.idx, clip=clip) for name, y in names]
         out.append((wide, pts))
     return out

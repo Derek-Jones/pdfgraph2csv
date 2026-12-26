@@ -11,7 +11,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,12,area,DEV,0,2020.4152793,155.3503,-1.41663,cornflowerblue,#5b9bd5
 1,12,area,BUG-DEV,0,2020.4152793,155.3503,155.3503,peru,#ed7d31
 1,12,area,BUG-CLI,0,2020.4152793,155.3503,155.3503,darkgray,#a5a5a5
-1,12,filled-rectangle,DEV,1,2020.4354567,1218.7527,,cornflowerblue,#5b9bd5
 1,12,filled-rectangle,DEV,1,2020.4354568,-286.2099,,cornflowerblue,#5b9bd5
 1,12,area,DEV,0,2020.5000244,306.8917,-1.416644,cornflowerblue,#5b9bd5
 1,12,area,BUG-DEV,0,2020.5000244,306.8917,306.8917,peru,#ed7d31
@@ -19,7 +18,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,12,area,BUG-DEV,0,2020.5847695,280.7638,270.3127,peru,#ed7d31
 1,12,area,BUG-CLI,0,2020.5847695,280.7638,280.7638,darkgray,#a5a5a5
 1,12,area,DEV,0,2020.5847695,270.3127,-1.416658,cornflowerblue,#5b9bd5
-1,12,filled-square,BUG-DEV,1,2020.5988936,1218.7527,,peru,#ed7d31
 1,12,filled-square,BUG-DEV,1,2020.5988937,-286.2099,,peru,#ed7d31
 1,12,area,DEV,0,2020.6654791,291.215,-1.416671,cornflowerblue,#5b9bd5
 1,12,area,BUG-DEV,0,2020.6654791,291.215,291.215,peru,#ed7d31
@@ -30,7 +28,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,12,area,BUG-CLI,0,2020.8349692,463.6586,453.2074,darkgray,#a5a5a5
 1,12,area,BUG-DEV,0,2020.8349692,453.2074,385.2751,peru,#ed7d31
 1,12,area,DEV,0,2020.8349693,385.2751,-1.416698,cornflowerblue,#5b9bd5
-1,12,filled-square,BUG-CLI,1,2020.8652355,1218.7527,,darkgray,#a5a5a5
 1,12,filled-square,BUG-CLI,1,2020.8652356,-286.21,,darkgray,#a5a5a5
 1,12,area,BUG-CLI,0,2020.9156789,254.636,223.2826,darkgray,#a5a5a5
 1,12,area,BUG-DEV,0,2020.9156789,223.2826,202.3803,peru,#ed7d31

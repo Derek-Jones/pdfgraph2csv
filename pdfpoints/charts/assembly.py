@@ -6,12 +6,13 @@ one graph as the steps see it (Chart)."""
 from __future__ import annotations
 
 from array import array
-from typing import TYPE_CHECKING, Any, Callable, Literal
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Callable, Literal
 
 from ..geometry import rect_area, subpath_bbox, union_box
 from ..graphs import graph_for_symbol, graph_locator
 from ..graphs.nongraphs import labelled_box
-from ..model import Box, GraphOut, LineSeries, Path, Symbol, Text
+from ..model import RGB, Box, GraphOut, LineSeries, Path, Symbol, Text
 from ..observe import found
 from ..parts import parts_of, untiled
 from ..spatial import DisjointSets
@@ -29,6 +30,8 @@ Across = Literal["cx", "cy"]     # (the coordinate across a bar: x of an upright
 
 _OUTSIDE_CROWD = 100  # markers outside a box are its own unless 100 or more
 _NEAR_PLOT_FRAC = 0.1  # paths near a plot: within a tenth of its size
+_STOP_MAX_PT = 4.0     # a full stop is 4 pt across or less (a4614f1292a6: 1.6, in 16 pt type)
+_STOP_SQUARE = 0.3     # and as high as wide within 30% (0.25, on a foot 0.4 pt up)
 _NEAR_PLOT_PT = 5.0    # and 5 pt
 
 
@@ -39,19 +42,19 @@ class Assembly:
     series named so far."""
 
     def __init__(self, graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], texts: list[Text],
-                 reportable: Callable[..., Any] | None, page: Page) -> None:
+                 reportable: Callable[[Symbol, GraphOut, float], bool], page: Page) -> None:
         self.graphs, self.symbols, self.paths, self.texts, self.page = graphs, symbols, paths, texts, page
-        self.line_names = {}
+        self.line_names: dict[int, str] = {}
         self._squares: list[Symbol] | None = None    # (squares(): made when first asked for)
         self.line_sets: list[LineSet] = []            # the line series of each graph and their names
         self.sym_of: dict[tuple[int, int], list[Symbol]] = {}  # the symbols of each line
-        self.owner = {}
-        outside = {}
+        self.owner: dict[int, list[Symbol]] = {}
+        outside: dict[int, list[Symbol]] = {}
         locate = graph_locator(graphs, page=page)
         for s in symbols:
-            if s["shape"] != "rectangle" or s.get("marker"):
+            if s.shape != "rectangle" or s.marker:
                 d, g = locate(s)
-                if reportable is not None and not reportable(s, g, d):
+                if not reportable(s, g, d):
                     continue
                 (outside if d > 0 else self.owner).setdefault(id(g), []).append(s)
         # markers outside a graph's box are its own unless they crowd there
@@ -62,7 +65,7 @@ class Assembly:
             if len(outs) < _OUTSIDE_CROWD or len(outs) <= 2 * len(self.owner.get(gid, ())):
                 self.owner.setdefault(gid, []).extend(outs)
         self.plain = untiled(paths, page)
-        self.found = {}               # id(graph) -> its bars
+        self.found: dict[int, list[Symbol]] = {}   # id(graph) -> its bars
         # (the stacked-area, violin and box finders see only the paths near
         # each plot: they read pieces inside it, within a point or 1% of its
         # size, and no.ntnu_inspera_146721987_149459097-060's ten scatter plots
@@ -81,18 +84,25 @@ class Assembly:
             elif sps:
                 bs = [subpath_bbox(sp) for sp in sps]
                 self.near_paths.append(p)
-                self.near_boxes.extend((min(b[0] for b in bs), min(b[1] for b in bs),
-                                        max(b[2] for b in bs), max(b[3] for b in bs)))
+                self.near_boxes.extend(union_box(bs))
 
     def squares(self) -> list[Symbol]:
         """The page's square and rectangle symbols (made once)."""
         if self._squares is None:
-            self._squares = [s for s in self.symbols if s["shape"] in ("square", "rectangle")]
+            self._squares = [s for s in self.symbols if s.shape in ("square", "rectangle")]
         return self._squares
 
     def bars_of(self, g: GraphOut) -> list[Symbol]:
         if id(g) not in self.found:
-            self.found[id(g)] = [b for b in find_bars(g, self.plain) if graph_for_symbol(self.graphs, b, page=self.page)[1] is g]
+            facts = self.page.text_facts
+
+            def full_stop(b: Symbol) -> bool:
+                # (the point of an outlined number read, a small square on
+                # the plot's foot: pdf-stress seed 21's a4614f1292a6)
+                return b.size <= _STOP_MAX_PT and abs(abs(b.cy - b.foot(b.cy)) - b.size) <= _STOP_SQUARE * b.size and \
+                    (b.idx, 0) in facts.outlined_parts and (b.idx, 0) not in facts.blob_parts
+            self.found[id(g)] = [b for b in find_bars(g, self.plain)
+                                 if not full_stop(b) and graph_for_symbol(self.graphs, b, page=self.page)[1] is g]
         return [b.copy() for b in self.found[id(g)]]
 
     def paths_near(self, g: GraphOut) -> list[Path]:
@@ -118,7 +128,7 @@ class Assembly:
         paths = [p for p in self.paths if p.idx not in tiles] if tiles else self.paths
         return find_line_series(g, paths, insets)
 
-    def stems_of(self, g: GraphOut, marks: list[Symbol] | tuple[Symbol, ...]) -> tuple[list[Symbol], set[int]]:
+    def stems_of(self, g: GraphOut, marks: Sequence[Symbol]) -> tuple[list[Symbol], set[int]]:
         stems, dots = find_stems(g, self.paths, marks)
         return [s for s in stems if graph_for_symbol(self.graphs, s, page=self.page)[1] is g], dots
 
@@ -129,7 +139,12 @@ class Assembly:
         as points of shape "tick" in its series."""
         paths, texts, line_sets, sym_of, line_names = self.paths, self.texts, self.line_sets, self.sym_of, self.line_names
         symbols, graphs, page = self.symbols, self.graphs, self.page
-        names = legend_for_lines(series, paths, texts, g["rect"], page=page, labelled=reach_box(g, graphs), grid="facet" in g)
+        # (markers, not rectangles: a rectangle amid a dashed sample's dashes
+        # is a stubby dash of it - ssrn-282172-031's Baseline)
+        markers = [(sy.cx, sy.cy) for sy in symbols
+                   if sy.shape not in ("line", "tick", "rectangle") and sy.size > 0]
+        names = legend_for_lines(series, paths, texts, g["rect"], page=page, labelled=reach_box(g, graphs), grid="facet" in g,
+                                 markers=markers)
         line_sets.append((g, series, names))
         if page.observers:
             found(page, "line series", series=series, names=names, texts=texts, rect=g["rect"])
@@ -138,22 +153,22 @@ class Assembly:
             ticks = tick_symbols(censor_ticks(line, strokes, g["rect"])) if strokes else []
             for tick in ticks:
                 if line.get("clip"):
-                    tick["clip"] = line["clip"]
+                    tick.clip = line["clip"]
                 if k in names:
                     line_names[id(tick)] = names[k]
                 sym_of.setdefault((id(g), k), []).append(tick)
                 symbols.append(tick)
             for q in line["points"]:
-                sym: Symbol = {"shape": "line", "cx": q[0], "cy": q[1], "size": 0.0,
-                               "filled": False, "rgb": line["rgb"], "idx": line["idx"]}
+                sym: Symbol = Symbol(shape="line", cx=q[0], cy=q[1], size=0.0,
+                               filled=False, rgb=line["rgb"], idx=line["idx"])
                 if line.get("clip"):
                     # (a vertex clipped out of view stays with its graph)
-                    sym["clip"] = line["clip"]
+                    sym.clip = line["clip"]
                 else:
                     # (and a line drawn unclipped with the graph it was found
                     # in: 0609184v2-003's inset curve, its last vertex 0.1 pt
                     # past the inset's box, was put in the main graph)
-                    sym["clip"] = g["rect"]
+                    sym.clip = g["rect"]
                 if k in names:
                     line_names[id(sym)] = names[k]
                 sym_of.setdefault((id(g), k), []).append(sym)
@@ -188,17 +203,17 @@ class Assembly:
         for g, series, names in line_sets:
             if not series or len(names) >= len(series):
                 continue
-            keys = {}
+            keys: dict[tuple[bool, RGB | None], set[str]] = {}
             for h, ser, nm in named:
                 if sets.find(at[id(h)]) != sets.find(at[id(g)]):
                     continue
                 for k, n in nm.items():
-                    keys.setdefault((ser[k]["style"][0], ser[k]["rgb"]), set()).add(n)
+                    keys.setdefault((ser[k]["dashed"], ser[k]["rgb"]), set()).add(n)
             own = set(names.values())
             for k, line in enumerate(series):
                 if k in names:
                     continue
-                shared = keys.get((line["style"][0], line["rgb"]))
+                shared = keys.get((line["dashed"], line["rgb"]))
                 if shared and len(shared) == 1 and not shared & own:
                     for sym in sym_of.get((id(g), k), ()):
                         line_names[id(sym)] = next(iter(shared))

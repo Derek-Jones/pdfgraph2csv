@@ -1,3 +1,9 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
-1,1,bar,,0,#1,0.009693233129,olivedrab,#52902d,
-1,1,bar,,0,#2,0.5212,chocolate,#cf6424,0.5212
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,bar,,0,Non Confusing,(a) Characteristic-1,0.0097,olivedrab,#52902d,0.0097
+1,1,bar,,0,Confusing,(a) Characteristic-1,0.5212,chocolate,#cf6424,0.5212
+1,1,bar,,0,Confusing,(b) Characteristic-2,0.347,chocolate,#cf6424,0.347
+1,1,bar,,0,Non Confusing,(c) Characteristic-3,0.0013,olivedrab,#52902d,0.0013
+1,1,bar,,0,Confusing,(c) Characteristic-3,0.0979,chocolate,#cf6424,0.0979
+1,1,bar,,0,Non Confusing,(d) Characteristic-4,0.0046,olivedrab,#52902d,0.0046
+1,1,bar,,0,Confusing,(d) Characteristic-4,0.1031,chocolate,#cf6424,0.1031
+1,1,bar,,0,Confusing,(e) Characteristic-5,0.0043,chocolate,#cf6424,0.0043

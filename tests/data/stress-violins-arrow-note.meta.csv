@@ -1,0 +1,10 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,10,60
+1,2,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,10,50
+1,3,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,-50,200
+1,4,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,20,140
+1,5,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,5,30
+1,6,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,4,9
+1,7,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,0,175
+1,8,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,25,150
+1,9,peak load,,,Matplotlib v3.6.3,matplotlib,5,Ant,Ant,-20,100

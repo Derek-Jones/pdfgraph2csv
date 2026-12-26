@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,8,(RQ2) The normalized boxplot for the cold-start response latencies of 72 serverless functions.,,,585,Func1,Func72,0,1
+1,2,,9,(RQ2) The normalized boxplot for the warm-start response latencies of 72 serverless functions.,,,599,Func1,Func72,0,1

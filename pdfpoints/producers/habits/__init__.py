@@ -11,23 +11,22 @@ when measurement has shown which programs need it
 (claude/tool-specific-code-2026-12-08.md section 5b).
 
   spice.py       numbers with bare SI prefixes ("200m")
-  r.py           lattice panels and facet strips
   matplotlib.py  the symlog scale
   gnuplot.py     ticks mirrored on the opposite side
   excel.py       category labels set low
 
-A developer switch, PDFPOINTS_HABITS="-r,-excel.low_category_labels",
+A developer switch, PDFPOINTS_HABITS="-spice,-excel.low_category_labels",
 leaves habits out for one run (rules.habits_off).  rules.HABITS lists
 those plugged in.
 """
 
 from __future__ import annotations
 
-from . import excel, gnuplot, matplotlib, r, spice
+from . import excel, gnuplot, matplotlib, spice
 
 # (in the order installed: a habit plugged after another program's habit
 # needs that one in first)
-MODULES = (spice, r, matplotlib, gnuplot, excel)
+MODULES = (spice, matplotlib, gnuplot, excel)
 
 
 def install_habits() -> None:

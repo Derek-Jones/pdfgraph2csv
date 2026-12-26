@@ -378,4 +378,17 @@ def _font_variants():
 
 
 _font_variants()
+
+
+# a damaged page: 60 whole numbers in a row with no operator after them (the
+# operators lost), after mpl-tick-clock's plot.  The tokenizer's patterns
+# tried every split of every number, five times longer for each one
+def number_run():
+    import pikepdf
+    with pikepdf.open(os.path.join(DATA, "mpl-tick-clock.pdf")) as pdf:
+        pdf.pages[0].contents_add(b"\n" + b"12345 " * 60 + b"[\n")
+        pdf.save(os.path.join(DATA, "number-run.pdf"), deterministic_id=True)
+
+
+number_run()
 print("written to", DATA)

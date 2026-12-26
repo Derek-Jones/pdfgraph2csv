@@ -9,4 +9,5 @@ too), and `namer` names each series from them.
 from .keys import find_legend  # noqa: F401 (the interface)
 from .namer import SeriesNamer as SeriesNamer
 from .page import find_page_legend as find_page_legend
+from .swatches import heading_patches as heading_patches
 from .swatches import patch_swatches as patch_swatches

@@ -7,7 +7,7 @@ told apart by.
 from __future__ import annotations
 
 import math
-from typing import Optional
+from typing import NamedTuple
 
 from ..geometry import (
     bbox_of,
@@ -17,6 +17,7 @@ from ..geometry import (
     vertices,
 )
 from ..model import RGB, Box, Path, Point, Subpath
+from ..model.basic import resolve_named_tuple
 
 
 def open_bar_outlines(p: Path) -> list[Box]:
@@ -76,15 +77,25 @@ def _footless(pts: list[Point]) -> bool:
         abs(ay - dy) < 1e-3 and abs(bx - cx) > 1e-3 and abs(ay - by) > 1e-3
 
 
-# a filled rectangle and the path that drew it: (x0, y0, x1, y1, path)
-RectOf = tuple[float, float, float, float, Path]
+class PaintedRect(NamedTuple):
+    """A filled rectangle, its path, and the colour it is painted in (bar_paint)."""
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    path: Path
+    rgb: RGB | None
+
+    @property
+    def box(self) -> Box:
+        return (self.x0, self.y0, self.x1, self.y1)
 
 
-# the same with the colour it is painted in (bar_paint)
-PaintedRect = tuple[float, float, float, float, Path, Optional[RGB]]   # (Optional: a quoted "RGB | None" here was a string typeguard could not resolve, dyn6)
+resolve_named_tuple(PaintedRect, globals())
 
 
 CATEGORY_CENTRED_FRAC = 0.05  # or nearly the whole spacing, centred on its category within 5% of it
+TICK_SAME_PT = 0.5   # hbar-ticks-as-bars-82d907f64160 (pdf-stress): a stroke as long as the y axis's ticks (within 0.5 pt), at one of them, from its line
 BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
 BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
 
@@ -110,38 +121,36 @@ _UPRIGHT_PT = 0.01      # upright: its ends within 0.01 pt across
 _UPRIGHT_MIN_PT = 0.05  # and over 0.05 pt long
 
 
-def thick_strokes(p: Path, upright: bool) -> list[Box]:
+def thick_strokes(p: Path) -> list[Box]:
     """A bar drawn as a line stroked as wide as the bar
     (Memory_systems_cacheDRAMdisk-051: the black "CPU + DRAM" segment of
     each stacked bar is a vertical line 2.3 pt wide down the bar's centre):
-    the rectangle it paints, [(x0, y0, x1, y1)] for each such subpath -
-    upright lines for upright bars, level ones for horizontal bars.  Only
+    the rectangle it paints, [(x0, y0, x1, y1)] for each such subpath, an
+    upright line (lying bars are read turned: charts.frame).  Only
     strokes of butt caps (the default) at least 0.5 pt wide, and only as a
     segment of a stack on a filled bar (w21074-042's Excel line chart has
     thick vertical strokes standing on its axis: no bars)."""
     if not p.stroke or p.fill:
         return []
-    style: tuple[object, ...] = p.style or ()
-    lw = style[0] if style and isinstance(style[0], (int, float)) else 0.0
-    cap = style[1] if len(style) > 1 else None
-    if lw < _THICK_STROKE_PT or cap not in (None, 0):
+    lw = p.line_width or 0.0
+    if lw < _THICK_STROKE_PT or (p.style is not None and p.style.cap):
         return []
-    along, across = (1, 0) if upright else (0, 1)
     out = []
     for sp in p.subpaths:
         seg = single_line(sp)
         if seg is None:
             continue
         a, b = seg
-        if abs(a[across] - b[across]) <= _UPRIGHT_PT and abs(a[along] - b[along]) > _UPRIGHT_MIN_PT:
-            m = (a[across] + b[across]) / 2
-            lo, hi = min(a[along], b[along]), max(a[along], b[along])
-            out.append((m - lw / 2, lo, m + lw / 2, hi) if upright else (lo, m - lw / 2, hi, m + lw / 2))
+        if abs(a[0] - b[0]) <= _UPRIGHT_PT and abs(a[1] - b[1]) > _UPRIGHT_MIN_PT:
+            m = (a[0] + b[0]) / 2
+            out.append((m - lw / 2, min(a[1], b[1]), m + lw / 2, max(a[1], b[1])))
     return out
 
 
-def bar_paint(p: Path, thick: list[Box]) -> RGB | None:
-    return p.stroke_rgb if thick else p.fill_rgb
+def bar_paint(p: Path, stroked: bool) -> RGB | None:
+    """The colour a bar shows: its stroke's when it is a thick stroke or an
+    outline, else its fill's."""
+    return p.stroke_rgb if stroked else p.fill_rgb
 
 
 _ROUNDED_MAX_SEGS = 16   # a rounded bar has at most 16 segments
@@ -272,3 +281,62 @@ def _polygon_rounded_box(sp: Subpath) -> Box | None:
 
 
 ABUT_PT = 0.75         # bars abut: an edge on another's within 0.75 pt
+
+
+_SHOULDER_PT = 0.5      # a bin's corners and feet in line within 0.5 pt
+_SHOULDERS_MIN = 3      # three bins or more, edge to edge
+
+
+def shouldered_bins(paths: list[Path]) -> dict[int, list[Box]]:
+    """A histogram drawn bin by bin as a level top and the bin's right side
+    down to the foot, the left side being the bin before's right side (or
+    the y axis) - the user's ReliabilityCompSystems-Networks-447: each bin
+    a path of two strokes, or three when it rises first from the bin
+    before's top.  {id(path): [box]} for unfilled stroked paths of one
+    subpath each so drawn (corners and feet within 0.5 pt), in runs of
+    three or more edge to edge (a bin's left end where the bin before's
+    right side stands), their feet level; else {}."""
+    pieces: list[tuple[Box, Path]] = []
+    for p in paths:
+        if p.fill or not p.stroke:
+            continue
+        for sp in p.subpaths:
+            if len(sp.segs) in (2, 3) and not (sp.closed or sp.segs.has_curves()):
+                piece = _shoulder(vertices(sp))
+                if piece is not None:
+                    pieces.append((piece, p))
+    # (by their feet, level within 0.5 pt, then along each foot)
+    pieces.sort(key=lambda bp: bp[0][1])
+    feet: list[list[tuple[Box, Path]]] = []
+    for bp in pieces:
+        if feet and bp[0][1] - feet[-1][-1][0][1] <= _SHOULDER_PT:
+            feet[-1].append(bp)
+        else:
+            feet.append([bp])
+    out: dict[int, list[Box]] = {}
+    for foot in feet:
+        foot.sort(key=lambda bp: bp[0][0])
+        runs: list[list[tuple[Box, Path]]] = []
+        for b, p in foot:
+            if runs and abs(b[0] - runs[-1][-1][0][2]) <= _SHOULDER_PT:
+                runs[-1].append((b, p))
+            else:
+                runs.append([(b, p)])
+        for run in runs:
+            if len(run) >= _SHOULDERS_MIN:
+                for b, p in run:
+                    out.setdefault(id(p), []).append(b)
+    return out
+
+
+def _shoulder(pts: list[Point]) -> Box | None:
+    """A bin's top and right side (shouldered_bins): its box, else None."""
+    pts = [v for k, v in enumerate(pts) if k == 0 or math.dist(v, pts[k - 1]) > 1e-6]
+    if len(pts) == 4 and abs(pts[0][0] - pts[1][0]) <= _SHOULDER_PT and pts[1][1] > pts[0][1]:
+        pts = pts[1:]               # (a rise from the bin before's top)
+    if len(pts) != 3:
+        return None
+    (ax, ay), (bx, by), (cx, cy) = pts
+    if abs(ay - by) > _SHOULDER_PT or bx - ax <= _SHOULDER_PT or abs(bx - cx) > _SHOULDER_PT or cy >= by - _SHOULDER_PT:
+        return None
+    return (ax, cy, max(bx, cx), ay)

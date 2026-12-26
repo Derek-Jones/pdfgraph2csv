@@ -11,7 +11,7 @@ from .row_record import Row
 
 def _x_num(r: Row) -> float:
     """A row's x as the number it is (name_box_slots: rows of a numeric x)."""
-    v = r.x_value()
+    v = r.x_num
     assert v is not None, "a box's x is a number"
     return v
 
@@ -34,17 +34,17 @@ def name_box_slots(rows: list[Row]) -> None:
     used by no other slot, the slot is that series.  Then an unnamed point standing on a
     box's centre line (within 0.02; an outlier) takes the box's name, when
     one box only is there."""
-    page_names = {}
+    page_names: dict[int, set[str]] = {}
     for r in rows:
-        if r["symbol"] in BOX_SHAPES and r["series"] and not r["legend_key"]:
-            page_names.setdefault(r["page"], set()).add(r["series"])
-    by_graph = {}
+        if r.symbol in BOX_SHAPES and r.series and not r.legend_key:
+            page_names.setdefault(r.page, set()).add(r.series)
+    by_graph: dict[tuple[int, int], list[Row]] = {}
     for r in rows:
-        if r["legend_key"] or r.x_value() is None:
+        if r.legend_key or r.x_num is None:
             continue
-        by_graph.setdefault((r["page"], r["graph"]), []).append(r)
+        by_graph.setdefault((r.page, r.graph), []).append(r)
     for rs in by_graph.values():
-        boxes = [r for r in rs if r["symbol"] == "box-median"]
+        boxes = [r for r in rs if r.symbol == "box-median"]
         if len(boxes) < _SLOTS_MIN:
             continue
         # slots: offsets from the nearest whole category position
@@ -63,7 +63,7 @@ def name_box_slots(rows: list[Row]) -> None:
         rename: dict[float, str] = {}
         slot_name: list[str | None] = []
         for members in members_of:
-            names = {r["series"] for r in members if r["series"]}
+            names = {r.series for r in members if r.series}
             slot_name.append(names.pop() if len(names) == 1 else None)
         # one slot with no name, one of the page's box names unused here:
         # the slot is that series (Seongmin-PhD-044's ORBS slot, all its
@@ -72,23 +72,23 @@ def name_box_slots(rows: list[Row]) -> None:
         if len(blank) == 1 and len(members_of) >= _SLOTS_FILLED and \
                 all(len(ms) >= 2 for ms in members_of):
             left = page_names.get(rs[0]["page"], set()) - set(slot_name)
-            if len(left) == 1 and not any(r["series"] for r in members_of[blank[0]]):
+            if len(left) == 1 and not any(r.series for r in members_of[blank[0]]):
                 slot_name[blank[0]] = left.pop()
         for members, nm in zip(members_of, slot_name):
             if nm:
                 for r in members:
-                    if not r["series"]:
+                    if not r.series:
                         rename[round(_x_num(r), 9)] = nm
         if rename:
             for r in rs:
-                if r["symbol"] in BOX_SHAPES and not r["series"]:
-                    r["series"] = rename.get(round(_x_num(r), 9), "")
-        centres = [(_x_num(r), r["series"]) for r in boxes
-                   if r["series"] or round(_x_num(r), 9) in rename]
+                if r.symbol in BOX_SHAPES and not r.series:
+                    r.series = rename.get(round(_x_num(r), 9), "")
+        centres = [(_x_num(r), r.series) for r in boxes
+                   if r.series or round(_x_num(r), 9) in rename]
         centres = [(x, s or rename[round(x, 9)]) for x, s in centres]
         for r in rs:
-            if r["symbol"] in BOX_SHAPES or r["series"]:
+            if r.symbol in BOX_SHAPES or r.series:
                 continue
             on = {s for x, s in centres if abs(x - _x_num(r)) <= _SLOT_CENTRE}
             if len(on) == 1:
-                r["series"] = on.pop()
+                r.series = on.pop()

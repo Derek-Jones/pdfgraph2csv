@@ -1,0 +1,53 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,Less,0,No Warning,Study 5,3.4885,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Study 5,3.9839,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Study 5,3.4124,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Study 5,4.0034,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Study 6,3.4428,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Study 6,4.0302,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Study 6,3.4812,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Study 6,4.0179,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Combined,3.466,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Combined,4.0063,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Combined,3.4464,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Combined,4.0099,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,China Europe,3.2872,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,China Europe,3.3435,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,China Europe,3.445,lightblue,#a6cee3
+1,1,bar,More,0,Warning,China Europe,3.3388,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Citizens Businesses,2.0785,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Citizens Businesses,2.8439,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Citizens Businesses,1.9451,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Citizens Businesses,2.749,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Deforestation Plastic Waste,3.567,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Deforestation Plastic Waste,4.4771,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Deforestation Plastic Waste,3.5041,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Deforestation Plastic Waste,4.4452,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Environment Health,3.1303,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Environment Health,3.2365,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Environment Health,3.0195,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Environment Health,3.3351,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Farming Manufacturing,3.0674,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Farming Manufacturing,3.244,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Farming Manufacturing,2.9885,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Farming Manufacturing,3.243,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Geography History,4.3762,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Geography History,4.9275,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Geography History,4.5114,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Geography History,4.965,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Insulation Double Glazing,4.0259,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Insulation Double Glazing,4.4344,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Insulation Double Glazing,4.0503,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Insulation Double Glazing,4.6617,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Paper Glass,3.6117,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Paper Glass,4.3734,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Paper Glass,3.6361,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Paper Glass,4.2579,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Solar Nuclear,4.2832,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Solar Nuclear,4.9688,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Solar Nuclear,4.1405,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Solar Nuclear,4.9998,steelblue,#1f78b4
+1,1,bar,Less,0,No Warning,Water Pollution Air Pollution,3.2276,lightblue,#a6cee3
+1,1,bar,More,0,No Warning,Water Pollution Air Pollution,4.21,steelblue,#1f78b4
+1,1,bar,Less,0,Warning,Water Pollution Air Pollution,3.2182,lightblue,#a6cee3
+1,1,bar,More,0,Warning,Water Pollution Air Pollution,4.102,steelblue,#1f78b4

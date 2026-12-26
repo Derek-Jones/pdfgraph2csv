@@ -10,12 +10,21 @@ import sys
 from collections.abc import Sequence
 from typing import cast
 
-from ..geometry import height, overlap_area, rect_area
+from ..geometry import height, mid_y, overlap_area, rect_area, width
 from ..graphs import graph_rotation
-from ..model import Box, GraphGeometry, GraphOut, GraphText, Symbol, Text, text_of
+from ..model import (
+    Box,
+    GraphGeometry,
+    GraphOut,
+    GraphText,
+    RectPart,
+    Symbol,
+    Text,
+    text_of,
+)
 from ..page import Page
-from ..parts import parts_of
-from ..text.titles import CaptionPlace, find_figure_caption, text_lines
+from ..parts import map_boxes, parts_of
+from ..text.captions import CaptionPlace, find_figure_caption, text_lines
 
 _PAIR_GAP_FRAC = 0.1  # a pair of graphs side by side within a tenth of their width
 
@@ -68,6 +77,35 @@ def share_pair_titles(graphs: list[GraphText], texts: list[Text], symbols: list[
 
 
 
+_MARK_GAP_EMS = 1.0     # a title's own mark ends within its size before it (2607.05188v1-008: 0.3)
+_MARK_LEVEL_EMS = 0.6   # level with it within 0.6 of its size
+
+
+def drop_title_marks(symbols: list[Symbol], graphs: list[GraphText], texts: list[Text]) -> list[Symbol]:
+    """The symbols less a mark set before the title of each of two panels
+    or more, over their plots: part of the title, neither a point nor a
+    legend's key (2607.05188v1-008: a triangle, a disc, a square and a
+    diamond before "WELL-FORMEDNESS" ... "REGRESSION", the figure's
+    caption using them too)."""
+    named: list[tuple[GraphText, Text]] = []
+    for g in graphs:
+        name = g.get("title") or ",".join(g["facet"]["names"] if g.get("facet") else [])
+        named += [(g, t) for t in texts if name and t.text.strip() == name and not t.rotated and t.bbox[1] >= g["rect"][3] and
+                  g["rect"][0] <= t.center[0] <= g["rect"][2]]
+    if len(named) < 2:
+        return symbols
+    marks: dict[int, int] = {}
+    for g, t in named:
+        s = t.size
+        for m in symbols:
+            if m.cy > g["rect"][3] and abs(m.cy - t.center[1]) <= _MARK_LEVEL_EMS * s and \
+                    0 <= t.bbox[0] - m.cx - m.size / 2 <= _MARK_GAP_EMS * s:
+                marks[id(m)] = id(g)
+    if len(set(marks.values())) < 2:
+        return symbols
+    return [m for m in symbols if id(m) not in marks]
+
+
 _ROW_LEVEL_FRAC = 0.8  # graphs in a row: overlapping up the page by 80% of the smaller
 
 
@@ -95,6 +133,9 @@ _INNER_LEVEL_EMS = 0.6   # level with its middle (within 0.6 of a font size): a 
 _INNER_LINE_EMS = 1.5    # nor a line of words under it within 1.5 font sizes
 
 
+_PATCH_TALL_EMS = 1.5  # a legend patch before an inner title: at most 1.5 font sizes tall (3650212.3652114-010)
+
+
 def _inner_title(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, page: Page) -> str:
     """A graph's title set inside its plot at the top (0609184v2-003's six
     worm panels, "LoveLetter" ... "W32/Ska" in their top right corners):
@@ -105,31 +146,39 @@ def _inner_title(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, 
     font sizes (a legend's entries come in lines with keys).  "" when
     there is none, or more than one."""
     x0, y0, x1, y1 = g["rect"]
-    cand = [t for t in texts if text_of(t).strip() and not t.get("rotated") and t.get("value") is None and
-            x0 < t["bbox"][0] and t["bbox"][2] < x1 and y0 < t["bbox"][1] and t["bbox"][3] <= y1 and
-            y1 - t["bbox"][3] <= _INNER_TOP_EMS * (t.get("size") or 1.0)]
+    cand = [t for t in texts if t.text.strip() and not t.rotated and t.value is None and
+            x0 < t.bbox[0] and t.bbox[2] < x1 and y0 < t.bbox[1] and t.bbox[3] <= y1 and
+            y1 - t.bbox[3] <= _INNER_TOP_EMS * t.size]
     if len(cand) != 1:
         return ""
     # (in the top right corner, its end within 2 font sizes of the plot's
     # right side: a panel letter stands top left, a note anywhere)
-    if x1 - cand[0]["bbox"][2] > _INNER_RIGHT_EMS * (cand[0].get("size") or 1.0):
+    if x1 - cand[0].bbox[2] > _INNER_RIGHT_EMS * cand[0].size:
         return ""
     # (and on the plot, not in a filled box: a facet strip inside the box
     # of a grid's top right panel - Liyanage_PhD-051's "zlib")
-    if page.drawn is not None and any(
-            r["fill"] is not None and r["box"][0] <= cand[0]["center"][0] <= r["box"][2] and
-            r["box"][1] <= cand[0]["center"][1] <= r["box"][3] and height(r["box"]) < 0.5 * (y1 - y0)
+    if any(
+            r["fill"] is not None and r["box"][0] <= cand[0].center[0] <= r["box"][2] and
+            r["box"][1] <= cand[0].center[1] <= r["box"][3] and height(r["box"]) < 0.5 * (y1 - y0)
             for r in parts_of(page).rects):
         return ""
     t = cand[0]
-    size = t.get("size") or 1.0
-    b = t["bbox"]
+    size = t.size
+    b = t.bbox
     mid = (b[1] + b[3]) / 2
-    if any(b[0] - _INNER_KEY_EMS * size <= q["cx"] < b[0] and abs(q["cy"] - mid) <= _INNER_LEVEL_EMS * size
+    if any(b[0] - _INNER_KEY_EMS * size <= q.cx < b[0] and abs(q.cy - mid) <= _INNER_LEVEL_EMS * size
            for q in symbols):
         return ""
-    if any(u is not t and text_of(u).strip() and b[1] - _INNER_LINE_EMS * size <= u["bbox"][3] < b[1] and
-           u["bbox"][0] < b[2] and b[0] < u["bbox"][2] for u in texts):
+    # (nor a filled patch: a legend's key that no symbol stands for -
+    # 3650212.3652114-010's "Doop", the last entry of a legend reaching
+    # down into the panel)
+    if any(r["fill"] is not None and b[0] - _INNER_KEY_EMS * size <= r["box"][2] <= b[0] and
+           height(r["box"]) <= _PATCH_TALL_EMS * size and width(r["box"]) <= _INNER_KEY_EMS * size and
+           abs(mid_y(r["box"]) - mid) <= _INNER_LEVEL_EMS * size
+           for r in parts_of(page).rects):
+        return ""
+    if any(u is not t and u.text.strip() and b[1] - _INNER_LINE_EMS * size <= u.bbox[3] < b[1] and
+           u.bbox[0] < b[2] and b[0] < u.bbox[2] for u in texts):
         return ""
     return text_of(t).strip()
 
@@ -166,21 +215,53 @@ def _top_spans(g: GraphGeometry, texts: list[Text], tile_boxes: Sequence[Box] = 
     for b in tile_boxes:
         if overlap_area(b, g["rect"]) >= _SPAN_TILED * rect_area(g["rect"]):
             x0, x1, y1 = max(x0, b[0]), min(x1, b[2]), min(y1, b[3])   # (not the rows' heading beside them)
-    over = [t for t in texts if text_of(t).strip() and not t.get("rotated") and t.get("value") is None and
-            0 <= t["bbox"][1] - y1 <= _SPAN_GAP_EMS * (t.get("size") or 1.0) and x0 <= t["center"][0] <= x1]
+    over = [t for t in texts if t.text.strip() and not t.rotated and t.value is None and
+            0 <= t.bbox[1] - y1 <= _SPAN_GAP_EMS * t.size and x0 <= t.center[0] <= x1]
     if len(over) < _SPAN_NAMES_MIN:
         return [], set()
-    base = min(t["bbox"][1] for t in over)
-    row = sorted((t for t in over if abs(t["bbox"][1] - base) <= _SPAN_LEVEL_EMS * (t.get("size") or 1.0)),
-                 key=lambda t: t["center"][0])
+    base = min(t.bbox[1] for t in over)
+    row = sorted((t for t in over if abs(t.bbox[1] - base) <= _SPAN_LEVEL_EMS * t.size),
+                 key=lambda t: t.center[0])
     # (names set apart, a font size or more between them: not the words of
     # a heading - 2411.16433v1-066's "B. w-PE(DO) (s-PE: 1.32)")
     if len(row) < _SPAN_NAMES_MIN or len(row) != len(over) or \
-            any(b["center"][0] - a["center"][0] < _SPAN_COLS_MIN * step or
-                b["bbox"][0] - a["bbox"][2] < _SPAN_APART_EMS * (a.get("size") or 1.0) for a, b in zip(row, row[1:])):
+            any(b.center[0] - a.center[0] < _SPAN_COLS_MIN * step or
+                b.bbox[0] - a.bbox[2] < _SPAN_APART_EMS * a.size for a, b in zip(row, row[1:])):
         return [], set()
-    cuts = [x0] + [(a["center"][0] + b["center"][0]) / 2 for a, b in zip(row, row[1:])] + [x1]
+    cuts = [x0] + [(a.center[0] + b.center[0]) / 2 for a, b in zip(row, row[1:])] + [x1]
     return ([(cuts[i], cuts[i + 1], text_of(t).strip()) for i, t in enumerate(row)], {id(t) for t in row})
+
+
+_STRIP_FOOT_PT = 0.5   # gg-facets-lone-names: a strip's foot on the plot's top within 0.5 pt (0.0)
+_STRIP_MIN = 2         # two strips or more (3), of one height and level
+
+
+def _strip_spans(g: GraphGeometry, texts: list[Text], rects: Sequence[RectPart]) -> tuple[list[tuple[float, float, str]], set[int]]:
+    """The names in a row of facet strips over a plot, one to each category
+    below (ggplot2's facet_wrap(scales = "free_x"), every panel holding one
+    category: gg-facets-lone-names, its middle strip's name taken for a
+    title): filled boxes side by side on the plot's top, alike in colour
+    and height, each with one name inside and one of the x axis's
+    categories under it.  Returns what _top_spans does."""
+    xm = g["x"]["map"]
+    x0, y0, x1, y1 = g["rect"]
+    if xm["kind"] != "nominal" or g["x"]["pos"] > (y0 + y1) / 2 or len(xm["ticks"]) < _STRIP_MIN:
+        return [], set()
+    row = sorted((r for r in rects if r["filled"] and abs(r["box"][1] - y1) <= _STRIP_FOOT_PT and
+                  x0 - _STRIP_FOOT_PT <= r["box"][0] and r["box"][2] <= x1 + _STRIP_FOOT_PT), key=lambda r: r["box"][0])
+    cols = sorted(c for c, _ in xm["ticks"])
+    if len(row) != len(cols) or len({(r["path"].fill_rgb, round(r["box"][3], 1)) for r in row}) != 1:
+        return [], set()
+    out: list[tuple[float, float, str]] = []
+    used: set[int] = set()
+    for r, c in zip(row, cols):
+        b = r["box"]
+        names = [t for t in texts if t.text.strip() and b[0] <= t.center[0] <= b[2] and b[1] <= t.center[1] <= b[3]]
+        if not b[0] <= c <= b[2] or len(names) != 1 or names[0].rotated:
+            return [], set()
+        out.append((b[0], b[2], text_of(names[0]).strip()))
+        used.add(id(names[0]))
+    return out, used
 
 
 def _figure_order(no: str) -> tuple[int, ...]:
@@ -202,28 +283,28 @@ def _band_title(g: GraphGeometry, texts: list[Text]) -> str:
     there is none, or more than one."""
     x0, y0, x1, y1 = g["rect"]
     mid = (x0 + x1) / 2
-    words = [t for t in texts if text_of(t).strip() and not t.get("rotated") and t.get("value") is None and
-             x0 < t["bbox"][0] and t["bbox"][2] < x1 and y0 < t["bbox"][1] and t["bbox"][3] < y1]
+    words = [t for t in texts if t.text.strip() and not t.rotated and t.value is None and
+             x0 < t.bbox[0] and t.bbox[2] < x1 and y0 < t.bbox[1] and t.bbox[3] < y1]
     lines: list[list[Text]] = []
-    for t in sorted(words, key=lambda t: -t["center"][1]):
+    for t in sorted(words, key=lambda t: -t.center[1]):
         for ln in lines:
-            if abs(ln[0]["center"][1] - t["center"][1]) <= 0.5 * (t.get("size") or 1.0):
+            if abs(ln[0].center[1] - t.center[1]) <= 0.5 * t.size:
                 ln.append(t)
                 break
         else:
             lines.append([t])
     centred = [ln for ln in lines
-               if abs((min(t["bbox"][0] for t in ln) + max(t["bbox"][2] for t in ln)) / 2 - mid) <= _BAND_CENTRE_FRAC * (x1 - x0)]
+               if abs((min(t.bbox[0] for t in ln) + max(t.bbox[2] for t in ln)) / 2 - mid) <= _BAND_CENTRE_FRAC * (x1 - x0)]
     blocks: list[list[list[Text]]] = []
     for ln in centred:                  # (top down)
-        size = ln[0].get("size") or 1.0
-        if blocks and min(t["bbox"][1] for t in blocks[-1][-1]) - max(t["bbox"][3] for t in ln) <= _BAND_LINE_EMS * size:
+        size = ln[0].size
+        if blocks and min(t.bbox[1] for t in blocks[-1][-1]) - max(t.bbox[3] for t in ln) <= _BAND_LINE_EMS * size:
             blocks[-1].append(ln)
         else:
             blocks.append([ln])
     if len(blocks) != 1:
         return ""
-    return " ".join(text_of(t).strip() for ln in blocks[0] for t in sorted(ln, key=lambda t: t["bbox"][0]))
+    return " ".join(text_of(t).strip() for ln in blocks[0] for t in sorted(ln, key=lambda t: t.bbox[0]))
 
 
 def _share_grid_captions(graphs: list[GraphText]) -> None:
@@ -243,6 +324,38 @@ def _share_grid_captions(graphs: list[GraphText]) -> None:
             for g in cells:
                 if not g.get("figure"):
                     g["figure"], g["caption"] = fig, cap
+
+
+_LETTERED = re.compile(r"\(([a-z])\)\s*\S")
+_ROW_PT = 1.0            # plots of one row, their feet level within 1 pt (JSS2023_microservice_evolution-011: 0.0)
+_UNDER_LEVEL_EMS = 0.1   # their captions level within 0.1 of a size (0.0)
+_UNDER_MID_FRAC = 0.1    # each in the middle of its plot within a tenth of its width (0.01)
+
+
+def _lettered_like_the_row(graphs: list[GraphText], texts: list[Text]) -> None:
+    """A plot whose neighbours in its row are all titled by the lettered
+    captions under them, "(a) ..." and "(c) ...", and which has one so too,
+    level with theirs and in its middle, is titled by it, not by the line
+    over it (JSS2023_microservice_evolution-011: the page's heading over
+    the middle one of the top row)."""
+    for g in graphs:
+        x0, y0, x1, _y1 = g["rect"]
+        row = [h for h in graphs if h is not g and abs(h["rect"][1] - y0) <= _ROW_PT and not h["rot"]]
+        if g["rot"] or _LETTERED.match(g["title"]) or len(row) < 2 or not all(_LETTERED.match(h["title"]) for h in row):
+            continue
+        heads = [next((t for t in texts if (m := _LETTERED.match(h["title"])) and t.text.strip().startswith(f"({m[1]})") and
+                       t.bbox[3] < y0 and h["rect"][0] < t.center[0] < h["rect"][2]), None) for h in row]
+        level = [t for t in heads if t is not None]
+        if len(level) < len(row):
+            continue
+        size, foot = level[0].size, level[0].p0[1]
+        mine = sorted((t for t in texts if not t.rotated and t.text.strip() and x0 < t.center[0] < x1 and
+                       abs(t.p0[1] - foot) <= _UNDER_LEVEL_EMS * size and abs(t.size - size) <= _UNDER_LEVEL_EMS * size),
+                      key=lambda t: t.bbox[0])
+        words = " ".join(t.text.strip() for t in mine)
+        if _LETTERED.match(words) and all(abs(t.p0[1] - foot) <= _UNDER_LEVEL_EMS * size for t in level) and \
+                abs((mine[0].bbox[0] + mine[-1].bbox[2]) / 2 - (x0 + x1) / 2) <= _UNDER_MID_FRAC * (x1 - x0):
+            g["title"] = words
 
 
 def for_output(graphs: list[GraphText]) -> list[GraphOut]:
@@ -267,7 +380,9 @@ def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: l
     graphs = cast("list[GraphText]", geometry)
     for no, g in enumerate(graphs, first_no):
         g["no"] = no
-        spans, used = _top_spans(g, texts, parts_of(page).tile_boxes if page.drawn is not None else ())
+        spans, used = _top_spans(g, texts, map_boxes(page))
+        if not spans:
+            spans, used = _strip_spans(g, texts, parts_of(page).rects)
         if spans:
             g["x_top_spans"] = spans
         g["rot"], g["title"] = graph_rotation(g, [t for t in texts if id(t) not in used] if used else texts,
@@ -280,6 +395,8 @@ def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: l
             lines = text_lines(texts)
         where: CaptionPlace = {}
         g["figure"], g["caption"] = find_figure_caption(g["rect"], lines, page.graph_facts.graph_rects, where)
+        if not g["figure"]:
+            g["figure"], g["caption"] = page.outer_caption
         if "box" in where:
             g["caption_box"] = where["box"]
         if g["figure"] and g["title"] and re.match(
@@ -311,6 +428,7 @@ def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: l
             if g["figure"]:
                 print(f'[debug] graph {no} figure {g["figure"]}: {g["caption"]!r}',
                       file=sys.stderr)
+    _lettered_like_the_row(graphs, texts)
     _share_row_captions(graphs)
     _share_grid_captions(graphs)
     return graphs

@@ -5,7 +5,8 @@ CID fonts) and knows the ToUnicode maps and the metrics of the standard 14
 fonts.  Glyph names in an encoding's /Differences array are mapped to
 Unicode with the Adobe Glyph List as implemented by fontTools.  Codes of
 CID fonts that no map explains are looked up in the embedded font program
-(GlyphProgram: its cmap tables and glyph names).  The ZapfDingbats marker
+(GlyphProgram: its cmap tables and glyph names), or told by the shapes of
+their glyphs (font_shapes).  The ZapfDingbats marker
 glyphs R's pdf() device draws are listed in producers/recorded.py.
 """
 
@@ -17,17 +18,28 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-from fontTools.agl import AGL2UV, toUnicode
 from pdfminer.cmapdb import CMap, CMapDB, FileCMap
 from pdfminer.fontmetrics import FONT_METRICS
 from pdfminer.pdftypes import PDFStream, resolve1
 from pdfminer.psparser import literal_name
 
+from ..letterforms import letters_of
 from ..model import Box
-from ..scope import PageCache
-
-# a PDF font dictionary: PDF names -> PDF objects (pdfminer's reading)
-FontSpec = dict[str, Any]
+from ..untrusted import tolerate
+from .font_shapes import (
+    CURVE_STEPS,
+    T3_NUM,
+    FontSpec,
+    cid_outlines,
+    controls,
+    ligature_of,
+    outline_ligature,
+    outline_twin,
+    shape_char,
+    simple_tt_outlines,
+    type3_shape_char,
+)
+from .glyphnames import in_glyph_list, to_unicode
 
 # the built-in encoding of the standard Symbol font: its letters are Greek,
 # and its upper half holds the mathematical signs (codes it shares with
@@ -55,6 +67,9 @@ SYMBOL_ENCODING: dict[int, str] = {
 }
 
 
+_SYMBOL_GLYPHS = 97   # SymbolMT's glyphs 3 to 97 are its codes 32 to 126
+
+
 # ligature glyphs are spelt out (fontTools maps "fi" to U+FB01)
 _LIGATURES = str.maketrans({"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl",
                             "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st"})
@@ -78,9 +93,8 @@ def _embedded_cmap(font: Any, spec: FontSpec) -> None:
         return
     try:
         data = enc.get_data()
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "read.fonts._embedded_cmap")
         return
     new = FileCMap()
     base = re.search(rb"/([^\s/<>\[\]()]+)\s+usecmap", data)
@@ -114,83 +128,7 @@ def _embedded_cmap(font: Any, spec: FontSpec) -> None:
     font.vertical = new.is_vertical()
 
 
-_CURVE_STEPS = 8   # a curve of a glyph outline flattened into 8 lines (stress-mpl-wkhtml-no-tounicode's digits read by shape)
-
-
-def _cid_outlines(spec: FontSpec) -> tuple[dict[int, list[list[tuple[float, float]]]], dict[int, int] | None] | None:
-    """({glyph id: contours in 1/1000 em}, CID -> glyph id or None for
-    the identity) of a Type 0 font's embedded TrueType (FontFile2) or CFF
-    (FontFile3) program; None if there is none or fontTools cannot read
-    it (FontInfo.glyph_outline)."""
-    try:
-        from fontTools.pens.basePen import BasePen
-        spec = resolve1(spec) if spec else {}
-        dfs = resolve1(spec.get("DescendantFonts")) if isinstance(spec, dict) else None
-        d = resolve1(dfs[0]) if isinstance(dfs, list) and dfs else None
-        if not isinstance(d, dict):
-            return None
-        fd = resolve1(d.get("FontDescriptor")) or {}
-        cid_to_gid = None
-        m = resolve1(d.get("CIDToGIDMap"))
-        if isinstance(m, PDFStream):
-            raw = m.get_data()
-            cid_to_gid = {k // 2: (raw[k] << 8) | raw[k + 1] for k in range(0, len(raw) - 1, 2)}
-
-        class Flat(BasePen):  # type: ignore[misc,no-any-unimported]
-            def __init__(self, glyphset: Any, k: float) -> None:
-                super().__init__(glyphset)
-                self.k = k
-                self.out: list[list[tuple[float, float]]] = []
-
-            def _moveTo(self, pt: tuple[float, float]) -> None:
-                self.out.append([(pt[0] * self.k, pt[1] * self.k)])
-
-            def _lineTo(self, pt: tuple[float, float]) -> None:
-                self.out[-1].append((pt[0] * self.k, pt[1] * self.k))
-
-            def _curveToOne(self, p1: tuple[float, float], p2: tuple[float, float], p3: tuple[float, float]) -> None:
-                p0 = self._getCurrentPoint()
-                for i in range(1, _CURVE_STEPS + 1):
-                    t = i / _CURVE_STEPS
-                    u = 1 - t
-                    x = u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0]
-                    y = u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]
-                    self.out[-1].append((x * self.k, y * self.k))
-
-            def _closePath(self) -> None:
-                pass
-
-        st = resolve1(fd.get("FontFile2"))
-        out: dict[int, list[list[tuple[float, float]]]] = {}
-        if isinstance(st, PDFStream):
-            from fontTools.ttLib import TTFont
-            tt = TTFont(io.BytesIO(st.get_data()))
-            gs = tt.getGlyphSet()
-            k = 1000.0 / tt["head"].unitsPerEm
-            for gid, name in enumerate(tt.getGlyphOrder()):
-                pen = Flat(gs, k)
-                gs[name].draw(pen)
-                out[gid] = [c for c in pen.out if len(c) >= 3]
-            return out, cid_to_gid
-        st = resolve1(fd.get("FontFile3"))
-        if isinstance(st, PDFStream):
-            from fontTools.cffLib import CFFFontSet
-            cff = CFFFontSet()
-            cff.decompile(io.BytesIO(st.get_data()), None)
-            top = cff[cff.fontNames[0]]
-            cs = top.CharStrings
-            for gid, name in enumerate(top.getGlyphOrder()):
-                pen = Flat(None, 1.0)
-                cs[name].draw(pen)
-                out[gid] = [c for c in pen.out if len(c) >= 3]
-            return out, cid_to_gid
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - no program, or one fontTools cannot read
-        return None
-    return None
-
-
+_SHAPED_MAX = 600   # a font's glyphs looked at to tell its characters by shape: 600 at most (a subset's; 0586ace7de62: 24)
 _RENUMBERED_SAME = 0.25  # a subset is renumbered when at most a quarter of its codes map to themselves
 
 
@@ -223,6 +161,10 @@ class FontInfo:
         # place of ZapfDingbats: ArianeWuerbach-Phd-083's R points, black
         # and grey circles drawn as glyphs of AdobePiStd)
         self.dingbats = "dingbat" in self.base.lower() or "adobepistd" in self.base.lower()
+        # (PSTricks' dot font: its glyphs are markers too, by glyph name -
+        # producers.recorded.PSTRICKS_DOT_SYMBOLS)
+        self.pstricks_dots = "pstricksdotfont" in self.base.lower()
+        self.dingbats = self.dingbats or self.pstricks_dots
         # the standard Symbol font with its own encoding (no /Encoding):
         # R's pdf() writes "×", "−" and Greek letters in it (the ggplot2
         # styles page axis-sci: "2.5 × 10^-5" had read "2.5 ´ 10^-5")
@@ -239,13 +181,52 @@ class FontInfo:
                 if isinstance(w, (int, float)):
                     self.widths[first + k] = w
         self.scale = getattr(font, "hscale", 0.001) * 1000.0
-        self.em = _type3_em(spec, self.diffs)
+        self._em = _type3_em(spec, self.diffs)
+        self._em_sure = False             # (its digits looked at: em)
         self.metrics = _standard_metrics(self.base) if not self.widths else None
-        self._unicode_cache = {}
+        self._unicode_cache: dict[int | tuple[str, int], str] = {}
         self._spec = spec
         self._program: GlyphProgram | None = None  # the font program, read when first needed
         self._program_read = False        # (whether it was looked for: None may mean none)
+        self._shapes: dict[int, str] | None = None     # (_by_shape's answer)
         self.pairs = False                # two-byte strings read as one-byte (see decode)
+
+    @property
+    def em(self) -> float:
+        """How many text space units the font's em is (_type3_em, or by
+        its digits).  (Its digits looked at when its first text is shown:
+        its codes are read once the page's fonts are all known.)"""
+        if not self._em_sure:
+            self._em_sure = True
+            # (marker and bitmap fonts keep their size: 1)
+            if self._em != 1.0:
+                self._em = self._digits_em() or self._em
+        return self._em
+
+    def _digits_em(self) -> float | None:
+        """The em of a Type 3 font drawn at its own size (a matrix of 1:
+        cairo's copies of other Type 3 fonts), told by its digits' height;
+        its /FontBBox is only as tall as the few glyphs it holds (stress-
+        cairo-powers: digits alone, 5.8 for 10 pt, too small a "10" for
+        its outlined exponent).  None for other fonts."""
+        try:
+            if getattr(resolve1(self._spec.get("Subtype")), "name", None) != "Type3" or not self.diffs:
+                return None
+            m = [float(resolve1(v)) for v in resolve1(self._spec.get("FontMatrix"))]
+            d = math.hypot(m[2], m[3])
+            if abs(d - 1.0) > _OWN_SIZE_TOL:
+                return None
+            procs = resolve1(self._spec.get("CharProcs")) or {}
+            tall = []
+            for code, name in self.diffs.items():
+                st = resolve1(procs.get(name)) if self.unicode(code) in _DIGITS else None
+                box = _D1_RE.match(st.get_data()) if isinstance(st, PDFStream) else None
+                if box is not None:
+                    tall.append(abs(float(box.group(2)) - float(box.group(1))) * d)
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.fonts.FontInfo._digits_em")
+            return None
+        return sorted(tall)[len(tall) // 2] / _DIGIT_EMS if tall and max(tall) > 0 else None
 
     def decode(self, data: bytes) -> list[tuple[float, str]]:
         """[(character code, Unicode text)] for the bytes of a string.
@@ -283,11 +264,21 @@ class FontInfo:
             # (a Type 3 glyph: its procedure's path - pdftocairo's copies of
             # matplotlib's Type 3 fonts map every glyph to U+FFFD: pdf-stress
             # bundle of 2026-12-17, seed 14, f53a29eb9b63's labels lost)
-            if self.diffs.get(code) is None or getattr(resolve1(self._spec.get("Subtype")), "name", None) != "Type3":
+            subtype = getattr(resolve1(self._spec.get("Subtype")), "name", None)
+            if subtype == "TrueType":
+                # (a simple TrueType font's glyph: its program's outline)
+                if not hasattr(self, "_tt_outlines"):
+                    self._tt_outlines = simple_tt_outlines(self._spec)
+                tt = self._tt_outlines
+                if tt is None:
+                    return None
+                gid = tt[1].get(code)
+                return tt[0].get(gid, []) if gid is not None else []
+            if self.diffs.get(code) is None or subtype != "Type3":
                 return None
             return _type3_outline(self._spec, self.diffs[code])
         if not hasattr(self, "_cid_outlines"):
-            self._cid_outlines = _cid_outlines(self._spec)
+            self._cid_outlines = cid_outlines(self._spec)
         table = self._cid_outlines
         if table is None:
             return None
@@ -305,8 +296,35 @@ class FontInfo:
     def unicode(self, cid: int) -> str:
         u = self._unicode_cache.get(cid)
         if u is None:
-            u = self._unicode_cache[cid] = _printable(self._lookup(cid).translate(_LIGATURES))
+            u = _printable(self._lookup(cid).translate(_LIGATURES))
+            if u == "\ufffd":
+                u = self._by_shape().get(cid, u)
+            self._unicode_cache[cid] = u
         return u
+
+    def _by_shape(self) -> dict[int, str]:
+        """{code: character} for a font whose map is lost, by its glyphs'
+        outlines (letterforms.letters_of): the codes no map names."""
+        if self._shapes is None:
+            codes: Iterable[int] = ()
+            if self.two_byte:
+                self.glyph_outline(0)           # (loads the program's outlines)
+                table = self._cid_outlines
+                if table is not None:
+                    codes = table[1] if table[1] is not None else table[0]
+            else:
+                codes = self.diffs
+            glyphs: dict[int, list[list[tuple[float, float]]]] = {}
+            blank: dict[int, str] = {}
+            for c in list(codes)[:_SHAPED_MAX]:
+                polys = self.glyph_outline(c)
+                if polys:
+                    glyphs[c] = polys
+                elif polys is not None:
+                    blank[c] = " "          # (a glyph that draws nothing)
+            known = letters_of(glyphs, 1000.0)
+            self._shapes = {**blank, **known} if known else {}
+        return self._shapes
 
     def _lookup(self, c: int) -> str:
         """Unicode for one character code: the ToUnicode map, then glyph
@@ -319,12 +337,16 @@ class FontInfo:
             except KeyError:
                 pass
             else:
+                if c in self.diffs and self._stale_map(umap):
+                    named = to_unicode(self.diffs[c])
+                    if named and not controls(named):
+                        return named
                 return self._checked(c, u, umap)
         if c in self.diffs and (lig := _pk_ligature(self._spec, self.diffs[c], c)) is not None:
             return lig
         if c in self.diffs:
-            u = toUnicode(self.diffs[c])
-            if isinstance(u, str) and u and not _controls(u):
+            u = to_unicode(self.diffs[c])
+            if u and not controls(u):
                 return u
             # a name that is no character name: "uni00000013" spells glyph
             # number 0x13 (Type 3 copies of TrueType fonts), which the Adobe
@@ -335,6 +357,12 @@ class FontInfo:
             # glyph number read in the Macintosh standard glyph order, which
             # TrueType fonts keep for the printable ASCII characters (glyph
             # 3 the space, 19 "0", 36 "A": the character 29 on)
+            # (glyph numbers of Windows' Symbol font, "g68", in the order of
+            # its codes: 68 the alpha, 32 "=" - cheyette2024limited-006's
+            # "\u03b1 = 0.15")
+            m = re.fullmatch(r"g(\d+)", self.diffs[c])
+            if m and self.base.split("+")[-1] == "SymbolMT" and 3 <= (g := int(m.group(1))) <= _SYMBOL_GLYPHS:
+                return SYMBOL_ENCODING.get(g + 29) or chr(g + 29)
             m = re.fullmatch(r"uni([0-9A-Fa-f]{8})", self.diffs[c])
             if m and self._renumbered_glyphs() and 3 <= int(m.group(1), 16) <= 97:
                 return chr(int(m.group(1), 16) + 29)
@@ -362,11 +390,11 @@ class FontInfo:
         if not self.two_byte:
             name = self._builtin_names().get(c)
             if name:
-                u = toUnicode(name.split(".")[0])
-                if isinstance(u, str) and u and not _controls(u):
+                u = to_unicode(name.split(".")[0])
+                if u and not controls(u):
                     return u
             u = getattr(self.font, "cid2unicode", {}).get(c)
-            if isinstance(u, str) and u and not _controls(u):
+            if isinstance(u, str) and u and not controls(u):
                 return u
         # no map to Unicode in the PDF: the font program's own (its cmap
         # table, or its glyph names: "zero", "uni0036")
@@ -403,9 +431,8 @@ class FontInfo:
                         enc = getattr(cff[cff.fontNames[0]], "Encoding", None)
                         if isinstance(enc, list):
                             self._builtin = {k: n for k, n in enumerate(enc) if n and n != ".notdef"}
-                except MemoryError:            # (running out is no fault of the file: memory.py)
-                    raise
-                except Exception:  # noqa: BLE001 - a broken font program: no help from it
+                except Exception as fault:  # noqa: BLE001 - a broken font program: no help from it
+                    tolerate(fault, "read.fonts.FontInfo._builtin_names")
                     self._builtin = {}
         return self._builtin
 
@@ -413,7 +440,7 @@ class FontInfo:
         """Do glyph-number names ("uni00000013") stand at codes below the
         space - codes given out afresh, not the characters' own?"""
         if not hasattr(self, "_renum_glyphs"):
-            self._renum_glyphs = any(k < 0x20 and re.fullmatch(r"uni[0-9A-Fa-f]{8}", v)
+            self._renum_glyphs = any(k < 0x20 and re.fullmatch(r"uni[0-9A-Fa-f]{4}(?:[0-9A-Fa-f]{4})?", v)
                                      for k, v in self.diffs.items())
         return self._renum_glyphs
 
@@ -424,9 +451,8 @@ class FontInfo:
             info = resolve1(df.get("CIDSystemInfo")) or {}
             o = resolve1(info.get("Ordering"))
             return o.decode("latin1") if isinstance(o, bytes) else str(o or "")
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+            tolerate(fault, "read.fonts.FontInfo._ordering")
             return ""
 
     def _checked(self, c: int, u: str, umap: Any) -> str:
@@ -484,7 +510,21 @@ class FontInfo:
         twins = [k for k, v in umap.cid2unichr.items() if v == u and k != c]
         if not twins or all(abs(self.widths.get(k, 0) - self.widths.get(c, 0)) < 1 for k in twins):
             return u
-        return _ligature(c, glyphs, umap) or "\ufffd"
+        return ligature_of(c, glyphs, umap) or "\ufffd"
+
+    def _stale_map(self, umap: Any) -> bool:
+        """Is the ToUnicode map of a Type 3 font written for other codes
+        than the font's: half its codes or more past the font's last one?
+        Ghostscript renumbers the glyphs of matplotlib's Type 3 fonts from 0
+        and keeps the old map (pdf-stress seed 20's 65f287f0298a: code 0,
+        /uniFB00, mapped to the mu of the old code 0)."""
+        if not hasattr(self, "_stale"):
+            last = resolve1(self._spec.get("LastChar"))
+            codes = list(getattr(umap, "cid2unichr", {}))
+            self._stale = getattr(resolve1(self._spec.get("Subtype")), "name", None) == "Type3" and \
+                isinstance(last, int) and len(codes) >= _STALE_MIN and \
+                sum(1 for k in codes if k > last) >= _STALE_FRAC * len(codes)
+        return self._stale
 
     def _renumbered(self, umap: Any) -> bool:
         if not hasattr(self, "_renum"):
@@ -516,15 +556,10 @@ class FontInfo:
         return float(_HELVETICA.get(u, 556))
 
 
-def _controls(u: str) -> bool:
-    """Does the text hold control characters?"""
-    return any(ord(ch) < 0x20 or 0x7F <= ord(ch) < 0xA0 for ch in u)
-
-
 def _printable(u: str) -> str:
     """Text without control characters (codes no map explains come out as
     them: they are dropped, so that an unreadable label is no label)."""
-    if u and _controls(u):
+    if u and controls(u):
         return "".join(ch for ch in u if not (ord(ch) < 0x20 or 0x7F <= ord(ch) < 0xA0))
     return u
 
@@ -555,9 +590,8 @@ class GlyphProgram:
     def load(spec: FontSpec) -> GlyphProgram | None:
         try:
             return GlyphProgram._load(spec)
-        except MemoryError:            # (running out is no fault of the file: memory.py)
-            raise
-        except Exception:  # noqa: BLE001 - a broken font program: no help from it
+        except Exception as fault:  # noqa: BLE001 - a broken font program: no help from it
+            tolerate(fault, "read.fonts.GlyphProgram.load")
             return None
 
     @staticmethod
@@ -641,7 +675,7 @@ def _program_unicode(data: bytes, kind: str) -> dict[int, str]:
                         out[g] = chr(cp)       # (the smallest code point wins)
     for g, name in enumerate(names):
         if g not in out and name and not name.startswith((".", "glyph", "cid")):
-            u = toUnicode(name.split(".")[0])  # "zero.numr" -> "0"
+            u = to_unicode(name.split(".")[0])  # "zero.numr" -> "0"
             if u and all(ord(ch) >= 0x20 for ch in u):
                 out[g] = u
     return out
@@ -702,112 +736,10 @@ def _mac_order_cids(top: Any, names: list[str]) -> dict[int, str]:
     out = {}
     for cid in cids:
         if cid < len(standardGlyphOrder):
-            u = toUnicode(standardGlyphOrder[cid])
+            u = to_unicode(standardGlyphOrder[cid])
             if u and all(ord(ch) >= 0x20 for ch in u):
                 out[cid] = u
     return out
-
-
-# Glyphs known by outline.  Some producers rename the glyphs of a subset
-# ("s0" ... "s9" in PostScript copies of TrueType fonts, "Helvetica+T42"),
-# leaving no character name; the same glyphs drawn under their real names
-# ("five") are usually in the same font program, or in another subset of
-# the same font on the page.  The interpreter registers the fonts of every
-# resource dictionary it meets (register_fonts), so that a subset met
-# before its sibling can still use it.
-# (page caches: emptied as each page ends, with pdfminer's fonts)
-_SIBLINGS: PageCache[str, list[FontSpec]] = PageCache()     # base name without the subset prefix -> [font spec]
-_OUTLINES: PageCache[int, dict[str, Any]] = PageCache()     # id(font spec) -> {glyph name: (ops, coords, width)}
-
-
-def _family(base: str) -> str:
-    return base[7:] if len(base) > 7 and base[6] == "+" else base
-
-
-def register_fonts(specs: Iterable[Any]) -> None:
-    """Note font specs (dicts) met in a resource dictionary."""
-    for spec in specs:
-        spec = resolve1(spec)
-        if not isinstance(spec, dict):
-            continue
-        base = getattr(resolve1(spec.get("BaseFont")), "name", None)
-        if base:
-            fam = _SIBLINGS.setdefault(_family(base), [])
-            if all(o is not spec for o in fam):
-                fam.append(spec)
-
-
-def _outlines(spec: FontSpec) -> dict[str, Any]:
-    """{glyph name: (drawing ops, coordinates, advance)} of a simple font's
-    embedded CFF (FontFile3) or TrueType (FontFile2) program, or {}."""
-    key = id(spec)
-    if key in _OUTLINES:
-        return _OUTLINES[key]
-    out = {}
-    try:
-        from fontTools.pens.recordingPen import RecordingPen
-        fd = resolve1(spec.get("FontDescriptor")) or {}
-        st = resolve1(fd.get("FontFile3"))
-        if isinstance(st, PDFStream):
-            from fontTools.cffLib import CFFFontSet
-            cff = CFFFontSet()
-            cff.decompile(io.BytesIO(st.get_data()), None)
-            cs = cff[cff.fontNames[0]].CharStrings
-            for name in cs.keys():   # (a fontTools CharStrings: iterating it gives no names)  # noqa: SIM118
-                pen = RecordingPen()
-                cs[name].draw(pen)
-                out[name] = (tuple(op for op, _ in pen.value),
-                             tuple(v for _, pts in pen.value for q in pts for v in q),
-                             getattr(cs[name], "width", 0) or 0)
-        else:
-            st = resolve1(fd.get("FontFile2"))
-            if isinstance(st, PDFStream):
-                from fontTools.ttLib import TTFont
-                tt = TTFont(io.BytesIO(st.get_data()))
-                gs = tt.getGlyphSet()
-                for name in tt.getGlyphOrder():
-                    pen = RecordingPen()
-                    gs[name].draw(pen)
-                    out[name] = (tuple(op for op, _ in pen.value),
-                                 tuple(v for _, pts in pen.value for q in pts for v in q),
-                                 tt["hmtx"][name][0])
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - no program, or one fontTools cannot read
-        out = {}
-    _OUTLINES[key] = out
-    return out
-
-
-_PLUS_CORNERS = 12        # a plus sign: one outline of 12 corners
-_MINUS_ASPECT_MIN = 2.5   # a minus sign: one rectangle 2.5 times as wide as tall or more
-_PLUS_TURN_FRAC = 0.05    # a plus sign turned a quarter onto itself within 5% of its size
-
-
-def shape_char(spec: FontSpec, cid: int) -> str:
-    """The character a glyph of a CID-keyed CFF font draws, known by its
-    outline alone (_shape_of).  For a composite font whose ToUnicode map
-    gives a private-use code (XeTeX: the "+" of matplotlib's offset
-    "+1e6" in the user's matplotlib-pgfxelatex-sigdigits)."""
-    try:
-        desc = resolve1(spec.get("DescendantFonts"))
-        d = resolve1(desc[0]) if isinstance(desc, list) and desc else None
-        if not isinstance(d, dict):
-            return ""
-        got = _outlines(d).get(f"cid{cid:05d}")
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
-        return ""
-    if not got:
-        return ""
-    ops, coords, _width = got
-    if any(op not in ("moveTo", "lineTo", "closePath") for op in ops) or ops.count("moveTo") != 1:
-        return ""
-    return _shape_of([(coords[k], coords[k + 1]) for k in range(0, len(coords), 2)])
-
-
-_T3_NUM = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
 
 
 # TeX's ligatures in its text fonts: Cork (T1) codes 27 to 31, the
@@ -828,46 +760,6 @@ def _pk_ligature(spec: FontSpec, name: Any, c: int) -> str | None:
     return _TEX_LIGATURES[c] if getattr(resolve1(spec.get("Subtype")), "name", None) == "Type3" else None
 
 
-def type3_shape_char(spec: FontSpec, name: Any) -> str:
-    """The character Type 3 glyph `name` draws, known by its procedure's
-    outline alone (_shape_of): one path of m, l and h, filled.  For a
-    Type 3 font whose ToUnicode map gives a private-use code (Chrome: the
-    "+" of matplotlib's offset "+1e6" in the user's
-    matplotlib-svgtext-chrome-sigdigits, glyph g601)."""
-    try:
-        procs = resolve1(spec.get("CharProcs")) or {}
-        st = resolve1(procs.get(name))
-        if not isinstance(st, PDFStream):
-            return ""
-        data = st.get_data()
-        d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
-        toks = re.findall(rb"(" + _T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
-    except MemoryError:
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
-        return ""
-    # (cairo's copies - pdftocairo - wrap each glyph in q ... Q, end it with
-    # a bare move before the fill and draw a bar with re)
-    subs: list[list[tuple[float, float]]] = []
-    nums: list[float] = []
-    for num, op in toks:
-        if num:
-            nums.append(float(num))
-            continue
-        if op == b"m" and len(nums) == 2:
-            subs.append([(nums[0], nums[1])])
-        elif op == b"l" and len(nums) == 2 and subs:
-            subs[-1].append((nums[0], nums[1]))
-        elif op == b"re" and len(nums) == 4:
-            x, y, w, h = nums
-            subs.append([(x, y), (x + w, y), (x + w, y + h), (x, y + h)])
-        elif op not in (b"h", b"f", b"f*", b"F", b"q", b"Q") or nums:
-            return ""
-        nums = []
-    drawn = [sp for sp in subs if len(sp) > 1]
-    return _shape_of(drawn[0]) if len(drawn) == 1 else ""
-
-
 def _type3_outline(spec: FontSpec, name: Any) -> list[list[tuple[float, float]]] | None:
     """The filled outline Type 3 glyph `name`'s procedure draws (m, l, c,
     v, y, re and h, in q ... Q; curves flattened), through the font's
@@ -882,10 +774,9 @@ def _type3_outline(spec: FontSpec, name: Any) -> list[list[tuple[float, float]]]
         m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
         data = st.get_data()
         d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
-        toks = re.findall(rb"(" + _T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
-    except MemoryError:
-        raise
-    except Exception:  # noqa: BLE001 - malformed PDF data can raise anything
+        toks = re.findall(rb"(" + T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
+    except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
+        tolerate(fault, "read.fonts._type3_outline")
         return None
 
     def put(x: float, y: float) -> tuple[float, float]:
@@ -913,8 +804,8 @@ def _type3_outline(spec: FontSpec, name: Any) -> list[list[tuple[float, float]]]
             else:
                 p1, p2, p3 = (nums[0], nums[1]), (nums[2], nums[3]), (nums[2], nums[3])
             p0 = cur
-            for i in range(1, _CURVE_STEPS + 1):
-                t = i / _CURVE_STEPS
+            for i in range(1, CURVE_STEPS + 1):
+                t = i / CURVE_STEPS
                 u = 1 - t
                 subs[-1].append(put(u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
                                     u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]))
@@ -927,135 +818,8 @@ def _type3_outline(spec: FontSpec, name: Any) -> list[list[tuple[float, float]]]
         elif op not in (b"h", b"q", b"Q", b"n") or nums:
             return None
         nums = []
-    return [sp for sp in subs if len(sp) > 2] if filled else None
-
-
-def _shape_of(pts: list[tuple[float, float]]) -> str:
-    """The character one closed outline of lines draws: "+" (12 corners,
-    every edge level or upright, the same turned a quarter), "-" (one
-    rectangle much wider than tall); "" for any other."""
-    if len(pts) > 1 and pts[-1] == pts[0]:
-        pts = pts[:-1]
-    if len(pts) < 4:
-        return ""
-    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
-    w, h = max(xs) - min(xs), max(ys) - min(ys)
-    if w <= 0 or h <= 0:
-        return ""
-    if not all(a[0] == b[0] or a[1] == b[1] for a, b in zip(pts, pts[1:] + pts[:1])):
-        return ""
-    if len(pts) == 4 and w >= _MINUS_ASPECT_MIN * h:
-        return "-"
-    if len(pts) == _PLUS_CORNERS and abs(w - h) <= _PLUS_TURN_FRAC * max(w, h):
-        # (the same turned a quarter, within 5% of its size: Inter's
-        # upright stem is 169 units, its level one 159)
-        cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-        tol = _PLUS_TURN_FRAC * max(w, h)
-        if all(min(abs(cx - (y - cy) - u) + abs(cy + (x - cx) - v) for u, v in pts) <= tol for x, y in pts):
-            return "+"
-    return ""
-
-
-def outline_twin(spec: FontSpec, base: str, name: str) -> str:
-    """The character of glyph `name` (a name that is no character name) of
-    the font `spec`: a blank glyph with an advance is a space; otherwise
-    the character of the one named glyph, in this font or a sibling subset,
-    drawn with the same operations at coordinates within 2 units (subsets
-    re-encoded with rounding).  "" if none or several characters fit."""
-    mine = _outlines(spec).get(name)
-    if mine is None:
-        return ""
-    ops, coords, width = mine
-    if not ops:
-        return " " if width > 0 else ""
-    found = set()
-    for other in [spec] + [o for o in _SIBLINGS.get(_family(base), ()) if o is not spec]:
-        for gname, (o_ops, o_coords, _) in _outlines(other).items():
-            if o_ops != ops or len(o_coords) != len(coords):
-                continue
-            u = toUnicode(gname.split(".")[0])
-            if not u or _controls(u) or len(u) != 1:
-                continue
-            if all(abs(a - b) <= 2 for a, b in zip(coords, o_coords)):
-                found.add(u)
-        if found:
-            break                      # (the font's own glyphs first)
-    return found.pop() if len(found) == 1 else ""
-
-
-# standard Latin ligatures, as lost by producers that cannot name them
-_LIGATURE_SEQS = ("ff", "fi", "fl", "ffi", "ffl", "ft", "fft", "fj", "fb", "fh", "fk",
-                  "tt", "ti", "tf", "tz", "st", "ct")
-
-
-_LIGATURE_TOL = 0.02      # a ligature's outline matches within 2% of the em
-_LIGATURE_ADVANCE = 0.03  # its advance the sum of its letters' within 3%
-
-
-def _ligature(c: int, glyphs: dict[int, dict[str, Any]], umap: Any) -> str:
-    """The letters of the ligature glyph of code c, from the font's other
-    glyphs: a ligature starts where its first letter starts (same left
-    edge), spans the letters' heights and is about as wide as they are
-    together (within 3%; letters are drawn closer in a ligature).  "" unless
-    exactly one standard ligature fits."""
-    g = glyphs.get(c)
-    if g is None or g["contours"] == 0:
-        return ""
-    letters = {}
-    for k, v in umap.cid2unichr.items():
-        if k != c and len(v) == 1 and k in glyphs and glyphs[k]["contours"] != 0:
-            letters.setdefault(v, glyphs[k])
-    tol = _LIGATURE_TOL * g["upem"]
-    fits = []
-    for seq in _LIGATURE_SEQS:
-        found = [letters.get(ch) for ch in seq]
-        ms = [m for m in found if m is not None]
-        if len(ms) < len(found):
-            continue
-        if abs(g["xmin"] - ms[0]["xmin"]) <= tol and \
-                abs(g["ymax"] - max(m["ymax"] for m in ms)) <= tol and \
-                abs(g["ymin"] - min(m["ymin"] for m in ms)) <= tol and \
-                abs(g["advance"] - sum(m["advance"] for m in ms)) <= _LIGATURE_ADVANCE * g["advance"]:
-            fits.append(seq)
-    return fits[0] if len(fits) == 1 else ""
-
-
-def outline_ligature(spec: FontSpec, name: str) -> str:
-    """The letters of glyph `name` (a made-up name, no character, no
-    ToUnicode entry) when its outline is a standard ligature of the font's
-    own named letters: the same tests as _ligature, on the outlines of the
-    embedded CFF or TrueType program (argumentative_theory-predictions_
-    evidence-007: Office's Calibri subset encodes its "ti" ligature as
-    /g415 with no ToUnicode entry - "Lie detec?on", "Forecas?ng").  ""
-    unless exactly one ligature fits."""
-    outs = _outlines(spec)
-    mine = outs.get(name)
-    if mine is None or not mine[0]:
-        return ""
-
-    def metrics(o: Any) -> dict[str, Any] | None:
-        coords = o[1]
-        if not o[0] or len(coords) < 2:
-            return None
-        xs, ys = coords[0::2], coords[1::2]
-        return {"contours": 1, "advance": o[2], "upem": 1000,
-                "xmin": min(xs), "ymin": min(ys), "xmax": max(xs), "ymax": max(ys)}
-    glyphs: dict[int, dict[str, Any]] = {}
-    chars: dict[int, str] = {}
-    for k, (gname, o) in enumerate(outs.items()):
-        u = toUnicode(gname.split(".")[0])
-        m = metrics(o)
-        if m is not None and u and len(u) == 1 and not _controls(u):
-            glyphs[k + 1] = m
-            chars[k + 1] = u
-    me = metrics(mine)
-    if me is None:
-        return ""
-    glyphs[0] = me
-
-    class _Map:
-        cid2unichr = chars
-    return _ligature(0, glyphs, _Map())
+    # (a procedure that draws nothing at all is a space's: [])
+    return [sp for sp in subs if len(sp) > 2] if filled or not subs else None
 
 
 def _simple_glyph_metrics(spec: FontSpec) -> dict[int, dict[str, Any]] | None:
@@ -1069,7 +833,7 @@ def _simple_glyph_metrics(spec: FontSpec) -> dict[int, dict[str, Any]] | None:
         if not isinstance(st, PDFStream):
             return None
         tt = TTFont(io.BytesIO(st.get_data()))
-        cmap = {}
+        cmap: dict[int, str] = {}
         for t in tt["cmap"].tables:
             if (t.platformID, t.platEncID) in ((1, 0), (3, 0)):
                 for code, name in t.cmap.items():
@@ -1085,9 +849,8 @@ def _simple_glyph_metrics(spec: FontSpec) -> dict[int, dict[str, Any]] | None:
                          "xmin": getattr(gl, "xMin", 0), "ymin": getattr(gl, "yMin", 0),
                          "xmax": getattr(gl, "xMax", 0), "ymax": getattr(gl, "yMax", 0)}
         return out
-    except MemoryError:            # (running out is no fault of the file: memory.py)
-        raise
-    except Exception:  # noqa: BLE001 - no program, or one fontTools cannot read
+    except Exception as fault:  # noqa: BLE001 - no program, or one fontTools cannot read
+        tolerate(fault, "read.fonts._simple_glyph_metrics")
         return None
 
 
@@ -1126,6 +889,13 @@ def _type3_bar(spec: FontSpec, name: Any) -> Any:
 
 _MATRIX_LO = 0.0009  # a matrix scaling by about 0.001 (1000 units to the em)
 _MATRIX_HI = 0.0011  # (the largest such scale)
+_TT_UNITS = 2048.0   # a TrueType font's units to the em
+_TT_TENTH = 10.0     # a matrix of 10 / 2048, Ghostscript's Type 3 copies (0.004883)
+_TT_OFF = 0.001      # within a thousandth (0.00002)
+_OWN_SIZE_TOL = 0.01   # stress-cairo-powers: a Type 3 matrix of 1 within 1%
+_DIGIT_EMS = 0.72      # digits are 0.72 em tall (DejaVu Sans 0.74, Helvetica 0.71)
+_DIGITS = frozenset("0123456789")
+_D1_RE = re.compile(rb"\s*\S+\s+\S+\s+\S+\s+(\S+)\s+\S+\s+(\S+)\s+d1\b")
 _BBOX_EMS = 1.3      # a font's box is taken for 1.3 em tall
 
 
@@ -1141,16 +911,27 @@ def _type3_em(spec: FontSpec, diffs: dict[int, str]) -> float:
     glyphs a0, a1 ... - keep their size).  no.ntnu_inspera_146721987_
     149459097-040's matplotlib labels (glyphs zero, one, A ..., a matrix of
     0.004883) were 0.6 pt and read as no labels; zheng-phd-143's labels,
-    glyphs named by their codes (s97 ...), 0.7 pt (_code_named)."""
+    glyphs named by their codes (s97 ...), 0.7 pt (_code_named).  Nor for
+    one whose glyphs advance by over 1.5 em each, whatever their names: no
+    font's do (cairo's copies of matplotlib's PostScript fonts, a matrix
+    of 1 and glyphs 6 units wide at /Tf 1 - pdf-stress seed 20's
+    a5e6c4aaf583, its labels 0.4 pt)."""
     try:
-        if getattr(resolve1(spec.get("Subtype")), "name", None) != "Type3" or not diffs or \
-                not all(re.fullmatch(r"uni[0-9A-Fa-f]{8}", v) or v in AGL2UV or _code_named(k, v)
+        if getattr(resolve1(spec.get("Subtype")), "name", None) != "Type3" or not diffs:
+            return 1.0
+        if not _wide_advances(spec) and not all(re.fullmatch(r"uni[0-9A-Fa-f]{4}(?:[0-9A-Fa-f]{4})?", v) or in_glyph_list(v) or v in _LIGATURE_NAMES or _code_named(k, v)
                         for k, v in diffs.items()):
             return 1.0                    # (only copies of TrueType text fonts)
         m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
         d = math.hypot(m[2], m[3])
         if _MATRIX_LO <= d <= _MATRIX_HI:
             return 1.0                    # (1 000 units to the em, as in other fonts)
+        # (TrueType's 2 048 units to the em at a tenth of the size, told by
+        # the matrix: DejaVu Sans's box is 1.7 em - pdf-stress seed 18's
+        # da05971e2e5b, 6.9 pt numbers taken for 9.0, set 0.6 pt too high)
+        em = d * _TT_UNITS
+        if abs(em - _TT_TENTH) <= _TT_OFF * _TT_TENTH:
+            return em
         bb = [float(resolve1(v)) for v in resolve1(spec.get("FontBBox"))]
         h = abs(bb[3] - bb[1]) * d
         return h / _BBOX_EMS if h > 0 else 1.0
@@ -1158,6 +939,25 @@ def _type3_em(spec: FontSpec, diffs: dict[int, str]) -> float:
         return 1.0
 
 
+_WIDE_ADVANCE_EMS = 1.5  # pdf-stress seed 20, a5e6c4aaf583: glyphs advancing over 1.5 em (6.4), five or more
+_WIDE_GLYPHS_MIN = 5
+
+
+def _wide_advances(spec: FontSpec) -> bool:
+    """Is a Type 3 font's median advance width over 1.5 of what a size of 1
+    would make its em?  Of fonts whose characters are given only
+    (short-years' dvips-like bitmap fonts, a0, a1 ..., are drawn at their
+    size; their marks stay no words)."""
+    if "ToUnicode" not in spec:
+        return False
+    ws = sorted(float(resolve1(w)) for w in resolve1(spec.get("Widths")) or [] if float(resolve1(w)) > 0)
+    m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
+    return len(ws) >= _WIDE_GLYPHS_MIN and ws[len(ws) // 2] * math.hypot(m[0], m[1]) > _WIDE_ADVANCE_EMS
+
+
+_LIGATURE_NAMES = frozenset({"ff", "fi", "fl", "ffi", "ffl"})   # (not in the parser's Adobe Glyph List)
+_STALE_MIN = 4      # a ToUnicode map judged stale by 4 codes or more
+_STALE_FRAC = 0.5   # half of them past the font's last code (pdf-stress seed 20, 65f287f0298a: 23 of 27)
 _CODE_NAMED_MIN = 32   # glyphs named by their own code: printable codes only (zheng-phd-143)
 
 

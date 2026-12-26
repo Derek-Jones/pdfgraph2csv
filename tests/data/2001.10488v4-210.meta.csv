@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,SP500 MS Plot for 4th M,10.3,"MS Plot (or ""law of large numbers for p moments"") for p = 4 for the SP500 compared to p = 4 for a Gaussian and stochastic volatility for a matching Kurtosis ( 30) over the entire period. Convergence, if any, does not take place in any reasonable time. MS Plot for moment p = 3 for the SP500 compared to p = 4 for a Gaussian. We can safely say that the 4",,,17278,5000,15000,0.2,1
+1,2,,10.4,"The ""Lindy test"" or Condexp, using the conditional expectation below K as K varies as test of scalability. As we move K, the measure should drop.",,,1267,0.04,0.1,1.4,1.7

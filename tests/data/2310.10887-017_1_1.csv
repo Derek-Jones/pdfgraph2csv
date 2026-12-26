@@ -1,0 +1,460 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,bar,State,0,0-7,(a) mtl package evolution usage,24.4845361,dimgray,#696969,24%
+1,1,bar,Reader,0,0-7,(a) mtl package evolution usage,41.4948453,gray,#808080,17%
+1,1,bar,Trans,0,0-7,(a) mtl package evolution usage,53.8659794,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,0-7,(a) mtl package evolution usage,64.1752577,silver,#c0c0c0,10%
+1,1,bar,Error,0,0-7,(a) mtl package evolution usage,79.6391753,lightgray,#d3d3d3,15%
+1,1,bar,Identity,0,0-7,(a) mtl package evolution usage,87.3711341,whitesmoke,#f5f5f5,8% 0%
+1,1,bar,RWS,0,0-7,(a) mtl package evolution usage,93.5567011,white,#ffffff,6%
+1,1,bar,Continuation and List,0,0-7,(a) mtl package evolution usage,100,snow,#fffafa,6%
+1,1,bar,State,0,2-22,(a) mtl package evolution usage,25.1063829,dimgray,#696969,25%
+1,1,bar,Reader,0,2-22,(a) mtl package evolution usage,42.3404256,gray,#808080,17%
+1,1,bar,Trans,0,2-22,(a) mtl package evolution usage,55.319149,darkgray,#a9a9a9,13%
+1,1,bar,Writer,0,2-22,(a) mtl package evolution usage,66.1702127,silver,#c0c0c0,11%
+1,1,bar,Error,0,2-22,(a) mtl package evolution usage,80,lightgray,#d3d3d3,14%
+1,1,bar,Except,0,2-22,(a) mtl package evolution usage,80.6382979,gainsboro,#dcdcdc,1%
+1,1,bar,Identity,0,2-22,(a) mtl package evolution usage,88.5106383,whitesmoke,#f5f5f5,8%
+1,1,bar,RWS,0,2-22,(a) mtl package evolution usage,94.4680851,white,#ffffff,6%
+1,1,bar,Continuation and List,0,2-22,(a) mtl package evolution usage,100,snow,#fffafa,6%
+1,1,bar,State,0,3-22,(a) mtl package evolution usage,24.7960849,dimgray,#696969,25%
+1,1,bar,Reader,0,3-22,(a) mtl package evolution usage,43.2300164,gray,#808080,18%
+1,1,bar,Trans,0,3-22,(a) mtl package evolution usage,57.4225122,darkgray,#a9a9a9,14%
+1,1,bar,Writer,0,3-22,(a) mtl package evolution usage,68.5154976,silver,#c0c0c0,11%
+1,1,bar,Error,0,3-22,(a) mtl package evolution usage,80.2610113,lightgray,#d3d3d3,12%
+1,1,bar,Except,0,3-22,(a) mtl package evolution usage,81.8923327,gainsboro,#dcdcdc,2%
+1,1,bar,Identity,0,3-22,(a) mtl package evolution usage,90.538336,whitesmoke,#f5f5f5,9%
+1,1,bar,RWS,0,3-22,(a) mtl package evolution usage,95.5954322,white,#ffffff,5%
+1,1,bar,Continuation and List,0,3-22,(a) mtl package evolution usage,100,snow,#fffafa,4%
+1,1,bar,State,0,6-35,(a) mtl package evolution usage,24.5594713,dimgray,#696969,25%
+1,1,bar,Reader,0,6-35,(a) mtl package evolution usage,43.0616741,gray,#808080,19%
+1,1,bar,Trans,0,6-35,(a) mtl package evolution usage,57.7092511,darkgray,#a9a9a9,15%
+1,1,bar,Writer,0,6-35,(a) mtl package evolution usage,68.6123348,silver,#c0c0c0,11%
+1,1,bar,Error,0,6-35,(a) mtl package evolution usage,78.5242292,lightgray,#d3d3d3,10%
+1,1,bar,Except,0,6-35,(a) mtl package evolution usage,82.9295154,gainsboro,#dcdcdc,4%
+1,1,bar,Identity,0,6-35,(a) mtl package evolution usage,90.1982379,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,6-35,(a) mtl package evolution usage,95.5947136,white,#ffffff,5%
+1,1,bar,Continuation and List,0,6-35,(a) mtl package evolution usage,100,snow,#fffafa,4%
+1,1,bar,State,0,7-24,(a) mtl package evolution usage,24.6740222,dimgray,#696969,25%
+1,1,bar,Reader,0,7-24,(a) mtl package evolution usage,43.5305917,gray,#808080,19%
+1,1,bar,Trans,0,7-24,(a) mtl package evolution usage,56.3691073,darkgray,#a9a9a9,13%
+1,1,bar,Writer,0,7-24,(a) mtl package evolution usage,67.9037111,silver,#c0c0c0,12%
+1,1,bar,Error,0,7-24,(a) mtl package evolution usage,77.231695,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,7-24,(a) mtl package evolution usage,81.9458375,gainsboro,#dcdcdc,5%
+1,1,bar,Identity,0,7-24,(a) mtl package evolution usage,89.2678034,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,7-24,(a) mtl package evolution usage,94.7843531,white,#ffffff,6%
+1,1,bar,Continuation and List,0,7-24,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,9-21,(a) mtl package evolution usage,24.3830208,dimgray,#696969,24%
+1,1,bar,Reader,0,9-21,(a) mtl package evolution usage,44.0276408,gray,#808080,20%
+1,1,bar,Trans,0,9-21,(a) mtl package evolution usage,57.0582428,darkgray,#a9a9a9,13%
+1,1,bar,Writer,0,9-21,(a) mtl package evolution usage,68.213228,silver,#c0c0c0,11%
+1,1,bar,Error,0,9-21,(a) mtl package evolution usage,77.3938795,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,9-21,(a) mtl package evolution usage,82.7245804,gainsboro,#dcdcdc,5%
+1,1,bar,Identity,0,9-21,(a) mtl package evolution usage,89.5360316,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,9-21,(a) mtl package evolution usage,94.9654492,white,#ffffff,5%
+1,1,bar,Continuation and List,0,9-21,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,11-22,(a) mtl package evolution usage,25.07837,dimgray,#696969,25%
+1,1,bar,Reader,0,11-22,(a) mtl package evolution usage,44.723093,gray,#808080,20%
+1,1,bar,Trans,0,11-22,(a) mtl package evolution usage,57.4712645,darkgray,#a9a9a9,13%
+1,1,bar,Writer,0,11-22,(a) mtl package evolution usage,67.9205851,silver,#c0c0c0,10%
+1,1,bar,Error,0,11-22,(a) mtl package evolution usage,77.1159875,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,11-22,(a) mtl package evolution usage,82.7586206,gainsboro,#dcdcdc,6%
+1,1,bar,Identity,0,11-22,(a) mtl package evolution usage,90.1776385,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,11-22,(a) mtl package evolution usage,95.506792,white,#ffffff,5%
+1,1,bar,Continuation and List,0,11-22,(a) mtl package evolution usage,100,snow,#fffafa,4%
+1,1,bar,State,0,12-14,(a) mtl package evolution usage,23.5428572,dimgray,#696969,24%
+1,1,bar,Reader,0,12-14,(a) mtl package evolution usage,43.4285715,gray,#808080,20%
+1,1,bar,Trans,0,12-14,(a) mtl package evolution usage,55.5428572,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,12-14,(a) mtl package evolution usage,65.9428571,silver,#c0c0c0,10%
+1,1,bar,Error,0,12-14,(a) mtl package evolution usage,75.9999999,lightgray,#d3d3d3,10%
+1,1,bar,Except,0,12-14,(a) mtl package evolution usage,81.4857142,gainsboro,#dcdcdc,5%
+1,1,bar,Identity,0,12-14,(a) mtl package evolution usage,89.3714286,whitesmoke,#f5f5f5,8%
+1,1,bar,RWS,0,12-14,(a) mtl package evolution usage,94.8571429,white,#ffffff,5%
+1,1,bar,Continuation and List,0,12-14,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,12-26,(a) mtl package evolution usage,23.476298,dimgray,#696969,23%
+1,1,bar,Reader,0,12-26,(a) mtl package evolution usage,43.4537247,gray,#808080,20%
+1,1,bar,Trans,0,12-26,(a) mtl package evolution usage,55.7562077,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,12-26,(a) mtl package evolution usage,66.2528217,silver,#c0c0c0,10%
+1,1,bar,Error,0,12-26,(a) mtl package evolution usage,76.0722348,lightgray,#d3d3d3,10%
+1,1,bar,Except,0,12-26,(a) mtl package evolution usage,81.7155756,gainsboro,#dcdcdc,6%
+1,1,bar,Identity,0,12-26,(a) mtl package evolution usage,89.503386,whitesmoke,#f5f5f5,8%
+1,1,bar,RWS,0,12-26,(a) mtl package evolution usage,94.9209933,white,#ffffff,5%
+1,1,bar,Continuation and List,0,12-26,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,13-11,(a) mtl package evolution usage,24.3741766,dimgray,#696969,24%
+1,1,bar,Reader,0,13-11,(a) mtl package evolution usage,45.3227931,gray,#808080,21%
+1,1,bar,Trans,0,13-11,(a) mtl package evolution usage,56.916996,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,13-11,(a) mtl package evolution usage,66.6666666,silver,#c0c0c0,10%
+1,1,bar,Error,0,13-11,(a) mtl package evolution usage,75.7575758,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,13-11,(a) mtl package evolution usage,82.8722003,gainsboro,#dcdcdc,7%
+1,1,bar,Identity,0,13-11,(a) mtl package evolution usage,89.8550724,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,13-11,(a) mtl package evolution usage,94.9934124,white,#ffffff,5%
+1,1,bar,Continuation and List,0,13-11,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,13-19,(a) mtl package evolution usage,24.4444445,dimgray,#696969,24%
+1,1,bar,Reader,0,13-19,(a) mtl package evolution usage,45.4901962,gray,#808080,21%
+1,1,bar,Trans,0,13-19,(a) mtl package evolution usage,56.9934641,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,13-19,(a) mtl package evolution usage,66.7973856,silver,#c0c0c0,10%
+1,1,bar,Error,0,13-19,(a) mtl package evolution usage,75.6862745,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,13-19,(a) mtl package evolution usage,82.875817,gainsboro,#dcdcdc,7%
+1,1,bar,Identity,0,13-19,(a) mtl package evolution usage,89.8039215,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,13-19,(a) mtl package evolution usage,94.9019608,white,#ffffff,5%
+1,1,bar,Continuation and List,0,13-19,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,14-27,(a) mtl package evolution usage,24.0893068,dimgray,#696969,24%
+1,1,bar,Reader,0,14-27,(a) mtl package evolution usage,45.2408932,gray,#808080,21%
+1,1,bar,Trans,0,14-27,(a) mtl package evolution usage,55.8166864,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,14-27,(a) mtl package evolution usage,66.039953,silver,#c0c0c0,10%
+1,1,bar,Error,0,14-27,(a) mtl package evolution usage,74.9706229,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,14-27,(a) mtl package evolution usage,83.078731,gainsboro,#dcdcdc,8%
+1,1,bar,Identity,0,14-27,(a) mtl package evolution usage,89.8942421,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,14-27,(a) mtl package evolution usage,94.7121034,white,#ffffff,5%
+1,1,bar,Continuation and List,0,14-27,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,15-3,(a) mtl package evolution usage,24.0343348,dimgray,#696969,24%
+1,1,bar,Reader,0,15-3,(a) mtl package evolution usage,45.6366237,gray,#808080,22%
+1,1,bar,Trans,0,15-3,(a) mtl package evolution usage,56.2231761,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,15-3,(a) mtl package evolution usage,65.6652361,silver,#c0c0c0,9%
+1,1,bar,Error,0,15-3,(a) mtl package evolution usage,74.5350501,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,15-3,(a) mtl package evolution usage,82.5464949,gainsboro,#dcdcdc,8%
+1,1,bar,Identity,0,15-3,(a) mtl package evolution usage,89.2703862,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,15-3,(a) mtl package evolution usage,94.5636623,white,#ffffff,5%
+1,1,bar,Continuation and List,0,15-3,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,16-11,(a) mtl package evolution usage,24.3523317,dimgray,#696969,24%
+1,1,bar,Reader,0,16-11,(a) mtl package evolution usage,45.5958549,gray,#808080,21%
+1,1,bar,Trans,0,16-11,(a) mtl package evolution usage,56.6062177,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,16-11,(a) mtl package evolution usage,66.3212435,silver,#c0c0c0,10%
+1,1,bar,Error,0,16-11,(a) mtl package evolution usage,74.6113991,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,16-11,(a) mtl package evolution usage,83.419689,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,16-11,(a) mtl package evolution usage,90.1554403,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,16-11,(a) mtl package evolution usage,95.0777202,white,#ffffff,5%
+1,1,bar,Continuation and List,0,16-11,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,16-31,(a) mtl package evolution usage,24.3073048,dimgray,#696969,24%
+1,1,bar,Reader,0,16-31,(a) mtl package evolution usage,45.465995,gray,#808080,21%
+1,1,bar,Trans,0,16-31,(a) mtl package evolution usage,56.5491185,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,16-31,(a) mtl package evolution usage,66.4987405,silver,#c0c0c0,10%
+1,1,bar,Error,0,16-31,(a) mtl package evolution usage,74.6851386,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,16-31,(a) mtl package evolution usage,83.627204,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,16-31,(a) mtl package evolution usage,90.4282115,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,16-31,(a) mtl package evolution usage,95.2141059,white,#ffffff,5%
+1,1,bar,Continuation and List,0,16-31,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,17-2,(a) mtl package evolution usage,24.4360903,dimgray,#696969,24%
+1,1,bar,Reader,0,17-2,(a) mtl package evolution usage,45.2380952,gray,#808080,21%
+1,1,bar,Trans,0,17-2,(a) mtl package evolution usage,55.764411,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,17-2,(a) mtl package evolution usage,65.2882205,silver,#c0c0c0,10%
+1,1,bar,Error,0,17-2,(a) mtl package evolution usage,73.8095239,lightgray,#d3d3d3,9%
+1,1,bar,Except,0,17-2,(a) mtl package evolution usage,83.0827068,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,17-2,(a) mtl package evolution usage,89.7243108,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,17-2,(a) mtl package evolution usage,94.9874687,white,#ffffff,5%
+1,1,bar,Continuation and List,0,17-2,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,18-6,(a) mtl package evolution usage,24.7446084,dimgray,#696969,25%
+1,1,bar,Reader,0,18-6,(a) mtl package evolution usage,45.8569807,gray,#808080,21%
+1,1,bar,Trans,0,18-6,(a) mtl package evolution usage,57.0942112,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,18-6,(a) mtl package evolution usage,66.2883088,silver,#c0c0c0,9%
+1,1,bar,Error,0,18-6,(a) mtl package evolution usage,74.0068104,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,18-6,(a) mtl package evolution usage,83.0874006,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,18-6,(a) mtl package evolution usage,89.8978434,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,18-6,(a) mtl package evolution usage,95.3461975,white,#ffffff,5%
+1,1,bar,Continuation and List,0,18-6,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,18-8,(a) mtl package evolution usage,24.7446084,dimgray,#696969,25%
+1,1,bar,Reader,0,18-8,(a) mtl package evolution usage,45.8569807,gray,#808080,21%
+1,1,bar,Trans,0,18-8,(a) mtl package evolution usage,57.0942112,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,18-8,(a) mtl package evolution usage,66.2883088,silver,#c0c0c0,9%
+1,1,bar,Error,0,18-8,(a) mtl package evolution usage,74.0068104,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,18-8,(a) mtl package evolution usage,83.0874006,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,18-8,(a) mtl package evolution usage,89.8978434,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,18-8,(a) mtl package evolution usage,95.3461975,white,#ffffff,5%
+1,1,bar,Continuation and List,0,18-8,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,18-28,(a) mtl package evolution usage,24.6621622,dimgray,#696969,25%
+1,1,bar,Reader,0,18-28,(a) mtl package evolution usage,46.1711711,gray,#808080,22%
+1,1,bar,Trans,0,18-28,(a) mtl package evolution usage,57.3198198,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,18-28,(a) mtl package evolution usage,66.3288288,silver,#c0c0c0,9%
+1,1,bar,Error,0,18-28,(a) mtl package evolution usage,73.9864865,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,18-28,(a) mtl package evolution usage,82.9954955,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,18-28,(a) mtl package evolution usage,89.527027,whitesmoke,#f5f5f5,7%
+1,1,bar,RWS,0,18-28,(a) mtl package evolution usage,94.9324324,white,#ffffff,5%
+1,1,bar,Continuation and List,0,18-28,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,19-33,(a) mtl package evolution usage,24.2105263,dimgray,#696969,24%
+1,1,bar,Reader,0,19-33,(a) mtl package evolution usage,44.9473684,gray,#808080,21%
+1,1,bar,Trans,0,19-33,(a) mtl package evolution usage,55.7894738,darkgray,#a9a9a9,11%
+1,1,bar,Writer,0,19-33,(a) mtl package evolution usage,65.1578947,silver,#c0c0c0,9%
+1,1,bar,Error,0,19-33,(a) mtl package evolution usage,72.9473684,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,19-33,(a) mtl package evolution usage,82.7368422,gainsboro,#dcdcdc,10%
+1,1,bar,Identity,0,19-33,(a) mtl package evolution usage,89.1578948,whitesmoke,#f5f5f5,6%
+1,1,bar,RWS,0,19-33,(a) mtl package evolution usage,95.0526315,white,#ffffff,6%
+1,1,bar,Continuation and List,0,19-33,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,20-11,(a) mtl package evolution usage,25.0497019,dimgray,#696969,25%
+1,1,bar,Reader,0,20-11,(a) mtl package evolution usage,46.6202783,gray,#808080,22%
+1,1,bar,Trans,0,20-11,(a) mtl package evolution usage,58.4493042,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,20-11,(a) mtl package evolution usage,67.2962227,silver,#c0c0c0,9%
+1,1,bar,Error,0,20-11,(a) mtl package evolution usage,74.8508946,lightgray,#d3d3d3,8%
+1,1,bar,Except,0,20-11,(a) mtl package evolution usage,84.2942345,gainsboro,#dcdcdc,9%
+1,1,bar,Identity,0,20-11,(a) mtl package evolution usage,89.7614314,whitesmoke,#f5f5f5,5%
+1,1,bar,RWS,0,20-11,(a) mtl package evolution usage,95.3280319,white,#ffffff,6%
+1,1,bar,Continuation and List,0,20-11,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,bar,State,0,20-15,(a) mtl package evolution usage,24.9751244,dimgray,#696969,25%
+1,1,bar,Reader,0,20-15,(a) mtl package evolution usage,46.5671642,gray,#808080,22%
+1,1,bar,Trans,0,20-15,(a) mtl package evolution usage,58.5074626,darkgray,#a9a9a9,12%
+1,1,bar,Writer,0,20-15,(a) mtl package evolution usage,67.3631841,silver,#c0c0c0,9%
+1,1,bar,Error,0,20-15,(a) mtl package evolution usage,74.7263682,lightgray,#d3d3d3,7%
+1,1,bar,Except,0,20-15,(a) mtl package evolution usage,84.2786069,gainsboro,#dcdcdc,10%
+1,1,bar,Identity,0,20-15,(a) mtl package evolution usage,89.7512437,whitesmoke,#f5f5f5,5%
+1,1,bar,RWS,0,20-15,(a) mtl package evolution usage,95.3233831,white,#ffffff,6%
+1,1,bar,Continuation and List,0,20-15,(a) mtl package evolution usage,100,snow,#fffafa,5%
+1,1,filled-square,Continuation and List,1,20-15,(a) mtl package evolution usage,99.4982,snow,#fffafa,
+1,1,filled-square,RWS,1,20-15,(a) mtl package evolution usage,95.842,white,#ffffff,
+1,1,filled-square,Identity,1,20-15,(a) mtl package evolution usage,92.1862,whitesmoke,#f5f5f5,
+1,1,filled-square,Except,1,20-15,(a) mtl package evolution usage,88.5304,gainsboro,#dcdcdc,
+1,1,filled-square,Error,1,20-15,(a) mtl package evolution usage,84.8742,lightgray,#d3d3d3,
+1,1,filled-square,Writer,1,20-15,(a) mtl package evolution usage,81.2185,silver,#c0c0c0,
+1,1,filled-square,Trans,1,20-15,(a) mtl package evolution usage,77.5627,darkgray,#a9a9a9,
+1,1,filled-square,Reader,1,20-15,(a) mtl package evolution usage,73.9065,gray,#808080,
+1,1,filled-square,State,1,20-15,(a) mtl package evolution usage,70.2507,dimgray,#696969,
+1,1,bar,State,0,0-7,(b) transformers package evolution usage,15.0141643,dimgray,#696969,15%
+1,1,bar,Reader,0,0-7,(b) transformers package evolution usage,31.1614731,gray,#808080,16%
+1,1,bar,Writer,0,0-7,(b) transformers package evolution usage,44.1926346,darkgray,#a9a9a9,13%
+1,1,bar,Except,0,0-7,(b) transformers package evolution usage,46.4589235,silver,#c0c0c0,2%
+1,1,bar,Identity,0,0-7,(b) transformers package evolution usage,56.0906516,lightgray,#d3d3d3,10%
+1,1,bar,RWS,0,0-7,(b) transformers package evolution usage,63.7393767,gainsboro,#dcdcdc,8%
+1,1,bar,Class,0,0-7,(b) transformers package evolution usage,83.5694051,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,0-7,(b) transformers package evolution usage,88.9518413,white,#ffffff,5%
+1,1,bar,Maybe,0,0-7,(b) transformers package evolution usage,100,snow,#fffafa,11%
+1,1,bar,State,0,2-22,(b) transformers package evolution usage,15.180723,dimgray,#696969,15% 15%
+1,1,bar,Reader,0,2-22,(b) transformers package evolution usage,30.3614459,gray,#808080,
+1,1,bar,Writer,0,2-22,(b) transformers package evolution usage,43.6144579,darkgray,#a9a9a9,13%
+1,1,bar,Except,0,2-22,(b) transformers package evolution usage,48.1927711,silver,#c0c0c0,5%
+1,1,bar,Identity,0,2-22,(b) transformers package evolution usage,57.1084337,lightgray,#d3d3d3,9%
+1,1,bar,RWS,0,2-22,(b) transformers package evolution usage,64.5783133,gainsboro,#dcdcdc,7%
+1,1,bar,Class,0,2-22,(b) transformers package evolution usage,84.0963855,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,2-22,(b) transformers package evolution usage,88.9156626,white,#ffffff,5%
+1,1,bar,Maybe,0,2-22,(b) transformers package evolution usage,100,snow,#fffafa,11%
+1,1,bar,State,0,3-22,(b) transformers package evolution usage,14.2045455,dimgray,#696969,14%
+1,1,bar,Reader,0,3-22,(b) transformers package evolution usage,28.4090909,gray,#808080,14%
+1,1,bar,Writer,0,3-22,(b) transformers package evolution usage,41.0984849,darkgray,#a9a9a9,13%
+1,1,bar,Except,0,3-22,(b) transformers package evolution usage,47.3484848,silver,#c0c0c0,6%
+1,1,bar,Identity,0,3-22,(b) transformers package evolution usage,55.6818182,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,3-22,(b) transformers package evolution usage,62.3106061,gainsboro,#dcdcdc,7%
+1,1,bar,Class,0,3-22,(b) transformers package evolution usage,83.5227272,whitesmoke,#f5f5f5,21%
+1,1,bar,Cont,0,3-22,(b) transformers package evolution usage,88.4469698,white,#ffffff,5%
+1,1,bar,Maybe,0,3-22,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,6-35,(b) transformers package evolution usage,14.2450144,dimgray,#696969,14%
+1,1,bar,Reader,0,6-35,(b) transformers package evolution usage,28.2051282,gray,#808080,14%
+1,1,bar,Writer,0,6-35,(b) transformers package evolution usage,40.3133903,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,6-35,(b) transformers package evolution usage,48.4330484,silver,#c0c0c0,8%
+1,1,bar,Identity,0,6-35,(b) transformers package evolution usage,56.2678063,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,6-35,(b) transformers package evolution usage,62.5356126,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,6-35,(b) transformers package evolution usage,83.6182336,whitesmoke,#f5f5f5,21%
+1,1,bar,Cont,0,6-35,(b) transformers package evolution usage,87.6068375,white,#ffffff,4%
+1,1,bar,Maybe,0,6-35,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,7-24,(b) transformers package evolution usage,16.0401004,dimgray,#696969,16%
+1,1,bar,Reader,0,7-24,(b) transformers package evolution usage,29.0726817,gray,#808080,13%
+1,1,bar,Writer,0,7-24,(b) transformers package evolution usage,40.8521304,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,7-24,(b) transformers package evolution usage,49.498747,silver,#c0c0c0,9%
+1,1,bar,Identity,0,7-24,(b) transformers package evolution usage,57.1428572,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,7-24,(b) transformers package evolution usage,63.6591478,gainsboro,#dcdcdc,7%
+1,1,bar,Class,0,7-24,(b) transformers package evolution usage,84.3358397,whitesmoke,#f5f5f5,21%
+1,1,bar,Cont,0,7-24,(b) transformers package evolution usage,88.4711779,white,#ffffff,4%
+1,1,bar,Maybe,0,7-24,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,9-21,(b) transformers package evolution usage,16.0674159,dimgray,#696969,16%
+1,1,bar,Reader,0,9-21,(b) transformers package evolution usage,29.1011237,gray,#808080,13%
+1,1,bar,Writer,0,9-21,(b) transformers package evolution usage,40.6741574,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,9-21,(b) transformers package evolution usage,49.4382022,silver,#c0c0c0,9%
+1,1,bar,Identity,0,9-21,(b) transformers package evolution usage,56.6292134,lightgray,#d3d3d3,7%
+1,1,bar,RWS,0,9-21,(b) transformers package evolution usage,62.6966293,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,9-21,(b) transformers package evolution usage,83.8202248,whitesmoke,#f5f5f5,21%
+1,1,bar,Cont,0,9-21,(b) transformers package evolution usage,88.2022471,white,#ffffff,4%
+1,1,bar,Maybe,0,9-21,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,11-22,(b) transformers package evolution usage,14.982974,dimgray,#696969,15%
+1,1,bar,Reader,0,11-22,(b) transformers package evolution usage,27.4687856,gray,#808080,12%
+1,1,bar,Writer,0,11-22,(b) transformers package evolution usage,39.1600454,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,11-22,(b) transformers package evolution usage,48.92168,silver,#c0c0c0,10%
+1,1,bar,Identity,0,11-22,(b) transformers package evolution usage,56.4131668,lightgray,#d3d3d3,7%
+1,1,bar,RWS,0,11-22,(b) transformers package evolution usage,62.6560727,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,11-22,(b) transformers package evolution usage,82.2928491,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,11-22,(b) transformers package evolution usage,87.5141885,white,#ffffff,5%
+1,1,bar,Maybe,0,11-22,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,12-14,(b) transformers package evolution usage,14.3646409,dimgray,#696969,14%
+1,1,bar,Reader,0,12-14,(b) transformers package evolution usage,27.2928177,gray,#808080,13%
+1,1,bar,Writer,0,12-14,(b) transformers package evolution usage,39.3370167,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,12-14,(b) transformers package evolution usage,48.9502762,silver,#c0c0c0,10%
+1,1,bar,Identity,0,12-14,(b) transformers package evolution usage,56.9060774,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,12-14,(b) transformers package evolution usage,63.3149171,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,12-14,(b) transformers package evolution usage,82.3204419,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,12-14,(b) transformers package evolution usage,87.5138121,white,#ffffff,5%
+1,1,bar,Maybe,0,12-14,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,12-26,(b) transformers package evolution usage,14.4420132,dimgray,#696969,14%
+1,1,bar,Reader,0,12-26,(b) transformers package evolution usage,27.4617068,gray,#808080,13%
+1,1,bar,Writer,0,12-26,(b) transformers package evolution usage,39.3873085,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,12-26,(b) transformers package evolution usage,49.1247265,silver,#c0c0c0,10%
+1,1,bar,Identity,0,12-26,(b) transformers package evolution usage,57.0021882,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,12-26,(b) transformers package evolution usage,63.3479212,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,12-26,(b) transformers package evolution usage,82.4945296,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,12-26,(b) transformers package evolution usage,87.6367615,white,#ffffff,5%
+1,1,bar,Maybe,0,12-26,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,13-11,(b) transformers package evolution usage,14.4705883,dimgray,#696969,14%
+1,1,bar,Reader,0,13-11,(b) transformers package evolution usage,27.2941176,gray,#808080,13%
+1,1,bar,Writer,0,13-11,(b) transformers package evolution usage,39.4117647,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,13-11,(b) transformers package evolution usage,48.5882354,silver,#c0c0c0,9%
+1,1,bar,Identity,0,13-11,(b) transformers package evolution usage,56.8235294,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,13-11,(b) transformers package evolution usage,63.2941177,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,13-11,(b) transformers package evolution usage,82.7058824,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,13-11,(b) transformers package evolution usage,87.6470588,white,#ffffff,5%
+1,1,bar,Maybe,0,13-11,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,13-19,(b) transformers package evolution usage,14.5710928,dimgray,#696969,15%
+1,1,bar,Reader,0,13-19,(b) transformers package evolution usage,27.4970623,gray,#808080,13%
+1,1,bar,Writer,0,13-19,(b) transformers package evolution usage,39.717979,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,13-19,(b) transformers package evolution usage,48.7661575,silver,#c0c0c0,9%
+1,1,bar,Identity,0,13-19,(b) transformers package evolution usage,56.8742656,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,13-19,(b) transformers package evolution usage,63.2197415,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,13-19,(b) transformers package evolution usage,82.7262044,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,13-19,(b) transformers package evolution usage,87.6615746,white,#ffffff,5%
+1,1,bar,Maybe,0,13-19,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,14-27,(b) transformers package evolution usage,14.5899894,dimgray,#696969,15%
+1,1,bar,Reader,0,14-27,(b) transformers package evolution usage,27.2630458,gray,#808080,13%
+1,1,bar,Writer,0,14-27,(b) transformers package evolution usage,38.9776358,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,14-27,(b) transformers package evolution usage,48.1363153,silver,#c0c0c0,9%
+1,1,bar,Identity,0,14-27,(b) transformers package evolution usage,56.1235357,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,14-27,(b) transformers package evolution usage,62.1938232,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,14-27,(b) transformers package evolution usage,81.7891374,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,14-27,(b) transformers package evolution usage,87.2204473,white,#ffffff,5%
+1,1,bar,Maybe,0,14-27,(b) transformers package evolution usage,100,snow,#fffafa,13%
+1,1,bar,State,0,15-3,(b) transformers package evolution usage,14.2857143,dimgray,#696969,14%
+1,1,bar,Reader,0,15-3,(b) transformers package evolution usage,26.9185361,gray,#808080,13%
+1,1,bar,Writer,0,15-3,(b) transformers package evolution usage,38.7249114,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,15-3,(b) transformers package evolution usage,47.4616293,silver,#c0c0c0,9%
+1,1,bar,Identity,0,15-3,(b) transformers package evolution usage,55.6080284,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,15-3,(b) transformers package evolution usage,62.2195985,gainsboro,#dcdcdc,7%
+1,1,bar,Class,0,15-3,(b) transformers package evolution usage,81.4639906,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,15-3,(b) transformers package evolution usage,87.1310508,white,#ffffff,6%
+1,1,bar,Maybe,0,15-3,(b) transformers package evolution usage,100,snow,#fffafa,13%
+1,1,bar,State,0,16-11,(b) transformers package evolution usage,14.4373673,dimgray,#696969,14%
+1,1,bar,Reader,0,16-11,(b) transformers package evolution usage,27.282378,gray,#808080,13%
+1,1,bar,Writer,0,16-11,(b) transformers package evolution usage,39.1719745,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,16-11,(b) transformers package evolution usage,48.4076433,silver,#c0c0c0,9%
+1,1,bar,Identity,0,16-11,(b) transformers package evolution usage,55.9447984,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,16-11,(b) transformers package evolution usage,62.2080679,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,16-11,(b) transformers package evolution usage,81.4225053,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,16-11,(b) transformers package evolution usage,86.7303609,white,#ffffff,5%
+1,1,bar,Maybe,0,16-11,(b) transformers package evolution usage,100,snow,#fffafa,13%
+1,1,bar,State,0,16-31,(b) transformers package evolution usage,14.5281019,dimgray,#696969,15%
+1,1,bar,Reader,0,16-31,(b) transformers package evolution usage,27.359491,gray,#808080,13%
+1,1,bar,Writer,0,16-31,(b) transformers package evolution usage,39.2364793,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,16-31,(b) transformers package evolution usage,48.7804879,silver,#c0c0c0,10%
+1,1,bar,Identity,0,16-31,(b) transformers package evolution usage,56.30965,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,16-31,(b) transformers package evolution usage,62.5662779,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,16-31,(b) transformers package evolution usage,81.6542948,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,16-31,(b) transformers package evolution usage,86.9565217,white,#ffffff,5%
+1,1,bar,Maybe,0,16-31,(b) transformers package evolution usage,100,snow,#fffafa,13%
+1,1,bar,State,0,17-2,(b) transformers package evolution usage,14.6653544,dimgray,#696969,14% 15%
+1,1,bar,Reader,0,17-2,(b) transformers package evolution usage,28.7401575,gray,#808080,14%
+1,1,bar,Writer,0,17-2,(b) transformers package evolution usage,40.5511812,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,17-2,(b) transformers package evolution usage,49.4094488,silver,#c0c0c0,9%
+1,1,bar,Identity,0,17-2,(b) transformers package evolution usage,57.0866142,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,17-2,(b) transformers package evolution usage,63.3858268,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,17-2,(b) transformers package evolution usage,83.0708661,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,17-2,(b) transformers package evolution usage,88.0905511,white,#ffffff,5%
+1,1,bar,Maybe,0,17-2,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,18-6,(b) transformers package evolution usage,14.8217636,dimgray,#696969,15%
+1,1,bar,Reader,0,18-6,(b) transformers package evolution usage,28.7992495,gray,#808080,
+1,1,bar,Writer,0,18-6,(b) transformers package evolution usage,40.619137,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,18-6,(b) transformers package evolution usage,49.7185741,silver,#c0c0c0,9%
+1,1,bar,Identity,0,18-6,(b) transformers package evolution usage,57.4108818,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,18-6,(b) transformers package evolution usage,63.7898687,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,18-6,(b) transformers package evolution usage,83.0206379,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,18-6,(b) transformers package evolution usage,87.8986867,white,#ffffff,5%
+1,1,bar,Maybe,0,18-6,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,18-8,(b) transformers package evolution usage,14.8217636,dimgray,#696969,15%
+1,1,bar,Reader,0,18-8,(b) transformers package evolution usage,28.7992495,gray,#808080,14%
+1,1,bar,Writer,0,18-8,(b) transformers package evolution usage,40.619137,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,18-8,(b) transformers package evolution usage,49.7185741,silver,#c0c0c0,9%
+1,1,bar,Identity,0,18-8,(b) transformers package evolution usage,57.4108818,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,18-8,(b) transformers package evolution usage,63.7898687,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,18-8,(b) transformers package evolution usage,83.0206379,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,18-8,(b) transformers package evolution usage,87.8986867,white,#ffffff,5%
+1,1,bar,Maybe,0,18-8,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,18-28,(b) transformers package evolution usage,14.7632313,dimgray,#696969,15%
+1,1,bar,Reader,0,18-28,(b) transformers package evolution usage,28.7836583,gray,#808080,
+1,1,bar,Writer,0,18-28,(b) transformers package evolution usage,40.5756732,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,18-28,(b) transformers package evolution usage,49.7678737,silver,#c0c0c0,9%
+1,1,bar,Identity,0,18-28,(b) transformers package evolution usage,57.3816156,lightgray,#d3d3d3,8%
+1,1,bar,RWS,0,18-28,(b) transformers package evolution usage,63.6954503,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,18-28,(b) transformers package evolution usage,82.9155059,whitesmoke,#f5f5f5,19%
+1,1,bar,Cont,0,18-28,(b) transformers package evolution usage,87.8365831,white,#ffffff,5%
+1,1,bar,Maybe,0,18-28,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,19-33,(b) transformers package evolution usage,14.4784173,dimgray,#696969,14% 14%
+1,1,bar,Reader,0,19-33,(b) transformers package evolution usage,27.7877698,gray,#808080,13%
+1,1,bar,Writer,0,19-33,(b) transformers package evolution usage,39.5683454,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,19-33,(b) transformers package evolution usage,49.5503597,silver,#c0c0c0,10%
+1,1,bar,Identity,0,19-33,(b) transformers package evolution usage,56.7446043,lightgray,#d3d3d3,7%
+1,1,bar,RWS,0,19-33,(b) transformers package evolution usage,62.5,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,19-33,(b) transformers package evolution usage,82.9136691,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,19-33,(b) transformers package evolution usage,88.1294964,white,#ffffff,5%
+1,1,bar,Maybe,0,19-33,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,20-11,(b) transformers package evolution usage,13.5135136,dimgray,#696969,14%
+1,1,bar,Reader,0,20-11,(b) transformers package evolution usage,27.2072072,gray,#808080,14%
+1,1,bar,Writer,0,20-11,(b) transformers package evolution usage,39.009009,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,20-11,(b) transformers package evolution usage,49.7297298,silver,#c0c0c0,11%
+1,1,bar,Identity,0,20-11,(b) transformers package evolution usage,56.9369369,lightgray,#d3d3d3,7%
+1,1,bar,RWS,0,20-11,(b) transformers package evolution usage,62.7927928,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,20-11,(b) transformers package evolution usage,82.7927928,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,20-11,(b) transformers package evolution usage,87.7477477,white,#ffffff,5%
+1,1,bar,Maybe,0,20-11,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,bar,State,0,20-15,(b) transformers package evolution usage,13.5256989,dimgray,#696969,14%
+1,1,bar,Reader,0,20-15,(b) transformers package evolution usage,27.1415689,gray,#808080,14%
+1,1,bar,Writer,0,20-15,(b) transformers package evolution usage,38.9540126,darkgray,#a9a9a9,12%
+1,1,bar,Except,0,20-15,(b) transformers package evolution usage,49.7745716,silver,#c0c0c0,11%
+1,1,bar,Identity,0,20-15,(b) transformers package evolution usage,56.8981065,lightgray,#d3d3d3,7%
+1,1,bar,RWS,0,20-15,(b) transformers package evolution usage,62.7592427,gainsboro,#dcdcdc,6%
+1,1,bar,Class,0,20-15,(b) transformers package evolution usage,82.7772769,whitesmoke,#f5f5f5,20%
+1,1,bar,Cont,0,20-15,(b) transformers package evolution usage,87.7366997,white,#ffffff,5%
+1,1,bar,Maybe,0,20-15,(b) transformers package evolution usage,100,snow,#fffafa,12%
+1,1,filled-square,Maybe,1,20-15,(b) transformers package evolution usage,99.498,snow,#fffafa,
+1,1,filled-square,Cont,1,20-15,(b) transformers package evolution usage,95.8423,white,#ffffff,
+1,1,filled-square,Class,1,20-15,(b) transformers package evolution usage,92.1861,whitesmoke,#f5f5f5,
+1,1,filled-square,RWS,1,20-15,(b) transformers package evolution usage,88.5303,gainsboro,#dcdcdc,
+1,1,filled-square,Identity,1,20-15,(b) transformers package evolution usage,84.8746,lightgray,#d3d3d3,
+1,1,filled-square,Except,1,20-15,(b) transformers package evolution usage,81.2184,silver,#c0c0c0,
+1,1,filled-square,Writer,1,20-15,(b) transformers package evolution usage,77.5626,darkgray,#a9a9a9,
+1,1,filled-square,Reader,1,20-15,(b) transformers package evolution usage,73.9065,gray,#808080,
+1,1,filled-square,State,1,20-15,(b) transformers package evolution usage,70.2507,dimgray,#696969,
+1,1,bar,Control,0,0-7,(c) monad-control and free packages evolution usage,80.9523809,gray,#808080,81%
+1,1,bar,Free,0,0-7,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,19%
+1,1,bar,Control,0,2-22,(c) monad-control and free packages evolution usage,79.5918368,gray,#808080,80%
+1,1,bar,Free,0,2-22,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,20%
+1,1,bar,Control,0,3-22,(c) monad-control and free packages evolution usage,79.1044777,gray,#808080,79%
+1,1,bar,Free,0,3-22,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,21%
+1,1,bar,Control,0,6-35,(c) monad-control and free packages evolution usage,81.1764705,gray,#808080,81%
+1,1,bar,Free,0,6-35,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,19%
+1,1,bar,Control,0,7-24,(c) monad-control and free packages evolution usage,79.5698926,gray,#808080,80%
+1,1,bar,Free,0,7-24,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,20%
+1,1,bar,Control,0,9-21,(c) monad-control and free packages evolution usage,79.6116505,gray,#808080,80%
+1,1,bar,Free,0,9-21,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,20%
+1,1,bar,Control,0,11-22,(c) monad-control and free packages evolution usage,84.4444445,gray,#808080,84%
+1,1,bar,Free,0,11-22,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,16%
+1,1,bar,Control,0,12-14,(c) monad-control and free packages evolution usage,77.4647887,gray,#808080,77%
+1,1,bar,Free,0,12-14,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,23%
+1,1,bar,Control,0,12-26,(c) monad-control and free packages evolution usage,77.4647887,gray,#808080,77%
+1,1,bar,Free,0,12-26,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,23%
+1,1,bar,Control,0,13-11,(c) monad-control and free packages evolution usage,78.6885245,gray,#808080,79%
+1,1,bar,Free,0,13-11,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,21%
+1,1,bar,Control,0,13-19,(c) monad-control and free packages evolution usage,77.0491804,gray,#808080,77%
+1,1,bar,Free,0,13-19,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,23%
+1,1,bar,Control,0,14-27,(c) monad-control and free packages evolution usage,73.6111111,gray,#808080,74%
+1,1,bar,Free,0,14-27,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,26%
+1,1,bar,Control,0,15-3,(c) monad-control and free packages evolution usage,78.1818182,gray,#808080,78%
+1,1,bar,Free,0,15-3,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,22%
+1,1,bar,Control,0,16-11,(c) monad-control and free packages evolution usage,79.6296297,gray,#808080,80%
+1,1,bar,Free,0,16-11,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,20%
+1,1,bar,Control,0,16-31,(c) monad-control and free packages evolution usage,79.6296297,gray,#808080,80%
+1,1,bar,Free,0,16-31,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,20%
+1,1,bar,Control,0,17-2,(c) monad-control and free packages evolution usage,80.3921569,gray,#808080,80%
+1,1,bar,Free,0,17-2,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,20%
+1,1,bar,Control,0,18-6,(c) monad-control and free packages evolution usage,76.1904761,gray,#808080,76%
+1,1,bar,Free,0,18-6,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,24%
+1,1,bar,Control,0,18-8,(c) monad-control and free packages evolution usage,76.1904761,gray,#808080,76%
+1,1,bar,Free,0,18-8,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,24%
+1,1,bar,Control,0,18-28,(c) monad-control and free packages evolution usage,76.1904761,gray,#808080,76%
+1,1,bar,Free,0,18-28,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,24%
+1,1,bar,Control,0,19-33,(c) monad-control and free packages evolution usage,76.0563381,gray,#808080,76%
+1,1,bar,Free,0,19-33,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,24%
+1,1,bar,Control,0,20-11,(c) monad-control and free packages evolution usage,77.631579,gray,#808080,78%
+1,1,bar,Free,0,20-11,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,22%
+1,1,bar,Control,0,20-15,(c) monad-control and free packages evolution usage,77.631579,gray,#808080,78%
+1,1,bar,Free,0,20-15,(c) monad-control and free packages evolution usage,100,silver,#c0c0c0,22%
+1,1,filled-square,Free,1,20-15,(c) monad-control and free packages evolution usage,99.4981,silver,#c0c0c0,
+1,1,filled-square,Control,1,20-15,(c) monad-control and free packages evolution usage,95.8421,gray,#808080,

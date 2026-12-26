@@ -8,35 +8,38 @@ told apart by where they sit:
 - sample markers in a caption or the body text ("Binomial(20, 1/2) (o o o)"),
   bullets, and full stops drawn as shapes after formulas;
 - the '+' that tick marks crossing the axis line make where the axes meet;
-- the dashes of a dashed border round a note, drawn as small squares;
-- the little squares filling the joints of a table ruled with thin filled
-  rectangles.
+- symbols far from every graph, or a crowd of another drawing's.
+The dashes and dots of lines are dashes.py's.
 """
 
 from __future__ import annotations
 
 import collections
-import math
 import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ...geometry import (
     bbox_of,
-    box_of,
-    encloses,
+    exact_sum,
     inside_rect,
     median,
     overlap_area,
-    polyline_distance,
-    principal_axis,
+    path_bbox,
     rect_area,
     rect_distance,
-    subpath_bbox,
     vertices,
 )
-from ...model import RGB, Box, GraphGeometry, Label, Path, Point, Symbol, Text, text_of
-from ...spatial import BoxGrid, DisjointSets, PointGrid, SortedIndex
+from ...model import (
+    Box,
+    GraphGeometry,
+    Label,
+    Path,
+    Shape,
+    Symbol,
+    Text,
+)
+from ...spatial import BoxGrid, PointGrid, SortedIndex
 from ...text.items import WORD_RE
 
 if TYPE_CHECKING:
@@ -44,9 +47,6 @@ if TYPE_CHECKING:
 
 # a line of horizontal text: (baseline, font size, its items' x spans, whether it has three words or more)
 TextLine = tuple[float, float, list[tuple[float, float]], bool]
-# a small filled piece that may be a dash of a patterned line:
-# (x middle, path idx, (short side, long side, angle), y middle, oblong, of several subpaths)
-DashPiece = tuple[float, int, tuple[float, float, float], float, bool, bool]
 
 
 _ICON_GRID_PT = 20                # (boxes filed in cells of 20 pt)
@@ -75,16 +75,16 @@ def drop_symbols_in_prose(symbols: list[Symbol], texts: list[Text], graphs: list
     lines = _text_lines(texts)
     if not lines:
         return symbols
-    outside = sorted((s for s in symbols if not s.get("clip")
-                      and not any(rect_distance(g["rect"], s["cx"], s["cy"]) == 0 for g in graphs)),
-                     key=lambda s: s["cx"])
+    rects = [g["rect"] for g in graphs]
+    outside = sorted((s for s in symbols if not s.clip and not any(inside_rect(r, s.cx, s.cy) for r in rects)),
+                     key=lambda s: s.cx)
     # runs of markers along one baseline, left to right
-    runs = []
+    runs: list[list[Symbol]] = []
     for s in outside:
         for r in reversed(runs[-_PROSE_RUN_LOOKBACK:]):
             q = r[-1]
-            if abs(q["cy"] - s["cy"]) <= _PROSE_RUN_LEVEL_SIZES * max(s["size"], q["size"]) and \
-                    s["cx"] - q["cx"] <= _PROSE_RUN_GAP_SIZES * max(s["size"], q["size"]) + _PROSE_RUN_GAP_PT:
+            if abs(q.cy - s.cy) <= _PROSE_RUN_LEVEL_SIZES * max(s.size, q.size) and \
+                    s.cx - q.cx <= _PROSE_RUN_GAP_SIZES * max(s.size, q.size) + _PROSE_RUN_GAP_PT:
                 r.append(s)
                 break
         else:
@@ -95,15 +95,22 @@ def drop_symbols_in_prose(symbols: list[Symbol], texts: list[Text], graphs: list
         gx1 = max(g["rect"][2] for g in graphs)
         reach = _PROSE_BEYOND_GRAPHS_FRAC * (gx1 - gx0)
         prose = [ln for ln in lines if ln[2][0][0] < gx0 - reach or ln[2][-1][1] > gx1 + reach]
-    drop = set()
+    drop: set[int] = set()
+    # (a mark in or after a line lies within a font size of its baseline:
+    # 2204.07073-010's 60 000 marks, each looked for in 90 lines)
+    tallest = max(ln[1] for ln in lines)
+    lines_at, prose_at = SortedIndex(lines, key=lambda ln: ln[0]), SortedIndex(prose, key=lambda ln: ln[0])
     for run in runs:
-        x0 = min(s["cx"] - s["size"] / 2 for s in run)
-        x1 = max(s["cx"] + s["size"] / 2 for s in run)
-        cy = sum(s["cy"] for s in run) / len(run)
-        size = max(s["size"] for s in run)
-        if any(_in_line(ln, x0, x1, cy, size) for ln in prose) or \
-                any(_after_text(ln, x0, cy, size) for ln in lines) or \
-                (len(run) == 1 and any(_ends_prose(ln, x0, cy, size) for ln in prose)):
+        x0 = min(s.cx - s.size / 2 for s in run)
+        x1 = max(s.cx + s.size / 2 for s in run)
+        cy = exact_sum(s.cy for s in run) / len(run)
+        size = max(s.size for s in run)
+        if size > tallest or not (near := lines_at.between(cy - tallest, cy + tallest)):
+            continue
+        beyond = prose_at.between(cy - tallest, cy + tallest)
+        if any(_in_line(ln, x0, x1, cy, size) for ln in beyond) or \
+                any(_after_text(ln, x0, cy, size) for ln in near) or \
+                (len(run) == 1 and any(_ends_prose(ln, x0, cy, size) for ln in beyond)):
             drop.update(id(s) for s in run)
     return [s for s in symbols if id(s) not in drop]
 
@@ -128,15 +135,15 @@ def _text_lines(texts: list[Text]) -> list[TextLine]:
     whether the line has three words or more)."""
     rows = collections.defaultdict(list)
     for t in texts:
-        if t.get("up", (0, 1))[0] != 0 or not text_of(t).strip():
+        if (t.up or (0, 1))[0] != 0 or not t.text.strip():
             continue
-        rows[round(t["p0"][1])].append(t)
+        rows[round(t.p0[1])].append(t)
     out = []
     for items in rows.values():
-        items.sort(key=lambda t: t["p0"][0])
-        size = median(t.get("size") or 1.0 for t in items)
-        prose = len(WORD_RE.findall(" ".join(text_of(t) for t in items))) >= _PROSE_WORDS
-        out.append((items[0]["p0"][1], size, [(t["p0"][0], t["p1"][0]) for t in items], prose))
+        items.sort(key=lambda t: t.p0[0])
+        size = median(t.size for t in items)
+        prose = len(WORD_RE.findall(" ".join(t.text for t in items))) >= _PROSE_WORDS
+        out.append((items[0].p0[1], size, [(t.p0[0], t.p1[0]) for t in items], prose))
     return out
 
 
@@ -179,6 +186,29 @@ _EDGE_ARM_PT = 0.3            # a plus near another corner: its arms end within 
 _MINOR_TICK_FRAC = 0.5        # (or minor ticks there, half the axis's tick length)
 
 
+_GRID_PALE = 0.9      # 4945566-018: a pale plus, every channel 0.9 or more (0.94)
+_GRID_ON_PT = 0.5     # centred on a tick of each axis within 0.5 pt (0.0)
+
+
+def drop_grid_crossings(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
+    """A pale plus inside a plot, centred where an x tick's line crosses a
+    y tick's, is where two grid lines cross, not a data point
+    (4945566-018: a #f0f0f0 plus at Jan 24, 0.2, in a plot of one black
+    line - it made the graph a marker chart, its line unread)."""
+    marks = [(x0, y0, x1, y1, [t for t in gx.get("tick_pos", ())], [t for t in gy.get("tick_pos", ())])
+             for g in graphs for gx, gy in ((g["x"], g["y"]),) for x0, y0, x1, y1 in (g["rect"],)]
+    if not marks:
+        return symbols
+
+    def crossing(s: Symbol) -> bool:
+        rgb = s.rgb
+        if s.shape not in ("plus", "cross") or rgb is None or min(rgb) < _GRID_PALE:
+            return False
+        return any(x0 < s.cx < x1 and y0 < s.cy < y1 and any(abs(t - s.cx) <= _GRID_ON_PT for t in xt) and
+                   any(abs(t - s.cy) <= _GRID_ON_PT for t in yt) for x0, y0, x1, y1, xt, yt in marks)
+    return [s for s in symbols if not crossing(s)]
+
+
 def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
     """Ticks drawn across the axis line (seen with Excel) meet where the
     axes meet: the first x tick and the first y tick there make a '+' one
@@ -187,7 +217,7 @@ def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> lis
     of tick size near another corner of the plot box, where ticks mirrored
     on the top and right edges cross."""
     corners = []
-    edges = []              # (corner x, corner y, tick length) of other corners
+    edges: list[tuple[float, float, float]] = []  # (corner x, corner y, tick length) of other corners
     for g in graphs:
         ax = {a.get("orient"): a for a in (g["x"], g["y"])}
         if set(ax) != {"x", "y"} or ax["x"].get("pos") is None or ax["y"].get("pos") is None:
@@ -210,22 +240,24 @@ def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> lis
     if not corners and not edges:
         return symbols
 
-    def reaches(s: Symbol, qx: float, qy: float, L: float) -> bool:
-        h = s["size"] / 2
-        return _CORNER_PLUS_MIN_TICKS * L <= s["size"] <= _CORNER_PLUS_MAX_TICKS * L and \
-            min(abs(s["cx"] - h - qx), abs(s["cx"] + h - qx)) <= _EDGE_ARM_PT and \
-            min(abs(s["cy"] - h - qy), abs(s["cy"] + h - qy)) <= _EDGE_ARM_PT
+    # (the corners by size of plus, a page's pluses being of a few sizes:
+    # ThomasBockPhD-073's tens of thousands)
+    by_size: dict[float, list[tuple[float, float]]] = {}
+
+    def fitting(size: float) -> list[tuple[float, float]]:
+        got = by_size.get(size)
+        if got is None:
+            got = by_size[size] = [(qx, qy) for qx, qy, L in edges if _CORNER_PLUS_MIN_TICKS * L <= size <= _CORNER_PLUS_MAX_TICKS * L]
+        return got
+
+    def reaches(s: Symbol, qx: float, qy: float) -> bool:
+        h = s.size / 2
+        return min(abs(s.cx - h - qx), abs(s.cx + h - qx)) <= _EDGE_ARM_PT and \
+            min(abs(s.cy - h - qy), abs(s.cy + h - qy)) <= _EDGE_ARM_PT
     return [s for s in symbols if not (
-        s["shape"] == "plus" and (any(
-            abs(s["cx"] - cx) <= tol and abs(s["cy"] - cy) <= tol and _CORNER_PLUS_MIN_TICKS * L <= s["size"] <= _CORNER_PLUS_MAX_TICKS * L
-            for cx, cy, L, tol in corners) or any(reaches(s, *e) for e in edges)))]
-
-
-_NOTE_MAX_GRAPH_FRAC = 0.25  # a note's box is under a quarter of the largest graph (else a plot frame)
-_DASH_EDGE_SIZES = 0.75      # a dash lies on the box's edge: within 0.75 of its size
-_DASH_EDGE_PT = 0.5          # plus 0.5 pt
-_DASH_MAX_BOX_FRAC = 0.25    # dashes are under a quarter of the box's shorter side
-_DASHES_PER_EDGE = 4         # an edge has 4 or more dashes of one size
+        s.shape == "plus" and (any(
+            abs(s.cx - cx) <= tol and abs(s.cy - cy) <= tol and _CORNER_PLUS_MIN_TICKS * L <= s.size <= _CORNER_PLUS_MAX_TICKS * L
+            for cx, cy, L, tol in corners) or any(reaches(s, *e) for e in fitting(s.size))))]
 
 
 _ICON_BOX_MIN = 1.5   # a diagram icon's box: 1.5 to 6 times the shape's size across
@@ -236,6 +268,7 @@ _ICON_LABEL_SIDES = 1.0  # a legend label within a box width beside it
 _FAR_SIDE_FRAC = 0.5  # a symbol far from every graph: farther than half the nearest one's smaller side
 _FAR_MIN_PT = 30      # and 30 pt
 _FAR_LABEL_EMS = 2.0  # a key's label: within 2 font sizes right of it
+_BULLETS_MIN = 3    # a list's bullets: three or more in a column, farther off than the plot is high
 _FAR_FEW = 5          # five shapes of their kind on the page or fewer (an icon's)
 _FIGURE_LINE = re.compile(r"(?i)\s*fig(?:ure|\.)\s*\d")   # a figure caption's start
 _RULE_DOTS_MIN = 6    # a dotted rule: 6 alike shapes or more in one row or column,
@@ -267,18 +300,18 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
         for g in graphs:
             x0, y0, x1, y1 = g["rect"]
             reach = max(_FAR_MIN_PT, _FAR_SIDE_FRAC * min(x1 - x0, y1 - y0))
-            if rect_distance(g["rect"], s["cx"], s["cy"]) <= reach:
+            if rect_distance(g["rect"], s.cx, s.cy) <= reach:
                 return False
         return True
     inside = {symbol_signature(s) for s in symbols
-              if any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs)}
+              if any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs)}
     def labelled(s: Symbol) -> bool:
-        right = s["cx"] + s["size"] / 2
+        right = s.cx + s.size / 2
         # (unread words, drawn as outlines, too: 1-s2.0-S2001037021003627-
         # main page 4's legend names, its open "Atomic" circle)
-        return any(("text" not in t or (not t.get("rotated") and text_of(t).strip())) and
-                   0 <= t["bbox"][0] - right <= _FAR_LABEL_EMS * (t["size"] or 1.0) and
-                   abs(t["center"][1] - s["cy"]) <= 0.6 * (t["size"] or 1.0) for t in texts)
+        return any((t.text is None or (not t.rotated and t.text.strip())) and
+                   0 <= t.bbox[0] - right <= _FAR_LABEL_EMS * t.size and
+                   abs(t.center[1] - s.cy) <= 0.6 * t.size for t in texts)
     # (a few only: a drawing beside the plot of many shapes is reported -
     # the networks above 2204.07073-010's bars)
     count: dict[tuple[str, bool, str], int] = {}
@@ -293,72 +326,41 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     # debian-linux-software-net-005's 130 dots 2 pt apart down the right
     # margin, 20 and 33 pt beside two plots, given to them as 46 points)
     rules |= _dotted_rules([s for s in symbols if symbol_signature(s) not in inside and
-                            not any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs)],
+                            not any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs)],
                            _RULE_LONG_MIN)
+    # (three marks or more down one column, of a kind no plot has, each
+    # farther from every plot than its plot is high: a list's bullets, no
+    # legend's keys - IT_Measurement_Compendium-112's, 149 pt over a chart
+    # of 111)
+    columns: dict[tuple[tuple[str, bool, str], int], list[Symbol]] = {}
+    for s in symbols:
+        if symbol_signature(s) not in inside and s.shape not in ("square", "rectangle"):
+            columns.setdefault((symbol_signature(s), round(s.cx)), []).append(s)
+    for col in columns.values():
+        if len(col) >= _BULLETS_MIN and all(rect_distance(g["rect"], s.cx, s.cy) > max(_FAR_MIN_PT, g["rect"][3] - g["rect"][1])
+                                            for s in col for g in graphs):
+            rules.update(id(s) for s in col)
     # (shapes beyond a figure caption from the graph nearest them, above or
     # below it, are another figure's: Fuchs_PhD-062's diagram over
     # "Figure 3.12: ...", its box behind "C0" 81 pt above the scatter plot
     # of Figure 3.13)
-    caps = [t for t in texts if "text" in t and not t.get("rotated") and _FIGURE_LINE.match(text_of(t))]
+    caps = [t for t in texts if t.text is not None and not t.rotated and _FIGURE_LINE.match(t.text)]
     if caps:
         for sy in symbols:
-            if any(inside_rect(g["rect"], sy["cx"], sy["cy"]) for g in graphs):
+            if any(inside_rect(g["rect"], sy.cx, sy.cy) for g in graphs):
                 continue
             # (a mark clipped to a plot is that plot's, wherever it stands:
             # plus-symbols-log-axes's markers beyond the axis ranges)
-            if (clip := sy.get("clip")) is not None and any(overlap_area(clip, g["rect"]) > 0 for g in graphs):
+            if (clip := sy.clip) is not None and any(overlap_area(clip, g["rect"]) > 0 for g in graphs):
                 continue
-            g = min(graphs, key=lambda g: rect_distance(g["rect"], sy["cx"], sy["cy"]))
+            g = min(graphs, key=lambda g: rect_distance(g["rect"], sy.cx, sy.cy))
             x0, y0, x1, y1 = g["rect"]
-            lo, hi = (y1, sy["cy"]) if sy["cy"] > y1 else (sy["cy"], y0) if sy["cy"] < y0 else (0.0, 0.0)
-            if hi > lo and any(lo < t["center"][1] < hi and t["bbox"][0] < x1 and t["bbox"][2] > x0 for t in caps):
+            lo, hi = (y1, sy.cy) if sy.cy > y1 else (sy.cy, y0) if sy.cy < y0 else (0.0, 0.0)
+            if hi > lo and any(lo < t.center[1] < hi and t.bbox[0] < x1 and t.bbox[2] > x0 for t in caps):
                 rules.add(id(sy))
     return [s for s in symbols if id(s) not in rules and (
-        s["shape"] in ("square", "rectangle") or symbol_signature(s) in inside or
+        s.shape in ("square", "rectangle") or symbol_signature(s) in inside or
         count[symbol_signature(s)] > _FAR_FEW or not far(s) or labelled(s))]
-
-
-_SAMPLE_DASH_THIN = 0.6   # a sample's dash: under 0.6 of its marker's size thick (Memory_systems_cacheDRAMdisk-788)
-_SAMPLE_DASH_REACH = 2.0  # within twice the marker's size of it, either side
-_SAMPLE_LEVEL_FRAC = 0.1  # level with its middle within a tenth of its size
-
-
-def drop_sample_dashes(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
-    """Thin filled rectangles level with a marker of their colour on both
-    sides of it, close by, are the dashes of a legend's line sample, no
-    markers: Memory_systems_cacheDRAMdisk-788's "Write cache enabled", a
-    dash, the square key and a short dash by the name (2 x 1.2 pt), which
-    was taken for the key while the square became a point.  A rectangle
-    goes when a dash of its look (a filled rectangle as thick, within 0.1
-    pt, symbol or not) stands level on the marker's other side."""
-    marks = [s for s in symbols if s["shape"] not in ("rectangle", "bar", "line") and s.get("filled")]
-    if not marks:
-        return symbols
-    rects = []
-    for p in paths:
-        if not p.fill or len(p.subpaths) != 1:
-            continue
-        b = subpath_bbox(p.subpaths[0])
-        if len(p.subpaths[0].segs) in (3, 4) and not p.subpaths[0].segs.has_curves():
-            rects.append((b, p.fill_rgb))
-
-    def sample_dash(s: Symbol) -> bool:
-        if s["shape"] != "rectangle":
-            return False
-        th = s.get("h", s["size"])
-        for m in marks:
-            if m["rgb"] != s["rgb"] or th >= _SAMPLE_DASH_THIN * m["size"] or \
-                    abs(s["cy"] - m["cy"]) > _SAMPLE_LEVEL_FRAC * m["size"] or \
-                    abs(s["cx"] - m["cx"]) > (_SAMPLE_DASH_REACH + 0.5) * m["size"] + s["size"]:
-                continue
-            side = 1 if s["cx"] > m["cx"] else -1
-            for b, rgb in rects:
-                c = (b[0] + b[2]) / 2
-                if rgb == s["rgb"] and side * (c - m["cx"]) < 0 and abs((b[1] + b[3]) / 2 - m["cy"]) <= _SAMPLE_LEVEL_FRAC * m["size"] and \
-                        abs((b[3] - b[1]) - th) <= 0.1 and abs(c - m["cx"]) <= (_SAMPLE_DASH_REACH + 0.5) * m["size"] + (b[2] - b[0]):
-                    return True
-        return False
-    return [s for s in symbols if not sample_dash(s)]
 
 
 def drop_caption_marks(symbols: list[Symbol], graphs: list[GraphGeometry], texts: Sequence[Label]) -> list[Symbol]:
@@ -367,16 +369,16 @@ def drop_caption_marks(symbols: list[Symbol], graphs: list[GraphGeometry], texts
     caption's mark, no points nor keys: Maj-Petr_PhD-135's gold square
     before "Figure 5 TypeScript over time" (LIPIcs) was a legend key
     named by the caption."""
-    if not graphs:
+    heads = [t for t in texts if t.text is not None and not t.rotated and _FIGURE_LINE.match(t.text) is not None]
+    if not graphs or not heads:
         return symbols
 
     def caption_mark(s: Symbol) -> bool:
-        if any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs):
+        if any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs):
             return False
-        right = s["cx"] + s["size"] / 2
-        return any("text" in t and not t.get("rotated") and _FIGURE_LINE.match(text_of(t)) is not None and
-                   0 <= t["bbox"][0] - right <= _FAR_LABEL_EMS * (t["size"] or 1.0) and
-                   abs(t["center"][1] - s["cy"]) <= 0.6 * (t["size"] or 1.0) for t in texts)
+        right = s.cx + s.size / 2
+        return any(0 <= t.bbox[0] - right <= _FAR_LABEL_EMS * t.size and
+                   abs(t.center[1] - s.cy) <= 0.6 * t.size for t in heads)
     return [s for s in symbols if not caption_mark(s)]
 
 
@@ -397,10 +399,10 @@ def _dotted_rules(symbols: list[Symbol], least: int = 0) -> set[int]:
             continue
         for k in (0, 1):                  # 0: columns (one x), 1: rows (one y)
             def across(s: Symbol, k: int = k) -> float:
-                return s["cx"] if k == 0 else s["cy"]
+                return s.cx if k == 0 else s.cy
 
             def along(s: Symbol, k: int = k) -> float:
-                return s["cy"] if k == 0 else s["cx"]
+                return s.cy if k == 0 else s.cx
             lines: dict[int, list[Symbol]] = {}
             for s in group:
                 lines.setdefault(round(across(s) / _RULE_LEVEL_PT), []).append(s)
@@ -430,15 +432,17 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     has its label there.  Markers inside the graphs stay."""
     if not graphs:
         return symbols
-    out = [s for s in symbols if not any(inside_rect(g["rect"], s["cx"], s["cy"]) for g in graphs)]
+    out = [s for s in symbols if not any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs)]
     if not out:
         return symbols
     # (every closed shape in `grid`, for the drawing inside a box; in
     # `frames` only those large enough to frame the smallest shape:
     # 2204.07073-010's 60 000 shapes outside its graph, each against the
     # outlines of all its neighbours - 42 s)
+    grid: BoxGrid[int]
+    frames: BoxGrid[int]
     grid, frames, boxes = BoxGrid(_ICON_GRID_PT), BoxGrid(_ICON_GRID_PT), {}
-    smallest = _ICON_BOX_MIN * max(min(s["size"] for s in out), 1e-6)
+    smallest = _ICON_BOX_MIN * max(min(s.size for s in out), 1e-6)
     for p in paths:
         if not (p.fill or any(sp.closed for sp in p.subpaths)):
             continue
@@ -451,35 +455,35 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     # (words filed by height, each box judged once: 2204.07073-010's
     # thousands of shapes outside its graphs, each against every word of
     # the page for every box round it - 103 s)
-    words = SortedIndex([t for t in texts if text_of(t).strip()], key=lambda t: t["center"][1])
+    words = SortedIndex([t for t in texts if t.text.strip()], key=lambda t: t.center[1])
     judged: dict[int, bool] = {}
 
     def wordless(idx: int, b: Box, w: float, h: float) -> bool:
         """No word inside box b nor level with it just beside it."""
         if idx not in judged:
             judged[idx] = not any(
-                inside_rect(b, *t["center"]) or
-                0 <= t["bbox"][0] - b[2] <= _ICON_LABEL_SIDES * w or 0 <= b[0] - t["bbox"][2] <= _ICON_LABEL_SIDES * w
+                inside_rect(b, *t.center) or
+                0 <= t.bbox[0] - b[2] <= _ICON_LABEL_SIDES * w or 0 <= b[0] - t.bbox[2] <= _ICON_LABEL_SIDES * w
                 for t in words.between(b[1], b[3]))
         return judged[idx]
     gone = set()
     for s in out:
-        size = max(s["size"], 1e-6)
-        for idx in frames.near((s["cx"], s["cy"], s["cx"], s["cy"])):
+        size = max(s.size, 1e-6)
+        for idx in frames.near((s.cx, s.cy, s.cx, s.cy)):
             b = boxes[idx]                    # (its own fill and outline are no bigger than it)
             w, h = b[2] - b[0], b[3] - b[1]
             if not (_ICON_BOX_MIN * size <= min(w, h) and max(w, h) <= _ICON_BOX_MAX * size):
                 continue
-            if not inside_rect(b, s["cx"], s["cy"]):
+            if not inside_rect(b, s.cx, s.cy):
                 continue
             # (a legend key's box has its label level with it, beside it;
             # an icon holds more drawing than the shape - the diode's bar)
             if not wordless(idx, b, w, h):
                 continue
-            own = {s["idx"] + d for d in (-1, 0, 1)}
+            own = {s.idx + d for d in (-1, 0, 1)}
             if not any(j not in own and j != idx and boxes[j][0] >= b[0] and boxes[j][2] <= b[2] and
                        boxes[j][1] >= b[1] and boxes[j][3] <= b[3] and
-                       not (boxes[j][0] <= s["cx"] <= boxes[j][2] and boxes[j][1] <= s["cy"] <= boxes[j][3])
+                       not (boxes[j][0] <= s.cx <= boxes[j][2] and boxes[j][1] <= s.cy <= boxes[j][3])
                        for j in grid.near(b)):
                 continue
             gone.add(id(s))
@@ -487,97 +491,54 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     return [s for s in symbols if id(s) not in gone]
 
 
-def drop_box_dashes(symbols: list[Symbol], texts: list[Text], boxes: list[Box], graphs: list[GraphGeometry]) -> list[Symbol]:
-    """A dashed border round a note drawn as a row of small filled squares
-    (ITRS charts): four or more squares of one size on an edge of a box
-    that encloses text, and is smaller than a quarter of the largest graph,
-    are its dashes.  A marker alone on a frame's edge is a data point.
-    Dashes are small beside their box: under a quarter of its shorter side
-    (2308.04785-006: each cell of a correlation matrix is a filled square
-    round its number, and its neighbours, as big as it, are no dashes)."""
-    if not boxes or not texts or not graphs:
-        return symbols
-    big = max(rect_area(g["rect"]) for g in graphs)
-    notes = [b for b in boxes if rect_area(b) <= _NOTE_MAX_GRAPH_FRAC * big        # (else a plot frame)
-             and any(encloses(b, t["bbox"]) for t in texts if text_of(t).strip())]
-    if not notes:
-        return symbols
-    edges = collections.defaultdict(list)       # (box, side, size) -> squares on it
-    for s in symbols:
-        if s["shape"] not in ("square", "rectangle"):
+_COPY_X_PT = 0.01      # 2605.22535v1-018: a point drawn in both stretches at one x, within 0.01 pt (0.0)
+_COPY_Y_PT = 0.02      # and at one value: the place it has on its own scale within 0.02 pt (0.0)
+_STRETCH_PT = 1.0      # its clip the plot of a stretch: foot and top within 1 pt (0.0)
+
+
+def drop_broken_copies(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
+    """matplotlib's broken axis draws every point in both plots, each
+    clipped to its plot: of a point drawn at one x and one value in two
+    stretches of a broken y axis, the one seen is the point (the lower
+    where both are, the scales overlapping, or neither, its middle just
+    past both edges).  The other, clipped away, lies
+    where the other stretch's scale gives it another value (2605.22535v1-
+    018: a point at 152 read again as 278.8)."""
+    gone: set[int] = set()
+    for g in graphs:
+        stretches = g.get("stretches")
+        if not stretches:
             continue
-        tol = _DASH_EDGE_SIZES * s["size"] + _DASH_EDGE_PT
-        for bi, (x0, y0, x1, y1) in enumerate(notes):
-            if s["size"] >= _DASH_MAX_BOX_FRAC * min(x1 - x0, y1 - y0):
+        x0, _, x1, _ = g["rect"]
+        parts: list[list[Symbol]] = [[] for _ in stretches]
+        for s in symbols:
+            c = s.clip
+            if c is None or not x0 - _STRETCH_PT <= s.cx <= x1 + _STRETCH_PT:
                 continue
-            if not inside_rect(notes[bi], s["cx"], s["cy"], tol):
-                continue
-            for side, d in (("l", abs(s["cx"] - x0)), ("r", abs(s["cx"] - x1)),
-                            ("b", abs(s["cy"] - y0)), ("t", abs(s["cy"] - y1))):
-                if d <= tol:
-                    edges[(bi, side, round(s["size"], 1))].append(id(s))
-    dashes = {i for ids in edges.values() if len(ids) >= _DASHES_PER_EDGE for i in ids}
-    return [s for s in symbols if id(s) not in dashes]
+            for k, (lo, hi, _a, _b) in enumerate(stretches):
+                if abs(c[1] - lo) <= _STRETCH_PT and abs(c[3] - hi) <= _STRETCH_PT:
+                    parts[k].append(s)
+        grids: list[PointGrid[Symbol]] = []
+        for part in parts:
+            grid: PointGrid[Symbol] = PointGrid(1.0)
+            for s in part:
+                grid.add(s, s.cx, s.cy)
+            grids.append(grid)
 
-
-_RULE_MAX_PT = 1.5       # a rule (and its joint square) is at most 1.5 pt thick
-_RULE_MIN_LENGTHS = 3    # and at least 3 times as long as thick
-_JOINT_TOL_SIZES = 0.15  # a joint fits its rule within 0.15 of its size
-_JOINT_TOL_PT = 0.05     # plus 0.05 pt
-_STROKE_JOINT_WIDTHS = 2.0  # a line's joint square within 2 line widths of its end, plus 0.05 pt (EAST_2017_paper_4-006: 0.13 pt off 0.06 pt lines)
-
-
-def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
-    """A table ruled with thin filled rectangles often fills the joint where
-    two rules meet with a separate square as wide as the rules (564-010).
-    A filled square no wider than 1.5 pt, flush against the end of a filled
-    rule of its own thickness, is such a joint, not a data point."""
-    rules = []          # (x0, y0, x1, y1, thickness, horizontal)
-    # (and stroked lines: a square as wide as a line, centred on one of its
-    # corners or ends, patches the join - EAST_2017_paper_4-006's 0.06 pt
-    # strokes and squares at every tick's end and the frame's corners,
-    # 27 square "markers" in each of 15 panels)
-    ends: PointGrid[tuple[float, float, float]] = PointGrid(1.0)    # (line width, x, y)
-    for p in paths:
-        lw = (p.style or (None,))[0]
-        if p.stroke and not p.fill and lw is not None and 0 < lw <= _RULE_MAX_PT:
-            for sp in p.subpaths:
-                for v in [sp.start] + [seg[-1] for seg in sp.segs]:
-                    ends.add((lw, v[0], v[1]), v[0], v[1])
-        if not p.fill:
-            continue
-        for sp in p.subpaths:
-            b = box_of(sp)
-            if b is None:
-                continue
-            w, h = b[2] - b[0], b[3] - b[1]
-            t = min(w, h)
-            if 0 < t <= _RULE_MAX_PT and max(w, h) >= _RULE_MIN_LENGTHS * t:
-                rules.append((*b, t, w > h))
-    if not rules and not ends.cells:
-        return symbols
-
-    def joint(s: Symbol) -> bool:
-        if s["shape"] not in ("square", "rectangle") or not s.get("filled", True) or s["size"] > _RULE_MAX_PT:
-            return False
-        half, tol = s["size"] / 2, _JOINT_TOL_SIZES * s["size"] + _JOINT_TOL_PT
-        if any(abs(lw - s["size"]) <= tol and
-               math.hypot(vx - s["cx"], vy - s["cy"]) <= _STROKE_JOINT_WIDTHS * lw + _JOINT_TOL_PT
-               for lw, vx, vy in ends.near(s["cx"], s["cy"])):
-            return True
-        for x0, y0, x1, y1, t, horiz in rules:
-            if abs(t - s["size"]) > tol:
-                continue
-            if horiz:
-                # a horizontal rule starting or ending at the square's side
-                if abs((y0 + y1) / 2 - s["cy"]) <= tol and (
-                        abs(x0 - (s["cx"] + half)) <= tol or abs(x1 - (s["cx"] - half)) <= tol):
-                    return True
-            elif abs((x0 + x1) / 2 - s["cx"]) <= tol and (
-                    abs(y0 - (s["cy"] + half)) <= tol or abs(y1 - (s["cy"] - half)) <= tol):
-                return True
-        return False
-    return [s for s in symbols if not joint(s)]
+        def seen(s: Symbol, k: int, spans: list[tuple[float, float, float, float]] = stretches) -> bool:
+            return spans[k][0] <= s.cy <= spans[k][1]
+        for k, part in enumerate(parts):
+            _lo, _hi, a, b = stretches[k]
+            for s in part:
+                for j, (_l, _h, c2, d2) in enumerate(stretches):
+                    if j == k:
+                        continue
+                    y = (a * s.cy + b - d2) / c2      # (its value's place in stretch j)
+                    if any(abs(t.cx - s.cx) <= _COPY_X_PT and abs(t.cy - y) <= _COPY_Y_PT and t.shape == s.shape and
+                           t.rgb == s.rgb and (seen(t, j), k) > (seen(s, k), j) for t in grids[j].near(s.cx, y)):
+                        gone.add(id(s))
+                        break
+    return [s for s in symbols if id(s) not in gone] if gone else symbols
 
 
 def drop_foreign_crowds(symbols: list[Symbol], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
@@ -611,7 +572,7 @@ def _stippled_outside(symbols: list[Symbol], graphs: list[GraphGeometry], *, pag
     drop_foreign_crowds)."""
     from ...graphs import graph_locator
     outside = collections.defaultdict(list)
-    inside = collections.Counter()
+    inside: collections.Counter[int] = collections.Counter()
     locate = graph_locator(graphs, page=page)
     for s in symbols:
         d, g = locate(s)
@@ -619,14 +580,14 @@ def _stippled_outside(symbols: list[Symbol], graphs: list[GraphGeometry], *, pag
             outside[id(g)].append(s)
         else:
             inside[id(g)] += 1
-    drop = set()
+    drop: set[int] = set()
     for gid, outs in outside.items():
         if len(outs) < _CROWD_MIN or len(outs) <= _CROWD_OVER * inside[gid]:
             continue
-        m = median(s["size"] for s in outs)
-        if sum(abs(s["size"] - m) <= _STIPPLE_SIZE_FRAC * m for s in outs) < _STIPPLE_ALIKE_FRAC * len(outs):
+        m = median(s.size for s in outs)
+        if sum(abs(s.size - m) <= _STIPPLE_SIZE_FRAC * m for s in outs) < _STIPPLE_ALIKE_FRAC * len(outs):
             # (bigger ones, over three times the median, are legend keys)
-            drop.update(id(s) for s in outs if s["size"] <= _LEGEND_KEY_SIZES * m)
+            drop.update(id(s) for s in outs if s.size <= _LEGEND_KEY_SIZES * m)
     return drop
 
 
@@ -640,7 +601,7 @@ def _foreign_crowds(symbols: list[Symbol], graphs: list[GraphGeometry], *, page:
     (the stippled hare and lynx drawn across plot a of
     song2025rigorous-002, clipped to the whole figure)."""
     from ...graphs import graph_locator
-    own = collections.Counter()
+    own: collections.Counter[int] = collections.Counter()
     own_styles: dict[int, set[tuple]] = collections.defaultdict(set)
     other = collections.defaultdict(list)
     locate = graph_locator(graphs, page=page)
@@ -651,9 +612,9 @@ def _foreign_crowds(symbols: list[Symbol], graphs: list[GraphGeometry], *, page:
             own_styles[id(g)].add(_style(s))
             continue
         d, g = locate(s)
-        if d <= 0 and s.get("clip"):
+        if d <= 0 and s.clip:
             other[id(g)].append(s)
-    drop = set()
+    drop: set[int] = set()
     for gid, outs in other.items():
         if own[gid] >= _CLIPPED_OWN_MIN and len(outs) >= _CROWD_MIN and len(outs) > _CROWD_OVER * own[gid]:
             # (markers like the graph's own are its own: 1209.1411v2-012's
@@ -672,8 +633,8 @@ def _style(s: Symbol) -> tuple[str, bool, tuple[float, ...] | None, float]:
     """A marker's look: shape, fill, colour and size (to a tenth of a point:
     song2025rigorous-002's stippled dots, of all sizes, are black circles
     like its markers)."""
-    rgb = s.get("rgb")
-    return (s["shape"], bool(s.get("filled")), tuple(round(c, 2) for c in rgb) if rgb else None, round(s["size"], 1))
+    rgb = s.rgb
+    return (s.shape, bool(s.filled), tuple(round(c, 2) for c in rgb) if rgb else None, round(s.size, 1))
 
 
 _BACKGROUND_FRAC = 0.9  # a plot background spans 90% of the plot box both ways
@@ -688,301 +649,82 @@ def drop_plot_backgrounds(symbols: list[Symbol], graphs: list[GraphGeometry]) ->
     the page gave no points at all.  (Too large to be reported anyway: the
     size limit on markers is applied only when rows are written.)"""
     def background(s: Symbol) -> bool:
-        if s["shape"] not in ("square", "rectangle") or not s.get("filled"):
+        if s.shape not in ("square", "rectangle") or not s.filled:
             return False
         for g in graphs:
             x0, y0, x1, y1 = g["rect"]
-            if (s["size"] >= _BACKGROUND_FRAC * (x1 - x0) and s["size"] >= _BACKGROUND_FRAC * (y1 - y0)
-                    and x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1):
+            if (s.size >= _BACKGROUND_FRAC * (x1 - x0) and s.size >= _BACKGROUND_FRAC * (y1 - y0)
+                    and x0 <= s.cx <= x1 and y0 <= s.cy <= y1):
                 return True
         return False
     return [s for s in symbols if not background(s)]
 
 
-_DASH_MAX_PT = 2.0      # a dash of a patterned line is no larger than 2 pt
-_LONG_DASH_MAX_PT = 8.0   # or a long dash up to 8 pt
-_LONG_DASH_RATIO = 2.5    # two and a half times as long as wide (logpaper5Rediscoveries-008: the steep dashes of T, 2.7 x 1.06 pt)
-_DASH_ANGLE_DEG = 10    # dash shapes: the longer side's direction to 10 degrees
-_OBLONG_RATIO = 1.6     # an oblong dash: sides 1.6 : 1 or more
-_LEVEL_RUN = 4          # a line sample: 4 or more pieces on one level line
-_LEVEL_PT = 0.5         # level within 0.5 pt
-_RUN_MIN = 8            # a run of dashes: 8 or more pieces
-_RUN_SHAPES = 3         # of 3 or more shapes
-_RUN_OBLONG_FRAC = 0.4  # two in five of them oblong or more
-_DOTS_SHAPES_MAX = 2    # a dotted straight line: pieces of at most 2 shapes
-_DOTS_LINE_PT = 0.2     # on one line within 0.2 pt
-_DOTS_GAP_SIDES = 5     # the usual gap at most 5 sides
-_DOTS_GAP_FRAC = 0.25   # gaps within 25% of the usual one (or twice it)
-_DOTS_EVEN_FRAC = 0.8   # four in five gaps so
-_RUN_REACH_PT = 6.0     # pieces within 6 pt of one another make one run
-_RUN_CELL_PT = 6        # (filed in cells of that size)
-_CROWD_CELL_MAX = 12    # more than 12 pieces in a cell is a crowd, no dotted line
-_RUN_END_PT = 8.0       # a piece within 8 pt of a run's dash is a dash too
+_BIG_MIN = 3             # mpltest-big-markers: three or more big markers alike
+_BIG_MAX_SIDE = 0.25     # each a quarter of the plot's shorter side or less (0.16)
+_BIG_SMALL_SIDE = 0.1    # none in the plot small enough for a marker anyway (--max-symbol-frac)
+_BIG_SAME_PT = 0.05      # of one size within 0.05 pt
+_BIG_SHAPES: frozenset[Shape] = frozenset(("circle", "diamond", "thin-diamond", "triangle", "polygon"))     # no box, tile or swatch
 
 
-def pattern_dash_paths(paths: list[Path], *, page: Page) -> set[int]:
-    """_pattern_dash_paths(paths), worked out once per list of the page's
-    paths and kept in its index (drop_pattern_dashes and add_dash_markers
-    ask for the same page: 1.3 s each in 460-201).  Returns a set not to be
-    changed."""
-    return page.index.get("pattern dash paths", paths, lambda: _pattern_dash_paths(paths))
+_HUGE_SIDE = 0.45        # gg-huge-points: discs up to 45% of the plot's shorter side (0.43)
 
 
-def _pattern_dash_paths(paths: list[Path]) -> set[int]:
-    """The dashes of a patterned line drawn as small filled quadrilaterals
-    are no markers: logpaper5Rediscoveries-007 (Acrobat Distiller from
-    PScript5) draws its dotted D-Pareto curve as 52 small pieces turned
-    along the curve - rectangles 0.78 x 1.5 pt, rhombi of 1.07 pt sides,
-    longer parallelograms - so that they read as squares, diamonds and
-    rectangles.  A colour's fill-only four-sided pieces in the drawing (no
-    larger than 2 pt, or long thin dashes up to 8 pt, 2.5 times as long
-    as wide: MollickMooresLawIEEE-009's diamonds, 2.9 to 3.5 pt
-    with corners on a coarse grid, vary in shape too; not only those taken
-    for markers) form runs: pieces within 6 pt of one another, not in a
-    crowd of more than 12 in 6 pt square.  A run is dashes when four or
-    more of it stand on one level line (a legend's line sample), or when it
-    has eight or more pieces of three or more different shapes (side
-    lengths to 0.1 pt and the direction of the longer side to 10 degrees:
-    markers of a series are drawn alike, and two series of one colour make
-    two shapes), two in five of them or more oblong (sides 1.6 : 1 or more;
-    a network's nodes, squares at all angles, are not: none of
-    2204.07073-010's 60 000).  A piece within 8 pt of a run's dash (a dot
-    left over at its end) is a dash too.  Returns the paths' idx."""
-    pieces = {}                       # colour -> [(cx, path idx, shape)]
+def _huge_discs(g: GraphGeometry, symbols: list[Symbol], paths: list[Path], texts: list[Text]) -> list[Symbol]:
+    """Filled circles alike in size and colour that are all there is in a
+    plot of two number scales but its grid and ground, no words in it:
+    points, however big and few (gg-huge-points: ggplot2's
+    geom_point(size = 50), to show its transparency)."""
+    if any(g[k]["map"]["kind"] == "nominal" for k in ("x", "y")):
+        return []
+    x0, y0, x1, y1 = g["rect"]
+    side = min(x1 - x0, y1 - y0)
+    mine = [s for s in symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+    if not mine or any(s.shape != "circle" or not s.filled or not _BIG_SMALL_SIDE * side < s.size <= _HUGE_SIDE * side or
+                       s.rgb != mine[0].rgb or abs(s.size - mine[0].size) > _BIG_SAME_PT for s in mine):
+        return []
+    if any(x0 < t.center[0] < x1 and y0 < t.center[1] < y1 and t.text.strip() for t in texts):
+        return []
+    steps = {s.idx for s in mine}
     for p in paths:
-        if not p.fill or p.stroke:
+        if p.idx in steps:
             continue
-        # (a path of many pieces - a whole dotted line in one path,
-        # cheyette2024limited-011 - counts only as a straight run of dots:
-        # Excel draws all the markers of a series in one path)
-        many = len(p.subpaths) > 1
-        for sp in p.subpaths:
-            if len(sp.segs) not in (3, 4) or sp.segs.has_curves():
-                if many:
-                    break
-                continue
-            q = ([sp.start] + [g[-1] for g in sp.segs])[:4]
-            xs = [v[0] for v in q]
-            ys = [v[1] for v in q]
-            e = [(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]) for i in range(4)]
-            ln = [math.hypot(*v) for v in e]
-            # (long thin dashes too, up to 8 pt: ssrn-305481-031's Excel
-            # lines of long dashes, 4 to 6 pt, between whose small joint
-            # pieces the runs broke, leaving a joint's wedge and square as
-            # the chart's only markers)
-            big = max(max(xs) - min(xs), max(ys) - min(ys))
-            if big > _DASH_MAX_PT and not (big <= _LONG_DASH_MAX_PT and
-                                           max(ln[0], ln[1]) >= _LONG_DASH_RATIO * max(1e-9, min(ln[0], ln[1]))):
-                continue
-            k = 0 if ln[0] >= ln[1] else 1
-            ang = round(math.degrees(math.atan2(e[k][1], e[k][0])) % 180 / _DASH_ANGLE_DEG) % 18
-            shape = (round(min(ln[0], ln[1]), 1), round(max(ln[0], ln[1]), 1), ang)
-            slender = max(ln[0], ln[1]) >= _OBLONG_RATIO * max(1e-9, min(ln[0], ln[1]))
-            pieces.setdefault(p.fill_rgb, []).append(
-                (sum(xs) / 4, p.idx, shape, sum(ys) / 4, slender, many))
-
-    on_stroke = _on_own_stroke(paths, pieces)
-
-    def line_like(run: list[DashPiece]) -> bool:
-        # (pieces strung on a stroked line of their colour are its markers:
-        # 2021-GPCE_Gabriela-010's squares and diamonds on dashed lines,
-        # flat at one level for most of each plot)
-        if sum(1 for x in run if x[1] in on_stroke) >= _ON_STROKE_FRAC * len(run):
-            return False
-        # a line sample: four or more pieces on one level line (a legend's
-        # dotted sample, its pieces alike)
-        if len(run) >= _LEVEL_RUN and max(x[3] for x in run) - min(x[3] for x in run) <= _LEVEL_PT:
-            return True
-        if straight_dots(run):
-            return True
-        # dashes are mostly oblong (73% of logpaper5Rediscoveries-007's,
-        # turned along the curve); scattered nodes of a network are squares
-        # at all angles (none of 2204.07073-010's 60 000 is oblong)
-        if len(run) < _RUN_MIN or len({x[2] for x in run}) < _RUN_SHAPES:
-            return False
-        return sum(1 for x in run if x[4]) >= _RUN_OBLONG_FRAC * len(run)
-
-    def straight_dots(run: list[DashPiece]) -> bool:
-        # a dotted straight line in any direction (cheyette2024limited-011's
-        # diagonal y = x: 107 squares of 0.5 pt sides, 2.07 pt apart): eight
-        # or more alike pieces on one line (within 0.2 pt), close together
-        # (the usual gap at most 5 sides) and evenly spaced (four in five
-        # gaps within 25% of the usual one, or twice it: a dot hidden under
-        # a marker)
-        if len(run) < _RUN_MIN or len({x[2] for x in run}) > _DOTS_SHAPES_MAX:
-            return False
-        pts = [(x[0], x[3]) for x in run]
-        ang, mx, my = principal_axis(pts)
-        ux, uy = math.cos(ang), math.sin(ang)
-        if any(abs(-(p[0] - mx) * uy + (p[1] - my) * ux) > _DOTS_LINE_PT for p in pts):
-            return False
-        along = sorted((p[0] - mx) * ux + (p[1] - my) * uy for p in pts)
-        gaps = [b - a for a, b in zip(along, along[1:])]
-        g = median(gaps)
-        size = max(run[0][2][1], 0.1)
-        if g <= 0 or g > _DOTS_GAP_SIDES * size:
-            return False
-        even = sum(1 for d in gaps if abs(d - g) <= _DOTS_GAP_FRAC * g or abs(d - 2 * g) <= _DOTS_GAP_FRAC * g)
-        return even >= _DOTS_EVEN_FRAC * len(gaps)
-
-    drop = set()
-    for rgb, ps in list(pieces.items()):
-        # a path of many pieces is judged on its own: a straight dotted line
-        by_path = {}
-        for x in ps:
-            if x[5]:
-                by_path.setdefault(x[1], []).append(x)
-        for idx, run in by_path.items():
-            if straight_dots(sorted(run)):
-                drop.add(idx)
-        pieces[rgb] = [x for x in ps if not x[5]]
-    for ps in pieces.values():
-        # pieces within 6 pt of one another make one run (a legend's dotted
-        # sample is a run apart from the curve it crosses in x)
-        sets = DisjointSets(len(ps))
-        cells = {}
-        for i, x in enumerate(ps):
-            cells.setdefault((int(x[0] // _RUN_CELL_PT), int(x[3] // _RUN_CELL_PT)), []).append(i)
-        for (cx, cy), idxs in cells.items():
-            if len(idxs) > _CROWD_CELL_MAX:
-                continue                  # crowded: no dotted line (network nodes)
-            # (a long dash reaches further by its length beyond 2 pt: the
-            # pieces of ssrn-305481-031's long dashes stand 7 to 8 pt apart)
-            for dx in (-2, -1, 0, 1, 2):
-                for dy in (-2, -1, 0, 1, 2):
-                    for j in cells.get((cx + dx, cy + dy), ()):
-                        for i in idxs:
-                            reach = _RUN_REACH_PT + 0.5 * (max(0.0, ps[i][2][1] - _DASH_MAX_PT) +
-                                                           max(0.0, ps[j][2][1] - _DASH_MAX_PT))
-                            if i < j and math.hypot(ps[i][0] - ps[j][0], ps[i][3] - ps[j][3]) <= reach:
-                                sets.union(j, i)
-        mine = set()
-        for group in sets.groups():
-            run = sorted(ps[i] for i in group)
-            if line_like(run):
-                mine.update(x[1] for x in run)
-        if mine:
-            # (the run's pieces filed in cells of 8 pt: every piece against
-            # every one of a long run took tens of seconds)
-            near = PointGrid(_RUN_END_PT)
-            for y in ps:
-                if y[1] in mine:
-                    near.add(y, y[0], y[3])
-            for x in ps:
-                if x[1] not in mine and any(math.hypot(x[0] - y[0], x[3] - y[3]) <= _RUN_END_PT
-                                            for y in near.near(x[0], x[3])):
-                    mine.add(x[1])
-        drop |= mine
-    return drop
+        b = path_bbox(p)
+        level = b[2] - b[0] <= _BIG_SAME_PT or b[3] - b[1] <= _BIG_SAME_PT
+        round_it = b[0] <= x0 + 1 and b[1] <= y0 + 1 and b[2] >= x1 - 1 and b[3] >= y1 - 1
+        if not level and not round_it and b[0] < x1 - 1 and b[2] > x0 + 1 and b[1] < y1 - 1 and b[3] > y0 + 1:
+            return []
+    return mine
 
 
-def drop_pattern_dashes(symbols: list[Symbol], paths: list[Path], *, page: Page) -> list[Symbol]:
-    """Symbols drawn by the dashes of a patterned line (pattern_dash_paths)
-    are no markers."""
-    drop = pattern_dash_paths(paths, page=page)
-    return [s for s in symbols if s["idx"] not in drop]
-
-
-_ON_STROKE_PT = 0.5        # a piece on a stroked line: its middle within 0.5 pt of it
-_ON_STROKE_FRAC = 0.8      # a run of which 80% stand on one is markers on a line
-_ON_STROKE_CELL_PT = 8.0   # (segments filed in cells of 8 pt)
-
-
-def _on_own_stroke(paths: list[Path], pieces: dict[RGB | None, list[DashPiece]]) -> set[int]:
-    """The idx of the pieces (_pattern_dash_paths) whose middle lies on a
-    straight segment of a stroked path of the piece's colour (within 0.5
-    pt)."""
-    want = {rgb for rgb in pieces if rgb is not None}
-    if not want:
-        return set()
-    grids: dict[RGB, BoxGrid[tuple[Point, Point]]] = {}
-    for p in paths:
-        if not p.stroke or p.stroke_rgb not in want:
-            continue
-        g = grids.setdefault(p.stroke_rgb, BoxGrid(_ON_STROKE_CELL_PT))
-        for sp in p.subpaths:
-            q = [sp.start] + [seg[-1] for seg in sp.segs]
-            for a, b in zip(q, q[1:]):
-                g.add((a, b), (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
-    out = set()
-    for rgb, ps in pieces.items():
-        grid = grids.get(rgb) if rgb is not None else None
-        if grid is None:
-            continue
-        for x in ps:
-            c = (x[0], x[3])
-            if any(polyline_distance(c, ab) <= _ON_STROKE_PT
-                   for ab in grid.near((c[0], c[1], c[0], c[1]), _ON_STROKE_PT)):
-                out.add(x[1])
-    return out
-
-
-_DASH_MARKER_MAX_PT = 6.0   # a dash marker is no larger than 6 pt
-_DASH_MARKER_ASPECT = 0.85  # and longer than wide: aspect under 0.85
-_DASH_MARKER_SIZE_PT = 0.2  # a set's markers are of one size within 0.2 pt
-_DASH_MARKERS_MIN = 5       # a set has 5 or more
-_ON_BOTTOM_PT = 0.5         # one within 0.5 pt of the graph's bottom edge makes them bars
-_TOUCH_PT = 0.1             # markers touching one another (within 0.1 pt) are no set
-
-
-def add_dash_markers(symbols: list[Symbol], paths: list[Path], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
-    """Thin filled rectangles as markers: Excel's dash marker ("-"), a
-    small oblong 3.1 x 0.8 pt in logpaper5Rediscoveries-007, with an error
-    bar through each.  Oblongs are otherwise no markers (boxes, bars,
-    rules, pieces of lines), so a set must show them to be: five or more
-    filled axis-aligned rectangles of one size (within 0.2 pt) and colour,
-    no larger than 6 pt, longer than wide (aspect under 0.85; squares are
-    markers already), centred inside one graph's box and not touching one
-    another, nor dashes of a patterned line (pattern_dash_paths: the
-    dotted curves' flat dashes are oblongs of one size too), in a graph
-    with no other markers, none standing on the graph's bottom edge (bars:
-    S1383762124002030's narrow bars are oblongs of one size too).  They are
-    added as rectangles marked as markers (rows keep them)."""
-    have = {s["idx"] for s in symbols} | pattern_dash_paths(paths, page=page)
-    cand = []
-    for p in paths:
-        if not p.fill or p.idx in have or len(p.subpaths) != 1:
-            continue
-        sp = p.subpaths[0]
-        if len(sp.segs) not in (3, 4) or sp.segs.has_curves():
-            continue
-        q = ([sp.start] + [g[-1] for g in sp.segs])[:4]
-        if len(q) < 4:
-            continue
-        if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3 for a, b in zip(q, q[1:] + q[:1])):
-            continue
-        xs = [v[0] for v in q]
-        ys = [v[1] for v in q]
-        w, h = max(xs) - min(xs), max(ys) - min(ys)
-        if min(w, h) <= 0 or max(w, h) > _DASH_MARKER_MAX_PT or min(w, h) / max(w, h) >= _DASH_MARKER_ASPECT:
-            continue
-        cand.append((round(w / _DASH_MARKER_SIZE_PT), round(h / _DASH_MARKER_SIZE_PT), p.fill_rgb,
-                     (min(xs), min(ys), max(xs), max(ys)), p))
-    groups = {}
-    for c in cand:
-        groups.setdefault(c[:3], []).append(c)
-    out = list(symbols)
+def mark_big_series(symbols: list[Symbol], texts: list[Text], graphs: list[GraphGeometry], paths: list[Path]) -> list[Symbol]:
+    """Markers too big to be told from boxes and drawings by their size
+    are markers when they are all the plot has: three or more alike in
+    shape (no square), colour and size, up to a quarter of the plot's
+    shorter side, wholly or partly inside it, with no text in any
+    (mpltest-big-markers: matplotlib's 30 pt open diamonds in a plot 266
+    pt high); and _huge_discs."""
+    out = {}
     for g in graphs:
         x0, y0, x1, y1 = g["rect"]
-        if any(x0 <= s["cx"] <= x1 and y0 <= s["cy"] <= y1 for s in symbols
-               if s["shape"] != "rectangle"):
-            continue                      # the graph has markers of its own
-        for cs in groups.values():
-            mine = [c for c in cs if x0 <= (c[3][0] + c[3][2]) / 2 <= x1 and y0 <= (c[3][1] + c[3][3]) / 2 <= y1]
-            if len(mine) < _DASH_MARKERS_MIN or any(abs(c[3][1] - y0) <= _ON_BOTTOM_PT for c in mine):
-                continue
-            boxes = [c[3] for c in mine]
-            loose = [c for c in mine if not any(
-                b is not c[3] and b[0] <= c[3][2] + _TOUCH_PT and c[3][0] <= b[2] + _TOUCH_PT and
-                b[1] <= c[3][3] + _TOUCH_PT and c[3][1] <= b[3] + _TOUCH_PT for b in boxes)]
-            if len(loose) < _DASH_MARKERS_MIN:
-                continue
-            for _, _, rgb, b, p in loose:
-                out.append({"shape": "rectangle", "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2,
-                            "size": max(b[2] - b[0], b[3] - b[1]), "filled": True, "rgb": rgb,
-                            "idx": p.idx, "clip": p.clip, "res": p.draw.res,
-                            "tool": p.draw.tool, "marker": True})
-    return out
+        side = min(x1 - x0, y1 - y0)
+        out.update({id(s): True for s in _huge_discs(g, symbols, paths, texts)})
+        mine = [s for s in symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1 and s.size < _BIG_MAX_SIDE * 2 * side]
+        if len(mine) < _BIG_MIN or any(not _BIG_SMALL_SIDE * side < s.size <= _BIG_MAX_SIDE * side for s in mine):
+            continue
+        look = mine[0]
+        if look.shape not in _BIG_SHAPES or any(
+                s.shape != look.shape or s.filled != look.filled or s.rgb != look.rgb or
+                abs(s.size - look.size) > _BIG_SAME_PT for s in mine):
+            continue
+        if any(abs(t.center[0] - s.cx) <= s.size / 2 and abs(t.center[1] - s.cy) <= s.size / 2
+               for t in texts for s in mine):
+            continue
+        out.update({id(s): True for s in mine})
+    if not out:
+        return symbols
+    marked: list[Symbol] = [s.replace(marker=True) if id(s) in out else s for s in symbols]
+    return marked
 
 
 _FRAME_MIN_W_PT = 5    # a legend frame is at least 5 pt wide
@@ -1003,7 +745,7 @@ def mark_legend_frames(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
     from ...graphs import graphs_at
     if not graphs:
         return symbols
-    out = [s for s in symbols if not graphs_at(graphs, s["cx"], s["cy"], page=page)]
+    out = [s for s in symbols if not graphs_at(graphs, s.cx, s.cy, page=page)]
     if len(out) < 2:
         return symbols
     gmax = max(rect_area(g["rect"]) for g in graphs)
@@ -1026,18 +768,18 @@ def mark_legend_frames(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
         return symbols
     held = {}          # box -> how many symbols it holds (counted once per box)
     for s in out:
-        if s.get("idx") is None:
+        if s.idx < 0:
             continue
-        holding = [b for b in boxes if b[0] < s["cx"] < b[2] and b[1] < s["cy"] < b[3]
-                   and not (b[2] - b[0] < _FRAME_MIN_SIZES * s.get("size", 0) + 1)]
+        holding = [b for b in boxes if b[0] < s.cx < b[2] and b[1] < s.cy < b[3]
+                   and not (b[2] - b[0] < _FRAME_MIN_SIZES * s.size + 1)]
         if not holding:
             continue
         b = min(holding, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
         key = tuple(b)
         if key not in held:
-            held[key] = sum(1 for o in out if b[0] < o["cx"] < b[2] and b[1] < o["cy"] < b[3])
+            held[key] = sum(1 for o in out if b[0] < o.cx < b[2] and b[1] < o.cy < b[3])
         if held[key] >= 2:
-            s["frame"] = b
+            s.frame = b
     return symbols
 
 
@@ -1054,25 +796,25 @@ def fill_circles_under_dots(symbols: list[Symbol], texts: list[Text]) -> list[Sy
     (within 0.3 of the circle's size)."""
     dots = []
     for t in texts:
-        if text_of(t).strip() != "\u25cf" or not t.get("up"):
+        if t.text.strip() != "\u25cf" or not t.up:
             continue
-        (x0, y0), (x1, y1), (ux, uy) = t["p0"], t["p1"], t["up"]
-        dots.append(((x0 + x1) / 2 + 0.5 * ux, (y0 + y1) / 2 + 0.5 * uy, t.get("rgb")))
+        (x0, y0), (x1, y1), (ux, uy) = t.p0, t.p1, t.up
+        dots.append(((x0 + x1) / 2 + 0.5 * ux, (y0 + y1) / 2 + 0.5 * uy, t.rgb))
     if not dots:
         return symbols
-    grid = PointGrid(_DOT_CELL_PT)
+    grid: PointGrid[int] = PointGrid(_DOT_CELL_PT)
     for k, (x, y, _) in enumerate(dots):
         grid.add(k, x, y)
     for s in symbols:
-        if s["shape"] != "circle" or s["filled"]:
+        if s.shape != "circle" or s.filled:
             continue
-        tol = _DOT_CENTRE_SIZES * max(s.get("size", 0.0), 1.0)
-        for k in grid.near(s["cx"], s["cy"]):
+        tol = _DOT_CENTRE_SIZES * max(s.size, 1.0)
+        for k in grid.near(s.cx, s.cy):
             x, y, rgb = dots[k]
-            if abs(x - s["cx"]) <= tol and abs(y - s["cy"]) <= tol and \
-                    (rgb is None or s["rgb"] is None or
-                     max(abs(a - b) for a, b in zip(rgb, s["rgb"])) <= _DOT_COLOUR):
-                s["filled"] = True
+            if abs(x - s.cx) <= tol and abs(y - s.cy) <= tol and \
+                    (rgb is None or s.rgb is None or
+                     max(abs(a - b) for a, b in zip(rgb, s.rgb)) <= _DOT_COLOUR):
+                s.filled = True
     return symbols
 
 
@@ -1085,26 +827,26 @@ def merge_crossed_squares(symbols: list[Symbol]) -> list[Symbol]:
     of the square's size; sizes within 15%) are one marker, the square with
     a plus in it (R's pch 12): wp_21_1036-019's "6 weeks from 18 weeks".
     Reported as "square-plus" (open)."""
-    plus = {}
+    plus: dict[tuple[int, int], list[int]] = {}
     for k, s in enumerate(symbols):
-        if s["shape"] == "plus":
-            plus.setdefault((round(s["cx"]), round(s["cy"])), []).append(k)
+        if s.shape == "plus":
+            plus.setdefault((round(s.cx), round(s.cy)), []).append(k)
     if not plus:
         return symbols
     gone = set()
     for s in symbols:
-        if s["shape"] != "square" or s["filled"]:
+        if s.shape != "square" or s.filled:
             continue
-        size = s.get("size", 0.0)
-        cx, cy = round(s["cx"]), round(s["cy"])
+        size = s.size
+        cx, cy = round(s.cx), round(s.cy)
         for key in ((cx + i, cy + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
             hit = next((k for k in plus.get(key, ()) if k not in gone and
-                        symbols[k]["rgb"] == s["rgb"] and
-                        abs(symbols[k]["cx"] - s["cx"]) <= _CROSSED_CENTRE_SIZES * size and
-                        abs(symbols[k]["cy"] - s["cy"]) <= _CROSSED_CENTRE_SIZES * size and
-                        abs(symbols[k].get("size", 0.0) - size) <= _CROSSED_SIZE_FRAC * size), None)
+                        symbols[k].rgb == s.rgb and
+                        abs(symbols[k].cx - s.cx) <= _CROSSED_CENTRE_SIZES * size and
+                        abs(symbols[k].cy - s.cy) <= _CROSSED_CENTRE_SIZES * size and
+                        abs(symbols[k].size - size) <= _CROSSED_SIZE_FRAC * size), None)
             if hit is not None:
                 gone.add(hit)
-                s["shape"] = "square-plus"
+                s.shape = "square-plus"
                 break
     return [s for k, s in enumerate(symbols) if k not in gone]

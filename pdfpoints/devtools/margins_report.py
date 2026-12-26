@@ -70,6 +70,8 @@ import tempfile
 from collections.abc import Iterable
 from typing import Any
 
+from ..geometry import exact_sum
+
 _MIN_SOURCES = 8                 # correlations and fits over eight sources or more
 _MIN_DISTINCT = 8                # fits shown: eight distinct points or more (a few repeated points
                                  # are one chart drawn many times, not a scale: test-pdfs' kinds pages)
@@ -144,7 +146,7 @@ class Rec:
 
 
 def _quantile(bins: list[tuple[int, int]], q: float) -> float | None:
-    total = sum(n for _, n in bins)
+    total = sum(n for _, n in bins)  # whole numbers
     if not total:
         return None
     acc = 0
@@ -189,10 +191,10 @@ def _num(x: str) -> float | None:
     return v if math.isfinite(v) else None
 
 
-def read(path: str, name: str | None = None) -> FileData:
+def read(path: str) -> FileData:
     """One margins file (and NAME.verify.csv beside it)."""
     base = os.path.basename(path)
-    fd = FileData(name or (base[:-len(".margins.csv")] if base.endswith(".margins.csv") else base.rsplit(".", 1)[0]))
+    fd = FileData(base[:-len(".margins.csv")] if base.endswith(".margins.csv") else base.rsplit(".", 1)[0])
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             page = int(r.get("page") or 0)
@@ -272,8 +274,8 @@ def pearson(a: list[float], b: list[float]) -> float | None:
     if len(a) < 3:
         return None
     ma, mb = statistics.fmean(a), statistics.fmean(b)
-    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
-    den = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    num = exact_sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    den = math.sqrt(exact_sum((x - ma) ** 2 for x in a) * exact_sum((y - mb) ** 2 for y in b))
     return num / den if den else None
 
 
@@ -282,13 +284,13 @@ def fit(xs: list[float], ys: list[float]) -> tuple[float, float, float] | None:
     if len(xs) < 3:
         return None
     mx, my = statistics.fmean(xs), statistics.fmean(ys)
-    sxx = sum((x - mx) ** 2 for x in xs)
+    sxx = exact_sum((x - mx) ** 2 for x in xs)
     if not sxx:
         return None
-    s = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    s = exact_sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
     res = [y - my - s * (x - mx) for x, y in zip(xs, ys)]
     r = pearson(xs, ys)
-    return s, (r if r is not None else 0.0), math.sqrt(sum(e * e for e in res) / max(1, len(res) - 2))
+    return s, (r if r is not None else 0.0), math.sqrt(exact_sum(e * e for e in res) / max(1, len(res) - 2))
 
 
 def fit0(xs: list[float], ys: list[float]) -> tuple[float, float, float] | None:
@@ -296,14 +298,14 @@ def fit0(xs: list[float], ys: list[float]) -> tuple[float, float, float] | None:
     (slope s, correlation, residual standard deviation)."""
     if len(xs) < 3:
         return None
-    sxx = sum(x * x for x in xs)
+    sxx = exact_sum(x * x for x in xs)
     if not sxx:
         return None
-    s = sum(x * y for x, y in zip(xs, ys)) / sxx
+    s = exact_sum(x * y for x, y in zip(xs, ys)) / sxx
     res = [y - s * x for x, y in zip(xs, ys)]
-    syy = sum(y * y for y in ys)
+    syy = exact_sum(y * y for y in ys)
     r = s * math.sqrt(sxx / syy) if syy else 0.0       # (uncentred: changes are measured from zero)
-    return s, r, math.sqrt(sum(e * e for e in res) / max(1, len(res) - 1))
+    return s, r, math.sqrt(exact_sum(e * e for e in res) / max(1, len(res) - 1))
 
 
 def joint_fit(rows: list[list[float]], ys: list[float], min_keep: float = _JOINT_KEEP
@@ -322,15 +324,15 @@ def joint_fit(rows: list[list[float]], ys: list[float], min_keep: float = _JOINT
     kept: list[int] = []
     for j in range(m):
         v = cols[j][:]
-        norm0 = math.sqrt(sum(x * x for x in v))
+        norm0 = math.sqrt(exact_sum(x * x for x in v))
         if norm0 == 0:
             continue
         coef = []
         for qi in q:
-            c = sum(a * b for a, b in zip(qi, v))
+            c = exact_sum(a * b for a, b in zip(qi, v))
             coef.append(c)
             v = [a - c * b for a, b in zip(v, qi)]
-        norm = math.sqrt(sum(x * x for x in v))
+        norm = math.sqrt(exact_sum(x * x for x in v))
         if norm < min_keep * norm0:
             continue
         q.append([x / norm for x in v])
@@ -339,16 +341,16 @@ def joint_fit(rows: list[list[float]], ys: list[float], min_keep: float = _JOINT
     if not kept or n <= len(kept):
         return None
     k = len(kept)
-    qty = [sum(a * b for a, b in zip(qi, ys)) for qi in q]
+    qty = [exact_sum(a * b for a, b in zip(qi, ys)) for qi in q]
     beta = [0.0] * k                     # back substitution: R beta = Q'y
     for i in range(k - 1, -1, -1):
-        s = qty[i] - sum(r_mat[l][i] * beta[l] for l in range(i + 1, k))
+        s = qty[i] - exact_sum(r_mat[l][i] * beta[l] for l in range(i + 1, k))
         beta[i] = s / r_mat[i][i]
     out: list[float | None] = [None] * m
     for i, j in enumerate(kept):
         out[j] = beta[i]
-    pred = [sum(beta[i] * rows[t][j] for i, j in enumerate(kept)) for t in range(n)]
-    sd = math.sqrt(sum((y - p) ** 2 for y, p in zip(ys, pred)) / max(1, n - k))
+    pred = [exact_sum(beta[i] * rows[t][j] for i, j in enumerate(kept)) for t in range(n)]
+    sd = math.sqrt(exact_sum((y - p) ** 2 for y, p in zip(ys, pred)) / max(1, n - k))
     return out, sd
 
 
@@ -423,30 +425,9 @@ def _by_source(points: Iterable[tuple[tuple[str, int], float, float]]) -> tuple[
     return xs, ys
 
 
-def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str, list[list[str]]]]:
-    """The markdown summary and the full tables."""
-    units = _units()
-    pages = [_Page(fd, p, fd.features.get(p, {}), thr) for fd in files for p, thr in sorted(fd.pages.items())
-             if p > 0]
-    names = sorted({k for pg in pages for k in pg.thr})
-    by_thr: dict[str, list[_Page]] = {k: [] for k in names}
-    for pg in pages:
-        for k in pg.thr:
-            by_thr[k].append(pg)
-    sources = {pg.key for pg in pages}
-    routed: dict[tuple[str, int], set[str]] = {}
-    for pg in pages:
-        routed.setdefault(pg.key, set()).add(pg.file.route)
-    matched = len([1 for rs in routed.values() if len(rs) > 1])
-    tables: dict[str, list[list[str]]] = {}
-    md = ["# Threshold margins", "",
-          f"{len(files)} files, {len(pages)} pages ({len(sources)} source pages, {matched} of them drawn by more than one route); {len(names)} thresholds seen.", "",
-          ("Factors are of each threshold's value: 'below' the largest that flips a decision under 1, 'above' "
-           "the smallest over 1.  q_below / q_above: the 90th / 10th percentile of the measured values next to "
-           "the threshold (factors under / over 1, within 16 times), median over pages.  See "
-           "pdfpoints/devtools/margins_report.py for the columns."), ""]
-
-    # 1. thresholds
+def _threshold_rows(names: list[str], by_thr: dict[str, list[_Page]], files: list[FileData],
+                    units: dict[str, tuple[str, bool]]) -> tuple[list[list[str]], dict[str, dict[str, Any]]]:
+    """The table of thresholds, and each one's value and unit."""
     rows = [["threshold", "unit", "value", "files", "pages", "decision_lo", "decision_lo_file", "decision_hi",
              "decision_hi_file", "near_pages", "q_below", "q_above", "output_lo", "output_hi", "verified_files",
              "fixed"]]
@@ -480,13 +461,12 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
                      _f(statistics.median(qb) if qb else None), _f(statistics.median(qa) if qa else None),
                      _f(out_lo if nv and out_lo > -math.inf else None), _f(out_hi if nv and out_hi < math.inf else None),
                      str(nv), "yes" if fixed else ""])
-    tables["thresholds"] = rows
-    md += ["## 1. Thresholds", "", (f"{len(names)} thresholds (the full table: thresholds.tsv).  Decision range within 2% "
-            f'on some page: {sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.02))}; within 10%: {sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.10))}.  Verified with --verify: {sum(1 for r in rows[1:] if r[14] != "0")}.'), ""]
-    md += _md_table(rows[0][:4] + rows[0][5:12] + rows[0][12:15],
-                    [r[:4] + r[5:12] + r[12:15] for r in sorted(rows[1:], key=lambda r: -int(r[4]))[:60]])
+    return rows, info
 
-    # 2. scaling
+
+def _scaling_rows(names: list[str], by_thr: dict[str, list[_Page]],
+                  info: dict[str, dict[str, Any]]) -> list[list[str]]:
+    """The table of how the thresholds' margins go with the pages' properties."""
     rows = [["threshold", "unit", "property", "sources", "slope_above", "r_above", "sd_above", "slope_below",
              "r_below", "pages", "width_all_fixed", "width95_fixed", "best_s", "width_all_best", "width95_best",
              "distinct"]]
@@ -532,22 +512,11 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
                          _f(fixed_w[0], "%.2f"), _f(fixed_w[1], "%.2f"), _f(best[0], "%g"),
                          _f(best[1][0], "%.2f"), _f(best[1][1], "%.2f"),
                          str(distinct)])
-    tables["scaling"] = rows
-    strong = [r for r in rows[1:] if r[5] and abs(float(r[5])) >= 0.6 and int(r[3]) >= 20
-              and int(r[15]) >= _MIN_DISTINCT]
-    gain = [r for r in rows[1:] if r[11] not in ("", "inf") and r[14] not in ("", "inf") and r[12] != "0"
-            and float(r[14]) - float(r[11]) >= 0.2 and int(r[15]) >= _MIN_DISTINCT]
-    md += ["", "## 2. Scaling with page properties", "",
-           ("Slope of log(q_above x value) on log(property) over source pages (scaling.tsv: every threshold and "
-            f"property with {_MIN_SOURCES} sources or more; 'distinct': the fit's distinct points, to 2 digits).  Shown "
-            f"only for {_MIN_DISTINCT} distinct points or more: fewer are one chart drawn many times, not a scale.  |r| >= 0.6 over 20 sources or more: {len(strong)}.  A scaled form widening the range leaving out up "
-            f"to 5% of pages by 0.2 (log) or more: {len(gain)}."), ""]
-    md += _md_table(rows[0], sorted(strong, key=lambda r: -abs(float(r[5])))[:40])
-    if gain:
-        md += ["", "Scaled forms that widen the range (width95: log width leaving out up to 5% of pages):", ""]
-        md += _md_table(rows[0], sorted(gain, key=lambda r: float(r[11]) - float(r[14]))[:30])
+    return rows
 
-    # 3. pairs
+
+def _pair_rows(names: list[str], by_thr: dict[str, list[_Page]], info: dict[str, dict[str, Any]]) -> list[list[str]]:
+    """The table of the thresholds that share a function or a measured value."""
     funcs: dict[str, set[str]] = {}
     meas: dict[str, set[str]] = {}
     for k in names:
@@ -594,6 +563,59 @@ def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str
                      _f(info[b]["value"], "%g"), str(len(common)),
                      _f(same_n / len(both) if both else None, "%.2f"), _f(rho, "%.2f"), str(len(xs)),
                      _f(rho2, "%.2f")])
+    return rows
+
+
+def analyse(files: list[FileData], pairs_shown: int = 30) -> tuple[str, dict[str, list[list[str]]]]:
+    """The markdown summary and the full tables."""
+    units = _units()
+    pages = [_Page(fd, p, fd.features.get(p, {}), thr) for fd in files for p, thr in sorted(fd.pages.items())
+             if p > 0]
+    names = sorted({k for pg in pages for k in pg.thr})
+    by_thr: dict[str, list[_Page]] = {k: [] for k in names}
+    for pg in pages:
+        for k in pg.thr:
+            by_thr[k].append(pg)
+    sources = {pg.key for pg in pages}
+    routed: dict[tuple[str, int], set[str]] = {}
+    for pg in pages:
+        routed.setdefault(pg.key, set()).add(pg.file.route)
+    matched = len([1 for rs in routed.values() if len(rs) > 1])
+    tables: dict[str, list[list[str]]] = {}
+    md = ["# Threshold margins", "",
+          f"{len(files)} files, {len(pages)} pages ({len(sources)} source pages, {matched} of them drawn by more than one route); {len(names)} thresholds seen.", "",
+          ("Factors are of each threshold's value: 'below' the largest that flips a decision under 1, 'above' "
+           "the smallest over 1.  q_below / q_above: the 90th / 10th percentile of the measured values next to "
+           "the threshold (factors under / over 1, within 16 times), median over pages.  See "
+           "pdfpoints/devtools/margins_report.py for the columns."), ""]
+
+    # 1. thresholds
+    rows, info = _threshold_rows(names, by_thr, files, units)
+    tables["thresholds"] = rows
+    md += ["## 1. Thresholds", "", (f"{len(names)} thresholds (the full table: thresholds.tsv).  Decision range within 2% "
+            f'on some page: {sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.02))}; within 10%: {sum(1 for r in rows[1:] if _near_one(r[5], r[7], 0.10))}.  Verified with --verify: {sum(1 for r in rows[1:] if r[14] != "0")}.'), ""]
+    md += _md_table(rows[0][:4] + rows[0][5:12] + rows[0][12:15],
+                    [r[:4] + r[5:12] + r[12:15] for r in sorted(rows[1:], key=lambda r: -int(r[4]))[:60]])
+
+    # 2. scaling
+    rows = _scaling_rows(names, by_thr, info)
+    tables["scaling"] = rows
+    strong = [r for r in rows[1:] if r[5] and abs(float(r[5])) >= 0.6 and int(r[3]) >= 20
+              and int(r[15]) >= _MIN_DISTINCT]
+    gain = [r for r in rows[1:] if r[11] not in ("", "inf") and r[14] not in ("", "inf") and r[12] != "0"
+            and float(r[14]) - float(r[11]) >= 0.2 and int(r[15]) >= _MIN_DISTINCT]
+    md += ["", "## 2. Scaling with page properties", "",
+           ("Slope of log(q_above x value) on log(property) over source pages (scaling.tsv: every threshold and "
+            f"property with {_MIN_SOURCES} sources or more; 'distinct': the fit's distinct points, to 2 digits).  Shown "
+            f"only for {_MIN_DISTINCT} distinct points or more: fewer are one chart drawn many times, not a scale.  |r| >= 0.6 over 20 sources or more: {len(strong)}.  A scaled form widening the range leaving out up "
+            f"to 5% of pages by 0.2 (log) or more: {len(gain)}."), ""]
+    md += _md_table(rows[0], sorted(strong, key=lambda r: -abs(float(r[5])))[:40])
+    if gain:
+        md += ["", "Scaled forms that widen the range (width95: log width leaving out up to 5% of pages):", ""]
+        md += _md_table(rows[0], sorted(gain, key=lambda r: float(r[11]) - float(r[14]))[:30])
+
+    # 3. pairs
+    rows = _pair_rows(names, by_thr, info)
     tables["pairs"] = rows
     same_rows = [r for r in rows[1:] if r[6] and float(r[6]) >= 0.9 and int(r[5]) >= _MIN_SOURCES]
     corr = [r for r in rows[1:] if r[7] and abs(float(r[7])) >= 0.7 and (not r[6] or float(r[6]) < 0.9)]

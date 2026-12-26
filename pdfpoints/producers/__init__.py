@@ -8,9 +8,11 @@
                 (palettes, fonts, graphics-state names, ...)
   profiles.py   producer profiles: what pdf-habits.sh measured about each
                 creation route (pdf-habits.json): accuracy and habits
+  tick_figures.py  how a program sets its tick marks and labels off the
+                places of their values: taken off, or allowed for
   fingerprint.py  a guess at the route of a graph with no profile, from
                 the fingerprints in the details file (a hint in the JSON)
-  pdf-habits.json  the profiles shipped (revision 6, Linux Mint 22): only
+  pdf-habits.json  the profiles shipped (revision 7, Linux Mint 22): only
                 what profiles.py reads; pdf-habits-details.json, the rest
                 pdf-habits.sh measured (read in part), and the JSON schemas
 
@@ -44,7 +46,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Callable
 
-from ..geometry import path_bbox
+from ..geometry import path_bbox, subpath_bbox
 from .profiles import (
     COINCIDENT_DRAWN_ONCE,
     CORNER_POINTS_DROPPED,
@@ -148,6 +150,11 @@ def merge_invisible_copies(paths: list[Path], invisible: list[int], doc_source: 
         if not faces:
             drop.add(id(p))
             continue
+        if len(parts) == 1 and _hollow(faces[0]):
+            # (the ring alone, no face in it: an open marker, its outline)
+            swaps[id(p)] = p.replace(fill=False, fill_rgb=None, opaque=False, stroke=True, stroke_rgb=faces[0].fill_rgb)
+            drop.update(id(q) for q in parts)
+            continue
         edges = [q for q in parts if q is not faces[0]]
         # (a new path in its place: a path's fields are not changed once
         # drawn - model.Path)
@@ -160,6 +167,26 @@ def merge_invisible_copies(paths: list[Path], invisible: list[int], doc_source: 
     if not changed:
         return paths
     return [swaps.get(id(p), p) for p in paths if id(p) not in drop]
+
+
+_HOLE_MIN = 0.3   # a ring's hole 0.3 of its size or more (pdf-stress seed 20, fdd9d1e14d5b: 0.6)
+_HOLE_MAX = 0.98
+
+
+def _hollow(p: Path) -> bool:
+    """Is a filled path a ring - two outlines or more, the smallest inside
+    the largest about one middle, a hole of a third of its size or more -
+    so the stroke of an open marker drawn as its outline (pdf-stress seed
+    20's fdd9d1e14d5b: matplotlib's open circles through wkhtmltopdf)?"""
+    if len(p.subpaths) < 2:
+        return False
+    boxes = sorted((subpath_bbox(sp) for sp in p.subpaths), key=lambda b: b[2] - b[0])
+    a, b = boxes[0], boxes[-1]
+    size = max(b[2] - b[0], b[3] - b[1])
+    if size <= 0:
+        return False
+    off = max(abs(a[0] + a[2] - b[0] - b[2]), abs(a[1] + a[3] - b[1] - b[3])) / 2
+    return _HOLE_MIN * size <= max(a[2] - a[0], a[3] - a[1]) <= _HOLE_MAX * size and off <= _COPY_CENTRE * size
 
 
 def graph_source(rect: Box, paths: list[Path]) -> tuple[str, str] | None:
@@ -242,7 +269,7 @@ def graph_profile(rect: Box, paths: list[Path], doc_source: tuple[str, str]) -> 
 
 
 def resolution(tool_acc: float | None, prof: Profile | None, res: float | None,
-               scale: float | None, kind: str = "marker") -> float | None:
+               scale: float, kind: str = "marker") -> float | None:
     """The page step a value drawn at `scale` with numbers of resolution
     `res` is good to: the coarser of the recorded tool's rounding
     (recorded.tool_accuracy, drawing space units) and the producer
@@ -256,7 +283,7 @@ def resolution(tool_acc: float | None, prof: Profile | None, res: float | None,
     give apart (pdf-habits.sh measures them on their own probes);
     "marker" otherwise."""
     steps = []
-    if tool_acc and scale:
+    if tool_acc:
         steps.append(tool_acc * scale)
     if prof is not None:
         r = prof.resolution(res, scale, kind)
@@ -296,7 +323,7 @@ def producer_notes(g: GraphOut, rows: list[Row], turned: bool) -> list[ProducerN
                     "note": "the producer draws coincident points once" +
                             (f" (points closer than {d:g} pt)" if d else "") +
                             ": a point reported may stand for several"})
-    pts = [(r["pdf_x"], r["pdf_y"]) for r in rows if not r.get("legend_key")]
+    pts = [(r.pdf_x, r.pdf_y) for r in rows if not r.legend_key]
     if turned:
         return out
     x0, y0, x1, y1 = g["rect"]

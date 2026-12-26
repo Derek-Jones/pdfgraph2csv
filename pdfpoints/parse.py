@@ -186,8 +186,9 @@ def unit_number(t: str) -> float | None:
     m = _FRACTION_RE.fullmatch(t)
     if m and int(m.group(2)) > 0:
         return int(m.group(1)) / int(m.group(2))
-    if len(t) <= 2 and t[-1:] in _VULGAR and (len(t) == 1 or t[0] in "+-" or t[0].isdigit()):
-        whole = float(t[0]) if len(t) == 2 and t[0].isdigit() else 0.0
+    if len(t) <= 2 and t[-1:] in _VULGAR and (len(t) == 1 or t[0] in "+-" or t[0].isdecimal()):
+        # (isdecimal: a raised "\u00b2" is a digit too, and float() refuses it)
+        whole = float(t[0]) if len(t) == 2 and t[0].isdecimal() else 0.0
         v = whole + _VULGAR[t[-1]]
         return -v if t[0] == "-" else v
     m = _PI_RE.fullmatch(t)
@@ -218,18 +219,27 @@ _OTHER_POWER_RE = re.compile(r"(2|e|2\.71828\d*)\^([+-]?(?:\d+(?:\.\d*)?|\.\d+))
 _NUMBERS: PageCache[tuple[str, bool], float | None] = PageCache()
 
 
-def parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
-    """_parse_number, remembered for the page."""
-    dc = SETTINGS.decimal_comma if decimal_comma is None else decimal_comma
-    key = (s, bool(dc))
+def plain_number(s: str) -> bool:
+    """Is s a number written plainly (a true minus or commas allowed)?"""
+    try:
+        float(s.replace("\u2212", "-").replace(",", ""))
+    except ValueError:
+        return False
+    return True
+
+
+def parse_number(s: str) -> float | None:
+    """_parse_number with the --decimal-comma setting, remembered for the
+    page."""
+    key = (s, SETTINGS.decimal_comma)
     try:
         return _NUMBERS[key]
     except KeyError:
-        v = _NUMBERS[key] = _parse_number(s, bool(dc))
+        v = _NUMBERS[key] = _parse_number(s, SETTINGS.decimal_comma)
         return v
 
 
-def _parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
+def _parse_number(s: str, decimal_comma: bool) -> float | None:
     """Numeric value of a label: plain numbers, 1,000 / $5 / 25%, 10^3 and
     2x10^3, unicode minus signs, sizes and scaled numbers (10kB, 1MB, 2KiB,
     10k, 1.5x: see _SUFFIX), durations (in seconds, see parse_duration),
@@ -237,14 +247,13 @@ def _parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
     '95-style years and dates (as decimal years, see parse_date); None if
     not a number, or not one a float can hold (such as 10^602 in body
     text; 10^308 and 10^-320 are held).  A comma separates thousands
-    ("2,000", "1,000,000"), unless `decimal_comma` (by default the
+    ("2,000", "1,000,000"), unless `decimal_comma` (the
     --decimal-comma setting) makes it the decimal point, dots then
     separating thousands ("4,0" is 4, "1.234,5" is 1234.5): the user asked
     for thousands by default and the option for the other convention
     (Korotayev_Doomsday_preprint-005's axis 4,0 ... 0,0 needs it)."""
     if "," in s:
-        dc = SETTINGS.decimal_comma if decimal_comma is None else decimal_comma
-        s = s.replace(".", "").replace(",", ".") if dc else s.replace(",", "")
+        s = s.replace(".", "").replace(",", ".") if decimal_comma else s.replace(",", "")
     d = parse_duration(s)
     if d is not None:
         return d
@@ -257,6 +266,9 @@ def _parse_number(s: str, decimal_comma: bool | None = None) -> float | None:
     # to PDF by Microsoft)
     t = (s.strip().replace("\u2212", "-").replace("\u2013", "-")
          .replace("\u2014", "-").replace("\u00ad", "-").replace("\u00a0", "").replace(" ", ""))
+    # (a plus sign of a font with no map, known by its shape alone and
+    # taken for a times sign: "2.0e\u00d701" - pdf-stress seed 21's 9b1ec656fe6f)
+    t = re.sub(r"(?<=\d[eE])[\u00d7](?=\d\d$)", "+", t)
     u = unit_number(t)
     if u is not None:
         return u
@@ -341,6 +353,16 @@ _DATE_RES = [re.compile(p) for p in (
     _MONTH_WORD + r"[\s\-]*\d{4}",
     r"\d{1,2}[\s\-]*" + _MONTH_WORD + r"[\s\-]*\d{4}",
     _MONTH_WORD + r"\s*\d{1,2},?\s*\d{4}")]
+
+
+_YEAR_MONTH_RE = re.compile(r"((?:1[89]|2[01])\d\d)-(0[1-9]|1[0-2])")
+
+
+def year_month(s: str) -> re.Match[str] | None:
+    """A label written year-month, "2019-04" (its dash a hyphen or, as R's
+    pdf() draws it, a minus sign: stress-r-months-minus): the match of its
+    two numbers.  "2010-11" is one too, unless its axis reads ranges."""
+    return _YEAR_MONTH_RE.fullmatch(s.strip().replace("\u2212", "-"))
 
 
 # quarters of a year: Q1'14, Q1 2014, Q1-14 (= the start of 2014), 2014 Q1,

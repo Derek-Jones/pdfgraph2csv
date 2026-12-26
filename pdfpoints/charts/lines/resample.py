@@ -1,4 +1,4 @@
-"""Corners put where the chart has them: on a common x grid (_regrid)
+"""Corners put where the chart has them: on a common x grid (regrid)
 or at the middle of each category slot (at_slots).
 """
 
@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import math
 
+from ...geometry import nearest_on_segment
 from ...model import GraphOut, LinePiece, Point
-from .shared import nearest_on_segment, rightward, y_along
+from .shared import rightward, y_along
 
 _GRID_MIN = 5  # a gridded series has 5 points or more
 

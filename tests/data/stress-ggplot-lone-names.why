@@ -1,0 +1,9 @@
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 0 labels, shared; y: ticks > lone_names, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 0 labels, shared; y: ticks > lone_names, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 0 labels, shared; y: ticks, linear, 3 labels
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 0 labels, shared; y: ticks > lone_names, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 0 labels, shared; y: ticks > lone_names, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 0 labels, shared; y: ticks, linear, 3 labels
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 1 labels; y: ticks > lone_names, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 1 labels; y: ticks > lone_names, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: lone_names, nominal, 1 labels; y: ticks, linear, 3 labels

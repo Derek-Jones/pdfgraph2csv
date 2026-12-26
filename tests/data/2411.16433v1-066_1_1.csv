@@ -1,6 +1,55 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
-1,1,bar,N2PO × N2DO,0,N2,-0.1400600150038,lightblue,#a6cee3,N
-1,1,bar,PPO × DT3DO,0,P1,0.0881029728798,lightgreen,#b2df8a,
-1,1,bar,DT3PO × DT3DO,0,DT3,0,forestgreen,#33a02c,
-1,1,bar,N3PO × N3DO,0,N3,0,steelblue,#1f78b4,
-1,1,bar,DOTPO × DOTDO,0,.,0,darkorange,#ff7f00,
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,x_top_group,y_coord,color,color_hex
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: -0.37),A. Core,-0.1400600150038,lightblue,#a6cee3
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: -0.37),A. Core,0.0881029728798,lightgreen,#b2df8a
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: -0.37),A. Core,-0.0222770817521,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: -0.37),A. Core,-0.0498012535439,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: -0.37),A. Core,-0.0431446334418,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 1.83),A. Core,0.3683406534453,lightblue,#a6cee3
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 1.83),A. Core,0.6067751886577,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 1.83),A. Core,0.2751513502458,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 1.83),A. Core,0.3723434162505,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 0.43),B. All Nouns Overlap,0.5104009849746,lightblue,#a6cee3
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 0.43),B. All Nouns Overlap,-0.0658096242122,lightgreen,#b2df8a
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 0.43),B. All Nouns Overlap,-0.0509591054151,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 0.43),B. All Nouns Overlap,0.2067137929857,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 0.43),B. All Nouns Overlap,-0.0617862248235,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 2.66),B. All Nouns Overlap,1.2438850167755,lightblue,#a6cee3
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 2.66),B. All Nouns Overlap,0.6631408219162,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 2.66),B. All Nouns Overlap,0.2389128853432,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 2.66),B. All Nouns Overlap,0.3270116354345,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 0.42),C. Preposition Overlap,-0.0796336014988,lightblue,#a6cee3
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 0.42),C. Preposition Overlap,0.6364847819884,lightgreen,#b2df8a
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 0.42),C. Preposition Overlap,-0.0228529232161,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 0.42),C. Preposition Overlap,0.061532086399,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 0.42),C. Preposition Overlap,0.0982481303145,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 2.00),C. Preposition Overlap,0.4195579364738,lightblue,#a6cee3
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 2.00),C. Preposition Overlap,0.6452035916468,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 2.00),C. Preposition Overlap,0.3036670327641,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 2.00),C. Preposition Overlap,0.3592412787485,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 2.19),D. Verb + Prep. Overlap,0.3975737326402,lightblue,#a6cee3
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 2.19),D. Verb + Prep. Overlap,2.0040152475711,lightgreen,#b2df8a
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 2.19),D. Verb + Prep. Overlap,-0.0332634186447,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 2.19),D. Verb + Prep. Overlap,0.1605647006465,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 2.19),D. Verb + Prep. Overlap,0.1602233524607,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 4.18),D. Verb + Prep. Overlap,0.8042517971637,lightblue,#a6cee3
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 4.18),D. Verb + Prep. Overlap,1.7623098505904,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 4.18),D. Verb + Prep. Overlap,0.5426999921787,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 4.18),D. Verb + Prep. Overlap,0.5659742395217,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 0.27),E. Determiners Overlap,-0.0391656284115,lightblue,#a6cee3
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 0.27),E. Determiners Overlap,0.4360918790637,lightgreen,#b2df8a
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 0.27),E. Determiners Overlap,0.1415244413159,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 0.27),E. Determiners Overlap,0.0223604359239,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 0.27),E. Determiners Overlap,-0.0178947820656,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 3.46),E. Determiners Overlap,0.4677249341704,lightblue,#a6cee3
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 3.46),E. Determiners Overlap,1.7236252895823,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 3.46),E. Determiners Overlap,0.492595726024,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 3.46),E. Determiners Overlap,0.4960699425958,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,PO (s-PE: 2.04),F. Det. + Prep. Overlap,0.0451489157164,lightblue,#a6cee3
+1,1,bar,PPO × DT3DO,0,P1,PO (s-PE: 2.04),F. Det. + Prep. Overlap,1.5618094317999,lightgreen,#b2df8a
+1,1,bar,DT3PO × DT3DO,0,DT3,PO (s-PE: 2.04),F. Det. + Prep. Overlap,0.391822184621,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,PO (s-PE: 2.04),F. Det. + Prep. Overlap,0.135277688732,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,PO (s-PE: 2.04),F. Det. + Prep. Overlap,0.1427121831853,darkorange,#ff7f00
+1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 3.93),F. Det. + Prep. Overlap,0.5338465673687,lightblue,#a6cee3
+1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 3.93),F. Det. + Prep. Overlap,2.0750437242203,forestgreen,#33a02c
+1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 3.93),F. Det. + Prep. Overlap,0.5554229599984,steelblue,#1f78b4
+1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 3.93),F. Det. + Prep. Overlap,0.5359659298084,darkorange,#ff7f00

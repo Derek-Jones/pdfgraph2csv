@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5,"Smaller Graphs with Lower Precision, Higher Recall (0-CFA, Edges incl. JDK)",,,36,0,500000,axion,axion
+1,2,,6,"Larger Graphs with Lower Recall (CHA, Edges incl. JDK)",,,26,0,4e+06,axion,axion

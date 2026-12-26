@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,0,"20000.6,20000.7",steelblue,#1f77b4
+1,1,bar,,0,1,"20000.7,20000.8",steelblue,#1f77b4
+1,1,bar,,0,2,"20000.8,20000.9",steelblue,#1f77b4

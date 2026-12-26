@@ -1,6 +1,6 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,3,filled-square,Async,1,3.4522653626e-03,5.0484678764e+02,black,#000000
-1,3,filled-circle,PM,1,3.4522653626e-03,3.8691722958e+02,black,#000000
+1,3,filled-square,Async,1,3.452265362573e-03,5.048467876372e+02,black,#000000
+1,3,filled-circle,PM,1,3.452265362573e-03,3.869172295787e+02,black,#000000
 1,3,filled-square,IDD0,0,3.90625e-03,3.4999756e+01,steelblue,#1f77b4
 1,3,filled-square,IDD0,0,3.90625e-03,2.99997952e+01,steelblue,#1f77b4
 1,3,filled-square,IDD0,0,3.90625e-03,2.49998337e+01,steelblue,#1f77b4
@@ -39,9 +39,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,3,filled-circle,IDD5B,0,1.5625e-02,1.99998712e+01,forestgreen,#2ca02c
 1,3,filled-circle,IDD5B,0,1.5625e-02,1.79998859e+01,forestgreen,#2ca02c
 1,3,filled-circle,IDD5B,0,1.5625e-02,1.79998859e+01,forestgreen,#2ca02c
-1,3,plus,DDR4,1,5.8322215181e-02,2.27266285633e+02,black,#000000
-1,3,cross,DDR5,1,5.8322215181e-02,1.74178074947e+02,black,#000000
-1,3,filled-circle,DDR3,1,5.8322216815e-02,2.96535396898e+02,black,#000000
+1,3,plus,DDR4,1,5.83222151807e-02,2.2726628563271e+02,black,#000000
+1,3,cross,DDR5,1,5.83222151807e-02,1.7417807494664e+02,black,#000000
+1,3,filled-circle,DDR3,1,5.832221681504e-02,2.9653539689831e+02,black,#000000
 1,3,filled-circle,IDD0,0,6.25e-02,5.3999601e+01,steelblue,#1f77b4
 1,3,filled-circle,IDD0,0,6.25e-02,3.9999716e+01,steelblue,#1f77b4
 1,3,filled-circle,IDD0,0,6.25e-02,3.4999756e+01,steelblue,#1f77b4
@@ -111,8 +111,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,3,filled-circle,IDD5B,0,2.5e-01,6.4999508e+01,forestgreen,#2ca02c
 1,3,filled-circle,IDD5B,0,2.5e-01,5.4999593e+01,forestgreen,#2ca02c
 1,3,filled-circle,IDD5B,0,2.5e-01,5.4999593e+01,forestgreen,#2ca02c
-1,3,filled-square,IDD0,1,3.3609774484e+02,2.53976800334e+01,steelblue,#1f77b4
-1,3,filled-square,IDD4R,1,3.3609774484e+02,1.94649153701e+01,darkorange,#ff7f0e
+1,3,filled-square,IDD0,1,3.360977448441e+02,2.5397680033379e+01,steelblue,#1f77b4
+1,3,filled-square,IDD4R,1,3.360977448441e+02,1.9464915370131e+01,darkorange,#ff7f0e
 1,3,filled-circle,IDD0,0,2.048e+03,6.4999508e+01,steelblue,#1f77b4
 1,3,filled-circle,IDD0,0,2.048e+03,6.4999508e+01,steelblue,#1f77b4
 1,3,filled-circle,IDD0,0,2.048e+03,6.9999465e+01,steelblue,#1f77b4
@@ -209,7 +209,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,3,filled-circle,IDD5B,0,4.096e+03,1.44998791e+02,forestgreen,#2ca02c
 1,3,filled-circle,IDD5B,0,4.096e+03,1.44998791e+02,forestgreen,#2ca02c
 1,3,filled-circle,IDD5B,0,4.096e+03,1.44998791e+02,forestgreen,#2ca02c
-1,3,filled-square,IDD5B,1,4.896912712e+03,2.53976800334e+01,forestgreen,#2ca02c
+1,3,filled-square,IDD5B,1,4.896912711994e+03,2.5397680033379e+01,forestgreen,#2ca02c
 1,3,plus,IDD5B,0,8.1919999e+03,3.7999732e+01,steelblue,#1f77b4
 1,3,plus,IDD5B,0,8.1919999e+03,3.7999732e+01,steelblue,#1f77b4
 1,3,plus,IDD5B,0,8.1919999e+03,3.9999716e+01,steelblue,#1f77b4

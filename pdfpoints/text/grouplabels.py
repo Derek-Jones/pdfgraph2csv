@@ -11,10 +11,11 @@ inside the PERL chart).  Each bar is given its group's name ("x_group").
 from __future__ import annotations
 
 import math
+import re
 from typing import cast
 
 from ..geometry import median
-from ..model import GraphGeometry, GraphText, Path, Symbol, Text, text_of
+from ..model import GraphGeometry, GraphText, Path, Symbol, Text, above_0, is_nominal
 from ..parse import parse_range, shift_range_label
 
 # the end of a slanted label that points at its group: 0.35 em up from the
@@ -33,8 +34,8 @@ def bar_groups(bars: list[Symbol]) -> list[tuple[float, float, list[Symbol]]]:
     stacked segments share their bar's centre."""
     if not bars:
         return []
-    w = median(b["size"] for b in bars)
-    xs = sorted({round(b["cx"], 2) for b in bars})
+    w = median(b.size for b in bars)
+    xs = sorted({round(b.cx, 2) for b in bars})
     gaps = [b - a for a, b in zip(xs, xs[1:])]
     if not gaps:
         return []
@@ -50,7 +51,7 @@ def bar_groups(bars: list[Symbol]) -> list[tuple[float, float, list[Symbol]]]:
     out = []
     for r in runs:
         lo, hi = r[0] - w / 2, r[-1] + w / 2
-        out.append((lo, hi, [b for b in bars if lo - _GROUP_EDGE_PT <= b["cx"] <= hi + _GROUP_EDGE_PT]))
+        out.append((lo, hi, [b for b in bars if lo - _GROUP_EDGE_PT <= b.cx <= hi + _GROUP_EDGE_PT]))
     return out
 
 
@@ -58,10 +59,10 @@ def _anchor(t: Text, below: bool) -> float:
     """Where along x a label points at its group: the middle of a level
     label; for a slanted or turned one, the middle of the end nearest the
     bars (its upper end under the axis, its lower end above the bars)."""
-    if not t.get("rotated"):
-        return t["center"][0]
-    up = t.get("up") or (0.0, 0.0)
-    ends = [(p[0] + _UP * up[0], p[1] + _UP * up[1]) for p in (t["p0"], t["p1"])]
+    if not t.rotated:
+        return t.center[0]
+    up = t.up or (0.0, 0.0)
+    ends = [(p[0] + _UP * up[0], p[1] + _UP * up[1]) for p in (t.p0, t.p1)]
     end = max(ends, key=lambda e: e[1]) if below else min(ends, key=lambda e: e[1])
     return end[0]
 
@@ -83,11 +84,11 @@ def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) ->
     either under the plot (within 8 label sizes of its bottom) or inside it
     (where the tallest bars of a group may reach past its name).  Sets b["x_group"] on the bars of each named group.
     Returns the number of groups named."""
-    groups = [gr for gr in bar_groups(bars) if len({round(b["cx"], 2) for b in gr[2]}) >= 2]
+    groups = [gr for gr in bar_groups(bars) if len({round(b.cx, 2) for b in gr[2]}) >= 2]
     if len(groups) < _GROUPS_MIN:
         return 0
     m = g["x"]["map"]
-    ncx = len({round(b["cx"], 2) for b in bars})
+    ncx = len({round(b.cx, 2) for b in bars})
     if m["kind"] == "nominal" and 2 * len(m["ticks"]) < ncx:
         # (categories naming groups of bars, not bars, each group holding
         # one or more: the words under them are a legend - 2411.16433v1-
@@ -102,23 +103,23 @@ def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) ->
         return 0
     x0, y0, x1, y1 = g["rect"]
     own = {id(tx) for a in ("x", "y") for _, tx in g[a].get("labels", ())}
-    size = median([tx.get("size") or 1.0 for a in ("x", "y") for _, tx in g[a].get("labels", ())]
-                  or [1.0])
+    size = median([tx.size for a in ("x", "y") for _, tx in g[a].get("labels", ())]
+                  or [above_0(1.0)])
     spacing = min(b[0] - a[1] for a, b in zip(groups, groups[1:]))
     cands = []
     for t in texts:
-        s = (t.get("text") or "").strip()
-        if not s or id(t) in own or len(s) > _GROUP_LABEL_MAX or t.get("value") is not None or \
+        s = t.text.strip()
+        if not s or id(t) in own or len(s) > _GROUP_LABEL_MAX or t.value is not None or \
                 not any(ch.isalpha() for ch in s):
             continue
-        ts = t.get("size") or 1.0
+        ts = t.size
         if ts > _GROUP_LABEL_SIZE * size:
             continue                                   # titles
-        cy = t["center"][1]
+        cy = t.center[1]
         below = cy < y0
         if below and cy < y0 - _GROUP_LABEL_BELOW_EMS * size:
             continue
-        if not below and (cy > y1 or t["bbox"][1] < min(b["base"] for b in bars if "base" in b)):
+        if not below and (cy > y1 or t.bbox[1] < min(b.foot() for b in bars if b.base is not None)):
             continue
         if not below and g["x"]["map"].get("kind") in ("linear", "log"):
             # (inside the plot of a histogram on a scale, words are its
@@ -128,9 +129,9 @@ def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) ->
         a = _anchor(t, below)
         if not x0 - ts <= a <= x1 + ts:
             continue
-        ang = abs(t.get("angle", 0.0)) % 180 if t.get("rotated") else 0.0
+        ang = abs(t.angle) % 180 if t.rotated else 0.0
         cands.append((a, below, ang, t))
-    best = []
+    best: list[tuple[float, bool, float, Text]] = []
     for side in (True, False):
         for kind in ("level", "slanted"):
             row = [c for c in cands if c[1] == side and (c[2] == 0.0) == (kind == "level")]
@@ -162,9 +163,9 @@ def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) ->
     if len(got) < _GROUPS_MIN or len(got) < _GROUP_FOUND * len(best):
         return 0
     for k, t in got.items():
-        name = " ".join(text_of(t).split())
+        name = " ".join(t.text.split())
         for b in groups[k][2]:
-            b["x_group"] = name
+            b.x_group = name
     return len(got)
 
 
@@ -182,8 +183,16 @@ def group_categories(g: GraphGeometry, bars: list[Symbol]) -> None:
     if m["kind"] != "nominal":
         return
     ticks = sorted(m["ticks"])
-    groups = [gr for gr in bar_groups(bars) if len({round(b["cx"], 2) for b in gr[2]}) >= 2]
+    groups = [gr for gr in bar_groups(bars) if len({round(b.cx, 2) for b in gr[2]}) >= 2]
     if len(ticks) < 2 or len(groups) <= len(ticks):
+        return
+    # (the first name on the first group, the groups evenly spaced: the
+    # names of every k-th group, no set's - pdf-stress seed 18's
+    # 9d9240aa72c0, 13 years under 25 pairs; unlabelled_groups)
+    mids = [(lo + hi) / 2 for lo, hi, _bs in groups]
+    step = (mids[-1] - mids[0]) / (len(mids) - 1)
+    if abs(ticks[0][0] - mids[0]) <= _SLOT_ON_FRAC * step and \
+            all(abs(q - p - step) <= _SLOT_WHOLE_FRAC * step for p, q in zip(mids, mids[1:])):
         return
     cuts = []
     for (ca, _), (cb, _) in zip(ticks, ticks[1:]):
@@ -195,7 +204,7 @@ def group_categories(g: GraphGeometry, bars: list[Symbol]) -> None:
         c = (lo + hi) / 2
         k = sum(1 for x in cuts if x < c)
         for b in bs:
-            b["slot"] = (ticks[k][1], k)
+            b.slot = (ticks[k][1], k)
 
 
 _SKIP_STEP_FRAC = 0.2   # bars evenly spaced: steps within 20% of the mean
@@ -214,12 +223,21 @@ def unlabelled_categories(g: GraphText, bars: list[Symbol]) -> None:
     or "", and the place along the axis) on every bar."""
     m = g["x"]["map"]
     if m["kind"] != "nominal" or g["rot"] or not bars or \
-            any("slot" in b for b in bars):
+            any(b.slot is not None for b in bars):
         return
     ticks = sorted(m["ticks"])
-    if len(ticks) < 3 or len({b["rgb"] for b in bars}) != 1:
+    # (of one colour: the bars, or the lowest segment of each stack -
+    # ESEUR-382's middle chart, 15 stacks of six parts, red at the foot of
+    # each, every second named; one name left out beside the long
+    # SPEC_CPU2006_FP)
+    feet: dict[float, Symbol] = {}
+    for b in bars:
+        x = round(b.cx, 2)
+        if x not in feet or b.foot(b.cy) < feet[x].foot(feet[x].cy):
+            feet[x] = b
+    if len(ticks) < 3 or len({b.rgb for b in feet.values()}) != 1:
         return
-    xs = sorted({round(b["cx"], 2) for b in bars})
+    xs = sorted({round(b.cx, 2) for b in bars})
     if len(xs) < 2 * len(ticks):
         return
     steps = [q - p for p, q in zip(xs, xs[1:])]
@@ -240,8 +258,8 @@ def unlabelled_categories(g: GraphText, bars: list[Symbol]) -> None:
         named[x] = name
     rank = {x: i for i, x in enumerate(xs)}
     for b in bars:
-        x = round(b["cx"], 2)
-        b["slot"] = (named.get(x, ""), rank[x])
+        x = round(b.cx, 2)
+        b.slot = (named.get(x, ""), rank[x])
 
 
 _SLOT_TOUCH_FRAC = 0.25  # bars of a group: apart by under a quarter of a bar width
@@ -263,30 +281,30 @@ def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
     b["slot"] (the category's name and place)."""
     m = g["x"]["map"]
     if m["kind"] != "nominal" or g["rot"] or len(bars) < 2 or \
-            any("slot" in b for b in bars):
+            any(b.slot is not None for b in bars):
         return
     ticks = sorted(m["ticks"])
     if len(ticks) < 2:
         return
-    bs = sorted(bars, key=lambda b: b["cx"])
+    bs = sorted(bars, key=lambda b: b.cx)
     groups = [[bs[0]]]
     for b in bs[1:]:
         p = groups[-1][-1]
-        w = min(b.get("w", b["size"]), p.get("w", p["size"]))
-        if abs(b["cx"] - p["cx"]) <= 0.01 or \
-                (b["cx"] - b.get("w", b["size"]) / 2) - (p["cx"] + p.get("w", p["size"]) / 2) <= _SLOT_TOUCH_FRAC * w:
+        w = min(b.wide, p.wide)
+        if abs(b.cx - p.cx) <= 0.01 or \
+                (b.cx - b.wide / 2) - (p.cx + p.wide / 2) <= _SLOT_TOUCH_FRAC * w:
             groups[-1].append(b)
         else:
             groups.append([b])
-    full = [gr for gr in groups if len({round(b["cx"], 2) for b in gr}) >= 2]
+    full = [gr for gr in groups if len({round(b.cx, 2) for b in gr}) >= 2]
     if len(full) < 2:
         return
     # (one bar of each series in every whole group, in one order: the
     # parts of a group of eight colours, three to a category, are no
     # groups - 2407.03385v3's page 16)
-    if len({tuple(b["rgb"] for b in gr) for gr in full}) != 1:
+    if len({tuple(b.rgb for b in gr) for gr in full}) != 1:
         return
-    cs = [(min(b["cx"] - b.get("w", b["size"]) / 2 for b in gr) + max(b["cx"] + b.get("w", b["size"]) / 2 for b in gr)) / 2
+    cs = [(min(b.cx - b.wide / 2 for b in gr) + max(b.cx + b.wide / 2 for b in gr)) / 2
           for gr in full]
     step = min(q - p for p, q in zip(cs, cs[1:]))
     if step <= 0 or any(abs((q - p) / step - round((q - p) / step)) > _SLOT_WHOLE_FRAC for p, q in zip(cs, cs[1:])):
@@ -309,7 +327,7 @@ def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
         return
     slots = {}
     for b in bars:
-        j = slot(b["cx"])
+        j = slot(b.cx)
         if abs(j - round(j)) >= 0.5:
             return
         slots[id(b)] = round(j)
@@ -319,13 +337,71 @@ def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
     first = min(min(slots.values()), min(named))
     for b in bars:
         j = slots[id(b)]
-        b["slot"] = (named.get(j, names.get(j, "")), j - first)
+        b.slot = (named.get(j, names.get(j, "")), j - first)
+
+
+_ROW_EVEN_FRAC = 0.2    # stress-r-barh-beside: rows of lying bars evenly spaced within 20% (0)
+_ROW_ON_FRAC = 0.25     # each name within a quarter of a step of its row's middle (0.02)
+_ROWS_MIN = 3           # three rows or more (4)
+
+
+def unlabelled_rows(g: GraphText, bars: list[Symbol]) -> None:
+    """Rows of lying bars with no name of their own among named ones: base
+    R's barplot(horiz = TRUE) leaves out names set along the axis that
+    would run into each other (stress-r-barh-beside: "Alpha", "Beta",
+    "Delta" beside four pairs).  Each is a category whose name is not
+    shown: its y is left empty rather than given the nearest name.  The
+    rows (bars touching are one row) must stand evenly, every name on one
+    of its own."""
+    ya = g["y"]
+    lying = sorted((b for b in bars if b.horizontal), key=lambda b: b.cy)
+    if not is_nominal(ya) or g["rot"] or not lying or len(lying) != len(bars):
+        return
+    m = ya["map"]
+    rows: list[list[float]] = []
+    for b in lying:
+        lo, hi = b.cy - b.size / 2, b.cy + b.size / 2
+        if rows and lo - rows[-1][1] <= _SLOT_TOUCH_FRAC * b.size / 2:
+            rows[-1][1] = max(rows[-1][1], hi)
+        else:
+            rows.append([lo, hi])
+    mids = [(lo + hi) / 2 for lo, hi in rows]
+    if len(mids) < _ROWS_MIN or len(mids) <= len(m["ticks"]):
+        return
+    step = (mids[-1] - mids[0]) / (len(mids) - 1)
+    if any(abs((q - p) - step) > _ROW_EVEN_FRAC * step for p, q in zip(mids, mids[1:])):
+        return
+    named: set[int] = set()
+    for c, _name in m["ticks"]:
+        k = min(range(len(mids)), key=lambda i: abs(mids[i] - c))
+        if k in named or abs(mids[k] - c) > _ROW_ON_FRAC * step:
+            return
+        named.add(k)
+    axis = ya.copy()
+    ticks = sorted([*m["ticks"], *((c, "") for k, c in enumerate(mids) if k not in named)])
+    named_map = m.copy()
+    named_map["ticks"] = ticks
+    axis["map"] = named_map
+    g["y"] = axis
+
+
+_WHOLE_NAME = r"[1-9]\d*"
+_WHOLE_MIN = 3           # three names or more (pdf-stress seed 18, 9d9240aa72c0: 13)
 
 
 def _slot_ranges(named: dict[int, str], slots: set[int]) -> dict[int, str]:
     """Names for the unlabelled slots when the labels are ranges whose
     finite ends step evenly by their own width per slot: the nearest
-    finite label moved by the bins between."""
+    finite label moved by the bins between.  Or when they are whole
+    numbers, one more per slot."""
+    whole = {j: int(name) for j, name in named.items() if re.fullmatch(_WHOLE_NAME, name)}
+    if len(whole) == len(named) >= _WHOLE_MIN:
+        # (whole numbers a unit to a slot, years: pdf-stress seed 18's
+        # 9d9240aa72c0, 2005, 2007 ... 2029 under every second pair)
+        first = min(whole)
+        if all(v - whole[first] == j - first for j, v in whole.items()):
+            return {j: str(whole[first] + j - first) for j in slots if j not in named}
+        return {}
     finite = {}
     for j, name in named.items():
         r = parse_range(name)
@@ -392,20 +468,20 @@ def divider_groups(g: GraphGeometry, symbols: list[Symbol], paths: list[Path], t
     edges = [x0] + sorted({round(c, 2) for c in cuts}) + [x1]
     names = []
     for lo, hi in zip(edges, edges[1:]):
-        under = [t for t in texts if lo < t["center"][0] < hi and t["bbox"][3] < y0 and text_of(t).strip()
-                 and not t.get("rotated") and y0 - t["bbox"][1] <= _DIVIDER_REACH_EMS * (t.get("size") or 1.0)]
-        words = [t for t in under if t.get("value") is None]
+        under = [t for t in texts if lo < t.center[0] < hi and t.bbox[3] < y0 and t.text.strip()
+                 and not t.rotated and y0 - t.bbox[1] <= _DIVIDER_REACH_EMS * t.size]
+        words = [t for t in under if t.value is None]
         if not words:
             return
-        low = min(words, key=lambda t: t["center"][1])
-        size = low.get("size") or 1.0
-        if any(t is not low and t["center"][1] < low["center"][1] + _DIVIDER_ROW_EMS * size for t in under):
+        low = min(words, key=lambda t: t.center[1])
+        size = low.size
+        if any(t is not low and t.center[1] < low.center[1] + _DIVIDER_ROW_EMS * size for t in under):
             return
         names.append((lo, hi, low))
-    ys = [t["center"][1] for _, _, t in names]
-    if max(ys) - min(ys) > _DIVIDER_ROW_EMS * (names[0][2].get("size") or 1.0):
+    ys = [t.center[1] for _, _, t in names]
+    if max(ys) - min(ys) > _DIVIDER_ROW_EMS * names[0][2].size:
         return
     for s in symbols:
         for lo, hi, t in names:
-            if lo < s["cx"] < hi:
-                s["x_group"] = text_of(t).strip()
+            if lo < s.cx < hi:
+                s.x_group = t.text.strip()

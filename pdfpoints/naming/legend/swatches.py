@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 from ...context import PRODUCER
 from ...geometry import height, width
-from ...model import RGB, Box, GraphOut, Path, Symbol, Text, text_of
+from ...model import RGB, Box, GraphOut, Path, Symbol, Text, label_box
 from ...parts import Parts
 
 _SWATCH_MIN_W = 4        # a bar swatch is 4 to 24 pt wide
@@ -23,6 +23,11 @@ _SWATCH_LABEL_EMS = 1.5  # its label within 1.5 font sizes
 _SWATCH_LEVEL = 0.5      # level within half its size
 _SWATCH_CENTRED_EMS = 12  # or, centred on another patch's label, within 12 font sizes
 _SWATCH_CENTRED_PT = 1.5  # (centres within 1.5 pt)
+
+
+# (a coloured patch that may be a swatch: its left edge, to 0.1 pt, its
+# middle, width and height, its path, and whether it lies in a plot unedged)
+_Patch = tuple[float, float, float, float, float, Path, bool]
 
 
 def _fill_rgb(p: Path) -> RGB | None:
@@ -57,6 +62,54 @@ def _touches(f: Box, rects: list[Box]) -> bool:
                r[1] - _SWATCH_PAST * height(r) <= f[3] and f[1] <= r[3] + _SWATCH_PAST * height(r) for r in rects)
 
 
+_ROW_REACH = 1.0       # a row of patches over a figure: within a plot's height of its top (2020.01.30.927558.full-029: 0.93, marginal histograms between)
+_ROW_PATCHES_MIN = 2   # two patches or more
+_ROW_COLOUR = 0.01     # each of a marker's colour, each channel within 0.01
+
+
+def heading_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], markers: Sequence[Symbol],
+                    parts: Parts | None = None) -> list[Symbol]:
+    """The legend of a figure of scatter plots set as a row of oblong
+    patches over it, each with its name just to its right, each of the
+    colour of some of the markers, all different (2020.01.30.927558.full-
+    029: MATLAB's thick line samples "Participant", "IIAB", "M-Avg", 13.6 x
+    2.6 pt, over a row of three plots and over a grid of 24, their marginal
+    histograms between).  Farther from the plots than patch_swatches looks:
+    within a plot's height of the top of one under the row.  Returned as
+    square swatch symbols."""
+    colours = {tuple(rgb) for m in markers if (rgb := m.rgb)}
+    if len(colours) < _ROW_PATCHES_MIN:
+        return []
+    rows: dict[float, list[tuple[Path, Box]]] = {}
+    for r in (parts or Parts(paths)).rects:
+        p, b, w, h = r["path"], r["box"], r["w"], r["h"]
+        rgb = _fill_rgb(p)
+        if not r["filled"] or len(p.subpaths) != 1 or rgb is None or \
+                not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_MAX_H and w >= _SWATCH_ASPECT * h) or \
+                not any(max(abs(u - v) for u, v in zip(rgb, q)) <= _ROW_COLOUR for q in colours):
+            continue
+        cy = 0.5 * (b[1] + b[3])
+        if any(g["rect"][1] <= cy <= g["rect"][3] and g["rect"][0] <= b[2] and b[0] <= g["rect"][2] for g in graphs) or \
+                not any(0 <= t.bbox[0] - b[2] <= _SWATCH_LABEL_EMS * t.size and
+                        abs(t.center[1] - cy) <= _SWATCH_LEVEL * t.size and t.text.strip() and not t.rotated
+                        for t in texts):
+            continue
+        rows.setdefault(round(b[1], 1), []).append((p, b))
+    out: list[Symbol] = []
+    for row in rows.values():
+        x0, x1 = min(b[0] for _p, b in row), max(b[2] for _p, b in row)
+        foot = min(b[1] for _p, b in row)
+        if len(row) < _ROW_PATCHES_MIN or len({_fill_rgb(p) for p, _b in row}) != len(row) or \
+                not any(0 <= foot - g["rect"][3] <= _ROW_REACH * height(g["rect"]) and
+                        g["rect"][0] <= x1 and x0 <= g["rect"][2] for g in graphs):
+            continue
+        for p, b in row:
+            out.append(Symbol(shape="square", cx=0.5 * (b[0] + b[2]), cy=0.5 * (b[1] + b[3]),
+                        size=min(width(b), height(b)), w=width(b), h=height(b), filled=True,
+                        rgb=p.fill_rgb, idx=p.idx, clip=p.clip, patch=True))
+    return out
+
+
 def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], bars: Sequence[Symbol] = (),
                    parts: Parts | None = None) -> list[Symbol]:
     """Legend patches of a bar chart, too oblong to be markers
@@ -82,15 +135,15 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     # 23 pt under its plot of 100)
     feet = []
     for g in graphs:
-        labs = [tx for _, tx in g["x"].get("labels") or () if tx.get("bbox")] if g["x"].get("orient") == "x" else []
-        feet.append(min(tx["bbox"][1] for tx in labs) - _SWATCH_UNDER_EMS * max(tx.get("size") or 1.0 for tx in labs)
+        labs = [tx for _, tx in g["x"].get("labels") or () if label_box(tx)] if g["x"].get("orient") == "x" else []
+        feet.append(min(tx.bbox[1] for tx in labs) - _SWATCH_UNDER_EMS * max(tx.size for tx in labs)
                     if labs else g["rect"][1])
     if parts is None:
         parts = Parts(paths)
     frame_boxes = [f["box"] for f in parts.frames]
-    bar_rgbs = [tuple(rgb) for b in bars if (rgb := b.get("rgb"))]
-    cands = []
-    far: list[tuple[tuple, list[Text], list[Text]]] = []
+    bar_rgbs = [tuple(rgb) for b in bars if (rgb := b.rgb)]
+    cands: list[_Patch] = []
+    far: list[tuple[_Patch, list[Text], list[Text]]] = []
     # (the page's upright rectangles and frames, read once: parts.py)
     for r in parts.rects:
         p = r["path"]
@@ -128,10 +181,10 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         inside = any(r[0] < cx < r[2] and r[1] < cy < r[3] for r in rects)
         if h > w and inside:
             continue    # (upright patches lie outside the plots: not the bars of 1 of VaskeBeaman2006-Lessonslearned-003)
-        level = [t for t in texts if 0 <= t["bbox"][0] - xs[1] <= _SWATCH_CENTRED_EMS * (t["size"] or 1.0) and
-                 abs(t["center"][1] - cy) <= _SWATCH_LEVEL * max(t["size"] or 1.0, h)
-                 and text_of(t).strip() and not t["rotated"]]
-        near = [t for t in level if t["bbox"][0] - xs[1] <= _SWATCH_LABEL_EMS * (t["size"] or 1.0)]
+        level = [t for t in texts if 0 <= t.bbox[0] - xs[1] <= _SWATCH_CENTRED_EMS * t.size and
+                 abs(t.center[1] - cy) <= _SWATCH_LEVEL * max(t.size, h)
+                 and t.text.strip() and not t.rotated]
+        near = [t for t in level if t.bbox[0] - xs[1] <= _SWATCH_LABEL_EMS * t.size]
         if level:
             far.append(((round(xs[0], 1), cx, cy, w, h, p, inside and not p.stroke), near, level))
     # (a label beyond 1.5 font sizes counts when centred on the near label
@@ -140,11 +193,13 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     # (OAG)")
     for c, near, level in far:
         if near or any(o is not c and o[0] == c[0] and any(
-                abs(t["center"][0] - u["center"][0]) <= _SWATCH_CENTRED_PT for t in level for u in onear)
+                abs(t.center[0] - u.center[0]) <= _SWATCH_CENTRED_PT for t in level for u in onear)
                 for o, onear, _l in far):
             cands.append(c)
     out: list[Symbol] = []
     taken = set()
+    cols: dict[float, list[_Patch]]
+    rows: dict[tuple[float, int], list[_Patch]]
     cols, rows = {}, {}
     for c in cands:
         cols.setdefault(c[0], []).append(c)
@@ -154,14 +209,14 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         # "SMT" patches of each)
         own = next((k for k, r in enumerate(rects) if r[0] <= c[1] <= r[2]), -1)
         rows.setdefault((round(c[2] - c[4] / 2, 1), own), []).append(c)
-    bar_idx = {b.get("idx") for b in bars}
+    bar_idx = {b.idx for b in bars}
     # (a lone patch that is itself a bar is no key: 2020.01.30.927558.full-
     # 023's short bars with a "*" beside them)
     cands = [c for c in cands if c[5].idx not in bar_idx]
 
     def bar_colour(rgb: RGB | None) -> bool:
         if rgb is None:
-            return any(b.get("rgb") is None for b in bars)       # (hatched, as some bars)
+            return any(b.rgb is None for b in bars)       # (hatched, as some bars)
         tol = max(_SWATCH_BAR_RGB, PRODUCER.colour_tolerance)    # (the producer's own: context.PRODUCER)
         return any(max(abs(u - v) for u, v in zip(rgb, q)) <= tol for q in bar_rgbs)
     groups = list(cols.values()) + list(rows.values())
@@ -183,15 +238,22 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         # (outlined patches, patches past the plot and rows of them name
         # bars of their colours: not the band line samples of 2020.01.30.
         # 927558.full-012's legend)
-        if any(not (c[6] and id(c) in col_ids) and not bar_colour(_fill_rgb(c[5])) for c in col):
+        # (or a legend of fill styles: one hatched patch and one plain, the
+        # bars hatched and plain in colours of their own - 2512.09742v1-
+        # 059's grey Test and hatched grey Control over bars of four colours)
+        by_fill = len(col) == 2 and {c[5].hatched for c in col} == {True, False} and \
+            {bool(b.hatched) for b in bars} == {True, False}
+        if not by_fill and any(not (c[6] and id(c) in col_ids) and not bar_colour(_fill_rgb(c[5])) for c in col):
             continue
         for _, cx, cy, w, h, p, _plain in col:
             if id(p) in taken:
                 continue
             taken.add(id(p))
-            out.append({"shape": "square", "cx": cx, "cy": cy, "size": min(w, h), "w": w, "h": h,
-                        "filled": True, "rgb": p.fill_rgb, "idx": p.idx,
-                        "clip": p.clip, "patch": True})
+            sym: Symbol = Symbol(shape="square", cx=cx, cy=cy, size=min(w, h), w=w, h=h,
+                           filled=True, rgb=p.fill_rgb, idx=p.idx, clip=p.clip, patch=True)
+            if p.hatched:
+                sym.hatched = True       # (a legend of fill styles: namer._by_fill)
+            out.append(sym)
     return out
 
 

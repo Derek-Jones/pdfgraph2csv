@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from ..geometry import median
+from ..geometry import even_step
 from ..model import (
     Axis,
     Label,
@@ -18,7 +18,6 @@ from ..model import (
     ScaleTicks,
     Text,
     new_axis,
-    text_of,
 )
 from ..parse import parse_date, parse_number
 from ..scales import nominal_map
@@ -37,6 +36,28 @@ _NUMBERED_NAME_FRAC = 0.25  # centred on a tick within a quarter of the spacing 
 _NUMBERED_ROW_EMS = 0.5    # in the row nearest the line: off it as the nearest word within half a size
 
 
+_ALIKE_PT = 1.0   # pdf-stress seed 20, 4fc94900538e: a number centred under its tick within 1 pt (0.1)
+
+
+def _alike_labels(page: Page) -> list[list[float]]:
+    """The ticks of x lines with one and the same number under each: the
+    one tick of each of a row of panels, on a line through them all; they
+    are not 1, 2, 3 (pdf-stress seed 20's 4fc94900538e, "9.8" under three
+    panels: one label makes no scale - nor do other marks, one a panel, on
+    a line across the row)."""
+    out = []
+    for b in page.axis_facts.bare_axes:
+        if b["orient"] != "x" or len(b["tick_pos"]) < _NUMBERED_MIN:
+            continue
+        pos = sorted(b["tick_pos"])
+        near = [t for t in page.text_facts.nominal_labels
+                if 0 < b["pos"] - t.bbox[3] <= _NUMBERED_NAME_EMS * t.size and parse_number((t.text or "").strip()) is not None]
+        named = [next((t.text for t in near if abs(t.center[0] - q) <= _ALIKE_PT), None) for q in pos]
+        if named[0] is not None and all(n == named[0] for n in named):
+            out.append(pos)
+    return out
+
+
 def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
     """An x axis line ticked evenly (three ticks or more, spacing within
     10%, ticks 5 pt long or less) with no labels at all, at the very foot of
@@ -53,14 +74,15 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
         return axes
     out = list(axes)
     made: list[Axis] = []
+    alike = _alike_labels(page)
     for b in page.axis_facts.bare_axes:
         if b["orient"] != "x" or len(b["tick_pos"]) < _NUMBERED_MIN or \
+                any(len(q) == len(b["tick_pos"]) and b["lo"] <= q[0] and q[-1] <= b["hi"] for q in alike) or \
                 (b.get("tick_len") or 0.0) > _NUMBERED_TICK_PT:
             continue
         pos = sorted(b["tick_pos"])
-        gaps = [q - p for p, q in zip(pos, pos[1:])]
-        sp = median(gaps)
-        if sp <= 0 or any(abs(d - sp) > _NUMBERED_EVEN * sp for d in gaps):
+        sp = even_step(pos, _NUMBERED_EVEN)
+        if sp is None:
             continue
         ya = next((a for a in ys if abs(a["lo"] - b["pos"]) <= _NUMBERED_CORNER_PT and
                    abs(a["pos"] - b["lo"]) <= _NUMBERED_CORNER_PT), None)
@@ -72,6 +94,16 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
         if any(x.get("labels") and min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]) >= _NUMBERED_SHARED * (b["hi"] - b["lo"])
                for x in xs):
             continue                         # a labelled axis of its column: a panel sharing it
+        # (or several side by side covering it between them: the frames'
+        # feet of a row of panels taken for one line - pdf-stress seed 20's
+        # 389be2040cb7)
+        level: dict[float, float] = {}
+        for x in xs:
+            if x.get("labels"):
+                level[round(x["pos"])] = level.get(round(x["pos"]), 0.0) + max(
+                    0.0, min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]))
+        if any(w >= _NUMBERED_SHARED * (b["hi"] - b["lo"]) for w in level.values()):
+            continue
         # (names under the ticks, read or not, name them: s10664-023-10339-
         # 2-027's outlined "Non Confusing" and "Confusing" under two of
         # three ticks - the third a grid line's stub - were numbered 1 and 3)
@@ -80,19 +112,19 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
         # (the row of words nearest the line only - not the axis title's
         # letters under it - each word spanning a tick or centred on one)
         under = [t for t in page.text_facts.nominal_labels
-                 if 0 < b["pos"] - t["bbox"][3] <= _NUMBERED_NAME_EMS * (t.get("size") or 1.0) and
-                 b["lo"] <= t["center"][0] <= b["hi"]]
-        first = min((b["pos"] - t["bbox"][3] for t in under), default=0.0)
+                 if 0 < b["pos"] - t.bbox[3] <= _NUMBERED_NAME_EMS * t.size and
+                 b["lo"] <= t.center[0] <= b["hi"]]
+        first = min((b["pos"] - t.bbox[3] for t in under), default=0.0)
         named: dict[int, Label] = {}
         for t in under:
-            if b["pos"] - t["bbox"][3] > first + _NUMBERED_ROW_EMS * (t.get("size") or 1.0):
+            if b["pos"] - t.bbox[3] > first + _NUMBERED_ROW_EMS * t.size:
                 continue
             for k, q in enumerate(pos):
-                if t["bbox"][0] <= q <= t["bbox"][2] or abs(q - t["center"][0]) <= _NUMBERED_NAME_FRAC * sp:
+                if t.bbox[0] <= q <= t.bbox[2] or abs(q - t.center[0]) <= _NUMBERED_NAME_FRAC * sp:
                     named.setdefault(k, t)
         # (read words under them are left to the axes they make, as
         # before: 3626717-019)
-        if len(named) >= 2 and not any("text" in t and text_of(t).strip() for t in named.values()):
+        if len(named) >= 2 and not any(t.text is not None and t.text.strip() for t in named.values()):
             labs: list[NameLabel] = [((pos[k], f"#{n}"), named[k]) for n, k in enumerate(sorted(named), 1)]
             made.append(new_axis({"orient": "x", "pos": b["pos"], "lo": min(b["lo"], ya["pos"]), "hi": b["hi"],
                                   "ticks": LabelPairs.of(labs), "tick_pos": [p for (p, _n), _t in labs],
@@ -148,11 +180,11 @@ def add_described_axes(axes: list[Axis], texts: list[Text], *, page: Page) -> li
         lo, hi, pos = max(foot, key=lambda ln: ln[1] - ln[0])
         mid = 0.5 * (lo + hi)
         for t in texts:
-            size = t.get("size") or 1.0
-            if t.get("rotated") or not 0 < pos - t["bbox"][3] <= _DESC_REACH_EMS * size or \
-                    abs(t["center"][0] - mid) > _DESC_CENTRE_FRAC * (hi - lo):
+            size = t.size
+            if t.rotated or not 0 < pos - t.bbox[3] <= _DESC_REACH_EMS * size or \
+                    abs(t.center[0] - mid) > _DESC_CENTRE_FRAC * (hi - lo):
                 continue
-            m = _RANGE_RE.search(text_of(t).strip())
+            m = _RANGE_RE.search(t.text.strip())
             if not m:
                 continue
             v0, v1 = _end_value(m.group(1)), _end_value(m.group(2))

@@ -74,9 +74,9 @@ class Provenance(Observer):
         self.page, self.points, self.steps, self.mark = page, points, steps, mark
 
     def _wanted(self, s: Symbol) -> bool:
-        if s.get("idx") in self.steps:
+        if s.idx in self.steps:
             return True
-        cx, cy = s["cx"], s["cy"]
+        cx, cy = s.cx, s.cy
         return any(abs(cx - x) <= r and abs(cy - y) <= r for x, y, r in self.points)
 
     def traced(self, before: Sequence[Symbol], signatures: dict[int, tuple[object, ...]], after: Sequence[Symbol],
@@ -85,8 +85,8 @@ class Provenance(Observer):
         added = [s for s in after if id(s) not in before_ids]
         if self.mark:
             for s in added:
-                if "made_by" not in s:
-                    s["made_by"] = step
+                if not s.made_by:
+                    s.made_by = step
         if not self.points and not self.steps:
             return
         after_ids = {id(s) for s in after}
@@ -98,9 +98,9 @@ class Provenance(Observer):
                     self._say(step, what, s)
 
     def _say(self, step: str, what: str, s: Symbol) -> None:
-        print(f'[trace] page {self.page.number} {step} {what} {s.get("shape")} at '
-              f'({s.get("cx", float("nan")):.3f}, {s.get("cy", float("nan")):.3f}) size {s.get("size", 0.0):.3g}, '
-              f'drawing step {s.get("idx")}', file=sys.stderr)
+        print(f'[trace] page {self.page.number} {step} {what} {s.shape} at '
+              f'({s.cx:.3f}, {s.cy:.3f}) size {s.size:.3g}, '
+              f'drawing step {s.idx}', file=sys.stderr)
 
 
 def _start(page: Page, it: Interpreter) -> Provenance | None:

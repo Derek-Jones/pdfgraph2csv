@@ -25,8 +25,8 @@ import collections
 
 from pdfminer.pdftypes import resolve1
 
-from ..geometry import vertices
-from ..model import RGB, ImageMark, Path, Symbol
+from ..geometry import exact_sum, vertices
+from ..model import RGB, ImageMark, MarkerShape, Path, Symbol
 from ..read.images import read_image
 
 _MARK_MIN_PX = 3       # an image marker is 3 pixels or more each way
@@ -40,7 +40,7 @@ _WAIST_HI = 0.7        # (the lowest waist)
 _DIAMOND_FILL = 0.68   # a diamond fills under 68% (a circle more)
 
 
-def _shape(grid: list[list[bool]]) -> str:
+def _shape(grid: list[list[bool]]) -> MarkerShape:
     """The marker shape of a boolean grid (rows top to bottom on the page)."""
     rows = [r for r in grid if any(r)]
     if not rows:
@@ -48,12 +48,12 @@ def _shape(grid: list[list[bool]]) -> str:
     cols = [i for i in range(len(grid[0])) if any(r[i] for r in rows)]
     x0, x1 = cols[0], cols[-1]
     W, H = x1 - x0 + 1, len(rows)
-    widths = [sum(r[x0:x1 + 1]) for r in rows]
-    fill = sum(widths) / float(W * H)
+    widths = [sum(r[x0:x1 + 1]) for r in rows]  # whole numbers
+    fill = sum(widths) / float(W * H)  # whole numbers
     if W < _MARK_MIN_PX or H < _MARK_MIN_PX or not _MARK_ASPECT_LO <= W / float(H) <= _MARK_ASPECT_HI:
         return "image"
     k = max(1, H // 5)
-    top, bottom = sum(widths[:k]) / float(k), sum(widths[-k:]) / float(k)
+    top, bottom = exact_sum(widths[:k]) / float(k), exact_sum(widths[-k:]) / float(k)
     widest = max(range(H), key=lambda j: widths[j])
     if fill >= _SQUARE_FILL:
         return "square"
@@ -71,7 +71,7 @@ _SOFT_FILL_HI = 0.9   # (the fullest disc)
 _SOFT_ENDS = 0.75     # its end rows under 0.75 of its width
 
 
-def _soft_round(w: int, h: int, rgb: list[RGB]) -> str | None:
+def _soft_round(w: int, h: int, rgb: list[RGB]) -> MarkerShape | None:
     """An anti-aliased disc drawn on white with no mask: every pixel but
     pure white counts as ink, so it reads as a square (or as nothing) by its
     opaque pixels.  Teaching-disciplined-softdev-008 draws its blue markers
@@ -84,10 +84,10 @@ def _soft_round(w: int, h: int, rgb: list[RGB]) -> str | None:
         return None
     ink = [[1.0 - min(rgb[j * w + i]) for i in range(w)] for j in range(h)]
     corners = (ink[0][0], ink[0][w - 1], ink[h - 1][0], ink[h - 1][w - 1])
-    fill = sum(map(sum, ink)) / float(w * h)
+    fill = exact_sum(map(sum, ink)) / float(w * h)
     k = max(1, h // 5)
     ends = ink[:k] + ink[-k:]
-    if max(corners) < _SOFT_CORNER and _SOFT_FILL_LO <= fill <= _SOFT_FILL_HI and all(sum(r) < _SOFT_ENDS * w for r in ends):
+    if max(corners) < _SOFT_CORNER and _SOFT_FILL_LO <= fill <= _SOFT_FILL_HI and all(exact_sum(r) < _SOFT_ENDS * w for r in ends):
         return "circle"
     return None
 
@@ -132,6 +132,7 @@ def image_symbols(marks: list[ImageMark], paths: list[Path]) -> list[Symbol]:
         if max(alpha) < _OPAQUE:
             continue                        # a shadow or a glow
         a, b, c, d = m["ctm"][:4]
+        shape: MarkerShape
         if abs(b) > 1e-6 or abs(c) > 1e-6 or a == 0 or d == 0:
             shape = "image"                 # (turned images: shape not read)
         else:
@@ -165,8 +166,8 @@ def image_symbols(marks: list[ImageMark], paths: list[Path]) -> list[Symbol]:
                              if abs(q[0] - cx) <= tol and abs(q[1] - cy) <= tol]
         if near:
             colour = collections.Counter(near).most_common(1)[0][0]
-        out.append({"shape": shape, "filled": True, "rgb": colour, "cx": cx, "cy": cy,
-                    "size": size, "idx": m["idx"], "clip": m["clip"], "tool": m["tool"],
-                    "res": None, "image": True})
+        out.append(Symbol(shape=shape, filled=True, rgb=colour, cx=cx, cy=cy,
+                    size=size, idx=m["idx"], clip=m["clip"], tool=m["tool"],
+                    res=None, image=True))
     return out
 

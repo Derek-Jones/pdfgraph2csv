@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import zlib
+from collections import Counter
 from collections.abc import Iterator
 from typing import Any
 
@@ -42,8 +43,11 @@ _TOKEN = re.compile(
     rb"|[)<>]")
 # fast path: optional whitespace, numbers (each followed by whitespace) and
 # an operator (not true / false / null), ending at a delimiter or the end
+# (each number has one way to match: with "\d+\.?\d*" a run of numbers with
+# no operator after it - a damaged page - took five times longer for each
+# five-digit number, over 4 minutes for one page)
 _FAST = re.compile(
-    rb"[ \t\r\n\f\x00]*((?:[+-]?(?:\d+\.?\d*|\.\d+)[ \t\r\n\f\x00]+)*)"
+    rb"[ \t\r\n\f\x00]*((?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)[ \t\r\n\f\x00]+)*)"
     rb"(?!(?:true|false|null)(?:[ \t\r\n\f\x00()<>\[\]{}/%]|\Z))"
     rb"([A-Za-z'\"*][A-Za-z0-9'\"*]*)(?=[ \t\r\n\f\x00()<>\[\]{}/%]|\Z)")
 # (two more common cases in one match each: a name with numbers before an
@@ -53,7 +57,7 @@ _WSC = rb"[ \t\r\n\f\x00]"
 _OPNAME = (rb"(?!(?:true|false|null)(?:[ \t\r\n\f\x00()<>\[\]{}/%]|\Z))"
            rb"([A-Za-z'\"*][A-Za-z0-9'\"*]*)(?=[ \t\r\n\f\x00()<>\[\]{}/%]|\Z)")
 _FAST_NAME = re.compile(
-    _WSC + rb"*(/" + _REGULAR + rb"*)" + _WSC + rb"+((?:[+-]?(?:\d+\.?\d*|\.\d+)" + _WSC + rb"+)*)" + _OPNAME)
+    _WSC + rb"*(/" + _REGULAR + rb"*)" + _WSC + rb"+((?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)" + _WSC + rb"+)*)" + _OPNAME)
 _FAST_STRING = re.compile(_WSC + rb"*\(([^()\\]*)\)" + _WSC + rb"*" + _OPNAME)
 _PATH_OPS = {b"m", b"l", b"c", b"v", b"y"}
 _INT = re.compile(rb"[+-]?\d+\Z")
@@ -62,7 +66,7 @@ _NAME_ESC = re.compile(rb"#([0-9A-Fa-f]{2})")
 _INLINE_IMAGE = re.compile(rb"(?:^|[ \t\r\n\f\x00\]>)])BI[ \t\r\n\f\x00/]")
 _STRING_ESC = {ord("n"): b"\n", ord("r"): b"\r", ord("t"): b"\t", ord("b"): b"\b",
                ord("f"): b"\f", ord("("): b"(", ord(")"): b")", ord("\\"): b"\\"}
-_LITERALS = {}                       # name -> PSLiteral (cached: names repeat)
+_LITERALS: dict[bytes, Any] = {}  # name -> PSLiteral (cached: names repeat)
 
 
 class Floats(list[float]):
@@ -70,7 +74,7 @@ class Floats(list[float]):
     __slots__ = ()
 
 
-_DECIMALS = re.compile(rb"[0-9]\.([0-9]+)|[^0-9]\.([0-9]+)")
+_DECIMALS = re.compile(rb"(?s).\.([0-9]+)")
 # the operands of a colour operator (rg RG g G k K sc SC scn SCN): colours
 # are written with their own decimals, not the coordinates' ("0.122 0.467
 # 0.706 rg" before "58.00 48.00 4.00 4.00 re": pdf-habits.sh's 2-decimal
@@ -85,7 +89,27 @@ _COLOUR_OPERANDS = re.compile(rb"(?<![0-9.+-])(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)[ \
 
 _DECIMALS_SAMPLE = 2000000  # the decimals of numbers counted in the first 2 MB
 _DECIMALS_SHARE = 0.95      # the 95th percentile of their decimals
+_COLOUR_OPERATOR = re.compile(rb"[ \t\r\n\f](?:rg|RG|g|G|k|K|scn|SCN|sc|SC)(?![^ \t\r\n\f\[\]<>()/%{}])")
+_COLOURS_FEW = 1000         # up to 1000 colours set in the 2 MB (apiace-msr2024-apistic-007: 1)
+_COLOUR_REACH = 200         # a colour's operands stand within 200 characters of its operator (four numbers of 12 decimals: 64)
 _DECIMALS_MAX = 12          # at most 12 decimals
+
+
+def _less_colours(data: bytes) -> bytes:
+    """The stream without the operands of its colour operators."""
+    ends = [m.end() for m in _COLOUR_OPERATOR.finditer(data)]
+    if len(ends) > _COLOURS_FEW:
+        return _COLOUR_OPERANDS.sub(b" ", data)
+    # (few colours: looked for just before their operators, not over the
+    # whole stream - a seventh of the time of apiace-msr2024-apistic-007,
+    # 70 MB of circles in one colour a form)
+    out: list[bytes] = []
+    at = 0
+    for end in ends:
+        start = max(at, end - _COLOUR_REACH)
+        out += [data[at:start], _COLOUR_OPERANDS.sub(b" ", data[start:end])]
+        at = end
+    return b"".join([*out, data[at:]])
 
 
 def coordinate_decimals(data: bytes, sample: int = _DECIMALS_SAMPLE) -> int:
@@ -93,12 +117,8 @@ def coordinate_decimals(data: bytes, sample: int = _DECIMALS_SAMPLE) -> int:
     percentile of the decimals of the numbers in (the start of) the stream,
     so that one odd number does not count; colours left out.  0 for whole
     numbers only."""
-    counts = {}
-    data = _COLOUR_OPERANDS.sub(b" ", data[:sample])
-    for m in _DECIMALS.finditer(data):
-        n = len(m.group(1) or m.group(2))
-        counts[n] = counts.get(n, 0) + 1
-    total = sum(counts.values())
+    counts = Counter(map(len, _DECIMALS.findall(_less_colours(data[:sample]))))
+    total = sum(counts.values())  # whole numbers
     if not total:
         return 0
     seen = 0
@@ -284,8 +304,8 @@ def _literal_string(data: bytes, pos: int) -> tuple[bytes, int]:
 def operators(data: bytes, images: bool = True) -> Iterator[tuple[str, Any]]:  # (operator, operands)
     """Yield (operator name, operands) for each operator of the content
     stream `data` (bytes); an inline image as ("BI", (dict, raw data))."""
-    operands = []
-    stack = []                       # open arrays / dictionaries
+    operands: list[Any] = []
+    stack: list[tuple[bytes, list[Any]]] = []  # open arrays / dictionaries
     match = _TOKEN.match
     fast = _FAST.match
     fast_name, fast_string = _FAST_NAME.match, _FAST_STRING.match

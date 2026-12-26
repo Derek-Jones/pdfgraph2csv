@@ -96,7 +96,7 @@ def found(page: Page, what: str, **facts: Any) -> None:
 
 def signature(s: Symbol) -> tuple[object, ...]:
     """What a step may change in a symbol it keeps."""
-    return (s.get("shape"), s.get("filled"), s.get("cx"), s.get("cy"), s.get("size"), s.get("rgb"), "frame" in s)
+    return (s.shape, s.filled, s.cx, s.cy, s.size, s.rgb, s.frame is not None)
 
 
 def traced(page: Page, before: Sequence[Symbol], signatures: dict[int, tuple[object, ...]], after: Sequence[Symbol],

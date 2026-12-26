@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,"differences measurements with same input data and the same compiler options, so that differences between the alone.",,,,,3,-20,50,0 to 0.5,1 to 1.5,x top,from,alone.

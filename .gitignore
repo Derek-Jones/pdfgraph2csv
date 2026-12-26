@@ -1,0 +1,11 @@
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+pdf-stress-out/
+tests/.cache/
+tests/.stage-cache/
+tests/.index.json
+tests/.failed
+tests/.why-accepted
+tests/.ops/
+.hypothesis/

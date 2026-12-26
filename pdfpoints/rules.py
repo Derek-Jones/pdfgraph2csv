@@ -170,18 +170,18 @@ class Need(Generic[CN_contra]):
 
 # needs on the symbols alone, shared by the chains
 SYMBOLS: Need[object] = Need("symbols", lambda ss, c: bool(ss))
-TURNED: Need[object] = Need("turned symbols", lambda ss, c: any(s.get("turned") for s in ss))
-REBUILT: Need[object] = Need("rebuilt symbols", lambda ss, c: any(s.get("rebuilt") for s in ss))
-TRIANGLES: Need[object] = Need("triangles", lambda ss, c: any(s["shape"] == "triangle" for s in ss))
-PLUSES: Need[object] = Need("plus signs", lambda ss, c: any(s["shape"] == "plus" for s in ss))
-CIRCLES: Need[object] = Need("circles", lambda ss, c: any(s["shape"] == "circle" for s in ss))
-FILLED_CIRCLES: Need[object] = Need("filled circles", lambda ss, c: any(s["shape"] == "circle" and s["filled"] for s in ss))
-OPEN_CIRCLES: Need[object] = Need("open circles", lambda ss, c: any(s["shape"] == "circle" and not s["filled"] for s in ss))
+TURNED: Need[object] = Need("turned symbols", lambda ss, c: any(s.turned for s in ss))
+REBUILT: Need[object] = Need("rebuilt symbols", lambda ss, c: any(s.rebuilt for s in ss))
+TRIANGLES: Need[object] = Need("triangles", lambda ss, c: any(s.shape == "triangle" for s in ss))
+PLUSES: Need[object] = Need("plus signs", lambda ss, c: any(s.shape == "plus" for s in ss))
+CIRCLES: Need[object] = Need("circles", lambda ss, c: any(s.shape == "circle" for s in ss))
+FILLED_CIRCLES: Need[object] = Need("filled circles", lambda ss, c: any(s.shape == "circle" and s.filled for s in ss))
+OPEN_CIRCLES: Need[object] = Need("open circles", lambda ss, c: any(s.shape == "circle" and not s.filled for s in ss))
 OPEN_SQUARES_OR_CIRCLES: Need[object] = Need(
-    "open squares or circles", lambda ss, c: any(not s.get("filled") and s["shape"] in ("square", "circle") for s in ss))
-SQUARES: Need[object] = Need("squares or rectangles", lambda ss, c: any(s["shape"] in ("square", "rectangle") for s in ss))
+    "open squares or circles", lambda ss, c: any(not s.filled and s.shape in ("square", "circle") for s in ss))
+SQUARES: Need[object] = Need("squares or rectangles", lambda ss, c: any(s.shape in ("square", "rectangle") for s in ss))
 FILLED_SQUARES: Need[object] = Need(
-    "filled squares or rectangles", lambda ss, c: any(s["shape"] in ("square", "rectangle") and s.get("filled") for s in ss))
+    "filled squares or rectangles", lambda ss, c: any(s.shape in ("square", "rectangle") and s.filled for s in ss))
 
 
 _F = TypeVar("_F", bound=Callable[..., object])   # a step's function
@@ -235,7 +235,7 @@ _H = TypeVar("_H")
 
 def run_steps(steps: Sequence[_P], call: Callable[[_P], _R], *, where: str,
               before: Callable[[_P], _H], after: Callable[[_P, _H, _R], bool],
-              check: Callable[[str, _H], None] | None = None) -> _P | None:
+              check: Callable[[str, _H], None]) -> _P | None:
     """Run a list of steps in order, the one runner of the normalisers,
     axis detectors, graph steps, chart steps and naming steps: for each
     step, `before` notes what it needs to compare (counts for --debug, the
@@ -252,7 +252,7 @@ def run_steps(steps: Sequence[_P], call: Callable[[_P], _R], *, where: str,
             add_time(f"{where} {step.name}", time.perf_counter() - t)
         else:
             result = call(step)
-        if CHECKING and check is not None:
+        if CHECKING:
             check(f"{where} {step.name}", held)
         if after(step, held, result):
             return step
@@ -298,7 +298,7 @@ HABITS: list[Habit] = []
 def habits_off() -> frozenset[str]:
     """The habits PDFPOINTS_HABITS turns off for a run (a developer switch,
     read as the habits are plugged in): "-r" (every habit of R) or
-    "-r.lattice_panels" (one), comma separated."""
+    "-matplotlib.symlog" (one), comma separated."""
     spec = os.environ.get("PDFPOINTS_HABITS", "")
     return frozenset(w.strip()[1:].lower() for w in spec.split(",") if w.strip().startswith("-"))
 
@@ -339,7 +339,7 @@ class Rule(Generic[C]):
     def __init__(self, name: str, run: Callable[[list[Symbol], C], list[Symbol]], why: str | None = None,
                  told: str | None = "", level: int = 1, needs: Sequence[Need[C]] = ()) -> None:
         self.name = name
-        self.run = run
+        self.run: Callable[[list[Symbol], C], list[Symbol]] = run
         self.needs: tuple[Need[C], ...] = tuple(needs)
         self.told = "rule " + name if told == "" else told
         self.level = level
@@ -402,7 +402,7 @@ class Tracer:
                   file=sys.stderr)
 
     def note_drawing(self, step: Normaliser, before: tuple, after: tuple) -> None:
-        """note() for a normaliser (normalise.py): the paths, raw texts and
+        """note() for a normaliser (normalise/stage.py): the paths, raw texts and
         words it removed and added."""
         counts = []
         for b, a in zip(before, after):

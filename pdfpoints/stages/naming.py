@@ -14,24 +14,46 @@ from ..charts.boxes import BOX_SHAPES
 from ..charts.colourbar import heatmap_values
 from ..charts.eligible import legend_looks, marker_sized
 from ..charts.errbars import find_error_bars
+from ..charts.samples import legend_samples
 from ..charts.valuecol import value_column
 from ..context import PRODUCER
-from ..geometry import mid_y, vertices
+from ..geometry import mid_y, path_bbox, vertices
 from ..graphs import graph_for_symbol, graph_locator
 from ..graphs.lookup import clip_graph
 from ..graphs.twin_axes import twin_axes
-from ..model import BAND_SHAPES, GraphOut, Legend, Path, Point, Symbol, Text, is_nominal
+from ..model import (
+    BAND_SHAPES,
+    RGB,
+    GraphOut,
+    Legend,
+    Path,
+    Point,
+    Shape,
+    Symbol,
+    Text,
+    has_box,
+    is_nominal,
+)
 from ..naming.barlist import bar_list_labels, category_value
 from ..naming.barpairs import bar_end_pairs
+from ..naming.boxed_names import name_by_boxes
+from ..naming.captionnames import caption_names, name_by_text_swatches
 from ..naming.datalabels import add_data_labels
 from ..naming.endnames import series_arrow_names, series_end_names
-from ..naming.legend import SeriesNamer, find_page_legend, patch_swatches
+from ..naming.legend import (
+    SeriesNamer,
+    find_page_legend,
+    heading_patches,
+    patch_swatches,
+)
+from ..naming.line_styles import name_by_line_style
+from ..naming.stack_order import stack_order_names
 from ..options import Options
 from ..page import Page
 from ..parse import parse_number
 from ..parts import parts_of
 from ..rules import Step
-from ..scales import map_value
+from ..scales import map_number
 
 # Imported at run time, not only for type checking: NamingStep's
 # Callable[[NamingRun], None] must resolve for typeguard (dyn7, dyn8).
@@ -42,19 +64,112 @@ from .run import NamingRun
 NamingStep = Step[Callable[[NamingRun], None]]
 
 
+_KEY_LIGHT = 0.9        # a legend key's background: every channel 0.9 or more
+_KEY_LINE_IN_PT = 0.5   # the line sample on it within its sides, 0.5 pt to spare, and level within that
+_KEY_NAME_EMS = 1.5     # its name within 1.5 font sizes right of it (technology-and-development-exploration-data-035: 0.66)
+
+
+def _key_line_colours(n: NamingRun) -> None:
+    """A light box with a level line drawn on it next, across its middle,
+    and a name just right of it is a line sample on its key's background:
+    the key takes the line's colour (technology-and-development-
+    exploration-data-035: ggplot2's keys "end" and "start", 3 x 4 pt white
+    boxes, a thick line 2.5 pt long on each, taken for white squares)."""
+    light = [s for s in n.symbols if s.shape in ("square", "rectangle") and s.filled and
+             (rgb := s.rgb) is not None and min(rgb) >= _KEY_LIGHT]
+    if not light:
+        return
+    lines = {p.idx: p for p in n.it.paths if p.stroke and not p.fill and len(p.subpaths) == 1 and len(p.subpaths[0].segs) == 1}
+    for s in light:
+        p = lines.get(s.idx + 1)
+        if p is None or p.stroke_rgb is None:
+            continue
+        # (a key with its marker on it too: the marker is its key - dpqv-022)
+        if any(o is not s and o.shape in _PATCH_NAMED and abs(o.cx - s.cx) <= _KEY_LINE_IN_PT and
+               abs(o.cy - s.cy) <= _KEY_LINE_IN_PT for o in n.symbols):
+            continue
+        x0, y0, x1, y1 = path_bbox(p)
+        w, h = s.w or s.size, s.h or s.size
+        t = _KEY_LINE_IN_PT
+        if x0 >= s.cx - w / 2 - t and x1 <= s.cx + w / 2 + t and x1 - x0 >= w / 2 and \
+                y1 - y0 <= t and abs(0.5 * (y0 + y1) - s.cy) <= min(t, h / 4) and any(
+                    0 <= q.bbox[0] - (s.cx + w / 2) <= _KEY_NAME_EMS * q.size and
+                    abs(mid_y(q.bbox) - s.cy) <= 0.5 * q.size and q.text.strip() for q in n.texts):
+            s.rgb = p.stroke_rgb
+
+
+# the markers a row of patches over a figure may name (heading_patches)
+_PATCH_NAMED = ("circle", "square", "triangle", "diamond", "plus", "cross", "star", "asterisk", "pentagon")
+
+
 def _swatches(n: NamingRun) -> None:
     """Bar-legend patches, too oblong to be markers, are swatches (of
     filled areas too: Bach-PhD-132's two coverage areas)."""
+    _key_line_colours(n)
     # (and the boxes of box plots: ISCME2019Zeinab-008's red and blue
     # boxes, keyed by patches over each plot)
-    n.symbols += patch_swatches(n.it.paths, n.texts, n.graphs,
-                                [s for s in n.symbols if s["shape"] in ("bar", "area") or s["shape"] in BOX_SHAPES],
-                                parts_of(n.page))
+    # (less those found as square markers already: 3297663.3310314-007's
+    # keys, three of six drawn a hair less oblong)
+    found = [s for s in n.symbols if s.shape in ("square", "rectangle")]
+    n.symbols += [s for s in patch_swatches(n.it.paths, n.texts, n.graphs,
+                                            [s for s in n.symbols if s.shape in ("bar", "area") or s.shape in BOX_SHAPES],
+                                            parts_of(n.page))
+                  if not any(o.idx == s.idx and abs(o.cx - s.cx) <= _KEY_LINE_IN_PT and abs(o.cy - s.cy) <= _KEY_LINE_IN_PT
+                             for o in found)]
+    # (or a row of patches over a figure of scatter plots, in their
+    # markers' colours: 2020.01.30.927558.full-029)
+    have = {s.idx for s in n.symbols if s.patch}
+    n.symbols += [s for s in heading_patches(n.it.paths, n.texts, n.graphs,
+                                             [s for s in n.symbols if s.shape in _PATCH_NAMED], parts_of(n.page))
+                  if s.idx not in have]
 
 
 def _past_caption(n: NamingRun) -> None:
     """Symbols past a graph's caption are none of its points."""
     n.symbols[:] = _not_past_caption(n.graphs, n.symbols, page=n.page)
+
+
+_BLANK_KEYS_MIN = 3     # 2411.16433v1-211: a legend's column of three keys or more (15)
+_BLANK_COLUMN_PT = 0.1  # the blank entry's mark on their middle line, within 0.1 pt (0.0)
+_WHITE = 0.99           # white: every channel over 0.99 (1.0)
+
+
+def _blank_entry(s: Symbol, keys: list[Symbol]) -> bool:
+    """Is s the unseen white mark of a legend's blank line, in the column
+    of its keys and like the one beside a heading (2411.16433v1-211:
+    seaborn's line between the models and "Token")?"""
+    rgb = s.rgb
+    if rgb is None or min(rgb) < _WHITE:
+        return False
+    column = [k for k in keys if abs(k.cx - s.cx) <= _BLANK_COLUMN_PT]
+    return len(column) >= _BLANK_KEYS_MIN and min(k.cy for k in column) < s.cy < max(k.cy for k in column) and \
+        any(k.shape == s.shape and k.rgb == rgb for k in column)
+
+
+_NAMED_POINTS_MIN = 3    # three points or more, a name beside each (2403.05812v1-008: 3 of 5)
+_NAMED_APART = 3.0       # no two in one column or row: over three of their sizes apart each way (18)
+
+
+def _drop_named_points(legend: dict[int, str], n: NamingRun) -> dict[int, str]:
+    """The legend less a graph's points each named by a word at its right:
+    three or more in a plot, of one shape, colour and size, each name its
+    own, no two in a column or a row as a legend's keys stand
+    (2403.05812v1-008's "LSTM", "GPT-2", "Turing-NLG" among its five
+    models: data labels, no keys)."""
+    looks: dict[tuple[int, str, RGB | None, float], list[int]] = {}
+    for i in legend:
+        s = n.symbols[i]
+        g = n.graph_of(s)
+        r = g["rect"]
+        if s.shape != "line" and r[0] < s.cx < r[2] and r[1] < s.cy < r[3]:
+            looks.setdefault((id(g), s.shape, s.rgb, round(s.size, 1)), []).append(i)
+    gone: set[int] = set()
+    for same in looks.values():
+        at = [n.symbols[i] for i in same]
+        if len(same) >= _NAMED_POINTS_MIN and len({legend[i] for i in same}) == len(same) and all(
+                min(abs(a.cx - b.cx), abs(a.cy - b.cy)) > _NAMED_APART * a.size for k, a in enumerate(at) for b in at[k + 1:]):
+            gone.update(same)
+    return {i: v for i, v in legend.items() if i not in gone}
 
 
 def _page_legend(n: NamingRun) -> None:
@@ -67,19 +182,138 @@ def _page_legend(n: NamingRun) -> None:
     # (nor is the end of a slope chart's line named by the word beside it:
     # charts.assemble._name_slope_lines)
     legend = {i: v for i, v in legend.items()
-                if not (n.symbols[i]["shape"] == "line" and id(n.symbols[i]) in n.line_names
-                        and (n.line_names[id(n.symbols[i])] != v or n.symbols[i].get("series_name")))}
+                if not (n.symbols[i].shape == "line" and id(n.symbols[i]) in n.line_names
+                        and (n.line_names[id(n.symbols[i])] != v or n.symbols[i].series_name))}
+    if legend:
+        legend = _drop_note_keys(legend, n.symbols, n.texts, n.it.paths)
     if legend:
         legend = _drop_joined_keys(legend, n.symbols, n.it.paths)
+    if legend:
+        legend = _drop_named_points(legend, n)
     for i, v in _size_legend_keys(n.symbols, n.texts, n.graphs).items():
         legend.setdefault(i, v)
     # (from here on each key is the symbol itself: model.Legend)
     n.legend = Legend.of(legend, n.symbols)
+    keys = n.legend.symbols()
+    if len(keys) >= _BLANK_KEYS_MIN:
+        n.symbols[:] = [s for i, s in enumerate(n.symbols) if i in legend or not _blank_entry(s, keys)]
     if n.opts.debug and n.legend:
         print(f"[debug] legend keys: {sorted(set(n.legend.labels()))}", file=sys.stderr)
 
 
-_NOT_MARKERS = ("line", "bar", "stem", "tick", "tile", "area", "errorbar")   # (no markers: their own lines join them)
+_FACTOR_LEVEL_PT = 3.0    # samples and markers of one legend row: level within 3 pt (2609.37725v1-026: 0.0)
+_FACTOR_GREY = 0.05       # a grey marker: channels within 0.05
+_FACTOR_COLOURED = 0.2    # a coloured sample: over 0.2 apart
+_FACTOR_SAME = 0.01       # a point of its colour: each channel within 0.01
+_FACTOR_NAME_EMS = 2.0    # its name within 2 font sizes right of it
+_FACTOR_MIN = 2           # two colours and two shapes or more
+
+
+def _line_styles(n: NamingRun) -> None:
+    """Markers alike but for their line, solid or dashed, named by it."""
+    if n.legend:
+        name_by_line_style(n.symbols, n.legend, n.graphs, n.it.paths)
+
+
+def _boxed_names(n: NamingRun) -> None:
+    """Areas and bars take the names written on their legend's boxes, of
+    their colours (naming.boxed_names)."""
+    name_by_boxes(n.symbols, n.texts, parts_of(n.page).rects, n.graphs)
+
+
+def _two_factor_names(n: NamingRun) -> None:
+    """A legend row over plots that names colours by plain line samples and
+    shapes by grey markers: a point takes both names, "CLM, W/ FLOPs
+    Reward" (2609.37725v1-026's Figure 21: blue and pink samples, a grey
+    circle and a grey square; its points had no name)."""
+    def grey(rgb: RGB) -> bool:
+        return max(rgb) - min(rgb) <= _FACTOR_GREY
+    keys = [(s, lab) for s, lab in n.legend.items() if s.shape in _PATCH_NAMED and (rgb := s.rgb) is not None and
+            grey(rgb) and lab and parse_number(lab) is None]
+    for first, _lab in keys:
+        row = [(s, lab) for s, lab in keys if abs(s.cy - first.cy) <= _FACTOR_LEVEL_PT]
+        shapes = {(s.shape, bool(s.filled)): lab for s, lab in row}
+        if row[0][0] is not first or len(shapes) < _FACTOR_MIN or len(shapes) != len(row):
+            continue
+        y = first.cy
+        colours: dict[RGB, str] = {}
+        for sm in legend_samples(n.it.paths):
+            b, rgb = sm.outline, sm.rgb
+            if rgb is None or max(rgb) - min(rgb) <= _FACTOR_COLOURED or abs(mid_y(b) - y) > _FACTOR_LEVEL_PT or \
+                    any(b[0] <= s.cx <= b[2] and abs(s.cy - y) <= _FACTOR_LEVEL_PT for s in n.symbols):
+                continue
+            beside = [t for t in n.texts if t.text.strip() and t.value is None and not t.rotated and
+                      abs(mid_y(t.bbox) - y) <= _FACTOR_LEVEL_PT and 0 <= t.bbox[0] - b[2] <= _FACTOR_NAME_EMS * t.size]
+            if beside:
+                colours[rgb] = min(beside, key=lambda t: t.bbox[0]).text.strip()
+        if len(set(colours.values())) < _FACTOR_MIN:
+            continue
+        under = [g for g in n.graphs if 0 <= y - g["rect"][3] <= g["rect"][3] - g["rect"][1]]
+        for s in n.symbols:
+            if s in n.legend or s.series_name or (rgb := s.rgb) is None or \
+                    not any(n.graph_of(s) is g for g in under):
+                continue
+            shape = shapes.get((s.shape, bool(s.filled)))
+            colour = next((nm for c, nm in colours.items() if all(abs(p - q) <= _FACTOR_SAME for p, q in zip(c, rgb))), None)
+            if shape and colour:
+                s.series_name = f"{colour}, {shape}"
+
+
+_NOTE_REACH_EMS = 1.0   # an arrow starting within its size of a note's words (pdf-stress seed 20, ab0e3a1327f1: 0.2)
+_NOTE_MIN_EMS = 1.5     # over 1.5 of their size long (4.5)
+_NOTE_TIP_PT = 1.0      # its head's tip on its end within 1 pt (0.0)
+_NOTE_HEAD_STEPS = 3    # drawn within three steps of it (1)
+_NOTE_HEAD_EMS = 1.5    # and no larger than 1.5 of their size (not the legend's own box: horowitz2014-004)
+_NOTE_KEY_EMS = 3.0     # the "key" within 3 of their size left of them
+
+
+def _drop_note_keys(legend: dict[int, str], symbols: list[Symbol], texts: list[Text], paths: list[Path]) -> dict[int, str]:
+    """A "key" beside words an arrow starts from, the arrow pointing away
+    from the key, is a point the note stands by, not one it names (pdf-
+    stress seed 20's ab0e3a1327f1: "peak load" to the right of a line's
+    corner, its arrow running down to the peak it means)."""
+    drop: set[int] = set()
+    strokes = {p.idx: p for p in paths if p.stroke and len(p.subpaths) == 1}
+    straight = [p for p in strokes.values() if len(p.subpaths[0].segs) == 1 and not p.subpaths[0].segs.has_curves()]
+    if not straight:
+        return legend
+
+    # (a stroke inside a key is its hatching, no arrow: madsk-mysql-on-
+    # itanium-020's "Branch misprediction" beside a hatched swatch)
+    def in_key(p: Path) -> bool:
+        x0, y0, x1, y1 = path_bbox(p)
+        return any(abs((x0 + x1) / 2 - k.cx) <= k.size / 2 and abs((y0 + y1) / 2 - k.cy) <= k.size / 2 and
+                   max(x1 - x0, y1 - y0) <= k.size + 1.0 for k in (symbols[j] for j in legend))
+    straight = [p for p in straight if not in_key(p)]
+    for i, label in legend.items():
+        s = symbols[i]
+        note = next((t for t in texts if t.text.strip() == label.strip() and not t.rotated and
+                     0 <= t.bbox[0] - s.cx <= _NOTE_KEY_EMS * t.size and
+                     t.bbox[1] - t.size <= s.cy <= t.bbox[3] + t.size), None)
+        if note is None:
+            continue
+        size = note.size
+        x0, y0, x1, y1 = note.bbox
+
+        def gap(q: Point, x0: float = x0, y0: float = y0, x1: float = x1, y1: float = y1) -> float:
+            return math.hypot(max(x0 - q[0], 0.0, q[0] - x1), max(y0 - q[1], 0.0, q[1] - y1))
+        for p in straight:
+            a, b = p.subpaths[0].start, p.subpaths[0].segs[0][1]
+            if gap(b) < gap(a):
+                a, b = b, a
+            if p.stroke_rgb == s.rgb or gap(a) > _NOTE_REACH_EMS * size or gap(b) < _NOTE_MIN_EMS * size or \
+                    math.dist(b, (s.cx, s.cy)) <= _NOTE_MIN_EMS * size:
+                continue
+            if any((h := strokes.get(p.idx + k)) is not None and k and len(h.subpaths[0].segs) >= 2 and
+                   any(math.dist(v, b) <= _NOTE_TIP_PT for v in vertices(h.subpaths[0])) and
+                   max((hb := path_bbox(h))[2] - hb[0], hb[3] - hb[1]) <= _NOTE_HEAD_EMS * size
+                   for k in range(-_NOTE_HEAD_STEPS, _NOTE_HEAD_STEPS + 1)):
+                drop.add(i)
+                break
+    return {i: v for i, v in legend.items() if i not in drop} if drop else legend
+
+
+_NOT_MARKERS: tuple[Shape, ...] = ("line", "bar", "stem", "tick", "tile", "area", "errorbar")   # (no markers: their own lines join them)
 _SIZE_KEYS_MIN = 3        # a size legend: three keys or more
 _SIZE_COLUMN_PT = 1.0     # centred in one column, within 1 pt
 _SIZE_LABEL_EMS = 4       # each number within 4 of its sizes right of its marker
@@ -94,29 +328,29 @@ def _size_legend_keys(symbols: list[Symbol], texts: list[Text], graphs: list[Gra
     within 0.6 of a size) and growing with the numbers - three or more
     are legend keys, named by their numbers."""
     def outside(s: Symbol) -> bool:
-        return all(not (g["rect"][0] <= s["cx"] <= g["rect"][2] and g["rect"][1] <= s["cy"] <= g["rect"][3])
+        return all(not (g["rect"][0] <= s.cx <= g["rect"][2] and g["rect"][1] <= s.cy <= g["rect"][3])
                    for g in graphs)
-    nums = [t for t in texts if t.get("value") is not None and not t.get("rotated") and "bbox" in t]
+    nums = [t for t in texts if t.value is not None and not t.rotated and has_box(t)]
     found: list[tuple[int, float, str]] = []
     for i, s in enumerate(symbols):
-        if s["shape"] in _NOT_MARKERS or s["shape"] in BAND_SHAPES or not outside(s):
+        if s.shape in _NOT_MARKERS or s.shape in BAND_SHAPES or not outside(s):
             continue
-        r = s["cx"] + s.get("size", 0.0) / 2
+        r = s.cx + s.size / 2
         # (the number may start over the largest circle: right of its middle)
-        near = [t for t in nums if t["bbox"][0] > s["cx"] and t["bbox"][0] - r <= _SIZE_LABEL_EMS * t["size"] and
-                abs(mid_y(t["bbox"]) - s["cy"]) <= _SIZE_LEVEL_EMS * t["size"]]
+        near = [t for t in nums if t.bbox[0] > s.cx and t.bbox[0] - r <= _SIZE_LABEL_EMS * t.size and
+                abs(mid_y(t.bbox) - s.cy) <= _SIZE_LEVEL_EMS * t.size]
         if near:
-            t = min(near, key=lambda t: t["bbox"][0])
-            found.append((i, float(t["value"] or 0.0), (t.get("text") or "").strip()))
+            t = min(near, key=lambda t: t.bbox[0])
+            found.append((i, float(t.value or 0.0), t.text.strip()))
     out: dict[int, str] = {}
     used: set[int] = set()
     for i, _, _ in found:
         if i in used:
             continue
-        col = sorted((f for f in found if abs(symbols[f[0]]["cx"] - symbols[i]["cx"]) <= _SIZE_COLUMN_PT),
+        col = sorted((f for f in found if abs(symbols[f[0]].cx - symbols[i].cx) <= _SIZE_COLUMN_PT),
                      key=lambda f: f[1])
         used.update(f[0] for f in col)
-        sizes = [symbols[f[0]].get("size", 0.0) for f in col]
+        sizes = [symbols[f[0]].size for f in col]
         if len(col) >= _SIZE_KEYS_MIN and len({f[1] for f in col}) == len(col) and \
                 all(a < b for a, b in zip(sizes, sizes[1:])):
             out.update({f[0]: f[2] for f in col})
@@ -131,12 +365,12 @@ def _joined(points: list[int], symbols: list[Symbol], paths: list[Path]) -> dict
     """For markers `points`: the markers each is joined to by a straight
     stroke of its colour, over three marker sizes long, from its middle to
     another marker of its shape and colour (within 0.5 pt at both ends)."""
-    keys = {i: (symbols[i]["cx"], symbols[i]["cy"]) for i in points
-            if symbols[i]["shape"] not in _NOT_MARKERS and symbols[i]["shape"] not in BAND_SHAPES}
+    keys = {i: (symbols[i].cx, symbols[i].cy) for i in points
+            if symbols[i].shape not in _NOT_MARKERS and symbols[i].shape not in BAND_SHAPES}
     end_pt = max(_JOIN_END_PT, PRODUCER.tolerance_pt)     # (the producer's own: context.PRODUCER)
     look: dict[tuple, list[tuple[Point, int]]] = {}
     for j, s in enumerate(symbols):
-        look.setdefault((s["shape"], s.get("rgb")), []).append(((s["cx"], s["cy"]), j))
+        look.setdefault((s.shape, s.rgb), []).append(((s.cx, s.cy), j))
     if not keys:
         return {}
     grid: dict[tuple[int, int], list[int]] = {}
@@ -162,12 +396,12 @@ def _joined(points: list[int], symbols: list[Symbol], paths: list[Path]) -> dict
             for k, q in enumerate(pts):
                 for i in near_keys(q):
                     s = symbols[i]
-                    if p.stroke_rgb != s.get("rgb"):
+                    if p.stroke_rgb != s.rgb:
                         continue
                     for nb in (pts[k - 1] if k > 0 else None, pts[k + 1] if k + 1 < len(pts) else None):
-                        if nb is None or math.dist(nb, q) <= _JOIN_LONG * max(s.get("size", 0.0), 1.0):
+                        if nb is None or math.dist(nb, q) <= _JOIN_LONG * max(s.size, 1.0):
                             continue
-                        ends = [j for o, j in look[(s["shape"], s.get("rgb"))] if math.dist(nb, o) <= end_pt]
+                        ends = [j for o, j in look[(s.shape, s.rgb)] if math.dist(nb, o) <= end_pt]
                         if ends:
                             joined.setdefault(i, set()).update(ends)
     return joined
@@ -192,7 +426,7 @@ def _drop_joined_keys(legend: dict[int, str], symbols: list[Symbol], paths: list
         if parse_number(legend[i]) is not None:
             continue                       # (a value printed beside it names nothing)
         for j in {i} | others:
-            symbols[j]["series_name"] = legend[i]
+            symbols[j].series_name = legend[i]
     return {i: v for i, v in legend.items() if i not in joined}
 
 
@@ -204,7 +438,7 @@ def _without_own_value(name: str, s: Symbol, g: GraphOut) -> str:
     v = parse_number(last) if head.strip() else None
     if v is None or is_nominal(g["y"]):
         return name
-    y = map_value(g["y"]["map"], s["cy"])
+    y = map_number(g["y"]["map"], s.cy)
     dec = len(last.split(".")[1]) if "." in last else 0
     return head.strip() if abs(y - v) <= 0.5 * 10 ** -dec else name
 
@@ -213,20 +447,21 @@ def _joined_label_names(n: NamingRun) -> None:
     """A marker whose data label is a word, joined to other markers by a
     line (_joined), names that line: the label is its series name
     (mpl-slope's countries beside the right-hand ends)."""
-    cands = [i for i, s in enumerate(n.symbols) if s.get("label") and not s.get("series_name") and
-             parse_number(s["label"]) is None and s not in n.legend]
+    cands = [i for i, s in enumerate(n.symbols) if s.label and not s.series_name and
+             parse_number(s.label) is None and s not in n.legend]
     if not cands:
         return
     joined = _joined(cands, n.symbols, n.it.paths)
     # (two lines or more so named, each its own name: a note beside one
     # line's end - 2610.30307v1-003's "Actual: 986" - names nothing)
-    if len({n.symbols[i]["label"] for i in joined}) < _JOINED_NAMES_MIN or \
-            len({n.symbols[i]["label"] for i in joined}) < len(joined):
+    if len({n.symbols[i].label for i in joined}) < _JOINED_NAMES_MIN or \
+            len({n.symbols[i].label for i in joined}) < len(joined):
         return
     for i, others in joined.items():
-        name = _without_own_value(n.symbols[i].pop("label"), n.symbols[i], n.graph_of(n.symbols[i]))
+        name = _without_own_value(n.symbols[i].label, n.symbols[i], n.graph_of(n.symbols[i]))
+        n.symbols[i].label = ""
         for j in {i} | others:
-            n.symbols[j]["series_name"] = name
+            n.symbols[j].series_name = name
 
 
 def _end_names(n: NamingRun) -> None:
@@ -242,13 +477,17 @@ def _end_names(n: NamingRun) -> None:
     for k, v in by_line.items():
         n.line_names.setdefault(k, v)
     n.end_texts |= used
+    # (or by their looks as the caption tells them)
+    for key, name in caption_names(n.graphs, n.symbols, n.legend, page=n.page).items():
+        n.end_names.setdefault(key, name)
+    name_by_text_swatches(n.graphs, n.symbols, n.texts, n.legend, page=n.page)
 
 
 def _data_labels(n: NamingRun) -> None:
     """The short texts beside points ("55%"): the label column (no legend
     or series name is a data label)."""
     names = set(n.legend.labels()) | set(n.line_names.values()) | set(n.end_names.values()) | \
-        {nm for s in n.symbols if s.get("x_value") is None and (nm := s.get("series_name"))}
+        {nm for s in n.symbols if s.x_value is None and (nm := s.series_name)}
     add_data_labels(n.graphs, n.symbols, n.texts, n.legend, names, n.boxes,
                     _labellable(n.graphs, n.legend, n.opts, page=n.page), page=n.page)
 
@@ -270,10 +509,21 @@ def _series_namer(n: NamingRun) -> None:
     n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
 
 
+_SAMPLE_NAME_EMS = 1.5   # pdf-stress seed 20, d45c70a1be3c: a legend's name within 1.5 font sizes after its sample (0.8)
+
+
 def _twin_axes(n: NamingRun) -> None:
     """With a scale on both sides, each series is mapped by its own."""
     assert n.namer is not None              # (made by the step before, series_namer)
-    twin_axes(n.graphs, n.symbols, n.namer, n.texts, n.opts.debug, page=n.page)
+    texts = n.texts
+    if any("y2" in g or "x2" in g for g in n.graphs):
+        # (no legend's name is a scale's title: pdf-stress seed 20's
+        # d45c70a1be3c, "alpha" with its line sample over the right scale)
+        samples = legend_samples(n.it.paths)
+        texts = [t for t in texts if t.rotated or not any(
+            0 <= t.bbox[0] - sm.box[2] <= _SAMPLE_NAME_EMS * t.size and t.bbox[1] <= mid_y(sm.box) <= t.bbox[3]
+            for sm in samples)]
+    twin_axes(n.graphs, n.symbols, n.namer, texts, n.opts.debug, page=n.page)
 
 
 def _error_bars(n: NamingRun) -> None:
@@ -288,6 +538,13 @@ def _heatmap_values(n: NamingRun) -> None:
     heatmap_values(n.graphs, n.symbols, n.it.colour_strips, n.texts, n.graph_of)
 
 
+def _stack_order(n: NamingRun) -> None:
+    """The layers of stacked bars in a legend's order, its colours used
+    twice (naming.stack_order)."""
+    for k, v in stack_order_names(n.graphs, n.symbols, n.legend.items()).items():
+        n.line_names.setdefault(k, v)
+
+
 def _bar_lists(n: NamingRun) -> None:
     """Bars named by a framed list beside them ("1968 Apollo (8.5K)" ...):
     their labels (naming.barlist)."""
@@ -295,10 +552,12 @@ def _bar_lists(n: NamingRun) -> None:
 
 
 NAMING_STEPS: list[NamingStep] = [Step(name, fn, fn.__doc__) for name, fn in (
-    ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend),
+    ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend), ("line_styles", _line_styles), ("boxed_names", _boxed_names),
+    ("two_factor_names", _two_factor_names),
     ("end_names", _end_names), ("data_labels", _data_labels), ("bar_end_pairs", _bar_end_pairs),
     ("joined_labels", _joined_label_names),
     ("value_column", _value_column),
+    ("stack_order", _stack_order),
     ("series_namer", _series_namer), ("twin_axes", _twin_axes), ("error_bars", _error_bars),
     ("heatmap_values", _heatmap_values), ("bar_lists", _bar_lists))]
 
@@ -311,9 +570,9 @@ def _labellable(graphs: list[GraphOut], legend: Legend, opts: Options, *, page: 
     locate = graph_locator(graphs, page=page)
 
     def test(s: Symbol) -> bool:
-        if s["shape"] == "tile":
+        if s.shape == "tile":
             return True                   # a heat map's cell (its printed value)
-        return s["shape"] != "line" and s["shape"] not in BAND_SHAPES and marker_sized(
+        return s.shape != "line" and s.shape not in BAND_SHAPES and marker_sized(
             s, locate(s)[1], opts, keyed if s not in legend else frozenset())
     return test
 
@@ -334,12 +593,12 @@ def _not_past_caption(graphs: list[GraphOut], symbols: list[Symbol], *, page: Pa
     lowest = max(below)                    # (only shapes under some caption are looked at)
     out = []
     for s in symbols:
-        if s["cy"] >= lowest:
+        if s.cy >= lowest:
             out.append(s)
             continue
         _, g = graph_for_symbol(graphs, s, page=page)
         cb = g.get("caption_box")
-        if cb is not None and cb[3] <= g["rect"][1] and s["cy"] < cb[1] and cb[0] <= s["cx"] <= cb[2] \
+        if cb is not None and cb[3] <= g["rect"][1] and s.cy < cb[1] and cb[0] <= s.cx <= cb[2] \
                 and clip_graph(graphs, s, page=page) is not g:
             continue
         out.append(s)

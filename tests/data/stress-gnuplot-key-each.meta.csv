@@ -1,0 +1,10 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,,,,,gnuplot,16,1,4,-5e+07,2e+07,y right,-5e+08,4e+08
+1,2,,,,,gnuplot,16,1990,1993,-5e+07,5e+07,y right,-4e+08,5e+08
+1,3,,,,,gnuplot,16,1990,1993,-5e+07,4e+07,y right,-4e+08,4e+08
+1,4,,,,,gnuplot,16,0,12,-5e+07,4e+07,y right,-2e+08,5e+08
+1,5,,,,,gnuplot,16,0,6,-3e+07,4e+07,y right,-3e+08,5e+08
+1,6,,,,,gnuplot,16,0,60,-4e+07,5e+07,y right,-4e+08,3e+08
+1,7,,,,,gnuplot,16,1990,1993,-3e+07,4e+07,y right,-4e+08,4e+08
+1,8,,,,,gnuplot,16,1,4,-5e+07,4e+07,y right,-2e+08,4e+08
+1,9,,,,,gnuplot,16,1990,1996,-5e+07,5e+07,y right,-5e+08,4e+08

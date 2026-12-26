@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 import re
-from typing import cast
 
 from ..geometry import (
     height,
@@ -20,10 +19,11 @@ from ..geometry import (
     union_box,
     width,
 )
-from ..model import Box, Path, Text, text_of
+from ..model import RGB, Box, Path, Point, Text, number_of, text_of
 from ..parse import (
     parse_date,
     parse_number,
+    year_month,
 )
 from .words import SUPER_RAISE_HI, SUPER_RAISE_LO, power_base
 
@@ -41,7 +41,7 @@ def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
     is a fraction, joined into one text "1\u20442" of value 1/2: mathtext's
     \\frac, the label 1/2 of matplotlib's logit axes (mpl-scale-logit).
     Returns the words."""
-    nums = [t for t in words if not t.get("rotated") and _FRAC_RE.fullmatch(text_of(t).strip())]
+    nums = [t for t in words if not t.rotated and _FRAC_RE.fullmatch(t.text.strip())]
     if len(nums) < 2:
         return words
     bars = []
@@ -60,29 +60,27 @@ def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
         for bot in nums:
             if top is bot or id(top) in gone or id(bot) in gone:
                 continue
-            sz = top["size"]
-            if abs(bot["size"] - sz) > 0.05 * sz:
+            sz = top.size
+            if abs(bot.size - sz) > 0.05 * sz:
                 continue
-            step = top["p0"][1] - bot["p0"][1]
+            step = top.p0[1] - bot.p0[1]
             if not _FRAC_STEP_LO * sz <= step <= _FRAC_STEP_HI * sz or \
-                    abs(top["center"][0] - bot["center"][0]) > _FRAC_ALIGN_EMS * sz:
+                    abs(top.center[0] - bot.center[0]) > _FRAC_ALIGN_EMS * sz:
                 continue
-            w = max(width(top["bbox"]), width(bot["bbox"]))
-            cx = 0.5 * (top["center"][0] + bot["center"][0])
-            if not any(b[1] >= bot["bbox"][3] - _FRAC_GAP_EMS * sz and b[3] <= top["bbox"][1] + _FRAC_GAP_EMS * sz and
+            w = max(width(top.bbox), width(bot.bbox))
+            cx = 0.5 * (top.center[0] + bot.center[0])
+            if not any(b[1] >= bot.bbox[3] - _FRAC_GAP_EMS * sz and b[3] <= top.bbox[1] + _FRAC_GAP_EMS * sz and
                        b[3] - b[1] <= _FRAC_BAR_EMS * sz and width(b) >= 0.8 * w and
                        b[0] <= cx <= b[2] and width(b) <= 3 * w for b in bars):
                 continue
-            den = float(text_of(bot).strip())
+            den = float(bot.text.strip())
             if den == 0:
                 continue
-            box = (min(top["bbox"][0], bot["bbox"][0]), bot["bbox"][1],
-                   max(top["bbox"][2], bot["bbox"][2]), top["bbox"][3])
+            box = (min(top.bbox[0], bot.bbox[0]), bot.bbox[1],
+                   max(top.bbox[2], bot.bbox[2]), top.bbox[3])
             mid = (mid_x(box), mid_y(box))
-            text = text_of(top).strip() + "\u2044" + text_of(bot).strip()
-            new.append({**bot, "text": text, "bbox": box, "center": mid,
-                        "p0": (box[0], bot["p0"][1]), "p1": (box[2], bot["p0"][1]),
-                        "value": float(text_of(top).strip()) / den, "date": False})
+            text = top.text.strip() + "\u2044" + text_of(bot).strip()
+            new.append(bot.replace(text=text, bbox=box, center=mid, p0=(box[0], bot.p0[1]), p1=(box[2], bot.p0[1]), value=float(top.text.strip()) / den, date=False))
             gone.update((id(top), id(bot)))
     if not new:
         return words
@@ -109,11 +107,15 @@ _DASH_ROW_MIN = 3         # ticks in a sloped row: three or more (dm-book-640: f
 _DASH_LINE_PT = 0.5       # their middles on one line within 0.5 pt (dm-book-640)
 
 
+_MINUS_COLOUR = 0.2     # a dash in a colour (channels 0.2 apart: 0.37) that is not the number's (0.91)
+
+
 def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     """Some generators (e.g. matplotlib with Type3 fonts) draw the minus sign
     of a tick label as a filled path instead of text.  Find a thin horizontal
     bar just left of a numeric label and make the label negative."""
     bars, uprights, axis_lines = [], set(), []
+    inks: dict[Box, RGB] = {}       # (the dashes in clear colours)
     for p in paths:
         clip = p.clip
         for a, e in straight_segments(p.subpaths):
@@ -138,31 +140,34 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
             w, h = x1 - x0, y1 - y0
             if w > 0 and w > _MINUS_ASPECT * h and not word:
                 bars.append((x0, y0, x1, y1))
+                ink = p.fill_rgb if p.fill else p.stroke_rgb
+                if ink is not None and max(ink) - min(ink) > _MINUS_COLOUR:
+                    inks[(x0, y0, x1, y1)] = ink
             elif h > 0 and h > _MINUS_ASPECT * w:
                 uprights.add((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)))
     # only dashes that could be a number's minus sign are looked at
     # further (2305.15675v1-015: 34 000 dashes, each compared with every
     # other and every axis line, took four minutes)
     nums = [t for t in texts
-            if t["value"] is not None and not t["rotated"] and not text_of(t).strip().startswith("-")]
+            if t.value is not None and not t.rotated and not t.text.strip().startswith("-")]
     cell = _MINUS_CELL_PT
-    near = {}
+    near: dict[tuple[int, int], list[Text]] = {}
     for t in nums:
-        s = t["size"] or 1.0
-        for gx in range(int((t["bbox"][0] - _MINUS_BEFORE_EMS * s) // cell), int((t["bbox"][0] + _MINUS_OVERLAP_EMS * s) // cell) + 1):
-            near.setdefault((gx, int(t["p0"][1] // cell)), []).append(t)
-            near.setdefault((gx, int(t["p0"][1] // cell) + 1), []).append(t)
+        s = t.size
+        for gx in range(int((t.bbox[0] - _MINUS_BEFORE_EMS * s) // cell), int((t.bbox[0] + _MINUS_OVERLAP_EMS * s) // cell) + 1):
+            near.setdefault((gx, int(t.p0[1] // cell)), []).append(t)
+            near.setdefault((gx, int(t.p0[1] // cell) + 1), []).append(t)
 
     def may_be_minus(b: Box) -> bool:
         x0, y0, x1, y1 = b
         for t in near.get((int(x1 // cell), int(((y0 + y1) / 2) // cell)), ()):
-            s = t["size"] or 1.0
+            s = t.size
             if (x1 - x0) < _MINUS_MAX_W * s and (y1 - y0) < _MINUS_MAX_H * s and \
-                    t["bbox"][0] - _MINUS_BEFORE_EMS * s <= x1 <= t["bbox"][0] + _MINUS_OVERLAP_EMS * s and \
-                    t["p0"][1] + _MINUS_LO_EMS * s <= (y0 + y1) / 2 <= t["p0"][1] + _MINUS_HI_EMS * s:
+                    t.bbox[0] - _MINUS_BEFORE_EMS * s <= x1 <= t.bbox[0] + _MINUS_OVERLAP_EMS * s and \
+                    t.p0[1] + _MINUS_LO_EMS * s <= (y0 + y1) / 2 <= t.p0[1] + _MINUS_HI_EMS * s:
                 return True
         return False
-    by_height = {}
+    by_height: dict[float, list[Box]] = {}
     for b in bars:
         by_height.setdefault(round(b[1], 1), []).append(b)
     all_bars = bars
@@ -190,13 +195,18 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     del all_bars
     found = []                              # (label, its bar)
     for t in texts:
-        if t["value"] is None or t["rotated"] or text_of(t).strip().startswith("-"):
+        if t.value is None or t.rotated or t.text.strip().startswith("-"):
             continue
-        s = t["size"] or 1.0
-        bx0 = t["bbox"][0]
-        base = t["p0"][1]
+        s = t.size
+        bx0 = t.bbox[0]
+        base = t.p0[1]
+        text_ink = t.rgb or (0.0, 0.0, 0.0)
         for b in bars:
             x0, y0, x1, y1 = b
+            # (nor a dash of another colour, a legend's sample ending at its
+            # number: ISSRE21-006's pink dash-and-dot before a black "12")
+            if b in inks and max(abs(u - v) for u, v in zip(inks[b], text_ink)) > _MINUS_COLOUR:
+                continue
             if (x1 - x0) < _MINUS_MAX_W * s and (y1 - y0) < _MINUS_MAX_H * s and \
                     bx0 - _MINUS_BEFORE_EMS * s <= x1 <= bx0 + _MINUS_OVERLAP_EMS * s and \
                     base + _MINUS_LO_EMS * s <= (y0 + y1) / 2 <= base + _MINUS_HI_EMS * s:
@@ -206,10 +216,10 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     # which stands before a 0: no axis labels a value -0, so they are the
     # ticks of a colour bar with no outline (2602.04824v1-010: seaborn's
     # 0 ... 7 read as -0 ... -7)
-    cols = {}
+    cols: dict[Point, list[Text]] = {}
     for t, b in found:
         cols.setdefault((round(b[0], 1), round(b[2], 1)), []).append(t)
-    ticks = {k for k, ts in cols.items() if len(ts) >= 2 and any(t["value"] == 0 for t in ts)}
+    ticks = {k for k, ts in cols.items() if len(ts) >= 2 and any(t.value == 0 for t in ts)}
     # (and dashes of one length in a straight row along a slanted side, one
     # before a 0: dm-book-640's ternary plot, its right side's ticks before
     # 0 ... 0.8 read as -0 ... -0.8)
@@ -218,7 +228,7 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
         rows.setdefault(round(width(b), 1), []).append((t, b))
     sloped = set()
     for grp in rows.values():
-        if len(grp) >= _DASH_ROW_MIN and any(t["value"] == 0 for t, _ in grp):
+        if len(grp) >= _DASH_ROW_MIN and any(t.value == 0 for t, _ in grp):
             ms = [(mid_x(b), mid_y(b)) for _, b in grp]
             (ax, ay), (bx, by) = ms[0], max(ms, key=lambda q: math.dist(q, ms[0]))
             ln = math.dist((ax, ay), (bx, by))
@@ -228,11 +238,11 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
         if (round(b[0], 1), round(b[2], 1)) in ticks or id(b) in sloped:
             continue
         x0 = b[0]
-        t["value"] = -cast(float, t["value"])
-        t["text"] = "-" + text_of(t)
-        t["bbox"] = (x0, t["bbox"][1], t["bbox"][2], t["bbox"][3])
-        t["center"] = ((x0 + t["bbox"][2]) / 2, t["center"][1])
-        t["_minus_x0"] = x0
+        t.value = -number_of(t)
+        t.text = "-" + t.text
+        t.bbox = (x0, t.bbox[1], t.bbox[2], t.bbox[3])
+        t.center = ((x0 + t.bbox[2]) / 2, t.center[1])
+        t._minus_x0 = x0
     _join_vector_minus_exponents(texts)
 
 
@@ -252,23 +262,23 @@ def _join_vector_minus_exponents(texts: list[Text]) -> None:
     its baseline."""
     drop = set()
     for t in texts:
-        x0 = t.pop("_minus_x0", None)
-        if x0 is None or t["rotated"]:
+        x0, t._minus_x0 = t._minus_x0, None
+        if x0 is None or t.rotated:
             continue
         for o in texts:
-            if o is t or id(o) in drop or o["rotated"] or o["value"] is None:
+            if o is t or id(o) in drop or o.rotated or o.value is None:
                 continue
-            s = o["size"] or 1.0
-            if not power_base(text_of(o)) or t["size"] >= _EXP_BASE_MAX * s:
+            s = o.size
+            if not power_base(o.text) or t.size >= _EXP_BASE_MAX * s:
                 continue
-            raise_ = t["p0"][1] - o["p0"][1]
-            if (o["bbox"][2] - _EXP_BEFORE_EMS * s <= x0 <= o["bbox"][2] + _EXP_AFTER_EMS * s
+            raise_ = t.p0[1] - o.p0[1]
+            if (o.bbox[2] - _EXP_BEFORE_EMS * s <= x0 <= o.bbox[2] + _EXP_AFTER_EMS * s
                     and SUPER_RAISE_LO * s < raise_ < SUPER_RAISE_HI * s):
-                o["text"] = text_of(o).strip() + "^" + text_of(t).strip()
-                o["value"] = parse_number(text_of(o))
-                o["p1"] = (t["p1"][0], o["p1"][1])
-                o["bbox"] = (o["bbox"][0], o["bbox"][1], max(o["bbox"][2], t["bbox"][2]), o["bbox"][3])
-                o["center"] = (mid_x(o["bbox"]), o["center"][1])
+                o.text = o.text.strip() + "^" + text_of(t).strip()
+                o.value = parse_number(o.text)
+                o.p1 = (t.p1[0], o.p1[1])
+                o.bbox = (o.bbox[0], o.bbox[1], max(o.bbox[2], t.bbox[2]), o.bbox[3])
+                o.center = (mid_x(o.bbox), o.center[1])
                 drop.add(id(t))
                 break
     if drop:
@@ -277,6 +287,7 @@ def _join_vector_minus_exponents(texts: list[Text]) -> None:
 
 _DATE_DASH_EMS = 0.8     # a date's dash: a drawn bar at most 0.8 of the size long,
 _DATE_GAP_EMS = 0.8      # in a gap of at most 0.8 of the size between two numbers,
+_DATE_SIGN_EMS = 0.3     # (0.3 before a dash taken for a minus sign: stress-rsvg-months, 0.12)
 _DATE_MID_FRAC = 0.35    # at their mid-height (within 35% of their height)
 _DATE_LEVEL_FRAC = 0.2   # the numbers level within 20% of their height
 
@@ -288,9 +299,11 @@ def join_dashed_dates(texts: list[Text], paths: list[Path]) -> list[Text]:
     (read by shape) and their hyphens separate filled bars, which the
     digit reader does not take.  The pieces are replaced by the date.
     Returns the texts."""
-    nums = sorted((t for t in texts if t["value"] is not None and not t.get("rotated") and
-                   re.fullmatch(r"\d{1,4}", (t.get("text") or "").strip())),
-                  key=lambda t: t["bbox"][0])
+    # (a dash may have been taken for the next number's minus sign: "2019"
+    # and "-04" - stress-rsvg-months)
+    nums = sorted((t for t in texts if t.value is not None and not t.rotated and
+                   re.fullmatch(r"\d{1,4}|-\d{1,2}", t.text.strip())),
+                  key=lambda t: t.bbox[0])
     if len(nums) < 2:
         return texts
     bars = []
@@ -301,16 +314,18 @@ def join_dashed_dates(texts: list[Text], paths: list[Path]) -> list[Text]:
             x0, y0, x1, y1 = subpath_bbox(sp)
             if x1 - x0 > _MINUS_ASPECT * (y1 - y0) > 0:
                 bars.append((x0, y0, x1, y1))
-    if not bars:
+    if not bars and not any(t.text.strip().startswith("-") for t in nums):
         return texts
 
     def dash_between(a: Text, b: Text) -> bool:
-        ab, bb = a["bbox"], b["bbox"]
-        s = max(a["size"] or 1.0, b["size"] or 1.0)
+        ab, bb = a.bbox, b.bbox
+        s = max(a.size, b.size)
         h = max(height(ab), height(bb))
         if not 0 <= bb[0] - ab[2] <= _DATE_GAP_EMS * s or \
                 abs(ab[1] - bb[1]) > _DATE_LEVEL_FRAC * h or abs(ab[3] - bb[3]) > _DATE_LEVEL_FRAC * h:
             return False
+        if b.text.strip().startswith("-"):
+            return bb[0] - ab[2] <= _DATE_SIGN_EMS * s
         mid = 0.25 * (ab[1] + ab[3] + bb[1] + bb[3])
         return any(ab[2] - 0.5 <= q[0] and q[2] <= bb[0] + 0.5 and width(q) <= _DATE_DASH_EMS * s and
                    abs(mid_y(q) - mid) <= _DATE_MID_FRAC * h for q in bars)
@@ -323,22 +338,27 @@ def join_dashed_dates(texts: list[Text], paths: list[Path]) -> list[Text]:
         for b in nums[i + 1:]:
             if id(b) in gone:
                 continue
-            if b["bbox"][0] - run[-1]["bbox"][2] > _DATE_GAP_EMS * max(run[-1]["size"] or 1.0, 1.0):
-                if b["bbox"][0] > run[-1]["bbox"][2]:
+            if b.bbox[0] - run[-1].bbox[2] > _DATE_GAP_EMS * max(run[-1].size, 1.0):
+                if b.bbox[0] > run[-1].bbox[2]:
                     break
                 continue
             if dash_between(run[-1], b):
                 run.append(b)
         if len(run) < 2:
             continue
-        text = "-".join(text_of(t).strip() for t in run)
-        if parse_date(text) is None:
+        if run[0].text.strip().startswith("-"):
             continue
-        box = union_box([t["bbox"] for t in run])
-        u: Text = {**a, "text": text, "bbox": box, "value": parse_number(text), "date": True,
-                   "center": (0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3]))}
-        if "p1" in run[-1]:
-            u["p1"] = run[-1]["p1"]
+        text = "-".join(t.text.strip().lstrip("-") for t in run)
+        # (or a year and a month, a label of a date axis - matplotlib's
+        # "%Y-%m" through rsvg-convert, every digit outlined: stress-
+        # rsvg-months; what it means is for its axis to say)
+        months = year_month(text) is not None
+        if parse_date(text) is None and not months:
+            continue
+        box = union_box([t.bbox for t in run])
+        u: Text = a.replace(text=text, bbox=box, value=parse_number(text), date=not months, center=(0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3])))
+        if run[-1].p1 is not None:
+            u.p1 = run[-1].p1
         joined.append(u)
         gone.update(id(t) for t in run)
     if not joined:

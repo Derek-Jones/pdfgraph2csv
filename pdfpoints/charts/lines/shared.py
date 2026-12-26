@@ -54,11 +54,3 @@ def simplify(pts: list[Point], tol: float) -> list[Point]:
             keep[k] = True
             stack += [(i, k), (k, j)]
     return [q for q, kp in zip(pts, keep) if kp]
-
-
-def nearest_on_segment(q: Point, a: Point, b: Point) -> Point:
-    """The point of segment ab nearest q."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    L2 = dx * dx + dy * dy
-    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2))
-    return (a[0] + t * dx, a[1] + t * dy)

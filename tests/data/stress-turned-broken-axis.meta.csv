@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,1,A turned figure.,,,1,Alpha,Delta,220,250
+1,2,,1,A turned figure.,,,3,Alpha,Delta,0,30

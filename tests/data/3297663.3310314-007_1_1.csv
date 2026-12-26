@@ -1,0 +1,271 @@
+page,graph,symbol,series,legend_key,x_coord,x_group,x_top_coord,y_coord,y_right_coord,color,color_hex,axis
+1,1,filled-circle,IPC,0,603.bwaves_s,fp_speed,Speed,,1.601555,black,#000000,right
+1,1,filled-rectangle,Retiring,1,603.bwaves_s,fp_speed,Speed,-64.04254,,peru,#ed7d31,left
+1,1,bar,Retiring,0,603.bwaves_s,fp_speed,Speed,49.54868,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,603.bwaves_s,fp_speed,Speed,50.02149,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,603.bwaves_s,fp_speed,Speed,52.62195,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,603.bwaves_s,fp_speed,Speed,81.22701,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,603.bwaves_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,607.cactuBSSN_s,fp_speed,Speed,,1.327626,black,#000000,right
+1,1,bar,Retiring,0,607.cactuBSSN_s,fp_speed,Speed,34.89155,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,607.cactuBSSN_s,fp_speed,Speed,35.36436,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,607.cactuBSSN_s,fp_speed,Speed,41.5109,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,607.cactuBSSN_s,fp_speed,Speed,85.4823,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,607.cactuBSSN_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,619.lbm_s,fp_speed,Speed,,1.006469,black,#000000,right
+1,1,filled-rectangle,Bad Speculation,1,619.lbm_s,fp_speed,Speed,-64.04254,,darkgray,#979595,left
+1,1,bar,Retiring,0,619.lbm_s,fp_speed,Speed,25.90814,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,619.lbm_s,fp_speed,Speed,27.56298,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,619.lbm_s,fp_speed,Speed,28.5086,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,619.lbm_s,fp_speed,Speed,83.35465,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,619.lbm_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,621.wrf_s,fp_speed,Speed,,1.809363,black,#000000,right
+1,1,bar,Retiring,0,621.wrf_s,fp_speed,Speed,48.36665,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,621.wrf_s,fp_speed,Speed,51.91273,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,621.wrf_s,fp_speed,Speed,54.7496,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,621.wrf_s,fp_speed,Speed,70.58876,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,621.wrf_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,627.cam4_s,fp_speed,Speed,,1.809363,black,#000000,right
+1,1,bar,Retiring,0,627.cam4_s,fp_speed,Speed,48.36665,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,627.cam4_s,fp_speed,Speed,50.96711,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,627.cam4_s,fp_speed,Speed,56.64084,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,627.cam4_s,fp_speed,Speed,74.37125,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,627.cam4_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,628.pop2_s,fp_speed,Speed,,1.696013,black,#000000,right
+1,1,bar,Retiring,0,628.pop2_s,fp_speed,Speed,46.71182,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,628.pop2_s,fp_speed,Speed,48.36665,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,628.pop2_s,fp_speed,Speed,54.27679,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,628.pop2_s,fp_speed,Speed,83.35465,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,628.pop2_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,638.imagick_s,fp_speed,Speed,,3.405704,black,#000000,right
+1,1,filled-rectangle,Front-End Bound,1,638.imagick_s,fp_speed,Speed,-64.04254,,sandybrown,#ffd34c,left
+1,1,bar,Retiring,0,638.imagick_s,fp_speed,Speed,91.86525,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,638.imagick_s,fp_speed,Speed,93.9929,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,638.imagick_s,fp_speed,Speed,94.46571,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,638.imagick_s,fp_speed,Speed,94.93852,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,638.imagick_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,644.nab_s,fp_speed,Speed,,1.677121,black,#000000,right
+1,1,bar,Retiring,0,644.nab_s,fp_speed,Speed,43.40214,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,644.nab_s,fp_speed,Speed,55.93163,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,644.nab_s,fp_speed,Speed,58.05928,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,644.nab_s,fp_speed,Speed,72.95282,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,644.nab_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,649.fotonik3d_s,fp_speed,Speed,,1.082035,black,#000000,right
+1,1,bar,Retiring,0,649.fotonik3d_s,fp_speed,Speed,30.39984,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,649.fotonik3d_s,fp_speed,Speed,31.10906,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,649.fotonik3d_s,fp_speed,Speed,32.29109,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,649.fotonik3d_s,fp_speed,Speed,82.64544,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,649.fotonik3d_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,654.roms_s,fp_speed,Speed,,0.817553,black,#000000,right
+1,1,bar,Retiring,0,654.roms_s,fp_speed,Speed,22.83487,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,654.roms_s,fp_speed,Speed,23.54409,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,654.roms_s,fp_speed,Speed,24.48971,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,654.roms_s,fp_speed,Speed,77.68092,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,654.roms_s,fp_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,600.perlbench_s,int_speed,Speed,,2.404449,black,#000000,right
+1,1,bar,Retiring,0,600.perlbench_s,int_speed,Speed,56.87725,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,600.perlbench_s,int_speed,Speed,65.15144,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,600.perlbench_s,int_speed,Speed,87.84636,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,600.perlbench_s,int_speed,Speed,91.62884,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,600.perlbench_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,602.gcc_s,int_speed,Speed,,1.54488,black,#000000,right
+1,1,filled-rectangle,Memory Bound,1,602.gcc_s,int_speed,Speed,-64.04254,,steelblue,#488dce,left
+1,1,bar,Retiring,0,602.gcc_s,int_speed,Speed,32.52749,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,602.gcc_s,int_speed,Speed,44.34776,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,602.gcc_s,int_speed,Speed,63.02379,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,602.gcc_s,int_speed,Speed,87.60995,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,602.gcc_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,605.mcf_s,int_speed,Speed,,0.789215,black,#000000,right
+1,1,bar,Retiring,0,605.mcf_s,int_speed,Speed,17.16114,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,605.mcf_s,int_speed,Speed,50.96711,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,605.mcf_s,int_speed,Speed,67.04268,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,605.mcf_s,int_speed,Speed,86.90073,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,605.mcf_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,620.omnetpp_s,int_speed,Speed,,0.704203,black,#000000,right
+1,1,bar,Retiring,0,620.omnetpp_s,int_speed,Speed,17.16114,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,620.omnetpp_s,int_speed,Speed,27.32657,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,620.omnetpp_s,int_speed,Speed,36.07357,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,620.omnetpp_s,int_speed,Speed,90.44682,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,620.omnetpp_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,623.xalancbmk_s,int_speed,Speed,,0.968686,black,#000000,right
+1,1,bar,Retiring,0,623.xalancbmk_s,int_speed,Speed,21.18003,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,623.xalancbmk_s,int_speed,Speed,23.54409,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,623.xalancbmk_s,int_speed,Speed,29.69063,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,623.xalancbmk_s,int_speed,Speed,88.31917,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,623.xalancbmk_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,625.x264_s,int_speed,Speed,,2.42334,black,#000000,right
+1,1,filled-rectangle,Core Bound,1,625.x264_s,int_speed,Speed,-64.04254,,royalblue,#2e4eea,left
+1,1,bar,Retiring,0,625.x264_s,int_speed,Speed,59.0049,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,625.x264_s,int_speed,Speed,65.62425,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,625.x264_s,int_speed,Speed,76.4989,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,625.x264_s,int_speed,Speed,80.04498,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,625.x264_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,631.deepsjeng_s,int_speed,Speed,,1.573217,black,#000000,right
+1,1,bar,Retiring,0,631.deepsjeng_s,int_speed,Speed,38.20122,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,631.deepsjeng_s,int_speed,Speed,54.04038,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,631.deepsjeng_s,int_speed,Speed,76.4989,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,631.deepsjeng_s,int_speed,Speed,92.33806,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,631.deepsjeng_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,641.leela_s,int_speed,Speed,,1.233168,black,#000000,right
+1,1,bar,Retiring,0,641.leela_s,int_speed,Speed,30.39984,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,641.leela_s,int_speed,Speed,66.80628,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,641.leela_s,int_speed,Speed,89.50119,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,641.leela_s,int_speed,Speed,94.46571,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,641.leela_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,648.exchange2_s,int_speed,Speed,,2.253316,black,#000000,right
+1,1,bar,Retiring,0,648.exchange2_s,int_speed,Speed,56.40444,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,648.exchange2_s,int_speed,Speed,71.06157,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,648.exchange2_s,int_speed,Speed,90.68322,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,648.exchange2_s,int_speed,Speed,92.33806,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,648.exchange2_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,657.xz_s,int_speed,Speed,,0.893119,black,#000000,right
+1,1,filled-circle,IPC,1,657.xz_s,int_speed,Speed,,-2.565936,black,#000000,right
+1,1,bar,Retiring,0,657.xz_s,int_speed,Speed,20.94363,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,657.xz_s,int_speed,Speed,45.05698,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,657.xz_s,int_speed,Speed,50.96711,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,657.xz_s,int_speed,Speed,91.15603,,steelblue,#488dce,left
+1,1,bar,Core Bound,0,657.xz_s,int_speed,Speed,99.90303,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,503.bwaves_r,fp_rate,Rate,,1.583541,black,#000000,right
+1,1,filled-rectangle,Retiring,1,503.bwaves_r,fp_rate,Rate,-64.08947,,peru,#ed7d31,left
+1,1,bar,Retiring,0,503.bwaves_r,fp_rate,Rate,51.74794,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,503.bwaves_r,fp_rate,Rate,52.22269,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,503.bwaves_r,fp_rate,Rate,56.25807,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,503.bwaves_r,fp_rate,Rate,82.84407,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,503.bwaves_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,507.cactuBSSN_r,fp_rate,Rate,,1.545554,black,#000000,right
+1,1,bar,Retiring,0,507.cactuBSSN_r,fp_rate,Rate,41.30344,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,507.cactuBSSN_r,fp_rate,Rate,41.77819,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,507.cactuBSSN_r,fp_rate,Rate,50.08632,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,507.cactuBSSN_r,fp_rate,Rate,84.03094,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,507.cactuBSSN_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,508.namd_r,fp_rate,Rate,,2.704144,black,#000000,right
+1,1,filled-rectangle,Bad Speculation,1,508.namd_r,fp_rate,Rate,-64.08947,,darkgray,#979595,left
+1,1,bar,Retiring,0,508.namd_r,fp_rate,Rate,75.24807,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,508.namd_r,fp_rate,Rate,81.89457,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,508.namd_r,fp_rate,Rate,84.26832,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,508.namd_r,fp_rate,Rate,86.16732,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,508.namd_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,510.parest_r,fp_rate,Rate,,2.096359,black,#000000,right
+1,1,bar,Retiring,0,510.parest_r,fp_rate,Rate,55.78332,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,510.parest_r,fp_rate,Rate,72.16219,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,510.parest_r,fp_rate,Rate,77.85919,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,510.parest_r,fp_rate,Rate,83.79357,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,510.parest_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,511.povray_r,fp_rate,Rate,,2.305285,black,#000000,right
+1,1,bar,Retiring,0,511.povray_r,fp_rate,Rate,60.76819,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,511.povray_r,fp_rate,Rate,68.83894,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,511.povray_r,fp_rate,Rate,79.99557,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,511.povray_r,fp_rate,Rate,83.08144,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,511.povray_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,519.lbm_r,fp_rate,Rate,,1.536058,black,#000000,right
+1,1,bar,Retiring,0,519.lbm_r,fp_rate,Rate,46.28832,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,519.lbm_r,fp_rate,Rate,46.52569,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,519.lbm_r,fp_rate,Rate,55.54594,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,519.lbm_r,fp_rate,Rate,84.98044,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,519.lbm_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,521.wrf_r,fp_rate,Rate,,1.792467,black,#000000,right
+1,1,bar,Retiring,0,521.wrf_r,fp_rate,Rate,47.94994,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,521.wrf_r,fp_rate,Rate,51.74794,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,521.wrf_r,fp_rate,Rate,54.59644,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,521.wrf_r,fp_rate,Rate,79.04607,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,521.wrf_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,526.blender_r,fp_rate,Rate,,1.801963,black,#000000,right
+1,1,filled-rectangle,Front-End Bound,1,526.blender_r,fp_rate,Rate,-64.08947,,sandybrown,#ffd34c,left
+1,1,bar,Retiring,0,526.blender_r,fp_rate,Rate,43.20244,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,526.blender_r,fp_rate,Rate,73.34907,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,526.blender_r,fp_rate,Rate,77.14707,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,526.blender_r,fp_rate,Rate,83.31882,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,526.blender_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,527.cam4_r,fp_rate,Rate,,2.077366,black,#000000,right
+1,1,bar,Retiring,0,527.cam4_r,fp_rate,Rate,52.22269,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,527.cam4_r,fp_rate,Rate,56.02069,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,527.cam4_r,fp_rate,Rate,66.46519,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,527.cam4_r,fp_rate,Rate,76.90969,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,527.cam4_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,538.imagick_r,fp_rate,Rate,,2.580688,black,#000000,right
+1,1,bar,Retiring,0,538.imagick_r,fp_rate,Rate,66.93994,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,538.imagick_r,fp_rate,Rate,75.01069,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,538.imagick_r,fp_rate,Rate,77.38444,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,538.imagick_r,fp_rate,Rate,78.57132,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,538.imagick_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,544.nab_r,fp_rate,Rate,,1.650017,black,#000000,right
+1,1,bar,Retiring,0,544.nab_r,fp_rate,Rate,42.49032,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,544.nab_r,fp_rate,Rate,59.34394,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,544.nab_r,fp_rate,Rate,61.95507,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,544.nab_r,fp_rate,Rate,75.72282,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,544.nab_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,549.fotonik3d_r,fp_rate,Rate,,1.032736,black,#000000,right
+1,1,bar,Retiring,0,549.fotonik3d_r,fp_rate,Rate,28.01044,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,549.fotonik3d_r,fp_rate,Rate,28.48519,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,549.fotonik3d_r,fp_rate,Rate,29.90944,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,549.fotonik3d_r,fp_rate,Rate,86.87944,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,549.fotonik3d_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,554.roms_r,fp_rate,Rate,,1.004246,black,#000000,right
+1,1,bar,Retiring,0,554.roms_r,fp_rate,Rate,28.48519,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,554.roms_r,fp_rate,Rate,28.95994,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,554.roms_r,fp_rate,Rate,30.38419,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,554.roms_r,fp_rate,Rate,76.19757,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,554.roms_r,fp_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,500.perlbench_r,int_rate,Rate,,2.381258,black,#000000,right
+1,1,filled-rectangle,Memory Bound,1,500.perlbench_r,int_rate,Rate,-64.08947,,cornflowerblue,#6a8ed0,left
+1,1,bar,Retiring,0,500.perlbench_r,int_rate,Rate,56.49544,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,500.perlbench_r,int_rate,Rate,65.04094,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,500.perlbench_r,int_rate,Rate,87.35419,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,500.perlbench_r,int_rate,Rate,91.38957,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,500.perlbench_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,502.gcc_r,int_rate,Rate,,1.384111,black,#000000,right
+1,1,bar,Retiring,0,502.gcc_r,int_rate,Rate,32.75794,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,502.gcc_r,int_rate,Rate,42.72769,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,502.gcc_r,int_rate,Rate,62.19244,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,502.gcc_r,int_rate,Rate,88.30369,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,502.gcc_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,505.mcf_r,int_rate,Rate,,0.814313,black,#000000,right
+1,1,bar,Retiring,0,505.mcf_r,int_rate,Rate,17.80332,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,505.mcf_r,int_rate,Rate,53.40957,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,505.mcf_r,int_rate,Rate,71.68744,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,505.mcf_r,int_rate,Rate,88.30369,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,505.mcf_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,520.omnetpp_r,int_rate,Rate,,0.700353,black,#000000,right
+1,1,bar,Retiring,0,520.omnetpp_r,int_rate,Rate,17.09119,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,520.omnetpp_r,int_rate,Rate,27.29832,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,520.omnetpp_r,int_rate,Rate,36.08119,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,520.omnetpp_r,int_rate,Rate,90.44007,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,520.omnetpp_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,523.xalancbmk_r,int_rate,Rate,,0.985252,black,#000000,right
+1,1,bar,Retiring,0,523.xalancbmk_r,int_rate,Rate,21.36394,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,523.xalancbmk_r,int_rate,Rate,23.73769,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,523.xalancbmk_r,int_rate,Rate,30.14682,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,523.xalancbmk_r,int_rate,Rate,88.06632,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,523.xalancbmk_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,525.x264_r,int_rate,Rate,,2.457232,black,#000000,right
+1,1,filled-rectangle,Core Bound,1,525.x264_r,int_rate,Rate,-64.08947,,royalblue,#2e4eea,left
+1,1,bar,Retiring,0,525.x264_r,int_rate,Rate,60.05607,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,525.x264_r,int_rate,Rate,67.17732,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,525.x264_r,int_rate,Rate,80.23294,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,525.x264_r,int_rate,Rate,83.31882,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,525.x264_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,531.deepsjeng_r,int_rate,Rate,,1.6975,black,#000000,right
+1,1,bar,Retiring,0,531.deepsjeng_r,int_rate,Rate,41.06607,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,531.deepsjeng_r,int_rate,Rate,58.39444,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,531.deepsjeng_r,int_rate,Rate,83.55619,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,531.deepsjeng_r,int_rate,Rate,93.28857,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,531.deepsjeng_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,541.leela_r,int_rate,Rate,,1.232165,black,#000000,right
+1,1,bar,Retiring,0,541.leela_r,int_rate,Rate,30.38419,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,541.leela_r,int_rate,Rate,67.17732,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,541.leela_r,int_rate,Rate,89.49057,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,541.leela_r,int_rate,Rate,94.47544,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,541.leela_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,548.exchange2_r,int_rate,Rate,,2.219816,black,#000000,right
+1,1,bar,Retiring,0,548.exchange2_r,int_rate,Rate,55.30857,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,548.exchange2_r,int_rate,Rate,70.26319,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,548.exchange2_r,int_rate,Rate,89.25319,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,548.exchange2_r,int_rate,Rate,91.38957,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,548.exchange2_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left
+1,1,filled-circle,IPC,0,557.xz_r,int_rate,Rate,,1.355621,black,#000000,right
+1,1,filled-circle,IPC,1,557.xz_r,int_rate,Rate,,-2.569403,black,#000000,right
+1,1,bar,Retiring,0,557.xz_r,int_rate,Rate,31.57107,,peru,#ed7d31,left
+1,1,bar,Bad Speculation,0,557.xz_r,int_rate,Rate,51.51057,,darkgray,#979595,left
+1,1,bar,Front-End Bound,0,557.xz_r,int_rate,Rate,60.53082,,sandybrown,#ffd34c,left
+1,1,bar,Memory Bound,0,557.xz_r,int_rate,Rate,90.20269,,cornflowerblue,#6a8ed0,left
+1,1,bar,Core Bound,0,557.xz_r,int_rate,Rate,99.93507,,royalblue,#2e4eea,left

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,11.57,"Confidence intervals, 95%, for first (upper) and second (lower) call to lmer; within-subject intercepts (left column) and slopes (right column) for the mixedeffects models in the adjacent code. Github–Local",R 3.6.3,R (lattice),24,-0.6,0.4,p2,p3

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,patricia,7,"Dataset characterization using principal component analysis: the features are the speedup numbers across the 300 combinations of compiler optimizations; KDataSets is shown using gray dots, and MiDataSets is shown using black crosses. The horizontal and vertical axes show the first and second principal component, respectively. Each principal component is a weighted linear combination of all the characteristics.",,,8000,-80,100,-50,50

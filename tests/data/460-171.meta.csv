@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,4.22,"Respiratory infection indicator (0 = absent, 1 = present) versus age in years for the Indonesian Children’s Health Study data. The indicator is jittered to aid visualization. Repeated measures on same child are connected by lines. Each panel corresponds to a different combination of three predictors: vitamin A status, gender, and height for age.",,,1200,2,6,0,1

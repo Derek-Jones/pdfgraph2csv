@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,plain,4.10.11,Performance comparison set 3 overview with an increased number of samples showing the impact of noise unrelated to the experiment,Inkscape 1.2.2,,10127,0,10000,0,1200

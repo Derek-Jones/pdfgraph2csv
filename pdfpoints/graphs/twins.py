@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
 
+from ..axes.group_tools import unlabelled_copy
 from ..geometry import tolerance
-from ..model import Axis, AxisMap, GraphGeometry, label_rgb
+from ..model import Axis, AxisMap, GraphGeometry, Orient, is_nominal, label_rgb
 from ..scales import map_number
 from .lookup import order_graphs
 from .resolve import Decision, Proposal, settle
@@ -25,10 +26,47 @@ def twin_graphs(s: GraphSearch) -> None:
     s.graphs = order_graphs(graphs)
 
 
+_ROW_PANELS_MIN = 3    # pdf-stress seed 13, ff266e055f49: a row of three panels or more (3)
+_ROW_LEVEL_PT = 1.5    # their feet and tops level within 1.5 pt (1.0: a foot at the lowest grid line)
+
+
+def twin_rows(s: GraphSearch) -> None:
+    """Rows of three panels or more on one pair of scales, the first
+    scale's numbers left of the first panel and the second's right of the
+    last, the panels between unlabelled (ggplot2's facets with sec_axis:
+    pdf-stress seed 13's ff266e055f49, 3 by 3): every panel has both
+    scales."""
+    rows: list[list[GraphGeometry]] = []
+    for g in sorted(s.graphs, key=lambda g: (-g["rect"][3], g["rect"][0])):
+        for row in rows:
+            r = row[0]["rect"]
+            if abs(r[1] - g["rect"][1]) <= _ROW_LEVEL_PT and abs(r[3] - g["rect"][3]) <= _ROW_LEVEL_PT:
+                row.append(g)
+                break
+        else:
+            rows.append([g])
+    for row in rows:
+        row.sort(key=lambda g: g["rect"][0])
+        if len(row) < _ROW_PANELS_MIN or any(is_nominal(g["y"]) for g in row) or \
+                any(p["rect"][2] > q["rect"][0] for p, q in zip(row, row[1:])):
+            continue
+        first, last = row[0]["y"], row[-1].get("y2") or row[-1]["y"]
+        x0, x1 = row[0]["rect"][0], row[-1]["rect"][2]
+        if "y2" in row[0] or not first.get("labels") or not last.get("labels") or \
+                not all(t.bbox[2] < x0 for _c, t in first["labels"]) or not all(t.bbox[0] > x1 for _c, t in last["labels"]) or \
+                any((a := g[k]) is not first and a is not last and a.get("labels") for g in row for k in ("y", "y2") if k in g) or \
+                _mirrored(first, last):
+            continue
+        for g in row:
+            r = g["rect"]
+            g["y"] = first if g is row[0] else unlabelled_copy(first, r[0])
+            g["y2"] = last if g is row[-1] else unlabelled_copy(last, r[2])
+
+
 _TWIN_TOL_FRAC = 0.02  # twin axes line up within 2% of the span
 _TWIN_APART = 0.8      # on opposite sides: 80% of the span apart
 
-Twin = tuple[Literal["x", "y"], Literal["x", "y"], Literal["x2", "y2"]]
+Twin = tuple[Orient, Orient, Literal["x2", "y2"]]
 
 
 def merge_twin_axes(graphs: list[GraphGeometry]) -> tuple[list[GraphGeometry], list[Decision]]:
@@ -59,19 +97,30 @@ def merge_twin_axes(graphs: list[GraphGeometry]) -> tuple[list[GraphGeometry], l
 
 _MIRROR_WHY = "a scale drawn on both sides"
 
+_CORNER_PT = 0.5     # an axis run on by the corner tick: within half a point (0)
+_NESTED_TWIN = True  # Derex_Mesoudi_TICS_2020 p3: a short right scale whose labels are numbers, within the left's
 
-def twin_proposals(graphs: list[GraphGeometry], kind: Twin, only_first: bool = False) -> list[Proposal]:
+
+def _nested(a: Axis, b: Axis, tol: float) -> bool:
+    """Two scales starting together, the shorter ending within the longer
+    and both read as numbers: R's axis() drawn only as far as its last tick
+    where neither starts at the shared axis line (xaxs "r": Derex_Mesoudi_
+    TICS_2020 page 3's probabilities 0 ... 0.025 left, 115 pt, over counts
+    0 ... 10 right, 60 pt, both from 0 at 3 pt above the x axis)."""
+    short, long_ = (a, b) if a["hi"] - a["lo"] < b["hi"] - b["lo"] else (b, a)
+    return (not is_nominal(a) and not is_nominal(b) and len(a.get("labels") or ()) >= 2 and
+            len(b.get("labels") or ()) >= 2 and short["hi"] <= long_["hi"] + tol)
+
+
+def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
     """Every join of a graph with a later one (in list order) of the same
     plot whose `other` axes stand on opposite sides of one shared axis:
     a mirrored copy of the scale (one graph, the near axis kept) or a
     second scale (the far axis its "y2" / "x2", the rect spanning both),
-    ranked by the first graph's place, then the second's.  `only_first`:
-    the joins of the first graph only."""
+    ranked by the first graph's place, then the second's."""
     shared, other, other2 = kind
     out: list[Proposal] = []
     for i, g in enumerate(graphs):
-        if only_first and i > 0:
-            break
         for j in range(i + 1, len(graphs)):
             h = graphs[j]
             a, b = g[other], h[other]
@@ -83,10 +132,16 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin, only_first: bool = F
             # tick - Seongmin-PhD-036's 0 ... 2000 left, 0 ... 25000
             # right, 22 pt higher)
             base = g[shared]["pos"]
+            # (one run on past the shared line by that axis's own tick at
+            # the corner starts on it: pdf-stress seed 21's f8b1b270fab6)
+            corner = (g[shared].get("tick_len") or 0.0) + _CORNER_PT
+            alo, blo = (base if 0 < base - ax["lo"] <= corner else ax["lo"] for ax in (a, b)) \
+                if abs(a["hi"] - b["hi"]) <= tol else (a["lo"], b["lo"])
             if not (h[shared] is g[shared] and a is not b and
-                    abs(a["lo"] - b["lo"]) <= tol and (
+                    abs(alo - blo) <= tol and (
                         abs(a["hi"] - b["hi"]) <= tol or
-                        abs(a["lo"] - base) <= tol and abs(b["lo"] - base) <= tol) and
+                        abs(alo - base) <= tol and abs(blo - base) <= tol or
+                        _NESTED_TWIN and _nested(a, b, tol)) and
                     abs(a["pos"] - b["pos"]) > _TWIN_APART * span and
                     # (the shared line may run on by the other axes' own
                     # end ticks, drawn along it: 2604.20779v1-027's 0%
@@ -95,6 +150,8 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin, only_first: bool = F
                         for ax in (a, b)) and
                     other2 not in g and other2 not in h):
                 continue
+            if max(a["hi"], b["hi"]) <= min(alo, blo):
+                continue                # (the shared line at their top: a rule of a table, Coordination-and-Power-031)
             first, second = (a, b) if a["pos"] < b["pos"] else (b, a)
             made: GraphGeometry = {**g}
             if _mirrored(first, second):
@@ -104,7 +161,7 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin, only_first: bool = F
                 out.append(Proposal("twin_graphs", _MIRROR_WHY, (id(g), id(h)), made, (i, j)))
                 continue
             made[other], made[other2] = first, second
-            lo = min(first["lo"], second["lo"])
+            lo = min(alo, blo)
             hi = max(first["hi"], second["hi"])
             r = g["rect"]
             made["rect"] = (r[0], lo, r[2], hi) if other == "y" else (lo, r[1], hi, r[3])

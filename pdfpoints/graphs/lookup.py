@@ -26,8 +26,8 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import Box, GraphGeometry, Path, Symbol, Text, text_of
-from ..text.titles import find_title
+from ..model import Box, GraphGeometry, Path, Symbol, Text, Turn, has_box, text_of
+from ..text.titles import find_sized_title, find_title
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -52,7 +52,9 @@ def order_graphs(graphs: list[G]) -> list[G]:
         for g in rest:
             h = height(g["rect"])
             ov = min(top["rect"][3], g["rect"][3]) - max(top["rect"][1], g["rect"][1])
-            if ov > _ORDER_OVERLAP * min(h0, h):
+            # (the top one itself whatever its height: one of no height,
+            # Coordination-and-Power-031, overlaps nothing, itself neither)
+            if g is top or ov > _ORDER_OVERLAP * min(h0, h):
                 row.append(g)
         rest = [g for g in rest if not any(g is r for r in row)]
         out += sorted(row, key=lambda g: g["rect"][0])
@@ -62,7 +64,7 @@ def order_graphs(graphs: list[G]) -> list[G]:
 _ROTATION_MARGIN = 1.05  # turned labels must outnumber upright ones by 5%
 
 
-def graph_rotation(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[int, str]:
+def graph_rotation(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, page: Page) -> tuple[Turn, str]:
     """0, or the angle by which the whole graph is turned.  A graph is turned
     when the tick labels of both axes read in the same non-horizontal
     direction (or the page-y axis's at r and the page-x axis's, not
@@ -80,9 +82,9 @@ def graph_rotation(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *
         rot = ay
     else:
         return 0, find_title(g["rect"], texts, symbols, page=page)
-    t_rot = find_title(frame_rect(g["rect"], rot), frame_texts(texts, rot),
-                       frame_symbols(symbols, rot), with_size=True, page=page)
-    t_0 = find_title(g["rect"], texts, symbols, with_size=True, page=page)
+    t_rot = find_sized_title(frame_rect(g["rect"], rot), frame_texts(texts, rot),
+                       frame_symbols(symbols, rot), page=page)
+    t_0 = find_sized_title(g["rect"], texts, symbols, page=page)
     if t_0[0] and (not t_rot[0] or t_0[1] > t_rot[1] * _ROTATION_MARGIN) and \
             not _beyond_top_labels(g, t_0[0], texts):
         return 0, t_0[0]
@@ -100,10 +102,10 @@ def _beyond_top_labels(g: GraphGeometry, title: str, texts: list[Text]) -> bool:
     _x0, y0, _x1, y1 = g["rect"]
     if not xa.get("label_angle") or xa["pos"] < (y0 + y1) / 2:
         return False
-    tops = [tx["bbox"][3] for _c, tx in xa.get("labels") or () if "bbox" in tx]
+    tops = [tx.bbox[3] for _c, tx in xa.get("labels") or () if has_box(tx)]
     if not tops:
         return False
-    return any(text_of(t).strip() == title.strip() and t["bbox"][1] >= max(tops) - 0.5 for t in texts)
+    return any(text_of(t).strip() == title.strip() and t.bbox[1] >= max(tops) - 0.5 for t in texts)
 
 
 _BG_MAX_SEGS = 5      # a background box has at most 5 segments
@@ -202,13 +204,13 @@ def clip_graph(graphs: list[G], s: Symbol, *, page: Page) -> G | None:
     """The graph whose plot box the symbol was clipped to when drawn (the
     clipping box is about the graph's box), or None.  Worked out once per
     clipping box (thousands of markers share one) and list of graphs."""
-    if not s.get("clip"):
+    if not s.clip:
         return None
     return _clip_in(graphs, _cache_for(graphs, page), s)
 
 
 def _clip_in(graphs: list[G], cache: _GraphAnswers, s: Symbol) -> G | None:
-    c = s.get("clip")
+    c = s.clip
     if not c:
         return None
     memo = cache.clip
@@ -243,22 +245,26 @@ def graphs_at(graphs: list[G], x: float, y: float, *, page: Page) -> list[G]:
     return _at_in(graphs, _cache_for(graphs, page), x, y)
 
 
+_EDGE_PT = 0.02     # a point on a plot's edge, to the drawing's rounding (pdf-stress seed 20, 351eb6c9767e: an inset's, 0.005 pt out)
+
+
 def _at_in(graphs: list[G], cache: _GraphAnswers, x: float, y: float) -> list[G]:
     if cache.at is None:
         cell = max(median((max(width(g["rect"]), height(g["rect"]))
                            for g in graphs), 1.0), 1.0)
-        grid = {}
+        grid: dict[tuple[int, int], list[int]] = {}
         for k, g in enumerate(graphs):
             x0, y0, x1, y1 = g["rect"]
-            for gx in range(math.floor(x0 / cell), math.floor(x1 / cell) + 1):
-                for gy in range(math.floor(y0 / cell), math.floor(y1 / cell) + 1):
+            for gx in range(math.floor((x0 - _EDGE_PT) / cell), math.floor((x1 + _EDGE_PT) / cell) + 1):
+                for gy in range(math.floor((y0 - _EDGE_PT) / cell), math.floor((y1 + _EDGE_PT) / cell) + 1):
                     grid.setdefault((gx, gy), []).append(k)
         cache.at = (cell, grid)
     cell, grid = cache.at
     ks = grid.get((math.floor(x / cell), math.floor(y / cell)), ())
     # (inside, edges included: rect_distance 0, tested directly - millions
     # of points on pages of box plots, S1383762124002030)
-    return [g for k in ks if (r := (g := graphs[k])["rect"])[0] <= x <= r[2] and r[1] <= y <= r[3]]
+    return [g for k in ks if (r := (g := graphs[k])["rect"])[0] - _EDGE_PT <= x <= r[2] + _EDGE_PT and
+            r[1] - _EDGE_PT <= y <= r[3] + _EDGE_PT]
 
 
 def nearest_to_frame(graphs: list[G], frame: Box) -> G:
@@ -308,26 +314,57 @@ def graph_locator(graphs: list[G], *, page: Page) -> GraphLocator[G]:
     return GraphLocator(graphs, _cache_for(graphs, page))
 
 
+_LOOSE_CLIP_PT = 5.0   # pdf-stress seed 20, 0f43d1ef8de0: a clip 5 pt or more beyond the plot box on every side (8.5)
+
+
+def _loose_clip(g: GraphGeometry, s: Symbol) -> bool:
+    """Whether symbol s's clipping box runs well beyond g's plot box on
+    all four sides."""
+    c, r = s.clip, g["rect"]
+    return c is not None and min(r[0] - c[0], r[1] - c[1], c[2] - r[2], c[3] - r[3]) >= _LOOSE_CLIP_PT
+
+
+_FRAME_TICKS_PT = 5.0   # stress-gnuplot-inset-ticks: a plot box out to its ticks' ends, 5 pt at most past its axis lines (2.6)
+_FRAME_OUT_PT = 0.1     # a point over 0.1 pt outside those lines (1.7) is not in the inset
+
+
+def _past_axis_lines(g: GraphGeometry, x: float, y: float) -> bool:
+    """Whether (x, y), in g's plot box, lies outside its axis lines, among
+    the ticks that point out of it (gnuplot's inset, a point of the plot
+    round it 1.7 pt left of its y axis: stress-gnuplot-inset-ticks)."""
+    x0, y0, _x1, _y1 = g["rect"]
+    left, foot = g["y"]["pos"], g["x"]["pos"]
+    return bool(0 < left - x0 <= _FRAME_TICKS_PT and x < left - _FRAME_OUT_PT or
+                0 < foot - y0 <= _FRAME_TICKS_PT and y < foot - _FRAME_OUT_PT)
+
+
 def _locate(graphs: list[G], cache: _GraphAnswers, s: Symbol) -> tuple[float, G]:
     g = _clip_in(graphs, cache, s)
-    if g is not None:
-        return rect_distance(g["rect"], s["cx"], s["cy"]), g
-    inside = _at_in(graphs, cache, s["cx"], s["cy"])
+    inside = _at_in(graphs, cache, s.cx, s.cy) if g is None or _loose_clip(g, s) else []
+    # (a clip well beyond the plot box on every side is the canvas's, and
+    # tells no inset's point from the plot's round it: matplotlib's log
+    # inset through pdftocairo, its point at the inset's top edge -
+    # pdf-stress seed 20, 0f43d1ef8de0)
+    if g is not None and not (len(inside) > 1 and any(_bg(q) >= 0 and _bg(q) < s.idx and q is not g and
+                                                      rect_area(q["rect"]) < rect_area(g["rect"]) for q in inside)):
+        return rect_distance(g["rect"], s.cx, s.cy), g
+    if len(inside) > 1:
+        inside = [g for g in inside if not _past_axis_lines(g, s.cx, s.cy)] or inside
     if len(inside) == 1:
         return 0.0, inside[0]
     if inside:
-        before = [g for g in inside if _bg(g) < s["idx"]] or inside
+        before = [g for g in inside if _bg(g) < s.idx] or inside
         g = max(before, key=lambda g: (_bg(g), -rect_area(g["rect"])))
         return 0.0, g
-    if s.get("frame"):
-        g = nearest_to_frame(graphs, s["frame"])
-        return rect_distance(g["rect"], s["cx"], s["cy"]), g
+    if s.frame:
+        g = nearest_to_frame(graphs, s.frame)
+        return rect_distance(g["rect"], s.cx, s.cy), g
     # (on one chart's paper: that chart's - set_graph_backgrounds)
-    on = [g for g in graphs if (pp := _paper(g)) and pp[0] <= s["cx"] <= pp[2] and
-          pp[1] <= s["cy"] <= pp[3]]
+    on = [g for g in graphs if (pp := _paper(g)) and pp[0] <= s.cx <= pp[2] and
+          pp[1] <= s.cy <= pp[3]]
     if len(on) == 1:
-        return rect_distance(on[0]["rect"], s["cx"], s["cy"]), on[0]
-    return min(((rect_distance(g["rect"], s["cx"], s["cy"]), g) for g in graphs),
+        return rect_distance(on[0]["rect"], s.cx, s.cy), on[0]
+    return min(((rect_distance(g["rect"], s.cx, s.cy), g) for g in graphs),
                key=lambda dg: dg[0])
 
 

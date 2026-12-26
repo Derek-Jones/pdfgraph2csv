@@ -5,7 +5,7 @@ page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_t
 1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,putLongVolatile,putLongVolatile,0,15
 1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,allocateMemory,setMemory (Off−Heap),0,15
 1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,putLongVolatile,putLongVolatile,0,15
-1,,,3.5,Classes using off-heap large arrays,,,0,allocateMemory,setMemory (Off−Heap),0,15
+1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,allocateMemory,setMemory (Off−Heap),0,15
 1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,putLongVolatile,putLongVolatile,0,15
 1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,putLongVolatile,putLongVolatile,0,15
 1,,,3.5,Classes using off-heap large arrays,R 3.1.2,,0,putLongVolatile,putLongVolatile,0,15

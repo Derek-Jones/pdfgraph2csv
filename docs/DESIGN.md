@@ -19,7 +19,9 @@
   overrides the painting, clipping, colour, ExtGState, text-showing and
   XObject operators to record what plot extraction needs (pdfminer ignores
   clipping and opacity, and starts Form XObjects with a fresh graphics
-  state).
+  state).  `do_w` too: line widths are kept as written and scaled when a
+  path is painted (pdfminer.six 20260107 scales them in `do_w`, earlier
+  versions do not).
 * **fontTools** maps glyph names in /Differences to Unicode (Adobe Glyph
   List) in `read/fonts.py`.
 * **python-dateutil** reads month names and date labels in `parse.py`.
@@ -41,7 +43,7 @@
 | 7. Legends | `find_page_legend`, `SeriesNamer` (legend) | series name of every point |
 | 7b. Data labels | `add_data_labels` (datalabels) | the text printed beside points (`label` column) |
 | 7a. Error bars (`--errbars`) | `find_error_bars` (errbars) | each marker's bar ends, and the capped vertical bars of line vertices, page coordinates |
-| 8. Rows | `make_rows` (rows) → `map_value` (scales), `error_bar_values`, `value_digits` (scales), `twin_view` (twin) | the CSV rows, graph by graph in increasing x (`x_order`, kept beside the rows) |
+| 8. Rows | `make_rows` (rows) → `axis_reading` (scales), `error_bar_values`, `value_digits` (scales), `twin_view` (twin) | the CSV rows, graph by graph in increasing x (`x_order`, kept beside the rows) |
 | 9. Meta records | `graph_meta` (meta) → `tick_range`, `category_range` (meta) | one record per graph for the -meta file |
 
 ## Modules and their dependencies
@@ -57,7 +59,7 @@ scales      axis mappings (no text, no drawing)
 producers/  the programs that write PDFs: recorded names, styles, profiles (data)
 read/       document  tokenizer  fonts  images  shading  →  interpreter  memory   (pikepdf, pdfminer.six, fontTools)
 normalise/  one module per way of drawing several programs share: occlusion  discs  outlined_text/
-            fill_stroke  words  drawn_numbers  →  stage (NORMALISERS)
+            fill_stroke  words  drawn_numbers  →  stage (NORMALISERS)  →  copies
 text/       items  →  labels  titles  grouplabels   (python-dateutil in parse)
 axes/       finding axes
 graphs/     graphs  →  nongraphs  twin_axes  radial
@@ -72,6 +74,7 @@ top         pipeline  →  cli  →  pdfgraph2csv.py
 dev tools   margins  margins_report (PDFPOINTS_MARGINS, tests/margins.sh)
             roles  roles_report (PDFPOINTS_ROLES, tests/roles.sh)
             scaled (PDFPOINTS_SCALED)
+            calls (PDFPOINTS_CALLS, _WATCH, _BREAK; tests/case_index.py)
 ```
 
 Helpers a lower layer needed were moved down to it (2026-12-08): the
@@ -93,7 +96,7 @@ meets each thing one way.  Rules written for one program live in
 core's plug points (`rules.PlugPoint`, all in `rules.PLUG_POINTS`; `rules.plug`): NORMALISERS, GRAPH_STEPS, and three
 made for helpers once called directly - `funcscales.FUNC_SCALES`
 (matplotlib's symlog), `axes.ticks.TICK_REREADS` (gnuplot's mirrored ticks)
-and `axes.build.CATEGORY_LABELS` (Excel's labels set low).  The core
+and `axes.group_tools.CATEGORY_LABELS` (Excel's labels set low).  The core
 packages stay at the top level rather than under a `core/` directory: the
 layering test names them as the core layers, and their module and
 threshold names stay as they were.
@@ -149,6 +152,19 @@ field.  A need may only state what holds whenever its rule acts (the
 suite and the role record check that skipping changes nothing); needs on
 thresholds stay inside the rules, where the margin recorder sees them.
 
+**Copies read once** (`normalise.copies`, 2026-12-21).  After the
+normalisers, paths drawn again exactly alike are kept once (the text
+stage: `collapse_copies`), group by group - the paths of one marker, each
+touching the group's box within 20 pt, a group ending where a path of its
+first one's form starts the next - and never a lone stroke or upright box
+(lines, ticks, bars, tiles: each step judges their copies as before).
+`page.copies` keeps the drawing steps of every copy; the symbol stage's
+second step (`copy_markers`) copies each marker found back, with its own
+step, where it stood among the symbols, so every later rule and the rows
+see the copies as before.  The producers and the tool guess read the
+whole drawing (`page.all_paths`).  ThomasBockPhD-073: 306 743 strokes,
+2 865 unlike; 73 s to about 30 s, its CSV unchanged.
+
 **Detectors apart from decisions.**  Where a step both searches the
 drawing and decides with thresholds, the search is a detector and the
 threshold test a small function of its own, so the decision can be read,
@@ -194,9 +210,9 @@ symbol identity, so a key stays a key whatever later steps do to the
 list; the steps that work with positions ask for those of the list they
 hold (`legend.positions(symbols)`).
 
-**Values are a number or a category**: `scales.map_value` is typed by
-its mapping (a category name on a category axis, a number on a scale:
-`map_number`, `ScaleMap`), colour-bar values are numbers (their maps are
+**Values are a number or a category**: `scales.axis_reading` gives the
+two apart, (number, None) or (None, category name); `map_number` reads a
+scale, `value_at` a number or None on a category axis.  Colour-bar values are numbers (their maps are
 linear or log), `meta.tick_range` and `meta.category_range` are apart
 (merged only for writing: `tick_cells`), and a bar's category value and
 the rows' sort key and error-bar ends take the number and the category
@@ -286,16 +302,17 @@ graphs are known, are not data points.
 
 ## The records passed between steps
 
-Subpaths and paths are classes of slots in `model.py`, read as
+Subpaths and paths are classes of slots in `model/drawing.py`, read as
 attributes (`p.fill`, `sp.segs`): every field is always set, they are made
 by the hundred thousand and seldom copied, and a dict per record took
-twice the memory.  Texts, unread words (`Blob`), symbols, axes and graphs
-are dicts declared as TypedDicts.  (Symbols were tried as objects of
-slots with an instance dict for their rarer fields: on pages of hundreds
-of thousands of bars, which are copied and given keys over and over, a
-copy took 3.6 us against 0.06 us for a dict, a missing field cost an
-exception where a dict's get costs nothing, and discrate-023 took 30%
-longer.)  mypy checks every field and key read and written, and
+twice the memory.  Texts, unread words (`Blob`) and symbols are
+classes of slots too; axes and graphs are dicts declared as TypedDicts.
+(Symbols were once tried as objects of slots with an instance dict for
+their rarer fields, and were slower: a missing field cost an exception.
+Now the fields only some marks have belong to variants of the class -
+`Bar`, `Tile`, `AreaPoint`, `ErrorBar`, `PrintedValue` - whose slots are
+always set; read on another kind of mark such a field is a class
+attribute, None.)  mypy checks every field and key read and written, and
 `PDFPOINTS_CHECK_MODEL=1` checks the records at run time (and that no
 page index is used after its collection changed in place:
 spatial.PageIndex).  `PDFPOINTS_TIMES=1` adds up the time spent in each
@@ -307,6 +324,10 @@ in one variable: an axis map is one of four types told apart by `kind`
 (below); a point's value on an axis is read as a number or as a category
 (`scales.axis_reading`), joined only when written (`x_coord`); a colour is
 `RGB`, an axis-parallel line `Line(lo, hi, pos)`, never a bare triple.
+A tuple of unlike parts read in several places is a NamedTuple with named
+fields (`DrawStyle`, `RectOf`, `titles._Candidate`, `records.Best`), not a
+bare tuple read by number; a line's look is two fields, `dashed` and
+`width`, not one tuple of one or two items.
 The NamedTuples (`Line`, `Drawn`, `symbols._Stroke`) carry their
 annotations as types, not strings (`model.resolve_named_tuple`): typeguard
 read "Box | None" in the module of the function it checked, where Box was
@@ -390,7 +411,8 @@ output otherwise):
   Blob, read with `model.text_of` ("" for a Blob), `centres_of` and
   `label_rgb`.
 
-**Symbol** (`find_symbols`, `find_bars`, line vertices)
+**Symbol** (`find_symbols`, `find_bars`, line vertices; a class, with a
+variant for bars, tiles, corners of areas, capped bars and printed values)
 : `shape` (circle, square, triangle, diamond, polygon, plus, cross,
   asterisk, rectangle, bar, line, …); `cx`, `cy` (centre); `size`;
   `filled`; `rgb`; `idx`; `clip` (the clipping box it was drawn with, which
@@ -398,9 +420,9 @@ output otherwise):
 
 **Row** (`output.rows.make_rows`)
 : an output row: slots for the columns every row has, x and y each as a
-  number (`x_num`) or a category's name (`x_cat`) - `row["x_coord"]`
-  reads whichever is set, as the CSV writer does - and a small dict for
-  the optional columns that are not empty.
+  number (`x_num`) or a category's name (`x_cat`) - and a small dict for
+  the optional columns that are not empty.  Read by attribute
+  (`row.graph`); `row.has(column)` asks whether an optional column is set.
 
 **Axis** (`find_axes`)
 : `orient` ("x"/"y"); `lo`, `hi` (extent along the axis); `pos` (position
@@ -408,7 +430,7 @@ output otherwise):
   ((tick, value), text item); `map` (see below); `tick_len`; `inside`
   (side on which the plot box lies).
 
-**Mapping** (`axis["map"]`, an `AxisMap`, used by `scales.map_value`)
+**Mapping** (`axis["map"]`, an `AxisMap`, used by `scales.map_number`)
 : one of `LinearMap` (value = a·c + b), `LogMap` (log10 value = a·c + b),
   `PiecewiseMap` (linear stretches of a broken axis: `a, b` up to the
   first cut, then `pieces`, a list of (cut, a, b) in order along the
@@ -418,7 +440,7 @@ output otherwise):
   once `kind` has been tested.  `n` labels were fitted with largest
   relative error `resid`.
 
-**Other records** (`model.py`): `TickGroup` (a group of ticks an axis is
+**Other records** (`model/`): `TickGroup` (a group of ticks an axis is
 made from), `LinePiece` / `LineSeries` (data lines without markers),
 `ColourStrip` / `ColourBar`, `RectPart` (the parts catalogue's
 rectangles), `BareAxis`, `TwinInfo` (a graph with a scale on each side),
@@ -439,13 +461,49 @@ dark axis line spanning the labelled axis (`PAGE.dark_lines`).
 Axes left without a corner are paired when their lines cross inside both
 (axes through the origin, Excel's log axes crossing at 1).
 
+**Facts in the types** (`model/basic.py`, 2026-12-25): what every caller
+keeps to is written into the type, so that mypy refuses a caller that
+breaks it and reports a test that it makes needless.
+
+| Type | The fact | mypy | `PDFPOINTS_CHECK_MODEL` |
+|---|---|---|---|
+| `Size` | above 0 (the size of a `Text` or `Blob`) | yes: `if t.size` and `t.size or 1.0` are errors | yes |
+| `Orient` | "x" or "y" | yes | yes |
+| `Turn` | 0, 90, -90 or 180 | yes | yes |
+| `Side` | -1, 0 or 1 | yes | yes |
+| `Shape`, `MarkerShape`, `LetterShape` | one of the marks' names | yes: a misspelt name never matches | yes |
+| `Extent`, `Count` | 0 or more | no (`Annotated`: a plain number) | yes |
+| `Share` | 0 to 1 | no | yes |
+| `DrawStep` | -1 or more | no | yes |
+| `Box`, `RGB` | its corners in order; channels 0 to 1 | no | yes |
+
+A `Size` is made by `above_0`, which with the checks on refuses 0 where it
+is made.  A new range of numbers is an `Annotated` alias in `basic.py` and
+a line in `checks._NAMED_FACTS`; what fields say together (an axis's lo is
+at most its hi, its ticks in order, its scale not level)
+goes into `checks._FACTS`.  A copy with
+changes (`replace` of a `Text`, `Blob`, `Path`, `Symbol` or `Bar`,
+`text_copy`, `axis_copy`) takes the record's fields with their types
+(`TextChanges`, `PathChanges`, `MarkChanges` ...: a field added to the one
+is added to the other, tests/check_rules.py); a copy of an axis as one of
+the other kind is `axis_of_numbers` or `axis_of_names`.  A chain of tests that covers every kind
+of map ends in `assert_never` (typing_compat.py), so that mypy names the
+places a new kind has to be provided for.  A list, dict, set
+or grid that starts empty and whose content mypy cannot tell is declared
+(`self.axes: list[Axis] = []`): undeclared it holds Any, and nothing done
+with it is checked; mypy reports one (`var-annotated`).  With PDFPOINTS_TYPEGUARD the
+literal types are checked at every call too.  A parameter that every caller
+gives is required, not `| None = None`.  mypy says nothing of `x or ""`
+where x is always a string: `tests/check_fallbacks.py` finds those.
+
 **Static typing** (`mypy.ini`): besides the records, the caches are
 typed - `PageIndex.get(name, source, build)` returns what `build`
 returns, `PageIndex.last(name, kind)` checks the class it hands back,
 `geometry.memoized` returns what its function does, and module-level
 caches declare their key and value types - so no value turns Any by
 passing through one (`warn_return_any`).  A module cache of answers
-about the page's objects is a `scope.PageCache` (or `DocumentCache`):
+about the page's objects is a `scope.PageCache` (a function of one list of
+them, worked out once a page, is marked `@scope.once_a_page`):
 it registers itself, and `scope.forget_page()` empties every one as each
 page ends (`Document.forget_page`), so none keeps a page's objects - or
 an id freed and reused - to the end of the file.  Values from pdfminer and
@@ -547,7 +605,7 @@ their centres (gnuplot PostScript);
 Marks in text: `strays.drop_symbols_in_prose` drops markers set in a
 line of running text outside every graph (a caption's sample markers,
 "···" in a formula, a full stop drawn as a shape).  Circles drawn as
-many-sided polygons are circles (`shapes._classify_subpath`), and discs
+many-sided polygons are circles (`shapes._classify_packed`), and discs
 filled as fans of thin triangles are redrawn as circles by
 `shapes.strip_discs_as_paths`.
 Images with a soft mask, a mask or drawn as a stencil (a translucent
@@ -570,7 +628,7 @@ more other shapes, `_letter_dots` only takes a dot about as wide as its
 stem, `symbols.drop_covered_bits` drops small shapes hidden under a later
 opaque marker and `symbols.drop_specks` a few tiny one-off shapes; axes
 need ticks spanning 8 pt (`axes_from_group`), and panel borders drawn as
-filled outlines give axis lines (`axes.outlined_stroke_lines`).
+filled outlines give axis lines (`outlined_strokes.long_strokes`).
 `graphs.set_graph_backgrounds` also records the box drawn round each chart
 (`PAGE.chart_frames`); a title is looked for inside it.
 
@@ -592,7 +650,7 @@ steps need is done once:
   templates are integers compared by popcount; round marker discs are
   flattened as possible letters only when the page has real glyphs.
 * **Per-subpath results** (`geometry.memoized`): flattening,
-  `classify_subpath` and `thin_rect_line` are stored in the subpath's memo
+  `classify_subpath` and `thin_stroke` are stored in the subpath's memo
   slots `_flat`, `_cls`, `_thin`, set only once worked out;
   `symbols.as_closed` makes a copy without them.  The classification is kept packed, a shared tuple of its keys and
   a tuple of its values (100 bytes, not a dict of 270: 1-s2.0-S1383762124002030's
@@ -627,7 +685,7 @@ steps need is done once:
   `graphs.graph_locator`, which holds those answers for the list instead
   of fetching them from the index twice per symbol (2.4 million times on
   S1383762124002030's page 9); `tools.PathsByX` hands each graph the paths in
-  its column (`graph_tool`, `guess_tool`).
+  its column (`graph_tool`, `score_tool`).
 * **Paths near a plot** (`charts.assemble`): each path's box is four
   numbers of one array beside the list of paths, not a (path, box) tuple
   of about 220 bytes (66 MB on 2305.15675v1-015's 306 000 paths, held
@@ -660,7 +718,7 @@ regression suite and byte for byte on the large files).
 
 `meta.graph_meta` makes one record per graph after its points are
 mapped: page, graph number, title, figure number and caption
-(`titles.find_figure_caption`: the nearest "Fig. N" / "Figure N" paragraph
+(`captions.find_figure_caption`: the nearest "Fig. N" / "Figure N" paragraph
 below the graph and across its width; other graphs of the same figure may
 lie in between; the paragraph is followed down the column at the spacing of
 its first two lines), the program that drew it (`tool`, see below), the number of points output for the graph, and the
@@ -736,7 +794,7 @@ coordinate rounding of R's and matplotlib's writers (`tool_accuracy`).
 
 ## Guessing the tool from the drawing style (meta file)
 
-`styles.guess_tool` scores, for each program, the signs found among the
+`styles.score_tool` scores, for each program, the signs found among the
 paths, texts and Dingbats markers in and around a graph: default palettes
 (counted only when they make up at least a fifth of the graph's colours,
 matching exactly before matching within 2 units per channel), fonts
@@ -776,7 +834,7 @@ pdf-habits-details.json beside it, of which pdfgraph2csv reads, when it
 is there, the post-processors, the fingerprints, the strings each route
 wrote, the invisible-copy layouts, the errors without outlier series and
 the routes not measured
-(revision 4: pdf-habits.sh now writes revision 5, read the same way but for the marker offsets, used only from revision 5; both files are described by the JSON schemas next to them).  The file shipped is the
+(pdf-habits.sh now writes revision 7; the marker offsets are used only from revision 5, the tick figures from revision 7; both files are described by the JSON schemas next to them).  The file shipped is the
 user's Linux Mint 22 measurement of December 2026: 101 routes, every one
 with rules recorded, no post-processors (pdf-habits.sh run without
 `--post`).  Routes with no regular expression (rasters) or
@@ -872,6 +930,31 @@ What the profiles change:
   ReportLab and hand-written SVG) that the circles and squares of the
   same graph had too.  With every marker kind drawn on the probes
   (revision 5) no symbol has shown an offset of its own.
+- **Labels standing in for tick marks** (`producers/tick_figures.py`).
+  Where an axis has no tick marks its scale is read from the middles of its
+  labels.  Every program sets them off the places of their numbers, always by
+  the same share of the text's size in one font: matplotlib's y labels in
+  DejaVu Sans 0.030 of it low (6, 10 and 14 pt alike), its x labels turned 90
+  degrees 0.074; in Inter 0.134.  pdf-habits.sh measures that share for level
+  labels and labels turned 45 and 90 degrees, with the font
+  (`accuracy.label_shifts`, revision 7), and the axis's scale is moved back
+  by it (`label_shift_page` in the JSON).  Not where the font is another, the
+  labels are drawn as shapes, the routes a graph may have come by differ by
+  over 0.005 of the size, or the share is over 0.2 (an alignment the user
+  sets: ggplot2's x labels on end).  Labels at another angle take the sine
+  rule where the 45 degree ones do.  For level labels, by a version that was
+  measured, the axis's uncertainty falls from 0.2 of the size to 0.02 of it;
+  turned ones keep the wide one: their alignment is often set by hand, which
+  the PDF does not tell.
+- **Tick marks off their values** (the same module).  An axis's scale is as
+  good as its tick marks (`accuracy.tick_accuracy_pt`): their largest error
+  times the leverage of the fit at the axis's worse end is `scale_unc`, in
+  the JSON's `scale_uncertainty_page` and the uncertainties of the points;
+  the digits written follow it where it is worse than the markers'.  Of the
+  routes that share a producer string the best one's counts, less those that
+  could not have drawn the ticks seen: bokeh and vega put them on whole
+  pixels, which shows as uneven gaps of whole pixels.  A scale off by 0.1 pt
+  or more, and by twice the markers' error, is warned of.
 - **Post-processors.** A PDF whose Producer is a post-processor's that
   writes its own (the details file's `post_processors`, "original kept")
   and whose Creator is a measured route's gets that route's profile with

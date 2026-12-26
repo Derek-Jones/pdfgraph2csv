@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_right_coord,color,color_hex,label
+1,3,open-circle,alpha,0,1989.9996637,3.0668333e+07,3.1697807e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1989.9996637,-4.632667e+06,3.19144e+06,darkcyan,#009e73,
+1,3,open-circle,alpha,0,1990.5000002,-4.0299333e+07,-3.1384556e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1990.5000002,-4.2132667e+07,-3.3014186e+08,darkcyan,#009e73,
+1,3,open-circle,alpha,0,1991.0003366,-6.00333e+05,3.90344e+07,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1991.0003366,-4.9799333e+07,-3.9829e+08,darkcyan,#009e73,
+1,3,open-circle,alpha,0,1991.500673,-2.8966e+07,-2.1310483e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1991.500673,2.267e+06,6.45218e+07,darkcyan,#009e73,
+1,3,open-circle,alpha,0,1991.9995161,1.2933667e+07,1.5933661e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1991.9995161,3.1066333e+07,3.2051585e+08,darkcyan,#009e73,alpha beta
+1,3,open-circle,alpha,0,1992.4998525,2.7801e+07,2.9149067e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1992.4998525,-2.9899667e+07,-2.2140409e+08,darkcyan,#009e73,
+1,3,open-circle,alpha,1,1992.50755,3.5899667e+07,3.6347881e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,1,1992.50755,3.1899667e+07,3.2792326e+08,darkcyan,#009e73,
+1,3,open-circle,alpha,0,1993.0001889,-2.5066333e+07,-1.7844113e+08,darkviolet,#9400d4,
+1,3,open-circle,beta,0,1993.0001889,-3.8199e+07,-2.9517594e+08,darkcyan,#009e73,

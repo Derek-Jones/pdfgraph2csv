@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,C++,4,SLOC per file.,LaTeX with hyperref package,,146,0,1e+06,0,15

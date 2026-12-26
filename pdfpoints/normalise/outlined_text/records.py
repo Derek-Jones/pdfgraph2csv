@@ -5,21 +5,10 @@ that may be parts of glyphs, glyphs, and the readings of words.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Callable, NamedTuple, TypedDict
+from typing import Callable, NamedTuple, TypedDict
 
-from ...model import RGB, Box, PartKey, Point, Subpath, resolve_named_tuple
-
-if TYPE_CHECKING:                       # (typing has it from Python 3.11)
-    from typing_extensions import Required
-else:
-    try:
-        from typing import Required
-    except ImportError:
-        try:
-            from typing_extensions import Required
-        except ImportError:
-            pass
-
+from ...model import RGB, Box, PartKey, Point, Subpath, Turn, resolve_named_tuple
+from ...typing_compat import Required
 
 
 class Part(NamedTuple):
@@ -56,9 +45,18 @@ class Glyph(TypedDict):
     rgb: Required[RGB | None]               # the fill colour
 
 
-# a word read one way: (rotation, quality, text, box in the reading frame)
-Best = tuple[int, float, str, Box]
+class Best(NamedTuple):
+    """A word read one way: the turn it is read in, how well, its text and
+    its box in the reading frame."""
+    turn: Turn
+    quality: float
+    text: str
+    box: Box
+
+
+resolve_named_tuple(Best, globals())
+UNREAD = Best(0, 0.0, "", (0.0, 0.0, 0.0, 0.0))     # nothing read
 # a word and its best reading
 Reading = tuple[list[Glyph], Best]
 # reads a word one way: (word, rotation) -> (text, quality, box)
-ReadWord = Callable[[list[Glyph], int], tuple[str, float, Box]]
+ReadWord = Callable[[list[Glyph], Turn], tuple[str, float, Box]]

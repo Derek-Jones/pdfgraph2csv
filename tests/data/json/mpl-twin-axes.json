@@ -61,7 +61,8 @@
      "ticks": {
       "count": 7,
       "implicit": false,
-      "labelled": 7
+      "labelled": 7,
+      "scale_uncertainty_page": 1.4e-08
      },
      "value_max": 2016.8,
      "value_min": 1999.2
@@ -109,7 +110,8 @@
      "ticks": {
       "count": 9,
       "implicit": false,
-      "labelled": 9
+      "labelled": 9,
+      "scale_uncertainty_page": 1.2e-08
      },
      "title": "Density (per mm)",
      "unit": "per mm",
@@ -160,7 +162,8 @@
      "ticks": {
       "count": 9,
       "implicit": false,
-      "labelled": 9
+      "labelled": 9,
+      "scale_uncertainty_page": 1.2e-08
      },
      "title": "Pitch and Gate length (um)",
      "unit": "um",
@@ -378,9 +381,9 @@
      29.9999999,
      0.399999999,
      0.349999999,
-     51.0863717363,
-     0.475256457264,
-     0.439649195083,
+     51.086371736301,
+     0.47525645726398,
+     0.4396491950826,
      19.9999999,
      0.299999999,
      0.249999999,
@@ -414,7 +417,7 @@
    },
    "digits": {
     "x_coord": 15,
-    "y_coord": 12
+    "y_coord": 14
    },
    "drawn_as": [
     "paths"
@@ -575,7 +578,8 @@
      "ticks": {
       "count": 7,
       "implicit": false,
-      "labelled": 7
+      "labelled": 7,
+      "scale_uncertainty_page": 1.3e-08
      },
      "value_max": 4.15,
      "value_min": 0.85
@@ -619,7 +623,8 @@
      "ticks": {
       "count": 7,
       "implicit": false,
-      "labelled": 7
+      "labelled": 7,
+      "scale_uncertainty_page": 1.3e-08
      },
      "title": "value",
      "value_max": 415.0,
@@ -664,7 +669,8 @@
      "ticks": {
       "count": 7,
       "implicit": false,
-      "labelled": 7
+      "labelled": 7,
+      "scale_uncertainty_page": 1.3e-08
      },
      "title": "value",
      "value_max": 8.15,
@@ -780,8 +786,8 @@
     "x_coord": [
      1,
      1,
-     1.88765933257,
-     1.88765933257,
+     1.8876593325738,
+     1.8876593325738,
      2,
      2,
      3,
@@ -804,8 +810,8 @@
     "y_coord": [
      100,
      5,
-     408.14778841,
-     7.81442343345,
+     408.14778840967,
+     7.8144234334533,
      300,
      7,
      200,
@@ -827,8 +833,8 @@
     ]
    },
    "digits": {
-    "x_coord": 12,
-    "y_coord": 12
+    "x_coord": 14,
+    "y_coord": 14
    },
    "drawn_as": [
     "paths"
@@ -966,7 +972,8 @@
      "ticks": {
       "count": 7,
       "implicit": false,
-      "labelled": 7
+      "labelled": 7,
+      "scale_uncertainty_page": 1.3e-08
      },
      "value_max": 31.5,
      "value_min": -1.5
@@ -1009,7 +1016,8 @@
      "ticks": {
       "count": 7,
       "implicit": false,
-      "labelled": 7
+      "labelled": 7,
+      "scale_uncertainty_page": 1.3e-08
      },
      "value_max": 4.15,
      "value_min": 0.85
@@ -1048,7 +1056,8 @@
      "ticks": {
       "count": 5,
       "implicit": false,
-      "labelled": 5
+      "labelled": 5,
+      "scale_uncertainty_page": 1.8e-08
      },
      "value_max": 55.0,
      "value_min": -55.0

@@ -48,6 +48,7 @@ class PageRun:
     """The stage results of one page (see the module's docstring)."""
 
     __slots__ = (
+        "before",
         "blobs",
         "boxes",
         "charts",
@@ -65,6 +66,7 @@ class PageRun:
         "namer",
         "opts",
         "page",
+        "part",
         "pdf",
         "pno",
         "rows",
@@ -72,13 +74,14 @@ class PageRun:
         "text_parts",
         "texts",
         "tracer",
+        "whole",
     )
 
     def __init__(self, pdf: Document, pno: int, opts: Options, info: RunInfo, page: Page) -> None:
         self.pdf, self.pno, self.opts, self.info, self.page = pdf, pno, opts, info, page
         self.tracer = Tracer(pno, opts.debug, info.habits)
         # -- setup: the page drawn (turned upright if its content is turned)
-        self.it: Interpreter
+        self.it: Interpreter = page.drawn
         # -- text (stages.text)
         self.texts: list[Text] = []
         self.text_parts: set[PartKey] = set()
@@ -89,6 +92,9 @@ class PageRun:
         # -- titles and tools (stages.titles): the same graphs described
         self.graphs: list[GraphOut] = []
         self.charts: list[Chart] = []         # polar, radar and ternary charts
+        self.before = 0                       # the page's graphs numbered already (figures set sideways: stages.turned_parts)
+        self.part = ""                        # which part of the page this is, where figures set sideways are read apart (the stage cache's key)
+        self.whole = False                    # may its graphs show figures set sideways (stages.turned_parts)
         self.first_no = 0                     # the number of the page's first graph
         # -- symbols (stages.symbols, stages.charts): the live list
         self.symbols: list[Symbol] = []

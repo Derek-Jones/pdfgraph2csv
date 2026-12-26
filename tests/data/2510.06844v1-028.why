@@ -14,9 +14,9 @@ page 1 graph 1: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 5 la
 page 1 graph 1: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 4 labels
 page 1 graph 1: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 4 labels
 page 1 graph 1: corner_pairs; x: ticks, linear, 6 labels; y: ticks, linear, 4 labels
-page 1 graph 1: corner_pairs; x: ticks, linear, 5 labels; y: ticks, linear, 5 labels
-page 1 graph 1: corner_pairs; x: ticks, linear, 6 labels; y: ticks, linear, 5 labels
-page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, linear, 5 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 5 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 6 labels; y: ticks, linear, 5 labels
+page 1 graph 1: panel_graphs; x: ticks, linear, 7 labels; y: ticks, linear, 5 labels
 page 1 graph 1: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 4 labels
 page 1 graph 1: panel_graphs; x: ticks, linear, 5 labels; y: ticks, linear, 3 labels
 page 1 graph 1: panel_graphs; x: ticks, linear, 6 labels; y: ticks, linear, 5 labels
