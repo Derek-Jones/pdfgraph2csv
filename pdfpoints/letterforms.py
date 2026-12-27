@@ -3,8 +3,9 @@ keeps the exact shapes of its font's glyphs, whatever its size and turn,
 and so do the glyphs of fonts whose character maps are lost.  Each part of
 a glyph (an outer contour with its holes: "i" has two) is described by its
 area, its centre and its second and third moments, compared with those of
-the fonts figures are set in (letter_shapes.py, made by
-tests/make_letter_templates.py: numbers only, no outlines).
+the fonts figures are set in (letter_shapes.txt, made by
+tests/make_letter_templates.py: numbers only, no outlines; read when a
+page first asks for it).
 
 A lone part tells little ("l", "I" and "|" are all upright bars).  Parts
 are read together: one font, one size, one direction and one baseline
@@ -14,13 +15,11 @@ all.
 
 from __future__ import annotations
 
-import base64
 import math
-import zlib
-from collections.abc import Mapping, Sequence
+import os
+from collections.abc import Iterator, Mapping, Sequence
 from typing import NamedTuple
 
-from .letter_shapes import FONTS, SHAPES
 from .model import Point
 from .model.basic import resolve_named_tuple
 
@@ -158,7 +157,7 @@ def letters_of(glyphs: Mapping[int, Sequence[Sequence[Point]]], em: float) -> di
     return best if len(best) >= max(_GLYPHS_MIN, _GLYPHS_SHARE * known) else {}
 
 
-_AREA_UNIT, _PLACE_UNIT, _SECOND_UNIT, _THIRD_UNIT = 1e-5, 1e-3, 5e-4, 5e-4    # the units letter_shapes.py's integers count
+_AREA_UNIT, _PLACE_UNIT, _SECOND_UNIT, _THIRD_UNIT = 1e-5, 1e-3, 5e-4, 5e-4    # the units letter_shapes.txt's integers count
 _CELL = 0.02         # forms filed in cells of 0.02 by their xx and xy moments
 _SECOND_TOL = (0.005, 0.035)   # a part's second moments within 0.005 and 3.5% of a form's (0586ace7de62's DejaVu Sans: 0.001; 13adeec05856's ")" at 6 pt: 3.1%)
 _FINE_MAX = 0.25               # smaller than four of the page's rounding steps: no shape left to know
@@ -172,19 +171,33 @@ _PLAIN_THIRD = 0.002  # third moments and tilt under 0.002: a plain shape (a bar
 _MIRRORED = {"(": ")", "[": "]", "<": ">", "{": "}"}
 
 
+SHAPES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "letter_shapes.txt")
+
+
+def stored_shapes() -> Iterator[tuple[str, str, list[int]]]:
+    """(font, character, its part's integers) of each line of
+    letter_shapes.txt, which says what they are."""
+    font = ""
+    with open(SHAPES_FILE, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("font "):
+                font = line.split()[1]
+            elif font:                    # (the notes come before the first font)
+                char, *numbers = line.split()
+                yield font, char, [int(v) for v in numbers]
+
+
 def _load() -> dict[tuple[int, int], list[Form]]:
-    """The forms of letter_shapes.py, filed by their second moments."""
-    raw = zlib.decompress(base64.b85decode("".join(SHAPES))).decode("ascii")
+    """The forms of letter_shapes.txt, filed by their second moments."""
     out: dict[tuple[int, int], list[Form]] = {}
     opening: list[Form] = []
-    for line in raw.splitlines():
-        v = line.split(",")
-        font, code, part, parts, holes, adv = (int(x) for x in v[:6])
-        q = [int(x) for x in v[6:]]
+    for name, char, (part, parts, holes, adv, *q) in stored_shapes():
+        if name not in _FONTS:
+            _FONTS.append(name)
         m: Moments = (q[0] * _AREA_UNIT, q[1] * _PLACE_UNIT, q[2] * _PLACE_UNIT,
                       q[3] * _SECOND_UNIT, q[4] * _SECOND_UNIT, q[5] * _SECOND_UNIT,
                       q[6] * _THIRD_UNIT, q[7] * _THIRD_UNIT, q[8] * _THIRD_UNIT, q[9] * _THIRD_UNIT)
-        f = Form(font, chr(code), part, parts, holes, adv * _PLACE_UNIT, m)
+        f = Form(len(_FONTS) - 1, char, part, parts, holes, adv * _PLACE_UNIT, m)
         out.setdefault((math.floor(min(m[3], 2.0) / _CELL), math.floor(m[4] / _CELL)), []).append(f)
         if f.char in _MIRRORED:
             opening.append(f)
@@ -198,6 +211,7 @@ def _load() -> dict[tuple[int, int], list[Form]]:
     return out
 
 
+_FONTS: list[str] = []                       # the fonts of the forms, by number
 _FORMS: list[dict[tuple[int, int], list[Form]]] = []
 _SPAN: list[tuple[int, int, float]] = []     # the lowest and highest cell of xy, the largest yy
 
@@ -249,4 +263,4 @@ def plain(m: Moments) -> bool:
 
 
 def font_name(font: int) -> str:
-    return FONTS[font]
+    return _FONTS[font]

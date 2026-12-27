@@ -33,7 +33,7 @@ from typing import (
     TypeVar,
 )
 
-from .model import CHECKING, Box
+from .model import CHECKING, Box, Pt
 
 if TYPE_CHECKING:
     from .page import Page
@@ -100,7 +100,7 @@ class BoxGrid(Generic[_H]):
             for gy in ys:
                 cells.setdefault((gx, gy), []).append(item)
 
-    def near(self, box: Box, reach: float = 0.0) -> set[_H]:
+    def near(self, box: Box, reach: Pt = 0.0) -> set[_H]:
         """The items filed in the cells that `box` grown by `reach` touches
         (a superset of those within `reach`; each item once)."""
         c = self.cell
@@ -178,7 +178,7 @@ class BucketIndex(Generic[_I]):
 
     __slots__ = ("buckets", "reach")
 
-    def __init__(self, reach: float) -> None:
+    def __init__(self, reach: Pt) -> None:
         self.reach = max(reach, 1e-9)
         self.buckets: dict[int, list[_I]] = {}
 

@@ -6,8 +6,10 @@ from __future__ import annotations
 import math
 import re
 import sys
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
+from ..context import SETTINGS
 from ..geometry import exact_sum, tolerance
 from ..model import (
     Axis,
@@ -20,10 +22,12 @@ from ..model import (
     is_nominal,
     text_of,
 )
-from ..scales import fit_axis
+from ..scales import fit_axis, fit_log
 from .group_tools import LINE_TOL_FRAC, TICK_SAME_PT, axes_on
+from .log_patterns import POWER_LABEL
 
 if TYPE_CHECKING:
+    from ..model import GraphOut
     from ..page import Page
     from . import AxisSearch
 
@@ -37,7 +41,6 @@ def detect_log_axes(s: AxisSearch) -> None:
     _zero_on_log_axes(axes, hs_open, vs_open, debug)
 
 
-_POWER_LABEL = re.compile(r"^10\^[-\u2212]?\d+$")
 _LOG_MIN = 3            # a two-label log axis: 3 values or more
 _LOG_REACH_STEP = 0.25  # a label's reach: a quarter step
 
@@ -56,19 +59,19 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
     of ten ("10^2", "10^4"), which needs neither."""
     ratios = set()
     for a in axes:
-        m = a.get("map")
-        vals = sorted(v for (_, v), _ in (a.get("labels") or ())
+        m = a["map"]
+        vals = sorted(v for (_, v), _ in (a["labels"])
                       if isinstance(v, (int, float)) and v > 0)
-        if m and m["kind"] == "log" and len(vals) >= _LOG_MIN:
+        if m["kind"] == "log" and len(vals) >= _LOG_MIN:
             # (2, or a power of ten: Maj-Petr_PhD-077 labels 10, 1000,
             # 100000 on three panels and only 10 and 1000 on the fourth)
             for r in (2.0, 10.0, 100.0, 1000.0):
                 if all(abs(b / x - r) <= 1e-6 * r for x, b in zip(vals, vals[1:])):
                     ratios.add(r)
     for a in axes:
-        m = a.get("map")
-        labs = a.get("labels") or ()
-        if not m or m["kind"] != "linear" or m.get("n") != 2 or len(labs) != 2 or not a["has_line"]:
+        m = a["map"]
+        labs = a["labels"]
+        if m["kind"] != "linear" or m.get("n") != 2 or len(labs) != 2 or not a["has_line"]:
             continue
         if len(a.get("ticks") or ()) != 2:
             continue                          # unlabelled ticks: labels left unread
@@ -82,7 +85,7 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
         # (labels written as powers of ten, 10^2 and 10^4, mark a log
         # axis by themselves: 2305.15675v1-015's log-log histogram, alone
         # on its page)
-        powers = all(_POWER_LABEL.match(text_of(tx).strip()) for _, tx in labs)
+        powers = all(POWER_LABEL.match(text_of(tx).strip()) for _, tx in labs)
         if not powers and not any(abs(ratio - r) <= 1e-9 * r for r in ratios):
             continue
         c0 = -m["b"] / m["a"]                 # where 0 would stand
@@ -102,10 +105,8 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
                       "n": m["n"], "resid": m["resid"], "range": m["range"]}
         if "prefix_steps" in m:
             lm["prefix_steps"] = m["prefix_steps"]
-        if "between_step" in m:
-            lm["between_step"] = m["between_step"]
-        if "between_at" in m:
-            lm["between_at"] = m["between_at"]
+        if "between" in m:
+            lm["between"] = m["between"]
         # (an axis of numbers: its map was checked linear above)
         cast(ScaleAxis, a)["map"] = lm
         if debug:
@@ -216,9 +217,7 @@ def _one_label_log_axes(axes: list[Axis], numeric: list[Text], hs_open: list[Lin
         log_axis: Axis = {"orient": orient, "lo": lo, "hi": hi, "pos": X, "has_line": True,
                     "map": mp, "ticks": pairs, "labels": list(zip(pairs, pairs.items)),
                     "tick_pos": list(ticks), "label_ticks": False, "label_angle": 0,
-                    # (a run past a panel border without a tick length of
-                    # its own: none to compare by)
-                    "tick_len": b["tick_len"] if b["tick_len"] is not None else 0.0}
+                    "tick_len": b["tick_len"]}
         out.append(log_axis)
     return out
 
@@ -244,10 +243,10 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
     ten its tick stands for, and the axis is log through the labels.
     Values must grow along the page's coordinate (up, right)."""
     for a in axes:
-        m = a.get("map")
-        labs = a.get("labels") or ()
+        m = a["map"]
+        labs = a["labels"]
         ticks = a.get("ticks")
-        if not m or m["kind"] != "linear" or not a.get("has_line") or not isinstance(ticks, ScaleTicks):
+        if m["kind"] != "linear" or not a["has_line"] or not isinstance(ticks, ScaleTicks):
             continue
         nums = [(c, float(v)) for (c, v), _ in labs if isinstance(v, (int, float))]
         if len(nums) != len(labs) or len(nums) < 2:
@@ -297,7 +296,7 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
         pairs = [(c, v0 if v == 0 else v) for c, v in ticks]
         sa = cast(ScaleAxis, a)              # (an axis of numbers: its map was checked linear above)
         sa["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
-        sa["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in sa.get("labels") or ()]
+        sa["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in sa["labels"]]
         la = 1.0 / D
         lm: LogMap = {"kind": "log", "a": la, "b": round(k0) - la * c0, "n": m["n"], "resid": m["resid"],
                       "range": m["range"]}
@@ -305,6 +304,27 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
         if debug:
             print(f"[debug] {orient}-axis at {X:.2f}: label 0 at {c0:.2f} on a log scale ({hits} minor ticks on its "
                   f"decades of {D:.2f} pt): read as {v0:g}", file=sys.stderr)
+
+
+def asked_logs(s: AxisSearch) -> None:
+    """--log: the axes of the directions named (x, y) whose labels a log
+    scale fits as well are log scales.  Two labels fit both, and are read as
+    linear unless something on the page says otherwise (scales._fit_axis)."""
+    for a in s.axes:
+        if a["orient"] not in SETTINGS.log_axes or is_nominal(a) or a["map"]["kind"] == "log":
+            continue
+        m = fit_log([(c, float(v)) for (c, v), _ in a["labels"]])
+        if m is not None:
+            a["map"] = m
+
+
+def warn_not_log(pno: int, graphs: Sequence[GraphOut], warnings: list[str]) -> None:
+    """Warn of the axes --log names that no log scale fits."""
+    for g in graphs:
+        for k in SETTINGS.log_axes:
+            a = g["x"] if k == "x" else g["y"]
+            if not is_nominal(a) and a["map"]["kind"] != "log":
+                warnings.append(f"page {pno} graph {g['no']}: --log {k}: its labels fit no log scale; read as {a['map']['kind']}")
 
 
 _SPLIT_POS_PT = 1.0     # split halves of an axis: on one line within 1 pt
@@ -338,7 +358,7 @@ def join_split_axes(s: AxisSearch) -> None:
             for j, b in enumerate(axes):
                 if j <= i or a["orient"] != b["orient"] or abs(a["pos"] - b["pos"]) > max(_SPLIT_POS_PT, _split_reach(a, b)) or \
                         is_nominal(a) or is_nominal(b) or a["map"].get("kind") != "linear" or \
-                        b["map"].get("kind") != "linear" or not a.get("labels") or not b.get("labels"):
+                        b["map"].get("kind") != "linear" or not a["labels"] or not b["labels"]:
                     continue
                 lo, hi = (a, b) if a["lo"] <= b["lo"] else (b, a)
                 ta, tb = sorted(lo["tick_pos"]), sorted(hi["tick_pos"])

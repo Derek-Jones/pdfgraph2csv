@@ -1,0 +1,541 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,Program Length,color,color_hex,axis
+1,1,band-upper,"Accuracy,Construction Dataset",0,1,0.2166910607,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,1,0.2106602235,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,1,,4413.864827,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,1,,4345.781121,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,1,0.2136756421,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,1,,4379.822974,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,2,0.2584133063,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,2,0.2520564729,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,2,,4221.221187,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,2,,4153.771905,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,2,0.2552348892,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,2,,4187.496546,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,3,0.2770398887,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,3,0.27051573,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,3,,4211.9976,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,3,,4145.316161,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,3,0.2737778093,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,3,,4178.65688,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,4,0.2963664297,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,4,0.2896547671,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,4,,4238.298077,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,4,,4172.160977,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,4,0.2930105989,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,4,,4205.229527,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,5.0000001,0.3094056697,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,5.0000001,0.3026037836,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,5.0000001,,4233.809688,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,5.0000001,,4168.038894,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,5.0000001,0.3060047266,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,5.0000001,,4200.924291,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,6,0.3165632473,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,6,0.3097162326,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,6,,4219.330737,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,6,,4153.886594,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,6,0.31313974,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,6,,4186.608665,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,7,0.3224300842,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,7,0.3155222687,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,7,,4228.11115,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,7,,4162.755229,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,7,0.3189761769,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,7,,4195.43319,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,8.0000001,0.3247602537,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,8.0000001,0.3177562167,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,8.0000001,,4236.911397,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,8.0000001,,4171.639426,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,8.0000001,0.3212582352,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,8.0000001,,4204.275411,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,9,0.329307689,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,9,0.3223417908,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,9,,4234.240771,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,9,,4169.186695,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,9,0.3258247395,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,9,,4201.713732,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,10,0.3300680319,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,10,0.3230280245,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,10,,4210.330107,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,10,,4145.798441,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,10,0.3265480286,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,10,,4178.064273,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,11.0000001,0.3358579635,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,11.0000001,0.3288345795,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,11.0000001,,4208.4304,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,11.0000001,,4144.021417,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,11.0000001,0.3323462715,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,11.0000001,,4176.225908,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,12,0.3352388765,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,12,0.3282123794,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,12,,4217.881481,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,12,,4153.533621,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,12,0.3317256275,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,12,,4185.707552,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,13,0.336930295,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,13,0.3298963073,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,13,,4225.13629,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,13,,4160.806096,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,13,0.3334133007,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,13,,4192.971192,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,14.0000001,0.3397917083,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,14.0000001,0.3327710724,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,14.0000001,,4225.253573,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,14.0000001,,4160.914062,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,14.0000001,0.3362813904,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,14.0000001,,4193.083819,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,15.0000001,0.3393554197,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,15.0000001,0.3323098147,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,15.0000001,,4221.636137,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,15.0000001,,4157.479403,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,15.0000001,0.3358326168,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,15.0000001,,4189.55777,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,16,0.3415466114,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,16,0.334498935,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,16,,4225.171101,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,16,,4161.001307,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,16,0.3380227732,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,16,,4193.086204,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,17,0.3432462714,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,17,0.3361817814,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,17,,4225.496522,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,17,,4161.416546,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,17,0.3397140268,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,17,,4193.456533,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,18.0000001,0.3420626901,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,18.0000001,0.334987821,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,18.0000001,,4226.683943,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,18.0000001,,4162.504986,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,18.0000001,0.3385252556,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,18.0000001,,4194.594465,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,19,0.343457998,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,19,0.3363877962,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,19,,4227.675128,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,19,,4163.409182,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,19,0.3399228966,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,19,,4195.542156,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,20,0.3448358663,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,20,0.3377646301,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,20,,4229.986189,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,20,,4165.73173,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,20,0.3413002487,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,20,,4197.85896,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,21.0000001,0.344841501,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,21.0000001,0.3377709315,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,21.0000001,,4237.450337,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,21.0000001,,4173.273901,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,21.0000001,0.3413062158,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,21.0000001,,4205.362119,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,22,0.3449021407,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,22,0.3378153227,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,22,,4232.505481,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,22,,4168.247327,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,22,0.3413587317,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,22,,4200.376404,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,23,0.3454433741,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,23,0.3383578288,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,23,,4236.427201,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,23,,4172.189739,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,23,0.3419006019,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,23,,4204.308469,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,24.0000001,0.3466803607,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,24.0000001,0.3396058041,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,24.0000001,,4234.761338,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,24.0000001,,4170.504629,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,24.0000001,0.3431430819,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,24.0000001,,4202.632984,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,25.0000001,0.3438821711,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,25.0000001,0.3367704593,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,25.0000001,,4237.826528,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,25.0000001,,4173.607073,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,25.0000001,0.3403263152,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,25.0000001,,4205.716799,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,26,0.3465190922,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,26,0.3394400411,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,26,,4239.580773,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,26,,4175.374229,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,26,0.3429795662,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,26,,4207.477502,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,27.0000001,0.3456608296,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,27.0000001,0.3385724375,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,27.0000001,,4239.962991,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,27.0000001,,4175.764262,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,27.0000001,0.3421166335,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,27.0000001,,4207.863627,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,28.0000001,0.3453364511,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,28.0000001,0.3382546882,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,28.0000001,,4239.833073,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,28.0000001,,4175.612651,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,28.0000001,0.3417955692,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,28.0000001,,4207.722862,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,29,0.344210698,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,29,0.3371150915,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,29,,4241.224941,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,29,,4177.0273,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,29,0.3406628952,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,29,,4209.12612,red,#ff0000,right
+1,1,band-upper,"Accuracy,Construction Dataset",0,30.0000001,0.3468204698,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Construction Dataset",0,30.0000001,0.3397449839,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Construction Dataset",0,30.0000001,,4241.017483,red,#ff0000,right
+1,1,band-lower,"Program Length,Construction Dataset",0,30.0000001,,4176.818591,red,#ff0000,right
+1,1,line,"Accuracy,Construction Dataset",0,30.0000001,0.3432827273,,blue,#0000ff,left
+1,1,line,"Program Length,Construction Dataset",0,30.0000001,,4208.918037,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,1,0.161913479,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,1,0.1584378001,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,1,,4439.349924,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,1,,4373.352537,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,1,0.1601756395,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,1,,4406.351231,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,2,0.1856530239,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,2,0.1820445705,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,2,,4255.59341,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,2,,4190.187453,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,2,0.1838487974,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,2,,4222.89043,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,3,0.2004002272,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,3,0.196693129,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,3,,4200.376975,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,3,,4135.821914,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,3,0.1985466783,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,3,,4168.099444,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,4,0.2077171041,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,4,0.2039858359,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,4,,4219.298449,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,4,,4154.690954,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,4,0.2058514703,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,4,,4186.994701,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,5.0000001,0.2141158895,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,5.0000001,0.2103290324,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,5.0000001,,4199.657544,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,5.0000001,,4135.561899,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,5.0000001,0.212222461,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,5.0000001,,4167.609723,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,6,0.220349442,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,6,0.216520547,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,6,,4190.997489,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,6,,4127.234717,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,6,0.2184349942,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,6,,4159.116104,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,7,0.2204696995,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,7,0.2166365436,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,7,,4194.357394,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,7,,4130.601926,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,7,0.2185531215,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,7,,4162.47966,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,8.0000001,0.2217944367,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,8.0000001,0.2179153766,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,8.0000001,,4199.839131,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,8.0000001,,4135.818991,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,8.0000001,0.2198549064,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,8.0000001,,4167.829062,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,9,0.2244798364,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,9,0.2205826883,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,9,,4203.012406,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,9,,4139.192812,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,9,0.2225312621,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,9,,4171.102609,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,10,0.2257322714,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,10,0.221845526,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,10,,4188.073444,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,10,,4124.643433,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,10,0.2237888984,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,10,,4156.358438,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,11.0000001,0.2257152042,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,11.0000001,0.2217575912,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,11.0000001,,4187.659092,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,11.0000001,,4124.114443,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,11.0000001,0.2237363977,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,11.0000001,,4155.886768,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,12,0.2254752737,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,12,0.2215417179,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,12,,4202.028796,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,12,,4138.50704,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,12,0.2235084958,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,12,,4170.267919,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,13,0.2293935139,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,13,0.2254508929,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,13,,4192.512247,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,13,,4129.090733,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,13,0.2274222031,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,13,,4160.80149,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,14.0000001,0.2300430856,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,14.0000001,0.2260470256,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,14.0000001,,4196.205547,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,14.0000001,,4132.90131,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,14.0000001,0.2280450553,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,14.0000001,,4164.553428,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,15.0000001,0.2303053486,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,15.0000001,0.2263073859,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,15.0000001,,4198.270567,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,15.0000001,,4135.027612,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,15.0000001,0.2283063673,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,15.0000001,,4166.649089,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,16,0.2323481394,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,16,0.2283391462,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,16,,4196.920811,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,16,,4133.634333,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,16,0.2303436431,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,16,,4165.277573,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,17,0.2313780138,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,17,0.2273753277,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,17,,4200.550075,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,17,,4137.328873,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,17,0.2293766705,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,17,,4168.939475,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,18.0000001,0.2332206921,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,18.0000001,0.2291862383,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,18.0000001,,4197.918454,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,18.0000001,,4134.654724,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,18.0000001,0.2312034655,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,18.0000001,,4166.28659,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,19,0.2338650414,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,19,0.2298520266,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,19,,4202.204638,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,19,,4138.973973,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,19,0.2318585343,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,19,,4170.589307,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,20,0.2319577974,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,20,0.2279314735,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,20,,4202.325747,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,20,,4139.049434,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,20,0.2299446357,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,20,,4170.687591,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,21.0000001,0.2328713488,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,21.0000001,0.2288315917,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,21.0000001,,4201.625309,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,21.0000001,,4138.387121,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,21.0000001,0.2308514703,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,21.0000001,,4170.006214,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,22,0.2351620791,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,22,0.2311227635,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,22,,4201.448694,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,22,,4138.212592,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,22,0.2331424213,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,22,,4169.830643,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,23,0.2334747311,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,23,0.2294428907,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,23,,4204.150093,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,23,,4140.930836,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,23,0.2314588109,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,23,,4172.540466,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,24.0000001,0.2363860768,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,24.0000001,0.2323209684,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,24.0000001,,4202.857044,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,24.0000001,,4139.641021,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,24.0000001,0.2343535228,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,24.0000001,,4171.249032,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,25.0000001,0.2357003312,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,25.0000001,0.2316750988,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,25.0000001,,4203.910534,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,25.0000001,,4140.718579,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,25.0000001,0.233687715,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,25.0000001,,4172.314556,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,26,0.2361766172,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,26,0.2321342848,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,26,,4205.001724,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,26,,4141.796031,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,26,0.2341554507,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,26,,4173.398877,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,27.0000001,0.2378187658,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,27.0000001,0.2337734451,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,27.0000001,,4204.505412,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,27.0000001,,4141.300304,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,27.0000001,0.2357961055,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,27.0000001,,4172.902858,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,28.0000001,0.2352991287,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,28.0000001,0.2312506044,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,28.0000001,,4203.979678,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,28.0000001,,4140.763253,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,28.0000001,0.2332748668,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,28.0000001,,4172.371467,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,29,0.2332074855,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,29,0.2291421711,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,29,,4204.385403,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,29,,4141.182205,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,29,0.2311748286,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,29,,4172.783805,red,#ff0000,right
+1,1,band-upper,"Accuracy,Human Dataset",0,30.0000001,0.2358564399,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Human Dataset",0,30.0000001,0.2318125186,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Human Dataset",0,30.0000001,,4204.079152,red,#ff0000,right
+1,1,band-lower,"Program Length,Human Dataset",0,30.0000001,,4140.866532,red,#ff0000,right
+1,1,line,"Accuracy,Human Dataset",0,30.0000001,0.2338344792,,blue,#0000ff,left
+1,1,line,"Program Length,Human Dataset",0,30.0000001,,4172.472842,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,1,0.1070893947,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,1,0.1019541329,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,1,,4133.382853,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,1,,4084.595031,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,1,0.1045217635,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,1,,4108.988942,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,2,0.1316457091,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,2,0.1260666441,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,2,,3892.760417,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,2,,3844.822987,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,2,0.1288561769,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,2,,3868.791702,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,3,0.1462796179,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,3,0.1404274301,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,3,,3874.250981,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,3,,3827.094766,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,3,0.143353524,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,3,,3850.672873,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,4,0.1563201359,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,4,0.1502958192,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,4,,3863.880142,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,4,,3817.218546,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,4,0.1533079776,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,4,,3840.549344,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,5.0000001,0.1634336138,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,5.0000001,0.1572923102,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,5.0000001,,3856.286097,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,5.0000001,,3809.68315,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,5.0000001,0.160362962,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,5.0000001,,3832.984624,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,6,0.1713959883,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,6,0.165130283,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,6,,3853.309895,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,6,,3806.910523,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,6,0.1682631353,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,6,,3830.110209,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,7,0.1760434954,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,7,0.1697094276,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,7,,3856.953291,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,7,,3810.596336,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,7,0.1728764612,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,7,,3833.774813,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,8.0000001,0.1821080065,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,8.0000001,0.1756888658,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,8.0000001,,3862.226035,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,8.0000001,,3815.930535,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,8.0000001,0.1788984365,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,8.0000001,,3839.078285,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,9,0.1848153506,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,9,0.1783578661,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,9,,3852.229006,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,9,,3806.016826,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,9,0.181586608,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,9,,3829.122915,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,10,0.1862693989,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,10,0.1797915483,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,10,,3853.122974,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,10,,3806.910856,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,10,0.1830304736,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,10,,3830.016915,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,11.0000001,0.1876050095,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,11.0000001,0.1811088938,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,11.0000001,,3859.214871,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,11.0000001,,3812.98888,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,11.0000001,0.1843569513,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,11.0000001,,3836.101874,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,12,0.1885154675,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,12,0.1820062022,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,12,,3859.989677,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,12,,3813.813161,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,12,0.1852608345,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,12,,3836.901419,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,13,0.190454259,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,13,0.183917718,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,13,,3859.326362,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,13,,3813.135005,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,13,0.1871859888,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,13,,3836.230684,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,14.0000001,0.1909862484,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,14.0000001,0.1844422158,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,14.0000001,,3855.063201,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,14.0000001,,3808.896393,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,14.0000001,0.1877142318,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,14.0000001,,3831.979797,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,15.0000001,0.1923456034,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,15.0000001,0.1857827711,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,15.0000001,,3855.714926,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,15.0000001,,3809.537931,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,15.0000001,0.1890641876,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,15.0000001,,3832.626429,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,16,0.1930891273,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,16,0.1865183289,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,16,,3857.41323,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,16,,3811.259187,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,16,0.1898037281,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,16,,3834.336208,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,17,0.1944009519,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,17,0.1878125055,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,17,,3855.990064,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,17,,3809.842357,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,17,0.1911067284,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,17,,3832.916212,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,18.0000001,0.1955352922,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,18.0000001,0.1889320036,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,18.0000001,,3859.830321,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,18.0000001,,3813.694092,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,18.0000001,0.1922336479,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,18.0000001,,3836.762206,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,19,0.1967761142,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,19,0.1901563168,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,19,,3858.946808,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,19,,3812.797459,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,19,0.1934662159,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,19,,3835.872135,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,20,0.1972370952,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,20,0.1906109579,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,20,,3862.268272,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,20,,3816.169699,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,20,0.1939240265,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,20,,3839.218985,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,21.0000001,0.1982295497,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,21.0000001,0.1915906125,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,21.0000001,,3859.641711,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,21.0000001,,3813.516253,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,21.0000001,0.1949100814,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,21.0000001,,3836.578982,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,22,0.1985131025,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,22,0.1918705194,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,22,,3860.673378,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,22,,3814.554272,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,22,0.1951918106,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,22,,3837.613826,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,23,0.1989027961,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,23,0.1922555832,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,23,,3861.927513,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,23,,3815.821169,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,23,0.1955791896,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,23,,3838.87434,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,24.0000001,0.2002499878,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,24.0000001,0.1935848243,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,24.0000001,,3861.959987,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,24.0000001,,3815.85244,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,24.0000001,0.1969174061,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,24.0000001,,3838.906215,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,25.0000001,0.2002496157,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,25.0000001,0.1935851964,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,25.0000001,,3864.305036,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,25.0000001,,3818.197689,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,25.0000001,0.1969174061,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,25.0000001,,3841.251364,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,26,0.2003204995,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,26,0.1936551772,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,26,,3864.454976,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,26,,3818.371854,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,26,0.1969878384,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,26,,3841.413414,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,27.0000001,0.2005331496,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,27.0000001,0.1938651223,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,27.0000001,,3863.828714,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,27.0000001,,3817.736936,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,27.0000001,0.1971991359,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,27.0000001,,3840.782825,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,28.0000001,0.2006040321,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,28.0000001,0.1939351044,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,28.0000001,,3864.589174,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,28.0000001,,3818.49918,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,28.0000001,0.1972695682,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,28.0000001,,3841.544178,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,29,0.2005331496,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,29,0.1938651223,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,29,,3864.008177,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,29,,3817.912101,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,29,0.1971991359,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,29,,3840.960139,red,#ff0000,right
+1,1,band-upper,"Accuracy,Partnr Dataset",0,30.0000001,0.2004622665,,blue,#0000ff,left
+1,1,band-lower,"Accuracy,Partnr Dataset",0,30.0000001,0.1937951408,,blue,#0000ff,left
+1,1,band-upper,"Program Length,Partnr Dataset",0,30.0000001,,3864.04907,red,#ff0000,right
+1,1,band-lower,"Program Length,Partnr Dataset",0,30.0000001,,3817.948616,red,#ff0000,right
+1,1,line,"Accuracy,Partnr Dataset",0,30.0000001,0.1971287036,,blue,#0000ff,left
+1,1,line,"Program Length,Partnr Dataset",0,30.0000001,,3840.998843,red,#ff0000,right

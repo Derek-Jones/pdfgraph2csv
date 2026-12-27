@@ -4,3 +4,4 @@ mypy>=1.10
 typeguard>=4.1
 hypothesis>=6
 ruff>=0.4
+pikepdf>=8

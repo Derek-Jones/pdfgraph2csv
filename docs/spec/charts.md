@@ -579,7 +579,11 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   none in a crowd (over five dots of any colour within 6 pt) nor an
   axis-aligned square (heat-map tiles: gopinath2014mutations-004,
   ESEUR-slowpages), strays off the line through their neighbours left out:
-  logpaper5Rediscoveries-008's W and BadFix)
+  logpaper5Rediscoveries-008's W and BadFix); and a dash pattern drawn as
+  one path of round-capped outlines, dots or dashes, some bent along the
+  line: 8 or more in the plot, 90% of them of one length and area (within
+  10%) and one step (30%), read in drawing order through the dots' middles
+  or the dashes' ends (fmcad-2016-proceedings page 83)
   (978-3-031-36060-2_2-006: each d3 curve is one filled contour of 1 600 to
   2 300 edges, a staircase of 0.42 pt steps, one loop per overlapping
   short stroke): a filled, unstroked single closed contour of 40 edges or
@@ -744,6 +748,13 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
 * A level stroke under 1 pt thick wholly left of the plot (an outlined
   name's stroke), or reaching just to its left side (a tick mark), is no
   horizontal bar.
+* **The other scale's curve** (220222_2-166, `marker_charts._lines_of_other_
+  scale`): on a graph with a scale each side, the markers all in the colour
+  one scale (its labels or title) is written in, the lines in the colour of
+  the other are data too.
+* **Filled ticks**: slivers filled along the plot's sides, at the ticks and
+  opposite them, three or more to a side, are tick marks and no dashes; the
+  shorter ones between them are minor ticks.
 * **Lines over stacked areas** (2604.20779v1-027): on a graph with a
   second scale, the data lines in the colour that scale's labels are
   drawn in, which no band has, are read beside the bands (and on that
@@ -800,6 +811,9 @@ chart takes Year 1 and Year 2 from its own legend). Arrowheads are no
   open chain of five cubic curves or more, every segment a curve, its
   joints running strictly one way along x, is a data line whose joints
   are its points.
+  A chain of 50 curves or more may run back along x if it never turns
+  along y: a cumulative count smoothed by Excel (fmcad-2016-proceedings
+  page 83, a curve to each of 2408 counts).
 * **Dotted lines of slanted dots** (BassModelWithExplanatoryParameters-
   003, Excel): dashes of 1.5 pt or less all slanted one way (within 5
   degrees) are dots; stubbier ones (to 1.8 : 1) join them, and the line
@@ -1438,6 +1452,10 @@ range (85-90 ... 00-05).
   colour within 0.12 a tile with that label (a range "a to b" as "a,b"),
   other blocks none; half the blocks or more must match. Long narrow
   pictures (as colour strips) are recorded as pictures for this.
+  A key whose labels are numbers on one line (within 2% of their range) gives
+  each of its rows the value there, to the decimals a row resolves; pieces of
+  one bar are one key, and a plot takes the key nearest it
+  (1-s2.0-S0166497225000653-main-018).
 * **Lines of curves and straight pieces** (variability-ibm-2006-002): a
   polyline of five pieces or more, some of them curves, its joints running
   one way along x, is read through its joints.
@@ -1446,3 +1464,22 @@ range (85-90 ... 00-05).
 * **Numbers as line names**: when no words name the samples of a line
   legend, numbers beside three samples or more do, each sample of its own
   colour and number (HasanHassan-PhDMarch2023-054).
+* **Lines behind a legend**: a line with three vertices or more, and half of
+  all, in the open plot is read whole though others lie under a box in it
+  (`lines/stroked._behind_a_box`, pdf-stress seed 23).
+* **Series of constant values** (`reflines.constant_series`): level lines from
+  side to side too when in colour, their samples named on either side, the
+  sample and the line in one path or two.
+* **Bars of 0** (`bar_rules.zero_bars`): a rectangle of no height at the
+  middle of its category, where every bar stands at the middle of its own,
+  is a bar of 0; one of a group is left out as before.
+* **Log bars**: bars from the plot's side and one ending at 1 all start at
+  the side (`_log_side`); bars all from the line of 1 are no ranges.
+* **Constant boxes** (`boxes.constant_boxes`): also filled outlines with caps
+  (seaborn), caps as wide as the box with a dot for the median (lattice),
+  caps in two halves (pgfplots), and outline and median alone (librsvg).
+* **Legend grounds**: white rectangles of one size, one over another, each
+  with a line sample across its middle, are neither bars nor boxes.
+* **Heat maps of whole numbers** (Logemann_MSc-077): a picture whose edge lies
+  half a cell before the first number has one cell a whole number; cells
+  masked by the picture's mask are left out.

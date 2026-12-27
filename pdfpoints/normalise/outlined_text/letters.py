@@ -13,8 +13,9 @@ import operator
 import re
 from collections.abc import Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Callable, NamedTuple
 
+from ...colours import is_grey
 from ...geometry import (
     bbox_of,
     exact_sum,
@@ -39,6 +40,7 @@ from ...model import (
     Box,
     PartKey,
     Path,
+    Pt,
     Subpath,
     Text,
     above_0,
@@ -284,7 +286,6 @@ def _without_marks(found: list[Moments | None]) -> list[Moments | None]:
 _TINTS_MIN = 100      # cheyette2024limited-010-12: flattened tints, a hundred colours or more (216)
 _TINT_SHAPES = 20     # a colour of 20 shapes or more is judged (up to 765)
 _TINT_SAMPLE = 40     # by 40 of them
-_TINT_GREY = 0.05     # in a colour: channels over 0.05 apart
 _TINT_GREY_SHARE = 0.1  # a grey, as text often is, by a tenth of its sample (0.05; the page's black text 0.55)
 
 
@@ -315,7 +316,7 @@ def _without_tints(glyphs: list[Glyph], found: list[Moments | None]) -> list[Mom
                     fonts.update({f.font for f in forms_like(turned(m, c, s), len(glyphs[k]["polys"]) - 1, _ROUNDING_PT / math.sqrt(m[0]))})
             most = max(most, max(fonts.values(), default=0))
         # (nor a colour of bars and dots alone: 600 white faces of rings)
-        if not sample or most < (_SLANT_SHARE if max(rgb) - min(rgb) > _TINT_GREY else _TINT_GREY_SHARE) * len(sample):
+        if not sample or most < (_TINT_GREY_SHARE if is_grey(rgb) else _SLANT_SHARE) * len(sample):
             for k in ks:
                 out[k] = None
     return out
@@ -526,11 +527,43 @@ def _with_hyphens(ln: _Line, bars: list[Box], size: float) -> str:
     return text
 
 
+_VALUED_RE = re.compile(r"[^\W\d_] ?= ?\d[\d.]\d[\d.]*")
 _NUMBERED_RE = re.compile(r"([A-Za-z]{1,2})\d{1,3}")   # "P12"
 _NUMBERED_MIN = 2   # two of them or more (e4f15d91ae45: 12; 9ec64a6328da: 2)
 
 
 _NAME_LETTERS = 4        # words of four letters or more are names of their own (apiace-msr2024-apistic-007: 9; not 2355585.2355594-022's "-O3 A C.")
+
+
+def _take_short(short: list[_Line], good: set[tuple[int, int]], take: Callable[[_Line], None]) -> None:
+    """Take the lines too short to tell their font and size alone, by the
+    words read (`good`: their fonts and sizes) or by others alike."""
+    # (or a letter or two with a number, two or more alike in one size:
+    # pdf-stress seed 21's e4f15d91ae45, strips "P1" to "P12")
+    alike: dict[tuple[int, str], int] = {}
+    fonts_read = {f for f, _k in good}
+
+    def series_key(ln: _Line) -> tuple[int, str] | None:
+        m = _NUMBERED_RE.fullmatch(ln.text)
+        return (round(math.log(ln.hits[0].size) / _SIZE_TOL), m.group(1)) if m and ln.hits[0].form.font in fonts_read else None
+    for ln in short:
+        if (at := series_key(ln)) is not None:
+            alike[at] = alike.get(at, 0) + 1
+    valued = collections.Counter(ln.hits[0].form.font for ln in short if _VALUED_RE.fullmatch(ln.text))
+    for ln in short:
+        if (at := series_key(ln)) is not None and alike[at] >= _NUMBERED_MIN:
+            take(ln)
+            continue
+        # (a letter, "=" and a number of three glyphs or more, two such or
+        # more in one font, need no longer word: 1707.08356v2-018's legend
+        # "k=0.02", "k=0.17", "k=0.63")
+        if _VALUED_RE.fullmatch(ln.text) and valued[ln.hits[0].form.font] >= _NUMBERED_MIN:
+            take(ln)
+            continue
+        k = round(math.log(ln.hits[0].size) / _SIZE_TOL)
+        if any((ln.hits[0].form.font, k + d) in good for d in (-1, 0, 1)) and \
+                (parse_number(ln.text) is None or len(ln.hits) >= _NUMBER_GLYPHS + 1):
+            take(ln)
 
 
 def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int], taken: set[int],
@@ -568,7 +601,7 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
             for h in ln.hits:
                 beside[h.glyph].append((ln.turn, h.form.font, z, foot))
 
-    def take(ln: _Line, reach: float = _RAISED_REACH_EMS) -> None:
+    def take(ln: _Line, reach: Pt = _RAISED_REACH_EMS) -> None:
         mine = {h.glyph for h in ln.hits}
         if mine & taken:
             return
@@ -641,25 +674,7 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
             # and "RT", its M another version's - AnalAppTypeDomain-
             # Productivity-078)
             short.append(ln)
-    # (or a letter or two with a number, two or more alike in one size:
-    # pdf-stress seed 21's e4f15d91ae45, strips "P1" to "P12")
-    alike: dict[tuple[int, str], int] = {}
-    fonts_read = {f for f, _k in good}
-
-    def series_key(ln: _Line) -> tuple[int, str] | None:
-        m = _NUMBERED_RE.fullmatch(ln.text)
-        return (round(math.log(ln.hits[0].size) / _SIZE_TOL), m.group(1)) if m and ln.hits[0].form.font in fonts_read else None
-    for ln in short:
-        if (at := series_key(ln)) is not None:
-            alike[at] = alike.get(at, 0) + 1
-    for ln in short:
-        if (at := series_key(ln)) is not None and alike[at] >= _NUMBERED_MIN:
-            take(ln)
-            continue
-        k = round(math.log(ln.hits[0].size) / _SIZE_TOL)
-        if any((ln.hits[0].form.font, k + d) in good for d in (-1, 0, 1)) and \
-                (parse_number(ln.text) is None or len(ln.hits) >= _NUMBER_GLYPHS + 1):
-            take(ln)
+    _take_short(short, good, take)
     # (numbers in the fonts of the names read: the short ones of a size a
     # longer one has)
     fonts = {f for f, _k in good}
@@ -696,13 +711,15 @@ _VAR_SIZE_FRAC = 0.1      # the variable at the number's size within 10%
 _VAR_BASE_EMS = 0.12      # on its baseline within 0.12 of a size
 _LEVEL_PT = 0.01          # level: its up direction within 0.01 pt of upright
 _DECIMALS_GAP_EMS = 0.3   # the decimals after "0.": within 0.3 of a size (0.19)
+_ONE_POINT_EMS = 0.4      # the point after a "1": within 0.4 of a size (6fdfc5dba092: 0.33)
 
 
 def variable_values(texts: list[Text], glyphs: Sequence[Glyph], set_texts: list[Text]) -> tuple[list[Text], list[Glyph]]:
     """Numbers drawn as outlines with "=" and one letter before them read
     as one text, "r = 0.12", no number: a note that names what it stands by
     (2105.11679-003's two lines).  A number cut after its decimal point
-    ("0." and "12") is put together first.  A letter set as text (`set_texts`)
+    ("0." and "12"), or between a 1, narrow in its place, and the point
+    ("1" and ".5": pdf-stress seed 23's 6fdfc5dba092), is put together first.  A letter set as text (`set_texts`)
     before the "=" is taken from there.  Level text only.  Returns the texts and the glyphs taken."""
     level = [t for t in texts if t.up is not None and abs(t.up[0]) < _LEVEL_PT and t.up[1] > 0 and
              parse_number(t.text) is not None]
@@ -715,9 +732,10 @@ def variable_values(texts: list[Text], glyphs: Sequence[Glyph], set_texts: list[
         return u
     for a in level:
         for b in level:
-            if re.fullmatch(r"\d+\.", a.text.strip()) and b.text.strip().isdigit() and \
-                    abs(b.size - a.size) <= _VAR_SIZE_FRAC * a.size and \
-                    0 <= b.p0[0] - a.p1[0] <= _DECIMALS_GAP_EMS * a.size and \
+            whole, rest = a.text.strip(), b.text.strip()
+            if (re.fullmatch(r"\d+\.", whole) and rest.isdigit() and b.p0[0] - a.p1[0] <= _DECIMALS_GAP_EMS * a.size or
+                    whole.endswith("1") and re.fullmatch(r"\.\d+", rest) and b.p0[0] - a.p1[0] <= _ONE_POINT_EMS * a.size) and \
+                    abs(b.size - a.size) <= _VAR_SIZE_FRAC * a.size and 0 <= b.p0[0] - a.p1[0] and \
                     abs(b.p0[1] - a.p0[1]) <= _VAR_BASE_EMS * a.size:
                 new[id(b)] = joined(a.p0[0], b, a.text.strip() + b.text.strip())
                 gone.add(id(a))

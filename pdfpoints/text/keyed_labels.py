@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from ..colours import is_coloured
 from ..geometry import (
     mid_x,
     mid_y,
@@ -167,7 +168,6 @@ def marker_keyed(labels: list[Label], *, page: Page) -> bool:
 _COLOUR_KEY_EMS = 2.5     # pdf-stress seed 20, b7ed8718767f: a key ending within 2.5 font sizes before its number (1.4)
 _COLOUR_KEY_TALL_EMS = 2.0  # and two sizes tall or less (1.0)
 _COLOUR_KEY_PT = 0.3      # all at one distance within 0.3 pt (0)
-_COLOUR_KEY_GREY = 0.1    # in colours, no greys: channels over 0.1 apart
 
 
 def colour_keyed(labels: list[Label], *, page: Page) -> bool:
@@ -205,7 +205,7 @@ def _key_colours(labels: list[Label], *, page: Page) -> list[dict[int, RGB]]:
     """The coloured shapes just before each label: {distance: colour}."""
     boxes = page.index.get("coloured strokes and shapes", page.drawn.paths, lambda: SortedIndex(
         [(path_bbox(p), rgb) for p in page.drawn.paths
-         if (rgb := p.stroke_rgb if p.stroke else p.fill_rgb) is not None and max(rgb) - min(rgb) > _COLOUR_KEY_GREY],
+         if (rgb := p.stroke_rgb if p.stroke else p.fill_rgb) is not None and is_coloured(rgb)],
         key=lambda e: e[0][2]))
     seen: list[dict[int, RGB]] = []
     for t in labels:

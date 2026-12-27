@@ -24,6 +24,7 @@ from ..model import (
     NameLabel,
     Orient,
     Point,
+    Pt,
     TickGroup,
     centres_of,
     resolve_named_tuple,
@@ -218,7 +219,7 @@ class _Cand(NamedTuple):
     off: float        # off centre by this much
     place: int        # the place's index
     label: int        # the label's index
-    gap: float        # its distance from the axis line
+    gap: Pt        # its distance from the axis line
     size: float       # the label's size
 
 
@@ -295,7 +296,7 @@ def _label_gap(ns: _NominalSearch, tx: Label) -> float:
     fl = g.get("flush_left")
     if fl and ns.orient == "y" and abs(b[0] - fl[0]) <= 2.0 and hi <= apos + 1.0:
         return fl[1]
-    if g.get("grid"):
+    if g["grid"]:
         if hi <= g["lo"]:
             return g["lo"] - hi
         if lo >= g["hi"]:
@@ -386,7 +387,7 @@ def _place_candidates(ns: _NominalSearch, places: list[float], labels: list[Labe
             over = (hi - apos) if side < 0 else (apos - lo)
             if over > _NOM_OVER_EMS * s or gp > _NOM_REACH_EMS * s:
                 continue
-        elif (lo <= apos <= hi and not g.get("grid")) or not (-_NOM_REACH_LO * s <= gp <= _NOM_REACH_EMS * s):
+        elif (lo <= apos <= hi and not g["grid"]) or not (-_NOM_REACH_LO * s <= gp <= _NOM_REACH_EMS * s):
             continue
         # where along the axis the label points (for unreadable outlined
         # words any of its glyphs or ends may be the anchor)
@@ -461,7 +462,7 @@ def _one_row(ns: _NominalSearch, places: list[float], labels: list[Label], cands
     # pieces of its curves drawn as filled slivers, unread "words"
     # inside the plot as near the line as the dates under it, took a
     # place; read names on the other side stay, 2510.06844v1-039's)
-    if not ns.g.get("grid"):
+    if not ns.g["grid"]:
         ka = 1 if orient == "x" else 0
 
         def side_of(c: _Cand) -> int:
@@ -705,7 +706,7 @@ def _accepted_pairs(ns: _NominalSearch, best: _Layout) -> list[Placed] | None:
     # taken for grid lines standing in for ticks, reached the names of the
     # categories under the plot - 2602.04824v1-008's panel (b), where the
     # names are of four categories and the axis has no tick marks)
-    two = (len(pairs) == 2 and best[3] == 2 and (_NOM_TWO_GRID or not g.get("grid")) and
+    two = (len(pairs) == 2 and best[3] == 2 and (_NOM_TWO_GRID or not g["grid"]) and
            (best[2] == "between" or (best[2] == "on" and len(ticks) == 2 and level and centred))
            and all(tx.text and not tx.outlined and
                    any(ch.isalpha() for ch in tx.text) for _, tx, _ in pairs))

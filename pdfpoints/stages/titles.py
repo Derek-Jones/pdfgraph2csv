@@ -75,6 +75,35 @@ def share_pair_titles(graphs: list[GraphText], texts: list[Text], symbols: list[
             if find_title((x0, min(y0, oy0), ox1, max(y1, oy1)), texts, symbols, page=page) == g["title"]:
                 o["title"] = g["title"]
 
+_ROW_LEVEL_PT = 2.0    # panels of a row: their feet and tops level within 2 pt (0.0)
+
+
+def share_row_labels(graphs: list[GraphText]) -> None:
+    """In a figure of two rows or more, each of as many panels side by
+    side, where the first panel of every row has a title, no two the same,
+    and no other panel has any, the titles are the rows' labels: every
+    panel takes its row's (2101.10789-010: "LHR ..." and "LGW ..." over the
+    linear histograms, the same data on a log scale at their right)."""
+    figures: dict[str, list[GraphText]] = {}
+    for g in graphs:
+        if g.get("figure") and not g["rot"]:
+            figures.setdefault(g["figure"], []).append(g)
+    for panels in figures.values():
+        rows: list[list[GraphText]] = []
+        for g in sorted(panels, key=lambda g: (-g["rect"][3], g["rect"][0])):
+            r = rows[-1][0]["rect"] if rows else None
+            if r is not None and abs(r[1] - g["rect"][1]) <= _ROW_LEVEL_PT and abs(r[3] - g["rect"][3]) <= _ROW_LEVEL_PT:
+                rows[-1].append(g)
+            else:
+                rows.append([g])
+        for row in rows:
+            row.sort(key=lambda g: g["rect"][0])
+        labels = {row[0]["title"] for row in rows}
+        if len(rows) >= 2 and len(rows[0]) >= 2 and len({len(row) for row in rows}) == 1 and "" not in labels and \
+                len(labels) == len(rows) and not any(g["title"] for row in rows for g in row[1:]):
+            for row in rows:
+                for g in row[1:]:
+                    g["title"] = row[0]["title"]
 
 
 _MARK_GAP_EMS = 1.0     # a title's own mark ends within its size before it (2607.05188v1-008: 0.3)
@@ -364,6 +393,20 @@ def for_output(graphs: list[GraphText]) -> list[GraphOut]:
     return cast("list[GraphOut]", graphs)
 
 
+_JOINED_WORDS_MIN = 3    # 2507.19457v2-030: a neighbour's title of three words or more within a title (12)
+
+
+def _cut_joined_titles(graphs: list[GraphText]) -> None:
+    """Titles of neighbours in a row so long that they run into each other,
+    read as one line: each ends where the next plot's begins (2507.19457v2-
+    030's first bar chart, with the titles of all three)."""
+    for g in graphs:
+        for o in graphs:
+            if o is not g and len(o["title"].split()) >= _JOINED_WORDS_MIN and o["rect"][0] >= g["rect"][2] and \
+                    abs(o["rect"][3] - g["rect"][3]) <= height(g["rect"]) / 2 and (at := g["title"].find(o["title"])) > 0:
+                g["title"] = g["title"][:at].rstrip()
+
+
 def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: list[Symbol], first_no: int, debug: bool, *,
                     page: Page) -> list[GraphText]:
     """Number, title, figure number and caption, and orientation of each
@@ -431,4 +474,5 @@ def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: l
     _lettered_like_the_row(graphs, texts)
     _share_row_captions(graphs)
     _share_grid_captions(graphs)
+    _cut_joined_titles(graphs)
     return graphs

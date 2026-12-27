@@ -263,12 +263,12 @@ def _finite(*vs: float) -> bool:
 
 def _sloped(r: Mapping[str, Any]) -> bool:
     """An axis's scale is no level line (a category axis's is: a = 0)."""
-    m = r.get("map")
+    m = r["map"]
     return m is None or m["kind"] == "nominal" or m["a"] != 0
 
 
 def _cuts_in_order(r: Mapping[str, Any]) -> bool:
-    m = r.get("map")
+    m = r["map"]
     return m is None or m["kind"] != "piecewise" or all(p[0] < q[0] for p, q in zip(m["pieces"], m["pieces"][1:]))
 
 
@@ -333,8 +333,8 @@ def check_step(where: str, *, paths: Iterable[Path] | None = None, texts: Iterab
     if graphs is not None:
         graphs = list(graphs)
         check_records("graph", graphs, where)
-        check_records("axis", (g[k] for g in graphs for k in ("x", "y", "x2", "y2") if k in g), where)
+        check_records("axis", (g[k] for g in graphs for k in ("x", "y", "x2", "y2", "y3") if k in g), where)
     if described is not None:
         out = list(described)
         check_records("graph out", out, where)
-        check_records("axis", (g[k] for g in out for k in ("x", "y", "x2", "y2") if k in g), where)
+        check_records("axis", (g[k] for g in out for k in ("x", "y", "x2", "y2", "y3") if k in g), where)

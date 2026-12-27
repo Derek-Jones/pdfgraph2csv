@@ -347,12 +347,13 @@ def _strips(g: GraphOut, series: str, x_cat: str | None, y_cat: str | None) -> t
     strip_x = strip_y = top_group = ""
     if g.get("facet"):
         f = g["facet"]
+        # (the group named over the strip: s10664-022-10192-9-032's DM,
+        # MU, TI, XD over three strips each; or over titled panels in its
+        # colour: 2612.14811v1-010's "Expired")
+        top_group = f.get("x_group", "")
         if "x_names" in f or "y_names" in f:
             strip_x = ",".join(f.get("x_names", []))
             strip_y = ",".join(f.get("y_names", []))
-            # (and the group named over the strip: s10664-022-10192-9-
-            # 032's DM, MU, TI, XD over three strips each)
-            top_group = f.get("x_group", "")
         elif f["names"] and ((is_nominal(g["x"]) and x_cat is not None) or
                              (is_nominal(g["y"]) and y_cat is not None)):
             strip_x = ",".join(f["names"])

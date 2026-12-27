@@ -69,7 +69,7 @@ def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Pag
         span = a["hi"] - a["lo"]
         ttol = tolerance(TICK_TOL_PT, TICK_TOL_FRAC, span)
         etol = max(1.0, END_TOL_FRAC * span)
-        want = sorted(a.get("tick_pos") or [])
+        want = sorted(a["tick_pos"])
         if len(want) < BARE_MIN_TICKS:
             continue
         same = [b for b in page.axis_facts.bare_axes if b["orient"] == "y" and b["pos"] > a["pos"] and
@@ -88,7 +88,42 @@ def share_row_scales(graphs: list[GraphGeometry], axes: list[Axis], *, page: Pag
             orphans.remove(xa)
             box = (b["pos"], a["lo"], xa["hi"], a["hi"])
             out.append({"x": xa, "y": borrowed(a, box), "rect": box})
+    out += _under_strips(out, orphans, page)
     return order_graphs(out) if len(out) > len(graphs) else graphs
+
+
+_STRIP_ON_PT = 1.0       # a strip's sides and foot on its panel's sides and top within 1 pt (pdf-stress seed 41's ddcb2c908e18: 0.0)
+_STRIP_LENGTH_FRAC = 0.01  # panels of a row as wide as each other within 1%
+_STRIP_NEXT_FRAC = 0.25  # the next panel within a quarter of a panel's width (ddcb2c908e18: 0.02)
+
+
+def _under_strips(graphs: list[GraphGeometry], orphans: list[Axis], page: Page) -> list[GraphGeometry]:
+    """The panels right of a graph whose y axis is drawn at the first of
+    the row only, with neither line nor ticks of their own there: an x axis
+    left without a graph, level with the graph's and as long, a strip on
+    each plot's top from side to side (ggplot2's theme_classic: pdf-stress
+    seed 41's ddcb2c908e18)."""
+    out: list[GraphGeometry] = []
+    if not orphans:
+        return out
+    boxes = [r["box"] for r in parts_of(page).rects]
+
+    def strip(x0: float, x1: float, top: float) -> Box | None:
+        return next((b for b in boxes if abs(b[0] - x0) <= _STRIP_ON_PT and abs(b[2] - x1) <= _STRIP_ON_PT and abs(b[1] - top) <= _STRIP_ON_PT), None)
+    for g in graphs:
+        left, (x0, y0, x1, y1) = g["x"], g["rect"]
+        wide = x1 - x0
+        if is_nominal(g["y"]) or (first := strip(x0, x1, y1)) is None:
+            continue
+        for xa in sorted((a for a in orphans if a["lo"] > x0), key=lambda a: a["lo"]):
+            if abs(xa["pos"] - left["pos"]) > _STRIP_ON_PT or abs((xa["hi"] - xa["lo"]) - wide) > _STRIP_LENGTH_FRAC * wide or \
+                    not 0 <= xa["lo"] - x1 <= _STRIP_NEXT_FRAC * wide or (own := strip(xa["lo"], xa["hi"], y1)) is None or \
+                    abs(own[3] - first[3]) > _STRIP_ON_PT:
+                continue
+            box = (xa["lo"], y0, xa["hi"], y1)
+            out.append({"x": xa, "y": borrowed(g["y"], box), "rect": box})
+            x1 = xa["hi"]
+    return out
 
 
 def stacked_panels(s: GraphSearch) -> None:
@@ -109,7 +144,7 @@ def row_scale_graphs(s: GraphSearch) -> None:
 def frame_twin_graphs(s: GraphSearch) -> None:
     """A drawn plot frame beside a graph, of its size, with no axis of its
     own: a panel on that graph's scales (frame_twins)."""
-    s.graphs = frame_twins(s.graphs, s.paths, page=s.page)
+    s.graphs = frame_twins(s.graphs, s.paths)
 
 
 _TWIN_FRAME_PT = 1.0    # BayesianModelsCog_ReverseEngMind-114: a frame level with a graph's plot and of its size, within 1 pt (0.1)
@@ -117,7 +152,7 @@ _TWIN_REACH_FRAC = 0.5  # BayesianModelsCog_ReverseEngMind-114: right of the plo
 _TWIN_MARKS_MIN = 1     # holding a filled mark at least
 
 
-def frame_twins(graphs: list[GraphGeometry], paths: list[Path], *, page: Page) -> list[GraphGeometry]:
+def frame_twins(graphs: list[GraphGeometry], paths: list[Path]) -> list[GraphGeometry]:
     """A plot frame drawn the size of a graph's plot, level with it on its
     right (within half its width), with marks inside and no graph of its
     own or axis line: a panel on that graph's y scale (marked shared) and
@@ -130,8 +165,8 @@ def frame_twins(graphs: list[GraphGeometry], paths: list[Path], *, page: Page) -
     Returns the graphs with the new ones added."""
     # (the graphs that may have a twin first: an x scale numbered from its
     # marks, no labels - most pages have none, and no path is looked at)
-    twins = [g for g in graphs if not is_nominal(g["y"]) and not g["y"].get("shared") and g["y"].get("labels") and
-             not g["x"].get("labels") and g["x"].get("made_by") == "numbered" and g["x"]["map"]["kind"] == "linear"]
+    twins = [g for g in graphs if not is_nominal(g["y"]) and not g["y"].get("shared") and g["y"]["labels"] and
+             not g["x"]["labels"] and g["x"].get("made_by") == "numbered" and g["x"]["map"]["kind"] == "linear"]
     if not twins:
         return graphs
     frames: list[tuple[float, float, float, float]] = []
@@ -166,7 +201,7 @@ def frame_twins(graphs: list[GraphGeometry], paths: list[Path], *, page: Page) -
             continue                      # (none of `twins` is)
         xb = axis_copy(xa, lo=xa["lo"] + dx, hi=xa["hi"] + dx,
                        ticks=xa["ticks"].moved(dx),
-                       tick_pos=[u + dx for u in xa.get("tick_pos") or []],
+                       tick_pos=[u + dx for u in xa["tick_pos"]],
                        map={**m, "b": m["b"] - m["a"] * dx}, shared=True)
         out.append({"x": xb, "y": borrowed(a, f), "rect": (f[0], y0, f[2], y1)})
     return order_graphs(out) if len(out) > len(graphs) else graphs
@@ -210,8 +245,8 @@ def strip_cells(graphs: list[GraphGeometry], axes: list[Axis], texts: list[Text]
                      for b in strips)]
     if len(frames) < 2:
         return graphs
-    xs = [a for a in axes if a["orient"] == "x" and not is_nominal(a) and len(a.get("labels") or ()) >= 2]
-    ys = [a for a in axes if a["orient"] == "y" and not is_nominal(a) and len(a.get("labels") or ()) >= 2]
+    xs = [a for a in axes if a["orient"] == "x" and not is_nominal(a) and len(a["labels"]) >= 2]
+    ys = [a for a in axes if a["orient"] == "y" and not is_nominal(a) and len(a["labels"]) >= 2]
     out = list(graphs)
     for f in frames:
         area = rect_area(f)
@@ -301,7 +336,7 @@ def _gridded(cell: Box, xs: list[Axis], ys: list[Axis], page: Page) -> bool:
                 level.append(b[1])
     seen = 0
     for lines, a in ((up, xs[0]), (level, ys[0])):
-        ticks = a.get("tick_pos") or [c for (c, _v), _t in a.get("labels") or ()]
+        ticks = a["tick_pos"] or [c for (c, _v), _t in a["labels"]]
         on = sum(1 for t in ticks if any(abs(t - q) <= _CELL_PT for q in lines))
         if len(ticks) < _GRID_TICKS_MIN or on < _GRID_SHARE * len(ticks):
             return False
@@ -310,6 +345,7 @@ def _gridded(cell: Box, xs: list[Axis], ys: list[Axis], page: Page) -> bool:
 
 
 _UPRIGHT_PT = 0.1      # upright within 0.1 pt
+_NAMED_TICKS_MIN = 3   # a column of category names: three ticks or more
 _FOOT_TICK_PT = 6.0    # a tick hanging from a cell's foot, 6 pt long or less (0bea66188c4d: 3.5)
 
 
@@ -389,13 +425,15 @@ def fill_grid_cells(graphs: list[GraphGeometry], *, page: Page, spare: Sequence[
                     len(g["x"]["ticks"]) == 1 and _tick_under(cell, g["x"]["ticks"][0][0], page)]
             beside = [g for g in graphs if in_row(g["rect"], (y0, y1))
                       and (ground or not is_nominal(g["y"]))]
+            # (names under the bottom row too, three or more, each at a tick:
+            # pdf-stress seed 1's 95ab6e520cac)
             under = [g for g in graphs if in_column(g["rect"], (x0, x1))
-                      and (ground or not is_nominal(g["x"]) or any(g is h for h in lone))]
+                      and (ground or not is_nominal(g["x"]) or len(g["x"]["tick_pos"]) >= _NAMED_TICKS_MIN or any(g is h for h in lone))]
             if not beside or not (under or own) or (own and not ground):
                 continue
             ya0, xa0 = beside[0]["y"], under[0]["x"] if under else own[0]
-            if not ground and not ((bool(lone) or ticked("x", y0, x0, x1, xa0.get("tick_pos") or (), y1 - y0)) and
-                                   ticked("y", x0, y0, y1, ya0.get("tick_pos") or (), x1 - x0)):
+            if not ground and not ((bool(lone) or ticked("x", y0, x0, x1, xa0["tick_pos"], y1 - y0)) and
+                                   ticked("y", x0, y0, y1, ya0["tick_pos"], x1 - x0)):
                 continue
             out.append(shared_panel(xa0, ya0, cell))
     return order_graphs(out) if len(out) > len(graphs) else graphs
@@ -444,7 +482,7 @@ def stack_on_shared_x(xs: list[Axis], ys: list[Axis], pairs: set[tuple[int, int]
     its own (_own_x_line).  Adds the pairs to `pairs`."""
     used_y = {j for _, j in pairs}
     for j, ya in enumerate(ys):
-        if j in used_y or not ya["has_line"] or not ya.get("labels"):
+        if j in used_y or not ya["has_line"] or not ya["labels"]:
             continue
         span = ya["hi"] - ya["lo"]
         best = None
@@ -503,12 +541,12 @@ def _copy_of_axis_line(lo: float, hi: float, pp: float, xa: Axis, *, page: Page)
     is the shared axis drawn again for the upper panel, unlabelled.  A
     line ticked elsewhere is a scale of its own (mpl-shared-axes: a panel
     with other unlabelled ticks takes no scale)."""
-    ticks = list(xa.get("tick_pos") or ())
+    ticks = list(xa["tick_pos"])
     # (rows of three ticks or more: the frame's two corners are no row)
     # (of the line itself: one tick under each of three panels side by
     # side is no row - 0bea66188c4d)
     rows = [r for b in page.axis_facts.bare_axes if b["orient"] == "x" and abs(b["pos"] - pp) <= 1.0
-            for r in ([t for t in b.get("tick_pos") or () if lo - 1 <= t <= hi + 1],) if len(r) >= _COPY_MIN_TICKS]
+            for r in ([t for t in b["tick_pos"] if lo - 1 <= t <= hi + 1],) if len(r) >= _COPY_MIN_TICKS]
     if rows and not any(_ticks_agree(r, ticks) for r in rows):
         return False
     # (one of them run on past the corner by the y axis's tick at its foot:

@@ -77,7 +77,7 @@ def _under_other(u: Label, t: Label, tx: Label, pairs: list[Placed], size: float
 _BRACKET_LINE = re.compile(r"\((-?(?:\d+(?:\.\d*)?|\.\d+))\)")   # a line "(17.1)": a number in brackets
 
 
-def join_second_lines(pairs: list[Placed], orient: Orient, apos: float | None, *, page: Page) -> list[Placed]:
+def join_second_lines(pairs: list[Placed], orient: Orient, apos: float, *, page: Page) -> list[Placed]:
     """_join_lines_at at the usual gap (0.6 of a size); when that joins
     nothing, at 0.75 if then every name has a second line and no two are
     alike (gnuplot's two-line names at a pitch of 1.37 sizes - pdf-stress

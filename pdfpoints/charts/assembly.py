@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Callable, Literal
 
 from ..geometry import rect_area, subpath_bbox, union_box
 from ..graphs import graph_for_symbol, graph_locator
+from ..graphs.lookup import graphs_at
 from ..graphs.nongraphs import labelled_box
 from ..model import RGB, Box, GraphOut, LineSeries, Path, Symbol, Text
 from ..observe import found
@@ -101,8 +102,22 @@ class Assembly:
                 # the plot's foot: pdf-stress seed 21's a4614f1292a6)
                 return b.size <= _STOP_MAX_PT and abs(abs(b.cy - b.foot(b.cy)) - b.size) <= _STOP_SQUARE * b.size and \
                     (b.idx, 0) in facts.outlined_parts and (b.idx, 0) not in facts.blob_parts
-            self.found[id(g)] = [b for b in find_bars(g, self.plain)
-                                 if not full_stop(b) and graph_for_symbol(self.graphs, b, page=self.page)[1] is g]
+
+            def owned(b: Symbol) -> bool:
+                """Is a bar this graph's: its end in it, or its foot, the
+                end behind an inset (eee4dd9151b3, pdf-stress seed 1: two
+                of seven bars were lost)?"""
+                if graph_for_symbol(self.graphs, b, page=self.page)[1] is g:
+                    return True
+                x0, y0, x1, y1 = g["rect"]
+                at = (x0 if b.base_x is None else b.base_x, b.cy) if b.horizontal else (b.cx, b.foot(y0))
+                # (the foot in this graph alone, the end in it too)
+                if not (x0 <= b.cx <= x1 and y0 <= b.cy <= y1 and
+                        [h["rect"] for h in graphs_at(self.graphs, at[0], at[1], page=self.page)] == [g["rect"]]):
+                    return False
+                b.clip = g["rect"]
+                return True
+            self.found[id(g)] = [b for b in find_bars(g, self.plain) if not full_stop(b) and owned(b)]
         return [b.copy() for b in self.found[id(g)]]
 
     def paths_near(self, g: GraphOut) -> list[Path]:

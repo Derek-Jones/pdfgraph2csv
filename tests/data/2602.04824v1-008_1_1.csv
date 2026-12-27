@@ -1,11 +1,21 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
-1,1,filled-circle,Typed,0,cp,0.589837477,darkcyan,#0173b2,,,0.476874567,0.689250541
-1,1,filled-circle,Untyped,0,cp,0.632128504,darkorange,#de8f05,,,0.584413337,0.677357628
-1,1,filled-circle,Typed,0,Vector2,0.481733281,darkcyan,#0173b2,,,0.334961966,0.614090922
-1,1,filled-circle,Untyped,0,Vector2,0.312063204,darkorange,#de8f05,,,0.211755793,0.461985601
-1,1,filled-circle,Typed,0,convertResults,0.598934906,darkcyan,#0173b2,,,0.509970329,0.689148729
-1,1,filled-circle,Untyped,0,convertResults,0.637013713,darkorange,#de8f05,,,0.547642185,0.71966754
-1,1,filled-circle,Typed,0,batch_get,0.660930937,darkcyan,#0173b2,,,0.573537634,0.745241243
-1,1,filled-circle,Untyped,0,batch_get,0.697769768,darkorange,#de8f05,,,0.589514492,0.784874452
-1,1,filled-circle,Typed,1,batch_get,0.7804192494518,darkcyan,#0173b2,,,,
-1,1,filled-circle,Untyped,1,batch_get,0.7433331839092,darkorange,#de8f05,,,,
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,filled-circle,Typed,0,cp,(a) Code Comprehension,0.589837477,darkcyan,#0173b2,,,0.476874567,0.689250541
+1,1,filled-circle,Untyped,0,cp,(a) Code Comprehension,0.632128504,darkorange,#de8f05,,,0.584413337,0.677357628
+1,1,filled-circle,Typed,0,Vector2,(a) Code Comprehension,0.481733281,darkcyan,#0173b2,,,0.334961966,0.614090922
+1,1,filled-circle,Untyped,0,Vector2,(a) Code Comprehension,0.312063204,darkorange,#de8f05,,,0.211755793,0.461985601
+1,1,filled-circle,Typed,0,convertResults,(a) Code Comprehension,0.598934906,darkcyan,#0173b2,,,0.509970329,0.689148729
+1,1,filled-circle,Untyped,0,convertResults,(a) Code Comprehension,0.637013713,darkorange,#de8f05,,,0.547642185,0.71966754
+1,1,filled-circle,Typed,0,batch_get,(a) Code Comprehension,0.660930937,darkcyan,#0173b2,,,0.573537634,0.745241243
+1,1,filled-circle,Untyped,0,batch_get,(a) Code Comprehension,0.697769768,darkorange,#de8f05,,,0.589514492,0.784874452
+1,1,filled-circle,Typed,1,batch_get,(a) Code Comprehension,0.7804192494518,darkcyan,#0173b2,,,,
+1,1,filled-circle,Untyped,1,batch_get,(a) Code Comprehension,0.7433331839092,darkorange,#de8f05,,,,
+1,1,filled-circle,Typed,0,juliaDebug,(b) Bug Localization,0.627351448,darkcyan,#0173b2,,,0.557040604,0.700877809
+1,1,filled-circle,Untyped,0,juliaDebug,(b) Bug Localization,0.586690313,darkorange,#de8f05,,,0.514570855,0.658809773
+1,1,filled-circle,Typed,0,vscode-wordcount,(b) Bug Localization,0.771742758,darkcyan,#0173b2,,,0.658082366,0.871569008
+1,1,filled-circle,Untyped,0,vscode-wordcount,(b) Bug Localization,0.69578833,darkorange,#de8f05,,,0.577749374,0.799993837
+1,1,filled-circle,Typed,0,hash-table,(b) Bug Localization,0.883265392,darkcyan,#0173b2,,,0.801122502,0.944645665
+1,1,filled-circle,Untyped,0,hash-table,(b) Bug Localization,0.834528967,darkorange,#de8f05,,,0.734969313,0.921553319
+1,1,filled-circle,Typed,0,avl-tree,(b) Bug Localization,0.630802037,darkcyan,#0173b2,,,0.557169399,0.696638515
+1,1,filled-circle,Untyped,0,avl-tree,(b) Bug Localization,0.538121424,darkorange,#de8f05,,,0.487459579,0.588084965
+1,1,filled-circle,Typed,1,avl-tree,(b) Bug Localization,0.9411214367,darkcyan,#0173b2,,,,
+1,1,filled-circle,Untyped,1,avl-tree,(b) Bug Localization,0.91157061013,darkorange,#de8f05,,,,

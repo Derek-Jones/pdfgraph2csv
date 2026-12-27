@@ -49,7 +49,7 @@ def exponent_labels(a: Axis) -> bool:
     (dm-book-433, at the user's request).  Memoised on the axis."""
     got = a.get("exp_labels")
     if got is None:
-        texts = [text_of(t).replace(" ", "").replace("\u2212", "-") for _, t in a.get("labels") or ()]
+        texts = [text_of(t).replace(" ", "").replace("\u2212", "-") for _, t in a["labels"]]
         got = bool(texts) and sum(1 for x in texts if _EXP_TEXT.search(x)) >= _EXP_SHARE * len(texts)
         a["exp_labels"] = got
     return got
@@ -110,8 +110,8 @@ def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
     scale's slope there, plus the scale fit's largest residual (linear: a
     share of the labels' range; log: of their log range).  None on a
     category axis or where the scale gives no number."""
-    m = a.get("map")
-    if not m or m["kind"] == "nominal" or m["kind"] == "piecewise":
+    m = a["map"]
+    if m["kind"] == "nominal" or m["kind"] == "piecewise":
         return None
     try:
         lo, hi, v = map_number(m, c - 0.5), map_number(m, c + 0.5), map_number(m, c)
@@ -156,8 +156,8 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
     if w and h and s.shape in ("bar", "tile"):
         ww, hh = (h, w) if g["rot"] else (w, h)
         for name, a, c, size in (("width", g["x"], xc, ww), ("height", g["y"], yc, hh)):
-            m = a.get("map")
-            if m and m["kind"] not in ("nominal", "piecewise"):
+            m = a["map"]
+            if m["kind"] not in ("nominal", "piecewise"):
                 out[name] = abs(map_number(m, c + size / 2) - map_number(m, c - size / 2))
     if s.paint_rgb is not None:
         out["fill_hex"] = color_name(s.paint_rgb)[1]
@@ -278,7 +278,7 @@ def category_pair(a: Axis, c: float) -> float | None:
     """The number in brackets set with the name of the category at page
     position c (the nearest label), on a category axis whose labels all
     have one (text.labels: "(17.1)" over "="); else None."""
-    labels = a.get("labels") or []
+    labels = a["labels"]
     if len(labels) < 2 or not is_nominal(a) or not all(isinstance(tx.pair, (int, float)) for _, tx in labels):
         return None
     _pv, tx = min(labels, key=lambda pl: abs(pl[0][0] - c))
@@ -294,7 +294,7 @@ def pair_value(a: Axis, c: float) -> tuple[float, float] | None:
     estimate, as no label gives its number) and how fast it changes there
     (per page unit).  None unless every label of the axis (two or more)
     has one."""
-    labels = a.get("labels") or []
+    labels = a["labels"]
     # (a Text's pair: a Blob has none; the test stops at the first label
     # without one, as it runs for every row)
     if len(labels) < 2 or not all(isinstance(tx.pair, (int, float)) for _, tx in labels):

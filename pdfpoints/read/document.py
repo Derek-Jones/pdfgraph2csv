@@ -35,6 +35,8 @@ from .page_cache import cache_dir as page_cache_dir
 # pdfminer reports every oddity of a file through logging; the program
 # reports what matters itself
 logging.getLogger("pdfminer").setLevel(logging.CRITICAL)
+# (and fontTools: "too much 'glyf' table data" of fonts it then reads well)
+logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 _FORM_DEPTH = 8   # forms drawn inside forms followed 8 deep (Document.operator_pairs)
 

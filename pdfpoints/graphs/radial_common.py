@@ -12,6 +12,7 @@ from ..model import (
     Box,
     LinearMap,
     Point,
+    Pt,
     ScaleAxis,
     Symbol,
 )
@@ -82,7 +83,7 @@ class Chart:
         self.labels: set[int] = set()                       # ids of its scales' labels (no titles)
 
     # polar and radar
-    def inside(self, x: float, y: float, slack: float = 0.0) -> bool:
+    def inside(self, x: float, y: float, slack: Pt = 0.0) -> bool:
         if self.kind == "parallel":
             x0, y0, x1, y1 = self.box
             mx, my = slack * (x1 - x0) + _ON_AXIS_PT, slack * (y1 - y0) + _ON_AXIS_PT

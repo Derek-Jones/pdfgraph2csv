@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,29.10,"Power dissipation versus technology node of different cache configurations. The plots show how total power dissipation is broken down into dynamic power and static power (due to subthreshold leakage and gate leakage). Each column of plots represents a single technology node, while a single row represents a specific cache size. Within each plot, the power dissipation is shown in the y-axis, with increasing associativities represented in the x-axis.",,R,474,1,16,0,4

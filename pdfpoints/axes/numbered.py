@@ -68,7 +68,7 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
     asked them numbered from 1).  Unread outlined words under two of its
     ticks or more instead make categories #1, #2 ... at those ticks only
     (s10664-023-10339-2-027).  Returns `axes` with the new ones added."""
-    ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a.get("labels")]
+    ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a["labels"]]
     xs = [a for a in axes if a["orient"] == "x"]
     if not ys:
         return axes
@@ -78,7 +78,7 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
     for b in page.axis_facts.bare_axes:
         if b["orient"] != "x" or len(b["tick_pos"]) < _NUMBERED_MIN or \
                 any(len(q) == len(b["tick_pos"]) and b["lo"] <= q[0] and q[-1] <= b["hi"] for q in alike) or \
-                (b.get("tick_len") or 0.0) > _NUMBERED_TICK_PT:
+                b["tick_len"] > _NUMBERED_TICK_PT:
             continue
         pos = sorted(b["tick_pos"])
         sp = even_step(pos, _NUMBERED_EVEN)
@@ -91,7 +91,7 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
         if any(abs(x["pos"] - b["pos"]) <= _NUMBERED_CORNER_PT and x["lo"] < b["hi"] and b["lo"] < x["hi"]
                for x in xs + made):
             continue                         # an x axis stands there (or one made already)
-        if any(x.get("labels") and min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]) >= _NUMBERED_SHARED * (b["hi"] - b["lo"])
+        if any(x["labels"] and min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]) >= _NUMBERED_SHARED * (b["hi"] - b["lo"])
                for x in xs):
             continue                         # a labelled axis of its column: a panel sharing it
         # (or several side by side covering it between them: the frames'
@@ -99,7 +99,7 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
         # 389be2040cb7)
         level: dict[float, float] = {}
         for x in xs:
-            if x.get("labels"):
+            if x["labels"]:
                 level[round(x["pos"])] = level.get(round(x["pos"]), 0.0) + max(
                     0.0, min(x["hi"], b["hi"]) - max(x["lo"], b["lo"]))
         if any(w >= _NUMBERED_SHARED * (b["hi"] - b["lo"]) for w in level.values()):
@@ -128,14 +128,14 @@ def add_numbered_axes(axes: list[Axis], *, page: Page) -> list[Axis]:
             labs: list[NameLabel] = [((pos[k], f"#{n}"), named[k]) for n, k in enumerate(sorted(named), 1)]
             made.append(new_axis({"orient": "x", "pos": b["pos"], "lo": min(b["lo"], ya["pos"]), "hi": b["hi"],
                                   "ticks": LabelPairs.of(labs), "tick_pos": [p for (p, _n), _t in labs],
-                                  "tick_len": b.get("tick_len") or 0.0, "labels": labs, "map": nominal_map(labs),
+                                  "tick_len": b["tick_len"], "labels": labs, "map": nominal_map(labs),
                                   "has_line": True, "made_by": "numbered"}))
             continue
         m: LinearMap = {"kind": "linear", "a": 1.0 / sp, "b": 1.0 - pos[0] / sp, "n": len(pos),
                         "resid": 0.0, "range": float(len(pos) - 1)}
         ax: Axis = {"orient": "x", "pos": b["pos"], "lo": min(b["lo"], ya["pos"]), "hi": b["hi"],
                     "ticks": ScaleTicks([(t, float(k)) for k, t in enumerate(pos, 1)], [0.0] * len(pos)),
-                    "tick_pos": pos, "tick_len": b.get("tick_len") or 0.0, "labels": [], "map": m,
+                    "tick_pos": pos, "tick_len": b["tick_len"], "labels": [], "map": m,
                     "has_line": True, "made_by": "numbered"}
         made.append(ax)
     return out + made
@@ -163,7 +163,7 @@ def add_described_axes(axes: list[Axis], texts: list[Text], *, page: Page) -> li
     the user's suggestion, the description's start and end taken as the
     series' first and last x, which pgfplots draws at the frame's sides).
     Returns `axes` with the new ones added."""
-    ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a.get("labels")]
+    ys = [a for a in axes if a["orient"] == "y" and a["has_line"] and a["labels"]]
     xs = [a for a in axes if a["orient"] == "x"]
     if not ys:
         return axes
@@ -194,6 +194,6 @@ def add_described_axes(axes: list[Axis], texts: list[Text], *, page: Page) -> li
             mp: LinearMap = {"kind": "linear", "a": a, "b": v0 - a * lo, "n": 2, "resid": 0.0, "range": v1 - v0}
             made.append({"orient": "x", "pos": pos, "lo": lo, "hi": hi,
                          "ticks": ScaleTicks([(lo, v0), (hi, v1)], [0.0, 0.0]), "tick_pos": [lo, hi],
-                         "labels": [], "map": mp, "has_line": True, "made_by": "described"})
+                         "labels": [], "map": mp, "has_line": True, "tick_len": 0.0, "made_by": "described"})
             break
     return axes + made

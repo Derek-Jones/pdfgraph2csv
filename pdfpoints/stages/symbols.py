@@ -4,6 +4,7 @@ described, GRAPH_RULES once they are known.
 
 from __future__ import annotations
 
+from ..colours import is_coloured
 from ..geometry import distinct_places, vertices
 from ..marks.filters import (
     add_dash_markers,
@@ -31,6 +32,7 @@ from ..marks.filters import (
     drop_plot_backgrounds,
     drop_rule_joints,
     drop_sample_dashes,
+    drop_side_ticks,
     drop_specks,
     drop_symbols_in_prose,
     fill_circles_under_dots,
@@ -88,7 +90,7 @@ def _flanked_by_letters(s: Symbol, boxes: BoxGrid[Box]) -> bool:
     if s.shape in ("line", "bar", "stem", "tick", "tile") or s.size <= 0:
         return False
     rgb = s.rgb or (0.0, 0.0, 0.0)
-    if max(rgb) - min(rgb) > _TEXT_GREY:
+    if is_coloured(rgb):
         return False
     near = []
     reach = (0.5 + _LETTER_GAP_HEIGHTS * _LETTER_MAX_SIZES) * s.size
@@ -278,7 +280,7 @@ def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]
 
     def texty(s: Symbol) -> bool:
         rgb = s.rgb or (0.0, 0.0, 0.0)
-        return max(rgb) - min(rgb) <= _TEXT_GREY and s.size > 0 and \
+        return not is_coloured(rgb) and s.size > 0 and \
             s.shape not in ("line", "bar", "stem", "tick", "tile", "area")
 
     def beside_word(s: Symbol) -> bool:
@@ -347,7 +349,7 @@ def _between_words(s: Symbol, words: list[Text]) -> bool:
     if s.shape in ("line", "bar", "stem", "tick", "tile") or s.size <= 0:
         return False
     rgb = s.rgb or (0.0, 0.0, 0.0)
-    if max(rgb) - min(rgb) > _TEXT_GREY:
+    if is_coloured(rgb):
         return False
     x0, x1 = s.cx - s.size / 2, s.cx + s.size / 2
     left = right = False
@@ -577,6 +579,7 @@ GRAPH_RULES: list[Rule[GraphContext]] = [
          needs=(SYMBOLS,)),
     Rule("drop_hatch_dots", _drop_hatch_dots, needs=(SYMBOLS,)),
     Rule("add_dash_markers", lambda s, c: add_dash_markers(s, c.paths, c.graphs, page=c.page), add_dash_markers.__doc__),
+    Rule("drop_side_ticks", lambda s, c: drop_side_ticks(s, c.graphs), drop_side_ticks.__doc__, needs=(FILLED_SQUARES,)),
     Rule("mark_big_series", lambda s, c: mark_big_series(s, c.texts, c.graphs, c.paths), mark_big_series.__doc__, needs=(SYMBOLS,)),
     Rule("add_stroke_markers", lambda s, c: add_stroke_markers(s, c.paths, c.graphs, page=c.page), add_stroke_markers.__doc__),
     Rule("mark_line_rectangles", lambda s, c: mark_line_rectangles(s, c.paths, c.graphs), mark_line_rectangles.__doc__),

@@ -18,7 +18,7 @@ from ...geometry import (
     inside_rect,
     vertices,
 )
-from ...model import Box, GraphOut, LinePiece, LineSeries, Path, Point
+from ...model import AnyLine, Box, GraphOut, LineSeries, Path, Point, StrokePiece
 from ..bar_rules import inner_frames
 from ..common import LINE_TOL_FRAC
 from .dashed import dashed_lines
@@ -61,9 +61,9 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
     dashed = dashed_lines(graph, paths, inside)
     # (the paths of dashes read are no outlined lines: Ernkvist_PhD-090's
     # round-capped dashes, one path, each traced as a run of a line)
-    steps = {i for d in dashed for i in d.get("steps", ())}
-    traced = dashed + outlined_lines(graph, [p for p in paths if p.idx not in steps], inside)
-    series = stroked + [at_slots(graph, s) for s in traced]
+    steps = {i for d in dashed for i in d["steps"]}
+    traced: list[AnyLine] = [*dashed, *outlined_lines(graph, [p for p in paths if p.idx not in steps], inside)]
+    series: list[AnyLine] = [*stroked, *(at_slots(graph, s) for s in traced)]
     out: list[LineSeries] = []
     pieces: list[LineSeries] = []       # (straight pieces of two corners)
     for s in series:
@@ -79,7 +79,11 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
             # MCMC trace of 1580 vertices read as 160)
             slanted = sum(1 for a, b in zip(pts, pts[1:])
                           if abs(b[0] - a[0]) > SAME_POINT_PT and abs(b[1] - a[1]) > SAME_POINT_PT)
-            if all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= SAME_POINT_PT
+            # (and some of them upright: a level line that drops for one
+            # sample, 0.31 pt along, is no step plot - 3624062.3624200-
+            # 006's (h), 486 vertices read as 9)
+            upright = any(abs(b[0] - a[0]) <= SAME_POINT_PT and abs(b[1] - a[1]) > SAME_POINT_PT for a, b in zip(pts, pts[1:]))
+            if upright and all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= SAME_POINT_PT
                    for a, b in zip(pts, pts[1:])) and staircase(pts) and \
                     slanted <= _STEP_SLANTED_FRAC * (len(pts) - 1):
                 pts = step_points(pts)
@@ -191,12 +195,15 @@ def _plot_inside(graph: GraphOut, paths: list[Path], insets: Sequence[Box] = ())
     tol = max(1.0, LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
     frames = inner_frames(rect, paths) + list(insets)
 
+    x0, y0, x1, y1 = rect[0] - tol, rect[1] - tol, rect[2] + tol, rect[3] + tol
+
     def inside(q: Point) -> bool:
-        return inside_rect(rect, q[0], q[1], tol) and not any(inside_rect(f, q[0], q[1]) for f in frames)
+        x, y = q
+        return x0 <= x <= x1 and y0 <= y <= y1 and not (frames and any(inside_rect(f, x, y) for f in frames))
     return rect, tol, inside
 
 
-def _strokes_across(graph: GraphOut, paths: list[Path]) -> tuple[Box, list[LinePiece]]:
+def _strokes_across(graph: GraphOut, paths: list[Path]) -> tuple[Box, list[StrokePiece]]:
     """The plot and the stroked lines inside it, neither level nor on
     any of its sides."""
     rect, tol, inside = _plot_inside(graph, paths)
@@ -204,7 +211,7 @@ def _strokes_across(graph: GraphOut, paths: list[Path]) -> tuple[Box, list[LineP
                   if not s["flat"] and not on_frame(s["pts"], rect, tol)]
 
 
-def _two_corner(s: LinePiece) -> bool:
+def _two_corner(s: StrokePiece) -> bool:
     """A straight stroke of two corners (under the 3 a line series needs),
     neither level nor upright."""
     return len(s["pts"]) == _SERIES_MIN - 1 and not axis_aligned(s["pts"][0], s["pts"][1])

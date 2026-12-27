@@ -41,15 +41,23 @@ import math
 import os
 import re
 import sys
-from typing import Any, TypedDict
+from typing import Any, NamedTuple, TypedDict
 
 _PKG = os.path.dirname(os.path.abspath(__file__))
 _NAME_RE = re.compile(r"_?[A-Z][A-Z0-9_]*$")
 
 # a threshold changed for one run: (module, name, old value, new value);
 # one clamped to keep an ordering adds why
-Change = tuple[str, str, float, float]            # (a run-time alias: no X | Y on Python 3.9)
-Clamp = tuple[str, str, float, float, str]
+class Change(NamedTuple):
+    """A threshold changed for one run; `why` when it was clamped to keep
+    an ordering (keep_orderings)."""
+
+    module: str
+    name: str
+    old: float
+    new: float
+    why: str = ""
+
 
 # kinds of threshold by the suffix of their names
 _KINDS = [
@@ -257,16 +265,15 @@ def _value(key: str) -> Any:
     return getattr(importlib.import_module("pdfpoints." + mod), name)
 
 
-def keep_orderings(changed: set[str]) -> list[Clamp]:
+def keep_orderings(changed: set[str]) -> list[Change]:
     """Clamp thresholds changed for this run (`changed`: module.NAME without
     the package prefix, their constants known) that break an ordering to
     their partner's value: the lower one down to the upper, or the upper up
     to the lower.  When both of a pair were changed, the one moved further
-    from its constant (by ratio) is clamped.  Returns [(module, name, old,
-    new, why)] for the clamps."""
+    from its constant (by ratio) is clamped.  Returns the clamps."""
     cat = catalogue()
     const = {"{}.{}".format(c["module"][len("pdfpoints."):], c["name"]): c["value"] for c in cat}
-    done: list[Clamp] = []
+    done: list[Change] = []
     for lo, hi, _why in ORDERINGS:
         a, b = _value(lo), _value(hi)
         if a <= b:
@@ -286,8 +293,8 @@ def keep_orderings(changed: set[str]) -> list[Clamp]:
             new = int(new)
         for m in mods:
             setattr(m, c["name"], new)
-        done.append((c["module"], c["name"], old, new, "kept {} {}".format("at or below" if key == lo else "at or above",
-                                                                          partner)))
+        done.append(Change(c["module"], c["name"], old, new,
+                           "kept {} {}".format("at or below" if key == lo else "at or above", partner)))
     return done
 
 
@@ -305,12 +312,11 @@ def resolve(key: Any, cat: Any) -> Any:
     return hits[0] if hits else None
 
 
-def apply_overrides(spec: str | None = None) -> list[Change | Clamp]:
+def apply_overrides(spec: str | None = None) -> list[Change]:
     """Change thresholds for this run: `spec` (or PDFPOINTS_SET) is
     "name=value,module.name=value".  The value is set in its module and in
-    every module of the package that imports it from there.  Returns the
-    [(module, name, old, new)] changed, then (module, name, old, new, why)
-    for each threshold set that broke an ordering and was clamped
+    every module of the package that imports it from there.  Returns
+    the changes, then the clamps of those that broke an ordering
     (keep_orderings); raises ValueError for an unknown, ambiguous or fixed
     name or a value that is no number."""
     spec = os.environ.get("PDFPOINTS_SET", "") if spec is None else spec
@@ -335,9 +341,8 @@ def apply_overrides(spec: str | None = None) -> list[Change | Clamp]:
         old = getattr(mods[0], c["name"])
         for m in mods:
             setattr(m, c["name"], new)
-        done.append((c["module"], c["name"], old, new))
-    clamps = keep_orderings({"{}.{}".format(m[len("pdfpoints."):], n) for m, n, _o, _n in done})
-    return [*done, *clamps]
+        done.append(Change(c["module"], c["name"], old, new))
+    return done + keep_orderings({"{}.{}".format(c.module[len("pdfpoints."):], c.name) for c in done})
 
 
 def holders(c: Any) -> list[Any]:

@@ -10,6 +10,7 @@ from typing import Literal, NamedTuple
 
 from ..geometry import bbox_of, capsule, height, mid_x, rect_of, vertices, width
 from ..model import RGB, Box, Path, Point, Subpath
+from ..model.basic import resolve_named_tuple
 from ..scope import once_a_page
 from ..spatial import SortedIndex
 
@@ -23,6 +24,7 @@ _BAND_MAX_PT = 3             # a band sample is under 3 pt thick
 _BAND_MIN_PT = 10            # and 10 to 60 pt long
 _BAND_ASPECT = 5             # at least 5 times as long as thick
 _DOT_MIN_PT = 0.2            # a dot of a dotted sample: 0.2 to 1 pt
+_ROUND_DOTS_MIN = 4          # round dots of a sample drawn as one path: 4 or more (fmcad-2016-proceedings page 83: 7)
 _CAPSULE_ASPECT = 1.5        # a round-capped sample's box 1.5 times as long as tall or more (Ernkvist_PhD-090: 3.5)
 
 SampleKind = Literal["stroke", "dash", "dot", "band", "capsule-dash", "capsule-line"]
@@ -47,6 +49,9 @@ class Sample(NamedTuple):
         return self.kind in ("dash", "dot", "capsule-dash") or bool(self.dash)
 
 
+resolve_named_tuple(Sample, globals())
+
+
 def sample_piece(p: Path, sp: Subpath) -> Sample | None:
     """The legend sample piece a subpath is, or None:
       * a level stroke of up to three segments (straight, or curves whose
@@ -57,7 +62,9 @@ def sample_piece(p: Path, sp: Subpath) -> Sample | None:
       * a filled quadrilateral under 2 pt thick and 1 to 10 pt long: a
         dash of a row;
       * a filled quadrilateral of 0.2 to 1 pt: a dot of a dotted row
-        (BassModelWithExplanatoryParameters-003's 0.66 x 0.3 pt dots);
+        (BassModelWithExplanatoryParameters-003's 0.66 x 0.3 pt dots), or a
+        round one among four or more in one path (fmcad-2016-proceedings
+        page 83's 0.89 pt dots, seven);
       * a filled rectangle under 3 pt thick, 10 to 60 pt long, five times
         as long as thick: a solid sample drawn as a band
         (2020.01.30.927558.full-012's 12.8 x 1.7 pt bands);
@@ -79,7 +86,8 @@ def sample_piece(p: Path, sp: Subpath) -> Sample | None:
         return Sample("dash", p.fill_rgb, b, [], ends, b)
     if p.stroke:
         return None
-    if len(sp.segs) in (3, 4) and _DOT_MIN_PT <= max(width(b), height(b)) <= 1 and abs(height(b)) < _DASH_FILL_PT:
+    if (len(sp.segs) in (3, 4) or len(p.subpaths) >= _ROUND_DOTS_MIN) and \
+            _DOT_MIN_PT <= max(width(b), height(b)) <= 1 and abs(height(b)) < _DASH_FILL_PT:
         return Sample("dot", p.fill_rgb, b, [], ends, b)
     if len(sp.segs) in (3, 4) and 0 < height(b) < _BAND_MAX_PT and _BAND_MIN_PT <= width(b) < _SAMPLE_MAX_PT and \
             width(b) >= _BAND_ASPECT * height(b) and rect_of(sp):

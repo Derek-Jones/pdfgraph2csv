@@ -98,7 +98,7 @@ def described_logs(s: AxisSearch) -> None:
         if is_nominal(a):
             continue
         m = a["map"]
-        labels = a.get("labels") or []
+        labels = a["labels"]
         if m["kind"] != "linear" or len(labels) != 2:
             continue
         (p1, v1), _t1 = labels[0]
@@ -114,7 +114,7 @@ def _described_log(a: Axis, texts: list[Text]) -> bool:
     """Whether a text beside the axis beyond its labels, along its span,
     names a log scale."""
     k = 0 if a["orient"] == "y" else 1
-    labels = [t for _c, t in a.get("labels") or () if label_box(t)]
+    labels = [t for _c, t in a["labels"] if label_box(t)]
     if not labels:
         return False
     outer = min(t.bbox[k] for t in labels)

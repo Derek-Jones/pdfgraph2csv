@@ -14,6 +14,7 @@ numbers.
 
 from __future__ import annotations
 
+import collections
 import re
 import sys
 from collections.abc import Sequence
@@ -21,6 +22,7 @@ from typing import TYPE_CHECKING, Callable, Literal
 
 from ..context import SETTINGS
 from ..geometry import (
+    bbox_of,
     box_of,
     encloses,
     exact_sum,
@@ -58,7 +60,7 @@ from ..model import (
 )
 from ..parts import map_boxes
 from ..scales import value_at
-from ..spatial import PointGrid
+from ..spatial import BoxGrid, PointGrid
 from ..text.items import WORD_RE
 from .cell_tables import cell_tables
 
@@ -77,7 +79,7 @@ _CELL_NUM = re.compile(r"^(?:[+-]?(\d[\d ]*)?[.,]?\d[\d ]*%?[*\u2020\u2021]*|"
 
 def axis_labels(g: GraphGeometry) -> list[Label]:
     """The text items labelling a graph's x and y axes."""
-    return [t for k in ("x", "y") for _, t in g[k].get("labels", ())]
+    return [t for k in ("x", "y") for _, t in g[k]["labels"]]
 
 
 def labelled_box(g: GraphGeometry) -> Box:
@@ -374,7 +376,8 @@ def numbers_on_colour(g: GraphGeometry, nums: list[Text], paths: Sequence[Path])
     triangles (2510.06844v1-039's four values a cell, one in each quarter,
     each quarter its own colour).  A table's numbers stand on its page."""
     x0, y0, x1, y1 = g["rect"]
-    shapes: dict[tuple[int, int], list[tuple[Box, list[Point], RGB]]] = {}
+    grid: BoxGrid[int] = BoxGrid(_CELL_GRID_PT)
+    shapes: list[tuple[Box, list[Point], RGB]] = []
     for p in paths:
         if not p.fill or not (fc := p.fill_rgb) or min(fc) > _WHITE:
             continue
@@ -383,15 +386,13 @@ def numbers_on_colour(g: GraphGeometry, nums: list[Text], paths: Sequence[Path])
             if not (x0 - 1 <= r[0] and r[2] <= x1 + 1 and y0 - 1 <= r[1] and r[3] <= y1 + 1) or \
                     width(r) > _CELL_MAX_FRAC * (x1 - x0):
                 continue
-            item = (r, vertices(sp), fc)
-            for i in range(int(r[0] // _CELL_GRID_PT), int(r[2] // _CELL_GRID_PT) + 1):
-                for j in range(int(r[1] // _CELL_GRID_PT), int(r[3] // _CELL_GRID_PT) + 1):
-                    shapes.setdefault((i, j), []).append(item)
+            grid.add(len(shapes), r)
+            shapes.append((r, vertices(sp), fc))
     held = 0
     colours: set[RGB] = set()
     for t in nums:
         cx, cy = t.center
-        under = [it for it in shapes.get((int(cx // _CELL_GRID_PT), int(cy // _CELL_GRID_PT)), ())
+        under = [it for it in (shapes[k] for k in sorted(grid.near((cx, cy, cx, cy))))
                  if it[0][0] <= cx <= it[0][2] and it[0][1] <= cy <= it[0][3] and point_in_polys([it[1]], cx, cy)]
         if under:
             held += 1
@@ -565,7 +566,7 @@ def _one_phrase(a: Axis) -> bool:
     next?  download-documents-144's table heading "Other Technology Needs",
     set in small capitals word by word, made three categories of a ruled
     table's cell."""
-    labs = sorted((tx for _, tx in a.get("labels") or ()), key=lambda t: t.bbox[0])
+    labs = sorted((tx for _, tx in a["labels"]), key=lambda t: t.bbox[0])
     if len(labs) < 2 or "tickless" not in a.get("made_by", "") or \
             not all(text_of(t).strip().isalpha() for t in labs):
         return False
@@ -587,15 +588,17 @@ def _strung_over_panels(g: GraphGeometry, graphs: list[GraphGeometry]) -> bool:
     """Is g one plot's y axis paired with names elsewhere, its box running
     over a row of plots, that one among them (2505.02346v1-006: the last
     row of the table above seven bar charts, over the first one's scale)?
+    A legend's frame over a row of titled plots is no axis named by their
+    titles either (ipdps25-1-010, its left end 8 pt in from the first's).
     Two plots do where each has a labelled x axis at its own foot
     (s10664-023-10339-2-019: the last row of a table 27 pt above two box
     plots)."""
     x0, y0, x1, y1 = g["rect"]
     if y0 - _STRUNG_PT <= g["x"]["pos"] <= y1 + _STRUNG_PT:
         return False
-    under = [o for o in graphs if o is not g and o["rect"][0] >= x0 - _STRUNG_PT and o["rect"][2] <= x1 + 2 * _STRUNG_PT and
+    under = [o for o in graphs if o is not g and o["rect"][0] >= x0 - 2 * _STRUNG_PT and o["rect"][2] <= x1 + 2 * _STRUNG_PT and
              abs(o["rect"][1] - y0) <= 1.0 and abs(o["rect"][3] - y1) <= 1.0 and o["x"] is not g["x"]]
-    least = _STRUNG_PAIR if all(o["x"].get("labels") and abs(o["x"]["pos"] - y0) <= 1.0 for o in under) else _STRUNG_MIN
+    least = _STRUNG_PAIR if all(o["x"]["labels"] and abs(o["x"]["pos"] - y0) <= 1.0 for o in under) else _STRUNG_MIN
     return len({id(o["y"]) for o in under}) >= least and any(o["y"] is g["y"] for o in under)
 
 
@@ -644,7 +647,7 @@ def _names_inside(g: GraphGeometry) -> bool:
     headings taken for x categories)."""
     x0, y0, x1, y1 = g["rect"]
     for k in ("x", "y"):
-        labs = [t for _, t in g[k].get("labels") or ()]
+        labs = [t for _, t in g[k]["labels"]]
         if len(labs) < _NAMES_MIN:
             continue
         def inside(t: Label, k: str = k) -> bool:
@@ -694,7 +697,7 @@ def _labels_in_number_column(a: Axis, texts: list[Text], own: set[int]) -> bool:
     labels?  (144071_NEDELEC_2024_archivage-187: two estimates of a
     regression table, 21.41 and 20.19, as a y scale 290 pt long, its
     ticks the table's rules, four more estimates between them.)"""
-    labels = [t for _v, t in a.get("labels") or ()]
+    labels = [t for _v, t in a["labels"]]
     if is_nominal(a) or len(labels) < 2:
         return False
     j = 0 if a["orient"] == "y" else 1           # the labels' column runs across this
@@ -715,21 +718,49 @@ def _labels_in_number_column(a: Axis, texts: list[Text], own: set[int]) -> bool:
 
 _SLIVER_PT = 12.0   # a sliver: under 12 pt across (plus-symbols-log-axes: 8.4 pt)
 _SLIVER_LABELS = 2  # its scales each fitted to two labels at most
+_SLIVER_POINTS = 3  # with points at three places along it or more, a thin plot (stress-thin-plot: 12; a legend's two columns of markers: 2)
 
 
-def _two_label_sliver(g: GraphGeometry) -> bool:
+def _points_along(rect: Box, paths: Sequence[Path]) -> int:
+    """At how many places along a sliver, to a tenth of its thickness, are
+    there points within it: shapes smaller than it is thick, crossed
+    strokes, or the vertices of one line (no tick or grid line)?"""
+    x0, y0, x1, y1 = rect
+    k = 0 if x1 - x0 >= y1 - y0 else 1
+    thick = min(x1 - x0, y1 - y0)
+    strokes: list[Point] = []
+    at: set[int] = set()
+    for p in paths:
+        for sp in p.subpaths:
+            pts = [q for q in vertices(sp) if x0 < q[0] < x1 and y0 < q[1] < y1]
+            b = bbox_of(vertices(sp))
+            mid = (mid_x(b), mid_y(b))
+            if max(width(b), height(b)) >= thick:
+                if len(pts) >= _SLIVER_POINTS:
+                    at |= {round(q[k] / thick * 10) for q in pts}
+            elif x0 < mid[0] < x1 and y0 < mid[1] < y1:
+                if min(width(b), height(b)) == 0 and p.stroke:
+                    strokes.append(mid)
+                else:
+                    at.add(round(mid[k] / thick * 10))
+    crossed = collections.Counter((round(x, 1), round(y, 1)) for x, y in strokes)
+    return len(at | {round(c[k] / thick * 10) for c, n in crossed.items() if n > 1})
+
+
+def _two_label_sliver(g: GraphGeometry, paths: Sequence[Path]) -> bool:
     """A plot under 12 pt across whose scales each rest on two labels:
     strokes of markers taken for ticks and the numbers of a legend for
     their labels (plus-symbols-log-axes: '+' markers and the legend's 7
-    and 5, 2 and 4, a plot 60 by 8.4 pt)."""
+    and 5, 2 and 4, a plot 60 by 8.4 pt).  One with points along it is a
+    thin plot, and stays (stress-thin-plot)."""
     x0, y0, x1, y1 = g["rect"]
     if min(x1 - x0, y1 - y0) >= _SLIVER_PT:
         return False
     for a in (g["x"], g["y"]):
-        m = a.get("map")
-        if m is None or m["kind"] not in ("linear", "log") or m.get("n", 0) > _SLIVER_LABELS:
+        m = a["map"]
+        if m["kind"] not in ("linear", "log") or m.get("n", 0) > _SLIVER_LABELS:
             return False
-    return True
+    return _points_along(g["rect"], paths) < _SLIVER_POINTS
 
 
 def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = False, boxes: Sequence[Box] = (), paths: Sequence[Path] = (), *,
@@ -761,20 +792,20 @@ def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = Fa
       them (_labels_in_number_column): a table's column;
     - a y axis paired with names off its foot, over a row of plots of
       which it belongs to one (_strung_over_panels);
-    - a plot under 12 pt across between scales of two labels each
-      (_two_label_sliver)."""
+    - a plot under 12 pt across between scales of two labels each, with no
+      points along it (_two_label_sliver)."""
     out = []
     tables = None
     worded: list[Box] = []
     # (the names along the graphs' axes are no running text, though a frame
     # round the whole figure holds them: ggplot2's outlined plot background
     # round 28 long names - pdf-stress seed 20's f20188e44270)
-    named = {id(t) for g in graphs for k in ("x", "y") for _, t in (g["x"] if k == "x" else g["y"]).get("labels") or ()}
+    named = {id(t) for g in graphs for k in ("x", "y") for _, t in (g["x"] if k == "x" else g["y"])["labels"]}
     running = [t for t in texts if id(t) not in named]
     # (the right scale of the plot at the left, its numbers among this one's
     # own: pdf-stress seed 13's 807e4c18604d, six twin plots in a row)
     second = {id(t) for g in graphs for a in (g["y"], g.get("y2")) if a is not None and a["pos"] >= g["rect"][2] - 1.0
-              for _, t in a.get("labels") or ()}
+              for _, t in a["labels"]}
     for g in graphs:
         why = None
         mx, my = g["x"]["map"], g["y"]["map"]
@@ -824,7 +855,7 @@ def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = Fa
         if why is None and (_labels_in_number_column(g["x"], texts, axis_label_ids(g)) or
                             _labels_in_number_column(g["y"], texts, axis_label_ids(g) | second)):
             why = "is a table: a scale's labels stand in a column of other numbers"
-        if why is None and _two_label_sliver(g):
+        if why is None and _two_label_sliver(g, paths):
             why = "is no graph: a sliver between two-label scales"
         if why is None:
             out.append(g)

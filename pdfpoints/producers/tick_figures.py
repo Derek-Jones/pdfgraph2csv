@@ -157,7 +157,7 @@ def tick_figures(g: GraphGeometry, prof: Profile | None, guess: str, paths: list
     scale as it was: panels that share one share it moved."""
     if prof is None or not prof.routes or g.get("rot"):
         return
-    axes: list[Axis] = [cast("dict[str, Axis]", g)[k] for k in ("x", "y", "x2", "y2") if k in g]
+    axes: list[Axis] = [cast("dict[str, Axis]", g)[k] for k in ("x", "y", "x2", "y2", "y3") if k in g]
     for a in axes:
         found = None if a.get("label_shift") is not None or id(a["map"]) in shared else label_shift(prof, guess, a)
         if found is not None:

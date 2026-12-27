@@ -19,6 +19,13 @@
 #                                  failed and those the edits made since can
 #                                  touch (by the case index)
 #   tests/check.sh commit --all    the whole suite whatever ran before
+#   tests/check.sh shift [N]       now and then, after a change to how axes are
+#                                  found: every Nth test PDF (default 9) read
+#                                  as it is, with its pages moved
+#                                  (tests/check_shift.py) and 3% larger and
+#                                  smaller (tests/check_enlarged.py); and
+#                                  damaged pages read (tests/check_damaged.py);
+#                                  all three need pikepdf
 #
 # "The last delivery" is $BASE (a commit), else the branch master.
 # The copy, its caches and what passed are kept in $CHECK_DIR (default
@@ -60,6 +67,22 @@ fix)
     git checkout -q HEAD -- tests/.times
     exit $status
     ;;
+shift)
+    # (up to 3 MB: each is read twice)
+    find tests/data -name '*.pdf' -size -3M | LC_ALL=C sort | awk -v n="${2:-9}" 'NR % n == 1 || n == 1' |
+        xargs "$PYTHON" tests/check_shift.py
+    moved=$?
+    step "pages 3% larger and smaller"
+    find tests/data -name '*.pdf' -size -200k | LC_ALL=C sort | awk -v n="${2:-9}" 'NR % n == 1 || n == 1' |
+        xargs sh -c '"$0" tests/check_enlarged.py "$@" --by 1.03 0.97' "$PYTHON"
+    scaled=$?
+    # (small PDFs, a run a second; a spoiled number may ask for all memory)
+    step "damaged pages"
+    (ulimit -v 6000000; find tests/data -name '*.pdf' -size -60k | LC_ALL=C sort |
+        xargs "$PYTHON" tests/check_damaged.py -n 200 --seed 1)
+    damaged=$?
+    exit $((moved || scaled || damaged))
+    ;;
 commit)
     all=0
     [ "${2:-}" = --all ] && all=1
@@ -71,6 +94,8 @@ commit)
         "$PYTHON" -m mypy --config-file mypy.ini pdfpoints || exit 1
         "$PYTHON" tests/check_fallbacks.py || exit 1
     fi
+    step "units"
+    "$PYTHON" tests/check_units.py || exit 1
     if "$PYTHON" -c 'import hypothesis' 2>/dev/null; then
         step "rules of small functions, on random input"
         "$PYTHON" tests/check_rules.py || exit 1

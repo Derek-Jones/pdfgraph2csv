@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import NamedTuple
 
+from ..colours import is_grey
 from ..geometry import (
     bbox_of,
     height,
@@ -18,7 +19,7 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import RGB, Bar, Box, GraphOut, Path, is_nominal
+from ..model import RGB, Bar, Box, GraphOut, Path, Pt, is_nominal
 from ..model.basic import resolve_named_tuple
 from .bar_ranges import (
     floating_columns,
@@ -77,6 +78,7 @@ from .frame import Frame, frame_of, turn_symbols, turned_paths
 _BAR_BASE_FRAC = 0.005      # or 0.5% of the plot's height
 _CATEGORY_WIDTH_FRAC = 0.95  # a bar is at most 95% of the category spacing wide (ggplot2's fill 90%, 2020.01.30.927558.full-030; base R's lone bar 0.93: 303edd45e93f)
 _OUTLINE_SAME_FRAC = 0.05   # outlined bars as wide as the filled ones within 5% (a second series)
+_GRID_THIN_FRAC = 0.1   # d50e91f87859: a grid line no more than a tenth as wide as the widest bar (0.02)
 _DOWN_END_PT = 0.01    # 2411.16433v1-211: a bar lower than the tolerance (0.25 pt) whose top is on the line of zero, within 0.01 pt (0.0), goes down from it
 _LAYER_SAME_PT = 0.01  # 2505.02346v1-006: of one width and place, within 0.01 pt (0.0)
 _BAR_MAX_FRAC = 0.25        # and at most a quarter of the plot wide (or past the top)
@@ -94,6 +96,7 @@ _ROW_ON_TICK_FRAC = 0.1  # a numbered row's bar centred on its tick within a ten
 _ROW_THICK_FRAC = 0.3    # and 0.3 of the step thick or more: icsme22-007's 0.7; Ernkvist_PhD-090's grid bands are none
 _WHITE_GRID_PT = 2.0     # 2 pt wide or less (1.1)
 _BESIDE_FOOT_PT = 0.1    # its foot on the plot's within 0.1 pt (0.0)
+_AXIS_THIN_FRAC = 1 / 500  # or as thin as a 500th of its length (1/800)
 _LEFT_STROKE_PT = 1.0     # a level stroke left of the plot under 1 pt thick is no bar (3dc5ac8fab7e, pdf-stress)
 _ZERO_ROW_FRAC = 0.5    # (or, with no bar, half its facet panel's row) (phd-thesis-048)
 _FLAT_BARS_PT = 1.0   # bars all within 1 pt of the baseline are a line on it
@@ -115,7 +118,7 @@ def find_bars(graph: GraphOut, paths: list[Path]) -> list[Bar]:
         # (bars along a log x axis too, standing on the plot's left edge:
         # 2503.15021v1-004's forges by SBOM files, 10^2 to 10^4)
         bars = _BarSearch(graph, turned_paths(paths), lying=True).lying_bars()
-        return _turned_back(_in_plot(bars, frame_of(graph, True).rect))
+        return _turned_back(_in_plot(bars, frame_of(graph, lying=True).rect))
     search = _BarSearch(graph, paths)
     bars = search.standing_bars()
     if not bars and not search.on_axis and _by_number(graph):
@@ -170,7 +173,7 @@ def _numbered_lying(graph: GraphOut, paths: list[Path]) -> list[Bar]:
     bins = _side_bins(graph, turned)
     if bins:
         return _turned_back(bins)
-    ticks = sorted(t for (t, _v), _tx in graph["y"].get("labels") or ())
+    ticks = sorted(t for (t, _v), _tx in graph["y"]["labels"])
     if len(ticks) < 2:
         return []
     step = median([b - a for a, b in zip(ticks, ticks[1:])])
@@ -199,7 +202,7 @@ def _side_bins(graph: GraphOut, turned: list[Path]) -> list[Bar]:
     the plot's side (or the line of value 0), three or more edge to edge
     along it, none overlapping another.  Each carries its bin's edges
     (`span_x`)."""
-    f = frame_of(graph, True)
+    f = frame_of(graph, lying=True)
     x0, y0, x1, y1 = f.rect
     m = f.values["map"]
     bases = [y0]
@@ -298,11 +301,11 @@ class _BarSearch:
         # corner ticks of Energy-Efficient_GPU_AllocFreqMan-008's bar charts,
         # drawn outwards, continue the axis lines 1.9 pt beyond the corner;
         # LibreOffice's lying log bars, pdf-stress seed 20's 321d19383a28)
-        self.x_line = places["pos"] if places.get("has_line") and places.get("orient") == across and \
+        self.x_line = places["pos"] if places["has_line"] and places.get("orient") == across and \
             self.y0 + _CORNER_PT < places["pos"] < self.y0 + BAR_FOOT_FRAC * self.h else None
         # (the y axis line on the left, at most a tenth of the width in: boxer-
         # 15's stands on the right, its bars all left of it)
-        self.y_line = values["pos"] if values.get("has_line") and values.get("orient") == up and \
+        self.y_line = values["pos"] if values["has_line"] and values.get("orient") == up and \
             values["pos"] <= self.x0 + BAR_FOOT_FRAC * self.w else None
 
     def _bases(self) -> None:
@@ -423,6 +426,11 @@ class _BarSearch:
         if white and bw <= _WHITE_GRID_PT and (
                 (r.y0 <= y0 + _GROUND_OFF_PT and r.y1 >= y1 - _GROUND_OFF_PT) if r.thick else (r.y0 < y0 and r.y1 > y1)):
             return True
+        # (or a grey one stroked from the plot's foot to its top: b6e2b6c02262,
+        # pdf-stress seed 1, ggplot2's dotted grid through rsvg, 0.6 pt wide)
+        if r.thick and rgb is not None and is_grey(rgb) and bw <= _WHITE_GRID_PT and not self.lying and \
+                abs(r.y0 - y0) <= _BACKGROUND_PT and abs(r.y1 - y1) <= _BACKGROUND_PT:
+            return True
         # (one of a row of them at the ticks)
         if p.idx in self.ruled:
             return True
@@ -462,7 +470,9 @@ class _BarSearch:
             # (a stroke no thicker than an axis line across nearly the whole
             # plot is one: LibreOffice's Excel x axis, 0.74 pt, read as a
             # bar to 120 - pdf-stress, excel/libreoffice hbar 787c29bea4c8)
-            if bw <= AXIS_BAR_PT and bh >= _AXIS_SPAN_FRAC * self.h:
+            # (on a page of any size: stress-excel-hbar-ticks's, 1.0 pt on a
+            # page 1036 pt wide, was no longer one on a page 2% larger)
+            if bw <= max(AXIS_BAR_PT, _AXIS_THIN_FRAC * bh) and bh >= _AXIS_SPAN_FRAC * self.h:
                 return True
             # (a thin stroke from the plot's left side to its right is a grid
             # line: ggplot2's white lines at the categories, 1.07 pt, read as
@@ -601,7 +611,7 @@ class _BarSearch:
             self.bars.append(bar)
             self.at_place.setdefault(round(bar.cx), []).append(bar)
 
-    def _near(self, x: float, reach: float) -> Iterator[Bar]:
+    def _near(self, x: float, reach: Pt) -> Iterator[Bar]:
         """The bars found so far with their middle within `reach` of x (and
         some farther)."""
         for k in range(round(x - reach), round(x + reach) + 1):
@@ -659,13 +669,9 @@ class _BarSearch:
         self.on_axis = self._on_axis()
         if self.on_axis:
             return []
-        # (nor the axis line under them, a thin rectangle from side to side of
-        # the plot: pdf-stress seed 18's 83e89bb37257, beside its one bar)
-        bars = self.bars
-        if len(bars) > 1:
-            bars = [b for b in bars if b.size < _ACROSS_FRAC * self.w or b.cy - b.foot(self.y0) > AXIS_BAR_PT] or bars
+        bars = self._no_rules(self.bars)
         if cs or "bar_feet" in (graph["x"].get("made_by") or ""):
-            zero_bars(bars, self.paths, self.bases, self.tol)
+            zero_bars(bars, self.paths, self.bases, self.tol, cs, self.step)
             if bars:
                 bars = bars + [Bar(shape="bar", cx=c, cy=self.y0, size=bars[0].size, filled=True, rgb=rgb, idx=bars[0].idx,
                                    base=self.y0) for c, rgb in graph["x"].get("zero_bars") or ()]
@@ -694,9 +700,11 @@ class _BarSearch:
         plot's side or on 0, or rows of stacks, spans or ranges."""
         self.gather()
         flat_bars(self.bars, self.tol)
+        self._log_side()
         self._outlined_only()
         stacked_bars(self.bars, self.loose, self.tol, self.seen)
         self._no_length()
+        self.bars = self._no_rules(self.bars)
         # (taken ones skipped above: the list is cut once, not at every step of
         # a stack thousands of segments long)
         loose = [r for r in self.loose if (round(r.x0, 2), round(r.x1, 2), round(r.y1, 2)) not in self.seen]
@@ -704,6 +712,13 @@ class _BarSearch:
         # that touch 0 too (a diverging chart's rows starting or ending there)
         if floating_stacks(loose, [], self.tol):
             return floating_stacks(self.every, self.flat, self.tol, 1)
+        # (bars all from the line of 1 on a log axis are no ranges: pdf-
+        # stress seed 23's 958ef5b62922)
+        one = self.zero
+        if one is not None and self.f.values["map"]["kind"] == "log" and self.bars and \
+                all(abs(b.foot(self.y0) - one) <= self.tol for b in self.bars) and \
+                not any(r.path.fill_rgb == b.rgb for r in loose for b in self.bars[:1]):
+            return self.bars
         return time_ranges(self.every, loose, self.y0 - self.tol, self.y1 + self.tol, self.paths) or \
             (signed_ranges(self.every, self.zero, self.tol) if self.zero is not None else []) or \
             drop_dash_feet(self.bars, loose)
@@ -723,6 +738,32 @@ class _BarSearch:
             for b in bars:
                 if abs(b.foot(y0) - y0) <= tol and abs(b.cy - zero) <= tol and not b.outline:
                     b.cy, b.base = b.foot(), b.cy
+
+    def _log_side(self) -> None:
+        """On a log axis, bars from the plot's side, none from the line of
+        1 on: one ending at 1 starts at the side too (pdf-stress seed 23's
+        821e02c95bb5, "Eel" of 1.0 read as the side's 0.25)."""
+        zero, y0, tol = self.zero, self.y0, self.tol
+        if zero is None or self.f.values["map"]["kind"] != "log" or zero <= y0 + tol or \
+                any(abs(b.foot(y0) - zero) <= tol and b.cy > zero + tol for b in self.bars) or \
+                not any(abs(b.foot(y0) - y0) <= tol and b.cy > zero + tol for b in self.bars):
+            return
+        for b in self.bars:
+            if abs(b.foot(y0) - zero) <= tol and abs(b.cy - y0) <= tol:
+                b.cy, b.base = zero, y0
+
+    def _no_rules(self, bars: list[Bar]) -> list[Bar]:
+        """The bars but for the axis line under them, a thin rectangle from
+        side to side of the plot (pdf-stress seed 18's 83e89bb37257, beside
+        its one bar; seed 23's 6cb2b2c640d5), and grid lines drawn as thin
+        rectangles from the plot's foot to its top, one at each name (seed
+        23's d50e91f87859)."""
+        if len(bars) < 2:
+            return bars
+        bars = [b for b in bars if b.size < _ACROSS_FRAC * self.w or b.cy - b.foot(self.y0) > AXIS_BAR_PT] or bars
+        wide = max(b.size for b in bars)
+        return [b for b in bars if b.size > _GRID_THIN_FRAC * wide or b.size > AXIS_BAR_PT or
+                b.foot(self.y0) > self.y0 + self.tol or b.cy < self.y1 - self.tol]
 
     def _outlined_only(self) -> None:
         """Outlined rectangles are bars when three or more, or as wide as
@@ -763,7 +804,7 @@ class _BarSearch:
         if bars and (len(bars) >= _FLAT_LINE_MIN or not named) and \
                 all(abs(b.cy - b.foot(y0)) <= _FLAT_BARS_PT for b in bars):
             return True
-        xs = [t for (t, _v), _tx in self.graph["x"].get("labels") or ()]
+        xs = [t for (t, _v), _tx in self.graph["x"]["labels"]]
         return len(bars) >= 2 and bool(xs) and not named and all(
             b.size <= AXIS_BAR_PT and b.cy - b.foot(y0) <= _TICK_BAR_PT and
             abs(b.cy - bars[0].cy) <= _FLAT_BARS_PT / 10 and

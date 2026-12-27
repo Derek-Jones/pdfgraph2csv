@@ -102,8 +102,8 @@ def label_bar_groups(g: GraphGeometry, bars: list[Symbol], texts: list[Text]) ->
     if m["kind"] == "nominal" and all(sum(1 for c, _ in m["ticks"] if lo <= c <= hi) == 1 for lo, hi, _bs in groups):
         return 0
     x0, y0, x1, y1 = g["rect"]
-    own = {id(tx) for a in ("x", "y") for _, tx in g[a].get("labels", ())}
-    size = median([tx.size for a in ("x", "y") for _, tx in g[a].get("labels", ())]
+    own = {id(tx) for a in ("x", "y") for _, tx in g[a]["labels"]}
+    size = median([tx.size for a in ("x", "y") for _, tx in g[a]["labels"]]
                   or [above_0(1.0)])
     spacing = min(b[0] - a[1] for a, b in zip(groups, groups[1:]))
     cands = []
@@ -205,6 +205,42 @@ def group_categories(g: GraphGeometry, bars: list[Symbol]) -> None:
         k = sum(1 for x in cuts if x < c)
         for b in bs:
             b.slot = (ticks[k][1], k)
+
+
+_NUMBERED_ON_FRAC = 0.02  # a group's middle on its number's tick within 2% of the ticks' step (451eed63766a: 0.0)
+_NUMBERED_MIN = 3         # three groups or more
+
+
+def groups_on_numbers(g: GraphText, bars: list[Symbol]) -> None:
+    """Groups of bars side by side, one colour each and the same colours in
+    every group, each group's middle on the tick of a whole number and a
+    group at every tick, the numbers one apart: years for categories, not
+    a scale the bars stand on at 2012.83 and 2013.17 (pdf-stress seed 1's
+    451eed63766a and 4ac3418fc0ba, gnuplot's clustered histograms).  Sets
+    b["slot"], the number as written."""
+    m = g["x"]["map"]
+    if m["kind"] != "linear" or g["rot"] or any(b.slot is not None or b.horizontal for b in bars):
+        return
+    named = sorted((c, float(v), t.text.strip()) for (c, v), t in g["x"]["labels"] if t.text and not isinstance(v, str))
+    if len(named) < _NUMBERED_MIN or len(named) != len(g["x"]["tick_pos"]) or \
+            any(not v.is_integer() for _c, v, _n in named) or any(q[1] - p[1] != 1 for p, q in zip(named, named[1:])):
+        return
+    # (by the tick each is nearest)
+    step = (named[-1][0] - named[0][0]) / (len(named) - 1)
+    groups: dict[int, list[Symbol]] = {}
+    for b in bars:
+        groups.setdefault(round((b.cx - named[0][0]) / step), []).append(b)
+    if set(groups) != set(range(len(named))):
+        return
+    rows = [sorted(gr, key=lambda b: b.cx) for _k, gr in sorted(groups.items())]
+    colours = [b.rgb for b in rows[0]]
+    if len(colours) < 2 or len(set(colours)) < len(colours) or any([b.rgb for b in r] != colours for r in rows) or \
+            any(abs((r[0].cx + r[-1].cx) / 2 - c) > _NUMBERED_ON_FRAC * step for r, (c, _v, _n) in zip(rows, named)) or \
+            any(q.cx - p.cx < p.size / 2 for r in rows for p, q in zip(r, r[1:])):
+        return
+    for k, r in enumerate(rows):
+        for b in r:
+            b.slot = (named[k][2], k)
 
 
 _SKIP_STEP_FRAC = 0.2   # bars evenly spaced: steps within 20% of the mean
@@ -427,7 +463,7 @@ def _slot_ranges(named: dict[int, str], slots: set[int]) -> dict[int, str]:
     return out
 
 
-__all__ = ["bar_groups", "group_categories", "label_bar_groups", "unlabelled_categories", "unlabelled_groups"]
+__all__ = ["bar_groups", "group_categories", "groups_on_numbers", "label_bar_groups", "unlabelled_categories", "unlabelled_groups"]
 
 
 _DIVIDER_SPAN = 0.8      # a divider runs across 80% of the plot's height or more (Krueger_PhD-066: all of it)

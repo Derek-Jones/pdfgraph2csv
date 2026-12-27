@@ -9,6 +9,7 @@ import sys
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
+from ..colours import is_coloured
 from ..geometry import exact_sum, least_squares, median, mid_x, mid_y, path_bbox
 from ..model import (
     Axis,
@@ -16,12 +17,14 @@ from ..model import (
     Line,
     Orient,
     Path,
+    Pt,
     Text,
     is_nominal,
     label_box,
     number_of,
     up_of,
 )
+from ..parse import parse_number
 from ..parts import filled_rects
 from ..spatial import SortedIndex
 from ..text.labels import label_anchor, label_middle
@@ -90,20 +93,25 @@ def detect_tickless_axes(s: AxisSearch) -> None:
             noms = [b for b in axes if b["orient"] == orient and is_nominal(b) and abs(b["pos"] - pos) <= 1.0 and
                     b["lo"] < hi and lo < b["hi"]]
             if noms and orient == "x":
-                most = max(len(b.get("labels") or ()) for b in noms)
+                most = max(len(b["labels"]) for b in noms)
                 trial = [b for b in axes if not any(b is t for t in there) and not any(b is t for t in noms)]
                 if category_label_ticks_axis(orient, Line(lo, hi, pos), trial, debug, page=page) and \
-                        len(trial[-1].get("labels") or ()) > (most if len(noms) >= _FRAGMENTS_MIN else _FRAGMENT_GAIN * most):
+                        len(trial[-1]["labels"]) > (most if len(noms) >= _FRAGMENTS_MIN else _FRAGMENT_GAIN * most):
                     axes[:] = trial
                     continue
             # (an axis made of two "ticks" - the frame's side lines - and
             # two labels near them gives way to a longer row of labels)
-            if any(is_nominal(b) or b["map"].get("n", 0) > 2 for b in there):
+            # (and so does one of numbers taken for names, on bars' sides of
+            # one length: King_PhD-248's "200", "400" and "600" of 0 ... 2200)
+            if any((is_nominal(b) and any(parse_number(n) is None for _c, n in b["map"]["ticks"])) or
+                   (not is_nominal(b) and b["map"].get("n", 0) > 2) for b in there):
                 continue
             others = [b for b in axes if not any(b is t for t in there)]
             trial = list(others)
             if label_ticks_axis(orient, Line(lo, hi, pos), numeric, trial, debug, page=page) and \
                     trial[-1]["map"].get("n", 0) > max([b["map"].get("n", 0) for b in there] or [0]):
+                if orient == "y" and _ruled_past(trial[-1], hs_lines):
+                    continue
                 axes[:] = trial
             elif not there:
                 # category labels (words, or outlines that cannot be read)
@@ -117,7 +125,7 @@ def detect_tickless_axes(s: AxisSearch) -> None:
                                                   small=(lo, hi, pos) in small, least=least):
                     if not grouped_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page):
                         number_category_ticks_axis(orient, Line(lo, hi, pos), axes, debug, page=page)
-                elif orient == "x" and len(axes) == n0 + 1 and len(axes[n0].get("labels") or ()) == 1 and \
+                elif orient == "x" and len(axes) == n0 + 1 and len(axes[n0]["labels"]) == 1 and \
                         _ruled_for_below(axes[n0], axes[:n0], vs_lines):
                     del axes[n0]
                 elif (rival := _rival_line(orient, Line(lo, hi, pos), axes[n0:], lines, s.texts, s.paths)) is not None:
@@ -140,8 +148,22 @@ def detect_tickless_axes(s: AxisSearch) -> None:
         if not label_ticks_axis("x", line, numeric, axes, debug, page=page):
             n0 = len(axes)
             if category_label_ticks_axis("x", line, axes, debug, page=page, least=_CORNER_CATS) and len(axes) == n0 + 1 and \
-                    len(axes[n0].get("labels") or ()) == 1 and _ruled_for_below(axes[n0], axes[:n0], vs_lines):
+                    len(axes[n0]["labels"]) == 1 and _ruled_for_below(axes[n0], axes[:n0], vs_lines):
                 del axes[n0]
+
+
+_PAST_PT = 1.0         # n9qCEP9fd2QoJRYZr-010: grid lines run on past a bar's side by over 1 pt (5.3), ending before the numbers
+
+
+def _ruled_past(a: Axis, levels: Sequence[Line]) -> bool:
+    """Do three of the grid lines at the numbers of a y scale without ticks,
+    or more, run across its line and on, to end just before the numbers:
+    the line is a bar's side, the scale stands at the grid's end
+    (second_scales finds it there: n9qCEP9fd2QoJRYZr-010's last white bar
+    beside "0.00%" ... "25.00%")?"""
+    pos = a["pos"]
+    near = min(t.bbox[0] for _c, t in a["labels"])
+    return sum(1 for lo, hi, y in levels if lo < pos - _PAST_PT and pos + _PAST_PT < hi <= near and a["lo"] - _PAST_PT <= y <= a["hi"] + _PAST_PT) >= _RULED_MIN
 
 
 _RULED_MIN = 3         # pdf-stress seed 13, ff266e055f49: three labelled grid lines or more (5)
@@ -154,7 +176,7 @@ def _ruled_for_below(a: Axis, axes: list[Axis], uprights: Sequence[Line]) -> boo
     column (pdf-stress seed 13's ff266e055f49: ggplot2's 3 by 3 facets of
     one scale, "P7" between the second row and the third)?"""
     for b in axes:
-        if b["orient"] != "x" or is_nominal(b) or b["pos"] >= a["pos"] or len(b.get("labels") or ()) < _RULED_MIN or \
+        if b["orient"] != "x" or is_nominal(b) or b["pos"] >= a["pos"] or len(b["labels"]) < _RULED_MIN or \
                 max(abs(b["lo"] - a["lo"]), abs(b["hi"] - a["hi"])) > _RULED_PT:
             continue
         if all(any(abs(ln[2] - c) <= _RULED_PT and ln[0] <= a["pos"] + _RULED_PT and ln[1] >= a["pos"] + FRAME_MIN_PT for ln in uprights)
@@ -172,6 +194,7 @@ _OPEN_LABELS_MIN = 3     # fc1c63da4776 (pdf-stress seed 14): a y scale with no 
 _COLUMN_MIN = 3          # a bare column of numbers: three or more (2305.04309v2-013: 4)
 _COLUMN_FOOT_EMS = 1.0   # its lowest level with the x axis line, within a label size (0.1)
 _COLUMN_GAP_EMS = 3.0    # its right edge within 3 label sizes left of the axis's start (1.2)
+_COLUMN_AXIS_PT = 18.0   # no y axis within 18 pt of there already (three sizes of a 6 pt label)
 _COLUMN_EDGE_PT = 1.0    # set flush right: right edges within 1 pt (0.0)
 
 
@@ -185,9 +208,9 @@ def detect_label_column_axes(s: AxisSearch) -> None:
     start, as high as the column (label_ticks_axis)."""
     axes, numeric, debug, page = s.axes, s.numeric, s.debug, s.page
     taken = labels_in_use(axes, strong=True)
-    for xa in [a for a in axes if a["orient"] == "x" and a.get("has_line")]:
+    for xa in [a for a in axes if a["orient"] == "x" and a["has_line"]]:
         x0, pos = xa["lo"], xa["pos"]
-        if any(a["orient"] == "y" and abs(a["pos"] - x0) <= _COLUMN_GAP_EMS * 6.0 and
+        if any(a["orient"] == "y" and abs(a["pos"] - x0) <= _COLUMN_AXIS_PT and
                a["lo"] - 1.0 <= pos <= a["hi"] + 1.0 for a in axes):
             continue
         col = [t for t in numeric if id(t) not in taken and not t.rotated and
@@ -230,7 +253,7 @@ def detect_label_row_axes(s: AxisSearch) -> None:
     from the y axis's foot to the last label (label_ticks_axis)."""
     axes, numeric, debug, page = s.axes, s.numeric, s.debug, s.page
     taken = labels_in_use(axes, strong=True)
-    for ya in [a for a in axes if a["orient"] == "y" and a.get("has_line") and not is_nominal(a) and
+    for ya in [a for a in axes if a["orient"] == "y" and a["has_line"] and not is_nominal(a) and
                a["map"].get("n", 0) >= RUN_MIN_TICKS]:
         pos, foot = ya["pos"], ya["lo"]
         if any(a["orient"] == "x" and a["hi"] > pos and a["lo"] < pos + (ya["hi"] - foot) and
@@ -277,7 +300,7 @@ def _rival_line(orient: Orient, line: Line, made: list[Axis],
     (2411.16433v1-050's panel B: its x labels between the frame's bottom
     and the top of the legend box under it, the box's line no longer than
     the row of labels - the frame's bottom is the axis)."""
-    if len(made) != 1 or not made[0].get("labels"):
+    if len(made) != 1 or not made[0]["labels"]:
         return None
     lo, hi, pos = line
     k = 1 if orient == "x" else 0
@@ -329,7 +352,7 @@ def _off_their_rows(orient: Orient, axes: list[Axis]) -> set[int]:
     out = set()
     k = 1 if orient == "y" else 0
     for a in axes:
-        labels = [t for _v, t in a.get("labels") or [] if not t.rotated]
+        labels = [t for _v, t in a["labels"] if not t.rotated]
         if a["orient"] == orient or len(labels) < RUN_MIN_TICKS:
             continue
         ref = median(t.bbox[k] for t in labels)
@@ -466,7 +489,7 @@ def label_ticks_axis(orient: Orient, line: Line, numeric: list[Text], axes: list
         cs = _snap_to_lines(cs, orient, line, median(t.size for _, t, _ in row), page=page)
     vals = [number_of(t) for _, t, _ in row]   # (labels in `numeric` only)
     placed = not slanted and _placed_by_value(cs, vals, [t for _, t, _ in row])
-    if not slanted and not placed and not evenly_spaced(cs):
+    if not slanted and not placed and not evenly_spaced(cs, _LABELS_EVEN if len(cs) >= _LABELS_EVEN_MIN else _EVEN_FEW):
         return False
     steps = [q - p for p, q in zip(vals, vals[1:])]
     if placed:
@@ -493,6 +516,9 @@ def label_ticks_axis(orient: Orient, line: Line, numeric: list[Text], axes: list
     return ok
 
 
+_LABELS_EVEN = 0.07       # five labels or more evenly set within 7% (Memory_systems_cacheDRAMdisk-895: "16" off its place under small panels, 0.063)
+_LABELS_EVEN_MIN = 5
+_EVEN_FEW = 0.05          # fewer, within 5%
 _ACROSS_LABELS = 5         # pdf-stress seed 13, d073bc8968f2: the plot's other side scaled by five labels or more (6)
 
 
@@ -501,7 +527,7 @@ def _scaled_across(axes: list[Axis], orient: Orient, line: Line) -> bool:
     line, the two joined by an axis across?  Two numbers here are then
     strays (the "(s)" of the plot above's "Time (s)", drawn as outlines,
     read as "131" beside a "0")."""
-    return any(a["orient"] == orient and not is_nominal(a) and len(a.get("labels") or ()) >= _ACROSS_LABELS and
+    return any(a["orient"] == orient and not is_nominal(a) and len(a["labels"]) >= _ACROSS_LABELS and
                abs(a["lo"] - line.lo) <= 1.0 and abs(a["hi"] - line.hi) <= 1.0 and
                any(b["orient"] != orient and {round(b["lo"]), round(b["hi"])} == {round(a["pos"]), round(line.pos)} for b in axes)
                for a in axes)
@@ -560,7 +586,6 @@ def _placed_by_value(cs: list[float], vals: list[float], texts: list[Text]) -> b
 _SAMPLE_GAP_EMS = 1.5     # a legend name's line sample ends within 1.5 font sizes before it
 _SAMPLE_LEVEL_EMS = 0.5   # level with its middle within half a font size
 _SAMPLE_LEN_PT = (5.0, 60.0)  # a line sample 5 to 60 pt long
-_SAMPLE_COLOUR = 0.2      # clearly coloured: channels differ by over 0.2
 _SAMPLE_NAMES_MIN = 3     # three names or more, each with a sample of its own colour
 
 
@@ -657,7 +682,7 @@ def _line_samples(page: Page) -> dict[int, list[tuple[float, float, tuple[float,
     out: dict[int, list[tuple[float, float, tuple[float, ...]]]] = {}
     for p in drawn.paths:
         c = p.stroke_rgb
-        if not p.stroke or c is None or max(c) - min(c) <= _SAMPLE_COLOUR:
+        if not p.stroke or c is None or not is_coloured(c):
             continue
         for sp in p.subpaths:
             if len(sp.segs) != 1:
@@ -677,7 +702,7 @@ _BEYOND_INNER_FRAC = 0.5  # Thesis_SJ_Final2020-101: a nearer line within this o
 _INNER_GAP_TIMES = 2.0  # an axis inside a chart's border: up to twice the border's gap off the labels (2305.04309v2-013: 1.2)
 
 
-def _nearer_line_beyond(orient: Orient, line: Line, c: float, near: float, far: float, gap: float, *, page: Page) -> bool:
+def _nearer_line_beyond(orient: Orient, line: Line, c: float, near: Pt, far: float, gap: Pt, *, page: Page) -> bool:
     """Does a label (spanning near ... far across the line, at c along it)
     stand between this line and a nearer parallel line with the same ends
     (within 5% of its length: the side of a plot beside it, not a bar's
@@ -891,11 +916,11 @@ def _across_open_plot(line: Line, axes: list[Axis], uprights: Sequence[Line]) ->
     seed 14's fc1c63da4776)?"""
     lo, hi, pos = line
     for a in axes:
-        if a["orient"] != "y" or a["has_line"] or is_nominal(a) or a["map"].get("n", 0) < _OPEN_LABELS_MIN or not a.get("tick_pos"):
+        if a["orient"] != "y" or a["has_line"] or is_nominal(a) or a["map"].get("n", 0) < _OPEN_LABELS_MIN or not a["tick_pos"]:
             continue
         for near, far in ((lo, hi), (hi, lo)):
             # (a scale with no line is placed at its ticks' far ends)
-            if min(abs(a["pos"] - far), abs(abs(a["pos"] - far) - (a.get("tick_len") or 0.0))) <= _CORNER_PT and any(
+            if min(abs(a["pos"] - far), abs(abs(a["pos"] - far) - a["tick_len"])) <= _CORNER_PT and any(
                     abs(v[2] - near) <= _CORNER_PT and abs(v[0] - pos) <= _CORNER_PT and v[1] >= max(a["tick_pos"]) and
                     min(a["tick_pos"]) >= pos for v in uprights):
                 return True
@@ -924,7 +949,7 @@ def _at_foot(line: Line, axes: list[Axis], uprights: Sequence[Line], *, page: Pa
     # tick: Octave's one bar through pdftocairo - pdf-stress seed 20's
     # 12d05f28b6c7, its name "Ant" no axis)
     ticked = any(b["orient"] == "x" and abs(b["pos"] - pos) <= _CORNER_PT and
-                 (b.get("tick_len") or 0.0) <= _FOOT_TICK_LEN_PT and
+                 b["tick_len"] <= _FOOT_TICK_LEN_PT and
                  sum(1 for t in b["tick_pos"] if inner(t)) >= 2 for b in page.axis_facts.bare_axes)
 
     def reach(a: Axis) -> float:
@@ -933,10 +958,10 @@ def _at_foot(line: Line, axes: list[Axis], uprights: Sequence[Line], *, page: Pa
         the corner, outwards, on a line not otherwise ticked: matplotlib's tick of 0 at the foot of a
         one-bar chart ran the x line 3.5 pt left of the y axis (one-bar-
         134656f72cc6, pdf-stress)."""
-        L = a.get("tick_len") or 0.0
+        L = a["tick_len"]
         # (or right of it, the scale at the right: stress-mpl-one-bar-right)
         if L and min(abs(a["pos"] - lo - L), abs(hi - a["pos"] - L)) <= _CORNER_PT and not ticked and \
-                any(abs(t - pos) <= _CORNER_PT for t in a.get("tick_pos") or ()):
+                any(abs(t - pos) <= _CORNER_PT for t in a["tick_pos"]):
             return 0.0
         return min(abs(a["pos"] - lo), abs(a["pos"] - hi))
     x_ticks = [t for b in page.axis_facts.bare_axes if b["orient"] == "x" and abs(b["pos"] - pos) <= _CORNER_PT

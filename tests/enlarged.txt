@@ -1,0 +1,35 @@
+# The pages read at other sizes by tests/check_enlarged.py --sample (a case
+# of tests/run_tests.sh): one of each kind of axis and of graph, from
+# different drawing tools.  Their points must be the same half as large, a
+# quarter larger and twice as large.
+#
+# PDF (tests/data)                  | axes                                        | graph
+mpl-two-label-scales.pdf            | linear; two labels only                     | scatter
+mpl-two-panels-log.pdf              | log (powers of ten)                         | scatter, two panels
+mpl-log2.pdf                        | log, base 2                                 | scatter
+mpl-scale-symlog.pdf                | symmetric log                               | scatter
+mpl-scale-logit.pdf                 | logit                                       | scatter
+gg-probit-three-labels.pdf          | probability                                 | scatter
+mpl-tick-datetime.pdf               | dates with clock times                      | line with markers
+gg-month-day-dates.pdf              | months and days                             | line
+stress-ggplot-month-names.pdf       | names of months                             | pointrange
+mpl-twin-axes.pdf                   | two y scales                                | scatter
+mpl-combo-facet-broken.pdf          | broken                                      | scatter
+mpltest-bar-three.pdf               | names on x                                  | bars
+stress-excel-hbar-ticks.pdf         | years on y, values below 0, minus signs     | lying bars (Excel)
+stress-gnuplot-grouped-years.pdf    | whole years                                 | grouped bars (gnuplot)
+mpl-marimekko.pdf                   | percentages both ways                       | stacked bars of uneven width, legend beside the plot
+stress-bars-behind-inset.pdf        | linear                                      | histogram behind an inset
+mpl-line-errorbars.pdf              | linear                                      | line with error bars
+stress-gg-area-stack.pdf            | linear; panels                              | stacked areas (ggplot2)
+mpltest-boxplot-one.pdf             | one name                                    | box plot
+stress-lattice-bwplot.pdf           | names on y                                  | lying box plots (lattice)
+stress-r-tikz-notches.pdf           | names on x                                  | notched box plots (base R, tikz)
+gg-violin-dodged.pdf                | names on x                                  | violins side by side (ggplot2)
+stress-heat-maps-one-row.pdf        | names both ways                             | heat maps, a colour bar between
+mpl-hexbin.pdf                      | linear, colour bar                          | hexagonal bins
+mpl-polar.pdf                       | angle and radius                            | polar
+mpl-radar.pdf                       | spokes                                      | radar
+mpl-ternary.pdf                     | three sides of a triangle                   | ternary
+stress-corner-tick-lattice.pdf      | shared, labelled at the edges only          | lattice of grouped bars
+stress-turned-scatter.pdf           | linear, page turned                         | scatter

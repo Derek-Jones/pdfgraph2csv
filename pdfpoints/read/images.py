@@ -15,7 +15,7 @@ from typing import Any
 
 from pdfminer.pdftypes import resolve1
 
-from ..model import RGB, ColourStrip
+from ..model import RGB, ColourStrip, Matrix
 from ..untrusted import tolerate
 
 
@@ -176,17 +176,25 @@ _WHITE = 0.95  # pixels lighter than 0.95 in every channel are background
 
 def _rgb_pixels(data: bytes, comps: int, count: int) -> list[RGB]:
     """The first `count` pixels of 8-bit data of 1 (grey), 3 (RGB) or 4
-    (CMYK) components each, as RGB 0..1."""
+    (CMYK) components each, as RGB 0..1.  Pixels of one colour share one
+    tuple (1529145-001: a scanned page of 8.4 million grey pixels, a tuple
+    each, held 740 MB)."""
+    if comps == 1:
+        greys: list[RGB] = [(v / 255.0,) * 3 for v in range(256)]
+        return [greys[v] for v in data[:count]]
+    known: dict[bytes, RGB] = {}
     rgb: list[RGB] = []
-    for k in range(count):
-        px = data[k * comps:(k + 1) * comps]
-        if comps == 1:
-            rgb.append((px[0] / 255.0,) * 3)
-        elif comps == 3:
-            rgb.append((px[0] / 255.0, px[1] / 255.0, px[2] / 255.0))
-        else:
-            c, m, y, kk = (v / 255.0 for v in px)
-            rgb.append(((1 - c) * (1 - kk), (1 - m) * (1 - kk), (1 - y) * (1 - kk)))
+    for k in range(0, count * comps, comps):
+        px = data[k:k + comps]
+        colour = known.get(px)
+        if colour is None:
+            if comps == 3:
+                colour = (px[0] / 255.0, px[1] / 255.0, px[2] / 255.0)
+            else:
+                c, m, y, kk = (v / 255.0 for v in px)
+                colour = ((1 - c) * (1 - kk), (1 - m) * (1 - kk), (1 - y) * (1 - kk))
+            known[px] = colour
+        rgb.append(colour)
     return rgb
 
 
@@ -300,10 +308,10 @@ _STRIP_EDGE = 2           # its 2 edge pixels each side may blend into the page 
 _STRIP_EVEN_WIDE = 0.06   # its rows even within 0.06 of their middle pixel (10.1515_lingvan-2022-0035-004: 0.051)
 
 
-def colour_strip(image: tuple | None) -> ColourStrip | None:
+def colour_strip(image: tuple | None, ctm: Matrix) -> ColourStrip | None:
     """A long thin image (read_image's (w, h, rgb, alpha)) whose every row
     across it is one colour (within 0.02): a colour bar's gradient,
-    {"w", "h", "rgb"} along its length (one pixel across); else None.
+    its colours along its length (one pixel across), placed by `ctm`; else None.
     matplotlib draws its bars as such images (2308.04785-006: 47 x 945
     indexed pixels); ggplot's are one pixel wide already."""
     if not image:
@@ -322,4 +330,4 @@ def colour_strip(image: tuple | None) -> ColourStrip | None:
         if any(max(abs(a - b) for a, b in zip(px, ref)) > lim for px in row):
             return None
     mid = [row[len(row) // 2] for row in rows]
-    return {"w": 1, "h": h, "rgb": mid} if h >= w else {"w": w, "h": 1, "rgb": mid}
+    return {"w": 1 if h >= w else w, "h": h if h >= w else 1, "rgb": mid, "ctm": ctm}

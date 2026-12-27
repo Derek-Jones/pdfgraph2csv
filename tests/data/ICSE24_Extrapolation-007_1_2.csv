@@ -1499,6 +1499,7 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,2,box-median,Our approach,0,0.5,t0 = 62.5hrs,0.152,readelf,darkturquoise,#00bfc4
 1,2,box-q3,Our approach,0,0.5,t0 = 62.5hrs,0.419,readelf,darkturquoise,#00bfc4
 1,2,box-max,Our approach,0,0.5,t0 = 62.5hrs,1.19,readelf,darkturquoise,#00bfc4
+1,2,filled-rectangle,Chao and Jost approach,1,0.75,t0 = 62.5hrs,-8.934,readelf,salmon,#f8766d
 1,2,box-min,Chao and Jost approach,0,0.75,t0 = 62.5hrs,-0.169,readelf,salmon,#f8766d
 1,2,box-q1,Chao and Jost approach,0,0.75,t0 = 62.5hrs,0.283,readelf,salmon,#f8766d
 1,2,box-median,Chao and Jost approach,0,0.75,t0 = 62.5hrs,0.486,readelf,salmon,#f8766d
@@ -1529,6 +1530,7 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,co
 1,2,box-median,Our approach,0,1.5,t0 = 62.5hrs,-0.285,readelf,darkturquoise,#00bfc4
 1,2,box-q3,Our approach,0,1.5,t0 = 62.5hrs,0.123,readelf,darkturquoise,#00bfc4
 1,2,box-max,Our approach,0,1.5,t0 = 62.5hrs,0.862,readelf,darkturquoise,#00bfc4
+1,2,filled-rectangle,Our approach,1,2,t0 = 62.5hrs,-8.934,readelf,darkturquoise,#00bfc4
 1,2,box-min,Chao and Jost approach,0,2,t0 = 62.5hrs,-1.252,readelf,salmon,#f8766d
 1,2,box-q1,Chao and Jost approach,0,2,t0 = 62.5hrs,-0.694,readelf,salmon,#f8766d
 1,2,box-median,Chao and Jost approach,0,2,t0 = 62.5hrs,-0.436,readelf,salmon,#f8766d

@@ -3,7 +3,7 @@ set a label glyph by glyph, in pieces out of order, or spaced: Excel,
 InDesign, LaTeX, cairo, matplotlib), exponents and subscripts joined to
 their bases, numbers set apart in one run split, and the values words
 take as a whole ("2.00B" among millions is billions; SPICE's "200m" is
-milli: producers/habits/spice.py).
+milli: milli.py).
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from ..parse import (
     parse_pair,
 )
 from ..scope import once_a_page
+from .accents import join_accents
 
 
 def power_base(s: str) -> bool:
@@ -318,7 +319,7 @@ def _slanted_range(o: Text, t: Text) -> bool:
 _RANGE_GAP_EMS = (0.3, 1.5)  # a missing dash's gap: 0.3 to 1.5 sizes (2505.12925v1-009: 1.0)
 
 
-_TIMES_TEN = re.compile(r"\d\s*[\u00d7\u00b7\u22c5]\s*10\s*$")
+_TIMES_TEN = re.compile(r"\d\.?\s*[\u00d7\u00b7\u22c5]\s*10\s*$")
 _SIGNED = re.compile(r"\s*[-\u2212+]\d+\s*")
 
 
@@ -348,10 +349,19 @@ def _along_end(o: Text, t: Text) -> Point:
     return o.p1
 
 
+def _joined(o: Text, t: Text, text: str) -> Text:
+    """Texts o and t as one, reading `text`, from o's start to t's end."""
+    out = o.copy()
+    out.text, out.p1 = text, t.p1
+    if o.glyphs is not None and t.glyphs is not None:
+        out.glyphs = o.glyphs + t.glyphs
+    return out
+
+
 def merge_texts(texts: list[Text]) -> list[Text]:
     """Join text pieces that continue each other on the same baseline."""
     out: list[Text] = []
-    texts = [_forwards(t) for t in _join_exponent_signs(texts)]
+    texts = [_forwards(t) for t in _join_exponent_signs(join_accents(texts))]
     raised: Text | None = None                  # the exponent just joined to out's last text
     for t in texts:
         exponent, raised = raised, None
@@ -408,33 +418,17 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             if not apart_numbers and (abs(t.size - o.size) < _SAME_SIZE_FRAC * max(t.size, 1e-6) and
                     d < gap * max(t.size, 1e-6) and t.text.strip() and
                     o.text.strip() and not _apart_forms(o, t) and not t.apart):
-                o = o.copy()
                 # (a spaced operator keeps its space: "G = 0.9")
-                if spaced and d >= _WORD_GAP_EMS * max(t.size, 1e-6) and not o.text.endswith(" ") \
-                        and not t.text.startswith(" "):
-                    o.text = o.text + " "
-                o.text = o.text + text_of(t)
-                o.p1 = t.p1
-                if o.glyphs is not None and t.glyphs is not None:
-                    o.glyphs = o.glyphs + t.glyphs
-                out[-1] = o
+                space = " " if spaced and d >= _WORD_GAP_EMS * max(t.size, 1e-6) and not o.text.endswith(" ") \
+                    and not t.text.startswith(" ") else ""
+                out[-1] = _joined(o, t, o.text + space + text_of(t))
                 continue
             if _slanted_range(o, t):
-                o = o.copy()
-                o.text = o.text.strip() + "-" + text_of(t).strip()
-                o.p1 = t.p1
-                o.value = None
-                if o.glyphs is not None and t.glyphs is not None:
-                    o.glyphs = o.glyphs + t.glyphs
-                out[-1] = o
+                out[-1] = _joined(o, t, o.text.strip() + "-" + text_of(t).strip())
+                out[-1].value = None
                 continue
             if _next_slanted_word(o, t):
-                o = o.copy()
-                o.text = o.text.rstrip() + " " + text_of(t).lstrip()
-                o.p1 = t.p1
-                if o.glyphs is not None and t.glyphs is not None:
-                    o.glyphs = o.glyphs + t.glyphs
-                out[-1] = o
+                out[-1] = _joined(o, t, o.text.rstrip() + " " + text_of(t).lstrip())
                 continue
             # small capitals: "F" then a smaller "ULL" on the same baseline,
             # touching it (LaTeX \textsc: the word keeps the larger size)
@@ -442,12 +436,7 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             if (_SMALLCAP_LO * o.size <= t.size <= _SMALLCAP_HI * o.size and ts.isalpha() and
                     ts.isupper() and os_[-1:].isalpha() and os_[-1:].isupper() and
                     d < _WORD_GAP_EMS * o.size and not t.text[:1].isspace()):
-                o = o.copy()
-                o.text = o.text + text_of(t)
-                o.p1 = t.p1
-                if o.glyphs is not None and t.glyphs is not None:
-                    o.glyphs = o.glyphs + t.glyphs
-                out[-1] = o
+                out[-1] = _joined(o, t, o.text + text_of(t))
                 continue
             # superscript exponent, e.g. "10" followed by a smaller raised "3"
             raise_ = ((t.p0[0] - o.p1[0]) * up_of(o)[0] +

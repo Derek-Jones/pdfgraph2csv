@@ -1,0 +1,10 @@
+# pdf-stress's programs keep the %-formatting of pdf-habits.sh's programs
+# (UP031); every other rule as for the package.  from-pdf-habits/ holds
+# pdf-habits.sh's own programs, copied unchanged by sync.py: not checked
+# here.  Check with
+#   ruff check pdf-stress
+extend = "../ruff.toml"
+extend-exclude = ["from-pdf-habits"]
+
+[lint]
+extend-ignore = ["UP031"]

@@ -197,6 +197,13 @@ killed). Write a **streaming tokenizer** that yields one
   Type 3 glyph procedure (Chrome's and cairo's copies: m/l/h or re,
   filled, cairo's q ... Q and stray move allowed) - matplotlib's offset
   "+1e6" in the user's pgf/XeLaTeX and Chrome sigdigits PDFs.
+* **A map of spaces** (1-s2.0-S1877050923012188-main-002): a ToUnicode map
+  that calls every glyph a space, those with an outline too, is passed over:
+  a one-byte font's characters are its encoding's, a CID font's its
+  program's or known by their shapes.
+* **Cmsy10**: matplotlib's TrueType copy of TeX's symbol font keeps TeX's
+  codes 0 to 15 at 0xA1 on, mapped to Latin-1: read as TeX's (220222_2-166's
+  "(°C)" was "(± C)").
 * **Glyphs nothing names** (no ToUnicode entry or one of U+FFFD, no cmap,
   no glyph names) are drawn as their filled outlines and read by shape as
   outlined text: a CID font's from its TrueType or CFF program, a Type 3

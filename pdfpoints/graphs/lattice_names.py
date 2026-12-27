@@ -4,12 +4,14 @@ letters, headings, titles, descriptions, or their places alone."""
 from __future__ import annotations
 
 import re
-from typing import Callable, NamedTuple
+from typing import Callable, Literal, NamedTuple
 
+from ..colours import is_grey
 from ..geometry import height, mid_x, mid_y, path_bbox, width
-from ..model import Axis, GraphText, Path, Text, is_nominal
+from ..model import Axis, Box, GraphText, Orient, Path, Text, is_nominal
 from ..panel_grid import Arrangement, ranks
 from ..text.axis_ends import end_texts
+from ..text.captions import SUBFIG_LABEL, SUBFIG_RE
 from .facets import category_names
 from .lattice_pairs import (
     BY_COLOUR,
@@ -39,6 +41,7 @@ from .panel_headings import (
     paired_headings,
     row_lines,
 )
+from .twin_axes import axis_title
 
 _CORNER_LINES = 1.5      # a panel's corner name: its foot within 1.5 of its size over the plot (J3-009)
 _CORNER_LEFT_FRAC = 0.35  # starting from 0.35 of the plot's width left of it, over its y labels (J3-009: 0.3)
@@ -46,6 +49,7 @@ _CORNER_SAME_PT = 1.5    # at one place on every panel of a block, within 1.5 pt
 _DESCRIBED_MIN = 2       # described panels: two rows and two columns or more (dpqv-049)
 _X_LABELS_MIN = 2        # 2612.26678v1-016: panels labelled along x, two labels or more (5)
 _MARGIN_REACH_EMS = 6.0  # 2610.03095v1-019: a row's turned name ending within 6 of its size left of the row (5.6: 30 pt at 5.4 pt)
+_MARGIN_WIDE_FRAC = 0.5   # level names beside the rows: up to half a panel wide, no text of the page (Memory_systems_cacheDRAMdisk-895: 0.12)
 _MARGIN_CENTRE_FRAC = 0.25  # 2610.03095v1-019: centred on the row within a quarter of its height (0.0)
 _ALIKE_FRAC = 0.05       # 2612.26678v1-016: panels of one size, within 5% (0.01)
 _GAP_TITLE_EMS = 2.5     # a panel's title: its foot within 2.5 of its size over the plot (RAPL_in_Action_Experiences-022: 0.5)
@@ -55,7 +59,7 @@ _GAP_TITLE_CENTRE = 0.25  # centred on the panel within a quarter of its width (
 def _tick_values(a: Axis) -> list[float]:
     """The values of a number axis's labels, in order ([] for a category
     axis)."""
-    return [] if is_nominal(a) else sorted(float(v) for (_c, v), _t in a.get("labels") or ())
+    return [] if is_nominal(a) else sorted(float(v) for (_c, v), _t in a["labels"])
 
 
 def _same_x_labels(g: GraphText, h: GraphText) -> bool:
@@ -72,6 +76,26 @@ def _declared(pairs: list[Pair]) -> bool:
 
 def _row_pairs(pairs: list[Pair]) -> list[Pair]:
     return [p for p in pairs if p[0] == "row"]
+
+
+def _flush_names(block: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
+    """The names starting at the left side of every panel's plot (within
+    1.5 pt), just over it, all different, where the panels have no titles
+    but notes inside their plots: {id(panel): name}, or None
+    (SingleLetter17ICPC-004's "Perl", "Java", "PHP", "C" and "JS" over
+    histograms holding "max=117", "max=115" ...)."""
+    out: dict[int, str] = {}
+    for g in block:
+        x0, y0, x1, y1 = g["rect"]
+        if g.get("title") and not any(t.text.strip() == g["title"] and x0 < t.center[0] < x1 and y0 < t.center[1] < y1 for t in texts):
+            return None
+        over = [t for t in texts if t.text.strip() and not t.rotated and t.value is None and
+                0 <= t.bbox[1] - y1 <= _CORNER_LINES * t.size and
+                min(abs(t.bbox[0] - x0), abs(t.bbox[0] - g["y"]["pos"])) <= _CORNER_SAME_PT]
+        if len(over) != 1:
+            return None
+        out[id(g)] = over[0].text.strip()
+    return out if _named_apart(list(out.values())) else None
 
 
 def _corner_names(block: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
@@ -149,6 +173,18 @@ def _panel_letters(block: list[GraphText], texts: list[Text]) -> dict[int, str] 
     return out
 
 
+_WORD_RE = re.compile(r"[^\W\d]")   # a letter
+
+
+def _over_column(g: GraphText, texts: list[Text]) -> str:
+    """The quantity centred just over panel g, which is no title ("90nm";
+    "" if none, or a bare number)."""
+    x0, _y0, x1, y1 = g["rect"]
+    over = " ".join(t.text.strip() for t in texts if t.value is not None and not t.rotated and abs(mid_x(t.bbox) - (x0 + x1) / 2) <= _MARGIN_CENTRE_FRAC * (x1 - x0) and
+                    0 <= t.bbox[1] - y1 <= _HEAD_COL_EMS * t.size)
+    return over if _WORD_RE.search(over) else ""
+
+
 def _margin_names(block: list[GraphText], texts: list[Text]) -> dict[int, tuple[str, str]] | None:
     """The names of a grid's columns and rows set in its margins, with no
     strips: a full grid of two rows and two columns or more, the top row's
@@ -158,13 +194,15 @@ def _margin_names(block: list[GraphText], texts: list[Text]) -> dict[int, tuple[
     outermost there, all different: {id(panel): (its column's name, its
     row's name)}, or None (the user's 2610.03095v1-019: sixteen heat maps,
     the judges named over the columns, the peers turned at the left of the
-    rows, Judge and Peer over all)."""
+    rows, Judge and Peer over all).  Or level names there, of a line or two,
+    and quantities over the columns, which are no titles (Memory_systems_
+    cacheDRAMdisk-895: "90nm" to "32nm", "16 kB" to "512 kB")."""
     grid = _full_grid(block)
     if grid is None:
         return None
     cols, rows = grid
     nc, nr = len(set(cols)), len(set(rows))
-    top = {c: g["title"] for g, c, r in zip(block, cols, rows) if r == 1}
+    top = {c: g["title"] or _over_column(g, texts) for g, c, r in zip(block, cols, rows) if r == 1}
     if not all(top.values()) or len(set(top.values())) != nc or \
             any(g.get("title") for g, r in zip(block, rows) if r != 1):
         return None
@@ -177,9 +215,15 @@ def _margin_names(block: list[GraphText], texts: list[Text]) -> dict[int, tuple[
                  height(t.bbox) > width(t.bbox) and t.bbox[2] <= x0 and
                  x0 - t.bbox[2] <= _MARGIN_REACH_EMS * t.size and
                  abs(mid_y(t.bbox) - cy) <= _MARGIN_CENTRE_FRAC * h]
-        if not names:
+        if names:
+            side[r] = min(names, key=lambda t: t.bbox[0]).text.strip()
+            continue
+        labels = {id(t) for _v, t in first["y"]["labels"]}
+        words = [t for t in texts if t.text.strip() and not t.rotated and id(t) not in labels and
+                 0 <= x0 - t.bbox[2] <= _MARGIN_REACH_EMS * t.size and width(t.bbox) <= _MARGIN_WIDE_FRAC * width(first["rect"]) and y0 - t.size <= mid_y(t.bbox) <= y1 + t.size]
+        side[r] = " ".join(t.text.strip() for t in sorted(words, key=lambda t: (-round(t.bbox[1]), t.bbox[0])))
+        if not _WORD_RE.search(side[r]):
             return None
-        side[r] = min(names, key=lambda t: t.bbox[0]).text.strip()
     if len(set(side.values())) != nr:
         return None
     return {id(g): (top[c], side[r]) for g, c, r in zip(block, cols, rows)}
@@ -394,7 +438,7 @@ def _alike(block: list[GraphText]) -> bool:
 
 def _x_labelled(block: list[GraphText]) -> bool:
     """Is each panel labelled along x (two labels or more)?"""
-    return all(len(g["x"].get("labels") or ()) >= _X_LABELS_MIN for g in block)
+    return all(len(g["x"]["labels"]) >= _X_LABELS_MIN for g in block)
 
 
 def _full_grid(block: list[GraphText]) -> Arrangement | None:
@@ -501,158 +545,296 @@ def _one_category_axis(block: list[GraphText]) -> bool:
     return all(len(category_names(g)) >= 2 and category_names(g) == category_names(block[0]) for g in block)
 
 
-def _titled_one_scale(block: list[GraphText], pairs: list[Pair], texts: list[Text], inset: bool) -> bool:
-    """Is every panel titled, all different, on one scale in x and in y
-    (shared or repeated), none inside another graph's plot?  The user,
-    2026-12-19: titled charts on the same scales are one lattice, two of
-    them too ("creating a lattice plot reduces the number of csv files
-    associated with a particular dataset") - 2403.16218v4-016's two
-    grouped bar charts, 2612.13254v1-029's 2 x 3 grid (the top row
-    without x numbers), GLM-in-R-book-045's three scatter plots,
-    2001.10488v4-210's four Mathematica panels.  Insets stay apart
-    (log-inset's two titled insets in plot (b)), and so do panels of
-    different measures, their y descriptions different (61676858-74's
-    "GS vs Simulation" and "GS", each with its legend of b values)."""
-    return bool(pairs) and not inset and _named_apart(_titles(block)) and all_agree(pairs) and \
-        len({panel_description(g, texts, "y") for g in block} - {""}) <= 1
+_TITLED_TALL = 0.1   # titled panels as tall as each other within a tenth, each to its own highest tick (technology-and-development-exploration-data-034: 0.06)
+_BRACKETED_RE = re.compile(r"\s*[(\[][^)\]]*[)\]]")
 
 
-def _titled_measures(block: list[GraphText], pairs: list[Pair], texts: list[Text], inset: bool) -> bool:
-    """Titled panels side by side of one size and one figure, on the same
-    scales both ways with one x description, nothing written in any: two
-    measures of the same categories, each described on its own y axis (the
-    user's s10664-023-10339-2-019, "(a) string similarity" and "(b)
-    semantic similarity", "two box plots that could be treated as a
-    lattice plot").  Panels with words in them may each have a legend of
-    its own (61676858-74)."""
-    # (a subfigure's title under its plot is read with the description)
-    xs = {panel_description(g, texts, "x").replace(g["title"], "").strip() for g in block}
-    return bool(pairs) and not inset and all(d == "row" for d, _a, _b in pairs) and _named_apart(_titles(block)) and \
-        all_agree(pairs) and _alike(block) and len({g.get("figure") for g in block}) == 1 and bool(block[0].get("figure")) and \
-        len(xs) == 1 and "" not in xs and \
-        not any(texts_inside(g, texts) for g in block)
+_SUB_CAPTION_RE = re.compile(rf"(?:^|\s){SUBFIG_LABEL}\s.*$")
 
 
-_FREE_TITLED_MIN = 6   # titled panels on y scales of their own: six or more (technology-and-development-exploration-data-035: 28 and 6)
+def _measure(g: GraphText, texts: list[Text], k: Orient) -> str:
+    """What panel g's axis k is described as, less its own title, a
+    sub-caption under it (King_PhD-261's "[i] Normal Distribution ...") and
+    what is said in brackets (opeq-012's "Best Fitness (Log Scale)" beside
+    "Best Fitness")."""
+    words = panel_description(g, texts, k).replace(g["title"], "")
+    return _BRACKETED_RE.sub("", _SUB_CAPTION_RE.sub("", words)).strip()
 
 
-_SUBFIGURE_RE = re.compile(r"\s*\(?[a-z]\)")
+_LINE_MIN = 3          # titled panels of their own scales in one row or column: three or more (ipdps25-1-010: 3 and 4)
+_FREE_TITLED_MIN = 6   # titled panels of their own scales with no common description: six or more on one x scale (technology-and-development-exploration-data-035: 28 and 6)
+_FREE_BOTH_MIN = 8     # or eight in a grid (technology-and-development-exploration-data-034: 12 and 22)
 
 
-def _titled_free_y(block: list[GraphText], pairs: list[Pair], texts: list[Text], inset: bool) -> bool:
-    """Six panels or more of one size, each titled, all different, on one
-    x scale of numbers and each its own y scale of numbers, one y
-    description at most, none inside another graph's plot: ggplot2's
-    facet_wrap(scales = "free_y") with titles for strips (the user's
-    technology-and-development-exploration-data-035: 28 technologies
-    against income, and six more in a row, "a lattice").  Not titles that
-    begin with a letter in brackets, "(a) GCC": subfigures, each a graph
-    of its own scale (2308.04748-008, 10.5445IR1000121285-038)."""
-    if any(_SUBFIGURE_RE.match(str(t)) for t in _titles(block)):
+def _titled_panels(block: list[GraphText], pairs: list[Pair], texts: list[Text], inset: bool, graphs: list[GraphText]) -> bool:
+    """Titled panels, all titles different, that are one lattice:
+
+    - on one scale each way, of one measure (the user, 2026-12-19:
+      "creating a lattice plot reduces the number of csv files associated
+      with a particular dataset"), or of two with nothing written in them
+      (s10664-023-10339-2-019; not 61676858-74's "GS vs Simulation" and
+      "GS", each with its legend);
+    - each on scales of its own, in rows and columns, as tall as each
+      other, one x description and one y description for all or for each
+      row, or written once for the whole figure (2612.14811v1-010), on
+      scales of numbers or over the same category names (the
+      user, 2026-12-26: opeq-012, 770400a167-006 and Government-
+      PurchasesPlant-LevelPro_preview-029; 21584_ProofOptimizer_Training_
+      -007, Maj-Petr_PhD-071, JSS2023_microservice_evolution-011);
+    - three or more in one row or one column, the whole of their figure, on
+      one x scale (or the same category names) with one x description at
+      most, of one measure at most (the user, 2026-12-26: ipdps25-1-010's
+      row of three line charts and two rows of four bar charts,
+      2511.00915v2-004's column of three);
+    - so many that no description is needed (ggplot2's facet_wrap of free
+      scales, technology-and-development-exploration-data-034 and -035).
+
+    Insets stay apart (log-inset).  (One rule for the seven there were.)"""
+    if not pairs or inset or not _named_apart(_titles(block)):
         return False
-    return len(block) >= _FREE_TITLED_MIN and bool(pairs) and not inset and _named_apart(_titles(block)) and \
-        all(both_numbered(g) for g in block) and _alike(block) and all_agree(pairs, "x") and \
-        len({panel_description(g, texts, "y") for g in block} - {""}) <= 1
-
-
-def _titled_outer_names(block: list[GraphText], texts: list[Text], inset: bool) -> bool:
-    """A full grid of titled panels of one size, number scales of one kind
-    along x, the y description set beside the first column's panels only,
-    the same for each: it serves the rows, whatever range each panel shows
-    (the user's Maj-Petr_PhD-071: ggplot2 histograms of "C++", "Python",
-    "Java" and "JavaScript", "% of projects" at the left of each row).
-    Not subfigures, "(a) GCC", nor insets."""
-    grid = _full_grid(block)
-    if grid is None or inset or not all(both_numbered(g) for g in block) or not _alike(block) or \
-            not _named_apart(_titles(block)) or any(_SUBFIGURE_RE.match(str(t)) for t in _titles(block)):
+    at = panel_places(block)
+    rows: dict[int, set[str]] = {}
+    for g, r in zip(block, at.rows):
+        rows.setdefault(r, set()).add(_measure(g, texts, "y"))
+    measures = set().union(*rows.values()) - {""}
+    if all_agree(pairs):
+        return len(measures) <= 1 or all(d == "row" for d, _a, _b in pairs) and not any(texts_inside(g, texts) for g in block)
+    named = one_name_set(block)
+    if not (named or all(both_numbered(g) for g in block)) or _spread([height(g["rect"]) for g in block]) > _TITLED_TALL:
         return False
-    # (and every scale from one first value: 0609184v2-003's six viruses, x
-    # from 0 or 20, stay graphs of their own)
-    for g in block:
-        for a, b in ((g["x"], block[0]["x"]), (g["y"], block[0]["y"])):
-            va, vb = ([v for (_c, v), _t in q.get("labels") or ()] for q in (a, b))
-            if not va or not vb or va[0] != vb[0]:
-                return False
-    m0 = block[0]["x"]["map"]
-    if any(g["x"]["map"]["kind"] != m0["kind"] or g["x"]["map"].get("fn") != m0.get("fn") for g in block):
+    # (under a panel, the lines of the next row's titles are none of its own)
+    titles = set(" ".join(_titles(block)).split())
+    along = {n for g in block if (n := _measure(g, texts, "x")) and not set(n.split()) <= titles}
+    line = len(block) >= _LINE_MIN and (len(rows) == 1 or len(set(at.cols)) == 1) and all_agree(pairs, "x") and \
+        len(measures) <= 1 and len(along) <= 1 and bool(block[0].get("figure")) and \
+        {id(g) for g in graphs if g.get("figure") == block[0]["figure"]} == {id(g) for g in block}
+    if line:
+        return True
+    # (nothing described, but one set of category names in rows and columns:
+    # f044239068ef, pdf-stress seed 1, "Panel A" to "Panel I")
+    if not measures and not along and named:
+        return len(rows) > 1 and len(set(at.cols)) > 1 and len(block) >= _FREE_TITLED_MIN
+    if not measures and not along:
+        return len(block) >= (_FREE_TITLED_MIN if all_agree(pairs, "x") else _FREE_BOTH_MIN)
+    # (the whole figure or none of it: electronics-11-03827-016's six charts,
+    # two of them a little off the others' level)
+    if any(g not in block and g["title"] and g.get("figure") == block[0].get("figure") and block[0].get("figure") and
+           _measure(g, texts, "y") in measures and _alike([block[0], g]) for g in graphs):
         return False
-    names = [panel_description(g, texts, "y") for g in block]
-    return bool(names[0]) and all(n == (names[0] if c == 1 else "") for c, n in zip(grid[0], names)) and \
-        len({panel_description(g, texts, "x") for g in block} - {"", *_titles(block)}) <= 1
+    return len(rows) > 1 and len(set(at.cols)) > 1 and len(along) <= 1 and \
+        (all(len(names - {""}) == 1 for names in rows.values()) or len(measures) == 1 and len(block) >= _FREE_TITLED_MIN)
 
 
-_SERVED_MIN = 6      # six panels or more, three rows or more served by the labels at their start (JSS2023_microservice_evolution-011: 11, 4)
-_SERVED_ROWS = 3
+_FIGURE_PANELS_MIN = 2    # a whole figure's panels: two or more (Liao_Large-scale_Empirical_Study-009: 2)
+_FIGURE_ALIKE_NAMES = 3   # titles, one of them twice, numbered where three or more differ (Generalized_Linear_Models_in_R-book-245: 3)
+_INSIDE_ROW_MIN = 3       # named by a line inside each plot: three or more in a row (RankPseudo-RankIndependentObs-065: 3)
+_INSIDE_SAME_FRAC = 0.05  # at one place in each, within 5% of the plot's sides (0.02)
+_LINE_OVERLAP = 0.8       # one column: the sides common to all 0.8 of the narrowest or more (3475716.3475783-007: 1.0)
+_INSIDE_LETTER_FRAC = 0.35  # a panel's letter in the upper left third of its plot, or beside it (1707.08356v2-018: 0.2)
 
 
-def _titled_served_rows(block: list[GraphText], pairs: list[Pair], texts: list[Text], inset: bool) -> bool:
-    """Titled panels of one size, subfigures "(a) S01" too, in rows whose
-    numbers are written beside the first panel only, all rows on one y
-    scale with one description, each panel on an x scale of its own of one
-    kind with one description for all at most (the user's JSS2023_microservice_
-    evolution-011: eleven systems' shares of three kinds of change, 0 to
-    100%, each over its own years, "could be treated as a lattice")."""
-    rows: dict[int, list[GraphText]] = {}
-    for g in block:
-        rows.setdefault(round(g["rect"][1]), []).append(g)
-    if len(block) < _SERVED_MIN or len(rows) < _SERVED_ROWS or not pairs or inset or not _named_apart(_titles(block)) or \
-            not all(both_numbered(g) for g in block) or not _alike(block) or not all(all_agree([p], "y") for p in pairs):
+def _inside_names(panels: list[GraphText], texts: list[Text]) -> list[str] | None:
+    """The line of words inside each of a row of panels, the only one
+    there, at one place in all ("c-(x)", "c+(x)", "c(x)")."""
+    if len(panels) < _INSIDE_ROW_MIN or any(_titles(panels)) or len(set(panel_places(panels).rows)) != 1:
+        return None
+    out, places = [], []
+    for g in panels:
+        x0, y0, x1, y1 = g["rect"]
+        words = sorted((t for t in texts_inside(g, texts) if t.text.strip(" .^\u02c6?") and t.value is None and not t.rotated), key=lambda t: t.bbox[0])
+        if not words or max(mid_y(t.bbox) for t in words) - min(mid_y(t.bbox) for t in words) > words[0].size:
+            return None
+        out.append("".join(t.text.strip() for t in words))
+        places.append(((words[0].bbox[0] - x0) / (x1 - x0), (mid_y(words[0].bbox) - y0) / (y1 - y0)))
+    level = all(abs(p[k] - places[0][k]) <= _INSIDE_SAME_FRAC for p in places for k in (0, 1))
+    return out if level and _named_apart(out) else None
+
+
+def _figure_letters(panels: list[GraphText], texts: list[Text]) -> list[str] | None:
+    """The letters of a figure's panels, "(a)" on, at or in the upper left
+    corner of each plot, wherever exactly."""
+    out = []
+    for g in panels:
+        x0, y0, x1, y1 = g["rect"]
+        w, h = x1 - x0, y1 - y0
+        found = [t.text.strip() for t in texts if not t.rotated and _PANEL_LETTER_RE.match(t.text) and
+                 x0 - _INSIDE_LETTER_FRAC * w <= mid_x(t.bbox) <= x0 + _INSIDE_LETTER_FRAC * w and
+                 y1 - _INSIDE_LETTER_FRAC * h <= mid_y(t.bbox) <= y1 + _INSIDE_LETTER_FRAC * h]
+        if len(found) != 1:
+            return None
+        out.append(found[0])
+    return out if [t.strip("()").lower() for t in out] == [chr(ord("a") + k) for k in range(len(out))] else None
+
+
+_TITLED_HALF = 0.5        # half of a grid's panels titled or more (2bb7d95c2be0: 6 of 12)
+_TITLE_SIZE_SAME = 0.02   # in one size within 2% (0)
+_TITLE_PLACE_PT = 1.5     # a title's place on its panel: its foot, and an end or its middle, within 1.5 pt (28f988e364fc: 0.0)
+
+
+def _title_places(t: Text, r: Box) -> tuple[float, float, float, float]:
+    """Where a title stands on its panel: its foot from the plot's top, its
+    start, middle and end from the plot's."""
+    return t.bbox[1] - r[3], t.bbox[0] - r[0], mid_x(t.bbox) - mid_x(r), t.bbox[2] - r[2]
+
+
+def complete_titles(panels: list[GraphText], texts: list[Text]) -> None:
+    """The panels of a full grid of one size left with no title, where half
+    of them or more have one, titled by the words at the place and in the
+    size of the others' (pdf-stress seed 23's 28f988e364fc: "Panel I"
+    taken for an axis's end, a capital I; 2bb7d95c2be0's lower row, its
+    titles as near the row above)."""
+    named = [g for g in panels if g["title"]]
+    if not _TITLED_HALF * len(panels) <= len(named) < len(panels) or not _alike(panels) or _full_grid(panels) is None:
+        return
+    at: list[tuple[float, float, float, float]] = []
+    size = 0.0
+    words = [t for t in texts if t.text.strip() and not t.rotated and t.value is None]
+    for g in named:
+        own = [t for t in words if t.text.strip() == g["title"] and g["rect"][0] <= mid_x(t.bbox) <= g["rect"][2]]
+        if not own:
+            return
+        t = min(own, key=lambda t: abs(t.bbox[1] - g["rect"][3]))
+        at.append(_title_places(t, g["rect"]))
+        size = t.size
+    same = [k for k in range(1, 4) if all(abs(a[k] - at[0][k]) <= _TITLE_PLACE_PT for a in at)]
+    if not same or any(abs(a[0] - at[0][0]) > _TITLE_PLACE_PT for a in at):
+        return
+    found = {id(g): [t.text.strip() for t in words if abs(t.size - size) <= _TITLE_SIZE_SAME * size and
+                     all(abs(_title_places(t, g["rect"])[k] - at[0][k]) <= _TITLE_PLACE_PT for k in (0, same[0]))]
+             for g in panels if not g["title"]}
+    if all(len(ts) == 1 for ts in found.values()) and _named_apart([g["title"] or found[id(g)][0] for g in panels]):
+        for g in panels:
+            g["title"] = g["title"] or found[id(g)][0]
+
+
+def titled_grid(panels: list[GraphText]) -> bool:
+    """Are the panels a full grid of one size, each with a title of its own?"""
+    return _full_grid(panels) is not None and _alike(panels) and _named_apart(_titles(panels))
+
+
+def _in_line(panels: list[GraphText]) -> bool:
+    """Do the panels stand in one column, or one row, their sides over each
+    other mostly (3475716.3475783-007: the wider the labels, the further
+    right a plot starts)?"""
+    def common(lo: int) -> float:
+        return min(g["rect"][lo + 2] for g in panels) - max(g["rect"][lo] for g in panels)
+    return common(0) >= _LINE_OVERLAP * min(width(g["rect"]) for g in panels) or \
+        common(1) >= _LINE_OVERLAP * min(height(g["rect"]) for g in panels)
+
+
+def _middle_headings(panels: list[GraphText], texts: list[Text]) -> list[str] | None:
+    """The names of a full grid whose rows are each headed over their middle
+    panel, and whose columns are each of one pair of axis descriptions, all
+    different: heading, y and x description (Estimating_ANS_Acuity-009's
+    "Dots" and "Fractions" over three scatter plots each)."""
+    grid = _full_grid(panels)
+    if grid is None or len(set(grid.cols)) % 2 == 0:
+        return None
+    middle = sorted(set(grid.cols))[len(set(grid.cols)) // 2]
+    heads = {r: g["title"] for g, c, r in zip(panels, grid.cols, grid.rows) if c == middle}
+    said = [(panel_description(g, texts, "y"), panel_description(g, texts, "x")) for g in panels]
+    if not _named_apart(list(heads.values())) or any(g["title"] for g, c in zip(panels, grid.cols) if c != middle) or \
+            not all(y and x for y, x in said) or not len(set(said)) == len(set(grid.cols)) == len(set(zip(grid.cols, said))):
+        return None
+    return [f"{heads[r]}; {y}; {x}" for r, (y, x) in zip(grid.rows, said)]
+
+
+def _value_side(panels: list[GraphText]) -> Orient:
+    """The axis the panels' values are on: x where y holds names."""
+    return "x" if panels[0]["y"]["map"]["kind"] == "nominal" else "y"
+
+
+def _one_measure(panels: list[GraphText], texts: list[Text]) -> bool:
+    """Is one thing at most measured up the panels' sides, or along lying
+    bars, or are they in a column over the same names (figure 13 of
+    Liao_Large-scale_Empirical_Study-011, SLOC over WMC)?  (The end of another's: 2510.01272v1-022's "Accuracy" behind the
+    left neighbour's "Program Length" on its right axis.)"""
+    # (nor two at their right: 2605.17119v1-005's L1 and L3 cache misses)
+    right = {" ".join(t.text.strip() for t in axis_title(g["y2"], texts, 1)) for g in panels if "y2" in g}
+    if not all(r.startswith(min(right, key=len)) or r.endswith(min(right, key=len)) for r in right):
         return False
-    if any(len(row) < 2 or len({tuple(sorted(id(t) for _v, t in g["y"].get("labels") or ())) for g in row}) != 1 for row in rows.values()):
+    said = sorted({_measure(g, texts, _value_side(panels)) for g in panels} - {""}, key=len)
+    names = [axis_names(g["x"]) for g in panels]
+    return all(m.endswith(said[0]) for m in said) or \
+        bool(names[0]) and all(n == names[0] for n in names) and len(set(panel_places(panels).cols)) == 1
+
+
+def _two_measures(panels: list[GraphText], texts: list[Text]) -> bool:
+    """Two panels, their scales described by nothing and not the same: the
+    titles are what each measures (3650212.3652114-012: "Recall" and
+    "Static CG Size")."""
+    if len(panels) != _FIGURE_PANELS_MIN:
         return False
-    m0 = block[0]["x"]["map"]
-    return all(g["x"]["map"]["kind"] == m0["kind"] for g in block) and \
-        len({panel_description(g, texts, "x") for g in block} - {"", *_titles(block)}) <= 1 and \
-        len({panel_description(g, texts, "y") for g in block} - {""}) == 1
+    k = _value_side(panels)
+    return not any(_measure(g, texts, k) for g in panels) and not all_agree([("row", panels[0], panels[1])], k)
 
 
-def _titled_rows(block: list[GraphText], pairs: list[Pair], texts: list[Text], inset: bool) -> bool:
-    """A full grid of titled panels of one size on one x scale of numbers,
-    each its own y scale of numbers, a y description at the start of every
-    row, none beside the others, not all the same: each names its row's
-    measure (the user's 21584_ProofOptimizer_Training_-007: "Proof Length"
-    and "% Reduction", each for miniF2F and for Putnam, "can be treated as
-    a lattice plot").  Not subfigures, "(a) GCC", nor insets."""
-    grid = _full_grid(block)
-    if grid is None or inset or not pairs or not all(both_numbered(g) for g in block) or not _alike(block) or \
-            not _named_apart(_titles(block)) or any(_SUBFIGURE_RE.match(str(t)) for t in _titles(block)) or not all_agree(pairs, "x"):
-        return False
-    names = [panel_description(g, texts, "y") for g in block]
-    return all(bool(n) == (c == 1) for c, n in zip(grid[0], names)) and len(set(names) - {""}) >= _DESCRIBED_MIN
+_SECOND_LINE_RE = re.compile(r"[a-z]+ [a-z]+ [a-z]")
 
 
-_FREE_BOTH_MIN = 8   # titled panels on scales of their own both ways: eight or more (technology-and-development-exploration-data-034: 12 and 22)
-_FREE_BOTH_COLUMNS = 3  # in three columns or more (4)
+def figure_names(panels: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
+    """What tells apart the panels that are the whole of one numbered
+    figure, whatever their scales, sizes and places: {id(panel): name}, or
+    None where they are charts of different kinds, or of two measures.
 
+    - their titles, all different, or numbered where some are the same
+      (Generalized_Linear_Models_in_R-book-245);
+    - the sub-captions under them, "(a) Android", where their titles say
+      the same or are not all titles (J3-014's "Closed Intervals" over all
+      three; 2507.19457v2-030);
+    - their letters, (a), (b) ..., with the descriptions of their axes in a
+      full grid, one a row and one a column (1707.08356v2-018);
+    - in one column or row on one x scale described alike, their y
+      descriptions (3475716.3475783-007: "CVEs", "Reporters" ...);
+    - a heading over the middle panel of each row, with the descriptions of
+      the axes (Estimating_ANS_Acuity-009);
+    - a line inside each of a row of plots (RankPseudo-RankIndependentObs-
+      065: "c-(x)", "c+(x)", "c(x)").
 
-_FREE_BOTH_TALL = 0.1   # as tall as each other within a tenth: each to its own highest tick (0.06)
+    The user, 2026-12-27, of eleven such figures: each "could be treated
+    as a lattice plot"."""
+    if len(panels) < _FIGURE_PANELS_MIN or any(strip_pair(g) for g in panels) or \
+            len({(g["x"]["map"]["kind"], g["y"]["map"]["kind"]) for g in panels}) != 1:
+        return None
+    unders = [m.group(0).strip() if (m := _SUB_CAPTION_RE.search(panel_description(g, texts, "x"))) else "" for g in panels]
+    names = _titles(panels)
+    if _named_apart(unders) and (not _named_apart(names) or set(unders) & set(names)):
+        names = unders
+    if all(names) and len(set(names)) >= _FIGURE_ALIKE_NAMES:
+        names = [f"{t} ({names[:k].count(t) + 1})" if names.count(t) > 1 else t for k, t in enumerate(names)]
+    # (the description of an axis for a title: 10.1515_lingvan-2022-0035-004;
+    # the second line of one: 2408.10327v1-008)
+    if any(t and not SUBFIG_RE.match(t) and t == panel_description(g, texts, "x") for g, t in zip(panels, names)) or \
+            any(_SECOND_LINE_RE.match(t) for t in names):
+        return None
+    if _named_apart(names):
+        return {id(g): t for g, t in zip(panels, names)} if _one_measure(panels, texts) and not _two_measures(panels, texts) else None
+    if (headed := _middle_headings(panels, texts)) is not None:
+        return {id(g): t for g, t in zip(panels, headed)}
+    if any(names):
+        return None
+    if (letters := _figure_letters(panels, texts)) is not None:
+        if _one_measure(panels, texts):
+            return {id(g): t for g, t in zip(panels, letters)}
+        grid = _full_grid(panels)
+        said = [(_measure(g, texts, "y"), _measure(g, texts, "x")) for g in panels]
+        if grid is not None and all(y and x for y, x in said) and \
+                len(set(zip(grid.rows, (y for y, _x in said)))) == len(set(grid.rows)) and \
+                len(set(zip(grid.cols, (x for _y, x in said)))) == len(set(grid.cols)):
+            return {id(g): f"{t} {y}; {x}" for g, t, (y, x) in zip(panels, letters, said)}
+        return None
+    if (lines := _inside_names(panels, texts)) is not None and _one_measure(panels, texts):
+        return {id(g): t for g, t in zip(panels, lines)}
+    if not _in_line(panels) or not _alike(panels) or \
+            len({panel_description(g, texts, "x") for g in panels}) != 1 or not all(_same_x_labels(panels[0], g) for g in panels):
+        return None
+    sides = [panel_description(g, texts, "y") for g in panels]
+    return {id(g): t for g, t in zip(panels, sides)} if _named_apart(sides) else None
 
 
 def _spread(vals: list[float]) -> float:
     """The range of the values over their least."""
     return (max(vals) - min(vals)) / max(min(vals), 1e-9)
-
-
-def _titled_free_both(block: list[GraphText], texts: list[Text], inset: bool) -> bool:
-    """Eight titled panels or more of one size, in three columns or more
-    and two rows or more, number scales of their own both ways, no
-    description of its own beside any (one may serve all): ggplot2's
-    facet_wrap(scales = "free") with titles for strips (the user's
-    technology-and-development-exploration-data-034: sets (a) to (d), 12
-    and 22 technologies' mean adoption over the years with its band,
-    "each be treated as a lattice graph").  Not subfigures, nor insets."""
-    if len(block) < _FREE_BOTH_MIN or inset or not _named_apart(_titles(block)) or \
-            any(_SUBFIGURE_RE.match(str(t)) for t in _titles(block)) or not all(both_numbered(g) for g in block) or \
-            _spread([width(g["rect"]) for g in block]) > _ALIKE_FRAC or _spread([height(g["rect"]) for g in block]) > _FREE_BOTH_TALL:
-        return False
-    cols = panel_places(block).cols
-    rows = panel_places(block).rows
-    titles = set(" ".join(_titles(block)).split())
-    # (under a panel, the lines of the next row's titles; no.ntnu_inspera_
-    # 146721987_149459097-060's "raise" and "try" beside each of ten are its own)
-    named = [n for g in block if (n := panel_description(g, texts, "x")) and not set(n.split()) <= titles]
-    named += [n for g in block if (n := panel_description(g, texts, "y"))]
-    return len(set(cols)) >= _FREE_BOTH_COLUMNS and len(set(rows)) >= _DESCRIBED_MIN and len(named) <= 1
 
 
 def _described(block: list[GraphText], pairs: list[Pair], texts: list[Text]) -> dict[int, tuple[str, str]] | None:
@@ -694,7 +876,7 @@ def _own_categories(block: list[GraphText], pairs: list[Pair]) -> bool:
     their own), nor panels with titles of their own, all different (pdf-
     stress seed 13's 4e055493f191, "Experiment 1" ... over one bar each)."""
     dirs = {d for d, _a, _b in pairs}
-    if len(dirs) != 1 or all(_SUBFIGURE_RE.match(g["title"]) for g in block):
+    if len(dirs) != 1 or all(SUBFIG_RE.match(g["title"]) for g in block):
         return False
     names = [axis_names(g["y"] if dirs == {"column"} else g["x"]) for g in block]
     # (letters of the panels for names, "(a)", under the titles stay one:
@@ -704,30 +886,48 @@ def _own_categories(block: list[GraphText], pairs: list[Pair]) -> bool:
     return all(len(n) == 1 for n in names) and len({n[0] for n in names}) == len(names)
 
 
+IdentityKind = Literal["grid", "strips", "titles", "free titles", "captions", "numbers", "categories", "descriptions"]
+
+
 class Identity(NamedTuple):
-    """What tells a block's panels apart: kind ("grid", "strips", "titles",
-    "free titles", "captions", "numbers", "categories" or "descriptions"), the slot the names came from, and for
-    described panels their descriptions."""
-    kind: str
+    """What tells a block's panels apart: the kind of names, the slot they
+    came from, and for described panels their descriptions."""
+    kind: IdentityKind
     slot: str
     described: dict[int, tuple[str, str]] | None = None
     heading: str = ""       # the title of them all
 
 
-_GGPLOT_GREY = 0.922        # theme_minimal's and theme_bw's grid lines, #EBEBEB (0.9216)
-_GGPLOT_GREY_TOL = 0.002    # (as text: 0.922)
-_GGPLOT_LINES_MIN = 3       # three of them in every panel or more (14)
 _STRIP_NAME_SIZES = (0.79, 1.02)  # a strip's name 0.79 to 1.02 times the tick labels' size (0.84, and 0.7998 in 5b2ca938d15d; a ggplot2 title: 1.5)
 _STRIP_NAME_CENTRED = 0.1   # over the panel's middle within 10% of its width (0.05)
 _STRIP_NAME_ABOVE_EMS = 4.5  # its foot within 4.5 of its sizes over the plot, whose top is its highest grid line (0.6; 5b2ca938d15d: 4.0)
 
 
+_GRID_LINE_LIGHT = 0.8    # a grid line's grey: 0.8 or more, not white (640e97ed4bb0: 0.922; matplotlib's 0.69 stands under bigger titles)
+_GRID_LINE_LONG = 0.9     # as long as the plot is wide or high, to a tenth (640e97ed4bb0: 1)
+_GRID_LINES_MIN = 3       # three of them in every panel or more (14)
+
+
+def _ruled(rect: Box, paths_between: Callable[[float, float], list[Path]]) -> bool:
+    """Is the plot ruled from side to side by pale grey grid lines?"""
+    x0, y0, x1, y1 = rect
+    lines = 0
+    for p in paths_between(x0 - (x1 - x0) / 2, x1 + (x1 - x0) / 2):
+        c = p.stroke_rgb
+        if p.stroke and not p.fill and c is not None and is_grey(c) and _GRID_LINE_LIGHT <= min(c) < 1:
+            b = path_bbox(p)
+            level = b[1] == b[3] and y0 <= b[1] <= y1 and min(b[2], x1) - max(b[0], x0) >= _GRID_LINE_LONG * (x1 - x0)
+            upright = b[0] == b[2] and x0 <= b[0] <= x1 and min(b[3], y1) - max(b[1], y0) >= _GRID_LINE_LONG * (y1 - y0)
+            lines += level or upright
+    return lines >= _GRID_LINES_MIN
+
+
 def _bare_strips(block: list[GraphText], texts: list[Text], paths_between: Callable[[float, float], list[Path]]) -> bool:
-    """Are the panels' titles the strips of ggplot2's facet_wrap with no
-    box behind them (theme_minimal: pdf-stress seed 21's 640e97ed4bb0, a
-    2 x 2 grid of free scales)?  Every panel ruled by ggplot2's grey grid
-    lines and titled in letters no bigger than its tick labels, over its
-    middle; ggplot2's own titles are bigger and start at the left."""
+    """Are the panels' titles the strips of a facet grid with no box behind
+    them (ggplot2's theme_minimal: pdf-stress seed 21's 640e97ed4bb0, a
+    2 x 2 grid of free scales)?  Every panel ruled by pale grid lines and
+    titled in letters no bigger than its tick labels, over its middle; a plot's own title is bigger
+    (matplotlib) or starts at the left (ggplot2)."""
     if not _named_apart(_titles(block)):
         return False
     for g in block:
@@ -738,17 +938,13 @@ def _bare_strips(block: list[GraphText], texts: list[Text], paths_between: Calla
                    abs(mid_x(t.bbox) - (x0 + x1) / 2) <= _STRIP_NAME_CENTRED * (x1 - x0) and
                    0 <= t.bbox[1] - y1 <= _STRIP_NAME_ABOVE_EMS * t.size for t in texts):
             return False
-        greys = sum(1 for p in paths_between(x0 - (x1 - x0) / 2, x1 + (x1 - x0) / 2)
-                    if p.stroke and not p.fill and p.stroke_rgb is not None and
-                    all(abs(c - _GGPLOT_GREY) <= _GGPLOT_GREY_TOL for c in p.stroke_rgb) and
-                    (b := path_bbox(p))[0] <= x1 and b[2] >= x0 and b[1] <= y1 and b[3] >= g["rect"][1])
-        if greys < _GGPLOT_LINES_MIN:
+        if not _ruled(g["rect"], paths_between):
             return False
     return True
 
 
 def _titled_identity(pairs: list[Pair], stripped: bool, inset: bool, block: list[GraphText],
-                     texts: list[Text]) -> Identity | None:
+                     texts: list[Text], graphs: list[GraphText]) -> Identity | None:
     """The last of panels_identity's slots: titles, one category each, descriptions."""
     if pairs and not stripped and not inset and not _named_apart(_titles(block)) and all_agree(pairs) and _alike(block) and \
             (told := row_lines(block, texts)) is not None:
@@ -768,20 +964,16 @@ def _titled_identity(pairs: list[Pair], stripped: bool, inset: bool, block: list
             g["strip_names"] = {"x": word}
             g["title"], g["figure"], g["caption"] = "", number, caption
         return Identity("captions", "a caption over each")
-    if not stripped and _titled_one_scale(block, pairs, texts, inset):
-        return Identity("titles", "titles on one scale")
-    if not stripped and _titled_measures(block, pairs, texts, inset):
-        return Identity("titles", "titles, two measures on one scale")
-    if not stripped and _titled_free_y(block, pairs, texts, inset):
-        return Identity("free titles", "titles, y scales their own")
-    if not stripped and _titled_free_both(block, texts, inset):
-        return Identity("free titles", "titles, scales their own both ways")
-    if not stripped and _titled_served_rows(block, pairs, texts, inset):
+    if pairs and not stripped and (flush := _flush_names(block, texts)) is not None:
+        before = _titles(block)
+        for g in block:
+            g["title"] = flush[id(g)]
+        if _titled_panels(block, pairs, texts, inset, graphs):
+            return Identity("free titles", "names flush with the plots")
+        for g, title in zip(block, before):
+            g["title"] = title
+    if not stripped and _titled_panels(block, pairs, texts, inset, graphs):
         return Identity("free titles", "titles")
-    if not stripped and _titled_outer_names(block, texts, inset):
-        return Identity("free titles", "titles, the y description at the rows' starts")
-    if not stripped and _titled_rows(block, pairs, texts, inset):
-        return Identity("free titles", "titles, a y description for each row")
     if pairs and not stripped and _own_categories(block, pairs):
         # (each panel the one category of its own axis: Bach-PhD-162's
         # three box plots, SQLite, SAP HANA, SAP HANA with setup, each on
@@ -849,11 +1041,9 @@ def panels_identity(block: list[GraphText], pairs: list[Pair], texts: list[Text]
       (lines_over_rows);
     - a numbered figure caption of its own over each panel, the captions
       the same but for one word (own_captions);
-    - titles over panels on one scale in x and y (_titled_one_scale), of
-      two measures too when nothing is written in them (_titled_measures), or
-      over six or more on one x scale (_titled_free_y), or over a full
-      grid whose rows are each described at their start (_titled_rows), or
-      over rows served by the y labels at their start (_titled_served_rows);
+    - names over the plots, flush with their left sides (_flush_names),
+      or titles, over panels on one scale each way, or in a grid with one
+      description each way (_titled_panels);
     - one category of its own on each panel's category axis
       (_own_categories);
     - an x description of its own under each panel (_described)."""
@@ -956,7 +1146,7 @@ def panels_identity(block: list[GraphText], pairs: list[Pair], texts: list[Text]
             g["strip_names"] = {"x": g["title"]}
             g["title"] = ""
         return Identity("strips", "bare strips")
-    return _titled_identity(pairs, stripped, inset, block, texts)
+    return _titled_identity(pairs, stripped, inset, block, texts, graphs)
 
 
 def _named_each(block: list[GraphText]) -> bool:
@@ -964,7 +1154,7 @@ def _named_each(block: list[GraphText]) -> bool:
     another's?"""
     seen: set[int] = set()
     for g in block:
-        ids = {id(t) for k in (g["x"], g["y"]) if k["map"]["kind"] == "nominal" for _v, t in k.get("labels") or []}
+        ids = {id(t) for k in (g["x"], g["y"]) if k["map"]["kind"] == "nominal" for _v, t in k["labels"]}
         if not ids or ids & seen:
             return False
         seen |= ids

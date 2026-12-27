@@ -21,7 +21,7 @@ import sys
 LAYERS: list[set[str]] = [
     # the records, geometry, indexes, settings and caches every layer uses
     {"model", "geometry", "spatial", "colours", "context", "options", "scope", "thresholds",
-     "page", "parts", "outlined_strokes", "panel_grid", "shapes", "rules", "observe", "parse", "timing", "diskcache", "typing_compat", "untrusted", "letterforms", "letter_shapes"},
+     "page", "parts", "outlined_strokes", "panel_grid", "shapes", "rules", "observe", "parse", "timing", "diskcache", "typing_compat", "untrusted", "letterforms"},
     {"funcscales", "scales"},   # axis mappings (no text, no drawing)
     {"producers"},              # the programs that write PDFs: names, styles, profiles
     {"read"},                   # opening the file, drawing a page
@@ -38,9 +38,6 @@ LAYERS: list[set[str]] = [
     {"naming"},
     {"output"},
     {"stages"},
-    # the habits of single programs, plugged into the analysis's step
-    # lists (producers/habits/__init__.py)
-    {"producers.habits"},
     {"pipeline", "parallel"},
     # the command line, and the developer tools that run the pipeline
     {"cli", "__init__", "__main__", "devtools", "release"},
@@ -52,11 +49,8 @@ KNOWN: set[tuple[str, str]] = set()
 
 
 def unit(module: str) -> str:
-    """pdfpoints.charts.bars -> charts; pdfpoints.scales -> scales;
-    pdfpoints.producers.habits.r -> producers.habits."""
+    """pdfpoints.charts.bars -> charts; pdfpoints.scales -> scales."""
     parts = module.split(".")
-    if parts[1:3] == ["producers", "habits"]:
-        return "producers.habits"
     return parts[1] if len(parts) > 1 else "__init__"
 
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import bisect
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 from ..geometry import (
     exact_sum,
@@ -18,14 +18,12 @@ from ..geometry import (
 )
 from ..model import (
     Axis,
-    AxisMap,
-    Blob,
     Box,
     Label,
     Line,
-    NameLabel,
     Orient,
     Path,
+    Pt,
     ScaleTicks,
     Side,
     Text,
@@ -35,7 +33,6 @@ from ..model import (
     text_of,
 )
 from ..parts import parts_of
-from ..rules import PlugPoint, Step
 from ..scope import once_a_page
 from ..spatial import SortedIndex
 
@@ -80,7 +77,7 @@ def labels_in_use(axes: list[Axis], strong: bool = False) -> set[int]:
     counts those texts too."""
     out: set[int] = set()
     for a in axes:
-        labels = a.get("labels")
+        labels = a["labels"]
         if not labels or strong and not is_nominal(a) and a["map"].get("n", 0) <= 2:
             continue
         out |= _label_ids(labels)
@@ -98,7 +95,7 @@ def zero_lines(axes: list[Axis]) -> list[tuple[Axis, float]]:
     return out
 
 
-def axes_on(axes: list[Axis], orient: Orient, line: Line, tol: float) -> list[Axis]:
+def axes_on(axes: list[Axis], orient: Orient, line: Line, tol: Pt) -> list[Axis]:
     """The axes of `axes` lying along `line` (lo, hi, pos), within `tol`."""
     lo, hi, pos = line
     return [b for b in axes if b["orient"] == orient and abs(b["pos"] - pos) <= tol and
@@ -108,22 +105,22 @@ def axes_on(axes: list[Axis], orient: Orient, line: Line, tol: float) -> list[Ax
 _EVEN_GAPS_FRAC = 0.05  # evenly spaced: every gap within 5% of the median
 
 
-def evenly_spaced(cs: list[float]) -> bool:
-    """Whether the sorted positions cs step evenly (within 5%; one position
+def evenly_spaced(cs: list[float], frac: float = _EVEN_GAPS_FRAC) -> bool:
+    """Whether the sorted positions cs step evenly (within `frac`; one position
     does, with no step)."""
     gaps = [q - p for p, q in zip(cs, cs[1:])]
     if not gaps:
         return True
     med = median(gaps)
-    return med > 0 and all(abs(d - med) <= _EVEN_GAPS_FRAC * med for d in gaps)
+    return med > 0 and all(abs(d - med) <= frac * med for d in gaps)
 
 
-_KEY_BOX_MAX_PT = 20  # a legend key box is 1 to 20 pt each way
+KEY_BOX_MAX_PT = 20  # a legend key box is 1 to 20 pt each way
 
 
-def small_filled_boxes(paths: list[Path]) -> list[Box]:
+def small_filled_boxes(paths: list[Path], most: float = KEY_BOX_MAX_PT) -> list[Box]:
     """Small filled boxes (bboxes of single four-sided subpaths no larger
-    than 20 pt): a stroke spanning one exactly, inside it, is the median
+    than `most`, 20 pt): a stroke spanning one exactly, inside it, is the median
     line of a box plot's legend key (ticks._key_medians); one just before a
     name, at its height, is the name's legend key (categories)."""
     out = []
@@ -136,7 +133,7 @@ def small_filled_boxes(paths: list[Path]) -> list[Box]:
             vs = vertices(sp)
             xs, ys = [q[0] for q in vs], [q[1] for q in vs]
             w, h = max(xs) - min(xs), max(ys) - min(ys)
-            if 1.0 <= w <= _KEY_BOX_MAX_PT and 1.0 <= h <= _KEY_BOX_MAX_PT:
+            if 1.0 <= w <= most and 1.0 <= h <= most:
                 out.append((min(xs), min(ys), max(xs), max(ys)))
     return out
 
@@ -174,13 +171,6 @@ LINE_TOL_FRAC = 0.01       # positions on a line: within 1% of its length
 PANEL_BORDER_TICKS = 0.15  # a panel border is 0.15 tick spacings from any tick
 BORDER_LONGEST_FRAC = 0.4  # panel borders are 40% of the longest crossing line or more
 FRAME_MIN_PT = 30          # a frame side is 30 pt long or more (phd-thesis-048)
-
-
-# other places a group's category labels may be set, tried first:
-# run(group, orient, line, map, axes, debug, page) -> the labels, or None
-# (Excel's labels set low: producers/habits/excel.py)
-CATEGORY_LABELS: PlugPoint[Step[Callable[[TickGroup, Orient, Line | None, AxisMap | None, list[Axis], bool, Page],
-                                         list[NameLabel] | None]]] = PlugPoint("CATEGORY_LABELS")
 
 
 # Helvetica / Arial digit metrics (1/1000 em): advance, ink left, ink right.
@@ -339,7 +329,7 @@ def nearest_index(pos: Sequence[float], c: float) -> int:
 _ON_BAR_EMS = 1.0  # a value on a bar: its foot within a font size above the bar's top
 
 
-def on_bars(items: Sequence[Text | Blob], *, page: Page) -> bool:
+def on_bars(items: Sequence[Label], *, page: Page) -> bool:
     """Does every text stand on a filled rectangle's top - over it (its
     middle within the rectangle's width), its foot at most _ON_BAR_EMS
     above the top and not below it?  Values printed over bars (a heat
@@ -357,7 +347,7 @@ _BAR_END_EMS = 0.3     # a value written at a lying bar's end: within 0.3 of its
 _BAR_END_SAME_PT = 0.1  # as far from each bar's end within 0.1 pt (0.69, 0.68, 0.69)
 
 
-def at_bar_ends(items: Sequence[Text | Blob], *, page: Page) -> bool:
+def at_bar_ends(items: Sequence[Label], *, page: Page) -> bool:
     """Does every text, two or more, begin just after the right end of a
     filled rectangle level with it, as far from each: values written at the
     ends of lying bars (3650212.3652114-012: 99.4, 99.1, 100.0 read as the

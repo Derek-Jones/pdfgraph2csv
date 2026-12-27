@@ -55,7 +55,7 @@ def detect_inside_name_axes(s: AxisSearch) -> None:
                  a["lo"] < f[2] and a["hi"] > f[0]]
         # (an axis there read from no labels - the frames' corners in a row
         # taken for ticks, a scale of nothing - gives way)
-        if any(is_nominal(a) or ((m := a.get("map")) is not None and m.get("n", 0) > 0) for a in along):
+        if any(is_nominal(a) or a["map"].get("n", 0) > 0 for a in along):
             continue
         names: list[Text] = [t for t in s.page.text_facts.nominal_texts
                              if f[0] < t.bbox[0] and t.bbox[2] < f[2] and f[1] < t.bbox[1] and t.bbox[3] < f[3]

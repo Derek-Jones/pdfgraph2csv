@@ -128,7 +128,7 @@ def rug_ticks(g: GraphOut, strokes: list[Stroke]) -> list[Stroke]:
         if all(abs(d / unit - round(d / unit)) <= _EVEN_GAPS for d in gaps):
             continue                    # (even, with some left out: a grid's or ticks' places)
         axis = g["x"] if upright else g["y"]
-        ticks = [pos for (pos, _), _ in axis.get("labels") or ()]
+        ticks = [pos for (pos, _), _ in axis["labels"]]
         at = sum(1 for v in along if any(abs(v - t) <= _AT_TICK_PT for t in ticks))
         if at * 2 >= len(along):
             continue

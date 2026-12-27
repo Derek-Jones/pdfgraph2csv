@@ -51,6 +51,11 @@ _SYMBOL_GREEK = dict(zip("ABCDEFGHIKLMNOPQRSTUWXYZabcdefghijklmnopqrstuvwxyz",
                          "\u03b1\u03b2\u03c7\u03b4\u03b5\u03c6\u03b3\u03b7\u03b9\u03d5"
                          "\u03ba\u03bb\u03bc\u03bd\u03bf\u03c0\u03b8\u03c1\u03c3\u03c4"
                          "\u03c5\u03d6\u03c9\u03be\u03c8\u03b6"))
+# matplotlib's own copy of TeX's symbol font (Cmsy10, a TrueType font of
+# BaKoMa's) keeps TeX's codes 0 to 15 at 0xA1 on, and a PDF maps them to the
+# Latin-1 characters there: \circ was "\u00b1" (220222_2-166)
+_BAKOMA_SYMBOLS = {0xA1: "\u2212", 0xA2: "\u00b7", 0xA3: "\u00d7", 0xA7: "\u00b1", 0xB1: "\u00b0"}
+
 SYMBOL_ENCODING: dict[int, str] = {
     **{ord(k): v for k, v in _SYMBOL_GREEK.items()},
     0x22: "\u2200", 0x24: "\u2203", 0x27: "\u220b", 0x2A: "\u2217", 0x2D: "\u2212",
@@ -184,7 +189,8 @@ class FontInfo:
         self._em = _type3_em(spec, self.diffs)
         self._em_sure = False             # (its digits looked at: em)
         self.metrics = _standard_metrics(self.base) if not self.widths else None
-        self._unicode_cache: dict[int | tuple[str, int], str] = {}
+        self._unicode_cache: dict[int, str] = {}
+        self._pair_cache: dict[int, str] = {}      # (of two-byte codes: _pair_unicode)
         self._spec = spec
         self._program: GlyphProgram | None = None  # the font program, read when first needed
         self._program_read = False        # (whether it was looked for: None may mean none)
@@ -286,11 +292,10 @@ class FontInfo:
         return table[0].get(gid, []) if gid is not None else []
 
     def _pair_unicode(self, code: int) -> str:
-        key = ("pair", code)
-        u = self._unicode_cache.get(key)
+        u = self._pair_cache.get(code)
         if u is None:
             prog = self.program()
-            u = self._unicode_cache[key] = _printable(prog.unicode(code) if prog else "")
+            u = self._pair_cache[code] = _printable(prog.unicode(code) if prog else "")
         return u
 
     def unicode(self, cid: int) -> str:
@@ -330,6 +335,8 @@ class FontInfo:
         """Unicode for one character code: the ToUnicode map, then glyph
         names of /Differences (Adobe Glyph List), then fixes for TeX symbol
         fonts and dashes, then the font's base encoding."""
+        if self.two_byte and c in _BAKOMA_SYMBOLS and "CMSY10" in self.base.upper():
+            return _BAKOMA_SYMBOLS[c]
         umap = getattr(self.font, "unicode_map", None)
         if umap is not None:
             try:
@@ -337,6 +344,13 @@ class FontInfo:
             except KeyError:
                 pass
             else:
+                if u.isspace() and self._blank_map(umap) and self.glyph_outline(c):
+                    # (what the font's encoding says, a CID font's program,
+                    # or its glyph's shape)
+                    if not self.two_byte:
+                        return getattr(self.font, "cid2unicode", {}).get(c) or chr(c)
+                    prog = self.program()
+                    return (prog.unicode(c) if prog is not None else "") or "\ufffd"
                 if c in self.diffs and self._stale_map(umap):
                     named = to_unicode(self.diffs[c])
                     if named and not controls(named):
@@ -511,6 +525,15 @@ class FontInfo:
         if not twins or all(abs(self.widths.get(k, 0) - self.widths.get(c, 0)) < 1 for k in twins):
             return u
         return ligature_of(c, glyphs, umap) or "\ufffd"
+
+    def _blank_map(self, umap: Any) -> bool:
+        """Does the ToUnicode map call every glyph a space, two or more of
+        them (1-s2.0-S1877050923012188-main-002: the Calibri of Word's
+        charts as a journal's typesetters wrote it, digits and all)?"""
+        if not hasattr(self, "_blank"):
+            said = set(getattr(umap, "cid2unichr", {}).values())
+            self._blank = said == {" "} and len(umap.cid2unichr) >= 2
+        return self._blank
 
     def _stale_map(self, umap: Any) -> bool:
         """Is the ToUnicode map of a Type 3 font written for other codes

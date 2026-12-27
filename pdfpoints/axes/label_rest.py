@@ -52,9 +52,9 @@ def rest_of_labels(s: AxisSearch) -> None:
     from the whole row, on the scale found."""
     for a in list(s.axes):
         if a["orient"] != "x" or is_nominal(a) or not any(b is a for b in s.axes) or a.get("from_labels") or \
-                len(a.get("labels") or ()) < RUN_MIN_TICKS:
+                len(a["labels"]) < RUN_MIN_TICKS:
             continue
-        if not isinstance(a["labels"][0][1], Text) or a.get("tick_len", 0.0) > _SPECK_PT:
+        if not isinstance(a["labels"][0][1], Text) or a["tick_len"] > _SPECK_PT:
             continue
         row = _whole_row(a, s.numeric)
         if len(row) < len(a["labels"]) + _MISSED_MIN:
@@ -65,12 +65,12 @@ def rest_of_labels(s: AxisSearch) -> None:
         if line is None:
             continue
         ids = {id(t) for t in row}
-        mine = [b for b in s.axes if b["orient"] == "x" and abs(b["pos"] - a["pos"]) <= _ON_LINE_PT and b.get("labels") and
+        mine = [b for b in s.axes if b["orient"] == "x" and abs(b["pos"] - a["pos"]) <= _ON_LINE_PT and b["labels"] and
                 {id(t) for _, t in b["labels"]} <= ids]
         rest = [b for b in s.axes if not any(b is c for c in mine)]
         found = list(rest)
         if label_ticks_axis("x", Line(*line), row, found, s.debug, page=s.page) and len(found) == len(rest) + 1 and \
-                len(found[-1].get("labels") or ()) == len(row):
+                len(found[-1]["labels"]) == len(row):
             # (the scale of the strokes, nearer than the labels' middles)
             best = max(mine, key=lambda b: len(b["labels"]))
             if not is_nominal(found[-1]) and not is_nominal(best):

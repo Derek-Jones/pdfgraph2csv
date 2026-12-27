@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ...context import PRODUCER
-from ...geometry import height, width
+from ...geometry import height, path_bbox, width
 from ...model import RGB, Box, GraphOut, Path, Symbol, Text, label_box
 from ...parts import Parts
 
@@ -17,6 +17,8 @@ _SWATCH_MAX_H = 5        # (the tallest)
 _SWATCH_EDGED_MAX_H = 6  # (outlined in another colour: pgfplots' area legend patches, 17 x 5.7 pt, Bach-PhD-132;
                          # plain oblongs 5 to 6 pt tall are bar segments, 2028-36058-001-007)
 _SWATCH_OUT_MAX_H = 8    # (outside every plot: matplotlib's 20 x 7 pt patches at its default 10 pt font, mpl-marimekko)
+_SWATCH_TALL_EMS = 0.9   # (or as tall as 0.9, as wide as 2.5 of its name's font size)
+_SWATCH_WIDE_EMS = 2.5
 _SWATCH_ASPECT = 1.8     # and 1.8 times as wide as tall (or as tall as wide)
 _SWATCH_BELOW = 0.5      # upright patches: under a graph within half its height
 _SWATCH_LABEL_EMS = 1.5  # its label within 1.5 font sizes
@@ -55,6 +57,15 @@ def _framed_big_patch(b: Box, rgb: RGB | None, frames: list[Box], bar_rgbs: list
                for f in frames)
 
 
+def _by_large_name(b: Box, texts: list[Text]) -> bool:
+    """Is a patch in proportion to a name just to its right, whatever its
+    size: matplotlib's patches are 2 by 0.7 of the legend's font, 24 x 8.4
+    pt at 12 pt?"""
+    w, h, cy = width(b), height(b), (b[1] + b[3]) / 2
+    return any(0 <= t.bbox[0] - b[2] <= _SWATCH_LABEL_EMS * t.size and abs(t.center[1] - cy) <= _SWATCH_LEVEL * t.size and
+               h <= _SWATCH_TALL_EMS * t.size and w <= _SWATCH_WIDE_EMS * t.size and t.text.strip() and not t.rotated for t in texts)
+
+
 def _touches(f: Box, rects: list[Box]) -> bool:
     """Does frame f start within _SWATCH_PAST of a graph's size past its
     box, across its width (or overlap it)?"""
@@ -69,12 +80,14 @@ _ROW_COLOUR = 0.01     # each of a marker's colour, each channel within 0.01
 
 def heading_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], markers: Sequence[Symbol],
                     parts: Parts | None = None) -> list[Symbol]:
-    """The legend of a figure of scatter plots set as a row of oblong
+    """The legend of a figure of scatter plots or bar charts set as a row of oblong
     patches over it, each with its name just to its right, each of the
-    colour of some of the markers, all different (2020.01.30.927558.full-
+    colour of some of the markers or bars, all different (2020.01.30.927558.full-
     029: MATLAB's thick line samples "Participant", "IIAB", "M-Avg", 13.6 x
     2.6 pt, over a row of three plots and over a grid of 24, their marginal
-    histograms between).  Farther from the plots than patch_swatches looks:
+    histograms between; ipdps25-1-010: matplotlib's patches 16 x 5.6 pt in a
+    round-cornered frame over the titles of four bar charts 26 pt high).
+    Farther from the plots than patch_swatches looks:
     within a plot's height of the top of one under the row.  Returned as
     square swatch symbols."""
     colours = {tuple(rgb) for m in markers if (rgb := m.rgb)}
@@ -85,7 +98,7 @@ def heading_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut]
         p, b, w, h = r["path"], r["box"], r["w"], r["h"]
         rgb = _fill_rgb(p)
         if not r["filled"] or len(p.subpaths) != 1 or rgb is None or \
-                not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_MAX_H and w >= _SWATCH_ASPECT * h) or \
+                not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_OUT_MAX_H and w >= _SWATCH_ASPECT * h) or \
                 not any(max(abs(u - v) for u, v in zip(rgb, q)) <= _ROW_COLOUR for q in colours):
             continue
         cy = 0.5 * (b[1] + b[3])
@@ -108,6 +121,18 @@ def heading_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut]
                         size=min(width(b), height(b)), w=width(b), h=height(b), filled=True,
                         rgb=p.fill_rgb, idx=p.idx, clip=p.clip, patch=True))
     return out
+
+
+def _beside_sample(c: _Patch, paths: list[Path]) -> bool:
+    """Is patch c just over or under a line's sample of its own width?"""
+    for p in paths:
+        if not p.stroke or p.fill or len(p.subpaths) != 1 or len(p.subpaths[0].segs) != 1:
+            continue
+        b = path_bbox(p)
+        if abs(b[0] - c[0]) <= _SAMPLE_SAME_PT and abs(b[2] - c[1] - c[3] / 2) <= _SAMPLE_SAME_PT and \
+                b[3] - b[1] <= _SAMPLE_SAME_PT and c[4] / 2 < abs(b[1] - c[2]) <= _SAMPLE_NEAR * c[4]:
+            return True
+    return False
 
 
 def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], bars: Sequence[Symbol] = (),
@@ -135,7 +160,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     # 23 pt under its plot of 100)
     feet = []
     for g in graphs:
-        labs = [tx for _, tx in g["x"].get("labels") or () if label_box(tx)] if g["x"].get("orient") == "x" else []
+        labs = [tx for _, tx in g["x"]["labels"] if label_box(tx)] if g["x"].get("orient") == "x" else []
         feet.append(min(tx.bbox[1] for tx in labs) - _SWATCH_UNDER_EMS * max(tx.size for tx in labs)
                     if labs else g["rect"][1])
     if parts is None:
@@ -158,9 +183,11 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         cx, cy = (xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2
         # (taller outside every plot: a legend beside it)
         edged = bool(p.stroke) and p.stroke_rgb is not None and p.stroke_rgb != p.fill_rgb
-        hmax = _SWATCH_OUT_MAX_H if not any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in rects) \
+        outside = not any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in rects)
+        hmax = _SWATCH_OUT_MAX_H if outside \
             else _SWATCH_EDGED_MAX_H if edged else _SWATCH_MAX_H
         if not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= hmax and w >= _SWATCH_ASPECT * h) \
+                and not (outside and h > _SWATCH_MIN_H and w >= _SWATCH_ASPECT * h and _by_large_name(r["box"], texts)) \
                 and not (_SWATCH_MIN_W <= h <= _SWATCH_MAX_W and _SWATCH_MIN_H <= w <= hmax and h >= _SWATCH_ASPECT * w) \
                 and not _framed_big_patch(r["box"], _fill_rgb(p), frame_boxes, bar_rgbs):
             continue
@@ -226,7 +253,10 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     def framed(c: tuple) -> bool:
         return any(f[0] < c[1] - c[3] / 2 and c[1] + c[3] / 2 < f[2] and f[1] < c[2] - c[4] / 2 and
                    c[2] + c[4] / 2 < f[3] and (width(f)) < _SWATCH_FRAME_MAX * c[3] for f in frames)
-    lone = [c for c in cands if bar_colour(_fill_rgb(c[5])) and framed(c)]
+    # (or under or over a line's sample of its own width: 2101.10789-010's
+    # "Data" under "Combined fit", in a frame with rounded corners)
+    lone = [c for c in cands if bar_colour(_fill_rgb(c[5]))]
+    lone = [c for c in lone if framed(c) or _beside_sample(c, paths)]
     groups += [[c] for c in lone]
     lone_ids = {id(c) for c in lone}
     col_ids = {id(c) for col in cols.values() for c in col if len(col) > 1}
@@ -257,6 +287,8 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     return out
 
 
+_SAMPLE_SAME_PT = 0.1   # 2101.10789-010: a line sample's ends over its patch's within 0.1 pt (0.0)
+_SAMPLE_NEAR = 4.0      # within four of its heights of it (2.1)
 _SWATCH_BAR_RGB = 0.01  # a lone patch of a bar's colour: each channel within 0.01
 _SWATCH_PAST = 0.1      # patches inside a graph or within 10% of its size past it
 _SWATCH_UNDER_EMS = 3   # or under its x labels within 3 of their sizes (ARTEAGA_PhD-056)

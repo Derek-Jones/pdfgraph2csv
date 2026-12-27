@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 TickEnds = Union[tuple[float, float], tuple[str, str], None]
 
 
-class MetaRecord(TypedDict, total=False):
+class MetaRecord(TypedDict):
     """One graph's row of the --meta file (graph_meta; meta_cells writes
     it as the file's cells)."""
     page: int
@@ -39,8 +39,8 @@ def meta_cells(m: MetaRecord) -> dict[str, object]:
     """A record as the --meta file's cells: each axis's ends as its
     _tick_min and _tick_max columns, "" where unknown."""
     out: dict[str, object] = {k: v for k, v in m.items() if not k.endswith("_ticks")}
-    out["graph"] = "" if m.get("graph") is None else m.get("graph")
-    for axis, ends in (("x", m.get("x_ticks")), ("y", m.get("y_ticks")), ("axis2", m.get("axis2_ticks"))):
+    out["graph"] = "" if m["graph"] is None else m["graph"]
+    for axis, ends in (("x", m["x_ticks"]), ("y", m["y_ticks"]), ("axis2", m["axis2_ticks"])):
         out[f"{axis}_tick_min"], out[f"{axis}_tick_max"] = ("", "") if ends is None else ends
     return out
 
@@ -79,7 +79,7 @@ class RunInfo:
         self.axis_names: dict[tuple[int, int], tuple[str, str]] = {}
         # the top x axis's and right y axis's descriptions, "" where none:
         # the names of their columns (cli.twin_heads)
-        self.twin_names: dict[tuple[int, int], tuple[str, str]] = {}
+        self.twin_names: dict[tuple[int, int], tuple[str, str, str]] = {}
         self.why: list[str] = []
         # --json: each graph's record (output/jsonout.graph_records), the
         # pages read, and each page's PDFPOINTS_WHY lines
@@ -138,20 +138,19 @@ def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRe
             m["x_ticks"] = _wider(m["x_ticks"], tick_range(g["x"]))
             m["y_ticks"] = _wider(m["y_ticks"], tick_range(g["y"]))
             continue
+        k2: Literal["x2", "y2"] | None = "y2" if "y2" in g else "x2" if "x2" in g else None
         m = {"page": pno, "graph": g["no"] or None, "title": g["title"],
              "figure": g.get("figure", ""), "caption": g.get("caption", ""),
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
-             "points": counts.get(g["no"], 0)}
-        m["x_ticks"], m["y_ticks"] = tick_ends(g["x"]), tick_ends(g["y"])
-        k2: Literal["x2", "y2"] | None = "y2" if "y2" in g else "x2" if "x2" in g else None
-        m["axis2"] = ("{} {}".format(k2[0], g["twin"]["sides"][1])) if k2 and g.get("twin") else ""
-        m["axis2_ticks"] = tick_ends(g[k2]) if k2 else None
+             "points": counts.get(g["no"], 0), "x_ticks": tick_ends(g["x"]), "y_ticks": tick_ends(g["y"]),
+             "axis2": "{} {}".format(k2[0], g["twin"]["sides"][1]) if k2 and "twin" in g else "",
+             "axis2_ticks": tick_ends(g[k2]) if k2 else None,
+             # heat maps: what the tiles' value column holds (the colour bar's title)
+             "value_name": g.get("value_name", "")}
         if "third" in g:
             # a ternary chart: its left side's scale, the z_coord column
             m["axis2"] = "z left"
             m["axis2_ticks"] = tick_ends(g["third"])
-        # heat maps: what the tiles' value column holds (the colour bar's title)
-        m["value_name"] = g.get("value_name", "")
         out.append(m)
         if grid is not None:
             seen[(grid, g["no"])] = m
@@ -181,8 +180,8 @@ def _wider(ends: TickEnds, more: tuple[float, float] | None) -> TickEnds:
 def category_range(axis: Axis) -> tuple[str, str] | None:
     """The first and last category along a category axis; None on a
     scale or an axis with no categories."""
-    m = axis.get("map")
-    if not m or m["kind"] != "nominal":
+    m = axis["map"]
+    if m["kind"] != "nominal":
         return None
     pos = sorted(m["ticks"], key=lambda tv: tv[0])
     return (pos[0][1], pos[-1][1]) if pos else None
@@ -193,8 +192,8 @@ def tick_range(axis: Axis) -> tuple[float, float] | None:
     axis multiplier (e.g. x10^-9) and offset (matplotlib's "+1e6",
     "1e-12+10e-1") applied; None if unknown or a category axis
     (category_range)."""
-    m = axis.get("map")
-    if not m or m["kind"] == "nominal":
+    m = axis["map"]
+    if m["kind"] == "nominal":
         return None
     scale = 10.0 ** axis.get("multiplier", 0)
     off = axis.get("offset", 0.0)

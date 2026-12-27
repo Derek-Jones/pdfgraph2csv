@@ -52,7 +52,8 @@ STATE = ("paths", "texts", "glyph_symbols", "image_marks", "colour_strips", "pic
          "text_shown", "op_errors", "skipped_forms", "order", "notes", "invisible", "turned_forms")
 # the modules whose code decides what a page's drawing gives (relative to
 # the package)
-_CODE = ("read", "producers/recorded.py", "model", "context.py", "geometry.py", "charts/colourbar.py", "marks/image_marks.py")
+_CODE = ("read", "producers/recorded.py", "model", "context.py", "geometry.py", "charts/colourbar.py", "marks/image_marks.py",
+         "letterforms.py", "letter_shapes.txt")
 
 _fingerprint: str | None = None
 

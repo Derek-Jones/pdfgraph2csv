@@ -291,7 +291,7 @@ drew and measured.
 3.4 Axes
 
 "axes" holds one object per axis, keyed by position:
-"x", "y", "x_top", "y_right" (twin scales), "z" (a ternary chart's third
+"x", "y", "x_top", "y_right" (twin scales), "y_outer" (a third y scale), "z" (a ternary chart's third
 side, a colour bar's scale).
 
   "x": {

@@ -18,6 +18,7 @@ from ..geometry import (
 )
 from ..model import RGB, Box, Path, Point, Subpath
 from ..model.basic import resolve_named_tuple
+from ..scope import once_a_page
 
 
 def open_bar_outlines(p: Path) -> list[Box]:
@@ -100,6 +101,9 @@ BAR_MIN_PT = 0.3           # a bar is over 0.3 pt wide
 BAR_WIDTH_SAME = 0.05      # bars of one width: within 5%
 
 
+_LONG_SEGS = 8   # outlines of more segments than this are looked at once a page, not once a graph (stress-wk-plot-over-names' words: 33 s, now 17)
+
+
 def rect_corners(sp: Subpath) -> list[Point] | None:
     """The corners of a subpath of straight pieces that may be a rectangle
     (3 or 4 pieces; more when the outline starts partway along a side:
@@ -109,11 +113,19 @@ def rect_corners(sp: Subpath) -> list[Point] | None:
         return None
     if len(sp.segs) in (3, 4):
         return vertices(sp)
+    return _corners_of_many(sp) if len(sp.segs) > _LONG_SEGS else _corners_of(sp)
+
+
+def _corners_of(sp: Subpath) -> list[Point] | None:
+    """rect_corners of a subpath of five pieces or more."""
     if len(sp.segs) > 4 and on_box_outline(vertices(sp), 1e-3):
         corners = outline_corners(vertices(sp), 1e-3)
         if len(corners) == 4:
             return corners
     return None
+
+
+_corners_of_many = once_a_page(_corners_of)
 
 
 _THICK_STROKE_PT = 0.5  # a thick upright stroke drawn as a bar: 0.5 pt wide or more
@@ -177,6 +189,8 @@ def rounded_bar_box(sp: Subpath) -> Box | None:
     if segs and not segs.has_curves():
         # (six corners or more, so five segments or more: one-stroke marks
         # are no such bar)
+        if len(segs) > _LONG_SEGS:
+            return _polygon_rounded_once(sp)
         return _polygon_rounded_box(sp) if len(segs) >= _ROUNDED_POLY_MIN_SEGS else None
     if not segs or len(segs) > _ROUNDED_MAX_SEGS or any(s[0] not in ("l", "c") for s in segs):
         return None
@@ -234,6 +248,8 @@ def _polygon_rounded_box(sp: Subpath) -> Box | None:
     for v in vertices(sp):
         if not q or math.dist(v, q[-1]) > _ROUNDED_EPS_PT:
             q.append(v)
+            if len(q) > _ROUNDED_POLY_MAX_SEGS + 1:
+                return None               # (a word's letters in one outline: stress-wk-plot-over-names)
     if len(q) > 2 and math.dist(q[0], q[-1]) <= _ROUNDED_EPS_PT:
         q.pop()
     if len(q) < 6 or len(q) > _ROUNDED_POLY_MAX_SEGS:
@@ -278,6 +294,9 @@ def _polygon_rounded_box(sp: Subpath) -> Box | None:
     if straight < _ROUNDED_STRAIGHT * 2 * (w + h):
         return None
     return (x0, y0, x1, y1)
+
+
+_polygon_rounded_once = once_a_page(_polygon_rounded_box)
 
 
 ABUT_PT = 0.75         # bars abut: an edge on another's within 0.75 pt

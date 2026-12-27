@@ -1,13 +1,13 @@
-"""Stacked bars whose legend repeats its colours: each layer named by its
-place in the stack, the layers standing in the legend's reading order.
+"""Bars whose legend repeats its colours: each layer of a stack, or each
+bar of a group, named by its place, in the legend's reading order.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
-from ..geometry import rect_distance
-from ..model import RGB, GraphOut, Symbol
+from ..geometry import in_a_plot, inside_rect
+from ..model import RGB, GraphOut, Symbol, is_nominal
 
 _KEYS_MIN = 4            # a legend of four keys or more (madsk-mysql-on-itanium-020: 9)
 _STACKS_MIN = 3          # full stacks: three or more in one order (14 of 22)
@@ -71,7 +71,7 @@ def stack_order_names(graphs: Sequence[GraphOut], symbols: Sequence[Symbol],
     its text says).  A stack that lacks a layer is named where its colours
     fit the full stacks' in one way.  {id(bar): name}."""
     keys = [(s, lab) for s, lab in legend if lab and s.rgb is not None and s.shape in ("square", "rectangle") and
-            all(rect_distance(g["rect"], s.cx, s.cy) > 0 for g in graphs)]
+            not in_a_plot(graphs, s.cx, s.cy)]
     if len(keys) < _KEYS_MIN or len({s.rgb for s, _ in keys}) == len(keys) or len({lab for _, lab in keys}) < len(keys):
         return {}
     keys = _reading_order(keys)
@@ -99,4 +99,44 @@ def stack_order_names(graphs: Sequence[GraphOut], symbols: Sequence[Symbol],
         at = _places(c, order)
         for b, j in zip(c, at or ()):
             out[id(b)] = keys[j][1]
+    return out
+
+
+_GROUPS_MIN = 3          # n9qCEP9fd2QoJRYZr-010: three groups or more (7)
+_GROUP_NAMED_MIN = 1     # one bar of each named by its look, in its place in the legend, or more (2 of 5)
+
+
+def group_order_names(graphs: Sequence[GraphOut], symbols: Sequence[Symbol], legend: Iterable[tuple[Symbol, str]],
+                      named: Mapping[int, str]) -> dict[int, str]:
+    """Names for bars side by side that their looks do not tell apart (five
+    kernels in black, white and three hatchings on white:
+    n9qCEP9fd2QoJRYZr-010): the legend's keys, in reading order, as many as
+    every group has bars, each group's bars from the left; the bars named
+    already (`named`: {id: name}) in every group in their places.
+    {id(bar): name}."""
+    out: dict[int, str] = {}
+    inside: dict[int, list[tuple[Symbol, str]]] = {}
+    for s, lab in legend:
+        k = next((k for k, g in enumerate(graphs) if inside_rect(g["rect"], s.cx, s.cy)), None)
+        if lab and k is not None and s.shape in ("square", "rectangle"):
+            inside.setdefault(k, []).append((s, lab))
+    for k, keys in inside.items():
+        g = graphs[k]
+        order = [lab for _s, lab in _reading_order(keys)]
+        if len(order) < 2 or len(set(order)) < len(order) or not is_nominal(g["x"]):
+            continue
+        at = sorted(c for c, _ in g["x"]["map"]["ticks"])
+        groups: dict[int, list[Symbol]] = {}
+        for s in symbols:
+            if s.shape == "bar" and not s.horizontal and inside_rect(g["rect"], s.cx, s.cy, _COLUMN_PT):
+                groups.setdefault(min(range(len(at)), key=lambda i: abs(at[i] - s.cx)), []).append(s)
+        rows = [sorted(bars, key=lambda s: s.cx) for bars in groups.values()]
+        if len(rows) < _GROUPS_MIN or any(len(r) != len(order) for r in rows) or \
+                any(b.cx - a.cx <= _COLUMN_PT for r in rows for a, b in zip(r, r[1:])):
+            continue
+        known = [[named.get(id(s)) for s in r] for r in rows]
+        if any(sum(1 for n in r if n) < _GROUP_NAMED_MIN or any(n and n != lab for n, lab in zip(r, order)) for r in known) or \
+                all(all(r) for r in known):
+            continue
+        out.update((id(s), lab) for r, was in zip(rows, known) for s, lab, n in zip(r, order, was) if not n)
     return out

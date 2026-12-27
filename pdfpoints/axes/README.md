@@ -43,7 +43,8 @@ flowchart TD
     LN --> LG[logs<br/>logs.py]
     LG --> JO[joined<br/>logs.py]
     JO --> DL[described_logs<br/>noted.py]
-    DL --> FO[frame_panels_own<br/>frame_panels.py]
+    DL --> AL[asked_logs<br/>logs.py]
+    AL --> FO[frame_panels_own<br/>frame_panels.py]
     FO --> CH[finish_axes<br/>checks.py]
     CH --> A[axes]
 
@@ -66,6 +67,7 @@ candidate group of ticks, and the labels and map it got.
 | `segments.py` | The page's horizontal and vertical pieces, made once per page. Open strokes are the tick candidates, all lines can be axis lines, and dark lines can be panel borders. Background blocks and tiled backgrounds add grid and axis lines. Heat-map tiles are left out. |
 | `frame_panels.py` | **Detectors `frame_panels` and `frame_panels_own`.** Panels drawn as plain light frames in a grid, with grid lines and no axis lines or ticks, the numbers under the bottom frame of each column only (seaborn's and matplotlib's styles without spines); afterwards such a grid keeps only its own axes. |
 | `framed_grid.py` | **Detector `framed_grid`.** A full grid of outlined panels with no ticks and no grid lines, the numbers under the bottom row and left of the first column only (ggplot2 facets with blank ticks). |
+| `alternating.py` | Names set in two rows by turns under their ticks, groups' names over them (`tick_names.py` asks for them first). |
 | `interval_names.py` | **Detector `interval_names`.** JMP's oneway plots: ticks part the categories, each as wide as its share of the data, a name at the middle of each uneven interval. |
 | `paired_rows.py` | **Detector `paired_rows`.** Lying bars named in two columns with no y axis line: a name for each group of rows and, beside the bars, the same few names over again; a plot beside them reads the same rows. |
 | `build.py` | Making an axis from a group of tick places and its labels (`axes_from_group`). It also gives the uncertainty of axes whose label centres stand in for ticks. |
@@ -91,7 +93,7 @@ candidate group of ticks, and the labels and map it got.
 | `lone_names.py` | **Detector `lone_names`.** Grids of panels drawn with grid lines only, one category each: a single upright grid line up the middle of every panel, its name under the column. Each panel gets its axes; the names and the labelled y scale are shared. |
 | `name_rows.py` | **Detector `name_rows`.** A category x axis drawn as a row of names alone under the foot of a y axis: no line, no tick marks, each name under a drawing of its own. |
 | `second_scales.py` | **Detector `second_scales`.** A second y scale with no line and no ticks: numbers at the right ends of the grid lines whose left ends carry the first scale (ggplot2's theme_minimal with a second axis); in a row of three panels or more, the second scale moved to the last panel's side. |
-| `logs.py` | **Detectors `logs` and `joined`.** Log axes labelled only once or twice, scaled by their minor ticks; two linear axes end to end on one line, read on one scale, joined into one. |
+| `logs.py` | **Detectors `logs`, `joined` and `asked_logs`.** Log axes labelled only once or twice, scaled by their minor ticks; two linear axes end to end on one line, read on one scale, joined into one; the axes `--log` names. |
 | `numbered.py` | X axes with no tick labels at the foot of a labelled y axis: evenly spaced ticks numbered 1, 2, 3 ..., or a line whose description under it gives its two ends ("from 2015-06-04 to 2016-11-26"). Called after the detectors (`stages.graphs`). |
 | `tick_reading.py` | Tick labels read top-down once the axes are found (`stages.graphs`, after `merge_tickless_labels`): text no axis took at a tick, or where a tick of an evenly stepped run of labels is hidden, read alone, by its words or as joined fragments, and kept when it agrees with the axis's map (not refitted); rows of bare ticks whose readings fit one linear scale become axes. A label read from words or fragments lists those texts under `pieces` (`group_tools.labels_in_use`, `graphs.nongraphs.axis_label_ids`). |
 | `checks.py` | Checks on the axes found: labels inside the plot, axes shadowed by others, labels nearer another line or past the plot, and duplicate and scattered axes. |

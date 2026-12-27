@@ -19,6 +19,20 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   share with that title, read against the other scale (Bach-PhD-132:
   "ratio=OAG/SG" on "Ratio OAG/SG"; "Overlap-Aware Greedy (OAG)" on the
   left though it shares "OAG").
+* A row of patches up to 8 pt tall within a plot's height of a plot, each
+  in the colour of some marker or bar, is a legend whatever its frame
+  (`swatches.heading_patches`: ipdps25-1-010, a frame with round corners).
+  Where the legends of two figures give one colour two names, a graph
+  takes its own figure's (`namer._figure_series_uncached`). A key outside
+  every plot goes to the plot nearest with its tick labels, also when it is
+  written as a row (electronics-11-03827-017).
+* A legend row of grey keys, each of a shape of its own, names shapes
+  (`legend.grey_keys`): with coloured line samples beside them a point takes
+  both names; alone, every coloured point takes its shape's name (of a key
+  with a coloured outline, only the points with that outline:
+  2609.37725v1-026's gold-ringed "final Pareto frontier"), and the one
+  line of a plot, with its band, the one grey line sample's
+  (2612.14811v1-010).
 * A line's corner taken for a legend key names that line only (its
   drawing step), not every line of its look (cbook1_2-1507's 53 black
   pieces); a single marker glyph ("×") is no label.
@@ -265,7 +279,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   keyed "ITO").
 * Colour swatches labelled 1, 2, 3, ... in a column (runs of consecutive
   numbers): a numbered legend.
-* Bar-legend patches up to 8 pt tall (matplotlib's 20 x 7 pt patches at
+* Bar-legend patches up to 8 pt tall, or 0.9 of their name's font size (matplotlib's 20 x 7 pt patches at
   its default 10 pt legend font: mpl-marimekko).
 * In a legend's frame (a stroked rectangle round it, at most 15 patches
   wide), a patch in the colour of some bar may be up to 30 x 8 pt
@@ -403,3 +417,37 @@ Areas and bars with no name take the one written inside the legend's box of
 their colour, where such boxes stand in a pile, of one size, each of another
 colour and name, and hold every area's or bar's colour
 (`naming/boxed_names.py`, JSS2023_microservice_evolution-011).
+
+A legend in a frame of its own, one name a row, has for keys the column of
+marks of one size level with its names, before them or after them, whatever
+points of the data lie behind the frame (`legend/repeated.framed_legends`,
+pdf-stress seed 23). Names that are whole numbers, set flush right in such a
+frame with a key after each, are names (`flush_right_legend`). A single plot
+with two names in its top right corner, a key after each, takes those keys
+rather than a point before one name (`legend/page._take_corner_keys`).
+
+A key may show its marker three times before its name (matplotlib's
+`numpoints=3`): three marks alike and evenly set, two such keys of different
+looks one under the other on the page (`legend/keys.sample_runs`,
+1707.08356v2-018).
+
+Contour lines take the values printed in their gaps, where some of the
+values stand slanted along their lines (`charts/line_naming.name_contours`,
+ab-testing-p-hacking-057). A number and a share in brackets beside a point,
+"(31, 90%)", names nothing (`text/items.is_point_note`).
+
+Bars side by side that their looks do not tell apart (hatchings on white) take
+the legend's names in its reading order, when every group has as many bars as
+the legend has keys and the bars named by their looks stand in their places
+(`stack_order.group_order_names`, n9qCEP9fd2QoJRYZr-010). A mark that has the
+look and name of a key in a column of three or more, but stands outside that
+column in the same plot, is a point with its label, no key
+(`page._drop_labelled_points`, 2507.19457v2-030). A rectangle running out of its
+clipping window is no legend's frame.
+
+**A row's one legend** (`namer._row_names`): a panel with no keys, of the
+size of the one panel with keys in its row, all it draws (two series or
+more) drawn there too, takes the names by shape and colour (2101.10789-010:
+linear at the left, log at the right). **A lone patch** in line with a line
+sample of its own width, in the colour of the bars, is a key without a frame
+round it (`swatches._SAMPLE_NEAR`).

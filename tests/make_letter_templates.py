@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate pdfpoints/letter_shapes.py: the moments of the letters' parts
+"""Generate pdfpoints/letter_shapes.txt: the moments of the letters' parts
 (pdfpoints/letterforms.py) in the fonts figures are set in.
 
-    python3 tests/make_letter_templates.py [PDF ...] > pdfpoints/letter_shapes.py
-    python3 tests/make_letter_templates.py --add > new.py && mv new.py pdfpoints/letter_shapes.py
+    python3 tests/make_letter_templates.py [PDF ...] > pdfpoints/letter_shapes.txt
+    python3 tests/make_letter_templates.py --add > new.txt && mv new.txt pdfpoints/letter_shapes.txt
 
 With --add the shapes there stay as they are, and the characters of CHARS
 they lack are added in the fonts of FILES.
@@ -14,13 +14,11 @@ numbers are kept (areas, centres, moments), no outlines.
 """
 from __future__ import annotations
 
-import base64
 import collections
 import io
 import os
 import re
 import sys
-import zlib
 from collections.abc import Iterable
 from typing import Any
 
@@ -219,13 +217,13 @@ def cff_rows(glyphs: Any) -> dict[str, list[list[int]]]:
 
 
 def added() -> list[tuple[str, dict[str, list[list[int]]]]]:
-    """The fonts of pdfpoints/letter_shapes.py as they are, with the
+    """The fonts of pdfpoints/letter_shapes.txt as they are, with the
     characters they lack from FILES."""
-    from pdfpoints.letter_shapes import FONTS, SHAPES
-    fonts: list[tuple[str, dict[str, list[list[int]]]]] = [(n, {}) for n in FONTS]
-    for line in zlib.decompress(base64.b85decode(SHAPES)).decode("ascii").split("\n"):
-        k, *r = (int(v) for v in line.split(","))
-        fonts[k][1].setdefault(chr(r[0]), []).append(r)
+    from pdfpoints.letterforms import stored_shapes
+    kept: dict[str, dict[str, list[list[int]]]] = {}
+    for font, char, numbers in stored_shapes():
+        kept.setdefault(font, {}).setdefault(char, []).append([ord(char), *numbers])
+    fonts = list(kept.items())
     files = {os.path.splitext(os.path.basename(p))[0]: D + p for p in FILES}
     for n, chars in fonts:
         if n in files and os.path.exists(files[n]):
@@ -255,19 +253,24 @@ def main() -> None:
     write(fonts)
 
 
+NOTES = """\
+The shapes of letters (letterforms.py), made by tests/make_letter_templates.py;
+not to be edited.  A line "font NAME", then a line for each part of each of
+the font's letters (an outer contour with its holes: "i" has two): the
+letter; the part's number, how many parts the letter has, the part's holes;
+the letter's advance (1/1000 em); the part's area (1/100000 of a square em)
+and centre x, y (1/1000 em); its second moments xx, xy, yy and third moments
+xxx, xxy, xyy, yyy (1/2000, free of size).
+"""
+
+
 def write(fonts: list[tuple[str, dict[str, list[list[int]]]]]) -> None:
-    lines = [",".join(str(v) for v in [k, *r]) for k, (_n, chars) in enumerate(fonts) for c in sorted(chars) for r in chars[c]]
-    data = base64.b85encode(zlib.compress("\n".join(lines).encode("ascii"), 9)).decode("ascii")
-    print('"""The shapes of letters (letterforms.py), made by tests/make_letter_templates.py;')
-    print("not to be edited: one line of integers a part of a glyph, compressed.")
-    print('"""\n\nfrom __future__ import annotations\n')
-    print("FONTS = [" + ",\n         ".join(f'"{n}"' for n, _ in fonts) + "]\n")
-    print("SHAPES = (")
-    for k in range(0, len(data), 110):
-        print("    " + repr(data[k:k + 110]))
-    print(")")
-    for n, c in fonts:
-        print(f"{n}: {len(c)}", file=sys.stderr)
+    out = [NOTES]
+    for n, chars in fonts:
+        out.append(f"font {n}\n")
+        out += [" ".join([c, *(str(v) for v in r[1:])]) + "\n" for c in sorted(chars) for r in chars[c]]
+        print(f"{n}: {len(chars)}", file=sys.stderr)
+    sys.stdout.buffer.write("".join(out).encode("utf-8"))
 
 
 if __name__ == "__main__":

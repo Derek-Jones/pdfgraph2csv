@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,p1,1,Defects Distribution,Matplotlib v3.5.2,,785,0,80,0,140,y right,0,3

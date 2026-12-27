@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from ..colours import is_coloured
 from ..geometry import height, median, mid_x, mid_y, path_bbox, width
 from ..model import Axis, Box, Line, Orient, Text
 from ..parts import parts_of
@@ -25,7 +26,6 @@ _SIZE_PT = 0.1           # all in one size within 0.1 pt (0.0)
 _MARKS_MIN = 3           # with three points or more beside it (7)
 _MARK_MIN_PT = 1.0       # each 1 to 12 pt across (3.7)
 _MARK_MAX_PT = 12.0
-_DRAWN_COLOUR = 0.2      # background-band-base-r-tikz-83f1: or a line or band in a clear colour (0.55)
 _DRAWN_WIDE = 0.8        # along 80% of the row's numbers or more (1.0)
 _DRAWN_TALL = 0.5        # and up half the column's (1.1)
 _CORNER_EMS = 6.0        # the row starts within 6 sizes below the column's foot (2.2; stress-base-r-labels-alone 3.5)
@@ -75,7 +75,7 @@ def _drawn(s: AxisSearch, left: float, foot: float, row: list[Text], col: list[T
     out = []
     for p in s.paths:
         rgb = p.fill_rgb if p.fill else p.stroke_rgb if p.stroke else None
-        if rgb is None or max(rgb) - min(rgb) < _DRAWN_COLOUR:
+        if rgb is None or not is_coloured(rgb):
             continue
         b = path_bbox(p)
         if b[0] > left and b[1] > foot and width(b) >= _DRAWN_WIDE * (row[-1].center[0] - row[0].center[0]) and \
@@ -115,7 +115,7 @@ def detect_bare_label_axes(s: AxisSearch) -> None:
         return
     top = max([col[-1].bbox[3]] + [b[3] for b in marks])
     end = max([row[-1].bbox[2]] + [b[2] for b in marks])
-    if s.axes and {id(t) for t in col} != {id(t) for _c, t in s.axes[0].get("labels") or ()}:
+    if s.axes and {id(t) for t in col} != {id(t) for _c, t in s.axes[0]["labels"]}:
         return
     trial: list[Axis] = []
     if label_ticks_axis("y", Line(y, top, x), s.numeric, trial, s.debug, page=s.page) and \

@@ -18,22 +18,46 @@ of what, not each mark in its own way.
 
 from __future__ import annotations
 
-from typing import Literal, TypedDict
+from typing import Literal, TypedDict, Union
 
 from ..model import Box, GraphGeometry
 
 FigureKind = Literal["panel_grid", "broken_axis", "twin_scale", "inset"]
 
 
-class Figure(TypedDict, total=False):
-    """A composite of graphs: its kind, its members (indices into the
-    page's graph list, in page order) and what the kind adds."""
-    kind: FigureKind
+# A composite of graphs: its kind, its members (indices into the page's
+# graph list, in page order) and what the kind adds.
+
+class PanelGrid(TypedDict):
+    """A facet grid, by its name."""
+    kind: Literal["panel_grid"]
     members: list[int]
-    grid: str                               # panel grid: the facet grid's name
-    axis: str                               # broken axis: "x" or "y"; twin scale: "x2" or "y2"
-    stretches: list[tuple[float, float]]    # broken axis: each stretch's page extent along the axis
-    host: int                               # inset: the graph it lies in
+    grid: str
+
+
+class BrokenAxis(TypedDict):
+    """An axis ("x" or "y") in stretches, each one's page extent along it."""
+    kind: Literal["broken_axis"]
+    members: list[int]
+    axis: str
+    stretches: list[tuple[float, float]]
+
+
+class TwinScale(TypedDict):
+    """A second scale, "x2" or "y2"."""
+    kind: Literal["twin_scale"]
+    members: list[int]
+    axis: str
+
+
+class Inset(TypedDict):
+    """A graph inside another, its host."""
+    kind: Literal["inset"]
+    members: list[int]
+    host: int
+
+
+Figure = Union[PanelGrid, BrokenAxis, TwinScale, Inset]
 
 
 _INSET_IN_FRAC = 0.8      # an inset: 80% or more of its plot within its host's (horowitz2014-004's Vdd inset pokes 12 pt out)
@@ -67,8 +91,8 @@ def page_figures(graphs: list[GraphGeometry]) -> list[Figure]:
     for i, g in enumerate(graphs):
         for k in ("x", "y"):
             a = g["x"] if k == "x" else g["y"]
-            m = a.get("map")
-            if m is not None and m["kind"] == "piecewise":
+            m = a["map"]
+            if m["kind"] == "piecewise":
                 cuts = [c for c, _a, _b in m["pieces"]]
                 ends = [a["lo"], *cuts, a["hi"]]
                 out.append({"kind": "broken_axis", "members": [i], "axis": k,

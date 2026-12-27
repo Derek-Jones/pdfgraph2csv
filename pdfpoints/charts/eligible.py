@@ -81,6 +81,8 @@ def marker_sized(s: Symbol, g: GraphOut, opts: Options, keyed: AbstractSet[tuple
     return s.size <= _KEY_MAX_SIDE * side and (s.shape, color_name(s.rgb)[1]) in keyed
 
 
+_KEY_MIN_CAP_PT = 6.0  # a legend key up to 6 pt is written whatever its plot's size (ipdps25-1-010: 5.6 over plots 26.5 pt high)
+_KEY_WHITE = 0.97       # white: every channel over 0.97 (green-fuzzing-011: 1.0)
 _OPEN_MAX_PT = 16.0   # up to 16 pt across (807e4c18604d: 12.3)
 _OPEN_MARKS: tuple[Shape, ...] = ("triangle", "diamond", "plus", "cross", "asterisk")  # (their outlines and strokes are markers' alone; 807e4c18604d's pluses: 12.3 pt, 0.1004 of the side)
 _OUTSIDE_SIDES = 0.5  # a point outside its graph by half its size is not reported
@@ -93,7 +95,8 @@ def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: O
     """Whether a symbol at distance d from its graph g may be one of its
     data points: not far from every graph (more than half the graph's
     larger side) nor drawn in a plot box that is not a graph found, unless
-    drawn in g or a legend key; and of marker size."""
+    drawn in g or a legend key; and of marker size (a legend key: up to
+    6 pt, or of marker size)."""
     x0, y0, x1, y1 = g["rect"]
     w, h = x1 - x0, y1 - y0
     if not key and clip_graph(graphs, s, page=page) is not g:
@@ -130,7 +133,10 @@ def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: O
         # without scales over panel f, their markers read on f's scales)
         if d > max(s.size, _BETWEEN_FAR_PT) and _line_between(g["rect"], s, page):
             return False
-    return marker_sized(s, g, opts, keyed if not key else frozenset())
+    # (a legend's keys are as large beside a small plot as beside a large
+    # one; not the white square behind a ggplot2 key: green-fuzzing-011)
+    behind = s.filled and s.outline_rgb is None and s.rgb is not None and min(s.rgb) > _KEY_WHITE
+    return key and not behind and s.size <= _KEY_MIN_CAP_PT or marker_sized(s, g, opts, keyed if not key else frozenset())
 
 
 _BETWEEN_FAR_PT = 10.0   # and the symbol over 10 pt off the plot (song2025rigorous-004: 50 or more)

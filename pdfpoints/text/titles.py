@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, NamedTuple
 
 from ..geometry import (
@@ -26,11 +26,28 @@ from ..geometry import (
     mid_x,
     mid_y,
 )
-from ..model import Box, GraphText, Point, Symbol, Text, resolve_named_tuple, text_of
+from ..model import (
+    Box,
+    GraphText,
+    Point,
+    Pt,
+    Symbol,
+    Text,
+    resolve_named_tuple,
+    text_of,
+)
 from ..parts import parts_of
+from ..scope import once_a_page
 from ..spatial import SortedIndex
 from .axis_ends import line_end_texts
-from .captions import FIGURE_RE, SUBFIG_RE, PageLine, in_paragraph, text_lines
+from .captions import (
+    FIGURE_RE,
+    SUBFIG_LABEL,
+    SUBFIG_RE,
+    PageLine,
+    in_paragraph,
+    text_lines,
+)
 from .items import is_number
 
 if TYPE_CHECKING:
@@ -138,6 +155,8 @@ def _line_span(t: Text, texts: SortedIndex[tuple[int, Text]], lo_x: float, hi_x:
     same = [o for _n, o in near if abs(o.p0[1] - y) < _LEVEL_EMS * s and not o.rotated and
             abs(o.size - s) <= _SIZE_SAME * s and o.text.strip() and
             (o.bbox[0] >= lo_x and o.bbox[2] <= hi_x or others and not _over_others(o, others, s))]
+    other = _of_another_show(t, [o for _n, o in near])
+    same = [o for o in same if not other(o)]
     lo, hi = t.bbox[0], t.bbox[2]
     grown = True
     while grown:
@@ -509,6 +528,7 @@ _SAMPLE_LONG_EMS = (1.0, 6.0)  # one to six sizes long (2.7)
 PART_LETTER_RE = re.compile(r"\(?[A-Za-z][.)]$")   # "A.", "b)"
 
 
+_FRAME_OUT_EMS = 0.3       # 2507.19457v2-030: a title out of its chart's ground by up to 0.3 of its size (0.14)
 _FRAME_OVER_EMS = 1.6      # I4R-DP107-120: a line over a chart's frame, its foot within 1.6 of its size over it (0.79)
 _FRAME_CENTRED_FRAC = 0.05  # centred on the frame within 5% of its width (0.002)
 
@@ -537,6 +557,15 @@ def _over_frame_row(ts: _TitleSearch, t: Text) -> bool:
         abs(mid_x(t.bbox) - mid_x(ts.frame)) <= _FRAME_CENTRED_FRAC * (ts.frame[2] - ts.frame[0])
 
 
+_OVER_MIDDLE_EMS = 1.0    # ab-testing-p-hacking-057: within a size over its plot (0.5)
+
+
+def _over_middle(ts: _TitleSearch, t: Text) -> bool:
+    """Does t stand just over the plot, on its middle?"""
+    return 0 <= t.bbox[1] - ts.y1 <= _OVER_MIDDLE_EMS * t.size and \
+        abs(mid_x(t.bbox) - (ts.x0 + ts.x1) / 2) <= _TITLE_CENTRED_FRAC * ts.w
+
+
 def _no_title_word(ts: _TitleSearch, t: Text, txt: str) -> bool:
     """Is t no title of this plot whatever its place: no words, a number,
     turned, a running header, outside the chart's frame, in another graph,
@@ -544,7 +573,10 @@ def _no_title_word(ts: _TitleSearch, t: Text, txt: str) -> bool:
     rect, page = ts.rect, ts.page
     # (a number with its unit in a strip over the plot names the panel:
     # cheyette2024limited-008's "50ms", "150ms", "450ms")
-    named = any(ch.isalpha() for ch in txt) and any(encloses(b, t.bbox, 1) for b in page.graph_facts.strips)
+    # (or one of a row of titles: ab-testing-p-hacking-057's "2h" beside
+    # "h/2" and "h", no two hours)
+    named = any(ch.isalpha() for ch in txt) and (any(encloses(b, t.bbox, 1) for b in page.graph_facts.strips) or
+                                                 is_number(t) and not t.rotated and _row_of_titles(ts, t) and _over_middle(ts, t))
     if not txt or is_number(t) and not named or t.rotated or id(t) in ts.headers:
         return True
     # (one of several letters along the plot's top, each marking a part of
@@ -560,7 +592,7 @@ def _no_title_word(ts: _TitleSearch, t: Text, txt: str) -> bool:
         return True
     if not any(ch.isalnum() for ch in txt):
         return True                   # (stars of significance over bars: boxer 3's "***")
-    if ts.frame and not encloses(ts.frame, t.bbox, 1) and not _over_frame_row(ts, t):
+    if ts.frame and not encloses(ts.frame, t.bbox, max(1.0, _FRAME_OUT_EMS * t.size)) and not _over_frame_row(ts, t):
         return True                   # outside the box drawn round the chart
     # (in another graph's plot: that graph's words - w11093-031's
     # stacked bands, each band's name inside it, over the band below;
@@ -599,6 +631,7 @@ def _under_axis_line(ts: _TitleSearch, t: Text) -> bool:
         for lo, hi, p in ts.levels.between(y1, y1 + _UNDER_LINE_EMS * em))
 
 
+_TOP_COLUMN_MIN = 3        # three plots or more one over another (2511.00915v2-004: 3)
 _TOP_ROW_MIN = 2         # titles over two plots of the top row or more (6)
 _TOP_ROW_GAP_PT = 1.0    # as far over them as t over its plot, within 1 pt (0.3)
 
@@ -618,6 +651,9 @@ def _row_top(ts: _TitleSearch) -> float:
     return max([ts.rect[3]] + [r[3] for r in row]) if len(row) >= _ROW_MIN else ts.rect[3]
 
 
+_NAME_NUMBER_RE = re.compile(r"\s*\d+$")   # the number ending a name ("Project P1")
+
+
 def _titled_as_top_row(ts: _TitleSearch, t: Text) -> bool:
     """Does t stand over its plot as the titles of the plots with none
     above them stand over theirs: centred, as large, as far?  Then it is a
@@ -627,19 +663,38 @@ def _titled_as_top_row(ts: _TitleSearch, t: Text) -> bool:
     rects = ts.page.graph_facts.graph_rects
     size = t.size
 
+    # (numbered as they are, it may stand further off centre and at another
+    # height, each plot ending at its own top grid line: 1-s2.0-
+    # S1877050923012188-main-002's "Project P1" 1.9 pt over its plot,
+    # "Project P3" 5.0 over its, "Project P5" 8% of the width off centre)
+    words = _NAME_NUMBER_RE.sub("", t.text.strip())
+    numbered = words not in ("", t.text.strip()) and any(
+        o is not t and o.text.strip() != t.text.strip() and _NAME_NUMBER_RE.sub("", o.text.strip()) == words for o in ts.texts)
+    off = _TITLE_WIDTH_FRAC if numbered else _TITLE_CENTRED_FRAC
+
     def gap_over(o: Text, r: Sequence[float]) -> float | None:
         mid = (o.bbox[0] + o.bbox[2]) / 2
-        if o.rotated or o.value is not None or abs(mid - (r[0] + r[2]) / 2) > _TITLE_CENTRED_FRAC * (r[2] - r[0]):
+        if o.rotated or o.value is not None or abs(mid - (r[0] + r[2]) / 2) > off * (r[2] - r[0]):
             return None
         return o.bbox[1] - r[3]
     own = gap_over(t, (*ts.rect[:3], _row_top(ts)))
     if own is None or not 0 <= own <= _TITLE_REACH_EMS * size:
         return False
+
+    def alike(r: Sequence[float]) -> bool:
+        return any(abs(o.size - size) <= 0.05 * size and o.text.strip() != t.text.strip() and
+                   (gap := gap_over(o, r)) is not None and (
+                       abs(gap - own) <= _TOP_ROW_GAP_PT if not numbered else
+                       _NAME_NUMBER_RE.sub("", o.text.strip()) == words and 0 <= gap <= _TITLE_REACH_EMS * size) for o in ts.texts)
+    # (or as the title of the highest of three plots or more in its own
+    # column stands over that: 2511.00915v2-004's Fig. 3)
+    column = [r for r in rects if abs(r[0] - ts.rect[0]) <= _TOP_ROW_GAP_PT and abs(r[2] - ts.rect[2]) <= _TOP_ROW_GAP_PT and
+              abs((r[3] - r[1]) - ts.h) <= _TOP_ROW_GAP_PT]
+    if len(column) >= _TOP_COLUMN_MIN and (first := max(column, key=lambda r: r[3])) != ts.rect and alike(first):
+        return True
     top = [r for r in rects if r != ts.rect and r[1] > ts.rect[3] and
            not any(q[1] >= r[3] and min(q[2], r[2]) > max(q[0], r[0]) for q in rects)]
-    return sum(1 for r in top if any(
-        abs(o.size - size) <= 0.05 * size and o.text.strip() != t.text.strip() and
-        (gap := gap_over(o, r)) is not None and abs(gap - own) <= _TOP_ROW_GAP_PT for o in ts.texts)) >= _TOP_ROW_MIN
+    return sum(1 for r in top if alike(r)) >= _TOP_ROW_MIN
 
 
 def _axis_title_above(ts: _TitleSearch, t: Text) -> bool:
@@ -689,7 +744,7 @@ def _axis_title_above(ts: _TitleSearch, t: Text) -> bool:
            # each x axis's end and "Operating time, h" 4.5 pt under the
            # labels, 16 over the next panel; 2001.10488v4-210's titles
            # stand 4.5 and 9.9 pt off)
-           (not any(o is not t for o in line_end_texts(True, zr[1], zr[2], texts)) or
+           (not any(o is not t for o in line_end_texts(level=True, pos=zr[1], hi=zr[2], texts=texts)) or
             _ABOVE_NEAR_RATIO * (zb - t.bbox[3]) <= t.bbox[1] - rect[3])
            for zx0, zx1, zb, zr in page.graph_facts.xlabel_zones)
 
@@ -700,7 +755,7 @@ _ABOVE_NEAR_RATIO = 3.0   # (an axis title three times nearer the labels above t
 _PATCH_EMS = 1.5   # a legend patch: no taller than 1.5 text sizes, the words within 1.5 sizes right of it
 
 
-_SUB_CAPTION_RE = re.compile(r"\(?[a-z]\)\s*\S")
+_SUB_CAPTION_RE = re.compile(SUBFIG_LABEL + r"\s*\S")
 _SUB_UNDER_EMS = 6.0   # under the plot, past its x labels and title, within 6 sizes (s10664-023-10339-2-027: 2.7)
 
 
@@ -743,7 +798,7 @@ def _below_gap(o: Text, page: Page) -> float:
                 if r[3] <= o.bbox[1] and r[0] <= (o.bbox[0] + o.bbox[2]) / 2 <= r[2]), default=math.inf)
 
 
-def _own_title_gap(ts: _TitleSearch, t: Text, txt: str, gap: float, row: bool) -> float | None:
+def _own_title_gap(ts: _TitleSearch, t: Text, txt: str, gap: Pt, row: bool) -> float | None:
     """The title's gap, unless the words are a sub-caption of the graph above."""
     texts, rect, x0, y0, x1, y1 = ts.texts, ts.rect, ts.x0, ts.y0, ts.x1, ts.y1
     bx0, by0, bx1, by1 = t.bbox
@@ -786,6 +841,15 @@ def _own_title_gap(ts: _TitleSearch, t: Text, txt: str, gap: float, row: bool) -
     return gap
 
 
+@once_a_page
+def _by_words(texts: list[Text]) -> dict[str, list[Text]]:
+    """The page's texts by their words."""
+    out: dict[str, list[Text]] = {}
+    for t in texts:
+        out.setdefault(t.text.strip(), []).append(t)
+    return out
+
+
 def _title_gap(ts: _TitleSearch, t: Text, txt: str) -> float | None:
     """t's gap over the plot (or over the tallest bar past its top), when it
     stands as a title does - over the plot, centred or flush left, or just
@@ -815,9 +879,9 @@ def _title_gap(ts: _TitleSearch, t: Text, txt: str) -> float | None:
     # axis title above each, stays the title)
     over_gap = min((r[1] - by1 for r in ts.page.graph_facts.graph_rects
                     if r != rect and r[1] >= by1 and r[0] <= (bx0 + bx1) / 2 <= r[2]), default=math.inf)
-    if over_gap < gap and any(o is not t and o.text.strip() == txt and o.bbox[3] <= y0 and
+    if over_gap < gap and any(o is not t and o.bbox[3] <= y0 and
            y0 - o.bbox[3] <= _OWN_AXIS_TITLE_EMS * o.size and
-           x0 <= (o.bbox[0] + o.bbox[2]) / 2 <= x1 and y0 - o.bbox[3] < _below_gap(o, ts.page) for o in texts):
+           x0 <= (o.bbox[0] + o.bbox[2]) / 2 <= x1 and y0 - o.bbox[3] < _below_gap(o, ts.page) for o in _by_words(texts).get(txt, ())):
         return None
     # (nor a legend's entry: words just right of a patch of their own
     # height, level with it - 3650212.3652114-010's "Doop" inside the top
@@ -947,6 +1011,25 @@ def _crowded_title(ts: _TitleSearch, t: Text, s: float) -> bool:
         for sy in ts.symbols)       # (a bar's top beside a title inside the plot is no key: -030's E5)
 
 
+_SHOW_GAP_EMS = 0.15  # and less than a word space apart (2507.19457v2-030: running into it; griffiths11a-030: 0.35)
+_SHOW_WORDS = 3   # 2507.19457v2-030: a title of three words or more drawn in one go (11), its neighbours' titles running into it
+
+
+def _of_another_show(t: Text, texts: Sequence[Text]) -> Callable[[Text], bool]:
+    """A test for words drawn in another go than line t, where t's go holds
+    three words of the line or more: two titles too wide for their plots,
+    the end of one running on into the start of the next (2507.19457v2-030:
+    three of 82 letters over plots 128 pt wide).  (Words a space or
+    more apart may be one line in two pieces: griffiths11a-030.)"""
+    mine = [o.bbox for o in texts if o.idx == t.idx and abs(o.p0[1] - t.p0[1]) < _LEVEL_EMS * t.size and not o.rotated and
+            abs(o.size - t.size) <= _TITLE_SIZE_SAME * t.size]
+    # (or whole in one piece)
+    if len(mine) < _SHOW_WORDS and len(t.text.split()) < _SHOW_WORDS:
+        return lambda _o: False
+    x0, x1 = min([t.bbox[0], *(b[0] for b in mine)]), max([t.bbox[2], *(b[2] for b in mine)])
+    return lambda o: o.idx != t.idx and max(o.bbox[0] - x1, x0 - o.bbox[2]) <= _SHOW_GAP_EMS * t.size
+
+
 def _words_before(ts: _TitleSearch, t: Text, s: float) -> list[Text]:
     """The words before t on its line, each a word space before the next,
     nearest first.  (Words over the next panel are not on its line:
@@ -955,9 +1038,10 @@ def _words_before(ts: _TitleSearch, t: Text, s: float) -> list[Text]:
     part of that caption: broken-axes's "a) LLVM", ThomasBockPhD-073's
     "(a) QEMU (message-based, ...)", under the graphs above.)"""
     words, head = [t], t
+    other = _of_another_show(t, ts.texts)
     while True:
         prev = [o for o in ts.texts if abs(o.p0[1] - t.p0[1]) < _LEVEL_EMS * s and
-                0 <= head.bbox[0] - o.bbox[2] < _WORD_GAP_EMS * s and o not in words and
+                0 <= head.bbox[0] - o.bbox[2] < _WORD_GAP_EMS * s and o not in words and not other(o) and
                 (o.bbox[0] >= ts.x0 - _TITLE_WIDTH_FRAC * ts.w or not _over_others(o, ts.others, s))]
         if not prev:
             break
@@ -1134,8 +1218,9 @@ def _rest_of_line(line: Text, texts: list[Text], s: float, used: list[Text]) -> 
     "" if none."""
     out = ""
     end = line.bbox[2]
+    other = _of_another_show(line, texts)
     for o in sorted(texts, key=lambda o: o.bbox[0]):
-        if o is not line and not o.rotated and abs(o.size - s) <= _REST_SIZE * s and \
+        if o is not line and not other(o) and not o.rotated and abs(o.size - s) <= _REST_SIZE * s and \
                 abs(o.p0[1] - line.p0[1]) < _REST_LEVEL_EMS * s and \
                 0 <= o.bbox[0] - end < _REST_GAP_EMS * s and o.text.strip():
             out += " " + o.text.strip()
@@ -1149,7 +1234,7 @@ def _rest_of_line(line: Text, texts: list[Text], s: float, used: list[Text]) -> 
 _OWN_AXIS_TITLE_EMS = 6.0  # its own x title under the plot within 6 sizes, past its x labels (7a3930907874: 1.1)
 _LETTER_UNDER_EMS = 6.0   # a panel letter under the plot within 6 sizes, past its x labels: the plot's own
 _LETTER_ONLY_RE = re.compile(r"^\(?[a-zA-Z]\)$")   # a panel letter alone: "(b)", "b)"
-_CAPTION_RE = re.compile(r"^(\(?[a-zA-Z]\)|Fig(ure|\.)?\s*(?:[A-Z]\.?)?\d)")
+_CAPTION_RE = re.compile(r"^(\(?[a-zA-Z]\)|\[[ivx]+\]|Fig(ure|\.)?\s*(?:[A-Z]\.?)?\d)")
 
 
 # -- figure captions ----------------------------------------------------------

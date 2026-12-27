@@ -9,11 +9,56 @@ import math
 from collections.abc import Set as AbstractSet
 
 from ..context import PRODUCER
-from ..geometry import overlap_area, rect_area, rect_of, subpath_bbox, vertices
+from ..geometry import (
+    median,
+    overlap_area,
+    path_bbox,
+    rect_area,
+    rect_of,
+    subpath_bbox,
+    vertices,
+)
 from ..model import RGB, Box, PartKey, Path, Point, Seg, Segs, Subpath
 from ..model.basic import DrawStyle
 from ..shapes import classify_subpath
 from ..spatial import PointGrid, SortedIndex
+
+_RESTROKED_MIN = 20       # n9qCEP9fd2QoJRYZr-010: letters filled, then stroked too, twenty on the page or more (330)
+_RESTROKED_PT = 0.08      # the stroke's contours beside the fill's by 0.08 pt at most (0.04)
+_RESTROKED_EMS = 0.02     # or 0.02 of the letter's size
+_LETTER_MAX_PT = 20.0     # letters up to 20 pt tall (5)
+_LETTER_PARTS = 5         # of five contours or fewer (a percent sign: 5)
+_LETTER_CURVES = 4        # a letter has four curves or more
+_LETTER_DOT = 0.35        # a full stop: at most 0.35 of the letters' height (0.17)
+
+
+def _restroked(a: Path, b: Path) -> bool:
+    """Is b the outline of a stroked over it: filled, then stroked in its
+    colour, as many contours in the same places, in any order?"""
+    if not (a.fill and not a.stroke and b.stroke and not b.fill and b.idx == a.idx + 1 and a.fill_rgb == b.stroke_rgb) or \
+            len(a.subpaths) != len(b.subpaths) or len(a.subpaths) > _LETTER_PARTS:
+        return False
+    u, v = (sorted(subpath_bbox(sp) for sp in p.subpaths) for p in (a, b))
+    x0, y0, x1, y1 = path_bbox(a)
+    near = max(_RESTROKED_PT, _RESTROKED_EMS * max(x1 - x0, y1 - y0))
+    return max(x1 - x0, y1 - y0) <= _LETTER_MAX_PT and all(any(max(abs(p - q) for p, q in zip(c, d)) <= near for d in v) for c in u)
+
+
+def bold_letters(paths: list[Path]) -> list[Path]:
+    """Letters drawn as outlines, filled and then stroked too, to look bold
+    (n9qCEP9fd2QoJRYZr-010, a Word chart: every letter twice, the second
+    0.03 pt aside), are their fills: the strokes over them, and over the
+    full stops between them, go.  Marker shapes keep their edges."""
+    letters = {i for i, (a, b) in enumerate(zip(paths, paths[1:])) if _restroked(a, b)}
+    sizes = [path_bbox(paths[i])[3] - path_bbox(paths[i])[1] for i in letters
+             if sum(1 for sp in paths[i].subpaths for g in sp.segs if g[0] == "c") >= _LETTER_CURVES and
+             classify_subpath(paths[i].subpaths[0]) is None]
+    if len(sizes) < _RESTROKED_MIN:
+        return paths
+    dot = _LETTER_DOT * median(sizes)
+    gone = {i + 1 for i in letters if len(paths[i].subpaths) > 1 or classify_subpath(paths[i].subpaths[0]) is None or
+            path_bbox(paths[i])[3] - path_bbox(paths[i])[1] <= dot}
+    return [p for i, p in enumerate(paths) if i not in gone]
 
 
 def fill_stroke_pairs(paths: list[Path], text_parts: AbstractSet[PartKey] = frozenset()) -> list[Path]:

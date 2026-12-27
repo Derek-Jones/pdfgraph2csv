@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Gamma distribution,5.4,"The expected value of the unit deviance (modelled on [12, p. 208]). Top left panel: the gamma distribution for various values of φ (the solid line represents the target E[d(y, μ)] = φ); top right panel: the Poisson distribution for various values of μ; bottom panels: the binomial distribution for various values of μ and m. The gray regions indicate relative accuracy within 5% (Sect. 5.4.5)",,,1035,0,10,0,1.4

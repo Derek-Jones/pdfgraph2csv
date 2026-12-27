@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,0 to 0.5,"10.0002,64",steelblue,#1f77b4
+1,1,bar,,0,0.5 to 1,"7.19985,61.9998",steelblue,#1f77b4
+1,1,bar,,0,1 to 1.5,"19.9998,64.9999",steelblue,#1f77b4
+1,1,bar,,0,1.5 to 2,"21.0002,93.9995",steelblue,#1f77b4
+1,1,bar,,0,2 to 2.5,"27.9998,76.9998",steelblue,#1f77b4
+1,1,bar,,0,2.5 to 3,"33.0001,83",steelblue,#1f77b4
+1,1,bar,,0,3 to 3.5,"15.9999,70.9996",steelblue,#1f77b4

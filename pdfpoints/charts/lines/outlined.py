@@ -20,7 +20,7 @@ from ...geometry import (
     point_in_polys,
     polygon_area,
 )
-from ...model import RGB, Box, GraphOut, LinePiece, Path, Point, Subpath
+from ...model import RGB, Box, GraphOut, LinePiece, Path, Point, Pt, Subpath
 from ...spatial import DisjointSets, PointGrid
 from .shared import SAME_POINT_PT, simplify
 
@@ -52,7 +52,7 @@ def _chorded(sp: Subpath) -> list[Point]:
     return pts
 
 
-def _smooth(pts: list[Point], reach: float) -> list[Point]:
+def _smooth(pts: list[Point], reach: Pt) -> list[Point]:
     """Polyline `pts` averaged over the points within `reach` along it of
     each (its ends kept)."""
     arc = [0.0]
@@ -586,7 +586,7 @@ def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> li
     (bounding box `box`, width `width`): see outlined_lines.  None when
     too few slices chain up, even with the slices that cross the shape
     more than once taken run by run (_trace)."""
-    return _trace(edges, box, width, False) or _trace(edges, box, width, True)
+    return _trace(edges, box, width, by_runs=False) or _trace(edges, box, width, by_runs=True)
 
 
 def _trace(edges: list[tuple[Point, Point]], box: Box, width: float, by_runs: bool) -> list[Point] | None:

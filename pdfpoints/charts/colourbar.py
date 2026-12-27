@@ -171,6 +171,7 @@ def _bar_multiplier(box: Box, orient: Orient, texts: list[Text], side: list[tupl
 
 
 _TITLE_REACH_PT = 40     # a turned bar title within 40 pt right of the bar
+_TITLE_REACH_EMS = 4     # or 4 of its font size (mpl-hexbin: 3)
 _TITLE_COLUMN_EMS = 0.5  # title pieces in one column within half a font size
 _TITLE_GAP_EMS = 1.2     # the title starts within 1.2 font sizes past the labels
 
@@ -223,7 +224,7 @@ def _bar_title(box: Box, texts: list[Text], labels: Sequence[Text] = ()) -> str:
     # difference", three words read top to bottom)
     _bx0, by0, bx1, by1 = box
     col = [t for t in texts if t.rotated and t.text.strip() and
-           bx1 < t.center[0] <= bx1 + _TITLE_REACH_PT and by0 - 2 <= t.center[1] <= by1 + 2]
+           bx1 < t.center[0] <= bx1 + max(_TITLE_REACH_PT, _TITLE_REACH_EMS * t.size) and by0 - 2 <= t.center[1] <= by1 + 2]
     if not col:
         return ""
     x = min(col, key=lambda t: t.center[0]).center[0]

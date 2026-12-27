@@ -34,10 +34,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Callable
 
-from ..geometry import height, mid_y, path_bbox, width
-from ..model import Axis, Box, FacetInfo, GraphText, Path, Text, text_of
+from ..axes.category_labels import box_keyed_labels
+from ..geometry import height, mid_x, mid_y, path_bbox, width
+from ..model import Along, Axis, Box, FacetInfo, GraphText, Path, Text, text_of
 from ..spatial import DisjointSets
-from .lattice_names import panels_identity
+from .lattice_names import (
+    IdentityKind,
+    complete_titles,
+    figure_names,
+    panels_identity,
+    titled_grid,
+)
 from .lattice_pairs import (
     BY_COLOUR,
     INSIDE_PT,
@@ -57,7 +64,11 @@ from .lattice_pairs import (
     searched_grid,
     strip_pair,
 )
-from .panel_headings import caption_words, own_captions
+from .panel_headings import (
+    caption_words,
+    coloured_headings,
+    own_captions,
+)
 from .twin_axes import axis_title
 
 if TYPE_CHECKING:
@@ -111,19 +122,31 @@ def _slanted_depth(g: GraphText) -> float:
     names of 40 letters at 45 degrees, 32 pt under panels 25 pt tall)."""
     if g["x"].get("shared"):
         return 0.0
-    lows = [t.bbox[1] for _, t in g["x"].get("labels") or () if t.rotated]
+    lows = [t.bbox[1] for _, t in g["x"]["labels"] if t.rotated]
     return max(0.0, g["rect"][1] - min(lows)) if lows else 0.0
 
 
-def _neighbours(graphs: list[GraphText], paths_between: Callable[[float, float], list[Path]]) -> list[tuple[str, GraphText, GraphText]]:
+_CENTRED_WIDE = 0.1       # one panel centred under another: as wide within a tenth (3624062.3624200-006: 0.06)
+_CORNER_PT = 0.5          # the corner's tick, and half a point more
+
+
+def _foot(g: GraphText) -> float:
+    """The foot of a panel's plot: its x axis, where the y axis runs on
+    below it by the x axis's own tick at the corner (2612.14811v1-010: 2.2
+    pt, in the panels whose first tick stands there)."""
+    y0, pos = g["rect"][1], g["x"]["pos"]
+    return pos if g["x"].get("orient") == "x" and 0 < pos - y0 <= g["x"]["tick_len"] + _CORNER_PT else y0
+
+
+def _neighbours(graphs: list[GraphText], paths_between: Callable[[float, float], list[Path]]) -> list[Pair]:
     """Pairs of panels next to each other: ("row", left, right) - tops and
     feet level, nothing between them - and ("column", upper, lower) - sides
     level.  The gap: under half a panel where the second reads the first
     one's scale, under 1.25 panels where each has labels of its own."""
-    out: list[tuple[str, GraphText, GraphText]] = []
+    out: list[Pair] = []
     for a in graphs:
         ra = a["rect"]
-        right = [b for b in graphs if b is not a and abs(b["rect"][1] - ra[1]) <= LEVEL_PT and
+        right = [b for b in graphs if b is not a and (abs(b["rect"][1] - ra[1]) <= LEVEL_PT or abs(_foot(a) - _foot(b)) <= LEVEL_PT) and
                  abs(b["rect"][3] - ra[3]) <= LEVEL_PT and b["rect"][0] >= ra[2] - LEVEL_PT]
         if right:
             b = min(right, key=lambda b: b["rect"][0])
@@ -140,9 +163,13 @@ def _neighbours(graphs: list[GraphText], paths_between: Callable[[float, float],
         # (one side level and overlapping mostly: panels of a column whose
         # y labels differ in width start apart - Liyanage_PhD-075's bottom
         # row 5 pt left of the rows above; of like widths: 2309.13638-027's
-        # small bar panel, 69 pt, over a 187 pt line panel is none)
+        # small bar panel, 69 pt, over a 187 pt line panel is none; or
+        # one under the other's middle, a little wider, both titled:
+        # 3624062.3624200-006's (e) and (g))
         below = [b for b in graphs if b is not a and
-                 (abs(b["rect"][0] - ra[0]) <= LEVEL_PT or abs(b["rect"][2] - ra[2]) <= LEVEL_PT) and
+                 (abs(b["rect"][0] - ra[0]) <= LEVEL_PT or abs(b["rect"][2] - ra[2]) <= LEVEL_PT or
+                  abs(mid_x(b["rect"]) - mid_x(ra)) <= LEVEL_PT and a.get("title") and b.get("title") and
+                  abs(width(b["rect"]) - width(ra)) <= _CENTRED_WIDE * width(ra)) and
                  min(b["rect"][2], ra[2]) - max(b["rect"][0], ra[0]) >= _COLUMN_OVERLAP *
                  min(width(b["rect"]), width(ra)) and b["rect"][3] <= ra[1] + LEVEL_PT and
                  min(width(b["rect"]), width(ra)) >= _COLUMN_WIDTH_FRAC * max(width(b["rect"]), width(ra))]
@@ -164,7 +191,7 @@ def _neighbours(graphs: list[GraphText], paths_between: Callable[[float, float],
 _CENTRED_ROW_PT = 1.5     # a short last row centred under the one above within 1.5 pt (NameRecall22ICPC-006: 0.1)
 
 
-def _centred_rows(graphs: list[GraphText], pairs: list[tuple[str, GraphText, GraphText]]) -> list[tuple[str, GraphText, GraphText]]:
+def _centred_rows(graphs: list[GraphText], pairs: list[Pair]) -> list[Pair]:
     """The last panels of a grid, fewer than a row holds, set in the middle
     under the full rows: ("column", upper, lower) for the first of each,
     where the panels are titled, of one size and as far apart in both rows
@@ -178,7 +205,7 @@ def _centred_rows(graphs: list[GraphText], pairs: list[tuple[str, GraphText, Gra
             while id(row[-1]) in after:
                 row.append(after[id(row[-1])])
             rows.append(row)
-    out: list[tuple[str, GraphText, GraphText]] = []
+    out: list[Pair] = []
     for up in rows:
         for low in rows:
             a, b = up[0]["rect"], low[0]["rect"]
@@ -197,7 +224,7 @@ _STACK_GAP_HEIGHT = 0.3  # (or, with no row gap inside, 0.3 of a panel's height:
 _STACK_GAP_FRAC = 1.5   # grids stacked as one: the gap between them at most 1.5 times a row gap within (FSE20.EmpiricalLaw-004: 1.0; FSE21-010: legend between)
 
 
-def _stacked_grids(d: str, a: GraphText, b: GraphText, panels: list[GraphText]) -> bool:
+def _stacked_grids(d: Along, a: GraphText, b: GraphText, panels: list[GraphText]) -> bool:
     """Are panels a over b, of two light-strip grids the graph search
     found, a column of one grid stacked on the other's: their sides level,
     the gap between them no wider than 1.5 times the gap between rows
@@ -237,7 +264,7 @@ def _stacked_grids(d: str, a: GraphText, b: GraphText, panels: list[GraphText]) 
     return gap <= _STACK_GAP_HEIGHT * min(ra[3] - ra[1], rb[3] - rb[1])
 
 
-def _drawn_again(d: str, a: GraphText, b: GraphText) -> bool:
+def _drawn_again(d: Along, a: GraphText, b: GraphText) -> bool:
     """Are panels a over b of two figures, the strip on each its own and
     both by one name, each on labelled scales of its own: a figure and its
     copy, or another of the same facets, under it (pdf-stress seed 13's
@@ -248,18 +275,18 @@ def _drawn_again(d: str, a: GraphText, b: GraphText) -> bool:
     if d != "column" or not a.get("strip_own") or not b.get("strip_own"):
         return False
     na, nb = a.get("strip_names") or {}, b.get("strip_names") or {}
-    return na == nb and set(na) == {"x"} and all(g[k].get("labels") and not g[k].get("shared") for g in (a, b) for k in ("x",)) and \
+    return na == nb and set(na) == {"x"} and all(g[k]["labels"] and not g[k].get("shared") for g in (a, b) for k in ("x",)) and \
         all(_label_words(a[k]) == _label_words(b[k]) for k in ("x", "y"))
 
 
 def _label_words(a: Axis) -> list[str]:
     """An axis's label texts, in order."""
-    return [text_of(tx).strip() for _v, tx in a.get("labels") or []]
+    return [text_of(tx).strip() for _v, tx in a["labels"]]
 
 
 def _labelled_right(g: GraphText) -> bool:
     """Do g's own y labels stand at the right of its plot?"""
-    return bool(g["y"].get("labels")) and not g["y"].get("shared") and \
+    return bool(g["y"]["labels"]) and not g["y"].get("shared") and \
         abs(g["y"]["pos"] - g["rect"][2]) <= max(OUTER_PT, OWN_AXIS_FRAC * width(g["rect"]))
 
 
@@ -284,7 +311,7 @@ def _strip_margin(block: list[GraphText], pairs: list[Pair]) -> bool:
     return margin and any(all(ns) and len(set(ns)) < len(ns) for ns in strip_sets)
 
 
-def _accepts(kind: str, block: list[GraphText], pairs: list[Pair]) -> bool:
+def _accepts(kind: IdentityKind, block: list[GraphText], pairs: list[Pair]) -> bool:
     """The decision table: is a block whose panels `kind` names apart one
     graph?
 
@@ -294,11 +321,9 @@ def _accepts(kind: str, block: list[GraphText], pairs: list[Pair]) -> bool:
     |                     | of their own scales)                            |
     | own categories      | always (the user's Bach-PhD-162: three box      |
     |                     | plots of their own x scales, one graph)         |
-    | titles, six or more | always (one x scale of numbers, each panel its  |
-    |                     | own y scale: _titled_free_y; or a full grid,    |
-    |                     | the y description at the rows' starts only:     |
-    |                     | _titled_outer_names; or a y description for     |
-    |                     | each row: _titled_rows)                         |
+    | titles              | always, where one description each way serves    |
+    |                     | the grid, or the scales are the same            |
+    |                     | (lattice_names._titled_panels)                  |
     | captions, one each  | always (the user's monotonicity-026: six plots  |
     |                     | of their own scales)                            |
     | anything            | the scales shared as a facet grid's (is_facet)    |
@@ -354,7 +379,12 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
     the cells of a light-strip grid that is no lattice untagged, each
     keeping its strips' names as `strip_names`."""
     cand = [g for g in graphs if not g.get("radial") and not g.get("timeline") and not g.get("rot")]
-    outlined = list({t.bbox: None for g in cand for a in (g["x"], g["y"]) for _v, t in a.get("labels") or () if t.outlined})
+    by_figure: dict[str, list[GraphText]] = {}
+    for g in cand:
+        by_figure.setdefault(g["figure"], []).append(g)
+    for panels in by_figure.values():
+        complete_titles(panels, texts)
+    outlined = list({t.bbox: None for g in cand for a in (g["x"], g["y"]) for _v, t in a["labels"] if t.outlined})
     marks = {id(g): _marks(g, paths_between, outlined) for g in cand}
     captioned = own_captions(cand, texts) is not None
     # (neighbours of one figure and one style)
@@ -384,14 +414,22 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
                 paired |= {id(a), id(b)}
     cand = [g for g in cand if id(g) not in paired]
     blocks = _blocks(cand, pairs)
+    # (a legend under a plot does not describe its x axis: electronics-11-
+    # 03827-016's Figure 9, "DEV" ... under five charts, "Serie1" ... under one)
+    # (two entries or more: a mark before each panel's title is no legend,
+    # 2607.05188v1-008)
+    keyed = box_keyed_labels(page) if blocks else set()
+    under = [[id(t) for t in axis_title(g["x"], texts, -1) if id(t) in keyed] for block in blocks for g in block]
+    entries = {i for row in under if len(row) > 1 for i in row}
+    unkeyed = [t for t in texts if id(t) not in entries]
+    rowed: set[int] = set()     # (the rows of a block judged alone)
     while blocks:
         block = blocks.pop(0)
         n += 1
         mine = {id(g) for g in block}
         inside = [(d, a, b) for d, a, b in pairs if id(a) in mine and id(b) in mine]
-        inset = any(h is not g and h["rect"][0] <= g["rect"][0] and h["rect"][1] <= g["rect"][1] and
-                    g["rect"][2] <= h["rect"][2] and g["rect"][3] <= h["rect"][3] for g in block for h in cand)
-        ident = panels_identity(block, inside, texts, inset, paths_between, cand)
+        inset = any(h is not g and _within(g["rect"], h["rect"]) for g in block for h in cand)
+        ident = panels_identity(block, inside, unkeyed, inset, paths_between, cand)
         grids = {searched_grid(g) for g in block}
         if ident is None and grids != {None}:
             # (a light-strip grid with panels beside it that nothing names:
@@ -404,7 +442,9 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
                     for g in part:
                         _untag(g)
             continue
-        if ident is not None and _accepts(ident.kind, block, inside):
+        # (one row of a grid is no chart of its panels' categories: pdf-stress
+        # seed 23's f7f2469bb5d9, "2013", "2005", "2005" and "2013")
+        if ident is not None and _accepts(ident.kind, block, inside) and not (ident.kind == "categories" and id(block[0]) in rowed):
             if ident.described is not None:
                 for g in block:
                     x, y = ident.described[id(g)]
@@ -412,31 +452,70 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
                                   "y_names": [], "x_group": "", "axis_titles": ("", y)}
             else:
                 kind = "strips" if ident.kind == "captions" else ident.kind
+                groups = coloured_headings(block, texts, paths_between) if kind in ("titles", "free titles") else None
                 _tag(block, kind, f"{page.number}.{'s' if kind == 'strips' else kind[0]}{n}", texts,
                      told=ident.slot == BY_COLOUR)
                 for g in block:
                     if ident.heading:
                         g["title"] = g["facet"]["title"] = ident.heading
+                    if groups:
+                        g["facet"]["x_group"] = groups[id(g)]
             continue
         rows = panel_places(block).rows
         if ident is None and len(set(rows)) > 1:
             # (rows of panels nothing names apart as a block: each row judged
             # alone - two figures of a row of panels each, one above the
             # other, pdf-stress lattice-fixed-two)
+            # (rows of the same names each, one a panel, are a lattice each:
+            # the user's 2505.02346v1-006, three measures of seven programs)
+            sets = [[axis_names(g["x"]) for g, rr in zip(block, rows) if rr == r] for r in set(rows)]
+            alike = all(names == sets[0] for names in sets)
             for r in sorted(set(rows), reverse=True):
                 part = [g for g, rr in zip(block, rows) if rr == r]
                 if len(part) > 1:
                     # (a row on scales of its own may be one: the user's
                     # ISSRE21-006, three rows of three sub-captioned panels)
                     blocks.insert(0, part)
+                    if not alike:
+                        rowed |= {id(g) for g in part}
                 else:
                     _untag(part[0])
             continue
         for g in block:
             _untag(g)
+    _whole_figures(by_figure, texts, marks, page.number)
 
 
-def _tag(block: list[GraphText], named: str, grid: str, texts: list[Text], *, told: bool = False) -> None:
+def _whole_figures(figures: dict[str, list[GraphText]], texts: list[Text], marks: dict[int, dict[str, int]], page: int) -> None:
+    """The panels of one numbered figure, drawn in one style, that the
+    blocks left apart - all of them, or some beside its one lattice
+    (ssrn-4650660-015's two larger panels under twelve) - one lattice
+    when figure_names tells them apart.  On a page with no figure number,
+    the panels of a full grid, each titled (pdf-stress seed 23's
+    0192d48a8e3f, "Panel A" to "Panel D" on scales of their own)."""
+    for number, panels in figures.items():
+        if not number and (len(figures) > 1 or not titled_grid(panels)):
+            continue
+        # (rows already joined by their titles may join each other: pdf-
+        # stress seed 23's 5164a0282291)
+        grids = {f["grid"] for g in panels if (f := g.get("facet")) is not None}
+        if len(grids) > 1 and not all("series" in f for g in panels if (f := g.get("facet")) is not None) or len(grids) == 1 and all(g.get("facet") for g in panels) or \
+                any(_within(g["rect"], h["rect"]) for g in panels for h in panels if h is not g) or \
+                any(not _one_style(marks[id(panels[0])], marks[id(g)]) for g in panels):
+            continue
+        names = figure_names(panels, texts)
+        if names is not None:
+            for g in panels:
+                g["title"] = names[id(g)]
+            _tag(panels, "free titles", f"{page}.w{number}", texts)
+
+
+def _within(inner: Box, outer: Box) -> bool:
+    """Does one plot lie inside another?"""
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and inner[2] <= outer[2] and inner[3] <= outer[3]
+
+
+def _tag(block: list[GraphText], named: IdentityKind, grid: str, texts: list[Text], *, told: bool = False) -> None:
     """Tag a lattice's panels as one grid, each named as `named` says
     (`told`: panels of one name are told apart by their colours)."""
     if named == "grid":

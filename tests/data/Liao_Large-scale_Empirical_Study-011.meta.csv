@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) with toy contracts,12,The length of token bytecode,Matplotlib v3.3.0,matplotlib,24,w/o inline,w/ inline,0,30000
+1,2,(a) SLOC of smart contracts,13,The complexity of smart contracts,Matplotlib v3.3.0,matplotlib,12,w/o inline,w/ inline,0,8

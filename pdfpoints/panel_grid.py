@@ -13,7 +13,7 @@ from collections.abc import Iterable, Sequence
 from typing import NamedTuple
 
 from .geometry import overlap_area, rect_area
-from .model import Axis, Box, GraphGeometry, axis_copy
+from .model import Axis, Box, GraphGeometry, Pt, axis_copy
 from .model.basic import resolve_named_tuple
 
 Stretch = tuple[float, float]     # from, to: a column's sides or a row's foot and top
@@ -40,7 +40,7 @@ class Arrangement(NamedTuple):
 resolve_named_tuple(Arrangement, globals())
 
 
-def ranks(vals: Sequence[float], near: float, down: bool = False) -> list[int]:
+def ranks(vals: Sequence[float], near: Pt, down: bool = False) -> list[int]:
     """Each value's place, 1 up, among the distinct values (those within
     `near` of one taken for it), from the least or (`down`) the greatest."""
     sign = -1 if down else 1
@@ -51,13 +51,13 @@ def ranks(vals: Sequence[float], near: float, down: bool = False) -> list[int]:
     return [next(i for i, lv in enumerate(levels, 1) if abs(v - lv) <= near) for v in vals]
 
 
-def arrange(boxes: Sequence[Box], near: float) -> Arrangement:
+def arrange(boxes: Sequence[Box], near: Pt) -> Arrangement:
     """Boxes in columns by their left sides and rows by their tops, level
     within `near` (their other sides may differ: labels of other widths)."""
     return Arrangement(ranks([b[0] for b in boxes], near), ranks([b[3] for b in boxes], near, down=True))
 
 
-def same_stretch(a: Stretch, b: Stretch, near: float) -> bool:
+def same_stretch(a: Stretch, b: Stretch, near: Pt) -> bool:
     """Do two columns (rows) run from and to the same places?"""
     return abs(a[0] - b[0]) <= near and abs(a[1] - b[1]) <= near
 
@@ -70,7 +70,7 @@ def row_of(b: Box) -> Stretch:
     return b[1], b[3]
 
 
-def stretches(found: Iterable[Stretch], near: float) -> list[Stretch]:
+def stretches(found: Iterable[Stretch], near: Pt) -> list[Stretch]:
     """The distinct columns (or rows) among those given, in their order."""
     out: list[Stretch] = []
     for s in found:

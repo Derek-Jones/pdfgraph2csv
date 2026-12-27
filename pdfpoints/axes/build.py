@@ -25,14 +25,26 @@ from ..model import (
     NameTicks,
     NumberLabel,
     Orient,
+    Pt,
     ScaleTicks,
     Text,
     TickGroup,
     Ticks,
     is_nominal,
     new_axis,
+    text_of,
 )
-from ..scales import axis_without_zero, fit_axis, piecewise_axis, rounded_repeats
+from ..scales import (
+    axis_without_zero,
+    between_ticks,
+    decimal_commas,
+    fit_axis,
+    fit_log,
+    fits_no_scale,
+    map_number,
+    piecewise_axis,
+    rounded_repeats,
+)
 from ..text.keyed_labels import colour_keyed, marker_keyed, swatch_keyed
 from ..text.label_values import (
     compose_month_axis,
@@ -56,7 +68,7 @@ from .group_tools import (
     SPREAD_LEVEL_EMS,
     labels_in_use,
 )
-from .log_patterns import log_by_decades, log_by_tick_pattern
+from .log_patterns import POWER_LABEL, log_by_decades, log_by_tick_pattern
 from .tick_labels import (
     column_between,
     first_digit_apart,
@@ -127,7 +139,7 @@ def axes_from_group(g: TickGroup, orient: Orient, line: Line | None, numeric: li
         g = small
     if g is not small and line is not None and (g["pos"][0] < line.lo or g["pos"][-1] > line.hi):
         line = Line(min(line.lo, g["pos"][0]), max(line.hi, g["pos"][-1]), line.pos)
-    if line is not None and not g.get("grid") and not g.get("frame_ends") \
+    if line is not None and not g["grid"] and not g.get("frame_ends") \
             and not g.get("extended") and len(g["pos"]) >= FIT_MIN_TICKS:
         g = _frame_end_ticks(g, orient, line, numeric, page)
     tol = max(GROUP_TOL_PT, GROUP_TOL_TICKS * g["len"])
@@ -162,25 +174,59 @@ def axes_from_group(g: TickGroup, orient: Orient, line: Line | None, numeric: li
     # one's: "1000" of the plot at the left over this one's "100" - pdf-
     # stress seed 13's d073bc8968f2; not beyond a break in the scale:
     # grid-line-axes)
-    if g.get("grid") and not page.text_facts.break_marks and m is not None and m["kind"] == "linear" and SIDE_MIN <= m["n"] == len(pairs) - 1:
+    if g["grid"] and not page.text_facts.break_marks and m is not None and m["kind"] == "linear" and SIDE_MIN <= m["n"] == len(pairs) - 1:
         odd = [i for i, (c, v) in enumerate(pairs) if abs(m["a"] * c + m["b"] - v) > _ODD_FRAC * abs(m["a"]) * (ahi - alo)]
         if len(odd) == 1 and id(pairs.items[odd[0]]) in labels_in_use(axes, strong=True):
             keep = [i for i in range(len(pairs)) if i != odd[0]]
             pairs = ScaleTicks([pairs[i] for i in keep], [pairs.angles[i] for i in keep], [pairs.items[i] for i in keep])
+    # (nor a small number beside the axis's title, the only one off the
+    # scale and smaller than the others: the 2 of "CO2" - 220222_2-166)
+    if m is not None and m["n"] == len(pairs) - 1 >= FIT_MIN_TICKS:
+        odd = [i for i, (c, v) in enumerate(pairs) if abs(map_number(m, c) - v) > _ODD_FRAC * m["range"]] if m["kind"] != "nominal" else []
+        if len(odd) == 1 and pairs.items[odd[0]].size < _SUBSCRIPT_FRAC * min(t.size for i, t in enumerate(pairs.items) if i != odd[0]):
+            pairs = ScaleTicks([p for i, p in enumerate(pairs) if i != odd[0]], [q for i, q in enumerate(pairs.angles) if i != odd[0]],
+                               [t for i, t in enumerate(pairs.items) if i != odd[0]])
     # (not where the two are level with their grid lines and those between
     # with none: another scale's numbers set over these - pdf-stress seed
     # 13's d073bc8968f2)
-    if m is not None and m["kind"] == "linear" and g.get("grid") and len(pairs) == 2 and column_between(orient, pairs, numeric) and \
+    if m is not None and m["kind"] == "linear" and g["grid"] and len(pairs) == 2 and column_between(orient, pairs, numeric) and \
             not (orient == "y" and label_spread(pairs, orient) <= SPREAD_LEVEL_EMS and not on_lines_between(g, pairs, numeric, labels_in_use(axes, strong=True))):
         m = None
+    # (nor two numbers of another axis, level by chance with two of six
+    # ticks: the colour bar's at the left, the rows' own names not looked
+    # at - 95374c0fd1c3, pdf-stress seed 1)
+    if g["grid"] and m is not None and m["kind"] == "linear" and orient == "y" and len(pairs) == 2 and len(g["pos"]) >= _BORROWED_OF * len(pairs) and \
+            all(id(t) in labels_in_use(axes, strong=True) for t in pairs.items):
+        m, pairs = None, ScaleTicks([], [], [])
+    # (nor two upright strokes of two plots side by side, each at a name of
+    # its own plot's: the middles of two violins, the values printed over
+    # them - Liao_Large-scale_Empirical_Study-011's 24461 and 5.54)
+    if g["grid"] and orient == "x" and m is not None and len(pairs) == 2:
+        named = [{id(a) for a in axes if a["orient"] == "x" and is_nominal(a) and any(abs(p - c) <= GROUP_TOL_PT for p in a["tick_pos"])}
+                 for c, _v in pairs]
+        if all(named) and not named[0] & named[1]:
+            m, pairs = None, ScaleTicks([], [], [])
+    # (nor two numbers turned differently: those printed along the contour
+    # lines in the plot, or one of them and the next plot's label - ab-
+    # testing-p-hacking-057)
+    if m is not None and len(pairs) == 2 and abs(pairs.items[0].angle - pairs.items[1].angle) > _TURN_SAME_DEG:
+        m, pairs = None, ScaleTicks([], [], [])
     if debug:
         print("[debug] {}-axis candidate: ticks at {}, line={}, labels={}, map={}".format(
             orient, [f"{p:.2f}" for p in g["pos"]], line is not None,
             [(round(c, 2), v) for c, v in pairs], m), file=sys.stderr)
+    # (numbers that fit no scale: the names of their ticks where every tick
+    # has one, else each stretch between two ticks divided evenly)
+    evened = None
+    if m is not None and line is not None and fits_no_scale(m, pairs):
+        evened = between_ticks(pairs)
+        m = None
     low, lab = category_names(g, orient, line, m, pairs, axes, debug, page)
+    if evened is not None and (lab is None or len(lab) < len(g["pos"])):
+        m, low, lab = evened, None, None
     names: NameTicks | None = None
     if lab is not None:
-        m, pairs, names = names_scale(lab, m, pairs, numeric, orient, apos if apos is not None else outer)
+        m, pairs, names = names_scale(lab, pairs, numeric, orient, apos if apos is not None else outer)
     if g.get("frame_ends") and m is not None and (m["kind"] == "nominal" or m["n"] < FIT_MIN_TICKS):
         m = None
     if m is None:
@@ -194,6 +240,9 @@ def axes_from_group(g: TickGroup, orient: Orient, line: Line | None, numeric: li
     return True
 
 
+_TURN_SAME_DEG = 3.0       # two labels of one axis turned alike within 3 degrees (ab-testing-p-hacking-057's: 32 and 40, 0 and 29)
+_BORROWED_OF = 3           # two numbers of another axis at a third of the ticks or fewer (2 of 6)
+_SUBSCRIPT_FRAC = 0.9      # a subscript is under 0.9 of the labels' size (220222_2-166: 0.8)
 _ODD_FRAC = 0.05           # off the scale by a twentieth of the axis's range or more (5.6)
 _GRID_TICKS = 10.0         # a grid line: longer than ten of the small ticks (56)
 _GAPS_MIN = 3              # places left out of a row of ticks: three or more (9)
@@ -209,7 +258,7 @@ def _majors_in_gaps(g: TickGroup, orient: Orient, numeric: list[Text], page: Pag
     major ones; the years were paired with the small ticks next to their
     own places).  Those places join the ticks."""
     pos = g["pos"]
-    if g.get("grid") or g.get("label_pairs") or len(pos) < _GAP_TICKS_MIN:
+    if g["grid"] or g.get("label_pairs") or len(pos) < _GAP_TICKS_MIN:
         return g
     gaps = [b - a for a, b in zip(pos, pos[1:])]
     sp = median(gaps)
@@ -249,9 +298,9 @@ def _frame_end_ticks(g: TickGroup, orient: Orient, line: Line, numeric: list[Tex
         nb = len(page.axis_facts.bare_axes)
         trial: list[Axis] = []
         axes_from_group({**g, "pos": sorted(pos + extra), "extended": True}, orient, line,
-                        numeric, trial, False, page=page)
+                        numeric, trial, debug=False, page=page)
         base: list[Axis] = []
-        axes_from_group({**g, "extended": True}, orient, line, numeric, base, False, page=page)
+        axes_from_group({**g, "extended": True}, orient, line, numeric, base, debug=False, page=page)
         del page.axis_facts.bare_axes[nb:]
         mt = trial[0]["map"] if trial and not is_nominal(trial[0]) else None
         mb = base[0]["map"] if base and not is_nominal(base[0]) else None
@@ -268,7 +317,7 @@ def _frame_end_ticks(g: TickGroup, orient: Orient, line: Line, numeric: list[Tex
 
 
 def _line_sides(g: TickGroup, line: Line | None,
-                tol: float) -> tuple[float, float, float | None, float, list[float]]:
+                tol: Pt) -> tuple[float, float, float | None, float, list[float]]:
     """(The axis's ends, the line's place (None without a line), the end
     of the ticks away from it, and the places beyond which to look for
     labels, the likelier first)."""
@@ -283,7 +332,7 @@ def _line_sides(g: TickGroup, line: Line | None,
         # the other side of the axis line: try both, keep the better one
         # (grid lines standing in for ticks: labels beyond the axis line
         # first, then beyond the far ends of the grid lines)
-        return alo, ahi, apos, far, ([apos, far] if g.get("grid") else [far, apos])
+        return alo, ahi, apos, far, ([apos, far] if g["grid"] else [far, apos])
     # (not used without a line: far)
     return g["pos"][0], g["pos"][-1], None, g["hi"], [g["lo"], g["hi"]]
 
@@ -298,11 +347,20 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
     pairs = fix_short_year_centuries(pairs)
     pairs = month_day_axis(pairs)
     pairs = compose_month_axis(pairs, numeric, orient, apos if apos is not None else outer)
+    if (commas := decimal_commas(pairs)) is not None and ((mt := fit_axis(pairs)) is None or mt["n"] < len(pairs)) and \
+            (mc := fit_axis(commas)) is not None and mc["n"] == len(commas):
+        pairs = commas
     dur = duration_axis(pairs)
     work = None
     if dur is not None:
         pairs, work = dur
     m: AxisMap | None = fit_axis(pairs, rescue=line is not None)
+    if len(pairs) > 2 and (m is None or m.get("n", 0) < len(pairs)):
+        # (years and months that pass for decimals until the year turns:
+        # "2020.12", "2021.01" - electronics-11-03827-017)
+        dated = date_time_axis([((pair[0], text_of(tx)), tx) for pair, tx in zip(pairs, pairs.items)])
+        if dated is not None and dated[0]["n"] == len(pairs):
+            return dated
     if m is None or m.get("n", 0) < len(pairs):
         # (a unit written on one label only: "0, 50, 256 MB" -
         # 2609.19924v1-0017; kept when it fits every label)
@@ -315,15 +373,14 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
         # each way: a scale mirrored about its middle, the labels on one
         # side the sizes of negative values - the user's ESEUR-382, 38 33
         # ... 3 below its middle line, 2 7 ... 37 above)
-        mirrored = mirrored_scale(pairs)
+        mirrored = mirrored_scale(pairs, few=orient == "y")
         mm = fit_axis(mirrored, rescue=line is not None) if mirrored is not None else None
         if mirrored is not None and mm is not None and mm.get("n", 0) == len(pairs) and mm["kind"] == "linear":
             m, pairs = mm, mirrored
     if m is not None and m["kind"] == "linear" and getattr(pairs, "between", None):
         # labels between the ticks (tick_labels._between_ticks): the ticks part
-        # categories, one value step (between_step) each
-        m["between_step"] = abs(pairs.between)
-        m["between_at"] = pairs[0][1]
+        # categories, one value step (between) each
+        m["between"] = abs(pairs.between), pairs[0][1]
     if dur is not None and work is not None and (m is None or m["n"] < len(pairs)):
         # (a day of work, 8 hours, may be what the ticks are spaced by)
         mw = fit_axis(work, rescue=line is not None)
@@ -342,6 +399,10 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
         # two points but the names of two times: boxer 31's two groups of
         # bars
         m = None
+    if m is not None and m["kind"] == "linear" and len(pairs) == 2 and all(POWER_LABEL.match(text_of(t).strip()) for t in pairs.items):
+        # (two labels tell no scale by their values, but by their writing:
+        # 10^0 and 10^1 - 0609184v2-002)
+        m = fit_log(pairs) or m
     if line is not None and m is not None and m["kind"] == "linear" and m["n"] <= 2 and \
             len(g["pos"]) >= FEW_LABELS_TICKS:
         lm = log_by_tick_pattern(m, pairs, list(g["pos"]), alo, ahi)
@@ -366,7 +427,7 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
         # numbers that fit only some ticks may be pieces of date-time labels
         # read on their own ("01/03" as the fraction 1/3: pgfplots' styles
         # axis-datetime page); the whole labels may fit every tick
-        nl = nominal_axis(g, orient, line, False, page=page)
+        nl = nominal_axis(g, orient, line, debug=False, page=page)
         dta = date_time_axis(nl) if nl else None
         if dta is not None and dta[0]["n"] > m["n"]:
             m, pairs = dta
@@ -377,7 +438,19 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
         if joined is not None:
             pairs = joined
             m = fit_axis(pairs, rescue=line is not None) or m
+    if m is not None and m["kind"] == "log" and m["n"] == len(pairs) - 1 and (zero := _zero_before(pairs)) is not None:
+        m["zero_at"] = zero
     return m, pairs
+
+
+def _zero_before(pairs: Sequence[tuple[float, float]]) -> float | None:
+    """Where the label 0 stands before the least of the others, on a scale
+    otherwise logarithmic (Liao_Large-scale_Empirical_Study-009's 0, 10^0,
+    10^2, 10^4 and 10^6: a point there is 0, no 0.01)."""
+    ps = sorted(pairs)
+    if ps[0][1] > ps[-1][1]:
+        ps = ps[::-1]
+    return ps[0][0] if ps[0][1] == 0 and all(v > 0 for _c, v in ps[1:]) else None
 
 
 def _new_group_axis(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[float, float], apos: float | None,

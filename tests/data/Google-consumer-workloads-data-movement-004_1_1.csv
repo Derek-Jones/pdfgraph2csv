@@ -1,4 +1,5 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,Texture Tiling,1,Google Docs,113.068813,dodgerblue,#1c6cfb
 1,1,bar,Texture Tiling,0,Google Docs,31.447394,dodgerblue,#1c6cfb
 1,1,bar,Color Blitting,0,Google Docs,50.515001,orange,#f7ba06
 1,1,bar,Other,0,Google Docs,99.879756,silver,#b4c1c0
@@ -8,6 +9,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,bar,Texture Tiling,0,Google Calendar,22.478835,dodgerblue,#1c6cfb
 1,1,bar,Color Blitting,0,Google Calendar,37.702775,orange,#f7ba06
 1,1,bar,Other,0,Google Calendar,99.879756,silver,#b4c1c0
+1,1,filled-square,Color Blitting,1,Word-Press,113.068813,orange,#f7ba06
 1,1,bar,Texture Tiling,0,Word-Press,26.397869,dodgerblue,#1c6cfb
 1,1,bar,Color Blitting,0,Word-Press,36.044722,orange,#f7ba06
 1,1,bar,Other,0,Word-Press,99.879756,silver,#b4c1c0

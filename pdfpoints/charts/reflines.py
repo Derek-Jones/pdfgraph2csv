@@ -6,10 +6,11 @@ width and dash pattern.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TypedDict
+from typing import Literal, TypedDict
 
+from ..colours import is_coloured
 from ..geometry import bbox_of, flatten_subpath, height, path_bbox, vertices, width
-from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Text
+from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Subpath, Text
 from ..text.items import is_number
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
@@ -31,7 +32,11 @@ def _straight(p: Path) -> tuple[str, Box] | None:
     line, and which ("h" or "v"); else None."""
     if not p.stroke or p.fill or len(p.subpaths) != 1:
         return None
-    sp = p.subpaths[0]
+    return _straight_piece(p.subpaths[0])
+
+
+def _straight_piece(sp: Subpath) -> tuple[str, Box] | None:
+    """The same of one subpath."""
     if not sp.segs or sp.segs.has_curves():
         return None
     pts = vertices(sp)
@@ -96,7 +101,15 @@ class RefLine(TypedDict):
 
 
 def _named_samples(samples: list[tuple[Path, Box]], texts: list[Text]) -> list[tuple[Path, str]]:
-    """The line samples with a name just to the right, and it."""
+    """The line samples with a name just to the right, or, none having one
+    there, to the left (gnuplot's: pdf-stress seed 23's 764ba8347b32), and
+    it."""
+    return _names_beside(samples, texts, 1) or _names_beside(samples, texts, -1)
+
+
+def _names_beside(samples: list[tuple[Path, Box]], texts: list[Text], side: Literal[1, -1]) -> list[tuple[Path, str]]:
+    """The line samples with a name just past their right end (`side` 1) or
+    before their left (-1), and it."""
     named: list[tuple[Path, str]] = []
     for p, b in samples:
         cy = b[1]
@@ -105,7 +118,7 @@ def _named_samples(samples: list[tuple[Path, Box]], texts: list[Text]) -> list[t
             if t.rotated or not t.text.strip() or is_number(t):
                 continue
             size = t.size
-            gap = t.bbox[0] - b[2]
+            gap = t.bbox[0] - b[2] if side > 0 else b[0] - t.bbox[2]
             if -_REF_LABEL_BEFORE_EMS * size <= gap <= _REF_LABEL_AFTER_EMS * size and \
                     abs(t.center[1] - cy) <= _REF_LEVEL_EMS * size and (best is None or gap < best[0]):
                 best = (gap, t.text.strip())
@@ -148,7 +161,7 @@ def reference_lines(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
             samples.append((p, b))
     if not lines:
         return []
-    named = _named_samples(samples, texts)
+    named = _names_beside(samples, texts, 1)
     out: list[RefLine] = []
     for p, kind, b in lines:
         names = {n for q, n in named if _alike(p, q)}
@@ -167,6 +180,7 @@ def reference_lines(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
     return out
 
 
+_CONST_PIECES = 2        # 8612e0b47e70: a line and its legend sample in one path
 _CONST_MIN = 2           # pdf-stress seed 12, 2f4193997e71: two level lines or more of one extent (3)
 _CONST_SAME_PT = 0.05    # their ends at the same places within 0.05 pt (0)
 _CONST_SPAN = 0.5        # across half the plot or more (0.91)
@@ -183,12 +197,17 @@ def constant_series(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
     w, h = x1 - x0, y1 - y0
     lines: list[tuple[Path, Box]] = []
     samples: list[tuple[Path, Box]] = []
-    for p in paths:
-        st = None if p.dash else _straight(p)
+    # (the sample and the line in one path: gnuplot's 8612e0b47e70)
+    for p, st in [(q, _straight_piece(sp)) for q in paths if q.stroke and not q.fill and not q.dash and len(q.subpaths) <= _CONST_PIECES for sp in q.subpaths]:
         if st is None or st[0] != "h":
             continue
         b = st[1]
-        if width(b) >= _CONST_SPAN * w and y0 <= b[1] <= y1 and b[0] - x0 >= _CONST_CLEAR_FRAC * w and x1 - b[2] >= _CONST_CLEAR_FRAC * w:
+        # (a line in colour is no grid line: 764ba8347b32's from side to side)
+        clear = p.stroke_rgb is not None and is_coloured(p.stroke_rgb) or \
+            b[0] - x0 >= _CONST_CLEAR_FRAC * w and x1 - b[2] >= _CONST_CLEAR_FRAC * w
+        if min(b[1] - y0, y1 - b[1]) <= _REF_LEVEL_OVER_PT and not (p.stroke_rgb is not None and is_coloured(p.stroke_rgb)):
+            continue                       # (the axis line: 9e4fc47f69c1)
+        if width(b) >= _CONST_SPAN * w and y0 <= b[1] <= y1 and clear:
             lines.append((p, b))
         elif _REF_SAMPLE_MIN <= width(b) <= _REF_SAMPLE_MAX and x0 - _REF_NEAR_FRAC * w <= b[0] and b[2] <= x1 + _REF_NEAR_FRAC * w and \
                 y0 - _REF_NEAR_FRAC * h <= b[1] <= y1 + _REF_NEAR_FRAC * h:
@@ -199,12 +218,11 @@ def constant_series(graph: GraphOut, paths: list[Path], texts: list[Text]) -> li
         return []
     named = _named_samples(samples, texts)
     out: list[RefLine] = []
-    for p, _b in lines:
+    for p, b in lines:
         names = [n for q, n in named if q.stroke_rgb == p.stroke_rgb]
         if len(names) != 1:
             return []
-        pts = vertices(p.subpaths[0])
-        out.append({"points": [pts[0], pts[-1]], "rgb": p.stroke_rgb, "idx": p.idx, "name": names[0], "clip": p.clip})
+        out.append({"points": [(b[0], b[1]), (b[2], b[1])], "rgb": p.stroke_rgb, "idx": p.idx, "name": names[0], "clip": p.clip})
     return out
 
 

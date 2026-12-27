@@ -28,8 +28,8 @@ def parallel_chart(axes: Sequence[Axis], used: set[int], texts: list[Text]) -> C
     name (a text with letters centred on it within 2.5 font sizes past
     its foot or its top), of one extent (within 3% of their length) and
     evenly spaced (within 10%).  None otherwise.  mpl-parallel."""
-    cands = [a for a in axes if a["orient"] == "y" and id(a) not in used and a.get("has_line") and
-             a["map"]["kind"] in ("linear", "log", "func") and len(a.get("labels") or ()) >= _PAR_LABELS_MIN]
+    cands = [a for a in axes if a["orient"] == "y" and id(a) not in used and a["has_line"] and
+             a["map"]["kind"] in ("linear", "log", "func") and len(a["labels"]) >= _PAR_LABELS_MIN]
     best: list[tuple[float, str, ScaleAxis]] = []
     for a in cands:
         length = a["hi"] - a["lo"]
@@ -59,10 +59,10 @@ def parallel_chart(axes: Sequence[Axis], used: set[int], texts: list[Text]) -> C
     box = (min(xs), min(b["lo"] for _, _, b in best), max(xs), max(b["hi"] for _, _, b in best))
     c = Chart("parallel", box)
     c.parallel = best
-    used_ids = {id(t) for _, _, b in best for _, t in b.get("labels") or ()}
+    used_ids = {id(t) for _, _, b in best for _, t in b["labels"]}
     names = {n for _, n, _ in best}
     c.labels = used_ids | {id(t) for t in texts if t.text.strip() in names}
-    c.label_box = union_box([box, *[t.bbox for _, _, b in best for _, t in b.get("labels") or ()],
+    c.label_box = union_box([box, *[t.bbox for _, _, b in best for _, t in b["labels"]],
                              *[t.bbox for t in texts if t.text.strip() in names]])
     c.grid = set()
     return c

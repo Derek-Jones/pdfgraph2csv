@@ -27,11 +27,13 @@ from .keys import (
     numbered_legend,
     numbered_row,
     numeric_legend,
+    sample_runs,
 )
 from .repeated import (
     beside,
+    corner_keys,
     flush_right_legend,
-    gnuplot_keys,
+    framed_legends,
     names_first,
     repeated_legend,
 )
@@ -60,7 +62,7 @@ def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list[Blob]
             symbols[shown[i]].idx in whole}
 
 
-_CAPTION_START = re.compile(r"(?i)(fig(ure|\.)|table)\s*(?:[a-z]\.?)?[0-9]")
+_CAPTION_START = re.compile(r"(?i)(?:supplement(?:ary|al)\s+)?(fig(ure|\.)|table)\s*(?:[a-z]\.?)?[0-9]")
 
 
 def _caption_between(s: Symbol, rect: Box, caps: list[Box]) -> bool:
@@ -89,6 +91,8 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
     hlines = legend_line_samples(paths)
     legend = find_legend(symbols, texts, hlines, page=page)
     _drop_out_of_column(legend, symbols)
+    _drop_labelled_points(legend, symbols, [g["rect"] for g in graphs])
+    legend.update(sample_runs(symbols, texts, blobs))
     for i, label in numbered_legend(symbols, texts).items():
         legend.setdefault(i, label)
     for i, label in numbered_row(symbols, texts, hlines).items():
@@ -100,12 +104,14 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
     _take_boxed(legend, symbols, boxed_number_legends(texts, paths, page=page) + row_number_legends(texts, paths, page=page))
     for i in [i for i, label in legend.items() if label in heads and i not in keys]:
         del legend[i]                     # (the heading over a numeric legend)
-    _take_repeated(legend, symbols, *flush_right_legend(symbols, texts, [r["box"] for r in parts_of(page).frames]))
+    frames = [r["box"] for r in parts_of(page).frames]
+    _take_repeated(legend, symbols, *flush_right_legend(symbols, texts, frames))
     _take_repeated(legend, symbols, *repeated_legend(symbols, texts))
     if not legend:
         _take_repeated(legend, symbols, *names_first(symbols, texts, graphs))
-    elif len(graphs) > 1 and not any(g["rot"] for g in graphs):
-        _take_gnuplot(legend, symbols, texts, graphs)
+    elif graphs and not any(g["rot"] for g in graphs):
+        _take_corner_keys(legend, symbols, texts, graphs)
+    _take_repeated(legend, symbols, *framed_legends(symbols, texts, frames))
     # a key with a figure caption between it and every graph belongs to
     # another figure (10.5445IR1000121285-038: a grey square of Figure
     # 2.11's diagram, under Figure 2.10's caption, keyed "ITO")
@@ -135,8 +141,8 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
             legend.setdefault(i, label)
         _take_repeated(legend, fs, *flush_right_legend(fs, ft))
         _take_repeated(legend, fs, *repeated_legend(fs, ft))
-        if len(graphs) > 1 and all(g["rot"] == rot for g in graphs):
-            _take_gnuplot(legend, fs, ft, graphs)
+        if all(g["rot"] == rot for g in graphs):
+            _take_corner_keys(legend, fs, ft, graphs)
     for i in _keys_at_page_edge(symbols, legend, page.media):
         legend[i] = ""
     _drop_stacked_points(legend, symbols, graphs)
@@ -231,10 +237,36 @@ def _drop_out_of_column(legend: dict[int, str], symbols: list[Symbol]) -> None:
             del legend[i]
 
 
-def _take_gnuplot(legend: dict[int, str], symbols: list[Symbol], texts: list[Text], graphs: list[GraphOut]) -> None:
-    """A grid of gnuplot's plots, a key in each: they are the legend, not
-    points level with the names (pdf-stress seed 13's 706b11f47c7c)."""
-    keys_of, names_of = gnuplot_keys(symbols, texts, graphs)
+_POINT_NAMES = 3           # 2507.19457v2-030: a column of three names or more in the plot (4)
+
+
+def _drop_labelled_points(legend: dict[int, str], symbols: list[Symbol], rects: list[Box]) -> None:
+    """A mark outside the column of keys in its plot, three names or more,
+    that has the look and the name of one of them is a point with its label,
+    however level with a row of the legend (2507.19457v2-030: the point
+    "GEPA" across the plot from the first key)."""
+    for x0, y0, x1, y1 in rects:
+        here = [i for i in legend if x0 <= symbols[i].cx <= x1 and y0 <= symbols[i].cy <= y1]
+        columns: dict[int, set[str]] = {i: {legend[j] for j in here if abs(symbols[j].cx - symbols[i].cx) <= _COLUMN_SAME_PT}
+                                        for i in here} if len(here) <= _COLUMN_KEYS_MAX else {}
+        keys = {(legend[i], symbol_signature(symbols[i])) for i, names in columns.items() if len(names) >= _POINT_NAMES}
+        for i, names in columns.items():
+            if len(names) == 1 and (legend[i], symbol_signature(symbols[i])) in keys:
+                del legend[i]
+
+
+_COLUMN_KEYS_MAX = 200     # (a legend of more marks than that is curves': each is looked at beside every other)
+_CORNER_NAMES = 2          # 41fc6ec48623: "alpha" and "beta"
+
+
+def _take_corner_keys(legend: dict[int, str], symbols: list[Symbol], texts: list[Text], graphs: list[GraphOut]) -> None:
+    """A grid of plots, a key in the corner of each: they are the legend, not
+    points level with the names (pdf-stress seed 13's 706b11f47c7c).  In one
+    plot, two such keys, where one name at most has been given a key: a
+    point just before it (seed 23's 41fc6ec48623)."""
+    keys_of, names_of = corner_keys(symbols, texts, graphs)
+    if len(graphs) == 1 and (len(set(keys_of.values())) < _CORNER_NAMES or len(set(legend.values())) >= _CORNER_NAMES):
+        return
     if keys_of and all(any(g["rect"][0] <= t.center[0] <= g["rect"][2] and g["rect"][1] <= t.center[1] <= g["rect"][3] for t in names_of)
                        for g in graphs):
         legend.clear()

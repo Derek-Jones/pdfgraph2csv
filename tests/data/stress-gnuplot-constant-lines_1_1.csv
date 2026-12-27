@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,alpha,0,1.561e-05,90.99975015,steelblue,#1f77b4
+1,1,line,beta,0,1.561e-05,2.600363,darkorange,#ff7f0e
+1,1,line,gamma,0,1.561e-05,10.99871917,forestgreen,#2ca02c
+1,1,line,alpha,0,6.000043848,90.99975015,steelblue,#1f77b4
+1,1,line,beta,0,6.000043848,2.600363,darkorange,#ff7f0e
+1,1,line,gamma,0,6.000043848,10.99871917,forestgreen,#2ca02c

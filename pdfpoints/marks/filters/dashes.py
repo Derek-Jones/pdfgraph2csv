@@ -137,6 +137,10 @@ _JOINT_TOL_PT = 0.05     # plus 0.05 pt
 _STROKE_JOINT_WIDTHS = 2.0  # a line's joint square within 2 line widths of its end, plus 0.05 pt (EAST_2017_paper_4-006: 0.13 pt off 0.06 pt lines)
 
 
+_WHITE_JOINTS_MIN = 10    # RankPseudo-RankIndependentObs-065: ten white joints or more on the page (52)
+_JOINT_WHITE = 0.98       # white: every channel 0.98 or more
+
+
 def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     """A table ruled with thin filled rectangles often fills the joint where
     two rules meet with a separate square as wide as the rules (564-010).
@@ -187,7 +191,14 @@ def drop_rule_joints(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
                     abs(y0 - (s.cy + half)) <= tol or abs(y1 - (s.cy - half)) <= tol):
                 return True
         return False
-    return [s for s in symbols if not joint(s)]
+    joints = {id(s): s for s in symbols if joint(s)}
+    # (and white ones like many of them, which show on nothing: Rank-
+    # Pseudo-RankIndependentObs-065's last two of 54, on the plots' sides)
+    seen = [s.size for s in joints.values() if s.rgb is not None and min(s.rgb) >= _JOINT_WHITE]
+    unseen = len(seen) >= _WHITE_JOINTS_MIN
+    return [s for s in symbols if id(s) not in joints and
+            not (unseen and s.shape == "square" and s.rgb is not None and min(s.rgb) >= _JOINT_WHITE and
+                 min(seen) - _JOINT_TOL_PT <= s.size <= max(seen) + _JOINT_TOL_PT)]
 
 
 _DASH_MAX_PT = 2.0      # a dash of a patterned line is no larger than 2 pt

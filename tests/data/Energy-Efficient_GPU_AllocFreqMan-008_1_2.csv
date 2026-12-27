@@ -1,18 +1,120 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,bar,V-FORGE,0,Cholla,1.0126984127,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Examini,1.0301587302,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,FWI,1.0015873016,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Goulash,1.1412698413,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,hipBone,1.0873015873,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,hpcg,1.053968254,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Kmeans,1.0285714286,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Kripke,1.0333333333,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Lampss,1.0380952381,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,miniMDock,1.053968254,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Pennant,1.0111111111,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,QuickSilver,1.0047619048,lightsalmon,#ff9797
-1,2,filled-square,V-FORGE,1,QuickSilver,1.1754,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,Stream,1.0047619048,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,SW4CK,1.019047619,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,WarpX,1.0349206349,lightsalmon,#ff9797
-1,2,bar,V-FORGE,0,geomean,1.0365079365,lightsalmon,#ff9797
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,bar,V-FORGE,0,Cholla,(a) V-Forge vs. Best-Static,1.0126984127,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Examini,(a) V-Forge vs. Best-Static,1.0301587302,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,FWI,(a) V-Forge vs. Best-Static,1.0015873016,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Goulash,(a) V-Forge vs. Best-Static,1.1412698413,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,hipBone,(a) V-Forge vs. Best-Static,1.0873015873,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,hpcg,(a) V-Forge vs. Best-Static,1.053968254,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Kmeans,(a) V-Forge vs. Best-Static,1.0285714286,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Kripke,(a) V-Forge vs. Best-Static,1.0333333333,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Lampss,(a) V-Forge vs. Best-Static,1.0380952381,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,miniMDock,(a) V-Forge vs. Best-Static,1.053968254,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Pennant,(a) V-Forge vs. Best-Static,1.0111111111,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,QuickSilver,(a) V-Forge vs. Best-Static,1.0047619048,lightsalmon,#ff9797
+1,2,filled-square,V-FORGE,1,QuickSilver,(a) V-Forge vs. Best-Static,1.1754,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,Stream,(a) V-Forge vs. Best-Static,1.0047619048,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,SW4CK,(a) V-Forge vs. Best-Static,1.019047619,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,WarpX,(a) V-Forge vs. Best-Static,1.0349206349,lightsalmon,#ff9797
+1,2,bar,V-FORGE,0,geomean,(a) V-Forge vs. Best-Static,1.0365079365,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Cholla,(b) V-FORGE vs. default configurations,1.0476190476,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Cholla,(b) V-FORGE vs. default configurations,0.9714285714,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Cholla,(b) V-FORGE vs. default configurations,0.819047619,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Examini,(b) V-FORGE vs. default configurations,1.019047619,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Examini,(b) V-FORGE vs. default configurations,0.9619047619,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Examini,(b) V-FORGE vs. default configurations,0.9904761905,lightsalmon,#ff9797
+1,2,bar,default-WN,0,FWI,(b) V-FORGE vs. default configurations,1.0333333333,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,FWI,(b) V-FORGE vs. default configurations,0.9666666667,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,FWI,(b) V-FORGE vs. default configurations,0.6619047619,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Goulash,(b) V-FORGE vs. default configurations,1.080952381,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Goulash,(b) V-FORGE vs. default configurations,0.9476190476,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Goulash,(b) V-FORGE vs. default configurations,0.9904761905,lightsalmon,#ff9797
+1,2,bar,default-WN,0,hipBone,(b) V-FORGE vs. default configurations,1.0857142857,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,hipBone,(b) V-FORGE vs. default configurations,0.980952381,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,hipBone,(b) V-FORGE vs. default configurations,0.7904761905,lightsalmon,#ff9797
+1,2,bar,default-WN,0,hpcg,(b) V-FORGE vs. default configurations,1.0476190476,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,hpcg,(b) V-FORGE vs. default configurations,0.9285714286,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,hpcg,(b) V-FORGE vs. default configurations,0.8380952381,lightsalmon,#ff9797
+1,2,filled-square,default-WN,1,hpcg,(b) V-FORGE vs. default configurations,1.22143,cornflowerblue,#68a2d2
+1,2,bar,default-WN,0,Kmeans,(b) V-FORGE vs. default configurations,1.0476190476,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Kmeans,(b) V-FORGE vs. default configurations,0.919047619,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Kmeans,(b) V-FORGE vs. default configurations,0.7476190476,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Kripke,(b) V-FORGE vs. default configurations,1.0285714286,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Kripke,(b) V-FORGE vs. default configurations,0.9666666667,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Kripke,(b) V-FORGE vs. default configurations,0.8380952381,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Lampss,(b) V-FORGE vs. default configurations,1.0238095238,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Lampss,(b) V-FORGE vs. default configurations,0.9761904762,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Lampss,(b) V-FORGE vs. default configurations,1,lightsalmon,#ff9797
+1,2,filled-square,default-BN,1,Lampss,(b) V-FORGE vs. default configurations,1.22143,darkseagreen,#97d296
+1,2,bar,default-WN,0,miniMDock,(b) V-FORGE vs. default configurations,1.1238095238,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,miniMDock,(b) V-FORGE vs. default configurations,0.9285714286,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,miniMDock,(b) V-FORGE vs. default configurations,0.9714285714,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Pennant,(b) V-FORGE vs. default configurations,1.0666666667,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Pennant,(b) V-FORGE vs. default configurations,0.9571428571,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Pennant,(b) V-FORGE vs. default configurations,0.919047619,lightsalmon,#ff9797
+1,2,bar,default-WN,0,QuickSilver,(b) V-FORGE vs. default configurations,1.0238095238,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,QuickSilver,(b) V-FORGE vs. default configurations,0.980952381,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,QuickSilver,(b) V-FORGE vs. default configurations,0.6047619048,lightsalmon,#ff9797
+1,2,filled-square,V-FORGE,1,QuickSilver,(b) V-FORGE vs. default configurations,1.22143,lightsalmon,#ff9797
+1,2,bar,default-WN,0,Stream,(b) V-FORGE vs. default configurations,1.0333333333,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,Stream,(b) V-FORGE vs. default configurations,0.9619047619,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,Stream,(b) V-FORGE vs. default configurations,0.7666666667,lightsalmon,#ff9797
+1,2,bar,default-WN,0,SW4CK,(b) V-FORGE vs. default configurations,1.0380952381,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,SW4CK,(b) V-FORGE vs. default configurations,0.9761904762,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,SW4CK,(b) V-FORGE vs. default configurations,0.9904761905,lightsalmon,#ff9797
+1,2,bar,default-WN,0,WarpX,(b) V-FORGE vs. default configurations,1.0285714286,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,WarpX,(b) V-FORGE vs. default configurations,0.980952381,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,WarpX,(b) V-FORGE vs. default configurations,0.9238095238,lightsalmon,#ff9797
+1,2,bar,default-WN,0,geomean,(b) V-FORGE vs. default configurations,1.0476190476,cornflowerblue,#68a2d2
+1,2,bar,default-BN,0,geomean,(b) V-FORGE vs. default configurations,0.9619047619,darkseagreen,#97d296
+1,2,bar,V-FORGE,0,geomean,(b) V-FORGE vs. default configurations,0.8476190476,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8904761905,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8952380952,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.819047619,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,Examini,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Examini,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.019047619,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Examini,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9857142857,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,FWI,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.7523809524,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,FWI,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.7904761905,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,FWI,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.6571428571,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,Goulash,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9904761905,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Goulash,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.0142857143,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Goulash,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9904761905,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,hipBone,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,hipBone,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9476190476,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,hipBone,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.7904761905,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,hpcg,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8619047619,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,hpcg,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8904761905,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,hpcg,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8333333333,lightsalmon,#ff9797
+1,2,filled-square,GPU-FT,1,hpcg,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.22618,plum,#d1aad6
+1,2,bar,GPU-FT,0,Kmeans,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8714285714,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Kmeans,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8761904762,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Kmeans,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.7476190476,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,Kripke,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8857142857,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Kripke,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8857142857,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Kripke,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8380952381,lightsalmon,#ff9797
+1,2,filled-square,GPU-FT-WN,1,Kripke,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.22618,sandybrown,#ffae5d
+1,2,bar,GPU-FT,0,Lampss,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.0047619048,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Lampss,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.019047619,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Lampss,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,miniMDock,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.0047619048,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,miniMDock,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.0666666667,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,miniMDock,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9714285714,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,Pennant,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.980952381,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Pennant,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9952380952,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Pennant,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.919047619,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,QuickSilver,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.6238095238,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,QuickSilver,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.6476190476,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,QuickSilver,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.6,lightsalmon,#ff9797
+1,2,filled-square,V-FORGE,1,QuickSilver,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.22618,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,Stream,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8047619048,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,Stream,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8571428571,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,Stream,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.7619047619,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,SW4CK,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.980952381,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,SW4CK,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.0333333333,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,SW4CK,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9857142857,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,WarpX,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9857142857,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,WarpX,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.0047619048,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,WarpX,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9238095238,lightsalmon,#ff9797
+1,2,bar,GPU-FT,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8952380952,plum,#d1aad6
+1,2,bar,GPU-FT-WN,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9238095238,sandybrown,#ffae5d
+1,2,bar,V-FORGE,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8476190476,lightsalmon,#ff9797

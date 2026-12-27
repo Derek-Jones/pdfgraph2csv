@@ -24,6 +24,16 @@ def is_number(t: Text) -> bool:
 
 
 
+# a point's own values, printed beside it or at an arrow to it: "(31, 90%)",
+# "(2.9×10^6, 100%)" (Liao_Large-scale_Empirical_Study-009); no name
+_POINT_NOTE_RE = re.compile(r"\([^\s,;()]*\d[^\s,;()]*,\s*[+\-\u2212]?\d+(?:\.\d+)?\s*%\)")
+
+
+def is_point_note(t: Text) -> bool:
+    """Do t's words give the two values of a point, the second a percentage?"""
+    return _POINT_NOTE_RE.fullmatch(t.text.strip()) is not None
+
+
 _SPECK_FRAC = 0.4   # an outlined lone character under 0.4 of the outlined words' size is a speck (Fine_grainedDataSetAndAnalysi-033)
 
 

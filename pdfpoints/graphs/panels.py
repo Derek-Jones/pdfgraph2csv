@@ -52,7 +52,7 @@ def same_plot_proposals(graphs: list[GraphGeometry]) -> tuple[list[Proposal], Cl
     def on_sides(g: GraphGeometry) -> int:
         r = g["rect"]
         at = ((g["x"], (r[1], r[3])), (g["y"], (r[0], r[2])))
-        return sum(1 for a, sides in at if a.get("labels") and min(abs(a["pos"] - q) for q in sides) <= _OWN_SIDE_PT)
+        return sum(1 for a, sides in at if a["labels"] and min(abs(a["pos"] - q) for q in sides) <= _OWN_SIDE_PT)
 
     def own(g: GraphGeometry) -> int:
         # (number scales only: 3030207.3030221-007's tables of cells, their

@@ -132,6 +132,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | (colour bars) | always: a graded grey or colour scale (a colour bar) beside a graph adds a column, after `y_coord`, of the value each point's (marker's or heat-map tile's) colour stands for on it, named after the scale; the meta file gains `value_name` (sections 12.2, 12.3). Once the `--heatmap` option; made the default, and the option removed, at the user's request. |
 | `--max-words N` | the most words of running text a graph's plot area may hold (default 20; section 10). Added at the user's request. |
 | `--integer AXIS` | round the values of axis `x` or `y` (may be given twice) to whole numbers: data that can only be integers (counts) drawn with a little jitter. Category labels are left alone. Added at the user's request. |
+| `--log AXIS` | the scale of axis `x` or `y` (may be given twice) is logarithmic, on every page read (`--pages` limits it). Two labels, 1 and 10 say, fit a linear and a log scale alike and are read as linear, unless the page shows a log scale: minor ticks at 2, 3 ... 9, labels written 10^k, a description saying "log" (section 4). With the option, every axis named whose labels fit a log scale is read as one; an axis they do not fit (three labels evenly spaced, a 0) keeps its scale, with a warning. Added at the user's request. |
 | `--password PW` | user or owner password of an encrypted file. |
 | `--max-memory MB` | use at most MB megabytes of address space; default: what is in use at the start plus 90% of the memory free then; 0: no limit. A page that runs out is reported (`warning: page N ran out of memory and was skipped`) and the next page is read. Added at the user's request. |
 | `-j N`, `--jobs N` | read the pages in N processes at once (default 1; 0: one per processor). The output is the same as from one process: files, meta records, JSON, warnings and the record of why each graph exists all in page order (the rows of pages that end early wait in the spill file, `output/spill.py`). With `--debug`, or a developer instrument that writes one record of the run (`PDFPOINTS_ROLES`, `PDFPOINTS_MARGINS`, `PDFPOINTS_SCALED`, `PDFPOINTS_SCALED_LOG`, `PDFPOINTS_RULE_STATS`, `PDFPOINTS_TRACE`), the pages are read in one process. See "Pages read in several processes" below. Added at the user's request. |
@@ -477,7 +478,6 @@ marks               symbols  fragments  charts/ (bars, lines, stems, boxes, area
                     they sit)
 naming              legend
 tools               producers (recorded names, styles, profiles)
-habits              producers/habits (one program's rules, plugged into the step lists)
 top                 pipeline  ->  cli  ->  pdfgraph2csv.py
 normalisation       normalise/ (between drawing and analysis: occlusion, discs,
                     outlined_text, fill_stroke, words, drawn_numbers; stage)
@@ -706,7 +706,8 @@ steps produce):
 | fill_stroke | a marker shape (at most 20 pt, not a rectangle) filled and then stroked as a separate path of the same outline (every coordinate within 0.01 pt; a stroke left open, ending where it began, counts: monotonicity-025's Stata dots), drawn one right after the other, becomes one path painted both ways, in the first one's place (no.ntnu_inspera_146721987_149459097-037's 11 714 markers: 23 428 paths to 11 714). Bars, frames and tick rectangles are left as drawn: the axes and bars read their pairs as they are (S1383762124002030 lost two graphs when they were joined) |
 | words | glyph runs merged into words and labels |
 | billions | "2.00B" among millions is billions, not bytes |
-| milli_labels (SPICE habit, `producers/habits/spice.py`) | "200m" is 0.2 where the page writes other bare SI prefixes ("1n", read as 1e-9 by parse_number: f, p, n, u, µ), or where a column or row holds two or more such numbers and two or more plain ones, every thousandth below every plain number above zero (640000.640010-007's 0, 200m ... 800m, 1 ... 1.6 volts); a bare "m" otherwise stays unread (minutes, months, millions) |
+| milli_labels (`normalise/milli.py`; SPICE's) | "200m" is 0.2 where the page writes other bare SI prefixes ("1n", read as 1e-9 by parse_number: f, p, n, u, µ), or where a column or row holds two or more such numbers and two or more plain ones, every thousandth below every plain number above zero (640000.640010-007's 0, 200m ... 800m, 1 ... 1.6 volts); a bare "m" otherwise stays unread (minutes, months, millions) |
+| comma_ranges | "1,3", "4,6", "7,9" in a row or a column, each range beginning where the last ends or one after, are names of ranges, no numbers (2003.04755v1-021) |
 | vector_minus | a drawn bar just before a number is its minus sign |
 
 `--debug` reports, per normaliser, the paths, raw texts and words it
@@ -742,7 +743,12 @@ and a one-sentence reason (the first sentence of its docstring);
   dropped, added, changed", appended to FILE. Summed over the regression
   suite (`PDFPOINTS_RULE_STATS=/tmp/s tests/run_tests.sh`), a rule that
   never changes anything is one no test exercises (November 2026:
-  drop_rule_joints, written for 564-010, which is not in the suite).
+  drop_rule_joints, written for 564-010, which is not in the suite);
+* `PDFPOINTS_RULE_MATCHES=FILE`: a line per page and rule listed in
+  `devtools/rules.tsv` (detectors and tests of every stage, not only the
+  steps of the chains), "page, rule, calls, matches, lines run, lines",
+  appended to FILE; `PDFPOINTS_RULES_OFF=NAMES` reads with those rules
+  finding nothing (`tests/rule_counts.sh`).
 
 With no tracer active a chain costs nothing extra.
 
@@ -760,6 +766,12 @@ saying what it bounds. Names end in their unit:
 | `_FRAC` | a fraction (of a box, a count, an area) |
 | `_DEG` | degrees |
 | `_MIN`, `_MAX`, a count | numbers of things |
+
+`tests/check_units.py` reads the suffixes and reports a sum or comparison
+of unlike units (`gap <= _GAP_EMS`: "* size" forgotten), as far as it can
+tell the unit of both sides; a parameter annotated `Pt` or `Ratio`
+(`model/basic.py`) tells it. A line right as it stands ends in
+`# units: ok` and the reason.
 
 One name is used wherever a number means the same thing (so a change
 moves all its uses together); two uses of one value that mean different

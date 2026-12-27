@@ -589,5 +589,6 @@ LINE_SHAPES: tuple[Shape, ...] = ("plus", "cross", "asterisk")
 
 
 def symbol_signature(s: Symbol) -> tuple[str, bool, str]:
-    """What makes markers of one series alike: shape, filled, colour."""
-    return (s.shape, s.shape in LINE_SHAPES or s.filled, color_name(s.rgb)[1])
+    """What makes markers of one series alike: shape (a triangle on its
+    tip another than one on its base: opeq-012), filled, colour."""
+    return (s.shape + " down" if s.down else s.shape, s.shape in LINE_SHAPES or s.filled, color_name(s.rgb)[1])

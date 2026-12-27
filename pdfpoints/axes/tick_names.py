@@ -33,6 +33,7 @@ from ..model import (
     TickGroup,
     above_0,
     has_box,
+    is_nominal,
     text_copy,
     text_of,
     up_of,
@@ -46,9 +47,9 @@ from ..text.label_values import (
     compose_month_axis,
 )
 from ..text.labels import label_anchor, nominal_axis
+from .alternating import alternating_names
 from .date_scales import date_time_axis, month_pieces
 from .group_tools import (
-    CATEGORY_LABELS,
     FEW_LABELS_TICKS,
     FIT_MIN_TICKS,
     GAP_EVEN_FRAC,
@@ -80,21 +81,52 @@ def _in_next_panels(lab: list[NameLabel], g: TickGroup, page: Page) -> bool:
                                    for b in panels) for _n, tx in lab)
 
 
+_LOW_LABEL_LINE_PT = 1.5  # labels set low: the y axis starts within 1.5 pt of the x line
+_LOW_LABEL_DROP_PT = 3.0  # and runs 3 pt below it
+
+
+def _low_category_labels(g: TickGroup, orient: Orient, line: Line | None, m: AxisMap | None, axes: list[Axis],
+                        debug: bool, page: Page) -> list[NameLabel] | None:
+    """Category labels of an x axis drawn at a zero line inside the plot
+    and set below the plot, at the foot of its y axis (Excel's "label
+    position: low" - 3832783.3834484-004: the ticks at 0.00%, the names
+    SELECT ... TPC-C under -5.00%, the bars below 0 kept clear of them).
+    For an x axis line with ticks whose numbers are none or two (bar value
+    labels by the line, "0.42%", "2.88%"), starting within 1.5 pt of a
+    lined y axis with a scale that runs on below it (by 3 pt or more):
+    category labels found as if the axis line were at that y axis's foot,
+    one between each pair of ticks or at each tick, all of them.  Returns
+    the labels, or None."""
+    if orient != "x" or line is None or (m is not None and m["n"] > 2):
+        return None
+    alo, ahi, apos = line
+    for y in axes:
+        if y["orient"] != "y" or not y["has_line"] or is_nominal(y) or \
+                abs(y["pos"] - alo) > _LOW_LABEL_LINE_PT or not y["lo"] < apos - _LOW_LABEL_DROP_PT < y["hi"]:
+            continue
+        lab = nominal_axis(g, orient, Line(alo, ahi, y["lo"]), debug, page=page)
+        if lab is not None and len(lab) >= len(g["pos"]) - 1:
+            return lab
+    return None
+
+
 def category_names(g: TickGroup, orient: Orient, line: Line | None, m: AxisMap | None, pairs: ScaleTicks,
                     axes: list[Axis], debug: bool, page: Page) -> tuple[list[NameLabel] | None, list[NameLabel] | None]:
-    """(The names found by a row of names under the scale's labels
-    (CATEGORY_LABELS), the category names of the ticks): names when no
+    """(The names set low, at the foot of the y axis, the category names of the ticks): names when no
     scale fits, or two stray numbers on a long row of ticks."""
-    low = None
-    for place in CATEGORY_LABELS:
-        low = place.run(g, orient, line, m, axes, debug, page)
-        if low is not None and orient == "x" and line is not None and _named_nearer(low, g, axes):
-            return None, None
-        if low is not None:
-            break
+    low = _low_category_labels(g, orient, line, m, axes, debug, page)
     if low is not None:
-        return low, low
+        return (None, None) if line is not None and _named_nearer(low, g, axes) else (low, low)
+    if orient == "x" and line is not None and (m is None or m["n"] < len(g["pos"])) and \
+            (by_turns := alternating_names(g["pos"], line, page)) is not None:
+        return None, by_turns
     lab = None
+    if m is not None and m["n"] <= 2 and orient == "y" and line is not None and _values_inside(pairs, line.pos):
+        # (a name at every tick, the two numbers printed on bars)
+        lab = nominal_axis(g, orient, line, debug, page=page)
+        if lab is not None and len(lab) == len(g["pos"]) and all(has_box(tx) and tx.bbox[2] <= line.pos for _, tx in lab):
+            return None, lab
+        lab = None
     if m is None or (m["n"] <= 2 and len(g["pos"]) >= FEW_LABELS_TICKS) or \
             (m["kind"] == "linear" and m["n"] <= 2 and len(pairs) >= FIT_MIN_TICKS and all_coded(pairs)):
         # no numbers, or two stray "numbers" (misread letters) on a long
@@ -131,7 +163,7 @@ def category_names(g: TickGroup, orient: Orient, line: Line | None, m: AxisMap |
             lab = None
         if lab is not None and orient == "x" and _shares_of_bars([tx for _, tx in lab], page):
             lab = None
-        if lab is not None and orient == "x" and g.get("grid") and _in_next_panels(lab, g, page):
+        if lab is not None and orient == "x" and g["grid"] and _in_next_panels(lab, g, page):
             lab = None
         if lab is not None and orient == "x":
             lab = _slanted_second_lines(lab, page)
@@ -144,6 +176,16 @@ def category_names(g: TickGroup, orient: Orient, line: Line | None, m: AxisMap |
             if lab is None and not pairs:
                 lab = _heat_row_labels(g, orient, line, page=page)
     return low, lab
+
+
+_INSIDE_EMS = 3.0         # phd-thesis-101: two numbers starting over 3 sizes right of the y axis line are none of its labels (4.6)
+
+
+def _values_inside(pairs: ScaleTicks, pos: float) -> bool:
+    """Do the numbers taken for a y axis's labels all stand well inside the
+    plot, right of its line (the user's phd-thesis-101: 61 and 63 printed
+    at the ends of two short bars, level with their ticks)?"""
+    return len(pairs) > 0 and all(has_box(t) and t.bbox[0] - pos >= _INSIDE_EMS * t.size for t in pairs.items)
 
 
 _STEP_DIGITS = 3          # the step of a scale's ticks has three digits or fewer (zheng-phd-182's misread names: 2067)
@@ -241,7 +283,7 @@ def _slanted_second_lines(lab: list[NameLabel], page: Page) -> list[NameLabel]:
     return lab
 
 
-def names_scale(lab: list[NameLabel], m: AxisMap | None, pairs: ScaleTicks, numeric: list[Text], orient: Orient,
+def names_scale(lab: list[NameLabel], pairs: ScaleTicks, numeric: list[Text], orient: Orient,
                  at: float) -> tuple[AxisMap | None, ScaleTicks, NameTicks | None]:
     """(The scale, its labels and the category names) of names found by the
     ticks: month names or dates make a date axis after all; one name at

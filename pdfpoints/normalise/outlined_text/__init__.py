@@ -12,6 +12,7 @@ import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from ...colours import is_grey
 from ...geometry import (
     exact_sum,
     height,
@@ -53,6 +54,7 @@ from .letters import (
 from .letters import (
     exponents_of_text as exponents_of_text,
 )
+from .ratios import ratio_words
 from .records import UNREAD, Best, Glyph, Part, Reading, ReadWord
 from .slanted import slanted_strays, slanted_words
 from .words import (
@@ -365,6 +367,40 @@ def _add_slanted(unread: list[list[Glyph]], all_glyphs: list[Glyph], read_keys: 
     return slanted_keys, texts
 
 
+_DASH_ONES = 5   # 1-s2.0-S0166497225000653-main-018: five lone "1"s or more in a colour of their own are dashes (17 to a curve)
+
+
+def _dash_words(readings: list[Reading], by_idx: dict[int, Path]) -> set[PartKey]:
+    """The parts of words of one glyph read as "1" in a colour in which
+    nothing else is read, five or more of them, no black or grey: the
+    dashes of a curve filled as slivers (1-s2.0-S0166497225000653-main-018's
+    green ones, taken for the labels of the axes beside them).  Several
+    such colours are the pieces of flattened markers (cumulative-evol-
+    hollywood-film-crews-007), no curve's."""
+    ones: dict[RGB, list[PartKey]] = {}
+    other: set[RGB | None] = set()
+    for word, best in readings:
+        if not word or not (best.quality >= READ_QUALITY and readable(best.text)):
+            continue
+        rgb = by_idx[word[0]["members"][0][0]].fill_rgb
+        if len(word) == 1 and best.text == "1" and rgb is not None and not is_grey(rgb):
+            ones.setdefault(rgb, []).append(word[0]["members"][0])
+        else:
+            other.add(rgb)
+    found = [keys for rgb, keys in ones.items() if rgb not in other and len(keys) >= _DASH_ONES]
+    return set(found[0]) if len(found) == 1 else set()
+
+
+def _ring_words(readings: list[Reading], by_idx: dict[int, Path]) -> set[PartKey]:
+    """The parts of unread "words" of rings alone: open circle markers drawn
+    as outlines, no letters, nor letters of a slanted word (a word read as
+    "0" or "o" stays text): zheng-phd-129's columns of red circles, every
+    glyph of all its figures' text outlined too, were words of "o"s."""
+    return {m for word, best in readings
+            if word and not (best.quality >= READ_QUALITY and readable(best.text)) and all(_ring_glyph(gl, by_idx) for gl in word)
+            for gl in word for m in gl["members"]}
+
+
 def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Sequence[Cover] = (),
                   read_parts: set[PartKey] | None = None, set_texts: list[Text] | None = None, *, page: Page) -> tuple[list[Text], set[PartKey]]:
     """Find words drawn as filled outlines and read the numeric ones.
@@ -436,7 +472,7 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
     readings = [exponent_minus(word, best, dashes, page=page) for word, best in readings]
     readings = join_split_exponents(readings, read, dashes, page_rot, page=page)
     readings = join_e_notation(readings, read, dashes, page_rot, page=page)
-    readings = leading_minus(readings, read, dashes, page_rot, page=page)
+    readings = leading_minus(readings, read, dashes, page=page)
     turned = _turned_columns(readings, read, page_rot)
     texts, used = [t for _word, t in lettered], set(named) | cut_keys
     # an unreadable "word" made only of plain upright rectangles is the
@@ -455,15 +491,7 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
     unread: list[list[Glyph]] = []
     unread_word: list[Glyph] = []
     read_keys: set[PartKey] = set()
-    # an unread "word" of rings alone is open circle markers drawn as
-    # outlines, no letters, nor letters of a slanted word below (a word
-    # read as "0" or "o" stays text): zheng-phd-129's columns of red
-    # circles, every glyph of all its figures' text outlined too, were
-    # words of "o"s
-    rings: set[PartKey] = set()
-    for word, best in readings:
-        if word and not (best.quality >= READ_QUALITY and readable(best.text)) and all(_ring_glyph(gl, by_idx) for gl in word):
-            rings.update(m for gl in word for m in gl["members"])
+    rings = _ring_words(readings, by_idx) | _dash_words(readings, by_idx)
     alone_read: list[tuple[Glyph, Text]] = []       # (words of one glyph, read)
     for word, best in readings:
         if word and {m for gl in word for m in gl["members"]} <= rings:
@@ -500,6 +528,9 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
     texts, noted = variable_values(texts, all_glyphs, set_texts if set_texts is not None else [])
     noted += tens
     for word, item in equal_notes([gl for w in unread for gl in w], {id(gl) for gl in noted}):
+        texts.append(item)
+        noted += word
+    for word, item in ratio_words(unread, read):
         texts.append(item)
         noted += word
     read_keys.update(m for gl in noted for m in gl["members"])

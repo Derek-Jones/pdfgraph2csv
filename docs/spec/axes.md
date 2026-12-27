@@ -725,6 +725,11 @@ Further rules on which texts are labels:
 
 * Least squares fit `value = a·c + b`, or `log10(value) = a·c + b` when the
   labels are successive powers of ten or the log fit is ten times better.
+  Two labels fit both: their values, 1 and 10 say, tell no scale, and the
+  commoner, linear, is taken (the user, 2026-12-27; mpl-two-label-scales) -
+  unless something else tells: labels written as powers (10^0, 10^1),
+  minor ticks on d x 10^n, a description that says "log", or the user
+  (`--log AXIS`: `logs.asked_logs`).
 * **Other scales.** Linear and log scales are by far the most common, so
   another scale is tried only when neither fits *every* label within 2%,
   before any label is dropped (dropping labels one by one would read a
@@ -739,8 +744,7 @@ Further rules on which texts are labels:
   between −1 and 1); asinh `asinh(v/w)` (matplotlib's asinh scale; ggplot2's
   pseudo_log(σ) is the same reading with w = 2σ); Box-Cox `(v^λ−1)/λ`
   (v > 0), modulus `sign(v)((|v|+1)^λ−1)/λ` and Yeo-Johnson, λ between −3
-  and 3; and symlog (matplotlib's, a habit plugged in from
-  producers/habits/matplotlib.py: `sign(v)·(k + log10(|v|/lt))` beyond the
+  and 3; and symlog (matplotlib's: `sign(v)·(k + log10(|v|/lt))` beyond the
   threshold `lt`, `k·v/lt` within). A kind with a parameter (w, λ) needs 5
   labels; the parameter is searched on 60 points of its range, then
   narrowed by golden section; and linlog (v up to a threshold T that is one of the labels, T + log10(v − T + 1) beyond: 2503.19548v3-004). The best fit is accepted when it fits every
@@ -885,9 +889,9 @@ Further rules on which texts are labels:
   418878main_FSWC_Final_Report-031's years 1968, 1970 ... 2004, each
   centred in its year's slot; at the ticks only 12 of 19 paired, every
   year half a year early). The scale is fitted to the midpoints, and
-  marked `between_step` (the labels' value difference over the slots
+  marked `between` (the labels' value difference over the slots
   between them, 1 year: the ticks lie on whole points, 7.26 or 7.86 pt
-  apart) and `between_at`. A bar on such a scale takes its slot's value -
+  apart; and the first label's value). A bar on such a scale takes its slot's value -
   clustered bars stand off the slot's middle (1968 Apollo at 1968.29,
   1969 Mariner-6 at 1968.76 before; `scales.category_slot_number`). Labels that pair
   as well or better at the ticks, or that make no scale there (they go on
@@ -1050,9 +1054,15 @@ Further rules on which texts are labels:
   86ea5ee5c901: Jan to Apr 2020, values 0.0016 of a year off; now exact).
   Labels evenly spaced by month or quarter (synthetic-date-axis,
   diss_finalfinal-067) keep the straight line.
+* Three numbers or more evenly spaced under bars that stand on their axis,
+  the steps between their logs 5% apart or more, are category names, not a
+  log scale (`numbers_as_names._steps_as_names`: ipdps25-1-010's 100, 300,
+  1000).
 * Year-month labels ("2014-02") make a time scale in decimal years when
   one of them cannot be a range (its month below its year's last two
-  digits), they rise and fit a line; a quarter of them may be unread
+  digits), they rise and fit a line; so do labels with a point ("2020.12",
+  "2021.01") that fit no scale of decimals (electronics-11-03827-017); a
+  quarter of them may be unread
   (spoilt outlines). Read from slanted outlines (`outlined_text.common.
   readable` keeps ISO dates). A slanted name is matched to its tick by its
   end nearest the line (`tick_names._unread_tick_labels`), and joins no second
@@ -1153,3 +1163,32 @@ of 0, two or more each, a tick at every unit, and one tick fewer between the
 last label below 0 and the first above it than their difference: the scale
 counts ... -2, -1, 1, 2 ..., a piecewise map cut half a tick beyond -1
 (WorkFragDevInteractiondata-015's minutes before and after).
+
+**No scale at all** (`scales.fits_no_scale`, `between_ticks`; the user's
+rule, 2026-12-27): two labels or more (one of three) over a tenth of their
+range off the scale the others give: the ticks' names are read, where every
+tick has one (1217935.1217942-008); else, the numbers rising or falling from
+tick to tick, a piecewise map through every tick, each stretch between two
+divided evenly (uneven-ticks); else names. A single label off among four or
+more is misread, and four on one scale are a scale: it stays, with a warning. Before that a comma among
+whole numbers is tried as a decimal point ("1", "1,5", "2":
+`scales.decimal_commas`), and a number off the scale and smaller than the
+others is no label (the 2 of "CO2" beside 220222_2-166's axis).
+
+**Names by turns** (`alternating.alternating_names`): an x axis whose ticks,
+six or more, each have a name centred under them, the odd ones in one row
+and the even ones in the next, takes those names; a row nearer the axis that
+names the first tick and some others holds the groups that start there, set
+before each name ("2.4 0-5", "2.4 5-10" ... "2.5 0-5": 1217935.1217942-008).
+
+**One category** (`lone_names._one_bar_sides`): a plot holding one bar, a
+scale along it, with one tick at most on the side the bar starts from, has
+one category, named beside the tick or the bar's middle; a violin with its
+one tick likewise; a plot drawn as level grid lines alone counts as a frame.
+
+**0 on a log scale**: a label 0 at the foot of a log scale, before its first
+power, is the place of 0: points there are 0 (`LogMap.zero_at`,
+Liao_Large-scale_Empirical_Study-009, langdon_2022_TELO-019).
+
+**Numbers run together** ("0.2970.2980.299", no space between) are cut at the
+ticks as rows of whole numbers are.

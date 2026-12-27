@@ -11,6 +11,7 @@ import math
 import sys
 from typing import TYPE_CHECKING
 
+from ..colours import is_grey
 from ..geometry import median, path_bbox
 from ..model import (
     Axis,
@@ -153,7 +154,6 @@ def _flat_end(bars: list[RectPart], hi: float, y0: float, page: Page) -> float:
 
 
 _PANEL_GREY = 0.9   # a panel's grey ground: every component over 0.9 (pdf-stress seed 21, 4d8767b227a3: ggplot2's 0.92)
-_GREY_EVEN = 0.01   # and alike within 0.01
 _GRID_LINE_PT = 1.0  # a grid line's outline: 1 pt high or less (4d8767b227a3: 0.2)
 _GRID_LINE_LONG = 20.0  # and 20 times as long or more (250)
 _WHITE_MIN = 0.99  # white: every component over 0.99
@@ -169,7 +169,7 @@ def _white_background(r: RectPart, ya: Axis) -> bool:
     if rgb is not None and min(rgb) >= _WHITE_MIN and not r["path"].stroke and r["w"] >= _GRID_LINE_LONG * r["h"] and \
             r["h"] <= _GRID_LINE_PT:
         return True
-    return rgb is not None and (min(rgb) >= _WHITE_MIN or min(rgb) >= _PANEL_GREY and max(rgb) - min(rgb) <= _GREY_EVEN) and not r["path"].stroke and \
+    return rgb is not None and (min(rgb) >= _WHITE_MIN or min(rgb) >= _PANEL_GREY and is_grey(rgb)) and not r["path"].stroke and \
         abs(r["box"][3] - ya["hi"]) <= _FEET_PT
 
 

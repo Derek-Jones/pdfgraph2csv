@@ -57,11 +57,10 @@ import os
 import re
 import sys
 import time
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from collections.abc import Set as AbstractSet
 from typing import (
     TYPE_CHECKING,
-    Any,
     Callable,
     Generic,
     Protocol,
@@ -193,42 +192,24 @@ class Step(Generic[_F]):
     exists (its docstring).  Typed by its function: Step[Callable[[GraphSearch],
     None]] and so on."""
 
-    __slots__ = ("name", "run", "tool", "why")
+    __slots__ = ("name", "run", "why")
 
     def __init__(self, name: str, run: _F, why: str | None) -> None:
         self.name = name
         self.run = run
         self.why = why
-        self.tool = ""      # the program whose habit it is (plug), or "" for every program
 
     def __repr__(self) -> str:
         return f"Step({self.name!r})"
 
 
-class Pluggable(Protocol):
-    """A step of a list a habit can be plugged into: Step, Rule, Normaliser."""
+class Named(Protocol):
+    """A step of a list of steps: Step, Rule, Normaliser."""
 
     name: str
-    tool: str
 
 
-_P = TypeVar("_P", bound=Pluggable)
-
-
-class PlugPoint(list[_P], Generic[_P]):
-    """A list of steps that habits can be plugged into (plug), named as
-    the analysis names it (Habit.into) and recorded in PLUG_POINTS:
-    NORMALISERS, GRAPH_STEPS, TICK_REREADS, CATEGORY_LABELS,
-    FUNC_SCALES."""
-
-    def __init__(self, name: str, steps: Iterable[_P] = ()) -> None:
-        super().__init__(steps)
-        self.name = name
-        PLUG_POINTS[name] = self
-
-
-# every list habits can be plugged into, by name (PlugPoint)
-PLUG_POINTS: dict[str, PlugPoint[Any]] = {}
+_P = TypeVar("_P", bound=Named)
 _R = TypeVar("_R")
 _H = TypeVar("_H")
 
@@ -276,55 +257,6 @@ def note_made_by(records: Sequence[Axis] | Sequence[GraphGeometry], seen: Abstra
             r["made_by"] = old + " > " + name
 
 
-class Habit:
-    """A rule written for one program's way of drawing, kept in
-    producers/habits/<tool>.py and plugged into a list of steps of the
-    analysis (which knows no program): `tool` (the program, lower case),
-    `name` (the step's name), `into` (the list's name) and `why`."""
-
-    __slots__ = ("into", "name", "tool", "why")
-
-    def __init__(self, tool: str, name: str, into: str, why: str) -> None:
-        self.tool, self.name, self.into, self.why = tool, name, into, why
-
-    def __repr__(self) -> str:
-        return f"Habit({self.tool}.{self.name})"
-
-
-# every habit plugged in, in the order plugged (producers.habits)
-HABITS: list[Habit] = []
-
-
-def habits_off() -> frozenset[str]:
-    """The habits PDFPOINTS_HABITS turns off for a run (a developer switch,
-    read as the habits are plugged in): "-r" (every habit of R) or
-    "-matplotlib.symlog" (one), comma separated."""
-    spec = os.environ.get("PDFPOINTS_HABITS", "")
-    return frozenset(w.strip()[1:].lower() for w in spec.split(",") if w.strip().startswith("-"))
-
-
-def plug(steps: PlugPoint[_P], step: _P, tool: str, *, after: str | None = None) -> None:
-    """Plug `step`, a habit of program `tool`, into the plug point `steps`:
-    just after the step named `after`, or at the end.  Tagged with its
-    tool and recorded in HABITS; left out when PDFPOINTS_HABITS turns it
-    off.  A habit plugged in twice (the module imported again) is not
-    added again."""
-    off = habits_off()
-    if tool in off or f"{tool}.{step.name}" in off:
-        return
-    if any(s.name == step.name for s in steps):
-        return
-    step.tool = tool
-    at = len(steps)
-    if after is not None:
-        names = [s.name for s in steps]
-        if after not in names:
-            raise ValueError(f"plug {tool}.{step.name}: no step {after} in {steps.name}")
-        at = names.index(after) + 1
-    steps.insert(at, step)
-    HABITS.append(Habit(tool, step.name, steps.name, getattr(step, "why", "") or ""))
-
-
 class Rule(Generic[C]):
     """One step of a filter chain: `run(symbols, ctx)` returns the symbols
     it keeps (and any it adds); `why` says what it does: the first sentence
@@ -334,7 +266,7 @@ class Rule(Generic[C]):
     symbols it adds: 1, a guess, unless given).  `needs`: the conditions
     without which it would change nothing (see the module's docstring)."""
 
-    __slots__ = ("level", "name", "needs", "run", "told", "tool", "why")
+    __slots__ = ("level", "name", "needs", "run", "told", "why")
 
     def __init__(self, name: str, run: Callable[[list[Symbol], C], list[Symbol]], why: str | None = None,
                  told: str | None = "", level: int = 1, needs: Sequence[Need[C]] = ()) -> None:
@@ -343,7 +275,6 @@ class Rule(Generic[C]):
         self.needs: tuple[Need[C], ...] = tuple(needs)
         self.told = "rule " + name if told == "" else told
         self.level = level
-        self.tool = ""      # the program whose habit it is (plug), or "" for every program
         text = " ".join((why if why is not None else getattr(run, "__doc__", None) or "").split())
         # (the first sentence)
         m = re.search(r"(?<!\.)\.(?!\.)\s", text)

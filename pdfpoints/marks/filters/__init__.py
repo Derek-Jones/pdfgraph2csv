@@ -41,6 +41,7 @@ from .placed import drop_far_symbols as drop_far_symbols
 from .placed import drop_foreign_crowds as drop_foreign_crowds
 from .placed import drop_grid_crossings as drop_grid_crossings
 from .placed import drop_plot_backgrounds as drop_plot_backgrounds
+from .placed import drop_side_ticks as drop_side_ticks
 from .placed import drop_symbols_in_prose as drop_symbols_in_prose
 from .placed import fill_circles_under_dots as fill_circles_under_dots
 from .placed import mark_big_series as mark_big_series

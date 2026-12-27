@@ -38,7 +38,7 @@ def unread_axis(bare: BareAxis) -> Axis:
     m = LinearMap(kind="linear", a=math.nan, b=math.nan, n=0, resid=0.0, range=0.0)
     return new_axis({"orient": bare["orient"], "lo": bare["lo"], "hi": bare["hi"], "pos": bare["pos"],
                      "has_line": True, "map": m, "ticks": ScaleTicks([], [], []), "labels": [],
-                     "tick_pos": list(bare["tick_pos"]), "tick_len": bare["tick_len"] or 0.0,
+                     "tick_pos": list(bare["tick_pos"]), "tick_len": bare["tick_len"],
                      "unread": True})
 
 
@@ -47,7 +47,7 @@ def _meets(a: Axis, bare: BareAxis) -> bool:
     at a corner: each one's line ending on the other's?"""
     # (or a tick length and that: an axis's extent may take in the other's
     # ticks, pointing out past the corner)
-    tick = max(a.get("tick_len") or 0.0, bare["tick_len"] or 0.0)
+    tick = max(a["tick_len"], bare["tick_len"])
     tol = max(_CORNER_PT, _CORNER_FRAC * min(a["hi"] - a["lo"], bare["hi"] - bare["lo"])) + tick
     return min(abs(bare["pos"] - a["lo"]), abs(bare["pos"] - a["hi"])) <= tol and \
         min(abs(a["pos"] - bare["lo"]), abs(a["pos"] - bare["hi"])) <= tol
@@ -69,11 +69,11 @@ def _same_ticks_scale(bare: BareAxis, axes: list[Axis]) -> Axis | None:
         return None
     step = min(b - a for a, b in zip(tp, tp[1:]) if b > a) if any(b > a for a, b in zip(tp, tp[1:])) else 0.0
     for a in axes:
-        m = a.get("map")
-        if a["orient"] != bare["orient"] or m is None or m["kind"] == "nominal" or a.get("unread") or \
+        m = a["map"]
+        if a["orient"] != bare["orient"] or m["kind"] == "nominal" or a.get("unread") or \
                 abs(a["lo"] - bare["lo"]) > step / 2 or abs(a["hi"] - bare["hi"]) > step / 2:
             continue
-        theirs = a.get("tick_pos") or []
+        theirs = a["tick_pos"]
         # (its labelled ticks among the bare row's, which may hold minor
         # ticks as well)
         # (or on the even pitch of the row: its minor ticks only, the
@@ -101,8 +101,8 @@ def unread_scale_graphs(s: GraphSearch) -> None:
     before = len(have)
     bares = s.page.axis_facts.bare_axes
     for a in s.axes:
-        m = a.get("map")
-        if id(a) in used or not a.get("has_line") or m is None or m["kind"] == "nominal" or \
+        m = a["map"]
+        if id(a) in used or not a["has_line"] or m["kind"] == "nominal" or \
                 m.get("n", 0) < _UNREAD_SCALE_MIN:
             continue
         for b in bares:

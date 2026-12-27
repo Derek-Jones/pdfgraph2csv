@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,filled-circle,"GEPA+Merge,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",0,1574,68.6875,darkslateblue,#0d47a1
+1,2,filled-circle,"GEPA,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",0,1742.75,66.96499999,royalblue,#1976d2
+1,2,filled-circle,"Abl:SelectBestCandidate,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",0,2097.75,65.13000001,powderblue,#bbdefb
+1,2,filled-circle,"MIPROv2,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",1,4955.66121,68.66820406,mediumseagreen,#44b36d
+1,2,filled-circle,"Abl:SelectBestCandidate,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",1,4955.66121,68.14356068,powderblue,#bbdefb
+1,2,filled-circle,"GEPA,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",1,4955.66121,67.61891731,royalblue,#1976d2
+1,2,filled-circle,"GEPA+Merge,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",1,4955.66121,67.09427393,darkslateblue,#0d47a1
+1,2,filled-circle,"MIPROv2,Comparing Scores vs Prompt Size (GPT-4.1 Mini)",0,7511.75,59.7125,mediumseagreen,#44b36d
+1,2,filled-circle,"GEPA,Comparing Scores vs Prompt Size (Qwen3 8B)",0,1280.250001,61.28,royalblue,#1976d2
+1,2,filled-circle,"GEPA+Merge,Comparing Scores vs Prompt Size (Qwen3 8B)",0,1402.499996,57.62249999,darkslateblue,#0d47a1
+1,2,filled-circle,"Abl:SelectBestCandidate,Comparing Scores vs Prompt Size (Qwen3 8B)",0,1997.750003,54.8875,powderblue,#bbdefb
+1,2,filled-circle,"MIPROv2,Comparing Scores vs Prompt Size (Qwen3 8B)",1,4116.118736,61.26625635,mediumseagreen,#44b36d
+1,2,filled-circle,"Abl:SelectBestCandidate,Comparing Scores vs Prompt Size (Qwen3 8B)",1,4116.118736,60.89257582,powderblue,#bbdefb
+1,2,filled-circle,"GEPA,Comparing Scores vs Prompt Size (Qwen3 8B)",1,4116.118736,60.51889528,royalblue,#1976d2
+1,2,filled-circle,"GEPA+Merge,Comparing Scores vs Prompt Size (Qwen3 8B)",1,4116.118736,60.14521475,darkslateblue,#0d47a1
+1,2,filled-circle,"MIPROv2,Comparing Scores vs Prompt Size (Qwen3 8B)",0,6259,55.1075,mediumseagreen,#44b36d

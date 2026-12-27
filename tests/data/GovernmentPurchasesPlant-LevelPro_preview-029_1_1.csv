@@ -1,0 +1,193 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,"log Aircraft (thick, blue)",color,color_hex,axis
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1942.9998964589,-11.86490105245,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1942.9998964589,,1.6092955707,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.0832470491,-11.69007958081,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.1665976393,-11.67600913783,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.1665976393,,0.6930525318,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.2499482294,-11.66708272777,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.2499482294,,1.386185751,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.3331952785,-11.52947984724,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.3331952785,,1.386185751,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.4165458687,-11.56760620886,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.4165458687,,1.386185751,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.4998964589,-11.37394849904,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.4998964589,,1.6092955707,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.5832470491,-11.3206169813,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.5832470491,,1.7916565807,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.6665976393,-11.26206578309,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.6665976393,,1.386185751,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.7499482294,-11.29746883317,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.7499482294,,1.6092955707,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.8331952785,-11.19995915037,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.8331952785,,1.7916565807,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.9165458687,-11.12975823056,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.9165458687,,1.7916565807,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1943.9998964589,-11.04427650709,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.0832470491,-11.00471284215,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.0832470491,,2.4847897999,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.1665976393,-10.936554406,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.1665976393,,1.9457758413,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.2499482294,-10.941849734,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.2499482294,,2.0793189703,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.3331952785,-11.00214082569,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.3331952785,,1.7916565807,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.4165458687,-11.05683399921,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.4165458687,,2.0793189703,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.4998964589,-11.16811153481,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.4998964589,,2.0793189703,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.5832470491,-11.18656953528,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.5832470491,,2.0793189703,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.6665976393,-11.12317689433,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.6665976393,,2.0793189703,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.7499482294,-11.16970013321,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.7499482294,,2.1971274103,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.8331952785,-11.25760257806,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.8331952785,,2.4847897999,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.9165458687,-11.10751785295,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.9165458687,,2.7078996196,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.9998964589,-11.19882443723,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1944.9998964589,,2.7078996196,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.0832470491,-11.22530107724,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.0832470491,,2.7724521895,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.1665976393,-11.15199860817,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.1665976393,,2.7724521895,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.2499482294,-10.95296992281,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.2499482294,,2.3978455573,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.3331952785,-10.80454944364,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.3331952785,,3.0443798902,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.4165458687,-10.71611746599,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.4165458687,,3.1779230191,blue,#0000ff,right
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.4998964589,-10.61149691416,,black,#000000,left
+1,1,line,"(a) C-54 at Douglas, Santa Monica",0,1945.4998964589,,3.4655854087,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1942.9999288921,-10.06227764885,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1942.9999288921,,4.9627936405,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.0832337815,-10.10353095389,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.0832337815,,4.8674816827,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.1666453353,-10.04548382173,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.1666453353,,4.3566340804,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.2499502247,-9.95758099693,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.2499502247,,4.1271302336,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.3332551141,-9.92121958748,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.3332551141,,4.2194828265,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.4165600034,-9.87401531668,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.4165600034,,4.9487111456,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.4999715572,-9.87467093155,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.4999715572,,4.9836112415,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.5832764466,-9.6560485876,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.5832764466,,5.0172867726,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.666581336,-9.65307310472,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.666581336,,5.1180072248,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.7499928897,-9.62478080138,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.7499928897,,5.1760720042,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.8332977791,-9.61610651231,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.8332977791,,5.236381819,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.9166026685,-9.59396690239,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.9166026685,,5.3131212111,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.9999075579,-9.52795152794,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1943.9999075579,,5.1415800966,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.0833191116,-9.44726046674,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.0833191116,,5.6130375321,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.166624001,-9.4029812469,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.166624001,,5.3565932604,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.2499288904,-9.37564714992,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.2499288904,,5.5983427549,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.3332337798,-9.36667026936,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.3332337798,,5.5253791042,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.4166453336,-9.29999928004,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.4166453336,,5.549054023,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.4999502229,-9.35143983156,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.4999502229,,5.5451762346,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.5832551123,-9.6347158883,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.5832551123,,5.4889483023,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.6665600017,-9.60652444879,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.6665600017,,6.0233687764,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.7499715555,-9.54883034003,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.7499715555,,5.3471028834,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.8332764448,-9.58761248132,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.8332764448,,4.4658244389,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.9165813342,-9.54282894235,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.9165813342,,4.4998061112,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.9998862236,-9.5780304178,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1944.9998862236,,5.6767149001,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.0832977774,-9.55286489309,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.1666026668,-9.49799497147,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.1666026668,,5.6276302623,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.2499075561,-9.49063191213,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.2499075561,,5.5683409181,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.3332124455,-9.49063191213,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.4166239993,-9.40968869137,,black,#000000,left
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.4166239993,,5.2882217275,blue,#0000ff,right
+1,1,line,"(b) B-24 at Consolidated-Vultee, San Diego",0,1945.4999288887,,4.7535971593,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1943.7499482294,-12.7288203963,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1943.8331952785,-12.7288203963,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1943.9165458687,-12.4440061662,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1943.9165458687,,0.6930525318,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1943.9998964589,-12.3515896852,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1943.9998964589,,-8.06875e-05,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.0832470491,-12.2135323227,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.0832470491,,0.6930525318,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.1665976393,-12.3645759029,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.1665976393,,1.6092955707,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.2499482294,-12.3007795326,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.2499482294,,0.6930525318,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.3331952785,-11.8578612545,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.3331952785,,1.7916565807,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.4165458687,-11.547704988,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.4165458687,,1.7916565807,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.4998964589,-11.3329911173,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.4998964589,,2.30242879,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.5832470491,-11.1479059957,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.5832470491,,2.7724521895,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.6665976393,-11.1811910584,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.6665976393,,3.0909787766,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.7499482294,-11.0592719081,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.7499482294,,3.2186718289,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.8331952785,-11.0021577664,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.8331952785,,3.4010328388,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.9165458687,-10.9204580669,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.9165458687,,3.2957314592,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.9998964589,-10.9091108864,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1944.9998964589,,3.0909787766,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.0832470491,-10.8987723442,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.0832470491,,3.1353586684,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.1665976393,-10.8692696749,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.1665976393,,3.610828691,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.2499482294,-10.8054733047,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.2499482294,,3.8065036685,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.3331952785,-10.7753402365,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.3331952785,,3.9118050481,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.4165458687,-10.7434420514,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.4165458687,,3.9888646784,blue,#0000ff,right
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.4998964589,-10.7371380622,,black,#000000,left
+1,1,line,"(c) C-54 at Douglas, Chicago",0,1945.4998964589,,3.9888646784,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.1665976393,-11.7391589385,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.2499482294,-11.1131728153,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.3331952785,-10.7698575658,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.4165458687,-10.4204904868,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.4165458687,,4.2107e-05,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.4998964589,-10.4561710654,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.4998964589,,4.2107e-05,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.5832470491,-10.2374226417,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.5832470491,,1.6094480239,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.6665976393,-10.0348124302,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.6665976393,,2.5647762189,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.7499482294,-10.0611631049,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.7499482294,,2.3024714743,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.8331952785,-10.0817141095,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.8331952785,,2.4847795874,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.9165458687,-9.9568951242,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.9165458687,,3.3672687442,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.9998964589,-9.891333637,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1944.9998964589,,3.5262094201,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.0832470491,-9.7734490398,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.0832470491,,3.7840932982,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.1665976393,-9.7912262892,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.1665976393,,3.9889267785,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.2499482294,-9.7556717903,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.2499482294,,4.0602921946,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.3331952785,-9.762858338,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.3331952785,,4.1270262267,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.4165458687,-9.7556717903,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.4165458687,,4.1741821358,blue,#0000ff,right
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.4998964589,-9.8682610367,,black,#000000,left
+1,1,line,"(d) PB4Y at Consolidated-Vultee, San Diego",0,1945.4998964589,,1.0985221691,blue,#0000ff,right

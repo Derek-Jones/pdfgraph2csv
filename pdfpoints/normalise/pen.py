@@ -18,7 +18,7 @@ from ..model.basic import DrawStyle
 _PIECES_MIN = 3        # a chain has three pieces or more (16)
 _PEN_MAX_PT = 3.0      # the pen under 3 pt (1)
 _SLACK_PT = 0.05       # corners meeting within 0.05 pt (0)
-_SPECK_MAX_PT = 2.0    # a dot 2 pt or less either way (1 by 2)
+_SPECK_MAX_PT = 2.5    # a dot 2.5 pt or less either way (1 by 2)
 _SPECK_GAP_PT = 4.0    # each within 4 pt of the last (2.2)
 _SPECKS_MIN = 40       # a dotted line has 40 dots or more (99)
 _KEY_SPECKS_MIN = 5    # a legend's sample five or more (7)
@@ -57,7 +57,7 @@ def _pen_piece(p: Path) -> Piece | None:
 
 
 def _speck(p: Path) -> Point | None:
-    """The middle of a filled dot 2 pt or less either way, or None."""
+    """The middle of a filled dot 2.5 pt or less either way, or None."""
     if not p.fill or p.stroke or len(p.subpaths) != 1 or p.subpaths[0].segs.has_curves():
         return None
     x0, y0, x1, y1 = subpath_bbox(p.subpaths[0])
@@ -134,7 +134,7 @@ def pen_lines(paths: list[Path]) -> list[Path]:
             pts = [(x, _at(dots, x)) for x, _ in over[0][2]] if over else dots
             done[i] = _line(paths[i], pts, long[0][3], True)
             gone.update(range(i, j))
-        elif len(dots) >= _KEY_SPECKS_MIN and all(d[1] == at[1] for d in dots):
+        elif len(dots) >= _KEY_SPECKS_MIN and all(abs(d[1] - at[1]) <= _SLACK_PT for d in dots):
             done[i] = _line(paths[i], [dots[0], dots[-1]], long[0][3], True)
             gone.update(range(i, j))
         i = j

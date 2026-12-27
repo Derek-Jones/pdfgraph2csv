@@ -1,0 +1,1154 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,open-circle,,0,BVFP (Z3),(a) EF(BFS),124,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(a) EF(BFS),182,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(a) EF(BFS),201,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(a) EF(BFS),110,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(a) EF(BFS),119,black,#000000
+1,1,box-min,,0,BVFP (Z3),(a) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(a) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(a) EF(BFS),25.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(a) EF(BFS),45,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(a) EF(BFS),76,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(a) EF(BFS),97,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(a) EF(BFS),162,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(a) EF(BFS),127,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(a) EF(BFS),100,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(a) EF(BFS),124,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(a) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(a) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(a) EF(BFS),25.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(a) EF(BFS),43.5,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(a) EF(BFS),80,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),32,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),132,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),111,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),72,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),32,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),72,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(a) EF(BFS),94,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(a) EF(BFS),3,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(a) EF(BFS),8,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(a) EF(BFS),12,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(a) EF(BFS),17,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(a) EF(BFS),29,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(a) EF(BFS),97,black,#000000
+1,1,open-circle,,0,RSO (dReal),(a) EF(BFS),187,black,#000000
+1,1,open-circle,,0,RSO (dReal),(a) EF(BFS),239,black,#000000
+1,1,open-circle,,0,RSO (dReal),(a) EF(BFS),110,black,#000000
+1,1,box-min,,0,RSO (dReal),(a) EF(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(a) EF(BFS),12,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(a) EF(BFS),22.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(a) EF(BFS),42.25,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(a) EF(BFS),76,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(a) EF(BFS),80,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(a) EF(BFS),206,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(a) EF(BFS),76,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(a) EF(BFS),181,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(a) EF(BFS),97,black,#000000
+1,1,box-min,,0,RSO (CVC5),(a) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(a) EF(BFS),12.75,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(a) EF(BFS),18.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(a) EF(BFS),27.5,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(a) EF(BFS),43,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(a) EF(BFS),130,black,#000000
+1,1,open-circle,,0,ISC (Z3),(a) EF(BFS),121,black,#000000
+1,1,open-circle,,0,ISC (Z3),(a) EF(BFS),99,black,#000000
+1,1,box-min,,0,ISC (Z3),(a) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(a) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(a) EF(BFS),24.5,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(a) EF(BFS),43.5,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(a) EF(BFS),76,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(a) EF(BFS),190,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(a) EF(BFS),184,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(a) EF(BFS),240,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(a) EF(BFS),100,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(a) EF(BFS),114,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(a) EF(BFS),122,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(a) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(a) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(a) EF(BFS),26,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(a) EF(BFS),47.25,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(a) EF(BFS),68,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(a) EF(BFS),44,black,#000000
+1,1,open-circle,,0,Search (goSAT),(a) EF(BFS),75,black,#000000
+1,1,open-circle,,0,Search (goSAT),(a) EF(BFS),76,black,#000000
+1,1,box-min,,0,Search (goSAT),(a) EF(BFS),4,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(a) EF(BFS),10.75,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(a) EF(BFS),16,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(a) EF(BFS),21.5,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(a) EF(BFS),32,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(a) EF(BFS),190,black,#000000
+1,1,open-circle,,0,Synergy,(a) EF(BFS),215,black,#000000
+1,1,open-circle,,0,Synergy,(a) EF(BFS),226,black,#000000
+1,1,open-circle,,0,Synergy,(a) EF(BFS),100,black,#000000
+1,1,open-circle,,0,Synergy,(a) EF(BFS),99,black,#000000
+1,1,box-min,,0,Synergy,(a) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(a) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(a) EF(BFS),25.5,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(a) EF(BFS),45.75,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(a) EF(BFS),80,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(b) EF(BFS),181,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(b) EF(BFS),166,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(b) EF(BFS),102,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(b) EF(BFS),100,black,#000000
+1,1,box-min,,0,BVFP (Z3),(b) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(b) EF(BFS),13,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(b) EF(BFS),25.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(b) EF(BFS),45,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(b) EF(BFS),93,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(b) EF(BFS),97,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(b) EF(BFS),176,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(b) EF(BFS),176,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(b) EF(BFS),100,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(b) EF(BFS),130,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(b) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(b) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(b) EF(BFS),25.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(b) EF(BFS),43.5,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(b) EF(BFS),80,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),32,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),44,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),140,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),72,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),32,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),72,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(b) EF(BFS),83,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(b) EF(BFS),3,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(b) EF(BFS),8,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(b) EF(BFS),12,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(b) EF(BFS),17,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(b) EF(BFS),29,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(b) EF(BFS),97,black,#000000
+1,1,open-circle,,0,RSO (dReal),(b) EF(BFS),222,black,#000000
+1,1,open-circle,,0,RSO (dReal),(b) EF(BFS),229,black,#000000
+1,1,open-circle,,0,RSO (dReal),(b) EF(BFS),102,black,#000000
+1,1,box-min,,0,RSO (dReal),(b) EF(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(b) EF(BFS),12,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(b) EF(BFS),22.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(b) EF(BFS),42.25,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(b) EF(BFS),76,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(b) EF(BFS),110,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(b) EF(BFS),210,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(b) EF(BFS),76,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(b) EF(BFS),181,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(b) EF(BFS),88,black,#000000
+1,1,box-min,,0,RSO (CVC5),(b) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(b) EF(BFS),12,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(b) EF(BFS),18.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(b) EF(BFS),27.5,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(b) EF(BFS),43,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(b) EF(BFS),83,black,#000000
+1,1,box-min,,0,ISC (Z3),(b) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(b) EF(BFS),12,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(b) EF(BFS),20,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(b) EF(BFS),40,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(b) EF(BFS),80,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(b) EF(BFS),127,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(b) EF(BFS),141,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(b) EF(BFS),199,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(b) EF(BFS),100,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(b) EF(BFS),103,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(b) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(b) EF(BFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(b) EF(BFS),26,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(b) EF(BFS),47.25,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(b) EF(BFS),77,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(b) EF(BFS),44,black,#000000
+1,1,open-circle,,0,Search (goSAT),(b) EF(BFS),75,black,#000000
+1,1,open-circle,,0,Search (goSAT),(b) EF(BFS),57,black,#000000
+1,1,box-min,,0,Search (goSAT),(b) EF(BFS),4,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(b) EF(BFS),10.75,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(b) EF(BFS),16,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(b) EF(BFS),21.5,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(b) EF(BFS),32,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(b) EF(BFS),165,black,#000000
+1,1,open-circle,,0,Synergy,(b) EF(BFS),176,black,#000000
+1,1,open-circle,,0,Synergy,(b) EF(BFS),240,black,#000000
+1,1,open-circle,,0,Synergy,(b) EF(BFS),102,black,#000000
+1,1,box-min,,0,Synergy,(b) EF(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(b) EF(BFS),13.75,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(b) EF(BFS),25.5,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(b) EF(BFS),45.75,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(b) EF(BFS),80,steelblue,#1f77b4
+1,1,box-min,,0,BVFP (Z3),(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(c) CN(BFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(c) CN(BFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(c) CN(BFS),34,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(c) CN(BFS),44,steelblue,#1f77b4
+1,1,box-min,,0,BVFP (Bitwuzla),(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(c) CN(BFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(c) CN(BFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(c) CN(BFS),31,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(c) CN(BFS),49,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(c) CN(BFS),33,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(c) CN(BFS),39,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(c) CN(BFS),45,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(c) CN(BFS),39,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(c) CN(BFS),44,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(c) CN(BFS),4,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(c) CN(BFS),5.25,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(c) CN(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(c) CN(BFS),15.75,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(c) CN(BFS),28,steelblue,#1f77b4
+1,1,box-min,,0,RSO (dReal),(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(c) CN(BFS),9,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(c) CN(BFS),16.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(c) CN(BFS),24.75,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(c) CN(BFS),37,steelblue,#1f77b4
+1,1,box-min,,0,RSO (CVC5),(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(c) CN(BFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(c) CN(BFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(c) CN(BFS),27.5,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(c) CN(BFS),40,steelblue,#1f77b4
+1,1,box-min,,0,ISC (Z3),(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(c) CN(BFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(c) CN(BFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(c) CN(BFS),30.75,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(c) CN(BFS),43,steelblue,#1f77b4
+1,1,box-min,,0,FUZZ (JFS),(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(c) CN(BFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(c) CN(BFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(c) CN(BFS),28.25,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(c) CN(BFS),40,steelblue,#1f77b4
+1,1,box-min,,0,Search (goSAT),(c) CN(BFS),4,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(c) CN(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(c) CN(BFS),14,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(c) CN(BFS),25,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(c) CN(BFS),31,steelblue,#1f77b4
+1,1,box-min,,0,Synergy,(c) CN(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(c) CN(BFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(c) CN(BFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(c) CN(BFS),28.25,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(c) CN(BFS),44,steelblue,#1f77b4
+1,1,box-min,,0,BVFP (Z3),(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(d) CN(DFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(d) CN(DFS),16.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(d) CN(DFS),31,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(d) CN(DFS),44,steelblue,#1f77b4
+1,1,box-min,,0,BVFP (Bitwuzla),(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(d) CN(DFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(d) CN(DFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(d) CN(DFS),31,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(d) CN(DFS),49,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(d) CN(DFS),39,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(d) CN(DFS),37,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(d) CN(DFS),39,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(d) CN(DFS),44,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(d) CN(DFS),4,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(d) CN(DFS),5.25,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(d) CN(DFS),10,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(d) CN(DFS),16,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(d) CN(DFS),32,steelblue,#1f77b4
+1,1,box-min,,0,RSO (dReal),(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(d) CN(DFS),9,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(d) CN(DFS),16.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(d) CN(DFS),24.75,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(d) CN(DFS),37,steelblue,#1f77b4
+1,1,box-min,,0,RSO (CVC5),(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(d) CN(DFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(d) CN(DFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(d) CN(DFS),27.5,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(d) CN(DFS),40,steelblue,#1f77b4
+1,1,box-min,,0,ISC (Z3),(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(d) CN(DFS),8,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(d) CN(DFS),11,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(d) CN(DFS),27,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(d) CN(DFS),44,steelblue,#1f77b4
+1,1,box-min,,0,FUZZ (JFS),(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(d) CN(DFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(d) CN(DFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(d) CN(DFS),28.25,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(d) CN(DFS),40,steelblue,#1f77b4
+1,1,box-min,,0,Search (goSAT),(d) CN(DFS),4,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(d) CN(DFS),6,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(d) CN(DFS),14,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(d) CN(DFS),25,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(d) CN(DFS),31,steelblue,#1f77b4
+1,1,box-min,,0,Synergy,(d) CN(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(d) CN(DFS),9.25,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(d) CN(DFS),17.5,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(d) CN(DFS),28.25,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(d) CN(DFS),44,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(e) DI(BFS),328,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(e) DI(BFS),295,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(e) DI(BFS),371,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(e) DI(BFS),419.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(e) DI(BFS),379,black,#000000
+1,1,box-min,,0,BVFP (Z3),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(e) DI(BFS),39.749999622,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(e) DI(BFS),61.999999788,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(e) DI(BFS),128.750000283,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(e) DI(BFS),194.000000176,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(e) DI(BFS),336,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(e) DI(BFS),289,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(e) DI(BFS),294,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(e) DI(BFS),372,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(e) DI(BFS),399,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(e) DI(BFS),365,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(e) DI(BFS),39.749999622,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(e) DI(BFS),62.499999988,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(e) DI(BFS),126.499999841,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(e) DI(BFS),215.0000003,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(e) DI(BFS),258.999999506,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(e) DI(BFS),5.999999455,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(e) DI(BFS),22.24999998,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(e) DI(BFS),49.999999584,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(e) DI(BFS),98.999999875,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(e) DI(BFS),176.999999811,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(e) DI(BFS),226.000000102,black,#000000
+1,1,box-min,,0,RSO (dReal),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(e) DI(BFS),26.749999941,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(e) DI(BFS),56.999999626,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(e) DI(BFS),105.999999917,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(e) DI(BFS),178.000000212,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(e) DI(BFS),235.000000023,black,#000000
+1,1,box-min,,0,RSO (CVC5),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(e) DI(BFS),19.7499999,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(e) DI(BFS),51.500000187,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(e) DI(BFS),99.249999514,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(e) DI(BFS),176.999999811,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(e) DI(BFS),282,black,#000000
+1,1,open-circle,,0,ISC (Z3),(e) DI(BFS),326,black,#000000
+1,1,box-min,,0,ISC (Z3),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(e) DI(BFS),38.999999783,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(e) DI(BFS),58.999999506,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(e) DI(BFS),134.749999923,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(e) DI(BFS),261.999999788,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(e) DI(BFS),328,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(e) DI(BFS),330,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(e) DI(BFS),365,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(e) DI(BFS),354,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(e) DI(BFS),38.999999783,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(e) DI(BFS),61.999999788,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(e) DI(BFS),134.000000083,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(e) DI(BFS),258.999999506,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(e) DI(BFS),274,black,#000000
+1,1,open-circle,,0,Search (goSAT),(e) DI(BFS),278,black,#000000
+1,1,open-circle,,0,Search (goSAT),(e) DI(BFS),227.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(e) DI(BFS),225.9999999,black,#000000
+1,1,box-min,,0,Search (goSAT),(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(e) DI(BFS),13.499999697,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(e) DI(BFS),33.49999942,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(e) DI(BFS),90.249999592,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(e) DI(BFS),166.999999487,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(e) DI(BFS),328,black,#000000
+1,1,open-circle,,0,Synergy,(e) DI(BFS),330,black,#000000
+1,1,open-circle,,0,Synergy,(e) DI(BFS),341,black,#000000
+1,1,open-circle,,0,Synergy,(e) DI(BFS),331,black,#000000
+1,1,open-circle,,0,Synergy,(e) DI(BFS),354,black,#000000
+1,1,box-min,,0,Synergy,(e) DI(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(e) DI(BFS),39.749999622,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(e) DI(BFS),65.50000027,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(e) DI(BFS),126.499999841,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(e) DI(BFS),190.999999894,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(f) DI(DFS),330,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(f) DI(DFS),330,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(f) DI(DFS),331,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(f) DI(DFS),384,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(f) DI(DFS),357,black,#000000
+1,1,box-min,,0,BVFP (Z3),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(f) DI(DFS),38.7500004,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(f) DI(DFS),59,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(f) DI(DFS),125.7499996,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(f) DI(DFS),188,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(f) DI(DFS),337,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(f) DI(DFS),289,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(f) DI(DFS),296,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(f) DI(DFS),331,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(f) DI(DFS),344,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(f) DI(DFS),320,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(f) DI(DFS),39.7500004,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(f) DI(DFS),62,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(f) DI(DFS),125.7499996,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(f) DI(DFS),212,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(f) DI(DFS),259,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(f) DI(DFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(f) DI(DFS),22.2499996,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(f) DI(DFS),50,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(f) DI(DFS),99.2500004,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(f) DI(DFS),178,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(f) DI(DFS),226,black,#000000
+1,1,box-min,,0,RSO (dReal),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(f) DI(DFS),29.2499996,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(f) DI(DFS),57,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(f) DI(DFS),106,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(f) DI(DFS),178,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(f) DI(DFS),235,black,#000000
+1,1,box-min,,0,RSO (CVC5),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(f) DI(DFS),19.7499996,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(f) DI(DFS),51.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(f) DI(DFS),99.2500004,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(f) DI(DFS),177,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(f) DI(DFS),295,black,#000000
+1,1,open-circle,,0,ISC (Z3),(f) DI(DFS),237,black,#000000
+1,1,box-min,,0,ISC (Z3),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(f) DI(DFS),20.7499996,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(f) DI(DFS),49,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(f) DI(DFS),95.5,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(f) DI(DFS),178,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(f) DI(DFS),285,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(f) DI(DFS),330,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(f) DI(DFS),260,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(f) DI(DFS),346,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(f) DI(DFS),39,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(f) DI(DFS),65.5,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(f) DI(DFS),126.5,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(f) DI(DFS),181,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(f) DI(DFS),274,black,#000000
+1,1,open-circle,,0,Search (goSAT),(f) DI(DFS),278,black,#000000
+1,1,open-circle,,0,Search (goSAT),(f) DI(DFS),228,black,#000000
+1,1,open-circle,,0,Search (goSAT),(f) DI(DFS),226,black,#000000
+1,1,box-min,,0,Search (goSAT),(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(f) DI(DFS),13.5,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(f) DI(DFS),33.5,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(f) DI(DFS),90.2500004,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(f) DI(DFS),167,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(f) DI(DFS),329,black,#000000
+1,1,open-circle,,0,Synergy,(f) DI(DFS),330,black,#000000
+1,1,open-circle,,0,Synergy,(f) DI(DFS),267,black,#000000
+1,1,open-circle,,0,Synergy,(f) DI(DFS),346,black,#000000
+1,1,box-min,,0,Synergy,(f) DI(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(f) DI(DFS),37,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(f) DI(DFS),60.5,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(f) DI(DFS),128.7500004,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(f) DI(DFS),183,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(g) PS(BFS),102.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(g) PS(BFS),102.9999999,black,#000000
+1,1,box-min,,0,BVFP (Z3),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(g) PS(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(g) PS(BFS),35.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(g) PS(BFS),70.999999886464,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(g) PS(BFS),101.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(g) PS(BFS),101.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(g) PS(BFS),71.9999999,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(g) PS(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(g) PS(BFS),32,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(g) PS(BFS),70.999999886464,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),55.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),46.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),55.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),60.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),45,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),40,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),25,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(g) PS(BFS),25,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(g) PS(BFS),4,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(g) PS(BFS),4.500000056768,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(g) PS(BFS),12.999999886464,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),62.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),58.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),62.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),58.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),98.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),98.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),63.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(g) PS(BFS),68.9999999,black,#000000
+1,1,box-min,,0,RSO (dReal),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(g) PS(BFS),4.999999886464,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(g) PS(BFS),16.750000085152,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(g) PS(BFS),32,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),62.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),57.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),62.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),60.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),28,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),25,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),88.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),38,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),88.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),36,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),36,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(g) PS(BFS),36,black,#000000
+1,1,box-min,,0,RSO (CVC5),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(g) PS(BFS),5.749999971616,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(g) PS(BFS),7.499999943232,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(g) PS(BFS),13.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(g) PS(BFS),14,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),61.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),67.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),61.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),67.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),63.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),91.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(g) PS(BFS),95.9999999,black,#000000
+1,1,box-min,,0,ISC (Z3),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(g) PS(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(g) PS(BFS),27.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(g) PS(BFS),56.999999886464,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(g) PS(BFS),100.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(g) PS(BFS),100.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(g) PS(BFS),71.9999999,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(g) PS(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(g) PS(BFS),30.500000056768,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(g) PS(BFS),66,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),0,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),0,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),49.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),49.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),50.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),52.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),50.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),23,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),23,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),34,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),34,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),24,black,#000000
+1,1,open-circle,,0,Search (goSAT),(g) PS(BFS),24,black,#000000
+1,1,box-min,,0,Search (goSAT),(g) PS(BFS),0.999999886464,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(g) PS(BFS),4.999999886464,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(g) PS(BFS),6.500000056768,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(g) PS(BFS),8.250000028384,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(g) PS(BFS),12,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(g) PS(BFS),102.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(g) PS(BFS),102.9999999,black,#000000
+1,1,box-min,,0,Synergy,(g) PS(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(g) PS(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(g) PS(BFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(g) PS(BFS),35.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(g) PS(BFS),70.999999886464,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(h) PS(DFS),102.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(h) PS(DFS),101.9999999,black,#000000
+1,1,box-min,,0,BVFP (Z3),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(h) PS(DFS),6,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(h) PS(DFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(h) PS(DFS),36,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(h) PS(DFS),72,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(h) PS(DFS),102.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(h) PS(DFS),102.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(h) PS(DFS),71.9999999,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(h) PS(DFS),6,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(h) PS(DFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(h) PS(DFS),32,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(h) PS(DFS),66,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),55.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),60.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),57.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),64.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),15,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),15,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),45,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),40,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),25,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(h) PS(DFS),25,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(h) PS(DFS),4,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(h) PS(DFS),4.500000056768,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(h) PS(DFS),8,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(h) PS(DFS),10,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),62.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),58.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),62.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),58.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),98.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),98.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),63.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(h) PS(DFS),68.9999999,black,#000000
+1,1,box-min,,0,RSO (dReal),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(h) PS(DFS),4.999999886464,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(h) PS(DFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(h) PS(DFS),17.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(h) PS(DFS),32,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),68.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),64.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),28,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),25,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),88.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),46.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),88.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),45.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),36,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(h) PS(DFS),36,black,#000000
+1,1,box-min,,0,RSO (CVC5),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(h) PS(DFS),5.749999971616,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(h) PS(DFS),7.499999943232,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(h) PS(DFS),11.499999943232,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(h) PS(DFS),14,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),62.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),51.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),51.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),51.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),49.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),49.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),65.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(h) PS(DFS),63.9999999,black,#000000
+1,1,box-min,,0,ISC (Z3),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(h) PS(DFS),5.749999971616,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(h) PS(DFS),6.999999886464,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(h) PS(DFS),23.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(h) PS(DFS),30,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(h) PS(DFS),71.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(h) PS(DFS),70.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(h) PS(DFS),91.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(h) PS(DFS),91.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(h) PS(DFS),71.9999999,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(h) PS(DFS),6,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(h) PS(DFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(h) PS(DFS),30,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(h) PS(DFS),64,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),49.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),46.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),49.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),53.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),50.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),50.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),24,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),23,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),30,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),29,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),24,black,#000000
+1,1,open-circle,,0,Search (goSAT),(h) PS(DFS),24,black,#000000
+1,1,box-min,,0,Search (goSAT),(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(h) PS(DFS),4.999999886464,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(h) PS(DFS),6.999999886464,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(h) PS(DFS),9.749999971616,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(h) PS(DFS),12,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(h) PS(DFS),100.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(h) PS(DFS),100.9999999,black,#000000
+1,1,box-min,,0,Synergy,(h) PS(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(h) PS(DFS),6,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(h) PS(DFS),8,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(h) PS(DFS),35.249999914848,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(h) PS(DFS),70.999999886464,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(i) SE(BFS),185.9999998,black,#000000
+1,1,box-min,,0,BVFP (Z3),(i) SE(BFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(i) SE(BFS),14.7499999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(i) SE(BFS),43.4999999,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(i) SE(BFS),60.0000001,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(i) SE(BFS),73.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(i) SE(BFS),195,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(i) SE(BFS),8.0000001,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(i) SE(BFS),14.7499999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(i) SE(BFS),43.4999999,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(i) SE(BFS),61.5000002,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(i) SE(BFS),73.0000001,steelblue,#1f77b4
+1,1,box-min,,0,BVFP (MathSAT5),(i) SE(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(i) SE(BFS),4.7500001,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(i) SE(BFS),13,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(i) SE(BFS),41.5000002,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(i) SE(BFS),68.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(i) SE(BFS),183.0000001,black,#000000
+1,1,box-min,,0,RSO (dReal),(i) SE(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(i) SE(BFS),14.0000001,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(i) SE(BFS),40.5000001,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(i) SE(BFS),59.2499999,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(i) SE(BFS),62.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(i) SE(BFS),182,black,#000000
+1,1,box-min,,0,RSO (CVC5),(i) SE(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(i) SE(BFS),6,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(i) SE(BFS),21.0000001,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(i) SE(BFS),42.7500001,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(i) SE(BFS),56.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(i) SE(BFS),183.0000001,black,#000000
+1,1,box-min,,0,ISC (Z3),(i) SE(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(i) SE(BFS),14.0000001,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(i) SE(BFS),43.4999999,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(i) SE(BFS),61.0000002,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(i) SE(BFS),68.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(i) SE(BFS),185.0000002,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(i) SE(BFS),8.0000001,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(i) SE(BFS),14.7499999,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(i) SE(BFS),43.4999999,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(i) SE(BFS),60.0000001,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(i) SE(BFS),73.0000001,steelblue,#1f77b4
+1,1,box-min,,0,Search (goSAT),(i) SE(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(i) SE(BFS),9.0000002,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(i) SE(BFS),15.0000002,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(i) SE(BFS),38.5,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(i) SE(BFS),62.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(i) SE(BFS),185.9999998,black,#000000
+1,1,box-min,,0,Synergy,(i) SE(BFS),8.0000001,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(i) SE(BFS),14.7499999,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(i) SE(BFS),43.4999999,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(i) SE(BFS),61.5000002,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(i) SE(BFS),73.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(j) SE(DFS),186,black,#000000
+1,1,box-min,,0,BVFP (Z3),(j) SE(DFS),6,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(j) SE(DFS),14.75,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(j) SE(DFS),41,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(j) SE(DFS),61.5,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(j) SE(DFS),73,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(j) SE(DFS),192,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(j) SE(DFS),8,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(j) SE(DFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(j) SE(DFS),43.5,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(j) SE(DFS),61.5,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(j) SE(DFS),73,steelblue,#1f77b4
+1,1,box-min,,0,BVFP (MathSAT5),(j) SE(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(j) SE(DFS),4.75,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(j) SE(DFS),13,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(j) SE(DFS),41.5,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(j) SE(DFS),63,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(j) SE(DFS),183,black,#000000
+1,1,box-min,,0,RSO (dReal),(j) SE(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(j) SE(DFS),14,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(j) SE(DFS),40.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(j) SE(DFS),59.25,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(j) SE(DFS),63,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(j) SE(DFS),184,black,#000000
+1,1,box-min,,0,RSO (CVC5),(j) SE(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(j) SE(DFS),10.25,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(j) SE(DFS),30.5,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(j) SE(DFS),49,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(j) SE(DFS),57,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(j) SE(DFS),149,black,#000000
+1,1,box-min,,0,ISC (Z3),(j) SE(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(j) SE(DFS),10,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(j) SE(DFS),20.5,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(j) SE(DFS),51,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(j) SE(DFS),63,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(j) SE(DFS),186,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(j) SE(DFS),8,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(j) SE(DFS),14.5,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(j) SE(DFS),43.5,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(j) SE(DFS),61.5,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(j) SE(DFS),73,steelblue,#1f77b4
+1,1,box-min,,0,Search (goSAT),(j) SE(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(j) SE(DFS),9,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(j) SE(DFS),15,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(j) SE(DFS),38.5,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(j) SE(DFS),63,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(j) SE(DFS),185,black,#000000
+1,1,box-min,,0,Synergy,(j) SE(DFS),8,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(j) SE(DFS),15,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(j) SE(DFS),43.5,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(j) SE(DFS),61.5,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(j) SE(DFS),73,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(k) CO(BFS),0,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,BVFP (Z3),(k) CO(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(k) CO(BFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(k) CO(BFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(k) CO(BFS),0,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(k) CO(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(k) CO(BFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(k) CO(BFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(k) CO(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(k) CO(BFS),13.9999999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(k) CO(BFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(k) CO(BFS),117.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(k) CO(BFS),75.9999999,black,#000000
+1,1,box-min,,0,RSO (dReal),(k) CO(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(k) CO(BFS),18.9999999,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(k) CO(BFS),27.0000001,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(k) CO(BFS),37.9999999,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(k) CO(BFS),63.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,RSO (CVC5),(k) CO(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(k) CO(BFS),22.4999999,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(k) CO(BFS),31.0000001,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(k) CO(BFS),0,black,#000000
+1,1,open-circle,,0,ISC (Z3),(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,ISC (Z3),(k) CO(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(k) CO(BFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(k) CO(BFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(k) CO(BFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(k) CO(BFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(k) CO(BFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(k) CO(BFS),117.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(k) CO(BFS),75.9999999,black,#000000
+1,1,box-min,,0,Search (goSAT),(k) CO(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(k) CO(BFS),18.9999999,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(k) CO(BFS),22.9999999,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(k) CO(BFS),37.9999999,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(k) CO(BFS),57.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(k) CO(BFS),117.9999999,black,#000000
+1,1,box-min,,0,Synergy,(k) CO(BFS),7.9999999,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(k) CO(BFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(k) CO(BFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(k) CO(BFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(k) CO(BFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(l) CO(DFS),0,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,BVFP (Z3),(l) CO(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(l) CO(DFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(l) CO(DFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(l) CO(DFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(l) CO(DFS),0,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(l) CO(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(l) CO(DFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(l) CO(DFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(l) CO(DFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(l) CO(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(l) CO(DFS),13.9999999,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(l) CO(DFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(l) CO(DFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(l) CO(DFS),117.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(l) CO(DFS),75.9999999,black,#000000
+1,1,box-min,,0,RSO (dReal),(l) CO(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(l) CO(DFS),18.9999999,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(l) CO(DFS),27.0000001,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(l) CO(DFS),37.9999999,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(l) CO(DFS),63.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,RSO (CVC5),(l) CO(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(l) CO(DFS),22.4999999,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(l) CO(DFS),31.0000001,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(l) CO(DFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,ISC (Z3),(l) CO(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(l) CO(DFS),22.9999999,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(l) CO(DFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(l) CO(DFS),48.9999999,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(l) CO(DFS),5,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(l) CO(DFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(l) CO(DFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(l) CO(DFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(l) CO(DFS),117.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(l) CO(DFS),75.9999999,black,#000000
+1,1,box-min,,0,Search (goSAT),(l) CO(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(l) CO(DFS),18.9999999,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(l) CO(DFS),22.9999999,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(l) CO(DFS),37.9999999,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(l) CO(DFS),57.9999999,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(l) CO(DFS),117.9999999,black,#000000
+1,1,box-min,,0,Synergy,(l) CO(DFS),7.9999999,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(l) CO(DFS),28.9999999,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(l) CO(DFS),40,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(l) CO(DFS),47.9999999,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(l) CO(DFS),76.0000001,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),261,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),411,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),441.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),390,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),268,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),200.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),194.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),209.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),204.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),208.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(m) SF(BFS),172.9999999,black,#000000
+1,1,box-min,,0,BVFP (Z3),(m) SF(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(m) SF(BFS),29.999999961111,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(m) SF(BFS),51.999999556667,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(m) SF(BFS),83.749999713194,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(m) SF(BFS),149.000000027222,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),247.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),167.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),424,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),370,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),344,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),374,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),361,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),258.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),232.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),217.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),205.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),169.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),189.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),193.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),174.9999999,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(m) SF(BFS),181.9999999,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(m) SF(BFS),6.000000225556,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(m) SF(BFS),29.249999544028,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(m) SF(BFS),51.999999556667,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(m) SF(BFS),83.999999852222,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(m) SF(BFS),161.999999478889,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),161.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),148.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),314,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),338,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),214.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),132.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),141.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),142.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),124.9999999,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(m) SF(BFS),123.9999999,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(m) SF(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(m) SF(BFS),13.999999813333,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(m) SF(BFS),30.999999545,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(m) SF(BFS),55.999999836667,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(m) SF(BFS),112.999999451667,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),144.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),287,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),167.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),333,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),256.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),249.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),217.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),200.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),149.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),207.9999999,black,#000000
+1,1,open-circle,,0,RSO (dReal),(m) SF(BFS),195.9999999,black,#000000
+1,1,box-min,,0,RSO (dReal),(m) SF(BFS),6.000000225556,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(m) SF(BFS),25.25000023625,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(m) SF(BFS),48.999999832778,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(m) SF(BFS),72.749999429305,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(m) SF(BFS),137.999999743333,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),191.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),170.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),343,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),334,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),377,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),335,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),236.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),255.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),140.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),218.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),276,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),189.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),205.9999999,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(m) SF(BFS),195.9999999,black,#000000
+1,1,box-min,,0,RSO (CVC5),(m) SF(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(m) SF(BFS),18.999999677222,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(m) SF(BFS),43.499999690833,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(m) SF(BFS),67.499999426389,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(m) SF(BFS),132.999999879444,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),133.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),163.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),163.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),216.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),144.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),333,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),341,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),324,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),343,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),345,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),183.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),231.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),235.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),202.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),171.9999999,black,#000000
+1,1,open-circle,,0,ISC (Z3),(m) SF(BFS),146.9999999,black,#000000
+1,1,box-min,,0,ISC (Z3),(m) SF(BFS),6.000000225556,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(m) SF(BFS),25.000000097222,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(m) SF(BFS),41.999999828889,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(m) SF(BFS),67.999999704444,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(m) SF(BFS),126.999999459444,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),232.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),354,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),272,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),351,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),274,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),284,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),229.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),188.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),175.9999999,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),329,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(m) SF(BFS),340,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(m) SF(BFS),6.000000225556,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(m) SF(BFS),31.249999684028,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(m) SF(BFS),55.000000252778,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(m) SF(BFS),86.749999437083,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(m) SF(BFS),167.000000315,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),59.9999998,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),64.9999998,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),174.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),207.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),184.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),64.9999998,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),80.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),99.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),87.9999999,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),58.9999998,black,#000000
+1,1,open-circle,,0,Search (goSAT),(m) SF(BFS),56.9999998,black,#000000
+1,1,box-min,,0,Search (goSAT),(m) SF(BFS),1.999999945556,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(m) SF(BFS),8.999999949444,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(m) SF(BFS),15.999999953333,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(m) SF(BFS),25.999999681111,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(m) SF(BFS),49.999999416667,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(m) SF(BFS),191.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),224.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),309,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),294,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),345,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),325,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),347,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),364,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),255.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),188.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),237.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),220.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),191.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),393,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),396,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),178.9999999,black,#000000
+1,1,open-circle,,0,Synergy,(m) SF(BFS),190.9999999,black,#000000
+1,1,box-min,,0,Synergy,(m) SF(BFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(m) SF(BFS),31.249999684028,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(m) SF(BFS),54.499999974722,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(m) SF(BFS),89.249999855139,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(m) SF(BFS),168.999999482778,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),155,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),177.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),354.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),347.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),356.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),197.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),151,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),253.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),246.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),155,black,#000000
+1,1,open-circle,,0,BVFP (Z3),(n) SF(DFS),146,black,#000000
+1,1,box-min,,0,BVFP (Z3),(n) SF(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Z3),(n) SF(DFS),26.000000440123,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Z3),(n) SF(DFS),46.500000014352,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Z3),(n) SF(DFS),72.000000114815,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Z3),(n) SF(DFS),141.000000105247,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),152,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),149,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),168.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),403.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),344.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),324.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),347.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),434.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),223.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),190.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),178.0000001,black,#000000
+1,1,open-circle,,0,BVFP (Bitwuzla),(n) SF(DFS),194.0000001,black,#000000
+1,1,box-min,,0,BVFP (Bitwuzla),(n) SF(DFS),6.000000248765,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (Bitwuzla),(n) SF(DFS),28.24999957662,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (Bitwuzla),(n) SF(DFS),50.000000478395,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (Bitwuzla),(n) SF(DFS),75.999999961728,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (Bitwuzla),(n) SF(DFS),147.000000354012,steelblue,#1f77b4
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),155,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),146,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),321.0000001,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),338.0000001,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),210.0000001,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),173.0000001,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),142,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),144,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),125,black,#000000
+1,1,open-circle,,0,BVFP (MathSAT5),(n) SF(DFS),154,black,#000000
+1,1,box-min,,0,BVFP (MathSAT5),(n) SF(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,BVFP (MathSAT5),(n) SF(DFS),13.999999942593,steelblue,#1f77b4
+1,1,box-median,,0,BVFP (MathSAT5),(n) SF(DFS),30.000000287037,steelblue,#1f77b4
+1,1,box-q3,,0,BVFP (MathSAT5),(n) SF(DFS),57.000000449691,steelblue,#1f77b4
+1,1,box-max,,0,BVFP (MathSAT5),(n) SF(DFS),117.000000066975,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),145,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),294.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),168.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),333.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),145,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),255.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),255.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),217.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),201.0000001,black,#000000
+1,1,open-circle,,0,RSO (dReal),(n) SF(DFS),143,black,#000000
+1,1,box-min,,0,RSO (dReal),(n) SF(DFS),6.000000248765,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (dReal),(n) SF(DFS),26.000000440123,steelblue,#1f77b4
+1,1,box-median,,0,RSO (dReal),(n) SF(DFS),47.000000354012,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (dReal),(n) SF(DFS),68.999999990432,steelblue,#1f77b4
+1,1,box-max,,0,RSO (dReal),(n) SF(DFS),130.000000287037,steelblue,#1f77b4
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),171.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),171.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),341.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),334.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),377.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),335.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),211.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),256.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),141,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),219.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),187.0000001,black,#000000
+1,1,open-circle,,0,RSO (CVC5),(n) SF(DFS),190.0000001,black,#000000
+1,1,box-min,,0,RSO (CVC5),(n) SF(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,RSO (CVC5),(n) SF(DFS),19.000000468827,steelblue,#1f77b4
+1,1,box-median,,0,RSO (CVC5),(n) SF(DFS),41.000000105247,steelblue,#1f77b4
+1,1,box-q3,,0,RSO (CVC5),(n) SF(DFS),65.999999866049,steelblue,#1f77b4
+1,1,box-max,,0,RSO (CVC5),(n) SF(DFS),133.00000041142,steelblue,#1f77b4
+1,1,open-circle,,0,ISC (Z3),(n) SF(DFS),177.0000001,black,#000000
+1,1,open-circle,,0,ISC (Z3),(n) SF(DFS),178.0000001,black,#000000
+1,1,open-circle,,0,ISC (Z3),(n) SF(DFS),122,black,#000000
+1,1,box-min,,0,ISC (Z3),(n) SF(DFS),3.999999846914,steelblue,#1f77b4
+1,1,box-q1,,0,ISC (Z3),(n) SF(DFS),20.999999913889,steelblue,#1f77b4
+1,1,box-median,,0,ISC (Z3),(n) SF(DFS),36.499999918673,steelblue,#1f77b4
+1,1,box-q3,,0,ISC (Z3),(n) SF(DFS),54.750000356404,steelblue,#1f77b4
+1,1,box-max,,0,ISC (Z3),(n) SF(DFS),95.000000430556,steelblue,#1f77b4
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),155,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),177.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),262.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),330.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),264.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),376.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),176.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),208.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),148,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),305.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),310.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),174.0000001,black,#000000
+1,1,open-circle,,0,FUZZ (JFS),(n) SF(DFS),151,black,#000000
+1,1,box-min,,0,FUZZ (JFS),(n) SF(DFS),6.000000248765,steelblue,#1f77b4
+1,1,box-q1,,0,FUZZ (JFS),(n) SF(DFS),28.24999957662,steelblue,#1f77b4
+1,1,box-median,,0,FUZZ (JFS),(n) SF(DFS),48.999999799074,steelblue,#1f77b4
+1,1,box-q3,,0,FUZZ (JFS),(n) SF(DFS),75.499999622068,steelblue,#1f77b4
+1,1,box-max,,0,FUZZ (JFS),(n) SF(DFS),141.000000105247,steelblue,#1f77b4
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),60,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),178.0000001,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),184.0000001,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),185.0000001,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),65,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),81,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),100,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),88,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),54,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),71,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),74,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),84,black,#000000
+1,1,open-circle,,0,Search (goSAT),(n) SF(DFS),94,black,#000000
+1,1,box-min,,0,Search (goSAT),(n) SF(DFS),2.000000401852,steelblue,#1f77b4
+1,1,box-q1,,0,Search (goSAT),(n) SF(DFS),7.999999693827,steelblue,#1f77b4
+1,1,box-median,,0,Search (goSAT),(n) SF(DFS),16.000000344444,steelblue,#1f77b4
+1,1,box-q3,,0,Search (goSAT),(n) SF(DFS),26.000000440123,steelblue,#1f77b4
+1,1,box-max,,0,Search (goSAT),(n) SF(DFS),51.000000200926,steelblue,#1f77b4
+1,1,open-circle,,0,Synergy,(n) SF(DFS),178.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),344.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),397.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),345.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),364.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),223.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),188.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),197.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),209.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),197.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),160,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),172.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),222.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),226.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),182.0000001,black,#000000
+1,1,open-circle,,0,Synergy,(n) SF(DFS),178.0000001,black,#000000
+1,1,box-min,,0,Synergy,(n) SF(DFS),0,steelblue,#1f77b4
+1,1,box-q1,,0,Synergy,(n) SF(DFS),30.249999978472,steelblue,#1f77b4
+1,1,box-median,,0,Synergy,(n) SF(DFS),53.499999985648,steelblue,#1f77b4
+1,1,box-q3,,0,Synergy,(n) SF(DFS),81.000000487963,steelblue,#1f77b4
+1,1,box-max,,0,Synergy,(n) SF(DFS),150.000000478395,steelblue,#1f77b4

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from ..geometry import exact_sum, inside_rect, mid_x
+from ..geometry import exact_sum, in_a_plot, inside_rect, mid_x
 from ..graphs import graph_locator
 from ..marks.symbols import symbol_signature
 from ..model import BAND_SHAPES, RGB, Box, GraphOut, Legend, Shape, Symbol, Text
@@ -85,7 +85,7 @@ def _text_swatches(texts: list[Text], graphs: list[GraphOut], page: Page) -> lis
     for r in parts_of(page).rects:
         b, rgb = r["box"], r["fill"]
         if rgb is None or not r["filled"] or abs(r["w"] - r["h"]) > 0.1 * r["w"] or \
-                any(inside_rect(g["rect"], mid_x(b), b[1]) for g in graphs):
+                in_a_plot(graphs, mid_x(b), b[1]):
             continue
         name = min((t for t in texts if t.text.strip() and not t.rotated and
                     _SWATCH_EMS[0] * t.size <= r["w"] <= _SWATCH_EMS[1] * t.size and 0 <= t.bbox[0] - b[2] <= _SWATCH_NAME_EMS * t.size and

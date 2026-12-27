@@ -10,6 +10,7 @@
    "inside_only": false,
    "integer": [],
    "internal": false,
+   "log": [],
    "max_symbol_frac": 0.1,
    "max_words": 20,
    "namecol": false,

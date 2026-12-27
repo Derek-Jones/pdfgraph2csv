@@ -12,11 +12,14 @@ from collections.abc import Iterable, Iterator, Sequence
 from typing import Callable, TypeVar, cast, overload
 
 from .model import (
+    QUARTERS,
     Box,
+    GraphGeometry,
     Line,
     Path,
     Point,
     Poly,
+    Pt,
     Subpath,
     Symbol,
     Text,
@@ -77,7 +80,7 @@ def line_strokes(paths: Iterable[Path], open_only: bool = False) -> Iterator[tup
                 yield p, seg
 
 
-def level_line(p: Path, tol: float) -> tuple[float, float, float] | None:
+def level_line(p: Path, tol: Pt) -> tuple[float, float, float] | None:
     """A stroked, unfilled path that is one horizontal segment (its ends'
     heights within `tol`): (x0, x1, y), else None."""
     if not p.stroke or p.fill or len(p.subpaths) != 1:
@@ -99,7 +102,7 @@ def is_polygon(sp: Subpath) -> bool:
 _BOX_TOL_PT = 0.5  # a rectangle's corners on its box within 0.5 pt
 
 
-def box_of(sp: Subpath, tol: float = _BOX_TOL_PT) -> Box | None:
+def box_of(sp: Subpath, tol: Pt = _BOX_TOL_PT) -> Box | None:
     """An axis-aligned box drawn as a 4- or 5-point polygon whose corners
     lie within `tol` of its bounding box's corners -> (x0, y0, x1, y1), else
     None.  Looser than rect_of: boxes round notes and table rules come from
@@ -184,7 +187,7 @@ def swap_xy(b: Box, swap: bool = True) -> Box:
     return (b[1], b[0], b[3], b[2]) if swap else b
 
 
-def distinct_places(vals: Iterable[float], near: float) -> list[float]:
+def distinct_places(vals: Iterable[float], near: Pt) -> list[float]:
     """The places among vals in increasing order, those within `near` of
     one kept taken for it."""
     out: list[float] = []
@@ -194,15 +197,31 @@ def distinct_places(vals: Iterable[float], near: float) -> list[float]:
     return out
 
 
-def inside_rect(rect: Box, x: float, y: float, slack: float = 0.0) -> bool:
+def inside_rect(rect: Box, x: float, y: float, slack: Pt = 0.0) -> bool:
     """Whether (x, y) lies in rect, widened by `slack` on every side."""
     return rect[0] - slack <= x <= rect[2] + slack and rect[1] - slack <= y <= rect[3] + slack
+
+
+def quarter_of(t: Text, within: float) -> Turn | None:
+    """The quarter turn (0, 90, -90 or 180) a text reads at, within
+    `within` degrees of it; None for a slanted one."""
+    ux, uy = up_of(t)
+    if not (ux or uy):
+        return None
+    a = math.degrees(math.atan2(-ux, uy))
+    r = min(QUARTERS, key=lambda r: abs((a - r + 180) % 360 - 180))
+    return r if abs((a - r + 180) % 360 - 180) <= within else None
+
+
+def in_a_plot(graphs: Iterable[GraphGeometry], x: float, y: float) -> bool:
+    """Whether (x, y) lies in the plot of one of the graphs."""
+    return any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for g in graphs for r in (g["rect"],))
 
 
 ENCLOSE_SLACK_PT = 0.5  # a box inside another with 0.5 pt to spare
 
 
-def encloses(outer: Box, inner: Box, slack: float = ENCLOSE_SLACK_PT) -> bool:
+def encloses(outer: Box, inner: Box, slack: Pt = ENCLOSE_SLACK_PT) -> bool:
     """Whether box `outer` (widened by `slack`) contains box `inner`."""
     return (outer[0] - slack <= inner[0] and inner[2] <= outer[2] + slack and
             outer[1] - slack <= inner[1] and inner[3] <= outer[3] + slack)
@@ -237,7 +256,7 @@ def covered_share(cover: Box, b: Box) -> float:
     return overlap_area(cover, b) / a if a > 0 else 0.0
 
 
-def same_box(a: Box, b: Box, tol: float) -> bool:
+def same_box(a: Box, b: Box, tol: Pt) -> bool:
     """Whether two boxes have every side within tol of each other's."""
     return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol and abs(a[2] - b[2]) <= tol and abs(a[3] - b[3]) <= tol
 
@@ -335,7 +354,7 @@ def fmt_rect(rect: Box) -> tuple[float, ...]:
 _RECT_CLOSE_PT = 0.01  # a rectangle's outline closed, and its sides axis-aligned, within 0.01 pt
 
 
-def on_box_outline(pts: list[Point], tol: float = _RECT_CLOSE_PT) -> bool:
+def on_box_outline(pts: list[Point], tol: Pt = _RECT_CLOSE_PT) -> bool:
     """Whether every point lies on the outline of the points' bounding box:
     needed for a polygon to be an upright rectangle once the points partway
     along its sides are left out (outline_corners), and quick to test - a
@@ -346,7 +365,7 @@ def on_box_outline(pts: list[Point], tol: float = _RECT_CLOSE_PT) -> bool:
                abs(q[1] - y1) <= tol for q in pts)
 
 
-def outline_corners(pts: list[Point], tol: float = _RECT_CLOSE_PT, least: int = 2) -> list[Point]:
+def outline_corners(pts: list[Point], tol: Pt = _RECT_CLOSE_PT, least: int = 2) -> list[Point]:
     """The corners of a closed polygon's outline: points repeated (within
     tol) and points partway along a straight upright or level side left
     out - an outline may start in the middle of a side (madsk-mysql-on-

@@ -67,6 +67,8 @@ class ColumnUse:
             side = extra.get("axis")
             if side == "right":
                 self.columns.add("y_right")
+            elif side == "outer right":
+                self.columns.add("y_outer")
             elif side == "top":
                 self.columns.add("x_top")
 

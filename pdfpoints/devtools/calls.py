@@ -7,14 +7,14 @@ environment variables, that changes nothing the program writes.
                           functions of the package that ran and those that
                           returned something (not None, False, 0 or empty)
                           at least once, each named "path:qualname"
-                          ("pdfpoints/graphs/lattice.py:_titled_one_scale").
+                          ("pdfpoints/graphs/lattice.py:_titled_panels").
                           tests/run_tests.sh --index gathers them into
                           tests/.index.json, and --changed runs the cases
                           where a changed function ran (tests/case_index.py)
   PDFPOINTS_WATCH=SPEC    every call of the functions named printed to
                           standard error as it ends, its arguments and
                           what it returned, shortly ("[watch] lattice.
-                          _titled_one_scale(block=[3 graphs], ...) -> False");
+                          _titled_panels(block=[3 graphs], ...) -> False");
                           calls inside a watched call are indented
   PDFPOINTS_BREAK=SPEC    the debugger (pdb) at the start of each function
                           named: pages read in this process (--jobs 1, the
@@ -22,8 +22,8 @@ environment variables, that changes nothing the program writes.
 
 SPEC is a comma-separated list of modules (all their functions) and
 functions, each by its dotted name or any end of it: "graphs.lattice" or
-"lattice", "graphs.lattice_names._titled_one_scale", "lattice_names._titled_one_scale" or
-"_titled_one_scale", "Assembly.add_line_points".
+"lattice", "graphs.lattice_names._titled_panels", "lattice_names._titled_panels" or
+"_titled_panels", "Assembly.add_line_points".
 
 Python 3.12 or later watches through sys.monitoring, which turns each
 event off where it is no longer wanted, so PDFPOINTS_CALLS costs little;
@@ -49,7 +49,7 @@ _GENERATORS = 0x20 | 0x200 | 0x100 | 0x80   # CO_GENERATOR, CO_ASYNC_GENERATOR, 
 
 
 def key_of(code: CodeType) -> str | None:
-    """"pdfpoints/graphs/lattice.py:_titled_one_scale" for a function of the
+    """"pdfpoints/graphs/lattice.py:_titled_panels" for a function of the
     package; None for any other code."""
     path = code.co_filename
     if not path.startswith(ROOT) or os.path.basename(path) == "calls.py":
@@ -58,7 +58,7 @@ def key_of(code: CodeType) -> str | None:
 
 
 def dotted(key: str) -> tuple[str, str]:
-    """("graphs.lattice", "_titled_one_scale") for "pdfpoints/graphs/lattice.py:_titled_one_scale"."""
+    """("graphs.lattice", "_titled_panels") for "pdfpoints/graphs/lattice.py:_titled_panels"."""
     path, _, qual = key.partition(":")
     mod = path[len("pdfpoints/"):-len(".py")].replace("/", ".")
     return mod.removesuffix(".__init__"), qual
@@ -67,8 +67,8 @@ def dotted(key: str) -> tuple[str, str]:
 def matcher(spec: str) -> Callable[[str], bool]:
     """A test of keys ("path:qualname") for a SPEC (see the module's
     notes): each item names a module, or a function, by its dotted name or
-    any end of it ("lattice", "graphs.lattice", "lattice_names._titled_one_scale",
-    "_titled_one_scale")."""
+    any end of it ("lattice", "graphs.lattice", "lattice_names._titled_panels",
+    "_titled_panels")."""
     parts = [p.strip() for p in spec.split(",") if p.strip()]
 
     def ends(full: str, p: str) -> bool:

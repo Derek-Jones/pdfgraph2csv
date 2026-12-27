@@ -27,7 +27,7 @@ from ..colours import color_name
 from ..context import SETTINGS
 from ..funcscales import func_parameters
 from ..geometry import exact_sum
-from ..model import Axis, GraphOut, Labelled, Orient, Text, split_labels, text_of
+from ..model import Axis, GraphOut, Labelled, Orient, split_labels, text_of
 from ..producers.recorded import tool_accuracy
 from ..scales import map_number
 from .meta import tick_ends
@@ -50,7 +50,7 @@ J = dict[str, Any]
 # ---------------------------------------------------------------- graphs
 
 
-def graph_records(pno: int, graphs: list[GraphOut], rows: list[Row], texts: list[Text], info: RunInfo,
+def graph_records(pno: int, graphs: list[GraphOut], info: RunInfo,
                   *, page: Page, habit: bool = False) -> list[J]:
     """A record for each numbered graph of page `pno` (those with points):
     everything about it but its points, which build_document adds once the
@@ -63,13 +63,13 @@ def graph_records(pno: int, graphs: list[GraphOut], rows: list[Row], texts: list
     out: list[J] = []
     for k, g in enumerate(numbered, 1):
         try:
-            out.append(_graph_record(pno, k, g, numbered, texts, info, internal, page, habit))
+            out.append(_graph_record(pno, k, g, numbered, info, internal, page, habit))
         except Exception as e:  # noqa: BLE001 - (the JSON must not lose the points of a page)
             out.append({"page": pno, "graph": g["no"], "error": f"{type(e).__name__}: {e}"})
     return out
 
 
-def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts: list[Text], info: RunInfo,
+def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], info: RunInfo,
                   internal: bool, page: Page, habit: bool = False) -> J:
     rec: J = {"page": pno, "graph": g["no"], "graph_on_page": k}
     for key in ("title", "figure", "caption"):
@@ -139,11 +139,13 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], texts
     xk, yk = "x", "y"
     axes[xk] = axis_record(g["x"], g["rect"], "x", names[0], internal)
     axes[yk] = axis_record(g["y"], g["rect"], "y", names[1], internal)
-    top, right = info.twin_names.get((pno, g["no"]), ("", ""))
+    top, right, outer = info.twin_names.get((pno, g["no"]), ("", "", ""))
     if "x2" in g:
         axes["x_top"] = axis_record(g["x2"], g["rect"], "x", top, internal)
     if "y2" in g:
         axes["y_right"] = axis_record(g["y2"], g["rect"], "y", right, internal)
+    if "y3" in g:
+        axes["y_outer"] = axis_record(g["y3"], g["rect"], "y", outer, internal)
     if g.get("third"):
         axes["z"] = axis_record(g["third"], g["rect"], "x", "", internal)
     rec["axes"] = axes
@@ -195,12 +197,12 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient
             rec["position"] = "left" if abs(pos - x0) <= _POSITION_FRAC * span else \
                 "right" if abs(pos - x1) <= _POSITION_FRAC * span else "inside"
     if internal:
-        rec["line"] = bool(a.get("has_line"))
+        rec["line"] = bool(a["has_line"])
         if pos is not None:
             rec["line_at"] = pos
         rec["extent_page"] = [a.get("lo"), a.get("hi")]
-    m = a.get("map")
-    labels: list[Labelled] = [*(a.get("labels") or ())]
+    m = a["map"]
+    labels: list[Labelled] = [*(a["labels"])]
     texts = [text_of(t) for _, t in labels]
     lkind = label_kind(texts, labels)
     if m:
@@ -233,8 +235,7 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient
     ticks["labelled"] = len(labels)
     if internal:
         ticks["positions_page"] = tpos
-        if a.get("tick_len") is not None:
-            ticks["length"] = a.get("tick_len")
+        ticks["length"] = a["tick_len"]
         ticks["direction"] = "none" if a.get("label_ticks") else ("in" if a.get("inside") else "out")
     if a.get("tick_unc") is not None:
         ticks["uncertainty_page"] = a.get("tick_unc")
@@ -279,14 +280,14 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient
         lo, hi = ends
         rec["tick_min"], rec["tick_max"] = (float(f"{lo:.12g}") if isinstance(lo, float) else lo,
                                             float(f"{hi:.12g}") if isinstance(hi, float) else hi)
-    if m and m["kind"] != "nominal" and a.get("lo") is not None:
+    if m["kind"] != "nominal" and a.get("lo") is not None:
         try:
             v0, v1 = map_number(m, a["lo"]), map_number(m, a["hi"])
             if math.isfinite(v0) and math.isfinite(v1):
                 rec["value_min"], rec["value_max"] = (float(f"{min(v0, v1):.6g}"), float(f"{max(v0, v1):.6g}"))
         except (ValueError, OverflowError, ZeroDivisionError):
             pass
-    if m and m["kind"] == "nominal":
+    if m["kind"] == "nominal":
         rec["categories"] = [str(n) for _, n in sorted(m["ticks"], key=lambda p: p[0])]
     if title:
         rec["title"] = title
@@ -296,7 +297,7 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient
         if unit_in_title:
             rec["unit"], rec["unit_source"] = unit_in_title, "title"
     if "unit" not in rec:
-        chosen = chosen_unit(lkind, rec.get("scale", ""), unit)
+        chosen = chosen_unit(lkind, unit)
         if chosen:
             rec["unit"], rec["unit_source"] = chosen
     return rec
@@ -312,8 +313,8 @@ def _positions(ticks: Iterable[Any]) -> list[float]:
 def _residual(a: Axis) -> float | None:
     """An axis fit's largest residual in data units (linear), or in log10
     units (log); None for categories."""
-    m = a.get("map")
-    if not m or m["kind"] == "nominal":
+    m = a["map"]
+    if m["kind"] == "nominal":
         return None
     return float("%.2g" % (m["resid"] * m["range"]))
 
@@ -323,14 +324,14 @@ def fit_method(a: Axis) -> str:
     pattern of its ticks, copied from a panel beside it, from one label and
     the minor ticks, or with no tick marks (label centres taken as
     ticks)."""
-    m = a.get("map")
+    m = a["map"]
     if a.get("shared"):
         return "shared"
-    if m and m.get("one_label"):
+    if m.get("one_label"):
         return "one_label"
     if a.get("label_ticks") or a.get("from_labels"):
         return "implicit"
-    if m and m["kind"] == "log" and m.get("n", 0) > len(a.get("labels") or ()):
+    if m["kind"] == "log" and m.get("n", 0) > len(a["labels"]):
         return "tick_pattern"
     return "labels"
 
@@ -427,7 +428,7 @@ def split_title(title: str) -> tuple[str, str]:
     return t, ""
 
 
-def chosen_unit(lkind: str, scale: str, unit: str) -> tuple[str, str] | None:
+def chosen_unit(lkind: str, unit: str) -> tuple[str, str] | None:
     """The unit of values pdfgraph2csv chose itself (clock times in hours,
     dates in decimal years, angles in degrees, multiples of pi in radians,
     durations in seconds), or the unit written in the labels."""
@@ -630,7 +631,7 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
     return list(cols), cols, digits
 
 
-def points_summary(part: list[Row], plot_box: Any) -> J:
+def points_summary(part: list[Row]) -> J:
     """Counts of a graph's points: inside, on the edge and outside the
     plot; legend samples; coincident; by symbol, colour and series."""
     total = len(part)
@@ -917,7 +918,7 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
             drawn.append("pictures")
         g["drawn_as"] = drawn
         g["legend"] = legend_record(part, box) if box else legend_record(part, (0, 0, 0, 0))
-        g["points"] = points_summary(part, box)
+        g["points"] = points_summary(part)
         cols, data, digits = points_columns(part, csv_cols, cell, internal, value_name)
         g["columns"] = cols
         g["digits"] = digits

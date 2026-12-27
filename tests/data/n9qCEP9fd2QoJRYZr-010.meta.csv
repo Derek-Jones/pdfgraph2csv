@@ -1,0 +1,6 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,(a),6,(Color online) Performance comparison with different workload. (a) Nginx; (b) memcached.,,,48,1:7,7:1,0,6,y right,0,15
+1,2,,7,Performance speedup on different hardware platforms (normalized to the corresponding vanilla kernel).,,,16,Apache,Average,1,1.2,,,
+1,3,,8,Performance on different Linux versions (normalized to the corresponding vanilla kernel).,,,40,Apache,Average,1,1.25,,,
+1,4,,9,Comparison of kernel code sizes.,,,8,#1,#8,0,12,,,
+1,5,,10,Performance comparison: Tarax vs. kernel compiled with -Os (normalized to the vanilla kernel).,,,16,Apache,Average,0.8,1.2,,,

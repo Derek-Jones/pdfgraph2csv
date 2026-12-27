@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 # users first, then those for developers (what the program saw and why).
 HELP = """\
 usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
-                   [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--max-symbol-frac MAX_SYMBOL_FRAC]
+                   [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--log AXIS] [--max-symbol-frac MAX_SYMBOL_FRAC]
                    [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
                    [--progress] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
                    [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
@@ -59,6 +59,7 @@ options:
   --integer AXIS        round axis values (x or y) to whole numbers
   -j N, --jobs N        read pages in N processes at once (default 1; 0: one per processor)
   --json                output json instead of csv, one document to OUTPUT, DIR/pdf-filename.json with --dir, else stdout
+  --log AXIS            axis (x or y) has a logarithmic scale, where its tick labels do not show it: two labels fit both scales and are read as linear (may be given twice)
   --max-symbol-frac MAX_SYMBOL_FRAC maximum symbol size as fraction of plot area's smaller side (default 0.1)
   --max-words N         maximum words of running text (i.e., lines of three or more words; words of three letters or more; default 20)
   -meta FILE, --meta FILE  write graph meta data
@@ -152,6 +153,9 @@ def _options() -> _Parser:
     ap.add_argument("--integer", action="append", choices=("x", "y"), default=[],
                     metavar="AXIS",
                     help="round axis values (x or y; may be given twice) to whole numbers")
+    ap.add_argument("--log", action="append", choices=("x", "y"), default=[], metavar="AXIS",
+                    help="the axis (x or y; may be given twice) has a logarithmic scale, where its "
+                         "tick labels do not show it: two labels fit both scales and are read as linear")
     ap.add_argument("--internal", action="store_true",
                     help="output the symbol centres in PDF page coordinates")
     ap.add_argument("--password", default="",
@@ -228,11 +232,12 @@ def _apply_options(args: argparse.Namespace, ap: _Parser) -> None:
     SETTINGS.max_words = args.max_words
     SETTINGS.value_name = args.value_name
     SETTINGS.decimal_comma = args.decimal_comma
+    SETTINGS.log_axes = tuple(sorted(set(args.log)))
     # (thresholds changed for this run: PDFPOINTS_SET="name=value,...")
     if os.environ.get("PDFPOINTS_SET"):
         try:
-            for mod, name, old, new, *clamped in apply_overrides():
-                print("note: {}.{} = {!r} (was {!r}){}".format(mod, name, new, old, f" ({clamped[0]})" if clamped else ""),
+            for c in apply_overrides():
+                print(f"note: {c.module}.{c.name} = {c.new!r} (was {c.old!r})" + (f" ({c.why})" if c.why else ""),
                       file=sys.stderr)
         except ValueError as e:
             sys.exit(f"error: PDFPOINTS_SET: {e}")
@@ -425,7 +430,7 @@ def _json_name(pdf: str) -> str:
 
 # options that change what is written: recorded in the JSON's extractor section
 _JSON_OPTIONS = ("errbars", "sizesymbol", "rotation", "internal", "inside_only", "exclude_legend",
-                 "decimal_comma", "integer", "digits", "value_name", "max_symbol_frac",
+                 "decimal_comma", "integer", "log", "digits", "value_name", "max_symbol_frac",
                  "glyph_centre", "max_words", "pages", "namecol")
 
 
@@ -543,11 +548,13 @@ def _cell_writer(col: str, num: str, digits: int | None) -> Callable[[Row], str]
     if col == "x_coord":
         return lambda r: "" if r.side == "top" else x_cell(r, num, digits)
     if col == "y_coord":
-        return lambda r: "" if r.side == "right" else y_cell(r, num, digits)
+        return lambda r: "" if r.side in ("right", "outer right") else y_cell(r, num, digits)
     if col == "x_top":
         return lambda r: x_cell(r, num, digits) if r.side == "top" else cell(r, col, num, digits)
     if col == "y_right":
         return lambda r: y_cell(r, num, digits) if r.side == "right" else cell(r, col, num, digits)
+    if col == "y_outer":
+        return lambda r: y_cell(r, num, digits) if r.side == "outer right" else ""
     if col in _WORD_COLUMNS:
         word: Callable[[Row], str] = operator.attrgetter(col)
         return word
@@ -576,10 +583,10 @@ def twin_heads(rows: list[Row], cols: list[str], info: RunInfo) -> dict[str, str
     graph's rows: each axis's description where it has one and it is no
     other column's name, else x_top_coord and y_right_coord (the user's
     names)."""
-    heads = {"x_top": "x_top_coord", "y_right": "y_right_coord"}
+    heads = {"x_top": "x_top_coord", "y_right": "y_right_coord", "y_outer": "y_outer_coord"}
     if rows:
-        top, right = info.twin_names.get((rows[0].page, rows[0].graph), ("", ""))
-        for col, name in (("x_top", top), ("y_right", right)):
+        top, right, outer = info.twin_names.get((rows[0].page, rows[0].graph), ("", "", ""))
+        for col, name in (("x_top", top), ("y_right", right), ("y_outer", outer)):
             name = name.strip()
             if name and name not in cols and name not in heads.values():
                 heads[col] = name
@@ -628,6 +635,9 @@ def _columns_of(use: ColumnUse, args: argparse.Namespace, info: RunInfo) -> tupl
     if "x_group" in use:
         # a second row of x labels: the name of each bar's group of bars
         cols.insert(cols.index("x_coord") + 1, "x_group")
+    if "y_outer" in use:
+        # the values of a third y scale, further right
+        cols.insert(cols.index("y_coord") + 1, "y_outer")
     if "y_right" in use:
         # the right axis's values (a series read on both scales) or the
         # name in a facet strip at the side

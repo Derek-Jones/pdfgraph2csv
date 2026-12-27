@@ -1200,66 +1200,6 @@ t_thresholds() {
     fi
 }
 
-# t_habits: the habits of single programs are plugged into the analysis's
-# step lists, each tagged with its program, and PDFPOINTS_HABITS leaves
-# them out (claude/restructure-2026-12-11.md)
-t_habits() {
-    local name='habits of single programs (producers/habits): each plugged into its step list just after its anchor and tagged with its program (spice milli_labels after billions, matplotlib symlog, gnuplot without_mirrored, excel low_category_labels); PDFPOINTS_HABITS=-spice leaves the milli labels of 640000.640010-007 unread, and -matplotlib.symlog takes one habit out'
-    take_case "$name" || return
-    [ "$update" -eq 1 ] && return
-    local root ok=1
-    root=$(dirname "$PROGRAM")
-    : >"$TMP/why"
-    "$PYTHON" -I -c '
-import sys
-sys.path.insert(0, sys.argv[1])
-from pdfpoints import pipeline  # noqa: F401  (installs the habits)
-from pdfpoints.axes.group_tools import CATEGORY_LABELS
-from pdfpoints.axes.ticks import TICK_REREADS
-from pdfpoints.graphs import GRAPH_STEPS
-from pdfpoints.normalise.stage import NORMALISERS
-from pdfpoints.rules import HABITS
-from pdfpoints.funcscales import FUNC_SCALES
-want = {("spice", "milli_labels"), ("matplotlib", "symlog"),
-        ("gnuplot", "without_mirrored"), ("excel", "low_category_labels")}
-got = {(h.tool, h.name) for h in HABITS}
-bad = []
-if not want <= got:
-    bad.append(f"habits missing: {sorted(want - got)}")
-names = [s.name for s in NORMALISERS]
-if names[names.index("billions") + 1] != "milli_labels":
-    bad.append(f"normalisers: {names}")
-for steps in (NORMALISERS, GRAPH_STEPS, FUNC_SCALES, TICK_REREADS, CATEGORY_LABELS):
-    for s in steps:
-        if (s.tool, s.name) in want and not s.tool:
-            bad.append(f"{s.name} not tagged")
-print("\n".join(bad))
-sys.exit(1 if bad else 0)' "$root" >>"$TMP/why" 2>&1 || ok=0
-    PDFPOINTS_HABITS="-matplotlib.symlog" "$PYTHON" -I -c '
-import sys
-sys.path.insert(0, sys.argv[1])
-from pdfpoints import pipeline  # noqa: F401
-from pdfpoints.funcscales import FUNC_SCALES
-from pdfpoints.normalise.stage import NORMALISERS
-sys.exit(1 if "symlog" in [s.name for s in FUNC_SCALES] or
-         "milli_labels" not in [s.name for s in NORMALISERS] else 0)' "$root" >>"$TMP/why" 2>&1 ||
-        { ok=0; echo "-matplotlib.symlog did not take out that habit alone"; } >>"$TMP/why"
-    PDFPOINTS_HABITS="-spice" "$PYTHON" -I "$PROGRAM" -o "$TMP/habits_off.csv" "$DATA/640000.640010-007.pdf" 2>/dev/null
-    "$PYTHON" -I "$PROGRAM" -o "$TMP/habits_on.csv" "$DATA/640000.640010-007.pdf" 2>/dev/null
-    if cmp -s "$TMP/habits_on.csv" "$TMP/habits_off.csv"; then
-        ok=0; echo "-spice changed nothing" >>"$TMP/why"
-    fi
-    if [ "$ok" -eq 1 ]; then
-        passed=$((passed + 1))
-        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
-    else
-        failed=$((failed + 1))
-        failed_names="$failed_names  $name
-"
-        printf 'FAIL  %4ds  %s\n' 0 "$name"
-        sed 's/^/      /' "$TMP/why"
-    fi
-}
 
 # t_records: the record of why each graph exists names the step behind a
 # change: the small bar charts sharing one y scale gone, their lines (made
@@ -1362,6 +1302,85 @@ t_layers() {
 "
         printf 'FAIL  %4ds  %s\n' 0 "$name"
         sed 's/^/      /' "$TMP/why"
+    fi
+}
+
+# t_enlarged: one page of each kind of axis and graph (tests/enlarged.txt)
+# reads the same half, 1.25 times and twice as large (tests/check_enlarged.py).
+# pikepdf, which scales the pages, is a developer tool: skipped without it.
+t_enlarged() {
+    local name='pages enlarged and shrunk: 29 kinds of axis and graph (tests/enlarged.txt) give the same points at half, 1.25 times and twice their size (tests/check_enlarged.py; skipped when pikepdf is not installed)'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local t0
+    if ! "$PYTHON" -c 'import pikepdf' >/dev/null 2>&1; then
+        passed=$((passed + 1))
+        printf 'skip  %4ds  %s\n' 0 "$name: pikepdf is not installed"
+        return
+    fi
+    t0=$(date +%s)
+    if "$PYTHON" "$HERE/check_enlarged.py" --sample >"$TMP/why" 2>&1; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(($(date +%s) - t0)) "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' $(($(date +%s) - t0)) "$name"
+        sed 's/^/      /' "$TMP/why"
+    fi
+}
+
+# t_rule_counts: how often each rule matches (tests/rule_counts.sh,
+# devtools/rule_matches.py), and the drawings and settings pdf-stress makes
+# to match one (pdf-stress/match_rules.sh)
+t_rule_counts() {
+    local name='rule counts: tests/rule_counts.sh finds the rule that reads frame panels in 3650212.3652114-010, needed there, its CSV unchanged by the counting; every rule listed is a function of the package, every hint of pdf-stress names one; a candlestick chart and a plot with two left scales drawn for their rules are matched'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local why="" pdf=$DATA/3650212.3652114-010.pdf root
+    root=$(dirname "$PROGRAM")
+    "$PYTHON" -I "$PROGRAM" "$pdf" -o "$TMP/rc0.csv" 2>/dev/null
+    PDFPOINTS_RULE_MATCHES="$TMP/rc.counts" PDFPOINTS_RULE_LINES=1 "$PYTHON" -I "$PROGRAM" "$pdf" -o "$TMP/rc1.csv" 2>/dev/null
+    cmp -s "$TMP/rc0.csv" "$TMP/rc1.csv" || why="$why output changed by the counting;"
+    PYTHON="$PYTHON" bash "$root/tests/rule_counts.sh" -j 1 -o "$TMP/rc" --effect 1 "$pdf" >"$TMP/rc.out" 2>&1 ||
+        why="$why rule_counts.sh: $(tail -1 "$TMP/rc.out");"
+    mkdir -p "$TMP/rc.dir/under"
+    cp "$pdf" "$TMP/rc.dir/under/"
+    ! PYTHON="$PYTHON" bash "$root/tests/rule_counts.sh" --dir "$TMP/rc.dir" -o "$TMP/rc2" >"$TMP/rc.out" 2>&1 &&
+        grep -q 'no PDFs found' "$TMP/rc.out" || why="$why --dir looked under its directory;"
+    grep -q 'detect_frame_panel_axes.1.*changed$' "$TMP/rc/effect.tsv" || why="$why detect_frame_panel_axes not needed;"
+    grep -q '_price_days$' "$TMP/rc/unmatched.txt" || why="$why _price_days not listed as unmatched;"
+    ! grep -m 1 '(no such' "$TMP/rc/rules.tsv" >"$TMP/rc.err" || why="$why rules.tsv: $(cut -f2 "$TMP/rc.err") is gone;"
+    "$PYTHON" -c '
+import sys
+sys.path.insert(0, sys.argv[1] + "/pdf-stress/src")
+import dims, rule_drawings, rule_hints, stress
+known = {ln.split("\t")[1].split(":")[1] for ln in open(sys.argv[1] + "/pdfpoints/devtools/rules.tsv") if ln[0] != "#"}
+named = set(rule_hints.KNOWN) | set(rule_hints.HINTS) | {r for rs, _ in rule_drawings.DRAWINGS.values() for r in rs}
+assert named <= known, f"no rules: {sorted(named - known)}"
+for e in [e for es in rule_hints.HINTS.values() for e in es] + [e for _, e in rule_hints.KNOWN.values()]:
+    for r in stress.parse_dims(e).get("route", []):
+        assert any(q == r or q.startswith(r + "/") for q in dims.ROUTES), f"no route {r}"
+rule_drawings.draw("candles", 0, sys.argv[2])
+rule_drawings.draw("two-left-scales", 0, sys.argv[3])
+' "$root" "$TMP/candles.pdf" "$TMP/two-scales.pdf" 2>"$TMP/rc.err" || why="$why hints: $(tail -1 "$TMP/rc.err");"
+    rm -f "$TMP/rc.counts"
+    PDFPOINTS_RULE_MATCHES="$TMP/rc.counts" "$PYTHON" -I "$PROGRAM" "$TMP/candles.pdf" -o "$TMP/rc2.csv" 2>/dev/null
+    grep -q ':_price_days.1.1.' "$TMP/rc.counts" || why="$why the candlestick chart matched no _price_days;"
+    # (a rule that changes only the graphs held in the decisions it is given)
+    rm -f "$TMP/rc.counts"
+    PDFPOINTS_RULE_MATCHES="$TMP/rc.counts" "$PYTHON" -I "$PROGRAM" "$TMP/two-scales.pdf" -o "$TMP/rc3.csv" 2>/dev/null
+    grep -q ':note_decisions.[0-9]*.1.' "$TMP/rc.counts" || why="$why the plot with two left scales matched no note_decisions;"
+    if [ -z "$why" ]; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        printf '      %s\n' "$why"
     fi
 }
 
@@ -1476,7 +1495,7 @@ EOF
     if (cd "$root" && "$PYTHON" -m mypy --config-file mypy.ini --cache-dir "$TMP/mypy_cache" &&
         MYPYPATH=$root "$PYTHON" -m mypy --config-file mypy.ini --cache-dir "$TMP/mypy_cache" "$TMP/facts.py" >"$TMP/facts.out" 2>&1
         [ "$(grep -c '/facts.py:[0-9]*: error' "$TMP/facts.out")" -eq 14 ] || { echo "the facts of the types not all checked:"; cat "$TMP/facts.out"; exit 1; }
-        "$PYTHON" tests/check_fallbacks.py) >"$TMP/mypy.out" 2>&1; then
+        "$PYTHON" tests/check_fallbacks.py && "$PYTHON" tests/check_units.py) >"$TMP/mypy.out" 2>&1; then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
     else
@@ -1535,7 +1554,7 @@ for bad in (dict(base, bbox=[0, 0, 1, 1]), dict(base, colour=1), {k: v for k, v 
     except (TypeError, KeyError) as e:
         print(type(e).__name__, e)
 from pdfpoints.model import LabelPairs, Symbol, above_0, check_records
-ok = {"orient": "x", "ticks": LabelPairs.of([]), "pos": 0.0, "lo": 0.0, "hi": 9.0, "map": {"kind": "linear", "a": 1.0, "b": 0.0, "n": 2, "resid": 0.0, "range": 1.0}}
+ok = {"orient": "x", "ticks": LabelPairs.of([]), "labels": [], "has_line": True, "tick_pos": [], "tick_len": 0.0, "pos": 0.0, "lo": 0.0, "hi": 9.0, "map": {"kind": "linear", "a": 1.0, "b": 0.0, "n": 2, "resid": 0.0, "range": 1.0}}
 for try_ in (lambda: above_0(0.0), lambda: check_step("demo", texts=[dict(base, size=0.0)]),
              lambda: check_step("demo", symbols=[Symbol(shape="sqare", cx=0.0, cy=0.0)]),
              lambda: check_step("demo", symbols=[Symbol(shape="circle", cx=0.0, cy=0.0, rgb=(2.0, 0.0, 0.0))]),
@@ -2083,7 +2102,6 @@ t_progress
 t_inspect
 t_producers
 t_thresholds
-t_habits
 t_records
 t_no_vectors
 t_ruled_form
@@ -2091,8 +2109,10 @@ t_range_zero
 t_output_options
 t_json
 t_layers
+t_enlarged
 t_cases
 t_pdf_stress
+t_rule_counts
 t_types
 t_rules
 t_model_checks

@@ -56,9 +56,9 @@ from .geometry import (
     union_box,
     vertices,
 )
-from .model import RGB, Box, Path, Point, RectPart, Subpath, Symbol, Tile
+from .model import RGB, Box, Path, Point, Pt, RectPart, Subpath, Symbol, Tile
 from .outlined_strokes import paired_rings, ring_box
-from .spatial import DisjointSets, PointGrid
+from .spatial import BoxGrid, DisjointSets, PointGrid
 
 if TYPE_CHECKING:
     from .page import Page
@@ -211,11 +211,9 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
                 _SWATCH_MIN_PT <= r["h"] <= _SWATCH_MAX_PT]
     if not swatches:
         return set()
-    cells: dict[tuple[int, int], list[Box]] = {}
+    grid: BoxGrid[Box] = BoxGrid(_SWATCH_MAX_PT)
     for b in swatches:
-        for i in range(int(b[0] // _SWATCH_MAX_PT) - 1, int(b[2] // _SWATCH_MAX_PT) + 2):
-            for j in range(int(b[1] // _SWATCH_MAX_PT) - 1, int(b[3] // _SWATCH_MAX_PT) + 2):
-                cells.setdefault((i, j), []).append(b)
+        grid.add(b, b)
     over: dict[Box, list[tuple[Box, RGB | None, int]]] = {}  # swatch box -> [(dot box, colour, idx)]
     for p in paths:
         if not p.fill or p.stroke or len(p.subpaths) != 1:
@@ -226,8 +224,7 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
         db = bbox_of(vertices(sp))
         if db[2] - db[0] > _DOT_MAX_PT or db[3] - db[1] > _DOT_MAX_PT:
             continue
-        cx, cy = (db[0] + db[2]) / 2, (db[1] + db[3]) / 2
-        for b in cells.get((int(cx // _SWATCH_MAX_PT), int(cy // _SWATCH_MAX_PT)), ()):
+        for b in grid.near(db):
             if db[0] < b[2] and db[2] > b[0] and db[1] < b[3] and db[3] > b[1] and \
                     max(db[2] - db[0], db[3] - db[1]) <= _DOT_SWATCH_FRAC * min(b[2] - b[0], b[3] - b[1]):
                 over.setdefault(b, []).append((db, p.fill_rgb, p.idx))
@@ -285,15 +282,13 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
     keeps only the upright strokes).  Returns the paths' idx."""
     if not shapes:
         return set()
-    cells: dict[tuple[int, int], list[Box]] = {}
+    shape_grid: BoxGrid[Box] = BoxGrid(_SHAPE_CELL_PT)
     for bx, _rgb in shapes:
-        for i in range(int(bx[0] // _SHAPE_CELL_PT), int(bx[2] // _SHAPE_CELL_PT) + 1):
-            for j in range(int(bx[1] // _SHAPE_CELL_PT), int(bx[3] // _SHAPE_CELL_PT) + 1):
-                cells.setdefault((i, j), []).append(bx)
+        shape_grid.add(bx, bx)
 
-    def on_shape(x: float, y: float, reach: float) -> bool:
+    def on_shape(x: float, y: float, reach: Pt) -> bool:
         return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach
-                   for bx in cells.get((int(x // _SHAPE_CELL_PT), int(y // _SHAPE_CELL_PT)), ()))
+                   for bx in shape_grid.near((x, y, x, y)))
     strokes = []                     # (cx, cy, length, ux, uy, key)
     seen: dict[tuple[int, ...], set[int]] = {}  # key -> idx (a stroke drawn over and over once: ThomasBockPhD-073)
     for p in paths:
@@ -374,7 +369,7 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
     if not filled:
         return set()
 
-    def by_filled(x: float, y: float, reach: float) -> bool:
+    def by_filled(x: float, y: float, reach: Pt) -> bool:
         return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach for bx in filled)
     lattice = {c[3] for c in kept if by_filled(c[0], c[1], c[2])}
     if len(lattice) < _PATTERN_MIN:
@@ -629,7 +624,7 @@ _TOUCH_SPAN_CELLS = 16  # ESEUR page 30: a box over more than 16 grid cells is c
 _TOUCH_LATTICE_MAX = 64  # (ESEUR page 30: one holding more than 64 lattice points is not joined by them)
 
 
-def touching_groups(boxes: Sequence[_B], gap: float) -> list[list[_B]]:
+def touching_groups(boxes: Sequence[_B], gap: Pt) -> list[list[_B]]:
     """Boxes (x0, y0, x1, y1, ...) in groups that touch, or face each other
     across a gap of `gap` pt at most (each group in the boxes' order, the
     groups in the order of their first box).

@@ -15,6 +15,7 @@ class Settings:
     max_words = 20                # --max-words: running text allowed in a graph
     value_name: str | None = None  # --value-name: series of a printed value column
     decimal_comma = False         # --decimal-comma: a comma is the decimal point, not a thousands separator
+    log_axes: tuple[str, ...] = ()  # --log: "x", "y": axes read as log scales where their labels fit one
     json = False                  # --json: rows carry the extra fields of the JSON output (output/jsonout.py)
     guess_weights = False         # --guess-weights: the program guess takes the configuration's proposed weights
     _frozen = False

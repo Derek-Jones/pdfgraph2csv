@@ -10,6 +10,7 @@ import bisect
 import calendar
 import datetime
 import math
+import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
@@ -26,7 +27,7 @@ from .geometry import (
 from .model import (
     AxisMap,
     Box,
-    FuncMap,
+    FittedMap,
     LinearMap,
     LogMap,
     NameLabel,
@@ -36,6 +37,7 @@ from .model import (
     PiecewiseMap,
     Point,
     ScaleTicks,
+    text_of,
 )
 from .scope import once_a_page
 from .typing_compat import assert_never
@@ -51,14 +53,14 @@ class LeastSquares(Protocol):
 
     def __call__(self, pp: list[Point], logv: bool = ...) -> tuple[float, float, list[float]] | None: ...
 
-def fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMap | LogMap | FuncMap | None:
+def fit_axis(pairs: list[Point], rescue: bool = False) -> FittedMap | None:
     """See _fit_axis; when no scale fits, labels whose unit's SI prefix
     steps up along the axis are tried (_prefix_steps)."""
     m = _fit_axis(pairs, rescue)
     if m is None:
         stepped = _prefix_steps(pairs)
         if stepped is not None:
-            m = _fit_axis(stepped, False)
+            m = _fit_axis(stepped, rescue=False)
             if m is not None and m["kind"] == "log" and m["n"] == len(stepped):
                 m["prefix_steps"] = True
                 return m
@@ -66,12 +68,29 @@ def fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMap
     return m
 
 
+def fit_log(pairs: Sequence[Point]) -> LogMap | None:
+    """The log scale through labels known to stand on one (all above 0,
+    each within 2% of the range of the line), or None."""
+    if len(pairs) < 2 or any(v <= 0 for _, v in pairs) or len({v for _, v in pairs}) < len(pairs):
+        return None
+    xs, ys = [c for c, _ in pairs], [math.log10(v) for _, v in pairs]
+    line = least_squares(xs, ys)
+    if line is None:
+        return None
+    a, b = line
+    resid = max(abs(a * x + b - y) for x, y in zip(xs, ys)) / (max(ys) - min(ys))
+    if resid > _FIT_RESID:
+        return None
+    vals = [v for _, v in pairs]
+    return LogMap(kind="log", a=a, b=b, n=len(pairs), resid=resid, range=max(vals) - min(vals))
+
+
 _PREFIX_MIN = 4    # prefixed labels (k, M) judged with 4 or more
 _PREFIX_LO = 300   # a prefix step is 300 to 3000 times the value
 _PREFIX_HI = 3000  # (a factor of 1000 between prefixes)
 
 
-def _prefix_steps(pairs: ScaleTicks | list[Point]) -> list[Point] | None:
+def _prefix_steps(pairs: list[Point]) -> list[Point] | None:
     """Labels such as 10, 20, 50, ... 500 MHz, 1, 2, 5 GHz whose units
     could not be read (drawn as outlines): along the axis the values grow
     and then fall back where the unit's SI prefix steps up, a factor of
@@ -108,6 +127,7 @@ def prefix_stepped(pairs: list[Point]) -> list[Point]:
     return _prefix_steps(pairs) or list(pairs)
 
 
+_LINEAR_LABELS = 2     # 1 and 10: two labels tell no scale, linear is taken
 _LINEAR_SPREAD = 0.01  # a linear fit off by over 0.01 may be log
 _FIT_RESID = 0.02      # a fit's residuals within 0.02 of the range
 _RESCUE_MIN = 4        # a misread label is dropped from 4 labels or more
@@ -116,13 +136,16 @@ _RESCUE_RESID = 0.002  # the rest fitting within 0.002
 _MISREAD_OFF = 0.1     # a misread label off its fit by 0.1 of the range
 
 
-def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMap | LogMap | FuncMap | None:
+def _fit_axis(pairs: list[Point], rescue: bool = False) -> FittedMap | None:
     """Fit tick positions to label values: [(coord, value)] -> mapping dict
     (see map_number) or None.
 
     A straight line value = a*coord + b is fitted by least squares, or
     log10(value) = a*coord + b when the labels are successive powers of ten
-    or fit a log scale ten times better.  A fit is accepted when every label
+    or fit a log scale ten times better.  Two labels fit both: linear, the
+    commoner (the user, 2026-12-27), unless something else tells - the
+    minor ticks, labels written 10^k (axes.logs, axes.log_patterns) or
+    --log.  A fit is accepted when every label
     lies within 2% of the value range of the line.  Otherwise the worst
     label (probably a misread or misassigned one) is dropped and the fit
     repeated, as long as more than half of the labels remain.
@@ -176,16 +199,16 @@ def _fit_axis(pairs: ScaleTicks | list[Point], rescue: bool = False) -> LinearMa
         best = ("linear", lin)
         vals = sorted(v for _, v in pairs)
         decades = all(v > 0 and abs(math.log10(v) - round(math.log10(v))) < 1e-9 for v in vals)
-        if decades and len(set(vals)) == len(vals) and \
+        if decades and len(set(vals)) == len(vals) > _LINEAR_LABELS and \
                 all(abs(b / a - 10) < 1e-6 for a, b in zip(vals, vals[1:])):
             # 1, 10, 100, ... : a log10 axis, unless they stand where a
             # linear one has them (ticks at 1, 10, 100, 1000 of 0 .. 1100:
             # read as names until 2026-12-24)
-            lg = lsq(pairs, True)
+            lg = lsq(pairs, logv=True)
             if lg is not None and not (max(lin[2]) <= _LINEAR_SPREAD and max(lin[2]) < max(lg[2]) / 10):
                 best = ("log", lg)
         elif all(v > 0 for _, v in pairs) and max(lin[2]) > _LINEAR_SPREAD:
-            lg = lsq(pairs, True)
+            lg = lsq(pairs, logv=True)
             if lg is not None and max(lg[2]) < max(lin[2]) / 10:
                 best = ("log", lg)
         kind, (a, b, res) = best
@@ -227,7 +250,7 @@ def _linear_or_log_fits(pairs: list[Point], lsq: LeastSquares) -> bool:
     if lin is None or max(lin[2]) <= _FIT_RESID:
         return True
     if all(v > 0 for _, v in pairs):
-        lg = lsq(pairs, True)
+        lg = lsq(pairs, logv=True)
         if lg is None or max(lg[2]) <= _FIT_RESID:
             return True
     return False
@@ -254,7 +277,7 @@ def _rounded_log_steps(pairs: list[Point], lsq: LeastSquares) -> LogMap | None:
     dec = [(c, v) for c, v in ps if abs(math.log10(v) - round(math.log10(v))) < 1e-9]
     if len(dec) < 2 or len(dec) == len(ps) or len({v for _, v in dec}) < 2:
         return None
-    fit = lsq(dec, True)
+    fit = lsq(dec, logv=True)
     if fit is None or max(fit[2]) > _DECADE_FIT:
         return None
     a, b, _ = fit
@@ -351,12 +374,11 @@ def rounded_repeats(pairs: Sequence[Point], unit: float) -> LinearMap | None:
 
 
 def category_slot_number(m: AxisMap, v: float) -> float:
-    """Value v on a scale whose ticks part categories (between_step: the
+    """Value v on a scale whose ticks part categories (between: the
     labels between the ticks, axes/build.py): the category's own value."""
-    step = m.get("between_step")
+    step, at = m.get("between", (0.0, 0.0))
     if not step:
         return v
-    at = m["between_at"]
     return at + round((v - at) / step) * step
 
 
@@ -392,6 +414,9 @@ def day_to_year(d: float) -> float:
     return day.year + (day.month - 1 + (day.day - 1 + d - math.floor(d)) / dim) / 12.0
 
 
+_ZERO_AT_PT = 0.05   # Liao_Large-scale_Empirical_Study-009: a point at the label 0 of a log scale, within 0.05 pt (0.004)
+
+
 def map_number(m: AxisMap, c: float) -> float:
     """Page coordinate -> value through a mapping that is not nominal (a
     scale): a number.  Values closer to zero than the fit's own error are
@@ -418,6 +443,8 @@ def map_number(m: AxisMap, c: float) -> float:
     if m["kind"] == "func":
         return func_value(m, v)
     if m["kind"] == "log":
+        if (zero := m.get("zero_at")) is not None and abs(c - zero) <= _ZERO_AT_PT:
+            return 0.0
         try:
             return 10 ** v
         except OverflowError:             # far beyond the axis (a stray mark)
@@ -528,7 +555,7 @@ def piecewise_axis(pairs: ScaleTicks, orient: Orient, apos: float, *, page: Page
         if max(len(lo), len(hi)) < _BREAK_SIDE_MIN:
             continue
         m1 = fit_axis(lo)
-        m2: LinearMap | LogMap | FuncMap | None
+        m2: FittedMap | None
         if len(hi) == 1 and m1:
             # one label beyond the break: the same scale continues there
             c, v = hi[0]
@@ -561,6 +588,56 @@ def piecewise_axis(pairs: ScaleTicks, orient: Orient, apos: float, *, page: Page
     vals = [v for _, v in pp]
     return {"kind": "piecewise", "a": m1["a"], "b": m1["b"], "pieces": [(cut, m2["a"], m2["b"])],
             "n": n, "resid": max(m1["resid"], m2["resid"]), "range": max(vals) - min(vals)}
+
+
+_NO_SCALE_FRAC = 0.1     # labels off the scale by over a tenth of their range (1217935.1217942-008: 0.21; roache_fundamentals_2009-266's one misread label: 0.82)
+_SCALE_LABELS = 4        # four labels on one scale are no chance (uneven-ticks: 3)
+_NO_SCALE_MIN = 3        # three labels or more
+_DECIMAL_COMMA_RE = re.compile(r"[-\u2212+]?\d+,\d{1,2}")
+
+
+def decimal_commas(pairs: ScaleTicks) -> ScaleTicks | None:
+    """The labels with the comma of "1,5" read as a decimal point, among
+    whole numbers written without ("1", "1,5", "2": gnuplot's in a German
+    locale, pdf-stress's gnuplot-key-each); None without one."""
+    texts = [text_of(t).strip() for t in pairs.items]
+    if not any(_DECIMAL_COMMA_RE.fullmatch(s) for s in texts):
+        return None
+    vals = [float(s.replace(",", ".").replace("\u2212", "-")) if _DECIMAL_COMMA_RE.fullmatch(s) else v
+            for s, (_c, v) in zip(texts, pairs)]
+    return ScaleTicks([(c, v) for (c, _), v in zip(pairs, vals)], pairs.angles, pairs.items)
+
+
+def fits_no_scale(m: AxisMap, pairs: Sequence[Point]) -> bool:
+    """Do the numbers of an axis fit no scale: two or more of them (one of
+    three) off the one found through the others, by over a tenth of their
+    range?  A single one off among four or more is misread, and four or
+    more on one scale are a scale, whatever the others say (grid-line-axes:
+    a misread label and one beyond a break)."""
+    if m["kind"] not in ("linear", "log") or len(pairs) < _NO_SCALE_MIN or m["n"] >= min(len(pairs), _SCALE_LABELS):
+        return False
+    log = m["kind"] == "log"
+    # (0 before the decades of a log scale is one: 1209.1411v2-012's 0, 1, 100)
+    if log and any(v <= 0 for _, v in pairs) or any(v == 0 for _, v in pairs) and fit_log([p for p in pairs if p[1] != 0]) is not None:
+        return False
+    span = max(v for _, v in pairs) - min(v for _, v in pairs) if not log else \
+        math.log10(max(v for _, v in pairs) / min(v for _, v in pairs))
+    off = sum(1 for c, v in pairs if abs(m["a"] * c + m["b"] - (math.log10(v) if log else v)) > _NO_SCALE_FRAC * span)
+    return off >= (1 if len(pairs) == _NO_SCALE_MIN else 2)
+
+
+def between_ticks(pairs: Sequence[Point]) -> PiecewiseMap | None:
+    """The scale of numbers that rise (or fall) from tick to tick and fit no
+    scale: each stretch between two ticks divided evenly, those beyond the
+    last ticks as the stretch next to them.  None unless they do."""
+    ps = sorted(pairs)
+    steps = [(c1 - c0, v1 - v0) for (c0, v0), (c1, v1) in zip(ps, ps[1:])]
+    if len(steps) < 2 or any(dc <= 0 for dc, _ in steps) or not (all(dv > 0 for _, dv in steps) or all(dv < 0 for _, dv in steps)):
+        return None
+    lines = [(dv / dc, v0 - dv / dc * c0) for (dc, dv), (c0, v0) in zip(steps, ps)]
+    return PiecewiseMap(kind="piecewise", a=lines[0][0], b=lines[0][1],
+                        pieces=[(c, a, b) for (c, _), (a, b) in zip(ps[1:], lines[1:])],
+                        n=len(ps), resid=0.0, range=abs(ps[-1][1] - ps[0][1]), evened=True)
 
 
 _NO_ZERO_SIDE = 2       # two labels or more on each side of the missing zero (WorkFragDevInteractiondata-015: 4 and 6)

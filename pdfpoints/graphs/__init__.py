@@ -43,7 +43,7 @@ from typing import TYPE_CHECKING, Callable
 
 from ..geometry import fmt_rect
 from ..model import Axis, Box, GraphGeometry, Path, Text, check_step
-from ..rules import PlugPoint, Step, note_made_by, run_steps
+from ..rules import Step, note_made_by, run_steps
 from .bands import stacked_band_graphs
 from .broken import broken_axis_graphs
 from .facets import facet_graphs
@@ -124,11 +124,11 @@ def no_table_graphs(s: GraphSearch) -> None:
 
 # the steps of building graphs, in order (each sees what those before made)
 GraphStep = Step[Callable[[GraphSearch], None]]
-GRAPH_STEPS: PlugPoint[GraphStep] = PlugPoint("GRAPH_STEPS", [Step(f.__name__, f, f.__doc__) for f in (
+GRAPH_STEPS: list[GraphStep] = [Step(f.__name__, f, f.__doc__) for f in (
     strip_sides, lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs, panel_graphs,
     stacked_band_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, frame_twin_graphs, strip_cell_graphs, grid_cell_graphs, twin_rows, unread_scale_graphs,
     no_table_graphs,
-    resolve_graphs)])
+    resolve_graphs)]
 
 
 def build_page_graphs(axes: list[Axis], paths: list[Path], texts: list[Text], boxes: list[Box], debug: bool = False, *,

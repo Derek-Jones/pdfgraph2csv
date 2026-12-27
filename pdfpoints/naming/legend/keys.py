@@ -8,18 +8,29 @@ from __future__ import annotations
 import bisect
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING
 
 from ...charts.samples import legend_samples
 from ...geometry import even_step, median, mid_y, path_bbox, subpath_bbox, width
 from ...marks.text_markers import MARK_CHARS
-from ...model import BAND_SHAPES, Box, Line, Path, Symbol, Text, number_of, text_of
+from ...model import (
+    BAND_SHAPES,
+    Blob,
+    Box,
+    Line,
+    Path,
+    Pt,
+    Symbol,
+    Text,
+    number_of,
+    text_of,
+)
 from ...parts import parts_of
 from ...scope import once_a_page
 from ...spatial import BoxGrid, SortedIndex
 from ...text.axis_ends import in_text_column
-from ...text.items import is_number
+from ...text.items import is_number, is_point_note
 
 if TYPE_CHECKING:
     from ...page import Page
@@ -108,7 +119,7 @@ _CURVE_NEIGHBOUR = 0.5      # a marker on a dense curve has neighbours within ha
 _CURVE_MIN_GAP = 0.25       # from a quarter of its size
 _CURVE_SIZE_RATIO = 2.0     # a neighbour at most twice its size
 _ONE_KEY_PT = 0.5           # of markers of other looks before a label's key, those ending before its left side (or 0.5 pt into it) are no keys
-_STACKED_PT = 1.5           # stacked legend entries line up within 1.5 pt
+_STACKED_PT = 1.6           # stacked legend entries line up within 1.6 pt (ITRS_2011ExecSum-031: 1.5)
 _STACKED_ROWS_EMS = 4       # rows within 4 font sizes per entry (those between two
 
 
@@ -163,7 +174,7 @@ def _label_texts(texts: list[Text]) -> tuple[set[int], SortedIndex[Text]]:
     with_unit = {id(t) for t in texts if is_number(t) and any(ch.isalpha() for ch in t.text)}
     labels = SortedIndex([t for t in texts
                           if not ((is_number(t) and id(t) not in with_unit) or t.rotated or not t.text.strip()
-                                  or t.text.strip() in MARK_CHARS
+                                  or t.text.strip() in MARK_CHARS or is_point_note(t)
                                   or len(t.text.strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)
                           # (a line of a paragraph beside the plot is no
                           # label: 2105.11679-003's "critical value ... is
@@ -182,7 +193,11 @@ def _mark_frames(page: Page, symbols: list[Symbol]) -> list[Box]:
     # marker's own outline, a legend patch, a key's box are none -
     # mpl-marimekko's 20 x 7 pt patches, gg-free-space-facets' key boxes)
     frames = [r["box"] for r in parts_of(page).frames
-              if max(r["w"], r["h"]) >= _FRAME_LONG_PT and min(r["w"], r["h"]) >= _FRAME_ACROSS_PT] \
+              if max(r["w"], r["h"]) >= _FRAME_LONG_PT and min(r["w"], r["h"]) >= _FRAME_ACROSS_PT and
+              # (nor run out of its window: 2507.19457v2-030's bars, from
+              # their 0 unseen down through the scatter plot below)
+              ((c := r["path"].clip) is None or r["box"][0] >= c[0] - 1 and r["box"][1] >= c[1] - 1 and
+               r["box"][2] <= c[2] + 1 and r["box"][3] <= c[3] + 1)]
     # (on the page: a box plot's box run off it to a clipped quartile far
     # below is none - ISCME2019Zeinab-008's)
     pb = page.media
@@ -228,7 +243,7 @@ def _leaving_insets(page: Page, rights: dict[int, float],
     return leaving
 
 
-def _nearest_label(labels: SortedIndex[Text], s: Symbol, reach: float, right: float,
+def _nearest_label(labels: SortedIndex[Text], s: Symbol, reach: Pt, right: float,
                    within: list[Box],
                    leaving: list[tuple[float, Box]]) -> tuple[float, Text] | None:
     """The nearest text after a key, level with it: (gap, text), or None."""
@@ -532,6 +547,11 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         (i,) = keys
         if _on_long_line(symbols[i], page.drawn.paths):
             keys = {}
+    elif len({(symbols[i].shape, symbols[i].filled, symbols[i].rgb) for i in keys}) == 1 and len(set(keys.values())) == len(keys):
+        # (markers of one look, in no row or column, each with a name of its
+        # own: points and their labels - 2403.05812v1-008's LSTM, GPT-2 and
+        # Turing-NLG, a legend's keys on a page 3% larger)
+        keys = {}
     return keys
 
 
@@ -595,7 +615,7 @@ _CENTRED_GAP_EMS = 12   # a centred label: up to 12 font sizes after its key
 
 
 def _centred_labels(symbols: list[Symbol], entries: dict[int, tuple[str, Text]], rights: dict[int, float],
-                    labels: SortedIndex[Text], reach: float, leaving: list[tuple[float, Box]], *, page: Page) -> None:
+                    labels: SortedIndex[Text], reach: Pt, leaving: list[tuple[float, Box]], *, page: Page) -> None:
     """Labels centred in a legend's column (pgfplots centres them: Bach-
     PhD-132's "ratio=OAG/SG", 24 pt past its sample, under four longer
     names): a key with no label within reach takes the text level with
@@ -708,6 +728,54 @@ _NUMBERED_MARKS = 2  # (of markers other than swatches, each of its own look: 2 
 _COLUMN_EMS = 1.5  # its labels in one column within 1.5 font sizes
 
 
+_SAMPLES = 3             # 1707.08356v2-018: a key of three markers in a row (matplotlib before 2.0)
+_SAMPLES_GAP_EMS = 1.5   # the last within 1.5 font sizes before the name (0.5)
+_SAMPLES_LEVEL_EMS = 0.8 # each within 0.8 of a font size of the name's middle (they stand at 3/8, 1/2 and 5/16 of its height)
+_SAMPLES_STEP = 3.0      # their steps under three marker sizes (1.6)
+_SAMPLES_ROWS_EMS = 4.0  # 1707.08356v2-018: two such keys one under the other, within 4 of the markers' sizes (2)
+_SAMPLES_SAME_PT = 0.7   # their gaps and steps alike within 0.7 pt (0.4: the names' first letters)
+_SAMPLES_EVEN = 0.1      # and even within a tenth (0.0)
+
+
+def sample_runs(symbols: list[Symbol], texts: list[Text], blobs: list[Blob]) -> dict[int, str]:
+    """The keys of legends that show each marker three times, side by side
+    before its name (matplotlib's numpoints=3, its default before 2.0, or a
+    scatter's three points at three heights): three markers alike, evenly
+    set, the last just before the name and none like them running on to the
+    left - else they are points of a curve named at its end.  Before words
+    drawn as outlines that cannot be read the name is left blank.  Two
+    keys or more on the page, each as far before its name, are a legend's;
+    one alone is three points beside a word (cheyette2024limited-008)."""
+    by_y = SortedIndex(range(len(symbols)), key=lambda i: symbols[i].cy)
+    found: list[tuple[list[int], str, float, float]] = []       # (the markers, the name, its gap, their step)
+    names = [(t.bbox, t.size, t.text.strip()) for t in texts if not t.rotated and t.value is None and re.search(r"[^\W_]", t.text)]
+    for box, size, name in [*((b.bbox, b.size, "") for b in blobs), *names]:
+        x0, mid, reach = box[0], mid_y(box), _SAMPLES_LEVEL_EMS * size
+        level = [i for i in by_y.between(mid - reach, mid + reach) if symbols[i].cx < x0]
+        near = [i for i in level if x0 - symbols[i].cx - symbols[i].size / 2 <= _SAMPLES_GAP_EMS * size]
+        if not near:
+            continue
+        last = symbols[max(near, key=lambda i: symbols[i].cx)]
+        alike = sorted((i for i in level if symbols[i].shape == last.shape and symbols[i].rgb == last.rgb and symbols[i].filled == last.filled and
+                        abs(symbols[i].size - last.size) <= _SAMPLES_EVEN * last.size), key=lambda i: -symbols[i].cx)
+        if len(alike) < _SAMPLES:
+            continue
+        xs = [symbols[i].cx for i in alike]
+        step = xs[0] - xs[1]
+        if 0 < step <= _SAMPLES_STEP * last.size and abs(xs[1] - xs[2] - step) <= _SAMPLES_EVEN * step and \
+                (len(xs) == _SAMPLES or xs[2] - xs[3] > _SAMPLES_STEP * step):
+            found.append((alike[:_SAMPLES], name, x0 - last.cx, step))
+    def column(a: Symbol, b: Symbol, size: Pt) -> bool:
+        return abs(a.cx - b.cx) <= _SAMPLES_SAME_PT and 0 < abs(a.cy - b.cy) <= _SAMPLES_ROWS_EMS * size and \
+            (a.shape, a.filled, a.rgb) != (b.shape, b.filled, b.rgb)
+    # (two of different looks one under the other; a legend of one entry
+    # elsewhere on the page set as they are)
+    sure = [(gap, step) for ids, _n, gap, step in found
+            if any(column(symbols[ids[1]], symbols[other[1]], symbols[ids[1]].size) for other, _m, _g, _s in found)]
+    return {i: name for ids, name, gap, step in found for i in ids
+            if any(abs(g - gap) <= _SAMPLES_SAME_PT and abs(st - step) <= _SAMPLES_SAME_PT for g, st in sure)}
+
+
 def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
     """Colour swatches labelled 1, 2, 3, ... stacked in a column - or
     other markers inside a legend's frame, each in a look of its own or
@@ -786,6 +854,15 @@ _ROW_GAP_EMS = 2.0         # each number within 2 font sizes after its key (0.8)
 _ROW_EVEN = 0.1            # evenly spaced within a tenth (0)
 
 
+def _lines_by_level(hlines: Iterable[Line]) -> dict[int, list[Line]]:
+    """Level lines by their rounded level, each under its neighbours' too."""
+    out: dict[int, list[Line]] = {}
+    for ln in set(hlines):
+        for k in (round(ln.pos) - 1, round(ln.pos), round(ln.pos) + 1):
+            out.setdefault(k, []).append(ln)
+    return out
+
+
 def numbered_row(symbols: list[Symbol], texts: list[Text], hlines: Sequence[Line] = ()) -> dict[int, str]:
     """A legend set in a row whose names are whole numbers counting up or
     down (pdf-stress seed 21's 640e97ed4bb0: 5, 4, 3, 2, 1 over a grid of
@@ -797,10 +874,7 @@ def numbered_row(symbols: list[Symbol], texts: list[Text], hlines: Sequence[Line
     if len(digits.items) < _NUMERIC_MIN:
         return {}
     reach = LABEL_LEVEL_EMS * max(t.size for t in digits.items)
-    by_level: dict[int, list[Line]] = {}
-    for ln in set(hlines):
-        for k in (round(ln.pos) - 1, round(ln.pos), round(ln.pos) + 1):
-            by_level.setdefault(k, []).append(ln)
+    by_level = _lines_by_level(hlines)
     by_name: dict[int, tuple[float, int, Text]] = {}       # (the nearest marker before each number)
     for i, s in enumerate(symbols):
         if s.shape in ("bar", "stem", "tick", "tile", "line", "errorbar", "area", *BAND_SHAPES) or not s.rgb:
@@ -892,10 +966,7 @@ def numeric_legend(symbols: list[Symbol], texts: list[Text], known: dict[int, st
     # (the line samples by rounded level, each under its neighbours' too:
     # a marker looks only at those level with it - ThomasBockPhD-073's
     # tens of thousands of markers, each with a sample of its own)
-    by_level: dict[int, list[Line]] = {}
-    for ln in set(hlines):
-        for k in (round(ln.pos) - 1, round(ln.pos), round(ln.pos) + 1):
-            by_level.setdefault(k, []).append(ln)
+    by_level = _lines_by_level(hlines)
     for i, s in enumerate(symbols):
         if s.shape in ("bar", "stem", "tick", "tile", "line", *BAND_SHAPES) or \
                 s.size > _NUMERIC_MAX_PT * _NUMERIC_BIG or not s.rgb:

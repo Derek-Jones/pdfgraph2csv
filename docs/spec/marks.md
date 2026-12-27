@@ -356,7 +356,10 @@ For each symbol, find its graph (section 10) and:
   min(3.5 pt, 0.4 × the smaller side)) — small multiples have tiny panels;
   a shape (not a legend key) with the shape and colour of a legend key is
   kept up to 0.25 × the smaller side (charts with big markers holding an
-  id; ggplot's big white squares behind its keys must not qualify);
+  id; ggplot's big white squares behind its keys must not qualify); a legend key up
+  to 6 pt is kept whatever the plot's size, unless it is white with no
+  outline (ipdps25-1-010: keys of 4.2 and 5.6 pt over plots 31 and 26.5 pt
+  high; keys are about as large in small plots as in large ones);
 * apply `--inside-only` and `--exclude-legend`.
 
 **Dash markers** (logpaper5Rediscoveries-007: Excel's dash marker,
@@ -509,3 +512,9 @@ vertices, so the page gave no points (mpl-line-errorbars).
 text and made only of rings - filled paths of a circle and its concentric
 circular hole (within 0.1 of the size), the outer contour closed for the
 test - is open circle markers, and no letters of a slanted word.
+
+**Full stops** (RankPseudo-RankIndependentObs-065): "." in type 2.5 times
+the tick labels' or more is a filled circle at its ink's middle.
+
+**Halos** (gnuplot): a white disc with a white edge under a smaller mark of
+strokes (a cross, a ring) is its halo, no point.

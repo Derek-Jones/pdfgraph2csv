@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-circle,F−(x),0,-1.48463,0.00170065,black,#131413
+1,1,filled-circle,F−(x),0,-0.788001,0.25037,black,#131413
+1,1,filled-circle,F−(x),0,0.305592,0.507047,black,#131413
+1,1,filled-circle,F−(x),0,1.19684,0.757051,black,#131413
+1,1,filled-circle,F+(x),0,-1.49974,0.255165,black,#131413
+1,1,filled-circle,F+(x),0,-0.810849,0.501611,black,#131413
+1,1,filled-circle,F+(x),0,0.288904,0.753395,black,#131413
+1,1,filled-circle,F+(x),0,1.20327642565,0.99374981072,black,#131413
+1,1,filled-circle,F(x),0,-1.49403,0.125192,black,#131413
+1,1,filled-circle,F(x),0,-0.787998,0.380089,black,#131413
+1,1,filled-circle,F(x),0,0.299397,0.631873,black,#131413
+1,1,filled-circle,F(x),0,1.20130085052,0.87401031169,black,#131413

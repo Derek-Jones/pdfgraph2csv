@@ -239,6 +239,12 @@ if _os.environ.get("PDFPOINTS_CALLS") or _os.environ.get("PDFPOINTS_WATCH") or _
     from .devtools.calls import install as _calls_install
     _calls_install()
 
+if _os.environ.get("PDFPOINTS_RULE_MATCHES") or _os.environ.get("PDFPOINTS_RULES_OFF"):
+    # (a developer tool: how often each rule matches, or what is read
+    # without it - devtools/rule_matches.py, tests/rule_counts.sh)
+    from .devtools.rule_matches import install as _rules_install
+    _rules_install()
+
 from .pipeline import extract
 
 if _os.environ.get("PDFPOINTS_ROLES"):
@@ -255,5 +261,9 @@ if _os.environ.get("PDFPOINTS_TRACE") or _os.environ.get("PDFPOINTS_PROVENANCE")
 if _os.environ.get("PDFPOINTS_MARGINS"):
     from .devtools.margins import attach as _margins_attach
     _margins_attach()
+
+if _os.environ.get("PDFPOINTS_RULE_MATCHES"):
+    from .devtools.rule_matches import attach as _rules_attach
+    _rules_attach()
 
 __all__ = ["extract"]

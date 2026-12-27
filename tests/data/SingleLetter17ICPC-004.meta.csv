@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Perl,1,Distributions of variable name lengths in different programming languages.,,,100,1,15,0,40
+1,2,perl,2,Histograms of single letter names usage in different programming languages.,,,254,a,z,0,100000

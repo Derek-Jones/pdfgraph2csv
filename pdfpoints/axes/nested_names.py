@@ -29,7 +29,7 @@ def _nested(inner: Axis, outer: Axis) -> dict[int, Text] | None:
     and each category between two outer ticks; else None."""
     if inner is outer or not is_nominal(inner) or not is_nominal(outer) or outer["pos"] > inner["pos"] + _TICK_PT:
         return None
-    cuts, ticks = sorted(outer.get("tick_pos") or []), inner.get("tick_pos") or []
+    cuts, ticks = sorted(outer["tick_pos"]), inner["tick_pos"]
     names = sorted(outer["labels"], key=lambda n: n[0][0])
     n = len(inner["labels"])
     if len(cuts) != len(names) + 1 or len(names) < 2 or n < _CATEGORIES_MIN * len(names) or \

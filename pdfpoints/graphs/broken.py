@@ -64,7 +64,7 @@ def _top_piece(a: Axis) -> tuple[float, float, float] | None:
 def _step(a: Axis, above: float = float("-inf")) -> float:
     """The value step between neighbouring labels of axis a (0 if unknown),
     of those above `above`."""
-    vals = sorted(v for (t, v), _tx in a.get("labels") or () if isinstance(v, (int, float)) and t > above)
+    vals = sorted(v for (t, v), _tx in a["labels"] if isinstance(v, (int, float)) and t > above)
     steps = [b - c for c, b in zip(vals, vals[1:]) if b > c]
     return min(steps) if steps else 0.0
 
@@ -161,8 +161,8 @@ def broken_proposals(graphs: list[GraphGeometry], marks: list[tuple[Point, Point
                                 "resid": max(ma.get("resid", 0.0), mb.get("resid", 0.0)),
                                 "range": (mb["a"] * yb["hi"] + mb["b"]) - (ma["a"] * ya["lo"] + ma["b"])}
             y = new_axis({**ya, "hi": yb["hi"], "map": pm,
-                          "labels": [*split_labels(ya.get("labels") or ())[0], *split_labels(yb.get("labels") or ())[0]],
-                          "tick_pos": list(ya.get("tick_pos") or ()) + list(yb.get("tick_pos") or ())})
+                          "labels": [*split_labels(ya["labels"])[0], *split_labels(yb["labels"])[0]],
+                          "tick_pos": list(ya["tick_pos"]) + list(yb["tick_pos"])})
             g: GraphGeometry = {**lo, "y": y, "stretches": [*(lo.get("stretches") or [(ya["lo"], ya["hi"], ma["a"], ma["b"])]),
                                                             (yb["lo"], yb["hi"], mb["a"], mb["b"])],
                                 "rect": (min(lo["rect"][0], up["rect"][0]), lo["rect"][1],

@@ -49,20 +49,25 @@ _BARS_MIN = 6          # bars across a table's columns: six or more (2609.12708v
 _OFF_RULE_PT = 3.0     # a side three points or more from every upright rule (a cell's shading ends at them)
 
 
-def _holds_bars(box: Box, ups: Sequence[float], size: float, page: Page) -> bool:
+def _holds_bars(box: Box, ups: Sequence[float], rows: Sequence[float], size: float, page: Page) -> bool:
     """Do coloured bars lie in the box, six or more, as high as its words
     or higher, each with a side away from every upright rule
     (2609.12708v2-033's stacked bars, their grid lines and axis lines taken
-    for a table's rules and the shares printed on them for its words)?"""
+    for a table's rules and the shares printed on them for its words)?
+    Not the shading behind the words of one row, its heading's (the user's
+    embeddedsystems-study-181105_en-143, blue, 5 pt in from its rules)."""
     from ..parts import filled_rects
     n = 0
+    at: set[int] = set()                   # (the rows they stand in)
     for r in filled_rects(page):
         b, rgb = r["box"], r["path"].fill_rgb
         if rgb is None or min(rgb) > _PALE or b[3] - b[1] < size or b[2] - b[0] < size or \
                 not (box[0] - _SAME_PT <= b[0] and b[2] <= box[2] + _SAME_PT and box[1] <= b[1] and b[3] <= box[3]):
             continue
-        n += any(min(abs(x - u) for u in ups) >= _OFF_RULE_PT for x in (b[0], b[2]))
-    return n >= _BARS_MIN
+        if any(min(abs(x - u) for u in ups) >= _OFF_RULE_PT for x in (b[0], b[2])):
+            n += 1
+            at.add(sum(1 for y in rows if y <= (b[1] + b[3]) / 2))
+    return n >= _BARS_MIN and len(at) > 1
 
 
 def _rules(paths: Sequence[Path], page: Page) -> dict[str, list[tuple[float, float, float]]]:
@@ -87,6 +92,9 @@ def _rules(paths: Sequence[Path], page: Page) -> dict[str, list[tuple[float, flo
                     lo, hi, pos = lo2, hi2, pos2
             rules.append((lo, hi, pos))
     return out
+
+
+_OPEN_UPS_MIN = 3     # rules between columns of a table with none at its sides: three or more (2011.11942v1-014: 6)
 
 
 def cell_tables(paths: Sequence[Path], texts: list[Text], *, page: Page) -> list[Box]:
@@ -120,6 +128,9 @@ def cell_tables(paths: Sequence[Path], texts: list[Text], *, page: Page) -> list
             if lo - _SAME_PT <= p <= hi + _SAME_PT and min(b, y1) > max(a, y0):
                 up.setdefault(round(p), []).append((min(b, y1) - max(a, y0), p))
         ups = distinct_places([v[0][1] for v in up.values() if exact_sum(ln for ln, _ in v) >= _UP_FRAC * (y1 - y0)], _JOIN_PT)
+        if len(ups) >= _OPEN_UPS_MIN and ups[0] - lo > _JOIN_PT and hi - ups[-1] > _JOIN_PT:
+            # (open at both sides, as LaTeX's "c|c|c" is: 2011.11942v1-014)
+            ups = [lo, *ups, hi]
         if len(ups) < _ROWS_MIN or abs(ups[0] - lo) > _JOIN_PT or abs(ups[-1] - hi) > _JOIN_PT:
             continue
         inside = [t for t in texts if t.text.strip() and lo < t.center[0] < hi and y0 < t.center[1] < y1]
@@ -139,6 +150,6 @@ def cell_tables(paths: Sequence[Path], texts: list[Text], *, page: Page) -> list
                 cells += 1
                 held += any(u < t.center[0] < v and a < t.center[1] < b for t in inside)
         if cells >= _CELLS_MIN and held >= _HELD_FRAC * cells and not _holds_curve((lo, y0, hi, y1), paths) and \
-                not _holds_bars((lo, y0, hi, y1), ups, size, page):
+                not _holds_bars((lo, y0, hi, y1), ups, rows, size, page):
             out.append((lo, y0, hi, y1))
     return out

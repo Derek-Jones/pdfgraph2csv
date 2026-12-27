@@ -1,0 +1,27 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,3,bar,Autophase,0,100,Average performance on cBench,1.061827304,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,100,Average performance on cBench,1.097718511,darkcyan,#0570b0
+1,3,bar,Autophase,0,300,Average performance on cBench,1.085978347,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,300,Average performance on cBench,1.12586216,darkcyan,#0570b0
+1,3,bar,Autophase,0,1000,Average performance on cBench,1.109617111,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,1000,Average performance on cBench,1.132141537,darkcyan,#0570b0
+1,3,bar,Autophase,0,100,automotive_bitcount (C1),1.43000057,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,100,automotive_bitcount (C1),1.5800034,darkcyan,#0570b0
+1,3,bar,Autophase,0,300,automotive_bitcount (C1),1.52000226,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,300,automotive_bitcount (C1),1.63999321,darkcyan,#0570b0
+1,3,filled-square,Autophase,1,300,automotive_bitcount (C1),1.93083,lightsteelblue,#bdc9e1
+1,3,bar,Autophase,0,1000,automotive_bitcount (C1),1.58999604,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,1000,automotive_bitcount (C1),1.64999717,darkcyan,#0570b0
+1,3,bar,Autophase,0,100,security_sha (C22),1.029998617,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,100,security_sha (C22),1.155993562,darkcyan,#0570b0
+1,3,filled-square,Citroen (ours),1,100,security_sha (C22),1.35389,darkcyan,#0570b0
+1,3,bar,Autophase,0,300,security_sha (C22),1.059995976,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,300,security_sha (C22),1.169996353,darkcyan,#0570b0
+1,3,bar,Autophase,0,1000,security_sha (C22),1.059995976,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,1000,security_sha (C22),1.169996353,darkcyan,#0570b0
+1,3,bar,Autophase,0,100,telecom_gsm (C26),1.65000604,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,100,telecom_gsm (C26),1.88001268,darkcyan,#0570b0
+1,3,bar,Autophase,0,300,telecom_gsm (C26),1.84001388,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,300,telecom_gsm (C26),2.04000785,darkcyan,#0570b0
+1,3,bar,Autophase,0,1000,telecom_gsm (C26),1.97000543,lightsteelblue,#bdc9e1
+1,3,bar,Citroen (ours),0,1000,telecom_gsm (C26),2.24001086,darkcyan,#0570b0

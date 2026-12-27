@@ -76,6 +76,8 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
         ds = [math.hypot(x - c.cx, y - c.cy) for x, y in pts]
         if len(pts) > 2 and max(ds) - min(ds) <= RING_ROUND * max(ds):
             continue                       # (a ring of another kind)
+        if len(pts) == 2 and min(ds) >= (1 - EDGE_SLACK) * c.big and math.dist(*pts) >= 2 * (1 - EDGE_SLACK) * c.big:
+            continue                       # (an axis, right across the ring through its centre: stress-polar-axes)
         key = (tuple(sorted((round(x, 1), round(y, 1)) for x, y in pts)), tuple(round(v, 3) for v in rgb))
         if key in seen:
             k = seen[key]
@@ -212,7 +214,7 @@ def _axis(orient: Orient, box: Box, ticks: Ticks, m: LinearMap | NominalMap) -> 
     lo, hi = (box[0], box[2]) if orient == "x" else (box[1], box[3])
     return new_axis({"orient": orient, "pos": box[1] if orient == "x" else box[0], "lo": lo, "hi": hi,
                      "ticks": ticks, "map": m, "labels": [],
-                     "made_by": "radial"})
+                     "has_line": False, "tick_pos": [], "tick_len": 0.0, "made_by": "radial"})
 
 
 def chart_graph(c: Chart) -> GraphGeometry:

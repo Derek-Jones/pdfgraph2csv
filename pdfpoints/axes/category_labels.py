@@ -18,6 +18,7 @@ from ..model import (
     Orient,
     Path,
     Point,
+    Pt,
     centres_of,
     is_nominal,
     text_copy,
@@ -30,6 +31,7 @@ from ..text.axis_ends import in_text_column
 from ..text.labels import label_anchor, label_middle
 from ..text.titles import PART_LETTER_RE
 from .group_tools import (
+    KEY_BOX_MAX_PT,
     LABEL_LEVEL_EMS,
     LINE_TOL_FRAC,
     hung_over,
@@ -167,7 +169,12 @@ def numbers_between(cs: CatSearch, numbers: list[Label], cats: list[NearLabel]) 
     return max(reach)
 
 
-def _keyed_labels(page: Page) -> set[int]:
+def box_keyed_labels(page: Page) -> set[int]:
+    """The ids of a page's legend entries (_box_keyed), found once."""
+    return page.index.get("labels keyed by a box", page.text_facts.nominal_labels, lambda: _box_keyed(page))
+
+
+def _box_keyed(page: Page) -> set[int]:
     """The ids of the labels with a small filled box just before them, at
     their height - legend entries, not categories (2003.04755v1-024's Java
     ... Ruby, keyed by swatches beside the plot's right side, read as a
@@ -178,6 +185,10 @@ def _keyed_labels(page: Page) -> set[int]:
     user's jrsssc_66_5_893 page 20 (turned a quarter, every label turned,
     a 3-D surface of thousands of small facets) over 10 minutes."""
     paths = page.drawn.paths
+    labels = page.text_facts.nominal_labels
+    # (as large as the largest text's key: mpl-marimekko's, 20 pt wide by
+    # names of 10 pt, on a page a quarter larger)
+    most = max([KEY_BOX_MAX_PT, *(_KEY_SIZES * t.size for t in labels)])
 
     # (filed in a grid of cells by place both ways: indexed by their right
     # sides alone, every frame side's every name looked through a whole
@@ -185,11 +196,10 @@ def _keyed_labels(page: Page) -> set[int]:
     # on its page of 19 panels)
     def by_place(paths: list[Path] = paths) -> BoxGrid[Box]:
         grid: BoxGrid[Box] = BoxGrid(_KEY_CELL_PT)
-        for box in small_filled_boxes(paths):
+        for box in small_filled_boxes(paths, most):
             grid.add(box, box)
         return grid
     keys = page.index.get("small filled boxes by place", paths, by_place)
-    labels = page.text_facts.nominal_labels
     turned_labels = [u for u in labels if u.rotated]
     turned: BoxGrid[int] = BoxGrid(_KEY_CELL_PT)
     for i, u in enumerate(turned_labels):
@@ -263,7 +273,7 @@ def labels_beside(cs: CatSearch) -> tuple[list[NearLabel], list[Label]]:
         if orient == "x" and cs.least < CATS_MIN else []
     near: list[NearLabel] = []
     lone_numbers: list[Label] = []        # (numbers beside an x line: no names, unless alone)
-    keyed: set[int] | None = None        # (the labels with a legend key before them: _keyed_labels)
+    keyed: set[int] | None = None        # (the labels with a legend key before them: box_keyed_labels)
     gap_ems = CAT_GAP_X_EMS if orient == "x" else _CAT_GAP_Y_EMS
     for t in _within_reach(cs, gap_ems) if orient == "y" and not cs.middles else page.text_facts.nominal_labels:
         # (beside the line first: the cheapest test, failed by nearly every
@@ -293,8 +303,7 @@ def labels_beside(cs: CatSearch) -> tuple[list[NearLabel], list[Label]]:
         # keyed by swatches beside the plot's right side, read as a
         # category y axis there
         if keyed is None:
-            keyed = page.index.get("labels keyed by a box", page.text_facts.nominal_labels,
-                                   lambda: _keyed_labels(page))
+            keyed = box_keyed_labels(page)
         if id(t) in keyed:
             continue
         lo2, hi2 = (b[1], b[3]) if orient == "x" else (b[0], b[2])
@@ -458,10 +467,10 @@ def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
     # its middle is the plot's - pdf-stress seed 20's e1175643466f, 3.5 pt)
     for a in cs.axes:
         if a["orient"] != orient and 0 < (over := a["pos"] - lo) <= _LONE_TICK_LEN_PT and \
-                abs(over - (a.get("tick_len") or 0.0)) <= 0.1:
+                abs(over - a["tick_len"]) <= 0.1:
             lo = a["pos"]
         elif orient == "x" and a["orient"] == "y" and 0 < (over := hi - a["pos"]) <= _LONE_TICK_LEN_PT and \
-                abs(over - (a.get("tick_len") or 0.0)) <= 0.1:
+                abs(over - a["tick_len"]) <= 0.1:
             hi = a["pos"]            # (the scale at the right: stress-mpl-one-bar-right)
     # (or by unlabelled ticks, no axis: the side of the plot's frame or
     # ground, the same case's second panel)
@@ -733,7 +742,7 @@ class _JoinedWord:
     """A category's word being joined from its pieces: their box, the
     nearest one's gap from the line, the first one's size and place."""
     bbox: Box
-    gap: float
+    gap: Pt
     size: float
     items: list[Label]
     c: float

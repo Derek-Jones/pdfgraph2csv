@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Prior sample from IBP,10,Three samples from the two-parameter Indian buffet process with α = 10 and β = 0.2,,,2858,0,160,0,100

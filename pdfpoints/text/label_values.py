@@ -10,12 +10,13 @@ import re
 from typing import cast
 
 from ..model import (
+    Label,
     Orient,
     ScaleTicks,
     Text,
     number_of,
 )
-from ..parse import SHORT_YEAR_RE, duration_parts
+from ..parse import SHORT_YEAR_RE, duration_parts, month_index
 
 
 def duration_axis(pairs: ScaleTicks) -> tuple[ScaleTicks, ScaleTicks | None] | None:
@@ -74,6 +75,8 @@ def month_day_axis(pairs: ScaleTicks) -> ScaleTicks:
     items = getattr(pairs, "items", None)
     if not items or len(items) != len(pairs) or len(items) < _MONTH_DAY_MIN:
         return pairs
+    if (named := _named_month_days([tx.text.strip() for tx in items], [v for _c, v in pairs])) is not None:
+        return _as_months(pairs, items, *named, marked=False)
     ms = [_MONTH_DAY_RE.match(tx.text.strip()) for tx in items]
     if not all(ms):
         return pairs
@@ -94,6 +97,35 @@ def month_day_axis(pairs: ScaleTicks) -> ScaleTicks:
         mo, dy = b, a
     else:
         return pairs
+    return _as_months(pairs, items, mo, dy)
+
+
+NAMED_DAY_RE = re.compile(r"([A-Za-z]{3,9})\.? ?(\d\d)")
+_WEEK_DAYS = 7          # b4a14c9e1565 (pdf-stress seed 23): "Jan 06", "Jan 13" ... a week apart
+
+
+def _named_month_days(texts: list[str], years: list[float]) -> tuple[list[int], list[int]] | None:
+    """The months and days of labels "Jan 01", "Jan 15", "Feb 01" (base R's
+    axis.Date over a month or two: pdf-stress seed 23's 59aed4ca37ca, read
+    as January 2001, January 2015 ...): a day after each month's name, no
+    year, when as years they go back along the axis and as days they do
+    not, or are the weeks of one month."""
+    ms = [NAMED_DAY_RE.fullmatch(t) for t in texts]
+    found = [(mi + 1, int(m.group(2))) for m in ms if m is not None and (mi := month_index(m.group(1))) is not None]
+    if len(found) != len(texts) or any(not 1 <= d <= _MONTH_LENGTHS[m - 1] for m, d in found):
+        return None
+    steps = [((b[0] - a[0]) % 12, b[1] - a[1]) for a, b in zip(found, found[1:])]
+    onward = all(m > 0 or d > 0 for m, d in steps)
+    back = any(b <= a for a, b in zip(years, years[1:]))
+    if not onward or not back and set(steps) != {(0, _WEEK_DAYS)}:
+        return None
+    return [m for m, _d in found], [d for _m, d in found]
+
+
+def _as_months(pairs: ScaleTicks, items: list[Label], mo: list[int], dy: list[int], *, marked: bool = True) -> ScaleTicks:
+    """The labels as months, January 0, each day its share of its month;
+    `marked` as months, for compose_month_axis to give their year (not
+    where a month comes twice: that would be the next year's)."""
     out, wrap = [], 0
     for i, ((c, _), m, d) in enumerate(zip(pairs, mo, dy)):
         if i and m < mo[i - 1]:
@@ -101,7 +133,7 @@ def month_day_axis(pairs: ScaleTicks) -> ScaleTicks:
         out.append((c, wrap + m - 1 + (d - 1) / _MONTH_LENGTHS[m - 1]))
     # (the labels themselves marked as months - kept, not copied: the
     # label checks know them by identity, stages/validate.py)
-    for tx, m in zip(items, mo):
+    for tx, m in zip(items, mo) if marked else ():
         cast(Text, tx).month = m - 1
     return ScaleTicks(out, pairs.angles, items)
 

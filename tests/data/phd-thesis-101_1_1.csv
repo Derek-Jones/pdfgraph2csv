@@ -1,0 +1,11 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,App/Lib code,0,56,Tag,salmon,#f8766d,
+1,1,bar,App/Lib code,0,61,StaticResource,salmon,#f8766d,61
+1,1,bar,Test code,0,61,Tag,limegreen,#00ba38,
+1,1,bar,Generated code,0,63,Tag,cornflowerblue,#619cff,63
+1,1,bar,App/Lib code,0,237,LookupById,salmon,#f8766d,
+1,1,bar,Test code,0,295,LookupById,limegreen,#00ba38,
+1,1,bar,Generated code,0,435,LookupById,cornflowerblue,#619cff,435
+1,1,filled-square,App/Lib code,1,497.9,LookupById,salmon,#f8766d,
+1,1,filled-square,Test code,1,497.9,StaticResource,limegreen,#00ba38,
+1,1,filled-square,Generated code,1,497.9,StaticResource,cornflowerblue,#619cff,

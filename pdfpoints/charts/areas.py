@@ -8,8 +8,20 @@ import bisect
 import math
 
 from ..geometry import flatten_subpath, height, inside_rect, vertices, width
-from ..model import RGB, AreaPoint, Box, GraphOut, Path, Point, Shape, Subpath, Symbol
+from ..model import (
+    RGB,
+    AreaPoint,
+    Box,
+    GraphOut,
+    Path,
+    Point,
+    Pt,
+    Shape,
+    Subpath,
+    Symbol,
+)
 from .common import LINE_TOL_FRAC
+from .lines.shared import level_trend, trend_bands
 
 _BAND_MIN_SEGS = 20    # a band's outline has 20 segments or more
 _BAND_STEP_PT = 0.01   # band vertices apart by 0.01 pt
@@ -126,9 +138,9 @@ def _paired_edges(pts: list[Point]) -> BandChain | None:
     return None
 
 
-def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POINTS,
+def band_chains(p: Path, rect: Box, tol: Pt, min_points: int = _BAND_MIN_POINTS,
                  inside: bool = True, repeats: bool = False, smoothed: bool = False,
-                 curves_frac: float = _BAND_CURVES_FRAC) -> BandChain | None:
+                 curves_frac: float = _BAND_CURVES_FRAC, span_frac: float = _BAND_SPAN_FRAC) -> BandChain | None:
     """A filled path that is one band of a stacked area chart: a closed
     polygon of straight segments running left to right along one edge and
     back along the other at the same x positions (plotly / matplotlib
@@ -234,7 +246,7 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
     clip: Box | None = c if c is not None and inside_rect(rect, c[0], c[1], tol) and \
         inside_rect(rect, c[2], c[3], tol) else None
     if inside:
-        if xs[-1] - xs[0] < _BAND_SPAN_FRAC * (x1 - x0) or not all(
+        if xs[-1] - xs[0] < span_frac * (x1 - x0) or not all(
                 inside_rect(rect, q[0], q[1], tol) or (clip is not None and not inside_rect(clip, q[0], q[1], tol))
                 for q in pts):
             return None
@@ -244,6 +256,8 @@ def band_chains(p: Path, rect: Box, tol: float, min_points: int = _BAND_MIN_POIN
 
 
 _BAND_SAME_PT = 0.05  # bands share an edge within 0.05 pt
+_STACK_SPAN_FRAC = 0.05  # and a twentieth of the plot wide or more (pdf-stress seed 1, 98c37ff7033f: 0.09)
+_STACK_NARROW_POINTS = 5  # one narrower than half the plot: 5 x positions or more (98c37ff7033f: 7)
 _STACK_MIN_POINTS = 3  # stacked bands: 3 x positions or more (pdf-stress seed 20, 7ccb0a8abd4c: 3)
 
 
@@ -251,6 +265,12 @@ _STACK_MIN_POINTS = 3  # stacked bands: 3 x positions or more (pdf-stress seed 2
 def _same_run(u: list[float], v: list[float]) -> bool:
     """Two runs of coordinates alike, point for point (within 0.05 pt)."""
     return len(u) == len(v) and all(abs(s - t) <= _BAND_SAME_PT for s, t in zip(u, v))
+
+
+def _area_points(bands: list[tuple[Path, BandChain]]) -> list[Symbol]:
+    """Each band's top as points, each with the band's bottom under it."""
+    return [AreaPoint(shape="area", cx=x, cy=t, size=0.0, filled=True, rgb=p.fill_rgb, idx=p.idx, base_y=b)
+            for p, ch in bands for x, t, b in zip(*_without_padding(*ch))]
 
 
 def _on_another_band(p: Path, ch: BandChain, bands: list[tuple[Path, BandChain]]) -> bool:
@@ -287,6 +307,7 @@ def _same_edge(xs: list[float], ys: list[float], xs2: list[float], ys2: list[flo
 _PAD_FRAC = 0.02        # ggplot2's stat_align padding: a vertex within 2% of its other step from a neighbour (seed 16's 77ed31ccaa6d)
 _THIRDS_MIN = 4         # four vertices of its own or more (d3249ff90088: 25)
 _PAD_LINE_PT = 0.05     # on the straight piece between its neighbours within 0.05 pt; steps under it none
+_PAD_LINE_FRAC = 1 / 4000  # or a 4000th of the band's length: a drawing enlarged (stress-gg-area-stack)
 
 
 def _padded_by_thirds(xs: list[float], top: list[float], bot: list[float]) -> range | None:
@@ -297,16 +318,17 @@ def _padded_by_thirds(xs: list[float], top: list[float], bot: list[float]) -> ra
     vertex between two as far off, those between on the straight pieces, the
     ends of no thickness.  None if the band is not so."""
     n = len(xs)
-    if n < _THIRDS_MIN * 3 or n % 3 or abs(top[0] - bot[0]) > _PAD_LINE_PT or abs(top[-1] - bot[-1]) > _PAD_LINE_PT:
+    line = max(_PAD_LINE_PT, _PAD_LINE_FRAC * (xs[-1] - xs[0]))
+    if n < _THIRDS_MIN * 3 or n % 3 or abs(top[0] - bot[0]) > line or abs(top[-1] - bot[-1]) > line:
         return None
     data = range(1, n, 3)
     d = xs[1] - xs[0]
-    if any(abs(xs[i] - xs[i - 1] - d) > _PAD_LINE_PT or abs(xs[i + 1] - xs[i] - d) > _PAD_LINE_PT for i in data):
+    if any(abs(xs[i] - xs[i - 1] - d) > line or abs(xs[i + 1] - xs[i] - d) > line for i in data):
         return None
     for i, j in zip(data, data[1:]):
         for k in (i + 1, j - 1):
             f = (xs[k] - xs[i]) / (xs[j] - xs[i])
-            if any(abs(v[i] + f * (v[j] - v[i]) - v[k]) > _PAD_LINE_PT for v in (top, bot)):
+            if any(abs(v[i] + f * (v[j] - v[i]) - v[k]) > line for v in (top, bot)):
                 return None
     return data
 
@@ -324,6 +346,7 @@ def _without_padding(xs: list[float], top: list[float], bot: list[float]) -> tup
     n = len(xs)
     if n < 4:
         return xs, top, bot
+    line = max(_PAD_LINE_PT, _PAD_LINE_FRAC * (xs[-1] - xs[0]))
 
     def step(i: int, j: int) -> float:
         return abs(xs[j] - xs[i])
@@ -335,17 +358,17 @@ def _without_padding(xs: list[float], top: list[float], bot: list[float]) -> tup
     keep = [0]
     for i in range(1, n - 1):
         a, b = step(i - 1, i), step(i, i + 1)
-        if min(a, b) <= _PAD_LINE_PT or min(a, b) > _PAD_FRAC * max(a, b):
+        if min(a, b) <= line or min(a, b) > _PAD_FRAC * max(a, b):
             keep.append(i)
             continue
         f = (xs[i] - xs[i - 1]) / (xs[i + 1] - xs[i - 1])
-        if not all(abs(v[i - 1] + f * (v[i + 1] - v[i - 1]) - v[i]) <= _PAD_LINE_PT for v in (top, bot)):
+        if not all(abs(v[i - 1] + f * (v[i + 1] - v[i - 1]) - v[i]) <= line for v in (top, bot)):
             keep.append(i)
     keep.append(n - 1)
     # (then the ends, against their neighbour's next step)
     if len(keep) >= 4:
         for e, j, k in ((keep[0], keep[1], keep[2]), (keep[-1], keep[-2], keep[-3])):
-            if _PAD_LINE_PT < step(e, j) <= _PAD_FRAC * step(j, k) and abs(top[e] - bot[e]) <= _PAD_LINE_PT:
+            if line < step(e, j) <= _PAD_FRAC * step(j, k) and abs(top[e] - bot[e]) <= line:
                 keep.remove(e)
     if len(keep) == n or len(keep) < 2:
         return xs, top, bot
@@ -369,17 +392,18 @@ def find_stacked_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
         # is evidence enough - pdf-stress's stacked areas of 7 years,
         # matplotlib's stackplot and Octave's area(), stacked-area-mpl-
         # a36e909a5038 and stacked-area-octave-e8716aac8668)
-        ch = band_chains(p, rect, tol, min_points=_STACK_MIN_POINTS)
+        ch = band_chains(p, rect, tol, min_points=_STACK_MIN_POINTS, span_frac=_STACK_SPAN_FRAC)
         if ch:
             bands.append((p, ch))
 
     stacked = [(p, ch) for p, ch in bands if _on_another_band(p, ch, bands)]
-    out: list[Symbol] = []
-    for p, ch in stacked:
-        for x, t, b in zip(*_without_padding(*ch)):
-            out.append(AreaPoint(shape="area", cx=x, cy=t, size=0.0, filled=True,
-                        rgb=p.fill_rgb, idx=p.idx, base_y=b))
-    return out
+    # (over less than half the plot only on its foot: 98c37ff7033f's upper
+    # panel, on the x scale of the one below it)
+    if stacked and max(ch[0][-1] - ch[0][0] for _, ch in stacked) < _BAND_SPAN_FRAC * width(rect) and not any(
+            len(ch[0]) >= _STACK_NARROW_POINTS and max(ch[2]) - rect[1] <= _BASE_SAME_PT and
+            rect[1] - min(ch[2]) <= _BASE_SAME_PT for _, ch in stacked):
+        return []
+    return _area_points(stacked)
 
 
 _BASE_FLAT_PT = 0.05    # areas on a baseline: each bottom level within 0.05 pt
@@ -437,12 +461,7 @@ def find_baseline_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     if max(ch[2][0] for _, ch in bands) - min(ch[2][0] for _, ch in bands) > _BASE_SAME_PT or \
             any(_on_another_band(p, ch, bands) for p, ch in bands):
         return []
-    out: list[Symbol] = []
-    for p, ch in bands:
-        for x, t, b in zip(*_without_padding(*ch)):
-            out.append(AreaPoint(shape="area", cx=x, cy=t, size=0.0, filled=True,
-                        rgb=p.fill_rgb, idx=p.idx, base_y=b))
-    return out
+    return _area_points(bands)
 
 
 _CI_MIN_POINTS = 5      # a confidence band has 5 x positions or more
@@ -503,7 +522,7 @@ def _line_inside(p: Path, ch: BandChain, paths: list[Path]) -> bool:
     return False
 
 
-def _line_through(p: Path, ch: BandChain, paths: list[Path], tol: float) -> bool:
+def _line_through(p: Path, ch: BandChain, paths: list[Path], tol: Pt) -> bool:
     """Does a stroked line of band p's fill colour (or of the colour it is a
     tint of) have a vertex at each of
     the band's x positions (within tol), between its edges?"""
@@ -569,7 +588,10 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
     for p, (xs, top, bot) in bands:
         if _on_another_band(p, (xs, top, bot), bands):
             continue                      # a stacked area chart's band
-        if max(top) - min(top) <= _CI_FLAT_PT or max(bot) - min(bot) <= _CI_FLAT_PT:
+        own = trend_bands([p])
+        if (max(top) - min(top) <= _CI_FLAT_PT or max(bot) - min(bot) <= _CI_FLAT_PT) and not any(
+                q.stroke and not q.fill and q.stroke_rgb == p.fill_rgb and len(q.subpaths) == 1 and
+                level_trend(vertices(q.subpaths[0]), q.stroke_rgb, own) for q in paths):
             continue                      # filled down to a baseline: an area
         if 2 * sum(1 for t, b in zip(top, bot) if t - b >= _CI_TOUCH_PT) < len(xs) and not (
                 _traced_tops([(p, (xs, top, bot))], paths) and _traced_tops([(p, (xs, bot, top))], paths)):

@@ -8,7 +8,6 @@ claude/pdf-combos-2026-12-11.md, drawn again 2026-12-22)."""
 from __future__ import annotations
 
 import collections
-import math
 from collections.abc import Sequence
 from typing import NamedTuple
 
@@ -19,12 +18,13 @@ from ..geometry import (
     mid_x,
     mid_y,
     path_bbox,
+    quarter_of,
     rects_gap,
     transform_box,
     union_box,
 )
 from ..graphs import graph_rotation
-from ..model import QUARTERS, Axis, Box, GraphGeometry, Path, Point, Text, Turn, up_of
+from ..model import Axis, Box, GraphGeometry, Path, Point, Text, Turn
 from ..model.basic import resolve_named_tuple
 from ..page import Page
 from ..parse import plain_number
@@ -45,16 +45,6 @@ class TurnedPart(NamedTuple):
 resolve_named_tuple(TurnedPart, globals())
 
 
-def _way(t: Text) -> Turn | None:
-    """The quarter turn a text reads at, None for a slanted one."""
-    ux, uy = up_of(t)
-    if not (ux or uy):
-        return None
-    a = math.degrees(math.atan2(-ux, uy))
-    r = min(QUARTERS, key=lambda r: abs((a - r + 180) % 360 - 180))
-    return r if abs((a - r + 180) % 360 - 180) <= _LEVEL_DEG else None
-
-
 def _middle(t: Text) -> Point:
     """The middle of a text as shown (no box is made of it yet)."""
     return (t.p0[0] + t.p1[0]) / 2, (t.p0[1] + t.p1[1]) / 2
@@ -70,7 +60,7 @@ def turned_parts(it: Interpreter, graphs: Sequence[GraphGeometry]) -> list[Turne
     for box, turn in it.turned_forms:
         if any(encloses(p.box, box) for p in boxes) or any(rects_gap(box, g["rect"]) == 0 for g in graphs):
             continue
-        inside = [(t, _way(t)) for t in it.texts if t.text.strip() and _in(box, _middle(t))]
+        inside = [(t, quarter_of(t, _LEVEL_DEG)) for t in it.texts if t.text.strip() and _in(box, _middle(t))]
         chars: collections.Counter[int | None] = collections.Counter()
         for t, r in inside:
             chars[r] += len(t.text.strip())
@@ -100,7 +90,7 @@ def _labels_way(a: Axis) -> Turn | None:
     unread or slanted ones."""
     # (outlined numbers of a few digits read upside down as well: "0" and
     # "1" of LogicProbPragSyllogistic_Reasoning-013)
-    ways = {_way(tx) if isinstance(tx, Text) and not (tx.outlined and _way(tx) == 180) else None for _, tx in a.get("labels") or ()}
+    ways = {quarter_of(tx, _LEVEL_DEG) if isinstance(tx, Text) and not (tx.outlined and quarter_of(tx, _LEVEL_DEG) == 180) else None for _, tx in a["labels"]}
     return ways.pop() if len(ways) == 1 else None
 
 
@@ -133,7 +123,7 @@ def turned_figures(graphs: Sequence[GraphGeometry], texts: Sequence[Text], *, pa
             boxes = [e for e in boxes if e not in near] + [
                 (union_box([g["rect"], *(b for b, _ in near)]), [g, *(h for _, hs in near for h in hs)])]
         for box, mine in boxes:
-            around = [t for t in texts if t.text.strip() and (_way(t) or turn == -90)]
+            around = [t for t in texts if t.text.strip() and (quarter_of(t, _LEVEL_DEG) or turn == -90)]
             grown = True
             while grown:
                 reach = [t for t in around if rects_gap(box, t.bbox) <= _REACH_EMS * t.size]
@@ -142,8 +132,8 @@ def turned_figures(graphs: Sequence[GraphGeometry], texts: Sequence[Text], *, pa
                 box = union_box([box, *(t.bbox for t in reach)])
             box = (box[0] - _PAD_PT, box[1] - _PAD_PT, box[2] + _PAD_PT, box[3] + _PAD_PT)
             inside = [t for t in texts if t.text.strip() and _in(box, t.center)]
-            level = [t for t in inside if _way(t) == 0]
-            if turn == 90 and (level or not (any(_way(t) == 180 for t in inside) or all(_labels_right(g) for g in mine))):
+            level = [t for t in inside if quarter_of(t, _LEVEL_DEG) == 0]
+            if turn == 90 and (level or not (any(quarter_of(t, _LEVEL_DEG) == 180 for t in inside) or all(_labels_right(g) for g in mine))):
                 continue
             if turn == -90 and len(level) > len(mine):
                 continue                    # (the title of each graph's y axis alone reads level)
@@ -154,7 +144,7 @@ def turned_figures(graphs: Sequence[GraphGeometry], texts: Sequence[Text], *, pa
 
 def _labels_right(g: GraphGeometry) -> bool:
     """Do the labels of the graph's upright axis stand right of its line?"""
-    at = [tx.center[0] for _, tx in g["y"].get("labels") or ()]
+    at = [tx.center[0] for _, tx in g["y"]["labels"]]
     return bool(at) and median(at) > g["y"]["pos"]
 
 

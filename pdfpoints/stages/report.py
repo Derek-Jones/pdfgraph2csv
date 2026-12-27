@@ -9,7 +9,7 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Callable, cast
 
-from ..geometry import exact_sum, mid_x, mid_y, path_bbox
+from ..geometry import exact_sum, mid_x, mid_y, overlap_area, path_bbox, rect_area
 from ..graphs.figures import describe, page_figures
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
@@ -63,7 +63,7 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
             if not a:
                 continue
             m = a["map"]
-            parts.append(f'{k}: {a.get("made_by", "?")}, {m["kind"]}, {len(a.get("labels") or ())} labels{(", shared" if a.get("shared") else "")}')
+            parts.append(f'{k}: {a.get("made_by", "?")}, {m["kind"]}, {len(a["labels"])} labels{(", shared" if a.get("shared") else "")}')
         if told.get(i):
             parts.append("figure: " + ", ".join(told[i]))
         if g.get("checks"):
@@ -76,8 +76,8 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
 
 def _axis_brief(a: Axis) -> str:
     """One axis as the why lines give it: "y: ticks, linear, 4 labels"."""
-    m = a.get("map")
-    return f'{a["orient"]}: {a.get("made_by", "?")}, {m["kind"] if m else "?"}, {len(a.get("labels") or ())} labels'
+    m = a["map"]
+    return f'{a["orient"]}: {a.get("made_by", "?")}, {m["kind"]}, {len(a["labels"])} labels'
 
 
 def _axis_key(a: Axis) -> tuple[str, float, float, float]:
@@ -116,6 +116,12 @@ def _gap_to(r: Box, t: Text) -> float:
     return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
 
 
+def _with_labels(g: GraphOut) -> Box:
+    """A graph's plot with the labels of its own y scale."""
+    r = g["rect"]
+    return (min([r[0], *(tx.bbox[0] for _p, tx in g["y"]["labels"] if label_box(tx))]), r[1], r[2], r[3])
+
+
 def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInfo, *, page: Page | None = None) -> None:
     """The description (title) of each numbered graph's x and y axes, for
     --namecol: info.axis_names[(page, graph)] = (x name, y name), ""
@@ -130,7 +136,7 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
     title and strips); a figure caption ("Fig. 5. ...", 2308.08991-009)
     or a line of more than 12 words ("Source: ...") is no title.  A
     second scale's too, along the top or at the right: the name of its
-    column (info.twin_names: (top name, right name))."""
+    column (info.twin_names: (top name, right name, a third scale's))."""
     names = info.axis_names
     grids: dict[str | None, list[GraphOut]] = {}
     for g in graphs:
@@ -162,13 +168,22 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
             # (or the description at the axis's end: 2001.10488v4-210's "n"
             # and "MS(4)", set there by Mathematica - text.axis_ends)
             end = end_description(g["x"] if k == "x" else g["y"], texts) if titled is None else ""
+            # (a title set flush left stands over the y axis too: the graph's,
+            # where the axis is described beside it - pdf-stress's 3f58d2b54893)
+            if end and k == "y" and end == g.get("title"):
+                end = _axis_name(axes, box, others, texts, page) or end
             got.append(titled[i] if titled is not None else end or _axis_name(axes, box, others, texts, page))
         names[(pno, g["no"])] = (got[0], got[1])
         # (a second scale, along the top or at the right: its column's name)
         if "x2" in g or "y2" in g:
             top = _axis_name([g["x2"]], g["rect"], others, texts, page) if "x2" in g else ""
-            right = _axis_name([g["y2"]], g["rect"], others, texts, page) if "y2" in g else ""
-            info.twin_names[(pno, g["no"])] = (top, right)
+            # (the next panel's own description, left of its labels, is none
+            # of this one's right scale: n9qCEP9fd2QoJRYZr-010's
+            # "Throughput, ×100000 (operations/s)")
+            beside = [(_with_labels(h), "y2" in h, "x2" in h) for h in cells if h is not g]
+            right = _axis_name([g["y2"]], g["rect"], others + beside, texts, page) if "y2" in g else ""
+            outer = _axis_name([g["y3"]], g["rect"], others, texts, page) if "y3" in g else ""
+            info.twin_names[(pno, g["no"])] = (top, right, outer)
 
 
 def _titled_side(r: Box, right: bool, top: bool, t: Text, orient: Orient) -> bool:
@@ -196,7 +211,7 @@ def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]],
         return between.pop()
     x0, y0, x1, y1 = box
     a = axis_copy(min(axes, key=lambda a: a["pos"]),
-                  labels=cast("Any", [lab for a in axes for lab in a.get("labels") or ()]))   # (of either kind: only their texts are read)
+                  labels=cast("Any", [lab for a in axes for lab in a["labels"]]))   # (of either kind: only their texts are read)
     if a["orient"] == "x":
         a["lo"], a["hi"], mid = x0, x1, 0.5 * (y0 + y1)
     else:
@@ -206,7 +221,7 @@ def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]],
     # diss_finalfinal-067's "CWE-664", 9 pt right of the left plot, 3 pt
     # left of its own labels "0" ... "75", 20 pt left of its own plot)
     own = box
-    for lab in [tx for ax in axes for _p, tx in ax.get("labels") or () if label_box(tx)]:
+    for lab in [tx for ax in axes for _p, tx in ax["labels"] if label_box(tx)]:
         lb = lab.bbox
         own = (min(own[0], lb[0]), min(own[1], lb[1]), max(own[2], lb[2]), max(own[3], lb[3]))
     words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if t.text.strip() and
@@ -387,13 +402,22 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
     007's figure).  Smaller pictures inside the plot that cover a fifth
     of it together, two or more, are warned of as one (Modern_Directional_
     Statistics-054's tiles).
+    A plot with no points beside one so warned of, a fifth of it under
+    pictures though most of each lies outside it, is one of the same
+    drawing cut into tiles (460-016: twelve scatter plots 38 pt high under
+    35 tiles 67 pt high).
     Made for mpl-rasterised."""
+    left: list[GraphOut] = []
+    warned = False
     for g in graphs:
         cover, pieces = _picture_cover(g, pictures, tiles)
         if cover is not None:
             which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
+            # (a numbered graph has rows: the user asked what of it is read)
+            rest = "; what is drawn beside it as vector graphics is read" if g["no"] else ""
             warn(f"{which}: a picture covers {round(100 * cover)}% of its plot, most likely many data points drawn as "
-                 f"one image (rasterised); they are not read{_place(g)}")
+                 f"one image (rasterised); they are not read{rest}{_place(g)}")
+            warned = True
         else:
             # (pictures in tiles, none a fifth of the plot, a fifth or more
             # together: Modern_Directional_Statistics-054's contours, five
@@ -402,3 +426,12 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
                 which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
                 warn(f"{which}: {len(pieces)} pictures cover {round(100 * min(1.0, exact_sum(pieces)))}% of its plot, most "
                      f"likely data drawn as images (rasterised); what they show is not read")
+                warned = True
+            elif not g["no"]:
+                left.append(g)
+    for g in left if warned else ():
+        r = g["rect"]
+        under = exact_sum(overlap_area(pic["box"], r) for pic in pictures if not one_value(pic["xobj"])) / max(rect_area(r), 1e-9)
+        if under >= _PIC_COVER:
+            warn(f"page {pno}, a graph with no points: parts of pictures cover {round(100 * min(1.0, under))}% of its plot, most "
+                 f"likely data drawn as images (rasterised); what they show is not read{_place(g)}")

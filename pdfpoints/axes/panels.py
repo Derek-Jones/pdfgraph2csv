@@ -74,8 +74,8 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
             continue
         lo, hi, pos = a["lo"], a["hi"], a["pos"]
         perp = hs_dark if a["orient"] == "y" else vs_dark
-        tol = max(GRID_TOL_PT, GROUP_TOL_TICKS * (a.get("tick_len") or 1.0))
-        allpos = sorted(a.get("tick_pos") or [c for c, _ in a["ticks"]])
+        tol = max(GRID_TOL_PT, GROUP_TOL_TICKS * (a["tick_len"] or 1.0))
+        allpos = sorted(a["tick_pos"] or [c for c, _ in a["ticks"]])
         # (a border ends on the axis line: it does not cross it)
         # (nor is a tick of the plot beside it a border, where grid lines stand
         # for the ticks and reach far: pdf-stress seed 13's 807e4c18604d)
@@ -115,9 +115,9 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
             continue
         for b_lo, b_hi, rest in beyond:
             page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": pos, "lo": b_lo, "hi": b_hi,
-                                   "tick_pos": rest, "tick_len": a.get("tick_len")})
+                                   "tick_pos": rest, "tick_len": a["tick_len"]})
         a["lo"], a["hi"] = new_lo, new_hi
-        if a.get("tick_pos"):
+        if a["tick_pos"]:
             a["tick_pos"] = [t for t in a["tick_pos"] if new_lo - PANEL_BORDER_TICKS <= t <= new_hi + PANEL_BORDER_TICKS]
 
 
@@ -153,7 +153,7 @@ def _between_facing_axes(axes: list[Axis], debug: bool, *, page: Page) -> None:
     them there; the stretch between their feet is the axis line, and the
     category labels under it its categories (category_label_ticks_axis)."""
     ys = sorted((a for a in axes if a["orient"] == "y" and a["has_line"] and
-                 a["map"]["kind"] in ("linear", "log") and a.get("labels")),
+                 a["map"]["kind"] in ("linear", "log") and a["labels"]),
                 key=lambda a: (round(a["lo"]), a["pos"]))
 
     def side(a: Axis) -> int:

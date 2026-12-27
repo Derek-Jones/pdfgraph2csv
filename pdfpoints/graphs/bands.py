@@ -23,7 +23,7 @@ _BAND_OVERLAP = 0.5    # graphs found over each other: by half the smaller or mo
 def _label_span(a: Axis) -> tuple[float, float] | None:
     """The stretch of a y axis its labelled ticks cover, or None for fewer
     than two labels."""
-    ps = [c for (c, _v), _tx in a.get("labels") or ()]
+    ps = [c for (c, _v), _tx in a["labels"]]
     return (min(ps), max(ps)) if len(ps) >= 2 else None
 
 

@@ -170,11 +170,11 @@ def _timeline(line: tuple[float, float, float, Path], upright: list[tuple[float,
         foot = min(foot, y)
         labelled: list[NameLabel] = [((x, t.text.strip()), t) for (x, _lo, _hi, _q), (t, _d) in zip(ticks, dates)]
         xa = new_axis({"orient": "x", "pos": y, "lo": x0, "hi": x1, "has_line": True, "made_by": "event_timeline",
-                       "ticks": LabelPairs.of(labelled), "labels": labelled, "tick_pos": [r[0] for r in ticks],
+                       "ticks": LabelPairs.of(labelled), "labels": labelled, "tick_pos": [r[0] for r in ticks], "tick_len": 0.0,
                        "map": {"kind": "nominal", "ticks": [(x, str(v)) for (x, v), _t in labelled],
                                "a": 0.0, "b": 0.0, "n": len(ticks), "resid": 0.0, "range": 1.0}})
-        ya = new_axis({"orient": "y", "pos": x0, "lo": foot, "hi": top, "made_by": "event_timeline",
-                       "ticks": NameTicks([(y, "")], [0.0]), "labels": [],
+        ya = new_axis({"orient": "y", "pos": x0, "lo": foot, "hi": top, "has_line": False, "made_by": "event_timeline",
+                       "ticks": NameTicks([(y, "")], [0.0]), "labels": [], "tick_pos": [], "tick_len": 0.0,
                        "map": {"kind": "nominal", "ticks": [(y, "")], "a": 0.0, "b": 0.0, "n": 1, "resid": 0.0,
                                "range": 1.0}})
         rect: Box = (x0, foot, x1, top)

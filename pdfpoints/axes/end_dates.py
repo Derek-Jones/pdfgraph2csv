@@ -35,7 +35,7 @@ def detect_end_dates(s: AxisSearch) -> None:
     evolution-011's eleven plots, "2017-08", "period", "2021-02": every
     point had come out at one of three names)."""
     for k, a in enumerate(s.axes):
-        if a["orient"] != "x" or not is_nominal(a) or len(a.get("labels") or ()) != 3:
+        if a["orient"] != "x" or not is_nominal(a) or len(a["labels"]) != 3:
             continue
         first, word, last = (t for _, t in a["labels"])
         if not (isinstance(first, Text) and isinstance(word, Text) and isinstance(last, Text)) or \

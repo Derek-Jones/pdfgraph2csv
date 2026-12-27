@@ -290,7 +290,18 @@ quadratic).
   ticks of a colour bar with no outline (2602.04824v1-010: seaborn's
   0 ... 7 read as -0 ... -7).
 
+`Jan 01`, `Jan 15`, `Feb 01` with no year (base R's axis of dates over a month
+or two) are days of their months when, as years, they would go back along the
+axis, or are the weeks of one month: months from 0, each day its share, read
+between the ticks (`label_values._named_month_days`, stress-r-days-no-year).
+
 ### 8.3 Text drawn as outlines
+
+Read besides: a letter, "=" and a number of three glyphs or more, two such on
+the page ("k=0.02": 1707.08356v2-018); ratios, digits either side of two dots,
+three on the page ("1:7": n9qCEP9fd2QoJRYZr-010, `outlined_text/ratios.py`).
+Five or more lone "1"s in a colour nothing else is written in are the dashes of
+a curve, no text (1-s2.0-S0166497225000653-main-018).
 
 Some PDF writers convert every character into a filled path. Then:
 
@@ -504,6 +515,16 @@ letter or two and a number, "g1" of matplotlib's mathtext $C_{g1}$.)
 
 ### 14.1 Title (meta file, `--debug`; not in the points CSV)
 
+* **Accents** (`normalise.accents`): an accent drawn on its own over the
+  first letter of the next text is that letter's (a combining character:
+  2101.10789-010's "λ̃=0.129"); a raised degree sign before C or F, the
+  unit's.
+* **Row labels** (`stages.titles.share_row_labels`): in a figure of two rows
+  or more, as many panels in each, where the first of every row has a title
+  of its own and no other panel has any, each title is its whole row's.
+* A name with a number at its end ("Project P3") is a title when a plot with
+  none above it has one alike but for the number ("Project P1"), though near
+  the x labels above it.
 * A title is not the label of a callout (Bach-PhD-132's "90 % coverage
   SG"): an elbowed leader line (an open stroke of two or three upright or
   level segments) with one end within a font size of either end of the

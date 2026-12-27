@@ -56,7 +56,7 @@ def capped_bars(symbols: list[Symbol], ctx: ChartContext) -> list[Symbol]:
     """Capped error bars with no marker: a group's mean (an "H" on its
     side; charts.errbars.lone_capped_bars)."""
     graphs, page = ctx.graphs, ctx.page
-    symbols += lone_capped_bars(graphs, symbols, ctx.it.paths, lambda s: graph_for_symbol(graphs, s, page=page)[1],
+    symbols += lone_capped_bars(symbols, ctx.it.paths, lambda s: graph_for_symbol(graphs, s, page=page)[1],
                                 page=page)
     return symbols
 

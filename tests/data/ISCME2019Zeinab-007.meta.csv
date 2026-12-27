@@ -1,4 +1,3 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
-1,1,(a) Resolution rate evolution,6,Evolution of the resolution and fixing rate before and after each release. (The red vertical line corresponds to the introduction of the AERI error reporting tool.),matplotlib 3.0.0,matplotlib,36,3.0,4.10,0,1
+1,1,(a) Resolution rate evolution,6,Evolution of the resolution and fixing rate before and after each release. (The red vertical line corresponds to the introduction of the AERI error reporting tool.),matplotlib 3.0.0,matplotlib,106,3.0,4.10,0,1
 1,2,release 3.2,7,Kaplan-Meier survival curve with 95% confidence interval (indicated by the shaded areas) for triaging time before and after each release.,matplotlib 3.0.0,matplotlib,1448,0,300,0,1
-1,3,(b) Fixing rate evolution,6,Evolution of the resolution and fixing rate before and after each release. (The red vertical line corresponds to the introduction of the AERI error reporting tool.),matplotlib 3.0.0,matplotlib,70,3.0,4.10,0,1

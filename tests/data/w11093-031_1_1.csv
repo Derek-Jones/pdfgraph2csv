@@ -1,91 +1,265 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,,0,1889.9512,5.47608,black,#000000
-1,1,line,,0,1890.9503,5.06335,black,#000000
-1,1,line,,0,1891.8487,3.65143,black,#000000
-1,1,line,,0,1893.054,0.201886,black,#000000
-1,1,line,,0,1893.8009,1.27572,black,#000000
-1,1,line,,0,1893.997,1.39884,black,#000000
-1,1,line,,0,1894.8775,1.2487,black,#000000
-1,1,line,,0,1895.9571,11.7504,black,#000000
-1,1,line,,0,1896.9195,3.89872,black,#000000
-1,1,line,,0,1898.115,4.16538,black,#000000
-1,1,line,,0,1898.8952,4.63864,black,#000000
-1,1,line,,0,1899.8698,6.17175,black,#000000
-1,1,line,,0,1900.9158,10.7619,black,#000000
-1,1,line,,0,1902.9925,0.673518,black,#000000
-1,1,line,,0,1903.672,2.05752,black,#000000
-1,1,line,,0,1903.9552,2.30241,black,#000000
-1,1,line,,0,1905.7935,0.936297,black,#000000
-1,1,line,,0,1907.0062,2.42632,black,#000000
-1,1,line,,0,1907.964,0.677421,black,#000000
-1,1,line,,0,1908.9274,1.25376,black,#000000
-1,1,line,,0,1910.0491,4.53073,black,#000000
-1,1,line,,0,1910.8554,2.10241,black,#000000
-1,1,line,,0,1911.9041,2.59526,black,#000000
-1,1,line,,0,1911.9854,1.87035,black,#000000
-1,1,line,,0,1912.1492,2.38202,black,#000000
-1,1,line,,0,1912.9305,0.274236,black,#000000
-1,1,line,,0,1914,2.50115,black,#000000
-1,1,line,,0,1914.651,3.24785,black,#000000
-1,1,line,,0,1914.9327,3.4024,black,#000000
-1,1,line,,0,1916.4866,2.85215,black,#000000
-1,1,line,,0,1918.0639,0.805521,black,#000000
-1,1,line,,0,1919.988,7.87424,black,#000000
-1,1,line,,0,1920.9495,4.53048,black,#000000
-1,1,line,,0,1921.7209,4.08094,black,#000000
-1,1,line,,0,1922.9698,4.78096,black,#000000
-1,1,line,,0,1923.9864,2.44565,black,#000000
-1,1,line,,0,1924.958,4.80709,black,#000000
-1,1,line,,0,1927.0066,4.63268,black,#000000
-1,1,line,,0,1928.9631,8.3279,black,#000000
-1,1,line,,0,1929.872,2.22207,black,#000000
-1,1,line,,0,1931.93,0.472051,black,#000000
-1,1,line,,0,1932.9669,0.948915,black,#000000
-1,1,line,,0,1933.8744,0.927099,black,#000000
-1,1,line,,0,1935.8719,1.57969,black,#000000
-1,1,line,,0,1936.9423,0.753151,black,#000000
-1,1,line,,0,1938.7598,0.355995,black,#000000
-1,1,line,,0,1940.9004,0.239066,black,#000000
-1,1,line,,0,1941.9078,0.239914,black,#000000
-1,1,line,,0,1942.8356,1.31239,black,#000000
-1,1,line,,0,1943.9282,0.796293,black,#000000
-1,1,line,,0,1945.0043,1.22118,black,#000000
-1,1,line,,0,1946.7264,1.23951,black,#000000
-1,1,line,,0,1947.8359,0.922657,black,#000000
-1,1,line,,0,1949.007,1.41863,black,#000000
-1,1,line,,0,1950.8506,1.12506,black,#000000
-1,1,line,,0,1951.8548,0.549545,black,#000000
-1,1,line,,0,1955.8457,1.29543,black,#000000
-1,1,line,,0,1956.9356,0.868705,black,#000000
-1,1,line,,0,1957.891,1.13309,black,#000000
-1,1,line,,0,1960.0896,0.733531,black,#000000
-1,1,line,,0,1960.9619,1.16397,black,#000000
-1,1,line,,0,1961.8017,0.94306,black,#000000
-1,1,line,,0,1963.9224,1.41377,black,#000000
-1,1,line,,0,1965.8703,1.15599,black,#000000
-1,1,line,,0,1966.0602,1.29239,black,#000000
-1,1,line,,0,1967.8195,3.71811,black,#000000
-1,1,line,,0,1968.9836,3.27638,black,#000000
-1,1,line,,0,1969.9734,1.8843,black,#000000
-1,1,line,,0,1971.8653,1.65304,black,#000000
-1,1,line,,0,1974.0635,0.547698,black,#000000
-1,1,line,,0,1977.9107,1.52299,black,#000000
-1,1,line,,0,1978.9798,2.35836,black,#000000
-1,1,line,,0,1979.8342,3.91524,black,#000000
-1,1,line,,0,1980.8786,3.68228,black,#000000
-1,1,line,,0,1982.4002,4.00328,black,#000000
-1,1,line,,0,1984.9308,6.03096,black,#000000
-1,1,line,,0,1987.1432,4.73212,black,#000000
-1,1,line,,0,1987.8165,4.84963,black,#000000
-1,1,line,,0,1988.8922,4.5301,black,#000000
-1,1,line,,0,1990.1287,2.61669,black,#000000
-1,1,line,,0,1990.4661,2.7077,black,#000000
-1,1,line,,0,1990.9915,2.99125,black,#000000
-1,1,line,,0,1994.0106,3.25562,black,#000000
-1,1,line,,0,1995.8792,5.84159,black,#000000
-1,1,line,,0,1997.119,5.76241,black,#000000
-1,1,line,,0,1999.027,11.7471,black,#000000
-1,1,line,,0,1999.9631,7.13347,black,#000000
-1,1,line,,0,2000.7235,7.20096,black,#000000
-1,1,line,,0,2001.9856,3.46152,black,#000000
-1,1,line,,0,2003.0094,2.38487,black,#000000
+1,1,line,Total reallocation (right scale),0,1889.9512,5.47608,black,#000000
+1,1,line,Total reallocation (right scale),0,1890.9503,5.06335,black,#000000
+1,1,line,Total reallocation (right scale),0,1891.8487,3.65143,black,#000000
+1,1,line,Total reallocation (right scale),0,1893.054,0.201886,black,#000000
+1,1,line,Total reallocation (right scale),0,1893.8009,1.27572,black,#000000
+1,1,line,Total reallocation (right scale),0,1893.997,1.39884,black,#000000
+1,1,line,Total reallocation (right scale),0,1894.8775,1.2487,black,#000000
+1,1,line,Total reallocation (right scale),0,1895.9571,11.7504,black,#000000
+1,1,line,Total reallocation (right scale),0,1896.9195,3.89872,black,#000000
+1,1,line,Total reallocation (right scale),0,1898.115,4.16538,black,#000000
+1,1,line,Total reallocation (right scale),0,1898.8952,4.63864,black,#000000
+1,1,line,Total reallocation (right scale),0,1899.8698,6.17175,black,#000000
+1,1,line,Total reallocation (right scale),0,1900.9158,10.7619,black,#000000
+1,1,line,Total reallocation (right scale),0,1902.9925,0.673518,black,#000000
+1,1,line,Total reallocation (right scale),0,1903.672,2.05752,black,#000000
+1,1,line,Total reallocation (right scale),0,1903.9552,2.30241,black,#000000
+1,1,line,Total reallocation (right scale),0,1905.7935,0.936297,black,#000000
+1,1,line,Total reallocation (right scale),0,1907.0062,2.42632,black,#000000
+1,1,line,Total reallocation (right scale),0,1907.964,0.677421,black,#000000
+1,1,line,Total reallocation (right scale),0,1908.9274,1.25376,black,#000000
+1,1,line,Total reallocation (right scale),0,1910.0491,4.53073,black,#000000
+1,1,line,Total reallocation (right scale),0,1910.8554,2.10241,black,#000000
+1,1,line,Total reallocation (right scale),0,1911.9041,2.59526,black,#000000
+1,1,line,Total reallocation (right scale),0,1911.9854,1.87035,black,#000000
+1,1,line,Total reallocation (right scale),0,1912.1492,2.38202,black,#000000
+1,1,line,Total reallocation (right scale),0,1912.9305,0.274236,black,#000000
+1,1,line,Total reallocation (right scale),0,1914,2.50115,black,#000000
+1,1,line,Total reallocation (right scale),0,1914.651,3.24785,black,#000000
+1,1,line,Total reallocation (right scale),0,1914.9327,3.4024,black,#000000
+1,1,line,Total reallocation (right scale),0,1916.4866,2.85215,black,#000000
+1,1,line,Total reallocation (right scale),0,1918.0639,0.805521,black,#000000
+1,1,line,Total reallocation (right scale),0,1919.988,7.87424,black,#000000
+1,1,line,Total reallocation (right scale),0,1920.9495,4.53048,black,#000000
+1,1,line,Total reallocation (right scale),0,1921.7209,4.08094,black,#000000
+1,1,line,Total reallocation (right scale),0,1922.9698,4.78096,black,#000000
+1,1,line,Total reallocation (right scale),0,1923.9864,2.44565,black,#000000
+1,1,line,Total reallocation (right scale),0,1924.958,4.80709,black,#000000
+1,1,line,Total reallocation (right scale),0,1927.0066,4.63268,black,#000000
+1,1,line,Total reallocation (right scale),0,1928.9631,8.3279,black,#000000
+1,1,line,Total reallocation (right scale),0,1929.872,2.22207,black,#000000
+1,1,line,Total reallocation (right scale),0,1931.93,0.472051,black,#000000
+1,1,line,Total reallocation (right scale),0,1932.9669,0.948915,black,#000000
+1,1,line,Total reallocation (right scale),0,1933.8744,0.927099,black,#000000
+1,1,line,Total reallocation (right scale),0,1935.8719,1.57969,black,#000000
+1,1,line,Total reallocation (right scale),0,1936.9423,0.753151,black,#000000
+1,1,line,Total reallocation (right scale),0,1938.7598,0.355995,black,#000000
+1,1,line,Total reallocation (right scale),0,1940.9004,0.239066,black,#000000
+1,1,line,Total reallocation (right scale),0,1941.9078,0.239914,black,#000000
+1,1,line,Total reallocation (right scale),0,1942.8356,1.31239,black,#000000
+1,1,line,Total reallocation (right scale),0,1943.9282,0.796293,black,#000000
+1,1,line,Total reallocation (right scale),0,1945.0043,1.22118,black,#000000
+1,1,line,Total reallocation (right scale),0,1946.7264,1.23951,black,#000000
+1,1,line,Total reallocation (right scale),0,1947.8359,0.922657,black,#000000
+1,1,line,Total reallocation (right scale),0,1949.007,1.41863,black,#000000
+1,1,line,Total reallocation (right scale),0,1950.8506,1.12506,black,#000000
+1,1,line,Total reallocation (right scale),0,1951.8548,0.549545,black,#000000
+1,1,line,Total reallocation (right scale),0,1955.8457,1.29543,black,#000000
+1,1,line,Total reallocation (right scale),0,1956.9356,0.868705,black,#000000
+1,1,line,Total reallocation (right scale),0,1957.891,1.13309,black,#000000
+1,1,line,Total reallocation (right scale),0,1960.0896,0.733531,black,#000000
+1,1,line,Total reallocation (right scale),0,1960.9619,1.16397,black,#000000
+1,1,line,Total reallocation (right scale),0,1961.8017,0.94306,black,#000000
+1,1,line,Total reallocation (right scale),0,1963.9224,1.41377,black,#000000
+1,1,line,Total reallocation (right scale),0,1965.8703,1.15599,black,#000000
+1,1,line,Total reallocation (right scale),0,1966.0602,1.29239,black,#000000
+1,1,line,Total reallocation (right scale),0,1967.8195,3.71811,black,#000000
+1,1,line,Total reallocation (right scale),0,1968.9836,3.27638,black,#000000
+1,1,line,Total reallocation (right scale),0,1969.9734,1.8843,black,#000000
+1,1,line,Total reallocation (right scale),0,1971.8653,1.65304,black,#000000
+1,1,line,Total reallocation (right scale),0,1974.0635,0.547698,black,#000000
+1,1,line,Total reallocation (right scale),0,1977.9107,1.52299,black,#000000
+1,1,line,Total reallocation (right scale),0,1978.9798,2.35836,black,#000000
+1,1,line,Total reallocation (right scale),0,1979.8342,3.91524,black,#000000
+1,1,line,Total reallocation (right scale),0,1980.8786,3.68228,black,#000000
+1,1,line,Total reallocation (right scale),0,1982.4002,4.00328,black,#000000
+1,1,line,Total reallocation (right scale),0,1984.9308,6.03096,black,#000000
+1,1,line,Total reallocation (right scale),0,1987.1432,4.73212,black,#000000
+1,1,line,Total reallocation (right scale),0,1987.8165,4.84963,black,#000000
+1,1,line,Total reallocation (right scale),0,1988.8922,4.5301,black,#000000
+1,1,line,Total reallocation (right scale),0,1990.1287,2.61669,black,#000000
+1,1,line,Total reallocation (right scale),0,1990.4661,2.7077,black,#000000
+1,1,line,Total reallocation (right scale),0,1990.9915,2.99125,black,#000000
+1,1,line,Total reallocation (right scale),0,1994.0106,3.25562,black,#000000
+1,1,line,Total reallocation (right scale),0,1995.8792,5.84159,black,#000000
+1,1,line,Total reallocation (right scale),0,1997.119,5.76241,black,#000000
+1,1,line,Total reallocation (right scale),0,1999.027,11.7471,black,#000000
+1,1,line,Total reallocation (right scale),0,1999.9631,7.13347,black,#000000
+1,1,line,Total reallocation (right scale),0,2000.7235,7.20096,black,#000000
+1,1,line,Total reallocation (right scale),0,2001.9856,3.46152,black,#000000
+1,1,line,Total reallocation (right scale),0,2003.0094,2.38487,black,#000000
+1,1,line,(Entry+Exit)/2 (left scale),0,1890.0293,4.172,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1891.8829,2.79622,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1893.0525,0.196473,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1893.8033,1.32296,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1893.997,1.44714,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1894.8775,1.29717,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1895.9571,11.715,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1896.8841,3.78761,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1898.8291,3.21644,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1900.9081,7.90805,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1902.9922,0.708965,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1903.6686,2.03453,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1903.9552,2.27828,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1904.9006,1.17058,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1905.7935,0.91618,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1906.6176,1.66056,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1906.9348,1.82169,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1907.8692,0.752522,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1908.9269,1.29059,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1910.0483,4.10326,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1911.0122,2.1142,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1911.9041,2.64213,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1912.1472,2.42863,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1912.9306,0.252334,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1914.0822,2.55,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1915.1012,3.31814,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1915.9155,2.64384,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1916.9646,2.77754,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1918.064,0.78312,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1919.9884,7.71561,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1921.039,2.9168,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1921.8385,3.30264,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1923.9108,2.6243,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1924.1681,2.84879,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1924.9693,4.04759,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1925.92,3.17007,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1926.946,4.14038,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1927.861,3.99745,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1928.7089,4.25789,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1929.8724,1.42706,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1931.0166,1.16072,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1931.9424,0.264869,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1934.9699,1.34726,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1935.9148,1.1742,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1936.8237,0.656231,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1937.7415,0.691456,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1938.7657,0.338382,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1941.452,0.209484,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1942.8082,1.23304,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1944.1244,0.739011,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1944.943,1.19161,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1946.8393,1.0704,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1947.8366,0.570996,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1948.9559,1.12862,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1950.8236,1.04589,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1951.9151,0.397022,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1954.8303,0.490316,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1955.8797,0.8403,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1957.0295,0.53752,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1957.3564,0.621341,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1958.0565,0.816792,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1958.6396,0.600203,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1960.1027,0.610915,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1960.874,1.00821,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1961.7522,0.787377,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1963.9135,1.02966,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1965.8498,0.588601,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1967.9459,1.77455,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1968.8334,1.80511,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1969.8737,1.30896,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1971.7686,1.35082,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1973.7977,0.229676,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1974.9539,0.378828,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1976.9025,0.192406,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1978.9498,0.498771,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1979.8254,1.46773,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1981.3992,1.01982,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1983.8515,2.15257,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1984.8573,1.84444,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1986.8452,1.62912,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1987.8573,1.1782,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1989.8041,0.78627,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1990.9533,1.76723,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1992.0289,1.76753,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1992.7661,2.0898,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1993.9708,1.41504,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1995.4061,2.3047,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1996.8817,1.57046,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1997.9995,1.61922,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1999.0276,6.7333,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,1999.9686,1.56148,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,2000.9467,4.24706,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,2002.0811,1.87676,red,#ff0000
+1,1,line,(Entry+Exit)/2 (left scale),0,2003.0104,0.919077,red,#ff0000
+1,1,line,Target value (right scale),0,1890.0277,1.32265,black,#000000
+1,1,line,Target value (right scale),0,1890.5142,1.57221,black,#000000
+1,1,line,Target value (right scale),0,1890.8998,1.67225,black,#000000
+1,1,line,Target value (right scale),0,1893.0206,0.0268625,black,#000000
+1,1,line,Target value (right scale),0,1896.7414,0.00239234,black,#000000
+1,1,line,Target value (right scale),0,1898.021,0.549257,black,#000000
+1,1,line,Target value (right scale),0,1898.9913,1.60995,black,#000000
+1,1,line,Target value (right scale),0,1899.9545,0.00302775,black,#000000
+1,1,line,Target value (right scale),0,1900.9161,2.86173,black,#000000
+1,1,line,Target value (right scale),0,1902.0335,0.184447,black,#000000
+1,1,line,Target value (right scale),0,1902.9261,-0.00358852,black,#000000
+1,1,line,Target value (right scale),0,1905.836,0.0246804,black,#000000
+1,1,line,Target value (right scale),0,1906.8153,0.333739,black,#000000
+1,1,line,Target value (right scale),0,1907.9279,0.0157733,black,#000000
+1,1,line,Target value (right scale),0,1908.981,0.0180451,black,#000000
+1,1,line,Target value (right scale),0,1909.8961,0.319965,black,#000000
+1,1,line,Target value (right scale),0,1910.9652,0.0158152,black,#000000
+1,1,line,Target value (right scale),0,1915.2256,0.00821218,black,#000000
+1,1,line,Target value (right scale),0,1916.0609,0.122221,black,#000000
+1,1,line,Target value (right scale),0,1917.9123,0.034689,black,#000000
+1,1,line,Target value (right scale),0,1919.3997,0.273201,black,#000000
+1,1,line,Target value (right scale),0,1920.9488,1.77663,black,#000000
+1,1,line,Target value (right scale),0,1921.9082,0.563782,black,#000000
+1,1,line,Target value (right scale),0,1923.0446,1.90477,black,#000000
+1,1,line,Target value (right scale),0,1923.9879,0.00256929,black,#000000
+1,1,line,Target value (right scale),0,1925.9248,1.67422,black,#000000
+1,1,line,Target value (right scale),0,1927.0441,0.262353,black,#000000
+1,1,line,Target value (right scale),0,1928.9662,3.91536,black,#000000
+1,1,line,Target value (right scale),0,1929.9398,0.848083,black,#000000
+1,1,line,Target value (right scale),0,1931.0283,0.144702,black,#000000
+1,1,line,Target value (right scale),0,1932.4073,0.258255,black,#000000
+1,1,line,Target value (right scale),0,1933.8167,0.0154315,black,#000000
+1,1,line,Target value (right scale),0,1934.9854,0.0161715,black,#000000
+1,1,line,Target value (right scale),0,1936.1187,0.455747,black,#000000
+1,1,line,Target value (right scale),0,1936.9505,0.090903,black,#000000
+1,1,line,Target value (right scale),0,1938.9748,-0.00140267,black,#000000
+1,1,line,Target value (right scale),0,1944.8606,0.0650166,black,#000000
+1,1,line,Target value (right scale),0,1947.1423,0.176411,black,#000000
+1,1,line,Target value (right scale),0,1947.9781,0.349794,black,#000000
+1,1,line,Target value (right scale),0,1950.7322,0.105666,black,#000000
+1,1,line,Target value (right scale),0,1953.9357,0.34555,black,#000000
+1,1,line,Target value (right scale),0,1954.8178,0.664368,black,#000000
+1,1,line,Target value (right scale),0,1956.012,0.312263,black,#000000
+1,1,line,Target value (right scale),0,1957.8327,0.403584,black,#000000
+1,1,line,Target value (right scale),0,1959.8742,0.138009,black,#000000
+1,1,line,Target value (right scale),0,1962.0233,0.211922,black,#000000
+1,1,line,Target value (right scale),0,1962.8987,0.441424,black,#000000
+1,1,line,Target value (right scale),0,1964.0789,0.379951,black,#000000
+1,1,line,Target value (right scale),0,1965.9511,0.523577,black,#000000
+1,1,line,Target value (right scale),0,1966.8876,1.63797,black,#000000
+1,1,line,Target value (right scale),0,1967.7203,2.01034,black,#000000
+1,1,line,Target value (right scale),0,1969.029,1.4522,black,#000000
+1,1,line,Target value (right scale),0,1969.9819,0.588904,black,#000000
+1,1,line,Target value (right scale),0,1970.8698,0.542492,black,#000000
+1,1,line,Target value (right scale),0,1971.8329,0.280982,black,#000000
+1,1,line,Target value (right scale),0,1972.9818,0.41134,black,#000000
+1,1,line,Target value (right scale),0,1973.9379,0.347166,black,#000000
+1,1,line,Target value (right scale),0,1975.0944,0.459529,black,#000000
+1,1,line,Target value (right scale),0,1977.95,1.28137,black,#000000
+1,1,line,Target value (right scale),0,1979.8182,2.40465,black,#000000
+1,1,line,Target value (right scale),0,1981.0738,2.64232,black,#000000
+1,1,line,Target value (right scale),0,1982.0232,3.35174,black,#000000
+1,1,line,Target value (right scale),0,1982.9914,1.81176,black,#000000
+1,1,line,Target value (right scale),0,1985.0676,4.40958,black,#000000
+1,1,line,Target value (right scale),0,1985.9507,3.57654,black,#000000
+1,1,line,Target value (right scale),0,1986.9139,3.16507,black,#000000
+1,1,line,Target value (right scale),0,1988.1007,3.71115,black,#000000
+1,1,line,Target value (right scale),0,1988.8422,3.621,black,#000000
+1,1,line,Target value (right scale),0,1990.0632,1.77468,black,#000000
+1,1,line,Target value (right scale),0,1990.9457,1.29922,black,#000000
+1,1,line,Target value (right scale),0,1991.8849,1.26639,black,#000000
+1,1,line,Target value (right scale),0,1992.6407,1.091,black,#000000
+1,1,line,Target value (right scale),0,1995.0058,2.69687,black,#000000
+1,1,line,Target value (right scale),0,1995.9148,3.71433,black,#000000
+1,1,line,Target value (right scale),0,1996.9073,3.85462,black,#000000
+1,1,line,Target value (right scale),0,1998.0472,6.35659,black,#000000
+1,1,line,Target value (right scale),0,1999.0283,5.10646,black,#000000
+1,1,line,Target value (right scale),0,1999.9523,5.45999,black,#000000
+1,1,line,Target value (right scale),0,2002.0537,1.57754,black,#000000
+1,1,line,Target value (right scale),0,2002.9679,1.48597,black,#000000

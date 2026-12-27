@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 from ...geometry import (
     bbox_of,
     exact_sum,
+    in_a_plot,
     inside_rect,
     median,
     overlap_area,
@@ -31,6 +32,7 @@ from ...geometry import (
     vertices,
 )
 from ...model import (
+    RGB,
     Box,
     GraphGeometry,
     Label,
@@ -76,7 +78,9 @@ def drop_symbols_in_prose(symbols: list[Symbol], texts: list[Text], graphs: list
     if not lines:
         return symbols
     rects = [g["rect"] for g in graphs]
-    outside = sorted((s for s in symbols if not s.clip and not any(inside_rect(r, s.cx, s.cy) for r in rects)),
+    # (a marker on a plot's side is in it, whatever the last digit says:
+    # fmcad-2016-proceedings-140's circles at (0, 0) and (3, 0))
+    outside = sorted((s for s in symbols if not s.clip and not any(inside_rect(r, s.cx, s.cy, s.size / 2) for r in rects)),
                      key=lambda s: s.cx)
     # runs of markers along one baseline, left to right
     runs: list[list[Symbol]] = []
@@ -195,7 +199,7 @@ def drop_grid_crossings(symbols: list[Symbol], graphs: list[GraphGeometry]) -> l
     y tick's, is where two grid lines cross, not a data point
     (4945566-018: a #f0f0f0 plus at Jan 24, 0.2, in a plot of one black
     line - it made the graph a marker chart, its line unread)."""
-    marks = [(x0, y0, x1, y1, [t for t in gx.get("tick_pos", ())], [t for t in gy.get("tick_pos", ())])
+    marks = [(x0, y0, x1, y1, [t for t in gx["tick_pos"]], [t for t in gy["tick_pos"]])
              for g in graphs for gx, gy in ((g["x"], g["y"]),) for x0, y0, x1, y1 in (g["rect"],)]
     if not marks:
         return symbols
@@ -207,6 +211,41 @@ def drop_grid_crossings(symbols: list[Symbol], graphs: list[GraphGeometry]) -> l
         return any(x0 < s.cx < x1 and y0 < s.cy < y1 and any(abs(t - s.cx) <= _GRID_ON_PT for t in xt) and
                    any(abs(t - s.cy) <= _GRID_ON_PT for t in yt) for x0, y0, x1, y1, xt, yt in marks)
     return [s for s in symbols if not crossing(s)]
+
+
+_SIDE_TICKS_MIN = 3      # 1-s2.0-S0166497225000653-main-018: three ticks or more to a side (4)
+_SIDE_TICK_PT = 0.3      # each at a tick's place within 0.3 pt (0.0), ending on the plot's side
+
+
+def drop_side_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
+    """Tick marks filled as slivers, read as rectangles: one look, one at
+    every tick of an axis (three or more), each ending on the plot's side
+    there or opposite, a tick long, are no points (the period axes of
+    1-s2.0-S0166497225000653-main-018, a page Adobe outlined)."""
+    gone: set[int] = set()
+    slivers = [s for s in symbols if s.filled and s.shape in ("rectangle", "square")]
+    if not slivers:
+        return symbols
+    for g in graphs:
+        x0, y0, x1, y1 = g["rect"]
+        for a in (g["x"], g["y"]):
+            ticks = a.get("tick_pos") or []
+            if len(ticks) < _SIDE_TICKS_MIN:
+                continue
+            up = a.get("orient") == "y"
+            for side in ((x0, x1) if up else (y0, y1)):
+                at: dict[tuple[RGB | None, float], dict[int, list[int]]] = {}
+                for s in slivers:
+                    along, across = (s.cy, s.cx) if up else (s.cx, s.cy)
+                    if abs(abs(across - side) - s.size / 2) > _SIDE_TICK_PT:
+                        continue
+                    k = next((k for k, t in enumerate(ticks) if abs(t - along) <= _SIDE_TICK_PT), None)
+                    if k is not None:
+                        at.setdefault((s.rgb, round(s.size, 1)), {}).setdefault(k, []).append(id(s))
+                for found in at.values():
+                    if len(found) == len(ticks):
+                        gone.update(i for ids in found.values() for i in ids)
+    return [s for s in symbols if id(s) not in gone] if gone else symbols
 
 
 def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> list[Symbol]:
@@ -223,10 +262,10 @@ def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> lis
         if set(ax) != {"x", "y"} or ax["x"].get("pos") is None or ax["y"].get("pos") is None:
             continue
         cx, cy = ax["y"]["pos"], ax["x"]["pos"]
-        L = max(ax["x"].get("tick_len") or 0, ax["y"].get("tick_len") or 0)
+        L = max(ax["x"]["tick_len"], ax["y"]["tick_len"])
         tol = max(_CORNER_TOL_PT, _CORNER_TOL_TICKS * L)
-        if any(abs(t - cx) <= tol for t in ax["x"].get("tick_pos", ())) and \
-                any(abs(t - cy) <= tol for t in ax["y"].get("tick_pos", ())):
+        if any(abs(t - cx) <= tol for t in ax["x"]["tick_pos"]) and \
+                any(abs(t - cy) <= tol for t in ax["y"]["tick_pos"]):
             corners.append((cx, cy, L, tol))
         # ticks mirrored on the top and right edges cross near the plot
         # box's other corners too (the last minor ticks of each edge): a plus
@@ -304,7 +343,7 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
                 return False
         return True
     inside = {symbol_signature(s) for s in symbols
-              if any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs)}
+              if in_a_plot(graphs, s.cx, s.cy)}
     def labelled(s: Symbol) -> bool:
         right = s.cx + s.size / 2
         # (unread words, drawn as outlines, too: 1-s2.0-S2001037021003627-
@@ -326,7 +365,7 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     # debian-linux-software-net-005's 130 dots 2 pt apart down the right
     # margin, 20 and 33 pt beside two plots, given to them as 46 points)
     rules |= _dotted_rules([s for s in symbols if symbol_signature(s) not in inside and
-                            not any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs)],
+                            not in_a_plot(graphs, s.cx, s.cy)],
                            _RULE_LONG_MIN)
     # (three marks or more down one column, of a kind no plot has, each
     # farther from every plot than its plot is high: a list's bullets, no
@@ -347,7 +386,7 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     caps = [t for t in texts if t.text is not None and not t.rotated and _FIGURE_LINE.match(t.text)]
     if caps:
         for sy in symbols:
-            if any(inside_rect(g["rect"], sy.cx, sy.cy) for g in graphs):
+            if in_a_plot(graphs, sy.cx, sy.cy):
                 continue
             # (a mark clipped to a plot is that plot's, wherever it stands:
             # plus-symbols-log-axes's markers beyond the axis ranges)
@@ -374,7 +413,7 @@ def drop_caption_marks(symbols: list[Symbol], graphs: list[GraphGeometry], texts
         return symbols
 
     def caption_mark(s: Symbol) -> bool:
-        if any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs):
+        if in_a_plot(graphs, s.cx, s.cy):
             return False
         right = s.cx + s.size / 2
         return any(0 <= t.bbox[0] - right <= _FAR_LABEL_EMS * t.size and
@@ -432,7 +471,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     has its label there.  Markers inside the graphs stay."""
     if not graphs:
         return symbols
-    out = [s for s in symbols if not any(inside_rect(g["rect"], s.cx, s.cy) for g in graphs)]
+    out = [s for s in symbols if not in_a_plot(graphs, s.cx, s.cy)]
     if not out:
         return symbols
     # (every closed shape in `grid`, for the drawing inside a box; in
@@ -458,7 +497,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
     words = SortedIndex([t for t in texts if t.text.strip()], key=lambda t: t.center[1])
     judged: dict[int, bool] = {}
 
-    def wordless(idx: int, b: Box, w: float, h: float) -> bool:
+    def wordless(idx: int, b: Box, w: float) -> bool:
         """No word inside box b nor level with it just beside it."""
         if idx not in judged:
             judged[idx] = not any(
@@ -478,7 +517,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
                 continue
             # (a legend key's box has its label level with it, beside it;
             # an icon holds more drawing than the shape - the diode's bar)
-            if not wordless(idx, b, w, h):
+            if not wordless(idx, b, w):
                 continue
             own = {s.idx + d for d in (-1, 0, 1)}
             if not any(j not in own and j != idx and boxes[j][0] >= b[0] and boxes[j][2] <= b[2] and

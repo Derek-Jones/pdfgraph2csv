@@ -8,6 +8,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | schumpeter-001 | ggplot2 plot in a LaTeX Form XObject; Bézier circles; legend; supplied reference CSV (tolerance 0.001) |
 | rofpc-19 | four log-log graphs in one stream; ZapfDingbats circles; titles; figure caption below stacked graphs |
 | mpl-two-panels-log, mpl-multipage-markers | matplotlib; panels; marker XObjects; duplicates; vector minus signs; `--pages`, `--internal` |
+| mpl-two-label-scales | scales._fit_axis (two labels: linear), axes.logs.asked_logs (`--log`) |
 | effort-fig2-excel-diamonds | Excel via Distiller; ~3000 diamonds of four lines; inward ticks; several labels in one TJ; sub-caption titles |
 | swed-bank | 9 pages; Excel scatter plots in separate forms; fill+outline diamonds; bar charts with category axes; captions set apart from their labels |
 | Schalken_PhD-057 | R graphs mixing Dingbats circles and crosses; legend series |
@@ -41,8 +42,8 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2308.04748-008 | six matplotlib panels on light blue, grid lines through three panels in a row; sub-captions as titles; a centred caption above two-column text; the 0 under the corner goes to the x axis, whose scale fits it |
 | mpl-crossing-axes | spines through the origin (four quadrants); log axes crossing at 1 with grid lines at the y ends and a frame round the figure; known values (tolerance 1e-6) |
 | 3276496-020 | three Excel scatter plots, log axes 0.1 ... 10 crossing at 1 in the middle of the plot, grid lines at the y ends, frames |
-| mpl-label-ticks | x labels without ticks (1, 101, ... 1001), log y with grid lines at 1 and 10 only, body text above the chart box |
-| 3276496-014 | Excel line chart: category x axis without ticks (1 ... 1001), log y axis from two grid lines; body text above the chart box |
+| mpl-label-ticks | x labels without ticks (1, 101, ... 1001), log y with grid lines at 1 and 10 only, body text above the chart box, read with `--log y` |
+| 3276496-014 | Excel line chart: category x axis without ticks (1 ... 1001), log y axis from two grid lines; body text above the chart box, read with `--log y` |
 | mpl-no-ticks | no tick marks: label centres as positions (0.00 ... 1.00; 4, 8, 12), a facet sharing its left neighbour's y axis, dots hidden in a line |
 | cheyette2024limited-008 | five ggplot2 panels without ticks; facets sharing a y axis in grey frames; flattened markers with transparent error bars; whole markers with outline rings; model-curve dots |
 | 2610.20068v1-009 | two ggplot2 panels sharing project-name categories, a grey block over the positive side, grid lines only; means over per-generator markers; small-capital two-word legend labels; keys drawn once per layer |
@@ -83,6 +84,49 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | phd-thesis-053 | a facet grid of column and row strips with no graph found in it: each cell made from its column's and row's axes (graphs.facets); row strips of any size known by their places |
 | cellBiologyByTheNumbersJuly2015-255 | labels past an axis line's ends cost more in resolve_shared_labels (text.labels); twelve histograms, text all outlines |
 | s41467-018-04494-0-02-3 | speed: small filled boxes and turned labels filed by place for the legend-key test of category names (axes.category_labels.labels_beside); 19 dense scatter panels |
+| GovernmentPurchasesPlant-LevelPro_preview-029 | parse.parse_date; graphs.twin_axes.assign_twin_axes; graphs.lattice_names._titled_panels |
+| Vul_management_Linux_distrib-024 | axes.tick_labels.mirrored_scale |
+| King_PhD-248 | axes.labelled.detect_tickless_axes; charts.bar_rules.drop_bands; text.captions.SUBFIG_LABEL |
+| King_PhD-261 | graphs.lattice_names._titled_panels |
+| Memory_systems_cacheDRAMdisk-895 | graphs.lattice_names._margin_names; axes.labelled.label_ticks_axis |
+| LogicProbPragSyllogistic_Reasoning-018 | graphs.pairing.borrows_axis |
+| griffiths11a-030 | charts.heat_tiles._marked_cells; read.interpreter._wide_strip |
+| 770400a167-006 | graphs.twins.third_scales |
+| opeq-012 | shapes._on_its_tip; graphs.lattice_names._titled_panels |
+| Estimating_ANS_Acuity-009 | graphs.lattice_names._titled_panels: not titled panels |
+| fmcad-2016-proceedings-083 | axes.segments._page_segments: a path of curves alone, its pieces a list; charts.lines.stroked._smooth_through_points: one way up; charts.lines.dashed._pattern_line; charts.samples: round dots |
+| phd-thesis-101 | names at every tick of a y axis before two numbers printed inside the plot (tick_names._values_inside) |
+| 460-016 | an axis line with its corner cut off is no data (lines.stroked.on_frame, _FRAME_CUT_PT); plots of a drawing cut into tiles each warned of (report.warn_pictures) |
+| 2511.00915v2-004 | titles down a column like the title of its highest plot (titles._titled_as_top_row); a column of three titled plots, the whole figure, one lattice (lattice_names._titled_panels) |
+| 3624062.3624200-006 | titled panels centred under each other in one column (lattice._neighbours, _CENTRED_WIDE); a line with no upright piece is no step plot (lines.find_line_series) |
+| SingleLetter17ICPC-004 | names flush with the plots' left sides before notes inside them (lattice_names._flush_names); a column of five on one row of names (_titled_panels) |
+| ipdps25-1-010 | numbers one step apart under bars as names (numbers_as_names._steps_as_names); a row of patches over bar charts (swatches.heading_patches), one colour in the legends of two figures (namer._figure_series_uncached); the row of titles under a legend's frame no axis (nongraphs._strung_over_panels); rows of titled plots, each the whole figure, one lattice (lattice_names._titled_panels) |
+| 2612.14811v1-010 | feet level at the x axes, a tick at the corner aside (lattice._foot); one y description for a whole figure of titled panels (lattice_names._titled_panels); a legend of grey keys names points of any colour, trends and bands (legend.grey_keys); panels grouped by headings in their colour (panel_headings.coloured_headings); a level trend along the middle of its band (lines.shared.level_trend) |
+| electronics-11-03827-017 | year.month labels as dates (build._fitted_scale, date_scales.date_time_axis); plots one over another end at their outer grid lines (ticks._clip_line); prose beginning Figure 11 is no caption (captions.find_figure_caption); a legend's key goes to its own plot (namer._legend_homes); a legend under a plot is no description (lattice.find_lattices) |
+| embeddedsystems-study-181105_en-143 | the shading of one heading row is no row of bars (cell_tables._holds_bars) |
+| 1707.08356v2-018 | graphs.lattice_names: figure letters and descriptions |
+| 2001.10488v4-312 | the arrow is no data |
+| 2507.19457v2-030 | graphs.lattice_names: figure_names |
+| 2510.01272v1-022 | graphs.lattice_names: _one_measure; graphs.twin_axes |
+| 3475716.3475783-007 | graphs.lattice_names: y descriptions in a line |
+| Generalized_Linear_Models_in_R-book-245 | graphs.lattice_names: figure_names |
+| J3-014 | graphs.lattice_names: sub-captions |
+| Liao_Large-scale_Empirical_Study-009 | graphs.lattice_names: sub-captions |
+| Liao_Large-scale_Empirical_Study-011 | graphs.lattice_names: sub-captions |
+| Logemann_MSc-077 | charts.heat_tiles |
+| RankPseudo-RankIndependentObs-065 | graphs.lattice_names: _inside_names |
+| ab-testing-p-hacking-057 | charts.line_naming: name_contours |
+| n9qCEP9fd2QoJRYZr-010 | graphs.lattice_names: figure letters |
+| ssrn-4650660-015 | graphs.lattice_names: sub-captions |
+| 1-s2.0-S0166497225000653-main-018 | charts.colour_key: a key with numbers; normalise.outlined_text: _dash_words; marks.filters.placed: drop_side_ticks; charts.lines.dashed: _filled_ticks |
+| uneven-ticks | scales.fits_no_scale, between_ticks |
+| 1217935.1217942-008 | axes.alternating |
+| 1529145-001 | read.images._rgb_pixels |
+| 1-s2.0-S1877050923012188-main-002 | read.fonts._blank_map; axes.ticks._nearly_fits; text.titles._titled_as_top_row |
+| 2011.11942v1-014 | graphs.cell_tables: _OPEN_UPS_MIN |
+| 2101.10789-010 | normalise.accents; stages.titles.share_row_labels; naming.legend.namer._row_names; naming.legend.swatches: _SAMPLE_NEAR |
+| 220222_2-166 | charts.marker_charts._lines_of_other_scale; read.fonts: _BAKOMA_SYMBOLS; axes.build: _SUBSCRIPT_FRAC |
+| 2003.04755v1-021 | normalise.comma_ranges |
 | Francis_Carver_Thesis-181 | a lattice whose rows share y while each panel repeats its x labels (graphs.lattice_names._numbers) |
 | ESEUR-382 | a mirrored y scale (axes.tick_labels.mirrored_scale); a category axis from names hung under floating bars (axes.bar_feet.detect_hung_name_axes); floating stacks among standing ones (charts.bars); every second stack named (text.grouplabels.unlabelled_categories); no names from the next chart's legend, sharing two of its six colours (naming.legend.namer._page_swatch) |
 | ReliabilityCompSystems-Networks-447 | histogram bins drawn as top and right side (charts.bar_shapes.shouldered_bins); drop lines are no stems (charts.stems._drop_lines); sub-captions under panels (text.titles); a dashed curve, one Bézier, over bars (charts.reflines.dashed_curves_over_bars) |
@@ -91,7 +135,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 12-BA715-028 | a dense trace with slanted pieces is no step plot (charts.lines _STEP_SLANTED_FRAC) |
 | 460-310 | a level chain of many pieces is one line, not ticks (axes.segments._level_chain); panel borders standing at unlabelled ticks cut a row of ticks (axes.ticks._borders_at_ticks) |
 | 2020.01.30.927558.full-029 | an open circle converted to its outline, filled and stroked, is one marker (normalise.fill_stroke._one_ring); a row of patches over a figure names its markers (swatches.heading_patches); marginal histograms between panels, headings over groups of panels (graphs.lattice_pairs.marginal_text, _group_headings) |
-| technology-and-development-exploration-data-035 | y numbers standing over the ends of grid lines (axes.over_lines); six titled panels or more on one x scale are a lattice whatever their y scales (graphs.lattice_names._titled_free_y); a line sample on a white key box (stages.naming._key_line_colours) |
+| technology-and-development-exploration-data-035 | y numbers standing over the ends of grid lines (axes.over_lines); six titled panels or more on one x scale are a lattice whatever their y scales (graphs.lattice_names._titled_panels); a line sample on a white key box (stages.naming._key_line_colours) |
 | variability-ibm-2006-004 | a picture between number scales with no colour bar is no heat map (charts.heat_tiles.add_heat_tiles); a warning says where a plot with no points stands (stages.report._place) |
 | jrsssc_66_5_893-020 | a mesh of filled facets sharing their edges is no outlined text (outlined_text.glyphs.mesh_facets); legend-key boxes found once a page (category_labels._keyed_labels); smoothed bands with a line inside (areas._line_inside); a panel letter under the plot its own (titles) |
 | ESEUR-030 | a heat map's odd columns grown from an index of cell edges (parts._uneven_columns): 189 000 rectangles in 20 s, not 112 |
@@ -211,7 +255,6 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2407.03385v3 (--debug) | pages painting no path skipped before drawing (14 of 28), points unchanged |
 | 2411.16433v1-066 (PDFPOINTS_WHY) | the record of why each graph exists: a scale no longer shared, the record's difference names row_scale_graphs |
 | 2411.16433v1-066 (PDFPOINTS_SET) | thresholds as data: docs/THRESHOLDS.md current; a threshold changed for one run, unknown and ambiguous names refused |
-| 640000.640010-007 (PDFPOINTS_HABITS) | habits of single programs: each plugged in after its anchor and tagged; -spice leaves the milli labels unread |
 | 2411.16433v1-066 (--debug, graphs) | the graphs package: the steps of building graphs run in order, those that change the pairs or graphs reported |
 | gopinath2014mutations-004 (--debug) | the catalogue of graph parts: four tile blocks, no markers, bars, dash markers, ticks or lines from tiles (20 s to 15 s) |
 | 2407.03385v3 | colour-strip candidates sampled before being read whole; image predictors undone by qpdf: 3.5 min to 6 s; Type 3 fonts renumbered from code 0 read by glyph number; Type 3 em from the font box |
@@ -290,12 +333,12 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2512.09742v1-059 | a hatch pattern over a ground colour marks its path hatched (read.interpreter); a legend of one hatched and one plain swatch names bars by fill style in every panel of its figure (naming.legend.swatches, namer._by_fill); prose is mostly lower case (text.labels); the nearest row of names (axes.categories); a title nearer its plot than the labels above is its own (text.titles); category x axes of one set of names make a titled lattice (graphs.lattice) |
 | 2309.13638-027 | panels of a column of like widths only (graphs.lattice._neighbours); turned strip lines read in their direction (graphs.facets._strip_name); a point beyond a strip on its graph is none (charts.eligible) |
 | IT_Measurement_Compendium-112 | words beyond a nominal axis's nearest row measured in that row's size: a larger caption under the names is no name (axes.categories) |
-| 2001.10488v4-210 | axis descriptions past the x axis end or over the y axis top, not running text (text.axis_ends), not titles, labels or corner names of titled panels; titled panels on one scale are a lattice (graphs.lattice_names._titled_one_scale) |
+| 2001.10488v4-210 | axis descriptions past the x axis end or over the y axis top, not running text (text.axis_ends), not titles, labels or corner names of titled panels; titled panels on one scale are a lattice (graphs.lattice_names._titled_panels) |
 | ESEUR-333 | a row of ticks over panels side by side splits at their border with an unlabelled run (axes.ticks._split_even_runs); names beyond a plot frame are not an axis's own (text.labels) |
 | BayesianModelsCog_ReverseEngMind-114 | a frame of a graph's size beside it, with marks and no axis: a panel on its scales (graphs.sharing.frame_twins); titles over the top row only name the columns (graphs.lattice_names._column_heads) |
 | dm-book-596 | a title line wider than its narrow panel, over no other graph (text.titles._line_span); a neighbour's title judged by its whole line (crowding) |
 | lattice-panels | an axis beyond either side of a panel is read from elsewhere: R lattice's alternating axes (graphs.lattice_pairs.outer_scale); untitled panels on shared number scales numbered (graphs.lattice_names._numbers) |
-| 61676858-74 | titled panels of different y descriptions stay apart (graphs.lattice_names._titled_one_scale) |
+| 61676858-74 | titled panels of different y descriptions stay apart (graphs.lattice_names._titled_panels) |
 | BEHROOZI_PhD-107 | two category names under the foot of a y axis make an axis |
 | experimental_psychology-book-450 | shading patterns (radial, Separation over CMYK) give a colour; two names at the foot of a y axis read from its labels |
 | ISCME2019Zeinab-008 | boxes clipped far below a log scale read as 0, medians left out; framed legend patches over box plots |
@@ -360,14 +403,14 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2612.26678v1-019 | axes.paired_rows |
 | 3510003.3510230-006 | interpreter: runs of labels in thousands in one TJ; scales.rounded_repeats; stacked strip grids 0.55 of a panel apart |
 | AnalAppTypeDomainProductivity-078 | axes.interval_names; graphs.cell_tables |
-| Maj-Petr_PhD-071 | graphs.lattice_names._titled_outer_names |
+| Maj-Petr_PhD-071 | graphs.lattice_names._titled_panels |
 | PhysRevA.104.012214-007 | charts.lines.whole.dashed_wholes; a scatter's discs are no letters (63 s, now 8) |
 | cheyette2024limited-006 | axes.framed_grid; charts.lines.whole.whole_lines; fonts: SymbolMT glyph numbers |
-| technology-and-development-exploration-data-034 | graphs.lattice_names._titled_free_both; axes.over_lines of two lines; titles of many lines; band outlines are no lines |
+| technology-and-development-exploration-data-034 | graphs.lattice_names._titled_panels; axes.over_lines of two lines; titles of many lines; band outlines are no lines |
 | ssrn-282172-029 | graphs.cell_tables: a table ruled cell by cell |
 | pgag090_supplementary_data-010 | graphs.cell_tables: two tables ruled cell by cell |
 | RankPseudo-RankIndependentObs-252 | charts.tick_names: numbers that fit no scale, the points all at them, name categories |
-| 21584_ProofOptimizer_Training_-007 | graphs.lattice_names._titled_rows; text.titles._crowded_title: points clipped away crowd no title |
+| 21584_ProofOptimizer_Training_-007 | graphs.lattice_names._titled_panels; text.titles._crowded_title: points clipped away crowd no title |
 | 2355585.2355594-011 | graphs.lattice_names._stacked_measures; slanted crowded names (normalise.outlined_text.letters, axes.build._numbered_ticks); violins of one value (charts.violins._collapsed_violins) |
 | 2505.02346v1-006 | axes.ticks._one_per_line; normalise.fill_stroke.half_markers: bars on one foot are no halves; charts.bars: a bar as wide in another colour is no frame; naming.captionnames.name_by_text_swatches; graphs.nongraphs._strung_over_panels: the table's last row over the bars |
 | 2605.22535v1-018 | graphs.broken (_BROKEN_PACE, stretches); marks.filters.placed.drop_broken_copies; naming.legend.page._drop_out_of_column |
@@ -393,8 +436,24 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | diss_finalfinal-138 | notched boxes (boxes._notched_box); shapes that are boxes no ridgelines (assemble._ridgelines) |
 | stress-ggplot-title-joined | a lone second line centred on the axis is its title (label_lines.join_second_lines) |
 | stress-negative-bars | a bar from the plot's foot up to 0, among bars standing on 0, goes down from 0 (bars.find_bars) |
+| stress-classic-facets | a strip over each plot, the second with neither y axis line nor ticks, reads on the first one's scale (sharing._under_strips) |
+| stress-right-axis-open-box | a y axis at the right shorter than the plot: the line at the left gives the height (pairing._side_opposite) |
+| stress-title-over-y-axis | the graph's title at the y axis's top is not its description (stages/report.py) |
 | stress-grid-panel-scale | a framed panel half covered by a graph already found is that graph (graphs.shared_panels.add_panel_graphs) |
 | stress-annotate-arrows | arrow shafts drawn as straight curves; round-joined stroked heads set back by the mitre's reach (arrows._shaft, arrows._stroked_tip) |
+| stress-floating-numbered-years | charts.bar_rules.floating_numbered: narrow floating bars centred on ticks |
+| stress-pgf-floating-past-grid | graphs.pairing.on_grid_lines, _bars_past |
+| stress-ggplot-dotted-grid-bars | charts.bars._is_ground: grey grid strokes |
+| stress-seaborn-slim-violins | charts.violins: slim outlines, short boxes |
+| stress-ggplot-minimal-violins | graphs.pairing._bars_past |
+| stress-heat-maps-one-row | axes.build (borrowed numbers); axes.checks.drop_duplicate_axes: named rows |
+| stress-corner-tick-lattice | graphs.shared_panels.add_panel_graphs: corner |
+| stress-narrow-stack | charts.areas.find_stacked_areas: narrow stacks |
+| stress-octave-outlines-panels | marks.filters.drawn.drop_outlines_of_fills: a run a panel |
+| stress-arrow-lattice | graphs.lattice_names._titled_panels: nothing described |
+| stress-bars-behind-inset | charts.assembly.Assembly.bars_of |
+| stress-gnuplot-grouped-years | text.grouplabels.groups_on_numbers |
+| damaged-hang | loops sized by numbers in the PDF: normalise.stage.drop_huge_texts, spatial.BoxGrid |
 | stress-stacked-area-mpl, stress-stacked-area-octave | stacked bands of 4 x positions or more (areas.find_stacked_areas) |
 | stress-seaborn-violin | violins of straight edges, of any width; medians narrower than the box in another colour; lines filled and stroked (violins._violins) |
 | stress-hbar-ticks | y axis ticks stroked are no horizontal bars (bar_rules.is_tick) |
@@ -507,7 +566,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | gg-probit-three-labels | a function scale is judged from three labels (funcscales.FUNC_MIN) |
 | gg-boxplot-key-backgrounds | light squares touching in a column, each named, are a legend's key backgrounds (marks.filters.drawn.drop_key_backgrounds) |
 | ISCME2019Zeinab-007 | numbers cut by lines across the plot that run on are one category axis (axes.ticks._steps_back); line samples with no marker name plain lines (charts.line_legend, markers) |
-| Generalized_Linear_Models_in_R-book-045 | a row of three titled panels on one scale: a lattice (graphs.lattice_names._titled_one_scale) |
+| Generalized_Linear_Models_in_R-book-045 | a row of three titled panels on one scale: a lattice (graphs.lattice_names._titled_panels) |
 | gg-violin-dodged | two or more violin outlines evenly spaced about a category are dodged: each at its own centre, in its fill (charts.violin_outlines._dodged) |
 | gg-violin-fill-overlap | dodged violins that overlap each other, two per category (charts.violin_outlines) |
 | gg-violin-flipped-dodged | violin outlines lying over a category y axis (charts.violin_outlines, `lying`) |
@@ -573,7 +632,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | stress-r-axis-from-labels | axes.line_ends |
 | stress-asymptote-bars-both-ways | ticks._bars_line: bars both ways |
 | stress-half-hidden-numbers | normalise.occlusion: half-shown numbers kept |
-| stress-outlined-accents | letter_shapes: accented letters |
+| stress-outlined-accents | letter_shapes.txt: accented letters |
 | stress-ggplot-strip-grid-twice | stacked strip grids are one while their names go on; names starting again are a second figure (graphs.lattice._stacked_grids) |
 | stress-r-months-minus | year-month labels with U+2212 (parse.year_month) |
 | stress-rsvg-months | the dash of an outlined year-month label taken for a minus sign (normalise.drawn_numbers.join_dashed_dates) |
@@ -606,7 +665,7 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | stress-octave-legend-wide | names split over a legend's lines; dots half under its box are markers |
 | stress-mpl-ps-long-bars | charts.errbars: a long bar centred on its marker, clear of the plot's edges |
 | stress-gg-heat-twice | axes.numbers_as_names.detect_tile_column_names; graphs.lattice._drawn_again |
-| stress-gnuplot-key-each | naming.legend.repeated.gnuplot_keys: the keys, not points level with the names |
+| stress-gnuplot-key-each | naming.legend.repeated.corner_keys: the keys, not points level with the names |
 | stress-mpl-violins-headings | charts.violin_outlines |
 | stress-gg-steep-band | charts.lines.outlined._band_sides: a band is no line's outline |
 | stress-gg-ticks-touching | text.tick_labels: a step next to nothing sets no spacing |
@@ -652,6 +711,42 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | stress-mpl-many-boxes | axes.bare_labels._drawn |
 | stress-rl-hbar-intervals | normalise.stage: boxed_letters |
 | stress-mpl-heat-intervals | normalise.outlined_text.slanted._interval; text.tick_labels._MID_FAR_NEARER |
+| stress-r-svg-one-point-five | normalise.outlined_text.letters: 1 and .5 |
+| stress-r-line-behind-legend | charts.lines.stroked: a line behind a box |
+| stress-r-errbars-behind-legend | naming.legend.repeated: framed_legends |
+| stress-gnuplot-crosses-errbars | charts.marker_charts |
+| stress-mpl-zero-bars | charts.bar_rules: zero_bars |
+| stress-seaborn-constant-boxes | charts.boxes: constant_boxes |
+| stress-mpl-titled-grid | graphs.lattice: a full titled grid |
+| stress-r-grid-two-by-six | graphs.lattice_names: complete_titles |
+| stress-mpl-comma-grid | graphs.lattice: a full titled grid |
+| stress-svg-one-bar | axes.lone_names |
+| stress-gnuplot-one-lying-bar | axes.lone_names |
+| stress-seaborn-one-violin-grid | axes.lone_names: a violin; graphs.lattice |
+| stress-gg-svg-inset-legend | naming.legend.page: corner keys |
+| stress-gg-tikz-inset-legend | naming.legend: line keys |
+| stress-octave-grid-bars | charts.bars |
+| stress-r-log-lying-bars | charts.bars: _log_side |
+| stress-gnuplot-constant-lines | charts.reflines: constant_series |
+| stress-gnuplot-number-names | naming.legend.repeated: numeric names |
+| stress-tikz-black-dots | naming.legend.repeated: framed_legends |
+| stress-gnuplot-latex-keys | naming.legend.repeated: corner_keys |
+| stress-lattice-constant-boxes | charts.boxes: constant_boxes |
+| stress-tikz-constant-boxes | charts.boxes: constant_boxes |
+| stress-gg-svg-log-bars | charts.bars: log bars |
+| stress-r-days-no-year | text.label_values: _named_month_days |
+| stress-r-legend-over-labels | axes.checks: _labels_in_frame |
+| stress-r-ps-one-lying-bar | axes.line_ends: _one_category |
+| stress-octave-touching-bars | normalise.skyline: _run_together |
+| stress-wk-open-circles | producers: merge_invisible_copies |
+| stress-hidden-copies | producers: merge_invisible_copies |
+| stress-polar-axes | graphs.radial: drop_covered_graphs; graphs.radial_rows: _data_lines |
+| stress-type3-plus | read.font_shapes: type3_shape_char, _shape_of |
+| stress-cid-plus | read.font_shapes: shape_char, _shape_of |
+| stress-boxes-without-boxes | charts.boxes: boxless_boxes |
+| stress-flat-violins | charts.violin_outlines: _flat_violins |
+| stress-thin-plot | graphs.nongraphs: _points_along |
+| stress-size-key | graphs.nongraphs: _two_label_sliver |
 | Beyond_Good_and_Evil-025 | read.fonts.glyph_outline (the font's outlines kept) |
 | BYTE-Printers-1993-11-001 | read.fonts.glyph_outline (the font's outlines kept) |
 | 3650212.3652114-012 | axes.group_tools.at_bar_ends |
@@ -674,14 +769,14 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | cellBiologyByTheNumbersJuly2015-154 | warnings (pictures over the plots) |
 | 2001.10488v4-225 | normalise.point_strokes |
 | NameRecall22ICPC-006 | graphs.lattice._centred_rows; naming.line_styles |
-| s10664-023-10339-2-019 | graphs.nongraphs._strung_over_panels; graphs.lattice_names._titled_measures |
+| s10664-023-10339-2-019 | graphs.nongraphs._strung_over_panels; graphs.lattice_names._titled_panels |
 | Francis_Carver_Thesis-172 | axes.ticks._legend_samples |
-| JSS2023_microservice_evolution-011 | axes.end_dates; axes.checks.merge_corner_labels; charts.areas._same_edge; graphs.lattice_names._titled_served_rows; graphs.nongraphs._on_scale; naming.boxed_names; stages.titles._lettered_like_the_row |
+| JSS2023_microservice_evolution-011 | axes.end_dates; axes.checks.merge_corner_labels; charts.areas._same_edge; graphs.lattice_names._titled_panels; graphs.nongraphs._on_scale; naming.boxed_names; stages.titles._lettered_like_the_row |
 | gg-huge-points | discs that are all a plot holds are points (marks.filters.placed._huge_discs) |
 | gg-facets-lone-names | a row of strips names the categories (stages.titles._strip_spans); panel grounds are no boxes (charts.boxes._panel_grounds) |
 | gg-violin-dodged-outlines | white violins take their outline's colour, and its key's name (charts.violin_outlines, naming.legend.namer) |
 | gg-violin-number-blunt | violins drawn like one beside them, however blunt (charts.violin_outlines) |
-| mpltest-symlog-few | symlog scales of five labels, the linear part of matplotlib's length (producers.habits.matplotlib._symlog_few, funcscales._asinh_or_symlog) |
+| mpltest-symlog-few | symlog scales of five labels, the linear part of matplotlib's length (funcscales._symlog_few, _asinh_or_symlog) |
 | mpltest-big-markers | markers over a tenth of the plot, all it has (marks.filters.placed.mark_big_series) |
 | mpltest-fillstyles | markers drawn as two halves (normalise.fill_stroke.half_markers) |
 | mpltest-box-nobox | box plots without boxes: the whiskers' inner ends are the quartiles (charts.boxes.boxless_boxes) |

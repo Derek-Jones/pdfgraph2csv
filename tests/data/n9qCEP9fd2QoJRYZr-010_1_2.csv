@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,Intel,0,Apache,1.11873151,black,#131518
+1,2,bar,AMD,0,Apache,1.09951701,white,#ffffff
+1,2,bar,Intel,0,Nginx,1.1685387,black,#131518
+1,2,bar,AMD,0,Nginx,1.05767607,white,#ffffff
+1,2,bar,Intel,0,MySQL,1.05653674,black,#131518
+1,2,bar,AMD,0,MySQL,1.02632483,white,#ffffff
+1,2,bar,Intel,0,PostgreSQL,1.02783891,black,#131518
+1,2,bar,AMD,0,PostgreSQL,1.0646269,white,#ffffff
+1,2,bar,Intel,0,Redis,1.07777604,black,#131518
+1,2,bar,AMD,0,Redis,1.18320494,white,#ffffff
+1,2,filled-square,Intel,1,Memcached,1.19123284,black,#131518
+1,2,bar,Intel,0,Memcached,1.08510765,black,#131518
+1,2,bar,AMD,0,Memcached,1.03213935,white,#ffffff
+1,2,filled-square,AMD,1,Average,1.19123284,white,#ffffff
+1,2,bar,Intel,0,Average,1.08814184,black,#131518
+1,2,bar,AMD,0,Average,1.0760051,white,#ffffff

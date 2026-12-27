@@ -12,8 +12,9 @@ from collections.abc import Callable
 from functools import partial
 from statistics import median
 
-from ..geometry import mid_x, mid_y, width
-from ..model import Box, GraphText, Text
+from ..colours import is_coloured
+from ..geometry import mid_x, mid_y, path_bbox, width
+from ..model import RGB, Box, GraphText, Path, Ratio, Text
 
 _LINE_REACH_EMS = 2.5   # 2411.16433v1-211: the line over a panel, its foot within 2.5 of its size of the plot's top (0.7; the heat maps' 0.4)
 _LINE_UNDER_PT = 0.5    # (or 0.5 pt under it)
@@ -45,7 +46,7 @@ def _line(first: Text, texts: list[Text], x1: float) -> tuple[str, Box]:
     return words, box
 
 
-def _line_over(texts: list[Text], x0: float, x1: float, foot: float, reach: float,
+def _line_over(texts: list[Text], x0: float, x1: float, foot: float, reach: Ratio,
                starts: Callable[[Text], bool]) -> tuple[str, Box] | None:
     """The line nearest over the height `foot`, within `reach` of its
     size, between x0 and x1, its first word as `starts` wants it."""
@@ -194,7 +195,9 @@ def names_of_row_above(block: list[GraphText], graphs: list[GraphText], texts: l
     over five plots of frames a second, the same games' frames a joule
     under them, with a caption between)."""
     row = _one_row(block)
-    if len(row) < _GROUPS_MIN or row_lines(row, texts) is not None:
+    # (titled themselves, though alike: Generalized_Linear_Models_in_R-book-
+    # 245's two "Binomial distribution"s)
+    if len(row) < _GROUPS_MIN or row_lines(row, texts) is not None or all(g.get("title") for g in row):
         return None
     over = [r for r in _rows_of([g for g in graphs if g["rect"][1] >= row[0]["rect"][3]]) if len(r) == len(row)]
     if not over:
@@ -274,3 +277,36 @@ def caption_words(a: GraphText, b: GraphText, texts: list[Text]) -> tuple[str, s
 
 
 _LEGEND_UNDER_EMS = 3.0   # the legend's line within 3 of its size under the plot (0.6)
+
+
+_HEADING_COLOUR = 0.01     # drawn in the plots in its colour, each channel within 0.01
+_HEADING_EMS = 5.0         # its foot within 5 of its sizes over a plot of its colour (2612.14811v1-010: 2.9)
+
+
+def coloured_headings(block: list[GraphText], texts: list[Text],
+                      paths_between: Callable[[float, float], list[Path]]) -> dict[int, str] | None:
+    """The headings that part a lattice's panels into groups by colour:
+    two or more lines of words, each in a colour of its own over a panel
+    drawn in it, every panel drawn in the colour of one alone: {id(panel):
+    heading}, or None (2612.14811v1-010's "Expired", "Weakened",
+    "Persists" and "Strengthened", a group a row or half a row)."""
+    titles = {g["title"] for g in block}
+    heads: dict[RGB, list[Text]] = {}
+    for t in texts:
+        rgb = t.rgb
+        if rgb is not None and is_coloured(rgb) and t.value is None and not t.rotated and t.text.strip() and \
+                t.text.strip() not in titles and any(
+                    0 <= t.bbox[1] - g["rect"][3] <= _HEADING_EMS * t.size and g["rect"][0] - t.size <= t.bbox[0] <= g["rect"][2] for g in block):
+            heads.setdefault(rgb, []).append(t)
+    if len(heads) < 2 or any(len(ts) > 1 for ts in heads.values()):
+        return None
+    out: dict[int, str] = {}
+    for g in block:
+        x0, y0, x1, y1 = g["rect"]
+        inks = {rgb for p in paths_between(x0, x1) if x0 <= (b := path_bbox(p))[0] and b[2] <= x1 and y0 <= b[1] and b[3] <= y1
+                for rgb in (p.stroke and p.stroke_rgb, p.fill and p.fill_rgb) if rgb}
+        mine = [h for h in heads if any(max(abs(u - v) for u, v in zip(h, rgb)) <= _HEADING_COLOUR for rgb in inks)]
+        if len(mine) != 1:
+            return None
+        out[id(g)] = heads[mine[0]][0].text.strip()
+    return out if len(set(out.values())) == len(heads) else None

@@ -478,7 +478,7 @@ class _ByRightEdge:
         return sorted(got, key=lambda bk: bk[1])
 
 
-def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash], page_rot: Turn | None,
+def leading_minus(readings: list[Reading], read: ReadWord, dashes: list[Dash],
                   *, page: Page) -> list[Reading]:
     """A number whose minus sign was drawn as a separate dash, not grouped
     with its digits, is negative: the dash lies just before the word on its

@@ -63,7 +63,7 @@ def stroked_dots(paths: list[Path]) -> list[Path]:
         if b is None:
             out.append(p)
             continue
-        if any(_beside(b, g, True) for g in glyphs) and any(_beside(b, g, False) for g in glyphs):
+        if any(_beside(b, g, left=True) for g in glyphs) and any(_beside(b, g, left=False) for g in glyphs):
             out.append(p.replace(subpaths=[_square(b)], fill=True, stroke=False, fill_rgb=p.stroke_rgb))
         else:
             out.append(p)

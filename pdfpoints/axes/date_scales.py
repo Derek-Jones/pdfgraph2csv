@@ -9,10 +9,9 @@ from typing import TYPE_CHECKING
 
 from ..model import (
     AxisMap,
-    FuncMap,
+    FittedMap,
     Label,
     LinearMap,
-    LogMap,
     NameLabel,
     ScaleTicks,
     text_copy,
@@ -20,6 +19,7 @@ from ..model import (
 )
 from ..parse import parse_date, parse_date_time, year_month
 from ..scales import fit_axis
+from ..text.label_values import NAMED_DAY_RE
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -45,7 +45,10 @@ def month_pieces(mm: AxisMap, mp: ScaleTicks) -> AxisMap:
     if mm["kind"] != "linear" or mm.get("days"):
         return mm
     pts = sorted((c, v) for c, v in mp)
-    if len(pts) < 3 or any(v != round(v) for _, v in pts) or \
+    # (or days of the months: label_values.month_day_axis's "Jan 15")
+    whole = all(v == round(v) for _, v in pts) or \
+        bool(mp.items) and all(NAMED_DAY_RE.fullmatch(text_of(tx).strip()) for tx in mp.items)
+    if len(pts) < 3 or not whole or \
             any(not (q[0] > p[0] and q[1] > p[1]) for p, q in zip(pts, pts[1:])):
         return mm
     out: LinearMap = {**mm, "months": pts}
@@ -63,7 +66,7 @@ _WEEK_EVEN = 0.02         # evenly spaced within 2% (0.4%)
 _EPOCH = datetime.date(1970, 1, 1).toordinal()
 
 
-def _week_ticks(lab: list[NameLabel]) -> tuple[LinearMap | LogMap | FuncMap, ScaleTicks] | None:
+def _week_ticks(lab: list[NameLabel]) -> tuple[FittedMap, ScaleTicks] | None:
     """Ticks every week or two, labelled by their month and year only, so
     that months repeat ("Jan 2020", "Jan 2020", "Feb 2020": gnuplot's time
     axis with a month format, its ticks on whole multiples of the step
@@ -96,7 +99,7 @@ def _week_ticks(lab: list[NameLabel]) -> tuple[LinearMap | LogMap | FuncMap, Sca
     return (mm, mp) if mm is not None else None
 
 
-def date_time_axis(lab: list[NameLabel]) -> tuple[LinearMap | LogMap | FuncMap, ScaleTicks] | None:
+def date_time_axis(lab: list[NameLabel]) -> tuple[FittedMap, ScaleTicks] | None:
     """Category labels that are a date and a clock time, in two lines joined
     as words ("01 Mar" over "00:00": matplotlib's "%d %b\n%H:%M";
     pgfplots' "01/03" over "00:00"): a date-time axis, read as day of the
@@ -108,11 +111,12 @@ def date_time_axis(lab: list[NameLabel]) -> tuple[LinearMap | LogMap | FuncMap, 
         return None
     # (year-month labels, "2014-02": a range reads "2010-11", its second
     # part above the first's last two digits - one label that cannot be a
-    # range makes them all months: electronics-11-03827-016's Excel axes)
+    # range makes them all months: electronics-11-03827-016's Excel axes; or
+    # with a point, "2020.12", "2021.01": electronics-11-03827-017)
     # (a few left unread, their outlines spoilt, among three or more
     # read: the scale from the others)
     read = [(c, tx, m) for c, tx in lab if text_of(tx).strip() and
-            (m := year_month(text_of(tx))) is not None]
+            (m := year_month(text_of(tx).replace(".", "-"))) is not None]
     unread = sum(1 for _, tx in lab if not text_of(tx).strip())
     if len(read) + unread == len(lab) and len(read) >= _MONTHS_MIN and unread <= _MONTHS_UNREAD * len(lab) and \
             any(int(m.group(2)) < int(m.group(1)[2:]) for _c, _tx, m in read):

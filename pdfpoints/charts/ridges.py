@@ -53,7 +53,7 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
         # (names read as dates make a date scale, not categories: rows
         # labelled Jan, Apr, Jul - make-test-pdfs.sh's
         # thr-charts.ridges._RIDGE_MIN; every label a word, they name the rows)
-        labs = [(t, text_of(tx).strip()) for (t, _v), tx in (graph["y"].get("labels") or ())]
+        labs = [(t, text_of(tx).strip()) for (t, _v), tx in (graph["y"]["labels"])]
         if not labs or not all(any(c.isalpha() for c in n) and not any(c.isdigit() for c in n) for _, n in labs):
             return []
         ticks = sorted(labs)
@@ -121,7 +121,7 @@ def find_turned_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     "category,height").  [] otherwise."""
     if graph.get("rot") or graph["y"]["map"]["kind"] == "nominal":
         return []
-    labs = sorted((t, text_of(tx).strip()) for (t, _v), tx in (graph["x"].get("labels") or ()))
+    labs = sorted((t, text_of(tx).strip()) for (t, _v), tx in (graph["x"]["labels"]))
     if len(labs) < _RIDGE_MIN:
         return []
     places = [t for t, _ in labs]

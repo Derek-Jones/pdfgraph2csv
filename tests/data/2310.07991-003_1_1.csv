@@ -1,9 +1,29 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
-1,1,bar,,0,Sg1,9,lightgray,#d3d3d3,9
-1,1,bar,,0,Sg2,2,lightgray,#d3d3d3,2
-1,1,bar,,0,Sg3,3,lightgray,#d3d3d3,3
-1,1,bar,,0,Sg4,2,lightgray,#d3d3d3,2
-1,1,bar,,0,Sg5,7,lightgray,#d3d3d3,7
-1,1,bar,,0,Sg6,2,lightgray,#d3d3d3,2
-1,1,bar,,0,Sg7,1,lightgray,#d3d3d3,1
-1,1,bar,,0,Sg8,21,lightgray,#d3d3d3,21
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,bar,,0,Sg1,(a) RQ1: Modification Scope,9,lightgray,#d3d3d3,9
+1,1,bar,,0,Sg2,(a) RQ1: Modification Scope,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Sg3,(a) RQ1: Modification Scope,3,lightgray,#d3d3d3,3
+1,1,bar,,0,Sg4,(a) RQ1: Modification Scope,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Sg5,(a) RQ1: Modification Scope,7,lightgray,#d3d3d3,7
+1,1,bar,,0,Sg6,(a) RQ1: Modification Scope,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Sg7,(a) RQ1: Modification Scope,1,lightgray,#d3d3d3,1
+1,1,bar,,0,Sg8,(a) RQ1: Modification Scope,21,lightgray,#d3d3d3,21
+1,1,bar,,0,Cg1,(b) RQ2: Notice Content,13,lightgray,#d3d3d3,13
+1,1,bar,,0,Cg2,(b) RQ2: Notice Content,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Cg3,(b) RQ2: Notice Content,13,lightgray,#d3d3d3,13
+1,1,bar,,0,Cg4,(b) RQ2: Notice Content,4,lightgray,#d3d3d3,4
+1,1,bar,,0,Cg5,(b) RQ2: Notice Content,4,lightgray,#d3d3d3,4
+1,1,bar,,0,Cg6,(b) RQ2: Notice Content,11,lightgray,#d3d3d3,11
+1,1,bar,,0,Lg1,(c) RQ3: Notice Location,19,lightgray,#d3d3d3,19
+1,1,bar,,0,Lg2,(c) RQ3: Notice Location,20,lightgray,#d3d3d3,20
+1,1,bar,,0,Lg3,(c) RQ3: Notice Location,1,lightgray,#d3d3d3,1
+1,1,bar,,0,Lg4,(c) RQ3: Notice Location,7,lightgray,#d3d3d3,7
+1,1,bar,,0,Tg1,(d) RQ4: Obligation Group,10,lightgray,#d3d3d3,10
+1,1,bar,,0,Tg2,(d) RQ4: Obligation Group,6,lightgray,#d3d3d3,6
+1,1,bar,,0,Tg3,(d) RQ4: Obligation Group,5,lightgray,#d3d3d3,5
+1,1,bar,,0,Tg4,(d) RQ4: Obligation Group,3,lightgray,#d3d3d3,3
+1,1,bar,,0,Tg5,(d) RQ4: Obligation Group,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Tg6,(d) RQ4: Obligation Group,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Tg7,(d) RQ4: Obligation Group,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Tg8,(d) RQ4: Obligation Group,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Tg9,(d) RQ4: Obligation Group,2,lightgray,#d3d3d3,2
+1,1,bar,,0,Others,(d) RQ4: Obligation Group,13,lightgray,#d3d3d3,13

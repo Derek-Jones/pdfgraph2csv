@@ -1,63 +1,105 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-thin-diamond,,0,CodeContests,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.097078718,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.229963475,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.218852364,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.16,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.14716591,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.137198584,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.138994304,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.115745936,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.154959318,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.16,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.16,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.20119396,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.16,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.132669346,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.122449058,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.159209921,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.133355553,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.152290303,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.115671134,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.102211881,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.152773362,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.101211442,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.118191657,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.095044378,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.097204997,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.159213803,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.156200611,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,CodeContests,0.117743176,darkslategray,#3d3d3d
-1,1,box-min,,0,CodeContests,0,steelblue,#3274a1
-1,1,box-q1,,0,CodeContests,0,steelblue,#3274a1
-1,1,box-median,,0,CodeContests,0.000633648233,steelblue,#3274a1
-1,1,box-q3,,0,CodeContests,0.036719764954,steelblue,#3274a1
-1,1,box-max,,0,CodeContests,0.084213764274,steelblue,#3274a1
-1,1,filled-thin-diamond,,0,APPS,0.2,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.2144,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.215328798,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.173834314,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.178888889,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.169344,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.177777778,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.177777778,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.175802469,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.193333333,darkslategray,#3d3d3d
-1,1,filled-thin-diamond,,0,APPS,0.24,darkslategray,#3d3d3d
-1,1,box-min,,0,APPS,0,peru,#e1812c
-1,1,box-q1,,0,APPS,0,peru,#e1812c
-1,1,box-median,,0,APPS,0.013854173686,peru,#e1812c
-1,1,box-q3,,0,APPS,0.066718413591,peru,#e1812c
-1,1,box-max,,0,APPS,0.166666667103,peru,#e1812c
-1,1,box-min,,0,HumanEval,0,seagreen,#3a923a
-1,1,box-q1,,0,HumanEval,0,seagreen,#3a923a
-1,1,box-median,,0,HumanEval,0.138067602154,seagreen,#3a923a
-1,1,box-q3,,0,HumanEval,0.160000000567,seagreen,#3a923a
-1,1,box-max,,0,HumanEval,0.240000000306,seagreen,#3a923a
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.097078718,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.229963475,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.218852364,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.16,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.14716591,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.137198584,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.138994304,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.115745936,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.154959318,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.16,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.16,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.20119396,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.16,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.132669346,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.122449058,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.159209921,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.133355553,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.152290303,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.115671134,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.102211881,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.152773362,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.101211442,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.118191657,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.095044378,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.097204997,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.159213803,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.156200611,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(a) Variance,0.117743176,darkslategray,#3d3d3d
+1,1,box-min,,0,CodeContests,(a) Variance,0,steelblue,#3274a1
+1,1,box-q1,,0,CodeContests,(a) Variance,0,steelblue,#3274a1
+1,1,box-median,,0,CodeContests,(a) Variance,0.000633648233,steelblue,#3274a1
+1,1,box-q3,,0,CodeContests,(a) Variance,0.03671976495427,steelblue,#3274a1
+1,1,box-max,,0,CodeContests,(a) Variance,0.08421376427422,steelblue,#3274a1
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.2,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.2144,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.215328798,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.173834314,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.178888889,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.169344,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.177777778,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.177777778,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.175802469,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.193333333,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,APPS,(a) Variance,0.24,darkslategray,#3d3d3d
+1,1,box-min,,0,APPS,(a) Variance,0,peru,#e1812c
+1,1,box-q1,,0,APPS,(a) Variance,0,peru,#e1812c
+1,1,box-median,,0,APPS,(a) Variance,0.01385417368558,peru,#e1812c
+1,1,box-q3,,0,APPS,(a) Variance,0.06671841359118,peru,#e1812c
+1,1,box-max,,0,APPS,(a) Variance,0.16666666710317,peru,#e1812c
+1,1,box-min,,0,HumanEval,(a) Variance,0,seagreen,#3a923a
+1,1,box-q1,,0,HumanEval,(a) Variance,0,seagreen,#3a923a
+1,1,box-median,,0,HumanEval,(a) Variance,0.13806760215424,seagreen,#3a923a
+1,1,box-q3,,0,HumanEval,(a) Variance,0.16000000056746,seagreen,#3a923a
+1,1,box-max,,0,HumanEval,(a) Variance,0.24000000030556,seagreen,#3a923a
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.549253731,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.6,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.564593301,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.894059404,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.699653587,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.699019607,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.804878048,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.639298245,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.723668638,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.845853657,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.78937198,darkslategray,#3d3d3d
+1,1,filled-thin-diamond,,0,CodeContests,(b) Mean,0.525647217,darkslategray,#3d3d3d
+1,1,box-min,,0,CodeContests,(b) Mean,0,steelblue,#3274a1
+1,1,box-q1,,0,CodeContests,(b) Mean,0,steelblue,#3274a1
+1,1,box-median,,0,CodeContests,(b) Mean,0.02167487789018,steelblue,#3274a1
+1,1,box-q3,,0,CodeContests,(b) Mean,0.20198019860325,steelblue,#3274a1
+1,1,box-max,,0,CodeContests,(b) Mean,0.49343065925226,steelblue,#3274a1
+1,1,box-min,,0,APPS,(b) Mean,0,peru,#e1812c
+1,1,box-q1,,0,APPS,(b) Mean,0.02795031238909,peru,#e1812c
+1,1,box-median,,0,APPS,(b) Mean,0.23051861813286,peru,#e1812c
+1,1,box-q3,,0,APPS,(b) Mean,0.60000000109127,peru,#e1812c
+1,1,box-max,,0,APPS,(b) Mean,1,peru,#e1812c
+1,1,box-min,,0,HumanEval,(b) Mean,0,seagreen,#3a923a
+1,1,box-q1,,0,HumanEval,(b) Mean,0.20000000218254,seagreen,#3a923a
+1,1,box-median,,0,HumanEval,(b) Mean,0.60000000109127,seagreen,#3a923a
+1,1,box-q3,,0,HumanEval,(b) Mean,0.79999999781746,seagreen,#3a923a
+1,1,box-max,,0,HumanEval,(b) Mean,1,seagreen,#3a923a
+1,1,box-min,,0,CodeContests,(c) Max Diff,0,steelblue,#3274a1
+1,1,box-q1,,0,CodeContests,(c) Max Diff,0,steelblue,#3274a1
+1,1,box-median,,0,CodeContests,(c) Max Diff,0.06467661680684,steelblue,#3274a1
+1,1,box-q3,,0,CodeContests,(c) Max Diff,0.47719298421749,steelblue,#3274a1
+1,1,box-max,,0,CodeContests,(c) Max Diff,1,steelblue,#3274a1
+1,1,box-min,,0,APPS,(c) Max Diff,0,peru,#e1812c
+1,1,box-q1,,0,APPS,(c) Max Diff,0,peru,#e1812c
+1,1,box-median,,0,APPS,(c) Max Diff,0.28869047554091,peru,#e1812c
+1,1,box-q3,,0,APPS,(c) Max Diff,0.66666666848545,peru,#e1812c
+1,1,box-max,,0,APPS,(c) Max Diff,1,peru,#e1812c
+1,1,box-min,,0,HumanEval,(c) Max Diff,0,seagreen,#3a923a
+1,1,box-q1,,0,HumanEval,(c) Max Diff,0,seagreen,#3a923a
+1,1,box-median,,0,HumanEval,(c) Max Diff,0.89010988585274,seagreen,#3a923a
+1,1,box-q3,,0,HumanEval,(c) Max Diff,1,seagreen,#3a923a
+1,1,box-max,,0,HumanEval,(c) Max Diff,1,seagreen,#3a923a

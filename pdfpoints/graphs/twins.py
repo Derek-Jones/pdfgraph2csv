@@ -7,8 +7,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 from ..axes.group_tools import unlabelled_copy
+from ..colours import is_grey
 from ..geometry import tolerance
-from ..model import Axis, AxisMap, GraphGeometry, Orient, is_nominal, label_rgb
+from ..model import Axis, AxisMap, GraphGeometry, Orient, Pt, is_nominal, label_rgb
 from ..scales import map_number
 from .lookup import order_graphs
 from .resolve import Decision, Proposal, settle
@@ -23,7 +24,28 @@ def twin_graphs(s: GraphSearch) -> None:
     from .resolve import note_decisions
     graphs, decisions = merge_twin_axes(s.graphs)
     note_decisions(decisions)
+    third_scales(graphs, s.ys)
     s.graphs = order_graphs(graphs)
+
+
+_THIRD_APART_FRAC = 0.4   # a third y axis within 0.4 of the plot's width right of the second (770400a167-006: 0.2)
+
+
+def third_scales(graphs: list[GraphGeometry], ys: list[Axis]) -> None:
+    """A third y scale, on an axis line of its own right of the second, as
+    tall as it and serving no graph (matplotlib's twinx with a spine moved
+    outward: 770400a167-006, its labels in the colour of the points read on
+    it): the graph's "y3"."""
+    used = {id(g[k]) for g in graphs for k in ("y", "y2") if k in g}
+    for g in graphs:
+        if "y2" not in g:
+            continue
+        b, w = g["y2"], g["rect"][2] - g["rect"][0]
+        far = [a for a in ys if id(a) not in used and a["has_line"] and a["labels"] and
+               0 < a["pos"] - b["pos"] <= _THIRD_APART_FRAC * w and
+               max(abs(a["lo"] - b["lo"]), abs(a["hi"] - b["hi"])) <= _TWIN_TOL_FRAC * (b["hi"] - b["lo"])]
+        if far:
+            g["y3"] = min(far, key=lambda a: a["pos"])
 
 
 _ROW_PANELS_MIN = 3    # pdf-stress seed 13, ff266e055f49: a row of three panels or more (3)
@@ -52,9 +74,9 @@ def twin_rows(s: GraphSearch) -> None:
             continue
         first, last = row[0]["y"], row[-1].get("y2") or row[-1]["y"]
         x0, x1 = row[0]["rect"][0], row[-1]["rect"][2]
-        if "y2" in row[0] or not first.get("labels") or not last.get("labels") or \
+        if "y2" in row[0] or not first["labels"] or not last["labels"] or \
                 not all(t.bbox[2] < x0 for _c, t in first["labels"]) or not all(t.bbox[0] > x1 for _c, t in last["labels"]) or \
-                any((a := g[k]) is not first and a is not last and a.get("labels") for g in row for k in ("y", "y2") if k in g) or \
+                any((a := g[k]) is not first and a is not last and a["labels"] for g in row for k in ("y", "y2") if k in g) or \
                 _mirrored(first, last):
             continue
         for g in row:
@@ -101,15 +123,15 @@ _CORNER_PT = 0.5     # an axis run on by the corner tick: within half a point (0
 _NESTED_TWIN = True  # Derex_Mesoudi_TICS_2020 p3: a short right scale whose labels are numbers, within the left's
 
 
-def _nested(a: Axis, b: Axis, tol: float) -> bool:
+def _nested(a: Axis, b: Axis, tol: Pt) -> bool:
     """Two scales starting together, the shorter ending within the longer
     and both read as numbers: R's axis() drawn only as far as its last tick
     where neither starts at the shared axis line (xaxs "r": Derex_Mesoudi_
     TICS_2020 page 3's probabilities 0 ... 0.025 left, 115 pt, over counts
     0 ... 10 right, 60 pt, both from 0 at 3 pt above the x axis)."""
     short, long_ = (a, b) if a["hi"] - a["lo"] < b["hi"] - b["lo"] else (b, a)
-    return (not is_nominal(a) and not is_nominal(b) and len(a.get("labels") or ()) >= 2 and
-            len(b.get("labels") or ()) >= 2 and short["hi"] <= long_["hi"] + tol)
+    return (not is_nominal(a) and not is_nominal(b) and len(a["labels"]) >= 2 and
+            len(b["labels"]) >= 2 and short["hi"] <= long_["hi"] + tol)
 
 
 def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
@@ -134,7 +156,7 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
             base = g[shared]["pos"]
             # (one run on past the shared line by that axis's own tick at
             # the corner starts on it: pdf-stress seed 21's f8b1b270fab6)
-            corner = (g[shared].get("tick_len") or 0.0) + _CORNER_PT
+            corner = g[shared]["tick_len"] + _CORNER_PT
             alo, blo = (base if 0 < base - ax["lo"] <= corner else ax["lo"] for ax in (a, b)) \
                 if abs(a["hi"] - b["hi"]) <= tol else (a["lo"], b["lo"])
             if not (h[shared] is g[shared] and a is not b and
@@ -146,7 +168,7 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
                     # (the shared line may run on by the other axes' own
                     # end ticks, drawn along it: 2604.20779v1-027's 0%
                     # ticks, 5.4 pt each side of a plot 217 pt wide)
-                    all(min(abs(ax["pos"] - e) for e in ends) <= tol + (ax.get("tick_len") or 0.0)
+                    all(min(abs(ax["pos"] - e) for e in ends) <= tol + ax["tick_len"]
                         for ax in (a, b)) and
                     other2 not in g and other2 not in h):
                 continue
@@ -172,7 +194,7 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
 _AGREE_FRAC = 1e-3  # values agree within 0.1%
 
 
-def _agree(ma: AxisMap, mb: AxisMap, p: float, tol: float) -> bool:
+def _agree(ma: AxisMap, mb: AxisMap, p: float, tol: Pt) -> bool:
     """Do two value mappings agree at position p, to within what tol points
     of position mean there?  (w21074-042's right labels stand 0.2 pt above
     the left ones.)"""
@@ -181,11 +203,11 @@ def _agree(ma: AxisMap, mb: AxisMap, p: float, tol: float) -> bool:
     return abs(va - vb) <= max(slack, _AGREE_FRAC * max(abs(va), abs(vb), 1e-12))
 
 
-def _same_values(a: Axis, b: Axis, tol: float = 0.5) -> bool:
+def _same_values(a: Axis, b: Axis, tol: Pt = 0.5) -> bool:
     """Do two numeric scales give the same values at the labelled ticks of
     each (two or more labels on each side)?"""
-    ma, mb = a.get("map"), b.get("map")
-    if not ma or not mb or "nominal" in (ma["kind"], mb["kind"]):
+    ma, mb = a["map"], b["map"]
+    if "nominal" in (ma["kind"], mb["kind"]):
         return False
     pts = list(a.get("ticks", ())) + list(b.get("ticks", ()))
     if len(a.get("ticks", ())) < 2 or len(b.get("ticks", ())) < 2:
@@ -212,7 +234,7 @@ def _mirrored(a: Axis, b: Axis) -> bool:
     other labels beside the left side's gridlines) repeats the scale when
     two or more numeric labels give the same values as the other side at
     the same places."""
-    ta, tb = a.get("tick_pos") or [], b.get("tick_pos") or []
+    ta, tb = a["tick_pos"], b["tick_pos"]
     small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
     if len(small) < MIRROR_MIN:
         return _same_values(a, b)
@@ -221,9 +243,7 @@ def _mirrored(a: Axis, b: Axis) -> bool:
     big = [*list(big), a["lo"], a["hi"], b["lo"], b["hi"]]
     if sum(1 for p in small if any(abs(p - q) <= tol for q in big)) < _MIRROR_FRAC * len(small):
         return False
-    ma, mb = a.get("map"), b.get("map")
-    if not ma or not mb:
-        return True
+    ma, mb = a["map"], b["map"]
     if _inked_apart(a, b):
         return False
     if (ma["kind"] == "nominal") != (mb["kind"] == "nominal"):
@@ -234,12 +254,11 @@ def _mirrored(a: Axis, b: Axis) -> bool:
     return all(_agree(ma, mb, p, tol) for p, _ in b.get("ticks", ()))
 
 
-_INK_GREY = 0.1   # a colour whose channels differ by over 0.1: not black or grey
 
 
 def _label_inks(axis: Axis) -> set[tuple[float, ...]]:
     """The colours of an axis's labels, rounded to two places."""
-    return {tuple(round(v, 2) for v in rgb) for _, tx in axis.get("labels", ()) if (rgb := label_rgb(tx))}
+    return {tuple(round(v, 2) for v in rgb) for _, tx in axis["labels"] if (rgb := label_rgb(tx))}
 
 
 def _inked_apart(a: Axis, b: Axis) -> bool:
@@ -252,4 +271,4 @@ def _inked_apart(a: Axis, b: Axis) -> bool:
     ia, ib = _label_inks(a), _label_inks(b)
     if len(ia) != 1 or len(ib) != 1 or ia == ib:
         return False
-    return any(max(c) - min(c) > _INK_GREY for c in ia | ib)
+    return any(not is_grey(c) for c in ia | ib)

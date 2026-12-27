@@ -10,17 +10,33 @@ from collections.abc import Sequence
 from typing import Callable, NamedTuple, Optional
 
 from ...geometry import (
+    bbox_of,
     capsule,
     exact_sum,
+    flatten_subpath,
     height,
     line_intersection,
     median,
+    mid_x,
+    mid_y,
     nearest_on_segment,
+    path_bbox,
+    polygon_area,
     strip_ends,
     vertices,
     width,
 )
-from ...model import RGB, GraphOut, LinePiece, Path, Point, Subpath, is_nominal
+from ...model import (
+    RGB,
+    AnyLine,
+    DashLine,
+    GraphOut,
+    Path,
+    Point,
+    Subpath,
+    is_nominal,
+)
+from ...spatial import SortedIndex
 from .resample import slot_places
 from .shared import SAME_POINT_PT, Dash, simplify
 from .stroked import DASH_JOIN_PT
@@ -166,13 +182,13 @@ def _filled_dashes(graph: GraphOut, paths: list[Path], inside: Callable[[Point],
     # Google-consumer-workloads-data-movement-004's y ticks, read as a line)
     # (a y axis at the right side has its ticks beyond it: ssrn-282172-031's
     # Excel charts, the scale on the right - every dash lay left of it)
-    left = ya["pos"] if ya.get("has_line") and ya.get("orient") == "y" and x0 + 0.5 < ya["pos"] < (x0 + x1) / 2 \
+    left = ya["pos"] if ya["has_line"] and ya.get("orient") == "y" and x0 + 0.5 < ya["pos"] < (x0 + x1) / 2 \
         else None
     # (so, beside a scale on the right, long strokes drawn as filled shapes
     # are no dashes of a line: w11093-031's arrowed notes and period marks,
     # 20 to 32 pt, made a line once that scale no longer hid every dash)
-    right = bool(ya.get("has_line")) and ya.get("orient") == "y" and ya["pos"] >= (x0 + x1) / 2
-    foot = xa["pos"] if xa.get("has_line") and xa.get("orient") == "x" and xa["pos"] > y0 + 0.5 else None
+    right = bool(ya["has_line"]) and ya.get("orient") == "y" and ya["pos"] >= (x0 + x1) / 2
+    foot = xa["pos"] if xa["has_line"] and xa.get("orient") == "x" and xa["pos"] > y0 + 0.5 else None
     for p in paths:
         if not p.fill or p.stroke:
             continue
@@ -288,15 +304,108 @@ def _dash_groups(graph: GraphOut, dashes: _ByColour, stubs: _ByColour) -> list[t
     return groups
 
 
-def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[LinePiece]:
+_PATTERN_MIN = 8          # a dash pattern's pieces in one path: 8 or more in the plot (fmcad-2016-proceedings page 83: 76 and 144)
+_PATTERN_EVEN = 0.1       # their outlines' lengths and areas alike within 10% (0.05)
+_PATTERN_STEP_EVEN = 0.3  # their steps within 30%: shorter where the line turns (99% within 20%, one 0.2 short)
+_PATTERN_SHARE = 0.9      # 90% of them or more (0.98)
+_PATTERN_STEP = 1.5       # a step at most 1.5 times half the outline's length (1.12 dashes, 1.28 dots)
+_PATTERN_PIECE_PT = 6.0   # a piece's box 6 pt at most, its sides added (3.6)
+
+
+def _pattern_line(p: Path, graph: GraphOut, inside: Callable[[Point], bool]) -> DashLine | None:
+    """A line whose dash pattern was drawn as one path of round-capped
+    outlines - round dots, or
+    dashes bent along the line (fmcad-2016-proceedings page 83, Word's
+    copy of an Excel chart: a dotted line of 2028 dots and a dashed one of
+    1020 dashes, most of both below the plot).  A pattern's pieces are of
+    one length and one step along the line, and are drawn in its order: the
+    line runs through their middles and, of dashes, their ends."""
+    sps = p.subpaths
+    if len(sps) < _PATTERN_MIN or not sps[0].segs.has_curves():
+        return None
+    pieces: list[tuple[list[Point], float, float, Point]] = []       # (outline, its length, area, middle)
+    for sp in sps:
+        x, y = sp.start
+        if not inside((x, y)):
+            continue
+        q = list(flatten_subpath(sp))
+        b = bbox_of(q)
+        if width(b) + height(b) > _PATTERN_PIECE_PT:
+            return None
+        round_ = exact_sum(math.dist(u, v) for u, v in zip(q, [*q[1:], q[0]]))
+        pieces.append((q, round_, abs(polygon_area(q)), (mid_x(b), mid_y(b))))
+    n = len(pieces)
+    if n < _PATTERN_MIN:
+        return None
+    steps = [math.dist(a[3], b[3]) for a, b in zip(pieces, pieces[1:])]
+    for sizes, even in (([c[1] for c in pieces], _PATTERN_EVEN), ([c[2] for c in pieces], _PATTERN_EVEN), (steps, _PATTERN_STEP_EVEN)):
+        m = median(sizes)
+        if m <= 0 or sum(1 for x in sizes if abs(x - m) <= even * m) < _PATTERN_SHARE * len(sizes):
+            return None
+    length = median(c[1] for c in pieces) / 2
+    if median(steps) > _PATTERN_STEP * length:
+        return None
+    thick = median(c[2] for c in pieces) / length
+    pts: list[Point] = []
+    for q, _round, _area, mid in pieces:
+        d, u, v = max((math.dist(a, b), a, b) for i, a in enumerate(q) for b in q[i + 1:])
+        if d < _SHORT_DASH_ASPECT * thick:
+            pts.append(mid)                    # (a dot)
+            continue
+        # (a dash's ends, half its thickness in, the nearer to the line so far first)
+        t = thick / 2 / d
+        ends: list[Point] = [(u[0] + t * (v[0] - u[0]), u[1] + t * (v[1] - u[1])), (v[0] + t * (u[0] - v[0]), v[1] + t * (u[1] - v[1]))]
+        near = pts[-1] if pts else min(ends)
+        pts += ends if math.dist(ends[0], near) <= math.dist(ends[1], near) else ends[::-1]
+    box = bbox_of(pts)
+    if width(box) < _DOTTED_SPAN_FRAC * width(graph["rect"]) or height(box) <= thick:
+        return None                            # (a level one: a grid line)
+    return {"pts": simplify(pts, max(SAME_POINT_PT, thick / 2)), "rgb": p.fill_rgb, "dashed": True, "width": None, "idx": p.idx,
+            "dash_lens": [length] * n, "steps": [p.idx], "holes": []}
+
+
+_TICK_ON_PT = 0.3       # 1-s2.0-S0166497225000653-main-018: a filled tick mark ends on the plot's side, at a tick, within 0.3 pt (0.15)
+_TICK_LONGEST = 1.5     # and is at most 1.5 times as long as the axis's ticks (1.0)
+_TICKS_MIN = 3          # three or more of them to a side (Modern_Directional_Statistics-054: 7)
+_TICK_ASPECT = 2.0      # and twice as long as wide or more (7.9, Modern_Directional_Statistics-054)
+
+
+def _filled_ticks(graph: GraphOut, paths: list[Path]) -> set[int]:
+    """The steps of the tick marks filled as slivers along the plot's
+    sides, an axis's own and those mirrored opposite: no dashes, though
+    level with one another (1-s2.0-S0166497225000653-main-018, a page
+    Adobe outlined: a "line" from the left side's ticks across to the
+    top's).  The shorter ones between them are its minor ticks
+    (Modern_Directional_Statistics-054's)."""
+    x0, y0, x1, y1 = graph["rect"]
+    at: dict[tuple[int, int], set[int]] = {(k, side): set() for k in (0, 1) for side in (0, 1)}
+    between: tuple[set[int], set[int]] = (set(), set())
+    sides = [(k, ends, SortedIndex(list(a.get("tick_pos") or []), key=lambda t: t), a["tick_len"])
+             for k, ends, a in ((0, (y0, y1), graph["x"]), (1, (x0, x1), graph["y"]))]
+    for p in paths:
+        if not p.fill or p.stroke or len(p.subpaths) != 1:
+            continue
+        b = path_bbox(p)
+        for k, ends, ticks, long in sides:
+            u, lo, hi = (b[k] + b[k + 2]) / 2, b[1 - k], b[3 - k]
+            if _TICK_ASPECT * (b[k + 2] - b[k]) <= hi - lo <= _TICK_LONGEST * long and \
+                    (side := next((i for i, e in enumerate(ends) if min(abs(lo - e), abs(hi - e)) <= _TICK_ON_PT), None)) is not None:
+                on = any(True for _ in ticks.between(u - _TICK_ON_PT, u + _TICK_ON_PT))
+                (at[(k, side)] if on else between[k]).add(p.idx)
+    return {i for k in (0, 1) if min(len(at[(k, 0)]), len(at[(k, 1)])) >= _TICKS_MIN for i in at[(k, 0)] | at[(k, 1)] | between[k]}
+
+
+def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], bool]) -> list[DashLine]:
     """Dashed lines drawn as small filled quadrilaterals: per colour, the
     dashes chained left to right, with a corner wherever the direction of
     successive dashes changes (or, on a dense labelled x axis, the line read
     at each label)."""
     w = width(graph["rect"])
-    dashes, bent_ends, stubs, dots, right = _filled_dashes(graph, paths, inside)
+    series: list[DashLine] = [ln for p in paths if p.fill and not p.stroke and (ln := _pattern_line(p, graph, inside)) is not None]
+    whole = {sr["idx"] for sr in series}
+    whole |= _filled_ticks(graph, paths)
+    dashes, bent_ends, stubs, dots, right = _filled_dashes(graph, [p for p in paths if p.idx not in whole] if whole else paths, inside)
     _drop_grid_dashes(graph, dashes, stubs, dots)
-    series: list[LinePiece] = []
     groups = _dash_groups(graph, dashes, stubs)
     if right:
         # (pieces end to end, a solid line drawn in pieces, stay: ssrn-
@@ -367,7 +476,7 @@ def dashed_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], b
                        "dash_lens": [math.dist(a, b) for a, b, _ in ds], "steps": sorted({d[2] for d in ds}),
                        "holes": holes})
     used = {i for sr in series for i in sr["steps"]}   # (dashes of a chain too short for a line are free)
-    series += _dotted_lines(dots, dashes, stubs, used, w, series)
+    series += _dotted_lines(dots, dashes, used, w, series)
     return series
 
 
@@ -397,8 +506,8 @@ def _tile_like(q: list[Point]) -> bool:
 
 
 def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes: dict[RGB | None, list[Dash]],
-                  stubs: dict[RGB | None, list[Dash]], used: set[int], w: float,
-                  found: Sequence[LinePiece] = ()) -> list[LinePiece]:
+                  used: set[int], w: float,
+                  found: Sequence[AnyLine] = ()) -> list[DashLine]:
     """Dotted lines of dots too square to show a direction (Excel through
     PScript5: logpaper5Rediscoveries-008's W and BadFix curves, rectangles
     0.78 x 1.56 pt and rhombi turned along the curve): per colour, the small
@@ -406,7 +515,7 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
     joint of a dashed line (sharing a corner with a dash, within 0.3 pt), in runs of pieces within 6 pt of one another - 8 or more,
     spanning a tenth of the plot's width.  The line runs through their
     middles, left to right, simplified to within half a dot."""
-    out: list[LinePiece] = []
+    out: list[DashLine] = []
     # (every colour's dots, for the crowds: a heat map's tiles of one colour
     # stand apart, among others' - ESEUR-slowpages)
     cell = _DOTTED_REACH_PT

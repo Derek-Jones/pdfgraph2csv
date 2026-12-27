@@ -45,7 +45,10 @@ _VIOLIN_MIN_SEGS = 20      # a violin outline has 20 segments or more
 _VIOLIN_LONG_SEGS = 8      # or 8 or more when 3 times as long as wide (2355585.2355594-022)
 _VIOLIN_LONG = 3
 _VIOLIN_MIN_PT = 0.5       # pieces 0.5 pt or more
+_VIOLIN_SLIM_PT = 0.2      # an outline of straight edges over 0.2 pt wide (0d197bbef2cf, pdf-stress seed 1: 0.26 beside 23)
 _VIOLIN_STROKE_PT = 1.5    # thin upright strokes at most 1.5 pt wide
+_VIOLIN_LEVEL_ASPECT = 1.5  # a filled level mark: 1.5 times as wide as tall or more
+_VIOLIN_LEVEL_WIDTHS = 1.5  # a stroked one: 1.5 of its line widths long or more
 _VIOLIN_MIN_H_PT = 0.02    # and over 0.02 pt tall
 _VIOLIN_SQUAT_PT = 0.8     # (not as wide as tall when 0.8 pt or more)
 _VIOLIN_LEVEL_MAX_PT = 12  # level marks at most 12 pt wide
@@ -78,10 +81,10 @@ def find_violins(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     """Violin plots with an inner box, standing (_violins) or else lying
     down on the rows of a category y axis (2355585.2355594-022: seven lying
     violins of one row each, their inner boxes along x)."""
-    out = _violins(frame_of(graph, False), paths)
+    out = _violins(frame_of(graph, lying=False), paths)
     if out or not is_nominal(graph["y"]):
         return out                      # (lying violins stand on the rows of a category y axis)
-    f = frame_of(graph, True)
+    f = frame_of(graph, lying=True)
     return f.back(_violins(f, paths))
 
 
@@ -117,7 +120,7 @@ def _violin_pieces(paths: list[Path],
                     (len(sp.segs) >= _VIOLIN_MIN_SEGS or
                      (len(sp.segs) >= _VIOLIN_LONG_SEGS and h >= _VIOLIN_LONG * w)):
                 outlines.append(b)
-            elif p.fill and h > _VIOLIN_MIN_PT and w > _VIOLIN_MIN_PT and len(sp.segs) >= _VIOLIN_POLY_SEGS:
+            elif p.fill and h > _VIOLIN_MIN_PT and w > _VIOLIN_SLIM_PT and len(sp.segs) >= _VIOLIN_POLY_SEGS:
                 outlines.append(b)
                 polygons.add(b)
             if p.fill and not p.stroke:
@@ -125,7 +128,7 @@ def _violin_pieces(paths: list[Path],
                 # specks - not the dots of a dotted grid line, wider than tall)
                 if w <= _VIOLIN_STROKE_PT and h >= _VIOLIN_MIN_H_PT and not on_edge and not (w >= _VIOLIN_SQUAT_PT and h < w):
                     ups.append(_Upright(cx, b[1], b[3], w, p))
-                elif h <= _VIOLIN_STROKE_PT and w >= _VIOLIN_STROKE_PT * h and w <= _VIOLIN_LEVEL_MAX_PT:
+                elif h <= _VIOLIN_STROKE_PT and w >= _VIOLIN_LEVEL_ASPECT * h and w <= _VIOLIN_LEVEL_MAX_PT:
                     levels.append((cx, cy, w, h, p))
             elif p.stroke and not p.dash and sp.segs.single_line_end() is not None:
                 # (a line filled as well as stroked fills nothing: seaborn
@@ -134,9 +137,9 @@ def _violin_pieces(paths: list[Path],
                 # through the violins - 2355585.2355594-022's dotted rows,
                 # along each lying violin's middle)
                 lw = p.style.width or 0.1 if p.style is not None else 1.0
-                if w <= _VIOLIN_THIN_PT and h > _VIOLIN_MIN_PT and not on_edge:
+                if w <= _VIOLIN_THIN_PT and h >= _VIOLIN_MIN_H_PT and not on_edge:
                     ups.append(_Upright(cx, b[1], b[3], lw, p))
-                elif h <= _VIOLIN_THIN_PT and _VIOLIN_STROKE_PT * lw <= w <= _VIOLIN_LEVEL_MAX_PT:
+                elif h <= _VIOLIN_THIN_PT and _VIOLIN_LEVEL_WIDTHS * lw <= w <= _VIOLIN_LEVEL_MAX_PT:
                     levels.append((cx, cy, w, lw, p))
     return ups, levels, outlines, polygons
 
@@ -372,7 +375,7 @@ def find_plain_violins(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     pt), half its length or more, inside it (within 1 pt); the marks are strokes across the bar,
     centred on it, no longer than the body is wide.  Two violins or more,
     all of one orientation; lying down only where none stand up."""
-    for f in (frame_of(graph, False), frame_of(graph, True)):
+    for f in (frame_of(graph, lying=False), frame_of(graph, lying=True)):
         if len(_plain_violins(f, paths)) >= _PLAIN_MIN:
             # (beside them the flat ones too: pdf-stress seed 21's b86cac5f9b88)
             return f.back(_plain_violins(f, paths, _PLAIN_BODY_FLAT_PT))

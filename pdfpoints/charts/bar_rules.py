@@ -6,13 +6,16 @@ and the bars found by comparing them with one another.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
+from ..colours import is_coloured
 from ..geometry import (
     axis_aligned,
     bbox_of,
     exact_sum,
     height,
     median,
+    mid_x,
     path_bbox,
     rect_area,
     rect_of,
@@ -20,13 +23,14 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import RGB, Axis, Bar, Box, GraphOut, Path, Point, is_nominal
+from ..model import RGB, Axis, Bar, Box, GraphOut, Path, Point, Pt, is_nominal
 from ..scope import once_a_page
-from .bar_ranges import floating_columns
+from .bar_ranges import COLUMNS_UNEVEN, floating_columns
 from .bar_shapes import (
     ABUT_PT,
     BAR_MIN_PT,
     BAR_WIDTH_SAME,
+    CATEGORY_CENTRED_FRAC,
     TICK_SAME_PT,
     PaintedRect,
     rect_corners,
@@ -40,7 +44,7 @@ LAYER_PT = 0.3             # a second layer of a bar (a frame): every side withi
 _STEP_BARS_MIN = 3     # 2020.01.30.927558.full-048: a flat bar drawn one step of its program's grid high, three other bars or more (7)
 _STEP_OFF = 0.1        # each a whole number of such steps, to a tenth of one (0.01)
 BAR_FOOT_FRAC = 0.1  # an x axis line above the plot box's foot: within 10% of its height
-AXIS_BAR_PT = 1.0    # a filled strip on the y axis line, up to 1 pt wide, is that line
+AXIS_BAR_PT = 1.1    # a filled strip on the y axis line, up to 1.1 pt wide, is that line (1.0 is the usual width: stress-octave-dotted-grid)
 _RULED_WIDE_PT = 1.5   # pdf-stress seed 13, f92e67dacd10: grid lines as rectangles up to 1.5 pt wide (1.0)
 _RECT_SEGS = 5         # a rectangle's segments, five at most
 _RULED_MIN = 3         # three or more (7), of one size within 0.05 pt
@@ -58,23 +62,24 @@ WHITE_EDGE_LONG = 5.0   # and five times as long or more (56)
 _BESIDE_MIN = 6          # pdf-stress seed 18, 9d9240aa72c0: thin bars of one paint, width and foot, one beside the y axis: six others or more (24)
 _APART_ROWS_MIN = 3      # rows off the ticks: three or more
 _APART_FOOT_PT = 0.1     # standing on one upright within 0.1 pt (0.0)
-_APART_COLOUR = 0.2      # in one clear colour, its channels 0.2 apart
 _FLOAT_WITH_STANDING = 3  # floating columns with standing bars among them: three columns or more
 _FLOAT_LEAST = 2          # two of them floating at least (650cc9906531, pdf-stress)
 ZERO_BAR_SAME = 0.1    # a bar of no length: as thick as a bar within 10% (phd-thesis-048)
 _ZERO_FLAT_PT = 1e-3  # a bar of no height: level within 0.001 pt (s10664-022-10192-9-032)
 _ZERO_LINE_POINTS = 3  # drawn there and back: 3 vertices at most (s10664-022-10192-9-032)
 _ZERO_BOX_POINTS = 5   # or, outlined, a rectangle of no height: 5 vertices at most (2309.13638-013)
+_ZERO_CENTRED_FRAC = 0.02  # at the middle of its category within 2% of their step (5a32a4b5d307: 0.0)
 _ZERO_EDGE_WHITE = 0.97  # its outline not white: some channel under 0.97 (2403.16218v4-016)
 _END_TICK_PT = 6.0    # and one no longer than 6 pt, within as much of an end of an axis (its line run on by the other's tick) without ticks of its own (stress-reportlab-one-hbar: 5)
 _BAND_LIGHT = 0.6  # a band of one light colour (channels 0.6 or more) is no bar
 _NEAR_GAP_FRAC = 0.25   # or stand near one of their colour: within a quarter of its width
 _ROW_SAME_FRAC = 0.02   # wide bars in a row: widths and gaps alike within 2% of the step (mpl-tests, test_data_kwarg[bar])
 ROW_WIDE_MAX = 0.5     # each under half the plot wide (matplotlib's three bars 0.8 wide: 27% of the plot)
+_KEY_MIDDLE_FRAC = 0.02  # a key's sample across its middle, within 2% of its sides (c712461705c7: 0.0)
 _LEGEND_SAMPLES = 2  # a legend box holds two line samples or more (paper2-011)
 _DASH_FOOT_PT = 0.1   # a dashed line's dashes in one column: sides within 0.1 pt (Memory_systems_cacheDRAMdisk-788)
 _DASH_FOOT_MIN = 3    # three dashes or more above it, each over a gap
-_DASH_FOOT_W_PT = 1.0  # a dash foot 1 pt wide or less (Memory_systems_cacheDRAMdisk-788: 0.3)
+_DASH_FOOT_W_PT = 1.5  # a dash foot 1.5 pt wide or less (Memory_systems_cacheDRAMdisk-788: 0.3; stress-octave-dotted-grid: 1.0)
 _FRAME_TOP_FRAC = 0.05   # a frame's top within 5% of the plot's height of its box's (pdf-stress seed 20, 21eaf61e918a: 1.4%)
 _FRAME_TOP_SPAN = 0.8    # and running over 80% of its width (98%)
 _DARK_SUM = 1.5          # a dark frame: its colour's channels sum under 1.5
@@ -88,7 +93,7 @@ def rect_grid(f: Frame, paths: list[Path]) -> set[int]:
     rectangles: three or more of one colour and size, as tall as the plot,
     each at a tick of its x scale of numbers (Octave's through pdftocairo:
     f92e67dacd10, read as bars to the top)."""
-    at = [] if is_nominal(f.places) else f.places.get("tick_pos") or []
+    at = [] if is_nominal(f.places) else f.places["tick_pos"]
     x0, y0, x1, y1 = f.rect
     tall = _RULED_TALL * (y1 - y0)
     rows: dict[tuple[RGB | None, float, float], dict[int, float]] = {}
@@ -145,7 +150,7 @@ def one_of_thin(p: Path, bw: float, by0: float, thin: dict[tuple[RGB | None, flo
     return thin.get((p.fill_rgb, round(bw, 1), round(by0, 1)), 0) > _BESIDE_MIN
 
 
-def flat_bars(bars: list[Bar], tol: float) -> None:
+def flat_bars(bars: list[Bar], tol: Pt) -> None:
     """A bar going down from zero by one step of the grid its program
     rounds to is a bar of 0, its value at its top: every other bar's
     height is a whole number of such steps (2020.01.30.927558.full-048's
@@ -159,7 +164,7 @@ def flat_bars(bars: list[Bar], tol: float) -> None:
                 b.cy, b.base = b.foot(), b.cy
 
 
-def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: float) -> None:
+def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: Pt, places: Sequence[float] = (), step: float = 0.0) -> None:
     """Bars of value 0 standing among bars on a category axis: a filled
     level line drawn there and back (two or three vertices, no rectangle)
     on a baseline, as wide as the bars (within ZERO_BAR_SAME), where no
@@ -168,7 +173,10 @@ def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: float
     filled and outlined is one too: its outline draws a line on the
     baseline (2309.13638-013, ggplot2's geom_col with a black outline).
     (Rectangles of no height not outlined - matplotlib's empty bins,
-    2403.16218v4-016's bar not drawn - are left as they were.)  With fewer
+    2403.16218v4-016's bar not drawn, one of a group - are left as they
+    were; but one at the middle of a category (`places`, a `step` apart),
+    where every bar stands at the middle of its own, is that category's:
+    pdf-stress seed 23's 5a32a4b5d307.)  With fewer
     than three bars (a facet panel of one or two) a zero bar must also be
     filled in a bar's colour (2309.13638-013).  Appended to bars."""
     if not bars:
@@ -178,6 +186,10 @@ def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: float
     wm = median(b.size for b in bars)
     spans = [(b.cx - b.size / 2, b.cx + b.size / 2) for b in bars]
     done: set[tuple[float, float]] = set()
+
+    def centred(x: float) -> bool:
+        return any(abs(x - c) <= _ZERO_CENTRED_FRAC * step for c in places)
+    alone = all(centred(b.cx) for b in bars)
     # (the boxes of no height outlined, not in white: by the filled path
     # itself or by a stroke of the same box drawn after it - 2309.13638-013;
     # seaborn's white bar edges draw no zero: 2403.16218v4-016)
@@ -197,7 +209,8 @@ def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: float
                 continue
             pts = vertices(sp)
             if len(pts) > _ZERO_BOX_POINTS or (len(pts) > _ZERO_LINE_POINTS and
-                                               tuple(round(v, 2) for v in bbox_of(pts)) not in outlined):
+                                               tuple(round(v, 2) for v in bbox_of(pts)) not in outlined and
+                                               not (alone and centred(mid_x(bbox_of(pts))))):
                 continue                         # (a rectangle of no height, not outlined: four corners)
             fx0, fy0, fx1, fy1 = bbox_of(pts)
             fw = fx1 - fx0
@@ -226,11 +239,11 @@ def is_tick(places: Axis, y0: float, y1: float, x: float) -> bool:
     line?  ggplot2's ticks of a category axis, stroked 0.78 pt wide, were
     read as seven bars beside the lying ones (hbar-ticks-as-bars-
     82d907f64160, pdf-stress)."""
-    L = places.get("tick_len") or 0.0
+    L = places["tick_len"]
     # (or a short one midway between two categories, parting them: slanted-
     # hbar-excel-libreoffice-638a, pdf-stress, Excel's ticks as thick as
     # 1.5 pt on the line of 0)
-    at = sorted(places.get("tick_pos") or ())
+    at = sorted(places["tick_pos"])
     if len(at) >= _PARTING_MIN and min(abs(y0 - places["pos"]), abs(y1 - places["pos"])) <= _PARTING_PT:
         step = (at[-1] - at[0]) / (len(at) - 1)
         off = (x - at[0]) / step if step > 0 else 0.0
@@ -242,7 +255,7 @@ def is_tick(places: Axis, y0: float, y1: float, x: float) -> bool:
             min(abs(x - places["lo"]), abs(x - places["hi"])) <= _END_TICK_PT:
         return True
     return L > 0 and abs((y1 - y0) - L) <= TICK_SAME_PT and \
-        any(abs(t - x) <= TICK_SAME_PT for t in places.get("tick_pos") or ()) and \
+        any(abs(t - x) <= TICK_SAME_PT for t in places["tick_pos"]) and \
         min(abs(y0 - places["pos"]), abs(y1 - places["pos"])) <= TICK_SAME_PT
 
 
@@ -274,11 +287,22 @@ def drop_legend_boxes(bars: list[Bar], paths: list[Path]) -> list[Bar]:
         lo, hi = sorted((b.foot(b.cy), b.cy))
         inside = [rgb for u, v, y, rgb in lines if x0 + _TICK_START_PT < u and v < x1 and lo < y < hi and v - u < x1 - x0]
         return len(inside) >= _LEGEND_SAMPLES and len(set(inside)) >= _LEGEND_SAMPLES
-    return [b for b in bars if not holds_samples(b)]
+    # (or the ground of a key each, one over another, a line sample across
+    # the middle of each: ggplot2's white keys, pdf-stress seed 23's
+    # c712461705c7)
+    grounds: dict[tuple[float, float], list[Bar]] = {}
+    for b in bars:
+        x0, x1 = b.cx - b.size / 2, b.cx + b.size / 2
+        lo, hi = sorted((b.foot(b.cy), b.cy))
+        if any(x0 < u and v < x1 and abs(y - (lo + hi) / 2) <= _KEY_MIDDLE_FRAC * (hi - lo) and
+               abs(x0 + x1 - u - v) <= 2 * _KEY_MIDDLE_FRAC * (x1 - x0) for u, v, y, _rgb in lines):
+            grounds.setdefault((round(b.cx, 1), round(hi - lo, 1)), []).append(b)
+    keys = {id(b) for same in grounds.values() if len(same) >= _LEGEND_SAMPLES and len({b.rgb for b in same}) == 1 for b in same}
+    return [b for b in bars if id(b) not in keys and not holds_samples(b)]
 
 
 def drop_dash_feet(bars: list[Bar], loose: list[PaintedRect]) -> list[Bar]:
-    """A bar 1 pt wide or less with three rectangles or more of its width
+    """A bar 1.5 pt wide or less with three rectangles or more of its width
     over it in its column, each above a gap over the one below (stacked
     segments abut), is the first dash of an
     upright dashed line (Memory_systems_cacheDRAMdisk-788's "Average =
@@ -296,7 +320,7 @@ def drop_dash_feet(bars: list[Bar], loose: list[PaintedRect]) -> list[Bar]:
 
 
 def with_floating_columns(bars: list[Bar], loose: list[PaintedRect], cs: list[float], step: float,
-                           rect: Box, tol: float) -> list[Bar]:
+                           rect: Box, tol: Pt) -> list[Bar]:
     """Floating columns with a bar or two among them that stand on the
     baseline: EarlyComputerIndustry-067's rental ranges, GE's range
     starting at 0 and the other systems' above it.  The floating columns
@@ -381,7 +405,7 @@ def abutting_wide_bars(bars: list[Bar], wide: list[Bar], plot_w: float) -> None:
                 changed = True
 
 
-def drop_bands(bars: list[Bar], rect: Box, tol: float, paths: list[Path]) -> list[Bar]:
+def drop_bands(bars: list[Bar], rect: Box, tol: Pt, paths: list[Path]) -> list[Bar]:
     """Bars that all run the full height of the plot box in one light
     colour are bands shading periods of the x axis (2204.07073-010: grey
     bands behind the years of some editions), not data: a bar chart's bars
@@ -394,7 +418,15 @@ def drop_bands(bars: list[Bar], rect: Box, tol: float, paths: list[Path]) -> lis
     if not bars:
         return bars
     y1 = rect[3]
-    if not all(abs(b.cy - y1) <= tol for b in bars):
+    full = [b for b in bars if abs(b.cy - y1) <= tol]
+    if 0 < len(full) < len(bars) and all(b.foot(rect[1]) <= rect[1] + tol for b in full):    # (no top parts of stacks to 100%)
+        # (among bars of other colours too: King_PhD-248's histograms, the
+        # days a project did not run blocked out in grey)
+        rgbs = {b.rgb for b in full}
+        only = next(iter(rgbs))
+        if len(rgbs) == 1 and only is not None and min(only) >= _BAND_LIGHT and all(b.rgb != only for b in bars if b not in full):
+            return [b for b in bars if b.rgb != only]
+    if len(full) < len(bars):
         top = bars[0].cy
         x0, x1 = rect[0], rect[2]
         if any(abs(b.cy - top) > tol for b in bars) or top < y1 - _FRAME_TOP_FRAC * (y1 - rect[1]) or not any(
@@ -438,7 +470,7 @@ def apart_rows(bars: list[Bar]) -> bool:
     if len(bars) < _APART_ROWS_MIN or any(b.base is None for b in bars):
         return False
     rgb = bars[0].rgb
-    if rgb is None or max(rgb) - min(rgb) < _APART_COLOUR or any(b.rgb != rgb for b in bars):
+    if rgb is None or not is_coloured(rgb) or any(b.rgb != rgb for b in bars):
         return False
     feet, ends = [b.foot() for b in bars], [b.cy for b in bars]
     rows = sorted(bars, key=lambda b: b.cx)
@@ -446,15 +478,19 @@ def apart_rows(bars: list[Bar]) -> bool:
         all(q.cx - q.size / 2 >= p.cx + p.size / 2 - _APART_FOOT_PT for p, q in zip(rows, rows[1:]))
 
 
-def floating_numbered(loose: list[PaintedRect], standing: list[Bar], graph: GraphOut, tol: float) -> list[Bar]:
+def floating_numbered(loose: list[PaintedRect], standing: list[Bar], graph: GraphOut, tol: Pt) -> list[Bar]:
     """Bars floating over a number scale (matplotlib's bar(bottom=...),
     mpltest-bar-offset: three of one height from 20000.6, 20000.7 and
     20000.8, the scale starting at the first one's foot): three or more
     rectangles of one clear colour and width, evenly spaced with gaps
     between them, one to a place, their feet not level, most of them off
-    the plot's foot.  Each is a point at its top with its foot in
-    floor_y."""
+    the plot's foot; each a fifth of the plot wide, or on a tick of the x
+    axis and of uneven heights (bars of numbered years: pdf-stress seed 1's
+    7d3a63c1476b, 0961b49328bf - one of seven was read).  Each is a point
+    at its top with its foot in floor_y."""
     x0, y0, x1, y1 = graph["rect"]
+    # (not the axis's ticks, thin rectangles under the plot: 0961b49328bf)
+    loose = [r for r in loose if r[3] > y0 + tol]
     if len(loose) + len(standing) < BARS_MIN or len(standing) >= len(loose):
         return []
     drawn: list[Bar] = [Bar(shape="bar", cx=(r[0] + r[2]) / 2, cy=r[3], size=r[2] - r[0], filled=True,
@@ -462,11 +498,14 @@ def floating_numbered(loose: list[PaintedRect], standing: list[Bar], graph: Grap
     drawn += standing
     row = sorted({(round(b.cx, 2), round(b.cy, 2), round(b.foot(), 2)): b for b in drawn}.values(), key=lambda b: b.cx)
     rgb, w = row[0].rgb, row[0].size
-    if len(row) < BARS_MIN or rgb is None or max(rgb) - min(rgb) < _APART_COLOUR or any(b.rgb != rgb for b in row) or \
+    if len(row) < BARS_MIN or rgb is None or not is_coloured(rgb) or any(b.rgb != rgb for b in row) or \
             any(b.cx - w / 2 < x0 - tol or b.cx + w / 2 > x1 + tol or b.foot() < y0 - tol or b.cy > y1 + tol for b in row):
         return []
     step, feet = row[1].cx - row[0].cx, [b.foot() for b in row]
-    if w < _FLOAT_NUMBERED_FRAC * (x1 - x0) or step <= w + ABUT_PT or \
+    tall = [b.cy - b.foot() for b in row]
+    on_ticks = max(tall) >= COLUMNS_UNEVEN * min(tall) and all(
+        any(abs(b.cx - t) <= CATEGORY_CENTRED_FRAC * step for t in graph["x"]["tick_pos"]) for b in row)
+    if (w < _FLOAT_NUMBERED_FRAC * (x1 - x0) and not on_ticks) or step <= w + ABUT_PT or \
             any(abs(b.size - w) > _ROW_SAME_FRAC * step for b in row) or \
             any(abs((q.cx - p.cx) - step) > _ROW_SAME_FRAC * step for p, q in zip(row, row[1:])) or \
             max(feet) - min(feet) <= tol:
@@ -486,9 +525,9 @@ def lone_wide_bar(graph: GraphOut, paths: list[Path]) -> list[Bar]:
     # (the axis lines themselves, the plot box starting at the ends of the
     # corner ticks: matplotlib's bar's is 3.5 pt wider)
     xa, ya = graph["x"], graph["y"]
-    if ya.get("has_line") and ya.get("orient") == "y" and x0 < ya["pos"] < x0 + BAR_FOOT_FRAC * (x1 - x0):
+    if ya["has_line"] and ya.get("orient") == "y" and x0 < ya["pos"] < x0 + BAR_FOOT_FRAC * (x1 - x0):
         x0 = ya["pos"]
-    if xa.get("has_line") and xa.get("orient") == "x" and y0 < xa["pos"] < y0 + BAR_FOOT_FRAC * (y1 - y0):
+    if xa["has_line"] and xa.get("orient") == "x" and y0 < xa["pos"] < y0 + BAR_FOOT_FRAC * (y1 - y0):
         y0 = xa["pos"]
     held: list[tuple[Box, Path]] = []
     for p in paths:
@@ -508,7 +547,7 @@ def lone_wide_bar(graph: GraphOut, paths: list[Path]) -> list[Bar]:
         return []
     b, p = next(((b, p) for b, p in held if p.fill), held[0])
     rgb = p.fill_rgb
-    if not p.fill or rgb is None or max(rgb) - min(rgb) < _APART_COLOUR or rect_of(p.subpaths[0]) is None:
+    if not p.fill or rgb is None or not is_coloured(rgb) or rect_of(p.subpaths[0]) is None:
         return []
 
     def stands(lo: float, hi: float, foot: float, end: float, side: tuple[float, float], up: tuple[float, float], scale: Axis) -> bool:

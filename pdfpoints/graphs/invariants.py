@@ -21,7 +21,7 @@ from ..geometry import box_area, encloses, overlap_area
 from ..model import Axis, GraphGeometry
 from .figures import grouped, page_figures
 
-_AXIS_KEYS = ("x", "y", "x2", "y2")
+_AXIS_KEYS = ("x", "y", "x2", "y2", "y3")
 _OVERLAP_FRAC = 0.5     # two plots over each other: more than half the smaller's area
 _REACH_FRAC = 0.5       # an axis reaching past its plot by more than half the plot's length
 _REACH_PT = 20.0        # (and more than 20 pt)
@@ -48,9 +48,7 @@ def strict_problems(graphs: list[GraphGeometry]) -> list[str]:
         for k, a in _axes(g):
             if a["orient"] != k[0]:
                 out.append(f"graph {n}: its {k} axis runs along {a['orient']}")
-            m = a.get("map")
-            if m is None:
-                continue
+            m = a["map"]
             # (an axis left unread has no scale, fitted to no label: graphs.unread)
             if m.get("n") != 0 and not _finite(m.get("a", 0.0), m.get("b", 0.0)):
                 out.append(f"graph {n}: its {k} scale is not finite")
@@ -79,7 +77,7 @@ def soft_problems(graphs: list[GraphGeometry]) -> dict[int, list[str]]:
         for k, a in _axes(g):
             if a.get("shared"):
                 continue
-            for _tv, tx in a.get("labels") or ():
+            for _tv, tx in a["labels"]:
                 prev = owner.get(id(tx))
                 if prev is None:
                     owner[id(tx)] = (i, k, id(a))

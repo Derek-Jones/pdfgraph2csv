@@ -50,15 +50,23 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from ..model import Blob, PartKey, Path, Symbol, Text, check_step, up_of
 from ..parse import parse_number
-from ..rules import PlugPoint, run_steps
+from ..rules import run_steps
 from ..scales import find_break_marks
 from ..spatial import SortedIndex
 from .brush import brush_lines
+from .comma_ranges import comma_ranges
 from .discs import pixel_discs_as_paths, strip_discs_as_paths
 from .dotted_rules import dotted_rules
 from .drawn_numbers import attach_vector_minus, join_dashed_dates, stacked_fractions
-from .fill_stroke import arrow_strokes, crossed_bars, fill_stroke_pairs, half_markers
+from .fill_stroke import (
+    arrow_strokes,
+    bold_letters,
+    crossed_bars,
+    fill_stroke_pairs,
+    half_markers,
+)
 from .hatching import hatched_bars
+from .milli import milli_labels
 from .occlusion import (
     cover_rects,
     drop_clipped_texts,
@@ -113,13 +121,12 @@ class Normaliser:
     """One step of the normalisation stage: `run(drawing)` rewrites the
     drawing in place; `why` says what it does."""
 
-    __slots__ = ("name", "run", "tool", "why")
+    __slots__ = ("name", "run", "why")
 
-    def __init__(self, name: str, run: Callable[..., Any], why: str | None) -> None:
+    def __init__(self, name: str, run: Callable[..., Any], why: str) -> None:
         self.name = name
         self.run = run
         self.why = why
-        self.tool = ""      # the program whose habit it is (rules.plug), or "" for every program
 
     def __repr__(self) -> str:
         return f"Normaliser({self.name!r})"
@@ -155,6 +162,15 @@ def _drop_tiny_texts(d: Drawing) -> None:
     bases = [t for t in d.it.texts if id(t) not in small and t.size <= _TINY_BASE_PT and t.text.strip().isdigit()]
     d.it.texts = [t for t in d.it.texts if id(t) not in small or (t.text.strip().lstrip("-\u2212").isdigit() and any(
         math.dist(t.p0, b.p1) <= _TINY_BASE_EMS * b.size for b in bases))]
+
+
+def _drop_huge_texts(d: Drawing) -> None:
+    """Text larger than its page is no label (a damaged page's size of
+    1e9: every search by font size went on for ever)."""
+    if (box := d.it.page_box) is not None:
+        most = max(abs(box[2] - box[0]), abs(box[3] - box[1]))
+        if any(t.size > most for t in d.it.texts):
+            d.it.texts = [t for t in d.it.texts if t.size <= most]
 
 
 _TINY_LEAST_PT = 0.5   # type of 0.5 pt or more (pdf-stress seed 13, 163eb8b02467: 0.69)
@@ -294,6 +310,10 @@ def _fill_stroke(d: Drawing) -> None:
     d.text_parts -= {(p.idx, 0) for p, q in zip(d.it.paths, before) if p is not q}
 
 
+def _bold_letters(d: Drawing) -> None:
+    d.it.paths = bold_letters(d.it.paths)
+
+
 def _stroked_dots(d: Drawing) -> None:
     d.it.paths = stroked_dots(d.it.paths)
 
@@ -345,6 +365,14 @@ def _billions(d: Drawing) -> None:
     billions_not_bytes(d.words)
 
 
+def _milli(d: Drawing) -> None:
+    milli_labels(d.words)
+
+
+def _comma_ranges(d: Drawing) -> None:
+    comma_ranges(d.words)
+
+
 def _vector_minus(d: Drawing) -> None:
     attach_vector_minus(d.words, d.it.paths)
 
@@ -353,9 +381,10 @@ def _dashed_dates(d: Drawing) -> None:
     d.words[:] = join_dashed_dates(d.words, d.it.paths)
 
 
-NORMALISERS: PlugPoint[Normaliser] = PlugPoint("NORMALISERS", [
+NORMALISERS: list[Normaliser] = [
     Normaliser("drop_clipped_texts", _drop_clipped_texts,
                "text whose middle is outside its clipping box or form is not seen"),
+    Normaliser("drop_huge_texts", _drop_huge_texts, "text larger than its page is no label"),
     Normaliser("drop_tiny_texts", _drop_tiny_texts, "text under 1 pt high is not seen"),
     Normaliser("drop_repeated_texts", _drop_repeated_texts,
                "text drawn again in the same place is one text"),
@@ -381,6 +410,8 @@ NORMALISERS: PlugPoint[Normaliser] = PlugPoint("NORMALISERS", [
                "a fan of thin triangles, or rows of pixels, filling a disc is one filled circle"),
     Normaliser("break_marks", _break_marks,
                "axis-break wiggles, known before glyphs are read (they are none)"),
+    Normaliser("bold_letters", _bold_letters,
+               "letters drawn as outlines, filled and then stroked in their colour, are their fills"),
     Normaliser("stroked_dots", _stroked_dots,
                "a stroke under 1 pt between outlined digits, at their foot, is a decimal point"),
     Normaliser("outlined_text", _outlined_text,
@@ -395,9 +426,11 @@ NORMALISERS: PlugPoint[Normaliser] = PlugPoint("NORMALISERS", [
     Normaliser("cut_numbers", _cut_numbers, "a number cut off by the page's side after its point is no value"),
     Normaliser("fractions", _fractions, "a number over another with a bar between is a fraction (1/2)"),
     Normaliser("billions", _billions, "'2.00B' among millions is billions, not bytes"),
+    Normaliser("milli_labels", _milli, "'200m' among labels with bare SI prefixes is 0.2 (SPICE)"),
+    Normaliser("comma_ranges", _comma_ranges, "'1,3', '4,6', '7,9' in a row are ranges, no numbers"),
     Normaliser("vector_minus", _vector_minus, "a drawn bar just before a number is its minus sign"),
     Normaliser("dashed_dates", _dashed_dates, "numbers joined by drawn dashes into a date (2019-05-13)"),
-])
+]
 
 
 def normalise_page(it: Interpreter, page: Page, tracer: Tracer | None = None) -> Drawing:

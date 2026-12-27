@@ -18,7 +18,7 @@ from typing import (
     overload,
 )
 
-from ..typing_compat import Required, TypeIs, Unpack
+from ..typing_compat import Required, Self, TypeIs, Unpack
 from .basic import (
     RGB,
     Box,
@@ -61,6 +61,16 @@ class LabelRecord:
             v = getattr(self, k, None)
             if v is not None:
                 out[k] = v
+        return out
+
+    def _changed(self, changes: Mapping[str, Any]) -> Self:
+        """A copy with some fields changed."""
+        out = type(self).__new__(type(self))
+        for k in self._FIELDS:
+            if k in changes:
+                setattr(out, k, changes[k])
+            elif hasattr(self, k):
+                setattr(out, k, getattr(self, k))
         return out
 
     def __eq__(self, other: object) -> bool:
@@ -199,14 +209,7 @@ class Text(LabelRecord):
 
     def replace(self, **changes: Unpack[TextChanges]) -> Text:
         """A copy with some fields changed (the text itself left as it is)."""
-        out = Text.__new__(Text)
-        given: Mapping[str, Any] = changes
-        for k in Text.__slots__:
-            if k in given:
-                setattr(out, k, given[k])
-            elif hasattr(self, k):
-                setattr(out, k, getattr(self, k))
-        return out
+        return self._changed(changes)
 
     def copy(self) -> Text:
         return self.replace()
@@ -282,14 +285,7 @@ class Blob(LabelRecord):
         text_copy)."""
         if not set(changes) <= set(Blob.__slots__):
             raise TypeError(f"no field of an unread word: {sorted(set(changes) - set(Blob.__slots__))}")
-        out = Blob.__new__(Blob)
-        given: Mapping[str, Any] = changes
-        for k in Blob.__slots__:
-            if k in given:
-                setattr(out, k, given[k])
-            elif hasattr(self, k):
-                setattr(out, k, getattr(self, k))
-        return out
+        return self._changed(changes)
 
     def copy(self) -> Blob:
         return self.replace()
@@ -488,7 +484,7 @@ class TickGroup(TypedDict, total=False):
     pos: Required[list[float]]  # their places along the line, increasing
     len: Required[Extent]   # hi - lo (notional for label ticks)
     span: Extent            # pos[-1] - pos[0]
-    grid: bool              # long strokes: grid lines standing in for ticks
+    grid: Required[bool]    # long strokes: grid lines standing in for ticks
     implicit: bool          # no axis line: the grid's own end is the line
     extended: bool          # the line need not reach past the end ticks
     frame_ends: bool        # the frame's ends count as ticks

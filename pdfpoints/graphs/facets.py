@@ -24,6 +24,7 @@ from ..model import (
     Line,
     NameLabel,
     NominalMap,
+    Pt,
     Text,
     axis_copy,
     is_nominal,
@@ -340,7 +341,7 @@ _SIDE_THIN_FRAC = 0.6    # a side strip under 0.6 of its panel's width (phd-thes
 _ABOVE_PT = 3.0   # a column strip over a panel: its foot within 3 pt above the panel's top
 
 
-def _strip_above(f: Box, blocks: list[Box], texts: list[Text]) -> bool:
+def _strip_above(f: Box, blocks: list[Box]) -> bool:
     """Is a light strip holding words standing on frame f's top (its foot
     within 3 pt above it, over half f's width, flatter than tall)?"""
     return any(0 <= b[1] - f[3] <= _ABOVE_PT and width(b) > height(b) and
@@ -385,7 +386,7 @@ def _side_strip_grids(texts: list[Text], *, page: Page) -> list[FacetGrid]:
             # Residual Risk, Mean Bias, Variance down the right of 3 x 6
             # panels under zlib ... freetype - whose panels are graphs of
             # their own, not one column)
-            if len(run) >= _SIDE_STRIPS_MIN and not _strip_above(run[0][1], blocks_all, texts):
+            if len(run) >= _SIDE_STRIPS_MIN and not _strip_above(run[0][1], blocks_all):
                 x0 = min(f[0] for _b, f in run)
                 x1 = max(f[2] for _b, f in run)
                 y0, y1 = min(f[1] for _b, f in run), max(f[3] for _b, f in run)
@@ -519,19 +520,19 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
         at_right = False
         if one_row:
             c0 = cells[0][0]
-            lefts = [a for a in axes if a["orient"] == "y" and a.get("labels") and not is_nominal(a) and
+            lefts = [a for a in axes if a["orient"] == "y" and a["labels"] and not is_nominal(a) and
                      a["pos"] <= c0[0] + tol and a["lo"] < c0[3] and c0[1] < a["hi"]]
             row_y = max(lefts, key=lambda a: a["pos"]) if lefts else None
             if row_y is None:
                 # (or right of the last: pdf-stress seed 13's b7ddd5d147bb)
                 end = cells[-1][0]
-                rights = [a for a in axes if a["orient"] == "y" and a.get("labels") and not is_nominal(a) and
+                rights = [a for a in axes if a["orient"] == "y" and a["labels"] and not is_nominal(a) and
                           abs(a["pos"] - end[2]) <= tol and a["lo"] < end[3] and end[1] < a["hi"] and
                           all(tx.center[0] > a["pos"] for _, tx in a["labels"])]
                 row_y = min(rights, key=lambda a: a["pos"]) if rights else None
                 at_right = row_y is not None
 
-        def holder(cell: Box, tol: float = tol) -> GraphGeometry | None:
+        def holder(cell: Box, tol: Pt = tol) -> GraphGeometry | None:
             for g in out:
                 r = g["rect"]
                 cx, cy = mid_x(r), mid_y(r)
@@ -561,7 +562,7 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
                 continue
         for cell, cn, rn, grp in cells:
             g = holder(cell)
-            if g is not None and row_y is not None and g["y"] is not row_y and g["y"].get("labels") and \
+            if g is not None and row_y is not None and g["y"] is not row_y and g["y"]["labels"] and \
                     sum(1 for _, tx in g["y"]["labels"]
                         if any(c[0] + 0.5 < tx.center[0] < c[2] - 0.5 for c, _n, _r, _g in cells)) * 2 > len(g["y"]["labels"]):
                 # (a "scale" read from numbers inside the cells - the values
@@ -609,12 +610,11 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
                           "x_group": grp,
                           "y_names": [rn] if rn is not None else []}
             tagged.setdefault(gi, []).append((cell, g))
-    _join_stacked_rows(grids, tagged, page=page)
+    _join_stacked_rows(grids, tagged)
     return order_graphs(out) if len(out) > len(graphs) else out
 
 
-def _join_stacked_rows(grids: list[FacetGrid], tagged: dict[int, list[tuple[Box, GraphGeometry]]], *,
-                       page: Page) -> None:
+def _join_stacked_rows(grids: list[FacetGrid], tagged: dict[int, list[tuple[Box, GraphGeometry]]]) -> None:
     """Rows of panels each named by its own strip, stacked so that every
     panel of the upper row ends on a strip of the lower one (within half a
     strip's thickness, at least 1 pt), the columns lined up (likewise),
@@ -641,7 +641,7 @@ def _join_stacked_rows(grids: list[FacetGrid], tagged: dict[int, list[tuple[Box,
         tagged[a] = tagged[a] + tagged[b]
 
 
-def _cell_share_of_axis(cell: Box, axes: list[Axis], tol: float) -> list[Axis]:
+def _cell_share_of_axis(cell: Box, axes: list[Axis], tol: Pt) -> list[Axis]:
     """The categories of a category x axis under a grid's cell that lie in
     the cell's span, as the cell's own axis: phd-thesis-055's columns
     "Off-Heap Get" and "Off-Heap Put", one category each, read as one axis
@@ -652,7 +652,7 @@ def _cell_share_of_axis(cell: Box, axes: list[Axis], tol: float) -> list[Axis]:
         ticks = [(t, n) for t, n in a["map"]["ticks"] if cell[0] - tol <= t <= cell[2] + tol]
         if ticks and len(ticks) < len(a["map"]["ticks"]):
             m: NominalMap = {**a["map"], "ticks": ticks, "n": len(ticks)}
-            labels = [lab for lab in (a.get("labels") or []) if cell[0] - tol <= lab[0][0] <= cell[2] + tol]
+            labels = [lab for lab in (a["labels"]) if cell[0] - tol <= lab[0][0] <= cell[2] + tol]
             return [axis_copy(a, map=m, labels=labels, lo=cell[0], hi=cell[2])]
     return []
 
@@ -661,7 +661,7 @@ _LONE_END_EMS = 1.0    # a lone category's turned name ends within a font size r
 _LONE_FOOT_EMS = 2.0   # its top within two sizes under the grid's foot (phd-thesis-055: 0.6)
 
 
-def _cell_lone_category(cell: Box, axes: list[Axis], texts: list[Text], foot: float, tol: float) -> list[Axis]:
+def _cell_lone_category(cell: Box, axes: list[Axis], texts: list[Text], foot: float, tol: Pt) -> list[Axis]:
     """A cell of one category, in a grid of free x scales whose names are
     turned under the bottom row: the category at the cell's middle (where
     ggplot2 puts a lone one), named by the turned label whose right end
@@ -702,7 +702,7 @@ def _side_names_axis(cell: Box, texts: list[Text]) -> list[Axis]:
     ticks: list[tuple[float, str]] = [(c, str(n)) for (c, n), _t in labelled]
     ax = new_axis({"orient": "y", "pos": cell[0], "lo": cell[1], "hi": cell[3], "has_line": True,
                    "made_by": "side_names", "ticks": LabelPairs.of(labelled), "labels": labelled,
-                   "tick_pos": [c for c, _n in ticks],
+                   "tick_pos": [c for c, _n in ticks], "tick_len": 0.0,
                    "map": {"kind": "nominal", "ticks": ticks, "a": 0.0, "b": 0.0, "n": len(ticks), "resid": 0.0,
                            "range": 1.0}})
     return [ax]
@@ -711,7 +711,7 @@ def _side_names_axis(cell: Box, texts: list[Text]) -> list[Axis]:
 _CELL_PAIR_MIN = 2       # a facet cell's category axis: 2 labels or more
 
 
-def _cell_category_axis(cell: Box, axes: list[Axis], tol: float, *, page: Page) -> list[Axis]:
+def _cell_category_axis(cell: Box, axes: list[Axis], tol: Pt, *, page: Page) -> list[Axis]:
     """A category x axis for a facet cell that has none, on the page line
     at the cell's foot (within `tol`, along the cell), its labels two or
     more (axes.categories.category_label_ticks_axis with least=2); [] if
@@ -723,7 +723,7 @@ def _cell_category_axis(cell: Box, axes: list[Axis], tol: float, *, page: Page) 
         return []
     ln = min(foot, key=lambda q: abs(q[2] - cell[1]))
     n0 = len(axes)
-    if not category_label_ticks_axis("x", Line(max(ln[0], cell[0]), min(ln[1], cell[2]), ln[2]), axes, False,
+    if not category_label_ticks_axis("x", Line(max(ln[0], cell[0]), min(ln[1], cell[2]), ln[2]), axes, debug=False,
                                      page=page, least=_CELL_PAIR_MIN):
         return []
     return axes[n0:]
@@ -752,7 +752,7 @@ def _name_under(g: GraphText, texts: list[Text]) -> str:
     within 1.5 sizes of the line before; their words joined ("" if none)."""
     x0, _y0, x1, _y1 = g["rect"]
     w = x1 - x0
-    labs = [tx for _, tx in g["x"].get("labels") or ()]
+    labs = [tx for _, tx in g["x"]["labels"]]
     if not labs:
         return ""
     floor = min(tx.bbox[1] for tx in labs)
@@ -789,7 +789,7 @@ def under_named_rows(graphs: list[GraphText], texts: list[Text]) -> None:
                    is_nominal(g["y"])), key=lambda g: g["rect"][0])
     used: set[int] = set()
     for i, first in enumerate(cand):
-        if id(first) in used or not first["y"].get("labels") or first["y"]["pos"] > first["rect"][0] + 1.0:
+        if id(first) in used or not first["y"]["labels"] or first["y"]["pos"] > first["rect"][0] + 1.0:
             continue
         row = [first]
         for g in cand[i + 1:]:

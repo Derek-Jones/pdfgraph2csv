@@ -370,6 +370,9 @@ def year_month(s: str) -> re.Match[str] | None:
 _QUARTER_RE = re.compile(r"[Qq]([1-4])[\s\-/]*['\u2019]?(\d\d|\d{4})")
 _YEAR_QUARTER_RE = re.compile(r"(\d{4})[\s\-/]*[Qq]([1-4])")
 
+# Stata's monthly dates: 1943m1, 1945m12 (GovernmentPurchasesPlant-LevelPro_preview-029)
+_STATA_MONTH_RE = re.compile(r"(\d{4})m(1[0-2]|[1-9])")
+
 # Excel's "mmm-yy" style: Jan-10, Jan '10 (= January 2010)
 _MONTH_YY_RE = re.compile(r"(" + _MONTH_WORD + r")[\s\-]*['\u2019]?(\d\d)")
 
@@ -434,9 +437,9 @@ def parse_date_time(s: str, numeric_order: str | None = None) -> float | None:
     hours = unit_number(time_s)
     if hours is None or hours >= 24:
         return None
-    day = _day_of_year(date_s, False)
+    day = _day_of_year(date_s, month_first=False)
     if day is None:
-        day = _day_of_year(date_s, True)
+        day = _day_of_year(date_s, month_first=True)
     if day is None and numeric_order is not None:
         day = _numeric_day_of_year(date_s, numeric_order)
     if day is not None:
@@ -466,6 +469,8 @@ def parse_date(s: str) -> float | None:
         q, y = (m.group(1), m.group(2)) if m.re is _QUARTER_RE else (m.group(2), m.group(1))
         year = int(y) if len(y) == 4 else (1900 + int(y) if int(y) >= _CENTURY_PIVOT else 2000 + int(y))
         return year + (int(q) - 1) / 4.0
+    if (m := _STATA_MONTH_RE.fullmatch(s)) is not None:
+        return int(m.group(1)) + (int(m.group(2)) - 1) / 12.0
     m = _MONTH_YY_RE.fullmatch(s)
     if m and (mi := month_index(m.group(1))) is not None:
         yy = int(m.group(2))

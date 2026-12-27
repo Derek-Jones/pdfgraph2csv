@@ -1,115 +1,724 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
-1,2,area,DEV,0,2014.7542735,307.474,7.77662,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2014.7542735,307.474,307.474,peru,#ed7d31
-1,2,area,BUG-CLI,0,2014.7542735,307.474,307.474,darkgray,#a5a5a5
-1,2,area,DEV,0,2014.8397435,1975.354,7.776607,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2014.8397435,1975.354,1975.354,peru,#ed7d31
-1,2,area,BUG-CLI,0,2014.8397435,1975.354,1975.354,darkgray,#a5a5a5
-1,2,area,DEV,0,2014.9166666,1415.051,7.7766,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2014.9166666,1415.051,1415.051,peru,#ed7d31
-1,2,area,BUG-CLI,0,2014.9166666,1415.051,1415.051,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2015.0021367,463.838,372.625,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.0021367,463.838,463.838,darkgray,#a5a5a5
-1,2,area,DEV,0,2015.0021367,372.625,7.77659,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2015.0876068,841.717,828.687,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.0876068,841.717,841.717,darkgray,#a5a5a5
-1,2,area,DEV,0,2015.0876068,828.687,7.77658,cornflowerblue,#5b9bd5
-1,2,area,BUG-CLI,0,2015.1730769,463.838,424.747,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2015.1730769,424.747,372.625,peru,#ed7d31
-1,2,area,DEV,0,2015.1730769,372.625,7.77657,cornflowerblue,#5b9bd5
-1,2,area,BUG-CLI,0,2015.3354701,450.807,411.716,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2015.3354701,411.716,177.171,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.3354701,385.656,372.625,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2015.3354701,372.625,255.353,peru,#ed7d31
-1,2,area,DEV,0,2015.3354701,255.353,7.77656,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2015.3354701,177.171,7.77656,cornflowerblue,#5b9bd5
-1,2,filled-rectangle,DEV,1,2015.4978633,-702.376,,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2015.5064103,7.77654,7.77654,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2015.5064103,7.77654,7.77654,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2015.5064103,7.77654,7.77654,peru,#ed7d31
-1,2,area,BUG-DEV,0,2015.5064103,7.77654,7.77654,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.5064103,7.77654,7.77654,darkgray,#a5a5a5
-1,2,area,BUG-CLI,0,2015.5064103,7.77654,7.77654,darkgray,#a5a5a5
-1,2,area,DEV,0,2015.5833333,20.8069,7.77653,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2015.5833333,20.8069,20.8069,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.5833333,20.8069,20.8069,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2015.7542735,85.9584,7.77652,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.7542735,85.9584,85.9584,darkgray,#a5a5a5
-1,2,area,DEV,0,2015.7542735,7.77652,7.77652,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2015.7542735,7.77652,7.77652,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2015.7542735,7.77652,7.77652,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.7542735,7.77652,7.77652,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2015.8397436,33.8371,7.77651,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.8397436,33.8371,33.8371,darkgray,#a5a5a5
-1,2,area,DEV,0,2015.8397436,7.77651,7.77651,cornflowerblue,#5b9bd5
-1,2,filled-square,BUG-DEV,1,2015.8440171,-702.376,,peru,#ed7d31
-1,2,area,BUG-DEV,0,2015.9166667,33.8371,7.7765,peru,#ed7d31
-1,2,area,BUG-CLI,0,2015.9166667,33.8371,33.8371,darkgray,#a5a5a5
-1,2,area,DEV,0,2015.9166667,7.7765,7.7765,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.0021367,46.8674,20.8068,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.0021367,46.8674,46.8674,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.0021367,20.8068,7.77649,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.0876068,85.9584,7.77649,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.0876068,85.9584,85.9584,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.0876068,7.77649,7.77649,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.1730769,20.8068,7.77648,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.1730769,20.8068,20.8068,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.1730769,7.77648,7.77648,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.3354701,190.201,7.77646,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.3354701,190.201,190.201,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2016.3354701,72.928,46.8674,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.3354701,72.928,72.928,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.3354701,46.8674,7.77646,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2016.3354701,7.77646,7.77646,cornflowerblue,#5b9bd5
-1,2,filled-square,BUG-CLI,1,2016.4081197,-702.376,,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2016.5064103,85.9583,20.8068,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.5064103,85.9583,85.9583,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2016.5064103,33.8371,20.8068,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.5064103,33.8371,33.8371,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.5064103,20.8068,7.77644,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2016.5064103,20.8068,7.77644,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.5833333,72.928,20.8068,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.5833333,72.928,72.928,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.5833333,20.8068,7.77644,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.7542735,216.261,7.77642,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.7542735,216.261,216.261,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2016.7542735,164.14,33.8371,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.7542735,164.14,164.14,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.7542735,33.8371,7.77642,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2016.7542735,7.77642,7.77642,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.8397436,151.11,59.8977,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.8397436,151.11,151.11,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.8397436,59.8977,7.77641,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2016.9166667,46.8674,7.7764,peru,#ed7d31
-1,2,area,BUG-CLI,0,2016.9166667,46.8674,46.8674,darkgray,#a5a5a5
-1,2,area,DEV,0,2016.9166667,7.7764,7.7764,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2017.0021367,85.9583,7.7764,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.0021367,85.9583,85.9583,darkgray,#a5a5a5
-1,2,area,DEV,0,2017.0021368,7.7764,7.7764,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2017.0876068,7.77639,7.77639,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2017.0876068,7.77639,7.77639,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.0876068,7.77639,7.77639,darkgray,#a5a5a5
-1,2,area,DEV,0,2017.1730769,33.837,7.77638,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2017.1730769,33.837,33.837,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.1730769,33.837,33.837,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2017.3354701,59.8976,7.77636,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.3354701,59.8976,59.8976,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2017.3354701,20.8067,7.77636,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.3354701,20.8067,20.8067,darkgray,#a5a5a5
-1,2,area,DEV,0,2017.3354701,7.77636,7.77636,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2017.3354701,7.77636,7.77636,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2017.4978632,7.77635,7.77635,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2017.4978632,7.77635,7.77635,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2017.4978632,7.77635,7.77635,peru,#ed7d31
-1,2,area,BUG-DEV,0,2017.4978632,7.77635,7.77635,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.4978632,7.77635,7.77635,darkgray,#a5a5a5
-1,2,area,BUG-CLI,0,2017.4978632,7.77635,7.77635,darkgray,#a5a5a5
-1,2,area,DEV,0,2017.5833333,7.77634,7.77634,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2017.5833333,7.77634,7.77634,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.5833333,7.77634,7.77634,darkgray,#a5a5a5
-1,2,area,BUG-DEV,0,2017.7542735,20.8066,7.77632,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.7542735,20.8066,20.8066,darkgray,#a5a5a5
-1,2,area,DEV,0,2017.7542735,7.77632,7.77632,cornflowerblue,#5b9bd5
-1,2,area,DEV,0,2017.7542735,7.77632,7.77632,cornflowerblue,#5b9bd5
-1,2,area,BUG-DEV,0,2017.7542735,7.77632,7.77632,peru,#ed7d31
-1,2,area,BUG-CLI,0,2017.7542735,7.77632,7.77632,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2014.086255,0.259001,0.259001,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2014.086255,0.259001,0.259001,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2014.086255,0.259001,0.259001,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2014.245881,119.3376,0.2589991,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2014.245881,119.3376,119.3376,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2014.245881,119.3376,119.3376,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.337096,115.1594,75.46655,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2014.337096,115.1594,115.1594,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2014.337096,75.4666,0.258998,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.428311,349.1385,342.8712,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.428311,342.8712,309.4456,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.428311,309.4456,0.258997,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.496722,156.9414,117.2485,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.496722,117.2485,88.00114,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.496722,88.0011,0.258996,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.587937,152.7632,148.585,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.587937,148.585,125.6049,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.587937,125.6049,0.2589951,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.656349,88.0011,50.3974,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.656349,50.3974,23.2391,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.656349,23.2391,0.258994,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2014.747564,25.3282,14.8827,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2014.747564,25.3282,25.3282,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2014.747564,14.8827,0.258993,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.838855,52.4865,33.6846,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.838855,33.6846,12.7936,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.838855,12.7936,0.258992,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.907266,119.3376,117.2485,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.907266,117.2485,35.77367,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.907266,35.7737,0.258991,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2014.998481,104.7139,96.35753,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2014.998481,96.3575,54.5756,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2014.998481,54.5756,0.25899,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.089696,108.8921,100.5357,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.089696,100.5357,88.00113,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.089696,88.0011,0.258989,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.158107,98.4466,88.0011,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.158107,88.0011,58.7538,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.158107,58.7538,0.258989,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.249322,52.4865,46.2192,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.249322,46.2192,31.5955,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.249322,31.5955,0.258988,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.340537,48.3083,39.9519,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.340537,39.9519,23.2391,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.340537,23.2391,0.258987,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.408948,29.5064,23.2391,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.408948,23.2391,8.61538,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.408948,8.61538,0.258986,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.500163,31.5955,19.0609,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.500163,19.0609,6.52628,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.500163,6.52628,0.258985,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.591378,14.8827,8.61538,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.591378,8.61538,4.43718,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.591378,4.43718,0.258984,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.65979,31.5955,23.2391,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.65979,23.2391,2.34808,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.65979,2.34808,0.258983,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.751005,12.7936,8.61538,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.751005,8.61538,2.34808,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.751005,2.34808,0.258982,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.84222,37.8628,25.3282,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.84222,25.3282,2.34808,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.84222,2.34808,0.258981,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2015.910631,98.4466,65.021,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2015.910631,65.021,8.61537,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2015.910631,8.61537,0.25898,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.001846,88.0011,79.6447,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.001846,79.6447,10.7045,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.001846,10.7045,0.258979,cornflowerblue,#5b9bd5
+1,2,filled-rectangle,"DEV,Project P1",1,2016.070257,-113.5969,,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.093061,12.7936,10.7045,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.093061,10.7045,0.258978,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.093061,0.258978,0.258978,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.161472,21.15,6.52627,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.161472,6.52627,2.34808,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.161472,2.34808,0.258977,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.252687,16.9718,10.7045,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.252687,10.7045,2.34807,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.252687,2.34807,0.258976,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.343902,12.7936,4.43717,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.343902,4.43717,2.34807,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.343902,2.34807,0.258975,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.412313,25.3282,6.52627,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2016.412313,6.52627,0.258974,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2016.412313,6.52627,6.52627,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2016.503528,62.9319,14.8827,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.503528,14.8827,6.52627,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.503528,6.52627,0.258973,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.594743,69.1992,50.3973,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.594743,50.3973,39.9518,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.594743,39.9518,0.258972,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.663154,56.6646,52.4864,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.663154,52.4864,39.9518,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.663154,39.9518,0.258971,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.754369,42.0409,33.6845,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.754369,33.6845,25.3282,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.754369,25.3282,0.25897,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.822781,8.61536,2.34807,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.822781,2.34807,0.25897,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.822781,0.25897,0.25897,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2016.913996,10.7045,2.34807,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2016.913996,2.34807,0.258968,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2016.913996,0.258968,0.258968,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-DEV,Project P1",1,2016.993809,-113.5969,,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2017.005211,50.3973,46.2191,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.005211,46.2191,44.13,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.005211,44.13,0.258967,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.073622,27.4172,16.9718,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.073622,16.9718,2.34807,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.073622,2.34807,0.258967,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.164837,2.34806,0.258966,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2017.164837,0.258966,0.258966,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2017.164837,0.258966,0.258966,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2017.256052,46.2191,19.0609,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.256052,19.0609,16.9718,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.256052,16.9718,0.258965,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.324463,90.0902,85.912,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.324463,85.912,52.4864,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.324463,52.4864,0.258964,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.415678,25.3281,8.61536,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.415678,8.61536,0.258963,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.415678,0.258963,0.258963,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.506893,16.9718,12.7936,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.506893,12.7936,0.258962,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.506893,0.258962,0.258962,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.575304,12.7936,6.52626,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.575304,6.52626,2.34806,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.575304,2.34806,0.258961,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.666519,12.7936,10.7045,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.666519,10.7045,0.25896,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.666519,0.25896,0.25896,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.757734,10.7045,6.52625,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.757734,6.52625,2.34806,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.757734,2.34806,0.258959,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2017.826146,29.5063,0.258958,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2017.826146,0.258958,0.258958,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2017.826146,0.258958,0.258958,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2017.917361,123.5158,94.2684,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2017.917361,94.2684,67.1101,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2017.917361,67.1101,0.258957,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.008576,65.021,25.3281,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.008576,25.3281,6.52625,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.008576,6.52625,0.258956,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.076987,58.7537,23.239,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.076987,23.239,8.61535,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.076987,8.61535,0.258955,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.168202,94.2684,83.8229,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.168202,83.8229,8.61535,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.168202,8.61535,0.258954,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.259417,27.4172,14.8826,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2018.259417,14.8826,0.258953,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2018.259417,14.8826,14.8826,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2018.327828,117.2485,79.6447,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.327828,79.6447,16.9717,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.327828,16.9717,0.258952,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.419043,58.7537,23.239,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.419043,23.239,2.34805,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.419043,2.34805,0.258951,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-CLI,Project P1",1,2018.498856,-113.5969,,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P1",0,2018.510258,44.13,25.3281,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.510258,25.3281,8.61534,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.510258,8.61534,0.25895,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.578669,16.9717,6.52625,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2018.578669,6.52625,0.258949,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2018.578669,6.52625,6.52625,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2018.669884,10.7044,6.52624,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.669884,6.52624,4.43715,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.669884,4.43715,0.258948,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.761099,37.8627,35.7736,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.761099,35.7736,6.52624,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.761099,6.52624,0.258947,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2018.829511,23.239,19.0608,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2018.829511,19.0608,0.258946,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2018.829511,19.0608,19.0608,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2018.920726,19.0608,10.7044,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2018.920726,10.7044,8.61534,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2018.920726,8.61534,0.258945,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2019.011941,16.9717,12.7935,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.011941,12.7935,0.258944,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.011941,12.7935,12.7935,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2019.080352,2.34804,0.258944,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.080352,2.34804,2.34804,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.080352,2.34804,2.34804,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P1",0,2019.171567,39.9518,37.8627,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2019.171567,37.8627,2.34804,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2019.171567,2.34804,0.258943,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.239978,52.4864,4.43714,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.239978,52.4864,52.4864,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.239978,4.43714,0.258942,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2019.331193,23.239,19.0608,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2019.331193,19.0608,0.258941,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2019.331193,0.258941,0.258941,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2019.422408,14.8826,6.52624,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2019.422408,6.52624,2.34804,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2019.422408,2.34804,0.25894,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2019.490819,14.8826,8.61533,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.490819,8.61533,0.258939,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.490819,8.61533,8.61533,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.582034,12.7935,6.52623,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.582034,6.52623,0.258938,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.582034,6.52623,6.52623,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.673249,6.52623,4.43713,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2019.673249,4.43713,2.34804,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2019.673249,2.34804,0.258937,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P1",0,2019.741661,8.61533,0.258936,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.741661,8.61533,8.61533,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.741661,8.61533,8.61533,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2019.832876,4.43713,2.34803,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.832876,4.43713,4.43713,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.832876,2.34803,0.258935,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2019.924091,16.9717,8.61533,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.924091,8.61533,0.258934,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.924091,8.61533,8.61533,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2019.992502,37.8627,31.5954,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2019.992502,31.5954,0.258933,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2019.992502,31.5954,31.5954,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2020.083717,8.61533,0.258932,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.083717,8.61533,8.61533,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.083717,8.61533,8.61533,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.174932,29.5063,0.258931,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.174932,29.5063,29.5063,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.174932,29.5063,29.5063,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P1",0,2020.243343,6.52623,4.43713,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.243343,4.43713,0.25893,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.243343,4.43713,4.43713,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.334558,19.0608,14.8826,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.334558,14.8826,0.258929,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.334558,14.8826,14.8826,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.425773,6.52622,4.43713,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.425773,4.43713,0.258928,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.425773,4.43713,4.43713,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.494184,23.239,14.8826,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.494184,14.8826,0.258927,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.494184,14.8826,14.8826,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.585399,8.61532,6.52622,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2020.585399,6.52622,0.258926,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2020.585399,0.258926,0.258926,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.676614,12.7935,2.34802,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.676614,12.7935,12.7935,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.676614,2.34802,0.258925,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.745026,10.7044,0.258925,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.745026,10.7044,10.7044,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.745026,0.258925,0.258925,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P1",0,2020.836241,4.43712,2.34802,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2020.836241,2.34802,0.258923,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.836241,2.34802,2.34802,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.927456,4.43712,2.34802,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2020.927456,2.34802,0.258922,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2020.927456,0.258922,0.258922,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P1",0,2020.995867,4.43712,0.258922,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2020.995867,4.43712,4.43712,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2020.995867,4.43712,4.43712,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.087082,0.258921,0.258921,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.087082,0.258921,0.258921,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.087082,0.258921,0.258921,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P1",0,2021.178297,6.52622,4.43712,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.178297,4.43712,0.25892,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.178297,4.43712,4.43712,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2021.246708,2.34802,0.258919,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.246708,2.34802,2.34802,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.246708,2.34802,2.34802,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P1",0,2021.337923,4.43712,0.258918,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.337923,0.258918,0.258918,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.337923,0.258918,0.258918,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.406334,8.61531,2.34802,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.406334,2.34802,0.258917,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.406334,2.34802,2.34802,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.497549,4.43711,2.34801,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.497549,2.34801,0.258916,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.497549,2.34801,2.34801,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.588764,46.2191,25.3281,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.588764,25.3281,0.258915,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.588764,25.3281,25.3281,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.74839,42.0409,8.61531,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.74839,8.61531,0.258913,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.74839,8.61531,8.61531,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.839605,35.7736,2.34801,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.839605,2.34801,0.258912,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.839605,2.34801,2.34801,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.908017,8.61531,2.34801,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.908017,2.34801,0.258911,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.908017,2.34801,2.34801,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2021.999232,39.9518,37.8627,darkgray,#a5a5a5
+1,2,area,"DEV,Project P1",0,2021.999232,37.8627,0.25891,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P1",0,2021.999232,37.8627,37.8627,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P1",0,2022.090447,25.3281,12.7935,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P1",0,2022.090447,12.7935,8.6153,peru,#ed7d31
+1,2,area,"DEV,Project P1",0,2022.090447,8.6153,0.258909,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2014.7542735,6.40633,0.550222,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2014.7542735,6.40633,6.40633,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2014.7542735,0.550222,-0.181791,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2014.8397435,133.04469,127.92059,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2014.8397435,133.04469,133.04469,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2014.8397435,127.92059,-0.18179219,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2014.9166666,35.68688,-0.181793,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2014.9166666,35.68688,35.68688,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2014.9166666,35.68688,35.68688,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.0021367,64.23541,-0.1817939,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.0021367,64.23541,64.23541,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.0021367,64.23541,64.23541,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.0876068,70.09151,-0.1817948,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.0876068,70.09151,70.09151,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.0876068,70.09151,70.09151,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2015.1730769,54.71923,36.41889,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.1730769,54.71923,54.71923,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.1730769,36.41889,-0.1817958,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.33547,120.60045,75.215607,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.33547,120.60045,120.60045,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.33547,75.21561,-0.1817975,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2015.3354701,21.77861,-0.1817975,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.3354701,21.77861,21.77861,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.3354701,21.77861,21.77861,darkgray,#a5a5a5
+1,2,filled-rectangle,"DEV,Project P2",1,2015.4978633,-40.07654,,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P2",0,2015.5064102,33.49083,30.56277,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2015.5064102,30.56277,8.602364,peru,#ed7d31
+1,2,area,"BUG-DEV,Project P2",0,2015.5064102,18.11854,0.5502143,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.5064102,18.11854,18.11854,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.5064102,8.60236,-0.181799,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2015.5064103,0.550214,-0.181799,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.5833333,6.40632,0.550213,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.5833333,6.40632,6.40632,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.5833333,0.550213,-0.1818,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.7542735,30.56277,-0.181802,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.7542735,30.56277,30.56277,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2015.7542735,14.45847,-0.181802,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.7542735,14.45847,14.45847,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.7542735,-0.181802,-0.181802,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2015.7542735,-0.181802,-0.181802,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2015.8397436,25.43867,-0.1818029,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.8397436,25.43867,25.43867,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.8397436,-0.181803,-0.181803,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-DEV,Project P2",1,2015.8440171,-40.07655,,peru,#ed7d31
+1,2,area,"BUG-DEV,Project P2",0,2015.9166667,13.72646,-0.1818037,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2015.9166667,13.72646,13.72646,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2015.9166667,-0.181804,-0.181804,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.0021367,15.19048,-0.1818047,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.0021367,15.19048,15.19048,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.0021368,-0.181805,-0.181805,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.0876068,13.72645,11.53041,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.0876068,13.72645,13.72645,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.0876068,11.53041,-0.1818056,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.1730769,16.65451,-0.1818065,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.1730769,16.65451,16.65451,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.1730769,-0.181806,-0.181806,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P2",0,2016.3354701,33.49082,26.17068,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2016.3354701,26.17068,9.334369,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.3354701,11.53041,10.7984,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2016.3354701,10.7984,6.406314,peru,#ed7d31
+1,2,area,"DEV,Project P2",0,2016.3354701,9.33437,-0.181808,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2016.3354701,6.40631,-0.181808,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-CLI,Project P2",1,2016.4081197,-40.07655,,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P2",0,2016.5064102,58.37928,54.71921,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2016.5064102,54.71921,12.99444,peru,#ed7d31
+1,2,area,"BUG-DEV,Project P2",0,2016.5064102,34.95484,16.6545,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.5064102,34.95484,34.95484,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.5064102,16.6545,-0.1818101,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2016.5064102,12.99444,-0.1818101,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.5833333,34.95484,20.31457,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.5833333,34.95484,34.95484,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.5833333,20.31457,-0.1818109,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.7542734,89.85586,34.95484,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.7542734,89.85586,89.85586,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2016.7542735,56.91525,21.7786,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.7542735,56.91525,56.91525,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.7542735,34.95484,-0.1818127,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2016.7542735,21.7786,-0.1818127,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.8397435,111.08426,14.458459,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.8397435,111.08426,111.08426,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.8397436,14.45846,-0.1818136,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2016.9166666,22.51061,18.11853,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2016.9166666,22.51061,22.51061,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2016.9166666,18.11853,-0.1818145,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.0021367,30.56276,-0.1818154,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.0021367,30.56276,30.56276,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2017.0021368,-0.181815,-0.181815,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.0876068,5.67429,0.550197,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.0876068,5.67429,5.67429,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2017.0876068,0.550197,-0.181816,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.1730769,40.07893,4.210265,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.1730769,40.07893,40.07893,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2017.1730769,4.21026,-0.181817,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.3354701,29.09873,9.334358,peru,#ed7d31
+1,2,area,"BUG-DEV,Project P2",0,2017.3354701,29.09873,24.70664,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.3354701,29.09873,29.09873,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P2",0,2017.3354701,29.09873,29.09873,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2017.3354701,24.70664,-0.1818189,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2017.3354701,9.33436,-0.181819,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.4978632,2.74623,-0.181821,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.4978632,2.74623,2.74623,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P2",0,2017.4978632,0.550193,-0.181821,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.4978632,0.550193,0.550193,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2017.4978632,-0.181821,-0.181821,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2017.4978632,-0.181821,-0.181821,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2017.5833333,-0.181822,-0.181822,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.5833333,-0.181822,-0.181822,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.5833333,-0.181822,-0.181822,darkgray,#a5a5a5
+1,2,area,"DEV,Project P2",0,2017.7542735,-0.181823,-0.181823,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P2",0,2017.7542735,-0.181823,-0.181823,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P2",0,2017.7542735,-0.181823,-0.181823,peru,#ed7d31
+1,2,area,"BUG-DEV,Project P2",0,2017.7542735,-0.181823,-0.181823,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P2",0,2017.7542735,-0.181823,-0.181823,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P2",0,2017.7542735,-0.181823,-0.181823,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.0009477,-2.83315,-2.83315,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.0009477,-2.83315,-2.83315,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.0009477,-2.83315,-2.83315,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.0835986,-2.83317,-2.83317,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.0835986,-2.83317,-2.83317,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.0835986,-2.83317,-2.83317,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.1662495,7.61794,-2.83318,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.1662495,7.61794,7.61794,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.1662495,7.61794,7.61794,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.3315513,18.069,-2.83322,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.3315513,18.069,18.069,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.3315513,18.069,18.069,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2016.4968531,101.678,91.22692,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.4968531,101.678,101.678,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.4968531,91.2269,-2.83325,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P3",0,2016.5863916,279.3472,-2.833264,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.5863916,279.3472,279.3472,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.5863916,279.3472,279.3472,darkgray,#a5a5a5
+1,2,filled-rectangle,"DEV,Project P3",1,2016.6001668,-572.4198,,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P3",0,2016.6690425,425.663,-2.83328,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.6690425,425.663,425.663,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.6690425,425.663,425.663,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2016.7516934,498.8209,467.4675,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.7516934,498.8209,498.8209,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.7516934,467.4675,-2.833296,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2016.8343443,1261.7534,1178.1443,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2016.8343443,1178.1443,1115.4375,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2016.8343443,1115.4375,-2.8333116,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-DEV,Project P3",1,2016.8791136,-572.4199,,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.9169952,1031.8285,1021.3774,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2016.9169952,1021.3774,895.96381,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2016.9169952,895.9638,-2.833327,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P3",0,2016.9996461,1031.8285,833.25702,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P3",0,2016.9996461,1031.8285,1031.8285,darkgray,#a5a5a5
+1,2,area,"DEV,Project P3",0,2016.9996461,833.257,-2.833343,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.082297,1031.8285,895.96378,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.082297,895.9638,697.3923,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.082297,697.3923,-2.833359,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.1649479,937.7683,801.9036,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.1649479,801.9036,603.3321,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.1649479,603.3321,-2.833374,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.2475988,1146.7909,885.51262,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.2475988,885.5126,760.0991,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.2475988,760.0991,-2.83339,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.3302497,1387.1668,1125.8886,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.3302497,1125.8886,1010.9262,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.3302497,1010.9262,-2.8334058,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-CLI,Project P3",1,2017.3336938,-572.42,,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P3",0,2017.4197881,1345.3623,1063.1818,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.4197882,1063.1818,906.41485,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.4197882,906.4148,-2.833423,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.5024391,1261.7532,1094.5352,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.5024391,1094.5352,1000.475,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.5024391,1000.475,-2.8334385,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.5850899,1721.6029,1428.9713,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.5850899,1428.9713,1303.5577,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.58509,1303.5577,-2.8334542,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.6677409,1334.9111,1021.3772,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.6677409,1021.3772,927.31706,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.6677409,927.3171,-2.83347,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.7503918,1010.9261,686.94106,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.7503918,686.9411,624.2343,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.7503918,624.2343,-2.833486,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.8330426,1543.9337,895.96364,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.8330427,895.9636,875.0614,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.8330427,875.0614,-2.833501,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.9156936,1376.7156,885.51249,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.9156936,885.5125,749.6478,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.9156936,749.6478,-2.833517,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2017.9983445,927.317,676.4899,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2017.9983445,676.4899,582.4297,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2017.9983445,582.4297,-2.833533,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2018.0809954,1261.7531,969.1215,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2018.0809954,969.1215,885.5125,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2018.0809954,885.5125,-2.833548,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2018.1636463,843.7079,530.174,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2018.1636463,530.174,519.7229,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2018.1636463,519.7229,-2.833564,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2018.2531848,488.3695,206.189,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2018.2531848,206.189,174.8356,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2018.2531848,174.8356,-2.833581,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2018.3358357,749.6477,174.8356,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2018.3358357,174.8356,122.58,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2018.3358357,122.58,-2.833597,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P3",0,2018.4184866,666.0387,279.3469,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P3",0,2018.4184866,279.3469,227.0912,peru,#ed7d31
+1,2,area,"DEV,Project P3",0,2018.4184866,227.0912,-2.833613,cornflowerblue,#5b9bd5
+1,2,area,"Serie3,Project P4",0,2019.8342197,34.51337,17.582,darkgray,#a5a5a5
+1,2,area,"Serie2,Project P4",0,2019.8342197,17.582,16.95491,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2019.8342197,16.95491,0.02353831,cornflowerblue,#5b9bd5
+1,2,area,"Serie3,Project P4",0,2019.9160901,53.95309,41.41134,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2019.9160901,41.41134,0.02353651,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2019.9160901,41.41134,41.41134,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.0015319,32.00502,19.46326,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.0015319,19.46326,0.02353462,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.0015319,19.46326,19.46326,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.0834023,96.59506,65.24067,darkgray,#a5a5a5
+1,2,area,"Serie2,Project P4",0,2020.0834023,65.24067,63.9865,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2020.0834023,63.9865,0.02353282,cornflowerblue,#5b9bd5
+1,2,filled-rectangle,"Serie1,Project P4",1,2020.1403556,-34.15276,,cornflowerblue,#5b9bd5
+1,2,area,"Serie3,Project P4",0,2020.1652727,48.3093,40.15715,darkgray,#a5a5a5
+1,2,area,"Serie2,Project P4",0,2020.1652727,40.15715,39.53007,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2020.1652727,39.53007,0.02353101,cornflowerblue,#5b9bd5
+1,2,area,"Serie3,Project P4",0,2020.2507026,23.85287,20.71743,darkgray,#a5a5a5
+1,2,area,"Serie2,Project P4",0,2020.2507026,20.71743,18.83617,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2020.2507026,18.83617,0.02352913,cornflowerblue,#5b9bd5
+1,2,filled-square,"Serie2,Project P4",1,2020.3201145,-34.15276,,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.332573,24.47995,18.20908,darkgray,#a5a5a5
+1,2,area,"Serie2,Project P4",0,2020.332573,18.20908,17.58199,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2020.332573,17.58199,0.02352732,cornflowerblue,#5b9bd5
+1,2,area,"Serie3,Project P4",0,2020.418003,19.46325,11.31111,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.418003,11.31111,0.02352544,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.418003,11.31111,11.31111,peru,#ed7d31
+1,2,filled-square,"Serie3,Project P4",1,2020.4980936,-34.15277,,darkgray,#a5a5a5
+1,2,area,"Serie3,Project P4",0,2020.4998734,18.83616,7.548578,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.4998734,7.54858,0.0235236,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.4998734,7.54858,7.54858,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.5817437,15.70072,4.413137,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.5817438,4.41314,0.0235218,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.5817438,4.41314,4.41314,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.6671737,15.70072,2.531871,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.6671737,2.53187,0.0235199,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.6671737,2.53187,2.53187,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.7490441,8.17566,2.53187,darkgray,#a5a5a5
+1,2,area,"Serie2,Project P4",0,2020.7490441,2.53187,1.27769,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2020.7490441,1.27769,0.0235181,cornflowerblue,#5b9bd5
+1,2,area,"Serie3,Project P4",0,2020.8344741,12.56527,3.786043,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.8344741,3.78604,0.0235162,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.8344741,3.78604,3.78604,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.9163444,80.29076,40.78423,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2020.9163444,40.78423,0.02351444,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.9163444,40.78423,40.78423,peru,#ed7d31
+1,2,area,"Serie1,Project P4",0,2020.9982148,0.0235126,0.0235126,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2020.9982148,0.0235126,0.0235126,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2020.9982148,0.0235126,0.0235126,darkgray,#a5a5a5
+1,2,area,"Serie1,Project P4",0,2021.0836448,0.0235108,0.0235108,cornflowerblue,#5b9bd5
+1,2,area,"Serie2,Project P4",0,2021.0836448,0.0235108,0.0235108,peru,#ed7d31
+1,2,area,"Serie3,Project P4",0,2021.0836448,0.0235108,0.0235108,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2016.9187643,54.8038,-1.60528,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2016.9187643,54.8038,54.8038,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2016.9187643,54.8038,54.8038,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2016.9966747,205.2281,186.425,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2016.9966747,205.2281,205.2281,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2016.9966747,186.425,-1.605293,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P5",0,2017.084324,148.819,-1.605304,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.084324,148.819,148.819,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.084324,148.819,148.819,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.1719732,393.2584,-1.605314,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.1719732,393.2584,393.2584,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.1719732,393.2584,393.2584,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.2498836,318.0463,-1.605324,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.2498836,318.0463,318.0463,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.2498836,318.0463,318.0463,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2017.3375329,233.4326,214.6296,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.3375329,233.4326,233.4326,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.3375329,214.6296,-1.605334,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P5",0,2017.4154433,336.8493,-1.605344,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.4154433,336.8493,336.8493,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.4154433,336.8493,336.8493,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.5030926,383.8568,-1.605354,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.5030926,383.8568,383.8568,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.5030926,383.8568,383.8568,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.581003,468.4705,-1.605364,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.581003,468.4705,468.4705,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.581003,468.4705,468.4705,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.6686523,496.675,-1.605374,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.6686523,496.675,496.675,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.6686523,496.675,496.675,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2017.7465627,374.4553,365.0538,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.7465627,374.4553,374.4553,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.7465627,365.0538,-1.605384,cornflowerblue,#5b9bd5
+1,2,filled-rectangle,"DEV,Project P5",1,2017.7660404,-513.9881,,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.834212,609.4932,600.0917,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.834212,609.4932,609.4932,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.834212,600.0917,-1.605394,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P5",0,2017.9218612,769.319,-1.605405,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2017.9218612,769.319,769.319,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.9218612,769.319,769.319,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2017.9997716,656.5008,647.0993,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2017.9997716,656.5008,656.5008,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2017.9997716,647.0993,-1.605415,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.0874209,618.8947,590.6902,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.0874209,618.8947,618.8947,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.0874209,590.6902,-1.605425,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-DEV,Project P5",1,2018.160462,-513.9881,,peru,#ed7d31
+1,2,area,"BUG-DEV,Project P5",0,2018.1653313,778.7205,769.319,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.1653313,778.7205,778.7205,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.1653313,769.319,-1.605435,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.2529806,1032.5614,1023.1599,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.2529806,1032.5614,1032.5614,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.2529806,1023.1599,-1.6054451,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.330891,1070.1675,1004.3569,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.330891,1070.1675,1070.1675,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.330891,1004.3569,-1.6054545,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.4185402,1305.2054,1220.5918,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.4185402,1305.2054,1305.2054,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.4185402,1220.5918,-1.6054651,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.4964507,1474.4327,1258.1978,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.4964507,1474.4327,1474.4327,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.4964507,1258.1978,-1.6054745,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.5840999,1455.6297,1182.9857,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.5840999,1455.6297,1455.6297,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.5840999,1182.9857,-1.6054851,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.6717492,1418.0236,1239.3948,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.6717492,1418.0236,1418.0236,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.6717492,1239.3948,-1.6054957,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.7496596,1474.4327,1173.5841,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.7496596,1474.4327,1474.4327,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.7496596,1173.5841,-1.6055051,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-CLI,Project P5",1,2018.8032232,-513.9882,,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2018.8373089,1305.2054,938.54619,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.8373089,1305.2054,1305.2054,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.8373089,938.5462,-1.605516,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2018.9152194,947.9477,806.9249,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2018.9152194,947.9477,947.9477,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2018.9152194,806.9249,-1.605525,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2019.0028686,1088.9704,938.54617,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2019.0028686,1088.9704,1088.9704,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2019.0028686,938.5462,-1.605536,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2019.080779,1427.4251,1277.0008,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2019.080779,1427.4251,1427.4251,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2019.080779,1277.0008,-1.6055452,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2019.1684282,1709.4706,1643.6599,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2019.1684282,1709.4706,1709.4706,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2019.1684282,1643.6599,-1.6055558,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2019.2463387,1277.0008,1182.9856,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2019.2463387,1277.0008,1277.0008,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2019.2463387,1182.9856,-1.6055652,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2019.333988,1220.5916,1013.7583,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2019.333988,1220.5916,1220.5916,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2019.333988,1013.7583,-1.6055758,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2019.4216372,1465.0311,1446.228,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2019.4216372,1446.228,1248.7962,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2019.4216372,1248.7962,-1.6055864,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2019.4995477,1305.2053,1258.1977,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2019.4995477,1305.2053,1305.2053,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2019.4995477,1258.1977,-1.6055958,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2019.5871969,825.7279,778.7203,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2019.587197,778.7203,750.5158,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2019.587197,750.5158,-1.605606,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2019.6651074,684.7051,656.5006,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2019.6651074,656.5006,618.8945,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2019.6651074,618.8945,-1.605616,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2019.7527566,806.9248,788.1218,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2019.7527566,788.1218,665.9021,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2019.7527567,665.9021,-1.605626,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2019.8306671,694.1066,675.3036,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2019.8306671,675.3036,609.493,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2019.8306671,609.493,-1.605636,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2019.9183163,863.3339,853.9324,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2019.9183163,853.9324,703.5081,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2019.9183163,703.5081,-1.605646,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2020.0059656,835.1294,825.7278,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2020.0059656,825.7278,703.5081,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2020.0059656,703.5081,-1.605657,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2020.083876,759.9172,731.7127,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2020.083876,731.7127,581.2884,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2020.0838761,581.2884,-1.605666,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P5",0,2020.1715253,1032.5612,1023.1597,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P5",0,2020.1715253,1023.1597,929.14452,peru,#ed7d31
+1,2,area,"DEV,Project P5",0,2020.1715253,929.1445,-1.605677,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2020.2494357,1079.5688,1004.3566,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2020.2494357,1079.5688,1079.5688,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2020.2494357,1004.3566,-1.6056864,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P5",0,2020.337085,299.2429,242.8337,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P5",0,2020.337085,299.2429,299.2429,darkgray,#a5a5a5
+1,2,area,"DEV,Project P5",0,2020.337085,242.8337,-1.605697,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P6",0,2020.08437,-1.41658,-1.41658,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2020.08437,-1.41658,-1.41658,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.08437,-1.41658,-1.41658,darkgray,#a5a5a5
+1,2,area,"DEV,Project P6",0,2020.1691151,-1.41659,-1.41659,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2020.1691151,-1.41659,-1.41659,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.1691151,-1.41659,-1.41659,darkgray,#a5a5a5
+1,2,area,"DEV,Project P6",0,2020.3345697,40.3879,-1.41662,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2020.3345697,40.3879,40.3879,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.3345697,40.3879,40.3879,darkgray,#a5a5a5
+1,2,area,"DEV,Project P6",0,2020.4152793,155.3503,-1.41663,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2020.4152793,155.3503,155.3503,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.4152793,155.3503,155.3503,darkgray,#a5a5a5
+1,2,filled-rectangle,"DEV,Project P6",1,2020.4354568,-286.2099,,cornflowerblue,#5b9bd5
+1,2,area,"DEV,Project P6",0,2020.5000244,306.8917,-1.416644,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2020.5000244,306.8917,306.8917,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.5000244,306.8917,306.8917,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2020.5847695,280.7638,270.3127,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.5847695,280.7638,280.7638,darkgray,#a5a5a5
+1,2,area,"DEV,Project P6",0,2020.5847695,270.3127,-1.416658,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-DEV,Project P6",1,2020.5988937,-286.2099,,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2020.6654791,291.215,-1.416671,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2020.6654791,291.215,291.215,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.6654791,291.215,291.215,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2020.7502242,359.1473,317.3428,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2020.7502242,359.1473,359.1473,darkgray,#a5a5a5
+1,2,area,"DEV,Project P6",0,2020.7502242,317.3428,-1.416685,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2020.8349692,463.6586,453.2074,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2020.8349692,453.2074,385.2751,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2020.8349693,385.2751,-1.416698,cornflowerblue,#5b9bd5
+1,2,filled-square,"BUG-CLI,Project P6",1,2020.8652356,-286.21,,darkgray,#a5a5a5
+1,2,area,"BUG-CLI,Project P6",0,2020.9156789,254.636,223.2826,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2020.9156789,223.2826,202.3803,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2020.9156789,202.3803,-1.416711,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2021.0004239,902.606,839.8992,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2021.0004239,839.8992,792.8691,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2021.0004239,792.8691,-1.416725,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2021.085169,881.7037,834.6736,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2021.085169,834.6736,813.7714,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2021.085169,813.7714,-1.416739,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2021.1658786,552.4931,542.042,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2021.1658786,542.042,526.3653,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2021.1658786,526.3653,-1.416752,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2021.2506237,651.7788,625.651,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2021.2506237,625.651,594.2976,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2021.2506237,594.2976,-1.416766,cornflowerblue,#5b9bd5
+1,2,area,"BUG-DEV,Project P6",0,2021.3313333,782.4179,740.6134,peru,#ed7d31
+1,2,area,"BUG-CLI,Project P6",0,2021.3313333,782.4179,782.4179,darkgray,#a5a5a5
+1,2,area,"DEV,Project P6",0,2021.3313333,740.6134,-1.416779,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2021.4160784,818.9969,782.4179,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2021.4160784,782.4179,740.6134,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2021.4160784,740.6134,-1.416793,cornflowerblue,#5b9bd5
+1,2,area,"BUG-CLI,Project P6",0,2021.5008235,421.8539,364.3727,darkgray,#a5a5a5
+1,2,area,"BUG-DEV,Project P6",0,2021.5008235,364.3727,348.696,peru,#ed7d31
+1,2,area,"DEV,Project P6",0,2021.5008235,348.696,-1.416806,cornflowerblue,#5b9bd5

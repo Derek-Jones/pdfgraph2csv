@@ -1,6 +1,0 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,box-min,,0,Contributors,3,white,#ffffff
-1,2,box-q1,,0,Contributors,112.51,white,#ffffff
-1,2,box-median,,0,Contributors,253.02,white,#ffffff
-1,2,box-q3,,0,Contributors,465.49,white,#ffffff
-1,2,box-max,,0,Contributors,988.98,white,#ffffff

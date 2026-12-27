@@ -23,7 +23,7 @@ from ..geometry import (
 from ..model import RGB, Box, LineSeries, Path, Point, Text
 from ..scope import once_a_page
 from ..spatial import SortedIndex
-from ..text.items import is_number
+from ..text.items import is_number, is_point_note
 from .samples import legend_samples, samples_by_place
 
 if TYPE_CHECKING:
@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 
 
 _GRAPH_REACH_FRAC = 0.25     # samples within a quarter of the graph's size of it
+_GRID_LEGEND_WIDE = 0.08     # or, a row of low panels, 0.08 of the grid's width from it (2510.01272v1-022: 0.05)
 _ROW_GAP_PT = 6              # dashes of a row under 6 pt apart
 _ROW_LEVEL_PT = 0.5          # level within 0.5 pt
 _STROKED_GAP_PT = 0.3        # stroked dashes at least 0.3 pt apart
@@ -126,6 +127,8 @@ class _Reach:
         # (a panel of a facet grid: the grid's size - FSE21-010)
         sized = o if grid else rect
         mx, my = _GRAPH_REACH_FRAC * (width(sized)), _GRAPH_REACH_FRAC * (height(sized))
+        if grid:
+            my = max(my, _GRID_LEGEND_WIDE * width(sized))
         self.near = (o[0] - mx, o[1] - my, o[2] + mx, o[3] + my)
         self.far = (o[0] - 2 * mx, o[1] - 2 * my, o[2] + 2 * mx, o[3] + 2 * my)
         # (a grid's panels: within its reach only - lattice-panels' 216)
@@ -158,7 +161,7 @@ def _named_rows(rows: list[_SampleRow], texts: list[Text], numbers: bool, sample
     # named panel (a)'s lines)
     words = [(k, t) for k, t in enumerate(texts)
              if not t.rotated and t.text.strip() and (numbers or not is_number(t)) and id(t) not in sample_texts
-             and t.text.strip().strip("?")]
+             and t.text.strip().strip("?") and not is_point_note(t)]
     words.sort(key=lambda kt: kt[1].center[1])
     word_ys = [t.center[1] for _k, t in words]
     level = _LINE_LABEL_LEVEL_EMS * max((t.size for _k, t in words), default=0.0)

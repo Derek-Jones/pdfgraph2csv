@@ -34,9 +34,10 @@ import math
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Callable, Optional, cast
 
+from ..colours import is_grey
 from ..geometry import line_strokes, median, tolerance
 from ..marks.dashes import written_dashes
-from ..model import Box, ErrorBar, GraphOut, Path, Point, Shape, Symbol, is_nominal
+from ..model import Box, ErrorBar, GraphOut, Path, Point, Pt, Shape, Symbol, is_nominal
 from ..outlined_strokes import as_strokes
 from ..spatial import BoxGrid
 
@@ -254,7 +255,6 @@ def _own_colour(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple
     return [] if coloured else None
 
 
-_GREY_SPREAD = 0.05  # a colour: channels over 0.05 apart
 
 
 def _all_in(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple[float, ...]]]) -> bool:
@@ -262,10 +262,10 @@ def _all_in(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple[flo
     (stress-gnuplot-ps-marker-halos: its bars blue, the ticks beside a
     marker on the plot's side black)?"""
     rgb = tuple(s.rgb or (0.0, 0.0, 0.0))
-    return max(rgb) - min(rgb) > _GREY_SPREAD and all(any(_same_rgb(c, rgb) for c in colours.get(k, set())) for k in keys)
+    return not is_grey(rgb) and all(any(_same_rgb(c, rgb) for c in colours.get(k, set())) for k in keys)
 
 
-def lone_capped_bars(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], GraphOut], *,
+def lone_capped_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], GraphOut], *,
                      page: Page) -> list[Symbol]:
     """Capped error bars standing alone, with no marker on them: a group's
     mean and its error bar drawn as a capped vertical bar - an "H" on its
@@ -385,9 +385,9 @@ def _inside_axes(g: GraphOut) -> Box:
     bar (pdf-stress seed 21's 97f14f6024ac)."""
     x0, y0, x1, y1 = g["rect"]
     xa, ya = g["x"], g["y"]
-    if xa.get("has_line") and xa.get("orient") == "x" and y0 < xa["pos"] < y0 + _CORNER_TICK_FRAC * (y1 - y0):
+    if xa["has_line"] and xa.get("orient") == "x" and y0 < xa["pos"] < y0 + _CORNER_TICK_FRAC * (y1 - y0):
         y0 = xa["pos"]
-    if ya.get("has_line") and ya.get("orient") == "y" and x0 < ya["pos"] < x0 + _CORNER_TICK_FRAC * (x1 - x0):
+    if ya["has_line"] and ya.get("orient") == "y" and x0 < ya["pos"] < x0 + _CORNER_TICK_FRAC * (x1 - x0):
         x0 = ya["pos"]
     return x0, y0, x1, y1
 
@@ -407,7 +407,7 @@ def _plus_arms(symbols: list[Symbol]) -> dict[tuple[str, int], set[tuple[float, 
     return arms
 
 
-def _pieces_through(box: Box, centre: float, tol: float, index: SegmentIndex, k: str, along: float,
+def _pieces_through(box: Box, centre: float, tol: Pt, index: SegmentIndex, k: str, along: float,
                     cut: dict[tuple[str, float, float, float], Box], s: Symbol,
                     arms: dict[tuple[str, int], set[tuple[float, float, float]]]) -> tuple[list[Point], list[float], list[tuple[str, float, float, float]]]:
     """The strokes in direction `k` through a marker that may be its error
@@ -777,7 +777,7 @@ def _vertex_bars(symbols: list[Symbol], graph_of: Callable[[Symbol], GraphOut | 
         runs = _capped_runs(pieces, cx, cy, index, x1 - x0, y1 - y0)
         uncapped = False
         if not runs:
-            runs = _centred_runs(pieces, cx, cy, y1 - y0)
+            runs = _centred_runs(pieces, cy, y1 - y0)
             uncapped = bool(runs)
         for lo, hi in runs:
             if any(abs(tx - cx) <= _TOL and abs((tl if tl is not None else cy) - lo) <= _TOL
@@ -821,7 +821,7 @@ _UNCAPPED_FRAC = 0.8     # and at 80% of its vertices
 _CENTRED_FRAC = 0.25     # each vertex within a quarter of its bar's length of its middle
 
 
-def _centred_runs(pieces: list[Point], cx: float, cy: float, height: float) -> list[Point]:
+def _centred_runs(pieces: list[Point], cy: float, height: float) -> list[Point]:
     """(lo, hi) of the uncapped bars that may pass through a vertex: runs of
     vertical pieces end to end through it, 0.5 pt or longer, shorter than
     90% of the plot's height, the vertex within a quarter of its length of

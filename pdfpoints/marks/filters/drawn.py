@@ -8,11 +8,13 @@ drawn in layers: faces.py; heads of arrows: arrowheads.py.)
 from __future__ import annotations
 
 import collections
+import itertools
 import math
 from collections.abc import Sequence
 from typing import Callable
 
 from ...geometry import (
+    bbox_of,
     box_of,
     flatten_subpath,
     median,
@@ -39,6 +41,9 @@ _HALO_COVERED = 1.001          # (or its very size, drawn over it at once: stres
 _HALO_STEPS = 2                # drawn within 2 drawing steps after it
 
 
+_NO_MARKS = ("line", "bar", "stem", "tick", "tile", "area")
+
+
 def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
     """A white filled shape drawn just before a smaller filled marker of
     its shape in another colour, on the same centre, is the marker's halo,
@@ -46,12 +51,14 @@ def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
     PostScript draws a white disc 1.6 pt across under each blue one of
     1.05 pt, every point reported twice) - or of its very size, wholly
     under it, only its white edge showing (gnuplot's pdfcairo yerrorlines,
-    stress-gnuplot-yerrorlines)."""
+    stress-gnuplot-yerrorlines) - or, white-edged, under a smaller mark of
+    strokes (a cross, a ring: gnuplot's yerrorbars, pdf-stress seed 23's
+    41e74bc33056)."""
     if len(symbols) < 2:
         return symbols
     grid: dict[tuple[int, int], list[Symbol]] = collections.defaultdict(list)
     for s in symbols:
-        if s.filled and s.rgb is not None:
+        if s.rgb is not None and s.shape not in _NO_MARKS:
             grid[(int(s.cx), int(s.cy))].append(s)
     halos: set[int] = set()
     for s in symbols:
@@ -68,7 +75,8 @@ def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
             for gy in (int(cy) - 1, int(cy), int(cy) + 1):
                 for t in grid.get((gx, gy), ()):
                     trgb = t.rgb
-                    if t is s or t.shape != s.shape or trgb is None or min(trgb) >= _HALO_WHITE:
+                    if t is s or trgb is None or min(trgb) >= _HALO_WHITE or \
+                            not (t.shape == s.shape and t.filled or white_edged and not t.filled and s.shape == "circle"):
                         continue
                     if abs(t.cx - cx) <= near and abs(t.cy - cy) <= near and \
                             _HALO_SIZE_MIN * size <= t.size and \
@@ -170,7 +178,7 @@ def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
     middles = {(round((a[0] + b[0]) / 2, 1), round((a[1] + b[1]) / 2, 1), abs(a[0] - b[0]) < abs(a[1] - b[1]))
                for p in paths if p.stroke and p.stroke_rgb in smallest for sp in p.subpaths
                for a, b in (_one_stroke(sp),) if a != b}
-    segs: dict[tuple[RGB | None, int, int], list[tuple[Point, Point, float]]] = {}  # (colour, cell) -> [(p, q, half width)]
+    segs: dict[RGB, BoxGrid[tuple[Point, Point, float]]] = {}  # colour -> its lines' pieces (p, q, width)
     # (a dot's own outline is no line drawn through it, nor through the dots
     # beside it: monotonicity-025's, stroked 0.54 pt wide)
     dots = {s.idx for s in symbols if s.filled and s.shape == "circle"}
@@ -189,9 +197,9 @@ def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
                 continue
             pts = flatten_subpath(sp)
             for a, b in zip(pts, pts[1:]):
-                for gx in range(int(min(a[0], b[0]) // cell), int(max(a[0], b[0]) // cell) + 1):
-                    for gy in range(int(min(a[1], b[1]) // cell), int(max(a[1], b[1]) // cell) + 1):
-                        segs.setdefault((p.stroke_rgb, gx, gy), []).append((a, b, lw))
+                if p.stroke_rgb not in segs:
+                    segs[p.stroke_rgb] = BoxGrid(cell)
+                segs[p.stroke_rgb].add((a, b, lw), bbox_of((a, b)))
     if not segs:
         return symbols
 
@@ -206,7 +214,9 @@ def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
         return memo[k]
 
     def on_line(s: Symbol) -> bool:
-        for a, b, lw in segs.get((s.rgb, int(s.cx // cell), int(s.cy // cell)), ()):
+        if s.rgb is None or s.rgb not in segs:
+            return False
+        for a, b, lw in segs[s.rgb].near((s.cx, s.cy, s.cx, s.cy)):
             if s.size > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
                 continue
             dx, dy = b[0] - a[0], b[1] - a[1]
@@ -276,13 +286,14 @@ _SPECK_PAGE_MIN = 100     # only on pages of 100 markers or more
 _SPECK_MAX_FRAC = 0.35    # a speck is under 0.35 of the median size
 _SPECK_RARE_MIN = 2       # of a look seen at most twice
 _SPECK_RARE_FRAC = 0.005  # or on 0.5% of the markers
+_SPECK_INK_FRAC = 0.01    # or 1%, in a colour no marker has (LogicProbPragSyllogistic_Reasoning-018: 0.007)
 _SPECKS_MAX_FRAC = 0.02   # more than 2% such shapes are a series, not specks
 
 
 def drop_specks(symbols: list[Symbol]) -> list[Symbol]:
     """On a page of many markers, a few tiny one-off shapes - each far
     smaller than the markers and of a shape and colour seen only a few
-    times on the page (at most twice, or 0.5% of the markers: specks of a
+    times on the page (at most twice, or 0.5% of the markers, 1% in a colour of their own: specks of a
     figure traced from a bitmap) - are no data points.  A
     series of small dots repeats its look and is kept."""
     if len(symbols) < _SPECK_PAGE_MIN:
@@ -293,10 +304,14 @@ def drop_specks(symbols: list[Symbol]) -> list[Symbol]:
         return symbols
     looks = collections.Counter((s.shape, s.filled, s.rgb) for s in symbols)
     rare = max(_SPECK_RARE_MIN, _SPECK_RARE_FRAC * len(symbols))
-    specks = {id(s) for s in small if looks[(s.shape, s.filled, s.rgb)] <= rare}
-    if len(specks) > _SPECKS_MAX_FRAC * len(symbols):
-        return symbols
-    return [s for s in symbols if id(s) not in specks]
+    inks = {s.rgb for s in symbols if s.size >= _SPECK_MAX_FRAC * typical}
+    # (an outlined ring in its own grey is a box plot's outlier:
+    # 2505.12925v1-009)
+    for own in (max(rare, _SPECK_INK_FRAC * len(symbols)), rare):
+        specks = {id(s) for s in small if looks[(s.shape, s.filled, s.rgb)] <= (rare if s.rgb in inks or not s.filled else own)}
+        if len(specks) <= _SPECKS_MAX_FRAC * len(symbols):
+            return [s for s in symbols if id(s) not in specks]
+    return symbols
 
 
 _RING_CENTRE_SIZES = 0.15    # a ring and its body share a centre within 0.15 of the ring's size
@@ -529,8 +544,9 @@ def drop_outlines_of_fills(symbols: list[Symbol]) -> list[Symbol]:
     circles of a series, then fills them, each point read twice, open and
     filled): where every open marker of a shape and colour has a filled
     one of that shape and colour on its centre (within 0.05 pt), as big
-    (within 2%), three or more, all drawn before every filled one, the
-    open ones are dropped."""
+    (within 2%), three or more, all drawn before every filled one - in each
+    panel of several in turn (4f94cb49984f, pdf-stress seed 1) - the open
+    ones are dropped."""
     filled: dict[tuple[str, RGB | None], list[Symbol]] = {}
     opened: dict[tuple[str, RGB | None], list[Symbol]] = {}
     for s in symbols:
@@ -540,12 +556,13 @@ def drop_outlines_of_fills(symbols: list[Symbol]) -> list[Symbol]:
         fs = filled.get(k)
         if not fs or len(os_) < _TWINS_MIN:
             continue
-        by_place = {(round(f.cx / _TWIN_PT), round(f.cy / _TWIN_PT)): f for f in fs}
         # (all the outlines drawn before all the fills: two passes over the
         # series, not open and filled points of two series side by side -
         # horowitz2014-004's open and filled diamonds)
-        if all(_twin(o, by_place) for o in os_) and \
-                max(o.idx for o in os_) < min(f.idx for f in fs):
+        runs = [list(g) for _, g in itertools.groupby(sorted(os_ + fs, key=lambda s: (s.idx, s.filled)), key=lambda s: s.filled)]
+        if not runs[0][0].filled and len(runs) % 2 == 0 and all(len(r) >= _TWINS_MIN for r in runs[::2]) and \
+                all(_twin(o, by_place) for r, after in zip(runs[::2], runs[1::2])
+                    for by_place in [{(round(f.cx / _TWIN_PT), round(f.cy / _TWIN_PT)): f for f in after}] for o in r):
             drop.update(id(o) for o in os_)
     return [s for s in symbols if id(s) not in drop] if drop else symbols
 

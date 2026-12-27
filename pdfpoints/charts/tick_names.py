@@ -18,6 +18,8 @@ def _strays(a: Axis) -> bool:
     """Do the axis's numbers fit no scale: the best straight one misses one
     of them by over 10% of their range?"""
     m = a["map"]
+    if m["kind"] == "piecewise":
+        return bool(m.get("evened"))
     if m["kind"] != "linear" or a.get("multiplier") or a.get("offset") or m.get("prefix_steps"):
         return False
     pairs = [(float(c), float(v)) for (c, v), _t in a["labels"] if isinstance(v, (int, float)) and not isinstance(v, bool)]

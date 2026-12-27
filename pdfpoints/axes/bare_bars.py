@@ -58,14 +58,14 @@ def detect_bare_bar_axes(s: AxisSearch) -> None:
     or grid (2028-36058-001-007: ggplot's 40 stacked bars of stereotype
     valence, the percentages 0 ... 100 under them and the group names to
     their left, all text outlined): _detect with x and y exchanged."""
-    _detect(s, True)
+    _detect(s, lying=True)
 
 
 def detect_bare_column_axes(s: AxisSearch) -> None:
     """Axes of an upright bar chart drawn so (the user's pdf-stress seed 18,
     09e94aafc77b: base R's barplot with ticks=none, axline=gridonly, its
     grid not drawn)."""
-    _detect(s, False)
+    _detect(s, lying=False)
 
 
 def _detect(s: AxisSearch, lying: bool) -> None:

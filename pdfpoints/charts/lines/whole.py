@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from ...colours import is_coloured
 from ...geometry import bbox_of, exact_sum, flatten_subpath, median, vertices
 from ...model import RGB, GraphOut, LineSeries, Path, Point
 from .outlined import trace_centre
@@ -16,7 +17,6 @@ _LINES_MIN = 3            # three lines or more (cheyette2024limited-006: 15)
 _WIDTH_PT = (0.1, 1.5)    # a line's width (0.55)
 _WIDTHS_ALIKE = 1.15      # the widest line 1.15 times the thinnest at most (1.03; bands: 1.9)
 _ACROSS_FRAC = 0.8        # each runs across 0.8 of the plot (0.92)
-_COLOURED = 0.1           # a colour, no grey: its channels 0.1 apart or more
 _CORNERS_MIN = 6          # an outline of six corners or more, of straight edges
 _JOIN_MAX_PT = 2.0        # its round joins and caps 2 pt across at most (0.6)
 _BENT_PT = 0.05           # longer ones straight, their handles within 0.05 pt of the chord, or followed
@@ -40,7 +40,7 @@ def _polygon(p: Path, graph: GraphOut) -> tuple[list[Point], list[Point]] | None
     that runs across the plot, those among them that only follow a bent
     edge), or None."""
     rgb = p.fill_rgb
-    if not p.fill or p.stroke or rgb is None or max(rgb) - min(rgb) < _COLOURED or len(p.subpaths) != 1:
+    if not p.fill or p.stroke or rgb is None or not is_coloured(rgb) or len(p.subpaths) != 1:
         return None
     x0, y0, x1, y1 = graph["rect"]
     pts: list[Point] = []
@@ -48,6 +48,8 @@ def _polygon(p: Path, graph: GraphOut) -> tuple[list[Point], list[Point]] | None
     at = p.subpaths[0].start
     for seg in [("l", at), *p.subpaths[0].segs]:
         end = seg[-1]
+        if not (x0 - 1 <= end[0] <= x1 + 1 and y0 - 1 <= end[1] <= y1 + 1):
+            return None                   # (before a curve that runs far off is followed)
         long = math.dist(at, end)
         if seg[0] == "c" and long > _JOIN_MAX_PT and any(
                 abs((end[0] - at[0]) * (q[1] - at[1]) - (end[1] - at[1]) * (q[0] - at[0])) > _BENT_PT * long for q in seg[1:-1]):
@@ -66,7 +68,7 @@ def _polygon(p: Path, graph: GraphOut) -> tuple[list[Point], list[Point]] | None
         return None
     lo, hi = min(q[0] for q in pts), max(q[0] for q in pts)
     if hi - lo < _ACROSS_FRAC * (x1 - x0) or lo < x0 - 1 or hi > x1 + 1 or \
-            min(q[1] for q in pts) < y0 - 1 or max(q[1] for q in pts) > y1 + 1:
+            any(not y0 - 1 <= q[1] <= y1 + 1 for q in bent):
         return None
     return pts, bent
 
@@ -187,7 +189,7 @@ def whole_lines(graph: GraphOut, paths: list[Path]) -> tuple[list[LineSeries], s
     out: list[LineSeries] = []
     corners: list[list[Point]] = []
     for rgb, (pts, bent, w, idx) in found.items():
-        sides = [s for s in (_side(pts, w, True), _side(pts, w, False)) if s is not None]
+        sides = [s for s in (_side(pts, w, up=True), _side(pts, w, up=False)) if s is not None]
         if not sides:
             return None
         line = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(*sides)] \
@@ -213,7 +215,7 @@ def _dashes(p: Path, graph: GraphOut) -> tuple[list[Point], float] | None:
     """(The centre line, the width) of a coloured path whose outlines are
     thin and follow each other across the plot, or None."""
     rgb = p.fill_rgb
-    if not p.fill or p.stroke or rgb is None or max(rgb) - min(rgb) < _COLOURED:
+    if not p.fill or p.stroke or rgb is None or not is_coloured(rgb):
         return None
     x0, y0, x1, y1 = graph["rect"]
     pieces: list[tuple[float, list[Point], float]] = []      # (left end, outline, width)

@@ -138,9 +138,9 @@ analysis meets each thing one way. They run in the order of the list
 
 ```mermaid
 flowchart LR
-    a[drop_clipped_texts] --> a2[drop_tiny_texts] --> b[drop_repeated_texts] --> b2[boxed_letters] --> c[drop_hidden_glyphs] --> d[drop_hidden_paths]
-    d --> d2[drop_text_halos] --> dp[point_strokes] --> d3[brush_lines] --> d4[pen_lines] --> d5[dotted_rules] --> d6[hatched_bars] --> e[strip_discs] --> f[break_marks] --> f2[stroked_dots] --> g[outlined_text]
-    g --> h[fill_stroke] --> h3[half_markers] --> h2[skylines] --> i[words] --> i2[fractions] --> j[billions] --> k[vector_minus] --> l[dashed_dates]
+    a[drop_clipped_texts] --> a1[drop_huge_texts] --> a2[drop_tiny_texts] --> b[drop_repeated_texts] --> b2[boxed_letters] --> c[drop_hidden_glyphs] --> d[drop_hidden_paths]
+    d --> d2[drop_text_halos] --> dp[point_strokes] --> d3[brush_lines] --> d4[pen_lines] --> d5[dotted_rules] --> d6[hatched_bars] --> e[strip_discs] --> f[break_marks] --> f3[bold_letters] --> f2[stroked_dots] --> g[outlined_text]
+    g --> h[fill_stroke] --> h3[half_markers] --> h2[skylines] --> i[words] --> i2[fractions] --> j[billions] --> j2[comma_ranges] --> k[vector_minus] --> l[dashed_dates]
 ```
 
 Hidden text and paths are found by `normalise/occlusion.py` (text painted over by a
@@ -193,7 +193,7 @@ flowchart LR
     subgraph GRAPH_RULES
         g1[drop_plot_backgrounds] --> g2[drop_key_backgrounds] --> g3[drop_unread_name_letters] --> g4[drop_lone_letters] --> g5[drop_corner_ticks]
         g5 --> g6[drop_grid_crossings] --> g7[drop_symbols_in_prose] --> g8[drop_box_dashes] --> g9[drop_rule_joints] --> g10[drop_pattern_dashes]
-        g10 --> g11[drop_hatch_dots] --> g12[add_dash_markers] --> g12b[mark_big_series] --> g13[add_stroke_markers] --> g14[mark_line_rectangles] --> g15[add_text_markers]
+        g10 --> g11[drop_hatch_dots] --> g12[add_dash_markers] --> g12a[drop_side_ticks] --> g12b[mark_big_series] --> g13[add_stroke_markers] --> g14[mark_line_rectangles] --> g15[add_text_markers]
         g15 --> g16[drop_foreign_crowds] --> g17[mark_legend_frames] --> g18[fill_circles_under_dots] --> g19[merge_crossed_squares] --> g20[drop_diagram_icons]
         g20 --> g21[drop_far_symbols] --> g22[drop_caption_marks] --> g23[drop_sample_dashes]
     end
@@ -306,6 +306,7 @@ shares stays at the top of the package:
 | `devtools/margins.py` | Developer tool, loaded only with `PDFPOINTS_MARGINS`: rewrites the modules as they load so that comparisons with thresholds record their margins, measured values and the pages' properties. |
 | `devtools/margins_report.py` | Summaries of the margins files (ranges, scaling with page properties, pairs, routes or sizes of one source: exponents on res, scale, line width, text, marker, tick and plot size), `--verify`, the search for where a file's output changes (`tests/margins.sh`; `-k` named thresholds, `--scaled` with per-page forms), and `--verify-form`, a per-page form tried on copies of a chart drawn at other sizes. |
 | `devtools/calls.py` | Which functions ran and what they returned (`PDFPOINTS_CALLS`: the case index of `tests/run_tests.sh --index`), calls of named functions printed with their arguments and results (`PDFPOINTS_WATCH`), or the debugger at their start (`PDFPOINTS_BREAK`); `sys.monitoring` on Python 3.12 and later. |
+| `devtools/rule_matches.py` | How often each rule of `devtools/rules.tsv` matches on each page, how much of it ran (`PDFPOINTS_RULE_MATCHES`, `PDFPOINTS_RULE_LINES`), and reading with rules off (`PDFPOINTS_RULES_OFF`): `tests/rule_counts.sh`, `pdf-stress/match_rules.sh`. |
 | `devtools/inspect.py` | What the program made of one PDF, and why (`tests/inspect.sh PDF [--pages] [--near X0,Y0,X1,Y1]`): every axis found, the detector that made it and its fate (its graph, or the check that dropped it), each graph's box, title, steps, axes, lattice and rows by series, the lattice step's decisions, and the words and paths in a box; it watches the deciding functions as `calls.py` does and writes no CSV. |
 | `devtools/scaled.py` | Thresholds worked out page by page from other thresholds and the page's sizes, and orderings kept between thresholds (`PDFPOINTS_SCALED`, a developer tool for trying forms without editing code). |
 
@@ -327,12 +328,14 @@ shares stays at the top of the package:
 |---|---|
 | `normalise/stage.py` | The normalisation stage: the drawing rewritten into one standard form by the steps of `NORMALISERS`. |
 | `normalise/occlusion.py` | What is hidden: text and glyph outlines painted over by a later opaque box or image, and text clipped out of view. |
+| `normalise/milli.py` | Numbers with bare SI prefixes ("200m" among "1n" labels: SPICE). |
 | `normalise/words.py` | Glyph runs merged into words and labels: subscripts, superscripts, numbers split from words, wide gaps split. |
+| `normalise/accents.py` | Accents and degree signs set as texts of their own, joined to their letters. |
 | `normalise/drawn_numbers.py` | Numbers partly drawn as paths: stacked fractions, minus signs drawn as dashes, dates split by dashes. |
 | `normalise/fill_stroke.py` | A shape filled and stroked as two paths becomes one. |
 | `normalise/discs.py` | Discs drawn as fans of triangles or as rows of pixels become filled circles. |
 | `text/items.py` | The word pattern and `is_number`, used by every stage. |
-| `letterforms.py`, `letter_shapes.py` | Letters known by the area, centre and moments of their outlines, and the numbers of some fifty fonts they are compared with (made by `tests/make_letter_templates.py`). |
+| `letterforms.py`, `letter_shapes.txt` | Letters known by the area, centre and moments of their outlines, and the numbers of some fifty fonts they are compared with (a text file made by `tests/make_letter_templates.py`, read when a page first has letters drawn as outlines or a font with a lost map). |
 | `parse.py` | Values parsed from strings, with no page or drawing: numbers (10^n, percentages, SI prefixes, units, '95-style years), quantities, durations, months and dates, pairs and ranges. |
 | `normalise/outlined_text/` | Text drawn as filled glyph outlines: glyphs grouped into words, digits read by template in four reading directions, words letter by letter in any direction (`letters`), other words kept as blobs. |
 | `marks/fragments.py` | Markers flattened into clipped fragments, rebuilt into circles; points counted from overlapping translucent layers. |
@@ -408,24 +411,6 @@ shares stays at the top of the package:
 | `producers/profiles.py` | Producer profiles read from pdf-habits.json (`--producers FILE`, `PDFPOINTS_PRODUCERS`, else the file shipped here): the routes a Producer/Creator pair matches, their accuracy and habits. |
 | `producers/pdf-habits.json` | The profiles shipped: pdf-habits.sh's measurements on Linux Mint 22 (98 routes used, 18 left out: rasters and failed measurements). |
 
-### The habits of single programs (`producers/habits/`)
-
-Rules written for one program's way of drawing live apart from the
-analysis, which knows no program. Each module holds one program's rules
-and an `install()` that plugs each into a plug point of the analysis (a
-named list of steps, `rules.PlugPoint`, all in `rules.PLUG_POINTS`; `rules.plug`), just after a named step, tagged with the program; the
-pipeline installs them on import. They still run on every page, whatever
-program drew it. `PDFPOINTS_HABITS="-r,-excel.low_category_labels"` (a
-developer switch) leaves habits out for one run; `rules.HABITS` lists those
-plugged in.
-
-| File | Habit | Plugged into |
-|---|---|---|
-| `producers/habits/spice.py` | numbers with bare SI prefixes ("200m" among "1n" labels) | `normalise.stage.NORMALISERS`, after `billions` |
-| `producers/habits/matplotlib.py` | the symmetrical log scale (`symlog`) | `funcscales.FUNC_SCALES` |
-| `producers/habits/gnuplot.py` | ticks mirrored on the opposite side among a second scale's | `axes.ticks.TICK_REREADS` |
-| `producers/habits/excel.py` | category labels set low, at the foot of the y axis | `axes.group_tools.CATEGORY_LABELS` |
-
 ### Shared helpers
 
 | File | What it does |
@@ -470,7 +455,6 @@ flowchart TD
 - `PDFPOINTS_WHY=FILE` writes one line per graph: the step that made it and, for each axis, the detector that made it, its kind of scale and its number of labels. The regression tests keep these records next to their expected outputs.
 - `PDFPOINTS_TRACE=x,y[,r]` follows every symbol near one point through the rules.
 - `PDFPOINTS_TRACEBACK=1` prints the traceback of a page that could not be analysed (with `PDFPOINTS_TYPEGUARD=1`, the call that broke an annotation), and goes on to the next page.
-- `PDFPOINTS_HABITS="-tool,-tool.habit"` leaves the habits of a program, or one habit, out of a run (`producers/habits/`), to measure which files each habit changes.
 - `PDFPOINTS_SET="name=value"` changes a threshold for one run (one that would break an ordering of `thresholds.ORDERINGS` is clamped to its partner, with a note); `tests/sensitivity.sh` uses it to show how far a threshold can move before a test case changes.
 - `PDFPOINTS_ROLES=FILE` records, per page, the role each step gives each drawn item (grid line, frame, tick, tick label, axis title, legend key or label, colour bar, title, caption, data ...), how sure it was (guess, likely, firm, certain) and which step said so, with the items claimed for two roles and the points written on items firmly claimed as furniture (`roles.py`, a developer tool: recorded, never read, so the output is unchanged). `tests/roles.sh` runs it over PDFs and summarises (`roles_report.py`).
 - `PDFPOINTS_SCALED="module._NAME=EXPR,module._A<module._B"` sets thresholds again on every page from an expression of numbers, other thresholds, `base` (its own value) and the page's sizes (`text`, `width`, `res`, `scale`, `tick`, `plot`, `marker`, `mindot`), and keeps orderings between thresholds (`scaled.py`, a developer tool); `PDFPOINTS_SCALED_LOG=FILE` writes each page's sizes and the values set. `margins_report --verify-form` and `--verify --scaled` use it.

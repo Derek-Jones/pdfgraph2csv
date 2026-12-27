@@ -155,7 +155,24 @@ within 1.3e-4 (3 decimals) and 1.3e-8 (10 digits).
   `disallow_untyped_defs`, `disallow_incomplete_defs` and
   `disallow_untyped_calls` - and record literals where they are made).
   The suite runs mypy as one case, with `tests/check_fallbacks.py` (no
-  `x or ""` where x is always a string), and skips both when mypy is not installed.
+  `x or ""` where x is always a string) and `tests/check_units.py` (no sum
+  or comparison of unlike units, read from the constants' names), and skips
+  them when mypy is not installed.
+  A page moved as a whole reads the same: `tests/check.sh shift` reads
+  every ninth test PDF as it is and moved (`tests/check_shift.py`, needs
+  pikepdf). It found two circles on a plot's corner taken for bullets in the
+  line of prose beside them (fmcad-2016-proceedings-140).
+  The same command reads a sample with its pages 3% larger and 3% smaller
+  (`tests/check_enlarged.py`): a reading that changes rests on a limit in
+  points that the drawing is just inside, and `--which` names the limit.  It
+  then reads 200 damaged pages (`tests/check_damaged.py`: drawing commands
+  dropped, repeated, exchanged or given absurd numbers), which must not
+  crash, hang or lose the page.
+  The suite itself reads 29 pages, one of each kind of axis and of graph
+  (`tests/enlarged.txt`), half, 1.25 times and twice as large, and wants the
+  same points to 1 part in 10,000 (`tests/check_enlarged.py --sample`).
+  pyright (not required) reports reads of record keys that may be missing,
+  which mypy does not: `pyright pdfpoints | grep -c NotRequiredAccess`.
   Rules that small functions keep whatever they are given are tried on
   random input by `tests/check_rules.py` (hypothesis), one case of the
   suite, skipped when it is not installed; `--random -n 5000` looks

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import functools
+from collections.abc import Sequence
 
 from .geometry import exact_sum
 from .model import RGB
@@ -45,6 +46,21 @@ wheat f5deb3 white ffffff whitesmoke f5f5f5 yellow ffff00 yellowgreen 9acd32"""
 
 _CSS_COLORS = [(n, tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)))
                for n, h in zip(_CSS.split()[0::2], _CSS.split()[1::2])]
+
+
+GREY_MAX = 0.05       # a grey, white or black: the channels within 0.05 of each other
+COLOURED_MIN = 0.15   # clearly coloured: over 0.15 apart (2612.14811v1-010's green heading 0.2; habits' pale bands 0.14 are neither)
+
+
+def is_grey(rgb: Sequence[float]) -> bool:
+    """Black, white or a grey between them?"""
+    return max(rgb) - min(rgb) <= GREY_MAX
+
+
+def is_coloured(rgb: Sequence[float]) -> bool:
+    """Clearly in a colour?  (A tint so pale that it may be a grey is
+    neither coloured nor grey.)"""
+    return max(rgb) - min(rgb) > COLOURED_MIN
 
 
 def color_name(rgb: RGB | None) -> tuple[str, str]:

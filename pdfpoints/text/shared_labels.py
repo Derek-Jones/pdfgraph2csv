@@ -139,7 +139,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
         return (lab - a["pos"]) * (at - a["pos"]) < 0 and abs(at - a["pos"]) > _SHARED_SLACK_PT
     claims: dict[int, list[int]] = {}
     for ai, a in enumerate(axes):
-        for _, tx in a.get("labels", ()):
+        for _, tx in a["labels"]:
             claims.setdefault(id(tx), []).append(ai)
     def scale_n(a: Axis) -> int:
         m = a["map"]
@@ -155,12 +155,12 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
         all four).  Or any way off, where the other fits both its labels
         and three more (pdf-stress seed 20's b7ed8718767f: error bars' caps
         on a grid line in the plot, 20 and 80 of 0 ... 120)."""
-        mine = {id(tx) for _, tx in a.get("labels", ())}
+        mine = {id(tx) for _, tx in a["labels"]}
         return 0 < scale_n(a) <= 2 and any(
             scale_n(axes[aj]) >= 3 and axes[aj]["orient"] == a["orient"] and
             _SHARED_SLACK_PT < abs(axes[aj]["pos"] - a["pos"]) and
             (abs(axes[aj]["pos"] - a["pos"]) <= _WEAK_NEAR_PT or
-             scale_n(axes[aj]) >= _WEAK_BESIDE and mine <= {id(tx) for _, tx in axes[aj].get("labels", ())}) and
+             scale_n(axes[aj]) >= _WEAK_BESIDE and mine <= {id(tx) for _, tx in axes[aj]["labels"]}) and
             axes[aj]["lo"] - max(1.0, _WEAK_PAST * (a["hi"] - a["lo"])) <= a["lo"] and
             a["hi"] <= axes[aj]["hi"] + max(1.0, _WEAK_PAST * (a["hi"] - a["lo"])) for aj in claims[k])
     def bare(a: Axis, k: int) -> bool:
@@ -174,7 +174,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
     owner: dict[int, tuple[tuple[int, int, float], int]] = {}
     for ai, a in enumerate(axes):
         cat = 1 if is_nominal(a) else 0
-        for (tick, v), tx in a.get("labels", ()):
+        for (tick, v), tx in a["labels"]:
             k = id(tx)
             wk = 1 if weak(a, k) or bare(a, k) else 0
             if any(aj != ai and across(axes[aj], a, tx) and (wk or not weak(axes[aj], k)) for aj in claims[k]):
@@ -203,7 +203,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
             return [(tv, tx) for tv, tx in labels if id(tx) in owner and owner[id(tx)][1] == ai]
         b: Axis | None
         if is_nominal(a):
-            names = a.get("labels") or []
+            names = a["labels"]
             kept_names = owned(names)
             if len(kept_names) == len(names):
                 out.append(a)
@@ -213,7 +213,7 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
                 {**a, "map": nominal_map(kept_names), "ticks": name_ticks, "labels": kept_names,
                  "label_angle": snapped_angle(name_ticks.angles)})
         else:
-            nums = a.get("labels") or []
+            nums = a["labels"]
             kept_nums = owned(nums)
             if len(kept_nums) == len(nums):
                 out.append(a)

@@ -66,7 +66,7 @@ def drop_part_category_axes(axes: list[Axis]) -> list[Axis]:
     noms = [a for a in axes if is_nominal(a)]
     # (each axis's labels as a set once: BehavioralNetworkScience-319 made
     # them again for every pair, a million times)
-    labs = [frozenset(id(tx) for _, tx in a.get("labels", ())) for a in noms]
+    labs = [frozenset(id(tx) for _, tx in a["labels"]) for a in noms]
     drop = set()
     for a, mine in zip(noms, labs):
         if mine and any(b is not a and b["orient"] == a["orient"] and id(b) not in drop and mine < theirs

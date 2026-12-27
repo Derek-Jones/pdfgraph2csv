@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,14,The distributions of the difference (in log-scale days) between the creation times of fixed CSV reports with the same CVE-ID in Debian and Fedora. The black lines indicate the median values of the two distributions,,,115,10,1000,-1000,1000

@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from typing import Callable
 
 from ...geometry import median, union_box
-from ...model import QUARTERS, RGB, Box, PartKey
+from ...model import QUARTERS, RGB, Box, PartKey, Pt
 from ...spatial import BoxGrid, DisjointSets, PointGrid
 from .common import READ_QUALITY, WORD_MAX, readable
 from .glyphs import overlap_test
@@ -265,7 +265,7 @@ def _digit_columns(real: list[Box]) -> Callable[[Box], bool]:
     return test
 
 
-def near_real(glyphs: list[Glyph], markerlike_keys: set[PartKey], reach: float = 6.0) -> list[Glyph]:
+def near_real(glyphs: list[Glyph], markerlike_keys: set[PartKey], reach: Pt = 6.0) -> list[Glyph]:
     """The glyphs that may be part of a word: the real ones, and marker-
     like ones ('o', '.') within `reach` sizes of a real one - a word of
     marker-like shapes alone is no text (words_with_markerlike), so the
@@ -414,7 +414,7 @@ _LONE_CELL_PT = 10   # (filed in cells of 10 pt)
 _DIRECT_MAX = 16   # up to 16 glyphs grouped pair by pair (BehavioralNetworkScience-305: 15 000 small calls)
 
 
-def group_words(glyphs: list[Glyph], reach: float = 0.45) -> list[list[Glyph]]:
+def group_words(glyphs: list[Glyph], reach: Pt = 0.45) -> list[list[Glyph]]:
     """Words = glyphs of one colour closer to each other than 0.45 times
     the bigger glyph's size.
 

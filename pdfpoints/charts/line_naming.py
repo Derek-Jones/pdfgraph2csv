@@ -11,14 +11,16 @@ import math
 import re
 from typing import TYPE_CHECKING, Optional
 
+from ..colours import is_grey
 from ..context import PRODUCER
-from ..geometry import encloses, mid_x, mid_y, polyline_distance
+from ..geometry import encloses, inside_rect, mid_x, mid_y, polyline_distance
 from ..model import (
     RGB,
     Box,
     GraphOut,
     LineSeries,
     Point,
+    Pt,
     RectPart,
     Symbol,
     Text,
@@ -34,6 +36,7 @@ if TYPE_CHECKING:
     from ..page import Page
 
 _ON_LINE_MIN = 3       # its own markers: three or more
+_OWN_INK_OFF = 0.5    # ipdps25-1-010: a marker of the line's colour within half its size of a vertex (0.1)
 _MARKED_SHARE = 0.4   # markers on two fifths of a line's vertices or more: theirs (Rescaling_reliability_bounds_new_opprof-002: over half; none on "1/eT")
 
 
@@ -83,6 +86,13 @@ def legend_named_lines(a: Assembly, c: Chart, marks: list[Symbol]) -> bool:
     inks = [q for q, got in by_colour.items() if got[0] <= _INKS_PER_VERTEX * max(len(ln["points"]) for ln in every)]
     named = {i: n for i, n in named.items() if n not in keyed or
              not any(_runs_through({**own[i], "rgb": q}, by_colour, near=_INK_OFF) for q in inks if q != own[i]["rgb"])}
+    # (nor a line through markers of its own colour set a little off its
+    # vertices, polygons and triangles by the middles of their boxes:
+    # ipdps25-1-010)
+    if keyed & set(named.values()):
+        inked = _marks_by_colour([sy for sy in a.symbols if sy.shape not in ("line", "tick", "rectangle") and sy.size > 0])
+        named = {i: n for i, n in named.items() if n not in keyed or not any(
+            _runs_through({**own[i], "rgb": q}, inked, near=_OWN_INK_OFF) for q in inked if _one_ink(q, own[i]["rgb"]))}
     # (nor a dashed line in the colour of the markers its name's sample
     # carries, a trend drawn through their cloud: the name is the markers' -
     # Fuchs_PhD-046, whose dashed curves were read in some panels and not in
@@ -155,7 +165,7 @@ _INK_OFF = 0.75         # its vertices within three quarters of a marker's size 
 _THROUGH_SHARE = 0.8   # a line through markers: 80% of its vertices within half a marker of one of its colour (Rescaling_reliability_bounds_new_opprof-002)
 
 
-def _runs_through(ln: LineSeries, by_colour: _MarksByColour, near: float = 0.5) -> bool:
+def _runs_through(ln: LineSeries, by_colour: _MarksByColour, near: Pt = 0.5) -> bool:
     """Whether a line has about as many markers of its colour as vertices
     (80%), and 80% of its vertices or more lie within half a marker's
     size of one: the line drawn through its markers, its vertices a
@@ -178,6 +188,14 @@ def _runs_through(ln: LineSeries, by_colour: _MarksByColour, near: float = 0.5) 
         elif on + len(pts) - k - 1 < need:
             return False
     return on >= need
+
+
+_ONE_INK = 0.02       # one ink: channels within 0.02 (ipdps25-1-010's fills and strokes, rounded apart: 0.0002)
+
+
+def _one_ink(a: RGB | None, b: RGB | None) -> bool:
+    """Are two colours one ink?"""
+    return a is not None and b is not None and all(abs(p - q) <= _ONE_INK for p, q in zip(a, b))
 
 
 # colour -> (how many markers, half the largest one's size, their middles)
@@ -427,6 +445,50 @@ def name_valued_curves(a: Assembly, g: GraphOut, series: list[LineSeries]) -> No
             sym.series_name = name
 
 
+_CONTOUR_GAP_EMS = 1.5   # ab-testing-p-hacking-057: a contour line ends within 1.5 sizes of its value's end (0.4 to 1.2)
+_SLANT_MIN = 0.02         # one at least slanted: its up direction off both axes by 0.02 of its size (0.2)
+_CONTOURS_MIN = 2        # two such values or more in the plot (4)
+
+
+def name_contours(a: Assembly, g: GraphOut, series: list[LineSeries]) -> None:
+    """The contour lines of a plot named by their values, each printed in a
+    gap of its line, along it (matplotlib's clabel: ab-testing-p-hacking-
+    057's 0.950, 0.800, 0.500 and 0.250): the line ending nearest each
+    end of the number, beside it."""
+    if any(id(sym) in a.line_names for k in range(len(series)) for sym in a.sym_of.get((id(g), k), ())):
+        return
+    named: dict[int, str] = {}
+    values = 0
+    # (written along the lines: some of them slanted - not a legend's
+    # numbers, ESEUR-213, nor a heat map's, 2610.03095v1-019)
+    inside = [t for t in a.texts if t.value is not None and inside_rect(g["rect"], *t.center)]
+    if not any(t.up and min(abs(t.up[0]), abs(t.up[1])) > _SLANT_MIN * t.size for t in inside):
+        return
+    for t in inside:
+        # (the middles of the number's two ends, and the line end nearest each)
+        up = t.up or (0.0, t.size)
+        met = []
+        for p in (t.p0, t.p1):
+            e = (p[0] + up[0] / 2, p[1] + up[1] / 2)
+            d, k = min(((math.dist(e, q), k) for k, ls in enumerate(series) if len(ls["points"]) > 1 for q in (ls["points"][0], ls["points"][-1])),
+                       default=(math.inf, -1))
+            if d <= _CONTOUR_GAP_EMS * t.size:
+                met.append(k)
+        values += bool(met)
+        for k in met:
+            named.setdefault(k, t.text.strip())
+    # (all numbers of one kind, no two lines' the same but for a line cut in
+    # pieces, and as many as lines or so: not the "1"s of a curve's ends -
+    # cheyette2024limited-006)
+    if values < _CONTOURS_MIN or len(set(named.values())) < _CONTOURS_MIN or len({len(n) for n in named.values()}) > 1 or \
+            any("." not in n for n in named.values()):
+        return
+    for k, name in named.items():
+        for sym in a.sym_of.get((id(g), k), ()):
+            a.line_names[id(sym)] = name
+            sym.series_name = name
+
+
 def _end_gap(p: list[Point], q: list[Point]) -> float:
     """How far an end of line `p` lies from the nearest vertex of line `q`."""
     return min(math.dist(e, v) for e in (p[0], p[-1]) for v in q)
@@ -452,7 +514,6 @@ def swatch_keys(marks: list[Symbol], texts: list[Text]) -> bool:
     return True
 
 
-_SWATCH_COLOURED = 0.05   # a coloured key: its channels apart by more than 0.05 (no grey)
 _SWATCH_BOX_WHITE = 0.95  # the legend's box round its keys: white (each channel 0.95 or more)
 _SWATCH_SQUARE = 0.15    # a bar as tall as it is wide within 15%: a key's square (gg-tests' ggplot2 keys, 15.9 by 15.9 pt)
 
@@ -476,7 +537,7 @@ def swatch_bars(bars: list[Symbol], texts: list[Text]) -> set[int]:
                0 <= t.bbox[0] - right <= _SWATCH_NAME_EMS * t.size and
                abs(t.center[1] - mid) <= 0.5 * t.size for t in texts):
             out.add(id(b))
-    coloured = [b for b in bars if id(b) in out and (rgb := b.rgb) is not None and max(rgb) - min(rgb) > _SWATCH_COLOURED]
+    coloured = [b for b in bars if id(b) in out and (rgb := b.rgb) is not None and not is_grey(rgb)]
     if len(coloured) < _SWATCH_KEYS_MIN:
         return set()
 
@@ -626,7 +687,6 @@ def joins(ln: LineSeries, grid: PointGrid[Symbol], rect: Box | None = None) -> b
     return on >= need
 
 
-GREY_SPREAD = 0.02    # a grey band: its red, green and blue within 0.02
 _OUTLINE_PT = 0.05     # a band's outline: its vertices on its edges within 0.05 pt
 _IN_BAND_SHARE = 0.8   # a band's line: 80% of its vertices within the band
 _IN_BAND_PT = 0.5      # (within 0.5 pt of its edges)
@@ -643,7 +703,7 @@ def in_band(ln: LineSeries, bands: list[list[Symbol]]) -> bool:
         rgb = band[0].rgb
         # (of the line's colour, or grey: Stata's and ggplot2's grey bands
         # round coloured curves - monotonicity-025)
-        if rgb != ln["rgb"] and not (rgb is not None and max(rgb) - min(rgb) <= GREY_SPREAD):
+        if rgb != ln["rgb"] and not (rgb is not None and is_grey(rgb)):
             continue
         up = sorted((s.cx, s.cy) for s in band if s.shape == "band-upper")
         lo = sorted((s.cx, s.cy) for s in band if s.shape == "band-lower")

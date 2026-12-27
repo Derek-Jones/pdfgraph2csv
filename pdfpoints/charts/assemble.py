@@ -12,6 +12,7 @@ import math
 import sys
 from typing import TYPE_CHECKING, Callable
 
+from ..colours import is_grey
 from ..geometry import (
     line_strokes,
     overlap_area,
@@ -41,6 +42,7 @@ from ..rules import Step, run_steps
 from ..text.axis_ends import end_texts
 from ..text.grouplabels import (
     group_categories,
+    groups_on_numbers,
     label_bar_groups,
     unlabelled_categories,
     unlabelled_groups,
@@ -61,9 +63,9 @@ from .assembly import Assembly, Chart
 from .beans import find_beans
 from .line_legend import legend_for_lines
 from .line_naming import (
-    GREY_SPREAD,
     in_band,
     name_by_stack_order,
+    name_contours,
     name_tagged_curves,
     name_valued_curves,
     overpainted_keys,
@@ -115,7 +117,7 @@ def _row_ticks(g: GraphOut, bars: list[Symbol], paths: list[Path]) -> list[Symbo
     x0, y0, x1, y1 = g["rect"]
     # (from the x axis line, the plot box starting at the corner tick's end:
     # mpltest-bar-single's lying bar over grid lines)
-    if g["x"].get("has_line") and g["x"].get("orient") == "x" and y0 < g["x"]["pos"] < y0 + _TICK_FOOT_FRAC * (y1 - y0):
+    if g["x"]["has_line"] and g["x"].get("orient") == "x" and y0 < g["x"]["pos"] < y0 + _TICK_FOOT_FRAC * (y1 - y0):
         y0 = g["x"]["pos"]
     colours = {tuple(b.rgb or ()) for b in hbars}
     rows = sorted({(round(b.cy, 2), b.size) for b in hbars})
@@ -286,7 +288,7 @@ def _lines_over_areas(a: Assembly, c: Chart, areas: list[Symbol]) -> None:
         return
     # (in the colour of the second scale's labels: not an Excel chart's
     # drop lines, ssrn-1029383-026)
-    inks = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))}
+    inks = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"]["labels"] if (rgb := label_rgb(tx))}
     cols = {tuple(round(v, 3) for v in rgb) for s in areas if (rgb := s.rgb)}
     series = [ln for ln in a.line_series(g)
               if (rgb := ln["rgb"]) is not None and min(rgb) < _WHITE_MIN and
@@ -354,7 +356,7 @@ def _name_bands(a: Assembly, c: Chart) -> None:
     for pts in c.bands:
         rgb = pts[0].rgb
         names = {a.line_names[id(s)] for s in lines if s.rgb == rgb}
-        if not names and rgb is not None and max(rgb) - min(rgb) <= GREY_SPREAD:
+        if not names and rgb is not None and is_grey(rgb):
             by_name: dict[str, list[Point]] = {}
             for s in lines:
                 by_name.setdefault(a.line_names[id(s)], []).append((s.cx, s.cy))
@@ -468,6 +470,7 @@ def _bar_chart(a: Assembly, c: Chart) -> bool:
     # stand for a set of groups
     label_bar_groups(g, bars, a.texts)
     group_categories(g, bars)
+    groups_on_numbers(g, bars)
     unlabelled_groups(g, bars)
     unlabelled_categories(g, bars)
     unlabelled_rows(g, bars)
@@ -491,7 +494,7 @@ def _line_over_bars(a: Assembly, c: Chart, bars: list[Symbol]) -> None:
     bar has and that the second scale's labels are drawn in."""
     g = c.g
     barcols = {tuple(round(v, 3) for v in rgb) for b in bars if (rgb := b.rgb)}
-    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"].get("labels", ()) if (rgb := label_rgb(tx))} \
+    cols = {tuple(round(v, 3) for v in rgb) for _, tx in g["y2"]["labels"] if (rgb := label_rgb(tx))} \
         if "y2" in g else set()
     if not cols - {(0.0, 0.0, 0.0)}:
         # (on one scale: a line of a colour no bar has, running on along
@@ -708,6 +711,7 @@ def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: lis
         _name_bands(a, c)
     for g, series, _names in a.line_sets:
         name_valued_curves(a, g, series)
+        name_contours(a, g, series)
     a.share_line_names()
     if getattr(page, "debug", False) and done_by:
         print("[debug] page {} chart steps: {}".format(

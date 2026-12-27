@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) EF(BFS),2,"For the seven category benchmarks, the number of covered lines of code by each method under DFS and BFS.",Matplotlib v3.3.4,matplotlib,1153,BVFP (Z3),Synergy,0,400

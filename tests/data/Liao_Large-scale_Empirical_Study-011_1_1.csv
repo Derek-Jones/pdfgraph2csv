@@ -1,0 +1,25 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,box-min,,0,w/o inline,(a) with toy contracts,8,black,#000000,8 w/o inline
+1,1,box-median,,0,w/o inline,(a) with toy contracts,4331,black,#000000,4331
+1,1,box-max,,0,w/o inline,(a) with toy contracts,24527,black,#000000,24527
+1,1,box-min,,0,w/ inline,(a) with toy contracts,43,black,#000000,43 w/ inline
+1,1,box-median,,0,w/ inline,(a) with toy contracts,8417.5,black,#000000,8418
+1,1,box-max,,0,w/ inline,(a) with toy contracts,25574,black,#000000,25574
+1,1,box-min,,0,w/o inline,(b) without toy contracts,8,black,#000000,8
+1,1,box-median,,0,w/o inline,(b) without toy contracts,4161,black,#000000,4161
+1,1,box-max,,0,w/o inline,(b) without toy contracts,24523,black,#000000,24523
+1,1,box-min,,0,w/ inline,(b) without toy contracts,557,black,#000000,557
+1,1,box-median,,0,w/ inline,(b) without toy contracts,7417,black,#000000,7417
+1,1,box-max,,0,w/ inline,(b) without toy contracts,24461,black,#000000,24461
+1,1,box-min,,0,w/o toy,(c) without inline assembly,8,black,#000000,8
+1,1,box-median,,0,w/o toy,(c) without inline assembly,4161,black,#000000,4161
+1,1,box-max,,0,w/o toy,(c) without inline assembly,24523,black,#000000,24523
+1,1,box-min,,0,w/ toy,(c) without inline assembly,8,black,#000000,8
+1,1,box-median,,0,w/ toy,(c) without inline assembly,4603,black,#000000,4603
+1,1,box-max,,0,w/ toy,(c) without inline assembly,24527,black,#000000,24527
+1,1,box-min,,0,w/o toy,(d) with inline assembly,557,black,#000000,557
+1,1,box-median,,0,w/o toy,(d) with inline assembly,7417,black,#000000,7417
+1,1,box-max,,0,w/o toy,(d) with inline assembly,24461,black,#000000,24461
+1,1,box-min,,0,w/ toy,(d) with inline assembly,43,black,#000000,43
+1,1,box-median,,0,w/ toy,(d) with inline assembly,9388,black,#000000,9388
+1,1,box-max,,0,w/ toy,(d) with inline assembly,25574,black,#000000,25574

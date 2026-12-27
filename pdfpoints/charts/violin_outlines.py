@@ -111,10 +111,10 @@ def find_outline_violins(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     one's foot and box-max at its top (ggplot2 trims a violin to its data's
     range).  Upright over a category x axis (_outline_violins), else lying
     over a category y axis (coord_flip), else standing on a number x axis."""
-    f = frame_of(g, False)
+    f = frame_of(g, lying=False)
     out = _outline_violins(f, paths)
     if not out and lies(g):
-        f = frame_of(g, True)
+        f = frame_of(g, lying=True)
         out = _outline_violins(f, paths)
     if not out and is_nominal(g["x"]) != is_nominal(g["y"]):
         out = _flat_violins(f, paths)

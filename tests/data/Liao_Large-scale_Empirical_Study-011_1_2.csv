@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,2,box-min,,0,w/o inline,(a) SLOC of smart contracts,0,black,#000000,0.00
+1,2,box-median,,0,w/o inline,(a) SLOC of smart contracts,4.30406509,black,#000000,4.30
+1,2,box-max,,0,w/o inline,(a) SLOC of smart contracts,9.36768595,black,#000000,9.37
+1,2,box-min,,0,w/ inline,(a) SLOC of smart contracts,0,black,#000000,0.00
+1,2,box-median,,0,w/ inline,(a) SLOC of smart contracts,5.02388053,black,#000000,5.02
+1,2,box-max,,0,w/ inline,(a) SLOC of smart contracts,7.681099,black,#000000,7.68
+1,2,box-min,,0,w/o inline,(b) WMC of smart contracts,0,black,#000000,0.00
+1,2,box-median,,0,w/o inline,(b) WMC of smart contracts,2.07944153,black,#000000,2.08
+1,2,box-max,,0,w/o inline,(b) WMC of smart contracts,5.54126354,black,#000000,5.54
+1,2,box-min,,0,w/ inline,(b) WMC of smart contracts,0,black,#000000,0.00
+1,2,box-median,,0,w/ inline,(b) WMC of smart contracts,2.77258873,black,#000000,2.77
+1,2,box-max,,0,w/ inline,(b) WMC of smart contracts,6.43775165,black,#000000,6.44

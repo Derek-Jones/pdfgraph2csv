@@ -9,9 +9,10 @@ import itertools
 import math
 from collections.abc import Sequence
 
+from ...colours import is_coloured
 from ...geometry import exact_sum
-from ...model import RGB, GraphOut, LineSeries, Path
-from .ribbons import BLEND_OFF, COLOURED, Piece, blend_share, ribbon_pieces
+from ...model import RGB, GraphOut, LineSeries, Path, Pt
+from .ribbons import BLEND_OFF, Piece, blend_share, ribbon_pieces
 from .shared import simplify
 
 _BASES_MAX = 10           # the lines' own colours: matplotlib's cycle of ten (Fine_grainedDataSetAndAnalysi-033: ten)
@@ -82,7 +83,7 @@ def _layers(pieces: dict[RGB, list[Piece]], bases: list[RGB], alpha: float) -> d
     return found
 
 
-def _strands(ps: list[Piece], x: float, gap: float) -> list[tuple[float, float]]:
+def _strands(ps: list[Piece], x: float, gap: Pt) -> list[tuple[float, float]]:
     """The stretches of an upright line at x that the pieces cover, those
     nearer than `gap` as one."""
     spans = []
@@ -111,7 +112,7 @@ class _Run:
         self.after: list[_Run] = []
 
 
-def _runs(ps: list[Piece], xs: list[float], gap: float) -> list[_Run]:
+def _runs(ps: list[Piece], xs: list[float], gap: Pt) -> list[_Run]:
     """The strands of one colour followed from left to right, each until
     it ends, parts in two or meets another."""
     runs: list[_Run] = []
@@ -180,7 +181,7 @@ def tangled_lines(graph: GraphOut, paths: list[Path]) -> list[LineSeries]:
     its colour, and its shorter stretches are left out."""
     pieces, _thin, _long = ribbon_pieces(graph, paths, greys=True)
     inked = {c: exact_sum(p.area for p in ps) for c, ps in pieces.items()}
-    most = sorted((c for c in pieces if max(c) - min(c) >= COLOURED), key=lambda c: -inked[c])[:_BASES_MAX]
+    most = sorted((c for c in pieces if is_coloured(c)), key=lambda c: -inked[c])[:_BASES_MAX]
     shares = [(s, inked[c]) for c in pieces for a, b in itertools.permutations(most, 2)
               if c not in (a, b) and inked[c] < min(inked[a], inked[b]) and (s := blend_share(c, a, b)) is not None]
     if not shares:

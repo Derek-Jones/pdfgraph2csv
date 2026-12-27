@@ -15,10 +15,12 @@ from ..model import (
     Line,
     LinearMap,
     Orient,
+    Pt,
     ScaleTicks,
     Side,
     Text,
     TickGroup,
+    label_box,
 )
 from ..parse import parse_number
 from ..parts import map_boxes, parts_of
@@ -100,8 +102,8 @@ def labels_near(g: TickGroup, orient: Orient, line: Line | None, numeric: list[T
     if line is None:
         near = [tx for tx in near if not _line_between(g, orient, tx, t_lo, t_hi, page=page)]
     if near and line is not None:
-        near = _not_behind_names(g, orient, line, near, outers, page)
-    if g.get("grid"):
+        near = _not_behind_names(g, orient, line, near, page)
+    if g["grid"]:
         # (grid lines reach labels at either end: not those a stronger
         # axis with no line of its own - a colour bar's - already reads:
         # 2602.04824v1-010's hidden grid at the heat map's row middles took
@@ -159,8 +161,7 @@ _BEHIND_TICKS_MIN = 10     # of ten ticks or more
 _BEHIND_FAR = 3.0          # the number three times as far off (94c84370e5ff: 50 pt against 5)
 
 
-def _not_behind_names(g: TickGroup, orient: Orient, line: Line, near: list[Text], outers: list[float],
-                      page: Page) -> list[Text]:
+def _not_behind_names(g: TickGroup, orient: Orient, line: Line, near: list[Text], page: Page) -> list[Text]:
     """The numbers less those standing behind a row of names that labels
     the ticks: where words stand level with nine tenths of ten ticks or
     more, a third as far from the axis as a number or less and level with
@@ -214,11 +215,18 @@ def label_spread(pairs: ScaleTicks, orient: Orient) -> float:
     return max(off) - min(off)
 
 
+_RUN_TOGETHER_RE = re.compile(r"-?\d+\.\d+(?:\.\d+)+$")   # pdf-stress seed 23, 63635d1fe515: two points or more, no space
+
+
 def paired_labels(g: TickGroup, orient: Orient, near: list[Text], outers: list[float], apos: float | None,
                    far: float, page: Page) -> tuple[ScaleTicks, float]:
     """(The labels paired with the ticks on the side where most pair, that
     side's place)."""
     best: tuple[ScaleTicks, float] | None = None
+    # (and numbers with no space between, "0.2970.2980.299")
+    rows = page.index.get("numbers run together", page.drawn.texts, lambda: [
+        t for t in page.drawn.texts if label_box(t) and t.value is None and not t.rotated and _RUN_TOGETHER_RE.match(t.text.strip())])
+    near = near + [t for t in split_labels_at_ticks(g["pos"], orient, rows) if t.value is not None] if rows else near
     for outer in outers:
         if apos is not None and abs(outer - apos) > 1e-9:
             sign = 1 if outer > apos else -1
@@ -235,7 +243,7 @@ def paired_labels(g: TickGroup, orient: Orient, near: list[Text], outers: list[f
         # under it)
         # (not where a scale breaks off, its last label beyond the break:
         # grid-line-axes)
-        if best is not None and g.get("grid") and min(len(pairs), len(best[0])) >= SIDE_MIN and not page.text_facts.break_marks:
+        if best is not None and g["grid"] and min(len(pairs), len(best[0])) >= SIDE_MIN and not page.text_facts.break_marks:
             # (labels set on end, long and short: their near edges - pdf-
             # stress seed 13's f4efc7f2e4f0, "1990" 0.5 pt over the grid,
             # "0" of the panel below 2.0 pt under it)
@@ -269,11 +277,11 @@ def paired_labels(g: TickGroup, orient: Orient, near: list[Text], outers: list[f
 
 
 def values_inside(g: TickGroup, orient: Orient, line: Line | None, apos: float | None, far: float, outer: float,
-                   tol: float, pairs: ScaleTicks, page: Page) -> tuple[ScaleTicks, TickGroup]:
+                   tol: Pt, pairs: ScaleTicks, page: Page) -> tuple[ScaleTicks, TickGroup]:
     """No labels, and the names' side marked, when the numbers paired are
     bar values inside the plot and a name stands beyond the line at every
     tick."""
-    if pairs and line is not None and apos is not None and not g.get("grid") and abs(outer - apos) > 1e-9 and \
+    if pairs and line is not None and apos is not None and not g["grid"] and abs(outer - apos) > 1e-9 and \
             not (g["lo"] + tol < apos < g["hi"] - tol) and abs(outer - far) <= 1e-9 and \
             _named_outside(g, orient, apos, far, page=page):
         # numbers beyond inward ticks, inside the plot, while a name stands
@@ -282,7 +290,7 @@ def values_inside(g: TickGroup, orient: Orient, line: Line | None, apos: float |
         # ranges "1-5", "6-10" ... under bars counted 1,564, 410 ...)
         return ScaleTicks([], [], []), {**g, "label_side": -1 if far > apos else 1}     # (names on that side only)
     if orient == "x" and pairs and (all(tx.rotated for tx in pairs.items) or on_bars(pairs.items, page=page)) and \
-            line is not None and apos is not None and not g.get("grid") and abs(outer - apos) <= 1e-9 and \
+            line is not None and apos is not None and not g["grid"] and abs(outer - apos) <= 1e-9 and \
             abs(far - apos) > 1e-9 and not (g["lo"] + tol < apos < g["hi"] - tol) and \
             _named_outside(g, orient, apos, far, toward=[c for c, _ in pairs], page=page):
         # the same with outward ticks: turned numbers on the line's other
@@ -296,7 +304,7 @@ def values_inside(g: TickGroup, orient: Orient, line: Line | None, apos: float |
         # and be two: TI's and XD's panels, 19.5 to 28.4 pt wide
         return ScaleTicks([], [], []), {**g, "label_side": -1 if far < apos else 1, "small_multiple": True,
                                         "two_known": True}
-    if orient == "y" and g.get("grid") and pairs and at_bar_ends(pairs.items, page=page):
+    if orient == "y" and g["grid"] and pairs and at_bar_ends(pairs.items, page=page):
         # (values at the ends of lying bars, a grid line through each
         # group's middle: this panel's, or those of the panel at its left)
         return ScaleTicks([], [], []), g
@@ -325,6 +333,7 @@ def column_between(orient: Orient, pairs: ScaleTicks, numeric: list[Text]) -> bo
     return len(between) > len(pairs)
 
 
+_MIRROR_ZERO_MIN = 3   # or three labels in all, the middle one 0 (Vul_management_Linux_distrib-024: 3)
 _MIRROR_SIDE_MIN = 3   # a mirrored scale: three labels or more each side (ESEUR-382: 8)
 
 
@@ -340,15 +349,19 @@ def on_lines_between(g: TickGroup, pairs: ScaleTicks, numeric: list[Text], used:
                (id(t) not in used or any(abs(t.center[1] - p) <= off for p in g["pos"])) for t in numeric)
 
 
-def mirrored_scale(pairs: ScaleTicks) -> ScaleTicks | None:
+def mirrored_scale(pairs: ScaleTicks, *, few: bool) -> ScaleTicks | None:
     """The labels of a mirrored scale with the side before the least value
     negated: positive labels that fall, in order along the axis, to a
-    least value and then rise, three or more each side; else None."""
-    if len(pairs) < 2 * _MIRROR_SIDE_MIN:
-        return None
+    least value and then rise, three or more each side; else None.  Or the
+    same values either side of a 0, one or more (`few`: up a y axis, no
+    first labels of three panels in a row; Vul_management_Linux_
+    distrib-024: 1000, 0, 1000, two distributions back to back)."""
     order = sorted(range(len(pairs)), key=lambda i: pairs[i][0])
     vals = [pairs[i][1] for i in order]
-    if any(v <= 0 for v in vals):
+    middle = len(vals) // 2
+    if few and len(vals) >= _MIRROR_ZERO_MIN and vals == vals[::-1] and vals[middle] == 0 and all(a < b for a, b in zip(vals[middle:], vals[middle + 1:])):
+        return _negated(pairs, set(order[:middle]))
+    if len(pairs) < 2 * _MIRROR_SIDE_MIN or any(v <= 0 for v in vals):
         return None
     k = min(range(len(vals)), key=lambda i: vals[i])
     # (the least value may be on either side of the middle: the lower of
@@ -357,7 +370,11 @@ def mirrored_scale(pairs: ScaleTicks) -> ScaleTicks | None:
         return None
     if not all(a > b for a, b in zip(vals[:k], vals[1:k])) or not all(a < b for a, b in zip(vals[k:], vals[k + 1:])):
         return None
-    neg = set(order[:k])
+    return _negated(pairs, set(order[:k]))
+
+
+def _negated(pairs: ScaleTicks, neg: set[int]) -> ScaleTicks:
+    """The labels, those at `neg` with the sign turned."""
     out = ScaleTicks([(t, -v if i in neg else v) for i, (t, v) in enumerate(pairs)], pairs.angles, pairs.items)
     out.between = pairs.between
     return out

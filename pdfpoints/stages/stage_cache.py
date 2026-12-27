@@ -17,7 +17,7 @@ there under two hashes:
   * the code: the source of every module those stages import, followed
     through the package's imports from the modules of the stage functions
     (stages.text, stages.graphs, graphs.nongraphs, graphs.radial), with the
-    producers package (its habits plug steps into the graph search), the
+    producers package, the
     context and thresholds modules and the page cache's own hash of the
     drawing code;
   * the page: the PDF's bytes, the page number, how it was turned, the
@@ -65,10 +65,11 @@ _MAGIC = b"pdfpoints-stage-cache zlib 1\n"
 # (the instruments that watch a page, or check it, as it is read)
 _WATCHERS = ("PDFPOINTS_ROLES", "PDFPOINTS_TRACE", "PDFPOINTS_PROVENANCE", "PDFPOINTS_MARGINS", "PDFPOINTS_CALLS",
              "PDFPOINTS_WATCH", "PDFPOINTS_BREAK", "PDFPOINTS_CHECK_MODEL", "PDFPOINTS_TYPEGUARD",
-             "PDFPOINTS_SCALED", "PDFPOINTS_SCALED_LOG", "PDFPOINTS_RULE_STATS")
+             "PDFPOINTS_SCALED", "PDFPOINTS_SCALED_LOG", "PDFPOINTS_RULE_STATS", "PDFPOINTS_RULE_MATCHES",
+             "PDFPOINTS_RULES_OFF")
 # the modules of the stage functions, whose imports the code hash follows
 _ROOTS = ("stages/text.py", "stages/graphs.py", "graphs/nongraphs.py", "graphs/radial.py")
-# and whole parts that plug into them or set what they read
+# and whole parts that set what they read
 _ALSO = ("producers", "context.py", "thresholds.py", "page.py", "model", "stages/stage_cache.py")
 # the page's facts the stages make
 _FACTS = ("text_facts", "axis_facts", "graph_facts", "symbol_facts", "copies")
@@ -144,7 +145,7 @@ def _path(run: PageRun, it: Interpreter) -> str | None:
         return None
     o = run.opts
     key = repr((digest, run.pno, run.page.turn, run.part, SETTINGS.glyph_centre, SETTINGS.max_words, SETTINGS.value_name,
-                SETTINGS.decimal_comma, SETTINGS.json, o.inside_only, o.max_frac, o.exclude_legend, o.errbars,
+                SETTINGS.decimal_comma, SETTINGS.log_axes, SETTINGS.json, o.inside_only, o.max_frac, o.exclude_legend, o.errbars,
                 os.environ.get("PDFPOINTS_SET", ""), _producers_config()))
     name = hashlib.sha256(key.encode()).hexdigest()[:24]
     return os.path.join(os.environ[ENV], f"{fingerprint()}-{name}.pkl")
@@ -259,7 +260,7 @@ def summary(run: PageRun) -> str:
 
 
 def _summary(texts: Sized, blobs: Sized, boxes: Sized, geometry: list[GraphGeometry], charts: Sized) -> str:
-    graphs = [(tuple(round(v, 3) for v in g["rect"]), repr(g["x"].get("map")), repr(g["y"].get("map")))
+    graphs = [(tuple(round(v, 3) for v in g["rect"]), repr(g["x"]["map"]), repr(g["y"]["map"]))
               for g in geometry]
     return repr((len(texts), len(blobs), len(boxes), graphs, len(charts)))
 

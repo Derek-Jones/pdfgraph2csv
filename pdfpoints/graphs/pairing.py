@@ -5,9 +5,10 @@ scale), axes crossing inside the plot, plot boxes.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, Callable
 
-from ..geometry import exact_sum, same_box, tolerance
+from ..geometry import exact_sum, mid_x, same_box, tolerance, width
 from ..model import Axis, BareAxis, Box, GraphGeometry, Point, is_nominal
 from ..parts import filled_boxes, parts_of
 from .common import BARE_MIN_TICKS, END_TOL_FRAC, TICK_TOL_FRAC, TICK_TOL_PT, own_number
@@ -35,7 +36,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     # leave a gap between the axes)
     tol = _BORROW_TOL_FRAC * max(span, other["hi"] - other["lo"])
     lines = page.axis_facts.dark_lines[0 if k == "x" else 1]
-    want = sorted(shared.get("tick_pos") or [])
+    want = sorted(shared["tick_pos"])
     # its own axis line is at the end facing the labelled axis (a left axis
     # serves the plots to its right through their left sides)
     if shared["pos"] < other["lo"]:
@@ -54,6 +55,7 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
     bare = [b for b in page.axis_facts.bare_axes if b["orient"] == k and len(b["tick_pos"]) >= BARE_MIN_TICKS
             and any(abs(b["pos"] - e) <= tol for e in edges)
             and b["lo"] < shared["hi"] and shared["lo"] < b["hi"]]
+    etol = max(1.0, END_TOL_FRAC * span)
     if bare:
         ttol = tolerance(TICK_TOL_PT, TICK_TOL_FRAC, span)
         # (or the ticks of the labelled axis's own line, where its label or
@@ -68,13 +70,18 @@ def borrows_axis(shared: Axis, other: Axis, *, page: Page) -> bool:
             sides = len(at) == len(want) + _SIDE_TICKS and \
                 abs(at[0] - shared["lo"]) <= _OWN_LINE_PT and abs(shared["hi"] - at[-1]) <= _OWN_LINE_PT
             return at[1:-1] if sides else at
-        return any(len(at) == len(row) and all(abs(u - v) <= ttol for u, v in zip(at, row))
-                   for b in bare for at in (ticked(b),) for row in [want, *own])
+        if any(len(at) == len(row) and all(abs(u - v) <= ttol for u, v in zip(at, row))
+               for b in bare for at in (ticked(b),) for row in [want, *own]):
+            return True
+        # (a side drawn as a line has its ticks on it: error bars' caps over
+        # 0 beside it are none, LogicProbPragSyllogistic_Reasoning-018, 2.7 pt in)
+        if any(abs(b["pos"] - e) <= _OWN_LINE_PT for b in bare for e in edges) or not any(
+                abs(pp - e) <= _OWN_LINE_PT and lo <= shared["lo"] + etol and hi >= shared["hi"] - etol for lo, hi, pp in lines for e in edges):
+            return False
     # no ticks: a plain axis line spanning the same stretch (dark; or, when
     # the labelled axis has no ticks either - ggplot2 facets without ticks,
     # grey panel borders - a line of any shade)
-    etol = max(1.0, END_TOL_FRAC * span)
-    if not shared.get("tick_len") or shared.get("label_ticks"):
+    if not shared["tick_len"] or shared.get("label_ticks"):
         lines = list(lines) + list(page.axis_facts.all_lines[0 if k == "x" else 1])
     elif not any(abs(pp - shared["pos"]) <= _OWN_LINE_PT and lo <= shared["lo"] + etol and hi >= shared["hi"] - etol for lo, hi, pp in lines):
         # (its own line none of the dark strokes: a program that fills thin
@@ -144,7 +151,7 @@ def _grid_panel(xa: Axis, ya: Axis) -> bool:
     inward across the other's span (80% of it or more), and each axis lies
     within the other's grid lines (within 1 pt) - the panel's corner, where
     neither axis line is drawn."""
-    xl, yl = xa.get("tick_len") or 0.0, ya.get("tick_len") or 0.0
+    xl, yl = xa["tick_len"], ya["tick_len"]
     if xa.get("inside") != 1 or ya.get("inside") != 1 or \
             xl < _GRID_SPAN_FRAC * (ya["hi"] - ya["lo"]) or yl < _GRID_SPAN_FRAC * (xa["hi"] - xa["lo"]):
         return False
@@ -160,7 +167,7 @@ def _wrong_side(a: Axis, b: Axis) -> bool:
     """Is axis `a` beyond an end of axis `b` with its labels in the gap
     between them?  Such an axis is the left (lower) axis of a plot on the
     far side, not the right (upper) axis of b's plot."""
-    labs = a.get("labels") or ()
+    labs = a["labels"]
     if not labs:
         return False
     k = 0 if a["orient"] == "y" else 1
@@ -173,6 +180,7 @@ def _wrong_side(a: Axis, b: Axis) -> bool:
     return False
 
 
+_SAME_GAP_PT = 0.05    # two gaps are one within 0.05 pt (stress-wk-titled-one-bar: 1e-5)
 _BOX_CLOSE_PT = 1.0   # rivals for a corner within 1 pt of the nearest each way: a plot box decides (no corpus PDF has such rivals yet)
 
 
@@ -193,7 +201,13 @@ def _partner(a: Axis, others: list[Axis], gaps: Callable[[Axis, Axis], tuple[flo
             cands.append(((along_a, along_b), k))
     if not cands:
         return None
+    # (gaps along the axis alike to the drawing's rounding are one gap: of
+    # stress-wk-titled-one-bar's panels in a row, their x axes 1e-5 pt apart
+    # in height, a y axis took the neighbour's x axis on a page 2% smaller)
     best = min(cands)
+    nearer = [c for c in cands if c[0][0] - best[0][0] <= _SAME_GAP_PT and best[0][1] - c[0][1] > _BOX_CLOSE_PT]
+    if nearer:
+        best = min(nearer, key=lambda c: (c[0][1], c[0][0], c[1]))
     if fits_box is not None and len(cands) > 1 and not fits_box(a, others[best[1]]):
         close = sorted(c for c in cands if c is not best and abs(c[0][0] - best[0][0]) <= _BOX_CLOSE_PT
                        and abs(c[0][1] - best[0][1]) <= _BOX_CLOSE_PT)
@@ -222,12 +236,12 @@ def strip_sides(s: GraphSearch) -> None:
     if not boxes or not strips:
         return
     for a in s.xs + s.ys:
-        ticks = a.get("tick_pos") or [c for c, _ in a.get("ticks") or ()]
+        ticks = a["tick_pos"] or [c for c, _ in a.get("ticks") or ()]
         if not ticks:
             continue
         # (along the axis: index 0 for an x axis; across it: index 1)
         al, ac = (0, 1) if a["orient"] == "x" else (1, 0)
-        reach = (a.get("tick_len") or 0.0) + _STRIP_TOL_PT
+        reach = a["tick_len"] + _STRIP_TOL_PT
         # (one on its own plot's side, that plot's strips elsewhere, stays:
         # the x axis of the facet above - pdf-stress seed 13's d3249ff90088)
         if any(min(abs(b[ac] - a["pos"]), abs(b[ac + 2] - a["pos"])) <= _STRIP_TOL_PT and
@@ -319,7 +333,7 @@ def pair_graphs(s: GraphSearch) -> None:
         # axis, joined to that axis's line; its bars then stood 4.2 pt
         # above the plot's foot and were not read)
         y0 = ya["lo"]
-        tick = xa.get("tick_len") or 0.0
+        tick = xa["tick_len"]
         # (on a log scale only, where bars reach down to the box with no
         # 0 to stand on: on linear scales the box is left as found, the
         # rows of a lattice alike - 2612.13254v1-029's lower row, its y
@@ -328,7 +342,7 @@ def pair_graphs(s: GraphSearch) -> None:
                 ya["lo"] < xa["pos"] < ya["hi"]:
             y0 = xa["pos"]
         y1 = ya["hi"]
-        ticks = sorted(ya.get("tick_pos") or [])
+        ticks = sorted(ya["tick_pos"])
         if xa.get("bars_foot") and not ya["has_line"] and len(ticks) > 1 and \
                 0 <= ya["lo"] - xa["pos"] <= (step := (ticks[-1] - ticks[0]) / (len(ticks) - 1)):
             # (no line on either axis: from the bars' feet to the highest
@@ -337,6 +351,8 @@ def pair_graphs(s: GraphSearch) -> None:
             y0 = xa["pos"]
             y1 = max([y1, *(r[3] for r in filled_boxes(s.page) if abs(r[1] - y0) <= _GRID_FOOT_PT and
                             x0 <= r[0] and r[2] <= xa["hi"] and r[3] <= y1 + step)])
+        if (side := _side_opposite(xa, ya, x0, s.page)) is not None:
+            y0, y1 = side
         rect = on_grid_lines((x0, y0, xa["hi"], y1), xa, ya, s.page)
         g: GraphGeometry = {"x": xa, "y": ya, "rect": rect,
                     "made_by": s.pair_by.get((i, j), "pair_graphs")}
@@ -349,13 +365,49 @@ _GRID_FOOT_PT = 0.1      # a bar standing on the first grid line, within 0.1 pt 
 _GRID_END_PT = 1.0       # (an axis at one end of its grid lines, within 1 pt)
 
 
+_OPPOSITE_PT = 1.0      # a line on the plot's other side, rising from the x axis, within 1 pt (pdf-stress seed 41's e2ec74b2966d: 0.0)
+_OPPOSITE_MOST = 2.0    # and at most twice the y axis's length (1.55)
+
+
+def _side_opposite(xa: Axis, ya: Axis, x0: float, page: Page) -> tuple[float, float] | None:
+    """The foot and top of a plot whose y axis stands at its right, its line
+    drawn from the first tick to the last only, off the x axis, by the line
+    drawn at its left from the x axis up (base R's axis(4) with bty = "l":
+    the points beyond the outer ticks were lost)."""
+    if xa["orient"] != "x" or ya["orient"] != "y" or abs(ya["pos"] - xa["hi"]) > _OPPOSITE_PT or ya["lo"] - xa["pos"] <= _OPPOSITE_PT:
+        return None
+    length = ya["hi"] - ya["lo"]
+    for lo, hi, pos in page.axis_facts.all_lines[1]:
+        if abs(pos - x0) <= _OPPOSITE_PT and abs(lo - xa["pos"]) <= _OPPOSITE_PT and hi >= ya["hi"] and hi - lo <= _OPPOSITE_MOST * length:
+            return lo, hi
+    return None
+
+
 def _lines_across(k: int, ax: Axis, lo: float, hi: float, page: Page) -> tuple[float, float] | None:
     """The ends the grid lines at an axis's ticks have in common where they
     cross a plot from lo to hi (k = 0: level lines), or None."""
-    ticks = ax.get("tick_pos") or []
+    ticks = ax["tick_pos"]
     ends = {(round(a, 1), round(b, 1)) for a, b, p in page.axis_facts.all_lines[k]
             if a <= lo + _GRID_END_PT and b >= hi - _GRID_END_PT and any(abs(p - t) <= _GRID_FOOT_PT for t in ticks)}
     return next(iter(ends)) if len(ends) == 1 else None
+
+
+_BAR_PAST_PT = 1.0      # aacbac3cec70 (pdf-stress seed 1): bars run past the lowest or highest labelled grid line by over 1 pt (20)
+_BAR_OF_STEP = 0.95     # each narrower than its category's stretch (0.8; a heat map's tiles fill theirs)
+_BARS_PAST_MIN = 2      # two bars or more
+
+
+def _bars_past(rect: Box, xa: Axis, boxes: Iterable[Box]) -> bool:
+    """Do bars of the categories, each on its tick, run past the plot box
+    between the first and last labelled grid lines - or the boxes of the
+    first and last categories past its sides (19f490cc2e7c)?"""
+    x0, y0, x1, y1 = rect
+    ticks = xa["tick_pos"]
+    step = min((q - p for p, q in zip(ticks, ticks[1:])), default=0.0)
+    bars = [b for b in boxes if width(b) <= _BAR_OF_STEP * step and b[1] < y1 and b[3] > y0 and
+            any(abs(mid_x(b) - t) <= _GRID_END_PT for t in ticks)]
+    return sum(1 for b in bars if b[1] < y0 - _BAR_PAST_PT or b[3] > y1 + _BAR_PAST_PT) >= _BARS_PAST_MIN or \
+        (any(b[0] < x0 - _BAR_PAST_PT for b in bars) and any(b[2] > x1 + _BAR_PAST_PT for b in bars))
 
 
 def on_grid_lines(rect: Box, xa: Axis, ya: Axis, page: Page) -> Box:
@@ -364,13 +416,16 @@ def on_grid_lines(rect: Box, xa: Axis, ya: Axis, page: Page) -> Box:
     (pdf-stress seed 20's 79ada833faa6: two level lines, at 40 and 60,
     halfway up the plot, the points above and below them left out)."""
     x0, y0, x1, y1 = rect
-    lx, ly = xa.get("tick_len") or 0.0, ya.get("tick_len") or 0.0
+    lx, ly = xa["tick_len"], ya["tick_len"]
     # (category axes end where their categories do: 2401.16228v1-005's heat
     # maps, their tiles' sides for grid lines)
-    if lx < _GRID_AS_TICKS * (y1 - y0) or ly < _GRID_AS_TICKS * (x1 - x0) or is_nominal(xa) or is_nominal(ya):
+    if lx < _GRID_AS_TICKS * (y1 - y0) or ly < _GRID_AS_TICKS * (x1 - x0) or is_nominal(ya):
         return rect
 
     bars = filled_boxes(page)
+    # (names read, not the squares of BehavioralNetworkScience-319)
+    if is_nominal(xa) and (any(str(n).startswith("#") for _c, n in xa["map"]["ticks"]) or not _bars_past(rect, xa, bars)):
+        return rect
 
     def run(pos: float, length: float, lo: float, hi: float, k: int) -> tuple[float, float]:
         a, b = (pos, pos + length) if pos <= lo + _GRID_END_PT else (pos - length, pos)

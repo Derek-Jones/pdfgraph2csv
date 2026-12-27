@@ -1,0 +1,136 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,99.99705,1.134608906,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,99.997085,1.144996826,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,99.997085,1.100001296,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,99.997085,1.146994727,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,99.997583,0.999998186,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,199.998152,1.039999741,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,199.998898,1.160093378,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,199.998934,1.15200114,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,199.998934,1.139998186,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,199.998934,1.152996204,crimson,#d62728
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,299.996481,1.18604277,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,299.996872,1.16299737,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,299.996872,1.166997059,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,299.996872,1.152996204,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,299.997583,1.039999741,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,399.99801,1.08999702,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,400.001173,1.194236496,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,400.001564,1.166997059,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,400.001564,1.16899496,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,400.001564,1.155996942,crimson,#d62728
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,499.998756,1.194236496,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,499.999147,1.190995193,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,499.999147,1.174996437,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,499.999147,1.155996942,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,499.999858,1.119996631,steelblue,#1f77b4
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",1,510.523525,1.39147329,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",1,510.524946,1.474419611,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,599.998863,1.119996631,steelblue,#1f77b4
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,600.000284,1.190995193,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,600.000284,1.174996437,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,600.000284,1.155996942,crimson,#d62728
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,600.003448,1.194236496,mediumpurple,#9467bd
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,699.999289,1.149996243,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,700.001031,1.194236496,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,700.001422,1.192996981,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,700.001422,1.18500149,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,700.001422,1.155996942,crimson,#d62728
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,799.998614,1.199631606,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,799.999005,1.192996981,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,799.999005,1.199997409,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,799.999005,1.159996631,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,800.001137,1.149996243,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,899.996197,1.199631606,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,899.996588,1.192996981,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,899.996588,1.199997409,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,899.996588,1.159996631,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,900.000142,1.156997448,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,automotive_bitcount (C1)",0,1000.000569,1.156997448,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",0,1000.000889,1.199631606,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,1000.00128,1.192996981,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,1000.00128,1.199997409,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,1000.00128,1.159996631,crimson,#d62728
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,99.994633,1.149625875,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,99.995024,1.037001166,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,99.997157,1.025001296,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,199.998934,1.035002591,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,199.999254,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,199.999645,1.041004794,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,security_sha (C22)",1,203.280291,1.392025136,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,security_sha (C22)",1,203.280291,1.322901011,crimson,#d62728
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,299.996766,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,299.997157,1.04300013,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,299.997867,1.040001296,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,399.998223,1.040001296,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,400.001386,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,400.001777,1.04300013,darkorange,#ff7f0e
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,499.998898,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,499.999289,1.04300013,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,500,1.040001296,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,599.998934,1.040001296,steelblue,#1f77b4
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,600.000355,1.04300013,darkorange,#ff7f0e
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,600.003519,1.161793502,mediumpurple,#9467bd
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,699.999289,1.040001296,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,700.001031,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,700.001422,1.04300013,darkorange,#ff7f0e
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,799.998543,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,799.998934,1.04300013,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,800.001066,1.062001814,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,899.996055,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,899.996446,1.04300013,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,899.998578,1.062001814,steelblue,#1f77b4
+1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,1000.000355,1.062001814,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),security_sha (C22)",0,1000.000675,1.161793502,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,1000.001066,1.04300013,darkorange,#ff7f0e
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,99.99862,1.124544478,steelblue,#1f77b4
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,99.99862,1.179999174,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,99.99862,1.170004956,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,99.99862,1.15,crimson,#d62728
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,100.001691,1.232893739,mediumpurple,#9467bd
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",1,117.881878,1.620320063,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,199.996894,1.209998348,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,199.996894,1.229999174,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,199.996894,1.179999174,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,199.998275,1.18,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,199.99862,1.265692946,mediumpurple,#9467bd
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,299.99824,1.271218675,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,299.99862,1.257000083,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,299.99862,1.250999422,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,299.99862,1.190001652,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,299.99931,1.200001652,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,399.996515,1.317983398,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,399.996894,1.266998431,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,399.996894,1.26099777,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,399.996894,1.209998348,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,399.998965,1.220001652,steelblue,#1f77b4
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,499.99862,1.29999587,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,499.99862,1.26099777,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,499.99862,1.220000826,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,500,1.220001652,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,500.000345,1.32398154,mediumpurple,#9467bd
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,599.999965,1.32473982,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,600.000345,1.29999587,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,600.000345,1.289997522,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,600.000345,1.220000826,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,600.001035,1.220001652,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,699.99824,1.32473982,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,699.99862,1.319996696,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,699.99862,1.292999917,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,699.99862,1.220000826,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,700.00069,1.250000826,steelblue,#1f77b4
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,800.000345,1.329995044,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,800.000345,1.314995457,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,800.000345,1.220000826,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,800.001725,1.250000826,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,800.003416,1.329275997,mediumpurple,#9467bd
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,900.00138,1.259998348,steelblue,#1f77b4
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,900.001691,1.33232221,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,900.00207,1.329995044,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,900.00207,1.319996696,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,900.00207,1.220000826,crimson,#d62728
+1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,999.99862,1.33232221,mediumpurple,#9467bd
+1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,1000.000345,1.329995044,darkorange,#ff7f0e
+1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,1000.000345,1.319996696,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,1000.000345,1.220000826,crimson,#d62728
+1,1,filled-polygon,"w/o compilation statistics,telecom_gsm (C26)",0,1000.002416,1.259998348,steelblue,#1f77b4

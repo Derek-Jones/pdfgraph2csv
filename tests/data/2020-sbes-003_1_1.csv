@@ -1,6 +1,31 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,box-min,,0,Commmits,17,white,#ffffff
-1,1,box-q1,,0,Commmits,1472,white,#ffffff
-1,1,box-median,,0,Commmits,3679,white,#ffffff
-1,1,box-q3,,0,Commmits,8866,white,#ffffff
-1,1,box-max,,0,Commmits,19910,white,#ffffff
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,box-min,,0,Commmits,(a) Number of commits,17,white,#ffffff
+1,1,box-q1,,0,Commmits,(a) Number of commits,1472,white,#ffffff
+1,1,box-median,,0,Commmits,(a) Number of commits,3679,white,#ffffff
+1,1,box-q3,,0,Commmits,(a) Number of commits,8866,white,#ffffff
+1,1,box-max,,0,Commmits,(a) Number of commits,19910,white,#ffffff
+1,1,box-min,,0,Contributors,(b) Number of contributors,3,white,#ffffff
+1,1,box-q1,,0,Contributors,(b) Number of contributors,112.51,white,#ffffff
+1,1,box-median,,0,Contributors,(b) Number of contributors,253.02,white,#ffffff
+1,1,box-q3,,0,Contributors,(b) Number of contributors,465.49,white,#ffffff
+1,1,box-max,,0,Contributors,(b) Number of contributors,988.98,white,#ffffff
+1,1,box-min,,0,Stars,(c) Number of stars,5977,white,#ffffff
+1,1,box-q1,,0,Stars,(c) Number of stars,9000,white,#ffffff
+1,1,box-median,,0,Stars,(c) Number of stars,13552,white,#ffffff
+1,1,box-q3,,0,Stars,(c) Number of stars,26673,white,#ffffff
+1,1,box-max,,0,Stars,(c) Number of stars,49996,white,#ffffff
+1,1,box-min,,0,Issues,(d) Number of Issues,60.2,white,#ffffff
+1,1,box-q1,,0,Issues,(d) Number of Issues,854.5,white,#ffffff
+1,1,box-median,,0,Issues,(d) Number of Issues,1991.6,white,#ffffff
+1,1,box-q3,,0,Issues,(d) Number of Issues,5214.2,white,#ffffff
+1,1,box-max,,0,Issues,(d) Number of Issues,11373.2,white,#ffffff
+1,1,box-min,,0,Bugs,(e) Number of Bugs,4.01,white,#ffffff
+1,1,box-q1,,0,Bugs,(e) Number of Bugs,27,white,#ffffff
+1,1,box-median,,0,Bugs,(e) Number of Bugs,83.98,white,#ffffff
+1,1,box-q3,,0,Bugs,(e) Number of Bugs,371.01,white,#ffffff
+1,1,box-max,,0,Bugs,(e) Number of Bugs,820.01,white,#ffffff
+1,1,box-min,,0,Enhancements,(f) Number of Enhancements,7.98,white,#ffffff
+1,1,box-q1,,0,Enhancements,(f) Number of Enhancements,28.47,white,#ffffff
+1,1,box-median,,0,Enhancements,(f) Number of Enhancements,105.98,white,#ffffff
+1,1,box-q3,,0,Enhancements,(f) Number of Enhancements,290.01,white,#ffffff
+1,1,box-max,,0,Enhancements,(f) Number of Enhancements,606.98,white,#ffffff

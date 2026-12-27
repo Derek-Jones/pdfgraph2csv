@@ -188,14 +188,28 @@ case three Excel scatter plots with log axes (0.1, 1, 10) crossing at 1 in the m
   expect 3276496-020.csv
   meta 3276496-020.meta.csv
 
+case mpl-two-label-scales: three panels, the y axes of the first two labelled 1 and 10 only, one linear and one logarithmic: both read as linear
+  pdf mpl-two-label-scales.pdf
+  expect mpl-two-label-scales.csv
+  meta mpl-two-label-scales.meta.csv
+
+case mpl-two-label-scales, --log y: both read as logarithmic, the third (0, 50, 100) left linear with a warning
+  pdf mpl-two-label-scales.pdf
+  expect mpl-two-label-scales-log.csv
+  meta mpl-two-label-scales-log.meta.csv
+  stderr page 1 graph 3: --log y: its labels fit no log scale; read as linear
+  args --log y
+
 case no tick marks: the x labels 1, 101, ... 1001 alone mark their positions; log y axis with grid lines at 1 and 10 only; a box round the chart with body text above it (no title); known values within the precision of label positions
   pdf mpl-label-ticks.pdf
   expect mpl-label-ticks.csv
+  args --log y
 
 case Excel line chart: category x axis without ticks labelled 1, 101, ... 1001 (1061 loops); log y axis from two grid lines (1 and 10); markers every 20 points; body text above the chart box is no title
   pdf 3276496-014.pdf
   expect 3276496-014.csv
   meta 3276496-014.meta.csv
+  args --log y
 
 case no tick marks on any axis: label centres give the positions (0.00 ... 1.00; 4, 8, 12 on a 1..15 axis); a facet without labels shares the y axis of its left neighbour, not of the panel to its right whose labels stand between them; dots hidden in a line as wide as they are dropped; known values (y within 0.001: the labels are the only scale)
   pdf mpl-no-ticks.pdf
@@ -429,7 +443,7 @@ case ArianeWuerbach-Phd-064, with meta file: two R lattice panels side by side (
 case Maj-Petr_PhD-077, with meta file: four ggplot heat maps (geom_bin2d): a point per tile, its value read off the log colour bar (an inline image) beside it, the bar ticks no minus signs; titles under the axis title of the graph above; a two-label log x axis (10, 1000)
   pdf Maj-Petr_PhD-077.pdf
   meta Maj-Petr_PhD-077.meta.csv
-  counts 1 tile=3017|2 tile=3705|3 tile=3137|4 tile=4526
+  counts 1 tile=14385
 
 case 10.5445IR1000121285-038, with meta file: six matplotlib panels of transfer curves (log y axes from 10^-11 to 10^-3), each with a legend of seven V_DS values in two columns: the numbers name the series (0.01 ... 1) and are no right y axis (no scale on both sides), the heading V_DS names no key, panel (f) is not split by its 10^-11 grid line; a grey square of the next figure under the caption is no legend key
   pdf 10.5445IR1000121285-038.pdf
@@ -1350,7 +1364,7 @@ case 1-s2.0-S0166497225000653-main-010, with meta file: two ggplot stacked area 
 case Eljabri-PhD-155, with meta file: four R graphs of four hazard rate curves each, drawn point by point (78 052 vertices); the output rows of slots with no empty optional columns, the legend search keeping lists only for stacked spots, the error-bar segments packed: must run within 220 MB of address space (it needed about 250 MB)
   pdf Eljabri-PhD-155.pdf
   no-stderr could not be analysed
-  counts 1 line=7237|2 line=15348|3 line=27764|4 line=27703
+  counts 1 line=78052
   meta Eljabri-PhD-155.meta.csv
   max-memory 220
 
@@ -1549,7 +1563,7 @@ case 2406.11717v3-011, with meta file: two matplotlib line charts of five series
   pdf 2406.11717v3-011.pdf
   expect 2406.11717v3-011.csv
   meta 2406.11717v3-011.meta.csv
-  counts 1 line=160|2 line=160
+  counts 1 line=320
   no-stderr scale on both sides
 
 case 2403.16218v4-016, with meta file: two matplotlib grouped bar charts of five series with legends inside and titles above (a zero bar not drawn)
@@ -2207,7 +2221,7 @@ case Employee_Retention_and_Turnover-239, with meta file: two series of open box
   expect Employee_Retention_and_Turnover-239.csv
   meta Employee_Retention_and_Turnover-239.meta.csv
 
-case fmcad-2016-proceedings-140, with meta file: six tiny routing grids (ticks 0 to 3 and 0 to 2, labels large for the axes), the letter X set on grid points read as cross markers though bigger than a marker of so small a plot (and no label or legend name), red dots at the ends; the red edges over the markers not reported
+case fmcad-2016-proceedings-140, with meta file: six tiny routing grids (ticks 0 to 3 and 0 to 2, labels large for the axes), the letter X set on grid points read as cross markers though bigger than a marker of so small a plot (and no label or legend name), red dots at both ends, two a grid, those at (3, 0) with their middles a hair right of the plot; the red edges over the markers not reported
   pdf fmcad-2016-proceedings-140.pdf
   expect fmcad-2016-proceedings-140.csv
   meta fmcad-2016-proceedings-140.meta.csv
@@ -2413,7 +2427,7 @@ case 2510.06844v1-039, with meta file: two correlation matrices without colour b
   expect 2510.06844v1-039.csv
   meta 2510.06844v1-039.meta.csv
 
-case electronics-11-03827-016, with meta file: twelve Excel stacked area charts in two figures, each with its title over it and its legend under it; a third figure drawn below the page and never seen is left out; the y labels of charts one above another on one line split at the gaps; month labels 2014-02 drawn as slanted outlines read and made a time scale; each legend named the chart above it; Project P2 in both figures has two values in some months, drawn as steps at one x, read as two points there (both edges of each band paired vertex by vertex)
+case electronics-11-03827-016, with meta file: twelve Excel stacked area charts in two figures, one lattice each, each chart with its title over it and its legend under it; a third figure drawn below the page and never seen is left out; the y labels of charts one above another on one line split at the gaps; month labels 2014-02 drawn as slanted outlines read and made a time scale; each legend named the chart above it; Project P2 in both figures has two values in some months, drawn as steps at one x, read as two points there (both edges of each band paired vertex by vertex)
   pdf electronics-11-03827-016.pdf
   expect electronics-11-03827-016.csv
   meta electronics-11-03827-016.meta.csv
@@ -2486,7 +2500,7 @@ case 2016syllogisms-indvl-diffs-003, with meta file: three grey tables of 64 syl
   expect 2016syllogisms-indvl-diffs-003.csv
   meta 2016syllogisms-indvl-diffs-003.meta.csv
 
-case w11093-031, with meta file: three series stacked in one frame divided by two rules, one x axis of years under it (1890, then 00 for 1900), scales right, left and right; a graph per band titled by the words centred in it; thick lines drawn as filled outlines in pieces, read along their middles; shaded periods and arrowed notes no data
+case w11093-031, with meta file: three series stacked in one frame divided by two rules, one x axis of years under it (1890, then 00 for 1900), scales right, left and right; one lattice, each band named by the words centred in it; thick lines drawn as filled outlines in pieces, read along their middles; shaded periods and arrowed notes no data
   pdf w11093-031.pdf
   expect w11093-031.csv
   meta w11093-031.meta.csv
@@ -2667,7 +2681,7 @@ case Mohamed_Rakha_PhD-101, with meta file: nine R bean plots of two halves (bea
   expect Mohamed_Rakha_PhD-101.csv
   meta Mohamed_Rakha_PhD-101.meta.csv
 
-case LLMisBoxChocolatesNon-determinis-05, with meta file: five seaborn box plots, names slanted 25 degrees about their middles (the short APPS hanging lower), boxes standing on 0 with a cap at their foot (no bars), medians on 0 with caps at both whisker ends; outliers as thin diamonds
+case LLMisBoxChocolatesNon-determinis-05, with meta file: five seaborn box plots in two figures, a lattice each, names slanted 25 degrees about their middles (the short APPS hanging lower), boxes standing on 0 with a cap at their foot (no bars), medians on 0 with caps at both whisker ends; outliers as thin diamonds
   pdf LLMisBoxChocolatesNon-determinis-05.pdf
   expect LLMisBoxChocolatesNon-determinis-05.csv
   meta LLMisBoxChocolatesNon-determinis-05.meta.csv
@@ -2727,6 +2741,86 @@ case pdf-stress (annotate-arrows-f1697a90122f): seven matplotlib annotate arrows
   pdf stress-annotate-arrows.pdf
   expect stress-annotate-arrows.csv
   meta stress-annotate-arrows.meta.csv
+
+case stress-floating-numbered-years, with meta file: pdf-stress (seed 1, 0961b49328bf): seven matplotlib bars floating over numbered years, the lowest foot on the plots foot and the axiss ticks thin rectangles: each a range (one was read)
+  pdf stress-floating-numbered-years.pdf
+  expect stress-floating-numbered-years.csv
+  meta stress-floating-numbered-years.meta.csv
+
+case stress-pgf-floating-past-grid, with meta file: pdf-stress (seed 1, aacbac3cec70): matplotlib (pgf) floating bars of seven categories, no axis lines, two running past the lowest and highest labelled grid lines: seven ranges (one was read)
+  pdf stress-pgf-floating-past-grid.pdf
+  expect stress-pgf-floating-past-grid.csv
+  meta stress-pgf-floating-past-grid.meta.csv
+
+case stress-ggplot-dotted-grid-bars, with meta file: pdf-stress (seed 1, b6e2b6c02262): ggplot2 floating bars under dotted grey grid lines from the foot to the top of the plot: the seven bars, not the grid lines
+  pdf stress-ggplot-dotted-grid-bars.pdf
+  expect stress-ggplot-dotted-grid-bars.csv
+  meta stress-ggplot-dotted-grid-bars.meta.csv
+
+case stress-seaborn-slim-violins, with meta file: pdf-stress (seed 1, 0d197bbef2cf): four seaborn panels of violins, one 0.26 pt wide and two with boxes under 0.5 pt tall: five values for every violin
+  pdf stress-seaborn-slim-violins.pdf
+  expect stress-seaborn-slim-violins.csv
+  meta stress-seaborn-slim-violins.meta.csv
+
+case stress-ggplot-minimal-violins, with meta file: pdf-stress (seed 1, 19f490cc2e7c): ggplot2 violins holding boxes on grid lines with no axis: the first and last categories, their boxes past the outer grid lines, read too
+  pdf stress-ggplot-minimal-violins.pdf
+  expect stress-ggplot-minimal-violins.csv
+  meta stress-ggplot-minimal-violins.meta.csv
+
+case stress-heat-maps-one-row, with meta file: pdf-stress (seed 1, 95374c0fd1c3): two heat maps side by side, a colour bars numbers between them: the second ones rows named R1 to R6, not numbered by the colour bar
+  pdf stress-heat-maps-one-row.pdf
+  expect stress-heat-maps-one-row.csv
+  meta stress-heat-maps-one-row.meta.csv
+
+case stress-corner-tick-lattice, with meta file: pdf-stress (seed 1, 95ab6e520cac): nine matplotlib panels, names under the bottom row and numbers left of the first column only, axis lines run on by their corner ticks: one lattice
+  pdf stress-corner-tick-lattice.pdf
+  expect stress-corner-tick-lattice.csv
+  meta stress-corner-tick-lattice.meta.csv
+
+case stress-narrow-stack, with meta file: pdf-stress (seed 1, 98c37ff7033f): two stacked area charts over one x scale, the upper ones areas a tenth of the plot wide: both read
+  pdf stress-narrow-stack.pdf
+  expect stress-narrow-stack.csv
+  meta stress-narrow-stack.meta.csv
+
+case stress-octave-outlines-panels, with meta file: pdf-stress (seed 1, 4f94cb49984f): four Octave (qt) panels of triangles, in each all stroked first and then all filled: each point once, filled
+  pdf stress-octave-outlines-panels.pdf
+  expect stress-octave-outlines-panels.csv
+  meta stress-octave-outlines-panels.meta.csv
+
+case stress-arrow-lattice, with meta file: pdf-stress (seed 1, f044239068ef): nine base R panels of arrows titled "Panel A" to "Panel I" over the same seven names: one lattice
+  pdf stress-arrow-lattice.pdf
+  expect stress-arrow-lattice.csv
+  meta stress-arrow-lattice.meta.csv
+
+case stress-bars-behind-inset, with meta file: pdf-stress (seed 1, eee4dd9151b3): a histogram whose inset covers the tops of two bars: all seven bars, and the seven of the inset
+  pdf stress-bars-behind-inset.pdf
+  expect stress-bars-behind-inset.csv
+  meta stress-bars-behind-inset.meta.csv
+
+case stress-gnuplot-grouped-years, with meta file: pdf-stress (seed 1, 451eed63766a): gnuplot pairs of bars at the years 2013 to 2015: each bar at its year, not at 2012.83 or 2013.17
+  pdf stress-gnuplot-grouped-years.pdf
+  expect stress-gnuplot-grouped-years.csv
+  meta stress-gnuplot-grouped-years.meta.csv
+
+case damaged-hang: stress-gg-one-violin-each with ten commands of its content spoiled, one of them making a text far larger than the page: read in a second (it did not finish)
+  pdf damaged-hang.pdf
+  expect damaged-hang.csv
+  max-time 20
+
+case pdf-stress (ordinary, ddcb2c908e18: stress-classic-facets): two ggplot2 panels of bars side by side in theme_classic, fixed scales: only the first has a y axis line, ticks and labels, the second reads on that scale
+  pdf stress-classic-facets.pdf
+  expect stress-classic-facets.csv
+  meta stress-classic-facets.meta.csv
+
+case pdf-stress (ordinary, e2ec74b2966d: stress-right-axis-open-box): a base R line with bty = "l" and its y axis at the right, drawn from the first tick to the last: the plot is as high as the line at its left, all 7 points inside
+  pdf stress-right-axis-open-box.pdf
+  expect stress-right-axis-open-box.csv
+  meta stress-right-axis-open-box.meta.csv
+
+case pdf-stress (ordinary, 3f58d2b54893: stress-title-over-y-axis): a title flush left over the plot stands at the top of the y axis; the axis keeps the description beside it, Response
+  pdf stress-title-over-y-axis.pdf
+  expect stress-title-over-y-axis.csv
+  meta stress-title-over-y-axis.meta.csv
 
 case pdf-stress (stacked-area-mpl-a36e909a5038): a matplotlib stackplot of three series at seven years, the bands sharing their edges; one point per top vertex with y_base
   pdf stress-stacked-area-mpl.pdf
@@ -4064,7 +4158,7 @@ case gg-boxplot-key-backgrounds, with meta file: gg-tests (ggplot2 3.4.4 geom-bo
   expect gg-boxplot-key-backgrounds.csv
   meta gg-boxplot-key-backgrounds.meta.csv
 
-case ISCME2019Zeinab-007, with meta file: matplotlib page of two figures: figure 6, two plots stacked over one category axis of releases (3.0 ... 3.7, 3.8/4.2, 4.3 ... 4.10, cut by dashed lines across the plot that are no panel borders: the numbers run on), (a) and (b) under each, each its own legend and y description: two graphs; 6b names its plain dashed and solid lines by the legend samples with no marker on them (FixRate_report_before, _after); figure 7, six survival plots two by two, each titled release 3.2 ... 4.9 over it with its own legend: one lattice
+case ISCME2019Zeinab-007, with meta file: matplotlib page of two figures: figure 6, two plots stacked over one category axis of releases (3.0 ... 3.7, 3.8/4.2, 4.3 ... 4.10, cut by dashed lines across the plot that are no panel borders: the numbers run on), (a) and (b) under each, each its own legend and y description: one lattice (two measures over one row of names); 6b names its plain dashed and solid lines by the legend samples with no marker on them (FixRate_report_before, _after); figure 7, six survival plots two by two, each titled release 3.2 ... 4.9 over it with its own legend: one lattice
   pdf ISCME2019Zeinab-007.pdf
   expect ISCME2019Zeinab-007.csv
   meta ISCME2019Zeinab-007.meta.csv
@@ -4137,9 +4231,9 @@ case pg2c-pattern-strokes: a matplotlib plot and an inset, strokes in a pattern 
   no-stderr could not be analysed
   counts 1 cross=15|2 cross=9
 
-case pg2c-violins-dotted: nine matplotlib violin plots, 10 849 dots of dotted lines each an outline: in good time (over four minutes, each tried as a full stop); the counts are those of today
+case pg2c-violins-dotted: nine matplotlib violin plots three by three over one row of categories, one lattice, 10 849 dots of dotted lines each an outline: in good time (over four minutes, each tried as a full stop); the counts are those of today
   pdf pg2c-violins-dotted.pdf
-  counts 1 filled-diamond=362|1 filled-square=107|2 filled-diamond=346|2 filled-square=94|3 box-q1=3|3 box-q3=3|3 filled-diamond=293|3 filled-square=73|3 lv-16-lower=3|3 lv-16-upper=3|3 lv-8-lower=3|3 lv-8-upper=3
+  counts 1 box-q1=10|1 box-q3=10|1 filled-diamond=2083|1 filled-polygon=1|1 filled-square=527|1 line=7|1 lv-16-lower=10|1 lv-16-upper=10|1 lv-8-lower=10|1 lv-8-upper=10
   max-time 60
   args --decimal-comma
 
@@ -4209,6 +4303,190 @@ case bokeh-pixel-ticks, with meta file: bokeh tick probes through rsvg, tick mar
   expect bokeh-pixel-ticks.csv
   meta bokeh-pixel-ticks.meta.csv
   stderr tick marks on whole pixels, up to 0.38 pt from the places of their values
+
+case stress-r-svg-one-point-five, with meta file: pdf-stress seed 23, 6fdfc5dba092: base R svg(): four plots of lines, all text outlines, tick labels 1.0, 1.5: the 1 and the rest drawn a little apart are one number
+  pdf stress-r-svg-one-point-five.pdf
+  expect stress-r-svg-one-point-five.csv
+  meta stress-r-svg-one-point-five.meta.csv
+
+case stress-r-line-behind-legend, with meta file: pdf-stress seed 23, bae8c3ef4dc7: base R cairo_pdf(): two series on two scales, one of them running behind the boxed legend: its vertices there are read
+  pdf stress-r-line-behind-legend.pdf
+  expect stress-r-line-behind-legend.csv
+  meta stress-r-line-behind-legend.meta.csv
+
+case stress-r-errbars-behind-legend, with meta file: pdf-stress seed 23, bae33bb7e953: base R pdf(): five series with error bars, some behind the boxed legend: five names, five keys
+  pdf stress-r-errbars-behind-legend.pdf
+  expect stress-r-errbars-behind-legend.csv
+  meta stress-r-errbars-behind-legend.meta.csv
+
+case stress-gnuplot-crosses-errbars, with meta file: pdf-stress seed 23, 41e74bc33056: gnuplot pdfcairo: crosses with error bars, no legend
+  pdf stress-gnuplot-crosses-errbars.pdf
+  expect stress-gnuplot-crosses-errbars.csv
+  meta stress-gnuplot-crosses-errbars.meta.csv
+
+case stress-mpl-zero-bars, with meta file: pdf-stress seed 23, 5a32a4b5d307: matplotlib: seven bars, some of value 0: a bar of no height is 0
+  pdf stress-mpl-zero-bars.pdf
+  expect stress-mpl-zero-bars.csv
+  meta stress-mpl-zero-bars.meta.csv
+
+case stress-seaborn-constant-boxes, with meta file: pdf-stress seed 23, 58a17443f085: seaborn: box plots of one value repeated, each a filled box of no height
+  pdf stress-seaborn-constant-boxes.pdf
+  expect stress-seaborn-constant-boxes.csv
+  meta stress-seaborn-constant-boxes.meta.csv
+
+case stress-mpl-titled-grid, with meta file: pdf-stress seed 23, 0192d48a8e3f: matplotlib: four scatter plots Panel A to Panel D, scales of their own, no figure number: one lattice
+  pdf stress-mpl-titled-grid.pdf
+  expect stress-mpl-titled-grid.csv
+  meta stress-mpl-titled-grid.meta.csv
+
+case stress-r-grid-two-by-six, with meta file: pdf-stress seed 23, 2bb7d95c2be0: base R pdf(): two rows of six small plots, titles flush left: one lattice of twelve names
+  pdf stress-r-grid-two-by-six.pdf
+  expect stress-r-grid-two-by-six.csv
+  meta stress-r-grid-two-by-six.meta.csv
+
+case stress-mpl-comma-grid, with meta file: pdf-stress seed 23, 5164a0282291: matplotlib cairo: nine small bar charts with titles, decimal commas, dotted grid: one lattice
+  pdf stress-mpl-comma-grid.pdf
+  expect stress-mpl-comma-grid.csv
+  meta stress-mpl-comma-grid.meta.csv
+
+case stress-svg-one-bar, with meta file: pdf-stress seed 23, 602c9b17470b: SVG through wkhtmltopdf: a chart of one bar on four grid lines, no axis line
+  pdf stress-svg-one-bar.pdf
+  expect stress-svg-one-bar.csv
+  meta stress-svg-one-bar.meta.csv
+
+case stress-gnuplot-one-lying-bar, with meta file: pdf-stress seed 23, 53dc864271f0: gnuplot SVG: a chart of one lying bar, no tick at its name
+  pdf stress-gnuplot-one-lying-bar.pdf
+  expect stress-gnuplot-one-lying-bar.csv
+  meta stress-gnuplot-one-lying-bar.meta.csv
+
+case stress-seaborn-one-violin-grid, with meta file: pdf-stress seed 23, f7f2469bb5d9: seaborn: four plots of one violin each named by a year
+  pdf stress-seaborn-one-violin-grid.pdf
+  expect stress-seaborn-one-violin-grid.csv
+  meta stress-seaborn-one-violin-grid.meta.csv
+
+case stress-gg-svg-inset-legend, with meta file: pdf-stress seed 23, c712461705c7: ggplot2 SVG: three lines, one behind a legend with no frame in the bottom left corner
+  pdf stress-gg-svg-inset-legend.pdf
+  expect stress-gg-svg-inset-legend.csv
+  meta stress-gg-svg-inset-legend.meta.csv
+
+case stress-gg-tikz-inset-legend, with meta file: pdf-stress seed 23, 590eede22bde: ggplot2 tikz: three lines and a legend with no frame in the bottom left corner
+  pdf stress-gg-tikz-inset-legend.pdf
+  expect stress-gg-tikz-inset-legend.csv
+  meta stress-gg-tikz-inset-legend.meta.csv
+
+case stress-octave-grid-bars, with meta file: pdf-stress seed 23, d50e91f87859: Octave qt: seven bars over a grid as dark as they are
+  pdf stress-octave-grid-bars.pdf
+  expect stress-octave-grid-bars.csv
+  meta stress-octave-grid-bars.meta.csv
+
+case stress-r-log-lying-bars, with meta file: pdf-stress seed 23, 821e02c95bb5: base R cairo_pdf(): lying bars on a log scale, one of them 1 long, from the side of the plot
+  pdf stress-r-log-lying-bars.pdf
+  expect stress-r-log-lying-bars.csv
+  meta stress-r-log-lying-bars.meta.csv
+
+case stress-gnuplot-constant-lines, with meta file: pdf-stress seed 23, 764ba8347b32: gnuplot pdfcairo: three level lines from side to side, names before their keys: three constant series
+  pdf stress-gnuplot-constant-lines.pdf
+  expect stress-gnuplot-constant-lines.csv
+  meta stress-gnuplot-constant-lines.meta.csv
+
+case stress-gnuplot-number-names, with meta file: pdf-stress seed 23, 1d5ea143f371: gnuplot pdfcairo: five series named 5 to 1 in a legend flush right
+  pdf stress-gnuplot-number-names.pdf
+  expect stress-gnuplot-number-names.csv
+  meta stress-gnuplot-number-names.meta.csv
+
+case stress-tikz-black-dots, with meta file: pdf-stress seed 23, e6ef99de28b6: pgfplots: three series of the same black dots, a boxed legend over points of the data
+  pdf stress-tikz-black-dots.pdf
+  expect stress-tikz-black-dots.csv
+  meta stress-tikz-black-dots.meta.csv
+
+case stress-gnuplot-latex-keys, with meta file: pdf-stress seed 23, 41fc6ec48623: gnuplot cairolatex: two series, names before their keys, a point of the data just before one
+  pdf stress-gnuplot-latex-keys.pdf
+  expect stress-gnuplot-latex-keys.csv
+  meta stress-gnuplot-latex-keys.meta.csv
+
+case stress-lattice-constant-boxes, with meta file: pdf-stress seed 23, 01c4a8b74a28: lattice bwplot(): boxes of one value repeated, a dot for each median
+  pdf stress-lattice-constant-boxes.pdf
+  expect stress-lattice-constant-boxes.csv
+  meta stress-lattice-constant-boxes.meta.csv
+
+case stress-tikz-constant-boxes, with meta file: pdf-stress seed 23, 4d44606fa56e: pgfplots: boxes of one value repeated, each cap drawn in two halves
+  pdf stress-tikz-constant-boxes.pdf
+  expect stress-tikz-constant-boxes.csv
+  meta stress-tikz-constant-boxes.meta.csv
+
+case stress-gg-svg-log-bars, with meta file: pdf-stress seed 23, 958ef5b62922: ggplot2 SVG: lying bars with long names on a log scale, bars from 1 outwards
+  pdf stress-gg-svg-log-bars.pdf
+  expect stress-gg-svg-log-bars.csv
+  meta stress-gg-svg-log-bars.meta.csv
+
+case stress-r-days-no-year, with meta file: pdf-stress seed 23, 59aed4ca37ca: base R pdf(): a line over two months, ticks named Jan 01, Jan 15, Feb 01: days of a month, no years
+  pdf stress-r-days-no-year.pdf
+  expect stress-r-days-no-year.csv
+  meta stress-r-days-no-year.meta.csv
+
+case stress-r-legend-over-labels, with meta file: pdf-stress seed 23, d82f8de4bf97: base R tikz: four line plots, the box of a legend over the numbers under the upper plot: its scale is its own
+  pdf stress-r-legend-over-labels.pdf
+  expect stress-r-legend-over-labels.csv
+  meta stress-r-legend-over-labels.meta.csv
+
+case stress-r-ps-one-lying-bar, with meta file: match_rules.sh, 2026-12-27: base R postscript(): one lying bar, no ticks at its name
+  pdf stress-r-ps-one-lying-bar.pdf
+  expect stress-r-ps-one-lying-bar.csv
+  meta stress-r-ps-one-lying-bar.meta.csv
+
+case stress-octave-touching-bars, with meta file: match_rules.sh, 2026-12-27: Octave qt: a histogram of 25 bars, neighbours of one height filled as one
+  pdf stress-octave-touching-bars.pdf
+  expect stress-octave-touching-bars.csv
+  meta stress-octave-touching-bars.meta.csv
+
+case stress-wk-open-circles, with meta file: match_rules.sh, 2026-12-27: matplotlib SVG through wkhtmltopdf: open circles, each with an invisible copy
+  pdf stress-wk-open-circles.pdf
+  expect stress-wk-open-circles.csv
+  meta stress-wk-open-circles.meta.csv
+
+case stress-hidden-copies, with meta file: match_rules.sh, 2026-12-27: a scatter plot, each marker with an invisible copy over it: 12 points, not 24
+  pdf stress-hidden-copies.pdf
+  expect stress-hidden-copies.csv
+  meta stress-hidden-copies.meta.csv
+
+case stress-polar-axes, with meta file: match_rules.sh, 2026-12-27: a polar plot whose two axes are ticked lines across the ring: one graph, the axes no data
+  pdf stress-polar-axes.pdf
+  expect stress-polar-axes.csv
+  meta stress-polar-axes.meta.csv
+
+case stress-type3-plus, with meta file: match_rules.sh, 2026-12-27: an offset +1e6 whose plus is a Type 3 glyph with a private code: known by its shape
+  pdf stress-type3-plus.pdf
+  expect stress-type3-plus.csv
+  meta stress-type3-plus.meta.csv
+
+case stress-cid-plus, with meta file: match_rules.sh, 2026-12-27: an offset +1e6 whose plus is a composite font glyph with a private code: known by its shape
+  pdf stress-cid-plus.pdf
+  expect stress-cid-plus.csv
+  meta stress-cid-plus.meta.csv
+
+case stress-boxes-without-boxes, with meta file: match_rules.sh, 2026-12-27: box plots drawn as medians, whiskers and caps, no boxes (matplotlib showbox=False)
+  pdf stress-boxes-without-boxes.pdf
+  expect stress-boxes-without-boxes.csv
+  meta stress-boxes-without-boxes.meta.csv
+
+case stress-flat-violins, with meta file: match_rules.sh, 2026-12-27: five violins of one value repeated, each a flat outline
+  pdf stress-flat-violins.pdf
+  expect stress-flat-violins.csv
+  meta stress-flat-violins.meta.csv
+
+case stress-thin-plot, with meta file: match_rules.sh, 2026-12-27: a scatter plot 10 pt high, two labels to each scale: its 12 points are read
+  pdf stress-thin-plot.pdf
+  expect stress-thin-plot.csv
+  meta stress-thin-plot.meta.csv
+
+case stress-size-key: match_rules.sh, 2026-12-27: two dots between two-label scales 10 pt apart: a key, no graph
+  pdf stress-size-key.pdf
+  meta -
+
+case uneven-ticks, with meta file: tick values that fit no scale (matplotlib, set_xticklabels): 1, 3, 4, 20, 25, 90 a step apart, the points between two ticks placed evenly between their values; releases 2.4, 2.5, 2.6, 2.6.1, 3.0, 3.1 are names
+  pdf uneven-ticks.pdf
+  expect uneven-ticks.csv
+  meta uneven-ticks.meta.csv
 
 case 2612.26678v1-016, with meta file: from the user: two matplotlib scatter plots side by side, (a) and (b), on the same 0 to 100 scales, (b) with no y labels of its own: one lattice named by their titles; the legend of 15 model names right of (b), a marker before each, is no y axis (four names level with grid lines made one); a grouped bar chart and a scatter plot on a log x axis below
   pdf 2612.26678v1-016.pdf
@@ -4420,7 +4698,7 @@ case phd-thesis-053, with meta file: from the user: a ggplot2 facet grid of 3 ro
   expect phd-thesis-053.csv
   meta phd-thesis-053.meta.csv
 
-case cellBiologyByTheNumbersJuly2015-255, with meta file: from the user: two rows of six histograms on log x scales, all text outlined; the insects panel x labels kept from the short y axes of its bars sides; titles and the swatch legend read from their letters' outlines (Myriad, some letters of another version of the font)
+case cellBiologyByTheNumbersJuly2015-255, with meta file: from the user: two rows of six histograms on log x scales, one lattice, all text outlined; the insects panel x labels kept from the short y axes of its bars sides; titles and the swatch legend read from their letters' outlines (Myriad, some letters of another version of the font)
   pdf cellBiologyByTheNumbersJuly2015-255.pdf
   expect cellBiologyByTheNumbersJuly2015-255.csv
   meta cellBiologyByTheNumbersJuly2015-255.meta.csv
@@ -4823,3 +5101,215 @@ case JSS2023_microservice_evolution-011, with meta file: from the user: eleven p
   max-time 40
   expect JSS2023_microservice_evolution-011.csv
   meta JSS2023_microservice_evolution-011.meta.csv
+
+case GovernmentPurchasesPlant-LevelPro_preview-029, with meta file: from the user: a 2 x 2 grid of line plots turned a quarter anticlockwise, months written 1943m1 (Stata), a line to each y scale told by the colour named in its description; four y ranges, one lattice named by the titles under the plots
+  pdf GovernmentPurchasesPlant-LevelPro_preview-029.pdf
+  expect GovernmentPurchasesPlant-LevelPro_preview-029.csv
+  meta GovernmentPurchasesPlant-LevelPro_preview-029.meta.csv
+
+case Vul_management_Linux_distrib-024, with meta file: from the user: two distributions back to back on a y scale of 1000, 0, 1000: the lower half read as negative counts, the outlines as lines
+  pdf Vul_management_Linux_distrib-024.pdf
+  expect Vul_management_Linux_distrib-024.csv
+  meta Vul_management_Linux_distrib-024.meta.csv
+
+case King_PhD-248, with meta file: from the user: a 2 x 2 grid of histograms turned a quarter clockwise, titled [i] Project A to [iv] Project D under the plots: one lattice; the days blocked out in grey are no bars
+  pdf King_PhD-248.pdf
+  expect King_PhD-248.csv
+  meta King_PhD-248.meta.csv
+
+case King_PhD-261, with meta file: from the user: a 2 x 2 grid of scatter plots of open circles turned a quarter anticlockwise, a title over and a sub-caption under each, dashed grid lines across: one lattice
+  pdf King_PhD-261.pdf
+  expect King_PhD-261.csv
+  meta King_PhD-261.meta.csv
+
+case Memory_systems_cacheDRAMdisk-895, with meta file: from the user: a grid of four by six little plots of four marked lines each, no legend, 90nm to 32nm over the columns and 16 kB to 512 kB left of the rows: one lattice
+  pdf Memory_systems_cacheDRAMdisk-895.pdf
+  expect Memory_systems_cacheDRAMdisk-895.csv
+  meta Memory_systems_cacheDRAMdisk-895.meta.csv
+
+case LogicProbPragSyllogistic_Reasoning-018, with meta file: from the user: a row of four ggplot2 scatter plots with error bars both ways, one y scale left of the first, one legend: one lattice; the points over 0 are no ticks of the middle panels
+  pdf LogicProbPragSyllogistic_Reasoning-018.pdf
+  expect LogicProbPragSyllogistic_Reasoning-018.csv
+  meta LogicProbPragSyllogistic_Reasoning-018.meta.csv
+
+case griffiths11a-030, with meta file: from the user: three matrices of 100 rows drawn as pictures of a pixel to a cell, the first one inline: the black cells as filled squares
+  pdf griffiths11a-030.pdf
+  expect griffiths11a-030.csv
+  meta griffiths11a-030.meta.csv
+
+case 770400a167-006, with meta file: from the user: eight matplotlib scatter plots in two columns, each with three y scales in the colours of their points, the third on a line of its own: one lattice, the third scale in a column of its own
+  pdf 770400a167-006.pdf
+  expect 770400a167-006.csv
+  meta 770400a167-006.meta.csv
+
+case opeq-012, with meta file: from the user: a 2 x 2 grid of scatter plots of seven series of 51 points, one legend in the first, triangles up and down two series, one y scale of the four a log one: one lattice
+  pdf opeq-012.pdf
+  expect opeq-012.csv
+  meta opeq-012.meta.csv
+
+case Estimating_ANS_Acuity-009: from the user: two rows of three scatter plots of 38,400 points each, a heading over the middle one of each row, every plot its own descriptions: one lattice, a panel named by its heading and descriptions (point counts only)
+  pdf Estimating_ANS_Acuity-009.pdf
+  counts 1 filled-square=230455|1 open-circle=70
+
+case fmcad-2016-proceedings-083, with meta file: from the user: Excel lines smoothed, copied by Word: a cumulative count of 2408 curves running back a little along x (the page failed: min() of nothing, a path of curves alone), a dashed and a dotted line each one path of round-capped outlines, clipped to the plot; all three named by the legend
+  pdf fmcad-2016-proceedings-083.pdf
+  expect fmcad-2016-proceedings-083.csv
+  meta fmcad-2016-proceedings-083.meta.csv
+
+case phd-thesis-101, with meta file: from the user: a ggplot2 chart of three horizontal stacked bars, a legend right of the plot, the totals 61, 63 and 435 printed at the bars ends: the names beside the ticks are the scale, not the two numbers level with theirs
+  pdf phd-thesis-101.pdf
+  expect phd-thesis-101.csv
+  meta phd-thesis-101.meta.csv
+
+case 2511.00915v2-004, with meta file: from the user: a 2 x 2 grid of R line charts and a column of three, each with a title over it and a legend inside: two lattices; the lower titles of the column are titles, not descriptions of the plot above
+  pdf 2511.00915v2-004.pdf
+  expect 2511.00915v2-004.csv
+  meta 2511.00915v2-004.meta.csv
+
+case 3624062.3624200-006, with meta file: from the user: eight MATLAB line charts in two columns, each with a legend over it, a right axis and a sub-caption, the last two a little larger and centred under the others: one lattice; a line of 486 samples level but for a few drops is no step plot
+  pdf 3624062.3624200-006.pdf
+  expect 3624062.3624200-006.csv
+  meta 3624062.3624200-006.meta.csv
+
+case SingleLetter17ICPC-004, with meta file: from the user: five R histograms and a column of five stacked bar charts, each named by a word flush with the left side of its plot, the histograms with a note inside (max=117): two lattices
+  pdf SingleLetter17ICPC-004.pdf
+  expect SingleLetter17ICPC-004.csv
+  meta SingleLetter17ICPC-004.meta.csv
+
+case ipdps25-1-010, with meta file: from the user: a row of three matplotlib line charts and two rows of four bar charts, each titled, a legend in a round-cornered frame over each row, two legends giving one colour two names: three lattices; the bars stand over 100, 300 and 1000 as names
+  pdf ipdps25-1-010.pdf
+  expect ipdps25-1-010.csv
+  meta ipdps25-1-010.meta.csv
+
+case 2612.14811v1-010, with meta file: from the user: twelve matplotlib scatter plots, four to a row, each with a fitted curve, its band and a title, y ranges of their own, one description each way for them all: one lattice; a grey legend names points, trends and bands in four colours, the headings in those colours in x_top_group; one trend is level
+  pdf 2612.14811v1-010.pdf
+  expect 2612.14811v1-010.csv
+  meta 2612.14811v1-010.meta.csv
+
+case electronics-11-03827-017, with meta file: from the user: six Excel stacked area charts, three to a row, each with a title over it and a legend under slanted months written 2020.12, 2021.01: one lattice on time scales
+  pdf electronics-11-03827-017.pdf
+  expect electronics-11-03827-017.csv
+  meta electronics-11-03827-017.meta.csv
+
+case 460-016: from the user: twelve R scatter plots, their points flattened into about a hundred pictures: each plot found and warned of, none of their axis lines (corners cut off) read as data
+  pdf 460-016.pdf
+  stderr warning: page 1, a graph with no points: parts of pictures cover 100% of its plot, most likely data drawn as images (rasterised); what they show is not read (the plot with its corner at 268, 158 pt)
+
+case embeddedsystems-study-181105_en-143: from the user: two ruled tables of numbers under blue headings, no graph
+  pdf embeddedsystems-study-181105_en-143.pdf
+  meta -
+
+case 1707.08356v2-018, with meta file: from the user: 2 x 2 line plots with one legend and a y description a row, two line plots under them: two lattices, their panels named by letter and descriptions
+  pdf 1707.08356v2-018.pdf
+  expect 1707.08356v2-018.csv
+  meta 1707.08356v2-018.meta.csv
+
+case 2001.10488v4-312, with meta file: from the user: a line and a labelled arrow
+  pdf 2001.10488v4-312.pdf
+  expect 2001.10488v4-312.csv
+  meta 2001.10488v4-312.meta.csv
+
+case 2507.19457v2-030, with meta file: from the user: six titled bar charts, a legend in each, and a row of two scatter plots: two lattices
+  pdf 2507.19457v2-030.pdf
+  expect 2507.19457v2-030.csv
+  meta 2507.19457v2-030.meta.csv
+
+case 2510.01272v1-022, with meta file: from the user: two rows of three titled line charts, the upper with a second scale at the right, its lines matched by colour: two lattices
+  pdf 2510.01272v1-022.pdf
+  expect 2510.01272v1-022.csv
+  meta 2510.01272v1-022.meta.csv
+
+case 3475716.3475783-007, with meta file: from the user: a column of four line plots told apart by their y descriptions, a legend over some lines, and a row of three titled bar charts: two lattices
+  pdf 3475716.3475783-007.pdf
+  expect 3475716.3475783-007.csv
+  meta 3475716.3475783-007.meta.csv
+
+case Generalized_Linear_Models_in_R-book-245, with meta file: from the user: 2 x 2 line plots, two of one title: one lattice, the two numbered
+  pdf Generalized_Linear_Models_in_R-book-245.pdf
+  expect Generalized_Linear_Models_in_R-book-245.csv
+  meta Generalized_Linear_Models_in_R-book-245.meta.csv
+
+case J3-014, with meta file: from the user: two rows of three box plots, a description under each: two lattices
+  pdf J3-014.pdf
+  expect J3-014.csv
+  meta J3-014.meta.csv
+
+case Liao_Large-scale_Empirical_Study-009, with meta file: from the user: three columns of two cumulative line charts with arrows and notes in the plots, a description under each: three lattices
+  pdf Liao_Large-scale_Empirical_Study-009.pdf
+  expect Liao_Large-scale_Empirical_Study-009.csv
+  meta Liao_Large-scale_Empirical_Study-009.meta.csv
+
+case Liao_Large-scale_Empirical_Study-011, with meta file: from the user: a column of four violin plots and one of two, a description under each: a lattice a figure
+  pdf Liao_Large-scale_Empirical_Study-011.pdf
+  expect Liao_Large-scale_Empirical_Study-011.csv
+  meta Liao_Large-scale_Empirical_Study-011.meta.csv
+
+case Logemann_MSc-077, with meta file: from the user: a heat map of whole-number squares drawn as one picture
+  pdf Logemann_MSc-077.pdf
+  expect Logemann_MSc-077.csv
+  meta Logemann_MSc-077.meta.csv
+
+case RankPseudo-RankIndependentObs-065, with meta file: from the user: two rows of three scatter plots with lines, a formula inside each: two lattices
+  pdf RankPseudo-RankIndependentObs-065.pdf
+  expect RankPseudo-RankIndependentObs-065.csv
+  meta RankPseudo-RankIndependentObs-065.meta.csv
+
+case ab-testing-p-hacking-057, with meta file: from the user: 3 x 3 contour plots, a title over each: one lattice, the contours named by their values
+  pdf ab-testing-p-hacking-057.pdf
+  expect ab-testing-p-hacking-057.csv
+  meta ab-testing-p-hacking-057.meta.csv
+
+case n9qCEP9fd2QoJRYZr-010, with meta file: from the user: two bar charts with a line and a second scale in percent: one lattice; four bar charts under them, each its own
+  pdf n9qCEP9fd2QoJRYZr-010.pdf
+  expect n9qCEP9fd2QoJRYZr-010.csv
+  meta n9qCEP9fd2QoJRYZr-010.meta.csv
+
+case ssrn-4650660-015, with meta file: from the user: 4 x 3 box plots and two under them, a description under each: one lattice of 14
+  pdf ssrn-4650660-015.pdf
+  expect ssrn-4650660-015.csv
+  meta ssrn-4650660-015.meta.csv
+
+case 1-s2.0-S0166497225000653-main-018: from the user: three wavelet spectra drawn as pictures on a log period axis (10, 17, 20, 35), a picture for colour bar with numbers beside it, nine plots in all, the text drawn as outlines: the green dashes of a curve are no digits 1, the filled ticks no points (point counts only)
+  pdf 1-s2.0-S0166497225000653-main-018.pdf
+  counts 1 line=9|1 tile=43161|2 line=19|3 line=7|3 tile=43138|4 line=32|5 line=24|6 line=12|6 tile=43411|7 line=17
+  no-stderr printed values
+
+case 2003.04755v1-021, with meta file: from the user: four ggplot2 line charts whose x labels are ranges, 1,3 to 22,24: names of categories, each line read at them, no numbers 13, 46 ... 2224
+  pdf 2003.04755v1-021.pdf
+  expect 2003.04755v1-021.csv
+  meta 2003.04755v1-021.meta.csv
+  no-stderr off their scale
+
+case 1217935.1217942-008, with meta file: from the user: a bar chart over Linux releases: the ticks named in two rows by turns, 0-5, 5-10 ... under 2.4, 2.5 and 2.6, no scale from 2.4 to 2.6
+  pdf 1217935.1217942-008.pdf
+  expect 1217935.1217942-008.csv
+  meta 1217935.1217942-008.meta.csv
+  no-stderr off their scale
+
+case 1529145-001: from the user: a page of text over a full-page scan (2550 x 3300 grey JPEG): no graph, in little memory (its pixels held 1 GB)
+  pdf 1529145-001.pdf
+  meta -
+  stderr No vector graphics found
+  max-memory 600
+
+case 1-s2.0-S1877050923012188-main-002, with meta file: from the user: 2 x 3 Excel line charts, Project P1 to P6, slanted dates under each: one lattice; fonts whose ToUnicode map calls every glyph a space
+  pdf 1-s2.0-S1877050923012188-main-002.pdf
+  expect 1-s2.0-S1877050923012188-main-002.csv
+  meta 1-s2.0-S1877050923012188-main-002.meta.csv
+
+case 2011.11942v1-014: from the user: two LaTeX tables, the larger open at its sides, its column rules cut line by line: no graph
+  pdf 2011.11942v1-014.pdf
+  meta -
+  stderr No vector graphics found
+
+case 2101.10789-010, with meta file: from the user: two rows of two histograms with a fitted curve, linear and log: the row label over the left one is both panels title, the legend in the right one names both; accents set over their letters
+  pdf 2101.10789-010.pdf
+  expect 2101.10789-010.csv
+  meta 2101.10789-010.meta.csv
+  no-stderr scale on both sides
+
+case 220222_2-166, with meta file: from the user: a curve in the colour of the left scale (carbon dioxide) and dots in that of the right one (temperature): both read, each on its own scale; the 2 of CO2 is no tick label
+  pdf 220222_2-166.pdf
+  expect 220222_2-166.csv
+  meta 220222_2-166.meta.csv
+  no-stderr off their scale

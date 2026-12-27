@@ -9,6 +9,7 @@ import math
 from collections.abc import Sequence
 from typing import NamedTuple, TypedDict, get_args
 
+from ..colours import is_grey
 from ..geometry import (
     exact_sum,
     height,
@@ -31,6 +32,7 @@ from ..model import (
     Orient,
     Path,
     Point,
+    Pt,
     Segs,
     Shape,
     Subpath,
@@ -176,8 +178,8 @@ _CAP_FOOT_FRAC = 0.9       # a cap at a box's foot: narrower than 90% of the box
 _BOX_GRID_LINES = 3     # three level lines across the plot or more are its grid (ARTEAGA_PhD-056: 8)
 _BOX_GRID_FRAC = 0.98  # an upright stroke across 98% of the plot is a grid line
 _BOX_GRID_LIGHT = 0.85  # so is a light grey one (85% or more) from an edge of the plot
-_BOX_GREY = 0.05        # (grey: its channels within 0.05)
 _BOX_EDGE_PT = 1.0      # (within 1 pt)
+_BOX_SIDE_FRAC = 0.02   # or 2% of the plot's width (ARTEAGA_PhD-056: 1.0 pt of 145)
 _BOX_TOL_PT = 0.3       # box plot parts meet within 0.3 pt
 _BOX_SAME_PT = 0.2      # boxes alike within 0.2 pt
 _BOX_AXIS_PT = 0.01     # box edges axis-aligned within 0.01 pt
@@ -185,7 +187,7 @@ _BOX_BASE_PT = 0.75     # boxes on the baseline: within 0.75 pt
 _BOX_BASE_FRAC = 0.005  # or 0.5% of the plot's height
 
 
-def _clipped_in(r: Box, clip: Box | None, plot: Box, tol: float) -> bool:
+def _clipped_in(r: Box, clip: Box | None, plot: Box, tol: Pt) -> bool:
     """Is box r, running out of the plot along one direction by more than
     the plot's size, clipped to the plot, the part shown inside it?  A quartile at 0 on a log scale is
     drawn at a huge distance and clipped (ISCME2019Zeinab-008's seaborn
@@ -381,8 +383,8 @@ def find_boxes(graph: GraphOut, paths: list[Path], short_caps: bool = False) -> 
     # over category ticks, with hidden strokes across them, were taken for
     # horizontal boxes)
     def numeric(orient: Orient) -> bool:
-        m = graph[orient].get("map")
-        return m is None or m.get("kind") != "nominal"
+        m = graph[orient]["map"]
+        return m.get("kind") != "nominal"
     # (violin bodies round boxes - filled outlines of 20 edges or more,
     # straight or curved: ggplot2's geom_violin with a geom_boxplot inside,
     # icsme22-007's one violin, a polygon of straight pieces)
@@ -399,7 +401,7 @@ def find_boxes(graph: GraphOut, paths: list[Path], short_caps: bool = False) -> 
     if out or not numeric("x"):
         return out
     # horizontal boxes: the same in the frame with x and y swapped
-    f = frame_of(graph, True)
+    f = frame_of(graph, lying=True)
     return f.back(_boxes_upright([(f.box(r), p) for r, p in allr], [(lo, hi, x) for x, lo, hi in vs],
                                  [(y, lo, hi) for lo, hi, y in hs], y1 - y0, tol, swapped=True, colours=h_rgb,
                                  held=[f.box(b) for b in bodies], lone_at=lone_tick("y"), short_caps=short_caps))
@@ -410,8 +412,12 @@ _FLAT_BOX_STROKES = 3  # a box of no length as strokes: one stroke three times o
 
 
 _CONST_SAME_PT = 0.05     # pdf-stress seed 20, 71bbd6e5e783: strokes of one constant box level and centred alike within 0.05 pt (0)
+_CONST_SPOT_PT = 0.1      # strokes of one box: their middles within 0.1 pt or so (da09a9003903: 0.005)
+_CONST_CAPPED = 3         # outline and two caps alike, a dot for the median: three strokes on each other (01c4a8b74a28: 3)
 _CONST_CAP_MIN = 0.3      # its caps 0.3 to 0.7 of its width (matplotlib: 0.5; pdf-stress seed 20, ce61b50c9560)
-_CONST_CAP_MAX = 0.7
+_CONST_CAP_MAX = 0.85     # (pgfplots: 0.8, 4d44606fa56e)
+_CAP_HALVES = 2           # 4d44606fa56e: a cap in two halves from the middle
+_CONST_BARE = 2           # 5ea8e76ffc82: outline and median alone
 _CONST_BOXES_MIN = 2      # two such boxes or more (pdf-stress seed 20: 7)
 
 
@@ -423,7 +429,9 @@ def constant_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     drawn flat, its outline and its median two level strokes on each other
     and its two caps two more, half as wide, on their middle - all five
     points at one value (matplotlib's boxplot(): pdf-stress seed 20's
-    71bbd6e5e783 and ce61b50c9560); or, with no caps, its outline filled
+    71bbd6e5e783 and ce61b50c9560; the outline filled, seaborn's: seed
+    23's 58a17443f085; its caps as wide as the box, lattice's bwplot():
+    01c4a8b74a28); or, with no caps, its outline filled
     too and its whiskers two strokes of no length on the outline's middle
     (ggplot2's geom_boxplot, stress-ggplot-constant-boxes).  Two or more on a category axis; []
     if there is any other.  For such a page find_boxes has no box with a
@@ -434,28 +442,41 @@ def constant_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     x0, y0, x1, y1 = f.rect
     groups: dict[tuple[float, float], list[tuple[float, float, Path]]] = {}
     dots: collections.Counter[tuple[float, float]] = collections.Counter()      # (whiskers of no length)
+    keys: dict[tuple[int, int], tuple[float, float]] = {}
+
+    def spot(u: float, v: float) -> tuple[float, float]:
+        """The place of the strokes at (u, v): the first one's within 0.1 pt."""
+        i, j = round(u / _CONST_SPOT_PT), round(v / _CONST_SPOT_PT)
+        return next((keys[k] for k in ((i + a, j + b) for a in (0, -1, 1) for b in (0, -1, 1)) if k in keys), None) or \
+            keys.setdefault((i, j), (u, v))
     for p in paths:
         if not p.stroke:
             continue
-        for sp in p.subpaths:
+        # (a cap drawn in two halves, one path: pgfplots, 4d44606fa56e)
+        level = [f.point(q) for sp in p.subpaths for q in vertices(sp)] if len(p.subpaths) == _CAP_HALVES else []
+        halves = bool(level) and max(q[1] for q in level) - min(q[1] for q in level) <= _BOX_FLAT_PT and \
+            math.dist(p.subpaths[0].start, p.subpaths[1].start) <= _CONST_SAME_PT
+        for sp in p.subpaths[:1] if halves else p.subpaths:
             if not sp.segs or sp.segs.has_curves():
                 continue
-            pts = [f.point(q) for q in vertices(sp)]
+            pts = level if halves else [f.point(q) for q in vertices(sp)]
             us, vs = [q[0] for q in pts], [q[1] for q in pts]
             lo, hi = min(us), max(us)
             if not p.fill and hi - lo <= _BOX_FLAT_PT and max(vs) - min(vs) <= _BOX_FLAT_PT:
-                dots[(round(lo, 1), round(vs[0], 1))] += 1
+                dots[spot(lo, vs[0])] += 1
             if max(vs) - min(vs) > _BOX_FLAT_PT or hi - lo <= _BOX_AXIS_PT:
                 continue
-            groups.setdefault((round((lo + hi) / 2, 1), round(vs[0], 1)), []).append((hi - lo, vs[0], p))
+            groups.setdefault(spot((lo + hi) / 2, vs[0]), []).append((hi - lo, vs[0], p))
     out: list[BoxPoints] = []
     for (u, at), strokes in sorted(groups.items(), key=lambda kv: kv[0]):
         wide = max(w for w, _, _ in strokes)
         full = [s for s in strokes if s[0] >= wide * (1 - _BOX_EDGE_FRAC)]
         caps = [s for s in strokes if _CONST_CAP_MIN * wide <= s[0] <= _CONST_CAP_MAX * wide]
         v = full[0][1]
-        whiskers = len(caps) if not any(s[2].fill for s in full) else dots[(u, at)] if not caps else 0
-        if len(full) < 2 or whiskers != 2 or wide * _BOX_MAX_SPAN > x1 - x0 or not y0 < v < y1 or \
+        whiskers = len(caps) or (dots[(u, at)] if any(s[2].fill for s in full) or len(full) >= _CONST_CAPPED else 0)
+        # (cairo and librsvg leave whiskers of no length out: 5ea8e76ffc82)
+        bare = len(strokes) == len(full) == _CONST_BARE and whiskers == 0
+        if len(full) < 2 or whiskers != 2 and not bare or not _BOX_MIN_W_PT <= wide <= (x1 - x0) / _BOX_MAX_SPAN or not y0 < v < y1 or \
                 max(abs(s[1] - v) for s in strokes) > _CONST_SAME_PT:
             continue
         p = full[0][2]
@@ -463,6 +484,11 @@ def constant_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
         pts5: list[Symbol] = [Symbol(shape=name, cx=u, cy=v, size=wide,
                                filled=True, rgb=p.stroke_rgb, idx=p.idx, clip=p.clip) for name in BOX_SHAPES[:5]]
         out.append(((u - half, v, u + half, v), pts5))
+    # (one a place: the edges of stacked bars' pieces, two on each other,
+    # are several - WRL-98-9-098)
+    out.sort(key=lambda b: b[0][0])
+    if any(b[0] < (a[0] + a[2]) / 2 for (a, _), (b, _) in zip(out, out[1:])):
+        return []
     # (at most of the categories: ten of twenty-one squashed flat by the
     # scale of their outliers are no constant samples - S1383762124002030
     # page 9)
@@ -548,7 +574,7 @@ def _box_strokes(graph: GraphOut, paths: list[Path]) -> _BoxStrokes:
             lo, hi = min(a[1], b[1]), max(a[1], b[1])
             if (hi - lo >= _BOX_GRID_FRAC * (y1 - y0) and
                     lo >= y0 - _BOX_EDGE_PT and hi <= y1 + _BOX_EDGE_PT) or (
-                    exact_sum(rgb) / 3 >= _BOX_GRID_LIGHT and max(rgb) - min(rgb) <= _BOX_GREY and
+                    exact_sum(rgb) / 3 >= _BOX_GRID_LIGHT and is_grey(rgb) and
                     (lo <= y0 + _BOX_EDGE_PT or hi >= y1 - _BOX_EDGE_PT)):
                 continue      # (a grid line through the plot, or a light piece of one
                               # from its edge, is no whisker: 2308.16729-015's ggplot
@@ -560,7 +586,8 @@ def _box_strokes(graph: GraphOut, paths: list[Path]) -> _BoxStrokes:
     # (nor are level lines from side to side of the plot, three or more in
     # one colour, medians: the grid over ARTEAGA_PhD-056's one bar, 91% of
     # its plot wide)
-    across = [h for h in hs if abs(h[0] - x0) <= _BOX_EDGE_PT and abs(h[1] - x1) <= _BOX_EDGE_PT]
+    side = max(_BOX_EDGE_PT, _BOX_SIDE_FRAC * (x1 - x0))
+    across = [h for h in hs if abs(h[0] - x0) <= side and abs(h[1] - x1) <= side]
     if len({round(h[2], 1) for h in across}) >= _BOX_GRID_LINES:
         inks = collections.Counter(h_rgb.get(_stroke_key(h[2], h[0], h[1])) for h in across)
         ink = inks.most_common(1)[0]
@@ -617,7 +644,7 @@ def boxless_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     ending above it and one below, each with a cap at its far end about
     half the median's width.  The whiskers' inner ends are the quartiles.
     Two or more alike; standing, or failing that lying."""
-    return next((f.back(out) for f in (frame_of(graph, False), frame_of(graph, True)) if (out := _boxless(f, paths))), [])
+    return next((f.back(out) for f in (frame_of(graph, lying=False), frame_of(graph, lying=True)) if (out := _boxless(f, paths))), [])
 
 
 def _boxless(f: Frame, paths: list[Path]) -> list[BoxPoints]:
@@ -695,7 +722,7 @@ def _box_rect_flat(sp: Subpath) -> Box | None:
 
 
 _BOX_MAX_SPAN = 2        # a box is under half the plot wide
-_BOX_MIN_W_PT = 1.1      # and 1.1 pt or more (pdf-stress seed 20, 0a8a25d6bd45: 1.26)
+_BOX_MIN_W_PT = 1.1      # and 1.1 pt or more (2021-GPCE_Gabriela-010: scraps of markers, 0.04 pt; pdf-stress seed 20, 0a8a25d6bd45: 1.26)
 _BOX_EDGE_FRAC = 0.1     # box parts line up within 10% of its width
 _BOX_WHISKER_FRAC = 0.9  # a box side spans 90% of it
 _BOX_MARK_FRAC = 0.3     # a median square at most 0.3 of its box's width (RankPseudo-RankIndependentObs-282)
@@ -755,7 +782,7 @@ def _stroke_key(x: float, lo: float, hi: float) -> Stroke:
     return round(x, 2), round(lo, 2), round(hi, 2)
 
 
-def _sure_boxes(found: list[_FoundBox], lone_at: float | None, held: Sequence[Box], tol: float) -> list[_FoundBox]:
+def _sure_boxes(found: list[_FoundBox], lone_at: float | None, held: Sequence[Box], tol: Pt) -> list[_FoundBox]:
     """The boxes that make the plot a box plot, or none."""
     # (a white band is a median wherever it lies, at the box's end too)
     sure = [b for b in found if b["whisker"] and (b["inside"] or b["band_med"])]
@@ -800,7 +827,7 @@ def _box_points(sure: list[_FoundBox], found: list[_FoundBox]) -> list[BoxPoints
     return out
 
 
-def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[Stroke], vs: list[Stroke], span: float, tol: float,
+def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[Stroke], vs: list[Stroke], span: float, tol: Pt,
                    swapped: bool = False, held: Sequence[Box] = (), lone_at: float | None = None,
                    colours: dict[Stroke, RGB | None] | None = None, short_caps: bool = False) -> list[BoxPoints]:
     """The upright boxes among rects [(rect, path)] with the horizontal
@@ -925,7 +952,7 @@ def violin_parts(paths: list[Path]) -> list[tuple[Path, Subpath, Box]]:
            if (p.fill and len(sp.segs) >= PLAIN_BODY_SEGS) or (p.stroke and len(sp.segs) == 1)]
 
 
-def _medians(r: Box, h_ix: SortedIndex[tuple[int, Stroke]], tol: float,
+def _medians(r: Box, h_ix: SortedIndex[tuple[int, Stroke]], tol: Pt,
              squares: SortedIndex[tuple[float, float, float]], white: list[tuple[Box, Path]], p: Path,
              swapped: bool) -> tuple[list[float], bool, bool, bool]:
     """The heights where a box's median may be, and how it is drawn: as a
@@ -971,7 +998,7 @@ def _medians(r: Box, h_ix: SortedIndex[tuple[int, Stroke]], tol: float,
 
 
 def _whiskers(r: Box, colours: dict[Stroke, RGB | None] | None, p: Path,
-              near: list[Stroke], tol: float, reach: float,
+              near: list[Stroke], tol: Pt, reach: Pt,
               h_ix: SortedIndex[tuple[int, Stroke]]) -> tuple[list[float], list[float]]:
     """The far ends of a box's whiskers, below and above it."""
     bx0, by0, bx1, by1 = r

@@ -1,0 +1,9 @@
+page 1 graph 1: corner_pairs; x: ticks, nominal, 3 labels; y: ticks, linear, 5 labels; checks: 3 of 27 points outside the plot
+page 1 graph 1: grid_cell_graphs; x: ticks, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: grid_cell_graphs; x: ticks, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: ticks, nominal, 3 labels; y: ticks, linear, 5 labels
+page 1 graph 1: grid_cell_graphs; x: ticks, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: grid_cell_graphs; x: ticks, nominal, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: corner_pairs; x: ticks, nominal, 3 labels; y: ticks, linear, 5 labels
+page 1 graph 1: corner_pairs; x: ticks, nominal, 3 labels; y: ticks, linear, 5 labels
+page 1 graph 1: corner_pairs; x: ticks, nominal, 3 labels; y: ticks, linear, 5 labels

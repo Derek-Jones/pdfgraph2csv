@@ -6,11 +6,13 @@ from __future__ import annotations
 import math
 from collections.abc import Iterator
 
+from ..colours import color_name
 from ..geometry import (
     path_bbox,
     polyline_distance,
 )
 from ..graphs import graph_for_symbol
+from ..graphs.twin_axes import axis_colours, axis_title
 from ..model import (
     Bar,
     Box,
@@ -172,7 +174,7 @@ def _key_grounds(boxes: list[BoxPoints], marks: list[Symbol]) -> bool:
     keys: list[Box] = []
     for r, pts in boxes:
         at = {q.shape: (q.cx, q.cy) for q in pts}
-        if at.get("box-min") != at.get("box-q1") or at.get("box-max") != at.get("box-q3"):
+        if at.get("box-min") != at.get("box-q1") or at.get("box-max") != at.get("box-q3") or at.get("box-q1") == at.get("box-q3"):
             return False
         cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
         if any(abs(m.cx - cx) <= _KEY_MIDDLE_PT and abs(m.cy - cy) <= _KEY_MIDDLE_PT for m in marks):
@@ -182,13 +184,29 @@ def _key_grounds(boxes: list[BoxPoints], marks: list[Symbol]) -> bool:
         abs((k[3] - k[1]) - (keys[0][3] - keys[0][1])) <= _KEY_MIDDLE_PT for k in keys)
 
 
+def _line_keys(boxes: list[BoxPoints]) -> bool:
+    """Are the boxes the grounds of a legend's keys: two or more, one over
+    another, of one size, with no whiskers, a line sample across the middle
+    of each (ggplot2's lines: pdf-stress seed 23's 590eede22bde)?"""
+    if len(boxes) < _KEY_GROUNDS_MIN:
+        return False
+    x0, y0, x1, y1 = boxes[0][0]
+    for r, pts in boxes:
+        at = {q.shape: (q.cx, q.cy) for q in pts}
+        if at.get("box-min") != at.get("box-q1") or at.get("box-max") != at.get("box-q3") or \
+                abs(r[0] - x0) > _KEY_MIDDLE_PT or abs(r[2] - x1) > _KEY_MIDDLE_PT or abs((r[3] - r[1]) - (y1 - y0)) > _KEY_MIDDLE_PT or \
+                r[3] == r[1] or abs(at["box-median"][1] - (r[1] + r[3]) / 2) > _KEY_MIDDLE_PT:
+            return False
+    return True
+
+
 def box_plots(a: Assembly, c: Chart) -> bool:
     """A box plot: its boxes, instead of the square / rectangle "markers"
     their rectangles made; other markers (outliers) stay."""
     boxes = find_boxes(c.g, c.near) or constant_boxes(c.g, c.near) or boxless_boxes(c.g, c.near)
     outlined = [] if boxes else outlined_boxes(c.g, c.near)
     boxes = boxes or outlined
-    if not boxes or _key_grounds(boxes, c.marks):
+    if not boxes or _key_grounds(boxes, c.marks) or _line_keys(boxes):
         return False
     # (the marks its outlined whiskers and caps made)
     spans = [(min(q.cx for q in pts), min(q.cy for q in pts), max(q.cx for q in pts), max(q.cy for q in pts))
@@ -217,7 +235,9 @@ def box_plots(a: Assembly, c: Chart) -> bool:
                     abs(med.cx - s.cx) <= IN_BOX_PT and abs(med.cy - s.cy) <= IN_BOX_PT:
                 on_median.append((s, ((r[3] - r[1]) if upright else (r[2] - r[0])) > 2 * s.size))
                 break
-    looks = {(round(s.size, 1), s.rgb) for s, long in on_median if long}
+    # (or every box is flat, with a dot of one look on each: 01c4a8b74a28)
+    flat = len(on_median) == len(boxes) and all(r[1] == r[3] or r[0] == r[2] for r, _ in boxes)
+    looks = {(round(s.size, 1), s.rgb) for s, long in on_median if long or flat}
     dots = {id(s) for s, _long in on_median if (round(s.size, 1), s.rgb) in looks}
     a.drop({id(s) for s in c.marks if in_box(s)} | dots)
     for _, pts in boxes:
@@ -356,6 +376,24 @@ def _bars_under_dots(g: GraphOut, marks: list[Symbol], paths: list[Path]) -> lis
                 filled=True, rgb=p.fill_rgb, idx=p.idx, base=zero) for b, p in under]
 
 
+def _lines_of_other_scale(a: Assembly, c: Chart, marks: list[Symbol]) -> None:
+    """Lines of a graph with a scale on each side, in the colour one scale is
+    written in, the markers all in the other's: the first scale's data
+    (220222_2-166's carbon dioxide, a blue curve and a blue axis title at
+    the left, among the temperatures' red dots and red title)."""
+    g = c.g
+    if "y2" not in g:
+        return
+    inks = [axis_colours(g[k], axis_title(g[k], a.texts, side)) for k, side in (("y", -1), ("y2", 1))]  # type: ignore[literal-required]
+    marked = {color_name(m.rgb)[1] for m in marks}
+    for own, other in (inks, inks[::-1]):
+        if marked and marked <= own and other and not other & marked:
+            lines = [ln for ln in a.line_series(g) if color_name(ln["rgb"])[1] in other]
+            if lines:
+                a.add_line_points(g, lines)
+            return
+
+
 def marker_chart(a: Assembly, c: Chart) -> bool:
     """A graph with markers: they are its points.  Bars under the series of
     a graph with a scale on each side are reported too, named dashed
@@ -437,8 +475,8 @@ def marker_chart(a: Assembly, c: Chart) -> bool:
             if len(series) >= _LONE_MARKS_LINES:
                 a.add_line_points(g, series)
                 return True
-        if not legend_named_lines(a, c, marks):
-            text_tagged_lines(a, c, marks)
+        if not legend_named_lines(a, c, marks) and not text_tagged_lines(a, c, marks):
+            _lines_of_other_scale(a, c, marks)
         return True
     # a mark or two among many lines of other colours is a note on them
     # (J41-010's survival curves: a black dot where the overall curve

@@ -36,8 +36,10 @@ from ..model import (
     Box,
     Label,
     Line,
+    MapKind,
     NumberLabel,
     Orient,
+    Pt,
     ScaleAxis,
     ScaleTicks,
     Text,
@@ -90,7 +92,7 @@ def _gap(t: Label, c: int, pos: float, side: int) -> float:
     return (t.bbox[c] - pos) if side > 0 else (pos - t.bbox[c + 2])
 
 
-def _agrees(m_kind: str, expected: float, v: float, rng: float) -> bool:
+def _agrees(m_kind: MapKind, expected: float, v: float, rng: float) -> bool:
     """Whether value `v` is the value `expected` of the axis's map (in its
     own units: log10 for a log axis), within 1% of the range `rng`."""
     if m_kind == "log":
@@ -198,7 +200,7 @@ def _joins(pool: list[Text]) -> Iterator[Text]:
 Claim = tuple[str, tuple[int, ...], int]
 
 
-def _readings(near: list[Text], k: int, p: float, reach: float) -> Iterator[tuple[float, Text, Claim]]:
+def _readings(near: list[Text], k: int, p: float, reach: Pt) -> Iterator[tuple[float, Text, Claim]]:
     """The readings centred along the axis (coordinate `k`) within `reach`
     of place `p`, from the texts `near`: (value, label, its claim) - texts
     alone first, then their words, then fragments joined."""
@@ -263,7 +265,7 @@ def _missing_places(a: ScaleAxis, labelled: list[tuple[float, float]], sp: float
     most four missing): [(place, hidden)], hidden for a place with no
     tick."""
     ts = [t for t, _ in labelled]
-    out = [(p, False) for p in sorted(a.get("tick_pos") or ())
+    out = [(p, False) for p in sorted(a["tick_pos"])
            if a["lo"] - _READ_END_PT <= p <= a["hi"] + _READ_END_PT
            and all(abs(p - q) > _READ_POS_FRAC * sp for q in ts)]
     m = a["map"]
@@ -308,7 +310,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
         a = as_scale(a0)
         if a is None or a["map"]["kind"] not in ("linear", "log"):
             continue
-        labs = [(t, float(v), tx) for (t, v), tx in a.get("labels") or ()]
+        labs = [(t, float(v), tx) for (t, v), tx in a["labels"]]
         if len(labs) < 2 or any(not has_box(tx) for _, _, tx in labs):
             continue
         k = _along(a["orient"])
@@ -321,7 +323,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
             continue
         dist = median(_gap(tx, c, a["pos"], side) for _, _, tx in labs)
         rotated = sum(1 for _, _, tx in labs if tx.rotated) * 2 > len(labs)
-        ticks = sorted(set(list(a.get("tick_pos") or ()) + [t for t, _, _ in labs]))
+        ticks = sorted(set(list(a["tick_pos"]) + [t for t, _, _ in labs]))
         gaps = [q - p for p, q in zip(ticks, ticks[1:]) if q - p > _READ_END_PT]
         if not gaps:
             continue
@@ -363,7 +365,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
                 break
         if not new:
             continue
-        all_labs = sorted(list(a.get("labels") or ()) + new, key=lambda lab: lab[0][0])
+        all_labs = sorted(list(a["labels"]) + new, key=lambda lab: lab[0][0])
         old = a["ticks"]
         nt = ScaleTicks([(t, float(v)) for (t, v), _tx in all_labs],
                         [tx.angle for _, tx in all_labs], [tx for _, tx in all_labs])
@@ -371,7 +373,7 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
         a["labels"] = all_labs
         a["ticks"] = nt
         if hidden:
-            a["tick_pos"] = sorted(list(a.get("tick_pos") or ()) + hidden)
+            a["tick_pos"] = sorted(list(a["tick_pos"]) + hidden)
         mb = a.get("made_by")
         a["made_by"] = mb + " > read_labels" if mb else "read_labels"
     return axes
@@ -438,7 +440,7 @@ def read_bare_rows(axes: list[Axis], texts: list[Text], debug: bool = False, *, 
             continue
         sp = median(gaps)
         reach = _READ_POS_FRAC * sp
-        tlen = b["tick_len"] or 0.0
+        tlen = b["tick_len"]
         best: list[tuple[tuple[float, float], Text, float, Claim]] = []
         inner = _plot_side(b, page=page)
         for side in (1, -1):
@@ -507,7 +509,7 @@ def read_relative_axes(axes: list[Axis], debug: bool = False) -> list[Axis]:
     out: list[Axis] = []
     for a in axes:
         c = as_category(a)
-        labs = c.get("labels") or [] if c is not None else []
+        labs = c["labels"] if c is not None else []
         if c is None or len(labs) < _RELATIVE_MIN:
             out.append(a)
             continue

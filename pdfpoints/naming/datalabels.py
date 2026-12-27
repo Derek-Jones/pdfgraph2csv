@@ -46,6 +46,7 @@ from ..geometry import (
     ENCLOSE_SLACK_PT,
     encloses,
     height,
+    in_a_plot,
     median,
     mid_x,
     mid_y,
@@ -56,8 +57,9 @@ from ..geometry import (
 )
 from ..graphs.nongraphs import axis_label_ids, axis_labels, text_boxes
 from ..marks.symbols import symbol_signature
-from ..model import Box, GraphOut, Legend, Point, Symbol, Text, text_copy
+from ..model import Box, GraphOut, Legend, Point, Pt, Symbol, Text, text_copy
 from ..spatial import BoxGrid, SortedIndex
+from ..typing_compat import Required
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -105,7 +107,7 @@ _BAR_BOX_PT = 0.5  # a box is a bar's: its sides within 0.5 pt of the bar's (phd
 _Cells = tuple[float, dict[tuple[int, int], list[tuple[float, float, float]]]]
 
 
-def _cells(marks: list[tuple[float, float, float]], reach: float | None = None) -> _Cells:
+def _cells(marks: list[tuple[float, float, float]], reach: Pt | None = None) -> _Cells:
     """Marks (x, y, size) filed in square cells as wide as `reach` (by
     default a bar end's reach, _BAR_END_PT)."""
     c = max(_BAR_END_PT if reach is None else reach, 1e-6)
@@ -181,11 +183,11 @@ def _score(box: Box, s: Symbol) -> float:
 class LabelLine(TypedDict, total=False):
     """A line of text that may label a point (_lines): its words, box and
     font size, its text items, and what placing it found."""
-    text: str
-    bbox: Box
-    size: float
+    text: Required[str]
+    bbox: Required[Box]
+    size: Required[float]
     base: float             # the baseline (horizontal lines)
-    items: list[Text]
+    items: Required[list[Text]]
     piece: bool             # one item of a line split up (a line of several labels)
     alone: bool             # placed with no rival (may still be a second line: _attach_leftovers)
     close: list[int]        # the other markers in reach, best first
@@ -359,7 +361,7 @@ def _in_badges(ln: LabelLine, graphs: list[GraphOut], page: Page) -> bool:
     em = ln["size"]
     for t in ln["items"]:
         x, y = mid_x(t.bbox), mid_y(t.bbox)
-        if any(g["rect"][0] <= x <= g["rect"][2] and g["rect"][1] <= y <= g["rect"][3] for g in graphs):
+        if in_a_plot(graphs, x, y):
             return False
         if not any(p.fill and len(p.subpaths) == 1 and p.subpaths[0].segs.has_curves() and
                    _BADGE_EMS[0] * em <= (b := path_bbox(p))[2] - b[0] <= _BADGE_EMS[1] * em and
@@ -466,7 +468,7 @@ _STATED_REACH_EMS = 1.5  # a stated value within 1.5 font sizes of its bar
 _STATED_RANGE = 0.002    # agreeing within 0.2% of the axis range
 
 
-def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], marks: list[int], grid: BoxGrid[int], *, page: Page) -> int | None:
+def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], grid: BoxGrid[int], *, page: Page) -> int | None:
     """The one bar within 1.5 of the text's size (gap) whose value, read on
     its graph's scale, is the number the text states (to its last decimal,
     or within 0.2% of the axis's range), when no other bar or marker in
@@ -486,8 +488,8 @@ def _stated_bar(ln: LabelLine, graphs: list[GraphOut], symbols: list[Symbol], ma
             continue
         _d, g = graph_for_symbol(graphs, s, page=page)
         ax = g["x"] if s.horizontal else g["y"]
-        mp = ax.get("map")
-        if mp is None or mp["kind"] not in ("linear", "log"):
+        mp = ax["map"]
+        if mp["kind"] not in ("linear", "log"):
             continue
         try:
             v = map_number(mp, s.cx if s.horizontal else s.cy)
@@ -657,7 +659,7 @@ def _axes_own(graphs: list[GraphOut], texts: list[Text]) -> set[int]:
     # "25", "50" and "75" just left of the cells' values)
     levels: dict[str, list[float]] = {}
     for g in graphs:
-        for _v, t in g["y"].get("labels") or ():
+        for _v, t in g["y"]["labels"]:
             if isinstance(t, Text) and not t.rotated:
                 levels.setdefault(t.text.strip(), []).append(mid_y(t.bbox))
     own |= {id(t) for t in texts if any(abs(mid_y(t.bbox) - y) <= _SAME_LEVEL_PT for y in levels.get(t.text.strip(), ())) and
@@ -817,7 +819,7 @@ def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], ti
         # gap between two bars, "2.88%" beyond reach of its own): the one
         # bar within 1.5 sizes whose value it states is its bar
         if not ln.get("piece"):
-            k = _stated_bar(ln, graphs, symbols, marks, grid, page=page)
+            k = _stated_bar(ln, graphs, symbols, grid, page=page)
             if k is not None:
                 if k not in keys:
                     got.setdefault(k, []).append(ln)

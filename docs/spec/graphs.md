@@ -74,6 +74,9 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   up across bars, so graphs do not hold such grids.  A filled square no
   wider than 1.5 pt flush against the end of a filled rule of its own
   thickness is the joint of a table's rules, not a point.
+  A table ruled into cells may be open at its sides, three rules or more
+  between its columns (`cell_tables._OPEN_UPS_MIN`: LaTeX's "c|c|c",
+  2011.11942v1-014).
   A graph lying inside a ruled table, at most half the table's size, is
   dropped too (State_IT_Project_Management_in_UK-056: one row of a table
   was a "plot" whose cell values were categories and a second scale on
@@ -90,10 +93,11 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   other, its x categories two words of the note below). The numbers of a
   table's cells include regression results: significance marks after a
   number ("-.895**", "†") and standard errors in brackets ("(.177)").
-  A plot under 12 pt across between scales fitted to two labels each is
-  no graph either: strokes of markers taken for ticks and a legend's
+  A plot under 12 pt across between scales fitted to two labels each, with
+  points at fewer than three places along it, is no graph either: strokes of markers taken for ticks and a legend's
   numbers for their labels (plus-symbols-log-axes: a 60 by 8.4 pt "inset"
-  from '+' markers and the legend's 7 and 5, 2 and 4).
+  from '+' markers and the legend's 7 and 5, 2 and 4). With points it is a
+  thin plot (stress-thin-plot: 12 points, 10 pt high).
 
 * Pair x and y axes whose lines meet at a corner: for each x axis the y
   axis closest to forming a corner, and vice versa, within 8% of the longer
@@ -557,9 +561,36 @@ place, not 1.5, where the panels of each column share an x description
 scale each way, each described differently under its x axis, needs no y
 description beside each (Teaching-disciplined-softdev-012).
 
-Also one graph: a full grid of titled panels on one x scale of numbers with
-a y description at the start of each row (21584_ProofOptimizer_Training_-
-007); panels one over another on one row of category names, each with a y
+Titled panels on scales of their own are one lattice (`_titled_panels`)
+in rows and columns described alike, as README.md says, and also: three or
+more in one row or column that are all the panels of their figure, on one x
+scale or the same category names (ipdps25-1-010, 2511.00915v2-004,
+SingleLetter17ICPC-004); six or more with one y description written once
+(2612.14811v1-010). A panel up to a tenth wider may stand centred under
+another (3624062.3624200-006). Plots are level when their x axes are, a
+tick at the corner that lengthens the y axis aside (`_foot`). A legend under a
+plot is no description of its x axis (electronics-11-03827-016). A word
+flush with the left side of each plot, just over it, names it before a
+note inside (`_flush_names`). Two or more headings, each in a colour of its
+own over a panel drawn in it, group the titled panels by colour
+(`panel_headings.coloured_headings`: 2612.14811v1-010), in `x_top_group`.
+
+The panels that are the whole of one numbered figure and that no rule above
+joined, or that stand beside its one lattice (ssrn-4650660-015), are one
+lattice when `lattice_names.figure_names` tells them apart, as README.md says:
+by titles, sub-captions, headings over the middle panels, letters, a line
+inside each, or y descriptions (Generalized_Linear_Models_in_R-book-245,
+J3-014, Liao_Large-scale_Empirical_Study-009 and -011, Estimating_ANS_
+Acuity-009, 1707.08356v2-018, RankPseudo-RankIndependentObs-065,
+3475716.3475783-007). A panel of a full grid whose title was not read takes
+the words at the place of the others' (`complete_titles`).
+Panels measured in two things stay apart, up their sides, at their right
+(2605.17119v1-005) or along lying bars (2612.26678v1-019), unless they are
+one column over the same names (Liao_Large-scale_Empirical_Study-011); so do
+panels whose title is the description of an axis (10.1515_lingvan-2022-
+0035-004) or a title's second line (2408.10327v1-008).
+
+Also one graph: panels one over another on one row of category names, each with a y
 description of its own, written in `x_top_coord` (2355585.2355594-011);
 untitled panels side by side of one size on one x scale of numbers, one x
 description, each with its own y description and the same legend repeated in
@@ -612,10 +643,18 @@ apart (2020.01.30.927558.full-030).
 
 Also one lattice (the user's figures of 2026-12-25):
 
-* six titled panels or more, lettered subfigures too, in three rows or more,
-  each row's y numbers written beside its first panel only, all on one y
-  scale and each on an x scale of its own (`lattice_names.
-  _titled_served_rows`, JSS2023_microservice_evolution-011);
+* titled panels, all titles different, lettered subfigures too, in rows and
+  columns, as tall as each other within a tenth, on number scales of their
+  own, with one x description and one y description for all or for each row
+  (at the row's start or beside each panel), a panel's own title and words
+  in brackets left out of the comparison; all the like panels of the figure
+  or none (`lattice_names._titled_panels`: opeq-012, 770400a167-006,
+  GovernmentPurchasesPlant-LevelPro_preview-029, 21584_ProofOptimizer_
+  Training_-007, Maj-Petr_PhD-071, JSS2023_microservice_evolution-011).
+  With no descriptions at all: six or more on one x scale, or eight;
+* a grid whose columns are headed by quantities ("90nm") and whose rows have
+  level names at their left (`lattice_names._margin_names`,
+  Memory_systems_cacheDRAMdisk-895);
 * fewer panels than a row holds, titled and of one size, set in the middle
   under the full rows (`lattice._centred_rows`, NameRecall22ICPC-006: three
   over two);
@@ -624,7 +663,7 @@ Also one lattice (the user's figures of 2026-12-25):
   (`lattice_names._one_legend`, Rodrigues_PhD-169: three rows of two);
 * titled panels side by side on the same scales both ways with one x
   description, nothing written in any, each with a y description of its own:
-  two measures of the same categories (`lattice_names._titled_measures`,
+  two measures of the same categories (`lattice_names._titled_panels`,
   s10664-023-10339-2-019).
 
 ### 10.3 Polar, radar and ternary charts
@@ -707,7 +746,8 @@ goes.
   radius or side, within 3% past its edge) are its points; in polar and
   radar charts so are the corners of the data lines and filled polygons
   inside it (spanning 5% of the radius or more; not its grid, not a white
-  background, not a ring of another kind), a polygon's closing corner
+  background, not a ring of another kind, nor an axis drawn right across
+  the ring: stress-polar-axes), a polygon's closing corner
   left out, a polygon drawn filled and as its outline taken once (the
   outline), and a line with 80% of its corners on markers (within 1 pt or
   half the marker) left out: it joins them.  Series take the name of the
@@ -852,7 +892,7 @@ completes and arbitrates them without changing a well-read page's output.
   that no axis took. Over half the points outside, or labels off by over
   10%, is also warned of ("warning: page 1 graph 5: y labels off their
   scale by 45%: it may be misread"). What they found on the regression
-  set and how each was settled: claude/misreadings-2026-12-11.md.
+  set and how each was settled: the note misreadings-2026-12-11.md of the Project.
 * All of these are written at the end of the graph's line in the record
   of why each graph exists ("figure: ...", "checks: ..."); none changes
   the points.

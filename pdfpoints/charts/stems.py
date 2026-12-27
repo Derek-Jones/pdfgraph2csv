@@ -117,7 +117,7 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
     tol = _STEM_FOOT_PT
     edge = tolerance(_STEM_EDGE_PT, _STEM_EDGE_FRAC, w)
     xa = graph["x"]
-    tick_len = xa.get("tick_len") or 0.0
+    tick_len = xa["tick_len"]
     if tick_len > _STEM_TICK_FRAC * h:
         tick_len = 0.0          # (grid lines for ticks: no stem is told from a tick by them - f5eea0990eb8)
     labelled: list[float] = sorted(p for p, _ in xa.get("ticks", ()))
@@ -136,7 +136,7 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
 
     found: dict[tuple, Symbol] = {}                # (x, base, top) -> stem
     yax = graph["y"]
-    ya_line = yax["pos"] if yax.get("has_line") else None
+    ya_line = yax["pos"] if yax["has_line"] else None
     for p, seg in line_strokes(paths, open_only=True):
         a, b = seg
         if abs(a[0] - b[0]) > _STEM_UPRIGHT_PT:

@@ -18,9 +18,9 @@ from ...geometry import (
     polyline_distance,
     vertices,
 )
-from ...model import RGB, Box, LinePiece, LineSeries, Path, Point, Subpath
+from ...model import RGB, Box, LineSeries, Path, Point, Pt, StrokePiece, Subpath
 from ...spatial import PointGrid
-from .shared import SAME_POINT_PT
+from .shared import SAME_POINT_PT, level_trend, trend_bands
 
 # lines drawn alike: their colour, whether dashed, and stroke width
 _SeriesKey = tuple[Optional[RGB], bool, Optional[float]]   # (Optional: runs on Python 3.9)
@@ -31,11 +31,12 @@ _STAIR_SHORT_STEPS = 4   # 2d72549bc375 (pdf-stress): 4 alternating steps or mor
 _STAIR_SHORT_LEVEL_PT = 5.0  # each level 5 pt long or more (2d72549bc375: 130; langdon_2022_TELO-019: 1)
 
 
-def on_frame(pts: list[Point], rect: Box, tol: float) -> bool:
+def on_frame(pts: list[Point], rect: Box, tol: Pt) -> bool:
     """A polyline of axis-parallel strokes along the plot box's edges is the
     box's frame, no data (1209.1411v2-012: Origin draws each panel's axes
     as one open polyline round the plot, read as a black series with a
-    point at every corner)."""
+    point at every corner), its corner perhaps cut off by a slanted piece
+    under a point long (460-016: Acrobat's flattening of R's axes)."""
     x0, y0, x1, y1 = rect
     corners = sum(1 for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))
                   if any(abs(x - cx) <= tol and abs(y - cy) <= tol for x, y in pts))
@@ -43,9 +44,10 @@ def on_frame(pts: list[Point], rect: Box, tol: float) -> bool:
     # 2602.03839v2-029's 0/1 series - touches two)
     return corners >= _FRAME_CORNERS and \
         all(min(abs(x - x0), abs(x - x1), abs(y - y0), abs(y - y1)) <= tol for x, y in pts) and \
-        all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= SAME_POINT_PT for a, b in zip(pts, pts[1:]))
+        all(axis_aligned(a, b) or math.hypot(b[0] - a[0], b[1] - a[1]) <= _FRAME_CUT_PT for a, b in zip(pts, pts[1:]))
 
 
+_FRAME_CUT_PT = 1.0     # a cut corner under 1 pt long (460-016: 0.87)
 _FRAME_CORNERS = 3      # a frame polyline passes three of the plot's corners or more
 
 
@@ -208,6 +210,7 @@ def _straight_segs(sp: Subpath) -> bool:
 
 
 _SMOOTH_MIN = 5          # a smooth line: five curves or more
+_SMOOTH_UP_MIN = 50      # one running back along x but never down: 50 or more (fmcad-2016-proceedings page 83: 2407)
 
 
 def _smooth_through_points(sp: Subpath) -> bool:
@@ -217,12 +220,18 @@ def _smooth_through_points(sp: Subpath) -> bool:
     segment a curve, the joints running strictly one way along x (a
     function's plot: circles and arcs turn back).  Its joints are its
     points.  Straight pieces may stand among the curves (variability-ibm-
-    2006-002's white trajectory B: 6 curves, 13 lines)."""
+    2006-002's white trajectory B: 6 curves, 13 lines).  Or strictly one
+    way up, in a long chain: a cumulative count, one curve to each count,
+    that Excel's smoothing sends back a little along x (fmcad-2016-
+    proceedings page 83)."""
     if len(sp.segs) < _SMOOTH_MIN or not any(seg[0] == "c" for seg in sp.segs):
         return False
-    xs = [sp.start[0]] + [seg[-1][0] for seg in sp.segs]
-    steps = [b - a for a, b in zip(xs, xs[1:])]
-    return all(d > 0 for d in steps) or all(d < 0 for d in steps)
+    for k in (0, 1) if len(sp.segs) >= _SMOOTH_UP_MIN else (0,):
+        at = [sp.start[k]] + [seg[-1][k] for seg in sp.segs]
+        steps = [b - a for a, b in zip(at, at[1:])]
+        if all(d > 0 for d in steps) or all(d < 0 for d in steps):
+            return True
+    return False
 
 
 _CLIP_INSIDE_PT = 3.0  # 2309.04414v1-003: a clip inside the plot box by 3 pt or less is the box's (2.8)
@@ -231,7 +240,7 @@ _CLIP_INSIDE_PT = 3.0  # 2309.04414v1-003: a clip inside the plot box by 3 pt or
 _CLIP_OWN_PT = 2.0   # a clip's side at the line's own reach within 2 pt, its stroke's half width (f9b83748c7b0: 1.2)
 
 
-def _clipped_to(p: Path, rect: Box, tol: float) -> bool:
+def _clipped_to(p: Path, rect: Box, tol: Pt) -> bool:
     """Was the path drawn clipped to the plot box (within tol, or a side
     inside it by up to 3 pt: 2309.04414v1-003's panels B to D, their x
     lines run on left of the y axis by a minor tick, the box with them,
@@ -294,7 +303,7 @@ _GAP_ROUND_FRAC = 0.05     # within a twentieth of the gap (0.001)
 _DOT_TURNS_FRAC = 0.1      # a dotted line's dots nearer each other across a sharp corner: a tenth of the gaps at most (7 of 230)
 
 
-def _corner_between(a: list[Point], b: list[Point], gap: float) -> Point | None:
+def _corner_between(a: list[Point], b: list[Point], gap: Pt) -> Point | None:
     """Where dash a run on and dash b run back meet, when the way round by
     there is as long as the line's gaps (pdf-stress seed 13's 7d7c758fc028);
     None else."""
@@ -308,7 +317,7 @@ def _corner_between(a: list[Point], b: list[Point], gap: float) -> Point | None:
     return v
 
 
-def _dots(ps: list[LinePiece]) -> bool:
+def _dots(ps: list[StrokePiece]) -> bool:
     """Are the pieces the dots of a dotted line, each drawn right after the
     one before (ISSRE21-006's "6": across a peak two dots stand less than
     half a gap apart)?"""
@@ -316,7 +325,7 @@ def _dots(ps: list[LinePiece]) -> bool:
         all(b["idx"] - a["idx"] <= 1 for a, b in zip(ps, ps[1:]))
 
 
-def _chain_stroked_dashes(pieces: list[LinePiece], rect: Box | None) -> list[LinePiece]:
+def _chain_stroked_dashes(pieces: list[StrokePiece], rect: Box | None) -> list[StrokePiece]:
     """Dashed lines whose dashes are stroked one by one (Sovinsky-paper-017:
     PDF-XChange prints Stata's dashed line as one two-point stroke per dash,
     a dash bent at a corner as two strokes that touch).  The pieces of one
@@ -335,10 +344,10 @@ def _chain_stroked_dashes(pieces: list[LinePiece], rect: Box | None) -> list[Lin
     if rect is None:
         return pieces
     big = max(rect[2] - rect[0], rect[3] - rect[1])
-    groups: dict[tuple[RGB | None, bool, float | None], list[LinePiece]] = {}
+    groups: dict[tuple[RGB | None, bool, float | None], list[StrokePiece]] = {}
     for pc in pieces:
         groups.setdefault((pc["rgb"], pc["dashed"], pc["width"]), []).append(pc)
-    out: list[LinePiece] = []
+    out: list[StrokePiece] = []
     ends = []                               # (the chains, with their gaps' length)
     for ps, several in [(run, len(runs) > 1) for runs in map(_line_by_line, groups.values()) for run in runs]:
         breaks = [math.dist(a["pts"][-1], b["pts"][0]) for a, b in zip(ps, ps[1:])]
@@ -380,7 +389,7 @@ def _chain_stroked_dashes(pieces: list[LinePiece], rect: Box | None) -> list[Lin
         # read at the other lines' x values: ISSRE21-006)
         if several and not dots:
             pts = _corners_only(pts)
-        chain: LinePiece = {**ps[0], "pts": pts, "dashed": True, "width": None, "idx": ps[0]["idx"],
+        chain: StrokePiece = {**ps[0], "pts": pts, "dashed": True, "width": None, "idx": ps[0]["idx"],
                             "pieces": len(pts) - 1,        # (every dash and gap a segment of its own)
                             "flat": all(axis_aligned(a, b) for a, b in zip(pts, pts[1:]))}
         out.append(chain)
@@ -392,7 +401,7 @@ def _chain_stroked_dashes(pieces: list[LinePiece], rect: Box | None) -> list[Lin
 _ENDS_MIN = 3            # three other lines or more end at that x (4 of the 8)
 
 
-def _ends_in_gaps(chains: list[tuple[LinePiece, float]]) -> None:
+def _ends_in_gaps(chains: list[tuple[StrokePiece, float]]) -> None:
     """A dashed line whose last dash ends less than a gap short of the x
     where other lines end, itself ends there, in its gap (pdf-stress seed
     13's 7d7c758fc028: 0.14 pt short, read 3.75 for 3.83)."""
@@ -457,7 +466,7 @@ _GAPS_SHARE = 0.5        # half the breaks between them gaps or more (0.93)
 _LINES_SHARE = 0.9       # nine tenths of the dashes in runs long enough (7d7c758fc028: all but 3 of 2500)
 
 
-def _line_by_line(ps: list[LinePiece]) -> list[list[LinePiece]]:
+def _line_by_line(ps: list[StrokePiece]) -> list[list[StrokePiece]]:
     """The dashes of several lines of one colour and width, drawn one line
     after another, line by line: cut where a break is longer than the gaps
     (pdf-stress seed 13's 7d7c758fc028, eight black dashed lines); all
@@ -478,7 +487,7 @@ def _line_by_line(ps: list[LinePiece]) -> list[list[LinePiece]]:
     return runs
 
 
-def _dashes_across(ps: list[LinePiece]) -> bool:
+def _dashes_across(ps: list[StrokePiece]) -> bool:
     """Do more than a quarter of the pieces (those long enough to have a
     direction) turn by more than _DASH_ALONG_DEG into the gap after them?"""
     judged = across = 0
@@ -615,10 +624,23 @@ def _ends_out(pts: list[Point], inside: Callable[[Point], bool]) -> bool:
     return all(flags[i:j + 1])
 
 
-def _stroked_pieces(paths: list[Path], rect: Box | None, tol: float,
-                    inside: Callable[[Point], bool]) -> list[LinePiece]:
+_BEHIND_MIN = 3        # pdf-stress seed 23, bae8c3ef4dc7: a line behind a legend: three vertices or more beside it (6)
+_BEHIND_FRAC = 0.5     # and half of all or more (0.86)
+
+
+def _behind_a_box(pts: list[Point], n_in: int, rect: Box | None, tol: Pt) -> bool:
+    """Does a line, most of its vertices in the open plot (`n_in`), run on
+    behind a box in it, a legend painted over it (bae8c3ef4dc7, a line of
+    seven lost for one vertex)?"""
+    return rect is not None and n_in >= max(_BEHIND_MIN, _BEHIND_FRAC * len(pts)) and \
+        all(rect[0] - tol <= x <= rect[2] + tol and rect[1] - tol <= y <= rect[3] + tol for x, y in pts)
+
+
+def _stroked_pieces(paths: list[Path], rect: Box | None, tol: Pt,
+                    inside: Callable[[Point], bool]) -> list[StrokePiece]:
     """The open stroked polylines that may be data lines, or pieces of one."""
-    pieces: list[LinePiece] = []
+    pieces: list[StrokePiece] = []
+    bands = trend_bands(paths)
     for p in paths:
         if not p.stroke or p.fill:
             continue
@@ -628,7 +650,7 @@ def _stroked_pieces(paths: list[Path], rect: Box | None, tol: float,
                 continue
             pts = vertices(sp)
             n_in = sum(1 for q in pts if inside(q))
-            if n_in < len(pts) and not clipped and not _ends_out(pts, inside):
+            if n_in < len(pts) and not clipped and not _ends_out(pts, inside) and not _behind_a_box(pts, n_in, rect, tol):
                 # (a line may run out of the plot at its ends, unclipped:
                 # s41586-025-09215-4-005's panel b, its layer-0 points 3.3
                 # pt left of the y axis drawn outward, and panel c's, below
@@ -650,14 +672,16 @@ def _stroked_pieces(paths: list[Path], rect: Box | None, tol: float,
             if flat and clipped and len(pts) >= _LEVEL_CURVE_MIN and \
                     all(abs(q[1] - pts[0][1]) <= SAME_POINT_PT for q in pts):
                 flat = False
+            if flat and level_trend(pts, p.stroke_rgb, bands):
+                flat = False
             # (a stroke with a dash pattern is a dashed line, apart from the
             # solid ones of its colour: 640000.640010-007's dotted "Actual
             # Output" curves, dash 0.646 0.646, beside the solid "Model
             # Output" ones)
             dash = list(p.dash or ())          # (floats: Interpreter._dash)
-            piece: LinePiece = {"pts": pts, "rgb": p.stroke_rgb, "dashed": True, "width": None, "idx": p.idx,
+            piece: StrokePiece = {"pts": pts, "rgb": p.stroke_rgb, "dashed": True, "width": None, "idx": p.idx,
                                 "clip": p.clip if clipped else None, "seen": n_in >= 2, "flat": flat,
-                                "pieces": 1}
+                                "pieces": 1, "last": p.idx}
             if dash and any(d > 0 for d in dash):
                 piece["dash_lens"] = dash[0::2]
             else:
@@ -668,7 +692,7 @@ def _stroked_pieces(paths: list[Path], rect: Box | None, tol: float,
     return pieces
 
 
-def stroked_lines(paths: list[Path], inside: Callable[[Point], bool], rect: Box | None = None, tol: float = 1.0) -> list[LinePiece]:
+def stroked_lines(paths: list[Path], inside: Callable[[Point], bool], rect: Box | None = None, tol: Pt = 1.0) -> list[StrokePiece]:
     """Open stroked polylines inside the plot, not all axis-parallel,
     joined where they continue each other (same colour and width).
 
@@ -691,11 +715,11 @@ def stroked_lines(paths: list[Path], inside: Callable[[Point], bool], rect: Box 
 
     pieces = _chain_stroked_dashes(pieces, rect)
 
-    def out_of_clip(pc: LinePiece, q: Point) -> bool:
+    def out_of_clip(pc: StrokePiece, q: Point) -> bool:
         c = pc["clip"]
         return c is not None and not inside_rect(c, q[0], q[1], _JOIN_PT)
 
-    def cut_pair(a: LinePiece, b: LinePiece) -> bool:
+    def cut_pair(a: StrokePiece, b: StrokePiece) -> bool:
         return out_of_clip(a, a["pts"][-1]) and out_of_clip(b, b["pts"][0]) and (
             abs(a["pts"][-1][0] - b["pts"][0][0]) <= _JOIN_PT or abs(a["pts"][-1][1] - b["pts"][0][1]) <= _JOIN_PT)
 
@@ -712,7 +736,7 @@ def stroked_lines(paths: list[Path], inside: Callable[[Point], bool], rect: Box 
     # apart in `recent` - ThomasBockPhD-073's 49 000 plus markers on one
     # spot, each two strokes: every stroke tried every earlier one ending
     # there, 112 million tries, over 2 minutes)
-    series: list[LinePiece] = []
+    series: list[StrokePiece] = []
     # (by colour and width)
     heads: dict[_SeriesKey, PointGrid[int]] = {}
     tails: dict[_SeriesKey, PointGrid[int]] = {}

@@ -4,7 +4,6 @@ glyph names say nothing (read.fonts)."""
 from __future__ import annotations
 
 import io
-import logging
 import re
 from collections.abc import Iterable
 from typing import Any
@@ -118,9 +117,6 @@ def simple_tt_outlines(spec: FontSpec) -> tuple[dict[int, list[list[tuple[float,
         if not isinstance(st, PDFStream):
             return None
         from fontTools.ttLib import TTFont
-        # (fontTools warns of subsets' zero timestamps on reading the head
-        # table: not the reader's to report)
-        logging.getLogger("fontTools").setLevel(logging.ERROR)
         tt = TTFont(io.BytesIO(st.get_data()))
         order = tt.getGlyphOrder()
         gid_of = {n: i for i, n in enumerate(order)}

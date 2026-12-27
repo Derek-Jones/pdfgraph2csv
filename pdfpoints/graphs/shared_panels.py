@@ -19,7 +19,7 @@ from ..geometry import (
     subpath_bbox,
     width,
 )
-from ..model import Axis, Box, GraphGeometry, Line, Path, Text
+from ..model import Axis, Box, GraphGeometry, Line, Path, Pt, Text
 from ..panel_grid import covered_by_half
 from ..scope import once_a_page
 from ..spatial import PointGrid, SortedIndex
@@ -87,7 +87,7 @@ def add_panel_graphs(graphs: list[GraphGeometry], axes: list[Axis], paths: list[
     hl_at = SortedIndex(hl, key=lambda ln: ln[2])
     vl_at = SortedIndex(vl, key=lambda ln: ln[2])
 
-    def covered(lines: SortedIndex[Line], pos: float, lo: float, hi: float, tol: float = _PANEL_COVER_PT) -> bool:
+    def covered(lines: SortedIndex[Line], pos: float, lo: float, hi: float, tol: Pt = _PANEL_COVER_PT) -> bool:
         """Is there a frame line at `pos` running at least from lo to hi?"""
         return any(l0 <= lo + tol and l1 >= hi - tol for l0, l1, _pp in lines.between(pos - tol, pos + tol))
 
@@ -295,7 +295,7 @@ def _open_panel(r: Box, ya: Axis, xs: list[Axis], hl: list[Line], vl: list[Line]
     side = [pp for l0, l1, pp in vl if abs(pp - x0) <= e and l0 <= y0 + e and l1 >= y1 - e]
     if not foot or not side:
         return False
-    ticks = list(ya.get("tick_pos") or ())
+    ticks = list(ya["tick_pos"])
     return any(b["orient"] == "y" and any(abs(b["pos"] - pp) <= 1.0 for pp in side) and
-               sum(1 for t in b.get("tick_pos") or () if any(abs(t - u) <= 1.0 for u in ticks)) >= 2
+               sum(1 for t in b["tick_pos"] if any(abs(t - u) <= 1.0 for u in ticks)) >= 2
                for b in page.axis_facts.bare_axes)

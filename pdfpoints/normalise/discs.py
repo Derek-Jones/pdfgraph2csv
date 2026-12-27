@@ -7,7 +7,7 @@ the drawing.
 from __future__ import annotations
 
 from ..geometry import bbox_of, exact_sum, is_polygon, polygon_area, union_box, vertices
-from ..model import Box, Path, Point
+from ..model import Box, Path, Point, Pt
 from ..shapes import disc_subpath
 from ..spatial import PointGrid
 
@@ -34,14 +34,19 @@ def strip_discs_as_paths(paths: list[Path]) -> list[Path]:
     discs = _strip_disc_runs(paths)
     if not discs:
         return paths
+    return _with_discs(paths, [([p for p, _, _ in run], disc) for run, disc in discs], "strip disc")
+
+
+def _with_discs(paths: list[Path], discs: list[tuple[list[Path], tuple[float, float, float, float, float]]], rebuilt: str) -> list[Path]:
+    """The paths with each disc's (cx, cy, size, width, height) pieces
+    replaced by one filled circle, in the first piece's place and colour."""
     first_of: dict[int, Path] = {}
     gone: set[int] = set()
-    for run, (cx, cy, size, w, h) in discs:
-        first: Path = run[0][0]
-        sp = disc_subpath(cx, cy, size, w, h)
-        disc = first.replace(subpaths=[sp], fill=True, stroke=False, rebuilt="strip disc")
-        first_of[first.idx] = disc
-        gone.update(p.idx for p, _, _ in run)
+    for run, sizes in discs:
+        first = run[0]
+        first_of[first.idx] = first.replace(subpaths=[disc_subpath(*sizes)], fill=True, stroke=False, rebuilt=rebuilt,
+                                            fill_rgb=first.fill_rgb if first.fill else first.stroke_rgb)
+        gone.update(p.idx for p in run)
     return [first_of.get(p.idx, p) for p in paths if p.idx not in gone or p.idx in first_of]
 
 
@@ -121,16 +126,7 @@ def pixel_discs_as_paths(paths: list[Path]) -> list[Path]:
     marks = _pixel_disc_runs(paths)
     if not marks:
         return paths
-    first_of: dict[int, Path] = {}
-    gone: set[int] = set()
-    for run, (cx, cy, size, w, h) in marks:
-        first = run[0]
-        sp = disc_subpath(cx, cy, size, w, h)
-        disc = first.replace(subpaths=[sp], fill=True, stroke=False, fill_rgb=first.stroke_rgb,
-                             rebuilt="pixel disc")
-        first_of[first.idx] = disc
-        gone.update(p.idx for p in run)
-    return [first_of.get(p.idx, p) for p in paths if p.idx not in gone or p.idx in first_of]
+    return _with_discs(paths, marks, "pixel disc")
 
 
 def _pixel_piece(p: Path) -> Box | None:
@@ -241,10 +237,10 @@ def _pixel_disc_runs(paths: list[Path]) -> list[tuple[list[Path], tuple[float, f
     return [x for k, x in enumerate(out) if k not in joined]
 
 
-def _is_cap_box(b: Box, tol: float = 0.01) -> bool:
+def _is_cap_box(b: Box, tol: Pt = 0.01) -> bool:
     """A piece of no width or no height (its box `b`): a strip disc's end."""
     return b[2] - b[0] <= tol or b[3] - b[1] <= tol
 
 
-def _touch(a: Box, b: Box, tol: float = 0.05) -> bool:
+def _touch(a: Box, b: Box, tol: Pt = 0.05) -> bool:
     return a[0] - tol <= b[2] and b[0] - tol <= a[2] and a[1] - tol <= b[3] and b[1] - tol <= a[3]

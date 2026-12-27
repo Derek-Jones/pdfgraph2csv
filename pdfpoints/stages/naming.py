@@ -41,13 +41,14 @@ from ..naming.captionnames import caption_names, name_by_text_swatches
 from ..naming.datalabels import add_data_labels
 from ..naming.endnames import series_arrow_names, series_end_names
 from ..naming.legend import (
+    GreyKeys,
     SeriesNamer,
     find_page_legend,
     heading_patches,
     patch_swatches,
 )
 from ..naming.line_styles import name_by_line_style
-from ..naming.stack_order import stack_order_names
+from ..naming.stack_order import group_order_names, stack_order_names
 from ..options import Options
 from ..page import Page
 from ..parse import parse_number
@@ -98,8 +99,8 @@ def _key_line_colours(n: NamingRun) -> None:
             s.rgb = p.stroke_rgb
 
 
-# the markers a row of patches over a figure may name (heading_patches)
-_PATCH_NAMED = ("circle", "square", "triangle", "diamond", "plus", "cross", "star", "asterisk", "pentagon")
+# the markers (or bars) a row of patches over a figure may name (heading_patches)
+_PATCH_NAMED: tuple[Shape, ...] = ("circle", "square", "triangle", "diamond", "plus", "cross", "asterisk", "bar")
 
 
 def _swatches(n: NamingRun) -> None:
@@ -111,17 +112,18 @@ def _swatches(n: NamingRun) -> None:
     # (less those found as square markers already: 3297663.3310314-007's
     # keys, three of six drawn a hair less oblong)
     found = [s for s in n.symbols if s.shape in ("square", "rectangle")]
+
+    def known(s: Symbol) -> bool:
+        return any(o.idx == s.idx and abs(o.cx - s.cx) <= _KEY_LINE_IN_PT and abs(o.cy - s.cy) <= _KEY_LINE_IN_PT for o in found)
     n.symbols += [s for s in patch_swatches(n.it.paths, n.texts, n.graphs,
                                             [s for s in n.symbols if s.shape in ("bar", "area") or s.shape in BOX_SHAPES],
-                                            parts_of(n.page))
-                  if not any(o.idx == s.idx and abs(o.cx - s.cx) <= _KEY_LINE_IN_PT and abs(o.cy - s.cy) <= _KEY_LINE_IN_PT
-                             for o in found)]
-    # (or a row of patches over a figure of scatter plots, in their
-    # markers' colours: 2020.01.30.927558.full-029)
+                                            parts_of(n.page)) if not known(s)]
+    # (or a row of patches over a figure, in its markers' or bars'
+    # colours: 2020.01.30.927558.full-029, ipdps25-1-010)
     have = {s.idx for s in n.symbols if s.patch}
     n.symbols += [s for s in heading_patches(n.it.paths, n.texts, n.graphs,
                                              [s for s in n.symbols if s.shape in _PATCH_NAMED], parts_of(n.page))
-                  if s.idx not in have]
+                  if s.idx not in have and not known(s)]
 
 
 def _past_caption(n: NamingRun) -> None:
@@ -201,14 +203,6 @@ def _page_legend(n: NamingRun) -> None:
         print(f"[debug] legend keys: {sorted(set(n.legend.labels()))}", file=sys.stderr)
 
 
-_FACTOR_LEVEL_PT = 3.0    # samples and markers of one legend row: level within 3 pt (2609.37725v1-026: 0.0)
-_FACTOR_GREY = 0.05       # a grey marker: channels within 0.05
-_FACTOR_COLOURED = 0.2    # a coloured sample: over 0.2 apart
-_FACTOR_SAME = 0.01       # a point of its colour: each channel within 0.01
-_FACTOR_NAME_EMS = 2.0    # its name within 2 font sizes right of it
-_FACTOR_MIN = 2           # two colours and two shapes or more
-
-
 def _line_styles(n: NamingRun) -> None:
     """Markers alike but for their line, solid or dashed, named by it."""
     if n.legend:
@@ -221,42 +215,12 @@ def _boxed_names(n: NamingRun) -> None:
     name_by_boxes(n.symbols, n.texts, parts_of(n.page).rects, n.graphs)
 
 
-def _two_factor_names(n: NamingRun) -> None:
-    """A legend row over plots that names colours by plain line samples and
-    shapes by grey markers: a point takes both names, "CLM, W/ FLOPs
-    Reward" (2609.37725v1-026's Figure 21: blue and pink samples, a grey
-    circle and a grey square; its points had no name)."""
-    def grey(rgb: RGB) -> bool:
-        return max(rgb) - min(rgb) <= _FACTOR_GREY
-    keys = [(s, lab) for s, lab in n.legend.items() if s.shape in _PATCH_NAMED and (rgb := s.rgb) is not None and
-            grey(rgb) and lab and parse_number(lab) is None]
-    for first, _lab in keys:
-        row = [(s, lab) for s, lab in keys if abs(s.cy - first.cy) <= _FACTOR_LEVEL_PT]
-        shapes = {(s.shape, bool(s.filled)): lab for s, lab in row}
-        if row[0][0] is not first or len(shapes) < _FACTOR_MIN or len(shapes) != len(row):
-            continue
-        y = first.cy
-        colours: dict[RGB, str] = {}
-        for sm in legend_samples(n.it.paths):
-            b, rgb = sm.outline, sm.rgb
-            if rgb is None or max(rgb) - min(rgb) <= _FACTOR_COLOURED or abs(mid_y(b) - y) > _FACTOR_LEVEL_PT or \
-                    any(b[0] <= s.cx <= b[2] and abs(s.cy - y) <= _FACTOR_LEVEL_PT for s in n.symbols):
-                continue
-            beside = [t for t in n.texts if t.text.strip() and t.value is None and not t.rotated and
-                      abs(mid_y(t.bbox) - y) <= _FACTOR_LEVEL_PT and 0 <= t.bbox[0] - b[2] <= _FACTOR_NAME_EMS * t.size]
-            if beside:
-                colours[rgb] = min(beside, key=lambda t: t.bbox[0]).text.strip()
-        if len(set(colours.values())) < _FACTOR_MIN:
-            continue
-        under = [g for g in n.graphs if 0 <= y - g["rect"][3] <= g["rect"][3] - g["rect"][1]]
-        for s in n.symbols:
-            if s in n.legend or s.series_name or (rgb := s.rgb) is None or \
-                    not any(n.graph_of(s) is g for g in under):
-                continue
-            shape = shapes.get((s.shape, bool(s.filled)))
-            colour = next((nm for c, nm in colours.items() if all(abs(p - q) <= _FACTOR_SAME for p, q in zip(c, rgb))), None)
-            if shape and colour:
-                s.series_name = f"{colour}, {shape}"
+def _grey_keys(n: NamingRun) -> None:
+    """Points, lines and bands named by a legend whose keys are grey: its
+    shapes, and the coloured samples beside them (naming.legend.grey_keys)."""
+    names = GreyKeys(n.symbols, n.legend, n.graphs, n.texts, n.it.paths, n.graph_of)
+    names.two_factors()
+    names.shapes_alone()
 
 
 _NOTE_REACH_EMS = 1.0   # an arrow starting within its size of a note's words (pdf-stress seed 20, ab0e3a1327f1: 0.2)
@@ -264,6 +228,7 @@ _NOTE_MIN_EMS = 1.5     # over 1.5 of their size long (4.5)
 _NOTE_TIP_PT = 1.0      # its head's tip on its end within 1 pt (0.0)
 _NOTE_HEAD_STEPS = 3    # drawn within three steps of it (1)
 _NOTE_HEAD_EMS = 1.5    # and no larger than 1.5 of their size (not the legend's own box: horowitz2014-004)
+_NOTE_COLUMN_PT = 0.3   # keys one under another: within 0.3 pt (0.0)
 _NOTE_KEY_EMS = 3.0     # the "key" within 3 of their size left of them
 
 
@@ -287,6 +252,10 @@ def _drop_note_keys(legend: dict[int, str], symbols: list[Symbol], texts: list[T
     straight = [p for p in straight if not in_key(p)]
     for i, label in legend.items():
         s = symbols[i]
+        # (one of a column of keys is no point: pdf-stress seed 23's
+        # bae33bb7e953, error bars behind the legend for arrows)
+        if any(v != label and abs(symbols[j].cx - s.cx) <= _NOTE_COLUMN_PT for j, v in legend.items()):
+            continue
         note = next((t for t in texts if t.text.strip() == label.strip() and not t.rotated and
                      0 <= t.bbox[0] - s.cx <= _NOTE_KEY_EMS * t.size and
                      t.bbox[1] - t.size <= s.cy <= t.bbox[3] + t.size), None)
@@ -505,8 +474,17 @@ def _value_column(n: NamingRun) -> None:
 
 def _series_namer(n: NamingRun) -> None:
     """Each symbol's series name, from the legend, the line legends and the
-    names at series' ends (legend.namer)."""
+    names at series' ends (legend.namer); bars side by side whose looks are
+    not told apart by their place in the group (naming.stack_order)."""
     n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
+    keys = [(s, lab) for s, lab in n.legend.items() if lab and s.shape in ("square", "rectangle")]
+    if len(keys) < 2:
+        return
+    named = {id(s): n.namer.name(s, n.graph_of(s)) for s in n.symbols if s.shape == "bar"}
+    if (more := group_order_names(n.graphs, n.symbols, keys, named)):
+        for k, v in more.items():
+            n.line_names.setdefault(k, v)
+        n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
 
 
 _SAMPLE_NAME_EMS = 1.5   # pdf-stress seed 20, d45c70a1be3c: a legend's name within 1.5 font sizes after its sample (0.8)
@@ -553,7 +531,7 @@ def _bar_lists(n: NamingRun) -> None:
 
 NAMING_STEPS: list[NamingStep] = [Step(name, fn, fn.__doc__) for name, fn in (
     ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend), ("line_styles", _line_styles), ("boxed_names", _boxed_names),
-    ("two_factor_names", _two_factor_names),
+    ("grey_keys", _grey_keys),
     ("end_names", _end_names), ("data_labels", _data_labels), ("bar_end_pairs", _bar_end_pairs),
     ("joined_labels", _joined_label_names),
     ("value_column", _value_column),

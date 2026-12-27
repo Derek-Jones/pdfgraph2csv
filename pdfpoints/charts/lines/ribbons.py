@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import NamedTuple
 
+from ...colours import is_coloured
 from ...geometry import bbox_of, exact_sum, flatten_subpath, polygon_area
 from ...model import RGB, Box, GraphOut, Path, Point
 from ...model.basic import resolve_named_tuple
@@ -16,7 +17,7 @@ LINE_WIDTH_PT = (0.1, 1.5)    # a line's width (Fine_grainedDataSetAndAnalysi-03
 _LONG_WIDTHS = 8          # a ribbon: half its outline 8 widths long or more (a square tile: 4)
 BLEND_OFF = 0.02          # a blend within 0.02 a channel of what the two colours give (0.005)
 _ALPHA = (0.3, 0.95)      # each line's opacity (0.7)
-COLOURED = 0.1            # a colour, no grey: its channels 0.1 apart or more
+_ROOM_MIN = 0.1           # the colour under is no near-white: a channel 0.1 from white or more
 
 
 class Piece(NamedTuple):
@@ -38,7 +39,7 @@ def ribbon_pieces(graph: GraphOut, paths: list[Path], greys: bool = False) -> tu
     thin = long = total = 0.0
     for p in paths:
         rgb = p.fill_rgb
-        if not p.fill or p.stroke or rgb is None or not greys and max(rgb) - min(rgb) < COLOURED:
+        if not p.fill or p.stroke or rgb is None or not greys and not is_coloured(rgb):
             continue
         for sp in p.subpaths:
             pts = flatten_subpath(sp)
@@ -64,7 +65,7 @@ def blend_share(c: RGB, under: RGB, over: RGB) -> float | None:
     + a k.)  The share of what is under that shows, 1 - a, or None."""
     room = [1 - u for u in under]
     gone = [o - v for o, v in zip(over, c)]
-    if max(room) < COLOURED:
+    if max(room) < _ROOM_MIN:
         return None
     share = exact_sum(g * r for g, r in zip(gone, room)) / exact_sum(r * r for r in room)
     fits = 1 - _ALPHA[1] <= share <= 1 - _ALPHA[0] and all(abs(g - share * r) <= BLEND_OFF for g, r in zip(gone, room))

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,Project P1,1,The charts show the effort of new tasks created during the project implementation.,,Excel,256,2014.17,2021.5,0,3000

@@ -6,11 +6,12 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from ...colours import is_grey
 from ...geometry import (
     median,
     subpath_bbox,
 )
-from ...model import RGB, Path, Symbol
+from ...model import RGB, Path, Pt, Symbol
 from ...spatial import PointGrid, SortedIndex
 
 _TINT_MIX_TOL = 0.08   # a pale tint: its whiteness-mix ratios agree within 0.08
@@ -19,7 +20,7 @@ _TINT_COLOURED = 0.05  # a base colour at least 0.05 from white
 _TINT_MIN_MIX = 0.3    # a tint mixes in 30% white or more
 
 
-def _tint_of(light: RGB | None, base: RGB | None, tol: float = _TINT_MIX_TOL) -> bool:
+def _tint_of(light: RGB | None, base: RGB | None, tol: Pt = _TINT_MIX_TOL) -> bool:
     """Is colour `light` the colour `base` mixed with white (each channel
     the same fraction of the way to white, at least 0.3 of it: a face is
     plainly lighter - small dots of one colour beside bigger ones are a
@@ -231,7 +232,6 @@ def _symbol_paint(s: Symbol) -> RGB | None:
 
 _RING_PIECE_MAX_SIZES = 1.2  # pieces of a ring lie within 1.2 of its size
 _TINT_TOL = 0.005            # a colour no lighter than another, channel by channel, within 0.005
-_GREY_SPREAD = 0.05          # a colour whose channels differ by more than 0.05 is no grey
 
 
 _RingPiece = tuple[float, float, float, float, RGB, int]   # a piece's middle, its width and height, its colour, its path's drawing step
@@ -268,7 +268,7 @@ def _ring_colour(face: Symbol, size: float, pieces: SortedIndex[_RingPiece]) -> 
             if not any(d != c and all(a <= b + _TINT_TOL for a, b in zip(c, d)) for d in area)]
     # (the grey lines joining the points cross the rings: a grey is the
     # ring's colour only when nothing coloured is there)
-    coloured = [c for c in pure if max(c) - min(c) > _GREY_SPREAD]
+    coloured = [c for c in pure if not is_grey(c)]
     pure = coloured or pure
     if not pure:
         return None

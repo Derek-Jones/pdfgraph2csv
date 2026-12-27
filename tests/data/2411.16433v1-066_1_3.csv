@@ -1,10 +1,18 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,3,bar,,0,DT1,0.0525123803047,gainsboro,#e5d8d1
-1,3,bar,,0,N1,-0.0116797590939,gainsboro,#dbdcde
-1,3,bar,,0,V1,-0.0650693911412,gainsboro,#d1dae9
-1,3,bar,,0,DT2,0.0632623232704,gainsboro,#e7d7ce
-1,3,bar,,0,N2,-0.1323302695003,powderblue,#c4d5f3
-1,3,bar,,0,P1,0.1176290239337,wheat,#efcfbf
-1,3,bar,,0,DT3,0.0065317318801,gainsboro,#dedcdb
-1,3,bar,,0,N3,-0.0459498252966,gainsboro,#d5dbe5
-1,3,bar,,0,.,-0.0591923078118,gainsboro,#d2dbe8
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,3,bar,,0,DT1,A. w-PE(PO) (s-PE: -0.07),0.0525123803047,gainsboro,#e5d8d1
+1,3,bar,,0,N1,A. w-PE(PO) (s-PE: -0.07),-0.0116797590939,gainsboro,#dbdcde
+1,3,bar,,0,V1,A. w-PE(PO) (s-PE: -0.07),-0.0650693911412,gainsboro,#d1dae9
+1,3,bar,,0,DT2,A. w-PE(PO) (s-PE: -0.07),0.0632623232704,gainsboro,#e7d7ce
+1,3,bar,,0,N2,A. w-PE(PO) (s-PE: -0.07),-0.1323302695003,powderblue,#c4d5f3
+1,3,bar,,0,P1,A. w-PE(PO) (s-PE: -0.07),0.1176290239337,wheat,#efcfbf
+1,3,bar,,0,DT3,A. w-PE(PO) (s-PE: -0.07),0.0065317318801,gainsboro,#dedcdb
+1,3,bar,,0,N3,A. w-PE(PO) (s-PE: -0.07),-0.0459498252966,gainsboro,#d5dbe5
+1,3,bar,,0,.,A. w-PE(PO) (s-PE: -0.07),-0.0591923078118,gainsboro,#d2dbe8
+1,3,bar,,0,DT1,B. w-PE(DO) (s-PE: 1.32),-0.0525124457853,gainsboro,#d4dbe6
+1,3,bar,,0,N1,B. w-PE(DO) (s-PE: 1.32),0.0116798012292,gainsboro,#dedcdb
+1,3,bar,,0,V1,B. w-PE(DO) (s-PE: 1.32),0.0650694811059,gainsboro,#e8d6cc
+1,3,bar,,0,DT2,B. w-PE(DO) (s-PE: 1.32),-0.0628459630706,gainsboro,#d2dbe8
+1,3,bar,,0,N2,B. w-PE(DO) (s-PE: 1.32),0.3191461586431,lightsalmon,#f7a889
+1,3,bar,,0,DT3,B. w-PE(DO) (s-PE: 1.32),0.5147672696257,coral,#e57058
+1,3,bar,,0,N3,B. w-PE(DO) (s-PE: 1.32),0.2817950493961,burlywood,#f7b093
+1,3,bar,,0,.,B. w-PE(DO) (s-PE: 1.32),0.2445945545714,burlywood,#f7b99e

@@ -1,3 +1,2 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
-1,1,CV: 2.04%,7,"(RQ2) Example of the generated serverless function performance. The left part shows 50 data points obtained in cold starts for Func22 and Func2. The right part is the violin plot, whose thickness is proportional to the probability density of the data.",,,50,1,49,67000,82000
-1,2,CV: 5.88%,7,"(RQ2) Example of the generated serverless function performance. The left part shows 50 data points obtained in cold starts for Func22 and Func2. The right part is the violin plot, whose thickness is proportional to the probability density of the data.",,,50,1,49,18000,30000
+1,1,CV: 2.04%,7,"(RQ2) Example of the generated serverless function performance. The left part shows 50 data points obtained in cold starts for Func22 and Func2. The right part is the violin plot, whose thickness is proportional to the probability density of the data.",,,100,1,49,18000,82000

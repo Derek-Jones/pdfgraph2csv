@@ -14,6 +14,7 @@ from typing import Any, Callable, NamedTuple
 from pdfminer.pdfpage import PDFPage
 
 from . import observe
+from .axes.logs import warn_not_log
 from .context import PRODUCER, SETTINGS
 from .geometry import path_bbox, transform_box
 from .graphs.facets import (
@@ -47,7 +48,6 @@ from .producers import (
     warn_version,
 )
 from .producers.fingerprint import graph_features, guess, page_features
-from .producers.habits import install_habits
 from .producers.profiles import current as producers_current
 from .producers.profiles import install as install_producers
 from .producers.recorded import PathsByX, graph_tool
@@ -79,6 +79,7 @@ from .stages.titles import (
     drop_title_marks,
     for_output,
     share_pair_titles,
+    share_row_labels,
 )
 from .stages.turned_parts import (
     TurnedFigures,
@@ -92,9 +93,6 @@ from .text.captions import find_figure_caption, text_lines
 from .thresholds import apply_overrides
 from .timing import timed
 from .untrusted import forget_tolerated, tolerated
-
-# the habits of single programs plugged into the analysis's step lists
-install_habits()
 
 
 def extract(pdf_path: str, pages: set[int] | None = None, inside_only: bool = False, max_frac: float = 0.1, debug: bool = False,
@@ -579,13 +577,14 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
         # (what its axes came to, and the why of the page's other parts)
         why = info.page_why.get(pno, []) + why
     warn_twin_unsure(pno, described, rows, pdf.warnings)
+    warn_not_log(pno, described, pdf.warnings)
     info.meta.extend(graph_meta(pno, described, rows))
     if info.habits:
         info.page_rules[pno] = list(run.tracer.fired)
-        info.habit_graphs.extend(graph_records(pno, described, rows, run.texts, info, page=page, habit=True))
+        info.habit_graphs.extend(graph_records(pno, described, info, page=page, habit=True))
     if info.json:
         info.page_why[pno] = why
-        info.json_graphs.extend(graph_records(pno, described, rows, run.texts, info, page=page))
+        info.json_graphs.extend(graph_records(pno, described, info, page=page))
     return rows
 
 
@@ -671,6 +670,7 @@ def _graph_rows(run: PageRun) -> list[Row]:
     # (lattices of panels, once titles are known: one graph each)
     by_x = page.index.get("paths by x", it.paths, lambda: PathsByX(it.paths))
     find_lattices(graphs, texts, by_x.between, page=page)
+    share_row_labels(graphs)
     run.symbols = drop_title_marks(run.symbols, graphs, texts)
     observe.found(page, "titles", graphs=graphs, texts=texts, symbols=run.symbols)
     # (the program is judged by the whole drawing, copies and all:
@@ -682,13 +682,14 @@ def _graph_rows(run: PageRun) -> list[Row]:
         x0, _, x1, _ = g["rect"]
         mine = by_x.between(x0 - _COLUMN_FRAC * (x1 - x0), x1 + _COLUMN_FRAC * (x1 - x0))
         g["tool"] = graph_tool(g, mine, it.glyph_symbols) or run.pdf.tool
-        g["tool_guess"], scores, evidence = score_tool(g["rect"], mine, it.texts, it.glyph_symbols)
+        guessed, scores, evidence = score_tool(g["rect"], mine, it.texts, it.glyph_symbols)
+        g["tool_guess"] = guessed
         # what pdf-habits.sh measured of the program that wrote the PDF
         # (producers.profiles): its accuracy decides the digits written
         g["producer"] = prof = graph_profile(g["rect"], mine, run.pdf.source)
         warn_point_loss(prof, run.pdf.warn)
         warn_version(prof, run.pdf.warn)
-        tick_figures(g, prof, g["tool_guess"], mine, moved_scales, run.pdf.warn)
+        tick_figures(g, prof, guessed, mine, moved_scales, run.pdf.warn)
         if prof is None and (run.info.json or run.info.habits):
             notes = coverage_notes(graph_source(g["rect"], mine) or run.pdf.source)
             if notes:

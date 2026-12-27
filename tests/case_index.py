@@ -269,6 +269,10 @@ def _hunks(diff: str) -> dict[str, tuple[set[int], set[int]]]:
     return out
 
 
+# files of numbers the program reads, and the function every use of one goes through
+_DATA = {"pdfpoints/letter_shapes.txt": "pdfpoints/letterforms.py:forms_like"}
+
+
 def changed_functions(rev: str) -> set[str] | None:
     """The functions changed since `rev` ("path:qualname"); None when a
     change is not to be told apart by function."""
@@ -280,6 +284,8 @@ def changed_functions(rev: str) -> set[str] | None:
     out: set[str] = set()
     shared: set[str] = set()
     for path, (old, new) in _hunks(diff.stdout).items():
+        if path in _DATA:
+            out.add(_DATA[path])
         if not path.endswith(".py"):
             continue
         if not path.startswith("pdfpoints/"):

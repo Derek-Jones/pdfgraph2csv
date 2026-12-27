@@ -29,6 +29,12 @@ CHECKING = bool(os.environ.get("PDFPOINTS_CHECK_MODEL"))
 # (checks.py: _NAMED_FACTS).
 
 # the direction of an axis; the kind of a graph's axes, second ones too
+# a float whose unit is said (tests/check_units.py reads the names): a
+# length on the page, and a plain number that multiplies one
+Pt = Annotated[float, "page points"]
+Ratio = Annotated[float, "a plain number"]
+
+Along = Literal["row", "column"]           # neighbouring panels: side by side, or one over the other
 Orient = Literal["x", "y"]
 AxisKey = Literal["x", "y", "x2", "y2"]
 # a side of a line: before it (left, below), after it, 0 for neither known

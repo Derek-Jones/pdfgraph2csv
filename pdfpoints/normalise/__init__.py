@@ -17,9 +17,6 @@ into one form, one module per way:
                  found in them copied back at the symbol stage
   stage          the steps in order (NORMALISERS) and the stage that runs
                  them on a page (normalise_page)
-
-A program's own habits are not here: they are producers.habits, which
-plug into the step lists of this layer and of the analysis.
 """
 
 from __future__ import annotations

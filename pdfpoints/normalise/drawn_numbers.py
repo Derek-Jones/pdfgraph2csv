@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import re
 
+from ..colours import is_coloured
 from ..geometry import (
     height,
     mid_x,
@@ -141,7 +142,7 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
             if w > 0 and w > _MINUS_ASPECT * h and not word:
                 bars.append((x0, y0, x1, y1))
                 ink = p.fill_rgb if p.fill else p.stroke_rgb
-                if ink is not None and max(ink) - min(ink) > _MINUS_COLOUR:
+                if ink is not None and is_coloured(ink):
                     inks[(x0, y0, x1, y1)] = ink
             elif h > 0 and h > _MINUS_ASPECT * w:
                 uprights.add((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)))
@@ -155,8 +156,10 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     for t in nums:
         s = t.size
         for gx in range(int((t.bbox[0] - _MINUS_BEFORE_EMS * s) // cell), int((t.bbox[0] + _MINUS_OVERLAP_EMS * s) // cell) + 1):
-            near.setdefault((gx, int(t.p0[1] // cell)), []).append(t)
-            near.setdefault((gx, int(t.p0[1] // cell) + 1), []).append(t)
+            # (every cell up to the minus's highest place: with two, numbers
+            # over 14 pt lost theirs - stress-excel-hbar-ticks twice as large)
+            for gy in range(int(t.p0[1] // cell), int((t.p0[1] + _MINUS_HI_EMS * s) // cell) + 1):
+                near.setdefault((gx, gy), []).append(t)
 
     def may_be_minus(b: Box) -> bool:
         x0, y0, x1, y1 = b

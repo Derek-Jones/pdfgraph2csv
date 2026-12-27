@@ -3,10 +3,10 @@ labels, scales, descriptions and strips, graded along x and y."""
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Literal
 
 from ..geometry import height, mid_x, mid_y, subpath_bbox, width
-from ..model import Axis, GraphText, Orient, Path, Text, text_of
+from ..model import Along, Axis, GraphText, Orient, Path, Text, text_of
 from ..panel_grid import Arrangement, arrange
 from .twin_axes import axis_title
 
@@ -74,7 +74,7 @@ def outer_scale(g: GraphText, k: Orient) -> bool:
     reach = max(OUTER_PT, OWN_AXIS_FRAC * span)
     # (beyond either side: an R lattice alternates its axes, every other
     # row labelled right of its last panel - lattice-panels)
-    return bool(a.get("shared")) or not a.get("labels") or a["pos"] < lo - reach or a["pos"] > hi + reach
+    return bool(a.get("shared")) or not a["labels"] or a["pos"] < lo - reach or a["pos"] > hi + reach
 
 
 def panel_description(g: GraphText, texts: list[Text], k: Orient) -> str:
@@ -149,17 +149,18 @@ def searched_grid(g: GraphText) -> str | None:
     return f["grid"] if f is not None and "x_names" in f else None
 
 
-Pair = tuple[str, GraphText, GraphText]
+Pair = tuple[Along, GraphText, GraphText]
+Grade = Literal["shared", "repeated", "same set", "free"]
 
 
-SHARED = "shared"      # the same values, one panel reading them from a scale labelled elsewhere (sharex, sharey, an R lattice's outer axes)
-REPEATED = "repeated"  # the same values, each panel labelled (or the same category names in order)
-SAME_SET = "same set"  # the same category names in another order (2020.01.30.927558.full-030's E1 ... E8; no lattice's yet)
-FREE = "free"          # anything else
+SHARED: Grade = "shared"      # the same values, one panel reading them from a scale labelled elsewhere (sharex, sharey, an R lattice's outer axes)
+REPEATED: Grade = "repeated"  # the same values, each panel labelled (or the same category names in order)
+SAME_SET: Grade = "same set"  # the same category names in another order (2020.01.30.927558.full-030's E1 ... E8; no lattice's yet)
+FREE: Grade = "free"          # anything else
 _COHERENT = (SHARED, REPEATED)
 
 
-def shared_direction(d: str) -> Orient:
+def shared_direction(d: Along) -> Orient:
     """The axis a pair of neighbours shares in a facet grid: a row's y,
     a column's x."""
     return "y" if d == "row" else "x"
@@ -167,11 +168,11 @@ def shared_direction(d: str) -> Orient:
 
 def _same_labels(a: GraphText, b: GraphText, k: Orient) -> bool:
     """Do neighbours a and b read their k scales off the same words?"""
-    ia, ib = {id(t) for _, t in a[k].get("labels") or ()}, {id(t) for _, t in b[k].get("labels") or ()}
+    ia, ib = {id(t) for _, t in a[k]["labels"]}, {id(t) for _, t in b[k]["labels"]}
     return bool(ia) and ia == ib
 
 
-def grade(d: str, a: GraphText, b: GraphText, k: Orient) -> str:
+def grade(d: Along, a: GraphText, b: GraphText, k: Orient) -> Grade:
     """How far neighbours a and b (a row's left and right, a column's
     upper and lower) agree on their k scale: SHARED where the values agree
     along the axis the pair shares in a facet grid (a row's y, a column's

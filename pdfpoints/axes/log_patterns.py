@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import bisect
 import math
+import re
 
 from ..geometry import (
     exact_sum,
@@ -20,6 +21,7 @@ from .group_tools import (
     TICK_SAME_PT,
 )
 
+POWER_LABEL = re.compile(r"^10\^[-\u2212]?\d+$")  # a label written as a power of ten marks a log axis
 _PATTERN_TICKS = 3       # a log axis by its ticks: 3 unlabelled ticks or more
 _PATTERN_HIT_FRAC = 0.8  # 80% of the ticks at d x 10^n
 _PATTERN_HIT = 0.01      # (within 1% of the value)

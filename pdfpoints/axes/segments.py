@@ -6,10 +6,11 @@ backgrounds giving grid and axis lines.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from collections.abc import Set as AbstractSet
 from typing import TYPE_CHECKING
 
+from ..colours import is_coloured
 from ..geometry import (
     axis_aligned,
     bbox_of,
@@ -190,7 +191,7 @@ def _plus_mark(p: Path) -> bool:
     long, crossing at their middles (they stood for ticks and lines where
     five series of them stand at the same places)?"""
     c = p.stroke_rgb
-    if c is None or max(c) - min(c) <= _PLUS_COLOUR or any(len(sp.segs) != 1 for sp in p.subpaths):
+    if c is None or not is_coloured(c) or any(len(sp.segs) != 1 for sp in p.subpaths):
         return False
     a, b = (subpath_bbox(sp) for sp in p.subpaths)
     if a[2] - a[0] < b[2] - b[0]:
@@ -201,7 +202,6 @@ def _plus_mark(p: Path) -> bool:
         abs(a[1] + a[3] - b[1] - b[3]) <= 2 * _PLUS_SAME_PT
 
 
-_PLUS_COLOUR = 0.2      # in a colour, no grey: channels over 0.2 apart
 _WHOLE_SIDE = 0.99      # Bach-PhD-132: the whole of its box's side (1.00)
 _CURVE_SEGS = 200       # pdf-stress seed 13, f9b83748c7b0: an open chain of 200 pieces or more is a data line (4997)
 
@@ -347,6 +347,10 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
             # Bach-PhD-132's right end, the second scale's axis line)
             pieces = [level] if level else straight_segments([sp])
             if level is None and not ring and len(sp.segs) >= _CURVE_SEGS and not p.fill:
+                # (a list: read twice; none in a path of curves alone, fmcad-2016-proceedings page 83)
+                pieces = list(pieces)
+                if not pieces:
+                    continue
                 bx = bbox_of([q for ab in pieces for q in ab])
                 pieces = [(a, b) for a, b in pieces if abs(a[0] - b[0]) >= _WHOLE_SIDE * (bx[2] - bx[0]) or
                           abs(a[1] - b[1]) >= _WHOLE_SIDE * (bx[3] - bx[1])]
@@ -420,40 +424,6 @@ def _clipped(aa: tuple[str, float, float, float], clip: Box) -> tuple[str, float
     return (k, lo, hi, pos) if hi > lo else None
 
 
-_LIGHT_MIN = 0.75   # a light background block: channels 0.75 to 0.995
-_LIGHT_MAX = 0.995  # (white is no block)
-
-
-def _light_rects(paths: Iterable[Path]) -> dict[tuple[float, ...], list[Box]]:
-    """Light blocks by colour, for paths other than the page's own (the
-    catalogue holds those)."""
-    rects: dict[tuple[float, ...], list[Box]] = {}
-    for p in paths:
-        if p.stroke or p.fill_rgb is None:
-            continue
-        for sp in p.subpaths:
-            r = _light_rect(p, sp)
-            if r is not None and width(r) >= 2 and height(r) >= 2:
-                rects.setdefault(tuple(round(c, 2) for c in p.fill_rgb), []).append(r)
-    return rects
-
-
-def _light_rect(p: Path, sp: Subpath) -> Box | None:
-    """(x0, y0, x1, y1) of a filled axis-aligned rectangle in a light,
-    not white, colour (a plot background: seaborn, ggplot2), else None."""
-    rgb = p.fill_rgb
-    if not p.fill or rgb is None or min(rgb) < _LIGHT_MIN or min(rgb) > _LIGHT_MAX:
-        return None
-    if sp.segs.has_curves() or not 3 <= len(sp.segs) <= 4:
-        return None
-    pts = vertices(sp)
-    xs = sorted({round(x, 2) for x, _ in pts})
-    ys = sorted({round(y, 2) for _, y in pts})
-    if len(xs) != 2 or len(ys) != 2:
-        return None
-    return xs[0], ys[0], xs[1], ys[1]
-
-
 _BLOCK_MIN_PT = 40     # background blocks are 40 pt or more each way
 _BLOCKS_MIN = 4        # a tiled background has 4 blocks or more
 _TILED_FRAC = 0.8      # covering 80% of their box
@@ -483,8 +453,7 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
         scatter plots, 5.5 pt apart, their y labels in the gaps).
     Adds the lines (and the gap grid lines) to the segment lists."""
     # (the light blocks of the page's catalogue: parts.py)
-    rects = parts_of(page).light_rects if page.drawn.paths is paths else \
-        _light_rects(paths)
+    rects = parts_of(page).light_rects
     clips = {tuple(pc) for p in paths if (pc := p.clip)}
 
     def edges(box: Box) -> None:

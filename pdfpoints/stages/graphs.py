@@ -119,7 +119,7 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
         # axis title, not the title of a graph further down
         page.graph_facts.xlabel_zones = [(g["rect"][0], g["rect"][2],
                               min(tx.bbox[1] for _, tx in g["x"]["labels"]), tuple(g["rect"]))
-                             for g in graphs if g["x"].get("labels") and g["x"]["orient"] == "x"]
+                             for g in graphs if g["x"]["labels"] and g["x"]["orient"] == "x"]
         # the page's typical tick-label size: a graph's title is set no
         # smaller than its labels (titles.py)
         page.graph_facts.label_size = median((t.size for g in graphs for t in axis_labels(g)), 0.0)

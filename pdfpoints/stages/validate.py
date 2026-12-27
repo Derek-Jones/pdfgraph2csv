@@ -80,11 +80,11 @@ def _fit(g: GraphOut) -> list[tuple[str, bool]]:
     out = []
     for k in _KEYS:
         a = g["x"] if k == "x" else g["y"]
-        m = a.get("map")
-        if m is None or m["kind"] not in ("linear", "log", "piecewise") or a.get("multiplier") or a.get("offset"):
+        m = a["map"]
+        if m["kind"] not in ("linear", "log", "piecewise") or a.get("multiplier") or a.get("offset"):
             continue
         log = m["kind"] == "log"
-        pairs = [(c, float(v)) for (c, v), _tx in a.get("labels") or ()
+        pairs = [(c, float(v)) for (c, v), _tx in a["labels"]
                  if isinstance(v, (int, float)) and not isinstance(v, bool) and (v > 0 or not log)]
         if len(pairs) < _FIT_LABELS:
             continue
@@ -116,8 +116,8 @@ def _unpaired(g: GraphOut, texts: list[Text], used: set[int], cell: bool) -> lis
     x0, y0, x1, y1 = g["rect"]
     for k in _KEYS:
         a = g["x"] if k == "x" else g["y"]
-        m = a.get("map")
-        if m is None or m["kind"] == "nominal" or a.get("shared") or cell:
+        m = a["map"]
+        if m["kind"] == "nominal" or a.get("shared") or cell:
             continue
         n = 0
         for t in texts:
@@ -150,10 +150,10 @@ def _lone_name(g: GraphOut) -> list[str]:
     out = []
     for k in _KEYS:
         a = g["x"] if k == "x" else g["y"]
-        m = a.get("map")
-        n = len(a.get("tick_pos") or ())
+        m = a["map"]
+        n = len(a["tick_pos"])
         # (a facet panel's shared axis names its own categories: phd-thesis-055)
-        if m is not None and m["kind"] == "nominal" and len(m.get("ticks") or ()) == 1 and n >= _LONE_NAME_TICKS \
+        if m["kind"] == "nominal" and len(m.get("ticks") or ()) == 1 and n >= _LONE_NAME_TICKS \
                 and not a.get("shared"):
             out.append(f"{k}: 1 name over {n} ticks")
     return out
@@ -185,8 +185,8 @@ def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts
     by_graph: dict[int, list[Row]] = {}
     for r in rows:
         by_graph.setdefault(r.graph, []).append(r)
-    used = {id(t) for g in graphs for a in (g["x"], g["y"], g.get("x2"), g.get("y2")) if a
-            for _tv, tx in a.get("labels") or () for t in (tx, *pieces_of(tx))}
+    used = {id(t) for g in graphs for a in (g["x"], g["y"], g.get("x2"), g.get("y2"), g.get("y3")) if a
+            for _tv, tx in a["labels"] for t in (tx, *pieces_of(tx))}
     rects: dict[int, list[Box]] = {}
     for g in graphs:
         # (the plot's drawn area where it reaches past the rect - graphs.plotboxes)
@@ -219,6 +219,11 @@ def check_mapped_graphs(pno: int, graphs: list[GraphOut], rows: list[Row], texts
 _MISFITS_SHOWN = 3   # the cells named in a warning of printed values off their colours
 
 
+def _short(v: object) -> object:
+    """A coordinate for a message: six figures of a number, a name whole."""
+    return f"{v:.6g}" if isinstance(v, float) else v
+
+
 def _cell_misfits(pno: int, no: int, rows: list[Row]) -> list[str]:
     """A warning naming the heat-map cells whose printed value is not
     close to the value of their colour on the colour bar (the colour's
@@ -227,7 +232,7 @@ def _cell_misfits(pno: int, no: int, rows: list[Row]) -> list[str]:
     if not bad:
         return []
     cells = sum(1 for r in rows if r.symbol == "tile" and not r.legend_key)
-    shown = "; ".join(f"{r['x_coord']}, {r['y_coord']}: {t} printed, {r['value']:g} by colour"
+    shown = "; ".join(f"{_short(r['x_coord'])}, {_short(r['y_coord'])}: {t} printed, {r['value']:g} by colour"
                       for r, t in bad[:_MISFITS_SHOWN])
     more = "" if len(bad) <= _MISFITS_SHOWN else f"; and {len(bad) - _MISFITS_SHOWN} more"
     return [(f"page {pno} graph {no}: {len(bad)} of {cells} cells' printed values differ from the values "

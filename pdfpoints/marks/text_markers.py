@@ -34,6 +34,28 @@ _EDGE_PT = 0.5          # its middle inside the plot or on its edge (within 0.5 
 _ON_MARK_SIZES = 3.0    # a marker it sits on is at most 3 font sizes across (pdf-stress metapost/mps: the frame, 26)
 
 
+_STOP_EMS = 2.5         # RankPseudo-RankIndependentObs-065: full stops of 2.5 times the scales' type or more (4.2) are dots
+_STOP_UP = 0.075        # their middles 0.075 of their size up (Arial Rounded)
+_STOP_WIDE = 0.15       # and as wide as 0.15 of it
+
+
+def _big_stops(graphs: list[GraphGeometry], texts: Sequence[Text]) -> list[Symbol]:
+    """Full stops set in type far larger than the numbers of a graph's
+    scales, inside its plot: its points (RankPseudo-RankIndependentObs-065:
+    "." of 28 pt over labels of 6.8 pt)."""
+    out: list[Symbol] = []
+    for g in graphs:
+        sizes = [t.size for k in (g["x"], g["y"]) for _c, t in k["labels"]]
+        if not sizes:
+            continue
+        for t in texts:
+            mx, my = (t.p0[0] + t.p1[0]) / 2, t.p0[1] + _STOP_UP * t.size
+            if t.text.strip() == "." and not t.rotated and t.size >= _STOP_EMS * max(sizes) and inside_rect(g["rect"], mx, my, _EDGE_PT):
+                out.append(Symbol(shape="circle", cx=mx, cy=my, size=_STOP_WIDE * t.size, filled=True,
+                                  rgb=t.rgb if t.rgb is not None else (0.0, 0.0, 0.0), idx=t.idx, clip=t.clip))
+    return out
+
+
 def _up(t: Text, ch: str) -> float:
     """Height of a marker character's middle over its baseline, in font
     sizes: TeX's symbol font (CMSY) has its own (CMSY_UP)."""
@@ -55,6 +77,7 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
     made markers go into `used` (no labels or legend names then)."""
     if not graphs:
         return symbols
+    symbols = symbols + _big_stops(graphs, texts)
     cands: dict[tuple[int, str], list[Text]] = {}
     for t in texts:
         ch = t.text.strip()

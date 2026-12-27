@@ -10,8 +10,9 @@ import collections
 import colorsys
 import math
 from collections.abc import Set as AbstractSet
-from typing import Optional
+from typing import NamedTuple, Optional
 
+from ..colours import is_coloured, is_grey
 from ..context import PRODUCER
 from ..geometry import (
     bbox_of,
@@ -72,14 +73,13 @@ def _cluster_centres(arcs: list[Arc], rr: float) -> list[_Centre]:
     return cent
 
 
-_GREY_SPREAD = 0.08  # a colour whose channels differ by under 0.08 is grey
 _HUE_STEPS = 24      # hues compared in 24 steps round the circle
 
 
 def _hue_family(c: RGB) -> int:
     """Colours of one series blended into darker shades share a hue: the
     hue in 24 steps (0 to 23), or 24 for greys, which have none."""
-    if max(c) - min(c) < _GREY_SPREAD:
+    if is_grey(c):
         return _HUE_STEPS
     return round(colorsys.rgb_to_hls(*c)[0] * _HUE_STEPS) % _HUE_STEPS
 
@@ -112,7 +112,6 @@ def _stack_shade(c: RGB, base: RGB, deepest: RGB) -> bool:
 
 
 _FRAGMENTS_MIN = 20          # fewer than 20 curved fragments: nothing to rebuild
-_CHROMATIC = 0.15            # a colour whose channels differ by more than 0.15 is no text grey
 _FRAGMENT_MAX_PT = 40        # a subpath over 40 pt is no marker fragment
 _ARC_MIN_CHORD_PT = 0.05     # an arc's chord is over 0.05 pt
 _ARC_MIN_R_PT = 0.2          # arc radii from 0.2 to 8 pt
@@ -188,7 +187,7 @@ def _circle_arcs(paths: list[Path],
         if not p.fill or p.fill_rgb is None:
             continue
         rgb = p.fill_rgb
-        chromatic = max(rgb) - min(rgb) > _CHROMATIC
+        chromatic = is_coloured(rgb)
         for spi, sp in enumerate(p.subpaths):
             # outlined letters are black or grey; coloured pieces the text
             # reader claimed may still be marker fragments
@@ -294,19 +293,26 @@ def _shade_ladders(fam_cols: set[RGB],
     return layer, lightest, ladder_len
 
 
+class _Sample(NamedTuple):
+    """Where a marker shows with the fewest others over it."""
+
+    overlap: tuple[int, float]     # how many cover it, and its distance from the marker's centre
+    covering: list[int]            # the markers that do
+    layers: int
+    colour: RGB | None
+
+
 def _overlap_samples(cgrid: PointGrid[int], r_out: float, cents: list[_Centre], frags: _Fragments,
-                     layer: dict[RGB | None, int]) -> list[tuple[tuple[int, int | float], list[int], int, RGB | None] | None]:
-    """Sample each marker where it overlaps as few others as possible: (overlap
-    key, covering markers, layers seen, colour), or None."""
+                     layer: dict[RGB | None, int]) -> list[_Sample | None]:
+    """Sample each marker where it overlaps as few others as possible, or None."""
     def covering(x: float, y: float) -> list[int]:
         """Indexes of the marker centres whose circle covers (x, y)."""
         return [j for j in cgrid.near_within(x, y, r_out) if math.hypot(cents[j].x - x, cents[j].y - y) < r_out - _CENTRE_INSIDE_PT]
 
-    # sample each marker where it overlaps as few others as possible
-    samples = []         # (overlap key, covering markers, layers seen, colour) or None
+    samples: list[_Sample | None] = []
     for i, k in enumerate(cents):
-        best = None
-        for rr in (0, _SAMPLE_RING_1 * r_out, _SAMPLE_RING_2 * r_out, _SAMPLE_RING_3 * r_out):
+        best: _Sample | None = None
+        for rr in (0.0, _SAMPLE_RING_1 * r_out, _SAMPLE_RING_2 * r_out, _SAMPLE_RING_3 * r_out):
             for ang in range(0, 360, _SAMPLE_STEP_DEG if rr else 360):
                 x = k.x + rr * math.cos(math.radians(ang))
                 y = k.y + rr * math.sin(math.radians(ang))
@@ -315,14 +321,14 @@ def _overlap_samples(cgrid: PointGrid[int], r_out: float, cents: list[_Centre], 
                 if i not in cov or col not in layer:
                     continue
                 key = (len(cov), rr)
-                if best is None or key < best[0]:
-                    best = (key, cov, layer[col], col)
+                if best is None or key < best.overlap:
+                    best = _Sample(key, cov, layer[col], col)
         samples.append(best)
     return samples
 
 
 def _stack_counts(cents: list[_Centre],
-                  samples: list[tuple[tuple[int, int | float], list[int], int, RGB | None] | None]) -> list[int]:
+                  samples: list[_Sample | None]) -> list[int]:
     """How many markers are stacked at each centre."""
     # solve for the count at each centre: the layers seen at a sample are the
     # counts of all markers covering it (iterate until stable)
@@ -332,7 +338,7 @@ def _stack_counts(cents: list[_Centre],
         for i, smp in enumerate(samples):
             if smp is None:
                 continue
-            v = max(1, smp[2] - sum(m[j] for j in smp[1] if j != i))  # whole numbers
+            v = max(1, smp.layers - sum(m[j] for j in smp.covering if j != i))  # whole numbers
             if v != m[i]:
                 m[i] = v
                 changed = True
@@ -414,10 +420,10 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
 
     samples = _overlap_samples(cgrid, r_out, cents, frags, layer)
     m = _stack_counts(cents, samples)
-    sat = [smp for smp in samples if smp and ladder_len[smp[3]] >= _LADDER_MIN and smp[2] == ladder_len[smp[3]]]
+    sat = [smp for smp in samples if smp and ladder_len[smp.colour] >= _LADDER_MIN and smp.layers == ladder_len[smp.colour]]
     if sat:
         warnings.append(f"page {page_number}: {len(sat)} marker positions are stacked so deep that the blended colour "
-                        f"saturates ({min(ladder_len[smp[3]] for smp in sat)}+ layers): their counts are lower bounds")
+                        f"saturates ({min(ladder_len[smp.colour] for smp in sat)}+ layers): their counts are lower bounds")
     # drop the fragment pieces that find_symbols took for symbols
     frag_paths = {f[2] for f in frags.pieces} - keep_idx
     # (only those at a rebuilt marker: whole markers elsewhere on the page,
@@ -432,10 +438,10 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     for i, k in enumerate(cents):
         # the colour of one marker of its series alone
         smp = samples[i]
-        single = lightest[smp[3]] if smp else default
+        single = lightest[smp.colour] if smp else default
         # confidence (see the docstring): the outline found; a further
         # marker stacked there also by its count's evidence
-        overlap = len(smp[1]) if smp else 2
+        overlap = len(smp.covering) if smp else 2
         for n in range(m[i]):
             conf = outline[i] if n == 0 else outline[i] / overlap
             out.append(Symbol(shape="circle", cx=k.x, cy=k.y, size=2 * r_out,

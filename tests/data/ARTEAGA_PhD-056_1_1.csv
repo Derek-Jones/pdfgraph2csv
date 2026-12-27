@@ -1,3 +1,20 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
-1,1,bar,Passed,0,All,48,seagreen,#54a24b,48
-1,1,bar,Failed,0,All,69,indianred,#e45756,69
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,label
+1,1,bar,Passed,0,All,Total,48,seagreen,#54a24b,48
+1,1,bar,Failed,0,All,Total,69,indianred,#e45756,69
+1,1,bar,Passed,0,Codex,By Agent,11,seagreen,#54a24b,11
+1,1,bar,Failed,0,Codex,By Agent,15,indianred,#e45756,15
+1,1,bar,Passed,0,Claude Code,By Agent,13,seagreen,#54a24b,13
+1,1,bar,Failed,0,Claude Code,By Agent,15,indianred,#e45756,15
+1,1,filled-square,Passed,1,Claude Code,By Agent,-5.90318,seagreen,#54a24b,
+1,1,bar,Passed,0,Cursor,By Agent,6,seagreen,#54a24b,6
+1,1,bar,Passed,0,OpenCode,By Agent,10,seagreen,#54a24b,10
+1,1,bar,Failed,0,OpenCode,By Agent,18,indianred,#e45756,18
+1,1,filled-square,Failed,1,OpenCode,By Agent,-5.90318,indianred,#e45756,
+1,1,bar,Passed,0,Gemini,By Agent,8,seagreen,#54a24b,8
+1,1,bar,Failed,0,Gemini,By Agent,15,indianred,#e45756,15
+1,1,bar,Passed,0,Python,By Language,18,seagreen,#54a24b,18
+1,1,bar,Failed,0,Python,By Language,23,indianred,#e45756,23
+1,1,bar,Passed,0,Rust,By Language,17,seagreen,#54a24b,17
+1,1,bar,Failed,0,Rust,By Language,23,indianred,#e45756,23
+1,1,bar,Passed,0,Pascal,By Language,13,seagreen,#54a24b,13
+1,1,bar,Failed,0,Pascal,By Language,23,indianred,#e45756,23

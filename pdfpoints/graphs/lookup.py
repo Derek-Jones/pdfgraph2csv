@@ -102,7 +102,7 @@ def _beyond_top_labels(g: GraphGeometry, title: str, texts: list[Text]) -> bool:
     _x0, y0, _x1, y1 = g["rect"]
     if not xa.get("label_angle") or xa["pos"] < (y0 + y1) / 2:
         return False
-    tops = [tx.bbox[3] for _c, tx in xa.get("labels") or () if has_box(tx)]
+    tops = [tx.bbox[3] for _c, tx in xa["labels"] if has_box(tx)]
     if not tops:
         return False
     return any(text_of(t).strip() == title.strip() and t.bbox[1] >= max(tops) - 0.5 for t in texts)

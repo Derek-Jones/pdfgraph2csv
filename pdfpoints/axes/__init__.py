@@ -49,7 +49,7 @@ from .labelled import (
 )
 from .legend_categories import detect_legend_category_axes
 from .line_ends import detect_line_end_axes
-from .logs import detect_log_axes, join_split_axes
+from .logs import asked_logs, detect_log_axes, join_split_axes
 from .lone_names import detect_lone_name_axes
 from .name_rows import detect_name_row_axes
 from .nested_names import nest_category_axes
@@ -149,6 +149,7 @@ DETECTORS: list[Step[Callable[[AxisSearch], None]]] = [
     Step("logs", detect_log_axes, detect_log_axes.__doc__),
     Step("joined", join_split_axes, join_split_axes.__doc__),
     Step("described_logs", described_logs, described_logs.__doc__),
+    Step("asked_logs", asked_logs, asked_logs.__doc__),
     Step("frame_panels_own", keep_frame_panel_axes, keep_frame_panel_axes.__doc__),
 ]
 

@@ -23,8 +23,8 @@ import re
 import sys
 from typing import TYPE_CHECKING, Literal
 
-from ..colours import color_name
-from ..geometry import median, mid_x, mid_y
+from ..colours import color_name, is_grey
+from ..geometry import median, mid_x, mid_y, width
 from ..model import (
     Axis,
     Bar,
@@ -61,6 +61,9 @@ _TITLE_ALONG_PT = 5     # along the axis within 5 pt of its ends
 _TITLE_LINE_EMS = 1.6   # title lines within 1.6 font sizes of each other
 
 
+_SAME_LINE_FRAC = 0.5   # turned words of one line lie over half of each other's width (1707.08356v2-018: 0 between two)
+
+
 def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     """The text set beside an axis beyond its tick labels (its title),
     joined in reading order; `side` is -1 when it lies below / left of the
@@ -68,7 +71,7 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     if "between" in axis:
         return [axis["between"]]
     k = 0 if axis["orient"] == "y" else 1           # across the axis
-    labels = [tx for _, tx in axis.get("labels", ()) if label_box(tx)]
+    labels = [tx for _, tx in axis["labels"] if label_box(tx)]
     pos = axis["pos"]
     if labels:
         outer = min(tx.bbox[k] for tx in labels) if side < 0 else \
@@ -99,22 +102,33 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
             if t is not first and any(abs(across(t) - across(o)) <= _TITLE_LINE_EMS * o.size for o in keep):
                 keep.append(t)
         picked = keep
-    picked.sort(key=lambda t: (-t.bbox[1], t.bbox[0]) if k == 1 else
-                (t.bbox[1], t.bbox[0]))
-    return picked
+    if k == 1:
+        return sorted(picked, key=lambda t: (-t.bbox[1], t.bbox[0]))
+    # (turned words: the lines from the left, a panel's letter beside them
+    # none of them - 1707.08356v2-018's "number of core" / "components, cN"
+    # and "(c)")
+    turned = [t for t in picked if t.rotated]
+    if not turned:
+        return sorted(picked, key=lambda t: (t.bbox[1], t.bbox[0]))
+    lines: list[list[Text]] = []
+    for t in sorted(turned, key=lambda t: t.bbox[0]):
+        if lines and max(o.bbox[2] for o in lines[-1]) - t.bbox[0] > _SAME_LINE_FRAC * width(t.bbox):
+            lines[-1].append(t)
+        else:
+            lines.append([t])
+    return [t for line in lines for t in sorted(line, key=lambda t: t.bbox[1])]
 
 
-_GREY_SPREAD = 0.02   # a colour whose channels differ by 0.02 or less is grey (or black)
 
 
-def _axis_colours(axis: Axis, title_items: list[Text]) -> set[str]:
+def axis_colours(axis: Axis, title_items: list[Text]) -> set[str]:
     """The colours (hex) of an axis's labels and title, black apart: an axis
     drawn in its series' colour says which series it carries."""
-    cols = [label_rgb(tx) for _, tx in axis.get("labels", ())] + \
+    cols = [label_rgb(tx) for _, tx in axis["labels"]] + \
         [t.rgb for t in title_items]
     # (dark greys are black too: seaborn's labels, 0.15 grey, at the left
     # of 2604.20779v1-027, its right ones purple)
-    return {color_name(c)[1] for c in cols if c and max(c) - min(c) > _GREY_SPREAD} - {"#000000"}
+    return {color_name(c)[1] for c in cols if c and not is_grey(c)} - {"#000000"}
 
 
 _CAT_WORD_MIN = 3  # a category's word matched to an axis title: 3 letters or more
@@ -150,8 +164,8 @@ def _category_sides(g: GraphOut, key: str, n1: str, n2: str) -> dict[float, str]
     plots, "Number" read on "Number of developers" at the left, "Ratio" on
     "Ratio of developers" at the right); else None."""
     across: Orient = "x" if key == "y" else "y"
-    m = g[across].get("map")
-    if m is None or m["kind"] != "nominal" or not m["ticks"]:
+    m = g[across]["map"]
+    if m["kind"] != "nominal" or not m["ticks"]:
         return None
     w1, w2 = _word_set(n1), _word_set(n2)
     out = {}
@@ -182,7 +196,7 @@ _END_TITLE_CENTRED = 0.5   # its middle within half its size of the labels' (0.0
 def _title_under(axis: Axis, texts: list[Text]) -> list[Text]:
     """The name of a y scale set level under its column of labels, alone
     there (3297663.3310314-007's "IPC" beside the category names)."""
-    boxes = [tx.bbox for _, tx in axis.get("labels", ()) if label_box(tx)]
+    boxes = [tx.bbox for _, tx in axis["labels"] if label_box(tx)]
     if axis["orient"] != "y" or not boxes:
         return []
     column = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
@@ -197,7 +211,7 @@ def _beside_labels(axis: Axis, texts: list[Text]) -> list[Text]:
     """The texts less those level and under a y scale's lowest label: the
     name under the next chart's scale (3297663.3310314-007's Figure 3 took
     Figure 1's "IPC")."""
-    boxes = [tx.bbox for _, tx in axis.get("labels", ()) if label_box(tx)]
+    boxes = [tx.bbox for _, tx in axis["labels"] if label_box(tx)]
     if axis["orient"] != "y" or not boxes:
         return texts
     foot = min(b[1] for b in boxes)
@@ -224,7 +238,15 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
     t2 = _title_under(second, texts) or axis_title(second, _beside_labels(second, texts), -1 if second["pos"] < mid else 1)
     n1 = _norm(" ".join(t.text for t in t1))
     n2 = _norm(" ".join(t.text for t in t2))
-    c1, c2 = _axis_colours(first, t1), _axis_colours(second, t2)
+    c1, c2 = axis_colours(first, t1), axis_colours(second, t2)
+    # (or a colour named in its title: GovernmentPurchasesPlant-LevelPro_
+    # preview-029's "log Aircraft (thick, blue)" and "... (medthin, black)")
+    for hexes in series_info.values():
+        for h in hexes - {""}:            # (a pattern's: of no known colour)
+            word = color_name((int(h[1:3], 16) / 255, int(h[3:5], 16) / 255, int(h[5:7], 16) / 255))[0]
+            for n, own in ((n1, c1), (n2, c2)):
+                if word in _word_set(n):
+                    own.add(h)
     names = ("left", "right") if key == "y" else ("bottom", "top")
     g["twin"] = {"axis": key, "sides": names, "titles": (n1, n2)}
     cats = _category_sides(g, key, n1, n2)
@@ -358,6 +380,14 @@ def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer,
         if debug:
             print("[debug] graph {} has two scales; titles {}; series {}".format(
                 g["no"], g["twin"]["titles"], g["twin_map"]), file=sys.stderr)
+        if "y3" in g:
+            words = axis_title(g["y3"], texts, 1)
+            g["twin"]["outer"] = _norm(" ".join(t.text for t in words))
+            inks = axis_colours(g["y3"], words)
+            for name, colours in info.get(g["no"], {}).items():
+                if colours & inks or _norm(name) == g["twin"]["outer"]:
+                    g["twin_map"][name] = "third"
+                    unsure = [u for u in unsure if u != name]
         g["twin_unsure"] = set(unsure)
         if "y2" in g:
             _counts_from_foot(g, [s for s in symbols if s.shape == "bar" and
@@ -381,6 +411,9 @@ def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings
                             "series {} use{}: read against the {} one".format(
                                 pno, g["no"], ", ".join(repr(u) for u in names),
                                 "" if len(names) > 1 else "s", g["twin"]["sides"][0]))
+
+
+OUTER = "outer right"     # the side of a third y scale
 
 
 def twin_key(series: str, s: Symbol) -> str:
@@ -411,6 +444,8 @@ def twin_view(g: GraphOut, series: str, s: Symbol | None = None) -> tuple[GraphO
         along = s.cx if k == "y" else s.cy
         cats = tw["categories"]
         side = cats[min(cats, key=lambda p: abs(p - along))]
+    if side == "third":
+        return {**g, "y": g["y3"]}, OUTER
     if side == "second":
         twin: GraphOut = {**g, "y": g["y2"]} if k == "y" else {**g, "x": g["x2"]}
         return twin, tw["sides"][1]

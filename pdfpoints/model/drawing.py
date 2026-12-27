@@ -32,6 +32,7 @@ from .basic import (
 )
 
 _L, _C = ord("l"), ord("c")
+_RUNS_FROM = 64                            # whole numbers: segments of a path read by runs of one kind
 _ONE_LINE = bytes([_L])                   # the kinds of a single straight segment
 
 
@@ -89,10 +90,20 @@ class Segs(_abc.Sequence[Seg]):
         if _C not in self.kinds:
             return list(zip(c[0::2], c[1::2]))
         out: list[Point] = []
-        j = 0
-        for t in self.kinds:
-            j += 2 if t == _L else 6
-            out.append((c[j - 2], c[j - 1]))
+        kinds, i, j = self.kinds, 0, 0
+        if len(kinds) < _RUNS_FROM:
+            for t in kinds:
+                j += 2 if t == _L else 6
+                out.append((c[j - 2], c[j - 1]))
+            return out
+        # (a long path: a run of lines, or of curves, at a time)
+        while i < len(kinds):
+            wide, other = (2, _C) if kinds[i] == _L else (6, _L)
+            end = kinds.find(other, i)
+            end = len(kinds) if end < 0 else end
+            stop = j + wide * (end - i)
+            out += zip(c[j + wide - 2:stop:wide], c[j + wide - 1:stop:wide])
+            i, j = end, stop
         return out
 
     def points(self) -> list[Point]:

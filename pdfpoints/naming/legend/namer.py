@@ -4,12 +4,13 @@ its outline - and from the names given at a series' end.
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import TypeVar
 
 from ...charts.boxes import BOX_SHAPES
 from ...colours import color_name
 from ...context import PRODUCER
-from ...geometry import height, rect_distance, width
+from ...geometry import height, in_a_plot, rect_distance, width
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, RGB, Box, GraphOut, Legend, Symbol, label_box
 from ...parse import parse_number
@@ -35,18 +36,18 @@ def _seen_colour(s: Symbol) -> str:
 
 
 def _nearest_graph(graphs: list[GraphOut], s: Symbol) -> GraphOut:
-    if not s.frame and not any(rect_distance(g["rect"], s.cx, s.cy) == 0 for g in graphs):
+    if not s.frame and not in_a_plot(graphs, s.cx, s.cy):
         on = [g for g in graphs if (pp := g.get("paper")) and
               pp[0] <= s.cx <= pp[2] and pp[1] <= s.cy <= pp[3]]
         if len(on) == 1:
             return on[0]          # (on one chart's paper: graphs.set_graph_backgrounds)
-    if s.frame and not any(rect_distance(g["rect"], s.cx, s.cy) == 0 for g in graphs):
+    if s.frame and not in_a_plot(graphs, s.cx, s.cy):
         from ...graphs import nearest_to_frame
         return nearest_to_frame(graphs, s.frame)
     # (outside every graph: the nearest graph with its tick labels - a
     # legend under a chart's slanted labels is that chart's, though the
     # plot below stands nearer: electronics-11-03827-016's Excel legends)
-    if not any(rect_distance(g["rect"], s.cx, s.cy) == 0 for g in graphs):
+    if not in_a_plot(graphs, s.cx, s.cy):
         return min(graphs, key=lambda g: rect_distance(_with_labels(g), s.cx, s.cy))
     # (inside two plots: the smaller's, an inset's - evolution-debian-linux-
     # software-net-005's Bo, Etch and Stretch keys in Figure 5's inset named
@@ -84,7 +85,11 @@ def _legend_homes(graphs: list[GraphOut], keys: list[Symbol]) -> dict[int, Graph
         for s in r:
             home[id(s)] = most
     for s in keys:
-        if len(_same_side(graphs, s)) < len(graphs):
+        # (or its plot is not the one nearest: Excel's legends under slanted
+        # labels, a few points over the plot below - electronics-11-03827-017)
+        if len(_same_side(graphs, s)) < len(graphs) or (s.patch or s.shape == "square") and \
+                home[id(s)] is not min(graphs, key=lambda g: rect_distance(g["rect"], s.cx, s.cy)) and \
+                not in_a_plot(graphs, s.cx, s.cy):
             s.key_of = home[id(s)]["no"]
     return home
 
@@ -95,7 +100,7 @@ def _same_side(graphs: list[GraphOut], s: Symbol) -> list[GraphOut]:
     (1-s2.0-S0166497225000653-main-010: the lower rows of Figure 5's
     legend, over its caption, stand nearer Figure 6's plot)."""
     caps = [g["caption_box"] for g in graphs if g.get("caption_box")]
-    if not caps or any(rect_distance(g["rect"], s.cx, s.cy) == 0 for g in graphs):
+    if not caps or in_a_plot(graphs, s.cx, s.cy):
         return graphs
 
     def parted(g: GraphOut) -> bool:
@@ -108,13 +113,15 @@ def _with_labels(g: GraphOut) -> Box:
     """A graph's plot box grown by the boxes of its axes' labels."""
     x0, y0, x1, y1 = g["rect"]
     for k in ("x", "y"):
-        for _, t in g[k].get("labels") or ():
+        for _, t in g[k]["labels"]:
             b = label_box(t)
             if b:
                 x0, y0, x1, y1 = min(x0, b[0]), min(y0, b[1]), max(x1, b[2]), max(y1, b[3])
     return (x0, y0, x1, y1)
 
 
+_ROW_LOOK_MIN = 3        # each of three marks or more (1209.1411v2-013: 29 to 38; two of an overlapped look)
+_ROW_SERIES_MIN = 2      # two series or more drawn in both panels of a row (2101.10789-010: the bars, the curve)
 _OUTSIDE_SIZES = 0.5     # a key outside every graph by half its size
 _KEY_SIZE_SAME = 0.1     # keys of one size within 10%
 _INSET_KEYS_MIN = 3      # an inset's keys name the graph round it too: three or more (tsai2013-002: four)
@@ -142,16 +149,18 @@ class SeriesNamer:
         self.by_shape: dict[tuple[GNo, str, str], str | None] = {}   # (graph no, shape, colour) -> label / None (image markers)
         # graph no -> {(shape, filled): label} when the keys' shapes differ
         self.form_keys: dict[GNo, dict[tuple[str, bool], str]] = {}
-        self.figure: list[tuple[RGB, Signature, str]] = []  # (rgb, signature, label) of keys outside all graphs
+        self.figure: list[tuple[RGB, Signature, str, str]] = []  # (rgb, signature, label, figure) of keys outside all graphs
         self.by_outline: dict[tuple[GNo, str, str], str | None] = {}  # (graph no, shape, outline colour) -> label (white keys)
         self.by_fill: dict[tuple[GNo, bool], str | None] = {}         # (graph no, hatched) -> label / None (swatches)
         self.swatches: dict[GNo, list[tuple[RGB, str]]] = {}  # graph no -> [(rgb, label)] of its colour swatches
         self.page_colour: dict[str, str | None] = {}  # colour -> label / None, of every graph's swatches
         self.keyed: set[GNo] = set()  # numbers of the graphs with legend keys of their own
-        self._figure_cache: dict[tuple[RGB, Signature, str], str] = {}
+        self._figure_cache: dict[tuple[RGB, Signature, str, str], str] = {}
         self._near_cache: dict[tuple[GNo, tuple[float, ...]], str] = {}
         form_labels: dict[GNo, dict[tuple[str, bool], list[str]]] = {}  # (form_keys, before the check)
         self._insets: dict[GNo, GNo | None] = {}      # graph no -> the graph in it whose keys are its too
+        self._rows: dict[GNo, dict[tuple[str, RGB | None], str]] = {}     # graph no -> the names of its row's keyed panel (_row_names)
+        self.graphs = graphs
         self._shared: dict[GNo, bool] = {}            # graph no -> shares two page swatch colours
         self._per_category: dict[GNo, bool] = {}      # graph no -> a bar, in a colour of its own, to each category
         self.symbols = symbols
@@ -211,7 +220,7 @@ class SeriesNamer:
             # legend, inside a plot, reaches 0.01 pt past its top edge)
             if s.rgb and all(rect_distance(g["rect"], s.cx, s.cy) > _OUTSIDE_SIZES * s.size
                                 for g in graphs):
-                self.figure.append((s.rgb, symbol_signature(s), label))
+                self.figure.append((s.rgb, symbol_signature(s), label, self.figure_of.get(g["no"]) or ""))
         # a swatch drawn as an outline only, among filled swatches of its
         # size, is white (the legend box's colour shows through):
         # Memory_systems_cacheDRAMdisk-051's "System Overhead + DRAM"
@@ -327,9 +336,44 @@ class SeriesNamer:
             # s41586-025-09215-4-005's panel a, nine dots each labelled,
             # its grey "Human" no "Control" of panel b's legend)
             return self.by_colour.get((g["no"], color_name(s.rgb)[1])) or ""
-        return (self.by_colour.get((g["no"], _seen_colour(s))) or self._figure_series(s)
+        return (self.by_colour.get((g["no"], _seen_colour(s))) or self._figure_series(s, g)
                 or self._by_form(g, s) or self._by_near_swatch(g, s) or self._page_swatch(g, s)
-                or self._by_fill(g, s))
+                or self._by_fill(g, s) or self._row_names(g).get((s.shape, s.rgb), ""))
+
+    def _row_names(self, g: GraphOut) -> dict[tuple[str, RGB | None], str]:
+        """{(shape, colour): name} of the series of the one panel with keys
+        in graph g's row of its figure (or in the figure), of its size, when g has no keys and
+        all g draws is among them: the data drawn again (2101.10789-010's
+        histogram and curve on a linear scale, the legend in the log plot
+        at their right)."""
+        no = g["no"]
+        if no not in self._rows:
+            self._rows[no] = {}
+            r = self.rect_of[no]
+            fig = self.figure_of.get(no)
+            tol = _PANEL_SAME * height(r)
+            row = [k for k in self.keyed_in.get(fig, ()) if abs(self.rect_of[k][1] - r[1]) <= tol and
+                   abs(self.rect_of[k][3] - r[3]) <= tol] if fig and no not in self.keyed else []
+            if fig and no not in self.keyed and not row:
+                row = list(self.keyed_in.get(fig, ()))        # (or the figure's one: 1209.1411v2-013's (d) and (e))
+            if fig and len(row) == 1 and self._like_keyed(g, fig):
+                def drawn(b: Box) -> list[Symbol]:
+                    return [o for o in self.symbols if o not in self.legend and b[0] <= o.cx <= b[2] and b[1] <= o.cy <= b[3]]
+                keyed = next(o for o in self.graphs if o["no"] == row[0])
+                named: dict[tuple[str, RGB | None], set[str]] = {}
+                for o in drawn(keyed["rect"]):
+                    named.setdefault((o.shape, o.rgb), set()).add(self.name(o, keyed))
+                # (one look, two names: told by its line's style, on the keys
+                # at least - grid-line-axes)
+                for k, label in self.legend.items():
+                    if (k.shape, k.rgb) in named and self.figure_of.get(_nearest_graph(self.graphs, k)["no"]) == fig:
+                        named[(k.shape, k.rgb)].add(label)
+                names = {look: next(iter(said)) if len(said) == 1 else "" for look, said in named.items()}
+                # (a mark or two of another look, overlapped, aside)
+                own = {look for look, n in Counter((o.shape, o.rgb) for o in drawn(r)).items() if n >= _ROW_LOOK_MIN}
+                if len(own) >= _ROW_SERIES_MIN and own <= names.keys():
+                    self._rows[no] = names
+        return self._rows[no]
 
     def _by_fill(self, g: GraphOut, s: Symbol) -> str:
         """A bar of a colour no swatch has, where the legend tells its
@@ -406,7 +450,7 @@ class SeriesNamer:
         if g["no"] not in self.keyed:
             for orient in ("x", "y"):
                 a = g[orient] if orient in g else None  # noqa: SIM401 - keeps the TypedDict value type
-                m = a.get("map") if a else None
+                m = a["map"] if a else None
                 if m is None or m["kind"] != "nominal":
                     continue
                 x0, y0, x1, y1 = g["rect"]
@@ -422,7 +466,7 @@ class SeriesNamer:
                     # (unless keys outside the graph name three quarters of
                     # the bars or more, each its own: 3485513-020's chart of
                     # benchmarks, its legend naming 6 of its 7 bars)
-                    names = [nm for nm in (self._figure_series(o) for o in bars) if nm]
+                    names = [nm for nm in (self._figure_series(o, g) for o in bars) if nm]
                     ans = not (len(names) >= _BARS_NAMED_FRAC * len(bars) and len(set(names)) == len(names))
         self._per_category[g["no"]] = ans
         return ans
@@ -496,35 +540,45 @@ class SeriesNamer:
             return ""
         return keys.get((s.shape, bool(s.filled))) or ""
 
-    def _figure_series(self, s: Symbol) -> str:
-        """(cached: the answer depends only on the colour and the marker)"""
+    def _figure_series(self, s: Symbol, g: GraphOut) -> str:
+        """(cached: the answer depends only on the colour, the marker and
+        the figure)"""
         rgb = s.rgb
         if not rgb or not self.figure:
             return ""
-        key = (rgb, symbol_signature(s), s.shape)
+        fig = self.figure_of.get(g["no"]) or ""
+        key = (rgb, symbol_signature(s), s.shape, fig)
         if key not in self._figure_cache:
-            self._figure_cache[key] = self._figure_series_uncached(s)
+            self._figure_cache[key] = self._figure_series_uncached(s, fig)
         return self._figure_cache[key]
 
-    def _figure_series_uncached(self, s: Symbol) -> str:
+    def _figure_series_uncached(self, s: Symbol, fig: str) -> str:
         """A data line is not named by a marker key outside all graphs that
         merely shares its colour: song2025rigorous-002's black phase-plot
         path (no legend of its own) is not the black dot of panel e's key
-        ("Correct model but there are ...")."""
+        ("Correct model but there are ...").  Where the legends of two figures
+        give one colour two names, that of the graph's own figure `fig`
+        counts (ipdps25-1-010's Figures 10 and 11: "Autophase feature",
+        "Autophase")."""
         if s.shape == "line":
             return ""
         rgb = s.rgb
-        same = {label for _, sig, label in self.figure if sig == symbol_signature(s)}
+        same = {label for _, sig, label, _ in self.figure if sig == symbol_signature(s)}
         if len(same) == 1:                 # the same marker as one key
             return same.pop()
-        near = [(max(abs(a - b) for a, b in zip(rgb or (), k)), label) for k, _, label in self.figure]
+        keys = [(max(abs(a - b) for a, b in zip(rgb or (), k)), label, of) for k, _, label, of in self.figure]
+        near = [(d, label) for d, label, _ in keys]
         d, label = min(near)
         if d > max(_SWATCH_COLOUR, PRODUCER.colour_tolerance):
             return ""
         # (two keys of one colour, told apart by their hatching: neither -
         # madsk-mysql-on-itanium-020's three greys b2b2b2)
         if len({lb for dd, lb in near if dd <= d + _SAME_COLOUR}) > 1:
-            return ""
+            near = [(dd, lb) for dd, lb, of in keys if of == fig and fig]
+            own = {lb for dd, lb in near if dd <= d + _SAME_COLOUR}
+            if len(own) != 1:
+                return ""
+            label = own.pop()
         # keys of that colour with other markers: only one may match
         if len({lb for dd, lb in near if dd <= max(_SWATCH_COLOUR, PRODUCER.colour_tolerance)}) > 1 and s.shape not in ("line", "bar", "stem", "tick") and not s.shape.startswith("box-"):
             return ""

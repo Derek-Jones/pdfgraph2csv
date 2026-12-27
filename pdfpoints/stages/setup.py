@@ -10,8 +10,8 @@ from typing import Callable, NamedTuple
 
 from pdfminer.pdfpage import PDFPage
 
-from ..geometry import height, width
-from ..model import QUARTERS, Matrix, Point, Text, Turn, up_of
+from ..geometry import height, quarter_of, width
+from ..model import Matrix, Point, Text, Turn
 from ..parse import plain_number
 from ..read.interpreter import Interpreter
 
@@ -60,19 +60,9 @@ _RUN_SPACE_EMS = 0.15   # over 0.15 of a size: a space between them (c085cd2db14
 _RUN_GAP_EMS = 0.5      # pdf-stress seed 20, c085cd2db145: letters set one by one, a line's within half a size of each other (a space: 0.25)
 
 
-def _way(t: Text) -> Turn | None:
-    """The quarter turn (0, 90, -90 or 180) at which a text is set, or None."""
-    ux, uy = up_of(t)
-    if not (ux or uy):
-        return None
-    a = math.degrees(math.atan2(-ux, uy))
-    r = min(QUARTERS, key=lambda r: abs((a - r + 180) % 360 - 180))
-    return r if abs((a - r + 180) % 360 - 180) <= _LEVEL_DEG else None
-
-
 def _way_of(unread: list[Text]) -> Turn | None:
     """The one way that ten texts or more of no known character are set."""
-    ways = {_way(t) for t in unread}
+    ways = {quarter_of(t, _LEVEL_DEG) for t in unread}
     return next(iter(ways)) if len(unread) >= _TURNED_UNREAD_MIN and len(ways) == 1 else None
 
 
@@ -167,7 +157,7 @@ def page_turn(texts: list[Text]) -> Turn:
     for t in texts:
         s = t.text.strip()
         n = len(s)
-        way = _way(t) if n else None
+        way = quarter_of(t, _LEVEL_DEG) if n else None
         if way is not None:
             r = way
             # (where it ends, along the way it reads)

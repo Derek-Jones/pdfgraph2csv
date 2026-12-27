@@ -146,8 +146,8 @@ def settle(graphs: list[GraphGeometry], proposals: list[Proposal],
 def _fit_score(a: Axis) -> float:
     """1 when an axis's labels sit on its scale, falling to 0 when the
     largest residual is a tenth of their range; 1 for category axes."""
-    m = a.get("map")
-    if m is None or m["kind"] == "nominal" or not m.get("range"):
+    m = a["map"]
+    if m["kind"] == "nominal" or not m.get("range"):
         return 1.0
     frac = m.get("resid", 0.0) / abs(m["range"])
     return max(0.0, 1.0 - frac / _FIT_OFF) if math.isfinite(frac) else 0.0
@@ -157,9 +157,9 @@ def score(g: GraphGeometry) -> float:
     """A proposal's score from its evidence (see the module's notes)."""
     s = 0.0
     for a in (g["x"], g["y"]):
-        s += _W_LABELS * min(len(a.get("labels") or ()), _LABELS_CAP)
+        s += _W_LABELS * min(len(a["labels"]), _LABELS_CAP)
         s += _W_FIT * _fit_score(a)
-        s += _W_TICKS * min(len(a.get("tick_pos") or ()), _LABELS_CAP)
+        s += _W_TICKS * min(len(a["tick_pos"]), _LABELS_CAP)
     if g.get("plot_box"):
         s += _W_BOX
     return s

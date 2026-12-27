@@ -12,6 +12,7 @@ from typing import (
     Any,
     Optional,
     TypedDict,
+    Union,
 )
 
 from ..typing_compat import Required
@@ -38,14 +39,14 @@ class RowValues(TypedDict, total=False):
     page: Required[int]
     graph: Required[int]
     symbol: Required[str]
-    series: str
-    color: str
-    color_hex: str
-    rotation: float
-    symbol_size: float
-    legend_key: int
-    pdf_x: float
-    pdf_y: float
+    series: Required[str]
+    color: Required[str]
+    color_hex: Required[str]
+    rotation: Required[float]
+    symbol_size: Required[float]
+    legend_key: Required[int]
+    pdf_x: Required[float]
+    pdf_y: Required[float]
     x_num: float        # x as a number, or
     x_cat: str          # as a category's name (one of the two)
     y_num: float
@@ -73,6 +74,25 @@ class LinePiece(TypedDict, total=False):
     holes: list[tuple[float, float]]  # x ranges of gaps far wider than its dash gaps (a dashed line)
 
 
+class StrokePiece(LinePiece):
+    """A stroked line, or a piece of one (charts.lines.stroked)."""
+    clip: Required[Clip | None]  # type: ignore[misc]
+    seen: Required[bool]  # type: ignore[misc]
+    flat: Required[bool]  # type: ignore[misc]
+    pieces: Required[int]  # type: ignore[misc]
+    last: Required[int]  # type: ignore[misc]
+
+
+class DashLine(LinePiece):
+    """A line gathered from dashes drawn as shapes (charts.lines.dashed)."""
+    dash_lens: Required[list[float]]  # type: ignore[misc]
+    steps: Required[list[int]]  # type: ignore[misc]
+    holes: Required[list[tuple[float, float]]]  # type: ignore[misc]
+
+
+AnyLine = Union[LinePiece, StrokePiece, DashLine]
+
+
 class LineSeries(LinePiece, total=False):
     """A data line as find_line_series returns it: `points`, its corners
     to report (after arrowheads and regridding)."""
@@ -85,6 +105,7 @@ class TwinInfo(TypedDict, total=False):
     axis: Required[Orient]
     sides: Required[tuple[str, str]]       # ("left", "right") or ("bottom", "top")
     titles: Required[tuple[str, str]]
+    outer: str                             # a third y scale's title (graphs.twins.third_scales)
     categories: dict[float, str]           # category position -> its scale's side
 
 
@@ -110,7 +131,7 @@ class Picture(TypedDict):
     ctm: Matrix
 
 
-class ImageMark(Picture, total=False):
+class ImageMark(Picture):
     """A small image that may be a marker (marks/image_marks.py)."""
     clip: Clip | None        # the clip box it was drawn in
     tool: str | None        # the program that drew it
@@ -123,7 +144,7 @@ class ColourStrip(TypedDict, total=False):
     w: Required[Count]
     h: Required[Count]
     rgb: Required[list[RGB]]
-    ctm: Matrix
+    ctm: Required[Matrix]
     idx: int                # drawing step
     places: list[float]     # each pixel's centre along the bar, when the steps are uneven (charts.colourbar.rect_strips)
 
@@ -135,9 +156,9 @@ class ColourBar(TypedDict, total=False):
     orient: Required[Orient]
     stops: Required[list[tuple[float, RGB]]]
     map: Required[LinearMap | LogMap]
-    title: str
-    labels: set[int]        # ids of its label texts
-    label_values: list[float]
+    title: Required[str]
+    labels: Required[set[int]]  # ids of its label texts
+    label_values: Required[list[float]]
 
 
 class RectPart(TypedDict):
@@ -193,6 +214,7 @@ class _GraphGeometry(TypedDict, total=False):
     y: Required[Axis]
     x2: Axis                # a second scale on the other side
     y2: Axis
+    y3: Axis                # a third y scale, further right (graphs.twins.third_scales)
     paper: Box | None       # the background box it is drawn on (graphs.set_graph_backgrounds)
     bg: int                 # drawing step of its plot background (-1: none)
     facet: FacetInfo        # a panel of a lattice read as one graph (facets: light-strip grids; lattice.find_lattices: all)
@@ -250,6 +272,7 @@ class AnyGraph(TypedDict, total=False):
     y: Required[Axis]
     x2: Axis
     y2: Axis
+    y3: Axis                # a third y scale, further right (graphs.twins.third_scales)
     paper: Box | None
     bg: int
     facet: FacetInfo

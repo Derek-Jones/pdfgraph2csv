@@ -9,7 +9,7 @@ from typing import TypedDict
 from ..geometry import (
     exact_sum,
 )
-from ..model import Box, Text, text_of
+from ..model import Box, Pt, Text, text_of
 
 _PARA_LINES = 2         # a paragraph's line: two lines above it
 _PARA_GAP_EMS = 1.0     # each within a font size of the next
@@ -37,9 +37,15 @@ def in_paragraph(t: Text, span: tuple[float, float], lines: list[PageLine]) -> b
     return all(abs(u["bbox"][2] - found[0]["bbox"][2]) <= _PARA_EDGE_EMS * s for u in found)
 
 
-FIGURE_RE = re.compile(r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[A-Z]\.?)?\d+(?:[.\-–]\d+)*[a-z]?)"
+_SUPPLEMENT = r"(?:(?:Supplement(?:ary|al)|Suppl?\.|Extended Data)\s+)?"   # 1707.08356v2-018: "Supplementary Figure S6:"
+FIGURE_RE = re.compile(rf"^\s*{_SUPPLEMENT}(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[A-Z]\.?)?\d+(?:[.\-–]\d+)*[a-z]?)"
                         r"\s*(?:[.:|–—-]\s*)?(.*)$", re.DOTALL)
 
+
+# a caption with a stop or colon after its number, and a line of prose
+# that begins with a reference ("Figure 11 shows ...")
+_POINTED_RE = re.compile(rf"^\s*{_SUPPLEMENT}(?:Fig(?:ure)?|FIG(?:URE)?)\.?\s*(?:S\.?)?\d+(?:[.\-–]\d+)*[a-z]?\s*[.:](?:\s|$)")
+_REFERS_RE = re.compile(r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?)\.?\s*\d+(?:[.\-–]\d+)*\s+[a-z]{2}")
 
 _LINES_LEVEL_EMS = 0.3  # text lines: baselines within 0.3 of a font size
 _SPACE_EMS = 0.15       # a gap over 0.15 of a font size is a space
@@ -50,13 +56,17 @@ _BRIDGE_EMS = 3.0       # ESEUR-161: a gap up to 3 font sizes filled by a stacke
 _BRIDGE_HOLE_EMS = 0.6   # (no hole over 0.6 of a font size: ESEUR-161, 4.2 pt = 0.53 between "to" and π)
 
 
-class PageLine(TypedDict, total=False):
+class PageLine(TypedDict):
     """A line of the page's horizontal text (text_lines)."""
     text: str
     bbox: Box
     y: float                     # the baseline
     size: float                  # the size of most of its text
-    parts: list[PageLine]        # a caption's head: the lines joined into it (_caption_head)
+
+
+class CaptionHead(PageLine):
+    """A caption's first line (_caption_head)."""
+    parts: list[PageLine]        # the lines joined into it
 
 
 class CaptionPlace(TypedDict, total=False):
@@ -66,7 +76,7 @@ class CaptionPlace(TypedDict, total=False):
     boxes: list[Box]
 
 
-def _other_size(a: Text, b: Text, gap: float) -> bool:
+def _other_size(a: Text, b: Text, gap: Pt) -> bool:
     """Are a and b, over _LINE_GUTTER_EMS apart (more than a word space),
     set in sizes over _LINE_SIZE apart, both longer than a script or
     mark?  Then they belong to two columns: ESEUR-161's 8 pt margin
@@ -171,7 +181,7 @@ def text_lines(texts: list[Text]) -> list[PageLine]:
                 big = max(big, t.size)
                 continue
             x0, y0, x1, y1 = t.bbox
-            line = {"text": t.text.strip(), "bbox": (x0, y0, x1, y1), "y": t.p0[1]}
+            line = {"text": t.text.strip(), "bbox": (x0, y0, x1, y1), "y": t.p0[1], "size": t.size}
             last = t
             lines.append(line)
             sizes.append([(len(t.text.strip()), t.size)])
@@ -190,12 +200,12 @@ _HEAD_LEVEL_EMS = 0.3  # a caption's head on its line within 0.3 of a font size
 _HEAD_GAP_EMS = 4      # within 4 font sizes after it
 
 
-def _caption_head(ln: PageLine, m: re.Match[str], lines: list[PageLine]) -> PageLine:
+def _caption_head(ln: PageLine, m: re.Match[str], lines: list[PageLine]) -> CaptionHead:
     """The first line of a caption.  A label set apart from its text ("Figure
     1." in bold, a wide space, then the caption) forms a line of its own;
     when nothing follows the number, the text further along the same
     baseline is joined to it."""
-    head: PageLine = {**ln, "parts": [ln]}
+    head: CaptionHead = {**ln, "parts": [ln]}
     if m.group(2).strip():
         return head
     s = max(ln["size"], 1e-6)
@@ -262,7 +272,8 @@ def _link_tag(last: str, before: str) -> bool:
         before.rstrip().endswith((".", "!", "?"))
 
 
-SUBFIG_RE = re.compile(r"^\(?[a-z]\)")   # a sub-figure's label: "a)", "(b)"
+SUBFIG_LABEL = r"\s*(?:\(?[a-z]\)|\[(?:[a-z]|[ivx]+)\])"   # a sub-figure's label: "a)", "(b)", "[iv]" (King_PhD-248)
+SUBFIG_RE = re.compile(SUBFIG_LABEL)
 _SUBFIG_LINES = 4      # a caption's paragraph followed down at most 4 lines
 _SUBFIG_GAP_EMS = 3.0  # sub-figure labels within 3 font sizes under its last line
 
@@ -289,7 +300,7 @@ def _heads_subfigures(first: PageLine, lines: list[PageLine]) -> bool:
                for q in lines)
 
 
-def _caption_over(rect: Box, lines: list[PageLine], graph_rects: list[Box]) -> tuple[float, PageLine, re.Match[str]] | None:
+def _caption_over(rect: Box, lines: list[PageLine], graph_rects: list[Box]) -> tuple[float, CaptionHead, re.Match[str]] | None:
     """(gap, first line, its match) of a caption set over the graph: a
     "Figure N" line across the graph's width, at most 6 font sizes above
     its top, whose paragraph's last line (lines of its size, beginning
@@ -298,11 +309,11 @@ def _caption_over(rect: Box, lines: list[PageLine], graph_rects: list[Box]) -> t
     caption under a figure over this one is that figure's); else None.  The gap is from the last line to the top."""
     x0, _y0, x1, y1 = rect
     best = None
-    for ln in lines:
-        m = FIGURE_RE.match(ln["text"])
+    for line in lines:
+        m = FIGURE_RE.match(line["text"])
         if not m or m.group(2)[:1] in (")", "]", ",", ";"):
             continue
-        ln = _caption_head(ln, m, lines)
+        ln = _caption_head(line, m, lines)
         bx0, by0, bx1, by1 = ln["bbox"]
         s = max(ln["size"], 1e-6)
         if bx1 <= x0 or bx0 >= x1 or by0 < y1 or by0 - y1 > _CAPTION_TOP_LINES * s:
@@ -333,16 +344,19 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
     between (the caption goes below the whole figure), so the distance
     allowed grows by the height of each graph across the way.  ("", "")
     if none.  `where` (a dict), if given, gets "box": the box of the
-    caption's first line."""
+    caption's first line.  On a page with captions that have a stop after
+    their number, "Figure 11 shows ..." begins a line of prose
+    (electronics-11-03827-017)."""
     x0, y0, x1, y1 = rect
     h = y1 - y0
+    pointed = any(_POINTED_RE.match(ln["text"]) for ln in lines)
     best = None
-    side: tuple[float, PageLine, re.Match[str]] | None = None
-    for ln in lines:
-        m = FIGURE_RE.match(ln["text"])
-        if not m or m.group(2)[:1] in (")", "]", ",", ";"):
+    side: tuple[float, CaptionHead, re.Match[str]] | None = None
+    for line in lines:
+        m = FIGURE_RE.match(line["text"])
+        if not m or m.group(2)[:1] in (")", "]", ",", ";") or (pointed and _REFERS_RE.match(line["text"])):
             continue                           # none, or a reference: "(see Fig. 2)."
-        ln = _caption_head(ln, m, lines)
+        ln = _caption_head(line, m, lines)
         bx0, by0_, bx1, by1 = ln["bbox"]
         gap = y0 - by1
         if bx1 <= x0 or bx0 >= x1:
@@ -386,12 +400,12 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
     _, first, m = best
     if where is not None:
         where["box"] = first["bbox"]
-        where["boxes"] = [ln["bbox"] for ln in first.get("parts", [first])]
+        where["boxes"] = [ln["bbox"] for ln in first["parts"]]
     s = max(first["size"], 1e-6)
     fm = FIGURE_RE.match(first["text"])
     assert fm is not None                # (first was chosen because it matches)
     parts = [fm.group(2).strip()]
-    prev = first
+    prev: PageLine = first
     spacing = None
     # the following lines of the paragraph: same size, same column, one
     # line spacing further down (the first step sets the spacing: single
@@ -401,26 +415,26 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
         if prev["bbox"][2] < first["bbox"][2] - _CAPTION_SHORT_EMS * s and prev is not first:
             break
         nxt = None
-        for ln in lines:
-            if ln is prev or ln in first["parts"] or abs(ln["size"] - first["size"]) > _CAPTION_SIZE * s:
+        for row in lines:
+            if row is prev or row in first["parts"] or abs(row["size"] - first["size"]) > _CAPTION_SIZE * s:
                 continue
-            dy = prev["y"] - ln["y"]
+            dy = prev["y"] - row["y"]
             ok = _SPACING_LO * spacing < dy < _SPACING_HI * spacing if spacing else _SPACING_MIN_EMS * s < dy < _SPACING_MAX_EMS * s
             # the next line starts where the caption starts, ends where it
             # ends (justified, also with a hanging indent under the text
             # after "Figure 3.3:"), or is centred under it (a centred
             # caption): not a line of the right-hand column below a short
             # centred caption
-            starts = abs(ln["bbox"][0] - first["bbox"][0]) <= 2 * s or \
-                (abs(ln["bbox"][0] - prev["bbox"][0]) <= 2 * s and prev is not first) or \
-                abs(ln["bbox"][2] - first["bbox"][2]) <= 2 * s
-            centred = abs((ln["bbox"][0] + ln["bbox"][2]) / 2 -
+            starts = abs(row["bbox"][0] - first["bbox"][0]) <= 2 * s or \
+                (abs(row["bbox"][0] - prev["bbox"][0]) <= 2 * s and prev is not first) or \
+                abs(row["bbox"][2] - first["bbox"][2]) <= 2 * s
+            centred = abs((row["bbox"][0] + row["bbox"][2]) / 2 -
                           (first["bbox"][0] + first["bbox"][2]) / 2) <= 2 * s
-            if ok and ln["bbox"][0] < first["bbox"][2] and \
-                    ln["bbox"][2] > first["bbox"][0] and \
-                    ln["bbox"][0] >= first["bbox"][0] - 2 * s and (starts or centred) and \
+            if ok and row["bbox"][0] < first["bbox"][2] and \
+                    row["bbox"][2] > first["bbox"][0] and \
+                    row["bbox"][0] >= first["bbox"][0] - 2 * s and (starts or centred) and \
                     (nxt is None or dy < nxt[0]):
-                nxt = (dy, ln)
+                nxt = (dy, row)
         if nxt is None or FIGURE_RE.match(nxt[1]["text"]):
             break
         if spacing is None and _tighter_below(nxt[1], nxt[0], lines):

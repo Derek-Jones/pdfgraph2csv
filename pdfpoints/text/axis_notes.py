@@ -151,11 +151,11 @@ def apply_axis_multipliers(axes: list[Axis], texts: list[Text]) -> list[Axis]:
     texts used so are taken out of `texts`: notes of their axes.
     (scale_notes finds the notes; _axis_note_distance decides which an
     axis takes.)"""
-    used = {id(tx) for a in axes for _, tx in a.get("labels", ())}
+    used = {id(tx) for a in axes for _, tx in a["labels"]}
     notes: set[int] = set()          # the multipliers and offsets used
     found = scale_notes(texts, turned=True)
     for a in axes:
-        labels = a.get("labels") or []
+        labels = a["labels"]
         if is_nominal(a) or not labels:
             continue
         if any(_MULT_RE.match(_plain(tx)) for _, tx in labels):

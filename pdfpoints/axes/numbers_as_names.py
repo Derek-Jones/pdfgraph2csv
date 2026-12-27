@@ -4,6 +4,7 @@ panels beside it (detect_numbers_as_names).
 
 from __future__ import annotations
 
+import math
 import sys
 from typing import TYPE_CHECKING
 
@@ -18,20 +19,45 @@ from ..model import (
     text_of,
     up_of,
 )
-from ..parts import parts_of
+from ..parts import filled_boxes, parts_of
 from ..scales import nominal_map
 from ..typing_compat import Unpack
 from .build import axes_from_group
 from .group_tools import evenly_spaced, is_slanted, label_tick_group, labels_in_use
 
 if TYPE_CHECKING:
+    from ..page import Page
     from . import AxisSearch
 
 _NAMED_MIN = 4         # the panel read: four such names or more (ICSE24_Extrapolation-007: six)
+_STEPPED_MIN = 3       # a log axis's labels one step apart: three or more (ipdps25-1-010)
+_LOGS_APART = 0.05     # though the steps between their logs differ by 5% or more (100, 300, 1000: 8.7%)
 _EVEN_FRAC = 0.01      # numbers in equal steps, within 1%
 _LEVEL_PT = 0.5        # the axes of the row level within 0.5 pt
 _WIDE_FRAC = 0.02      # its panels as wide as each other within 2%
 _MIDDLE_FRAC = 0.03    # one name stands at its panel's middle within 3% of its width (0.1%)
+
+
+def _steps_as_names(a: Axis, page: Page) -> bool:
+    """Are the labels of a log axis, all numbers, one step apart though
+    their logs are not: the names of categories (ipdps25-1-010's bars over
+    100, 300, 1000, 33.4 pt apart where a log scale has 31.9 and 34.9)?
+    With bars standing on the axis, one to a name or more: a scatter
+    plot's 1x, 2x, 5x, 10x are a scale (horowitz2014-004)."""
+    if a["map"]["kind"] != "log" or len(a["labels"]) < _STEPPED_MIN:
+        return False
+    places = [float(c) for (c, _v), _t in a["labels"]]
+    values = [t.value for _, t in a["labels"] if t.value is not None and t.value > 0]
+    if len(values) < len(places):
+        return False
+    gaps = [q - p for p, q in zip(places, places[1:])]
+    logs = [abs(math.log10(q / p)) for p, q in zip(values, values[1:])]
+    if max(gaps) - min(gaps) > _EVEN_FRAC * min(gaps) or max(logs) - min(logs) < _LOGS_APART * max(logs):
+        return False
+    # (a bar from 0 runs on below an axis that starts higher)
+    standing = [b for b in filled_boxes(page) if b[1] - _LEVEL_PT <= a["pos"] < b[3] and a["lo"] <= b[0] and b[2] <= a["hi"] and
+                b[2] - b[0] < min(gaps)]
+    return all(any(abs(mid_x(b) - c) < min(gaps) / 2 for b in standing) for c in places)
 
 
 def detect_numbers_as_names(s: AxisSearch) -> None:
@@ -42,8 +68,12 @@ def detect_numbers_as_names(s: AxisSearch) -> None:
     (ICSE24_Extrapolation-007's Figure 5, ggplot facets that each keep
     their own categories: 0.5 ... 1.5, 0.5 ... 1, 0.5 0.75).  A panel's
     line with the first name alone at its middle is such an axis as well
-    ("0.5" under its last two columns)."""
-    named = [a for a in s.axes if a["orient"] == "x" and a["map"]["kind"] == "nominal" and a.get("has_line") and
+    ("0.5" under its last two columns).  First, a log axis whose numbers
+    are only names (_steps_as_names)."""
+    for k, a in enumerate(s.axes):
+        if a["orient"] == "x" and _steps_as_names(a, s.page):
+            s.axes[k] = named_axis(a, [((float(c), text_of(t).strip()), t) for (c, _v), t in a["labels"]])
+    named = [a for a in s.axes if a["orient"] == "x" and a["map"]["kind"] == "nominal" and a["has_line"] and
              len(a["labels"]) >= _NAMED_MIN and all(t.value is not None for _, t in a["labels"])]
     done: set[float] = set()
     for a in sorted(named, key=lambda a: -len(a["labels"])):
@@ -120,7 +150,7 @@ def detect_tile_column_names(s: AxisSearch) -> None:
         reach = max(t.size for t in under)
         lines = [ln for ln in s.hs_lines if 0 <= y0 - ln.pos <= reach and ln.lo <= x0 and x1 <= ln.hi and ln.hi - ln.lo <= (n + 2) * wide]
         line = max(lines, key=lambda ln: ln.pos) if lines else Line(x0, x1, y0)
-        if any(a["orient"] == "x" and abs(a["pos"] - line.pos) <= reach and a["lo"] < x1 and x0 < a["hi"] and a.get("labels") for a in s.axes):
+        if any(a["orient"] == "x" and abs(a["pos"] - line.pos) <= reach and a["lo"] < x1 and x0 < a["hi"] and a["labels"] for a in s.axes):
             continue
         g = label_tick_group(line, middles, median(t.size for t in under), extended=True)
         g["label_pairs"] = [(m, t) for m, (_c, t) in zip(middles, points)]

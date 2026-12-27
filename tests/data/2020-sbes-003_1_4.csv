@@ -1,6 +1,0 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,4,box-min,,0,Issues,60.2,white,#ffffff
-1,4,box-q1,,0,Issues,854.5,white,#ffffff
-1,4,box-median,,0,Issues,1991.6,white,#ffffff
-1,4,box-q3,,0,Issues,5214.2,white,#ffffff
-1,4,box-max,,0,Issues,11373.2,white,#ffffff

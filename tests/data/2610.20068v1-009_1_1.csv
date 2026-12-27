@@ -1,76 +1,165 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,open-square,QW35,0,-0.29639,wcwidth,dimgray,#595959
-1,1,open-triangle,GEMA,0,-0.21471,simpy,dimgray,#595959
-1,1,open-square,QW35,0,-0.15477,flask,dimgray,#595959
-1,1,open-triangle,GEMA,0,-0.1407,sqlparse,dimgray,#595959
-1,1,open-triangle,GEMA,0,-0.13334,requests,dimgray,#595959
-1,1,open-triangle,GEMA,0,-0.127,babel,dimgray,#595959
-1,1,open-square,QW35,0,-0.10004,voluptuous,dimgray,#595959
-1,1,filled-circle,FULL higher,1,-0.09666,tinydb,steelblue,#4e8098
-1,1,open-circle,FULL lower,0,-0.09053,flask,peru,#e07b54
-1,1,open-triangle,GEMA,0,-0.07008,chardet,dimgray,#595959
-1,1,open-circle,FULL lower,0,-0.06974,sqlparse,peru,#e07b54
-1,1,open-circle,FULL lower,0,-0.0667,requests,peru,#e07b54
-1,1,open-circle,FULL lower,0,-0.06567,simpy,peru,#e07b54
-1,1,open-circle,FULL lower,0,-0.04287,babel,peru,#e07b54
-1,1,open-circle,FULL lower,0,-0.03865,wcwidth,peru,#e07b54
-1,1,open-triangle,GEMA,0,-0.02827,flask,dimgray,#595959
-1,1,open-triangle,GEMA,0,-0.02487,graphene,dimgray,#595959
-1,1,open-circle,FULL lower,0,-0.01521,chardet,peru,#e07b54
-1,1,open-triangle,GEMA,0,-0.00908,pexpect,dimgray,#595959
-1,1,open-square,QW35,0,-1e-05,requests,dimgray,#595959
-1,1,open-square,QW35,0,0.00793,jinja,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.01004,pexpect,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.0277,virtualenv,dimgray,#595959
-1,1,open-square,QW35,0,0.02961,click,dimgray,#595959
-1,1,open-square,QW35,0,0.03186,pexpect,dimgray,#595959
-1,1,open-square,QW35,0,0.03971,chardet,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.04579,virtualenv,steelblue,#4e8098
-1,1,filled-circle,FULL higher,0,0.04805,click,steelblue,#4e8098
-1,1,open-square,QW35,0,0.05079,virtualenv,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.05084,marshmallow,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.05476,bitstring,dimgray,#595959
-1,1,open-square,QW35,0,0.0555,babel,dimgray,#595959
-1,1,open-square,QW35,0,0.06109,sqlparse,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.0665,click,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.07703,graphene,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.07938,imapclient,dimgray,#595959
-1,1,open-square,QW35,0,0.08335,simpy,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.08889,voluptuous,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.09524,attrs,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.09801,jinja,steelblue,#4e8098
-1,1,open-square,QW35,0,0.11895,moviepy,dimgray,#595959
-1,1,open-square,QW35,0,0.11905,python−progressbar,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.12469,python−progressbar,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.13035,python−progressbar,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.13298,bitstring,steelblue,#4e8098
-1,1,filled-circle,FULL higher,0,0.13494,attrs,steelblue,#4e8098
-1,1,filled-circle,FULL higher,0,0.14857,marshmallow,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.16667,python−rsa,dimgray,#595959
-1,1,open-square,QW35,0,0.16799,loguru,dimgray,#595959
-1,1,open-square,QW35,0,0.17456,attrs,dimgray,#595959
-1,1,open-square,QW35,0,0.17888,graphene,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.17938,portalocker,dimgray,#595959
-1,1,open-triangle,GEMA,1,0.18402,tinydb,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.18447,moviepy,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.18808,jinja,dimgray,#595959
-1,1,open-square,QW35,0,0.21114,bitstring,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.21428,imapclient,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.21904,wcwidth,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.22242,loguru,steelblue,#4e8098
-1,1,open-square,QW35,0,0.24625,marshmallow,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.24993,moviepy,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.25003,python−rsa,steelblue,#4e8098
-1,1,open-triangle,GEMA,0,0.2667,tinydb,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.27677,loguru,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.27778,voluptuous,dimgray,#595959
-1,1,open-triangle,GEMA,0,0.27938,pyjwt,dimgray,#595959
-1,1,open-square,QW35,0,0.2794,pyjwt,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.2794,pyjwt,steelblue,#4e8098
-1,1,filled-circle,FULL higher,0,0.28842,portalocker,steelblue,#4e8098
-1,1,open-square,QW35,0,0.33334,python−rsa,dimgray,#595959
-1,1,open-square,QW35,0,0.34923,imapclient,dimgray,#595959
-1,1,filled-circle,FULL higher,0,0.35953,tinydb,steelblue,#4e8098
-1,1,open-square,QW35,0,0.39748,portalocker,dimgray,#595959
-1,1,cross,No change,1,0.4093,tinydb,darkgray,#999999
-1,1,open-square,QW35,0,0.4524,tinydb,dimgray,#595959
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,open-square,QW35,0,-0.29639,"Module F1, non−contract",wcwidth,dimgray,#595959
+1,1,open-triangle,GEMA,0,-0.21471,"Module F1, non−contract",simpy,dimgray,#595959
+1,1,open-square,QW35,0,-0.15477,"Module F1, non−contract",flask,dimgray,#595959
+1,1,open-triangle,GEMA,0,-0.1407,"Module F1, non−contract",sqlparse,dimgray,#595959
+1,1,open-triangle,GEMA,0,-0.13334,"Module F1, non−contract",requests,dimgray,#595959
+1,1,open-triangle,GEMA,0,-0.127,"Module F1, non−contract",babel,dimgray,#595959
+1,1,open-square,QW35,0,-0.10004,"Module F1, non−contract",voluptuous,dimgray,#595959
+1,1,filled-circle,FULL higher,1,-0.09666,"Module F1, non−contract",tinydb,steelblue,#4e8098
+1,1,open-circle,FULL lower,0,-0.09053,"Module F1, non−contract",flask,peru,#e07b54
+1,1,open-triangle,GEMA,0,-0.07008,"Module F1, non−contract",chardet,dimgray,#595959
+1,1,open-circle,FULL lower,0,-0.06974,"Module F1, non−contract",sqlparse,peru,#e07b54
+1,1,open-circle,FULL lower,0,-0.0667,"Module F1, non−contract",requests,peru,#e07b54
+1,1,open-circle,FULL lower,0,-0.06567,"Module F1, non−contract",simpy,peru,#e07b54
+1,1,open-circle,FULL lower,0,-0.04287,"Module F1, non−contract",babel,peru,#e07b54
+1,1,open-circle,FULL lower,0,-0.03865,"Module F1, non−contract",wcwidth,peru,#e07b54
+1,1,open-triangle,GEMA,0,-0.02827,"Module F1, non−contract",flask,dimgray,#595959
+1,1,open-triangle,GEMA,0,-0.02487,"Module F1, non−contract",graphene,dimgray,#595959
+1,1,open-circle,FULL lower,0,-0.01521,"Module F1, non−contract",chardet,peru,#e07b54
+1,1,open-triangle,GEMA,0,-0.00908,"Module F1, non−contract",pexpect,dimgray,#595959
+1,1,open-square,QW35,0,-1e-05,"Module F1, non−contract",requests,dimgray,#595959
+1,1,open-square,QW35,0,0.00793,"Module F1, non−contract",jinja,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.01004,"Module F1, non−contract",pexpect,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.0277,"Module F1, non−contract",virtualenv,dimgray,#595959
+1,1,open-square,QW35,0,0.02961,"Module F1, non−contract",click,dimgray,#595959
+1,1,open-square,QW35,0,0.03186,"Module F1, non−contract",pexpect,dimgray,#595959
+1,1,open-square,QW35,0,0.03971,"Module F1, non−contract",chardet,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.04579,"Module F1, non−contract",virtualenv,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,0.04805,"Module F1, non−contract",click,steelblue,#4e8098
+1,1,open-square,QW35,0,0.05079,"Module F1, non−contract",virtualenv,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.05084,"Module F1, non−contract",marshmallow,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.05476,"Module F1, non−contract",bitstring,dimgray,#595959
+1,1,open-square,QW35,0,0.0555,"Module F1, non−contract",babel,dimgray,#595959
+1,1,open-square,QW35,0,0.06109,"Module F1, non−contract",sqlparse,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.0665,"Module F1, non−contract",click,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.07703,"Module F1, non−contract",graphene,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.07938,"Module F1, non−contract",imapclient,dimgray,#595959
+1,1,open-square,QW35,0,0.08335,"Module F1, non−contract",simpy,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.08889,"Module F1, non−contract",voluptuous,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.09524,"Module F1, non−contract",attrs,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.09801,"Module F1, non−contract",jinja,steelblue,#4e8098
+1,1,open-square,QW35,0,0.11895,"Module F1, non−contract",moviepy,dimgray,#595959
+1,1,open-square,QW35,0,0.11905,"Module F1, non−contract",python−progressbar,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.12469,"Module F1, non−contract",python−progressbar,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.13035,"Module F1, non−contract",python−progressbar,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.13298,"Module F1, non−contract",bitstring,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,0.13494,"Module F1, non−contract",attrs,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,0.14857,"Module F1, non−contract",marshmallow,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.16667,"Module F1, non−contract",python−rsa,dimgray,#595959
+1,1,open-square,QW35,0,0.16799,"Module F1, non−contract",loguru,dimgray,#595959
+1,1,open-square,QW35,0,0.17456,"Module F1, non−contract",attrs,dimgray,#595959
+1,1,open-square,QW35,0,0.17888,"Module F1, non−contract",graphene,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.17938,"Module F1, non−contract",portalocker,dimgray,#595959
+1,1,open-triangle,GEMA,1,0.18402,"Module F1, non−contract",tinydb,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.18447,"Module F1, non−contract",moviepy,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.18808,"Module F1, non−contract",jinja,dimgray,#595959
+1,1,open-square,QW35,0,0.21114,"Module F1, non−contract",bitstring,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.21428,"Module F1, non−contract",imapclient,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.21904,"Module F1, non−contract",wcwidth,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.22242,"Module F1, non−contract",loguru,steelblue,#4e8098
+1,1,open-square,QW35,0,0.24625,"Module F1, non−contract",marshmallow,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.24993,"Module F1, non−contract",moviepy,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.25003,"Module F1, non−contract",python−rsa,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,0.2667,"Module F1, non−contract",tinydb,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.27677,"Module F1, non−contract",loguru,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.27778,"Module F1, non−contract",voluptuous,dimgray,#595959
+1,1,open-triangle,GEMA,0,0.27938,"Module F1, non−contract",pyjwt,dimgray,#595959
+1,1,open-square,QW35,0,0.2794,"Module F1, non−contract",pyjwt,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.2794,"Module F1, non−contract",pyjwt,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,0.28842,"Module F1, non−contract",portalocker,steelblue,#4e8098
+1,1,open-square,QW35,0,0.33334,"Module F1, non−contract",python−rsa,dimgray,#595959
+1,1,open-square,QW35,0,0.34923,"Module F1, non−contract",imapclient,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.35953,"Module F1, non−contract",tinydb,steelblue,#4e8098
+1,1,open-square,QW35,0,0.39748,"Module F1, non−contract",portalocker,dimgray,#595959
+1,1,cross,No change,1,0.4093,"Module F1, non−contract",tinydb,darkgray,#999999
+1,1,open-square,QW35,0,0.4524,"Module F1, non−contract",tinydb,dimgray,#595959
+1,1,open-triangle,GEMA,0,-51.72,Held−out tests (pp),more−itertools,dimgray,#595959
+1,1,open-square,QW35,1,-51,Held−out tests (pp),tinydb,dimgray,#595959
+1,1,open-square,QW35,0,-33.98,Held−out tests (pp),requests,dimgray,#595959
+1,1,open-triangle,GEMA,0,-33.06,Held−out tests (pp),marshmallow,dimgray,#595959
+1,1,open-circle,FULL lower,0,-21.87,Held−out tests (pp),marshmallow,peru,#e07b54
+1,1,open-circle,FULL lower,0,-18.76,Held−out tests (pp),requests,peru,#e07b54
+1,1,open-square,QW35,0,-18.17,Held−out tests (pp),parsel,dimgray,#595959
+1,1,open-square,QW35,0,-13.77,Held−out tests (pp),flask,dimgray,#595959
+1,1,open-square,QW35,0,-12.49,Held−out tests (pp),cookiecutter,dimgray,#595959
+1,1,open-square,QW35,0,-10.72,Held−out tests (pp),wcwidth,dimgray,#595959
+1,1,open-square,QW35,0,-10.68,Held−out tests (pp),marshmallow,dimgray,#595959
+1,1,open-circle,FULL lower,0,-10.21,Held−out tests (pp),more−itertools,peru,#e07b54
+1,1,open-square,QW35,0,-9.26,Held−out tests (pp),portalocker,dimgray,#595959
+1,1,open-circle,FULL lower,0,-9.26,Held−out tests (pp),portalocker,peru,#e07b54
+1,1,open-triangle,GEMA,0,-9.26,Held−out tests (pp),portalocker,dimgray,#595959
+1,1,open-triangle,GEMA,0,-8.89,Held−out tests (pp),click,dimgray,#595959
+1,1,open-square,QW35,0,-7.69,Held−out tests (pp),voluptuous,dimgray,#595959
+1,1,open-triangle,GEMA,0,-6.47,Held−out tests (pp),chardet,dimgray,#595959
+1,1,open-circle,FULL lower,0,-6.27,Held−out tests (pp),click,peru,#e07b54
+1,1,open-triangle,GEMA,0,-5.92,Held−out tests (pp),sqlparse,dimgray,#595959
+1,1,open-triangle,GEMA,0,-5.45,Held−out tests (pp),cachetools,dimgray,#595959
+1,1,open-square,QW35,0,-4.63,Held−out tests (pp),pexpect,dimgray,#595959
+1,1,open-triangle,GEMA,0,-4.54,Held−out tests (pp),pexpect,dimgray,#595959
+1,1,open-square,QW35,0,-3.76,Held−out tests (pp),python−progressbar,dimgray,#595959
+1,1,open-circle,FULL lower,1,-3.69,Held−out tests (pp),tinydb,peru,#e07b54
+1,1,open-square,QW35,0,-3.65,Held−out tests (pp),click,dimgray,#595959
+1,1,open-triangle,GEMA,0,-3.55,Held−out tests (pp),requests,dimgray,#595959
+1,1,open-square,QW35,0,-3.22,Held−out tests (pp),virtualenv,dimgray,#595959
+1,1,open-triangle,GEMA,0,-3.13,Held−out tests (pp),imapclient,dimgray,#595959
+1,1,open-circle,FULL lower,0,-2.94,Held−out tests (pp),pexpect,peru,#e07b54
+1,1,open-square,QW35,0,-2.39,Held−out tests (pp),graphene,dimgray,#595959
+1,1,open-circle,FULL lower,0,-1.99,Held−out tests (pp),cookiecutter,peru,#e07b54
+1,1,open-triangle,GEMA,0,-1.92,Held−out tests (pp),bitstring,dimgray,#595959
+1,1,open-triangle,GEMA,0,-1.83,Held−out tests (pp),pyjwt,dimgray,#595959
+1,1,open-square,QW35,0,-1.62,Held−out tests (pp),python−rsa,dimgray,#595959
+1,1,open-square,QW35,0,-1.39,Held−out tests (pp),deprecated,dimgray,#595959
+1,1,open-triangle,GEMA,0,-1.35,Held−out tests (pp),moviepy,dimgray,#595959
+1,1,open-circle,FULL lower,0,-1.17,Held−out tests (pp),python−progressbar,peru,#e07b54
+1,1,open-square,QW35,0,-0.41,Held−out tests (pp),loguru,dimgray,#595959
+1,1,open-triangle,GEMA,0,-0.22,Held−out tests (pp),jinja,dimgray,#595959
+1,1,open-circle,FULL lower,0,-0.19,Held−out tests (pp),pyjwt,peru,#e07b54
+1,1,cross,No change,0,-0.003,Held−out tests (pp),moviepy,darkgray,#999999
+1,1,open-square,QW35,0,0.004,Held−out tests (pp),attrs,dimgray,#595959
+1,1,filled-circle,FULL higher,0,0.11,Held−out tests (pp),cachetools,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,0.64,Held−out tests (pp),jinja,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,0.8,Held−out tests (pp),voluptuous,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,1.3,Held−out tests (pp),imapclient,steelblue,#4e8098
+1,1,open-square,QW35,0,1.35,Held−out tests (pp),moviepy,dimgray,#595959
+1,1,filled-circle,FULL higher,0,1.38,Held−out tests (pp),parsel,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,1.41,Held−out tests (pp),flask,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,1.43,Held−out tests (pp),python−progressbar,dimgray,#595959
+1,1,open-square,QW35,0,1.47,Held−out tests (pp),pyjwt,dimgray,#595959
+1,1,open-square,QW35,0,1.49,Held−out tests (pp),jinja,dimgray,#595959
+1,1,filled-circle,FULL higher,0,1.93,Held−out tests (pp),loguru,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,2.09,Held−out tests (pp),virtualenv,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,2.42,Held−out tests (pp),python−rsa,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,2.97,Held−out tests (pp),bitstring,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,3.02,Held−out tests (pp),graphene,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,4.17,Held−out tests (pp),tinydb,dimgray,#595959
+1,1,open-triangle,GEMA,0,4.27,Held−out tests (pp),loguru,dimgray,#595959
+1,1,filled-circle,FULL higher,0,4.92,Held−out tests (pp),sqlparse,steelblue,#4e8098
+1,1,open-square,QW35,0,5.66,Held−out tests (pp),cachetools,dimgray,#595959
+1,1,open-square,QW35,0,5.73,Held−out tests (pp),imapclient,dimgray,#595959
+1,1,filled-circle,FULL higher,0,5.96,Held−out tests (pp),wcwidth,steelblue,#4e8098
+1,1,open-square,QW35,0,6.25,Held−out tests (pp),babel,dimgray,#595959
+1,1,open-triangle,GEMA,0,6.45,Held−out tests (pp),python−rsa,dimgray,#595959
+1,1,open-square,QW35,0,6.93,Held−out tests (pp),simpy,dimgray,#595959
+1,1,open-square,QW35,0,7.86,Held−out tests (pp),bitstring,dimgray,#595959
+1,1,open-triangle,GEMA,0,8.42,Held−out tests (pp),graphene,dimgray,#595959
+1,1,open-triangle,GEMA,0,8.5,Held−out tests (pp),cookiecutter,dimgray,#595959
+1,1,open-triangle,GEMA,0,9.3,Held−out tests (pp),voluptuous,dimgray,#595959
+1,1,filled-circle,FULL higher,0,9.31,Held−out tests (pp),deprecated,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,10.21,Held−out tests (pp),virtualenv,dimgray,#595959
+1,1,filled-circle,FULL higher,0,10.3,Held−out tests (pp),tinydb,steelblue,#4e8098
+1,1,open-square,QW35,0,11.28,Held−out tests (pp),more−itertools,dimgray,#595959
+1,1,filled-circle,FULL higher,0,15.32,Held−out tests (pp),babel,steelblue,#4e8098
+1,1,open-square,QW35,0,16.43,Held−out tests (pp),tinydb,dimgray,#595959
+1,1,filled-circle,FULL higher,0,19.9,Held−out tests (pp),chardet,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,20,Held−out tests (pp),deprecated,dimgray,#595959
+1,1,open-square,QW35,0,20.39,Held−out tests (pp),sqlparse,dimgray,#595959
+1,1,open-triangle,GEMA,0,20.92,Held−out tests (pp),parsel,dimgray,#595959
+1,1,open-triangle,GEMA,0,21.93,Held−out tests (pp),babel,dimgray,#595959
+1,1,open-triangle,GEMA,0,22.62,Held−out tests (pp),wcwidth,dimgray,#595959
+1,1,open-triangle,GEMA,0,23.89,Held−out tests (pp),flask,dimgray,#595959
+1,1,filled-circle,FULL higher,0,24.01,Held−out tests (pp),attrs,steelblue,#4e8098
+1,1,filled-circle,FULL higher,0,24.26,Held−out tests (pp),simpy,steelblue,#4e8098
+1,1,open-triangle,GEMA,0,41.58,Held−out tests (pp),simpy,dimgray,#595959
+1,1,open-square,QW35,0,46.28,Held−out tests (pp),chardet,dimgray,#595959
+1,1,open-triangle,GEMA,0,48.02,Held−out tests (pp),attrs,dimgray,#595959

@@ -1,0 +1,6 @@
+page 1 graph 1: corner_pairs; x: panels, nominal, 7 labels; y: ticks > joined, linear, 7 labels; y2: second_scales, linear, 4 labels
+page 1 graph 1: corner_pairs; x: panels, nominal, 7 labels; y: ticks, linear, 7 labels; y2: second_scales, linear, 7 labels
+page 1 graph 2: corner_pairs; x: panels, nominal, 7 labels; y: ticks, linear, 11 labels
+page 1 graph 3: corner_pairs; x: panels, nominal, 7 labels; y: ticks > joined, linear, 6 labels
+page 1 graph 4: corner_pairs; x: bar_feet, nominal, 8 labels; y: ticks, linear, 7 labels
+page 1 graph 5: corner_pairs; x: panels, nominal, 7 labels; y: ticks, linear, 9 labels

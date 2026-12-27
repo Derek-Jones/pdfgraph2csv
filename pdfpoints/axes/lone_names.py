@@ -7,8 +7,8 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import rect_of
-from ..model import Box, Line, Orient, Text, TickGroup
+from ..geometry import path_bbox, rect_of
+from ..model import Axis, Box, Line, Orient, Text, TickGroup
 from ..parts import parts_of
 from ..text.labels import label_anchor
 from .build import axes_from_group
@@ -52,7 +52,7 @@ def detect_lone_name_axes(s: AxisSearch) -> None:
         return
     # (the strips over a row of panels, taken for its names)
     s.axes[:] = [a for a in s.axes if a["orient"] == "y" or not all(
-        any(abs(t - c) <= _LONE_PT for c in columns) for t in a.get("tick_pos") or [0.0])]
+        any(abs(t - c) <= _LONE_PT for c in columns) for t in a["tick_pos"] or [0.0])]
     # (each name and each scale is read once; the other panels share it)
     given: set[int] = set()
     scales = [a for a in s.axes if a["orient"] == "y" and a["map"].get("kind") != "nominal"]
@@ -117,38 +117,65 @@ def _on_own_grounds(s: AxisSearch) -> None:
 _BAR_TICK_PT = 8.0       # the side's one tick 8 pt long or less (2.9)
 _BAR_ON_PT = 0.5         # ending on the frame's side, the bar centred on it, within 0.5 pt (0.0)
 _BAR_THICK_FRAC = 0.3    # the bar 0.3 of the frame thick or more (0.75)
+_VIOLIN_SEGS = 20        # a violin's outline: 20 pieces or more (f7f2469bb5d9: 201)
 _BAR_NAME_EMS = 1.5      # its name ends within 1.5 of its size of the tick (0.2)
 
 
+def _ruled_box(s: AxisSearch, a: Axis, shapes: list[Box]) -> list[Box]:
+    """The plot of scale a drawn as level grid lines alone, all from and to
+    the same places, up to its line's end or the top of a bar standing on
+    it (pdf-stress seed 23's 602c9b17470b: a bar on four grid lines, higher
+    than the last): [its box], or []."""
+    if a["orient"] != "y":
+        return []
+    ends = {(round(x0, 1), round(x1, 1)) for x0, x1, y in s.hs_all if x1 - x0 >= FRAME_MIN_PT and abs(x0 - a["pos"]) <= _BAR_TICK_PT and
+            any(abs(y - t) <= _BAR_ON_PT for t in a["tick_pos"])}
+    if len(ends) != 1:
+        return []
+    x0, x1 = next(iter(ends))
+    return [(x0, a["lo"], x1, max([a["hi"], *(b[3] for b in shapes if x0 <= b[0] and b[2] <= x1 and abs(b[1] - a["lo"]) <= _BAR_ON_PT)]))]
+
+
+def _one_shapes(s: AxisSearch) -> tuple[list[Box], list[Box]]:
+    """The boxes of the coloured rectangles on the page, and of the violins
+    (outlines of many pieces)."""
+    rects = [r["box"] for r in parts_of(s.page).rects if r["filled"] and r["path"].fill_rgb is not None and min(r["path"].fill_rgb) < _GROUND_LIGHT]
+    violins = [path_bbox(p) for p in s.page.drawn.paths if (p.fill or p.stroke) and len(p.subpaths) == 1 and
+               len(p.subpaths[0].segs) >= _VIOLIN_SEGS]
+    return rects, violins
+
+
 def _one_bar_sides(s: AxisSearch) -> None:
-    """Frames holding one bar, a scale along it and one tick on the side
-    the bar starts from: one category, named beside the tick, by a number
-    too (pdf-stress seed 13's f3ffb5731d38: ggplot2's bar "1990" in a
-    panel of its own; read as no graph, a y side with no scale)."""
+    """Frames holding one bar or violin, a scale along it and one tick at most on
+    the side the bar starts from: one category, named beside the tick, or
+    the bar's middle, by a number too (pdf-stress seed 13's f3ffb5731d38:
+    ggplot2's bar "1990" in a panel of its own; read as no graph, a y side
+    with no scale; seed 23's 53dc864271f0, gnuplot's bar with no tick, and
+    f7f2469bb5d9, seaborn's violin "2013" a panel)."""
     rects = parts_of(s.page).rects
-    boxes = sorted({r["box"] for r in rects if (r["filled"] or r["stroked"]) and min(r["w"], r["h"]) >= FRAME_MIN_PT})
-    bars = [r["box"] for r in rects if r["filled"] and r["path"].fill_rgb is not None and min(r["path"].fill_rgb) < _GROUND_LIGHT]
+    framed = sorted({r["box"] for r in rects if (r["filled"] or r["stroked"]) and min(r["w"], r["h"]) >= FRAME_MIN_PT})
+    bars, violins = _one_shapes(s)
     for a in [a for a in s.axes if a["map"].get("kind") != "nominal"]:
         # (al along the scale, ac across it: the bar's thickness)
         al, ac = (0, 1) if a["orient"] == "x" else (1, 0)
         ticks = [ln for ln in (s.hs_open if al == 0 else s.vs_open) if ln[1] - ln[0] <= _BAR_TICK_PT]
         other: Orient = "y" if al == 0 else "x"
-        for b in boxes:
-            if abs(b[ac] - a["pos"]) > _BAR_ON_PT or abs(b[al] - a["lo"]) > _BAR_ON_PT or abs(b[al + 2] - a["hi"]) > _BAR_ON_PT:
-                continue
+        for b in [b for b in framed if abs(b[ac] - a["pos"]) <= _BAR_ON_PT and abs(b[al] - a["lo"]) <= _BAR_ON_PT and
+                  abs(b[al + 2] - a["hi"]) <= _BAR_ON_PT] + _ruled_box(s, a, bars):
             if any(o["orient"] == other and o["lo"] < b[ac + 2] and b[ac] < o["hi"] and
                    b[al] - _BAR_ON_PT <= o["pos"] <= b[al + 2] + _BAR_ON_PT for o in s.axes):
                 break
             on = {round(ln[2], 1): ln for ln in ticks if abs(ln[1] - b[al]) <= _BAR_ON_PT and b[ac] < ln[2] < b[ac + 2]}
-            if len(on) != 1:
-                continue
-            lo, _hi, at = next(iter(on.values()))
-            inside = [r for r in bars if b[ac] < r[ac] and r[ac + 2] < b[ac + 2] and b[al] <= r[al] and r[al + 2] <= b[al + 2] and
+            inside = [r for r in (bars + violins if on else bars) if b[ac] < r[ac] and r[ac + 2] < b[ac + 2] and b[al] - _BAR_ON_PT <= r[al] and r[al + 2] <= b[al + 2] + _BAR_ON_PT and
                       r[ac + 2] - r[ac] >= _BAR_THICK_FRAC * (b[ac + 2] - b[ac])]
-            if not inside or any(abs((r[ac] + r[ac + 2]) / 2 - at) > _BAR_ON_PT for r in inside):
+            if not inside or len(on) > 1:
                 continue
-            names = [t for t in s.texts if t.text.strip() and not t.rotated and
-                     0 <= lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size and t.bbox[ac] < at < t.bbox[ac + 2]]
+            lo, _hi, at = next(iter(on.values())) if on else (b[al], b[al], (b[ac] + b[ac + 2]) / 2)
+            if any(abs((r[ac] + r[ac + 2]) / 2 - at) > _BAR_ON_PT for r in inside):
+                continue
+            names = [t for t in s.texts if t.text.strip() and (al == 1 or not t.rotated) and
+                     -_BAR_ON_PT <= lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size and
+                     (t.bbox[ac] < at < t.bbox[ac + 2] or t.rotated and abs(label_anchor(t, other, lo) - at) <= _LONE_OFF_EMS * t.size)]
             # (a scale's description stands beside every panel: "Time (s)" in
             # seed 18's 0bea66188c4d)
             if len(names) != 1 or \
@@ -156,6 +183,7 @@ def _one_bar_sides(s: AxisSearch) -> None:
                 continue
             axes_from_group(_one_name(Line(b[ac], b[ac + 2], b[al]), at, names[0]), other, Line(b[ac], b[ac + 2], b[al]), [], s.axes,
                             s.debug, page=s.page)
+            a["hi"] = max(a["hi"], b[al + 2])
             break
 
 

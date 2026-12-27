@@ -279,7 +279,14 @@ def _cells(m: AxisMap, lo: float, hi: float, npx: int) -> list[float]:
     if not math.isfinite(span):      # (an axis of unread labels: heat-matplotlib-ps-f984cf07894c, pdf-stress)
         return []
     n = round(span)
-    if not 2 <= n <= npx or abs(span - n) > _CELLS_EVEN * n:
+    if not 2 <= n <= npx:
+        return []
+    a, b = sorted((map_number(m, lo), map_number(m, hi)))
+    if abs(abs(span - n) - 0.5) < _CELLS_EVEN and abs(a - math.floor(a) - 0.5) < _CELLS_EVEN:
+        # (a cell to each whole number, the picture's own end half a cell
+        # past the last: Logemann_MSc-077's 0 to 28 in a plot of -0.5 to 29)
+        return sorted((v - m["b"]) / m["a"] for v in range(math.floor(a) + 1, math.floor(b + 0.5 + _CELLS_EVEN)))
+    if abs(span - n) > _CELLS_EVEN * n:
         return []
     step = (hi - lo) / n
     return [lo + (i + 0.5) * step for i in range(n)]
@@ -309,20 +316,22 @@ def image_tiles(g: GraphOut, pictures: Sequence[Picture]) -> list[Symbol]:
         img = read_image(pic["xobj"])
         if not img:
             continue
-        w, h, rgb, _ = img
+        w, h, rgb, alpha = img
+        # (cells left out are clear, where the picture has a mask:
+        # Logemann_MSc-077)
+        masked = pic["xobj"].get("SMask") is not None
         xs = _cells(g["x"]["map"], bx0, bx1, w)
         ys = _cells(g["y"]["map"], by0, by1, h)
         if len(xs) < 2 or len(ys) < 2 or len(xs) * len(ys) > _PICTURE_MAX_CELLS:
             continue
-        cw = (bx1 - bx0) / len(xs) if not is_nominal(g["x"]) else \
-            min(q - p for p, q in zip(xs, xs[1:]))
-        ch = (by1 - by0) / len(ys) if not is_nominal(g["y"]) else \
-            min(q - p for p, q in zip(ys, ys[1:]))
+        cw, ch = (min(q - p for p, q in zip(cs, cs[1:])) for cs in (xs, ys))
         tiles: list[Symbol] = []
         for cy in ys:
             r = min(h - 1, max(0, int((by1 - cy) / (by1 - by0) * h)))
             for cx in xs:
                 col = min(w - 1, max(0, int((cx - bx0) / (bx1 - bx0) * w)))
+                if masked and alpha[r * w + col] == 0:
+                    continue
                 tiles.append(Tile(shape="tile", cx=cx, cy=cy, size=min(cw, ch), w=cw,
                               h=ch, filled=True, rgb=rgb[r * w + col], idx=0,   # (pictures get no step number)
                               picture=True))
@@ -417,7 +426,7 @@ _CELL_FIT = 0.25     # a tile's frame: its middle within a quarter of the tile, 
 _CELL_SQUARE = 0.85  # a cell is square when its sides are within 15%
 
 
-def _framed_cells(tiles: list[Symbol], paths: list[Path], parts: Parts | None) -> bool:
+def _framed_cells(tiles: list[Symbol], parts: Parts | None) -> bool:
     """Is each of the tiles (80% or more) framed: in a rectangle outline of
     its own size - a ring drawn as a filled band (parts.rings) or a stroked
     rectangle - as a table of shaded cells is (rationality-handbook-244)?"""
@@ -438,6 +447,23 @@ def _framed_cells(tiles: list[Symbol], paths: list[Path], parts: Parts | None) -
                    abs((height(b)) - t.tall) <= _CELL_FIT * t.tall
                    for b in grid.near(t.cx, t.cy))
     return sum(1 for t in tiles if framed(t)) >= _CELL_FRAMED * len(tiles)
+
+
+def _marked_cells(tiles: list[Symbol]) -> list[Symbol]:
+    """The cells of a matrix of two colours drawn as a picture, one of them
+    white: the others, each a filled square at its row and column
+    (griffiths11a-030: samples of a buffet process, 100 customers by the
+    dishes each took, a pixel to a cell); [] for a picture of any other
+    colours."""
+    inks = {t.rgb for t in tiles}
+    marked = [t for t in tiles if t.rgb is not None and min(t.rgb) < 1.0]
+    if len(inks) != 2 or not 0 < len(marked) < len(tiles):  # whole numbers
+        return []
+    for t in marked:
+        t.shape = "square"
+        if isinstance(t, Tile):
+            t.cell = True
+    return marked
 
 
 def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], strips: list[ColourStrip], texts: list[Text],
@@ -478,6 +504,7 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
         # cells of no value)
         if bar is None and all(t.picture and t.key_value is None for t in tiles) and \
                 not is_nominal(g["x"]) and not is_nominal(g["y"]):
+            symbols += _marked_cells(tiles)
             continue
         for t in tiles:
             if t.key_value is not None:
@@ -487,7 +514,7 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
                 t.value = bar_value_luma(bar, c)
         if bar:
             g["value_name"] = value_name(bar, g.get("caption", ""), g.get("title", ""))
-        elif _framed_cells(tiles, paths, parts):
+        elif _framed_cells(tiles, parts):
             # framed cells and no colour bar: a table of shaded squares, each
             # a filled square (or rectangle) of its colour - the user asked
             # so for rationality-handbook-244's grey cells, "larger than

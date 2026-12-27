@@ -35,7 +35,7 @@
 | 0. Open the file | `Document` (document) | decrypted, repaired file parsed by pdfminer |
 | 1. Draw the page | `Interpreter.run_page` (interpreter) | painted paths, text items, Dingbats markers, image boxes — all in page coordinates and drawing order |
 | 2. Read the text | `read_page_text` (stages.text) → `drop_hidden_glyphs` (occlusion), `outlined_text` (outlined_text), `merge_texts`, `attach_vector_minus` (text) | labels and words, including text drawn as outlines; text painted over by white boxes removed |
-| 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `merge_tickless_labels`, `read_tick_labels` (axes.tick_reading), `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs` (R habit, producers.habits.r), `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
+| 3. Find the graphs | `find_page_graphs` (stages.graphs) → `find_axes` (with `_one_label_log_axes`), `drop_scattered_tick_axes` (axes), `resolve_shared_labels`, `merge_tickless_labels`, `read_tick_labels` (axes.tick_reading), `apply_axis_multipliers` (labels), `build_graphs`, `add_panel_graphs`, `drop_tables` (nongraphs) | axes with value mappings, paired into plot boxes; tables and text pages rejected |
 | 3a. Charts without axes | `find_radial`, `drop_covered_graphs`, later `take_symbols`, `radial_rows` (graphs.radial) | polar plots, radar charts and ternary plots (rings, spokes or a triangle, and their labels); their markers taken from the page's symbols; their rows (angle and radius, category and value, or three components), merged with the other graphs' in reading order |
 | 4. Find the markers | `find_page_symbols` (stages.symbols) → `find_symbols`, `drop_*` (symbols), `rebuild_fragmented_circles` (fragments), `image_symbols` (image_marks); then `drop_corner_ticks`, `drop_symbols_in_prose`, `drop_box_dashes`, `drop_rule_joints`, `drop_plot_backgrounds` (strays); box plots (`find_boxes`, charts), then bars, stems (`find_stems`) or line vertices for graphs without markers | visible marker symbols, less shapes that only look like markers |
 | 5. Describe graphs | `describe_graphs` (stages.titles) → `graph_rotation` (graphs), `find_title`, `find_figure_caption` (titles) | number, title, figure number and caption, 90° turns |
@@ -69,12 +69,12 @@ charts/     bars  lines/  line_legend  areas  boxes  ...  colourbar  errbars
 naming/     legend  endnames  barlist  datalabels
 output/     rows  meta  jsonout
 stages/     the stages of a page
-habits      producers/habits/: one program's rules each, plugged into the step lists above
 top         pipeline  →  cli  →  pdfgraph2csv.py
 dev tools   margins  margins_report (PDFPOINTS_MARGINS, tests/margins.sh)
             roles  roles_report (PDFPOINTS_ROLES, tests/roles.sh)
             scaled (PDFPOINTS_SCALED)
             calls (PDFPOINTS_CALLS, _WATCH, _BREAK; tests/case_index.py)
+            rule_matches (PDFPOINTS_RULE_MATCHES, _RULES_OFF; tests/rule_counts.sh)
 ```
 
 Helpers a lower layer needed were moved down to it (2026-12-08): the
@@ -91,12 +91,12 @@ role record, the last to do so, watches the pages as an observer.
 drawing that two or more programs use are rewritten into one standard
 form by `normalise/`, one module each, so that the analysis (text, axes,
 graphs, marks, charts, naming: the core layers, which know no program)
-meets each thing one way.  Rules written for one program live in
-`producers/habits/<tool>.py`, a layer above the stages, and plug into the
-core's plug points (`rules.PlugPoint`, all in `rules.PLUG_POINTS`; `rules.plug`): NORMALISERS, GRAPH_STEPS, and three
-made for helpers once called directly - `funcscales.FUNC_SCALES`
-(matplotlib's symlog), `axes.ticks.TICK_REREADS` (gnuplot's mirrored ticks)
-and `axes.group_tools.CATEGORY_LABELS` (Excel's labels set low).  The core
+meets each thing one way.  A way of drawing first met in one program's
+plots (matplotlib's symlog scale, gnuplot's mirrored ticks, Excel's
+labels set low, SPICE's "200m") is a rule like any other, where its kind
+of thing is read, and is tried whatever program drew the page: the four
+kept apart in `producers/habits/` until 2026-12-26 were tried on every
+page too.  The core
 packages stay at the top level rather than under a `core/` directory: the
 layering test names them as the core layers, and their module and
 threshold names stay as they were.
@@ -441,7 +441,8 @@ variant for bars, tiles, corners of areas, capped bars and printed values)
   relative error `resid`.
 
 **Other records** (`model/`): `TickGroup` (a group of ticks an axis is
-made from), `LinePiece` / `LineSeries` (data lines without markers),
+made from), `LinePiece` / `LineSeries` (data lines without markers; `StrokePiece`
+and `DashLine`, those of strokes and of drawn dashes, with fields of their own),
 `ColourStrip` / `ColourBar`, `RectPart` (the parts catalogue's
 rectangles), `BareAxis`, `TwinInfo` (a graph with a scale on each side),
 `FacetInfo` (a cell of a facet grid).

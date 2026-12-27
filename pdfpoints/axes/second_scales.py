@@ -30,7 +30,7 @@ def detect_second_scales(s: AxisSearch) -> None:
     its numbers: the numbers no axis has at the lines' right ends, each at
     a line, are a second scale there (pdf-stress seed 13's 7a7986099687:
     0 ... 0.006 right of a plot of 0 ... 6e-04)."""
-    firsts = [a for a in s.axes if a["orient"] == "y" and not is_nominal(a) and len(a.get("labels") or []) >= _LINES_MIN]
+    firsts = [a for a in s.axes if a["orient"] == "y" and not is_nominal(a) and len(a["labels"]) >= _LINES_MIN]
     if not firsts:
         return
     _across_rows(s, firsts)
@@ -48,7 +48,7 @@ def detect_second_scales(s: AxisSearch) -> None:
         rows = max(ends.values(), key=len)
         end = rows[0][1]
         if len(rows) < _LINES_MIN or axes_on(s.axes, "y", Line(a["lo"], a["hi"], end), 1.0) or \
-                any(not any(abs(ln[2] - c) <= _LINE_PT for ln in rows) for (c, _v), _t in a.get("labels") or ()):
+                any(not any(abs(ln[2] - c) <= _LINE_PT for ln in rows) for (c, _v), _t in a["labels"]):
             continue
         beside = [t for t in free if 0 < t.bbox[0] - end <= _NEAR_EMS * t.size and
                   a["lo"] - _LINE_PT <= t.center[1] <= a["hi"] + _LINE_PT]
@@ -71,7 +71,7 @@ def detect_second_scales(s: AxisSearch) -> None:
             for x in s.axes:
                 if x["orient"] == "x" and a["pos"] - _LINE_PT <= x["lo"] and x["hi"] <= end + _LINE_PT and \
                         any(abs(ln[2] - c) <= _LINE_PT and abs(ln[0] - x["pos"]) <= _LINE_PT
-                            for (c, _v), _t in x.get("labels") or () for ln in s.vs_lines):
+                            for (c, _v), _t in x["labels"] for ln in s.vs_lines):
                     x["lo"], x["hi"] = a["pos"], end
 
 

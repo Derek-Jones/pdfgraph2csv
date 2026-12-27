@@ -31,6 +31,7 @@ class _MarkOptions(TypedDict, total=False):
     patch: bool
     face_of: bool
     ring: bool
+    down: bool
     turned: bool
     rebuilt: bool
     confidence: Share | None
@@ -70,7 +71,7 @@ class Symbol:
     ask each of them; only a variant's own can be set."""
 
     __slots__ = (
-        "bean", "clip", "confidence", "cx", "cy", "face_of", "filled", "frame", "h", "hatched", "idx", "image",
+        "bean", "clip", "confidence", "cx", "cy", "down", "face_of", "filled", "frame", "h", "hatched", "idx", "image",
         "key_of", "label", "last", "made_by", "marker", "outline_rgb", "paint_rgb", "patch", "rebuilt", "res",
         "rgb", "ring", "scale", "series_name", "shape", "size", "slot", "tool", "turned", "value", "w", "x_group",
     )
@@ -99,6 +100,7 @@ class Symbol:
     frame: Box | None       # the legend frame round it (filters.placed.mark_legend_frames)
     face_of: bool           # the face of a two-part marker (symbols.py)
     ring: bool              # an open circle drawn as a ring
+    down: bool              # a triangle standing on its tip
     turned: bool            # a shape turned 45 degrees (a diamond's square)
     rebuilt: bool           # put together from fragments (fragments.py)
     confidence: Share | None  # how sure the rebuilt circle is (rows: confidence column)
@@ -118,7 +120,7 @@ class Symbol:
                  clip: Clip | None = None, paint_rgb: RGB | None = None, outline_rgb: RGB | None = None,
                  last: int | None = None, res: float | None = None, scale: float | None = None,
                  tool: str | None = None, image: bool = False, marker: bool = False, patch: bool = False,
-                 face_of: bool = False, ring: bool = False, turned: bool = False, rebuilt: bool = False,
+                 face_of: bool = False, ring: bool = False, down: bool = False, turned: bool = False, rebuilt: bool = False,
                  confidence: float | None = None, label: str = "", value: float | None = None,
                  series_name: str = "") -> None:
         self.shape = shape
@@ -142,6 +144,7 @@ class Symbol:
         self.patch = patch
         self.face_of = face_of
         self.ring = ring
+        self.down = down
         self.turned = turned
         self.rebuilt = rebuilt
         self.confidence = confidence

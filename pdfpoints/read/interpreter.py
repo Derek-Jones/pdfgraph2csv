@@ -53,7 +53,7 @@ from pdfminer.psparser import (
 from pdfminer.utils import apply_matrix_pt, mult_matrix
 
 from ..context import SETTINGS
-from ..geometry import bbox_of, control_points, exact_sum, transform_box
+from ..geometry import bbox_of, control_points, exact_sum, rect_of, transform_box
 from ..model import (
     RGB,
     Box,
@@ -152,12 +152,12 @@ class Interpreter:
         user space (the page's /Rotate and media box offset are not applied),
         or that space mapped by `ctm` (a page drawn turned: see
         stages.setup.page_turn)."""
+        mb = resolve1(getattr(page, "mediabox", None))
+        if isinstance(mb, (list, tuple)) and len(mb) == 4 and all(isinstance(resolve1(v), (int, float)) for v in mb):
+            self.page_box = tuple(float(resolve1(v)) for v in mb)
         # (a page drawn before by the same code: read back - page_cache.py)
         if page_cache.cache_dir() is not None and page_cache.load(self, ctm):
             return
-        mb = resolve1(getattr(page, "mediabox", None))
-        if isinstance(mb, list) and len(mb) == 4 and all(isinstance(resolve1(v), (int, float)) for v in mb):
-            self.page_box = tuple(float(resolve1(v)) for v in mb)
         interp = ContentInterpreter(self.doc.rsrcmgr, PDFDevice(self.doc.rsrcmgr), self)
         interp.render_contents(page.resources, page.contents, ctm=ctm or IDENTITY)
         if page_cache.cache_dir() is not None:
@@ -170,12 +170,10 @@ class Interpreter:
         self.order += 1
         return n
 
-    def record(self, kind: str, item: ColourStrip | ImageMark) -> None:
-        """Store a drawn object (not one of the records of model/: those
-        are made complete, with their step number, where they are drawn)
-        with the next drawing step number."""
-        item["idx"] = self.step()
-        getattr(self, kind).append(item)
+    def add_strip(self, strip: ColourStrip) -> None:
+        """Store a one-pixel image with the next drawing step number."""
+        strip["idx"] = self.step()
+        self.colour_strips.append(strip)
 
     def font_info(self, font: Any, spec: FontSpec) -> FontInfo:
         """FontInfo for a pdfminer font (cached)."""
@@ -400,20 +398,24 @@ class ContentInterpreter(PDFPageInterpreter):
         one colour: a colour bar's gradient, recorded as a colour strip as
         the same image outside the stream is (do_Do).  Ghostscript writes
         small pictures inline (pdf-stress seed 20's 0586ace7de62: seaborn's
-        5 x 99 pixel bar, indexed, the heat map without values)."""
+        5 x 99 pixel bar, indexed, the heat map without values).  Or a
+        picture of its own (griffiths11a-030's matrix of 15 x 100 cells)."""
         w, h = int(d.get("Width")), int(d.get("Height"))
-        if min(w, h) < 2 or max(w, h) < _STRIP_ASPECT * min(w, h) or d.get("ImageMask"):
+        if min(w, h) < 2 or d.get("ImageMask"):
             return False
         cs = d.get("ColorSpace")
         name = getattr(cs, "name", None)
         if name is not None:
             cs = LIT(_II_SPACES[name]) if name in _II_SPACES else self._resource("ColorSpace", cs) or cs
         attrs = {**d, "ColorSpace": cs, "Filter": [LIT(f) for f in d.get("Filter") or []]}
-        strip = colour_strip(read_image(PDFStream(attrs, data.rstrip(b"\r\n") if attrs["Filter"] else data)))
+        picture = PDFStream(attrs, data.rstrip(b"\r\n") if attrs["Filter"] else data)
+        strip = colour_strip(read_image(picture), self.ctm) if max(w, h) >= _STRIP_ASPECT * min(w, h) else None
         if not strip:
+            box = transform_box(self.ctm)
+            if min(w, h) >= _CELLS_MIN_PX and max(box[2] - box[0], box[3] - box[1]) >= _PICTURE_MIN_PT:
+                self.page.pictures.append({"box": box, "xobj": picture, "ctm": self.ctm})
             return False
-        strip["ctm"] = self.ctm
-        self.page.record("colour_strips", strip)
+        self.page.add_strip(strip)
         return True
 
     def _colour_strip(self, w: int, h: int, bits: int, filters: list[str], data: bytes, predictor: int) -> None:
@@ -428,7 +430,7 @@ class ContentInterpreter(PDFPageInterpreter):
             return
         rgb = strip_pixels(bytes(data), w, h, predictor)
         if rgb:
-            self.page.record("colour_strips", {"ctm": self.ctm, "w": w, "h": h, "rgb": rgb})
+            self.page.add_strip({"ctm": self.ctm, "w": w, "h": h, "rgb": rgb})
 
     def _execute_pdfminer(self, streams: Any) -> None:
         try:
@@ -519,6 +521,7 @@ class ContentInterpreter(PDFPageInterpreter):
         subpaths = build_subpaths(self.curpath, self.ctm)
         if fill and subpaths and self.extra.fill_pattern:
             self._pattern_strip(self.extra.fill_pattern)
+            self._gradient_strip(self.extra.fill_pattern, subpaths)
         if (fill or stroke) and subpaths:
             e = self.extra
             fill_rgb = e.fill
@@ -599,19 +602,32 @@ class ContentInterpreter(PDFPageInterpreter):
         self._record(build_subpaths(rect, IDENTITY), True, False, rgb)
         self._shaded_strip(sh, (x0, y0, x1, y1))
 
-    def _shaded_strip(self, sh: Any, box: tuple[float, float, float, float]) -> None:
+    def _gradient_strip(self, name: str, subpaths: list[Subpath]) -> None:
+        """A rectangle filled with an axial shading's pattern: a colour bar
+        when it is long and narrow (_shaded_strip), as the browsers draw
+        plotly's (Logemann_MSc-077).  The pattern's matrix places it in the
+        space of the stream using it."""
+        pat = resolve1(self._resource("Pattern", name))
+        if not isinstance(pat, dict) or resolve1(pat.get("PatternType")) != 2 or len(subpaths) != 1 or (box := rect_of(subpaths[0])) is None:
+            return
+        pm: Any = resolve1(pat.get("Matrix")) or list(IDENTITY)
+        pm = tuple(_num(resolve1(v)) for v in pm) if len(pm) == 6 else IDENTITY
+        self._shaded_strip(resolve1(pat.get("Shading")), box, mult_matrix(pm, self.start_ctm))
+
+    def _shaded_strip(self, sh: Any, box: tuple[float, float, float, float], ctm: Matrix | None = None) -> None:
         """An axial shading painted in a long, narrow box (three times as
         long as wide or more) along the box's length: a colour bar drawn
         as a gradient (dm-book-596: pgfplots' colour bars, each a form of
         one "sh" whose colours run up the bar) is recorded as a colour
         strip of _SHADE_STRIP_PX colours sampled along the box, as if it
-        were the one-pixel image other programs draw (colourbar.py)."""
+        were the one-pixel image other programs draw (colourbar.py).
+        `ctm`: the shading's space, if not the current one."""
         x0, y0, x1, y1 = box
         w, h = x1 - x0, y1 - y0
         upright = h >= w
         if min(w, h) <= 0 or max(w, h) < _SHADE_STRIP_LONG * min(w, h):
             return
-        ends = axis_ends(sh, tuple(self.ctm), box, upright)
+        ends = axis_ends(sh, tuple(ctm or self.ctm), box, upright)
         if ends is None or abs(ends[1] - ends[0]) < _SHADE_STRIP_SPAN:
             return
         t0, t1 = ends
@@ -622,7 +638,7 @@ class ContentInterpreter(PDFPageInterpreter):
         rgb = [shading_colour(sh, t) for t in ts]
         if any(c is None for c in rgb) or len(set(rgb)) < 2:
             return
-        self.page.record("colour_strips", {"ctm": (w, 0.0, 0.0, h, x0, y0), "w": 1 if upright else n,
+        self.page.add_strip({"ctm": (w, 0.0, 0.0, h, x0, y0), "w": 1 if upright else n,
                                            "h": n if upright else 1, "rgb": [c for c in rgb if c is not None]})
 
     def _dash(self) -> tuple[float, ...] | None:
@@ -654,28 +670,28 @@ class ContentInterpreter(PDFPageInterpreter):
         return _STYLES.setdefault(t, t)
 
     def do_S(self) -> None:
-        self._paint(False, True)
+        self._paint(fill=False, stroke=True)
 
     def do_s(self) -> None:
-        self._paint(False, True, close=True)
+        self._paint(fill=False, stroke=True, close=True)
 
     def do_f(self) -> None:
-        self._paint(True, False, close=True)
+        self._paint(fill=True, stroke=False, close=True)
 
     do_F = do_f_a = do_f
 
     def do_B(self) -> None:
-        self._paint(True, True)
+        self._paint(fill=True, stroke=True)
 
     do_B_a = do_B
 
     def do_b(self) -> None:
-        self._paint(True, True, close=True)
+        self._paint(fill=True, stroke=True, close=True)
 
     do_b_a = do_b
 
     def do_n(self) -> None:
-        self._paint(False, False)
+        self._paint(fill=False, stroke=False)
 
     def do_W(self) -> None:
         self.clip_next = True
@@ -702,35 +718,35 @@ class ContentInterpreter(PDFPageInterpreter):
             e.stroke = to_rgb(e.stroke_cs, comps)
 
     def do_g(self) -> None:                 # type: ignore[override]
-        self._set_colour(True, "gray")
+        self._set_colour(fill=True, space="gray")
 
     def do_G(self) -> None:                 # type: ignore[override]
-        self._set_colour(False, "gray")
+        self._set_colour(fill=False, space="gray")
 
     def do_rg(self) -> None:                 # type: ignore[override]
-        self._set_colour(True, "rgb")
+        self._set_colour(fill=True, space="rgb")
 
     def do_RG(self) -> None:                 # type: ignore[override]
-        self._set_colour(False, "rgb")
+        self._set_colour(fill=False, space="rgb")
 
     def do_k(self) -> None:                 # type: ignore[override]
-        self._set_colour(True, "cmyk")
+        self._set_colour(fill=True, space="cmyk")
 
     def do_K(self) -> None:                 # type: ignore[override]
-        self._set_colour(False, "cmyk")
+        self._set_colour(fill=False, space="cmyk")
 
     def do_sc(self) -> None:
-        self._set_colour(True)
+        self._set_colour(fill=True)
 
     def do_scn(self) -> None:
         """A fill colour; in a Pattern space, a pattern by name."""
         ops = self.operands
         self.extra.fill_pattern = literal_name(ops[-1]) if ops and isinstance(ops[-1], PSLiteral) \
             else None
-        self._set_colour(True)
+        self._set_colour(fill=True)
 
     def do_SC(self) -> None:
-        self._set_colour(False)
+        self._set_colour(fill=False)
 
     do_SCN = do_SC
 
@@ -1045,7 +1061,7 @@ class ContentInterpreter(PDFPageInterpreter):
         image = read_image(img, tile=True)
         # (a tile of level stripes in two colours is a hatch, no strip:
         # 3297663.3310314-007's yellow "Store Bound")
-        if image is None or len(set(image[2])) > _HATCH_COLOURS and colour_strip(image):
+        if image is None or len(set(image[2])) > _HATCH_COLOURS and colour_strip(image, IDENTITY):
             return None
         _w, _h, rgb, alpha = image
         wt = exact_sum(alpha) if alpha else float(len(rgb))
@@ -1095,13 +1111,13 @@ class ContentInterpreter(PDFPageInterpreter):
         pm: Any = resolve1(pat.get("Matrix")) or list(IDENTITY)
         pm = tuple(_num(resolve1(v)) for v in pm) if len(pm) == 6 else IDENTITY
         ctm = mult_matrix(mult_matrix(cm, pm), self.start_ctm)
-        strip = colour_strip(read_image(img))
+        strip = colour_strip(read_image(img), ctm)
         if not strip:
             return
         strip["ctm"] = _crop_strip(strip, ctm, self.extra.clip)
         a, b, c, d, _e, _f = strip["ctm"]
         if max(abs(a) + abs(c), abs(b) + abs(d)) >= _STRIP_MIN_PT:
-            self.page.record("colour_strips", strip)
+            self.page.add_strip(strip)
 
     def _glyph_form(self, name: str, xobj: PDFStream) -> bool:
         """A form that is one glyph of matplotlib's Type 3 text (its name
@@ -1253,10 +1269,9 @@ class ContentInterpreter(PDFPageInterpreter):
             if isinstance(ww, int) and isinstance(hh, int) and max(ww, hh) >= 2 and \
                     max(ww, hh) >= _STRIP_ASPECT * min(ww, hh) and max(box[2] - box[0], box[3] - box[1]) >= _STRIP_MIN_PT:
                 # (a few rows looked at first: a big picture is no strip)
-                strip = None if rows_uneven(xobj) else colour_strip(read_image(xobj))
+                strip = None if rows_uneven(xobj) else colour_strip(read_image(xobj), self.ctm)
                 if strip:
-                    strip["ctm"] = self.ctm
-                    self.page.record("colour_strips", strip)
+                    self.page.add_strip(strip)
             # (or a long narrow picture, its pixels varying across: a colour
             # key whose stretches are labelled - charts.colour_key,
             # variability-ibm-2006-002's 14 x 106 pixel bar)
@@ -1274,8 +1289,8 @@ class ContentInterpreter(PDFPageInterpreter):
             if 1.0 <= max(box[2] - box[0], box[3] - box[1]) <= _IMAGE_MARK_MAX_PT:
                 # small enough to be a marker drawn as a picture (Excel for
                 # Mac draws gradient-filled markers this way): image_marks.py
-                self.page.record("image_marks", {"box": box, "xobj": xobj, "ctm": self.ctm,
-                                                 "clip": self.extra.clip, "tool": self.tool})
+                self.page.image_marks.append({"box": box, "xobj": xobj, "ctm": self.ctm, "clip": self.extra.clip,
+                                              "tool": self.tool, "idx": self.page.step()})
             else:
                 self.page.order += 1
 

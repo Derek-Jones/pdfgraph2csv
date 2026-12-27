@@ -47,8 +47,7 @@ class _ScaleFit(TypedDict, total=False):
     resid: Required[Extent]
     range: Required[Extent]
     prefix_steps: bool      # labels stepped by a prefix (scales)
-    between_step: float     # ticks part categories, labels between them (axes.build)
-    between_at: float
+    between: tuple[float, float]  # ticks part categories, labels between them: (the values' step, the first's value) (axes.build)
 
 
 class LinearMap(_ScaleFit, total=False):
@@ -60,6 +59,7 @@ class LinearMap(_ScaleFit, total=False):
 class LogMap(_ScaleFit, total=False):
     kind: Required[Literal["log"]]
     one_label: bool         # one label and minor ticks (axes.logs)
+    zero_at: float          # where a label 0 stands, before the decades
 
 
 class NominalMap(_ScaleFit, total=False):
@@ -75,6 +75,7 @@ class PiecewiseMap(_ScaleFit, total=False):
     piece for an axis broken once, two for one broken twice (scales.pieces)."""
     kind: Required[Literal["piecewise"]]
     pieces: Required[list[tuple[float, float, float]]]   # [(cut, a, b)], cuts ascending
+    evened: bool            # numbers that fit no scale, evened out between the ticks (scales.between_ticks)
 
 
 class FuncMap(_ScaleFit, total=False):
@@ -92,7 +93,9 @@ class FuncMap(_ScaleFit, total=False):
 
 # (Union, not "|": evaluated as the module loads, which Python 3.9 cannot do
 # for records)
+MapKind = Literal["linear", "log", "nominal", "piecewise", "func"]     # AxisMap's kinds
 ScaleMap = Union[LinearMap, LogMap, PiecewiseMap, FuncMap]    # (a number at every position)
+FittedMap = Union[LinearMap, LogMap, FuncMap]                 # (one formula: scales.fit_axis)
 AxisMap = Union[LinearMap, LogMap, NominalMap, PiecewiseMap, FuncMap]
 
 
@@ -105,7 +108,7 @@ class BareAxis(TypedDict):
     lo: float
     hi: float
     tick_pos: list[float]
-    tick_len: Extent | None
+    tick_len: Extent
 
 
 class _AxisExtras(TypedDict, total=False):
@@ -114,12 +117,9 @@ class _AxisExtras(TypedDict, total=False):
     legend_names: bool      # a category x axis named by a legend (axes.legend_categories)
     zero_bars: list[tuple[float, RGB]]  # places of its bars of no height, not drawn, and their colours (axes.legend_categories)
     inside_names: bool      # a category x axis named inside its frame (axes.inside_names)
-    tick_pos: list[float]   # tick positions of the labelled ticks
-    tick_len: Extent
     tick_unc: Extent        # uncertainty of the tick positions
     scale_unc: Extent       # how far off (page points) its producer's tick marks leave a value read (producers.tick_figures)
     label_shift: float      # its labels' distance from their numbers' places, taken off its scale (producers.tick_figures)
-    has_line: bool          # an axis line runs along the ticks
     inside: Side            # the ticks point into the plot: the side it lies on
     label_ticks: bool       # ticks found from the labels alone
     low_labels: bool        # labels set below the plot for an axis on a zero line
@@ -142,6 +142,9 @@ class _AxisBase(_AxisExtras):
     pos: Required[float]    # position of the axis line across
     lo: Required[float]     # extent along
     hi: Required[float]
+    has_line: Required[bool]  # an axis line runs along the ticks
+    tick_pos: Required[list[float]]  # its tick marks' places along it ([]: none drawn, placed by its labels)
+    tick_len: Required[Extent]  # their length (0: none drawn)
 
 
 class AnyAxis(_AxisBase, total=False):
@@ -150,8 +153,8 @@ class AnyAxis(_AxisBase, total=False):
     every key (the record checks, typeguard); mypy sees an axis as one of
     its two kinds (Axis below)."""
     ticks: Required[Ticks]  # tick positions along, with their numbers or names
-    map: AxisMap            # page position -> value
-    labels: list[NumberLabel] | list[NameLabel]  # [((tick position, its value or name), its label)]
+    map: Required[AxisMap]  # page position -> value
+    labels: Required[list[NumberLabel] | list[NameLabel]]  # [((tick position, its value or name), its label)]
 
 
 if TYPE_CHECKING:
@@ -159,14 +162,14 @@ if TYPE_CHECKING:
         """An axis of numbers: a scale (linear, log, piecewise or another
         function) and ticks with numbers."""
         ticks: Required[ScaleTicks]
-        map: ScaleMap
-        labels: list[NumberLabel]
+        map: Required[ScaleMap]
+        labels: Required[list[NumberLabel]]
 
     class CategoryAxis(_AxisBase, total=False):
         """An axis of categories: a nominal map and ticks with names."""
         ticks: Required[NameTicks]
-        map: NominalMap
-        labels: list[NameLabel]
+        map: Required[NominalMap]
+        labels: Required[list[NameLabel]]
 
     # an axis is one kind or the other: its map and its ticks agree
     Axis = Union[ScaleAxis, CategoryAxis]
@@ -179,6 +182,9 @@ class AxisMoves(_AxisExtras, total=False):
     pos: float
     lo: float
     hi: float
+    has_line: bool
+    tick_pos: list[float]
+    tick_len: Extent
 
 
 class ScaleChanges(AxisMoves, total=False):
@@ -234,9 +240,9 @@ def new_axis(record: AnyAxis) -> Axis:
     in its ticks and its labels; checked with PDFPOINTS_CHECK_MODEL only)."""
     if CHECKING:
         m = record.get("map")
-        if m is not None and (m["kind"] == "nominal") != isinstance(record["ticks"], NameTicks) and record["ticks"]:
+        if (m["kind"] == "nominal") != isinstance(record["ticks"], NameTicks) and record["ticks"]:
             raise TypeError(f"axis of a {m['kind']} map with {type(record['ticks']).__name__}")
-        if m is not None and any(isinstance(v, str) != (m["kind"] == "nominal")
+        if any(isinstance(v, str) != (m["kind"] == "nominal")
                                  for (_t, v), _tx in record.get("labels") or ()):
             raise TypeError(f"axis of a {m['kind']} map with labels of the other kind")
     return cast("Axis", record)
@@ -247,7 +253,7 @@ def as_scale(a: Axis) -> ScaleAxis | None:
     is not nominal), else None."""
     # (the map first: a category axis without labels has empty ScaleTicks)
     m = a.get("map")
-    if m is not None and m["kind"] == "nominal":
+    if m["kind"] == "nominal":
         return None
     return a if isinstance(a["ticks"], ScaleTicks) else None
 
